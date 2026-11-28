@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ login }}{% endblock %}
+{% block main %}
+<div class="profile">
+  <img class="profile-avatar" src="{{ avatar(login, user.avatar_url if user else None, 72) }}" alt="" width="72" height="72">
+  <div>
+    <h1>{{ login }}</h1>
+    <p><strong>{{ points | points }}</strong> points{% if hidden %} <span class="muted">(not shown on the scoreboard)</span>{% endif %} · <a href="https://github.com/{{ login }}">GitHub profile</a></p>
+  </div>
+</div>
+
+{% if open_claims %}
+<section aria-labelledby="claims-title">
+  <h2 id="claims-title">Working on</h2>
+  <ul class="credits">
+    {% for c in open_claims %}<li><a href="/functions/{{ c.address | hexaddr }}"><code>{{ c.address | hexaddr }}</code></a> {% if c.name %}{{ c.name }}{% endif %} <span class="muted">({{ c.size | int }} bytes, {{ c.expires_at | days_left }} days left)</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section aria-labelledby="done-title">
+  <h2 id="done-title">Credited functions</h2>
+  {% if awards %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Function</th><th scope="col" class="num">Bytes</th><th scope="col">For</th><th scope="col" class="num">Points</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+      {% for a in awards %}
+      <tr><td><a href="/functions/{{ a.address | hexaddr }}"><code>{{ a.address | hexaddr }}</code></a> {{ m.fname(a) }}</td>
+        <td class="num">{% if a.size %}{{ a.size | int }}{% endif %}</td><td>{{ m.status(a.kind) }}</td>
+        <td class="num">{{ a.points | points }}</td><td>{{ m.pr_link(a.pr_number, a.commit_sha) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No credited functions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

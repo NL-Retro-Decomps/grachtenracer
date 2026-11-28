@@ -25,3 +25,7 @@ __pycache__/
 /toolchain/
 reccmp-user.yml
 reccmp-build.yml
+
+# Website
+/web/.venv/
+/web/.pytest_cache/

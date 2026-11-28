@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Admin{% endblock %}
+{% block main %}
+<h1>Admin</h1>
+{% if restored_at %}<p class="muted">This database was restored from a backup on {{ restored_at | datetime }}.</p>{% endif %}
+
+<section aria-labelledby="oc-title">
+  <h2 id="oc-title">Open claims ({{ open_claims | length }})</h2>
+  {% if open_claims %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Function</th><th scope="col">By</th><th scope="col">Since</th><th scope="col">Ends</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+      {% for c in open_claims %}
+      <tr><td><a href="/functions/{{ c.address | hexaddr }}"><code>{{ c.address | hexaddr }}</code></a> {{ m.fname(c) }}</td>
+        <td>{{ m.person(c.login) }}</td><td>{{ c.created_at | date }}</td><td>{{ c.expires_at | date }}</td>
+        <td><form method="post" action="/claims/{{ c.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/admin"><button class="small secondary" type="submit" aria-label="Release claim of {{ c.login }} on {{ c.address | hexaddr }}">Release</button></form></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">Nobody has an open claim.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="hide-title">
+  <h2 id="hide-title">Leave someone off the scoreboard</h2>
+  <p class="muted">For abuse or spam. Their points stay recorded and come back when you undo it.</p>
+  <form class="inline-form" method="post" action="/admin/hide">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="hide-login">GitHub login</label>
+    <input id="hide-login" name="login" required pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,38}" autocomplete="off">
+    <button type="submit">Hide from scoreboard</button>
+  </form>
+  {% if hidden %}
+  <ul class="credits">
+    {% for h in hidden %}<li>{{ h.login }} <span class="muted">(hidden by {{ h.hidden_by }} on {{ h.hidden_at | date }})</span>
+      <form class="inline" method="post" action="/admin/unhide"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="login" value="{{ h.login }}"><button class="small secondary" type="submit">Show again</button></form></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section aria-labelledby="ing-title">
+  <h2 id="ing-title">Recent builds of main</h2>
+  {% if ingests %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Received</th><th scope="col">Change</th><th scope="col">Author</th><th scope="col" class="num">Matched</th></tr></thead>
+    <tbody>
+      {% for i in ingests %}
+      <tr><td>{{ i.received_at | datetime }}</td><td>{{ m.pr_link(i.pr_number, i.commit_sha) }}{% if i.pr_title %} <span class="muted">{{ i.pr_title }}</span>{% endif %}</td>
+        <td>{% if i.pr_author %}{{ i.pr_author }}{% endif %}</td><td class="num">{{ pct(i.matched_bytes, i.game_bytes) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No builds reported yet. Check that the repository has the variable <code>PROGRESS_URL</code> and the secret <code>PROGRESS_TOKEN</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}

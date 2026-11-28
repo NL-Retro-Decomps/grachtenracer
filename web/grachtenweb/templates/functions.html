@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Functions{% endblock %}
+{% block main %}
+<h1>Functions</h1>
+<p class="lead">Every function in the game code, with its size and how close our source is to the original.
+{% if login %}You have {{ my_open }} of {{ max_claims }} claims open.{% elif settings.login_enabled %}Sign in with GitHub to claim a function you are working on.{% endif %}</p>
+
+<form class="filters" method="get" action="/functions" role="search">
+  <div class="field grow">
+    <label for="q">Address or name</label>
+    <input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="463d10 or CPickUp" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="" {% if not filters.status %}selected{% endif %}>Any</option>
+      <option value="open" {% if filters.status == 'open' %}selected{% endif %}>Not matched yet</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ status_labels[s] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="claim">Claims</label>
+    <select id="claim" name="claim">
+      <option value="any" {% if filters.claim == 'any' %}selected{% endif %}>Any</option>
+      <option value="unclaimed" {% if filters.claim == 'unclaimed' %}selected{% endif %}>Unclaimed</option>
+      <option value="claimed" {% if filters.claim == 'claimed' %}selected{% endif %}>Claimed</option>
+      {% if login %}<option value="mine" {% if filters.claim == 'mine' %}selected{% endif %}>Mine</option>{% endif %}
+    </select>
+  </div>
+  <div class="field size">
+    <label for="min">Bytes from</label>
+    <input id="min" name="min" type="number" min="1" inputmode="numeric" value="{{ filters.min }}">
+  </div>
+  <div class="field size">
+    <label for="max">to</label>
+    <input id="max" name="max" type="number" min="1" inputmode="numeric" value="{{ filters.max }}">
+  </div>
+  <div class="field">
+    <label for="sort">Order</label>
+    <select id="sort" name="sort">
+      <option value="address" {% if filters.sort == 'address' %}selected{% endif %}>Address</option>
+      <option value="size" {% if filters.sort == 'size' %}selected{% endif %}>Smallest first</option>
+      <option value="-size" {% if filters.sort == '-size' %}selected{% endif %}>Largest first</option>
+      <option value="matching" {% if filters.sort == 'matching' %}selected{% endif %}>Closest to matching</option>
+    </select>
+  </div>
+  <div class="actions">
+    <button type="submit">Show functions</button>
+    {% if query %}<a class="reset" href="/functions">Clear filters</a>{% endif %}
+  </div>
+</form>
+
+{% if not has_data %}
+<p class="empty">No functions yet. The list fills after the first build of main reports to this site.</p>
+{% elif not rows %}
+<p class="empty">No functions match these filters. <a href="/functions">Clear the filters</a> to see all {{ total | int }}.</p>
+{% else %}
+<p class="count muted">{{ total | int }} function{{ '' if total == 1 else 's' }}{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
+<div class="scroll">
+<table class="functions">
+  <thead><tr><th scope="col">Address</th><th scope="col">Name</th><th scope="col" class="num">Bytes</th><th scope="col">Status</th><th scope="col" class="num">Match</th><th scope="col">Claim</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="/functions/{{ r.address | hexaddr }}"><code>{{ r.address | hexaddr }}</code></a></td>
+      <td class="name">{{ m.fname(r) }}</td>
+      <td class="num">{{ r.size | int }}</td>
+      <td>{{ m.status(r.status) }}</td>
+      <td class="num">{% if r.matching is not none %}{{ '%.0f' | format(100 * r.matching) }}%{% endif %}</td>
+      <td>{{ m.claim_cell(r, full_path) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page - 1 }}" rel="prev">Previous page</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page + 1 }}" rel="next">Next page</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endblock %}

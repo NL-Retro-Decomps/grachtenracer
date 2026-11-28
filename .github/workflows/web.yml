@@ -1,0 +1,30 @@
+name: Website tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['web/**', '.github/workflows/web.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, linux, grachten]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The test stage runs pytest while the image builds, so a failing test fails the build.
+      - name: Build and test
+        run: docker build --pull --target test --tag grachtenweb-test:${{ github.run_id }} web
+      - name: Build the site image
+        run: docker build --target app --tag grachtenweb:${{ github.run_id }} web
+      - name: Clean up
+        if: always()
+        run: docker image rm -f grachtenweb-test:${{ github.run_id }} grachtenweb:${{ github.run_id }} >/dev/null 2>&1 || true

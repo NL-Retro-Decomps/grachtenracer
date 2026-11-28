@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% set f = function %}
+{% block title %}{{ f.address | hexaddr }}{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/functions">Functions</a></p>
+<h1><code>{{ f.address | hexaddr }}</code> <span class="fn-name">{{ m.fname(f) }}</span></h1>
+
+<div class="function-head">
+  <dl class="facts">
+    <div><dt>Status</dt><dd>{{ m.status(f.status) }}</dd></div>
+    <div><dt>Size</dt><dd>{{ f.size | int }} bytes</dd></div>
+    <div><dt>Match</dt><dd>{% if f.matching is not none %}{{ '%.1f' | format(100 * f.matching) }}%{% else %}<span class="muted">not annotated yet</span>{% endif %}</dd></div>
+    <div><dt>Worth</dt><dd>{{ value | int }} points{% if f.size < tiny_size %} <span class="muted">(under {{ tiny_size }} bytes)</span>{% endif %}</dd></div>
+    {% if f.best_status != f.status %}<div><dt>Best so far</dt><dd>{{ m.status(f.best_status) }}</dd></div>{% endif %}
+  </dl>
+
+  <section class="panel claim-box" aria-labelledby="claim-title">
+    <h2 id="claim-title">Who is on it</h2>
+    {% if f.claim_login %}
+      <p>{{ m.person(f.claim_login, size=28) }} claimed this function on {{ f.claim_created | date }}. The claim ends in {{ f.claim_expires | days_left }} days unless they extend it.</p>
+      {% if login and (login | lower == f.claim_login | lower) %}
+      <div class="button-row">
+        <form method="post" action="/claims/{{ f.claim_id }}/extend"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Extend {{ claim_days }} days</button></form>
+        <form method="post" action="/claims/{{ f.claim_id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" type="submit">Release</button></form>
+      </div>
+      {% elif is_admin %}
+      <form method="post" action="/claims/{{ f.claim_id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" type="submit">Release (admin)</button></form>
+      {% endif %}
+    {% elif f.status == 'matched' %}
+      <p>Nobody needs to: this function already matches.</p>
+    {% elif login %}
+      <p>Nobody has claimed it. Claiming tells others you are working on it for {{ claim_days }} days. It doesn't stop anyone else from opening a pull request.</p>
+      {% if my_open < max_claims %}
+      <form method="post" action="/functions/{{ f.address | hexaddr }}/claim"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Claim this function</button></form>
+      {% else %}
+      <p class="muted">You already have {{ max_claims }} open claims. <a href="/functions?claim=mine">Release or finish one</a> first.</p>
+      {% endif %}
+    {% elif settings.login_enabled %}
+      <p>Nobody has claimed it. <a href="/login?next={{ path | urlencode }}">Sign in with GitHub</a> to claim it.</p>
+    {% else %}
+      <p>Nobody has claimed it.</p>
+    {% endif %}
+  </section>
+</div>
+
+<p><a href="{{ search_url }}">Find <code>0x{{ '%x' | format(f.address) }}</code> in the source on GitHub</a></p>
+
+<section aria-labelledby="hist-title">
+  <h2 id="hist-title">History</h2>
+  {% if changes %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Build</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Match</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+      {% for c in changes %}
+      <tr><td>{{ c.received_at | date }}</td><td>{{ m.status(c.old_status) }}</td><td>{{ m.status(c.new_status) }}</td>
+        <td class="num">{% if c.matching is not none %}{{ '%.1f' | format(100 * c.matching) }}%{% endif %}</td>
+        <td>{{ m.pr_link(c.pr_number, c.commit_sha) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No status changes recorded yet.</p>
+  {% endif %}
+</section>
+
+{% if awards %}
+<section aria-labelledby="credit-title">
+  <h2 id="credit-title">Points awarded</h2>
+  <ul class="credits">
+    {% for a in awards %}<li>{{ m.person(a.login) }}: {{ a.points | points }} points for {{ 'the match' if a.kind == 'matched' else 'making it effective' }}{% if a.pr_number %} in <a href="{{ settings.repo_url }}/pull/{{ a.pr_number }}">PR #{{ a.pr_number }}</a>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

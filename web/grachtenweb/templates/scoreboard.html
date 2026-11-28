@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Scoreboard{% endblock %}
+{% block main %}
+<h1>Scoreboard</h1>
+<div class="split rules-split">
+  <div>
+    {% if rows %}
+    <div class="scroll">
+    <table class="scoreboard">
+      <thead><tr><th scope="col" class="num">Rank</th><th scope="col">Contributor</th><th scope="col" class="num">Points</th><th scope="col" class="num">Matched</th><th scope="col" class="num">Effective</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr{% if login and r.login | lower == login | lower %} class="you"{% endif %}>
+          <td class="num rank">{{ r.rank }}</td>
+          <td>{{ m.person(r.login, r.avatar_url, 28) }}</td>
+          <td class="num"><strong>{{ r.points | points }}</strong></td>
+          <td class="num">{{ r.matched | int }}</td>
+          <td class="num">{{ r.effective | int }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">Nobody has points yet. The first merged pull request that makes a function match puts its authors on the board.</p>
+    {% endif %}
+  </div>
+  <aside class="panel rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">How points work</h2>
+    <ul>
+      <li>A function is worth its size in bytes. Under {{ tiny_size }} bytes it is worth {{ tiny_points }} points.</li>
+      <li>The first merged pull request that makes a function <strong>match</strong> earns its full worth.</li>
+      <li>Making it <strong>effective</strong> first (same behaviour, other registers or order) earns half. Whoever later makes it match earns the other half.</li>
+      <li>Points are shared equally between the pull request's author and co-authors. Bots get none.</li>
+      <li>Points stay, even if a later change makes the function worse again.</li>
+    </ul>
+    <p class="muted small">Co-authors count when they authored a commit in the pull request or are named in a <code>Co-authored-by:</code> line with their GitHub noreply address.</p>
+  </aside>
+</div>
+{% endblock %}

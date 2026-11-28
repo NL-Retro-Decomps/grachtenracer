@@ -1,0 +1,149 @@
+"""Read-side queries for the pages."""
+from . import scoring
+
+PAGE_SIZE = 100
+SORTS = {
+    'address': 'f.address',
+    'size': 'f.size, f.address',
+    '-size': 'f.size DESC, f.address',
+    'matching': 'COALESCE(f.matching, -1) DESC, f.address',
+}
+CLAIM_FILTERS = ('any', 'unclaimed', 'claimed', 'mine')
+
+
+def latest_ingest(conn):
+    return conn.execute('SELECT * FROM ingests ORDER BY id DESC LIMIT 1').fetchone()
+
+
+def totals(conn) -> dict:
+    out = {s: {'functions': 0, 'bytes': 0} for s in scoring.STATUSES}
+    for r in conn.execute('SELECT status, COUNT(*) n, SUM(size) b FROM functions GROUP BY status'):
+        out[r['status']] = {'functions': r['n'], 'bytes': r['b']}
+    return out
+
+
+def history(conn) -> list:
+    """Matched and effective share per ingest, oldest first."""
+    return [dict(r) for r in conn.execute(
+        'SELECT id, commit_sha, received_at, pr_number, matched_bytes, effective_bytes, game_bytes,'
+        ' matched_functions, game_functions FROM ingests ORDER BY id')]
+
+
+def recent_finishes(conn, limit=12) -> list:
+    rows = conn.execute(
+        "SELECT ch.address, ch.new_status, ch.old_status, i.id ingest_id, i.received_at, i.pr_number,"
+        " i.commit_sha, f.size, f.name, f.hint FROM changes ch JOIN ingests i ON i.id = ch.ingest_id"
+        " LEFT JOIN functions f ON f.address = ch.address"
+        " WHERE ch.new_status IN ('matched', 'effective') ORDER BY ch.ingest_id DESC, f.size DESC LIMIT ?",
+        (limit,)).fetchall()
+    people = credited(conn, {r['ingest_id'] for r in rows})
+    return [dict(r, people=people.get(r['ingest_id'], [])) for r in rows]
+
+
+def credited(conn, ingest_ids) -> dict:
+    out = {}
+    if not ingest_ids:
+        return out
+    marks = ','.join('?' * len(ingest_ids))
+    for r in conn.execute(f'SELECT ingest_id, login FROM ingest_contributors WHERE ingest_id IN ({marks})'
+                          ' ORDER BY login', tuple(ingest_ids)):
+        out.setdefault(r['ingest_id'], []).append(r['login'])
+    return out
+
+
+def scoreboard(conn, limit=None) -> list:
+    sql = ("SELECT a.login, SUM(a.points) points,"
+           " COUNT(DISTINCT CASE WHEN a.kind = 'matched' THEN a.address END) matched,"
+           " COUNT(DISTINCT CASE WHEN a.kind = 'effective' THEN a.address END) effective,"
+           " MAX(i.received_at) last_at, u.avatar_url"
+           " FROM awards a JOIN ingests i ON i.id = a.ingest_id"
+           " LEFT JOIN users u ON u.login = a.login"
+           " WHERE a.login NOT IN (SELECT login FROM hidden_logins)"
+           " GROUP BY a.login ORDER BY points DESC, last_at ASC")
+    rows = conn.execute(sql + (' LIMIT ?' if limit else ''), (limit,) if limit else ()).fetchall()
+    out, rank, prev = [], 0, None
+    for n, r in enumerate(rows, 1):
+        points = round(r['points'], 1)
+        if points != prev:
+            rank, prev = n, points
+        out.append(dict(r, points=points, rank=rank))
+    return out
+
+
+def contributor(conn, login):
+    awards = conn.execute(
+        'SELECT a.address, a.kind, a.points, i.received_at, i.pr_number, i.commit_sha, f.size, f.name, f.hint,'
+        ' f.status FROM awards a JOIN ingests i ON i.id = a.ingest_id LEFT JOIN functions f ON f.address = a.address'
+        ' WHERE a.login = ? ORDER BY a.id DESC', (login,)).fetchall()
+    user = conn.execute('SELECT * FROM users WHERE login = ?', (login,)).fetchone()
+    canonical = user['login'] if user else (
+        conn.execute('SELECT login FROM awards WHERE login = ? LIMIT 1', (login,)).fetchone() or [None])[0]
+    hidden = conn.execute('SELECT 1 FROM hidden_logins WHERE login = ?', (login,)).fetchone() is not None
+    return {'login': canonical, 'user': user, 'awards': awards, 'hidden': hidden,
+            'points': round(sum(a['points'] for a in awards), 1)}
+
+
+def functions(conn, *, q='', status='', claim='any', min_size=None, max_size=None,
+              sort='address', page=1, login=None) -> dict:
+    where, args = [], []
+    if status in scoring.STATUSES:
+        where.append('f.status = ?')
+        args.append(status)
+    elif status == 'open':
+        where.append("f.status <> 'matched'")
+    if q:
+        text = q.strip()
+        addr = None
+        try:
+            addr = int(text, 16)
+        except ValueError:
+            pass
+        clause = '(f.name LIKE ? ESCAPE \'\\\' OR f.hint LIKE ? ESCAPE \'\\\')'
+        like = '%' + text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+        if addr is not None:
+            where.append(f'({clause} OR f.address = ?)')
+            args += [like, like, addr]
+        else:
+            where.append(clause)
+            args += [like, like]
+    if min_size is not None:
+        where.append('f.size >= ?')
+        args.append(min_size)
+    if max_size is not None:
+        where.append('f.size <= ?')
+        args.append(max_size)
+    if claim == 'unclaimed':
+        where.append('c.id IS NULL')
+    elif claim == 'claimed':
+        where.append('c.id IS NOT NULL')
+    elif claim == 'mine' and login:
+        where.append('c.login = ?')
+        args.append(login)
+    sql_where = (' WHERE ' + ' AND '.join(where)) if where else ''
+    base = (' FROM functions f LEFT JOIN claims c ON c.address = f.address AND c.released_at IS NULL'
+            + sql_where)
+    total = conn.execute('SELECT COUNT(*)' + base, args).fetchone()[0]
+    pages = max(1, -(-total // PAGE_SIZE))
+    page = min(max(1, page), pages)
+    rows = conn.execute(
+        'SELECT f.*, c.id claim_id, c.login claim_login, c.expires_at claim_expires' + base
+        + f' ORDER BY {SORTS.get(sort, SORTS["address"])} LIMIT ? OFFSET ?',
+        args + [PAGE_SIZE, (page - 1) * PAGE_SIZE]).fetchall()
+    return {'rows': rows, 'total': total, 'page': page, 'pages': pages}
+
+
+def function_detail(conn, address):
+    f = conn.execute('SELECT f.*, c.id claim_id, c.login claim_login, c.created_at claim_created,'
+                     ' c.expires_at claim_expires FROM functions f LEFT JOIN claims c'
+                     ' ON c.address = f.address AND c.released_at IS NULL WHERE f.address = ?',
+                     (address,)).fetchone()
+    if f is None:
+        return None
+    changes = conn.execute('SELECT ch.*, i.received_at, i.pr_number, i.commit_sha FROM changes ch'
+                           ' JOIN ingests i ON i.id = ch.ingest_id WHERE ch.address = ? ORDER BY ch.ingest_id DESC',
+                           (address,)).fetchall()
+    awards = conn.execute('SELECT a.login, a.kind, a.points, i.pr_number FROM awards a'
+                          ' JOIN ingests i ON i.id = a.ingest_id WHERE a.address = ? ORDER BY a.id',
+                          (address,)).fetchall()
+    return {'function': f, 'changes': changes, 'awards': awards,
+            'value': scoring.value(f['size'])}

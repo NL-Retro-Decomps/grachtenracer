@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{% endblock %}
+{% block main %}
+{% set matched = totals.matched %}
+{% set effective = totals.effective %}
+<section class="race" aria-labelledby="race-title">
+  {% if latest %}
+  <h1 id="race-title" class="visually-hidden">Progress</h1>
+  <p class="hero"><span class="hero-number">{{ pct(matched.bytes, game_bytes) }}</span>
+    <span class="hero-text">of the game code now compiles to exactly the original bytes.</span></p>
+  <p class="hero-sub">{{ matched.functions | int }} of {{ game_functions | int }} functions match, {{ matched.bytes | int }} of {{ game_bytes | int }} bytes.
+    {% if effective.functions %}{{ effective.functions | int }} more behave the same but differ in register use or order.{% endif %}</p>
+
+  {% set m_w = 100 * matched.bytes / game_bytes %}
+  {% set e_w = 100 * effective.bytes / game_bytes %}
+  <div class="lane" role="img" aria-label="Race to 100%: {{ pct(matched.bytes, game_bytes) }} matched, {{ pct(effective.bytes, game_bytes) }} effective, {{ pct(game_bytes - matched.bytes - effective.bytes, game_bytes) }} still to do.">
+    <div class="track">
+      {% if m_w > 0 %}<span class="part matched" style="--w: {{ m_w }}%"></span>{% endif %}
+      {% if e_w > 0 %}<span class="part effective" style="--w: {{ e_w }}%"></span>{% endif %}
+    </div>
+    <svg class="boat" style="--at: {{ m_w + e_w }}%" viewBox="0 0 48 24" aria-hidden="true" focusable="false">
+      <path class="hull" d="M2,13 L46,13 L40,21 L8,21 Z"/>
+      <path class="cabin" d="M16,13 L18,6 L32,6 L34,13 Z"/>
+      <path class="wake" d="M0,22 q4,-3 8,0"/>
+    </svg>
+    <svg class="flag" viewBox="0 0 20 28" aria-hidden="true" focusable="false">
+      <path class="pole" d="M2,1 V27"/>
+      <path class="cloth" d="M3,2 h16 v11 h-16 Z"/>
+      <path class="checks" d="M3,2 h4 v3.7 h-4 Z M11,2 h4 v3.7 h-4 Z M7,5.7 h4 v3.6 h-4 Z M15,5.7 h4 v3.6 h-4 Z M3,9.3 h4 v3.7 h-4 Z M11,9.3 h4 v3.7 h-4 Z"/>
+    </svg>
+  </div>
+  <ul class="legend" aria-hidden="true">
+    <li><span class="swatch matched"></span>Matched</li>
+    <li><span class="swatch effective"></span>Effective</li>
+    <li><span class="swatch todo"></span>Still to do</li>
+  </ul>
+  <p class="updated muted">Last build of main: {{ latest.received_at | datetime }}, {{ m.pr_link(latest.pr_number, latest.commit_sha) }}.</p>
+  {% else %}
+  <h1 id="race-title">The race has not started yet</h1>
+  <p class="hero-sub">Progress shows up here after the first build of main reports to this site. Until then there are no numbers to show.</p>
+  {% endif %}
+</section>
+
+<div class="columns">
+  <section class="panel chart-panel" aria-labelledby="chart-title">
+    <h2 id="chart-title">Matched share of the game code after each build of main</h2>
+    {% if chart %}
+    <div class="chart-scroll">
+    <figure class="chart" data-points='{{ chart.data_json }}'>
+      <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" tabindex="0"
+           aria-label="Line chart, matched share of game code from {{ chart.rows[-1].value }} to {{ chart.end.label }}. Use the left and right arrow keys to step through builds; the table below has every value.">
+        {% for g in chart.grid %}
+        <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+        <text class="tick" x="{{ chart.left - 8 }}" y="{{ g.y }}" text-anchor="end" dominant-baseline="middle">{{ g.label }}</text>
+        {% endfor %}
+        {% for l in chart.xlabels %}
+        <text class="tick" x="{{ l.x }}" y="{{ chart.height - 8 }}" text-anchor="{{ l.anchor }}">{{ l.label }}</text>
+        {% endfor %}
+        <polygon class="area" points="{{ chart.area }}"/>
+        <polyline class="line" points="{{ chart.line }}"/>
+        <circle class="end" cx="{{ chart.end.x }}" cy="{{ chart.end.y }}" r="4"/>
+        <text class="end-label" x="{{ chart.end.x + 10 }}" y="{{ chart.end.y }}" dominant-baseline="middle">{{ chart.end.label }}</text>
+        <line class="crosshair" x1="0" x2="0" y1="{{ chart.top }}" y2="{{ chart.bottom }}" visibility="hidden"/>
+        <circle class="focus" r="5" visibility="hidden"/>
+      </svg>
+      <div class="tooltip" role="status" hidden></div>
+    </figure>
+    </div>
+    <details class="table-view">
+      <summary>Show the numbers as a table</summary>
+      <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Build</th><th scope="col">Matched</th><th scope="col" class="num">Functions</th><th scope="col">Change</th></tr></thead>
+        <tbody>
+        {% for r in chart.rows %}
+          <tr><td>{{ r.date }}</td><td>{{ r.value }}</td><td class="num">{{ r.functions | int }}</td><td>{% if r.pr %}<a href="{{ settings.repo_url }}/pull/{{ r.pr }}">PR #{{ r.pr }}</a>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </details>
+    {% elif latest %}
+    <p class="empty">The line appears after the second build of main. One build is a single point, which isn't a trend yet.</p>
+    {% else %}
+    <p class="empty">No builds reported yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel finishes" aria-labelledby="finish-title">
+    <h2 id="finish-title">Recently crossed the line</h2>
+    {% if finishes %}
+    <ol class="finish-list">
+      {% for f in finishes %}
+      <li>
+        <a class="fn" href="/functions/{{ f.address | hexaddr }}"><code>{{ f.address | hexaddr }}</code> {{ m.fname(f) }}</a>
+        <span class="meta">{{ m.status(f.new_status) }} {% if f.size %}{{ f.size | int }} bytes{% endif %} · {{ m.people(f.people) }} · {{ m.pr_link(f.pr_number, f.commit_sha) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty">No function has matched yet. The first one that does shows up here with the people who did it.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="split">
+  <section class="leaders" aria-labelledby="leaders-title">
+    <h2 id="leaders-title">Leading the race</h2>
+    {% if top %}
+    <ol class="leader-list">
+      {% for r in top %}
+      <li><span class="rank">{{ r.rank }}</span>{{ m.person(r.login, r.avatar_url, 32) }}<span class="points">{{ r.points | points }} <span class="muted">points</span></span></li>
+      {% endfor %}
+    </ol>
+    <p><a href="/scoreboard">Full scoreboard and how points work</a></p>
+    {% else %}
+    <p class="empty">Nobody has points yet. A merged pull request that makes a function match earns its size in points.</p>
+    {% endif %}
+  </section>
+
+  <section class="join" aria-labelledby="join-title">
+    <h2 id="join-title">Take part</h2>
+    <ol class="steps">
+      <li>Set up the build: you need your own copy of the game and Visual C++ 6.0 with Service Pack 4. The <a href="{{ settings.repo_url }}#readme">README</a> explains the setup.</li>
+      <li>Pick a function. Small ones are the easiest start: <a href="/functions?status=open&amp;claim=unclaimed&amp;sort=size">unclaimed functions, smallest first</a>.{% if settings.login_enabled %} Claim it so others know you are on it.{% endif %}</li>
+      <li>Write C++ until it compiles to the same bytes, and open a pull request. <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">CI checks it</a> against the original exe.</li>
+    </ol>
+  </section>
+</div>
+
+{% if latest %}
+<section class="breakdown" aria-labelledby="breakdown-title">
+  <h2 id="breakdown-title">Where every function stands</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Status</th><th scope="col" class="num">Functions</th><th scope="col" class="num">Bytes</th><th scope="col" class="num">Share of code</th></tr></thead>
+    <tbody>
+      {% for s in statuses %}
+      <tr><th scope="row"><a href="/functions?status={{ s }}">{{ m.status(s) }}</a></th>
+        <td class="num">{{ totals[s].functions | int }}</td><td class="num">{{ totals[s].bytes | int }}</td>
+        <td class="num">{{ pct(totals[s].bytes, game_bytes) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">Matched: identical machine code. Effective: same behaviour, but registers or instruction order differ. In progress: annotated but not there yet. Stub: a placeholder so the exe links. Library code (C runtime, MFC) is not counted.</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if chart %}<script src="/static/chart.js" defer></script>{% endif %}{% endblock %}

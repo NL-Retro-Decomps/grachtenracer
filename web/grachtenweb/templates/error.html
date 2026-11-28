@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }}{% endblock %}
+{% block main %}
+<section class="error-page">
+  <h1>{% if code == 404 %}Not found{% elif code == 403 %}Not allowed{% elif code == 503 %}Not available{% else %}Something went wrong{% endif %}</h1>
+  <p>{{ message }}</p>
+  <p><a href="/">Back to the progress page</a> or <a href="/functions">browse the functions</a>.</p>
+</section>
+{% endblock %}

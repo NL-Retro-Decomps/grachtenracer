@@ -1,0 +1,31 @@
+{% macro fname(row) -%}
+{% if row.name %}<span class="fname">{{ row.name }}</span>{% else %}<span class="fname hint"{% if label_title(row) %} title="{{ label_title(row) }}"{% endif %}>{{ label(row) }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro status(s) -%}
+<span class="status s-{{ s }}">{{ status_labels[s] }}</span>
+{%- endmacro %}
+
+{% macro person(login, url=None, size=24) -%}
+<a class="person" href="/contributors/{{ login }}"><img src="{{ avatar(login, url, size) }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">{{ login }}</a>
+{%- endmacro %}
+
+{% macro people(logins) -%}
+{% for l in logins %}{{ person(l) }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">nobody credited</span>{% endfor %}
+{%- endmacro %}
+
+{% macro pr_link(number, commit) -%}
+{% if number %}<a href="{{ settings.repo_url }}/pull/{{ number }}">PR #{{ number }}</a>{% elif commit %}<a href="{{ settings.repo_url }}/commit/{{ commit }}">commit {{ commit[:7] }}</a>{% endif %}
+{%- endmacro %}
+
+{% macro claim_cell(row, back) -%}
+{% if row.claim_login %}
+  <span class="claimed">{{ person(row.claim_login, size=20) }}<span class="muted">, {{ row.claim_expires | days_left }} d left</span></span>
+{% elif row.status != 'matched' and login %}
+  <form method="post" action="/functions/{{ row.address | hexaddr }}/claim">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="back" value="{{ back }}">
+    <button class="small" type="submit" aria-label="Claim {{ row.address | hexaddr }}">Claim</button>
+  </form>
+{% endif %}
+{%- endmacro %}

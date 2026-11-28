@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}Grachten Racer decomp</title>
+  <meta name="description" content="Progress and scoreboard of the community decompilation of Grachten Racer (Davilex, 2000).">
+  <link rel="stylesheet" href="/static/site.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <svg class="skyline" viewBox="0 0 {{ skyline.width }} {{ skyline.height }}" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
+      <path class="houses" d="{{ skyline.houses }}"/>
+      <path class="windows" d="{{ skyline.windows }}"/>
+    </svg>
+    <div class="quay">
+      <a class="brand" href="/">Grachten Racer <span>decomp</span></a>
+      <nav aria-label="Main">
+        <a href="/" {% if path == '/' %}aria-current="page"{% endif %}>Progress</a>
+        <a href="/functions" {% if path.startswith('/functions') %}aria-current="page"{% endif %}>Functions</a>
+        <a href="/scoreboard" {% if path == '/scoreboard' %}aria-current="page"{% endif %}>Scoreboard</a>
+        {% if is_admin %}<a href="/admin" {% if path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+        <a href="{{ settings.repo_url }}">Source on GitHub</a>
+      </nav>
+      <div class="account">
+        {% if login %}
+          <a class="me" href="/functions?claim=mine">{{ login }}</a>
+          <form method="post" action="/logout">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="link" type="submit">Sign out</button>
+          </form>
+        {% elif settings.login_enabled %}
+          <a class="button small" href="/login?next={{ full_path | urlencode }}">Sign in with GitHub</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% if settings.environment == 'staging' %}
+  <p class="env-note">Staging copy of the site. Changes here are thrown away.</p>
+  {% endif %}
+
+  <main id="main">
+    {% for f in flashes %}
+    <p class="flash {{ f.kind }}" role="{{ 'alert' if f.kind == 'error' else 'status' }}">{{ f.text }}</p>
+    {% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer class="site">
+    <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy.</p>
+    <p><a href="{{ settings.repo_url }}">Source code</a> · <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">How the CI check works</a> · <a href="/api/summary">Progress as JSON</a></p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
