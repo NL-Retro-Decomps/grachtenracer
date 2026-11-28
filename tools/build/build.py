@@ -10,8 +10,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 BUILD = ROOT / 'build'
 MSVC = ROOT / 'tools' / 'build' / 'msvc.sh'
+TOOLCHAIN = Path(os.environ.get('MSVC6_ROOT', ROOT / 'toolchain' / 'vs6sp4'))
+
+# The VC6 CD keeps these STL headers under 8.3 names that its setup program renames
+# on install. A toolchain copied from the CD has only the short names.
+STL_LONG_NAMES = {'ALGRITHM': 'algorithm', 'FCTIONAL': 'functional', 'STDXCEPT': 'stdexcept',
+                  'STREAMBF': 'streambuf', 'STRSTREM': 'strstream', 'XCEPTION': 'exception'}
 
 CFLAGS = ['/O2', '/GX', '/GR', '/MT', '/W3', '/Zi', '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/D_MBCS']
+# The engine (ME* classes, src/engine/) was a separate project built without _MBCS:
+# its CString comparisons inline strcmp instead of calling _mbscmp.
+ENGINE_CFLAGS = [f for f in CFLAGS if f != '/D_MBCS']
 LIBS = ['nafxcw.lib', 'libcmt.lib', 'kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib']
 
 
@@ -25,13 +34,23 @@ def compile_one(cpp):
     obj.parent.mkdir(parents=True, exist_ok=True)
     if obj.exists() and obj.stat().st_mtime > max(cpp.stat().st_mtime, newest_header):
         return obj, None
-    cmd = [str(MSVC), 'CL', '/c', *CFLAGS, '/I' + winpath(SRC),
+    flags = ENGINE_CFLAGS if rel.parts[0] == 'engine' else CFLAGS
+    cmd = [str(MSVC), 'CL', '/c', *flags, '/I' + winpath(SRC), '/I' + winpath(BUILD / 'include'),
            '/Fd' + winpath(BUILD / 'obj' / 'vc60.pdb'), '/Fo' + winpath(obj), winpath(cpp)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     out = '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if l.strip() and l.strip() != cpp.name)
     if r.returncode:
         return None, f'{rel}:\n{out}'
     return obj, (f'{rel}:\n{out}' if out else None)
+
+
+def stl_long_names():
+    inc = BUILD / 'include'
+    inc.mkdir(exist_ok=True)
+    for short, long in STL_LONG_NAMES.items():
+        src = TOOLCHAIN / 'VC98' / 'INCLUDE' / short
+        if src.exists() and not (TOOLCHAIN / 'VC98' / 'INCLUDE' / long).exists():
+            shutil.copyfile(src, inc / long)
 
 
 def main():
@@ -41,11 +60,12 @@ def main():
     # Objects embed the absolute path of vc60.pdb, so a cache made in another
     # location (host vs container) or with other flags is unusable: start clean.
     stamp = BUILD / 'obj' / '.stamp'
-    want = '\n'.join([str(ROOT), os.environ.get('MSVC6_ROOT', ''), ' '.join(CFLAGS)])
+    want = '\n'.join([str(ROOT), os.environ.get('MSVC6_ROOT', ''), ' '.join(CFLAGS), ' '.join(ENGINE_CFLAGS)])
     if not stamp.exists() or stamp.read_text() != want:
         shutil.rmtree(BUILD / 'obj', ignore_errors=True)
         (BUILD / 'obj').mkdir(parents=True)
         stamp.write_text(want)
+    stl_long_names()
     sources = sorted(SRC.rglob('*.cpp'))
     newest_header = max((h.stat().st_mtime for h in SRC.rglob('*.h')), default=0)
     # All objects share build/obj/vc60.pdb and VC6 locks it, so compile one file at a time.
