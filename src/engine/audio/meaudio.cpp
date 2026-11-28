@@ -1,0 +1,236 @@
+#include "meaudio.h"
+
+#include "engine/meutil.h"
+#include "game/game.h"
+
+DECOMP_SIZE_ASSERT(MEAudioSetting, 0x0c)
+DECOMP_SIZE_ASSERT(MEAudioManager, 0x38)
+DECOMP_SIZE_ASSERT(MEAudioSource, 0x10)
+DECOMP_SIZE_ASSERT(MEStereoAudioSource, 0x10)
+DECOMP_SIZE_ASSERT(ME3DAudioSource, 0x10)
+DECOMP_SIZE_ASSERT(MEListener, 0x04)
+
+// GLOBAL: GRACHTEN 0x00522ae8
+MEAudioManager* g_audioManager;
+
+extern char g_unk0x520028[];
+
+// STUB: GRACHTEN 0x00473880
+MEAudioManager::MEAudioManager(const char* p_configFile)
+    : m_ready(true), m_listener(NULL), m_muted(false)
+{
+    // TODO: reads the per-sound settings from p_configFile
+}
+
+// FUNCTION: GRACHTEN 0x00473b40
+MEAudioManager::~MEAudioManager()
+{
+    if (this == g_audioManager) {
+        g_audioManager = NULL;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00473be0
+void MEAudioManager::DeleteSources()
+{
+    unsigned int i;
+    for (i = 0; i < m_sources.size(); i++) {
+        if (m_sources[i] != NULL && m_sources[i]->m_released) {
+            delete m_sources[i];
+            i--;
+        }
+    }
+
+    if (m_sources.size() > 0) {
+        MEDebugPrint("MEAudio::Warning MEAudiomanager has %d sources left on exit. Will be removed now\n", m_sources.size());
+        while (m_sources.size() > 0) {
+            MEDebugPrint("\tSource: %s\n", (const char*) m_sources[0]->GetName());
+            delete m_sources[0];
+        }
+    }
+
+    while (!m_sources.empty()) {
+        delete m_sources.back();
+        m_sources.back() = NULL;
+        m_sources.pop_back();
+    }
+
+    if (m_listener != NULL) {
+        MEDebugPrint("MEAudio::Warning: MEAudiomanager has listener on exit. Will be removed now\n");
+    }
+    delete m_listener;
+    m_listener = NULL;
+}
+
+// FUNCTION: GRACHTEN 0x00473d40
+void MEAudioManager::Update()
+{
+    m_updateTimer += g_game->m_frameTime;
+    if (m_updateTimer > 66) {
+        m_updateTimer = 0;
+        VTable0x1c();
+
+        unsigned int i;
+        for (i = 0; i < m_sources.size(); i++) {
+            if (m_sources[i] != NULL) {
+                m_sources[i]->Update();
+            }
+        }
+
+        VTable0x20();
+
+        for (i = 0; i < m_sources.size(); i++) {
+            if (m_sources[i] != NULL && m_sources[i]->m_released && !m_sources[i]->IsPlaying()) {
+                delete m_sources[i];
+                i--;
+            }
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00473de0
+void MEAudioManager::SetMute(bool p_mute)
+{
+    if (m_muted != p_mute) {
+        m_muted = p_mute;
+        if (p_mute) {
+            m_volumeBeforeMute = GetVolume();
+            SetVolume(0.0f);
+        }
+        else {
+            SetVolume(m_volumeBeforeMute);
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00473e20
+ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_object)
+{
+    ME3DAudioSource* source = NULL;
+
+    for (std::vector<MEAudioSource*>::iterator it = m_sources.begin(); it != m_sources.end(); it++) {
+        ME3DAudioSource* match;
+        if ((*it)->GetName() == MENormalizeName(p_name) && (match = dynamic_cast<ME3DAudioSource*>(*it)) != NULL) {
+            source = Clone3DSource(match, p_object);
+            break;
+        }
+    }
+
+    if (source == NULL) {
+        source = Create3DSource(p_name, p_object);
+    }
+
+    if (source != NULL) {
+        for (std::vector<MEAudioSetting>::iterator s = m_settings.begin(); s != m_settings.end(); s++) {
+            if (s->m_name == source->GetName()) {
+                source->VTable0x4c(s->GetUnk0x04());
+                source->VTable0x44(s->GetUnk0x08());
+                break;
+            }
+        }
+    }
+
+    return source;
+}
+
+// FUNCTION: GRACHTEN 0x00473fe0
+MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk0x0c)
+{
+    MEStereoAudioSource* source = NULL;
+
+    for (std::vector<MEAudioSource*>::iterator it = m_sources.begin(); it != m_sources.end(); it++) {
+        MEStereoAudioSource* match;
+        if ((*it)->GetName() == MENormalizeName(p_name) && (match = dynamic_cast<MEStereoAudioSource*>(*it)) != NULL) {
+            source = CloneStereoSource(match, p_object);
+            break;
+        }
+    }
+
+    if (source == NULL) {
+        source = CreateStereoSource(p_name, p_object, p_unk0x0c);
+    }
+
+    return source;
+}
+
+// FUNCTION: GRACHTEN 0x00474120
+MEAudioSource::MEAudioSource(const char* p_name, MEObject* p_object)
+    : m_object(p_object), m_name(p_name), m_released(false)
+{
+    m_name.MakeLower();
+    m_name.Replace('/', '\\');
+    if (g_audioManager != NULL) {
+        g_audioManager->m_sources.push_back(this);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00474350
+void MEAudioSource::VTable0x2c()
+{
+    VTable0x28(0);
+}
+
+// SYNTHETIC: GRACHTEN 0x00474360
+// MEAudioSource::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x00474380
+MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
+    : m_object(p_object), m_name(p_source->GetName()), m_released(false)
+{
+    if (g_audioManager != NULL) {
+        g_audioManager->m_sources.push_back(this);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004745a0
+MEAudioSource::~MEAudioSource()
+{
+    if (g_audioManager != NULL) {
+        for (std::vector<MEAudioSource*>::iterator it = g_audioManager->m_sources.begin();
+             it != g_audioManager->m_sources.end(); it++) {
+            if (*it == this) {
+                g_audioManager->m_sources.erase(it);
+                break;
+            }
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00474610
+bool MEAudioSource::SetName(const char* p_name)
+{
+    if (p_name != NULL) {
+        m_name = MENormalizeName(p_name);
+    }
+    else {
+        m_name = g_unk0x520028;
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x004746b0
+void MEAudioSource::Release(bool p_keepObject)
+{
+    if (!p_keepObject) {
+        Update();
+        m_object = NULL;
+    }
+    m_released = true;
+}
+
+// FUNCTION: GRACHTEN 0x004746d0
+void ME3DAudioSource::Update()
+{
+    if (m_object != NULL) {
+        MEVector3 position = m_object->GetPosition();
+        SetPosition(position.m_x, position.m_y, position.m_z);
+        MEVector3 velocity = m_object->GetVelocity();
+        SetVelocity(velocity.m_x, velocity.m_y, velocity.m_z);
+    }
+    else {
+        MEVector3 position;
+        GetPosition(position);
+        SetPosition(position.m_x, position.m_y, position.m_z);
+        SetVelocity(0.0f, 0.0f, 0.0f);
+    }
+}

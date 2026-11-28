@@ -7,6 +7,9 @@
 // _rand
 
 // LIBRARY: GRACHTEN 0x004d711d
+// ??0CString@@QAE@PBD@Z
+
+// LIBRARY: GRACHTEN 0x004d6e24
 // ??0CString@@QAE@ABV0@@Z
 
 // LIBRARY: GRACHTEN 0x004d75d5
@@ -17,3 +20,21 @@
 
 // LIBRARY: GRACHTEN 0x004d75ac
 // ??2@YAPAXI@Z
+
+// LIBRARY: GRACHTEN 0x004d70af
+// ??1CString@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d719c
+// ??4CString@@QAEABV0@ABV0@@Z
+
+// LIBRARY: GRACHTEN 0x004d71ec
+// ??4CString@@QAEABV0@PBD@Z
+
+// LIBRARY: GRACHTEN 0x004d754b
+// ?MakeLower@CString@@QAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d5b0e
+// ?Replace@CString@@QAEHDD@Z
+
+// LIBRARY: GRACHTEN 0x004b706b
+// ___RTDynamicCast
