@@ -7,6 +7,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pe import PE
 
 
+def bases(pe, tds, pchd):
+    """Base class names from a ClassHierarchyDescriptor, excluding the class itself."""
+    n, arr = pe.u32(pchd + 8), pe.u32(pchd + 12)
+    out = []
+    for i in range(1, n or 0):
+        bcd = pe.u32(arr + 4 * i)
+        td = pe.u32(bcd) if bcd else None
+        if td in tds:
+            out.append(tds[td])
+    return out
+
+
+def demangle(name):
+    """'.?AVCFoo@@' -> 'CFoo' (simple class names only)."""
+    if name.startswith('.?AV') or name.startswith('.?AU'):
+        return name[4:].rstrip('@').replace('@', '::') if '?$' not in name else name
+    return name
+
+
 def main():
     pe = PE(sys.argv[1])
     data = pe.section('.data'); rdata = pe.section('.rdata')
@@ -44,7 +63,8 @@ def main():
                 if pe.u32(vt + 4 * len(entries)) in cols:
                     break
             off, ptd, pchd = cols[p]
-            vtables.append({'class': tds[ptd], 'offset': off, 'vtable': vt, 'entries': entries})
+            vtables.append({'class': tds[ptd], 'offset': off, 'vtable': vt, 'entries': entries,
+                            'bases': bases(pe, tds, pchd)})
     out = {'type_descriptors': len(tds), 'cols': len(cols), 'vtables': vtables}
     if '--json' in sys.argv:
         json.dump(out, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)

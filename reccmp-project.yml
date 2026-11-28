@@ -4,7 +4,8 @@ targets:
     source_root: src
     hash:
       sha256: 1c1f99c757a7f9d9bee2e6a3fe78d008c1b252da33244f39c64d1e99799fd85e
-    data_sources: []
+    data_sources:
+      - data/functions.csv
     encoding:
     ghidra:
       ignore_types: []

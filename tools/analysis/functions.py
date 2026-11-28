@@ -1,0 +1,192 @@
+"""Discover every function in the .text section of a PE32 image (MSVC 6 code).
+
+Seeds: the entry point, vtable entries, direct call targets, and pointers from data into .text.
+From each seed the code is followed (jumps, jump tables) to find the function's extent.
+
+Usage: python3 -I functions.py IMAGE [--csv out.csv]
+"""
+import struct, sys, os
+from collections import deque
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pe import PE
+import capstone
+from capstone import x86
+
+PAD = (0x90, 0xcc)
+
+
+class Analyzer:
+    def __init__(self, path):
+        self.pe = PE(path)
+        _, self.tva, self.tsize, rp, rs = self.pe.section('.text')
+        self.code = self.pe.raw[rp:rp + rs]
+        self.tend = self.tva + len(self.code)
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.md.detail = True
+        self.md.skipdata = False
+        self.cache = {}
+        self.fill_gaps = '--no-fill-gaps' not in sys.argv
+
+    def in_text(self, a):
+        return self.tva <= a < self.tend
+
+    def insn(self, a):
+        if a not in self.cache:
+            off = a - self.tva
+            got = next(self.md.disasm(self.code[off:off + 16], a), None)
+            self.cache[a] = got
+        return self.cache[a]
+
+    def jump_table(self, ins):
+        """Read `jmp dword ptr [reg*4 + table]` targets."""
+        op = ins.operands[0]
+        if op.type != x86.X86_OP_MEM or op.mem.scale != 4 or op.mem.base != 0:
+            return []
+        table, out = op.mem.disp, []
+        while len(out) < 512:
+            t = self.pe.u32(table + 4 * len(out))
+            if t is None or not self.in_text(t):
+                break
+            out.append(t)
+        return out
+
+    def trace(self, start, starts):
+        """Follow code from start. Returns (covered addresses, call targets, end)."""
+        seen, calls, todo = set(), set(), deque([start])
+        blocks = set()
+        while todo:
+            a = todo.popleft()
+            while self.in_text(a) and a not in seen:
+                if a != start and a in starts and a not in blocks:
+                    break  # ran into another function
+                ins = self.insn(a)
+                if ins is None:
+                    break
+                seen.add(a)
+                nxt = a + ins.size
+                m = ins.mnemonic
+                if m in ('push', 'mov'):
+                    for op in ins.operands:
+                        if op.type == x86.X86_OP_IMM and self.in_text(op.imm) and self.boundary(op.imm):
+                            calls.add(op.imm)  # function address taken (callback)
+                if m == 'call':
+                    op = ins.operands[0]
+                    if op.type == x86.X86_OP_IMM and self.in_text(op.imm):
+                        calls.add(op.imm)
+                elif m == 'jmp':
+                    op = ins.operands[0]
+                    if op.type == x86.X86_OP_IMM:
+                        t = op.imm
+                        if self.in_text(t) and t >= start and t not in starts:
+                            blocks.add(t); todo.append(t)
+                        elif self.in_text(t):
+                            calls.add(t)  # tail call
+                    elif op.type == x86.X86_OP_MEM:
+                        for t in self.jump_table(ins):
+                            blocks.add(t); todo.append(t)
+                    break
+                elif m.startswith('j') or m.startswith('loop'):
+                    op = ins.operands[0]
+                    if op.type == x86.X86_OP_IMM and self.in_text(op.imm):
+                        blocks.add(op.imm); todo.append(op.imm)
+                elif m in ('ret', 'retf', 'int3', 'hlt'):
+                    break
+                a = nxt
+        end = max((x + self.insn(x).size for x in seen), default=start)
+        return seen, calls, end
+
+    def seeds(self, vtable_entries):
+        pe = self.pe
+        s = set()
+        hdr = struct.unpack_from('<I', pe.raw, 0x3c)[0]
+        s.add(pe.base + struct.unpack_from('<I', pe.raw, hdr + 24 + 16)[0])
+        s.update(vtable_entries)
+        # pointers from .rdata / .data into .text that sit right after padding or a return
+        for sec in ('.rdata', '.data'):
+            _, va, size, rp, rs = pe.section(sec)
+            for o in range(rp, rp + rs - 3, 4):
+                t = struct.unpack_from('<I', pe.raw, o)[0]
+                if self.in_text(t) and self.boundary(t):
+                    s.add(t)
+        return s
+
+    def boundary(self, a):
+        """True if a looks like a function start (after padding/ret, or 16-byte aligned after padding)."""
+        if a == self.tva:
+            return True
+        prev = self.code[a - self.tva - 1]
+        if prev in PAD or prev == 0xc3:
+            return True
+        if a - self.tva >= 3 and self.code[a - self.tva - 3] == 0xc2:
+            return True
+        return False
+
+    def run(self, vtable_entries):
+        starts = self.seeds(vtable_entries)
+        funcs = {}
+        todo = deque(sorted(starts))
+        while todo:
+            a = todo.popleft()
+            if a in funcs:
+                continue
+            seen, calls, end = self.trace(a, starts)
+            funcs[a] = end
+            for c in calls:
+                if c not in starts:
+                    starts.add(c); todo.append(c)
+        # Retrace now that all starts are known, so functions stop at their neighbours.
+        for a in sorted(funcs):
+            _, _, funcs[a] = self.trace(a, starts)
+        self.clamp(funcs)
+        if not self.fill_gaps:
+            return funcs
+        # Fill gaps: code after padding that nothing references (e.g. unreferenced virtuals).
+        changed = True
+        while changed:
+            changed = False
+            order = sorted(funcs)
+            for i, a in enumerate(order):
+                e = funcs[a]
+                nxt = order[i + 1] if i + 1 < len(order) else self.tend
+                g = e
+                while g < nxt and self.code[g - self.tva] in PAD:
+                    g += 1
+                if g < nxt and g not in funcs and g % 16 == 0 and g > e and self.insn(g) is not None:
+                    starts.add(g)
+                    _, calls, end = self.trace(g, starts)
+                    funcs[g] = end
+                    changed = True
+        self.clamp(funcs)
+        return funcs
+
+    @staticmethod
+    def clamp(funcs):
+        order = sorted(funcs)
+        for i, a in enumerate(order[:-1]):
+            funcs[a] = min(funcs[a], order[i + 1])
+
+
+def main():
+    import json
+    img = sys.argv[1]
+    a = Analyzer(img)
+    vt = []
+    rtti = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rtti.py')
+    import subprocess, tempfile
+    with tempfile.NamedTemporaryFile(suffix='.json') as f:
+        subprocess.run([sys.executable, '-I', rtti, img, '--json', f.name], check=True, capture_output=True)
+        for v in json.load(open(f.name))['vtables']:
+            vt.extend(v['entries'])
+    funcs = a.run(vt)
+    covered = sum(e - s for s, e in funcs.items())
+    print(f'{len(funcs)} functions, {covered} of {len(a.code)} .text bytes covered ({100 * covered / len(a.code):.1f}%)')
+    if '--csv' in sys.argv:
+        out = sys.argv[sys.argv.index('--csv') + 1]
+        with open(out, 'w') as f:
+            f.write('address|size\n')
+            for s in sorted(funcs):
+                f.write(f'{s:08x}|{funcs[s] - s}\n')
+
+
+if __name__ == '__main__':
+    main()
