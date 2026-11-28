@@ -10,9 +10,17 @@ TOOLCHAIN="$(realpath "${TOOLCHAIN:-$ROOT/toolchain/vs6sp4}")"
 ORIG="$(realpath "${ORIG:-$ROOT/orig}")"
 IMAGE="${IMAGE:-grachten-racer-re-build}"
 docker build -q -t "$IMAGE" -f "$ROOT/docker/Dockerfile" "$ROOT" >/dev/null
+# Rootless Docker (the CI runner) maps the container's root to the calling user,
+# so root in the container can write the checkout. Rootful Docker runs as the
+# caller's uid instead.
+if docker info --format '{{join .SecurityOptions " "}}' 2>/dev/null | grep -q rootless; then
+    USER_ARGS=(-u 0:0)
+else
+    USER_ARGS=(-u "$(id -u):$(id -g)")
+fi
 exec docker run --rm \
     --network "${DOCKER_NETWORK:-bridge}" \
-    -u "$(id -u):$(id -g)" -e HOME=/tmp \
+    "${USER_ARGS[@]}" -e HOME=/tmp \
     -v "$ROOT:/work" \
     -v "$TOOLCHAIN:/toolchain/vs6sp4:ro" \
     -v "$ORIG:/work/orig:ro" \
