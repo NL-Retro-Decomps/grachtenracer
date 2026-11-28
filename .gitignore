@@ -1,0 +1,25 @@
+# Original game files are copyrighted. Never commit them.
+/orig/
+*.iso
+*.exe
+*.dll
+*.mpg
+/Media/
+
+# Build output
+/build/
+*.obj
+*.pdb
+*.ilk
+*.map
+!tests/**/*.map
+
+# Local tooling
+/.venv/
+__pycache__/
+*.gpr
+*.rep/
+.claude/settings.local.json
+
+# Microsoft compiler (copyrighted, never commit)
+/toolchain/

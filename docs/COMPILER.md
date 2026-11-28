@@ -1,0 +1,54 @@
+# Compiler and flags
+
+## Toolchain
+
+**Microsoft Visual C++ 6.0 Professional with Service Pack 4.**
+
+| File | Version | Source |
+|---|---|---|
+| `cl.exe` | 12.00.8804 | SP4 |
+| `c1.dll`, `c1xx.dll` | 12.00.8867 | SP4 |
+| `c2.dll` | 12.00.8799 | SP4 `os/system/msvcep.dll` (the Pro/Enterprise back end) |
+| `link.exe` | 6.00.8447 (Rich ID 8034) | SP4 |
+
+How we know: the Rich header of a PE file records the C/C++ build number of each object, and that number comes from **`c2.dll`**. Objects we compile with this toolchain get exactly the builds found in `GrachtenRacer.exe`: C++ 8799, C runtime 8797, linker 8034, MASM 7299.
+
+Versions ruled out:
+- VS6 RTM (c2 8168)
+- VS6 SP5 (Pro c2 8966). SP5 was also released after the game was built on 2000-10-13.
+- the Standard edition, which has no optimizer
+- VC++ 5.0
+
+## Flags
+
+```
+cl /c /O2 /GX /GR /MT
+```
+
+| Flag | Evidence |
+|---|---|
+| `/O2` | `CModule::UpdateMusic` (0x42f820, 184 bytes) matches with `/O2`. `/O1` gives 27% and `/G6` gives 37%. |
+| CPU: default (`/GB` = `/G5`) | `/G5` and the default match. `/G6` does not. |
+| `/Ob1` (implied by `/O2`) | Small getters defined in the same file are called, not inlined. `/Ob2` would inline them. This is evidence, not proof. |
+| `/GX` | 484 functions use the MSVC C++ EH prolog (`push -1; push handler; mov eax, fs:[0]`) |
+| `/GR` | RTTI type descriptors for all game classes |
+| `/MT` | CRT and MFC are statically linked (no `MSVCRT.dll`/`MFC42.dll` imports), and TLS is used. The static MFC libraries require `/MT`. |
+
+Still open:
+- `/O2` and `/Ox` produce the same code per function. `/O2` adds `/Gy` and `/GF`, which only show up at link time (function order, string pooling). The VC6 Release default is `/O2`, so we assume that.
+- Whether the engine (`ME*`) and the game (`C*`) were built with the same flags. Test one engine function once the engine headers exist.
+
+## Reproduce
+
+```sh
+tests/flags/run.sh               # default: /O2 /GX /GR /MT
+tests/flags/run.sh "/O2 /G6"     # try another flag set
+```
+
+The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f585716186d070ff32`) and `toolchain/vs6sp4/`.
+
+## Matching notes found so far
+
+- A float constant that is written as a literal (`x = 4.0f`) compiles to `mov [mem], imm32`. The original's `fld [const]; fstp [mem]` comes from a **named constant** (`static const float kX = 4.0f;`).
+- When a derived class does not declare a destructor, its deleting destructor calls an implicit `~Derived` that only stores the base vptr (e.g. 0x464b80).
+- `0x4d75d5` is `operator delete`, `0x4b747f` is `_purecall`, `0x4b85f2` is `rand`, and `0x4d711d` is `CString::CString(const CString&)`.
