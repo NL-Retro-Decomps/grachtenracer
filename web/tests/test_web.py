@@ -98,6 +98,14 @@ def test_pages_with_data(client):
     assert client.get('/contributors/nobody').status_code == 404
 
 
+def test_head_requests_are_answered_like_get(client):
+    for path in ('/', '/healthz', '/functions', '/static/site.css'):
+        r = client.head(path)
+        assert r.status_code == 200, path
+        assert r.content == b''
+    assert client.head('/functions/0x00999999').status_code == 404
+
+
 def test_security_headers(client):
     r = client.get('/')
     assert "default-src 'self'" in r.headers['content-security-policy']

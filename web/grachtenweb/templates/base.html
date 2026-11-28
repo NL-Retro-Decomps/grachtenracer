@@ -11,9 +11,15 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site">
-    <svg class="skyline" viewBox="0 0 {{ skyline.width }} {{ skyline.height }}" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
-      <path class="houses" d="{{ skyline.houses }}"/>
-      <path class="windows" d="{{ skyline.windows }}"/>
+    <svg class="scene" viewBox="0 0 {{ scene.width }} {{ scene.height }}" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
+      <path class="back" d="{{ scene.back }}"/>
+      {% for k, d in scene.facades.items() %}<path class="facade f{{ k }}" d="{{ d }}"/>{% endfor %}
+      <path class="windows" d="{{ scene.windows }}"/>
+      <path class="bridge" d="{{ scene.bridge.body }}"/>
+      <path class="under" d="{{ scene.bridge.under }}"/>
+      <path class="rings" d="{{ scene.bridge.rings }}"/>
+      <path class="railing" d="{{ scene.bridge.railing }}"/>
+      <path class="lantern" d="{{ scene.bridge.lantern }}"/>
     </svg>
     <div class="quay">
       <a class="brand" href="/">Grachten Racer <span>decomp</span></a>

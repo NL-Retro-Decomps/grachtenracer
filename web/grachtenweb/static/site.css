@@ -1,55 +1,85 @@
-/* Grachten Racer decomp. Direction and tokens: web/DESIGN.md */
+/* Grachten Racer decomp. Direction and tokens: web/DESIGN.md
+   Colors measured from the game's intro and winner movies: olive-teal canal
+   water, a hazy sage sky, brick and stone facades, the red-and-white speedboat
+   and the gold of the finish sunset. */
 
 :root {
   color-scheme: light dark;
-  --page: #f5efe3;
-  --card: #fbf8f1;
-  --tint: #e9e1d0;
-  --line: #ddd3bf;
-  --ink: #1c2626;
-  --muted: #4b5755;
-  --link: #8b3a26;
-  --water: #145452;
-  --water-deep: #0f3f3d;
-  --house: #6f2f1e;
-  --window: #f1d9a6;
-  --on-water: #f5efe3;
-  --matched: #c9600c;
-  --effective: #00918c;
-  --track: #e2d9c5;
-  --button: #a84f08;
+  --page: #e6e9dc;
+  --card: #f4f5ec;
+  --tint: #dde2d0;
+  --line: #c5cbb4;
+  --ink: #1f2318;
+  --muted: #4a5240;
+  --link: #8f2c20;
+  --sky-top: #a9b9a4;
+  --sky-low: #d9dfcc;
+  --back: #a3ae99;
+  --f1: #7b4c38;
+  --f2: #8a8676;
+  --f3: #4d3d30;
+  --f4: #a89c7c;
+  --window: #ece8d6;
+  --window-opacity: .75;
+  --brick: #8a5a44;
+  --course: #6f4634;
+  --iron: #2c2b1d;
+  --water: #4d6156;
+  --water-deep: #36453c;
+  --on-water: #f1f2e8;
+  --matched: #c27c12;
+  --effective: #008a7c;
+  --track: #c9d1bf;
+  --boat-red: #b8352a;
+  --boat-white: #fbfbf6;
+  --button: #a3322a;
   --on-button: #ffffff;
-  --focus: #145452;
-  --ok-bg: #dcebe6;
-  --error-bg: #f5ddd4;
+  --focus: #36453c;
+  --ok-bg: #d3e2d3;
+  --error-bg: #f1d8cf;
 
   --text: Verdana, "DejaVu Sans", "Bitstream Vera Sans", Geneva, sans-serif;
   --heading: "Trebuchet MS", "Lucida Grande", "DejaVu Sans", sans-serif;
+  /* The game's logo type: heavy, italic, uppercase. */
+  --display: "Arial Black", "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
   --radius: 4px;
 }
 
+/* Dark: the same canal at dusk, with lit windows. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #101c1c;
-    --card: #172726;
-    --tint: #1f3331;
-    --line: #2b3e3c;
-    --ink: #ebe6da;
-    --muted: #a7b1ae;
-    --link: #f0a184;
-    --water: #0b3533;
-    --water-deep: #082826;
-    --house: #3a1d16;
-    --window: #c9a560;
-    --on-water: #ebe6da;
-    --matched: #e57a24;
-    --effective: #1fa89d;
-    --track: #253634;
-    --button: #e57a24;
-    --on-button: #101c1c;
-    --focus: #7fd1c8;
-    --ok-bg: #173a36;
+    --page: #14160f;
+    --card: #1d2017;
+    --tint: #262a1e;
+    --line: #353a2b;
+    --ink: #e7e8da;
+    --muted: #a6ab96;
+    --link: #f0a08c;
+    --sky-top: #141a18;
+    --sky-low: #2c3529;
+    --back: #2b332b;
+    --f1: #3d2a21;
+    --f2: #3a3a32;
+    --f3: #2a221b;
+    --f4: #4a4535;
+    --window: #e0b453;
+    --window-opacity: .8;
+    --brick: #4a3228;
+    --course: #33221b;
+    --iron: #0d0e09;
+    --water: #2a3a33;
+    --water-deep: #1b2621;
+    --on-water: #e7e8da;
+    --matched: #d28a24;
+    --effective: #14a090;
+    --track: #2e3428;
+    --boat-red: #d9473a;
+    --boat-white: #f1f1e8;
+    --button: #e8735c;
+    --on-button: #14160f;
+    --focus: #8fd1c4;
+    --ok-bg: #1f3329;
     --error-bg: #3e231c;
   }
 }
@@ -66,7 +96,7 @@ body {
 }
 
 h1, h2, h3 { font-family: var(--heading); line-height: 1.25; color: var(--ink); }
-h1 { font-size: 1.9rem; margin: 0 0 .6rem; }
+h1 { font: italic 900 1.9rem/1.2 var(--display); margin: 0 0 .6rem; }
 h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 
 a { color: var(--link); text-underline-offset: 2px; }
@@ -89,26 +119,38 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 .skip:focus { top: .5rem; }
 
-/* --- Header: gables on the quay ---------------------------------------- */
 
-header.site { background: var(--page); }
+/* --- Header: the canal scene and the water ---------------------------- */
 
-.skyline { display: block; width: 100%; height: 64px; }
-.skyline .houses { fill: var(--house); }
-.skyline .windows { fill: var(--window); opacity: .55; }
+header.site { background: linear-gradient(var(--sky-top), var(--sky-low) 104px); }
+
+.scene { display: block; width: 100%; height: 104px; }
+.scene .back { fill: var(--back); }
+.scene .f1 { fill: var(--f1); }
+.scene .f2 { fill: var(--f2); }
+.scene .f3 { fill: var(--f3); }
+.scene .f4 { fill: var(--f4); }
+.scene .windows { fill: var(--window); opacity: var(--window-opacity); }
+.scene .bridge { fill: var(--brick); }
+.scene .under { fill: var(--water-deep); }
+.scene .rings { fill: none; stroke: var(--course); stroke-width: 3; }
+.scene .railing { fill: none; stroke: var(--iron); stroke-width: 1.6; }
+.scene .lantern { fill: var(--window); }
 
 .quay {
   display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem;
-  background: var(--water); color: var(--on-water);
+  background: url(/static/ripples.svg) repeat-x 0 50% / 120px 24px, var(--water);
+  color: var(--on-water);
   border-top: 3px solid var(--water-deep);
   padding: .35rem max(1rem, calc((100% - 72rem) / 2));
 }
 
 .brand {
-  color: var(--on-water); text-decoration: none;
-  font: 700 1.15rem/1 var(--heading); padding: .7rem 0;
+  color: var(--on-water); text-decoration: none; padding: .6rem 0;
+  font: italic 900 1.3rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em;
+  text-shadow: 2px 2px 0 var(--water-deep);
 }
-.brand span { font-weight: 400; opacity: .85; }
+.brand span { font: italic 400 .95rem var(--heading); text-transform: none; text-shadow: none; opacity: .85; margin-left: .2rem; }
 
 .quay nav { display: flex; flex-wrap: wrap; gap: 0 .25rem; flex: 1; }
 .quay nav a, .account .me {
@@ -166,29 +208,32 @@ footer.site p { max-width: 50rem; }
 
 .race { margin-bottom: 3rem; }
 .hero { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
-.hero-number { font: 700 clamp(3rem, 9vw, 4.75rem)/1 var(--heading); color: var(--ink); }
+.hero-number { font: italic 900 clamp(3rem, 9vw, 4.75rem)/1 var(--display); color: var(--ink); letter-spacing: -.01em; }
 .hero-text { font: 1.25rem/1.4 var(--heading); max-width: 26rem; }
 .hero-sub { margin: .75rem 0 1.75rem; color: var(--muted); max-width: 46rem; }
 
-.lane { position: relative; padding: 2.1rem 1.75rem 0 0; }
+.lane { position: relative; padding: 2.9rem 1.75rem 0 0; }
 .track {
   display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden;
-  background: var(--track);
+  background: url(/static/ripples.svg) repeat-x 0 50% / 60px 12px, var(--track);
 }
 .track .part { width: var(--w); min-width: 0; }
 .track .matched { background: var(--matched); }
 .track .effective { background: var(--effective); }
 
+/* The speedboat: bow at the current position, riding on the track. */
 .boat {
-  position: absolute; top: .55rem; width: 42px; height: 21px;
-  left: max(0px, calc((100% - 1.75rem) * var(--at) / 100 - 30px));
-  min-width: 0;
+  position: absolute; top: .9rem; width: 98px; height: 35px;
+  left: max(0px, calc((100% - 1.75rem) * var(--at) / 100 - 95px));
 }
-.boat .hull { fill: var(--matched); }
-.boat .cabin { fill: var(--ink); }
-.boat .wake { fill: none; stroke: var(--effective); stroke-width: 2; stroke-linecap: round; }
+.boat .deck { fill: var(--boat-white); stroke: var(--ink); stroke-width: .8; }
+.boat .hull { fill: var(--boat-red); stroke: var(--ink); stroke-width: .8; }
+.boat .stripe { fill: var(--boat-red); }
+.boat .screen { fill: var(--water); stroke: var(--ink); stroke-width: .8; }
+.boat .engine { fill: var(--iron); }
+.boat .wake { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
 
-.flag { position: absolute; right: 0; top: 0; width: 20px; height: 28px; }
+.flag { position: absolute; right: 0; top: .6rem; width: 24px; height: 34px; }
 .flag .pole { stroke: var(--ink); stroke-width: 2; }
 .flag .cloth { fill: var(--card); stroke: var(--ink); stroke-width: 1; }
 .flag .checks { fill: var(--ink); }

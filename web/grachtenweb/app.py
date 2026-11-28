@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, chart, claims, clock, config, db, gables, ingest, queries, scoring
+from . import auth, chart, claims, clock, config, db, ingest, queries, scene, scoring
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -125,6 +125,24 @@ def avatar(login, url=None, size=40) -> str:
 
 # --- app -----------------------------------------------------------------------
 
+class HeadAsGet:
+    """Answer HEAD like GET without the body, so uptime checks that use HEAD work."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] != 'http' or scope['method'] != 'HEAD':
+            return await self.app(scope, receive, send)
+
+        async def send_headers_only(message):
+            if message['type'] == 'http.response.body':
+                message = {**message, 'body': b''}
+            await send(message)
+
+        await self.app({**scope, 'method': 'GET'}, receive, send_headers_only)
+
+
 def create_app(settings=None, http_transport=None) -> FastAPI:
     settings = settings or config.from_env()
     db.init(settings)
@@ -145,6 +163,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             response.headers['Strict-Transport-Security'] = 'max-age=31536000'
         return response
 
+    app.add_middleware(HeadAsGet)
     app.mount('/static', StaticFiles(directory=HERE / 'static'), name='static')
     templates = Jinja2Templates(directory=HERE / 'templates')
     env = templates.env
@@ -153,7 +172,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     env.globals.update(pct=fmt_pct, label=function_label, label_title=label_title, avatar=avatar, status_labels=STATUS_LABELS,
                        statuses=scoring.STATUSES, settings=settings, claim_days=claims.CLAIM_DAYS,
                        max_claims=claims.MAX_OPEN, tiny_size=scoring.TINY_SIZE, tiny_points=scoring.TINY_POINTS,
-                       skyline=gables.SKYLINE)
+                       scene=scene.SCENE)
 
     def get_conn():
         conn = db.connect(settings.db_path)

@@ -19,10 +19,13 @@
       {% if m_w > 0 %}<span class="part matched" style="--w: {{ m_w }}%"></span>{% endif %}
       {% if e_w > 0 %}<span class="part effective" style="--w: {{ e_w }}%"></span>{% endif %}
     </div>
-    <svg class="boat" style="--at: {{ m_w + e_w }}%" viewBox="0 0 48 24" aria-hidden="true" focusable="false">
-      <path class="hull" d="M2,13 L46,13 L40,21 L8,21 Z"/>
-      <path class="cabin" d="M16,13 L18,6 L32,6 L34,13 Z"/>
-      <path class="wake" d="M0,22 q4,-3 8,0"/>
+    <svg class="boat" style="--at: {{ m_w + e_w }}%" viewBox="-14 0 78 28" aria-hidden="true" focusable="false">
+      <path class="wake" d="M-2,22 q-5,-3 -11,-1 M-1,18 q-4,-2 -9,-1"/>
+      <path class="engine" d="M0,11 h6 v11 h-6 Z"/>
+      <path class="deck" d="M5,10 L44,10 Q56,11 63,17 L5,17 Z"/>
+      <path class="hull" d="M5,17 L63,17 L55,24 L10,24 Q5,23 5,20 Z"/>
+      <path class="stripe" d="M14,13 h10 l-1,3 h-10 Z"/>
+      <path class="screen" d="M30,10 L37,4 L44,4 L41,10 Z"/>
     </svg>
     <svg class="flag" viewBox="0 0 20 28" aria-hidden="true" focusable="false">
       <path class="pole" d="M2,1 V27"/>
