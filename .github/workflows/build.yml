@@ -3,7 +3,8 @@ name: Build and compare
 # Runs on a self-hosted runner because the VC6 toolchain and the original exe are
 # copyrighted and cannot be downloaded in CI. The runner host provides them:
 #   repository variables GRACHTEN_TOOLCHAIN (path to vs6sp4) and GRACHTEN_ORIG
-#   (directory containing GrachtenRacer.exe). See docs/CI.md.
+#   (directory containing GrachtenRacer.exe). The runner is set up by the
+#   project's infra repo; docs/CI.md describes the check for contributors.
 
 on:
   push:

@@ -1,56 +1,33 @@
-# CI setup
+# CI
 
-CI cannot download the VC6 compiler or the original exe: both are copyrighted. So the workflow (`.github/workflows/build.yml`) runs on a **self-hosted runner** on the project VPS, which keeps both on disk. The Docker image (`docker/Dockerfile`) contains only free software (Wine, Python, reccmp). The toolchain and the original exe are mounted read-only when the container runs.
+Every pull request is built and compared against the original exe. The check
+runs on the project's own server, because the VC6 compiler and `GrachtenRacer.exe`
+are copyrighted and can't be downloaded in a hosted CI.
 
-## What the workflow does
+## What runs on your pull request
 
-| Event | Steps |
-|---|---|
-| Pull request | Build + reccmp in the container (no network), compare with the latest successful `main` run, **fail on any regression**, and write a summary on the PR |
-| Push to `main` | Build + reccmp, store `report.json` / `progress.json` as an artifact (the baseline for PRs), and POST `progress.json` to the website if `PROGRESS_URL` is set |
+1. The whole exe is built from `src/` with VC6 SP4 and compared function by function with reccmp. The build runs in a container without network access.
+2. The result is compared with the latest build of `main`. **The check fails if any function got worse**, for example a function that was 100% and now isn't. Getting better never fails.
+3. The PR gets a summary with the progress numbers.
 
-## Runner setup
+After a merge to `main`, the same build updates the progress on the website.
 
-The runner is set up by the `grachten_runner` role in the infra repo (retrodecomps). It:
-- creates the user `ghrunner`, which has no sudo and is not in the `docker` group;
-- runs **rootless Docker** for that user, so a job can't get root on the host;
-- installs the GitHub Actions runner as the `grachten-runner` service, registered on this repository with the label `grachten`. The org is on GitHub Free, which has no runner groups; a repository runner only takes this repository's jobs;
-- creates `/srv/grachten/{toolchain,orig}`, readable only by `ghrunner`, and checks the exe's SHA-1.
+## Your first pull request
 
-By hand, once:
-1. Upload the inputs:
-   ```
-   /srv/grachten/toolchain/vs6sp4/    # VC6 Pro + SP4, see COMPILER.md
-   /srv/grachten/orig/GrachtenRacer.exe
-   ```
-2. Register the runner with a one-time token (valid for an hour):
-   ```sh
-   ansible-playbook sync.yml --tags grachten_runner \
-     -e grachten_runner_token=$(gh api -X POST repos/NL-Retro-Decomps/grachtenracer/actions/runners/registration-token --jq .token)
-   ```
-3. Repository → Settings → Secrets and variables → Actions:
-   - variable `GRACHTEN_TOOLCHAIN` = `/srv/grachten/toolchain/vs6sp4`
-   - variable `GRACHTEN_ORIG` = `/srv/grachten/orig`
-   - later, for the website: variable `PROGRESS_URL` and secret `PROGRESS_TOKEN`
+CI runs on a server, so a maintainer reads the changes of a new contributor's pull request before approving its first CI run. Until then the check shows as waiting for approval. That is normal, not a broken build.
 
-## Security: read this before opening the repo
+## Run the same check locally
 
-A pull request can change any file, including `tools/check.sh` and the workflow itself, and that code runs on the VPS. Someone could, for example, print the compiler's bytes to the job log, or try to attack the host.
-
-What is already in place:
-- The build runs in a container with **no network** (`DOCKER_NETWORK=none`), as your uid, with the toolchain and the original exe mounted **read-only**.
-- The workflow token only has `contents: read` and `actions: read`.
-
-- Workflow runs from PRs by **all external contributors** need approval (Settings → Actions → General). Read the diff of every PR before approving its CI run, especially changes in `tools/`, `docker/` and `.github/`.
-- The default workflow token is read-only and can't approve PRs.
-- The runner user has no other access on the VPS and uses rootless Docker.
-
-Optional, stronger: an ephemeral runner (a fresh VM or container per job).
-
-## Running the same build locally
+You need the same inputs as CI: the toolchain in `toolchain/vs6sp4/` (see [COMPILER.md](COMPILER.md)) and your own copy of the exe in `orig/GrachtenRacer.exe`. Then:
 
 ```sh
-docker/run.sh                     # same as CI: build + reccmp + progress
-DOCKER_NETWORK=none docker/run.sh tools/check.sh
-TOOLCHAIN=/path/to/vs6sp4 ORIG=/path/to/orig docker/run.sh
+docker/run.sh                                      # build + reccmp + progress, same as CI
+DOCKER_NETWORK=none docker/run.sh tools/check.sh   # also without network, exactly as CI
+TOOLCHAIN=/path/to/vs6sp4 ORIG=/path/to/orig docker/run.sh   # inputs somewhere else
+```
+
+The report ends up in `build/report.json` and `build/progress.json`. To see which functions changed between two runs, keep a copy of the old report and run:
+
+```sh
+python3 tools/regressions.py old/report.json build/report.json
 ```
