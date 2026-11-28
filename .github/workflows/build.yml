@@ -15,9 +15,12 @@ permissions:
   contents: read
   actions: read
 
+# A new push to a pull request cancels its older run. Builds of main are never
+# cancelled: each one reports progress to the website, and a skipped build would
+# credit its changes to the next pull request.
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -67,9 +70,7 @@ jobs:
       - name: Publish progress to the website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PROGRESS_URL != ''
         env:
+          PROGRESS_URL: ${{ vars.PROGRESS_URL }}
           PROGRESS_TOKEN: ${{ secrets.PROGRESS_TOKEN }}
-        run: |
-          curl --fail --silent --show-error -X POST "${{ vars.PROGRESS_URL }}" \
-               -H "Authorization: Bearer $PROGRESS_TOKEN" \
-               -H "Content-Type: application/json" \
-               --data-binary @build/progress.json
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I tools/publish_progress.py build/progress.json
