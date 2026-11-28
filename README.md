@@ -19,6 +19,16 @@ Requirements: Wine (32-bit), Python 3.10+, 7-Zip.
    .venv/bin/reccmp-project detect --search-path orig
    ```
 
+## Docker
+
+The same build runs in a container (Wine, Python and reccmp; no Microsoft files inside):
+
+```sh
+docker/run.sh        # mounts toolchain/vs6sp4 and orig/ read-only, runs tools/check.sh
+```
+
+CI uses this on a self-hosted runner. See [docs/CI.md](docs/CI.md).
+
 ## Build and compare
 
 ```sh

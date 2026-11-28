@@ -1,0 +1,74 @@
+name: Build and compare
+
+# Runs on a self-hosted runner because the VC6 toolchain and the original exe are
+# copyrighted and cannot be downloaded in CI. The runner host provides them:
+#   repository variables GRACHTEN_TOOLCHAIN (path to vs6sp4) and GRACHTEN_ORIG
+#   (directory containing GrachtenRacer.exe). See docs/CI.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, grachten]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and compare
+        env:
+          TOOLCHAIN: ${{ vars.GRACHTEN_TOOLCHAIN }}
+          ORIG: ${{ vars.GRACHTEN_ORIG }}
+          DOCKER_NETWORK: none
+        run: docker/run.sh tools/check.sh
+
+      - name: Check for regressions against main
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main \
+                   --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run_id" ]; then echo "No baseline on main yet"; exit 0; fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name reccmp-report --dir baseline
+          python3 -I tools/regressions.py baseline/report.json build/report.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Summary
+        run: |
+          python3 -I - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p = json.load(open('build/progress.json'))
+          t = p['totals']
+          print(f"### Progress: {p['progress']['matched_bytes_pct']:.3f}% of game code matched")
+          print('| status | functions | bytes |\n|---|---|---|')
+          for k, v in t.items():
+              print(f"| {k} | {v['functions']} | {v['bytes']} |")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reccmp-report
+          path: |
+            build/report.json
+            build/progress.json
+          retention-days: 90
+
+      - name: Publish progress to the website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PROGRESS_URL != ''
+        env:
+          PROGRESS_TOKEN: ${{ secrets.PROGRESS_TOKEN }}
+        run: |
+          curl --fail --silent --show-error -X POST "${{ vars.PROGRESS_URL }}" \
+               -H "Authorization: Bearer $PROGRESS_TOKEN" \
+               -H "Content-Type: application/json" \
+               --data-binary @build/progress.json

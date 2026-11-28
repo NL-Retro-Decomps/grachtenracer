@@ -42,7 +42,7 @@ Rule: a function counts as "done" only when it is 100% matching. Functions that 
 
 | Need | Tool |
 |---|---|
-| Original compiler | **Confirmed: Visual C++ 6.0 Professional + SP4** (cl 12.00.8804, c1xx 12.00.8867, c2 12.00.8799 from the SP4 `msvcep.dll`). Our test objects get the same Rich header builds as the game (C++ 8799, C runtime 8797, linker 8034, MASM 7299). Runs under Wine from the gitignored `toolchain/vs6sp4/`, built from the VS6 Pro RTM ISO plus the SP4 CD (`tools/extract/mdf2iso.py`, `overlay.py`). Later: a Docker image for CI. |
+| Original compiler | **Confirmed: Visual C++ 6.0 Professional + SP4** (cl 12.00.8804, c1xx 12.00.8867, c2 12.00.8799 from the SP4 `msvcep.dll`). Our test objects get the same Rich header builds as the game (C++ 8799, C runtime 8797, linker 8034, MASM 7299). Runs under Wine from the gitignored `toolchain/vs6sp4/`, built from the VS6 Pro RTM ISO plus the SP4 CD (`tools/extract/mdf2iso.py`, `overlay.py`). The Docker image (`docker/`) has only Wine, Python and reccmp; the toolchain is mounted at run time. |
 | Per-function compare | [reccmp](https://github.com/isledecomp/reccmp): you annotate functions with `// FUNCTION: GRACHTEN 0x00401000`, it recompiles the whole exe and scores each function against the original. It is made for this setup (MSVC, PE, no symbol splitting). |
 | Interactive scratch | A self-hosted **decomp.me** on the VPS (a checkout already exists in `~/decomp.me`; it has `msvc6.0` to `msvc6.6` presets). Contributors iterate in the browser and paste the result into a PR. |
 | Disassembly | Ghidra, with a shared **Ghidra Server** on the VPS so names, types and vtables stay in sync. Import RTTI with a script (e.g. Ghidra's built-in RTTI analyzer for MSVC). |
@@ -96,7 +96,7 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Bootstrap | Repo, extractor script, Ghidra project with RTTI and vtables imported, library functions marked |
-| M1 | Toolchain | VC6 in Docker builds a hello-world exe in CI. The service pack and flags are confirmed by matching 5 to 10 small functions by hand (flags done: 7 functions match, see COMPILER.md) |
+| M1 | Toolchain | VC6 in Docker builds the exe in CI (done locally; CI needs the self-hosted runner, see CI.md). The service pack and flags are confirmed by matching 5 to 10 small functions by hand (flags done: 7 functions match, see COMPILER.md) |
 | M2 | Inventory and scoring | Every function is listed with its size in `data/functions.csv` (done: 6467 game functions, 702093 bytes). reccmp scores every annotated function and `tools/progress.py` computes byte-weighted progress (done) |
 | M3 | Website v1 | Progress page and scoreboard fed by CI. GitHub login and claims |
 | M4 | Open to contributors | CONTRIBUTING.md, decomp.me instance, a list of starter functions, public announcement |

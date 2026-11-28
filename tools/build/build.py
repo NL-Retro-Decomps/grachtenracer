@@ -3,7 +3,7 @@
 Usage: python3 -I tools/build/build.py
 Output: build/GrachtenRacer.exe, build/GrachtenRacer.pdb, build/reccmp-build.yml
 """
-import argparse, os, subprocess, sys
+import argparse, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +38,14 @@ def main():
     global newest_header
     argparse.ArgumentParser(description=__doc__).parse_args()
     BUILD.mkdir(exist_ok=True)
+    # Objects embed the absolute path of vc60.pdb, so a cache made in another
+    # location (host vs container) or with other flags is unusable: start clean.
+    stamp = BUILD / 'obj' / '.stamp'
+    want = '\n'.join([str(ROOT), os.environ.get('MSVC6_ROOT', ''), ' '.join(CFLAGS)])
+    if not stamp.exists() or stamp.read_text() != want:
+        shutil.rmtree(BUILD / 'obj', ignore_errors=True)
+        (BUILD / 'obj').mkdir(parents=True)
+        stamp.write_text(want)
     sources = sorted(SRC.rglob('*.cpp'))
     newest_header = max((h.stat().st_mtime for h in SRC.rglob('*.h')), default=0)
     # All objects share build/obj/vc60.pdb and VC6 locks it, so compile one file at a time.
@@ -61,8 +69,9 @@ def main():
     print(f'link: {len(unresolved)} unresolved externals (allowed with /FORCE:UNRESOLVED)')
     if not exe.exists():
         sys.exit(1)
+    # Relative paths, so the same file works on the host and in the container.
     (BUILD / 'reccmp-build.yml').write_text(
-        f'project: {ROOT}\ntargets:\n  GRACHTEN:\n    path: {exe}\n    pdb: {BUILD / "GrachtenRacer.pdb"}\n')
+        'project: ..\ntargets:\n  GRACHTEN:\n    path: GrachtenRacer.exe\n    pdb: GrachtenRacer.pdb\n')
     print(f'built {exe}')
 
 

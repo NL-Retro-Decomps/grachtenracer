@@ -3,6 +3,6 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-.venv/bin/python -I tools/build/build.py
+"${PYTHON:-.venv/bin/python}" -I tools/build/build.py
 tools/reccmp.sh --json "$ROOT/build/report.json" --silent > /dev/null
-python3 -I tools/progress.py build/report.json
+"${PYTHON:-python3}" -I tools/progress.py build/report.json

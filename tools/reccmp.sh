@@ -10,4 +10,4 @@ export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/grachten-racer-re/wineprefix
 TOOL=reccmp
 if [[ "${1:-}" =~ ^(vtable|datacmp|decomplint|stackcmp|roadmap)$ ]]; then TOOL="$1"; shift; fi
 cd "$ROOT/build"
-exec "$ROOT/.venv/bin/reccmp-$TOOL" --target GRACHTEN "$@" 2> >(grep -vE 'winediag|systray|explorer' >&2)
+exec "${RECCMP_VENV:-$ROOT/.venv}/bin/reccmp-$TOOL" --target GRACHTEN "$@" 2> >(grep -vE 'winediag|systray|explorer' >&2)
