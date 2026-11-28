@@ -97,7 +97,7 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 |---|---|---|
 | M0 | Bootstrap | Repo, extractor script, Ghidra project with RTTI and vtables imported, library functions marked |
 | M1 | Toolchain | VC6 in Docker builds a hello-world exe in CI. The service pack and flags are confirmed by matching 5 to 10 small functions by hand (flags done: 7 functions match, see COMPILER.md) |
-| M2 | Whole-exe skeleton | All functions are stubbed. The rebuilt exe links, and reccmp reports a score for each one |
+| M2 | Whole-exe skeleton | All functions are stubbed. The rebuilt exe links, and reccmp reports a score for each one (started: the build and reccmp work, 11 game functions at 100%) |
 | M3 | Website v1 | Progress page and scoreboard fed by CI. GitHub login and claims |
 | M4 | Open to contributors | CONTRIBUTING.md, decomp.me instance, a list of starter functions, public announcement |
 | M5 | Engine core | `ME*` math, IFF streams, world and model at 100% |

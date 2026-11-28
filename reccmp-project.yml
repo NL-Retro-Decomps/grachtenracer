@@ -1,0 +1,18 @@
+targets:
+  GRACHTEN:
+    filename: GrachtenRacer.exe
+    source_root: src
+    hash:
+      sha256: 1c1f99c757a7f9d9bee2e6a3fe78d008c1b252da33244f39c64d1e99799fd85e
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}

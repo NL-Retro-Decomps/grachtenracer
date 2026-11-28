@@ -52,3 +52,5 @@ The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f5857161
 - A float constant that is written as a literal (`x = 4.0f`) compiles to `mov [mem], imm32`. The original's `fld [const]; fstp [mem]` comes from a **named constant** (`static const float kX = 4.0f;`).
 - When a derived class does not declare a destructor, its deleting destructor calls an implicit `~Derived` that only stores the base vptr (e.g. 0x464b80).
 - `0x4d75d5` is `operator delete`, `0x4b747f` is `_purecall`, `0x4b85f2` is `rand`, and `0x4d711d` is `CString::CString(const CString&)`.
+- Member initializer lists and assignments in the constructor body compile differently. `: m_a(1), m_b(p) {}` stores the vptr **after** the members, while assignments in the body store it **before** them (e.g. `CPickUp::CPickUp`, 0x463d10).
+- reccmp only scores functions our build actually emits. An inline function, implicit destructor or vtable shows up only when something in our source uses it (e.g. calls the constructor).

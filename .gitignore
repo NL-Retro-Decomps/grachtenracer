@@ -23,3 +23,5 @@ __pycache__/
 
 # Microsoft compiler (copyrighted, never commit)
 /toolchain/
+reccmp-user.yml
+reccmp-build.yml
