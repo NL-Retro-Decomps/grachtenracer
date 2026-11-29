@@ -28,6 +28,10 @@ concurrency:
   group: build-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
+# Actions are pinned to a commit, not a tag: a tag can be moved to other code,
+# and this job runs on the project's own server. To update one, look up the
+# commit of the new release tag and change both the hash and the comment.
+
 jobs:
   build:
     runs-on: [self-hosted, linux, grachten]
@@ -35,14 +39,14 @@ jobs:
     steps:
       # main for a push; for a pull request, the commit it is based on, so the
       # scripts that run on the server are main's.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
 
       - name: Check out the pull request
         if: github.event_name == 'pull_request_target'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: refs/pull/${{ github.event.pull_request.number }}/merge
           path: .pr
@@ -107,7 +111,7 @@ jobs:
               print(f"| {k} | {v['functions']} | {v['bytes']} |")
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reccmp-report
           path: |
