@@ -6,6 +6,7 @@
 // VTABLE: GRACHTEN 0x004ed954
 class CShutterControl : public MEControl {
 public:
+    float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };
 

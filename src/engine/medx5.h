@@ -5,19 +5,15 @@
 #include <ddraw.h> // after afx.h, which MFC wants first
 
 #include "decomp.h"
+#include "engine/me3dapi.h"
 
-// The 3D API on DirectX 5. The class chain comes from the RTTI; the members
-// of the base classes are not known yet, so they are padding here.
-
-class ME3DAPI {
-};
-
-class ME3DSWAPI : public ME3DAPI {
-};
+// The 3D API on DirectX 5. The members of the base classes are not known yet,
+// so they are padding here.
 
 // VTABLE: GRACHTEN 0x004ef0f4
 class MEDX5 : public ME3DSWAPI {
 public:
+    CString GetName();                // vtable+0x04
     virtual void ReleaseDC(HDC p_dc); // vtable+0x70, name guessed
 
     undefined m_unk0x04[0x480];      // 0x04

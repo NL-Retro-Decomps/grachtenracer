@@ -28,6 +28,7 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
 // SIZE 0x40
 class MEA3DAudioManager : public MEAudioManager {
 public:
+    CString GetName(); // vtable+0x04
     void VTable0x20(); // vtable+0x20
 
     IMEA3DDevice* m_device; // 0x38, name guessed; released in the constructor when starting fails
