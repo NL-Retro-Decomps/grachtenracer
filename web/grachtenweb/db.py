@@ -162,6 +162,9 @@ def snapshot(settings) -> Path:
     dst = sqlite3.connect(str(tmp))
     try:
         src.backup(dst)
+        # A copy in WAL mode cannot be read without creating -wal and -shm files
+        # next to it, which the site may not do in the root-owned backup directory.
+        dst.execute('PRAGMA journal_mode = DELETE')
     finally:
         dst.close()
         src.close()
@@ -192,7 +195,10 @@ def restore_if_marked(settings) -> bool:
             conn.close()
 
     tmp = db.with_suffix('.restoring')
-    src = sqlite3.connect(f'file:{snap}?mode=ro', uri=True)
+    # immutable: read the file as it is, without the -shm file a WAL-mode copy
+    # would need. Older backups hold such copies, and the site cannot write
+    # to the backup directory.
+    src = sqlite3.connect(f'file:{snap}?mode=ro&immutable=1', uri=True)
     dst = sqlite3.connect(str(tmp))
     try:
         src.backup(dst)
