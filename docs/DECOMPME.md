@@ -29,30 +29,33 @@ is the name of the function in the compiled output.
 ## The target assembly
 
 decomp.me wants the original function as GNU assembler source in Intel syntax.
-Start from the disassembly:
+`tools/decompme_target.py` writes it for you:
 
 ```sh
-python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x4a33f0
+.venv/bin/python -I tools/decompme_target.py 0x4a33f0
 ```
 
-and change it in four ways:
+Paste its output into the "Target assembly" box. It also prints the diff label
+to use. What the script does:
 
-1. **Put the decorated name in quotes**, because it contains `?` and `@`. It is
-   the label at the top:
-   ```
-   .globl "?SetVolume@MENullAudioManager@@UAEXM@Z"
-   "?SetVolume@MENullAudioManager@@UAEXM@Z":
-   ```
-2. **Remove the addresses and bytes** at the start of each line.
-3. **Jumps go to labels** (`je .L1`) instead of to addresses (`je 0x4a340b`).
-   Put `.L1:` on the line it jumps to.
-4. **Addresses of data and other functions become names.** The compiler gives a
-   float constant a name like `__real@4@3fff8000000000000000` (for `1.0f`), and
-   a call goes to the decorated name of the function it calls. Write the name in
-   quotes inside the brackets:
-   `fcomp dword ptr ["__real@4@3fff8000000000000000"]`. The names are in our
-   build's output, or in the compiled output on decomp.me once your C++ uses the
-   same constant or call.
+- Jumps inside the function go to labels, and switch tables after the function
+  become `.long` lines that point at those labels.
+- Float and double constants get the compiler's own names, such as
+  `__real@4@3fff8000000000000000` for `1.0f`.
+- Calls and data get their decorated names when our build has them. Run
+  `tools/check.sh` first; the first run of the script then reads the names from
+  the build, which takes a minute under Wine.
+- Anything it can't name becomes `FUN_<address>` or `DAT_<address>`, listed at
+  the top. Replace those with the decorated names your C++ uses: compile once
+  on decomp.me and read them from its output. Use `--name` to give the
+  function itself its decorated name.
+- Where one instruction can be encoded in more than one way, it makes the
+  assembler pick the form the original has, so the target has the original's
+  bytes exactly.
+
+The script needs only your own `GrachtenRacer.exe` in `orig/` and the Python
+packages from `requirements.txt`. Wine, Visual C++ and the build are optional:
+without them you get `FUN_`/`DAT_` names instead of decorated ones.
 
 ## The context
 
