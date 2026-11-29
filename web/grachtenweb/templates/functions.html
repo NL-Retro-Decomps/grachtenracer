@@ -3,7 +3,7 @@
 {% block title %}Functions{% endblock %}
 {% block main %}
 <h1>Functions</h1>
-<p class="lead">Every function in the game code, with its size and how close our source is to the original.
+<p class="lead">Every function in the game code, with its size and how close our source is to the original. New here? Start with the <a href="/functions?{{ starter_query }}">good first functions</a>.
 {% if login %}You have {{ my_open }} of {{ max_claims }} claims open.{% elif settings.login_enabled %}Sign in with GitHub to claim a function you are working on.{% endif %}</p>
 
 <form class="filters" method="get" action="/functions" role="search">
@@ -51,12 +51,34 @@
   </div>
 </form>
 
+{% if has_data %}
+<section class="city-panel" aria-labelledby="map-title">
+  <h2 id="map-title">Every function is a window</h2>
+  <p>One window per function, in address order from the top left to the bottom right. A window lights up when its function matches. Point at a window or tap it to see the function; click it to open its page.{% if map_filter %} <strong>{{ map_filter.hits | int }}</strong> of the {{ latest.game_functions | int }} functions {{ 'passes' if map_filter.hits == 1 else 'pass' }} your filters; every other window is dimmed.{% endif %}</p>
+  <div class="city-wrap">
+    <div class="city" hidden tabindex="0" role="group" data-src="/api/map" data-ingest="{{ latest.id }}"{% if map_filter %} data-mask="{{ map_filter.mask }}"{% endif %}
+         aria-label="Map of all {{ latest.game_functions | int }} functions as windows. Arrow keys move between functions, Page Up and Page Down jump a house, Home and End go to the first and last, Enter opens the function."
+         aria-describedby="city-tip"></div>
+    <p class="city-status" hidden></p>
+    <div class="tip" id="city-tip" role="status" hidden></div>
+  </div>
+  <noscript><p class="city-status">The map needs JavaScript. The list below has the same functions.</p></noscript>
+  <ul class="city-legend">
+    <li><i class="m"></i>Matched</li>
+    <li><i class="e"></i>Effective</li>
+    <li><i class="p"></i>In progress</li>
+    <li><i></i>To do or stub</li>
+    {% if map_filter %}<li><i class="h"></i>To do, passes your filters</li>{% endif %}
+  </ul>
+</section>
+{% endif %}
+
 {% if not has_data %}
 <p class="empty">No functions yet. The list fills after the first build of main reports to this site.</p>
 {% elif not rows %}
 <p class="empty">No functions match these filters. <a href="/functions">Clear the filters</a> to see all {{ total | int }}.</p>
 {% else %}
-<p class="count muted">{{ total | int }} function{{ '' if total == 1 else 's' }}{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
+<p class="count muted" id="results">{{ total | int }} function{{ '' if total == 1 else 's' }}{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
 <div class="scroll">
 <table class="functions">
   <thead><tr><th scope="col">Address</th><th scope="col">Name</th><th scope="col" class="num">Bytes</th><th scope="col">Status</th><th scope="col" class="num">Match</th><th scope="col">Claim</th></tr></thead>
@@ -76,10 +98,11 @@
 </div>
 {% if pages > 1 %}
 <nav class="pager" aria-label="Pages">
-  {% if page > 1 %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page - 1 }}" rel="prev">Previous page</a>{% endif %}
+  {% if page > 1 %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page - 1 }}#results" rel="prev">Previous page</a>{% endif %}
   <span>Page {{ page }} of {{ pages }}</span>
-  {% if page < pages %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page + 1 }}" rel="next">Next page</a>{% endif %}
+  {% if page < pages %}<a href="/functions?{{ query }}{{ '&' if query }}page={{ page + 1 }}#results" rel="next">Next page</a>{% endif %}
 </nav>
 {% endif %}
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if has_data %}<script src="/static/city.js" defer></script>{% endif %}{% endblock %}

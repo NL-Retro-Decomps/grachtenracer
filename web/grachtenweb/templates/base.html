@@ -10,20 +10,35 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site">
-    <svg class="scene" viewBox="0 0 {{ scene.width }} {{ scene.height }}" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
-      <path class="back" d="{{ scene.back }}"/>
-      {% for k, d in scene.facades.items() %}<path class="facade f{{ k }}" d="{{ d }}"/>{% endfor %}
-      <path class="windows" d="{{ scene.windows }}"/>
-      <path class="bridge" d="{{ scene.bridge.body }}"/>
-      <path class="under" d="{{ scene.bridge.under }}"/>
-      <path class="rings" d="{{ scene.bridge.rings }}"/>
-      <path class="railing" d="{{ scene.bridge.railing }}"/>
-      <path class="lantern" d="{{ scene.bridge.lantern }}"/>
-    </svg>
-    <div class="quay">
-      <a class="brand" href="/">Grachten Racer <span>decomp</span></a>
-      <nav aria-label="Main">
+  <header class="hud">
+    <div class="hud-row">
+      <div class="id">
+        <img class="cover" src="/static/cover-small.jpg" srcset="/static/cover-small.jpg 288w, /static/cover.jpg 600w"
+             sizes="(max-width: 40rem) 64px, (max-width: 64rem) 104px, 136px" width="136" height="136" alt="Box cover of the game">
+        <div class="id-text">
+          <a class="title" href="/">Grachten Racer</a>
+          <p class="sub">Community decomp of the Davilex canal racer from 2000, rebuilt in C++ byte for byte</p>
+        </div>
+      </div>
+      {% if race %}
+      {% set share = pct(race.matched_bytes, race.game_bytes) %}
+      <div class="readout">
+        <p class="ro-label">Matched</p>
+        <p class="ro-value">{{ share[:-1] }}<span>%</span><span class="visually-hidden"> of the game code</span></p>
+        <dl class="ro-stats">
+          <div><dt>Functions</dt><dd>{{ race.matched_functions | int }}<span> / {{ race.game_functions | int }}</span></dd></div>
+          <div><dt>Bytes</dt><dd>{{ race.matched_bytes | int }}<span> / {{ race.game_bytes | int }}</span></dd></div>
+        </dl>
+      </div>
+      {% else %}
+      <div class="readout waiting">
+        <p class="ro-label">Waiting</p>
+        <p class="ro-wait">No build of main has reported yet</p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="tabs-row">
+      <nav class="tabs" aria-label="Main">
         <a href="/" {% if path == '/' %}aria-current="page"{% endif %}>Progress</a>
         <a href="/functions" {% if path.startswith('/functions') %}aria-current="page"{% endif %}>Functions</a>
         <a href="/scoreboard" {% if path == '/scoreboard' %}aria-current="page"{% endif %}>Scoreboard</a>
@@ -32,15 +47,27 @@
       </nav>
       <div class="account">
         {% if login %}
-          <a class="me" href="/functions?claim=mine">{{ login }}</a>
+          <a class="tab me" href="/functions?claim=mine">{{ login }}</a>
           <form method="post" action="/logout">
             <input type="hidden" name="csrf" value="{{ csrf }}">
-            <button class="link" type="submit">Sign out</button>
+            <button class="tab" type="submit">Sign out</button>
           </form>
         {% elif settings.login_enabled %}
-          <a class="button small" href="/login?next={{ full_path | urlencode }}">Sign in with GitHub</a>
+          <a class="tab signin" href="/login?next={{ full_path | urlencode }}">Sign in with GitHub</a>
         {% endif %}
       </div>
+    </div>
+    <div class="canal">
+      <svg class="skyline" viewBox="0 0 {{ scene.width }} {{ scene.height }}" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
+        <path class="back" d="{{ scene.back }}"/>
+        {% for k, d in scene.facades.items() %}<path class="facade" d="{{ d }}"/>{% endfor %}
+        <path class="windows" d="{{ scene.windows }}"/>
+        <path class="bridge" d="{{ scene.bridge.body }}"/>
+        <path class="under" d="{{ scene.bridge.under }}"/>
+        <path class="railing" d="{{ scene.bridge.railing }}"/>
+        <path class="lantern" d="{{ scene.bridge.lantern }}"/>
+      </svg>
+      {% block track %}<div class="water" aria-hidden="true"></div>{% endblock %}
     </div>
   </header>
   {% if settings.environment == 'staging' %}
@@ -55,7 +82,7 @@
   </main>
 
   <footer class="site">
-    <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy.</p>
+    <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy. The box cover is Davilex's artwork, shown to identify the game.</p>
     <p><a href="{{ settings.repo_url }}">Source code</a> · <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">How the CI check works</a> · <a href="/api/summary">Progress as JSON</a></p>
   </footer>
   {% block scripts %}{% endblock %}

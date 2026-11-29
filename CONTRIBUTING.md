@@ -1,0 +1,75 @@
+# Contributing
+
+Thanks for helping. The goal is C++ source that compiles, with Visual C++ 6.0, to exactly the same machine code as the original `GrachtenRacer.exe`, one function at a time. You don't need to know the whole game to start: one small function is a useful pull request.
+
+Progress, the function list and the scoreboard are on [grachtenracer.retrodecomps.nl](https://grachtenracer.retrodecomps.nl).
+
+## Set up
+
+You need your own copy of the game and Visual C++ 6.0 Professional with Service Pack 4. Neither is in this repository, and neither may be added to it. The [README](README.md#setup-linux) explains the setup on Linux, and the Docker route that CI uses.
+
+Check that it works:
+
+```sh
+tools/check.sh
+```
+
+This builds `build/GrachtenRacer.exe` from `src/`, compares it with the original, and prints the overall progress.
+
+## Pick a function
+
+The website lists [good first functions](https://grachtenracer.retrodecomps.nl/functions?q=vtable%2B&status=todo&claim=unclaimed&min=12&max=64&sort=size): virtual methods of 12 to 64 bytes whose class name is known from the exe. The same list from the command line:
+
+```sh
+awk -F'|' '$3=="game" && $2>=12 && $2<=64 && $4 ~ /vtable\+/' data/functions.csv
+```
+
+Sign in on the website and claim the function, so two people don't do the same work. A claim lasts 7 days and you can hold 5 at a time. Claims are advisory: if someone else finishes the function first, their pull request still counts.
+
+Next to it in the exe you'll often find the rest of its class. MSVC writes the functions of one source file next to each other, so once one method of a class is done, its neighbours are easier.
+
+## Write it
+
+[docs/EXAMPLE.md](docs/EXAMPLE.md) takes one function from disassembly to a 100% match. In short:
+
+1. Disassemble it: `python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0`.
+2. Write C++ in the file for its class, under `src/`. The engine (classes starting with `ME`) goes in `src/engine/`, the game itself in `src/game/`.
+3. Put a [reccmp annotation](README.md#annotations) above it: `// FUNCTION: GRACHTEN 0x004a33f0`. Use `STUB` while the body is only a placeholder.
+4. Compare: `tools/reccmp.sh --verbose 0x004a33f0` shows the difference with the original, instruction by instruction.
+5. Change the code and compare again until it says `OK!`.
+
+Conventions:
+
+- Unknown members are named after their offset (`m_unk0x38`), unknown virtual functions after their vtable slot (`VTable0x14`), parameters start with `p_`.
+- A name you made up gets `// name guessed`, so others know it can change. Class names come from the RTTI in the exe; most other names are guesses.
+- Classes get `// VTABLE:` and `// SIZE` comments, and a `DECOMP_SIZE_ASSERT` in the `.cpp` file.
+- Write C++ the way a developer in 2000 would have. No inline assembly: CI rejects `__asm`, `_emit` and `__declspec(naked)`, because pasting the original bytes would match without decompiling anything.
+
+[docs/COMPILER.md](docs/COMPILER.md#matching-notes-found-so-far) lists what we have learned about the compiler so far, for example why a float constant sometimes becomes an `fld` and sometimes an integer store. If you find something new, add it there in your pull request.
+
+## Open a pull request
+
+Push your branch to your fork and open a pull request against `main`. Keep it to one class or a few related functions, so it is easy to review.
+
+CI then builds the exe on the project's server and:
+
+- rejects inline assembly in `src/`,
+- fails if any function got worse than it is on `main`, so check the summary if you touched shared headers,
+- posts the progress numbers on the pull request.
+
+CI runs on our own server because the compiler and the exe can't be downloaded in CI. A maintainer therefore reads your changes and approves each CI run before it starts, also after a new push. Until then the check shows as waiting for approval. [docs/CI.md](docs/CI.md) has the details.
+
+Changes outside `src/` (the build, the tools, the workflows, the website and `data/`) always get a review from a maintainer, because they can change how progress is counted.
+
+## Points
+
+When your pull request is merged, the build of `main` reports to the website and the scoreboard updates.
+
+- A function that reaches 100% for the first time is worth its size in bytes. Functions under 8 bytes are worth 4 points.
+- An effective match (same behaviour, different register use or order) is worth half. Whoever later takes it to 100% gets the other half.
+- Points go to the author of the pull request, the GitHub accounts that wrote its commits, and anyone named in a `Co-authored-by:` line with their GitHub noreply address (`12345+login@users.noreply.github.com`). They are split equally.
+- Points are never taken away, also not when a function gets worse later. Matching it again doesn't earn them twice.
+
+## Questions
+
+Open an issue on GitHub. A wrong guess in a name or a half-finished class is fine to propose in a pull request too; say what you're unsure about in the description.

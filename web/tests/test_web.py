@@ -1,3 +1,4 @@
+import base64
 import gzip
 import json
 import re
@@ -71,9 +72,9 @@ def test_pages_before_any_data(client):
 def test_pages_with_data(client):
     seed(client)
     home = client.get('/').text
-    assert '<span class="hero-number">33%</span>' in home  # 160 of 478 bytes
+    assert '<p class="ro-value">33<span>%</span>' in home  # 160 of 478 bytes
     assert '<polyline class="line"' in home  # two builds: a chart
-    assert 'CPickUp::CPickUp' in home
+    assert 'CPickUp::<wbr>CPickUp' in home  # long C++ names may wrap after ::
 
     page = client.get('/functions', params={'status': 'open', 'sort': 'size'}).text
     assert page.index('0x00401200') < page.index('0x00401400') < page.index('0x00401300')
@@ -96,6 +97,89 @@ def test_pages_with_data(client):
 
     assert client.get('/contributors/alice').status_code == 200
     assert client.get('/contributors/nobody').status_code == 404
+
+
+def test_title_band_shows_the_latest_build_on_every_page(client):
+    assert 'No build of main has reported yet' in client.get('/scoreboard').text
+    seed(client)
+    for path in ('/functions', '/scoreboard', '/functions/0x00401100', '/functions/0x00999999'):
+        page = client.get(path).text
+        assert '<p class="ro-value">33<span>%</span>' in page, path
+        assert '<dd>2<span> / 5</span></dd>' in page, path  # matched functions of all
+
+
+def test_checkpoint():
+    assert webapp.checkpoint(160, 478) == {'at': 40, 'bytes': 192, 'to_go': 32, 'toward': 100 * 16 / 48}
+    assert webapp.checkpoint(0, 478)['at'] == 10
+    assert webapp.checkpoint(100, 1000) == {'at': 20, 'bytes': 200, 'to_go': 100, 'toward': 0}
+    assert webapp.checkpoint(478, 478) is None
+    assert webapp.checkpoint(0, 0) is None
+
+
+def test_home_shows_the_next_checkpoint(client):
+    seed(client)
+    home = client.get('/').text
+    assert 'Next checkpoint: 40%' in home
+    assert '<strong>32</strong> to go' in home
+
+
+def test_map_api(client):
+    assert client.get('/api/map').json() == {'ingest': None}
+    seed(client)
+    r = client.get('/api/map')
+    data = r.json()
+    assert data['base'] == 0x401000 and data['step'] == [0, 0x100, 0x100, 0x100, 0x100]
+    assert data['size'] == [120, 40, 6, 300, 12]
+    assert data['status'] == 'mmpts'
+    assert data['name'] == {'0': 'CPickUp::CPickUp'} and data['hint'] == {}
+    assert r.headers['cache-control'] == 'no-cache'
+    again = client.get('/api/map', headers={'If-None-Match': r.headers['etag']})
+    assert again.status_code == 304 and again.content == b''
+    assert client.get('/api/map', headers={'If-None-Match': 'W/' + r.headers['etag']}).status_code == 304
+    assert client.get('/api/map', headers={'If-None-Match': '"map-1-000000000000"'}).status_code == 200
+
+
+def test_map_lights_up_the_filtered_functions(client):
+    seed(client)
+    page = client.get('/functions').text
+    assert 'class="city"' in page and 'data-mask' not in page
+    assert 'data-mask' not in client.get('/functions', params={'sort': 'size'}).text
+
+    page = client.get('/functions', params={'status': 'open'}).text
+    mask = base64.b64decode(re.search(r'data-mask="([^"]+)"', page).group(1))
+    assert mask == bytes([0b00111000])  # the third, fourth and fifth function by address
+    assert '<strong>3</strong> of the 5 functions pass your filters' in page
+    page = client.get('/functions', params={'q': 'CPickUp'}).text
+    assert '<strong>1</strong> of the 5 functions passes your filters' in page
+
+
+def test_fonts_are_served(client):
+    for name in ('archivo', 'archivo-italic', 'saira', 'saira-italic'):
+        r = client.get(f'/static/fonts/{name}.woff2')
+        assert r.status_code == 200 and r.headers['content-type'] == 'font/woff2', name
+        assert r.content[:4] == b'wOF2'
+    assert 'font-display: swap' in client.get('/static/site.css').text
+
+
+def test_box_cover_is_shown_and_served(client):
+    assert 'src="/static/cover-small.jpg"' in client.get('/').text
+    for name in ('cover.jpg', 'cover-small.jpg'):
+        r = client.get(f'/static/{name}')
+        assert r.status_code == 200 and r.headers['content-type'] == 'image/jpeg', name
+
+
+def test_good_first_functions(client):
+    starter = fn(0x401500, 30)
+    starter['hint'] = 'CPickUp::vtable+0x08'
+    too_big = fn(0x401600, 200)
+    too_big['hint'] = 'CPickUp::vtable+0x0c'
+    seed(client, extra=[starter, too_big])
+    link = '/functions?' + webapp.queries.STARTER_QUERY
+    assert link.replace('&', '&amp;') in client.get('/').text
+    page = client.get(link).text
+    assert '0x00401500' in page
+    assert '0x00401600' not in page  # over 64 bytes
+    assert '0x00401300' not in page  # no class hint
 
 
 def test_head_requests_are_answered_like_get(client):
