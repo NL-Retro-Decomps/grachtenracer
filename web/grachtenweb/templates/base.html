@@ -38,12 +38,13 @@
       {% endif %}
     </div>
     <div class="tabs-row">
+      {# Numbered like a CD menu; menu.js makes the number keys follow the links. #}
       <nav class="tabs" aria-label="Main">
-        <a href="/" {% if path == '/' %}aria-current="page"{% endif %}>Progress</a>
-        <a href="/functions" {% if path.startswith('/functions') %}aria-current="page"{% endif %}>Functions</a>
-        <a href="/scoreboard" {% if path == '/scoreboard' %}aria-current="page"{% endif %}>Scoreboard</a>
+        <a href="/" data-key="1" {% if path == '/' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">1</span>Progress</a>
+        <a href="/functions" data-key="2" {% if path.startswith('/functions') %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">2</span>Functions</a>
+        <a href="/scoreboard" data-key="3" {% if path == '/scoreboard' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">3</span>Scoreboard</a>
+        <a href="{{ settings.repo_url }}" data-key="4"><span class="key" aria-hidden="true">4</span>Source on GitHub</a>
         {% if is_admin %}<a href="/admin" {% if path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
-        <a href="{{ settings.repo_url }}">Source on GitHub</a>
       </nav>
       <div class="account">
         {% if login %}
@@ -85,6 +86,7 @@
     <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy. The box cover is Davilex's artwork, shown to identify the game.</p>
     <p><a href="{{ settings.repo_url }}">Source code</a> · <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">How the CI check works</a> · <a href="/api/summary">Progress as JSON</a></p>
   </footer>
+  <script src="/static/menu.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
