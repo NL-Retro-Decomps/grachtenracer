@@ -89,7 +89,8 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 - Never commit or host the ISO, exe, DLLs or `Media/`. Contributors use their own copy; the build checks the SHA-1.
 - The repo contains only original code that we wrote, plus tools. This follows the standard decomp model (isledecomp, the N64 decomps).
 - Davilex no longer exists, but the copyright likely still belongs to someone (a curator or successor). Find out who before any public announcement. Do not use Davilex or game logos on the website beyond describing the project. One exception, decided by the owner on 2026-11-29: the box cover, small, in the website's title band and at the top of the README, credited to Davilex.
-- License for our code: not chosen yet, and the repository has no LICENSE file (see section 9). MIT or the Unlicense is common for decomps.
+- License for our code: MIT, held by the contributors (decided 2026-11-29, the same for every NL-Retro-Decomps repository). It does not cover the game, the box cover or the fonts.
+- Rights: decided 2026-11-29 not to ask Visma/Davilex for permission in advance, but to be easy to reach. A rights holder opens a GitHub issue; we take the repository and the site private while we talk and follow a reasonable request. The site and README make no legal claims, only state the facts (no game files, own copy, not affiliated). Background: Davilex Software B.V. still exists (bought by Visma in 2017); the games division was sold off in the early 2000s, and it is not known who holds the game rights now.
 
 ## 7. Milestones
 
@@ -109,18 +110,14 @@ M0 to M2 are solo work. Start inviting people once M3 is up; with an empty score
 
 ## 8. Next concrete steps
 
-1. Document how to start a decomp.me scratch for one of our functions (preset `msvc6.4`, our flags, the target assembly, the context), and try it with a function that already matches.
-2. Choose a license and add a LICENSE file before the announcement.
-3. Announce the project (M4).
-4. Match the `ME*` engine core (M5): math, IFF streams, world and model.
-5. Give the extractor real file names from the Wise script, and find out what the 47 MB of the installer that did not unpack holds. Both matter only for the file format work (M6).
+1. Announce the project (M4).
+2. Match the `ME*` engine core (M5): math, IFF streams, world and model.
+3. Give the extractor real file names from the Wise script, and find out what the 47 MB of the installer that did not unpack holds. Both matter only for the file format work (M6).
 
 ## 9. Decisions still open
 
 - Are `SoftDrv.dll` and `softdrv2.dll` in scope? Recommendation: not until the exe is done.
 - Is the level editor (`CLevelEditor`) a priority? It is a strong pull for modders.
-- Which license for our code.
-- Who owns the copyright of the game now (section 6). Find out before the announcement.
 
 Decided: the project is "Grachten Racer decomp" at grachtenracer.retrodecomps.nl, under the GitHub organisation NL-Retro-Decomps.
 
