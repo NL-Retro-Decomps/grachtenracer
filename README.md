@@ -6,9 +6,15 @@ A community decompilation of *Grachten Racer* (Davilex, 2000). The goal is a 100
 
 You need your own copy of the game. This repository does not contain any original game files. The only game artwork in it is the box cover above: Davilex's artwork, shown to identify the game.
 
-Copies of the game are preserved on archive.org and abandonware sites, but this project doesn't link to them or hand out game files. Use a copy you own.
-
 To help, start with [CONTRIBUTING.md](CONTRIBUTING.md); [issue #22](https://github.com/NL-Retro-Decomps/grachtenracer/issues/22) has easy first functions. See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/COMPILER.md](docs/COMPILER.md) for the toolchain and flags.
+
+## Getting the game and the compiler
+
+Neither is in this repository, and we don't link to downloads: the game and the compiler are still under copyright, even though they are no longer sold. Copies are preserved on archive.org and abandonware sites; we name them, we don't link them.
+
+- **The game.** Any boxed Grachten Racer CD, for example second hand on Marktplaats or eBay. After installing, check `GrachtenRacer.exe` against the SHA-1 in the setup below: that tells you it's the version we decompile.
+- **The compiler.** Visual C++ 6.0 **Professional or Enterprise**, on its own or as part of Visual Studio 6.0 Professional or Enterprise, also second hand. The Standard edition has no optimizer and can't match. You also need **Service Pack 4**: the release version and SP5 give different code. [docs/COMPILER.md](docs/COMPILER.md) has the exact versions.
+- **No compiler?** You can still match functions on decomp.me, which has the same compiler in the browser: see [docs/DECOMPME.md](docs/DECOMPME.md).
 
 ## Setup (Linux)
 
