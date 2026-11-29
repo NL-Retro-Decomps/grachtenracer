@@ -1,0 +1,12 @@
+#ifndef TEXTBOXCONTROL_H
+#define TEXTBOXCONTROL_H
+
+#include "engine/mecontrol.h"
+
+// VTABLE: GRACHTEN 0x004ed9bc
+class CTextBoxControl : public MEControl {
+public:
+    CString GetName(); // vtable+0x24
+};
+
+#endif // TEXTBOXCONTROL_H
