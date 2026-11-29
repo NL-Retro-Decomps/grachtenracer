@@ -12,7 +12,7 @@
       <tbody>
         {% for r in rows %}
         <tr{% if login and r.login | lower == login | lower %} class="you"{% endif %}>
-          <td class="num rank">{{ r.rank }}</td>
+          <td class="num rank"><span class="pos" aria-hidden="true">P{{ r.rank }}</span><span class="visually-hidden">{{ r.rank }}</span></td>
           <td>{{ m.person(r.login, r.avatar_url, 28) }}</td>
           <td class="num"><strong>{{ r.points | points }}</strong></td>
           <td class="num">{{ r.matched | int }}</td>

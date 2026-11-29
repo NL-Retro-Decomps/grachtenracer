@@ -88,7 +88,7 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 
 - Never commit or host the ISO, exe, DLLs or `Media/`. Contributors use their own copy; the build checks the SHA-1.
 - The repo contains only original code that we wrote, plus tools. This follows the standard decomp model (isledecomp, the N64 decomps).
-- Davilex no longer exists, but the copyright likely still belongs to someone (a curator or successor). Find out who before any public announcement. Do not use Davilex or game logos on the website beyond describing the project.
+- Davilex no longer exists, but the copyright likely still belongs to someone (a curator or successor). Find out who before any public announcement. Do not use Davilex or game logos on the website beyond describing the project. One exception, decided by the owner on 2026-11-29: the box cover, small, in the website's title band and at the top of the README, credited to Davilex.
 - License for our code: MIT or the Unlicense is common for decomps.
 
 ## 7. Milestones

@@ -88,8 +88,12 @@ def contributor(conn, login):
             'points': round(sum(a['points'] for a in awards), 1)}
 
 
-def functions(conn, *, q='', status='', claim='any', min_size=None, max_size=None,
-              sort='address', page=1, login=None) -> dict:
+# Functions with the open claim on each, if any. The filters below add a WHERE.
+WITH_CLAIMS = ' FROM functions f LEFT JOIN claims c ON c.address = f.address AND c.released_at IS NULL'
+
+
+def _filter(q='', status='', claim='any', min_size=None, max_size=None, login=None):
+    """The WHERE clause and its arguments for the function list's filters."""
     where, args = [], []
     if status in scoring.STATUSES:
         where.append('f.status = ?')
@@ -124,9 +128,12 @@ def functions(conn, *, q='', status='', claim='any', min_size=None, max_size=Non
     elif claim == 'mine' and login:
         where.append('c.login = ?')
         args.append(login)
-    sql_where = (' WHERE ' + ' AND '.join(where)) if where else ''
-    base = (' FROM functions f LEFT JOIN claims c ON c.address = f.address AND c.released_at IS NULL'
-            + sql_where)
+    return (' WHERE ' + ' AND '.join(where)) if where else '', args
+
+
+def functions(conn, *, sort='address', page=1, **filters) -> dict:
+    sql_where, args = _filter(**filters)
+    base = WITH_CLAIMS + sql_where
     total = conn.execute('SELECT COUNT(*)' + base, args).fetchone()[0]
     pages = max(1, -(-total // PAGE_SIZE))
     page = min(max(1, page), pages)
@@ -152,3 +159,20 @@ def function_detail(conn, address):
                           (address,)).fetchall()
     return {'function': f, 'changes': changes, 'awards': awards,
             'value': scoring.value(f['size'])}
+
+
+def map_rows(conn) -> list:
+    return conn.execute('SELECT address, size, status, name, hint FROM functions ORDER BY address').fetchall()
+
+
+def map_mask(conn, **filters) -> tuple[bytes, int]:
+    """One bit per game function in address order, set when the function passes the filters."""
+    sql_where, args = _filter(**filters)
+    hits = {r[0] for r in conn.execute('SELECT f.address' + WITH_CLAIMS + sql_where, args)}
+    order = [r[0] for r in conn.execute('SELECT address FROM functions ORDER BY address')]
+    bits = bytearray((len(order) + 7) // 8)
+    for i, address in enumerate(order):
+        if address in hits:
+            bits[i >> 3] |= 0x80 >> (i & 7)
+    return bytes(bits), len(hits)
+

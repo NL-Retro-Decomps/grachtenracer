@@ -1,21 +1,28 @@
 """The website: progress, function browser, scoreboard, claims, admin, CI ingest."""
+import base64
 import gzip
 import hmac
 import json
 import logging
+import math
+import mimetypes
 import secrets
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import auth, chart, claims, clock, config, db, ingest, queries, scene, scoring
+
+# Python's own MIME table has no woff2, and the slim image has no system one to add it.
+mimetypes.add_type('font/woff2', '.woff2')
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -45,6 +52,11 @@ def parse_address(text: str) -> int:
 
 def hexaddr(address: int) -> str:
     return f'0x{address:08x}'
+
+
+def scoped(name: str) -> Markup:
+    """A C++ name that may wrap after each '::' instead of in the middle of a word."""
+    return Markup('::<wbr>').join(escape(name).split('::'))
 
 
 def safe_next(target: str | None) -> str:
@@ -117,6 +129,35 @@ def label_title(row) -> str:
     return ''
 
 
+def checkpoint(matched: int, game: int) -> dict | None:
+    """The next 10% mark of the game code, and how far the matched bytes are on the way there."""
+    if not game or matched >= game:
+        return None
+    at = (int(100 * matched / game) // 10 + 1) * 10
+    start = math.ceil(game * (at - 10) / 100)
+    end = math.ceil(game * at / 100)
+    return {'at': at, 'bytes': end, 'to_go': end - matched, 'toward': 100 * (matched - start) / (end - start)}
+
+
+STATUS_CODES = {'matched': 'm', 'effective': 'e', 'partial': 'p', 'stub': 's', 'todo': 't'}
+
+
+def city_map(rows) -> dict:
+    """Every game function in address order, compact, for the map on the functions page."""
+    base = rows[0]['address'] if rows else 0
+    steps, sizes, status, names, hints, prev = [], [], [], {}, {}, base
+    for i, r in enumerate(rows):
+        steps.append(r['address'] - prev)
+        prev = r['address']
+        sizes.append(r['size'])
+        status.append(STATUS_CODES.get(r['status'], 't'))
+        if r['name']:
+            names[i] = r['name']
+        elif r['hint']:
+            hints[i] = function_label(r)
+    return {'base': base, 'step': steps, 'size': sizes, 'status': ''.join(status), 'name': names, 'hint': hints}
+
+
 def avatar(login, url=None, size=40) -> str:
     if url:
         return f'{url}{"&" if "?" in url else "?"}s={size * 2}'
@@ -168,7 +209,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     templates = Jinja2Templates(directory=HERE / 'templates')
     env = templates.env
     env.filters.update(int=fmt_int, points=fmt_points, date=fmt_date, datetime=fmt_datetime,
-                       hexaddr=hexaddr, days_left=days_left)
+                       hexaddr=hexaddr, days_left=days_left, scoped=scoped)
     env.globals.update(pct=fmt_pct, label=function_label, label_title=label_title, avatar=avatar, status_labels=STATUS_LABELS,
                        statuses=scoring.STATUSES, starter_query=queries.STARTER_QUERY, settings=settings, claim_days=claims.CLAIM_DAYS,
                        max_claims=claims.MAX_OPEN, tiny_size=scoring.TINY_SIZE, tiny_points=scoring.TINY_POINTS,
@@ -198,9 +239,25 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     def flash(request: Request, kind: str, text: str):
         request.session.setdefault('flash', []).append({'kind': kind, 'text': text})
 
-    def render(request: Request, name: str, ctx=None, status=200):
+    def latest_build(conn=None):
+        """The newest build of main, for the readout in the title band of every page."""
+        if conn is not None:
+            return queries.latest_ingest(conn)
+        try:
+            own = db.connect(settings.db_path)
+        except Exception:  # an error page must still render without the database
+            return None
+        try:
+            return queries.latest_ingest(own)
+        except Exception:
+            return None
+        finally:
+            own.close()
+
+    def render(request: Request, name: str, ctx=None, status=200, conn=None):
         login = current_login(request)
         base = {'login': login, 'is_admin': settings.is_admin(login), 'csrf': csrf_token(request),
+                'race': latest_build(conn),
                 'flashes': request.session.pop('flash', []), 'path': request.url.path,
                 'full_path': request.url.path + (f'?{request.url.query}' if request.url.query else '')}
         return templates.TemplateResponse(request, name, {**base, **(ctx or {})}, status_code=status)
@@ -241,9 +298,10 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
         game_functions = sum(t['functions'] for t in totals.values())
         return render(request, 'home.html', {
             'latest': latest, 'totals': totals, 'game_bytes': game_bytes, 'game_functions': game_functions,
+            'checkpoint': checkpoint(totals['matched']['bytes'], game_bytes),
             'chart': chart.progress_chart(queries.history(conn)),
             'finishes': queries.recent_finishes(conn, limit=8), 'top': queries.scoreboard(conn, limit=5),
-        })
+        }, conn=conn)
 
     @app.get('/functions', response_class=HTMLResponse)
     def functions(request: Request, q: str = '', status: str = '', claim: str = 'any',
@@ -255,16 +313,21 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
         claim = claim if claim in queries.CLAIM_FILTERS else 'any'
         if claim == 'mine' and not login:
             claim = 'any'
-        result = queries.functions(conn, q=q[:100], status=status, claim=claim, min_size=size(min),
-                                   max_size=size(max), sort=sort if sort in queries.SORTS else 'address',
-                                   page=page, login=login)
+        filters = dict(q=q[:100], status=status, claim=claim, min_size=size(min), max_size=size(max), login=login)
+        result = queries.functions(conn, **filters, sort=sort if sort in queries.SORTS else 'address', page=page)
         params = {k: v for k, v in {'q': q, 'status': status, 'claim': claim if claim != 'any' else '',
                                     'min': min, 'max': max, 'sort': sort if sort != 'address' else ''}.items() if v}
+        latest = queries.latest_ingest(conn)
+        map_filter = None
+        if latest and any(k != 'sort' for k in params):
+            mask, hits = queries.map_mask(conn, **filters)
+            map_filter = {'mask': base64.b64encode(mask).decode(), 'hits': hits}
         return render(request, 'functions.html', {
             **result, 'filters': {'q': q, 'status': status, 'claim': claim, 'min': min, 'max': max, 'sort': sort},
-            'query': urlencode(params), 'has_data': queries.latest_ingest(conn) is not None,
+            'query': urlencode(params), 'has_data': latest is not None, 'latest': latest,
+            'map_filter': map_filter,
             'my_open': len(claims.open_for(conn, login)) if login else 0,
-        })
+        }, conn=conn)
 
     @app.get('/functions/{address}', response_class=HTMLResponse)
     def function_page(request: Request, address: str, conn=Depends(get_conn)):
@@ -279,11 +342,11 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
         return render(request, 'function.html', {
             **detail, 'my_open': len(claims.open_for(conn, login)) if login else 0,
             'search_url': f'{settings.repo_url}/search?' + urlencode({'q': f'0x{addr:x}', 'type': 'code'}),
-        })
+        }, conn=conn)
 
     @app.get('/scoreboard', response_class=HTMLResponse)
     def scoreboard(request: Request, conn=Depends(get_conn)):
-        return render(request, 'scoreboard.html', {'rows': queries.scoreboard(conn)})
+        return render(request, 'scoreboard.html', {'rows': queries.scoreboard(conn)}, conn=conn)
 
     @app.get('/contributors/{login}', response_class=HTMLResponse)
     def contributor(request: Request, login: str, conn=Depends(get_conn)):
@@ -295,7 +358,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             raise HTTPException(404, 'This person has no credited functions here yet.')
         if info['login'] != login:
             return RedirectResponse(f'/contributors/{info["login"]}', status_code=301)
-        return render(request, 'contributor.html', {**info, 'open_claims': claims.open_for(conn, login)})
+        return render(request, 'contributor.html', {**info, 'open_claims': claims.open_for(conn, login)}, conn=conn)
 
     # --- claims --------------------------------------------------------------
 
@@ -407,7 +470,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             'ingests': conn.execute('SELECT * FROM ingests ORDER BY id DESC LIMIT 20').fetchall(),
             'hidden': conn.execute('SELECT * FROM hidden_logins ORDER BY login').fetchall(),
             'restored_at': db.get_meta(conn, 'restored_at'),
-        })
+        }, conn=conn)
 
     @app.post('/admin/hide')
     def admin_hide(request: Request, login: str = Form(''), csrf: str = Form(''), conn=Depends(get_conn)):
@@ -481,6 +544,21 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             'effective': {'functions': latest['effective_functions'], 'bytes': latest['effective_bytes']},
             'matched_bytes_pct': round(100 * latest['matched_bytes'] / latest['game_bytes'], 3),
         }
+
+    @app.get('/api/map')
+    def api_map(request: Request, conn=Depends(get_conn)):
+        """Data for the map on the functions page. It changes only when a build of main reports."""
+        latest = queries.latest_ingest(conn)
+        if latest is None:
+            return {'ingest': None}
+        # The commit as well as the build number: a database restored from a backup reuses numbers.
+        etag = f'"map-{latest["id"]}-{latest["commit_sha"][:12]}"'
+        headers = {'ETag': etag, 'Cache-Control': 'no-cache'}
+        # A proxy that compresses the response may hand the browser a weak (W/) copy of the tag.
+        sent = [t.strip().removeprefix('W/') for t in request.headers.get('if-none-match', '').split(',')]
+        if etag in sent:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse({'ingest': latest['id'], **city_map(queries.map_rows(conn))}, headers=headers)
 
     @app.get('/healthz')
     def healthz(conn=Depends(get_conn)):
