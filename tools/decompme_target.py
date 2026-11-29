@@ -109,6 +109,9 @@ TWO_WAY = {*range(0x00, 0x04), *range(0x08, 0x0c), *range(0x10, 0x14), *range(0x
            *range(0x88, 0x8c)}
 
 
+# Capstone and GNU as spell a few instructions differently.
+GAS_NAMES = {'popal': 'popad', 'pushal': 'pushad'}
+
 FULL_IMMEDIATE = {0x81, 0x69, 0x05, 0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35, 0x3d}
 
 
@@ -126,6 +129,11 @@ def unwritable(ins):
         if value >> (bits - 1):
             value -= 1 << bits
         return -128 <= value <= 127
+    # A segment prefix on an instruction without a memory operand does nothing,
+    # and the disassembly drops it (this happens in data that decodes as code).
+    if any(b in (0x26, 0x2e, 0x36, 0x3e, 0x64, 0x65) for b in ins.prefix) \
+            and not any(op.type == x86.X86_OP_MEM for op in ops):
+        return True
     return False
 
 
@@ -209,6 +217,7 @@ def main():
         return name
 
     lines = []
+    covered = instructions[-1].address + instructions[-1].size if instructions else start
     for ins in instructions:
         text = ins.op_str
         branch = ins.group(capstone.CS_GRP_JUMP) or ins.group(capstone.CS_GRP_CALL)
@@ -220,11 +229,23 @@ def main():
             elif op.type == x86.X86_OP_MEM and pe.base <= op.mem.disp < image_end:
                 fpu = op.size if ins.mnemonic.startswith('f') and op.size in (4, 8) else None
                 text = text.replace(f'0x{op.mem.disp:x}', symbol(op.mem.disp, fpu), 1)
-        if unwritable(ins) and text == ins.op_str:
+        outside_short = branch and ins.size == 2 and ins.operands and ins.operands[0].type == x86.X86_OP_IMM \
+            and not start <= ins.operands[0].imm < end
+        if outside_short:
+            # A 1-byte jump out of the function can't point at a name in an object
+            # file; keep the original bytes.
+            raw = ', '.join(f'0x{b:02x}' for b in ins.bytes)
+            lines.append((ins.address, f'.byte {raw}  # {ins.mnemonic} {ins.op_str}'))
+        elif unwritable(ins) and text == ins.op_str:
             raw = ', '.join(f'0x{b:02x}' for b in ins.bytes)
             lines.append((ins.address, f'.byte {raw}  # {ins.mnemonic} {ins.op_str}'))
         else:
-            lines.append((ins.address, encoding(ins, branch) + f'{ins.mnemonic} {text}'.strip()))
+            mnemonic = GAS_NAMES.get(ins.mnemonic, ins.mnemonic)
+            lines.append((ins.address, encoding(ins, branch) + f'{mnemonic} {text}'.strip()))
+    if covered < code_end:
+        # Bytes that don't decode as a whole instruction (the inventory's size
+        # can end inside one, or the range holds data).
+        lines.append((covered, '.byte ' + ', '.join(f'0x{b:02x}' for b in pe.bytes(covered, code_end - covered))))
 
     own = args.name or names.get(start) or f'FUN_{start:08x}'
     out = []
