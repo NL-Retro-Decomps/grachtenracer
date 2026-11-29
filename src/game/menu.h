@@ -24,4 +24,10 @@ public:
     CString VTable0x18(); // vtable+0x18
 };
 
+// VTABLE: GRACHTEN 0x004ec6bc
+class CDifficultyMenu : public CSimpleMenu {
+public:
+    CString VTable0x18(); // vtable+0x18
+};
+
 #endif // MENU_H
