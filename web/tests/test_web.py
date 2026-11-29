@@ -274,3 +274,13 @@ def test_admin(client, github):
     assert '/contributors/alice' not in board and '/contributors/bob' in board
     client.post('/admin/unhide', data={'csrf': token, 'login': 'alice'})
     assert '/contributors/alice' in client.get('/scoreboard').text
+
+
+def test_how_page_explains_the_project(client):
+    page = client.get('/how')
+    assert page.status_code == 200
+    for anchor in ('goal', 'loop', 'example', 'hard', 'people', 'numbers', 'notice'):
+        assert f'id="{anchor}"' in page.text and f'href="#{anchor}"' in page.text
+    assert 'href="/how" data-key="4" aria-current="page"' in page.text
+    assert '/blob/main/docs/LEARN.md' in page.text
+    assert 'href="/how" data-key="4"' in client.get('/').text

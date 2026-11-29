@@ -348,6 +348,10 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     def scoreboard(request: Request, conn=Depends(get_conn)):
         return render(request, 'scoreboard.html', {'rows': queries.scoreboard(conn)}, conn=conn)
 
+    @app.get('/how', response_class=HTMLResponse)
+    def how(request: Request, conn=Depends(get_conn)):
+        return render(request, 'how.html', conn=conn)
+
     @app.get('/contributors/{login}', response_class=HTMLResponse)
     def contributor(request: Request, login: str, conn=Depends(get_conn)):
         if not ingest.is_person(login):

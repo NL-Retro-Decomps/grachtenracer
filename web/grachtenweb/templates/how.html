@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}How it works{% endblock %}
+{% block main %}
+<div class="how">
+<h1>How the rebuild works</h1>
+<p class="lead">The whole project on one page. You don't need to know how to program to follow it.</p>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#goal">The goal</a>
+  <a href="#loop">The loop</a>
+  <a href="#example">One function, two tries</a>
+  <a href="#hard">What is hard</a>
+  <a href="#people">Who does the work</a>
+  <a href="#numbers">The numbers</a>
+  <a href="#notice">What this is, and is not</a>
+</nav>
+
+<section id="goal" aria-labelledby="goal-title">
+  <h2 id="goal-title">The goal: the same bytes</h2>
+  <div class="prose">
+    <p>Davilex never released the source code of Grachten Racer. What is on the CD is <code>GrachtenRacer.exe</code>: the machine code the compiler made from that source in 2000, without the names and comments the programmers wrote.</p>
+    <p>We write that source code again, in C++, one function at a time. A function counts when our C++, compiled with the same compiler (Visual C++ 6.0 with Service Pack 4), gives exactly the same machine code as the original. Code that only does the same thing is not enough: the instructions have to be the same, in the same order.</p>
+    <p>Why so strict? Because then nobody has to judge whether a function is right. The comparison is a fact, and when every function matches, the rebuilt source is the game.</p>
+  </div>
+  <figure class="panel pair">
+    <div>
+      <p class="pair-label">In the original exe</p>
+<pre><code>fld    dword ptr [esp + 4]
+fcomp  dword ptr [0.0]
+fnstsw ax
+test   ah, 1
+je     ...</code></pre>
+    </div>
+    <div>
+      <p class="pair-label">What we write</p>
+<pre><code>if (p_volume &lt; 0.0f) {
+    m_volume = 0.0f;
+}</code></pre>
+    </div>
+    <figcaption class="note">The start of one function. The compiler turns those three lines of C++ into these five instructions, and the original has exactly the same five.</figcaption>
+  </figure>
+</section>
+
+<section id="loop" aria-labelledby="loop-title">
+  <h2 id="loop-title">The loop</h2>
+  <p class="prose">Every function goes through the same steps.</p>
+  <ol class="steps">
+    <li><strong>Pick a function</strong> from the <a href="/functions">list of all functions</a>, and claim it so nobody else works on the same one.</li>
+    <li><strong>Read the machine code</strong> of that function in the original exe.</li>
+    <li><strong>Write C++</strong> that should give the same code.</li>
+    <li><strong>Compile and compare.</strong> A tool called reccmp puts our instructions next to the original's and marks every difference. Change the C++ and compare again, until nothing differs.</li>
+    <li><strong>Open a pull request</strong> on GitHub. A maintainer reads the change, and our own server builds the whole game and checks that no other function got worse.</li>
+    <li><strong>Merged.</strong> The build of the main branch reports to this site, and the progress and the <a href="/scoreboard">scoreboard</a> update.</li>
+  </ol>
+</section>
+
+<section id="example" aria-labelledby="example-title">
+  <h2 id="example-title">One function, two tries</h2>
+  <p class="prose">The game has a silent sound system it falls back to when the real one fails. Its <code>SetVolume</code> keeps the volume between 0 and 1. It is 64 bytes, one of the small ones.</p>
+  <div class="split tries">
+    <article class="panel try">
+      <h3>Try 1</h3>
+<pre><code>if (p_volume &gt; 1.0f) {
+    p_volume = 1.0f;
+}
+if (p_volume &lt; 0.0f) {
+    p_volume = 0.0f;
+}
+m_volume = p_volume;</code></pre>
+      <p class="verdict"><span class="status s-effective">Effective</span> All the instructions are there, but the test for 1 comes before the test for 0. The game would behave the same, but the bytes are not.</p>
+    </article>
+    <article class="panel try">
+      <h3>Try 2</h3>
+<pre><code>if (p_volume &lt; 0.0f) {
+    m_volume = 0.0f;
+}
+else if (p_volume &gt; 1.0f) {
+    m_volume = 1.0f;
+}
+else {
+    m_volume = p_volume;
+}</code></pre>
+      <p class="verdict"><span class="status s-matched">Matched</span> Test 0 first, and stop after each case. Now every instruction is the same as in the original.</p>
+    </article>
+  </div>
+  <p class="note">The full walk through, with the comparison output, is in <a href="{{ settings.repo_url }}/blob/main/docs/EXAMPLE.md">the worked example</a>.</p>
+</section>
+
+<section id="hard" aria-labelledby="hard-title">
+  <h2 id="hard-title">What is hard</h2>
+  <div class="prose">
+    <p>Many ways of writing the same thing give different machine code, and only one of them is what the programmers wrote in 2000. Finding it means learning the habits of this compiler. Some we found so far:</p>
+    <ul>
+      <li>Writing <code>4.0f</code> in the code, or giving it a name first, gives two different instructions.</li>
+      <li>Setting up an object's fields in a list before the constructor body, or inside it, changes the order in which they are stored.</li>
+      <li>Reading a field directly, or through a small helper function, changes how the value is passed on.</li>
+    </ul>
+    <p>We keep these in <a href="{{ settings.repo_url }}/blob/main/docs/COMPILER.md#matching-notes-found-so-far">the matching notes</a>, so the next person finds them faster.</p>
+    <p>The exe also does not contain names. The class names survived (the compiler kept them for its own use), but almost every function, field and variable name is our guess, and the source marks it as one.</p>
+  </div>
+</section>
+
+<section id="people" aria-labelledby="people-title">
+  <h2 id="people-title">Who does the work</h2>
+  <div class="prose">
+    <p>People, each with their own copy of the game. Anyone can join: sign in with GitHub, claim a function, and send a pull request.</p>
+    <p>Some people work with an AI assistant. That is allowed, under the same rules: only an exact match counts, the person runs the comparison and opens the pull request, says that an assistant helped, and answers the review questions. <a href="{{ settings.repo_url }}/blob/main/AGENTS.md">AGENTS.md</a> tells the assistant how this project works.</p>
+  </div>
+</section>
+
+<section id="numbers" aria-labelledby="numbers-title">
+  <h2 id="numbers-title">The numbers</h2>
+  <dl class="facts">
+    <div><dt>Matched</dt><dd>The function gives exactly the original's instructions</dd></div>
+    <div><dt>Effective</dt><dd>Same behaviour, but registers or order still differ</dd></div>
+    <div><dt>Progress</dt><dd>Counted in bytes of game code, so a big function weighs more than a small one</dd></div>
+    <div><dt>Not counted</dt><dd>1,613 functions of the C runtime and MFC that Microsoft wrote</dd></div>
+    {% if race %}<div><dt>Game code</dt><dd>{{ race.game_functions | int }} functions <span class="muted">· {{ race.game_bytes | int }} bytes</span></dd></div>{% endif %}
+  </dl>
+  <p class="note">Points: a function is worth its size in bytes, and an effective match half of it. <a href="/scoreboard">The scoreboard</a> has the details.</p>
+</section>
+
+<section id="notice" aria-labelledby="notice-title">
+  <h2 id="notice-title">What this is, and is not</h2>
+  <div class="prose">
+    <p>A fan project to preserve and understand the game. It is not affiliated with Davilex. The repository holds only the C++ we wrote and our tools: no game files, no exe, no music or graphics. To build or play anything, you need your own copy of the game.</p>
+  </div>
+</section>
+
+<section class="panel enter" aria-labelledby="help-title">
+  <h2 id="help-title">Want to help?</h2>
+  <ul class="links">
+    <li><a href="{{ settings.repo_url }}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>: the setup, claiming, and the pull request</li>
+    <li><a href="{{ settings.repo_url }}/blob/main/docs/DECOMPME.md">Try a function in the browser</a> on decomp.me, without installing anything</li>
+    <li><a href="{{ settings.repo_url }}/blob/main/docs/LEARN.md">Learn to decompile</a>: videos, guides and references for beginners</li>
+  </ul>
+</section>
+</div>
+{% endblock %}
