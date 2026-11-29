@@ -25,7 +25,7 @@ void MENullAudioManager::SetVolume(float p_volume)
     if (p_volume < 0.0f) {
         m_volume = 0.0f;
     }
-    else if (p_volume > 1.0f) {
+    else if (p_volume >= 1.0f) {
         m_volume = 1.0f;
     }
     else {
