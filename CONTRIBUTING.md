@@ -49,6 +49,16 @@ Conventions:
 
 [docs/COMPILER.md](docs/COMPILER.md#matching-notes-found-so-far) lists what we have learned about the compiler so far, for example why a float constant sometimes becomes an `fld` and sometimes an integer store. If you find something new, add it there in your pull request.
 
+## Working with an AI assistant
+
+AI assistants are welcome, also if you are new to C++. [AGENTS.md](AGENTS.md) tells the assistant how this project works: the rules, the commands, and how to read a comparison. Codex, Cursor and Copilot read it by themselves; Claude Code reads it through `CLAUDE.md`. A good first question is: "Help me match the function I claimed, 0x004a33f0, and explain each step."
+
+You stay responsible for the result:
+
+- Run `tools/reccmp.sh --verbose <address>` yourself and read the result. Only `OK!` is a match.
+- Say in the pull request description that an AI assistant helped.
+- Be ready to answer review questions about the change. If you can't explain a line, ask the assistant to explain it before you open the pull request.
+
 ## Open a pull request
 
 Push your branch to your fork and open a pull request against `main`. Keep it to one class or a few related functions, so it is easy to review.
