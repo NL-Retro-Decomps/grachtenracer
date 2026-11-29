@@ -38,6 +38,8 @@ Next to it in the exe you'll often find the rest of its class. MSVC writes the f
 4. Compare: `tools/reccmp.sh --verbose 0x004a33f0` shows the difference with the original, instruction by instruction.
 5. Change the code and compare again until it says `OK!`.
 
+No Wine or Visual C++ yet? You can try a function in the browser on decomp.me, which has the same compiler: [docs/DECOMPME.md](docs/DECOMPME.md) explains the settings. Only our own comparison counts: run `tools/reccmp.sh` if you can, and CI runs the same comparison on your pull request.
+
 Conventions:
 
 - Unknown members are named after their offset (`m_unk0x38`), unknown virtual functions after their vtable slot (`VTable0x14`), parameters start with `p_`.
