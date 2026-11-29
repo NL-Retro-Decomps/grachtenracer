@@ -1,8 +1,10 @@
 # grachten-racer-re
 
+<p align="center"><img src="web/grachtenweb/static/cover.jpg" width="300" height="300" alt="Box cover of Grachten Racer"></p>
+
 A community decompilation of *Grachten Racer* (Davilex, 2000). The goal is a 100% matching C++ decompilation of `GrachtenRacer.exe`.
 
-You need your own copy of the game. This repository does not contain any original game files.
+You need your own copy of the game. This repository does not contain any original game files. The only game artwork in it is the box cover above: Davilex's artwork, shown to identify the game.
 
 To help, start with [CONTRIBUTING.md](CONTRIBUTING.md). See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/COMPILER.md](docs/COMPILER.md) for the toolchain and flags.
 

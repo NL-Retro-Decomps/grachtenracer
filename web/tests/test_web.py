@@ -161,6 +161,13 @@ def test_fonts_are_served(client):
     assert 'font-display: swap' in client.get('/static/site.css').text
 
 
+def test_box_cover_is_shown_and_served(client):
+    assert 'src="/static/cover-small.jpg"' in client.get('/').text
+    for name in ('cover.jpg', 'cover-small.jpg'):
+        r = client.get(f'/static/{name}')
+        assert r.status_code == 200 and r.headers['content-type'] == 'image/jpeg', name
+
+
 def test_good_first_functions(client):
     starter = fn(0x401500, 30)
     starter['hint'] = 'CPickUp::vtable+0x08'

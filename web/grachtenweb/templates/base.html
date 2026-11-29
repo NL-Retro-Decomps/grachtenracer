@@ -13,8 +13,12 @@
   <header class="hud">
     <div class="hud-row">
       <div class="id">
-        <a class="title" href="/">Grachten Racer</a>
-        <p class="sub">Community decomp of the Davilex canal racer from 2000, rebuilt in C++ byte for byte</p>
+        <img class="cover" src="/static/cover-small.jpg" srcset="/static/cover-small.jpg 288w, /static/cover.jpg 600w"
+             sizes="(max-width: 40rem) 64px, (max-width: 64rem) 104px, 136px" width="136" height="136" alt="Box cover of the game">
+        <div class="id-text">
+          <a class="title" href="/">Grachten Racer</a>
+          <p class="sub">Community decomp of the Davilex canal racer from 2000, rebuilt in C++ byte for byte</p>
+        </div>
       </div>
       {% if race %}
       {% set share = pct(race.matched_bytes, race.game_bytes) %}
@@ -78,7 +82,7 @@
   </main>
 
   <footer class="site">
-    <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy.</p>
+    <p>A community project to rebuild the source of Grachten Racer (Davilex, 2000) so it compiles to the original exe, byte for byte. Not affiliated with Davilex. No game files are hosted here: everyone uses their own copy. The box cover is Davilex's artwork, shown to identify the game.</p>
     <p><a href="{{ settings.repo_url }}">Source code</a> · <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">How the CI check works</a> · <a href="/api/summary">Progress as JSON</a></p>
   </footer>
   {% block scripts %}{% endblock %}
