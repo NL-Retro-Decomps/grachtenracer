@@ -1,6 +1,6 @@
 # Website
 
-The site at grachtenracer.retrodecomps.nl: progress, the function list with claims, and the scoreboard. FastAPI with SQLite, server-rendered pages, and one small script for the chart tooltip. The look is described in [DESIGN.md](DESIGN.md).
+The site at grachtenracer.retrodecomps.nl: progress, the function list with claims, and the scoreboard. FastAPI with SQLite, server-rendered pages, and two small scripts: the chart tooltip and the map of all functions on the functions page (its data comes from `/api/map`). The look is described in [DESIGN.md](DESIGN.md). The fonts are self-hosted; `tools/subset_fonts.py` makes them from the upstream files.
 
 ## Run it locally
 
