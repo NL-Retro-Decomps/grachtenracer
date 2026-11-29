@@ -6,6 +6,8 @@ A community decompilation of *Grachten Racer* (Davilex, 2000). The goal is a 100
 
 You need your own copy of the game. This repository does not contain any original game files. The only game artwork in it is the box cover above: Davilex's artwork, shown to identify the game.
 
+Copies of the game are preserved on archive.org and abandonware sites, but this project doesn't link to them or hand out game files. Use a copy you own.
+
 To help, start with [CONTRIBUTING.md](CONTRIBUTING.md). See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/COMPILER.md](docs/COMPILER.md) for the toolchain and flags.
 
 ## Setup (Linux)
@@ -66,3 +68,16 @@ int CModule::UpdateMusic()
 ```
 
 Use `STUB` for functions that have only a placeholder body, `SYNTHETIC` for compiler-generated functions, `LIBRARY` for CRT/MFC code, and `GLOBAL` / `VTABLE` for data. Unknown members are named `m_unk0x<offset>`, and unknown virtual functions `VTable0x<offset>`.
+
+## License
+
+The code we wrote (the C++ in `src/`, the tools and the website) is under the [MIT license](LICENSE), held by the contributors. It does not cover:
+
+- the game itself and the box cover, which remain Davilex's;
+- the fonts in `web/grachtenweb/static/fonts/`, which keep their SIL Open Font License (the license texts are next to them).
+
+This is a fan project to preserve and understand the game. It is not affiliated with Davilex or its successors.
+
+## Rights holders
+
+If you hold rights to Grachten Racer and have a concern about this project, please [open an issue](https://github.com/NL-Retro-Decomps/grachtenracer/issues). We will respond quickly: while we talk, we take the repository and the website private, and we follow a reasonable request.

@@ -61,7 +61,7 @@ You stay responsible for the result:
 
 ## Open a pull request
 
-Push your branch to your fork and open a pull request against `main`. Keep it to one class or a few related functions, so it is easy to review.
+Push your branch to your fork and open a pull request against `main`. By opening a pull request you agree that your contribution is published under the [MIT license](LICENSE) of this repository. Keep it to one class or a few related functions, so it is easy to review.
 
 CI then builds the exe on the project's server and:
 
