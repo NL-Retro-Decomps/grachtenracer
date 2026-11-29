@@ -1,27 +1,25 @@
-"""Make the site's web fonts from the upstream variable fonts.
+"""Make the site's web fonts from the upstream font files.
 
-The sources are under the SIL Open Font License 1.1 without reserved font names,
-from the google/fonts repository (downloaded 2026-11-29):
+The sources are under the SIL Open Font License 1.1, from the google/fonts
+repository (downloaded 2026-11-29):
 
-    ofl/archivo/Archivo[wdth,wght].ttf          Archivo 2.001  sha256 0e094a7d3c7c4c25...
-    ofl/archivo/Archivo-Italic[wdth,wght].ttf   Archivo 2.001  sha256 305d13b4eb80e62f...
-    ofl/saira/Saira[wdth,wght].ttf              Saira 1.101    sha256 9d050fc5a01c85f7...
-    ofl/saira/Saira-Italic[wdth,wght].ttf       Saira 1.101    sha256 965972c2543b7294...
+    ofl/bungee/Bungee-Regular.ttf      Bungee 2.000   sha256 c4f5361ce120af3e...
+    ofl/barlow/Barlow-Regular.ttf      Barlow 1.408   sha256 95aa02c7c43096e0...
+    ofl/barlow/Barlow-SemiBold.ttf     Barlow 1.408   sha256 86577cb32f8abe36...
+    ofl/barlow/Barlow-Bold.ttf         Barlow 1.408   sha256 84e6a4d61e7c3e21...
 
-The site only shows Latin text and uses a few weights and widths (see the
-@font-face rules in site.css), so each file keeps those axis ranges and the
-Latin characters, drops the hinting, and is saved as WOFF2.
+The same fonts serve the hub at retrodecomps.nl. The site only shows Latin
+text, so each file keeps the Latin characters, drops the hinting, and is saved
+as WOFF2.
 
     pip install fonttools==4.60.1 brotli==1.1.0
     python tools/subset_fonts.py <folder with the four .ttf files>
 """
-import io
 import sys
 from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
-from fontTools.varLib import instancer
 
 OUT = Path(__file__).resolve().parent.parent / 'grachtenweb' / 'static' / 'fonts'
 
@@ -29,23 +27,16 @@ OUT = Path(__file__).resolve().parent.parent / 'grachtenweb' / 'static' / 'fonts
 LATIN = ('U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,'
          'U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD')
 
-# Source file, output file, axis limits. A pair is a range that stays variable;
-# a single number fixes the axis there.
 FONTS = [
-    ('Archivo[wdth,wght].ttf', 'archivo.woff2', {'wght': (400, 900), 'wdth': (100, 125)}),
-    ('Archivo-Italic[wdth,wght].ttf', 'archivo-italic.woff2', {'wght': (400, 900), 'wdth': (100, 125)}),
-    ('Saira[wdth,wght].ttf', 'saira.woff2', {'wght': (500, 800), 'wdth': 100}),
-    ('Saira-Italic[wdth,wght].ttf', 'saira-italic.woff2', {'wght': (700, 800), 'wdth': 100}),
+    ('Bungee-Regular.ttf', 'bungee.woff2'),
+    ('Barlow-Regular.ttf', 'barlow.woff2'),
+    ('Barlow-SemiBold.ttf', 'barlow-semibold.woff2'),
+    ('Barlow-Bold.ttf', 'barlow-bold.woff2'),
 ]
 
 
-def make(source: Path, target: Path, limits: dict):
-    font = instancer.instantiateVariableFont(TTFont(source), limits)
-    # Write and read back: the subsetter expects every table fully built.
-    buffer = io.BytesIO()
-    font.save(buffer)
-    buffer.seek(0)
-    font = TTFont(buffer)
+def make(source: Path, target: Path):
+    font = TTFont(source)
     options = subset.Options()
     options.flavor = 'woff2'
     options.hinting = False
@@ -63,8 +54,8 @@ def make(source: Path, target: Path, limits: dict):
 
 def main(folder: str):
     OUT.mkdir(parents=True, exist_ok=True)
-    for source, target, limits in FONTS:
-        make(Path(folder) / source, OUT / target, limits)
+    for source, target in FONTS:
+        make(Path(folder) / source, OUT / target)
 
 
 if __name__ == '__main__':

@@ -164,7 +164,7 @@ def test_map_lights_up_the_filtered_functions(client):
 
 
 def test_fonts_are_served(client):
-    for name in ('archivo', 'archivo-italic', 'saira', 'saira-italic'):
+    for name in ('bungee', 'barlow', 'barlow-semibold', 'barlow-bold'):
         r = client.get(f'/static/fonts/{name}.woff2')
         assert r.status_code == 200 and r.headers['content-type'] == 'font/woff2', name
         assert r.content[:4] == b'wOF2'
