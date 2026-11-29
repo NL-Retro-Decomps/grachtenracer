@@ -8,7 +8,7 @@ You need your own copy of the game. This repository does not contain any origina
 
 Copies of the game are preserved on archive.org and abandonware sites, but this project doesn't link to them or hand out game files. Use a copy you own.
 
-To help, start with [CONTRIBUTING.md](CONTRIBUTING.md). See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/COMPILER.md](docs/COMPILER.md) for the toolchain and flags.
+To help, start with [CONTRIBUTING.md](CONTRIBUTING.md); [issue #22](https://github.com/NL-Retro-Decomps/grachtenracer/issues/22) has easy first functions. See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/COMPILER.md](docs/COMPILER.md) for the toolchain and flags.
 
 ## Setup (Linux)
 
