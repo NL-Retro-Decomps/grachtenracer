@@ -170,7 +170,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     env.filters.update(int=fmt_int, points=fmt_points, date=fmt_date, datetime=fmt_datetime,
                        hexaddr=hexaddr, days_left=days_left)
     env.globals.update(pct=fmt_pct, label=function_label, label_title=label_title, avatar=avatar, status_labels=STATUS_LABELS,
-                       statuses=scoring.STATUSES, settings=settings, claim_days=claims.CLAIM_DAYS,
+                       statuses=scoring.STATUSES, starter_query=queries.STARTER_QUERY, settings=settings, claim_days=claims.CLAIM_DAYS,
                        max_claims=claims.MAX_OPEN, tiny_size=scoring.TINY_SIZE, tiny_points=scoring.TINY_POINTS,
                        scene=scene.SCENE)
 

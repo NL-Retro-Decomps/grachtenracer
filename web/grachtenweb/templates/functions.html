@@ -3,7 +3,7 @@
 {% block title %}Functions{% endblock %}
 {% block main %}
 <h1>Functions</h1>
-<p class="lead">Every function in the game code, with its size and how close our source is to the original.
+<p class="lead">Every function in the game code, with its size and how close our source is to the original. New here? Start with the <a href="/functions?{{ starter_query }}">good first functions</a>.
 {% if login %}You have {{ my_open }} of {{ max_claims }} claims open.{% elif settings.login_enabled %}Sign in with GitHub to claim a function you are working on.{% endif %}</p>
 
 <form class="filters" method="get" action="/functions" role="search">

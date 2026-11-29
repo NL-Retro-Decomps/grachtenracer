@@ -98,6 +98,20 @@ def test_pages_with_data(client):
     assert client.get('/contributors/nobody').status_code == 404
 
 
+def test_good_first_functions(client):
+    starter = fn(0x401500, 30)
+    starter['hint'] = 'CPickUp::vtable+0x08'
+    too_big = fn(0x401600, 200)
+    too_big['hint'] = 'CPickUp::vtable+0x0c'
+    seed(client, extra=[starter, too_big])
+    link = '/functions?' + webapp.queries.STARTER_QUERY
+    assert link.replace('&', '&amp;') in client.get('/').text
+    page = client.get(link).text
+    assert '0x00401500' in page
+    assert '0x00401600' not in page  # over 64 bytes
+    assert '0x00401300' not in page  # no class hint
+
+
 def test_head_requests_are_answered_like_get(client):
     for path in ('/', '/healthz', '/functions', '/static/site.css'):
         r = client.head(path)

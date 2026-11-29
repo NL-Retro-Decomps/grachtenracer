@@ -125,8 +125,8 @@
   <section class="join" aria-labelledby="join-title">
     <h2 id="join-title">Take part</h2>
     <ol class="steps">
-      <li>Set up the build: you need your own copy of the game and Visual C++ 6.0 with Service Pack 4. The <a href="{{ settings.repo_url }}#readme">README</a> explains the setup.</li>
-      <li>Pick a function. Small ones are the easiest start: <a href="/functions?status=open&amp;claim=unclaimed&amp;sort=size">unclaimed functions, smallest first</a>.{% if settings.login_enabled %} Claim it so others know you are on it.{% endif %}</li>
+      <li>Set up the build: you need your own copy of the game and Visual C++ 6.0 with Service Pack 4. <a href="{{ settings.repo_url }}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> explains the setup and walks through one function from start to match.</li>
+      <li>Pick a function. The <a href="/functions?{{ starter_query }}">good first functions</a> are small methods of classes whose names are known.{% if settings.login_enabled %} Claim it so others know you are on it.{% endif %}</li>
       <li>Write C++ until it compiles to the same bytes, and open a pull request. <a href="{{ settings.repo_url }}/blob/main/docs/CI.md">CI checks it</a> against the original exe.</li>
     </ol>
   </section>

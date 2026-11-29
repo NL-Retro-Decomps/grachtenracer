@@ -11,6 +11,11 @@ SORTS = {
 CLAIM_FILTERS = ('any', 'unclaimed', 'claimed', 'mine')
 
 
+# Good first functions: small virtual methods of a class whose name is known from
+# RTTI (their hint reads 'Class::vtable+0x..'). A preset of the normal filters.
+STARTER_QUERY = 'q=vtable%2B&status=todo&claim=unclaimed&min=12&max=64&sort=size'
+
+
 def latest_ingest(conn):
     return conn.execute('SELECT * FROM ingests ORDER BY id DESC LIMIT 1').fetchone()
 
