@@ -19,3 +19,18 @@ MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fc68
 MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fc64
+MEIffID g_idMESH = mmioFOURCC('M', 'E', 'S', 'H'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fc60
+MEIffID g_idMATR = mmioFOURCC('M', 'A', 'T', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fc5c
+MEIffID g_idVTXB = mmioFOURCC('V', 'T', 'X', 'B'); // name guessed; tag reads "VTXB"
+
+// GLOBAL: GRACHTEN 0x0051fc58
+MEIffID g_idVTIB = mmioFOURCC('V', 'T', 'I', 'B'); // name guessed; tag reads "VTIB"
+
+// GLOBAL: GRACHTEN 0x0051fc54
+MEIffID g_idSPLN = mmioFOURCC('S', 'P', 'L', 'N'); // name guessed
