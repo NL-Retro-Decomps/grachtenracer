@@ -293,4 +293,5 @@ def test_how_page_explains_the_project(client):
         assert f'id="{anchor}"' in page.text and f'href="#{anchor}"' in page.text
     assert 'href="/how" data-key="4" aria-current="page"' in page.text
     assert '/blob/main/docs/LEARN.md' in page.text
+    assert '/issues/22' in page.text
     assert 'href="/how" data-key="4"' in client.get('/').text

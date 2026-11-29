@@ -32,7 +32,9 @@ This builds `build/GrachtenRacer.exe` from `src/`, compares it with the original
 
 ## Pick a function
 
-The website lists [good first functions](https://grachtenracer.retrodecomps.nl/functions?q=vtable%2B&status=todo&claim=unclaimed&min=12&max=64&sort=size): virtual methods of 12 to 64 bytes whose class name is known from the exe. The same list from the command line:
+The easiest start: [issue #22](https://github.com/NL-Retro-Decomps/grachtenracer/issues/22) lists 134 chunk IDs of 11 bytes each, with the recipe. Every one follows the same pattern, so it's a good way to learn the whole loop from claim to merged pull request.
+
+After that, the website lists [good first functions](https://grachtenracer.retrodecomps.nl/functions?q=vtable%2B&status=todo&claim=unclaimed&min=12&max=64&sort=size): virtual methods of 12 to 64 bytes whose class name is known from the exe. The same list from the command line:
 
 ```sh
 awk -F'|' '$3=="game" && $2>=12 && $2<=64 && $4 ~ /vtable\+/' data/functions.csv
