@@ -13,9 +13,11 @@ are copyrighted and can't be downloaded in a hosted CI.
 
 After a merge to `main`, the same build updates the progress on the website.
 
-## Your first pull request
+## Waiting for approval
 
-CI runs on a server, so a maintainer reads the changes of a new contributor's pull request before approving its first CI run. Until then the check shows as waiting for approval. That is normal, not a broken build.
+CI runs on the project's own server, so a maintainer reads the changes of every pull request from a fork before approving its CI run, and again after each new push. Until then the check shows as waiting for approval. That is normal, not a broken build.
+
+Changes outside `src/` (the build, the tools, the workflows, the website and the function list) are always reviewed by a maintainer: they can run code on the server or change how progress is counted. See `.github/CODEOWNERS`.
 
 ## Run the same check locally
 

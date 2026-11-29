@@ -1,0 +1,9 @@
+# Changes to these files can run code on the CI server or change how progress is
+# counted, so a maintainer always reviews them. Decompiled code in src/ needs no
+# code-owner review.
+/.github/            @berobloom
+/docker/             @berobloom
+/tools/              @berobloom
+/web/                @berobloom
+/data/               @berobloom
+/reccmp-project.yml  @berobloom
