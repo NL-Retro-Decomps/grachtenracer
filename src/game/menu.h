@@ -30,4 +30,16 @@ public:
     CString VTable0x18(); // vtable+0x18
 };
 
+// VTABLE: GRACHTEN 0x004ec688
+class CControlsMenu : public CSimpleMenu {
+public:
+    CString VTable0x18(); // vtable+0x18
+};
+
+// VTABLE: GRACHTEN 0x004ec654
+class CSoundVolumeMenu : public CSimpleMenu {
+public:
+    CString VTable0x18(); // vtable+0x18
+};
+
 #endif // MENU_H
