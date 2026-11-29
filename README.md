@@ -1,4 +1,4 @@
-# grachten-racer-re
+# Grachten Racer decomp
 
 <p align="center"><img src="web/grachtenweb/static/cover.jpg" width="300" height="300" alt="Box cover of Grachten Racer"></p>
 

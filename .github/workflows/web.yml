@@ -16,10 +16,16 @@ concurrency:
 
 jobs:
   test:
+    # Building the image runs the pull request's Dockerfile on the server, so
+    # pull requests from forks are not built here: a maintainer tests website
+    # changes from a fork on a branch of this repository.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, grachten]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # The test stage runs pytest while the image builds, so a failing test fails the build.
       - name: Build and test
         run: docker build --pull --target test --tag grachtenweb-test:${{ github.run_id }} web
