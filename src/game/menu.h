@@ -18,4 +18,10 @@ public:
     CString VTable0x18(); // vtable+0x18
 };
 
+// VTABLE: GRACHTEN 0x004ec724
+class COptionsMenu : public CSimpleMenu {
+public:
+    CString VTable0x18(); // vtable+0x18
+};
+
 #endif // MENU_H
