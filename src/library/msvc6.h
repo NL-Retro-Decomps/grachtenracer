@@ -38,3 +38,13 @@
 
 // LIBRARY: GRACHTEN 0x004b706b
 // ___RTDynamicCast
+
+// The table of C++ start-up functions (the constructors of global objects),
+// which _initterm calls before WinMain. reccmp needs its bounds to pair up
+// those functions.
+
+// GLOBAL: GRACHTEN 0x00506000
+// ___xc_a
+
+// GLOBAL: GRACHTEN 0x00509e78
+// ___xc_z
