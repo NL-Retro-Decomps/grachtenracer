@@ -40,7 +40,7 @@ After that, the website lists [good first functions](https://grachtenracer.retro
 awk -F'|' '$3=="game" && $2>=12 && $2<=64 && $4 ~ /vtable\+/' data/functions.csv
 ```
 
-Sign in on the website and claim the function, so two people don't do the same work. A claim lasts 7 days and you can hold 5 at a time. Claims are advisory: if someone else finishes the function first, their pull request still counts.
+Sign in on the website and claim the function, so two people don't do the same work. A claim lasts 7 days and you can hold 20 at a time. Claims are advisory: if someone else finishes the function first, their pull request still counts.
 
 Next to it in the exe you'll often find the rest of its class. MSVC writes the functions of one source file next to each other, so once one method of a class is done, its neighbours are easier.
 

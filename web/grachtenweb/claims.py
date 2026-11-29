@@ -1,7 +1,7 @@
 """Claims: "I'm working on this function", so two people don't do the same work.
 
 Claims are advisory. They don't block anyone's pull request or change scoring.
-A claim lasts 7 days and can be extended; a person has at most 5 open claims.
+A claim lasts 7 days and can be extended; a person has at most 20 open claims.
 A claim ends when it expires, when its owner (or an admin) releases it, or when
 the function is matched.
 """
@@ -11,7 +11,7 @@ from datetime import timedelta
 from . import clock, db
 
 CLAIM_DAYS = 7
-MAX_OPEN = 5
+MAX_OPEN = 20
 
 
 class ClaimError(Exception):

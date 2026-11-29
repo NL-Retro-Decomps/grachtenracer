@@ -11,7 +11,7 @@ from .conftest import fn, payload, sha
 def conn(settings):
     db.init(settings)
     c = db.connect(settings.db_path)
-    ingest.store(c, payload([fn(0x401000 + 0x10 * i, 20) for i in range(8)] + [fn(0x402000, 30, 'matched', 1.0)],
+    ingest.store(c, payload([fn(0x401000 + 0x10 * i, 20) for i in range(claims.MAX_OPEN + 3)] + [fn(0x402000, 30, 'matched', 1.0)],
                             commit=sha(1)))
     yield c
     c.close()
@@ -25,11 +25,11 @@ def test_one_open_claim_per_function(conn):
         claims.claim(conn, 'ALICE', 0x401000)
 
 
-def test_at_most_five_open_claims(conn):
-    for i in range(5):
+def test_at_most_max_open_claims(conn):
+    for i in range(claims.MAX_OPEN):
         claims.claim(conn, 'alice', 0x401000 + 0x10 * i)
-    with pytest.raises(claims.ClaimError, match='5 open claims'):
-        claims.claim(conn, 'alice', 0x401050)
+    with pytest.raises(claims.ClaimError, match=f'{claims.MAX_OPEN} open claims'):
+        claims.claim(conn, 'alice', 0x401000 + 0x10 * claims.MAX_OPEN)
 
 
 def test_matched_and_unknown_functions_cannot_be_claimed(conn):
