@@ -19,6 +19,21 @@ public:
 class MECameraControl : public MEControl {
 };
 
+class MELightControl : public MEControl {
+};
+
+// VTABLE: GRACHTEN 0x004ec9ec
+class MEAmbientLightControl : public MELightControl {
+public:
+    CString GetName(); // vtable+0x24
+};
+
+// VTABLE: GRACHTEN 0x004ecf14
+class MEStrafingCamera : public MECameraControl {
+public:
+    CString GetName(); // vtable+0x24
+};
+
 // VTABLE: GRACHTEN 0x004ecd14
 class MEPivotFocusCam : public MECameraControl {
 public:
