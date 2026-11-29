@@ -29,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check sources
+        run: python3 -I tools/lint_sources.py src
+
       - name: Build and compare
         env:
           TOOLCHAIN: ${{ vars.GRACHTEN_TOOLCHAIN }}
@@ -38,6 +41,8 @@ jobs:
 
       - name: Check for regressions against main
         if: github.event_name == 'pull_request'
+        # bash (not the default shell) adds pipefail, so a regression fails the step through tee.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
