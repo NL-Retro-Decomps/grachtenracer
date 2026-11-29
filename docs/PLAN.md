@@ -1,6 +1,6 @@
 # Grachten Racer decompilation: project plan
 
-Status: draft, 2026-11-28.
+Status: updated 2026-11-29. The toolchain, the CI and the website are running; matching has started.
 
 ## 1. What we are working with
 
@@ -44,7 +44,7 @@ Rule: a function counts as "done" only when it is 100% matching. Functions that 
 |---|---|
 | Original compiler | **Confirmed: Visual C++ 6.0 Professional + SP4** (cl 12.00.8804, c1xx 12.00.8867, c2 12.00.8799 from the SP4 `msvcep.dll`). Our test objects get the same Rich header builds as the game (C++ 8799, C runtime 8797, linker 8034, MASM 7299). Runs under Wine from the gitignored `toolchain/vs6sp4/`, built from the VS6 Pro RTM ISO plus the SP4 CD (`tools/extract/mdf2iso.py`, `overlay.py`). The Docker image (`docker/`) has only Wine, Python and reccmp; the toolchain is mounted at run time. |
 | Per-function compare | [reccmp](https://github.com/isledecomp/reccmp): you annotate functions with `// FUNCTION: GRACHTEN 0x00401000`, it recompiles the whole exe and scores each function against the original. It is made for this setup (MSVC, PE, no symbol splitting). |
-| Interactive scratch | A self-hosted **decomp.me** on the VPS (a checkout already exists in `~/decomp.me`; it has `msvc6.0` to `msvc6.6` presets). Contributors iterate in the browser and paste the result into a PR. |
+| Interactive scratch | **decomp.me.** Its `msvc6.4` preset ("Microsoft Visual C/C++ 6.0 SP4") has the same `CL.EXE`, `C1XX.DLL` and `C2.DLL` as `toolchain/vs6sp4`, byte for byte (checked 2026-11-29), so the public site can be used and self-hosting is not needed for the compiler. Its package has the C, C++ and Windows headers but not MFC: a scratch that needs `CString` declares the parts it uses in the context. Contributors iterate in the browser and paste the result into a PR. |
 | Disassembly | Ghidra, with a shared **Ghidra Server** on the VPS so names, types and vtables stay in sync. Import RTTI with a script (e.g. Ghidra's built-in RTTI analyzer for MSVC). |
 | Library code | Identify MFC/CRT/STL functions with FLIRT/FID signatures built from the VC6 libs. Mark them `LIBRARY` so they are excluded from the score. |
 
@@ -80,7 +80,7 @@ Parts:
 5. **decomp.me link**: one click from a function to a decomp.me scratch with the target asm and current context headers already loaded.
 6. **Docs**: how to set up, how to get the binary from your own CD, coding and naming rules.
 
-Stack suggestion: a small backend (Python FastAPI or Go) with Postgres, GitHub OAuth, and a static frontend. Caddy or nginx reverse proxy with TLS. decomp.me runs next to it in Docker. Keep the site **read-only with respect to the repo**: GitHub PRs stay the only way code gets in, and the site just reads CI results. This keeps review in one place and makes the scoreboard hard to cheat.
+Built (2026-11-29) at [grachtenracer.retrodecomps.nl](https://grachtenracer.retrodecomps.nl), in `web/`: FastAPI with SQLite, server-rendered pages, GitHub OAuth, behind nginx with TLS. Parts 1 to 4 and 6 are live; part 5 (the decomp.me link) is not built yet. The hub at retrodecomps.nl links it with the other Dutch decomp projects. Keep the site **read-only with respect to the repo**: GitHub PRs stay the only way code gets in, and the site just reads CI results. This keeps review in one place and makes the scoreboard hard to cheat.
 
 Anti-gaming rules: points only for merged PRs; a function's points go only to the PR that first takes it to 100%; trivial functions (< 8 bytes, thunks) score 0 or a minimum.
 
@@ -89,17 +89,17 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 - Never commit or host the ISO, exe, DLLs or `Media/`. Contributors use their own copy; the build checks the SHA-1.
 - The repo contains only original code that we wrote, plus tools. This follows the standard decomp model (isledecomp, the N64 decomps).
 - Davilex no longer exists, but the copyright likely still belongs to someone (a curator or successor). Find out who before any public announcement. Do not use Davilex or game logos on the website beyond describing the project. One exception, decided by the owner on 2026-11-29: the box cover, small, in the website's title band and at the top of the README, credited to Davilex.
-- License for our code: MIT or the Unlicense is common for decomps.
+- License for our code: not chosen yet, and the repository has no LICENSE file (see section 9). MIT or the Unlicense is common for decomps.
 
 ## 7. Milestones
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Bootstrap | Repo, extractor script, Ghidra project with RTTI and vtables imported, library functions marked |
-| M1 | Toolchain | VC6 in Docker builds the exe in CI (done locally; CI needs the self-hosted runner, see CI.md). The service pack and flags are confirmed by matching 5 to 10 small functions by hand (flags done: 7 functions match, see COMPILER.md) |
+| M0 | Bootstrap | Repo, extractor script, Ghidra project with RTTI and vtables imported, library functions marked (done except Ghidra: the RTTI, the inventory and the library split come from our own tools in `tools/analysis/`) |
+| M1 | Toolchain | VC6 in Docker builds the exe in CI, and the service pack and flags are confirmed by matching small functions by hand (done: the self-hosted runner builds every PR, see CI.md) |
 | M2 | Inventory and scoring | Every function is listed with its size in `data/functions.csv` (done: 6467 game functions, 702093 bytes). reccmp scores every annotated function and `tools/progress.py` computes byte-weighted progress (done) |
-| M3 | Website v1 | Progress page and scoreboard fed by CI. GitHub login and claims |
-| M4 | Open to contributors | CONTRIBUTING.md, decomp.me instance, a list of starter functions, public announcement |
+| M3 | Website v1 | Progress page and scoreboard fed by CI. GitHub login and claims (done) |
+| M4 | Open to contributors | CONTRIBUTING.md, decomp.me instance, a list of starter functions, public announcement (CONTRIBUTING.md, the worked example, AGENTS.md and the starter list are done; decomp.me works with the public site; the announcement is next) |
 | M5 | Engine core | `ME*` math, IFF streams, world and model at 100% |
 | M6 | File format docs | `.iff`, `.meo` and `Texturedb` documented, with Python readers |
 | M7 | Game code | Every game function is at 100% |
@@ -109,17 +109,20 @@ M0 to M2 are solo work. Start inviting people once M3 is up; with an empty score
 
 ## 8. Next concrete steps
 
-1. Move the extractor from the scratchpad into `tools/extract/` and make it write real file names from the Wise script.
-2. Find the 47 MB of the installer that did not unpack, and find out what it holds.
-3. Get MSVC 6.0 with SP3 to SP6 and set up the Docker/Wine image.
-4. Open `GrachtenRacer.exe` in Ghidra, run the RTTI analysis, and export a first function list (address, size, class).
-5. Match `CGrachtenApp::InitInstance` or a few small `ME*` getters to confirm the compiler version and flags.
+1. Document how to start a decomp.me scratch for one of our functions (preset `msvc6.4`, our flags, the target assembly, the context), and try it with a function that already matches.
+2. Choose a license and add a LICENSE file before the announcement.
+3. Announce the project (M4).
+4. Match the `ME*` engine core (M5): math, IFF streams, world and model.
+5. Give the extractor real file names from the Wise script, and find out what the 47 MB of the installer that did not unpack holds. Both matter only for the file format work (M6).
 
 ## 9. Decisions still open
 
 - Are `SoftDrv.dll` and `softdrv2.dll` in scope? Recommendation: not until the exe is done.
-- Project name and domain for the website.
 - Is the level editor (`CLevelEditor`) a priority? It is a strong pull for modders.
+- Which license for our code.
+- Who owns the copyright of the game now (section 6). Find out before the announcement.
+
+Decided: the project is "Grachten Racer decomp" at grachtenracer.retrodecomps.nl, under the GitHub organisation NL-Retro-Decomps.
 
 ## 10. Out of scope (for now)
 
