@@ -15,7 +15,8 @@ class CRaceModule : public CGameModule {
 // VTABLE: GRACHTEN 0x004ecd94
 class CChampionshipRaceModule : public CRaceModule {
 public:
-    CString VTable0x18(); // vtable+0x18
+    CString VTable0x18();    // vtable+0x18
+    undefined4 VTable0x1c(); // vtable+0x1c
 };
 
 #endif // RACEMODULE_H

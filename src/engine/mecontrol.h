@@ -14,7 +14,8 @@ class MEReferencable {
 // VTABLE: GRACHTEN 0x004ee5c8
 class MEControl : public MEReferencable {
 public:
-    virtual CString GetName(); // vtable+0x24, name guessed
+    virtual float VTable0x1c(); // vtable+0x1c. 0 here, large round numbers in the derived classes
+    virtual CString GetName();  // vtable+0x24, name guessed
 };
 
 class MECameraControl : public MEControl {
@@ -62,12 +63,14 @@ public:
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
+    float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ee824
 class MESkyBoxControl : public MEControl {
 public:
+    float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };
 
@@ -80,6 +83,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:
+    float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };
 

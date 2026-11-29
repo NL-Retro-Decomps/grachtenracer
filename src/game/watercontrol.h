@@ -6,6 +6,7 @@
 // VTABLE: GRACHTEN 0x004eda04
 class CWaterControl : public MEControl {
 public:
+    float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };
 

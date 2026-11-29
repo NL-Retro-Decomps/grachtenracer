@@ -46,4 +46,16 @@ public:
     CString GetName(); // vtable+0x04
 };
 
+// VTABLE: GRACHTEN 0x004ee8d8
+class MEDirectInputJoystick : public MEJoystick {
+public:
+    CString GetName(); // vtable+0x04
+};
+
+// VTABLE: GRACHTEN 0x004ee8f8
+class MEDirectInputMouse : public MEMouse {
+public:
+    CString GetName(); // vtable+0x04
+};
+
 #endif // MEINPUT_H
