@@ -44,6 +44,16 @@ def test_ingest_accepts_gzip(client):
     assert r.status_code == 201, r.text
 
 
+def test_ingest_stops_unpacking_at_the_limit(client, monkeypatch):
+    from grachtenweb import app as app_module
+    monkeypatch.setattr(app_module, 'MAX_INGEST_BYTES', 1000)
+    body = gzip.compress(b' ' * 6000)  # unpacks to more than 5 x the limit
+    r = client.post('/api/ingest', content=body, headers={'Authorization': f'Bearer {TOKEN}',
+                                                          'Content-Encoding': 'gzip',
+                                                          'Content-Type': 'application/json'})
+    assert r.status_code == 413
+
+
 def test_ingest_disabled_without_token(settings, github):
     from dataclasses import replace
     from fastapi.testclient import TestClient

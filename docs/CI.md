@@ -6,8 +6,10 @@ are copyrighted and can't be downloaded in a hosted CI.
 
 ## What runs on your pull request
 
+The check runs on the server itself, so it never runs scripts from a pull request. The workflow, the tools and the build image always come from `main`. From a fork, CI takes only the files in `src/`: they are compiled, never run, inside a container without network access. Changes to anything else in a fork's pull request (tools, `docker/`, the workflows, the website) are not tested by CI; a maintainer tests them by hand or from a branch of this repository.
+
 1. `tools/lint_sources.py` rejects inline assembly (`__asm`, `_emit`, `__declspec(naked)`) in `src/`. Pasting the original's machine code would score a 100% match without decompiling anything. If the original really used assembly somewhere, a maintainer can allow that line with `// ASM-ALLOWED: <reason>`.
-2. The whole exe is built from `src/` with VC6 SP4 and compared function by function with reccmp. The build runs in a container without network access.
+2. The whole exe is built from `src/` with VC6 SP4 and compared function by function with reccmp.
 3. The result is compared with the latest build of `main`. **The check fails if any function got worse**, for example a function that was 100% and now isn't. Getting better never fails.
 4. The PR gets a summary with the progress numbers.
 
@@ -15,7 +17,7 @@ After a merge to `main`, the same build updates the progress on the website.
 
 ## Waiting for approval
 
-CI runs on the project's own server, so a maintainer reads the changes of every pull request from a fork before approving its CI run, and again after each new push. Until then the check shows as waiting for approval. That is normal, not a broken build.
+A maintainer may have to start the check for a pull request from a fork, especially your first one. Until then it shows as waiting for approval. That is normal, not a broken build.
 
 Changes outside `src/` (the build, the tools, the workflows, the website and the function list) are always reviewed by a maintainer: they can run code on the server or change how progress is counted. See `.github/CODEOWNERS`.
 

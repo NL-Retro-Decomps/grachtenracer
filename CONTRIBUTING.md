@@ -69,7 +69,7 @@ CI then builds the exe on the project's server and:
 - fails if any function got worse than it is on `main`, so check the summary if you touched shared headers,
 - posts the progress numbers on the pull request.
 
-CI runs on our own server because the compiler and the exe can't be downloaded in CI. A maintainer therefore reads your changes and approves each CI run before it starts, also after a new push. Until then the check shows as waiting for approval. [docs/CI.md](docs/CI.md) has the details.
+CI runs on our own server because the compiler and the exe can't be downloaded in CI. For a pull request from a fork it uses only your files in `src/`; the tools and the build always come from `main`. A maintainer may have to start the check the first time; until then it shows as waiting for approval. [docs/CI.md](docs/CI.md) has the details.
 
 Changes outside `src/` (the build, the tools, the workflows, the website and `data/`) always get a review from a maintainer, because they can change how progress is counted.
 

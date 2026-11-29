@@ -134,5 +134,6 @@ one class or a few related functions. The description should say:
   answer review questions about the change.
 
 Points go to the GitHub accounts of the pull request's author and commit authors
-(see [CONTRIBUTING.md](CONTRIBUTING.md#points)). A maintainer approves each CI
-run, so the check waits for approval at first; that is normal.
+(see [CONTRIBUTING.md](CONTRIBUTING.md#points)). CI on a pull request from a fork
+uses only `src/`, so changes elsewhere are not tested there. A maintainer may have
+to start the check at first; that is normal.

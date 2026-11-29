@@ -1,12 +1,12 @@
 """The website: progress, function browser, scoreboard, claims, admin, CI ingest."""
 import base64
-import gzip
 import hmac
 import json
 import logging
 import math
 import mimetypes
 import secrets
+import zlib
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -516,11 +516,13 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             raise HTTPException(413, 'payload too large')
         try:
             if request.headers.get('content-encoding', '').lower() == 'gzip':
-                body = gzip.decompress(body)
-                if len(body) > 5 * MAX_INGEST_BYTES:
+                # Stop unpacking at the limit, so a small upload can't fill the memory.
+                unpacker = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                body = unpacker.decompress(body, 5 * MAX_INGEST_BYTES + 1)
+                if len(body) > 5 * MAX_INGEST_BYTES or unpacker.unconsumed_tail:
                     raise HTTPException(413, 'payload too large')
             payload = json.loads(body)
-        except (OSError, ValueError):
+        except (OSError, ValueError, zlib.error):
             raise HTTPException(400, 'body is not JSON') from None
 
         def run():

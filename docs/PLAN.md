@@ -51,20 +51,31 @@ Rule: a function counts as "done" only when it is 100% matching. Functions that 
 ## 4. Repository layout
 
 ```
-grachten-racer-re/
-  orig/            (gitignored) user-supplied GrachtenRacer.exe, checked by SHA-1
+grachtenracer/
+  orig/            (gitignored) your own GrachtenRacer.exe, checked by SHA-1
+  toolchain/       (gitignored) Visual C++ 6.0 + SP4
+  build/           (gitignored) the rebuilt exe, the PDB and the reccmp reports
   src/
-    engine/        ME* classes (MEWorld, MED3D, ...)
-    game/          C* classes (CRaceModule, CBoatControl, ...)
-    stubs/         functions not yet done, so the exe still links
-  include/         headers recovered from RTTI and vtables
+    engine/        ME* classes (MEAudioManager, ...)
+    game/          C* classes (CPickUp, CModule, ...)
+    library/       annotations for runtime library functions (CRT, MFC); not decompiled
+    stubs/         a temporary WinMain so the partial exe links
+    decomp.h       DECOMP_SIZE_ASSERT and placeholder types
+  data/
+    functions.csv  every function in the original exe: the denominator for progress
   tools/
-    extract/       Wise installer + ISO extractor (from the ISO to orig/)
-    formats/       .iff / .meo / Texturedb parsers (docs + Python)
-  docs/            PLAN.md, CONTRIBUTING.md, file formats, naming rules
-  docker/          MSVC 6 + Wine build image
+    analysis/      PE, RTTI, disassembly and function tools
+    build/         the VC6 build under Wine
+    extract/       Wise installer and ISO extraction (from your CD to orig/)
+    check.sh       build, compare and compute progress
+    decompme_target.py   a function's target assembly for decomp.me
+  tests/flags/     the test cases that confirmed the compiler flags
+  docker/          the Wine and reccmp build image (no Microsoft files)
+  web/             the website (FastAPI, SQLite)
+  docs/            the plan, CI, the compiler notes, the worked example, decomp.me, learning
   .github/workflows/
-    build.yml      compile + reccmp, upload progress JSON
+    build.yml      build + reccmp on every pull request and on main
+    web.yml        the website's tests
 ```
 
 Build mode: **whole-program recompile** (like isledecomp). `src/` is compiled and linked into one exe with a PDB, with `/FORCE:UNRESOLVED` so partial code links. reccmp compares each annotated function. The total to compare against comes from the function inventory (`data/functions.csv`), not from stubs, so no one has to write thousands of placeholder functions. The rebuilt exe will run once enough of the game is decompiled.
@@ -77,7 +88,7 @@ Parts:
 2. **Scoreboard**: points per matched function, credited to the GitHub author of the PR that took it to 100%. Weight by function size (bytes), so one 2 KB function counts for more than one getter. Tiny functions also count toward a "functions matched" count.
 3. **Function browser**: a list of every function (address, size, class, status, current % and who is working on it). Filter by "small and unclaimed" so newcomers can start easily.
 4. **Claim system**: a contributor claims a function for 7 days (log in with GitHub OAuth). This avoids duplicate work. Claims expire on their own.
-5. **decomp.me link**: one click from a function to a decomp.me scratch with the target asm and current context headers already loaded.
+5. **decomp.me link**: one click from a function to a decomp.me scratch with the target asm and current context headers already loaded. Not built: [DECOMPME.md](DECOMPME.md) and `tools/decompme_target.py` cover this for now.
 6. **Docs**: how to set up, how to get the binary from your own CD, coding and naming rules.
 
 Built (2026-11-29) at [grachtenracer.retrodecomps.nl](https://grachtenracer.retrodecomps.nl), in `web/`: FastAPI with SQLite, server-rendered pages, GitHub OAuth, behind nginx with TLS. Parts 1 to 4 and 6 are live; part 5 (the decomp.me link) is not built yet. The hub at retrodecomps.nl links it with the other Dutch decomp projects. Keep the site **read-only with respect to the repo**: GitHub PRs stay the only way code gets in, and the site just reads CI results. This keeps review in one place and makes the scoreboard hard to cheat.

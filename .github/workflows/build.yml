@@ -5,11 +5,17 @@ name: Build and compare
 #   repository variables GRACHTEN_TOOLCHAIN (path to vs6sp4) and GRACHTEN_ORIG
 #   (directory containing GrachtenRacer.exe). The runner is set up by the
 #   project's infra repo; docs/CI.md describes the check for contributors.
+#
+# Pull requests run as pull_request_target: the workflow and the build scripts
+# come from main, never from the pull request, because they run on the server
+# itself. From a fork only the C++ in src/ is taken, and that is only compiled,
+# inside a container without network. Branches of this repository (people with
+# write access) are built with all of their changes.
 
 on:
   push:
     branches: [main]
-  pull_request:
+  pull_request_target:
 
 permissions:
   contents: read
@@ -19,15 +25,44 @@ permissions:
 # cancelled: each one reports progress to the website, and a skipped build would
 # credit its changes to the next pull request.
 concurrency:
-  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: build-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   build:
     runs-on: [self-hosted, linux, grachten]
     timeout-minutes: 30
     steps:
+      # main for a push; for a pull request, the commit it is based on, so the
+      # scripts that run on the server are main's.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Check out the pull request
+        if: github.event_name == 'pull_request_target'
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          path: .pr
+          persist-credentials: false
+
+      - name: Take the pull request's changes
+        if: github.event_name == 'pull_request_target'
+        env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$SAME_REPO" = true ]; then
+            # A branch of this repository: everything, including the tools.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .pr -exec rm -rf {} +
+            (cd .pr && tar --exclude=./.git -cf - .) | tar -xf -
+          else
+            # A fork: only regular files under src/, no links out of it.
+            rm -rf src
+            (cd .pr && find src -type f -print0 | tar --null -T - -cf -) | tar -xf -
+          fi
+          rm -rf .pr
 
       - name: Check sources
         run: python3 -I tools/lint_sources.py src
@@ -40,7 +75,7 @@ jobs:
         run: docker/run.sh tools/check.sh
 
       - name: Check for regressions against main
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request_target'
         # bash (not the default shell) adds pipefail, so a regression fails the step through tee.
         shell: bash
         env:
