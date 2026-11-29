@@ -8,6 +8,20 @@ Progress, the function list and the scoreboard are on [grachtenracer.retrodecomp
 
 You need your own copy of the game and Visual C++ 6.0 Professional with Service Pack 4. Neither is in this repository, and neither may be added to it. The [README](README.md#setup-linux) explains the setup on Linux, and the Docker route that CI uses.
 
+You work in your own copy of the repository, a fork. Click **Fork** at the top of the [repository page](https://github.com/NL-Retro-Decomps/grachtenracer), then get your fork onto your computer:
+
+```sh
+git clone https://github.com/<your-login>/grachtenracer.git
+cd grachtenracer
+git remote add upstream https://github.com/NL-Retro-Decomps/grachtenracer.git
+```
+
+Set the email your commits carry to your GitHub noreply address. Points go to the GitHub account that email belongs to (see [Points](#points)), and the noreply address keeps your real one out of the public history. You find it on GitHub under Settings → Emails, in the form `12345+login@users.noreply.github.com`:
+
+```sh
+git config user.email "12345+login@users.noreply.github.com"
+```
+
 Check that it works:
 
 ```sh
@@ -29,6 +43,14 @@ Sign in on the website and claim the function, so two people don't do the same w
 Next to it in the exe you'll often find the rest of its class. MSVC writes the functions of one source file next to each other, so once one method of a class is done, its neighbours are easier.
 
 ## Write it
+
+Start each piece of work on a new branch, from an up-to-date `main`:
+
+```sh
+git switch main
+git pull upstream main
+git switch -c <branch-name>         # a short name for your change, for example pickup-ctor
+```
 
 [docs/EXAMPLE.md](docs/EXAMPLE.md) takes one function from disassembly to a 100% match. New to decompiling or to assembly? [docs/LEARN.md](docs/LEARN.md) lists videos and guides to start with. In short:
 
@@ -61,13 +83,23 @@ You stay responsible for the result:
 
 ## Open a pull request
 
-Push your branch to your fork and open a pull request against `main`. By opening a pull request you agree that your contribution is published under the [MIT license](LICENSE) of this repository. Keep it to one class or a few related functions, so it is easy to review.
+When `tools/reccmp.sh --verbose <address>` prints `OK!` and `tools/check.sh` still runs through, commit and push your branch:
+
+```sh
+git add <the files you changed>
+git commit -m "Match <Class>::<Method> (<address>)"
+git push -u origin <branch-name>
+```
+
+On GitHub, your fork then shows a **Compare & pull request** button. Check that the pull request goes to `NL-Retro-Decomps/grachtenracer`, branch `main`, write what you did in the description (see [Working with an AI assistant](#working-with-an-ai-assistant) if one helped), and open it. To change something after a review, commit on the same branch and push again: the pull request updates by itself.
+
+By opening a pull request you agree that your contribution is published under the [MIT license](LICENSE) of this repository. Keep it to one class or a few related functions, so it is easy to review.
 
 CI then builds the exe on the project's server and:
 
 - rejects inline assembly in `src/`,
 - fails if any function got worse than it is on `main`, so check the summary if you touched shared headers,
-- posts the progress numbers on the pull request.
+- shows the progress numbers in the summary of its run (the **Checks** tab of the pull request).
 
 CI runs on our own server because the compiler and the exe can't be downloaded in CI. For a pull request from a fork it uses only your files in `src/`; the tools and the build always come from `main`. A maintainer may have to start the check the first time; until then it shows as waiting for approval. [docs/CI.md](docs/CI.md) has the details.
 
