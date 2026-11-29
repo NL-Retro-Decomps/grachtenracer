@@ -14,5 +14,8 @@ public:
 
 DECOMP_SIZE_ASSERT(MEIffID, 0x04)
 
+// GLOBAL: GRACHTEN 0x0051fc6c
+MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
+
 // GLOBAL: GRACHTEN 0x0051fc68
 MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
