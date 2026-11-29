@@ -12,11 +12,11 @@ class MEReferencable {
 };
 
 class MEControl : public MEReferencable {
+public:
+    virtual CString GetName() = 0; // vtable+0x24, name guessed
 };
 
 class MECameraControl : public MEControl {
-public:
-    virtual CString GetName() = 0; // vtable+0x24, name guessed; may be declared in a base
 };
 
 // VTABLE: GRACHTEN 0x004ecd14
