@@ -47,6 +47,12 @@ jobs:
           ref: refs/pull/${{ github.event.pull_request.number }}/merge
           path: .pr
           persist-credentials: false
+          # checkout refuses fork code in pull_request_target unless asked. It is
+          # safe here because nothing from .pr runs on the server: the next step
+          # copies only src/ out of it (from a fork), and src/ is only compiled,
+          # in a container without network, by main's scripts. The token the
+          # later steps use is read-only, and no secret reaches a pull request run.
+          allow-unsafe-pr-checkout: true
 
       - name: Take the pull request's changes
         if: github.event_name == 'pull_request_target'
@@ -80,9 +86,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+        # Only builds of pushes to main count as the baseline. A pull_request_target
+        # run can also be listed under main, and its report comes from the pull request.
         run: |
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main \
-                   --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+                   --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$run_id" ]; then echo "No baseline on main yet"; exit 0; fi
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name reccmp-report --dir baseline
           python3 -I tools/regressions.py baseline/report.json build/report.json | tee -a "$GITHUB_STEP_SUMMARY"
