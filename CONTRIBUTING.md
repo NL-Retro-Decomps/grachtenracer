@@ -30,7 +30,7 @@ Next to it in the exe you'll often find the rest of its class. MSVC writes the f
 
 ## Write it
 
-[docs/EXAMPLE.md](docs/EXAMPLE.md) takes one function from disassembly to a 100% match. In short:
+[docs/EXAMPLE.md](docs/EXAMPLE.md) takes one function from disassembly to a 100% match. New to decompiling or to assembly? [docs/LEARN.md](docs/LEARN.md) lists videos and guides to start with. In short:
 
 1. Disassemble it: `python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0`.
 2. Write C++ in the file for its class, under `src/`. The engine (classes starting with `ME`) goes in `src/engine/`, the game itself in `src/game/`.

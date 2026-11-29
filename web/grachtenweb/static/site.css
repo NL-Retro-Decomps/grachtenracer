@@ -332,6 +332,23 @@ section { margin-bottom: 2.75rem; }
 .person { display: inline-flex; align-items: center; gap: .4rem; }
 .person img { border-radius: 50%; background: var(--panel-2); flex: none; }
 
+/* --- How it works --------------------------------------------------------- */
+.how .prose { max-width: 46rem; }
+.how .prose p:first-child { margin-top: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 2.5rem; font: 600 .95rem var(--hudf); }
+.how section { scroll-margin-top: 1rem; }
+.how h3 { font: 400 1.05rem/1.2 var(--display); margin: 0 0 .8rem; }
+.how pre { margin: 0; padding: .8rem 1rem; overflow-x: auto; background: var(--page); border: 2px solid; border-color: var(--button-lo) var(--line) var(--line) var(--button-lo); }
+.how pre code { font-size: .88rem; line-height: 1.5; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 1.5rem; margin: 1.5rem 0 0; max-width: 46rem; }
+.pair figcaption { grid-column: 1 / -1; margin: 0; }
+.pair-label { margin: 0 0 .5rem; font: 700 .78rem var(--hudf); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tries { margin-bottom: 1rem; }
+.verdict { margin: 1rem 0 0; }
+.verdict .status { margin-right: .4rem; }
+.links { margin: 0; padding-left: 1.2rem; }
+.links li { margin-bottom: .5rem; }
+
 /* --- Chart ---------------------------------------------------------------- */
 
 .chart { position: relative; margin: 0; }
@@ -564,8 +581,10 @@ footer.site p { max-width: 52rem; }
   .ro-stats div { display: flex; gap: .4rem; align-items: baseline; }
   .ro-stats dd { font-size: 1rem; }
   .tabs-row { padding-bottom: 16px; gap: .5rem; }
-  /* The menu becomes a two-by-two block of buttons */
+  /* The menu becomes a block of buttons, two per row */
   .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: .45rem; }
+  .tabs a[data-key="5"] { grid-column: span 2; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
   .tabs a { font-size: .8rem; padding-right: .5rem; gap: .45rem; }
   .account { margin-left: 0; gap: .45rem; }
   .tab { font-size: .8rem; }
