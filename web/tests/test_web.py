@@ -59,6 +59,16 @@ def test_summary(client):
     assert s['game'] == {'functions': 5, 'bytes': 478}
 
 
+def test_summary_can_be_read_by_other_sites(client):
+    # The hub at retrodecomps.nl reads it from the browser.
+    assert client.get('/api/summary').headers['access-control-allow-origin'] == '*'
+    seed(client)
+    r = client.get('/api/summary', headers={'Origin': 'https://retrodecomps.nl'})
+    assert r.headers['access-control-allow-origin'] == '*'
+    # Only the summary: the other API endpoints stay same-site.
+    assert 'access-control-allow-origin' not in client.get('/api/map').headers
+
+
 # --- Pages ---------------------------------------------------------------------------
 
 def test_pages_before_any_data(client):

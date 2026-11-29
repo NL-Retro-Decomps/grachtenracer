@@ -534,16 +534,19 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
 
     @app.get('/api/summary')
     def api_summary(conn=Depends(get_conn)):
+        # Public numbers without cookies, so any site may read them: the hub at
+        # retrodecomps.nl shows the matched share from here.
+        headers = {'Access-Control-Allow-Origin': '*'}
         latest = queries.latest_ingest(conn)
         if latest is None:
-            return {'updated': None}
-        return {
+            return JSONResponse({'updated': None}, headers=headers)
+        return JSONResponse({
             'updated': latest['received_at'], 'commit': latest['commit_sha'],
             'game': {'functions': latest['game_functions'], 'bytes': latest['game_bytes']},
             'matched': {'functions': latest['matched_functions'], 'bytes': latest['matched_bytes']},
             'effective': {'functions': latest['effective_functions'], 'bytes': latest['effective_bytes']},
             'matched_bytes_pct': round(100 * latest['matched_bytes'] / latest['game_bytes'], 3),
-        }
+        }, headers=headers)
 
     @app.get('/api/map')
     def api_map(request: Request, conn=Depends(get_conn)):
