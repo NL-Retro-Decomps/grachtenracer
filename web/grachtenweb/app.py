@@ -5,6 +5,7 @@ import hmac
 import json
 import logging
 import math
+import mimetypes
 import secrets
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -19,6 +20,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import auth, chart, claims, clock, config, db, ingest, queries, scene, scoring
+
+# Python's own MIME table has no woff2, and the slim image has no system one to add it.
+mimetypes.add_type('font/woff2', '.woff2')
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
