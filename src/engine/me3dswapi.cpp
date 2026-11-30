@@ -31,7 +31,7 @@ MEVertexBuffer* ME3DSWAPI::CreateVertexBuffer(int p_count)
     return new MEDefVertexBuffer(p_count);
 }
 
-// STUB: GRACHTEN 0x004b1b90
+// FUNCTION: GRACHTEN 0x004b1b90
 ME3DSWAPI::~ME3DSWAPI()
 {
     delete m_unk0x478;
