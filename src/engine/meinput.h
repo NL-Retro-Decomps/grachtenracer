@@ -51,6 +51,7 @@ public:
     // FUNCTION: GRACHTEN 0x004733c0
     // MEJoystick::`scalar deleting destructor'
     virtual ~MEJoystick();
+    virtual bool VTable0x14(undefined4 p_a, undefined4 p_b); // vtable+0x14
 };
 
 // VTABLE: GRACHTEN 0x004ee3dc
@@ -89,6 +90,7 @@ public:
     // FUNCTION: GRACHTEN 0x00486db0
     // MEWindowsJoystick::`scalar deleting destructor'
     virtual ~MEWindowsJoystick();
+    bool VTable0x0c(undefined4 p_unk); // vtable+0x0c
     CString GetName(); // vtable+0x04
 };
 

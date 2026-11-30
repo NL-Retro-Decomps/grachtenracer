@@ -16,3 +16,9 @@ CString MEWindowsJoystick::GetName()
 MEWindowsJoystick::~MEWindowsJoystick()
 {
 }
+
+// FUNCTION: GRACHTEN 0x00486f40
+bool MEWindowsJoystick::VTable0x0c(undefined4 p_unk)
+{
+    return true;
+}
