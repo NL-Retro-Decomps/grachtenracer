@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
@@ -568,6 +568,12 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
         if etag in sent:
             return Response(status_code=304, headers=headers)
         return JSONResponse({'ingest': latest['id'], **city_map(queries.map_rows(conn))}, headers=headers)
+
+    # Browsers ask for /favicon.ico at the root whatever the page links to.
+    @app.get('/favicon.ico', include_in_schema=False)
+    def favicon():
+        return FileResponse(HERE / 'static' / 'favicon.ico', media_type='image/x-icon',
+                            headers={'Cache-Control': 'public, max-age=86400'})
 
     @app.get('/healthz')
     def healthz(conn=Depends(get_conn)):
