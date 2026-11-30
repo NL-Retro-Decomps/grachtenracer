@@ -71,6 +71,12 @@ void MEControl::VTable0x38(MENavigator* p_navigator)
     m_navigator = p_navigator;
 }
 
+// STUB: GRACHTEN 0x0047e000
+void MEControl::FUN_0047e000(MELight* p_light)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047e330
 void MEControl::VTable0x40(undefined4 p_unk)
 {

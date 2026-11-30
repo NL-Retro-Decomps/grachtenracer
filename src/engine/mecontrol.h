@@ -69,6 +69,8 @@ public:
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
+    void FUN_0047e000(MELight* p_light); // not decompiled yet
+
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
     undefined m_unk0x20[0x20];   // 0x20
     undefined m_unk0x40[0x0c];   // 0x40, slot 0x0c passes its address on
@@ -100,10 +102,11 @@ class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
+    MELightControl(undefined4 p_a, undefined4 p_b, undefined4 p_c); // not decompiled yet
     virtual ~MELightControl();
     MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
-    undefined4 m_unk0xa0;      // 0xa0
+    MELight* m_light;          // 0xa0, name guessed
     MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
 };
 
@@ -179,19 +182,31 @@ public:
 };
 
 // VTABLE: GRACHTEN 0x004ee6a8
+// It has no destructor of its own. Its deleting destructor is the same code as
+// MEAmbientLightControl's, and the linker kept one copy.
 class MEPointLightControl : public MELightControl {
 public:
+    MEPointLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_position, undefined4 p_c);
+    // FUNCTION: GRACHTEN 0x0047f510
+    // MEPointLightControl::`scalar deleting destructor'
+
+    // FUNCTION: GRACHTEN 0x00413520
+    // MEPointLightControl::~MEPointLightControl
+
     CString GetName(); // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
+    MEDirectionalLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_direction, undefined4 p_c);
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
     virtual ~MEDirectionalLightControl();
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    void SetDirection(MEVector3 p_direction); // name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee824

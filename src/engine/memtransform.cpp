@@ -21,3 +21,11 @@ METransform::METransform()
     m_unk0x00[10] = 1.0f;
     m_unk0x00[11] = 0.0f;
 }
+
+// FUNCTION: GRACHTEN 0x0046a870
+void METransform::SetPosition(const MEVector3& p_position)
+{
+    m_unk0x00[3] = p_position.m_x;
+    m_unk0x00[7] = p_position.m_y;
+    m_unk0x00[11] = p_position.m_z;
+}
