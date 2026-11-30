@@ -75,6 +75,13 @@ void METransform::Translate(const MEVector3& p_offset)
     m_unk0x00[11] += p_offset.m_z;
 }
 
+// STUB: GRACHTEN 0x0046a3c0
+METransform METransform::operator*(const METransform& p_other) const
+{
+    // TODO
+    return *this;
+}
+
 // FUNCTION: GRACHTEN 0x0046a4a0
 void METransform::FUN_0046a4a0(float p_scale)
 {

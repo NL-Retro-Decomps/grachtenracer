@@ -12,8 +12,9 @@ public:
     // FUNCTION: GRACHTEN 0x00497a30
     // MEVertexIndexBuffer::`scalar deleting destructor'
     virtual ~MEVertexIndexBuffer();
+    virtual void SetCount(int p_count); // vtable+0x04, name guessed: keeps the indices that still fit
 
-    undefined4 m_unk0x08; // 0x08
+    int m_count;          // 0x08, name guessed
     WORD* m_indices;      // 0x0c, name guessed
 };
 

@@ -106,7 +106,7 @@ public:
     void VTable0x28(undefined4) {}   // vtable+0x28
 
     // FUNCTION: GRACHTEN 0x004a3790
-    void VTable0x34(undefined4, undefined4) {} // vtable+0x34
+    void SetPan(float, float) {} // vtable+0x34
 };
 
 // SYNTHETIC: GRACHTEN 0x004a3730

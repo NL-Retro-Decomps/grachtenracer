@@ -114,8 +114,8 @@ public:
     WORD* m_indices;           // 0x0c, name guessed
 };
 
-// The Direct3D devices behind MED3D and MEDX5, called through their vtables.
-// Only the called slots have their arguments filled in.
+// The Direct3D device behind MED3D, called through its vtable. Only the called
+// slots have their arguments filled in.
 struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
@@ -124,8 +124,15 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x1c() = 0; // vtable+0x1c
     virtual HRESULT __stdcall VTable0x20() = 0; // vtable+0x20
     virtual HRESULT __stdcall VTable0x24() = 0; // vtable+0x24
-    virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
-    virtual HRESULT __stdcall VTable0x2c() = 0; // vtable+0x2c
+    virtual HRESULT __stdcall VTable0x28( // vtable+0x28, clears the rectangles
+        DWORD p_count,
+        RECT* p_rects,
+        DWORD p_flags,
+        DWORD p_color,
+        float p_z,
+        DWORD p_stencil
+    ) = 0;
+    virtual HRESULT __stdcall VTable0x2c(DWORD p_state, float* p_matrix) = 0; // vtable+0x2c, sets a transform
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
     virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
@@ -134,10 +141,10 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
     virtual HRESULT __stdcall VTable0x48() = 0; // vtable+0x48
     virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
-    virtual HRESULT __stdcall VTable0x50(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x50, MED3D sets render states with it
+    virtual HRESULT __stdcall VTable0x50(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x50, sets a render state
     virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
     virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
-    virtual HRESULT __stdcall VTable0x5c(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x5c, MEDX5 sets render states with it
+    virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
     virtual HRESULT __stdcall VTable0x64() = 0; // vtable+0x64
     virtual HRESULT __stdcall VTable0x68() = 0; // vtable+0x68
@@ -196,11 +203,18 @@ public:
     virtual void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
     virtual void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
     virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
-    virtual void VTable0x18(const METransform& p_transform); // vtable+0x18
+    // The subclasses' overrides inline this one.
+    // FUNCTION: GRACHTEN 0x00478910
+    virtual void VTable0x18(const METransform& p_transform) // vtable+0x18
+    {
+        m_unk0x330 = p_transform;
+        m_unk0x360 = p_transform;
+        m_unk0x360.FUN_0046a9b0();
+    }
     virtual void VTable0x1c();                            // vtable+0x1c, runs 0x38, 0x20, 0x3c and 0x40 twice
     virtual void VTable0x20(const MEColor& p_color) = 0;  // vtable+0x20, clears the screen to the colour
-    virtual void VTable0x24(undefined4 p_unk) = 0;        // vtable+0x24
-    virtual void VTable0x28() = 0;                        // vtable+0x28
+    virtual void VTable0x24(const MEColor& p_color) = 0;  // vtable+0x24, clears the viewport
+    virtual void VTable0x28() = 0;                        // vtable+0x28, clears the depth buffer
     virtual void VTable0x2c(HDC p_dc);                    // vtable+0x2c
     virtual void VTable0x30(const MEWorldUnk0xb0& p_value); // vtable+0x30
     virtual METexture* CreateTexture();                   // vtable+0x34, name guessed
@@ -243,7 +257,9 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined m_unk0x2c[0x304]; // 0x2c
+    undefined m_unk0x2c[0x2a4]; // 0x2c
+    METransform m_unk0x2d0;     // 0x2d0, ME3DSWAPI's slot 0x18 multiplies by it
+    undefined m_unk0x300[0x30]; // 0x300
     METransform m_unk0x330;     // 0x330
     METransform m_unk0x360;     // 0x360
     undefined m_unk0x390[0x08]; // 0x390
@@ -259,10 +275,14 @@ public:
     virtual ~ME3DSWAPI();
     void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
     void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
+    MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
+    void VTable0x18(const METransform& p_transform);  // vtable+0x18
 
     void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
 
-    undefined m_unk0x3a0[0xd8]; // 0x3a0
+    undefined m_unk0x3a0[0x8c]; // 0x3a0
+    METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
+    undefined m_unk0x45c[0x1c]; // 0x45c
     undefined* m_unk0x478;      // 0x478, deleted by the destructor
 };
 
@@ -279,6 +299,7 @@ public:
     virtual ~MED3D();
     void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
     bool FUN_00491f80(); // 0x00491f80, not decompiled yet
+    void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     bool VTable0x38();          // vtable+0x38, begins the scene
     bool VTable0x3c();          // vtable+0x3c, ends the scene
     bool VTable0x44(bool p_unk); // vtable+0x44
@@ -290,7 +311,11 @@ public:
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
     void VTable0x68();         // vtable+0x68
+    void VTable0x18(const METransform& p_transform); // vtable+0x18, also hands it to the device
+    void VTable0x24(const MEColor& p_color); // vtable+0x24, clears the viewport to the colour
+    void VTable0x28();                   // vtable+0x28, clears the depth buffer
     void VTable0x74(bool p_a, bool p_b); // vtable+0x74, Z function and Z writes
+    void VTable0x78(int p_mode);         // vtable+0x78, blend mode
     void VTable0x80(int p_mode);         // vtable+0x80, cull mode
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
@@ -299,7 +324,8 @@ public:
     LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
     undefined m_unk0x448[0x04];    // 0x448
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
-    undefined m_unk0x450[0x08];    // 0x450
+    LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
+    undefined m_unk0x454[0x04];    // 0x454
     IMED3DDevice* m_device;        // 0x458, name guessed
     undefined m_unk0x45c[0x54];    // 0x45c
     undefined4 m_unk0x4b0;         // 0x4b0, flags: slot 0x60 tests the low 3 bits

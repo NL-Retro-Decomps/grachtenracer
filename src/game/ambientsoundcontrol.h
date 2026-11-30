@@ -1,6 +1,7 @@
 #ifndef AMBIENTSOUNDCONTROL_H
 #define AMBIENTSOUNDCONTROL_H
 
+#include "engine/audio/meaudio.h"
 #include "engine/mecontrol.h"
 
 // The class chain comes from the RTTI. Only the destructors are declared so
@@ -11,6 +12,13 @@ public:
     // FUNCTION: GRACHTEN 0x0040ef30
     // CAmbientSoundControl::`scalar deleting destructor'
     virtual ~CAmbientSoundControl();
+    void VTable0x08(); // vtable+0x08, plays the sound again after a random wait
+
+    bool m_unk0xb8;            // 0xb8, nothing happens while it is clear
+    MEAudioSource* m_sound;    // 0xbc, name guessed
+    int m_minWait;             // 0xc0, name guessed: milliseconds
+    int m_randomWait;          // 0xc4, name guessed: up to this much is added
+    int m_wait;                // 0xc8, name guessed: counts down
 };
 
 #endif // AMBIENTSOUNDCONTROL_H

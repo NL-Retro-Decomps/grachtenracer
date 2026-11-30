@@ -46,6 +46,45 @@ bool MEDX5::FUN_004a8160()
     return false;
 }
 
+// FUNCTION: GRACHTEN 0x004a8290
+void MEDX5::VTable0x28()
+{
+    if (m_zbuffer) {
+        RECT rect;
+        rect.left = m_viewport.left;
+        rect.top = m_viewport.top;
+        rect.right = m_viewport.right;
+        rect.bottom = m_viewport.bottom;
+        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 2), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a8300
+void MEDX5::VTable0x20(const MEColor& p_color)
+{
+    if (m_surface) {
+        RECT rect;
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = m_width;
+        rect.bottom = m_height;
+        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 3), "Clearing Screen"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a8370
+void MEDX5::VTable0x24(const MEColor& p_color)
+{
+    if (m_surface) {
+        RECT rect;
+        rect.left = m_viewport.left;
+        rect.top = m_viewport.top;
+        rect.right = m_viewport.right;
+        rect.bottom = m_viewport.bottom;
+        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 3), "Clearing Viewport"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004a83e0
 bool MEDX5::VTable0x44(bool p_unk)
 {
@@ -92,6 +131,26 @@ void MEDX5::VTable0x74(bool p_a, bool p_b)
 {
     m_device->VTable0x5c(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
     m_device->VTable0x5c(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+}
+
+// FUNCTION: GRACHTEN 0x004a8750
+void MEDX5::VTable0x78(int p_mode)
+{
+    // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
+    switch (p_mode) {
+    case 1:
+        m_device->VTable0x5c(0x13, 2); // D3DBLEND_ONE
+        m_device->VTable0x5c(0x14, 2); // D3DBLEND_ONE
+        break;
+    case 2:
+        m_device->VTable0x5c(0x13, 1); // D3DBLEND_ZERO
+        m_device->VTable0x5c(0x14, 4); // D3DBLEND_INVSRCCOLOR
+        break;
+    default:
+        m_device->VTable0x5c(0x13, 5); // D3DBLEND_SRCALPHA
+        m_device->VTable0x5c(0x14, 6); // D3DBLEND_INVSRCALPHA
+        break;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a87d0

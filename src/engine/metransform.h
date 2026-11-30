@@ -22,6 +22,7 @@ public:
     MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
     MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column
     void FUN_0046a9b0(); // 0x0046a9b0, not decompiled yet
+    METransform operator*(const METransform& p_other) const; // not decompiled yet
 
     float m_unk0x00[12]; // 0x00
 };

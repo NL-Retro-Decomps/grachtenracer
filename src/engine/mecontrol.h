@@ -108,7 +108,22 @@ public:
     // MECameraControl::`scalar deleting destructor'
     virtual ~MECameraControl();
     void VTable0x08();                    // vtable+0x08
-    virtual void VTable0x44(MEControl* p_target); // vtable+0x44, holds a reference to it
+    // The subclasses' overrides inline this one.
+    // FUNCTION: GRACHTEN 0x0041f0a0
+    virtual void VTable0x44(MEControl* p_target) // vtable+0x44, holds a reference to it
+    {
+        if (m_unk0xa0 == p_target) {
+            return;
+        }
+        if (m_unk0xa0) {
+            m_unk0xa0->Release();
+            m_unk0xa0 = NULL;
+        }
+        m_unk0xa0 = p_target;
+        if (p_target) {
+            p_target->AddRef();
+        }
+    }
     virtual float VTable0x48();           // vtable+0x48
 
     void SetView(); // name guessed: hands the inverted matrix to the 3D API
@@ -319,12 +334,16 @@ public:
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, not decompiled yet
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
+    void FUN_00482420();                 // not decompiled yet; draws the model?
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
 
     undefined m_unk0x04[0x10];        // 0x04
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
+    undefined m_unk0x24[0x28];         // 0x24
+    int m_frameCount;                  // 0x4c, name guessed
+    int m_frame;                       // 0x50, name guessed
 };
 
 class MEModelControl : public MEControl {
@@ -334,13 +353,16 @@ public:
     // MEModelControl::`scalar deleting destructor'
     virtual ~MEModelControl();
     void VTable0x08();                             // vtable+0x08
+    void VTable0x0c();                             // vtable+0x0c, draws the model
     int VTable0x18();                              // vtable+0x18
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
 
-    MEModel* m_model; // 0xa0, name guessed
+    MEModel* m_model;          // 0xa0, name guessed
+    undefined m_unk0xa4[0x10]; // 0xa4
+    int m_frame;               // 0xb4, name guessed: the frame slot 0x0c draws
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join

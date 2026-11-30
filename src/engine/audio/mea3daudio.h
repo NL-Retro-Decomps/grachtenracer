@@ -95,6 +95,7 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0xd8() = 0; // vtable+0xd8
     virtual HRESULT __stdcall VTable0xdc() = 0; // vtable+0xdc
     virtual HRESULT __stdcall VTable0xe0(DWORD* p_status) = 0; // vtable+0xe0, reads the play status
+    virtual HRESULT __stdcall VTable0xe4(DWORD p_count, float* p_values) = 0; // vtable+0xe4, sets the pan
 };
 
 // The A3D listener object.
@@ -144,6 +145,8 @@ public:
     void VTable0x14(undefined4 p_unk); // vtable+0x14
     void VTable0x1c();                // vtable+0x1c
     void VTable0x20();                // vtable+0x20
+    ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object); // vtable+0x24
+    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk); // vtable+0x2c
 
     IMEA3DDevice* m_device; // 0x38, name guessed; released in the constructor when starting fails
     IMEA3DListener* m_unk0x3c; // 0x3c, handed to the listener
@@ -154,6 +157,8 @@ public:
 class MEA3DStereoAudioSource : public MEStereoAudioSource {
 public:
     MEA3DStereoAudioSource(const char* p_name, MEObject* p_object); // not decompiled yet
+    MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, undefined4 p_unk); // not decompiled yet
+    void SetPan(float p_left, float p_right); // vtable+0x34
     // FUNCTION: GRACHTEN 0x004a4050
     // MEA3DStereoAudioSource::`scalar deleting destructor'
     virtual ~MEA3DStereoAudioSource();
