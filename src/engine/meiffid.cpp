@@ -94,3 +94,63 @@ MEIffID g_idGLOS = mmioFOURCC('G', 'L', 'O', 'S'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fc04
 MEIffID g_idTEX = mmioFOURCC('T', 'E', 'X', ' '); // name guessed; tag reads "TEX "
+
+// GLOBAL: GRACHTEN 0x0051fc00
+MEIffID g_idTEXA = mmioFOURCC('T', 'E', 'X', 'A'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbfc
+MEIffID g_idTEXE = mmioFOURCC('T', 'E', 'X', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbf8
+MEIffID g_idALPH = mmioFOURCC('A', 'L', 'P', 'H'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbf4
+MEIffID g_idZRD = mmioFOURCC('Z', 'R', 'D', ' '); // name guessed; tag reads "ZRD "
+
+// GLOBAL: GRACHTEN 0x0051fbf0
+MEIffID g_idZWR = mmioFOURCC('Z', 'W', 'R', ' '); // name guessed; tag reads "ZWR "
+
+// GLOBAL: GRACHTEN 0x0051fbec
+MEIffID g_idSPHR = mmioFOURCC('S', 'P', 'H', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbe8
+MEIffID g_idSPHT = mmioFOURCC('S', 'P', 'H', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbe4
+MEIffID g_idDIM = mmioFOURCC('D', 'I', 'M', ' '); // name guessed; tag reads "DIM "
+
+// GLOBAL: GRACHTEN 0x0051fbe0
+MEIffID g_idMASS = mmioFOURCC('M', 'A', 'S', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbdc
+MEIffID g_idELAS = mmioFOURCC('E', 'L', 'A', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbd8
+MEIffID g_idFRIC = mmioFOURCC('F', 'R', 'I', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbd4
+MEIffID g_idCDMP = mmioFOURCC('C', 'D', 'M', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbd0
+MEIffID g_idDMP = mmioFOURCC('D', 'M', 'P', ' '); // name guessed; tag reads "DMP "
+
+// GLOBAL: GRACHTEN 0x0051fbcc
+MEIffID g_idFLAR = mmioFOURCC('F', 'L', 'A', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbc8
+MEIffID g_idSPRG = mmioFOURCC('S', 'P', 'R', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbc4
+MEIffID g_idDEST = mmioFOURCC('D', 'E', 'S', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbc0
+MEIffID g_idEMIS = mmioFOURCC('E', 'M', 'I', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbbc
+MEIffID g_idLIFE = mmioFOURCC('L', 'I', 'F', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbb8
+MEIffID g_idSPRD = mmioFOURCC('S', 'P', 'R', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fbb4
+MEIffID g_idSPEE = mmioFOURCC('S', 'P', 'E', 'E'); // name guessed
