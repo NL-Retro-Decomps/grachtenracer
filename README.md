@@ -83,7 +83,3 @@ The code we wrote (the C++ in `src/`, the tools and the website) is under the [M
 - the fonts in `web/grachtenweb/static/fonts/`, which keep their SIL Open Font License (the license texts are next to them).
 
 This is a fan project to preserve and understand the game. It is not affiliated with Davilex or its successors.
-
-## Rights holders
-
-If you hold rights to Grachten Racer and have a concern about this project, please [open an issue](https://github.com/NL-Retro-Decomps/grachtenracer/issues). We will respond quickly: while we talk, we take the repository and the website private, and we follow a reasonable request.
