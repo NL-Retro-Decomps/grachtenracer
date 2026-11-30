@@ -59,10 +59,13 @@ MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_o
     // TODO
 }
 
-// STUB: GRACHTEN 0x004a4070
+// FUNCTION: GRACHTEN 0x004a4070
 MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
 {
-    // TODO
+    if (m_source) {
+        m_source->VTable0x38();
+        m_source->Release();
+    }
 }
 
 // STUB: GRACHTEN 0x004a4360

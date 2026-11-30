@@ -22,10 +22,13 @@ float MECameraControl::VTable0x48()
     return m_unk0xa8;
 }
 
-// STUB: GRACHTEN 0x0048b160
+// FUNCTION: GRACHTEN 0x0048b160
 MECameraControl::~MECameraControl()
 {
-    // TODO
+    if (m_unk0xa0) {
+        m_unk0xa0->Release();
+        m_unk0xa0 = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0048b1e0

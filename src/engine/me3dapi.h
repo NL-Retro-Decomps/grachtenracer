@@ -302,8 +302,10 @@ public:
 // driver. Plain function pointers: slot 0x40 jumps through one without
 // passing an object. name guessed
 struct MEGenesisDriver {
-    undefined m_unk0x00[0x5c]; // 0x00
-    void (*m_unk0x5c)();       // 0x5c
+    undefined m_unk0x00[0x38];                    // 0x00
+    void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
+    undefined m_unk0x3c[0x20];                    // 0x3c
+    void (*m_unk0x5c)();                          // 0x5c
 };
 
 // VTABLE: GRACHTEN 0x004eefb0

@@ -1,9 +1,10 @@
 #include "engine/mevertexindexbuffer.h"
 
-// STUB: GRACHTEN 0x00497a50
+// Ours sets up an exception frame around the body; the original has none.
+// FUNCTION: GRACHTEN 0x00497a50
 MEVertexIndexBuffer::~MEVertexIndexBuffer()
 {
-    // TODO
+    delete m_indices;
 }
 
 // STUB: GRACHTEN 0x00497af0

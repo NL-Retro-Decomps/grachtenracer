@@ -34,10 +34,15 @@ MEGenesisTexture::MEGenesisTexture(MEGenesis* p_api)
     m_api = p_api;
 }
 
-// STUB: GRACHTEN 0x004b2210
+// FUNCTION: GRACHTEN 0x004b2210
 MEGenesisTexture::~MEGenesisTexture()
 {
-    // TODO
+    if (m_handle) {
+        m_api->m_driver->m_unk0x38(m_handle);
+    }
+    if (m_unk0x18) {
+        m_api->m_driver->m_unk0x38(m_unk0x18);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004b5910

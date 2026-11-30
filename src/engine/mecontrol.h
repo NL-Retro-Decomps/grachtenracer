@@ -92,12 +92,16 @@ public:
     float m_unk0xa8;           // 0xa8
 };
 
+// VTABLE: GRACHTEN 0x004ee708
 class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
     virtual ~MELightControl();
     MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
+
+    undefined4 m_unk0xa0;      // 0xa0
+    MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
 };
 
 // VTABLE: GRACHTEN 0x004ec9ec

@@ -139,12 +139,15 @@ public:
 };
 
 // The class chain comes from the RTTI. Only the destructor is declared so far.
+// VTABLE: GRACHTEN 0x004eeed4
 class MEA3DStereoAudioSource : public MEStereoAudioSource {
 public:
     MEA3DStereoAudioSource(const char* p_name, MEObject* p_object); // not decompiled yet
     // FUNCTION: GRACHTEN 0x004a4050
     // MEA3DStereoAudioSource::`scalar deleting destructor'
     virtual ~MEA3DStereoAudioSource();
+
+    IMEA3DSource* m_source; // 0x10, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004eee80
