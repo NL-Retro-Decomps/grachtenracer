@@ -66,6 +66,14 @@ CGameInfoStrings::~CGameInfoStrings()
 {
 }
 
+// FUNCTION: GRACHTEN 0x00401df0
+unsigned long CGameInfo::GetUnk() // name guessed
+{
+    unsigned long* p_a = (unsigned long*) m_unk0x00.m_unk0x04; // name guessed
+    unsigned long* p_b = (unsigned long*) *p_a; // name guessed
+    return *(unsigned long*) p_b[0x40 / 4];
+}
+
 // STUB: GRACHTEN 0x00401f20
 void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 {
