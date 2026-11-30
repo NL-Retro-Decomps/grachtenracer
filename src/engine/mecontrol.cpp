@@ -11,6 +11,9 @@ bool g_unk0x522fa0;
 // GLOBAL: GRACHTEN 0x00522fa1
 bool g_unk0x522fa1;
 
+// GLOBAL: GRACHTEN 0x00522fa4
+MEWorld* g_world;
+
 // GLOBAL: GRACHTEN 0x00523314
 undefined4 g_unk0x523314;
 
@@ -59,13 +62,19 @@ MEControl::~MEControl()
 }
 
 // FUNCTION: GRACHTEN 0x0047dfc0
-void MEControl::VTable0x38(MEControl* p_unk)
+void MEControl::VTable0x38(MENavigator* p_navigator)
 {
-    if (m_unk0x1c && p_unk != m_unk0x1c) {
-        delete m_unk0x1c;
-        m_unk0x1c = NULL;
+    if (m_navigator && p_navigator != m_navigator) {
+        delete m_navigator;
+        m_navigator = NULL;
     }
-    m_unk0x1c = p_unk;
+    m_navigator = p_navigator;
+}
+
+// STUB: GRACHTEN 0x0047e000
+void MEControl::FUN_0047e000(MELight* p_light)
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0047e330

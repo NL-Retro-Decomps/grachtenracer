@@ -228,7 +228,9 @@ public:
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
+    void FUN_00478ce0(int p_a, int p_b); // not decompiled yet
     void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
+    void FUN_0047a410(void* p_unk);      // not decompiled yet
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
     void FUN_00479870(); // 0x00479870

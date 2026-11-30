@@ -18,6 +18,16 @@ struct MEVector3 {
         return MEVector3(m_x + p_other.m_x, m_y + p_other.m_y, m_z + p_other.m_z);
     }
 
+    // name guessed
+    MEVector3 Cross(const MEVector3& p_other) const
+    {
+        return MEVector3(
+            m_y * p_other.m_z - m_z * p_other.m_y,
+            m_z * p_other.m_x - m_x * p_other.m_z,
+            m_x * p_other.m_y - m_y * p_other.m_x
+        );
+    }
+
     float m_x; // 0x00
     float m_y; // 0x04
     float m_z; // 0x08

@@ -12,6 +12,9 @@
 #include "engine/mereferencable.h"
 #include "engine/me3dapi.h"
 
+class MELight;
+class MENavigator;
+
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
 
@@ -58,7 +61,7 @@ public:
     virtual bool VTable0x2c(undefined4, undefined4, undefined4, undefined4) = 0; // vtable+0x2c, 0x47e410
     virtual bool VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
-    virtual void VTable0x38(MEControl* p_unk);                             // vtable+0x38. The type of the member it replaces is a guess
+    virtual void VTable0x38(MENavigator* p_navigator);                     // vtable+0x38, replaces the navigator
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
     virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
@@ -66,7 +69,9 @@ public:
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
-    MEControl* m_unk0x1c;        // 0x1c
+    void FUN_0047e000(MELight* p_light); // not decompiled yet
+
+    MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
     undefined m_unk0x20[0x20];   // 0x20
     undefined m_unk0x40[0x0c];   // 0x40, slot 0x0c passes its address on
     MEControl* m_unk0x4c;        // 0x4c
@@ -74,7 +79,7 @@ public:
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
-    undefined m_unk0x94[0x0c];   // 0x94
+    MEVector3 m_unk0x94;         // 0x94
 };
 
 // VTABLE: GRACHTEN 0x004ee9b4
@@ -97,10 +102,11 @@ class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
+    MELightControl(undefined4 p_a, undefined4 p_b, undefined4 p_c); // not decompiled yet
     virtual ~MELightControl();
     MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
-    undefined4 m_unk0xa0;      // 0xa0
+    MELight* m_light;          // 0xa0, name guessed
     MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
 };
 
@@ -123,12 +129,14 @@ public:
     // MEPivotFocusCam::`scalar deleting destructor'
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
+    void VTable0x50(MEVector3 p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
-    undefined m_unk0xac[0x18]; // 0xac
+    MEVector3 m_focus;         // 0xac, name guessed
+    undefined m_unk0xb8[0x0c]; // 0xb8
     float m_unk0xc4;           // 0xc4
     float m_unk0xc8;           // 0xc8
     undefined m_unk0xcc[0x1c]; // 0xcc
@@ -143,6 +151,7 @@ public:
     // FUNCTION: GRACHTEN 0x0047d2a0
     // MEContainerControl::`scalar deleting destructor'
     virtual ~MEContainerControl();
+    void VTable0x08();                         // vtable+0x08, updates the children and drops the dead ones
     void VTable0x0c();                         // vtable+0x0c
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
@@ -161,29 +170,49 @@ public:
     // FUNCTION: GRACHTEN 0x0047e630
     // MEWorld::`scalar deleting destructor'
     virtual ~MEWorld();
+    void VTable0x08();                       // vtable+0x08, updates the navigators, the children and the lights
     void VTable0x0c();                       // vtable+0x0c
     CString GetName();                      // vtable+0x24
     void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48
 
     MEWorldUnk0xb0 GetUnk0xb0() { return m_unk0xb0; } // name guessed
 
+    void AddLight(MELight* p_light);                // name guessed
+    void RemoveLight(MELight* p_light);             // name guessed
+    void AddNavigator(MENavigator* p_navigator);    // name guessed
+    void RemoveNavigator(MENavigator* p_navigator); // name guessed
+
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
+    std::vector<MELight*> m_lights;          // 0xc4, name guessed
+    std::vector<MENavigator*> m_navigators;  // 0xd4, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee6a8
+// It has no destructor of its own. Its deleting destructor is the same code as
+// MEAmbientLightControl's, and the linker kept one copy.
 class MEPointLightControl : public MELightControl {
 public:
+    MEPointLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_position, undefined4 p_c);
+    // FUNCTION: GRACHTEN 0x0047f510
+    // MEPointLightControl::`scalar deleting destructor'
+
+    // FUNCTION: GRACHTEN 0x00413520
+    // MEPointLightControl::~MEPointLightControl
+
     CString GetName(); // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
+    MEDirectionalLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_direction, undefined4 p_c);
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
     virtual ~MEDirectionalLightControl();
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    void SetDirection(MEVector3 p_direction); // name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee824
@@ -211,8 +240,12 @@ public:
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'
     virtual ~MEBackground();
+    void VTable0x0c();   // vtable+0x0c, draws the background over the whole screen
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    undefined4 m_unk0xa0; // 0xa0
+    undefined4 m_unk0xa4; // 0xa4, its address goes to 0x00498250
 };
 
 // VTABLE: GRACHTEN 0x004eea10
@@ -221,7 +254,15 @@ public:
     // FUNCTION: GRACHTEN 0x0048c420
     // METextControl::`scalar deleting destructor'
     virtual ~METextControl();
+    void VTable0x0c();   // vtable+0x0c, draws the text
     CString GetName(); // vtable+0x24
+
+    void FUN_0048c510(); // not decompiled yet; rebuilds the text?
+
+    undefined m_unk0xa0[0x30];  // 0xa0
+    undefined m_unk0xd0[0x30];  // 0xd0, handed to ME3DAPI::FUN_0047a410
+    bool m_unk0x100;            // 0x100, the text is drawn only when set
+    bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
 };
 
 // VTABLE: GRACHTEN 0x004ee7d4
@@ -270,5 +311,11 @@ public:
 
     MEModel* m_model; // 0xa0, name guessed
 };
+
+extern MEWorld* g_world; // name guessed: the world new lights and navigators join
+
+// Their inline destructors call MEWorld.
+#include "engine/melight.h"
+#include "engine/menavigator.h"
 
 #endif // MECONTROL_H

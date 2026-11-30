@@ -24,3 +24,10 @@ void CSimpleMenu::VTable0x2c()
     m_unk0x4c = m_unk0x30->m_matrix;
     CMenuModule::VTable0x2c();
 }
+
+// The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.
+void CSimpleMenu::VTable0x10()
+{
+    FUN_0041b4c0();
+    CMenuModule::VTable0x10();
+}

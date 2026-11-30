@@ -47,6 +47,12 @@ void ME3DAPI::VTable0x1c()
     }
 }
 
+// STUB: GRACHTEN 0x00478ce0
+void ME3DAPI::FUN_00478ce0(int p_a, int p_b)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00478f30
 void ME3DAPI::FUN_00478f30()
 {
@@ -123,4 +129,10 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
     SetBkMode(dc, TRANSPARENT);
     TextOut(dc, (int) p_pos.m_x, (int) p_pos.m_y, p_text, strlen(p_text));
     ReleaseDC(dc);
+}
+
+// STUB: GRACHTEN 0x0047a410
+void ME3DAPI::FUN_0047a410(void* p_unk)
+{
+    // TODO
 }

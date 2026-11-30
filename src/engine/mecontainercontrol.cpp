@@ -30,6 +30,12 @@ int MEContainerControl::VTable0x18()
     return count;
 }
 
+// STUB: GRACHTEN 0x0047d450
+void MEContainerControl::VTable0x08()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047d540
 bool MEContainerControl::VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 {

@@ -51,10 +51,10 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
     virtual HRESULT __stdcall VTable0x2c() = 0; // vtable+0x2c
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
-    virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
+    virtual HRESULT __stdcall VTable0x34(DWORD) = 0; // vtable+0x34
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
-    virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
+    virtual HRESULT __stdcall VTable0x40(undefined4) = 0; // vtable+0x40
     virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
     virtual HRESULT __stdcall VTable0x48() = 0; // vtable+0x48
     virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
@@ -78,13 +78,23 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x94() = 0; // vtable+0x94
     virtual HRESULT __stdcall VTable0x98(undefined4, undefined4, BOOL) = 0; // vtable+0x98
     virtual HRESULT __stdcall VTable0x9c() = 0; // vtable+0x9c
-    virtual HRESULT __stdcall VTable0xa0() = 0; // vtable+0xa0
+    virtual HRESULT __stdcall VTable0xa0(undefined4) = 0; // vtable+0xa0
     virtual HRESULT __stdcall VTable0xa4() = 0; // vtable+0xa4
-    virtual HRESULT __stdcall VTable0xa8() = 0; // vtable+0xa8
-    virtual HRESULT __stdcall VTable0xac() = 0; // vtable+0xac
+    virtual HRESULT __stdcall VTable0xa8(undefined4) = 0; // vtable+0xa8
+    virtual HRESULT __stdcall VTable0xac(float*) = 0; // vtable+0xac
     virtual HRESULT __stdcall VTable0xb0(float) = 0; // vtable+0xb0
     virtual HRESULT __stdcall VTable0xb4() = 0; // vtable+0xb4
     virtual HRESULT __stdcall VTable0xb8(float) = 0; // vtable+0xb8
+    virtual HRESULT __stdcall VTable0xbc() = 0; // vtable+0xbc
+    virtual HRESULT __stdcall VTable0xc0() = 0; // vtable+0xc0
+    virtual HRESULT __stdcall VTable0xc4() = 0; // vtable+0xc4
+    virtual HRESULT __stdcall VTable0xc8(undefined4) = 0; // vtable+0xc8
+    virtual HRESULT __stdcall VTable0xcc() = 0; // vtable+0xcc
+    virtual HRESULT __stdcall VTable0xd0() = 0; // vtable+0xd0
+    virtual HRESULT __stdcall VTable0xd4() = 0; // vtable+0xd4
+    virtual HRESULT __stdcall VTable0xd8() = 0; // vtable+0xd8
+    virtual HRESULT __stdcall VTable0xdc() = 0; // vtable+0xdc
+    virtual HRESULT __stdcall VTable0xe0(DWORD* p_status) = 0; // vtable+0xe0, reads the play status
 };
 
 // The A3D listener object.
@@ -147,6 +157,14 @@ public:
     // FUNCTION: GRACHTEN 0x004a4050
     // MEA3DStereoAudioSource::`scalar deleting destructor'
     virtual ~MEA3DStereoAudioSource();
+    void VTable0x0c(undefined4 p_unk); // vtable+0x0c
+    void VTable0x10(undefined4 p_unk); // vtable+0x10
+    void VTable0x14(undefined4 p_unk); // vtable+0x14
+    float VTable0x18();                // vtable+0x18
+    void VTable0x1c(bool p_on);        // vtable+0x1c
+    bool IsPlaying();                  // vtable+0x20
+    void VTable0x24();                 // vtable+0x24
+    void VTable0x28(undefined4 p_unk); // vtable+0x28
 
     IMEA3DSource* m_source; // 0x10, name guessed
 };
@@ -158,6 +176,14 @@ public:
     // FUNCTION: GRACHTEN 0x004a4410
     // MEA3D3DAudioSource::`scalar deleting destructor'
     virtual ~MEA3D3DAudioSource();
+    void VTable0x0c(undefined4 p_unk); // vtable+0x0c
+    void VTable0x10(undefined4 p_unk); // vtable+0x10
+    void VTable0x14(undefined4 p_unk); // vtable+0x14
+    float VTable0x18();                // vtable+0x18
+    void VTable0x1c(bool p_on);        // vtable+0x1c
+    bool IsPlaying();                  // vtable+0x20
+    void VTable0x24();                 // vtable+0x24
+    void VTable0x28(undefined4 p_unk); // vtable+0x28
     void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x34
     void GetPosition(MEVector3& p_position);                                            // vtable+0x38
     void VTable0x3c(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f); // vtable+0x3c

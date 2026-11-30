@@ -1,0 +1,48 @@
+#include "engine/medialog.h"
+
+// Control IDs of the dialog. names guessed
+static const int IDOK_VIDEO = 0x3f3;
+static const int IDCANCEL_VIDEO = 0x3f4;
+
+// STUB: GRACHTEN 0x0049a820
+MEVideoDialog::MEVideoDialog(undefined4 p_a, undefined4 p_b) : MEDialog(0, 0, 0, 0)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0049aee0
+MEVideoDialog::~MEVideoDialog()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0049ca40
+void MEVideoDialog::VTable0x0c(int p_id)
+{
+    if (p_id == 0x3f2) {
+        bool checked = IsItemEnabled(0x3f2) && IsChecked(0x3f2);
+        EnableItem(0x3ee, !checked);
+        EnableItem(0x3f0, !checked);
+        EnableItem(0x3f1, !checked);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0049cab0
+void MEVideoDialog::VTable0x04(int p_id)
+{
+    switch (p_id) {
+    case IDOK_VIDEO:
+        FUN_0049cd90();
+        End(1);
+        break;
+    case IDCANCEL_VIDEO:
+        End(0);
+        break;
+    }
+}
+
+// STUB: GRACHTEN 0x0049cd90
+void MEVideoDialog::FUN_0049cd90()
+{
+    // TODO
+}

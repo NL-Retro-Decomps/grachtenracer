@@ -86,7 +86,7 @@ public:
     virtual void VTable0x10(undefined4) = 0; // vtable+0x10
     virtual void VTable0x14(undefined4) = 0; // vtable+0x14
     virtual float VTable0x18() = 0;          // vtable+0x18
-    virtual void VTable0x1c(undefined4) = 0; // vtable+0x1c
+    virtual void VTable0x1c(bool) = 0;       // vtable+0x1c
     virtual bool IsPlaying() = 0;            // vtable+0x20
     virtual void VTable0x24() = 0;           // vtable+0x24
     virtual void VTable0x28(undefined4) = 0; // vtable+0x28

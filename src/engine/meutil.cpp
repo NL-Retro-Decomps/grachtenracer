@@ -32,6 +32,12 @@ void FUN_004968b0()
     // TODO
 }
 
+// STUB: GRACHTEN 0x00498250
+void FUN_00498250(float p_x, float p_y, float p_width, float p_height, undefined4* p_a, undefined4* p_b)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x004af0f0
 const char* FUN_004af0f0(HRESULT p_result)
 {
