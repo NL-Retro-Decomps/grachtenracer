@@ -11,6 +11,7 @@
 // 0x0051fc70.
 
 DECOMP_SIZE_ASSERT(CGameInfoRecord, 0x3c)
+DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
@@ -60,8 +61,8 @@ CGameInfo::CGameInfo() :
     m_unk0xf8 = bLoaded;
 }
 
-// FUNCTION: GRACHTEN 0x00401d00
-CGameInfoRecord::~CGameInfoRecord()
+// FUNCTION: GRACHTEN 0x00401c70
+CGameInfoStrings::~CGameInfoStrings()
 {
 }
 
