@@ -56,7 +56,7 @@ public:
     virtual CString GetName();                                             // vtable+0x24, name guessed
     virtual bool VTable0x28(undefined4, undefined4, undefined4);           // vtable+0x28
     virtual bool VTable0x2c(undefined4, undefined4, undefined4, undefined4) = 0; // vtable+0x2c, 0x47e410
-    virtual void VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
+    virtual bool VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
     virtual void VTable0x38(MEControl* p_unk);                             // vtable+0x38. The type of the member it replaces is a guess
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
@@ -147,6 +147,8 @@ public:
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
     CString GetName();                         // vtable+0x24
+    bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d); // vtable+0x2c, asks the children in turn
+    bool VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x30, asks the children in turn
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
