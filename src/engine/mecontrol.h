@@ -4,6 +4,7 @@
 #include <afx.h>
 
 #include "decomp.h"
+#include "engine/mevector3.h"
 
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
@@ -28,6 +29,15 @@ public:
 };
 
 class MELightControl : public MEControl {
+public:
+    MEVector3 VTable0x44(); // vtable+0x44
+
+    undefined m_unk0x04[0x6c]; // 0x04
+    float m_unk0x70;           // 0x70
+    undefined m_unk0x74[0x0c]; // 0x74
+    float m_unk0x80;           // 0x80
+    undefined m_unk0x84[0x0c]; // 0x84
+    float m_unk0x90;           // 0x90
 };
 
 // VTABLE: GRACHTEN 0x004ec9ec
@@ -59,9 +69,18 @@ public:
 };
 
 // VTABLE: GRACHTEN 0x004ee610
+// Five values the world keeps at 0xb0. Name and meaning not known yet.
+struct MEWorldUnk0xb0 { // name guessed
+    undefined4 m_unk0x00[5];
+};
+
 class MEWorld : public MEContainerControl {
 public:
-    CString GetName(); // vtable+0x24
+    CString GetName();                      // vtable+0x24
+    void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48
+
+    undefined m_unk0x04[0xac];  // 0x04
+    MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
 };
 
 // VTABLE: GRACHTEN 0x004ee6a8

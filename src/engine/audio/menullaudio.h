@@ -73,7 +73,7 @@ public:
     void VTable0x44(float) {}                // vtable+0x44
 
     // FUNCTION: GRACHTEN 0x004a3570
-    void VTable0x48(undefined4, undefined4, undefined4) {} // vtable+0x48
+    void VTable0x48(undefined4, undefined4, bool) {} // vtable+0x48
 
     void VTable0x4c(float) {} // vtable+0x4c
 

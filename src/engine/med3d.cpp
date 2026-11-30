@@ -25,3 +25,20 @@ void MED3D::ReleaseDC(HDC p_dc)
 {
     m_surface->ReleaseDC(p_dc);
 }
+
+// FUNCTION: GRACHTEN 0x00492140
+void MED3D::VTable0x68()
+{
+    m_unk0x548 = m_unk0x568;
+}
+
+// FUNCTION: GRACHTEN 0x00492a20
+void MED3D::SetTexture(METexture* p_texture)
+{
+    if (p_texture) {
+        m_device->VTable0x8c(0, p_texture->m_handle);
+    }
+    else {
+        m_device->VTable0x8c(0, 0);
+    }
+}

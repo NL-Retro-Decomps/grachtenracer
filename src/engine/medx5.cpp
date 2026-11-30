@@ -25,3 +25,14 @@ void MEDX5::ReleaseDC(HDC p_dc)
 {
     m_surface->ReleaseDC(p_dc);
 }
+
+// FUNCTION: GRACHTEN 0x004a87d0
+void MEDX5::SetTexture(METexture* p_texture)
+{
+    if (p_texture) {
+        m_device->VTable0x5c(1, p_texture->m_handle);
+    }
+    else {
+        m_device->VTable0x5c(1, 0);
+    }
+}
