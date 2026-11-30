@@ -9,6 +9,8 @@
 // VTABLE: GRACHTEN 0x004ec5b4
 class CGrachtenApp : public CWinApp {
 public:
+    CGrachtenApp(); // 0x00404f30
+
     // FUNCTION: GRACHTEN 0x00405010
     // CGrachtenApp::`scalar deleting destructor'
     virtual ~CGrachtenApp();
