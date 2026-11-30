@@ -85,7 +85,7 @@ public:
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();
 
-    undefined4 m_unk0x18; // 0x18
+    IUnknown* m_unk0x18;  // 0x18, released by the destructor
     MEDX5* m_api;         // 0x1c, name guessed
 };
 

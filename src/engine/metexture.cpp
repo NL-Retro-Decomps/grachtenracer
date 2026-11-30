@@ -1,4 +1,5 @@
 #include "engine/me3dapi.h"
+#include "engine/megl.h"
 
 // The textures sit next to their 3D APIs in the original; they share a file
 // here until more of them is known.
@@ -16,10 +17,13 @@ MED3DTexture::MED3DTexture(MED3D* p_api)
     m_api = p_api;
 }
 
-// STUB: GRACHTEN 0x004af8c0
+// FUNCTION: GRACHTEN 0x004af8c0
 MED3DTexture::~MED3DTexture()
 {
-    // TODO
+    if (m_handle) {
+        ((IUnknown*) m_handle)->Release(); // the handle is a Direct3D object here
+        m_handle = 0;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004b21c0
@@ -42,10 +46,12 @@ MEOpenGLTexture::MEOpenGLTexture()
     m_handle = 0;
 }
 
-// STUB: GRACHTEN 0x004b5950
+// FUNCTION: GRACHTEN 0x004b5950
 MEOpenGLTexture::~MEOpenGLTexture()
 {
-    // TODO
+    if (m_handle) {
+        g_glDeleteTextures(1, &m_handle);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004b5c80
@@ -55,10 +61,13 @@ MEDX5Texture::MEDX5Texture(MEDX5* p_api)
     m_api = p_api;
 }
 
-// STUB: GRACHTEN 0x004b5cd0
+// FUNCTION: GRACHTEN 0x004b5cd0
 MEDX5Texture::~MEDX5Texture()
 {
-    // TODO
+    if (m_unk0x18) {
+        m_unk0x18->Release();
+        m_unk0x18 = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004b62b0

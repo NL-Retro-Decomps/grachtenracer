@@ -27,6 +27,9 @@ void(APIENTRY* g_glColor3ub)(GLubyte, GLubyte, GLubyte);
 // GLOBAL: GRACHTEN 0x005249c0
 void(APIENTRY* g_glColorPointer)(GLint, GLenum, GLsizei, const GLvoid*);
 
+// GLOBAL: GRACHTEN 0x005249e0
+void(APIENTRY* g_glDeleteTextures)(GLsizei, const GLuint*);
+
 // GLOBAL: GRACHTEN 0x005249e4
 void(APIENTRY* g_glDepthFunc)(GLenum);
 

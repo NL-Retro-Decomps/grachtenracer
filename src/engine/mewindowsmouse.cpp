@@ -12,8 +12,22 @@ CString MEWindowsMouse::GetName()
     return "Windows Mouse";
 }
 
-// STUB: GRACHTEN 0x00487060
+// FUNCTION: GRACHTEN 0x00487060
 MEWindowsMouse::~MEWindowsMouse()
 {
-    // TODO
+    // Bring the cursor's display count back to zero.
+    int diff = -ShowCursor(TRUE);
+    if (diff != 0) {
+        if (diff < 0) {
+            for (int i = 0; i < -diff; i++) {
+                ShowCursor(FALSE);
+            }
+        }
+        else if (diff > 0) {
+            for (int j = 0; j < diff; j++) {
+                ShowCursor(TRUE);
+            }
+        }
+    }
+    ReleaseCapture();
 }

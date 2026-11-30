@@ -59,10 +59,13 @@ MEA3D3DAudioSource::MEA3D3DAudioSource(const char* p_name, MEObject* p_object) :
     // TODO
 }
 
-// STUB: GRACHTEN 0x004a4430
+// FUNCTION: GRACHTEN 0x004a4430
 MEA3D3DAudioSource::~MEA3D3DAudioSource()
 {
-    // TODO
+    if (m_source) {
+        m_source->VTable0x38();
+        m_source->Release();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a4670

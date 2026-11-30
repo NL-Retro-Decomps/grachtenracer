@@ -17,6 +17,7 @@ extern void(APIENTRY* g_glClearColor)(GLclampf, GLclampf, GLclampf, GLclampf);
 extern void(APIENTRY* g_glClearDepth)(GLclampd);
 extern void(APIENTRY* g_glColor3ub)(GLubyte, GLubyte, GLubyte);
 extern void(APIENTRY* g_glColorPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+extern void(APIENTRY* g_glDeleteTextures)(GLsizei, const GLuint*);
 extern void(APIENTRY* g_glDepthFunc)(GLenum);
 extern void(APIENTRY* g_glDepthMask)(GLboolean);
 extern void(APIENTRY* g_glDisable)(GLenum);
