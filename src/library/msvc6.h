@@ -45,6 +45,9 @@
 // LIBRARY: GRACHTEN 0x004b706b
 // ___RTDynamicCast
 
+// LIBRARY: GRACHTEN 0x004de3c3
+// ??1CFrameWnd@@UAE@XZ
+
 // The MFC empty-string pointer that CString's default constructor stores.
 
 // GLOBAL: GRACHTEN 0x0051b1cc

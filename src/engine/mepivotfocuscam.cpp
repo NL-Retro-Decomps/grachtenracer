@@ -6,10 +6,12 @@ CString MEPivotFocusCam::GetName()
     return "Pivot/Focus Camera";
 }
 
-// STUB: GRACHTEN 0x0041e930
+// FUNCTION: GRACHTEN 0x0041e930
 MEPivotFocusCam::~MEPivotFocusCam()
 {
-    // TODO
+    if (m_unk0xec) {
+        delete m_unk0xec;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0041e9f0

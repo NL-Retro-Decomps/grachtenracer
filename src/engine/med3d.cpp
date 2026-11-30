@@ -27,8 +27,15 @@ void MED3D::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
-// STUB: GRACHTEN 0x0048ff30
+// FUNCTION: GRACHTEN 0x0048ff30
 MED3D::~MED3D()
+{
+    FUN_00478f60();
+    FUN_0048ff90();
+}
+
+// STUB: GRACHTEN 0x0048ff90
+void MED3D::FUN_0048ff90()
 {
     // TODO
 }

@@ -57,6 +57,12 @@ void ME3DAPI::FUN_00478f30()
     FUN_004968b0();
 }
 
+// STUB: GRACHTEN 0x00478f60
+void ME3DAPI::FUN_00478f60()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00479240
 void ME3DAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 {

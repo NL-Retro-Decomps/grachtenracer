@@ -16,6 +16,7 @@ public:
     // FUNCTION: GRACHTEN 0x004a6bb0
     // MEDX5::`scalar deleting destructor'
     virtual ~MEDX5();
+    void FUN_004a6c30(); // 0x004a6c30, not decompiled yet
     CString GetName();                // vtable+0x04
     METexture* CreateTexture();       // vtable+0x34, name guessed
     void VTable0x74(bool p_a, bool p_b); // vtable+0x74, Z function and Z writes

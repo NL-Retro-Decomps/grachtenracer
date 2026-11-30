@@ -113,10 +113,12 @@ void MEA3D3DAudioSource::VTable0x4c(float p_value)
     }
 }
 
-// STUB: GRACHTEN 0x004a47e0
+// FUNCTION: GRACHTEN 0x004a47e0
 MEA3DListener::~MEA3DListener()
 {
-    // TODO
+    if (m_listener) {
+        m_listener->Release();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a4840

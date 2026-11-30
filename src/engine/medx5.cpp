@@ -26,8 +26,15 @@ void MEDX5::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
-// STUB: GRACHTEN 0x004a6bd0
+// FUNCTION: GRACHTEN 0x004a6bd0
 MEDX5::~MEDX5()
+{
+    FUN_00478f60();
+    FUN_004a6c30();
+}
+
+// STUB: GRACHTEN 0x004a6c30
+void MEDX5::FUN_004a6c30()
 {
     // TODO
 }

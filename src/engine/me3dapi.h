@@ -214,6 +214,7 @@ public:
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
     void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
+    void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
     void FUN_00479870(); // 0x00479870
 
@@ -259,6 +260,7 @@ public:
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
+    void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
     CString GetName();         // vtable+0x04
     METexture* CreateTexture(); // vtable+0x34, name guessed
     BOOL VTable0x60();         // vtable+0x60

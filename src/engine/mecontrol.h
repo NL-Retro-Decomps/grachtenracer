@@ -129,7 +129,7 @@ public:
     float m_unk0xc8;           // 0xc8
     undefined m_unk0xcc[0x1c]; // 0xcc
     undefined4 m_unk0xe8;      // 0xe8
-    undefined m_unk0xec[0x04]; // 0xec
+    MEControl* m_unk0xec;      // 0xec, deleted by the destructor
     bool m_unk0xf0;            // 0xf0
 };
 

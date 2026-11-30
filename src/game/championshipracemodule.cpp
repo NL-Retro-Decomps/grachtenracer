@@ -12,8 +12,7 @@ undefined4 CChampionshipRaceModule::VTable0x1c()
     return 0x2735;
 }
 
-// STUB: GRACHTEN 0x0041f1e0
+// FUNCTION: GRACHTEN 0x0041f1e0
 CChampionshipRaceModule::~CChampionshipRaceModule()
 {
-    // TODO
 }

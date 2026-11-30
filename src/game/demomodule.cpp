@@ -7,10 +7,13 @@ CCreditsModule::CCreditsModule()
     m_unk0x6c = NULL;
 }
 
-// STUB: GRACHTEN 0x0042ca50
+// FUNCTION: GRACHTEN 0x0042ca50
 CCreditsModule::~CCreditsModule()
 {
-    // TODO
+    if (m_unk0x6c) {
+        m_unk0x6c->Release();
+        m_unk0x6c = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0042ccc0
@@ -18,10 +21,9 @@ CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
 {
 }
 
-// STUB: GRACHTEN 0x0042cd10
+// FUNCTION: GRACHTEN 0x0042cd10
 CDemoModule::~CDemoModule()
 {
-    // TODO
 }
 
 // STUB: GRACHTEN 0x0042ce80
@@ -30,10 +32,9 @@ void CDemoModule::VTable0x20()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0042cfa0
+// FUNCTION: GRACHTEN 0x0042cfa0
 CHighScoreModule::~CHighScoreModule()
 {
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0042cfc0
