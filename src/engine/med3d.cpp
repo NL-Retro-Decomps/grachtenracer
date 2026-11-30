@@ -27,10 +27,77 @@ void MED3D::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
+// FUNCTION: GRACHTEN 0x0048ff30
+MED3D::~MED3D()
+{
+    FUN_00478f60();
+    FUN_0048ff90();
+}
+
+// STUB: GRACHTEN 0x0048ff90
+void MED3D::FUN_0048ff90()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00491f80
+bool MED3D::FUN_00491f80()
+{
+    // TODO
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x00492070
+METexture* MED3D::CreateTexture()
+{
+    return new MED3DTexture(this);
+}
+
+// FUNCTION: GRACHTEN 0x004920d0
+MEVertexBuffer* MED3D::CreateVertexBuffer(int p_count)
+{
+    return new MED3DVertexBuffer(this, p_count);
+}
+
 // FUNCTION: GRACHTEN 0x00492140
 void MED3D::VTable0x68()
 {
     m_unk0x548 = m_unk0x568;
+}
+
+// FUNCTION: GRACHTEN 0x004926a0
+bool MED3D::VTable0x44(bool p_unk)
+{
+    if (m_unk0x18) {
+        return true;
+    }
+    if (p_unk) {
+        MEDXFailed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
+        return true;
+    }
+    return FUN_00491f80();
+}
+
+// FUNCTION: GRACHTEN 0x00492700
+bool MED3D::VTable0x38()
+{
+    ME3DAPI::VTable0x38();
+    if (FAILED(m_device->VTable0x14())) {
+        if (!FUN_00491f80()) {
+            return false;
+        }
+        if (MEDXFailed(m_device->VTable0x14(), "BeginScene")) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x00492760
+bool MED3D::VTable0x3c()
+{
+    ME3DAPI::VTable0x3c();
+    return !MEDXFailed(m_device->VTable0x18(), "EndScene");
 }
 
 // FUNCTION: GRACHTEN 0x00492970

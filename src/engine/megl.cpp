@@ -15,6 +15,9 @@ void(APIENTRY* g_glBlendFunc)(GLenum, GLenum);
 // GLOBAL: GRACHTEN 0x0052491c
 void(APIENTRY* g_glClear)(GLbitfield);
 
+// GLOBAL: GRACHTEN 0x00524924
+void(APIENTRY* g_glClearColor)(GLclampf, GLclampf, GLclampf, GLclampf);
+
 // GLOBAL: GRACHTEN 0x00524928
 void(APIENTRY* g_glClearDepth)(GLclampd);
 
@@ -23,6 +26,9 @@ void(APIENTRY* g_glColor3ub)(GLubyte, GLubyte, GLubyte);
 
 // GLOBAL: GRACHTEN 0x005249c0
 void(APIENTRY* g_glColorPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+
+// GLOBAL: GRACHTEN 0x005249e0
+void(APIENTRY* g_glDeleteTextures)(GLsizei, const GLuint*);
 
 // GLOBAL: GRACHTEN 0x005249e4
 void(APIENTRY* g_glDepthFunc)(GLenum);
@@ -44,6 +50,9 @@ void(APIENTRY* g_glEnd)();
 
 // GLOBAL: GRACHTEN 0x00524a70
 void(APIENTRY* g_glFrontFace)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524ce0
+void(APIENTRY* g_glScissor)(GLint, GLint, GLsizei, GLsizei);
 
 // GLOBAL: GRACHTEN 0x00524d78
 void(APIENTRY* g_glTexCoordPointer)(GLint, GLenum, GLsizei, const GLvoid*);

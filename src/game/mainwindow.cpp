@@ -3,10 +3,9 @@
 // GLOBAL: GRACHTEN 0x00520004
 bool g_unk0x520004;
 
-// STUB: GRACHTEN 0x0040cb90
+// FUNCTION: GRACHTEN 0x0040cb90
 CMainWindow::~CMainWindow()
 {
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0040cba0

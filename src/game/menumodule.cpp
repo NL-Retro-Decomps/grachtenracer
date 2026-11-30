@@ -1,5 +1,11 @@
 #include "menu.h"
 
+// STUB: GRACHTEN 0x0041a1d0
+CMenuModule::~CMenuModule()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0041a310
 void CMenuModule::VTable0x10()
 {

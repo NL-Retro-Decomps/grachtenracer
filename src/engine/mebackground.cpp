@@ -11,3 +11,9 @@ CString MEBackground::GetName()
 {
     return "Background";
 }
+
+// STUB: GRACHTEN 0x0048b040
+MEBackground::~MEBackground()
+{
+    // TODO
+}

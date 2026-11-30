@@ -6,8 +6,13 @@ CString MEWindowsKeyboard::GetName()
     return "Windows Keyboard";
 }
 
+// FUNCTION: GRACHTEN 0x00486c10
+MEWindowsKeyboard::~MEWindowsKeyboard()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00486c20
-bool MEWindowsKeyboard::VTable0x0c(undefined4)
+bool MEWindowsKeyboard::VTable0x0c(bool)
 {
     VTable0x10();
     return true;

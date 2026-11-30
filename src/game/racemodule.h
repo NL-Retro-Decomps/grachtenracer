@@ -9,19 +9,33 @@
 // VTABLE: GRACHTEN 0x004ece1c
 class CGameModule : public CModule {
 public:
+    // FUNCTION: GRACHTEN 0x0041f980
+    // CGameModule::`scalar deleting destructor'
+    CGameModule(); // not decompiled yet
+    virtual ~CGameModule();
     CString VTable0x18();          // vtable+0x18
+    undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
+
+    undefined m_unk0x18[0x48]; // 0x18
 };
 
 // VTABLE: GRACHTEN 0x004ece6c
 class CRaceModule : public CGameModule {
 public:
+    // FUNCTION: GRACHTEN 0x00421750
+    // CRaceModule::`scalar deleting destructor'
+    virtual ~CRaceModule();
     CString VTable0x18(); // vtable+0x18
+    undefined4 VTable0x1c(); // vtable+0x1c
 };
 
 // VTABLE: GRACHTEN 0x004ecd94
 class CChampionshipRaceModule : public CRaceModule {
 public:
+    // FUNCTION: GRACHTEN 0x0041f1c0
+    // CChampionshipRaceModule::`scalar deleting destructor'
+    virtual ~CChampionshipRaceModule();
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
 };

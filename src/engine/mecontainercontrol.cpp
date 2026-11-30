@@ -6,6 +6,18 @@ CString MEContainerControl::GetName()
     return "MEContainerControl";
 }
 
+// STUB: GRACHTEN 0x0047d300
+MEContainerControl::~MEContainerControl()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0047d3b0
+void MEContainerControl::VTable0x0c()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047d410
 int MEContainerControl::VTable0x18()
 {
@@ -16,6 +28,28 @@ int MEContainerControl::VTable0x18()
         }
     }
     return count;
+}
+
+// FUNCTION: GRACHTEN 0x0047d540
+bool MEContainerControl::VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+{
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        if (m_children[i]->VTable0x30(p_a, p_b, p_c)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x0047d5a0
+bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d)
+{
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        if (m_children[i]->VTable0x2c(p_a, p_b, p_c, p_d)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x0047d870

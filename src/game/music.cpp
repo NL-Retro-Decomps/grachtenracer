@@ -5,6 +5,11 @@
 
 DECOMP_SIZE_ASSERT(CMusic, 0x0c)
 
+// FUNCTION: GRACHTEN 0x0048abe0
+CMusic::CMusic() : m_deviceId(0), m_unk0x04(0), m_unk0x08(0)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0048abf0
 CMusic::~CMusic()
 {

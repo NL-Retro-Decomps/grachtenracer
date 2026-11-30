@@ -8,18 +8,40 @@
 // VTABLE: GRACHTEN 0x004ed014
 class CDemoModule : public CGameModule {
 public:
+    // FUNCTION: GRACHTEN 0x0042ccf0
+    // CDemoModule::`scalar deleting destructor'
+    CDemoModule();
+    virtual ~CDemoModule();
     void VTable0x20(); // vtable+0x20, 0x0042ce80
+
+    undefined4 m_unk0x60; // 0x60
+    undefined4 m_unk0x64; // 0x64
+    undefined4 m_unk0x68; // 0x68
 };
 
 // VTABLE: GRACHTEN 0x004ed040
 class CHighScoreModule : public CDemoModule {
 public:
+    // FUNCTION: GRACHTEN 0x0042cf80
+    // CHighScoreModule::`scalar deleting destructor'
+    virtual ~CHighScoreModule();
     void VTable0x20(); // vtable+0x20
 
     void FUN_0042cff0(); // 0x0042cff0, not decompiled yet
 
-    undefined m_unk0x18[0x60]; // 0x18
+    undefined m_unk0x6c[0x0c]; // 0x6c
     int m_unk0x78;             // 0x78, milliseconds left; counts down from 5000
+};
+
+// VTABLE: GRACHTEN 0x004ecfe8
+class CCreditsModule : public CDemoModule {
+public:
+    CCreditsModule();
+    // FUNCTION: GRACHTEN 0x0042ca30
+    // CCreditsModule::`scalar deleting destructor'
+    virtual ~CCreditsModule();
+
+    MEReferencable* m_unk0x6c; // 0x6c, released by the destructor
 };
 
 #endif // DEMOMODULE_H

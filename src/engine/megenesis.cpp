@@ -6,6 +6,24 @@ CString MEGenesis::GetName()
     return "Genesis";
 }
 
+// STUB: GRACHTEN 0x004a55c0
+MEGenesis::~MEGenesis()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004a5650
+void MEGenesis::VTable0x40()
+{
+    m_driver->m_unk0x5c();
+}
+
+// FUNCTION: GRACHTEN 0x004a56f0
+METexture* MEGenesis::CreateTexture()
+{
+    return new MEGenesisTexture(this);
+}
+
 // FUNCTION: GRACHTEN 0x004a5750
 void MEGenesis::VTable0x74(bool p_a, bool p_b)
 {

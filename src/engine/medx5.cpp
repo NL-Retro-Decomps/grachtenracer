@@ -26,6 +26,74 @@ void MEDX5::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
+// FUNCTION: GRACHTEN 0x004a6bd0
+MEDX5::~MEDX5()
+{
+    FUN_00478f60();
+    FUN_004a6c30();
+}
+
+// STUB: GRACHTEN 0x004a6c30
+void MEDX5::FUN_004a6c30()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x004a8160
+bool MEDX5::FUN_004a8160()
+{
+    // TODO
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x004a83e0
+bool MEDX5::VTable0x44(bool p_unk)
+{
+    if (m_unk0x18) {
+        return true;
+    }
+    if (p_unk) {
+        MEDX5Failed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
+        return true;
+    }
+    return FUN_004a8160();
+}
+
+// FUNCTION: GRACHTEN 0x004a8440
+bool MEDX5::VTable0x38()
+{
+    ME3DAPI::VTable0x38();
+    if (FAILED(m_device->VTable0x28())) {
+        if (!FUN_004a8160()) {
+            return false;
+        }
+        if (MEDX5Failed(m_device->VTable0x28(), "BeginScene")) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x004a84a0
+bool MEDX5::VTable0x3c()
+{
+    ME3DAPI::VTable0x3c();
+    return !MEDX5Failed(m_device->VTable0x2c(), "EndScene");
+}
+
+// FUNCTION: GRACHTEN 0x004a86b0
+METexture* MEDX5::CreateTexture()
+{
+    return new MEDX5Texture(this);
+}
+
+// FUNCTION: GRACHTEN 0x004a8710
+void MEDX5::VTable0x74(bool p_a, bool p_b)
+{
+    m_device->VTable0x5c(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->VTable0x5c(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+}
+
 // FUNCTION: GRACHTEN 0x004a87d0
 void MEDX5::SetTexture(METexture* p_texture)
 {

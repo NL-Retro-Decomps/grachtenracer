@@ -6,6 +6,9 @@
 // VTABLE: GRACHTEN 0x004eda04
 class CWaterControl : public MEControl {
 public:
+    // FUNCTION: GRACHTEN 0x00455530
+    // CWaterControl::`scalar deleting destructor'
+    virtual ~CWaterControl();
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 };

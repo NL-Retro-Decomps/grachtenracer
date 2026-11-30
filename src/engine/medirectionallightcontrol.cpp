@@ -11,3 +11,9 @@ CString MEDirectionalLightControl::GetName()
 {
     return "Directional Light";
 }
+
+// STUB: GRACHTEN 0x004835d0
+MEDirectionalLightControl::~MEDirectionalLightControl()
+{
+    // TODO
+}

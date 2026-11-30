@@ -6,6 +6,9 @@
 // VTABLE: GRACHTEN 0x004ed634
 class CHelpTextControl : public MEControl {
 public:
+    // FUNCTION: GRACHTEN 0x00443390
+    // CHelpTextControl::`scalar deleting destructor'
+    virtual ~CHelpTextControl();
     void VTable0x08(); // vtable+0x08, passed on to both parts
     void VTable0x0c(); // vtable+0x0c, passed on to both parts
 

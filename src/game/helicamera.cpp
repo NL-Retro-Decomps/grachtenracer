@@ -5,3 +5,8 @@ CString CHeliCamera::GetName()
 {
     return "CHeliCamera";
 }
+
+// FUNCTION: GRACHTEN 0x004424a0
+CHeliCamera::~CHeliCamera()
+{
+}

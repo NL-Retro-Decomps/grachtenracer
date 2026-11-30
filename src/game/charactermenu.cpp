@@ -17,3 +17,9 @@ int CCharacterMenu::VTable0x24()
 {
     return 15;
 }
+
+// STUB: GRACHTEN 0x00416000
+CCharacterMenu::~CCharacterMenu()
+{
+    // TODO
+}

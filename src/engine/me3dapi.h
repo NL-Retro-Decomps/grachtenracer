@@ -6,16 +6,102 @@
 
 #include "decomp.h"
 #include "engine/metransform.h"
+#include "engine/mereferencable.h"
+#include "engine/meutil.h"
 
 // The 3D APIs the engine can draw with. The class chain comes from the RTTI:
 // ME3DSWAPI sits between ME3DAPI and the ones that draw through a surface
 // (GDI, Genesis, DirectX 5). Only the matched slots are declared.
 
-// The object the 3D APIs pass to slot 0x84. Class name not known yet.
-class METexture { // name guessed
+class MED3D;
+class MEGenesis;
+class MEDX5;
+
+// Five values the world keeps at 0xb0. Slot 0x30 of the 3D APIs takes them;
+// the third and fourth are floats kept between 0.01 and 0.99, so probably
+// fog. Name and meaning not known yet.
+struct MEWorldUnk0xb0 { // name guessed
+    undefined4 m_unk0x00[5];
+};
+
+// Name guessed. The text of a DirectX error code.
+const char* FUN_004af0f0(HRESULT p_result);
+
+// Prints a failed DirectX call. Name guessed; the shape comes from the copies
+// inlined in the scene slots of MED3D and MEDX5.
+inline bool MEDXFailed(HRESULT p_result, const char* p_where)
+{
+    if (p_result == DD_OK) {
+        return false;
+    }
+    MEDebugPrint("DIRECTX: Error %x in %s: %s\n", p_result, p_where, FUN_004af0f0(p_result));
+    return true;
+}
+
+// The texture the 3D APIs pass to slot 0x84. The class chain comes from the
+// RTTI.
+// VTABLE: GRACHTEN 0x004ef8d8
+class METexture : public MEReferencable { // SIZE 0x18
 public:
-    undefined m_unk0x00[0x14]; // 0x00
-    undefined4 m_handle;       // 0x14, name guessed: passed on to the device
+    // FUNCTION: GRACHTEN 0x004b62d0
+    // METexture::`scalar deleting destructor'
+    virtual ~METexture();
+    virtual void VTable0x04() = 0; // vtable+0x04
+
+    METexture();
+
+    undefined4 m_unk0x08; // 0x08
+    undefined4 m_unk0x0c; // 0x0c
+    undefined4 m_unk0x10; // 0x10
+    undefined4 m_handle;  // 0x14, name guessed: passed on to the device
+};
+
+// VTABLE: GRACHTEN 0x004ef7b8
+class MED3DTexture : public METexture { // SIZE 0x1c
+public:
+    MED3DTexture(MED3D* p_api);
+    void VTable0x04(); // vtable+0x04, 0x004af920
+    // FUNCTION: GRACHTEN 0x004af8a0
+    // MED3DTexture::`scalar deleting destructor'
+    virtual ~MED3DTexture();
+
+    MED3D* m_api; // 0x18, name guessed
+};
+
+// VTABLE: GRACHTEN 0x004ef89c
+class MEGenesisTexture : public METexture { // SIZE 0x20
+public:
+    MEGenesisTexture(MEGenesis* p_api);
+    void VTable0x04(); // vtable+0x04, 0x004b2280
+    // FUNCTION: GRACHTEN 0x004b21f0
+    // MEGenesisTexture::`scalar deleting destructor'
+    virtual ~MEGenesisTexture();
+
+    undefined4 m_unk0x18; // 0x18
+    MEGenesis* m_api;     // 0x1c, name guessed
+};
+
+// VTABLE: GRACHTEN 0x004ef8a8
+class MEOpenGLTexture : public METexture { // SIZE 0x18
+public:
+    MEOpenGLTexture(); // 0x004b5910
+    void VTable0x04(); // vtable+0x04, 0x004b59b0
+    // FUNCTION: GRACHTEN 0x004b5930
+    // MEOpenGLTexture::`scalar deleting destructor'
+    virtual ~MEOpenGLTexture();
+};
+
+// VTABLE: GRACHTEN 0x004ef8cc
+class MEDX5Texture : public METexture { // SIZE 0x20
+public:
+    MEDX5Texture(MEDX5* p_api);
+    void VTable0x04(); // vtable+0x04, 0x004b5d30
+    // FUNCTION: GRACHTEN 0x004b5cb0
+    // MEDX5Texture::`scalar deleting destructor'
+    virtual ~MEDX5Texture();
+
+    IUnknown* m_unk0x18;  // 0x18, released by the destructor
+    MEDX5* m_api;         // 0x1c, name guessed
 };
 
 class MEVertexBuffer;
@@ -51,7 +137,7 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x50(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x50, MED3D sets render states with it
     virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
     virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
-    virtual HRESULT __stdcall VTable0x5c(undefined4, undefined4) = 0; // vtable+0x5c
+    virtual HRESULT __stdcall VTable0x5c(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x5c, MEDX5 sets render states with it
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
     virtual HRESULT __stdcall VTable0x64() = 0; // vtable+0x64
     virtual HRESULT __stdcall VTable0x68() = 0; // vtable+0x68
@@ -102,7 +188,9 @@ public:
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
-    virtual ~ME3DAPI();                                   // vtable+0x00
+    // FUNCTION: GRACHTEN 0x00478960
+    // ME3DAPI::`scalar deleting destructor'
+    virtual ~ME3DAPI();
     virtual CString GetName() = 0;                        // vtable+0x04, name guessed
     virtual void VTable0x08(undefined4 p_unk);            // vtable+0x08
     virtual void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
@@ -110,24 +198,24 @@ public:
     virtual void VTable0x14(undefined4 p_unk);            // vtable+0x14
     virtual void VTable0x18(const METransform& p_transform); // vtable+0x18
     virtual void VTable0x1c();                            // vtable+0x1c, runs 0x38, 0x20, 0x3c and 0x40 twice
-    virtual void VTable0x20(undefined4* p_unk) = 0;       // vtable+0x20
+    virtual void VTable0x20(const MEColor& p_color) = 0;  // vtable+0x20, clears the screen to the colour
     virtual void VTable0x24(undefined4 p_unk) = 0;        // vtable+0x24
     virtual void VTable0x28() = 0;                        // vtable+0x28
     virtual void VTable0x2c(HDC p_dc);                    // vtable+0x2c
-    virtual void VTable0x30(undefined4 p_unk);            // vtable+0x30
-    virtual void VTable0x34();                            // vtable+0x34
+    virtual void VTable0x30(const MEWorldUnk0xb0& p_value); // vtable+0x30
+    virtual METexture* CreateTexture();                   // vtable+0x34, name guessed
     virtual bool VTable0x38();                            // vtable+0x38
     virtual bool VTable0x3c();                            // vtable+0x3c
     virtual void VTable0x40() = 0;                        // vtable+0x40, OpenGL swaps the buffers here
-    virtual void VTable0x44(undefined4 p_unk);            // vtable+0x44
+    virtual bool VTable0x44(bool p_unk);                  // vtable+0x44
     virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
     virtual void VTable0x4c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x4c
-    virtual void VTable0x50(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x50
-    virtual void VTable0x54(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x54
+    virtual void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4 p_unk); // vtable+0x50, clears a rectangle
+    virtual void DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color); // vtable+0x54, name guessed
     virtual MEColor GetPixel(int p_x, int p_y);           // vtable+0x58, name guessed
     virtual void VTable0x5c();                            // vtable+0x5c, reads the window size
     virtual BOOL VTable0x60();                            // vtable+0x60
-    virtual void VTable0x64(undefined4 p_unk) = 0;        // vtable+0x64
+    virtual MEVertexBuffer* CreateVertexBuffer(int p_count) = 0; // vtable+0x64, name guessed
     virtual void VTable0x68();                            // vtable+0x68
     virtual HDC GetDC() = 0;                              // vtable+0x6c, name guessed
     virtual void ReleaseDC(HDC p_dc);                     // vtable+0x70, name guessed
@@ -140,10 +228,13 @@ public:
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
+    void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
+    void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
     void FUN_00479870(); // 0x00479870
 
-    undefined m_unk0x04[0x04];  // 0x04
+    bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
+    undefined m_unk0x05[0x03];  // 0x05
     HWND m_hwnd;                // 0x08, name guessed: GetClientRect reads it
     int m_width;                // 0x0c, name guessed
     int m_height;               // 0x10, name guessed
@@ -161,10 +252,16 @@ public:
 // VTABLE: GRACHTEN 0x004ef7fc
 class ME3DSWAPI : public ME3DAPI {
 public:
+    // FUNCTION: GRACHTEN 0x004b1b70
+    // ME3DSWAPI::`scalar deleting destructor'
+    virtual ~ME3DSWAPI();
     void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
     void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
 
     void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
+
+    undefined m_unk0x3a0[0xd8]; // 0x3a0
+    undefined* m_unk0x478;      // 0x478, deleted by the destructor
 };
 
 // 32 bytes MED3D keeps twice (0x548 and 0x568). Name and meaning not known yet.
@@ -175,8 +272,18 @@ struct MED3DUnk0x20 { // name guessed
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
+    // FUNCTION: GRACHTEN 0x0048ff10
+    // MED3D::`scalar deleting destructor'
+    virtual ~MED3D();
+    void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
+    bool FUN_00491f80(); // 0x00491f80, not decompiled yet
+    bool VTable0x38();          // vtable+0x38, begins the scene
+    bool VTable0x3c();          // vtable+0x3c, ends the scene
+    bool VTable0x44(bool p_unk); // vtable+0x44
     CString GetName();         // vtable+0x04
+    METexture* CreateTexture(); // vtable+0x34, name guessed
     BOOL VTable0x60();         // vtable+0x60
+    MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     HDC GetDC();               // vtable+0x6c, name guessed
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
@@ -186,7 +293,9 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3a0[0xac];    // 0x3a0
+    undefined m_unk0x3a0[0xa4];    // 0x3a0
+    LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
+    undefined m_unk0x448[0x04];    // 0x448
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
     undefined m_unk0x450[0x08];    // 0x450
     IMED3DDevice* m_device;        // 0x458, name guessed
@@ -200,22 +309,42 @@ public:
 // VTABLE: GRACHTEN 0x004eef10
 class MEGDI : public ME3DSWAPI {
 public:
+    // FUNCTION: GRACHTEN 0x004a4d50
+    // MEGDI::`scalar deleting destructor'
+    virtual ~MEGDI();
     CString GetName(); // vtable+0x04
+    void VTable0x40(); // vtable+0x40, copies the back buffer to the window
     HDC GetDC();       // vtable+0x6c, name guessed
 
-    undefined m_unk0x3a0[0xdc]; // 0x3a0
-    HDC m_dc;                   // 0x47c, name guessed
+    HDC m_dc; // 0x47c, name guessed
+};
+
+// The table of functions at 0x480 of MEGenesis, probably the Genesis
+// driver. Plain function pointers: slot 0x40 jumps through one without
+// passing an object. name guessed
+struct MEGenesisDriver {
+    undefined m_unk0x00[0x38];                    // 0x00
+    void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
+    undefined m_unk0x3c[0x20];                    // 0x3c
+    void (*m_unk0x5c)();                          // 0x5c
 };
 
 // VTABLE: GRACHTEN 0x004eefb0
 class MEGenesis : public ME3DSWAPI {
 public:
+    // FUNCTION: GRACHTEN 0x004a55a0
+    // MEGenesis::`scalar deleting destructor'
+    virtual ~MEGenesis();
     CString GetName();                     // vtable+0x04
+    METexture* CreateTexture();            // vtable+0x34, name guessed
+    void VTable0x40();                     // vtable+0x40
     void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
 
-    undefined m_unk0x3a0[0x194]; // 0x3a0
+    undefined m_unk0x47c[0x04];  // 0x47c
+    MEGenesisDriver* m_driver;   // 0x480, name guessed
+    undefined m_unk0x484[0xb0];  // 0x484
     undefined4 m_flags;          // 0x534, name guessed
     undefined4 m_texture;        // 0x538, name guessed: the handle of the texture set last
 };
@@ -223,12 +352,19 @@ public:
 // VTABLE: GRACHTEN 0x004ef050
 class MEOpenGL : public ME3DAPI {
 public:
+    // FUNCTION: GRACHTEN 0x004a5c50
+    // MEOpenGL::`scalar deleting destructor'
+    virtual ~MEOpenGL();
     CString GetName();                                     // vtable+0x04
     void VTable0x08(undefined4 p_unk);                     // vtable+0x08, also sets the viewport
+    void VTable0x20(const MEColor& p_color);               // vtable+0x20
     void VTable0x28();                                     // vtable+0x28, clears the depth buffer
+    METexture* CreateTexture();                            // vtable+0x34, name guessed
     bool VTable0x3c();                                     // vtable+0x3c
     void VTable0x40();                                     // vtable+0x40, swaps the buffers
     void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
+    void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4 p_unk); // vtable+0x50
+    MEVertexBuffer* CreateVertexBuffer(int p_count);  // vtable+0x64, name guessed
     HDC GetDC();                                           // vtable+0x6c, name guessed. MEGenesis uses the same function
     void VTable0x74(bool p_a, bool p_b);                   // vtable+0x74, depth test and depth writes
     void VTable0x78(int p_mode);                           // vtable+0x78, blend mode
@@ -238,5 +374,8 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 };
+
+// The 3D API in use. name guessed
+extern ME3DAPI* g_unk0x522e6c;
 
 #endif // ME3DAPI_H
