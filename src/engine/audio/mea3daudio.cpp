@@ -81,6 +81,29 @@ MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
     }
 }
 
+// FUNCTION: GRACHTEN 0x004a4300
+void MEA3D3DAudioSource::VTable0x1c(bool p_on)
+{
+    if (m_source) {
+        if (p_on) {
+            m_source->VTable0x34(1);
+        }
+        else {
+            m_source->VTable0x34(0);
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4330
+bool MEA3D3DAudioSource::IsPlaying()
+{
+    DWORD status;
+    if (m_source && m_source->VTable0xe0(&status) >= 0) {
+        return status != 0;
+    }
+    return false;
+}
+
 // STUB: GRACHTEN 0x004a4360
 MEA3D3DAudioSource::MEA3D3DAudioSource(const char* p_name, MEObject* p_object) : ME3DAudioSource(p_name, p_object)
 {
@@ -93,6 +116,57 @@ MEA3D3DAudioSource::~MEA3D3DAudioSource()
     if (m_source) {
         m_source->VTable0x38();
         m_source->Release();
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a45b0
+void MEA3D3DAudioSource::VTable0x0c(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xc8(p_unk);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a45d0
+void MEA3D3DAudioSource::VTable0x14(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xa8(p_unk);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a45f0
+float MEA3D3DAudioSource::VTable0x18()
+{
+    if (m_source) {
+        float value;
+        m_source->VTable0xac(&value);
+        return value;
+    }
+    return -1.0f;
+}
+
+// FUNCTION: GRACHTEN 0x004a4620
+void MEA3D3DAudioSource::VTable0x24()
+{
+    if (m_source) {
+        m_source->VTable0x38();
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4630
+void MEA3D3DAudioSource::VTable0x28(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0x40(p_unk);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4650
+void MEA3D3DAudioSource::VTable0x10(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xa0(p_unk);
     }
 }
 
@@ -187,5 +261,74 @@ void MEA3DListener::SetVelocity(float p_x, float p_y, float p_z)
 {
     if (m_listener) {
         m_listener->VTable0x3c(p_x, p_y, p_z);
+    }
+}
+
+// The stereo source has the same code as the 3D source for these slots. The
+// linker folded the two copies into one function, which is annotated on
+// the MEA3D3DAudioSource copy.
+void MEA3DStereoAudioSource::VTable0x0c(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xc8(p_unk);
+    }
+}
+
+void MEA3DStereoAudioSource::VTable0x10(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xa0(p_unk);
+    }
+}
+
+void MEA3DStereoAudioSource::VTable0x14(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0xa8(p_unk);
+    }
+}
+
+float MEA3DStereoAudioSource::VTable0x18()
+{
+    if (m_source) {
+        float value;
+        m_source->VTable0xac(&value);
+        return value;
+    }
+    return -1.0f;
+}
+
+void MEA3DStereoAudioSource::VTable0x1c(bool p_on)
+{
+    if (m_source) {
+        if (p_on) {
+            m_source->VTable0x34(1);
+        }
+        else {
+            m_source->VTable0x34(0);
+        }
+    }
+}
+
+bool MEA3DStereoAudioSource::IsPlaying()
+{
+    DWORD status;
+    if (m_source && m_source->VTable0xe0(&status) >= 0) {
+        return status != 0;
+    }
+    return false;
+}
+
+void MEA3DStereoAudioSource::VTable0x24()
+{
+    if (m_source) {
+        m_source->VTable0x38();
+    }
+}
+
+void MEA3DStereoAudioSource::VTable0x28(undefined4 p_unk)
+{
+    if (m_source) {
+        m_source->VTable0x40(p_unk);
     }
 }

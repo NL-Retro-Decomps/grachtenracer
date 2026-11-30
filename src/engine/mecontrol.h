@@ -12,6 +12,9 @@
 #include "engine/mereferencable.h"
 #include "engine/me3dapi.h"
 
+class MELight;
+class MENavigator;
+
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
 
@@ -58,7 +61,7 @@ public:
     virtual bool VTable0x2c(undefined4, undefined4, undefined4, undefined4) = 0; // vtable+0x2c, 0x47e410
     virtual bool VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
-    virtual void VTable0x38(MEControl* p_unk);                             // vtable+0x38. The type of the member it replaces is a guess
+    virtual void VTable0x38(MENavigator* p_navigator);                     // vtable+0x38, replaces the navigator
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
     virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
@@ -66,7 +69,7 @@ public:
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
-    MEControl* m_unk0x1c;        // 0x1c
+    MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
     undefined m_unk0x20[0x20];   // 0x20
     undefined m_unk0x40[0x0c];   // 0x40, slot 0x0c passes its address on
     MEControl* m_unk0x4c;        // 0x4c
@@ -166,6 +169,11 @@ public:
     void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48
 
     MEWorldUnk0xb0 GetUnk0xb0() { return m_unk0xb0; } // name guessed
+
+    void AddLight(MELight* p_light);                // name guessed
+    void RemoveLight(MELight* p_light);             // name guessed
+    void AddNavigator(MENavigator* p_navigator);    // name guessed
+    void RemoveNavigator(MENavigator* p_navigator); // name guessed
 
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
 };
@@ -270,5 +278,11 @@ public:
 
     MEModel* m_model; // 0xa0, name guessed
 };
+
+extern MEWorld* g_world; // name guessed: the world new lights and navigators join
+
+// Their inline destructors call MEWorld.
+#include "engine/melight.h"
+#include "engine/menavigator.h"
 
 #endif // MECONTROL_H

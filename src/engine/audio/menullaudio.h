@@ -44,7 +44,7 @@ public:
     // FUNCTION: GRACHTEN 0x004a3560
     float VTable0x18() { return -1.0f; } // vtable+0x18
 
-    void VTable0x1c(undefined4) {} // vtable+0x1c
+    void VTable0x1c(bool) {}       // vtable+0x1c
 
     // FUNCTION: GRACHTEN 0x004a3680
     bool IsPlaying() { return false; } // vtable+0x20
@@ -100,7 +100,7 @@ public:
     void VTable0x10(undefined4) {}   // vtable+0x10
     void VTable0x14(undefined4) {}   // vtable+0x14
     float VTable0x18() { return -1.0f; } // vtable+0x18
-    void VTable0x1c(undefined4) {}   // vtable+0x1c
+    void VTable0x1c(bool) {}         // vtable+0x1c
     bool IsPlaying() { return false; } // vtable+0x20
     void VTable0x24() {}             // vtable+0x24
     void VTable0x28(undefined4) {}   // vtable+0x28
