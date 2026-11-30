@@ -53,6 +53,7 @@ The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f5857161
 - When a derived class does not declare a destructor, its deleting destructor calls an implicit `~Derived` that only stores the base vptr (e.g. 0x464b80).
 - `0x4d75d5` is `operator delete`, `0x4b747f` is `_purecall`, `0x4b85f2` is `rand`, `0x4d711d` is `CString::CString(LPCTSTR)` and `0x4d6e24` is `CString::CString(const CString&)`.
 - Member initializer lists and assignments in the constructor body compile differently. `: m_a(1), m_b(p) {}` stores the vptr **after** the members, while assignments in the body store it **before** them (e.g. `CPickUp::CPickUp`, 0x463d10).
+- Member offsets count the vtable pointer at 0x00 only when our class has a virtual function. A class whose methods are all declared non-virtual gets no vptr, and every member lands 4 bytes too low (`[ecx + 0xc]` instead of `[ecx + 0x10]`). Declare at least one slot `virtual` (e.g. `MEDefVertexBuffer::VTable0x0c`, 0x497900).
 - reccmp only scores functions our build actually emits. An inline function, implicit destructor or vtable shows up only when something in our source uses it (e.g. calls the constructor).
 - The engine (`src/engine/`, the ME* classes) was built **without `_MBCS`**: `CString ==` inlines `strcmp` there instead of calling `_mbscmp`. build.py drops `/D_MBCS` for that folder.
 - The VC6 CD keeps six STL headers under 8.3 names (`XCEPTION` for `<exception>`, `FCTIONAL`, `ALGRITHM`, ...). build.py copies them to `build/include/` under their real names, so `<vector>` works.

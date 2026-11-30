@@ -14,10 +14,14 @@
 class MEDX5 : public ME3DSWAPI {
 public:
     CString GetName();                // vtable+0x04
+    BOOL VTable0x60();                // vtable+0x60
+    HDC GetDC();                      // vtable+0x6c, name guessed
     virtual void ReleaseDC(HDC p_dc); // vtable+0x70, name guessed
 
-    undefined m_unk0x04[0x480];      // 0x04
+    undefined m_unk0x39c[0xe8];      // 0x39c
     LPDIRECTDRAWSURFACE m_surface;   // 0x484, name guessed. GetDC and ReleaseDC go to it; which surface it is (back buffer, primary) is not known yet
+    undefined m_unk0x488[0x88];      // 0x488
+    undefined4 m_unk0x510;           // 0x510, flags: slot 0x60 tests the low 3 bits
 };
 
 #endif // MEDX5_H

@@ -12,6 +12,18 @@ class CMenuModule : public CModule {
 class CSimpleMenu : public CMenuModule {
 };
 
+// VTABLE: GRACHTEN 0x004eca60
+class CChampionshipMenu : public CMenuModule {
+public:
+    int VTable0x24(); // vtable+0x24
+};
+
+// VTABLE: GRACHTEN 0x004ecce0
+class CTrackMenu : public CMenuModule {
+public:
+    int VTable0x24(); // vtable+0x24
+};
+
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
 public:
