@@ -8,6 +8,7 @@
 
 #include "decomp.h"
 #include "engine/mevector3.h"
+#include "engine/metransform.h"
 
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
@@ -17,6 +18,8 @@
 class MEReferencable {
 public:
     virtual ~MEReferencable() {} // vtable+0x00
+
+    void AddRef() { m_refCount++; } // name guessed
 
     void Release() // name guessed
     {
@@ -41,6 +44,27 @@ inline void MERelease(T*& p_object)
     }
 }
 
+// An axis-aligned box: the minimum and maximum of each axis, then more. Its
+// reset (0x004807a0) fills in +FLT_MAX and -FLT_MAX. name guessed
+class MEBoundingBox {
+public:
+    void FUN_004807a0(); // 0x004807a0, not decompiled yet
+};
+
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.
+// name guessed
+class MEControlObserver {
+public:
+    virtual void VTable0x00() = 0;             // vtable+0x00
+    virtual void VTable0x04(undefined4 p_unk) = 0; // vtable+0x04
+};
+
+// The callback slot 0x34 passes on to the children. name guessed
+typedef void (*MEControlCallback)(undefined4 p_unk);
+
+// GLOBAL: GRACHTEN 0x0050a700
+// ??_R0?AVMEControl@@@8
+
 // VTABLE: GRACHTEN 0x004ee5c8
 // SIZE 0xa0
 class MEControl : public MEReferencable {
@@ -50,37 +74,42 @@ public:
     virtual ~MEControl() {}                                                // vtable+0x00
     virtual void VTable0x04();                                             // vtable+0x04
     virtual void VTable0x08() {}                                           // vtable+0x08
-    virtual void VTable0x0c() = 0;                                         // vtable+0x0c, 0x47e360
+    virtual void VTable0x0c();                                             // vtable+0x0c
     virtual void VTable0x10(undefined4, undefined4) {}                     // vtable+0x10
-    virtual undefined4* VTable0x14(undefined4* p_unk) = 0;                 // vtable+0x14, 0x4134b0
+    virtual MEBoundingBox* VTable0x14(MEBoundingBox* p_box);              // vtable+0x14, resets the box
     virtual int VTable0x18() { return 0; }                                 // vtable+0x18
     virtual float VTable0x1c();                                            // vtable+0x1c. 0 here, large round numbers in the derived classes
     virtual MEControl* FindByName(const CString& p_name);                  // vtable+0x20, name guessed
     virtual CString GetName();                                             // vtable+0x24, name guessed
     virtual bool VTable0x28(undefined4, undefined4, undefined4);           // vtable+0x28
     virtual bool VTable0x2c(undefined4, undefined4, undefined4, undefined4) = 0; // vtable+0x2c, 0x47e410
-    virtual void VTable0x30() = 0;                                         // vtable+0x30, 0x47e3b0; arguments not known yet
-    virtual void VTable0x34(undefined4) {}                                 // vtable+0x34
+    virtual void VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
+    virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
     virtual void VTable0x38(MEControl* p_unk);                             // vtable+0x38. The type of the member it replaces is a guess
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
-    virtual void VTable0x40(undefined4) = 0;                               // vtable+0x40, 0x47e330
+    virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
-    undefined m_unk0x08[0x11];   // 0x08
+    std::vector<MEControlObserver*> m_unk0x08; // 0x08
+    bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
     MEControl* m_unk0x1c;        // 0x1c
-    undefined m_unk0x20[0x40];   // 0x20
+    undefined m_unk0x20[0x20];   // 0x20
+    undefined m_unk0x40[0x0c];   // 0x40, slot 0x0c passes its address on
+    MEControl* m_unk0x4c;        // 0x4c
+    undefined m_unk0x50[0x10];   // 0x50
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
-    float m_matrix[12];          // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
+    METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
     undefined m_unk0x94[0x0c];   // 0x94
 };
 
 // VTABLE: GRACHTEN 0x004ee9b4
 class MECameraControl : public MEControl {
 public:
-    void VTable0x08();  // vtable+0x08
-    float VTable0x48(); // vtable+0x48
+    void VTable0x08();                    // vtable+0x08
+    virtual void VTable0x44(MEControl* p_target); // vtable+0x44, holds a reference to it
+    virtual float VTable0x48();           // vtable+0x48
 
     MEControl* m_unk0xa0;      // 0xa0, released by slot 0x08
     undefined m_unk0xa4[0x04]; // 0xa4
@@ -108,10 +137,18 @@ public:
 class MEPivotFocusCam : public MECameraControl {
 public:
     CString GetName();                  // vtable+0x24
+    void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
 
-    undefined m_unk0xac[0x3c]; // 0xac
+    void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
+
+    undefined m_unk0xac[0x18]; // 0xac
+    float m_unk0xc4;           // 0xc4
+    float m_unk0xc8;           // 0xc8
+    undefined m_unk0xcc[0x1c]; // 0xcc
     undefined4 m_unk0xe8;      // 0xe8
+    undefined m_unk0xec[0x04]; // 0xec
+    bool m_unk0xf0;            // 0xf0
 };
 
 // VTABLE: GRACHTEN 0x004ee57c
@@ -120,7 +157,7 @@ public:
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
     CString GetName();                         // vtable+0x24
-    void VTable0x34(undefined4 p_unk);         // vtable+0x34
+    void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
     std::vector<MEControl*> m_children; // 0xa0, name guessed
@@ -185,7 +222,35 @@ public:
     float VTable0x1c(); // vtable+0x1c
 };
 
+// One part of an MEModel. name guessed
+struct MEModelPart {
+    undefined m_unk0x00[0x10]; // 0x00
+    undefined4 m_unk0x10;      // 0x10, MEModelControl::VTable0x34 passes it to the callback
+};
+
+// The model behind MEModelControl. Class name not known yet. name guessed
+class MEModel {
+public:
+    int FUN_00482630();                 // 0x00482630, not decompiled yet
+    void FUN_00482680(undefined4 p_unk); // 0x00482680, not decompiled yet
+
+    int GetPartCount() { return m_parts.size(); }          // name guessed
+    MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
+
+    undefined m_unk0x00[0x14];        // 0x00
+    std::vector<MEModelPart*> m_parts; // 0x14, name guessed
+};
+
 class MEModelControl : public MEControl {
+public:
+    void VTable0x08();                             // vtable+0x08
+    int VTable0x18();                              // vtable+0x18
+    void VTable0x34(MEControlCallback p_callback); // vtable+0x34
+    void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
+
+    void FUN_0047f530(); // 0x0047f530, not decompiled yet
+
+    MEModel* m_model; // 0xa0, name guessed
 };
 
 #endif // MECONTROL_H

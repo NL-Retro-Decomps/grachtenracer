@@ -1,0 +1,61 @@
+#include "engine/megl.h"
+
+// GLOBAL: GRACHTEN 0x005248f8
+void(APIENTRY* g_glAlphaFunc)(GLenum, GLclampf);
+
+// GLOBAL: GRACHTEN 0x00524904
+void(APIENTRY* g_glBegin)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524908
+void(APIENTRY* g_glBindTexture)(GLenum, GLuint);
+
+// GLOBAL: GRACHTEN 0x00524910
+void(APIENTRY* g_glBlendFunc)(GLenum, GLenum);
+
+// GLOBAL: GRACHTEN 0x0052491c
+void(APIENTRY* g_glClear)(GLbitfield);
+
+// GLOBAL: GRACHTEN 0x00524928
+void(APIENTRY* g_glClearDepth)(GLclampd);
+
+// GLOBAL: GRACHTEN 0x00524960
+void(APIENTRY* g_glColor3ub)(GLubyte, GLubyte, GLubyte);
+
+// GLOBAL: GRACHTEN 0x005249c0
+void(APIENTRY* g_glColorPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+
+// GLOBAL: GRACHTEN 0x005249e4
+void(APIENTRY* g_glDepthFunc)(GLenum);
+
+// GLOBAL: GRACHTEN 0x005249e8
+void(APIENTRY* g_glDepthMask)(GLboolean);
+
+// GLOBAL: GRACHTEN 0x005249f0
+void(APIENTRY* g_glDisable)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524a00
+void(APIENTRY* g_glDrawElements)(GLenum, GLsizei, GLenum, const GLvoid*);
+
+// GLOBAL: GRACHTEN 0x00524a14
+void(APIENTRY* g_glEnable)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524a1c
+void(APIENTRY* g_glEnd)();
+
+// GLOBAL: GRACHTEN 0x00524a70
+void(APIENTRY* g_glFrontFace)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524d78
+void(APIENTRY* g_glTexCoordPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+
+// GLOBAL: GRACHTEN 0x00524dd4
+void(APIENTRY* g_glVertex2f)(GLfloat, GLfloat);
+
+// GLOBAL: GRACHTEN 0x00524e2c
+void(APIENTRY* g_glVertexPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+
+// GLOBAL: GRACHTEN 0x00524e30
+void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
+
+// GLOBAL: GRACHTEN 0x00524ed4
+BOOL(WINAPI* g_SwapBuffers)(HDC);

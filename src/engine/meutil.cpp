@@ -12,3 +12,9 @@ void MEDebugPrint(const char* p_format, ...)
 {
     // TODO
 }
+
+// STUB: GRACHTEN 0x0048e640
+void FUN_0048e640(void* p_a, undefined4* p_b, bool p_c)
+{
+    // TODO
+}

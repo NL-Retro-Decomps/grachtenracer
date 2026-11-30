@@ -7,6 +7,7 @@
 #include <afx.h>
 
 #include "decomp.h"
+#include "engine/metransform.h"
 
 // Same class as the one in engine/meiffid.cpp; that one has no header yet.
 // name guessed
@@ -68,15 +69,6 @@ public:
     unsigned long m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08
     unsigned long m_unk0x0c; // 0x0c
-};
-
-// Three rows of four floats; the default constructor sets the diagonal to 1.
-// name guessed
-class METransform { // SIZE 0x30
-public:
-    METransform(); // 0x0046a090, defined in engine/memtransform.cpp
-
-    float m_unk0x00[12]; // 0x00
 };
 
 // One record of the game info: two strings and a transform. name guessed

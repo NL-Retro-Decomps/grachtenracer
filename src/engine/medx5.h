@@ -19,7 +19,7 @@ public:
     virtual void ReleaseDC(HDC p_dc); // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
 
-    undefined m_unk0x39c[0xe8];      // 0x39c
+    undefined m_unk0x3a0[0xe4];      // 0x3a0
     LPDIRECTDRAWSURFACE m_surface;   // 0x484, name guessed. GetDC and ReleaseDC go to it; which surface it is (back buffer, primary) is not known yet
     undefined m_unk0x488[0x08];      // 0x488
     IMED3DDevice* m_device;          // 0x490, name guessed

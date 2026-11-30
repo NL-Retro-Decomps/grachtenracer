@@ -1,0 +1,34 @@
+#ifndef MEGL_H
+#define MEGL_H
+
+#include <afx.h>
+#include <gl/gl.h>
+
+// The engine loads opengl32.dll itself and calls OpenGL through pointers that
+// it fills with GetProcAddress (the loader sits around 0x004b5700). Only the
+// pointers used by decompiled code are declared. The g_ names are guessed.
+
+extern void(APIENTRY* g_glAlphaFunc)(GLenum, GLclampf);
+extern void(APIENTRY* g_glBegin)(GLenum);
+extern void(APIENTRY* g_glBindTexture)(GLenum, GLuint);
+extern void(APIENTRY* g_glBlendFunc)(GLenum, GLenum);
+extern void(APIENTRY* g_glClear)(GLbitfield);
+extern void(APIENTRY* g_glClearDepth)(GLclampd);
+extern void(APIENTRY* g_glColor3ub)(GLubyte, GLubyte, GLubyte);
+extern void(APIENTRY* g_glColorPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+extern void(APIENTRY* g_glDepthFunc)(GLenum);
+extern void(APIENTRY* g_glDepthMask)(GLboolean);
+extern void(APIENTRY* g_glDisable)(GLenum);
+extern void(APIENTRY* g_glDrawElements)(GLenum, GLsizei, GLenum, const GLvoid*);
+extern void(APIENTRY* g_glEnable)(GLenum);
+extern void(APIENTRY* g_glEnd)();
+extern void(APIENTRY* g_glFrontFace)(GLenum);
+extern void(APIENTRY* g_glTexCoordPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+extern void(APIENTRY* g_glVertex2f)(GLfloat, GLfloat);
+extern void(APIENTRY* g_glVertexPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+extern void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
+
+// gdi32's SwapBuffers, looked up the same way.
+extern BOOL(WINAPI* g_SwapBuffers)(HDC);
+
+#endif // MEGL_H
