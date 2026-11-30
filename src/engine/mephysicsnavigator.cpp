@@ -12,3 +12,11 @@ void MEPhysicsNavigator::VTable0x04()
 {
     // TODO
 }
+
+// FUNCTION: GRACHTEN 0x00494000
+void MEPhysicsNavigator::AddForce(const MEVector3& p_force)
+{
+    m_force.m_x += p_force.m_x;
+    m_force.m_y += p_force.m_y;
+    m_force.m_z += p_force.m_z;
+}

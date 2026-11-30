@@ -51,6 +51,13 @@ public:
     // MEPhysicsNavigator::~MEPhysicsNavigator
 
     void VTable0x04(); // vtable+0x04
+
+    void AddForce(const MEVector3& p_force); // name guessed
+
+    undefined m_unk0x0c[0x0c]; // 0x0c
+    float m_mass;              // 0x18, name guessed: the gravity actuator scales by it
+    undefined m_unk0x1c[0x5c]; // 0x1c
+    MEVector3 m_force;         // 0x78, name guessed
 };
 
 #endif // MENAVIGATOR_H

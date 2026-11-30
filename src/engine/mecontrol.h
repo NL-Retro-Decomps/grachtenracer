@@ -129,12 +129,14 @@ public:
     // MEPivotFocusCam::`scalar deleting destructor'
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
+    void VTable0x50(MEVector3 p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
-    undefined m_unk0xac[0x18]; // 0xac
+    MEVector3 m_focus;         // 0xac, name guessed
+    undefined m_unk0xb8[0x0c]; // 0xb8
     float m_unk0xc4;           // 0xc4
     float m_unk0xc8;           // 0xc8
     undefined m_unk0xcc[0x1c]; // 0xcc
@@ -252,7 +254,15 @@ public:
     // FUNCTION: GRACHTEN 0x0048c420
     // METextControl::`scalar deleting destructor'
     virtual ~METextControl();
+    void VTable0x0c();   // vtable+0x0c, draws the text
     CString GetName(); // vtable+0x24
+
+    void FUN_0048c510(); // not decompiled yet; rebuilds the text?
+
+    undefined m_unk0xa0[0x30];  // 0xa0
+    undefined m_unk0xd0[0x30];  // 0xd0, handed to ME3DAPI::FUN_0047a410
+    bool m_unk0x100;            // 0x100, the text is drawn only when set
+    bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
 };
 
 // VTABLE: GRACHTEN 0x004ee7d4
