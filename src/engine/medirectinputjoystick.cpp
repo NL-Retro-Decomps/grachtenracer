@@ -17,3 +17,24 @@ MEDirectInputJoystick::~MEDirectInputJoystick()
 {
     // TODO
 }
+
+// FUNCTION: GRACHTEN 0x00487c60
+bool MEDirectInputJoystick::VTable0x0c(bool p_on)
+{
+    if (!m_unk0x04) {
+        return false;
+    }
+    if (!m_device) {
+        return false;
+    }
+    if (p_on) {
+        m_device->Acquire();
+        if (m_effect) {
+            m_effect->Start(1, 0);
+        }
+    }
+    else {
+        m_device->Unacquire();
+    }
+    return true;
+}

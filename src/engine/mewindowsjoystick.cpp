@@ -18,7 +18,7 @@ MEWindowsJoystick::~MEWindowsJoystick()
 }
 
 // FUNCTION: GRACHTEN 0x00486f40
-bool MEWindowsJoystick::VTable0x0c(undefined4 p_unk)
+bool MEWindowsJoystick::VTable0x0c(bool p_on)
 {
     return true;
 }

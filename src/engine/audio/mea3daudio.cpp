@@ -99,6 +99,20 @@ void MEA3D3DAudioSource::SetPosition(float p_x, float p_y, float p_z)
     }
 }
 
+// FUNCTION: GRACHTEN 0x004a46b0
+void MEA3D3DAudioSource::GetPosition(MEVector3& p_position)
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (m_source) {
+        m_source->VTable0x54(&x, &y, &z);
+    }
+    p_position.m_x = x;
+    p_position.m_y = y;
+    p_position.m_z = z;
+}
+
 // FUNCTION: GRACHTEN 0x004a4710
 void MEA3D3DAudioSource::VTable0x3c(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f)
 {

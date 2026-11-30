@@ -59,7 +59,7 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x48() = 0; // vtable+0x48
     virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
     virtual HRESULT __stdcall VTable0x50(float, float, float) = 0; // vtable+0x50
-    virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
+    virtual HRESULT __stdcall VTable0x54(float*, float*, float*) = 0; // vtable+0x54, reads the position
     virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
     virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
@@ -158,6 +158,7 @@ public:
     // MEA3D3DAudioSource::`scalar deleting destructor'
     virtual ~MEA3D3DAudioSource();
     void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x34
+    void GetPosition(MEVector3& p_position);                                            // vtable+0x38
     void VTable0x3c(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f); // vtable+0x3c
     void SetVelocity(float p_x, float p_y, float p_z);                                  // vtable+0x40
     void VTable0x44(float p_value);                                                     // vtable+0x44

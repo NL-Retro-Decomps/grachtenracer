@@ -9,6 +9,25 @@
 // The input devices. The class chain comes from the RTTI. Slot 0x00 is
 // probably the destructor; only the matched slots are declared.
 
+// The DirectInput objects behind MEDirectInputJoystick, called through their
+// vtables. Only the called slots have names.
+struct IMEDirectInputDevice : public IUnknown { // name guessed
+    virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
+    virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
+    virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
+    virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
+    virtual HRESULT __stdcall Acquire() = 0;    // vtable+0x1c
+    virtual HRESULT __stdcall Unacquire() = 0;  // vtable+0x20
+};
+
+struct IMEDirectInputEffect : public IUnknown { // name guessed
+    virtual HRESULT __stdcall VTable0x0c() = 0;                          // vtable+0x0c
+    virtual HRESULT __stdcall VTable0x10() = 0;                          // vtable+0x10
+    virtual HRESULT __stdcall VTable0x14() = 0;                          // vtable+0x14
+    virtual HRESULT __stdcall VTable0x18() = 0;                          // vtable+0x18
+    virtual HRESULT __stdcall Start(DWORD p_iterations, DWORD p_flags) = 0; // vtable+0x1c
+};
+
 // VTABLE: GRACHTEN 0x004ee3c4
 class MEInputDevice { // SIZE 0x30
 public:
@@ -19,7 +38,7 @@ public:
     virtual ~MEInputDevice();                  // vtable+0x00
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
     virtual void VTable0x08() = 0;             // vtable+0x08, arguments not known yet
-    virtual bool VTable0x0c(undefined4) = 0;   // vtable+0x0c
+    virtual bool VTable0x0c(bool p_on) = 0;    // vtable+0x0c
     virtual void VTable0x10() = 0;             // vtable+0x10
 
     bool m_unk0x04;            // 0x04
@@ -81,7 +100,7 @@ public:
     virtual ~MEWindowsKeyboard();
     CString GetName();             // vtable+0x04
     void VTable0x08();             // vtable+0x08, reads all keys
-    bool VTable0x0c(undefined4);   // vtable+0x0c
+    bool VTable0x0c(bool p_on);    // vtable+0x0c
     void VTable0x10();             // vtable+0x10, reads all keys once and drops the result
 };
 
@@ -92,7 +111,7 @@ public:
     // FUNCTION: GRACHTEN 0x00486db0
     // MEWindowsJoystick::`scalar deleting destructor'
     virtual ~MEWindowsJoystick();
-    bool VTable0x0c(undefined4 p_unk); // vtable+0x0c
+    bool VTable0x0c(bool p_on);        // vtable+0x0c
     CString GetName(); // vtable+0x04
 };
 
@@ -126,6 +145,12 @@ public:
     // MEDirectInputJoystick::`scalar deleting destructor'
     virtual ~MEDirectInputJoystick();
     CString GetName(); // vtable+0x04
+    bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+
+    undefined4 m_unk0x30;          // 0x30
+    IMEDirectInputEffect* m_effect; // 0x34, name guessed: started when the device is acquired
+    undefined4 m_unk0x38;          // 0x38
+    IMEDirectInputDevice* m_device; // 0x3c, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee8f8
