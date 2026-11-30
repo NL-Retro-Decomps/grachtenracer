@@ -6,10 +6,17 @@
 // The game modules. The class chain comes from the RTTI; the methods and
 // members of CGameModule and CRaceModule are not known yet.
 
+// VTABLE: GRACHTEN 0x004ece1c
 class CGameModule : public CModule {
+public:
+    CString VTable0x18();          // vtable+0x18
+    virtual void VTable0x20();     // vtable+0x20
 };
 
+// VTABLE: GRACHTEN 0x004ece6c
 class CRaceModule : public CGameModule {
+public:
+    CString VTable0x18(); // vtable+0x18
 };
 
 // VTABLE: GRACHTEN 0x004ecd94

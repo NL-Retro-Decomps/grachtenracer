@@ -2,14 +2,55 @@
 #define MENU_H
 
 #include "module.h"
+#include "engine/mecontrol.h"
 
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
 
-class CMenuModule : public CModule {
+// Held by CMenuModule at 0x18 and deleted with it. Class name not known yet.
+// name guessed
+class CMenuModuleUnk0x18 {
+public:
+    ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
+
+    undefined m_unk0x00[0x30]; // 0x00
+    struct Item {              // name guessed
+        int m_index;           // 0x00, into CSimpleMenu's table at 0x90
+        bool m_active;         // 0x04
+    }* m_unk0x30;              // 0x30
 };
 
+// One 16-byte entry of the table CSimpleMenu keeps at 0x90. name guessed
+struct CSimpleMenuEntry {
+    undefined m_unk0x00[0x0c]; // 0x00
+    int m_value;               // 0x0c
+};
+
+// VTABLE: GRACHTEN 0x004ecbd0
+class CMenuModule : public CModule {
+public:
+    void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
+    virtual void VTable0x20();      // vtable+0x20
+    virtual int VTable0x24() = 0;   // vtable+0x24
+    virtual int VTable0x28();       // vtable+0x28
+    virtual void VTable0x2c();      // vtable+0x2c
+
+    void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
+
+    CMenuModuleUnk0x18* m_unk0x18; // 0x18
+    undefined m_unk0x1c[0x14];     // 0x1c
+    MEControl* m_unk0x30;          // 0x30
+    undefined m_unk0x34[0x18];     // 0x34
+    METransform m_unk0x4c;         // 0x4c, slot 0x2c copies 0x30's matrix here
+    undefined m_unk0x7c[0x14];     // 0x7c
+    CSimpleMenuEntry* m_unk0x90;   // 0x90
+};
+
+// VTABLE: GRACHTEN 0x004ecca0
 class CSimpleMenu : public CMenuModule {
+public:
+    int VTable0x28();  // vtable+0x28
+    void VTable0x2c(); // vtable+0x2c
 };
 
 // VTABLE: GRACHTEN 0x004eca60

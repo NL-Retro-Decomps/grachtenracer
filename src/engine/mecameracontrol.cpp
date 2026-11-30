@@ -1,5 +1,21 @@
 #include "engine/mecontrol.h"
 
+// FUNCTION: GRACHTEN 0x0041f0a0
+void MECameraControl::VTable0x44(MEControl* p_target)
+{
+    if (m_unk0xa0 == p_target) {
+        return;
+    }
+    if (m_unk0xa0) {
+        m_unk0xa0->Release();
+        m_unk0xa0 = NULL;
+    }
+    m_unk0xa0 = p_target;
+    if (p_target) {
+        p_target->AddRef();
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0041f0f0
 float MECameraControl::VTable0x48()
 {

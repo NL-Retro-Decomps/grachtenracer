@@ -7,10 +7,10 @@ CString CLevel::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0044a710
-void CLevel::VTable0x34(undefined4 p_unk)
+void CLevel::VTable0x34(MEControlCallback p_callback)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        m_unk0xa4[i]->VTable0x34(p_unk);
+        m_unk0xa4[i]->VTable0x34(p_callback);
     }
 }
 

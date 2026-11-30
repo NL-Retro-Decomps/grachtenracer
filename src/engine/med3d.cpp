@@ -1,4 +1,5 @@
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x0048fe90
 CString MED3D::GetName()
@@ -32,6 +33,34 @@ void MED3D::VTable0x68()
     m_unk0x548 = m_unk0x568;
 }
 
+// FUNCTION: GRACHTEN 0x00492970
+void MED3D::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
+{
+    m_device->VTable0x80(
+        2, // D3DPT_LINELIST
+        ((MED3DVertexBuffer*) p_buffer)->m_buffer,
+        p_firstVertex,
+        p_vertexCount,
+        p_list->m_indices + p_firstIndex,
+        p_indexCount,
+        0
+    );
+}
+
+// FUNCTION: GRACHTEN 0x004929b0
+void MED3D::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
+{
+    m_device->VTable0x80(
+        4, // D3DPT_TRIANGLELIST
+        ((MED3DVertexBuffer*) p_buffer)->m_buffer,
+        p_firstVertex,
+        p_vertexCount,
+        p_list->m_indices + p_firstIndex,
+        p_indexCount,
+        0
+    );
+}
+
 // FUNCTION: GRACHTEN 0x00492a20
 void MED3D::SetTexture(METexture* p_texture)
 {
@@ -40,5 +69,29 @@ void MED3D::SetTexture(METexture* p_texture)
     }
     else {
         m_device->VTable0x8c(0, 0);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00492a60
+void MED3D::VTable0x74(bool p_a, bool p_b)
+{
+    m_device->VTable0x50(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->VTable0x50(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+}
+
+// FUNCTION: GRACHTEN 0x00492b20
+void MED3D::VTable0x80(int p_mode)
+{
+    // D3DRENDERSTATE_CULLMODE: D3DCULL_NONE, D3DCULL_CCW, D3DCULL_CW
+    switch (p_mode) {
+    case 0:
+        m_device->VTable0x50(0x16, 1);
+        break;
+    case 1:
+        m_device->VTable0x50(0x16, 3);
+        break;
+    case 2:
+        m_device->VTable0x50(0x16, 2);
+        break;
     }
 }

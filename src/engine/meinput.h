@@ -19,6 +19,7 @@ public:
 
 class MEKeyboard : public MEInputDevice {
 public:
+    void VTable0x08(); // vtable+0x08, 0x004732c0
     void VTable0x10(); // vtable+0x10, clears both key tables
 
     undefined m_unk0x04[0x2c];   // 0x04
@@ -36,7 +37,9 @@ class MEMouse : public MEInputDevice {
 class MEWindowsKeyboard : public MEKeyboard {
 public:
     CString GetName();             // vtable+0x04
+    void VTable0x08();             // vtable+0x08, reads all keys
     bool VTable0x0c(undefined4);   // vtable+0x0c
+    void VTable0x10();             // vtable+0x10, reads all keys once and drops the result
 };
 
 // VTABLE: GRACHTEN 0x004ee888

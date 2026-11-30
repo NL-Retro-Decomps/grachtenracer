@@ -1,7 +1,150 @@
 #include "engine/me3dapi.h"
+#include "engine/megl.h"
+#include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a5c00
 CString MEOpenGL::GetName()
 {
     return "OpenGL";
+}
+
+// FUNCTION: GRACHTEN 0x004a5c30
+HDC MEOpenGL::GetDC()
+{
+    return m_unk0x398 ? m_unk0x398 : m_hdc;
+}
+
+// FUNCTION: GRACHTEN 0x004a5eb0
+void MEOpenGL::VTable0x08(undefined4 p_unk)
+{
+    ME3DAPI::VTable0x08(p_unk);
+    g_glViewport(
+        m_viewport.left,
+        m_height - m_viewport.bottom,
+        m_viewport.right - m_viewport.left,
+        m_viewport.bottom - m_viewport.top
+    );
+}
+
+// FUNCTION: GRACHTEN 0x004a6260
+void MEOpenGL::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
+{
+    MEVertex* vertices = &((MEDefVertexBuffer*) p_buffer)->m_vertices[p_firstVertex];
+    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), vertices->m_position);
+    g_glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(MEVertex), &vertices->m_color);
+    g_glTexCoordPointer(2, GL_FLOAT, sizeof(MEVertex), vertices->m_texCoord);
+    g_glDrawElements(GL_LINES, p_indexCount, GL_UNSIGNED_SHORT, p_list->m_indices + p_firstIndex);
+}
+
+// FUNCTION: GRACHTEN 0x004a62d0
+void MEOpenGL::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
+{
+    MEVertex* vertices = &((MEDefVertexBuffer*) p_buffer)->m_vertices[p_firstVertex];
+    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), vertices->m_position);
+    g_glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(MEVertex), &vertices->m_color);
+    g_glTexCoordPointer(2, GL_FLOAT, sizeof(MEVertex), vertices->m_texCoord);
+    g_glDrawElements(GL_TRIANGLES, p_indexCount, GL_UNSIGNED_SHORT, p_list->m_indices + p_firstIndex);
+}
+
+// FUNCTION: GRACHTEN 0x004a6340
+void MEOpenGL::SetPixel(const MEVector2& p_pos, const MEColor& p_color)
+{
+    g_glBegin(GL_POINTS);
+    g_glColor3ub(p_color.m_red, p_color.m_green, p_color.m_blue);
+    g_glVertex2f(p_pos.m_x, p_pos.m_y);
+    g_glEnd();
+}
+
+// FUNCTION: GRACHTEN 0x004a6480
+void MEOpenGL::VTable0x28()
+{
+    g_glDepthMask(GL_TRUE);
+    g_glClearDepth(1.0);
+    g_glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+// FUNCTION: GRACHTEN 0x004a6560
+void MEOpenGL::VTable0x40()
+{
+    g_SwapBuffers(m_unk0x398 ? m_unk0x398 : m_hdc);
+}
+
+// FUNCTION: GRACHTEN 0x004a6580
+bool MEOpenGL::VTable0x3c()
+{
+    ME3DAPI::VTable0x3c();
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x004a6590
+void MEOpenGL::SetTexture(METexture* p_texture)
+{
+    if (p_texture) {
+        g_glEnable(GL_TEXTURE_2D);
+        g_glBindTexture(GL_TEXTURE_2D, p_texture->m_handle);
+    }
+    else {
+        g_glDisable(GL_TEXTURE_2D);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a65d0
+void MEOpenGL::VTable0x74(bool p_a, bool p_b)
+{
+    g_glDepthMask(p_b);
+    g_glDepthFunc(p_a ? GL_LEQUAL : GL_ALWAYS);
+}
+
+// FUNCTION: GRACHTEN 0x004a6600
+void MEOpenGL::VTable0x78(int p_mode)
+{
+    switch (p_mode) {
+    case 0:
+        g_glBlendFunc(GL_ONE, GL_ZERO);
+        break;
+    case 1:
+        g_glBlendFunc(GL_ONE, GL_ONE);
+        break;
+    case 2:
+        g_glBlendFunc(GL_ZERO, GL_ONE_MINUS_SRC_COLOR);
+        break;
+    case 3:
+        g_glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        break;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a6660
+void MEOpenGL::VTable0x7c(bool p_on, float p_ref)
+{
+    if (!p_on) {
+        g_glDisable(GL_ALPHA_TEST);
+        return;
+    }
+    if (p_ref < 0.0f) {
+        p_ref = 0.0f;
+    }
+    else if (p_ref > 1.0f) {
+        p_ref = 1.0f;
+    }
+    g_glEnable(GL_ALPHA_TEST);
+    g_glAlphaFunc(GL_GEQUAL, p_ref);
+}
+
+// FUNCTION: GRACHTEN 0x004a66d0
+void MEOpenGL::VTable0x80(int p_mode)
+{
+    switch (p_mode) {
+    case 0:
+        g_glDisable(GL_CULL_FACE);
+        break;
+    case 1:
+        g_glEnable(GL_CULL_FACE);
+        g_glFrontFace(GL_CW);
+        break;
+    case 2:
+        g_glEnable(GL_CULL_FACE);
+        g_glFrontFace(GL_CCW);
+        break;
+    }
 }

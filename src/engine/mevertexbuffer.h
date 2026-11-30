@@ -9,14 +9,30 @@
 class MEVertexBuffer : public MEReferencable {
 };
 
+// One vertex of MEDefVertexBuffer. name guessed
+struct MEVertex { // SIZE 0x24
+    float m_position[3];       // 0x00, name guessed
+    undefined m_unk0x0c[0x0c]; // 0x0c
+    MEColor m_color;           // 0x18, name guessed
+    float m_texCoord[2];       // 0x1c, name guessed
+};
+
 // VTABLE: GRACHTEN 0x004eeb14
 class MEDefVertexBuffer : public MEVertexBuffer {
 public:
     virtual void VTable0x0c(undefined4 p_unk); // vtable+0x0c
     virtual void VTable0x10();                 // vtable+0x10
 
-    undefined m_unk0x08[0x08]; // 0x08
-    undefined4 m_unk0x10;      // 0x10
+    int m_count;           // 0x08, name guessed
+    MEVertex* m_vertices;  // 0x0c, name guessed
+    undefined4 m_unk0x10;  // 0x10, flags: OpenGL swaps red and blue unless bit 4 is set
+};
+
+// VTABLE: GRACHTEN 0x004ef8b4
+class MEOpenGLVertexBuffer : public MEDefVertexBuffer {
+public:
+    void VTable0x0c(undefined4 p_flags); // vtable+0x0c
+    void VTable0x10();                   // vtable+0x10
 };
 
 // The Direct3D vertex buffer object behind MED3DVertexBuffer. Only the called

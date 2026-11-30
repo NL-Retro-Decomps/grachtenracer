@@ -6,6 +6,12 @@
 // LIBRARY: GRACHTEN 0x004b85f2
 // _rand
 
+// LIBRARY: GRACHTEN 0x004b7ea8
+// __ftol
+
+// LIBRARY: GRACHTEN 0x004da11a
+// ?WindowProc@CWnd@@MAEJIIJ@Z
+
 // LIBRARY: GRACHTEN 0x004d711d
 // ??0CString@@QAE@PBD@Z
 

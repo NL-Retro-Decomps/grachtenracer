@@ -39,9 +39,9 @@ void MEContainerControl::VTable0x3c(undefined4 p_unk)
 }
 
 // FUNCTION: GRACHTEN 0x0047dac0
-void MEContainerControl::VTable0x34(undefined4 p_unk)
+void MEContainerControl::VTable0x34(MEControlCallback p_callback)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        m_children[i]->VTable0x34(p_unk);
+        m_children[i]->VTable0x34(p_callback);
     }
 }

@@ -1,0 +1,25 @@
+#include "menu.h"
+
+// FUNCTION: GRACHTEN 0x0041a310
+void CMenuModule::VTable0x10()
+{
+    delete m_unk0x18;
+    m_unk0x18 = NULL;
+    if (m_unk0x30) {
+        m_unk0x30->Release();
+        m_unk0x30 = NULL;
+    }
+}
+
+// STUB: GRACHTEN 0x0041a9e0
+void CMenuModule::FUN_0041a9e0(int p_unk)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0041b150
+int CMenuModule::VTable0x28()
+{
+    // TODO
+    return 0;
+}

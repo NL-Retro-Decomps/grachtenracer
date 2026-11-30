@@ -1,7 +1,7 @@
 // The 0x30-byte transform-like struct used by the game info records.
 // Name guessed; it sits between other engine code.
 
-#include "game/gameinfo.h"
+#include "engine/metransform.h"
 
 DECOMP_SIZE_ASSERT(METransform, 0x30)
 
