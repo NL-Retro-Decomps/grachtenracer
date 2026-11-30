@@ -45,6 +45,19 @@ void MEA3DAudioManager::VTable0x14(undefined4 p_unk)
     m_device->VTable0x6c(p_unk);
 }
 
+// FUNCTION: GRACHTEN 0x004a3ac0
+void MEA3DAudioManager::SetVolume(float p_volume)
+{
+    if (p_volume < 0.0f) {
+        p_volume = 0.0f;
+    }
+    else if (p_volume > 1.0f) {
+        p_volume = 1.0f;
+    }
+    m_device->VTable0x64(p_volume);
+    Update();
+}
+
 // FUNCTION: GRACHTEN 0x004a3b10
 float MEA3DAudioManager::GetVolume()
 {

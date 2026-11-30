@@ -33,7 +33,7 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
     virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
-    virtual HRESULT __stdcall VTable0x64() = 0; // vtable+0x64
+    virtual HRESULT __stdcall VTable0x64(float p_volume) = 0; // vtable+0x64, sets the volume
     virtual HRESULT __stdcall VTable0x68(float* p_out) = 0;  // vtable+0x68, reads the volume
     virtual HRESULT __stdcall VTable0x6c(undefined4 p_unk) = 0; // vtable+0x6c
 };
@@ -129,6 +129,7 @@ public:
     virtual ~MEA3DAudioManager();
     CString GetName();                // vtable+0x04
     MEListener* GetListener();        // vtable+0x08
+    void SetVolume(float p_volume);   // vtable+0x0c
     float GetVolume();                // vtable+0x10
     void VTable0x14(undefined4 p_unk); // vtable+0x14
     void VTable0x1c();                // vtable+0x1c
