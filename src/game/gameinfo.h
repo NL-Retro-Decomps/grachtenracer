@@ -1,0 +1,160 @@
+// None of the classes in this file have RTTI (they have no virtual
+// functions), so every name here is a guess.
+
+#ifndef GAMEINFO_H
+#define GAMEINFO_H
+
+#include <afx.h>
+
+#include "decomp.h"
+
+// Same class as the one in engine/meiffid.cpp; that one has no header yet.
+// name guessed
+class MEIffID {
+public:
+    MEIffID() {}
+    MEIffID(unsigned long p_id) : m_id(p_id) {}
+
+    CString GetIdString(); // 0x00403040, name guessed
+
+    unsigned long m_id; // 0x00
+};
+
+// A chunk ID of the GINF chunk in Media\GameInfo.iff. name guessed
+extern MEIffID g_idGINF;
+
+// The default key bytes the key slots are filled from. The game code never
+// writes the array, it only ever reads uninitialized temporaries of this
+// class. name guessed
+class KeyDefaults {
+public:
+    unsigned char rgch[4];
+};
+
+// A key slot: one character plus three dwords. The game code has the
+// constructor inline here (address 0x0048d010 is the out-of-line copy) and
+// the destructor frees the array behind m_unk0x04. name guessed
+class CKeyDef { // SIZE 0x10
+public:
+    CKeyDef(const unsigned char* p_key); // 0x0048d010, name guessed
+    // FUNCTION: GRACHTEN 0x00402fe0
+    ~CKeyDef() {
+        delete (unsigned char*) m_unk0x04;
+        m_unk0x04 = 0;
+        m_unk0x08 = 0;
+        m_unk0x0c = 0;
+    } // name guessed
+
+    unsigned char m_unk0x00; // 0x00
+    unsigned long m_unk0x04; // 0x04
+    unsigned long m_unk0x08; // 0x08
+    unsigned long m_unk0x0c; // 0x0c
+};
+
+// The same shape, but the game code has the constructor inline here. The
+// destructor is the same code as CKeyDef's. name guessed
+class CKeyRaw { // SIZE 0x10
+public:
+    CKeyRaw(const unsigned char* p_key) :
+        m_unk0x00(*p_key), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+    ~CKeyRaw() {
+        delete (unsigned char*) m_unk0x04;
+        m_unk0x04 = 0;
+        m_unk0x08 = 0;
+        m_unk0x0c = 0;
+    }
+
+    unsigned char m_unk0x00; // 0x00
+    unsigned long m_unk0x04; // 0x04
+    unsigned long m_unk0x08; // 0x08
+    unsigned long m_unk0x0c; // 0x0c
+};
+
+// Three rows of four floats; the default constructor sets the diagonal to 1.
+// name guessed
+class METransform { // SIZE 0x30
+public:
+    METransform(); // 0x0046a090, defined in engine/memtransform.cpp
+
+    float m_unk0x00[12]; // 0x00
+};
+
+// One record of the game info: two strings and a transform. name guessed
+class CGameInfoRecord { // SIZE 0x3c
+public:
+    CGameInfoRecord() : m_unk0x34(0) {} // name guessed
+    ~CGameInfoRecord(); // compiler generated, name guessed
+
+    CString m_unk0x00; // 0x00
+    METransform m_unk0x04; // 0x04
+    unsigned char m_unk0x34; // 0x34
+    CString m_unk0x38; // 0x38
+};
+
+// The object that walks the file (a stack object in the loader).
+// name guessed
+class CGameInfoParams;
+class CGameInfoFile { // SIZE 0x18
+public:
+    CGameInfoFile(CGameInfoParams& p_params); // 0x004658a0, name guessed
+
+    void Close(); // 0x00465b90, name guessed
+
+    MEIffID m_unk0x00; // 0x00, the chunk ID that was read
+    MEIffID m_unk0x04; // 0x04
+    unsigned long m_unk0x08; // 0x08
+    unsigned long m_unk0x0c; // 0x0c
+    unsigned long m_unk0x10; // 0x10
+    unsigned long m_unk0x14; // 0x14
+};
+
+// The parse helper built from the file name (a stack object). name guessed
+class CGameInfoParams { // SIZE 0x38
+public:
+    CGameInfoParams(const char* p_name); // 0x00464f20, name guessed
+    ~CGameInfoParams(); // 0x00465160
+
+    void SetRange(int p_a, float p_b); // 0x00465230, name guessed
+    void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
+
+    unsigned char m_unk0x00; // 0x00
+    unsigned long m_unk0x04; // 0x04
+    unsigned long m_unk0x08; // 0x08
+    unsigned long m_unk0x0c; // 0x0c
+    unsigned long m_unk0x10; // 0x10
+    unsigned long m_unk0x14; // 0x14
+    unsigned long m_unk0x18; // 0x18
+    unsigned long m_unk0x1c; // 0x1c
+    unsigned long m_unk0x20; // 0x20
+    unsigned long m_unk0x24; // 0x24
+    unsigned long m_unk0x28; // 0x28
+    unsigned long m_unk0x2c; // 0x2c
+    unsigned long m_unk0x30; // 0x30
+    unsigned long m_unk0x34; // 0x34
+};
+
+// Reads Media\GameInfo.iff. name guessed
+class CGameInfo { // SIZE 0x10c
+public:
+    CGameInfo(); // 0x00401870
+
+    CKeyRaw m_unk0x00; // 0x00
+    CKeyRaw m_unk0x10; // 0x10
+    CGameInfoRecord m_unk0x20; // 0x20
+    CKeyRaw m_unk0x5c; // 0x5c
+    CKeyDef m_unk0x6c; // 0x6c
+    CKeyDef m_unk0x7c; // 0x7c
+    CGameInfoRecord m_unk0x8c; // 0x8c
+    CKeyDef m_unk0xc8; // 0xc8
+    CKeyDef m_unk0xd8; // 0xd8
+    CKeyDef m_unk0xe8; // 0xe8
+    unsigned char m_unk0xf8; // 0xf8
+    CKeyRaw m_unk0xfc; // 0xfc
+};
+
+// The path of the .exe, and that path with p_fileName behind it.
+// names guessed
+CString GetModulePath(); // 0x00469ae0
+CString JoinModuleFile(const CString& p_path, const char* p_fileName); // 0x004d72b7
+
+#endif // GAMEINFO_H
