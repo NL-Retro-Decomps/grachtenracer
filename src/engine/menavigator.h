@@ -52,12 +52,22 @@ public:
 
     void VTable0x04(); // vtable+0x04
 
+    void FUN_00493df0(); // clears two vectors
+    MEVector3 GetVelocityAt(const MEVector3& p_point); // name guessed
     void AddForce(const MEVector3& p_force); // name guessed
+    void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
+    void FUN_004940e0(const MEVector3& p_unk); // adds it, scaled by 0x40, to the control's 0x94
 
     undefined m_unk0x0c[0x0c]; // 0x0c
     float m_mass;              // 0x18, name guessed: the gravity actuator scales by it
-    undefined m_unk0x1c[0x5c]; // 0x1c
+    undefined m_unk0x1c[0x24]; // 0x1c
+    float m_unk0x40;           // 0x40
+    undefined m_unk0x44[0x34]; // 0x44
     MEVector3 m_force;         // 0x78, name guessed
+    MEVector3 m_torque;        // 0x84, name guessed
+    MEVector3 m_unk0x90;       // 0x90
+    undefined m_unk0x9c[0x30]; // 0x9c
+    MEVector3 m_spin;          // 0xcc, name guessed: the angular velocity
 };
 
 #endif // MENAVIGATOR_H

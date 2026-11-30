@@ -79,7 +79,7 @@ public:
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
-    undefined m_unk0x94[0x0c];   // 0x94
+    MEVector3 m_unk0x94;         // 0x94
 };
 
 // VTABLE: GRACHTEN 0x004ee9b4
