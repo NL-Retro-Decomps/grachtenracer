@@ -47,7 +47,8 @@ public:
 };
 
 // The callback slot 0x34 passes on to the children. name guessed
-typedef void (*MEControlCallback)(undefined4 p_unk);
+struct MEModelPartUnk0x10;
+typedef void (*MEControlCallback)(MEModelPartUnk0x10* p_unk);
 
 // GLOBAL: GRACHTEN 0x0050a700
 // ??_R0?AVMEControl@@@8
@@ -102,6 +103,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee9b4
 class MECameraControl : public MEControl {
 public:
+    MECameraControl(MEControl* p_target);
     // FUNCTION: GRACHTEN 0x0048b140
     // MECameraControl::`scalar deleting destructor'
     virtual ~MECameraControl();
@@ -109,9 +111,11 @@ public:
     virtual void VTable0x44(MEControl* p_target); // vtable+0x44, holds a reference to it
     virtual float VTable0x48();           // vtable+0x48
 
+    void SetView(); // name guessed: hands the inverted matrix to the 3D API
+
     MEControl* m_unk0xa0;      // 0xa0, released by slot 0x08
-    undefined m_unk0xa4[0x04]; // 0xa4
-    float m_unk0xa8;           // 0xa8
+    bool m_unk0xa4;            // 0xa4
+    float m_unk0xa8;           // 0xa8, pi / 2 at first: the field of view?
 };
 
 // VTABLE: GRACHTEN 0x004ee708
@@ -294,9 +298,17 @@ public:
 };
 
 // One part of an MEModel. name guessed
+// What a model part points to at 0x10. Class name not known yet.
+struct MEModelPartUnk0x10 {
+    undefined m_unk0x00[0x1d]; // 0x00
+    bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
+};
+
 struct MEModelPart {
-    undefined m_unk0x00[0x10]; // 0x00
-    undefined4 m_unk0x10;      // 0x10, MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x00[0x10];      // 0x00
+    MEModelPartUnk0x10* m_unk0x10;  // 0x10, MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x14[0x88];      // 0x14
+    bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
@@ -306,7 +318,7 @@ public:
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, not decompiled yet
-    void FUN_00482680(undefined4 p_unk); // 0x00482680, not decompiled yet
+    void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed

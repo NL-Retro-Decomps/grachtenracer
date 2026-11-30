@@ -195,7 +195,7 @@ public:
     virtual void VTable0x08(undefined4 p_unk);            // vtable+0x08
     virtual void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
     virtual void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
-    virtual void VTable0x14(undefined4 p_unk);            // vtable+0x14
+    virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
     virtual void VTable0x18(const METransform& p_transform); // vtable+0x18
     virtual void VTable0x1c();                            // vtable+0x1c, runs 0x38, 0x20, 0x3c and 0x40 twice
     virtual void VTable0x20(const MEColor& p_color) = 0;  // vtable+0x20, clears the screen to the colour
