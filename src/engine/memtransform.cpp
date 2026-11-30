@@ -1,6 +1,8 @@
 // The 0x30-byte transform-like struct used by the game info records.
 // Name guessed; it sits between other engine code.
 
+#include <algorithm>
+
 #include "engine/metransform.h"
 
 DECOMP_SIZE_ASSERT(METransform, 0x30)
@@ -22,10 +24,52 @@ METransform::METransform()
     m_unk0x00[11] = 0.0f;
 }
 
+// FUNCTION: GRACHTEN 0x0046a140
+METransform::METransform(const void* p_rotation, const MEVector3& p_position)
+{
+    FUN_0046a4d0(p_rotation);
+    m_unk0x00[3] = p_position.m_x;
+    m_unk0x00[7] = p_position.m_y;
+    m_unk0x00[11] = p_position.m_z;
+}
+
+// FUNCTION: GRACHTEN 0x0046a2d0
+void METransform::Translate(const MEVector3& p_offset)
+{
+    m_unk0x00[3] += p_offset.m_x;
+    m_unk0x00[7] += p_offset.m_y;
+    m_unk0x00[11] += p_offset.m_z;
+}
+
+// FUNCTION: GRACHTEN 0x0046a4a0
+void METransform::FUN_0046a4a0(float p_scale)
+{
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 4; j++) {
+            m_unk0x00[i * 4 + j] *= p_scale;
+        }
+    }
+}
+
+// STUB: GRACHTEN 0x0046a4d0
+void METransform::FUN_0046a4d0(const void* p_rotation)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0046a870
 void METransform::SetPosition(const MEVector3& p_position)
 {
     m_unk0x00[3] = p_position.m_x;
     m_unk0x00[7] = p_position.m_y;
     m_unk0x00[11] = p_position.m_z;
+}
+
+// FUNCTION: GRACHTEN 0x0046a980
+bool METransform::Transpose()
+{
+    std::swap(m_unk0x00[1], m_unk0x00[4]);
+    std::swap(m_unk0x00[2], m_unk0x00[8]);
+    std::swap(m_unk0x00[6], m_unk0x00[9]);
+    return true;
 }
