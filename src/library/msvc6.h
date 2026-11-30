@@ -39,6 +39,11 @@
 // LIBRARY: GRACHTEN 0x004b706b
 // ___RTDynamicCast
 
+// The MFC empty-string pointer that CString's default constructor stores.
+
+// GLOBAL: GRACHTEN 0x0051b1cc
+// _afxPchNil
+
 // The table of C++ start-up functions (the constructors of global objects),
 // which _initterm calls before WinMain. reccmp needs its bounds to pair up
 // those functions.
