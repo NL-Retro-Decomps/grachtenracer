@@ -24,6 +24,15 @@ void MEA3DAudioManager::VTable0x20()
     }
 }
 
+// FUNCTION: GRACHTEN 0x004a3a60
+MEListener* MEA3DAudioManager::GetListener()
+{
+    if (!m_listener) {
+        m_listener = new MEA3DListener(m_unk0x3c);
+    }
+    return m_listener;
+}
+
 // FUNCTION: GRACHTEN 0x004a3aa0
 void MEA3DAudioManager::VTable0x14(undefined4 p_unk)
 {
@@ -36,4 +45,76 @@ float MEA3DAudioManager::GetVolume()
     float volume;
     m_device->VTable0x68(&volume);
     return volume;
+}
+
+// FUNCTION: GRACHTEN 0x004a4670
+void MEA3D3DAudioSource::VTable0x44(float p_value)
+{
+    if (m_source) {
+        m_source->VTable0xb0(p_value);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4690
+void MEA3D3DAudioSource::SetPosition(float p_x, float p_y, float p_z)
+{
+    if (m_source) {
+        m_source->VTable0x50(p_x, p_y, p_z);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4710
+void MEA3D3DAudioSource::VTable0x3c(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f)
+{
+    if (m_source) {
+        m_source->VTable0x70(p_a, p_b, p_c, p_d, p_e, p_f);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4740
+void MEA3D3DAudioSource::SetVelocity(float p_x, float p_y, float p_z)
+{
+    if (m_source) {
+        m_source->VTable0x80(p_x, p_y, p_z);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4770
+void MEA3D3DAudioSource::VTable0x48(undefined4 p_a, undefined4 p_b, bool p_c)
+{
+    if (m_source) {
+        m_source->VTable0x98(p_a, p_b, !p_c);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a47a0
+void MEA3D3DAudioSource::VTable0x4c(float p_value)
+{
+    if (m_source) {
+        m_source->VTable0xb8(p_value);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4840
+void MEA3DListener::SetPosition(float p_x, float p_y, float p_z)
+{
+    if (m_listener) {
+        m_listener->VTable0x0c(p_x, p_y, p_z);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4860
+void MEA3DListener::VTable0x08(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f)
+{
+    if (m_listener) {
+        m_listener->VTable0x2c(p_a, p_b, p_c, p_d, p_e, p_f);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a4890
+void MEA3DListener::SetVelocity(float p_x, float p_y, float p_z)
+{
+    if (m_listener) {
+        m_listener->VTable0x3c(p_x, p_y, p_z);
+    }
 }

@@ -140,7 +140,7 @@ public:
     virtual void VTable0x3c(float, float, float, float, float, float) = 0;                // vtable+0x3c
     virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;               // vtable+0x40
     virtual void VTable0x44(float) = 0;                               // vtable+0x44
-    virtual void VTable0x48(undefined4, undefined4, undefined4) = 0;  // vtable+0x48
+    virtual void VTable0x48(undefined4, undefined4, bool) = 0;        // vtable+0x48
     virtual void VTable0x4c(float) = 0;                               // vtable+0x4c
 };
 

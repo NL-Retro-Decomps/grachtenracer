@@ -15,13 +15,15 @@ class CSimpleMenu : public CMenuModule {
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
 public:
-    int VTable0x24(); // vtable+0x24
+    undefined4 VTable0x1c(); // vtable+0x1c
+    int VTable0x24();        // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
-    int VTable0x24(); // vtable+0x24
+    undefined4 VTable0x1c(); // vtable+0x1c
+    int VTable0x24();        // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ecb04
@@ -70,5 +72,18 @@ class CSoundVolumeMenu : public CSimpleMenu {
 public:
     CString VTable0x18(); // vtable+0x18
 };
+
+// Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from it
+// (2 to 5, and 6 to 9). Meaning not known yet.
+extern int g_unk0x51ff70;
+
+inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
+{
+    if (g_unk0x51ff70 == p_a || g_unk0x51ff70 == p_b || g_unk0x51ff70 == p_c || g_unk0x51ff70 == p_d) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 
 #endif // MENU_H

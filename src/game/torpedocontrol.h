@@ -1,0 +1,19 @@
+#ifndef TORPEDOCONTROL_H
+#define TORPEDOCONTROL_H
+
+#include "engine/mecontrol.h"
+
+// The class chain comes from the RTTI.
+class CFakeFloatingControl : public MEModelControl {
+};
+
+// VTABLE: GRACHTEN 0x004ee324
+class CTorpedoControl : public CFakeFloatingControl {
+public:
+    void VTable0x04(); // vtable+0x04
+
+    undefined m_unk0xa0[0x34];  // 0xa0
+    MEReferencable* m_unk0xd4;  // 0xd4, released by slot 0x04
+};
+
+#endif // TORPEDOCONTROL_H

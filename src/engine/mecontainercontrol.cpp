@@ -5,3 +5,43 @@ CString MEContainerControl::GetName()
 {
     return "MEContainerControl";
 }
+
+// FUNCTION: GRACHTEN 0x0047d410
+int MEContainerControl::VTable0x18()
+{
+    int count = 0;
+    for (std::vector<MEControl*>::iterator it = m_children.begin(); it != m_children.end(); it++) {
+        if ((*it)->m_unk0x19) {
+            count += (*it)->VTable0x18();
+        }
+    }
+    return count;
+}
+
+// FUNCTION: GRACHTEN 0x0047d870
+MEControl* MEContainerControl::FindByName(const CString& p_name)
+{
+    for (std::vector<MEControl*>::iterator it = m_children.begin(); it != m_children.end(); it++) {
+        MEControl* found = (*it)->FindByName(p_name);
+        if (found) {
+            return found;
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: GRACHTEN 0x0047da80
+void MEContainerControl::VTable0x3c(undefined4 p_unk)
+{
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        m_children[i]->VTable0x3c(p_unk);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0047dac0
+void MEContainerControl::VTable0x34(undefined4 p_unk)
+{
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        m_children[i]->VTable0x34(p_unk);
+    }
+}
