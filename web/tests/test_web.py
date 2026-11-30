@@ -188,6 +188,17 @@ def test_box_cover_is_shown_and_served(client):
         assert r.status_code == 200 and r.headers['content-type'] == 'image/jpeg', name
 
 
+def test_favicon_is_linked_and_served(client):
+    page = client.get('/').text
+    assert 'href="/static/favicon-32.png"' in page and 'href="/static/apple-touch-icon.png"' in page
+    for path in ('/static/favicon-32.png', '/static/apple-touch-icon.png'):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers['content-type'] == 'image/png', path
+    r = client.get('/favicon.ico')
+    assert r.status_code == 200 and r.headers['content-type'] == 'image/x-icon'
+    assert r.content[:4] == b'\x00\x00\x01\x00'
+
+
 def test_good_first_functions(client):
     starter = fn(0x401500, 30)
     starter['hint'] = 'CPickUp::vtable+0x08'
