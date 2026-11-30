@@ -65,6 +65,34 @@ void MED3D::VTable0x68()
     m_unk0x548 = m_unk0x568;
 }
 
+// FUNCTION: GRACHTEN 0x00492530
+void MED3D::VTable0x28()
+{
+    if (m_zbuffer) {
+        RECT rect;
+        rect.left = m_viewport.left;
+        rect.top = m_viewport.top;
+        rect.right = m_viewport.right;
+        rect.bottom = m_viewport.bottom;
+        MEDXFailed(m_device->VTable0x28(1, &rect, 2, 0, 1.0f, 0), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00492620
+void MED3D::VTable0x24(const MEColor& p_color)
+{
+    if (m_surface) {
+        RECT rect;
+        rect.left = m_viewport.left;
+        rect.top = m_viewport.top;
+        rect.right = m_viewport.right;
+        rect.bottom = m_viewport.bottom;
+        DWORD color = *(const DWORD*) &p_color;
+        // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+        MEDXFailed(m_device->VTable0x28(1, &rect, 3, color, 1.0f, 0), "Clearing Viewport");
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004926a0
 bool MED3D::VTable0x44(bool p_unk)
 {
@@ -144,6 +172,26 @@ void MED3D::VTable0x74(bool p_a, bool p_b)
 {
     m_device->VTable0x50(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
     m_device->VTable0x50(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+}
+
+// FUNCTION: GRACHTEN 0x00492aa0
+void MED3D::VTable0x78(int p_mode)
+{
+    // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
+    switch (p_mode) {
+    case 1:
+        m_device->VTable0x50(0x13, 2); // D3DBLEND_ONE
+        m_device->VTable0x50(0x14, 2); // D3DBLEND_ONE
+        break;
+    case 2:
+        m_device->VTable0x50(0x13, 1); // D3DBLEND_ZERO
+        m_device->VTable0x50(0x14, 4); // D3DBLEND_INVSRCCOLOR
+        break;
+    default:
+        m_device->VTable0x50(0x13, 5); // D3DBLEND_SRCALPHA
+        m_device->VTable0x50(0x14, 6); // D3DBLEND_INVSRCALPHA
+        break;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00492b20
