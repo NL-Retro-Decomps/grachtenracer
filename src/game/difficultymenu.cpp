@@ -5,3 +5,9 @@ CString CDifficultyMenu::VTable0x18()
 {
     return "DifficultyMenu";
 }
+
+// STUB: GRACHTEN 0x00406e20
+CDifficultyMenu::~CDifficultyMenu()
+{
+    // TODO
+}

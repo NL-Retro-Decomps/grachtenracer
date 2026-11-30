@@ -45,32 +45,47 @@ public:
 // VTABLE: GRACHTEN 0x004ec6f0
 class CProfileMenu : public CSimpleMenu {
 public:
-    CString VTable0x18();    // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
+    // FUNCTION: GRACHTEN 0x00406ca0
+    // CProfileMenu::`scalar deleting destructor'
+    virtual ~CProfileMenu();   // vtable+0x?? name guessed
+    CString VTable0x18();      // vtable+0x18
+    undefined4 VTable0x1c();   // vtable+0x1c
 };
 
 // VTABLE: GRACHTEN 0x004ec724
 class COptionsMenu : public CSimpleMenu {
 public:
-    CString VTable0x18(); // vtable+0x18
+    // FUNCTION: GRACHTEN 0x00406c80
+    // COptionsMenu::`scalar deleting destructor'
+    virtual ~COptionsMenu(); // vtable+0x?? name guessed
+    CString VTable0x18();    // vtable+0x18
 };
 
 // VTABLE: GRACHTEN 0x004ec6bc
 class CDifficultyMenu : public CSimpleMenu {
 public:
-    CString VTable0x18(); // vtable+0x18
+    // FUNCTION: GRACHTEN 0x00406cc0
+    // CDifficultyMenu::`scalar deleting destructor'
+    virtual ~CDifficultyMenu(); // vtable+0x?? name guessed
+    CString VTable0x18();       // vtable+0x18
 };
 
 // VTABLE: GRACHTEN 0x004ec688
 class CControlsMenu : public CSimpleMenu {
 public:
-    CString VTable0x18(); // vtable+0x18
+    // FUNCTION: GRACHTEN 0x00406ce0
+    // CControlsMenu::`scalar deleting destructor'
+    virtual ~CControlsMenu(); // vtable+0x?? name guessed
+    CString VTable0x18();     // vtable+0x18
 };
 
 // VTABLE: GRACHTEN 0x004ec654
 class CSoundVolumeMenu : public CSimpleMenu {
 public:
-    CString VTable0x18(); // vtable+0x18
+    // FUNCTION: GRACHTEN 0x00406bd0
+    // CSoundVolumeMenu::`scalar deleting destructor'
+    virtual ~CSoundVolumeMenu(); // vtable+0x?? name guessed
+    CString VTable0x18();        // vtable+0x18
 };
 
 // Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from it
