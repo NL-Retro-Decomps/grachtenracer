@@ -9,6 +9,8 @@
 class METransform { // SIZE 0x30
 public:
     METransform(); // 0x0046a090, defined in engine/memtransform.cpp
+    METransform(float p_scale);
+    METransform(float p_x, float p_y, float p_z);
     METransform(const void* p_rotation, const MEVector3& p_position);
 
     void Translate(const MEVector3& p_offset); // name guessed

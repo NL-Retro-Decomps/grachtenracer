@@ -24,6 +24,40 @@ METransform::METransform()
     m_unk0x00[11] = 0.0f;
 }
 
+// FUNCTION: GRACHTEN 0x0046a0c0
+METransform::METransform(float p_scale)
+{
+    m_unk0x00[0] = p_scale;
+    m_unk0x00[1] = 0.0f;
+    m_unk0x00[2] = 0.0f;
+    m_unk0x00[3] = 0.0f;
+    m_unk0x00[4] = 0.0f;
+    m_unk0x00[5] = p_scale;
+    m_unk0x00[6] = 0.0f;
+    m_unk0x00[7] = 0.0f;
+    m_unk0x00[8] = 0.0f;
+    m_unk0x00[9] = 0.0f;
+    m_unk0x00[10] = p_scale;
+    m_unk0x00[11] = 0.0f;
+}
+
+// FUNCTION: GRACHTEN 0x0046a100
+METransform::METransform(float p_x, float p_y, float p_z)
+{
+    m_unk0x00[0] = p_x;
+    m_unk0x00[1] = 0.0f;
+    m_unk0x00[2] = 0.0f;
+    m_unk0x00[3] = 0.0f;
+    m_unk0x00[4] = 0.0f;
+    m_unk0x00[5] = p_y;
+    m_unk0x00[6] = 0.0f;
+    m_unk0x00[7] = 0.0f;
+    m_unk0x00[8] = 0.0f;
+    m_unk0x00[9] = 0.0f;
+    m_unk0x00[10] = p_z;
+    m_unk0x00[11] = 0.0f;
+}
+
 // FUNCTION: GRACHTEN 0x0046a140
 METransform::METransform(const void* p_rotation, const MEVector3& p_position)
 {
