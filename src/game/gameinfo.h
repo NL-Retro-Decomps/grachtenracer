@@ -83,12 +83,29 @@ public:
 class CGameInfoRecord { // SIZE 0x3c
 public:
     CGameInfoRecord() : m_unk0x34(0) {} // name guessed
-    ~CGameInfoRecord(); // compiler generated, name guessed
+
+    // FUNCTION: GRACHTEN 0x00401d00
+    ~CGameInfoRecord() {} // compiler generated, name guessed
 
     CString m_unk0x00; // 0x00
     METransform m_unk0x04; // 0x04
     unsigned char m_unk0x34; // 0x34
     CString m_unk0x38; // 0x38
+};
+
+// A CGameInfoRecord with five more strings behind it. The loader keeps
+// pointers to these in the pointer array at CGameInfo + 0x10, and that array's
+// cleanup (0x00401b00) destructs them before operator delete.
+// name guessed
+class CGameInfoStrings : public CGameInfoRecord { // SIZE 0x50
+public:
+    ~CGameInfoStrings(); // 0x00401c70, name guessed
+
+    CString m_unk0x3c; // 0x3c, name guessed
+    CString m_unk0x40; // 0x40, name guessed
+    CString m_unk0x44; // 0x44, name guessed
+    CString m_unk0x48; // 0x48, name guessed
+    CString m_unk0x4c; // 0x4c, name guessed
 };
 
 // The object that walks the file (a stack object in the loader).
