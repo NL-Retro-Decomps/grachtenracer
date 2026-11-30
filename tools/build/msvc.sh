@@ -8,7 +8,8 @@ export WINEDEBUG=-all
 export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/grachten-racer-re/wineprefix}"
 export WINEARCH=win32
 mkdir -p "$WINEPREFIX"
-w() { winepath -w "$1" 2>/dev/null; }
+# Wine maps drive Z: to the Unix root; converting here saves a Wine process per path.
+w() { local p; p="$(cd "$1" && pwd -P)"; printf 'Z:%s' "${p//\//\\}"; }
 export WINEPATH="$(w "$T/VC98/BIN");$(w "$T/COMMON/MSDEV98/BIN")"
 export INCLUDE="$(w "$T/VC98/INCLUDE");$(w "$T/VC98/MFC/INCLUDE")"
 export LIB="$(w "$T/VC98/LIB");$(w "$T/VC98/MFC/LIB")"
