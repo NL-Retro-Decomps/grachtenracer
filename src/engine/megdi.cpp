@@ -5,3 +5,9 @@ CString MEGDI::GetName()
 {
     return "GDI";
 }
+
+// FUNCTION: GRACHTEN 0x004a4d40
+HDC MEGDI::GetDC()
+{
+    return m_dc;
+}

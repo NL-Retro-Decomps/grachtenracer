@@ -18,7 +18,13 @@ public:
     virtual CString GetName();  // vtable+0x24, name guessed
 };
 
+// VTABLE: GRACHTEN 0x004ee9b4
 class MECameraControl : public MEControl {
+public:
+    float VTable0x48(); // vtable+0x48
+
+    undefined m_unk0x04[0xa4]; // 0x04, the members of MEControl and MEReferencable are not known yet
+    float m_unk0xa8;           // 0xa8
 };
 
 class MELightControl : public MEControl {
@@ -39,7 +45,11 @@ public:
 // VTABLE: GRACHTEN 0x004ecd14
 class MEPivotFocusCam : public MECameraControl {
 public:
-    CString GetName(); // vtable+0x24
+    CString GetName();                  // vtable+0x24
+    void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
+
+    undefined m_unk0xac[0x3c]; // 0xac
+    undefined4 m_unk0xe8;      // 0xe8
 };
 
 // VTABLE: GRACHTEN 0x004ee57c
@@ -91,6 +101,12 @@ public:
 class METextControl : public MEControl {
 public:
     CString GetName(); // vtable+0x24
+};
+
+// VTABLE: GRACHTEN 0x004ee7d4
+class MELensFlareControl : public MEControl {
+public:
+    float VTable0x1c(); // vtable+0x1c
 };
 
 #endif // MECONTROL_H

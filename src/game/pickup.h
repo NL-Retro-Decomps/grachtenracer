@@ -28,6 +28,30 @@ public:
     virtual void Use(CBoat* p_boat);     // vtable+0x0c
 };
 
+// VTABLE: GRACHTEN 0x004ecfac
+class CJumpPickUp : public CPickUp {
+public:
+    virtual void VTable0x04(); // vtable+0x04
+};
+
+// VTABLE: GRACHTEN 0x004ee24c
+class CMinePickUp : public CPickUp {
+public:
+    virtual void VTable0x04(); // vtable+0x04
+};
+
+// VTABLE: GRACHTEN 0x004ecfc0
+class CMissilePickUp : public CPickUp {
+public:
+    virtual void VTable0x04(); // vtable+0x04
+};
+
+// VTABLE: GRACHTEN 0x004ee370
+class CTorpedoPickUp : public CPickUp {
+public:
+    virtual void VTable0x04(); // vtable+0x04
+};
+
 // FUNCTION: GRACHTEN 0x00427f20
 // CTurboPickUp::CTurboPickUp
 
