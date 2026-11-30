@@ -214,3 +214,207 @@ MEIffID g_idATVL = mmioFOURCC('A', 'T', 'V', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fb64
 MEIffID g_idWIND = mmioFOURCC('W', 'I', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb60
+MEIffID g_idSMOO = mmioFOURCC('S', 'M', 'O', 'O'); // name guessed; tag reads "SMOO"
+
+// GLOBAL: GRACHTEN 0x0051fb5c
+MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb58
+MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb54
+MEIffID g_idGINF = mmioFOURCC('G', 'I', 'N', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb50
+MEIffID g_idGCHR = mmioFOURCC('G', 'C', 'H', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb4c
+MEIffID g_idGCLI = mmioFOURCC('G', 'C', 'L', 'I'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb48
+MEIffID g_idGCUL = mmioFOURCC('G', 'C', 'U', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb44
+MEIffID g_idSSEE = mmioFOURCC('S', 'S', 'E', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb40
+MEIffID g_idEEGG = mmioFOURCC('E', 'E', 'G', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb3c
+MEIffID g_idGCHM = mmioFOURCC('G', 'C', 'H', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb38
+MEIffID g_idGCHL = mmioFOURCC('G', 'C', 'H', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb34
+MEIffID g_idGTRK = mmioFOURCC('G', 'T', 'R', 'K'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb30
+MEIffID g_idGTLI = mmioFOURCC('G', 'T', 'L', 'I'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb2c
+MEIffID g_idLVL = mmioFOURCC('L', 'V', 'L', ' '); // name guessed; tag reads "LVL "
+
+// GLOBAL: GRACHTEN 0x0051fb28
+MEIffID g_idSECT = mmioFOURCC('S', 'E', 'C', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb24
+MEIffID g_idSECD = mmioFOURCC('S', 'E', 'C', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb20
+MEIffID g_idCBND = mmioFOURCC('C', 'B', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb1c
+MEIffID g_idBBND = mmioFOURCC('B', 'B', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb18
+MEIffID g_idWTCL = mmioFOURCC('W', 'T', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb14
+MEIffID g_idFLCL = mmioFOURCC('F', 'L', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb10
+MEIffID g_idFAKF = mmioFOURCC('F', 'A', 'K', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb0c
+MEIffID g_idBTCL = mmioFOURCC('B', 'T', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb08
+MEIffID g_idWPCL = mmioFOURCC('W', 'P', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb04
+MEIffID g_idSCEN = mmioFOURCC('S', 'C', 'E', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fb00
+MEIffID g_idSTAG = mmioFOURCC('S', 'T', 'A', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fafc
+MEIffID g_idHIGH = mmioFOURCC('H', 'I', 'G', 'H'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faf8
+MEIffID g_idPLYR = mmioFOURCC('P', 'L', 'Y', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faf4
+MEIffID g_idHELP = mmioFOURCC('H', 'E', 'L', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faf0
+MEIffID g_idMPOS = mmioFOURCC('M', 'P', 'O', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faec
+MEIffID g_idSTAN = mmioFOURCC('S', 'T', 'A', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fae8
+MEIffID g_idMPOW = mmioFOURCC('M', 'P', 'O', 'W'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fae4
+MEIffID g_idMAXV = mmioFOURCC('M', 'A', 'X', 'V'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fae0
+MEIffID g_idMSND = mmioFOURCC('M', 'S', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fadc
+MEIffID g_idPELE = mmioFOURCC('P', 'E', 'L', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fad8
+MEIffID g_idPPNT = mmioFOURCC('P', 'P', 'N', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fad4
+MEIffID g_idCPLS = mmioFOURCC('C', 'P', 'L', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fad0
+MEIffID g_idCPLG = mmioFOURCC('C', 'P', 'L', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051facc
+MEIffID g_idCPLC = mmioFOURCC('C', 'P', 'L', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fac8
+MEIffID g_idSTRT = mmioFOURCC('S', 'T', 'R', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fac4
+MEIffID g_idANIM = mmioFOURCC('A', 'N', 'I', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fac0
+MEIffID g_idSCFN = mmioFOURCC('S', 'C', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fabc
+MEIffID g_idSTFN = mmioFOURCC('S', 'T', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fab8
+MEIffID g_idGMOB = mmioFOURCC('G', 'M', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fab4
+MEIffID g_idMNOB = mmioFOURCC('M', 'N', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fab0
+MEIffID g_idCHOB = mmioFOURCC('C', 'H', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faac
+MEIffID g_idLVFN = mmioFOURCC('L', 'V', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faa8
+MEIffID g_idCBFN = mmioFOURCC('C', 'B', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faa4
+MEIffID g_idBBFN = mmioFOURCC('B', 'B', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051faa0
+MEIffID g_idWFN = mmioFOURCC('W', 'F', 'N', ' '); // name guessed; tag reads "WFN "
+
+// GLOBAL: GRACHTEN 0x0051fa9c
+MEIffID g_idBOOK = mmioFOURCC('B', 'O', 'O', 'K'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa98
+MEIffID g_idSKY = mmioFOURCC('S', 'K', 'Y', ' '); // name guessed; tag reads "SKY "
+
+// GLOBAL: GRACHTEN 0x0051fa94
+MEIffID g_idBTIM = mmioFOURCC('B', 'T', 'I', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa90
+MEIffID g_idLABE = mmioFOURCC('L', 'A', 'B', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa8c
+MEIffID g_idTOBE = mmioFOURCC('T', 'O', 'B', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa88
+MEIffID g_idTRHI = mmioFOURCC('T', 'R', 'H', 'I'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa84
+MEIffID g_idCHAM = mmioFOURCC('C', 'H', 'A', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa80
+MEIffID g_idBOW = mmioFOURCC('B', 'O', 'W', ' '); // name guessed; tag reads "BOW "
+
+// GLOBAL: GRACHTEN 0x0051fa7c
+MEIffID g_idSTRN = mmioFOURCC('S', 'T', 'R', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa78
+MEIffID g_idLAPS = mmioFOURCC('L', 'A', 'P', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa74
+MEIffID g_idPKUP = mmioFOURCC('P', 'K', 'U', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa70
+MEIffID g_idWAYP = mmioFOURCC('W', 'A', 'Y', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa6c
+MEIffID g_idSTSC = mmioFOURCC('S', 'T', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa68
+MEIffID g_idDIFF = mmioFOURCC('D', 'I', 'F', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa64
+MEIffID g_idUJOY = mmioFOURCC('U', 'J', 'O', 'Y'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa60
+MEIffID g_idAISC = mmioFOURCC('A', 'I', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa5c
+MEIffID g_idDESC = mmioFOURCC('D', 'E', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa58
+MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa54
+MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
