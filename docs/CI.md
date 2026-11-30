@@ -15,6 +15,12 @@ The check runs on the server itself, so it never runs scripts from a pull reques
 
 After a merge to `main`, the same build updates the progress on the website.
 
+## The merge queue
+
+An approved pull request is not merged straight into `main`: a maintainer adds it to the merge queue. The queue builds `main` with the pull request merged in, together with any pull requests ahead of it, and merges only when that build passes. Two pull requests that each pass on their own can still break each other, for example when both define the same global; the queue catches that before it reaches `main`.
+
+The queue build treats every pull request like one from a fork: the scripts come from `main`, and only `src/` is taken from the queued changes. If the queue build fails, the pull request leaves the queue and stays open, with the failed check to look at.
+
 ## Waiting for approval
 
 A maintainer may have to start the check for a pull request from a fork, especially your first one. Until then it shows as waiting for approval. That is normal, not a broken build.

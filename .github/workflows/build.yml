@@ -11,11 +11,18 @@ name: Build and compare
 # itself. From a fork only the C++ in src/ is taken, and that is only compiled,
 # inside a container without network. Branches of this repository (people with
 # write access) are built with all of their changes.
+#
+# The merge queue (merge_group) builds main with the queued pull requests merged
+# in. It can hold code from forks, so it is treated like a fork: main's scripts
+# (the queue's base) and only src/ from the queue commit. GitHub does take this
+# workflow file from the queue commit; CODEOWNERS makes a maintainer review any
+# change to .github/ before a pull request can enter the queue.
 
 on:
   push:
     branches: [main]
   pull_request_target:
+  merge_group:
 
 permissions:
   contents: read
@@ -37,11 +44,11 @@ jobs:
     runs-on: [self-hosted, linux, grachten]
     timeout-minutes: 30
     steps:
-      # main for a push; for a pull request, the commit it is based on, so the
-      # scripts that run on the server are main's.
+      # main for a push; for a pull request or the merge queue, the commit it is
+      # based on, so the scripts that run on the server are main's.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
           persist-credentials: false
 
       - name: Check out the pull request
@@ -58,17 +65,26 @@ jobs:
           # later steps use is read-only, and no secret reaches a pull request run.
           allow-unsafe-pr-checkout: true
 
+      - name: Check out the merge queue commit
+        if: github.event_name == 'merge_group'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.merge_group.head_sha }}
+          path: .pr
+          persist-credentials: false
+
       - name: Take the pull request's changes
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
         env:
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          # The merge queue counts as a fork: it can hold fork code.
+          SAME_REPO: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           if [ "$SAME_REPO" = true ]; then
             # A branch of this repository: everything, including the tools.
             find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .pr -exec rm -rf {} +
             (cd .pr && tar --exclude=./.git -cf - .) | tar -xf -
           else
-            # A fork: only regular files under src/, no links out of it.
+            # A fork or the merge queue: only regular files under src/, no links out of it.
             rm -rf src
             (cd .pr && find src -type f -print0 | tar --null -T - -cf -) | tar -xf -
           fi
@@ -85,7 +101,7 @@ jobs:
         run: docker/run.sh tools/check.sh
 
       - name: Check for regressions against main
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
         # bash (not the default shell) adds pipefail, so a regression fails the step through tee.
         shell: bash
         env:
