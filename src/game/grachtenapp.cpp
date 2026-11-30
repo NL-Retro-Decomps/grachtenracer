@@ -1,7 +1,29 @@
 #include "grachtenapp.h"
 
+// STUB: GRACHTEN 0x00404f30
+CGrachtenApp::CGrachtenApp()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00404df0
 CGrachtenApp::~CGrachtenApp()
 {
     // TODO
+}
+
+// The single instance of the application object; its constructor and
+// destructor run through the CRT start-up table. name guessed
+// GLOBAL: GRACHTEN 0x0051feb0
+CGrachtenApp theApp;
+
+// The original owner of this one-line function is unknown. It frees its
+// argument through operator delete. The `ret 4` (the callee pops the
+// argument) means the original used the __stdcall convention: it is
+// called that way from library-side glue at 0x004e8aae.
+// name guessed
+// FUNCTION: GRACHTEN 0x00405740
+void __stdcall DeleteUnknownPtr(void* p_ptr) // name guessed
+{
+    delete p_ptr;
 }

@@ -418,3 +418,6 @@ MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fa54
 MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0051fa50
+MEIffID g_idLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed
