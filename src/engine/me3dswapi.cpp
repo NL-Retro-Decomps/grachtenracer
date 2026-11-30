@@ -1,4 +1,5 @@
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a4b60
 void ME3DSWAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
@@ -16,6 +17,20 @@ void ME3DSWAPI::VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 
 // The original has no exception frame here; ours protects the base class
 // while operator delete runs.
+
+// FUNCTION: GRACHTEN 0x004a4c50
+void ME3DSWAPI::VTable0x18(const METransform& p_transform)
+{
+    ME3DAPI::VTable0x18(p_transform);
+    m_unk0x42c = m_unk0x2d0 * m_unk0x330;
+}
+
+// FUNCTION: GRACHTEN 0x004a4cb0
+MEVertexBuffer* ME3DSWAPI::CreateVertexBuffer(int p_count)
+{
+    return new MEDefVertexBuffer(p_count);
+}
+
 // STUB: GRACHTEN 0x004b1b90
 ME3DSWAPI::~ME3DSWAPI()
 {

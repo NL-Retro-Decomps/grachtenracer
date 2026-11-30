@@ -65,6 +65,21 @@ void MED3D::VTable0x68()
     m_unk0x548 = m_unk0x568;
 }
 
+// STUB: GRACHTEN 0x004921e0
+void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004924d0
+void MED3D::VTable0x18(const METransform& p_transform)
+{
+    ME3DAPI::VTable0x18(p_transform);
+    float matrix[16];
+    FUN_004921e0(p_transform, matrix);
+    m_device->VTable0x2c(1, matrix); // D3DTRANSFORMSTATE_WORLD
+}
+
 // FUNCTION: GRACHTEN 0x00492530
 void MED3D::VTable0x28()
 {

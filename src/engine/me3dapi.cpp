@@ -5,14 +5,6 @@
 // GLOBAL: GRACHTEN 0x00523318
 MEColor g_unk0x523318;
 
-// FUNCTION: GRACHTEN 0x00478910
-void ME3DAPI::VTable0x18(const METransform& p_transform)
-{
-    m_unk0x330 = p_transform;
-    m_unk0x360 = p_transform;
-    m_unk0x360.FUN_0046a9b0();
-}
-
 // FUNCTION: GRACHTEN 0x00478950
 void ME3DAPI::VTable0x2c(HDC p_dc)
 {
