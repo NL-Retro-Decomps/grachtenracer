@@ -4,6 +4,7 @@
 #include <afx.h>
 
 #include "decomp.h"
+#include "engine/me3dapi.h" // MEVector2
 
 // The input devices. The class chain comes from the RTTI. Slot 0x00 is
 // probably the destructor; only the matched slots are declared.
@@ -61,6 +62,7 @@ public:
     // FUNCTION: GRACHTEN 0x0046c1e0
     // MEMouse::`scalar deleting destructor'
     virtual ~MEMouse();
+    virtual void GetPosition(MEVector2& p_pos) = 0; // vtable+0x14, name guessed: the cursor relative to the window
 
     undefined4 m_unk0x30; // 0x30
 };
@@ -102,6 +104,9 @@ public:
     // MEWindowsMouse::`scalar deleting destructor'
     virtual ~MEWindowsMouse();
     CString GetName(); // vtable+0x04
+    void GetPosition(MEVector2& p_pos); // vtable+0x14
+
+    HWND m_hwnd; // 0x34, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee8c0
@@ -131,6 +136,10 @@ public:
     // MEDirectInputMouse::`scalar deleting destructor'
     virtual ~MEDirectInputMouse();
     CString GetName(); // vtable+0x04
+    void GetPosition(MEVector2& p_pos); // vtable+0x14
+
+    undefined4 m_unk0x34; // 0x34
+    HWND m_hwnd;          // 0x38, name guessed
 };
 
 #endif // MEINPUT_H

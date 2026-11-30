@@ -31,3 +31,18 @@ MEWindowsMouse::~MEWindowsMouse()
     }
     ReleaseCapture();
 }
+
+// FUNCTION: GRACHTEN 0x004870c0
+void MEWindowsMouse::GetPosition(MEVector2& p_pos)
+{
+    POINT cursor;
+    GetCursorPos(&cursor);
+    int x = cursor.x;
+    int y = cursor.y;
+    RECT rect;
+    GetWindowRect(m_hwnd, &rect);
+    x -= rect.left;
+    y -= rect.top;
+    p_pos.m_x = x;
+    p_pos.m_y = y;
+}

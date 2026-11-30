@@ -65,6 +65,7 @@ public:
     // FUNCTION: GRACHTEN 0x00415b40
     // CChampionshipMenu::`scalar deleting destructor'
     virtual ~CChampionshipMenu();
+    CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
 };
@@ -72,6 +73,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
+    CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
 };
