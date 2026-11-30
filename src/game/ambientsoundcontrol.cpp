@@ -1,9 +1,28 @@
 #include "ambientsoundcontrol.h"
 
+#include "engine/memath.h"
+#include "game/game.h"
+
 // STUB: GRACHTEN 0x0040ebb0
 CAmbientSoundControl::CAmbientSoundControl(undefined4 p_unk) : MEModelControl(METransform(), false)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0040eec0
+void CAmbientSoundControl::VTable0x08()
+{
+    if (!m_unk0xb8) {
+        return;
+    }
+    if (m_sound && !m_sound->IsPlaying()) {
+        m_wait -= g_game->m_frameTime;
+        if (m_wait < 0) {
+            m_sound->VTable0x1c(false);
+            m_wait = MERandom(m_randomWait) + m_minWait;
+        }
+    }
+    MEModelControl::VTable0x08();
 }
 
 // STUB: GRACHTEN 0x0040ef50

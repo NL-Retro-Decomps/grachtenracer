@@ -21,7 +21,7 @@ public:
     virtual ~CTorpedoControl();
     void VTable0x04(); // vtable+0x04
 
-    undefined m_unk0xa4[0x30];  // 0xa4
+    undefined m_unk0xb8[0x1c];  // 0xb8
     MEReferencable* m_unk0xd4;  // 0xd4, released by slot 0x04
 };
 

@@ -30,7 +30,7 @@ public:
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
-    undefined m_unk0xa4[0x2c];        // 0xa4
+    undefined m_unk0xb8[0x18];        // 0xb8
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
 };
 

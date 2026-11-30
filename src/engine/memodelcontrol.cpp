@@ -40,6 +40,28 @@ void MEModelControl::VTable0x08()
     }
 }
 
+// FUNCTION: GRACHTEN 0x0047f8b0
+void MEModelControl::VTable0x0c()
+{
+    MEControl::VTable0x0c();
+    if (m_unk0x18 && m_model) {
+        g_unk0x522e6c->FUN_00479850();
+        g_unk0x522e6c->VTable0x18(m_matrix);
+        MEModel* model = m_model;
+        int frame = m_frame;
+        if (model->m_frameCount > 0) {
+            if (frame == model->m_frameCount) {
+                model->m_frame = frame;
+            }
+            else {
+                model->m_frame = frame % model->m_frameCount;
+            }
+        }
+        m_model->FUN_00482420();
+        g_unk0x522e6c->FUN_00479870();
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0047faf0
 void MEModelControl::VTable0x34(MEControlCallback p_callback)
 {
@@ -52,6 +74,12 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
 
 // STUB: GRACHTEN 0x00481ef0
 MEModel::~MEModel()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00482420
+void MEModel::FUN_00482420()
 {
     // TODO
 }
