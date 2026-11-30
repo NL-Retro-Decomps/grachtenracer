@@ -1,4 +1,5 @@
 #include "meutil.h"
+#include "engine/me3dapi.h"
 
 // STUB: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
@@ -29,4 +30,11 @@ void FUN_0048e640(void* p_a, undefined4* p_b, bool p_c)
 void FUN_004968b0()
 {
     // TODO
+}
+
+// STUB: GRACHTEN 0x004af0f0
+const char* FUN_004af0f0(HRESULT p_result)
+{
+    // TODO
+    return "";
 }

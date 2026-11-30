@@ -7,6 +7,7 @@
 #include "decomp.h"
 #include "engine/metransform.h"
 #include "engine/mereferencable.h"
+#include "engine/meutil.h"
 
 // The 3D APIs the engine can draw with. The class chain comes from the RTTI:
 // ME3DSWAPI sits between ME3DAPI and the ones that draw through a surface
@@ -22,6 +23,20 @@ class MEDX5;
 struct MEWorldUnk0xb0 { // name guessed
     undefined4 m_unk0x00[5];
 };
+
+// Name guessed. The text of a DirectX error code.
+const char* FUN_004af0f0(HRESULT p_result);
+
+// Prints a failed DirectX call. Name guessed; the shape comes from the copies
+// inlined in the scene slots of MED3D and MEDX5.
+inline bool MEDXFailed(HRESULT p_result, const char* p_where)
+{
+    if (p_result == DD_OK) {
+        return false;
+    }
+    MEDebugPrint("DIRECTX: Error %x in %s: %s\n", p_result, p_where, FUN_004af0f0(p_result));
+    return true;
+}
 
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
 // RTTI.
@@ -192,7 +207,7 @@ public:
     virtual bool VTable0x38();                            // vtable+0x38
     virtual bool VTable0x3c();                            // vtable+0x3c
     virtual void VTable0x40() = 0;                        // vtable+0x40, OpenGL swaps the buffers here
-    virtual void VTable0x44(undefined4 p_unk);            // vtable+0x44
+    virtual bool VTable0x44(bool p_unk);                  // vtable+0x44
     virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
     virtual void VTable0x4c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x4c
     virtual void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4 p_unk); // vtable+0x50, clears a rectangle
@@ -261,6 +276,10 @@ public:
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
     void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
+    bool FUN_00491f80(); // 0x00491f80, not decompiled yet
+    bool VTable0x38();          // vtable+0x38, begins the scene
+    bool VTable0x3c();          // vtable+0x3c, ends the scene
+    bool VTable0x44(bool p_unk); // vtable+0x44
     CString GetName();         // vtable+0x04
     METexture* CreateTexture(); // vtable+0x34, name guessed
     BOOL VTable0x60();         // vtable+0x60
@@ -274,7 +293,9 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3a0[0xac];    // 0x3a0
+    undefined m_unk0x3a0[0xa4];    // 0x3a0
+    LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
+    undefined m_unk0x448[0x04];    // 0x448
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
     undefined m_unk0x450[0x08];    // 0x450
     IMED3DDevice* m_device;        // 0x458, name guessed
