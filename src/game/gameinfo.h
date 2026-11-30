@@ -147,6 +147,11 @@ class CGameInfo { // SIZE 0x10c
 public:
     CGameInfo(); // 0x00401870
 
+    // Walks three pointers: the value at m_unk0x00.m_unk0x04 points to a
+    // pointer, that object's field at 0x40 is a pointer again, and the
+    // dword behind that is returned. What it reads is unknown.
+    unsigned long GetUnk(); // 0x00401df0, name guessed
+
     CKeyRaw m_unk0x00; // 0x00
     CKeyRaw m_unk0x10; // 0x10
     CGameInfoRecord m_unk0x20; // 0x20
