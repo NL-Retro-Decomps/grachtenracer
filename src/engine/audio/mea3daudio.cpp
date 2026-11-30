@@ -53,6 +53,18 @@ float MEA3DAudioManager::GetVolume()
     return volume;
 }
 
+// STUB: GRACHTEN 0x004a3cd0
+MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object) : MEStereoAudioSource(p_name, p_object)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x004a4070
+MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x004a4360
 MEA3D3DAudioSource::MEA3D3DAudioSource(const char* p_name, MEObject* p_object) : ME3DAudioSource(p_name, p_object)
 {
