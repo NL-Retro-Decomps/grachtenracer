@@ -14,6 +14,16 @@ MENavigator::MENavigator(MEControl* p_control) : m_control(p_control), m_world(g
     }
 }
 
+// The original inlines this body into MENavigator's deleting destructor
+// (0x004a8b40) but calls it from the derived destructors, as with MELight.
+// FUNCTION: GRACHTEN 0x004a8b70
+MENavigator::~MENavigator()
+{
+    if (m_world) {
+        m_world->RemoveNavigator(this);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004a8b90
 void MENavigator::Attach()
 {
