@@ -135,6 +135,13 @@ public:
     // MEDirectInputKeyboard::`scalar deleting destructor'
     virtual ~MEDirectInputKeyboard();
     CString GetName(); // vtable+0x04
+    bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+
+    undefined4 m_unk0x230;          // 0x230
+    undefined4 m_unk0x234;          // 0x234
+    IMEDirectInputDevice* m_device; // 0x238, name guessed
+    undefined4 m_unk0x23c;          // 0x23c
+    HRESULT m_result;               // 0x240, name guessed: of the last acquire or release
 };
 
 // VTABLE: GRACHTEN 0x004ee8d8
@@ -161,10 +168,14 @@ public:
     // MEDirectInputMouse::`scalar deleting destructor'
     virtual ~MEDirectInputMouse();
     CString GetName(); // vtable+0x04
+    bool VTable0x0c(bool p_on);         // vtable+0x0c, acquires or releases the device
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
-    undefined4 m_unk0x34; // 0x34
-    HWND m_hwnd;          // 0x38, name guessed
+    undefined4 m_unk0x34;           // 0x34
+    HWND m_hwnd;                    // 0x38, name guessed
+    undefined4 m_unk0x3c;           // 0x3c
+    undefined4 m_unk0x40;           // 0x40
+    IMEDirectInputDevice* m_device; // 0x44, name guessed
 };
 
 #endif // MEINPUT_H

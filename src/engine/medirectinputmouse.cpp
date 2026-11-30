@@ -32,3 +32,21 @@ void MEDirectInputMouse::GetPosition(MEVector2& p_pos)
     p_pos.m_x = x;
     p_pos.m_y = y;
 }
+
+// FUNCTION: GRACHTEN 0x00488210
+bool MEDirectInputMouse::VTable0x0c(bool p_on)
+{
+    if (!m_unk0x04) {
+        return false;
+    }
+    if (!m_device) {
+        return false;
+    }
+    if (p_on) {
+        m_device->Acquire();
+    }
+    else {
+        m_device->Unacquire();
+    }
+    return true;
+}
