@@ -7,6 +7,7 @@
 // SIZE 0x0c
 class CMusic {
 public:
+    CMusic();
     ~CMusic();
     void Load(int p_track);
     void Play();

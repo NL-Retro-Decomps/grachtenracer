@@ -11,9 +11,12 @@ class CGameModule : public CModule {
 public:
     // FUNCTION: GRACHTEN 0x0041f980
     // CGameModule::`scalar deleting destructor'
+    CGameModule(); // not decompiled yet
     virtual ~CGameModule();
     CString VTable0x18();          // vtable+0x18
     virtual void VTable0x20();     // vtable+0x20
+
+    undefined m_unk0x18[0x48]; // 0x18
 };
 
 // VTABLE: GRACHTEN 0x004ece6c

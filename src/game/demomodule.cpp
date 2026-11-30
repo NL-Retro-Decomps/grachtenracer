@@ -1,6 +1,23 @@
 #include "demomodule.h"
 #include "game.h"
 
+// FUNCTION: GRACHTEN 0x0042ca10
+CCreditsModule::CCreditsModule()
+{
+    m_unk0x6c = NULL;
+}
+
+// STUB: GRACHTEN 0x0042ca50
+CCreditsModule::~CCreditsModule()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0042ccc0
+CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
+{
+}
+
 // STUB: GRACHTEN 0x0042cd10
 CDemoModule::~CDemoModule()
 {

@@ -4,11 +4,13 @@
 #include <afx.h>
 
 #include "decomp.h"
+#include "engine/mereferencable.h"
 #include "music.h"
 
 // VTABLE: GRACHTEN 0x004ecc04
 class CModule {
 public:
+    CModule();
     virtual ~CModule();                    // vtable+0x00
     virtual undefined4 VTable0x04();       // vtable+0x04
     virtual bool VTable0x08();             // vtable+0x08
@@ -21,6 +23,32 @@ public:
     CMusic m_music;          // 0x04
     int m_track;             // 0x10
     unsigned int m_lastTime; // 0x14
+};
+
+// VTABLE: GRACHTEN 0x004ecc74
+class CNewProfileMenu : public CModule {
+public:
+    CNewProfileMenu();
+    // FUNCTION: GRACHTEN 0x0041c570
+    // CNewProfileMenu::`scalar deleting destructor'
+    virtual ~CNewProfileMenu();
+
+    MEReferencable* m_unk0x18; // 0x18
+    MEReferencable* m_unk0x1c; // 0x1c
+    MEReferencable* m_unk0x20; // 0x20, released by the destructor
+    bool m_unk0x24;            // 0x24
+};
+
+// VTABLE: GRACHTEN 0x004ed104
+class CStaticCreditsModule : public CModule {
+public:
+    CStaticCreditsModule();
+    // FUNCTION: GRACHTEN 0x0042f920
+    // CStaticCreditsModule::`scalar deleting destructor'
+    virtual ~CStaticCreditsModule();
+
+    MEReferencable* m_unk0x18; // 0x18, released by the destructor
+    bool m_unk0x1c;            // 0x1c
 };
 
 // SYNTHETIC: GRACHTEN 0x0041a190
