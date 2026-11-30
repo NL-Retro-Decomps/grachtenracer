@@ -4,7 +4,7 @@
 MEDirectionalLightControl::MEDirectionalLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_direction, undefined4 p_c)
     : MELightControl(p_a, p_b, p_c)
 {
-    m_light = new MEDirectionalLight(p_a, p_b, (undefined4) this);
+    m_light = new MEDirectionalLight(p_a, p_b, this);
     FUN_0047e000(m_light);
     SetDirection(p_direction);
 }
@@ -31,4 +31,13 @@ MEDirectionalLightControl::~MEDirectionalLightControl()
 void MEDirectionalLightControl::SetDirection(MEVector3 p_direction)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004836e0
+MEVector3 MEDirectionalLightControl::GetDirection()
+{
+    if (m_light) {
+        return m_light->m_control->m_matrix.GetAxisZ();
+    }
+    return MEVector3(0.0f, 0.0f, 0.0f);
 }

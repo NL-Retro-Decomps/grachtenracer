@@ -231,6 +231,7 @@ public:
     CString GetName(); // vtable+0x24
 
     void SetDirection(MEVector3 p_direction); // name guessed
+    MEVector3 GetDirection();                 // name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee824

@@ -9,6 +9,21 @@
 // LIBRARY: GRACHTEN 0x004b7ea8
 // __ftol
 
+// LIBRARY: GRACHTEN 0x004b8070
+// __chkstk
+
+// LIBRARY: GRACHTEN 0x004b75a8
+// _fclose
+
+// LIBRARY: GRACHTEN 0x004b99b1
+// _fgets
+
+// LIBRARY: GRACHTEN 0x004b994f
+// _atoi
+
+// LIBRARY: GRACHTEN 0x004b995a
+// _atof
+
 // LIBRARY: GRACHTEN 0x004da11a
 // ?WindowProc@CWnd@@MAEJIIJ@Z
 
