@@ -15,10 +15,6 @@ DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 
-// The global chunk IDs of Media\GameInfo.iff start here. name guessed
-// GLOBAL: GRACHTEN 0x0051fb54
-MEIffID g_idGINF = mmioFOURCC('G', 'I', 'N', 'F'); // name guessed
-
 // FUNCTION: GRACHTEN 0x00401870
 CGameInfo::CGameInfo() :
     m_unk0x00(KeyDefaults().rgch),
