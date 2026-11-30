@@ -13,9 +13,16 @@ struct CBehaviourResult { // name guessed
 };
 
 // The AI behaviours. The class chain comes from the RTTI.
-class CBehaviour {
+// VTABLE: GRACHTEN 0x004edaf8
+class CBehaviour { // SIZE 0x08
 public:
+    CBehaviour(undefined4 p_unk);
+    // FUNCTION: GRACHTEN 0x0045a480
+    // CBehaviour::`scalar deleting destructor'
+    virtual ~CBehaviour() {}                   // vtable+0x00
     virtual CBehaviourResult VTable0x04() = 0; // vtable+0x04
+
+    undefined4 m_unk0x04; // 0x04
 };
 
 // VTABLE: GRACHTEN 0x004edc10

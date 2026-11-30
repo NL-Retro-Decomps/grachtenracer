@@ -8,34 +8,67 @@
 // The input devices. The class chain comes from the RTTI. Slot 0x00 is
 // probably the destructor; only the matched slots are declared.
 
-class MEInputDevice {
+// VTABLE: GRACHTEN 0x004ee3c4
+class MEInputDevice { // SIZE 0x30
 public:
-    virtual ~MEInputDevice() {}                // vtable+0x00
+    MEInputDevice();
+    // The original inlines the destructor into this one; ours calls it.
+    // FUNCTION: GRACHTEN 0x0046c100
+    // MEInputDevice::`scalar deleting destructor'
+    virtual ~MEInputDevice();                  // vtable+0x00
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
     virtual void VTable0x08() = 0;             // vtable+0x08, arguments not known yet
     virtual bool VTable0x0c(undefined4) = 0;   // vtable+0x0c
     virtual void VTable0x10() = 0;             // vtable+0x10
+
+    bool m_unk0x04;            // 0x04
+    undefined4 m_unk0x08;      // 0x08
+    undefined4 m_unk0x0c;      // 0x0c
+    undefined4 m_unk0x10[8];   // 0x10
 };
 
+// The device that has the input; its destructor clears it. name guessed
+extern MEInputDevice* g_unk0x5226d4;
+
+// VTABLE: GRACHTEN 0x004ee420
 class MEKeyboard : public MEInputDevice {
 public:
-    MEKeyboard(); // not decompiled yet
+    MEKeyboard();
     // FUNCTION: GRACHTEN 0x00473250
     // MEKeyboard::`scalar deleting destructor'
     virtual ~MEKeyboard();
     void VTable0x08(); // vtable+0x08, 0x004732c0
     void VTable0x10(); // vtable+0x10, clears both key tables
 
-    undefined m_unk0x04[0x2c];   // 0x04
     unsigned char m_unk0x30[0x100];  // 0x30
     unsigned char m_unk0x130[0x100]; // 0x130
 };
 
+// VTABLE: GRACHTEN 0x004ee438
 class MEJoystick : public MEInputDevice {
+public:
+    MEJoystick();
+    // FUNCTION: GRACHTEN 0x004733c0
+    // MEJoystick::`scalar deleting destructor'
+    virtual ~MEJoystick();
 };
 
+// VTABLE: GRACHTEN 0x004ee3dc
 class MEMouse : public MEInputDevice {
+public:
+    MEMouse();
+    // FUNCTION: GRACHTEN 0x0046c1e0
+    // MEMouse::`scalar deleting destructor'
+    virtual ~MEMouse();
+
+    undefined4 m_unk0x30; // 0x30
 };
+
+// The one keyboard, joystick and mouse: a new one deletes the old one.
+// names guessed
+extern MEKeyboard* g_keyboard;
+extern MEJoystick* g_joystick;
+extern MEMouse* g_mouse;
 
 // VTABLE: GRACHTEN 0x004ee870
 class MEWindowsKeyboard : public MEKeyboard {

@@ -12,6 +12,12 @@ MEModelControl::~MEModelControl()
     // TODO
 }
 
+// STUB: GRACHTEN 0x0047f0a0
+MEModelControl::MEModelControl(METransform p_matrix, bool p_unk)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0047f530
 void MEModelControl::FUN_0047f530()
 {

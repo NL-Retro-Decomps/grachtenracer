@@ -4,7 +4,13 @@
 #include "engine/mecontrol.h"
 
 // The class chain comes from the RTTI.
+// VTABLE: GRACHTEN 0x004ed4a8
 class CFakeFloatingControl : public MEModelControl {
+public:
+    CFakeFloatingControl(METransform p_matrix, bool p_unk);
+    // FUNCTION: GRACHTEN 0x00440430
+    // CFakeFloatingControl::`scalar deleting destructor'
+    virtual ~CFakeFloatingControl();
 };
 
 // VTABLE: GRACHTEN 0x004ee324

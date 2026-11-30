@@ -7,6 +7,11 @@
 // declared.
 
 class CFloatingControl : public MEModelControl {
+public:
+    CFloatingControl(); // not decompiled yet
+    // FUNCTION: GRACHTEN 0x00441da0
+    // CFloatingControl::`scalar deleting destructor'
+    virtual ~CFloatingControl();
 };
 
 // Held by CBoatControl at 0xd0. Class name not known yet. name guessed
@@ -21,6 +26,10 @@ struct CBoatControlUnk0xd0 {
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
 public:
+    CBoatControl(undefined4 p_a, undefined4 p_b); // not decompiled yet
+    // FUNCTION: GRACHTEN 0x004311a0
+    // CBoatControl::`scalar deleting destructor'
+    virtual ~CBoatControl();
     undefined m_unk0xa4[0x2c];        // 0xa4
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
 };

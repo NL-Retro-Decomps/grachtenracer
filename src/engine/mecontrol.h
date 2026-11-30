@@ -251,6 +251,7 @@ public:
 
 class MEModelControl : public MEControl {
 public:
+    MEModelControl(METransform p_matrix, bool p_unk); // not decompiled yet
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'
     virtual ~MEModelControl();
