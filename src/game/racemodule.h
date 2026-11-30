@@ -10,13 +10,15 @@
 class CGameModule : public CModule {
 public:
     CString VTable0x18();          // vtable+0x18
+    undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
 };
 
 // VTABLE: GRACHTEN 0x004ece6c
 class CRaceModule : public CGameModule {
 public:
-    CString VTable0x18(); // vtable+0x18
+    CString VTable0x18();    // vtable+0x18
+    undefined4 VTable0x1c(); // vtable+0x1c
 };
 
 // VTABLE: GRACHTEN 0x004ecd94

@@ -28,6 +28,8 @@ public:
 };
 
 class MEJoystick : public MEInputDevice {
+public:
+    virtual bool VTable0x14(undefined4, undefined4); // vtable+0x14, always false here
 };
 
 class MEMouse : public MEInputDevice {
@@ -45,7 +47,8 @@ public:
 // VTABLE: GRACHTEN 0x004ee888
 class MEWindowsJoystick : public MEJoystick {
 public:
-    CString GetName(); // vtable+0x04
+    CString GetName();         // vtable+0x04
+    bool VTable0x0c(undefined4); // vtable+0x0c, always true here
 };
 
 // VTABLE: GRACHTEN 0x004ee8a4
