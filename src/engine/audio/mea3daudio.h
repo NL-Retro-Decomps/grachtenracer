@@ -104,18 +104,32 @@ struct IMEA3DListener : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x3c(float, float, float) = 0; // vtable+0x3c
 };
 
+// VTABLE: GRACHTEN 0x004eee6c
+// SIZE 0x08
+class MEA3DListener : public MEListener {
+public:
+    MEA3DListener(IMEA3DListener* p_listener) { m_listener = p_listener; }
+
+    void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x04
+    void VTable0x08(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f); // vtable+0x08
+    void SetVelocity(float p_x, float p_y, float p_z);                                  // vtable+0x0c
+
+    IMEA3DListener* m_listener; // 0x04, name guessed; the manager passes its member at 0x3c
+};
+
 // VTABLE: GRACHTEN 0x004eee34
 // SIZE 0x40
 class MEA3DAudioManager : public MEAudioManager {
 public:
     CString GetName();                // vtable+0x04
+    MEListener* GetListener();        // vtable+0x08
     float GetVolume();                // vtable+0x10
     void VTable0x14(undefined4 p_unk); // vtable+0x14
     void VTable0x1c();                // vtable+0x1c
     void VTable0x20();                // vtable+0x20
 
     IMEA3DDevice* m_device; // 0x38, name guessed; released in the constructor when starting fails
-    undefined4 m_unk0x3c;   // 0x3c
+    IMEA3DListener* m_unk0x3c; // 0x3c, handed to the listener
 };
 
 // VTABLE: GRACHTEN 0x004eee80
@@ -131,15 +145,5 @@ public:
     IMEA3DSource* m_source; // 0x10, name guessed
 };
 
-// VTABLE: GRACHTEN 0x004eee6c
-// SIZE 0x08
-class MEA3DListener : public MEListener {
-public:
-    void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x04
-    void VTable0x08(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f); // vtable+0x08
-    void SetVelocity(float p_x, float p_y, float p_z);                                  // vtable+0x0c
-
-    IMEA3DListener* m_listener; // 0x04, name guessed; the manager passes its member at 0x3c
-};
 
 #endif // MEA3DAUDIO_H

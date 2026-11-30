@@ -10,10 +10,20 @@
 
 class MEInputDevice {
 public:
-    virtual CString GetName() = 0; // vtable+0x04, name guessed
+    virtual ~MEInputDevice() {}                // vtable+0x00
+    virtual CString GetName() = 0;             // vtable+0x04, name guessed
+    virtual void VTable0x08() = 0;             // vtable+0x08, arguments not known yet
+    virtual bool VTable0x0c(undefined4) = 0;   // vtable+0x0c
+    virtual void VTable0x10() = 0;             // vtable+0x10
 };
 
 class MEKeyboard : public MEInputDevice {
+public:
+    void VTable0x10(); // vtable+0x10, clears both key tables
+
+    undefined m_unk0x04[0x2c];   // 0x04
+    unsigned char m_unk0x30[0x100];  // 0x30
+    unsigned char m_unk0x130[0x100]; // 0x130
 };
 
 class MEJoystick : public MEInputDevice {
@@ -25,7 +35,8 @@ class MEMouse : public MEInputDevice {
 // VTABLE: GRACHTEN 0x004ee870
 class MEWindowsKeyboard : public MEKeyboard {
 public:
-    CString GetName(); // vtable+0x04
+    CString GetName();             // vtable+0x04
+    bool VTable0x0c(undefined4);   // vtable+0x0c
 };
 
 // VTABLE: GRACHTEN 0x004ee888

@@ -24,6 +24,15 @@ void MEA3DAudioManager::VTable0x20()
     }
 }
 
+// FUNCTION: GRACHTEN 0x004a3a60
+MEListener* MEA3DAudioManager::GetListener()
+{
+    if (!m_listener) {
+        m_listener = new MEA3DListener(m_unk0x3c);
+    }
+    return m_listener;
+}
+
 // FUNCTION: GRACHTEN 0x004a3aa0
 void MEA3DAudioManager::VTable0x14(undefined4 p_unk)
 {
