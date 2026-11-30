@@ -97,6 +97,7 @@ extern MEMouse* g_mouse;
 // VTABLE: GRACHTEN 0x004ee870
 class MEWindowsKeyboard : public MEKeyboard {
 public:
+    MEWindowsKeyboard();
     // FUNCTION: GRACHTEN 0x00486bf0
     // MEWindowsKeyboard::`scalar deleting destructor'
     virtual ~MEWindowsKeyboard();

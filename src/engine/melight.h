@@ -13,7 +13,7 @@ class MEWorld;
 // SIZE 0x14
 class MELight {
 public:
-    MELight(undefined4 p_a, undefined4 p_b, undefined4 p_c);
+    MELight(undefined4 p_a, undefined4 p_b, MEControl* p_control);
 
     // FUNCTION: GRACHTEN 0x004a8a60
     // MELight::`scalar deleting destructor'
@@ -25,7 +25,7 @@ public:
     void Attach(); // name guessed: adds the light to the current world if it is in none
     void Detach(); // name guessed
 
-    undefined4 m_unk0x04; // 0x04
+    MEControl* m_control; // 0x04, name guessed: the light control that owns it
     undefined4 m_unk0x08; // 0x08
     undefined4 m_unk0x0c; // 0x0c
     MEWorld* m_world;     // 0x10, name guessed
@@ -36,7 +36,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7a4
 class MEDirectionalLight : public MELight {
 public:
-    MEDirectionalLight(undefined4 p_a, undefined4 p_b, undefined4 p_c);
+    MEDirectionalLight(undefined4 p_a, undefined4 p_b, MEControl* p_control);
     // FUNCTION: GRACHTEN 0x00483ab0
     // MEDirectionalLight::`scalar deleting destructor'
 
@@ -51,7 +51,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7b4
 class MEPointLight : public MELight {
 public:
-    MEPointLight(undefined4 p_a, undefined4 p_b, undefined4 p_c);
+    MEPointLight(undefined4 p_a, undefined4 p_b, MEControl* p_control);
 
     void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
 
@@ -61,7 +61,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7c4
 class MEAmbientLight : public MELight {
 public:
-    MEAmbientLight(undefined4 p_a, undefined4 p_b, undefined4 p_c);
+    MEAmbientLight(undefined4 p_a, undefined4 p_b, MEControl* p_control);
 
     void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
 };

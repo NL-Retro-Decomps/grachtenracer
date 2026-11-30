@@ -12,9 +12,9 @@ public:
     // CCanalBounds::`scalar deleting destructor'
     virtual ~CCanalBounds();
     CString GetName();                                        // vtable+0x24
-    bool VTable0x30(undefined4 p_a, undefined4 p_b, undefined4); // vtable+0x30
+    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
 
-    bool FUN_0043c970(undefined4 p_unk, undefined4 p_a, undefined4 p_b); // 0x0043c970, not decompiled yet
+    bool FUN_0043c970(undefined4 p_unk, MERay* p_ray, MEHit* p_hit); // 0x0043c970, not decompiled yet
 };
 
 #endif // CANALBOUNDS_H

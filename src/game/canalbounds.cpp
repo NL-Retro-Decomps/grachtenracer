@@ -13,7 +13,7 @@ CCanalBounds::~CCanalBounds()
 }
 
 // FUNCTION: GRACHTEN 0x0043c950
-bool CCanalBounds::VTable0x30(undefined4 p_a, undefined4 p_b, undefined4)
+bool CCanalBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*)
 {
-    return FUN_0043c970(0, p_a, p_b);
+    return FUN_0043c970(0, p_ray, p_hit);
 }

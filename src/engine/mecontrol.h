@@ -14,6 +14,19 @@
 
 class MELight;
 class MENavigator;
+class MEControl;
+
+// What a ray test found. Only the control is known. name guessed
+struct MEHit {
+    undefined m_unk0x00[0x1c]; // 0x00
+    MEControl* m_control;      // 0x1c
+};
+
+// name guessed: tests itself against the controls in slot 0x30
+class MERay {
+public:
+    bool FUN_0048eed0(const MEVector3* p_center, const METransform* p_matrix, MEHit* p_hit); // not decompiled yet
+};
 
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
@@ -34,7 +47,8 @@ public:
 };
 
 // The callback slot 0x34 passes on to the children. name guessed
-typedef void (*MEControlCallback)(undefined4 p_unk);
+struct MEModelPartUnk0x10;
+typedef void (*MEControlCallback)(MEModelPartUnk0x10* p_unk);
 
 // GLOBAL: GRACHTEN 0x0050a700
 // ??_R0?AVMEControl@@@8
@@ -45,6 +59,7 @@ class MEControl : public MEReferencable {
 public:
     // The slots declared pure are not decompiled yet; in the original they
     // have bodies. The empty inline ones are shared one-instruction functions.
+    MEControl();
     // FUNCTION: GRACHTEN 0x0047dd50
     // MEControl::`scalar deleting destructor'
     virtual ~MEControl();                                                  // vtable+0x00
@@ -58,8 +73,8 @@ public:
     virtual MEControl* FindByName(const CString& p_name);                  // vtable+0x20, name guessed
     virtual CString GetName();                                             // vtable+0x24, name guessed
     virtual bool VTable0x28(undefined4, undefined4, undefined4);           // vtable+0x28
-    virtual bool VTable0x2c(undefined4, undefined4, undefined4, undefined4) = 0; // vtable+0x2c, 0x47e410
-    virtual bool VTable0x30(undefined4, undefined4, undefined4) = 0;       // vtable+0x30, 0x47e3b0
+    virtual bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip); // vtable+0x2c
+    virtual bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, tests the ray against the bounding sphere
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
     virtual void VTable0x38(MENavigator* p_navigator);                     // vtable+0x38, replaces the navigator
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
@@ -72,10 +87,13 @@ public:
     void FUN_0047e000(MELight* p_light); // not decompiled yet
 
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
-    undefined m_unk0x20[0x20];   // 0x20
-    undefined m_unk0x40[0x0c];   // 0x40, slot 0x0c passes its address on
-    MEControl* m_unk0x4c;        // 0x4c
-    undefined m_unk0x50[0x10];   // 0x50
+    // The element types of the next three vectors are not known yet. The
+    // destructor deletes the elements of the first two.
+    std::vector<MEReferencable*> m_unk0x20; // 0x20
+    std::vector<MEReferencable*> m_unk0x30; // 0x30
+    MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
+    float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
+    std::vector<undefined4> m_unk0x50; // 0x50, its elements are 0x20 bytes with a destructor
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
@@ -85,6 +103,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee9b4
 class MECameraControl : public MEControl {
 public:
+    MECameraControl(MEControl* p_target);
     // FUNCTION: GRACHTEN 0x0048b140
     // MECameraControl::`scalar deleting destructor'
     virtual ~MECameraControl();
@@ -92,9 +111,11 @@ public:
     virtual void VTable0x44(MEControl* p_target); // vtable+0x44, holds a reference to it
     virtual float VTable0x48();           // vtable+0x48
 
+    void SetView(); // name guessed: hands the inverted matrix to the 3D API
+
     MEControl* m_unk0xa0;      // 0xa0, released by slot 0x08
-    undefined m_unk0xa4[0x04]; // 0xa4
-    float m_unk0xa8;           // 0xa8
+    bool m_unk0xa4;            // 0xa4
+    float m_unk0xa8;           // 0xa8, pi / 2 at first: the field of view?
 };
 
 // VTABLE: GRACHTEN 0x004ee708
@@ -148,6 +169,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee57c
 class MEContainerControl : public MEControl {
 public:
+    MEContainerControl();
     // FUNCTION: GRACHTEN 0x0047d2a0
     // MEContainerControl::`scalar deleting destructor'
     virtual ~MEContainerControl();
@@ -156,8 +178,8 @@ public:
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
     CString GetName();                         // vtable+0x24
-    bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d); // vtable+0x2c, asks the children in turn
-    bool VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x30, asks the children in turn
+    bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip); // vtable+0x2c, asks the children in turn
+    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, asks the children in turn
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
@@ -213,6 +235,7 @@ public:
     CString GetName(); // vtable+0x24
 
     void SetDirection(MEVector3 p_direction); // name guessed
+    MEVector3 GetDirection();                 // name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee824
@@ -275,9 +298,17 @@ public:
 };
 
 // One part of an MEModel. name guessed
+// What a model part points to at 0x10. Class name not known yet.
+struct MEModelPartUnk0x10 {
+    undefined m_unk0x00[0x1d]; // 0x00
+    bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
+};
+
 struct MEModelPart {
-    undefined m_unk0x00[0x10]; // 0x00
-    undefined4 m_unk0x10;      // 0x10, MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x00[0x10];      // 0x00
+    MEModelPartUnk0x10* m_unk0x10;  // 0x10, MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x14[0x88];      // 0x14
+    bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
@@ -287,7 +318,7 @@ public:
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, not decompiled yet
-    void FUN_00482680(undefined4 p_unk); // 0x00482680, not decompiled yet
+    void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed

@@ -62,3 +62,12 @@ int MEModel::FUN_00482630()
     // TODO
     return 0;
 }
+
+// FUNCTION: GRACHTEN 0x00482680
+void MEModel::FUN_00482680(undefined4 p_unk)
+{
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        (*it)->m_unk0x10->m_unk0x1d = true;
+        (*it)->m_unk0x9c = false;
+    }
+}

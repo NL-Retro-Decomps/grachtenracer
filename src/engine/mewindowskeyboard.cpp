@@ -1,5 +1,14 @@
 #include "engine/meinput.h"
 
+// FUNCTION: GRACHTEN 0x00486b90
+MEWindowsKeyboard::MEWindowsKeyboard()
+{
+    // Reading every key once clears the "pressed since the last call" bits.
+    for (int i = 0; i < 0x100; i++) {
+        GetAsyncKeyState(i);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00486bc0
 CString MEWindowsKeyboard::GetName()
 {

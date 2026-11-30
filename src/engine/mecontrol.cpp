@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/memath.h"
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
@@ -55,6 +56,13 @@ CString MEControl::GetName()
     return "MEControl";
 }
 
+// FUNCTION: GRACHTEN 0x0047dc80
+MEControl::MEControl()
+    : m_unk0x18(true), m_unk0x19(true), m_navigator(NULL), m_unk0x40(0.0f, 0.0f, 0.0f), m_unk0x4c(0.0f),
+      m_unk0x60(true), m_unk0x94(0.0f, 0.0f, 0.0f)
+{
+}
+
 // STUB: GRACHTEN 0x0047de20
 MEControl::~MEControl()
 {
@@ -91,7 +99,36 @@ void MEControl::VTable0x0c()
     if (g_unk0x522fa0) {
         g_unk0x522e6c->FUN_00479850();
         g_unk0x522e6c->VTable0x18(m_matrix);
-        FUN_0048e640(m_unk0x40, &g_unk0x523314, g_unk0x522fa1);
+        FUN_0048e640(&m_unk0x40, &g_unk0x523314, g_unk0x522fa1);
         g_unk0x522e6c->FUN_00479870();
     }
+}
+
+// FUNCTION: GRACHTEN 0x0047e3b0
+bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+{
+    if (p_skip != this) {
+        float radius = m_unk0x4c;
+        if (MEExponent(radius) > -15 && p_ray->FUN_0048eed0(&m_unk0x40, &m_matrix, p_hit)) {
+            if (p_hit) {
+                p_hit->m_control = this;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x0047e410
+bool MEControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip)
+{
+    // The base class has no shape to test against; the checks are left over.
+    if (p_skip == this) {
+        return false;
+    }
+    float radius = m_unk0x4c;
+    if (MEExponent(radius) <= -15) {
+        return false;
+    }
+    return false;
 }
