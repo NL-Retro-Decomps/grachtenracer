@@ -113,7 +113,7 @@ public:
     ~MEStereoAudioSource() {}
 
     void Update() {}                                   // vtable+0x30
-    virtual void VTable0x34(undefined4, undefined4) = 0; // vtable+0x34
+    virtual void SetPan(float p_left, float p_right) = 0; // vtable+0x34, name guessed: both 0 to 1
 };
 
 // SYNTHETIC: GRACHTEN 0x004a3760

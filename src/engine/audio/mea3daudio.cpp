@@ -66,8 +66,27 @@ float MEA3DAudioManager::GetVolume()
     return volume;
 }
 
+// FUNCTION: GRACHTEN 0x004a3b30
+ME3DAudioSource* MEA3DAudioManager::Create3DSource(const char* p_name, MEObject* p_object)
+{
+    return new MEA3D3DAudioSource(p_name, p_object);
+}
+
+// FUNCTION: GRACHTEN 0x004a3c60
+MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk)
+{
+    return new MEA3DStereoAudioSource(p_name, p_object, p_unk);
+}
+
 // STUB: GRACHTEN 0x004a3cd0
 MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object) : MEStereoAudioSource(p_name, p_object)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x004a3fa0
+MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, undefined4 p_unk)
+    : MEStereoAudioSource(p_name, p_object)
 {
     // TODO
 }
@@ -79,6 +98,27 @@ MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
         m_source->VTable0x38();
         m_source->Release();
     }
+}
+
+// FUNCTION: GRACHTEN 0x004a4270
+void MEA3DStereoAudioSource::SetPan(float p_left, float p_right)
+{
+    if (p_left < 0.0) {
+        p_left = 0.0f;
+    }
+    else if (p_left > 1.0) {
+        p_left = 1.0f;
+    }
+    if (p_right < 0.0) {
+        p_right = 0.0f;
+    }
+    else if (p_right > 1.0) {
+        p_right = 1.0f;
+    }
+    float values[2];
+    values[0] = p_left;
+    values[1] = p_right;
+    m_source->VTable0xe4(2, values);
 }
 
 // FUNCTION: GRACHTEN 0x004a4300
