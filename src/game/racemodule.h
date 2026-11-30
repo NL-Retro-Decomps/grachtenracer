@@ -2,6 +2,7 @@
 #define RACEMODULE_H
 
 #include "module.h"
+#include "game.h"
 
 // The game modules. The class chain comes from the RTTI; the methods and
 // members of CGameModule and CRaceModule are not known yet.
@@ -13,6 +14,15 @@ public:
     // CGameModule::`scalar deleting destructor'
     CGameModule(); // not decompiled yet
     virtual ~CGameModule();
+
+    // FUNCTION: GRACHTEN 0x0041f160
+    void VTable0x04(bool p_active) // vtable+0x04, pauses the game while the window is inactive
+    {
+        if (g_game) {
+            g_game->SetPaused(!p_active);
+        }
+    }
+
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20

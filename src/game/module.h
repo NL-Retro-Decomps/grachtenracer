@@ -12,7 +12,7 @@ class CModule {
 public:
     CModule();
     virtual ~CModule();                    // vtable+0x00
-    virtual undefined4 VTable0x04();       // vtable+0x04
+    virtual void VTable0x04(bool) {}       // vtable+0x04, the window became active or inactive
     virtual bool VTable0x08();             // vtable+0x08
     virtual void VTable0x0c() = 0;         // vtable+0x0c
     virtual void VTable0x10() = 0;         // vtable+0x10
@@ -37,6 +37,7 @@ public:
     MEReferencable* m_unk0x1c; // 0x1c
     MEReferencable* m_unk0x20; // 0x20, released by the destructor
     bool m_unk0x24;            // 0x24
+    void VTable0x10(); // vtable+0x10, releases the world
 };
 
 // VTABLE: GRACHTEN 0x004ed104
@@ -49,6 +50,7 @@ public:
 
     MEReferencable* m_unk0x18; // 0x18, released by the destructor
     bool m_unk0x1c;            // 0x1c
+    void VTable0x10(); // vtable+0x10, releases the world
 };
 
 // SYNTHETIC: GRACHTEN 0x0041a190

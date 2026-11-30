@@ -1,4 +1,5 @@
 #include "module.h"
+#include "engine/mecontrol.h"
 
 // FUNCTION: GRACHTEN 0x0042f900
 CStaticCreditsModule::CStaticCreditsModule()
@@ -11,4 +12,13 @@ CStaticCreditsModule::CStaticCreditsModule()
 CStaticCreditsModule::~CStaticCreditsModule()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0042fb00
+void CStaticCreditsModule::VTable0x10()
+{
+    if (g_world) {
+        g_world->Release();
+        g_world = NULL;
+    }
 }

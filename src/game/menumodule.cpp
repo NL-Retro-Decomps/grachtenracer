@@ -29,3 +29,15 @@ int CMenuModule::VTable0x28()
     // TODO
     return 0;
 }
+
+// STUB: GRACHTEN 0x0041b200
+void CMenuModule::VTable0x2c()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0041b4c0
+void CMenuModule::FUN_0041b4c0()
+{
+    // TODO
+}

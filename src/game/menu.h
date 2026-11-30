@@ -39,6 +39,7 @@ public:
     virtual void VTable0x2c();      // vtable+0x2c
 
     void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
+    void FUN_0041b4c0();           // not decompiled yet
 
     CMenuModuleUnk0x18* m_unk0x18; // 0x18
     undefined m_unk0x1c[0x14];     // 0x1c
@@ -56,6 +57,7 @@ public:
     // CSimpleMenu::`scalar deleting destructor'
     virtual ~CSimpleMenu();
     int VTable0x28();  // vtable+0x28
+    void VTable0x10(); // vtable+0x10
     void VTable0x2c(); // vtable+0x2c
 };
 
@@ -66,22 +68,27 @@ public:
     // CChampionshipMenu::`scalar deleting destructor'
     virtual ~CChampionshipMenu();
     CString VTable0x18();    // vtable+0x18
+    void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    void VTable0x2c();       // vtable+0x2c
 };
 
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
     CString VTable0x18();    // vtable+0x18
+    void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    void VTable0x2c();       // vtable+0x2c
 };
 
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
 public:
     CString VTable0x18();    // vtable+0x18
+    void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
 };

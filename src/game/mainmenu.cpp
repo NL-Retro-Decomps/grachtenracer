@@ -17,3 +17,10 @@ int CMainMenu::VTable0x24()
 {
     return 9;
 }
+
+// The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.
+void CMainMenu::VTable0x10()
+{
+    FUN_0041b4c0();
+    CMenuModule::VTable0x10();
+}

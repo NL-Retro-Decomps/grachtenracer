@@ -1,4 +1,5 @@
 #include "module.h"
+#include "engine/mecontrol.h"
 
 // FUNCTION: GRACHTEN 0x0041c550
 CNewProfileMenu::CNewProfileMenu()
@@ -13,4 +14,13 @@ CNewProfileMenu::CNewProfileMenu()
 CNewProfileMenu::~CNewProfileMenu()
 {
     // TODO
+}
+
+// The same code as CStaticCreditsModule::VTable0x10 (0x0042fb00); the linker kept that copy.
+void CNewProfileMenu::VTable0x10()
+{
+    if (g_world) {
+        g_world->Release();
+        g_world = NULL;
+    }
 }
