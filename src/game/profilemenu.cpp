@@ -11,3 +11,9 @@ undefined4 CProfileMenu::VTable0x1c()
 {
     return 0x273b;
 }
+
+// STUB: GRACHTEN 0x00406d90
+CProfileMenu::~CProfileMenu()
+{
+    // TODO
+}
