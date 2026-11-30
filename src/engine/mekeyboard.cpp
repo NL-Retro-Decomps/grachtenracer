@@ -1,5 +1,17 @@
 #include "engine/meinput.h"
 
+// STUB: GRACHTEN 0x004731d0
+MEKeyboard::MEKeyboard()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00473270
+MEKeyboard::~MEKeyboard()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00473290
 void MEKeyboard::VTable0x10()
 {

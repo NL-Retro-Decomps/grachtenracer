@@ -6,6 +6,9 @@
 // VTABLE: GRACHTEN 0x004ed394
 class CChaseCamera : public MECameraControl {
 public:
+    // FUNCTION: GRACHTEN 0x0043e580
+    // CChaseCamera::`scalar deleting destructor'
+    virtual ~CChaseCamera();
     CString GetName(); // vtable+0x24
 };
 

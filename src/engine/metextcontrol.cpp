@@ -5,3 +5,9 @@ CString METextControl::GetName()
 {
     return "TextControl";
 }
+
+// STUB: GRACHTEN 0x0048c440
+METextControl::~METextControl()
+{
+    // TODO
+}

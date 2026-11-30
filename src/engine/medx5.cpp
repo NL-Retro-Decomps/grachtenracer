@@ -26,6 +26,25 @@ void MEDX5::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
+// STUB: GRACHTEN 0x004a6bd0
+MEDX5::~MEDX5()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004a86b0
+METexture* MEDX5::CreateTexture()
+{
+    return new MEDX5Texture(this);
+}
+
+// FUNCTION: GRACHTEN 0x004a8710
+void MEDX5::VTable0x74(bool p_a, bool p_b)
+{
+    m_device->VTable0x5c(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->VTable0x5c(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+}
+
 // FUNCTION: GRACHTEN 0x004a87d0
 void MEDX5::SetTexture(METexture* p_texture)
 {

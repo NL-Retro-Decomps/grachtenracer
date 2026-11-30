@@ -5,3 +5,9 @@ CString CTextBoxControl::GetName()
 {
     return "TextBoxControl";
 }
+
+// STUB: GRACHTEN 0x0044fef0
+CTextBoxControl::~CTextBoxControl()
+{
+    // TODO
+}

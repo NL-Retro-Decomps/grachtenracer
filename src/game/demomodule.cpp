@@ -1,8 +1,20 @@
 #include "demomodule.h"
 #include "game.h"
 
+// STUB: GRACHTEN 0x0042cd10
+CDemoModule::~CDemoModule()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0042ce80
 void CDemoModule::VTable0x20()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0042cfa0
+CHighScoreModule::~CHighScoreModule()
 {
     // TODO
 }

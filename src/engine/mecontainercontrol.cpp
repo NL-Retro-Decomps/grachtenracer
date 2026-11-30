@@ -6,6 +6,18 @@ CString MEContainerControl::GetName()
     return "MEContainerControl";
 }
 
+// STUB: GRACHTEN 0x0047d300
+MEContainerControl::~MEContainerControl()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0047d3b0
+void MEContainerControl::VTable0x0c()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047d410
 int MEContainerControl::VTable0x18()
 {

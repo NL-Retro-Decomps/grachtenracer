@@ -5,6 +5,9 @@
 // VTABLE: GRACHTEN 0x004ed300
 class CCanalBounds : public MEControl {
 public:
+    // FUNCTION: GRACHTEN 0x0043b930
+    // CCanalBounds::`scalar deleting destructor'
+    virtual ~CCanalBounds();
     CString GetName();                                        // vtable+0x24
     void VTable0x30(undefined4 p_a, undefined4 p_b, undefined4); // vtable+0x30
 
@@ -15,6 +18,12 @@ public:
 CString CCanalBounds::GetName()
 {
     return "CCanalBounds";
+}
+
+// STUB: GRACHTEN 0x0043b950
+CCanalBounds::~CCanalBounds()
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0043c950

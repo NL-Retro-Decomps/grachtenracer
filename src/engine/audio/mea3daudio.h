@@ -108,6 +108,9 @@ struct IMEA3DListener : public IUnknown { // name guessed
 // SIZE 0x08
 class MEA3DListener : public MEListener {
 public:
+    // FUNCTION: GRACHTEN 0x004a47c0
+    // MEA3DListener::`scalar deleting destructor'
+    virtual ~MEA3DListener();
     MEA3DListener(IMEA3DListener* p_listener) { m_listener = p_listener; }
 
     void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x04
@@ -121,6 +124,9 @@ public:
 // SIZE 0x40
 class MEA3DAudioManager : public MEAudioManager {
 public:
+    // FUNCTION: GRACHTEN 0x004a39a0
+    // MEA3DAudioManager::`scalar deleting destructor'
+    virtual ~MEA3DAudioManager();
     CString GetName();                // vtable+0x04
     MEListener* GetListener();        // vtable+0x08
     float GetVolume();                // vtable+0x10
@@ -135,6 +141,10 @@ public:
 // VTABLE: GRACHTEN 0x004eee80
 class MEA3D3DAudioSource : public ME3DAudioSource {
 public:
+    MEA3D3DAudioSource(const char* p_name, MEObject* p_object); // not decompiled yet
+    // FUNCTION: GRACHTEN 0x004a4410
+    // MEA3D3DAudioSource::`scalar deleting destructor'
+    virtual ~MEA3D3DAudioSource();
     void SetPosition(float p_x, float p_y, float p_z);                                  // vtable+0x34
     void VTable0x3c(float p_a, float p_b, float p_c, float p_d, float p_e, float p_f); // vtable+0x3c
     void SetVelocity(float p_x, float p_y, float p_z);                                  // vtable+0x40

@@ -29,6 +29,9 @@ struct CSimpleMenuEntry {
 // VTABLE: GRACHTEN 0x004ecbd0
 class CMenuModule : public CModule {
 public:
+    // FUNCTION: GRACHTEN 0x0041a1b0
+    // CMenuModule::`scalar deleting destructor'
+    virtual ~CMenuModule();
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
     virtual void VTable0x20();      // vtable+0x20
     virtual int VTable0x24() = 0;   // vtable+0x24
@@ -49,6 +52,9 @@ public:
 // VTABLE: GRACHTEN 0x004ecca0
 class CSimpleMenu : public CMenuModule {
 public:
+    // FUNCTION: GRACHTEN 0x0041d730
+    // CSimpleMenu::`scalar deleting destructor'
+    virtual ~CSimpleMenu();
     int VTable0x28();  // vtable+0x28
     void VTable0x2c(); // vtable+0x2c
 };
@@ -56,6 +62,9 @@ public:
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
 public:
+    // FUNCTION: GRACHTEN 0x00415b40
+    // CChampionshipMenu::`scalar deleting destructor'
+    virtual ~CChampionshipMenu();
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
 };
@@ -78,6 +87,9 @@ public:
 // VTABLE: GRACHTEN 0x004eca98
 class CCharacterMenu : public CMenuModule {
 public:
+    // FUNCTION: GRACHTEN 0x00415fe0
+    // CCharacterMenu::`scalar deleting destructor'
+    virtual ~CCharacterMenu();
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24

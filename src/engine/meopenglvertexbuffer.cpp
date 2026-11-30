@@ -2,6 +2,20 @@
 
 DECOMP_SIZE_ASSERT(MEVertex, 0x24)
 
+// The original only jumps to ~MEDefVertexBuffer, without storing its own
+// vtable first; ours keeps the store.
+
+// FUNCTION: GRACHTEN 0x004b5b50
+MEOpenGLVertexBuffer::MEOpenGLVertexBuffer(int p_count) : MEDefVertexBuffer(p_count)
+{
+    VTable0x04(p_count);
+}
+
+// STUB: GRACHTEN 0x004b5bd0
+MEOpenGLVertexBuffer::~MEOpenGLVertexBuffer()
+{
+}
+
 // FUNCTION: GRACHTEN 0x004b5be0
 void MEOpenGLVertexBuffer::VTable0x0c(undefined4 p_flags)
 {

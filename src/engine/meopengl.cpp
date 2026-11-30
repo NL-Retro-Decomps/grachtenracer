@@ -14,6 +14,24 @@ HDC MEOpenGL::GetDC()
     return m_unk0x398 ? m_unk0x398 : m_hdc;
 }
 
+// STUB: GRACHTEN 0x004a5c70
+MEOpenGL::~MEOpenGL()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004a5df0
+METexture* MEOpenGL::CreateTexture()
+{
+    return new MEOpenGLTexture();
+}
+
+// FUNCTION: GRACHTEN 0x004a5e50
+MEVertexBuffer* MEOpenGL::CreateVertexBuffer(int p_count)
+{
+    return new MEOpenGLVertexBuffer(p_count);
+}
+
 // FUNCTION: GRACHTEN 0x004a5eb0
 void MEOpenGL::VTable0x08(undefined4 p_unk)
 {
@@ -53,6 +71,30 @@ void MEOpenGL::SetPixel(const MEVector2& p_pos, const MEColor& p_color)
     g_glColor3ub(p_color.m_red, p_color.m_green, p_color.m_blue);
     g_glVertex2f(p_pos.m_x, p_pos.m_y);
     g_glEnd();
+}
+
+// FUNCTION: GRACHTEN 0x004a6380
+void MEOpenGL::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4)
+{
+    g_glEnable(GL_SCISSOR_TEST);
+    g_glScissor(
+        (int) p_min.m_x,
+        (int) (m_height - p_max.m_y),
+        (int) (p_max.m_x - p_min.m_x),
+        (int) (p_max.m_y - p_min.m_y)
+    );
+    g_glClearColor(0, 0, 0, 0);
+    g_glClear(GL_COLOR_BUFFER_BIT);
+    g_glDisable(GL_SCISSOR_TEST);
+}
+
+// FUNCTION: GRACHTEN 0x004a6400
+void MEOpenGL::VTable0x20(const MEColor& p_color)
+{
+    g_glDepthMask(GL_TRUE);
+    g_glClearColor(p_color.m_red * (1.0 / 255.0), p_color.m_green * (1.0 / 255.0), p_color.m_blue * (1.0 / 255.0), 0);
+    g_glClearDepth(1.0);
+    g_glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 // FUNCTION: GRACHTEN 0x004a6480

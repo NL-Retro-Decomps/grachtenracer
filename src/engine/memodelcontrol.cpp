@@ -6,6 +6,12 @@ int MEModelControl::VTable0x18()
     return m_model->FUN_00482630();
 }
 
+// STUB: GRACHTEN 0x00410740
+MEModelControl::~MEModelControl()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0047f530
 void MEModelControl::FUN_0047f530()
 {
@@ -36,6 +42,12 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
             p_callback(m_model->GetPart(i)->m_unk0x10);
         }
     }
+}
+
+// STUB: GRACHTEN 0x00481ef0
+MEModel::~MEModel()
+{
+    // TODO
 }
 
 // STUB: GRACHTEN 0x00482630

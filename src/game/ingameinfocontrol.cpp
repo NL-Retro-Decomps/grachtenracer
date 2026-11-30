@@ -5,3 +5,9 @@ CString CInGameInfoControl::GetName()
 {
     return "InGameInfoControl";
 }
+
+// STUB: GRACHTEN 0x00443f60
+CInGameInfoControl::~CInGameInfoControl()
+{
+    // TODO
+}

@@ -1,8 +1,9 @@
 #include "engine/me3dapi.h"
+#include "engine/meutil.h"
 
-// Passed to slot 0x20 by slot 0x1c. Type not known yet. name guessed
+// The colour slot 0x1c clears the screen to. name guessed
 // GLOBAL: GRACHTEN 0x00523318
-undefined4 g_unk0x523318;
+MEColor g_unk0x523318;
 
 // FUNCTION: GRACHTEN 0x00478910
 void ME3DAPI::VTable0x18(const METransform& p_transform)
@@ -16,6 +17,12 @@ void ME3DAPI::VTable0x18(const METransform& p_transform)
 void ME3DAPI::VTable0x2c(HDC p_dc)
 {
     m_unk0x398 = p_dc;
+}
+
+// STUB: GRACHTEN 0x00478980
+ME3DAPI::~ME3DAPI()
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x00478b30
@@ -34,10 +41,20 @@ void ME3DAPI::VTable0x1c()
 {
     for (int i = 0; i < 2; i++) {
         VTable0x38();
-        VTable0x20(&g_unk0x523318);
+        VTable0x20(g_unk0x523318);
         VTable0x3c();
         VTable0x40();
     }
+}
+
+// FUNCTION: GRACHTEN 0x00478f30
+void ME3DAPI::FUN_00478f30()
+{
+    VTable0x08(0);
+    VTable0x5c();
+    VTable0x1c();
+    FUN_00477510();
+    FUN_004968b0();
 }
 
 // STUB: GRACHTEN 0x00479240
@@ -90,4 +107,14 @@ MEColor ME3DAPI::GetPixel(int p_x, int p_y)
 {
     COLORREF color = ::GetPixel(m_hdc, p_x, p_y);
     return MEColor(GetRValue(color), GetGValue(color), GetBValue(color));
+}
+
+// FUNCTION: GRACHTEN 0x0047a100
+void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color)
+{
+    HDC dc = GetDC();
+    SetTextColor(dc, RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
+    SetBkMode(dc, TRANSPARENT);
+    TextOut(dc, (int) p_pos.m_x, (int) p_pos.m_y, p_text, strlen(p_text));
+    ReleaseDC(dc);
 }

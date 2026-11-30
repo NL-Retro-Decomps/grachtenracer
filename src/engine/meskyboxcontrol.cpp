@@ -11,3 +11,9 @@ CString MESkyBoxControl::GetName()
 {
     return "SkyBox";
 }
+
+// STUB: GRACHTEN 0x00486a60
+MESkyBoxControl::~MESkyBoxControl()
+{
+    // TODO
+}

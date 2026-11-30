@@ -52,6 +52,12 @@ CString MEControl::GetName()
     return "MEControl";
 }
 
+// STUB: GRACHTEN 0x0047de20
+MEControl::~MEControl()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047dfc0
 void MEControl::VTable0x38(MEControl* p_unk)
 {

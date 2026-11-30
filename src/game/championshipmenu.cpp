@@ -14,3 +14,9 @@ int CChampionshipMenu::VTable0x24()
 {
     return 11;
 }
+
+// STUB: GRACHTEN 0x00415b60
+CChampionshipMenu::~CChampionshipMenu()
+{
+    // TODO
+}

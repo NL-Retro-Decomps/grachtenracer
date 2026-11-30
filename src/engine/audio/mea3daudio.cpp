@@ -8,6 +8,12 @@ CString MEA3DAudioManager::GetName()
     return "Aureal A3D Audiomanager";
 }
 
+// STUB: GRACHTEN 0x004a39c0
+MEA3DAudioManager::~MEA3DAudioManager()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x004a3a40
 void MEA3DAudioManager::VTable0x1c()
 {
@@ -45,6 +51,18 @@ float MEA3DAudioManager::GetVolume()
     float volume;
     m_device->VTable0x68(&volume);
     return volume;
+}
+
+// STUB: GRACHTEN 0x004a4360
+MEA3D3DAudioSource::MEA3D3DAudioSource(const char* p_name, MEObject* p_object) : ME3DAudioSource(p_name, p_object)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x004a4430
+MEA3D3DAudioSource::~MEA3D3DAudioSource()
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x004a4670
@@ -93,6 +111,12 @@ void MEA3D3DAudioSource::VTable0x4c(float p_value)
     if (m_source) {
         m_source->VTable0xb8(p_value);
     }
+}
+
+// STUB: GRACHTEN 0x004a47e0
+MEA3DListener::~MEA3DListener()
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x004a4840

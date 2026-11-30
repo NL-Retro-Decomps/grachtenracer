@@ -6,6 +6,12 @@ CString CLevel::GetName()
     return "CLevel";
 }
 
+// STUB: GRACHTEN 0x00449ad0
+CLevel::~CLevel()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0044a710
 void CLevel::VTable0x34(MEControlCallback p_callback)
 {

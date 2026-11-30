@@ -8,12 +8,18 @@
 // VTABLE: GRACHTEN 0x004ed014
 class CDemoModule : public CGameModule {
 public:
+    // FUNCTION: GRACHTEN 0x0042ccf0
+    // CDemoModule::`scalar deleting destructor'
+    virtual ~CDemoModule();
     void VTable0x20(); // vtable+0x20, 0x0042ce80
 };
 
 // VTABLE: GRACHTEN 0x004ed040
 class CHighScoreModule : public CDemoModule {
 public:
+    // FUNCTION: GRACHTEN 0x0042cf80
+    // CHighScoreModule::`scalar deleting destructor'
+    virtual ~CHighScoreModule();
     void VTable0x20(); // vtable+0x20
 
     void FUN_0042cff0(); // 0x0042cff0, not decompiled yet

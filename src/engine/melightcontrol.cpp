@@ -5,3 +5,9 @@ MEVector3 MELightControl::VTable0x44()
 {
     return MEVector3(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]);
 }
+
+// STUB: GRACHTEN 0x004832f0
+MELightControl::~MELightControl()
+{
+    // TODO
+}

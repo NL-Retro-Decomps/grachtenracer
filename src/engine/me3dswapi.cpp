@@ -14,6 +14,14 @@ void ME3DSWAPI::VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c)
     FUN_004b1bc0();
 }
 
+// The original has no exception frame here; ours protects the base class
+// while operator delete runs.
+// STUB: GRACHTEN 0x004b1b90
+ME3DSWAPI::~ME3DSWAPI()
+{
+    delete m_unk0x478;
+}
+
 // STUB: GRACHTEN 0x004b1bc0
 void ME3DSWAPI::FUN_004b1bc0()
 {

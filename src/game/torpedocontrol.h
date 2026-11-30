@@ -10,6 +10,9 @@ class CFakeFloatingControl : public MEModelControl {
 // VTABLE: GRACHTEN 0x004ee324
 class CTorpedoControl : public CFakeFloatingControl {
 public:
+    // FUNCTION: GRACHTEN 0x00464560
+    // CTorpedoControl::`scalar deleting destructor'
+    virtual ~CTorpedoControl();
     void VTable0x04(); // vtable+0x04
 
     undefined m_unk0xa4[0x30];  // 0xa4

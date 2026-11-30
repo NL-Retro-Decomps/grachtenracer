@@ -5,3 +5,9 @@ CString MEParticleSystem::GetName()
 {
     return "Particle system";
 }
+
+// STUB: GRACHTEN 0x004891b0
+MEParticleSystem::~MEParticleSystem()
+{
+    // TODO
+}

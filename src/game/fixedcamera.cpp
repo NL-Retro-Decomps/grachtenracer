@@ -5,3 +5,9 @@ CString CFixedCamera::GetName()
 {
     return "CFixedCamera";
 }
+
+// STUB: GRACHTEN 0x00440b80
+CFixedCamera::~CFixedCamera()
+{
+    // TODO
+}

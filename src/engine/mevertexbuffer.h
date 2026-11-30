@@ -6,10 +6,7 @@
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
-class MEVertexBuffer : public MEReferencable {
-};
-
-// One vertex of MEDefVertexBuffer. name guessed
+// One vertex of the buffers. name guessed
 struct MEVertex { // SIZE 0x24
     float m_position[3];       // 0x00, name guessed
     undefined m_unk0x0c[0x0c]; // 0x0c
@@ -17,20 +14,40 @@ struct MEVertex { // SIZE 0x24
     float m_texCoord[2];       // 0x1c, name guessed
 };
 
+class MEVertexBuffer : public MEReferencable {
+public:
+    MEVertexBuffer(int p_count) : m_count(p_count), m_vertices(NULL), m_unk0x10(0) {}
+
+    virtual void VTable0x04(int p_count) = 0;       // vtable+0x04, makes room for the vertices
+    virtual void VTable0x08() = 0;                  // vtable+0x08
+    virtual void VTable0x0c(undefined4 p_flags) = 0; // vtable+0x0c, Direct3D locks the buffer here
+    virtual void VTable0x10() = 0;                  // vtable+0x10, and unlocks it here
+
+    int m_count;          // 0x08, name guessed
+    MEVertex* m_vertices; // 0x0c, name guessed
+    undefined4 m_unk0x10; // 0x10, flags: OpenGL swaps red and blue unless bit 4 is set
+};
+
 // VTABLE: GRACHTEN 0x004eeb14
 class MEDefVertexBuffer : public MEVertexBuffer {
 public:
-    virtual void VTable0x0c(undefined4 p_unk); // vtable+0x0c
-    virtual void VTable0x10();                 // vtable+0x10
-
-    int m_count;           // 0x08, name guessed
-    MEVertex* m_vertices;  // 0x0c, name guessed
-    undefined4 m_unk0x10;  // 0x10, flags: OpenGL swaps red and blue unless bit 4 is set
+    MEDefVertexBuffer(int p_count);
+    // FUNCTION: GRACHTEN 0x00497920
+    // MEDefVertexBuffer::`scalar deleting destructor'
+    virtual ~MEDefVertexBuffer();
+    void VTable0x04(int p_count);   // vtable+0x04
+    void VTable0x08() {}            // vtable+0x08
+    void VTable0x0c(undefined4 p_unk); // vtable+0x0c
+    void VTable0x10();              // vtable+0x10
 };
 
 // VTABLE: GRACHTEN 0x004ef8b4
 class MEOpenGLVertexBuffer : public MEDefVertexBuffer {
 public:
+    MEOpenGLVertexBuffer(int p_count);
+    // FUNCTION: GRACHTEN 0x004b5bb0
+    // MEOpenGLVertexBuffer::`scalar deleting destructor'
+    virtual ~MEOpenGLVertexBuffer();
     void VTable0x0c(undefined4 p_flags); // vtable+0x0c
     void VTable0x10();                   // vtable+0x10
 };
@@ -38,7 +55,7 @@ public:
 // The Direct3D vertex buffer object behind MED3DVertexBuffer. Only the called
 // slots have their arguments filled in.
 struct IMED3DVertexBuffer : public IUnknown { // name guessed
-    virtual HRESULT __stdcall VTable0x0c() = 0;                                      // vtable+0x0c
+    virtual HRESULT __stdcall Lock(DWORD p_flags, LPVOID* p_data, LPDWORD p_size) = 0; // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0;                                      // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0;                                      // vtable+0x14
     virtual HRESULT __stdcall VTable0x18() = 0;                                      // vtable+0x18
@@ -48,11 +65,15 @@ struct IMED3DVertexBuffer : public IUnknown { // name guessed
 // VTABLE: GRACHTEN 0x004ef7c4
 class MED3DVertexBuffer : public MEVertexBuffer {
 public:
-    virtual void VTable0x08(); // vtable+0x08
-    virtual void VTable0x10(); // vtable+0x10
+    MED3DVertexBuffer(MED3D* p_api, int p_count);
+    // FUNCTION: GRACHTEN 0x004b00d0
+    // MED3DVertexBuffer::`scalar deleting destructor'
+    virtual ~MED3DVertexBuffer();
+    void VTable0x04(int p_count);      // vtable+0x04
+    void VTable0x08();                 // vtable+0x08
+    void VTable0x0c(undefined4 p_flags); // vtable+0x0c
+    void VTable0x10();                 // vtable+0x10
 
-    undefined m_unk0x08[0x08];       // 0x08
-    undefined4 m_unk0x10;            // 0x10
     MED3D* m_api;                    // 0x14, name guessed
     IMED3DVertexBuffer* m_buffer;    // 0x18, name guessed
 };

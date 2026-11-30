@@ -1,5 +1,11 @@
 #include "torpedocontrol.h"
 
+// STUB: GRACHTEN 0x00464580
+CTorpedoControl::~CTorpedoControl()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x004646a0
 void CTorpedoControl::VTable0x04()
 {

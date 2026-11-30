@@ -27,6 +27,24 @@ void MED3D::ReleaseDC(HDC p_dc)
     m_surface->ReleaseDC(p_dc);
 }
 
+// STUB: GRACHTEN 0x0048ff30
+MED3D::~MED3D()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00492070
+METexture* MED3D::CreateTexture()
+{
+    return new MED3DTexture(this);
+}
+
+// FUNCTION: GRACHTEN 0x004920d0
+MEVertexBuffer* MED3D::CreateVertexBuffer(int p_count)
+{
+    return new MED3DVertexBuffer(this, p_count);
+}
+
 // FUNCTION: GRACHTEN 0x00492140
 void MED3D::VTable0x68()
 {

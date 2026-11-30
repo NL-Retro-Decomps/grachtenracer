@@ -1,10 +1,22 @@
 #include "aicontroller.h"
 #include "boatcontrol.h"
 
+// STUB: GRACHTEN 0x0045f8f0
+CRacerAIController::CRacerAIController()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0045fe50
 void CRacerAIController::VTable0x0c(undefined4 p_unk)
 {
     m_unk0x0c = p_unk;
+}
+
+// STUB: GRACHTEN 0x0045ff60
+CRacerAIController::~CRacerAIController()
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x00460180

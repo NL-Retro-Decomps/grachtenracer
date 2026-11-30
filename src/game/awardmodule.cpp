@@ -5,6 +5,9 @@
 // VTABLE: GRACHTEN 0x004ed0e0
 class CAwardModule : public CModule {
 public:
+    // FUNCTION: GRACHTEN 0x0042dcb0
+    // CAwardModule::`scalar deleting destructor'
+    virtual ~CAwardModule();
     CString VTable0x18(); // vtable+0x18
 };
 
@@ -12,4 +15,10 @@ public:
 CString CAwardModule::VTable0x18()
 {
     return "Award";
+}
+
+// STUB: GRACHTEN 0x0042dcd0
+CAwardModule::~CAwardModule()
+{
+    // TODO
 }

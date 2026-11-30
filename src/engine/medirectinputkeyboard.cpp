@@ -5,3 +5,9 @@ CString MEDirectInputKeyboard::GetName()
 {
     return "DirectInput Keyboard";
 }
+
+// STUB: GRACHTEN 0x00487490
+MEDirectInputKeyboard::~MEDirectInputKeyboard()
+{
+    // TODO
+}
