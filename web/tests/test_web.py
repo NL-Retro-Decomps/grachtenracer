@@ -199,6 +199,10 @@ def test_favicon_is_linked_and_served(client):
     assert r.content[:4] == b'\x00\x00\x01\x00'
 
 
+def test_site_status_tab(client):
+    assert 'href="https://status.retrodecomps.nl/" data-key="6"' in client.get('/').text
+
+
 def test_good_first_functions(client):
     starter = fn(0x401500, 30)
     starter['hint'] = 'CPickUp::vtable+0x08'
