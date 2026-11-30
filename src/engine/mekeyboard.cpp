@@ -6,6 +6,9 @@ MEKeyboard* g_keyboard;
 // GLOBAL: GRACHTEN 0x005229cc
 MEJoystick* g_joystick;
 
+// GLOBAL: GRACHTEN 0x0050f1cc
+float g_keyStep = 0.1f; // name guessed: how far an arrow key moves the axis
+
 // FUNCTION: GRACHTEN 0x004731d0
 MEKeyboard::MEKeyboard()
 {
@@ -32,6 +35,28 @@ void MEKeyboard::VTable0x10()
         m_unk0x30[i] = 0;
         m_unk0x130[i] = 0;
     }
+}
+
+// FUNCTION: GRACHTEN 0x004732c0
+bool MEKeyboard::VTable0x08()
+{
+    m_x = 0;
+    if (IsKeyDown(VK_LEFT)) {
+        m_x = -g_keyStep;
+    }
+    if (IsKeyDown(VK_RIGHT)) {
+        m_x = g_keyStep;
+    }
+    m_y = 0;
+    if (IsKeyDown(VK_UP)) {
+        m_y = -g_keyStep;
+    }
+    if (IsKeyDown(VK_DOWN)) {
+        m_y = g_keyStep;
+    }
+    m_buttons[0] = IsKeyDown(VK_CONTROL);
+    m_buttons[1] = IsKeyDown(VK_SHIFT);
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00473350

@@ -37,14 +37,14 @@ public:
     // MEInputDevice::`scalar deleting destructor'
     virtual ~MEInputDevice();                  // vtable+0x00
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
-    virtual void VTable0x08() = 0;             // vtable+0x08, arguments not known yet
+    virtual bool VTable0x08() = 0;             // vtable+0x08, reads the device
     virtual bool VTable0x0c(bool p_on) = 0;    // vtable+0x0c
     virtual void VTable0x10() = 0;             // vtable+0x10
 
     bool m_unk0x04;            // 0x04
-    undefined4 m_unk0x08;      // 0x08
-    undefined4 m_unk0x0c;      // 0x0c
-    undefined4 m_unk0x10[8];   // 0x10
+    float m_x;                 // 0x08, name guessed: -0.1 to 0.1 on the keyboard
+    float m_y;                 // 0x0c, name guessed
+    unsigned char m_buttons[32]; // 0x10, name guessed
 };
 
 // The device that has the input; its destructor clears it. name guessed
@@ -57,7 +57,9 @@ public:
     // FUNCTION: GRACHTEN 0x00473250
     // MEKeyboard::`scalar deleting destructor'
     virtual ~MEKeyboard();
-    void VTable0x08(); // vtable+0x08, 0x004732c0
+    bool VTable0x08(); // vtable+0x08, turns the arrow keys into m_x and m_y
+
+    unsigned char IsKeyDown(int p_key) { return m_unk0x130[p_key]; } // name guessed
     void VTable0x10(); // vtable+0x10, clears both key tables
 
     unsigned char m_unk0x30[0x100];  // 0x30
@@ -99,7 +101,7 @@ public:
     // MEWindowsKeyboard::`scalar deleting destructor'
     virtual ~MEWindowsKeyboard();
     CString GetName();             // vtable+0x04
-    void VTable0x08();             // vtable+0x08, reads all keys
+    bool VTable0x08();             // vtable+0x08, reads all keys
     bool VTable0x0c(bool p_on);    // vtable+0x0c
     void VTable0x10();             // vtable+0x10, reads all keys once and drops the result
 };

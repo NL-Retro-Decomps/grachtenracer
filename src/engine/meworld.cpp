@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/audio/meaudio.h"
 
 // FUNCTION: GRACHTEN 0x0047e5e0
 CString MEWorld::GetName()
@@ -16,6 +17,25 @@ void MEWorld::VTable0x48(MEWorldUnk0xb0 p_value)
 MEWorld::~MEWorld()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047e730
+void MEWorld::VTable0x08()
+{
+    std::vector<MENavigator*>::iterator it;
+    for (it = m_navigators.begin(); it != m_navigators.end(); it++) {
+        (*it)->VTable0x04();
+    }
+    MEContainerControl::VTable0x08();
+    std::vector<MELight*>::iterator light;
+    for (light = m_lights.begin(); light != m_lights.end(); light++) {
+        if (*light) {
+            (*light)->VTable0x04();
+        }
+    }
+    if (g_audioManager) {
+        g_audioManager->Update();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0047e7a0

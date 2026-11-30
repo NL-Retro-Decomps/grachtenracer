@@ -149,6 +149,7 @@ public:
     // FUNCTION: GRACHTEN 0x0047d2a0
     // MEContainerControl::`scalar deleting destructor'
     virtual ~MEContainerControl();
+    void VTable0x08();                         // vtable+0x08, updates the children and drops the dead ones
     void VTable0x0c();                         // vtable+0x0c
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
@@ -167,6 +168,7 @@ public:
     // FUNCTION: GRACHTEN 0x0047e630
     // MEWorld::`scalar deleting destructor'
     virtual ~MEWorld();
+    void VTable0x08();                       // vtable+0x08, updates the navigators, the children and the lights
     void VTable0x0c();                       // vtable+0x0c
     CString GetName();                      // vtable+0x24
     void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48
@@ -179,6 +181,8 @@ public:
     void RemoveNavigator(MENavigator* p_navigator); // name guessed
 
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
+    std::vector<MELight*> m_lights;          // 0xc4, name guessed
+    std::vector<MENavigator*> m_navigators;  // 0xd4, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee6a8
@@ -234,8 +238,12 @@ public:
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'
     virtual ~MEBackground();
+    void VTable0x0c();   // vtable+0x0c, draws the background over the whole screen
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    undefined4 m_unk0xa0; // 0xa0
+    undefined4 m_unk0xa4; // 0xa4, its address goes to 0x00498250
 };
 
 // VTABLE: GRACHTEN 0x004eea10
