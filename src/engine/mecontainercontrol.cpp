@@ -1,5 +1,10 @@
 #include "engine/mecontrol.h"
 
+// FUNCTION: GRACHTEN 0x0047d230
+MEContainerControl::MEContainerControl()
+{
+}
+
 // FUNCTION: GRACHTEN 0x0047d270
 CString MEContainerControl::GetName()
 {
@@ -37,10 +42,10 @@ void MEContainerControl::VTable0x08()
 }
 
 // FUNCTION: GRACHTEN 0x0047d540
-bool MEContainerControl::VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+bool MEContainerControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x30(p_a, p_b, p_c)) {
+        if (m_children[i]->VTable0x30(p_ray, p_hit, p_skip)) {
             return true;
         }
     }
@@ -48,10 +53,10 @@ bool MEContainerControl::VTable0x30(undefined4 p_a, undefined4 p_b, undefined4 p
 }
 
 // FUNCTION: GRACHTEN 0x0047d5a0
-bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d)
+bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x2c(p_a, p_b, p_c, p_d)) {
+        if (m_children[i]->VTable0x2c(p_a, p_b, p_c, p_skip)) {
             return true;
         }
     }

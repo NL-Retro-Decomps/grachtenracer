@@ -9,4 +9,10 @@ int MECountBits(unsigned int p_value);
 int MELowestBit(unsigned int p_value);  // 32 when no bit is set
 int MEHighestBit(unsigned int p_value); // -1 when no bit is set
 
+// name guessed: the exponent of a float, read from its bits
+inline int MEExponent(const float& p_value)
+{
+    return ((*(const unsigned int*) &p_value >> 23) & 0xff) - 0x7f;
+}
+
 #endif // MEMATH_H
