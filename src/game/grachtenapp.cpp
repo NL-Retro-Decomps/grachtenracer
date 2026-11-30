@@ -6,16 +6,8 @@ CGrachtenApp::CGrachtenApp()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00404df0
-CGrachtenApp::~CGrachtenApp()
-{
-    // TODO
-}
-
-// The single instance of the application object; its constructor and
-// destructor run through the CRT start-up table. name guessed
-// GLOBAL: GRACHTEN 0x0051feb0
-CGrachtenApp theApp;
+DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
+DECOMP_SIZE_ASSERT(CRefPtr, 0x04)
 
 // The original owner of this one-line function is unknown. It frees its
 // argument through operator delete. The `ret 4` (the callee pops the
@@ -26,4 +18,15 @@ CGrachtenApp theApp;
 void __stdcall DeleteUnknownPtr(void* p_ptr) // name guessed
 {
     delete p_ptr;
+}
+
+// The single instance of the application object; its constructor and
+// destructor run through the CRT start-up table. name guessed
+// GLOBAL: GRACHTEN 0x0051feb0
+CGrachtenApp theApp;
+
+// STUB: GRACHTEN 0x0040b980
+CAppRecord::~CAppRecord()
+{
+    // TODO
 }

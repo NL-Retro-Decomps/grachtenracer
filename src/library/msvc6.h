@@ -30,6 +30,11 @@
 // LIBRARY: GRACHTEN 0x004d70af
 // ??1CString@@QAE@XZ
 
+// CWinApp::~CWinApp; the MFC build inlines the CObject part, so the
+// original copy at 0x004e052f does not match our nafxcw.lib one.
+// LIBRARY: GRACHTEN 0x004e052f
+// ??1CWinApp@@UAE@XZ
+
 // LIBRARY: GRACHTEN 0x004d719c
 // ??4CString@@QAEABV0@ABV0@@Z
 
