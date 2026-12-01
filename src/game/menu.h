@@ -5,6 +5,7 @@
 
 #include "module.h"
 #include "engine/mecontrol.h"
+#include "shuttercontrol.h"
 
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
@@ -76,7 +77,7 @@ public:
     undefined4 m_unk0x20;               // 0x20
     MERefPtr<MEReferencable> m_unk0x24; // 0x24
     MERefPtr<MEReferencable> m_unk0x28; // 0x28
-    MERefPtr<MEReferencable> m_unk0x2c; // 0x2c
+    MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
     CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
     MERefPtr<MEReferencable> m_unk0x34; // 0x34
     MERefPtr<MEReferencable> m_unk0x38; // 0x38
@@ -164,6 +165,10 @@ public:
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    int VTable0x28();        // vtable+0x28
+    void VTable0x2c();       // vtable+0x2c, bobs the camera up and down
+
+    void FUN_00416c00(); // 0x00416c00
 
     MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
     undefined4 m_unk0x90;               // 0x90

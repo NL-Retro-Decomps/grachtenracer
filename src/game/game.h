@@ -11,6 +11,7 @@ public:
     CGame();
     ~CGame();
     void SetPaused(bool p_paused); // name guessed
+    void FUN_00481610();           // 0x00481610, not decompiled yet; once a frame
 
     undefined4 m_unk0x00;      // 0x00
     DWORD m_lastTick;          // 0x04, name guessed: GetTickCount when it was made

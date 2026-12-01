@@ -5,7 +5,9 @@
 
 #include "decomp.h"
 #include "engine/mereferencable.h"
+#include "editcontrol.h"
 #include "music.h"
+#include "shuttercontrol.h"
 
 // VTABLE: GRACHTEN 0x004ecc04
 class CModule {
@@ -41,10 +43,11 @@ public:
     // CNewProfileMenu::~CNewProfileMenu
 
     MERefPtr<MEReferencable> m_unk0x18; // 0x18
-    MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
-    MERefPtr<MEReferencable> m_unk0x20; // 0x20
+    MERefPtr<CEditControl> m_unk0x1c;   // 0x1c, name guessed: where the name is typed
+    MERefPtr<CShutterControl> m_unk0x20; // 0x20
     bool m_unk0x24;            // 0x24
     void VTable0x10(); // vtable+0x10, releases the world
+    int UpdateMusic(); // vtable+0x14, also runs and draws the world
 };
 
 // VTABLE: GRACHTEN 0x004ed104
