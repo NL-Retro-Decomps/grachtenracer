@@ -2,15 +2,21 @@
 #define MOVIEMODULE_H
 
 #include "module.h"
+#include "engine/memovie.h"
 
-// The class chain comes from the RTTI. Only the destructors are declared so
-// far.
+// The class chain comes from the RTTI. Its own slots are not declared yet.
+// VTABLE: GRACHTEN 0x004ed06c
+// SIZE 0x54
 class CMovieModule : public CModule {
 public:
-    CMovieModule(undefined4 p_unk); // not decompiled yet
+    CMovieModule(CString p_file); // p_file name guessed
     // FUNCTION: GRACHTEN 0x0042d880
     // CMovieModule::`scalar deleting destructor'
     virtual ~CMovieModule();
+
+    CString m_file;  // 0x18, name guessed
+    MEMovie m_movie; // 0x1c, name guessed
+    bool m_unk0x50;  // 0x50
 };
 
 #endif // MOVIEMODULE_H
