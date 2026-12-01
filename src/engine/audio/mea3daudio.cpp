@@ -72,6 +72,16 @@ ME3DAudioSource* MEA3DAudioManager::Create3DSource(const char* p_name, MEObject*
     return new MEA3D3DAudioSource(p_name, p_object);
 }
 
+// FUNCTION: GRACHTEN 0x004a3ba0
+ME3DAudioSource* MEA3DAudioManager::Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object)
+{
+    MEA3D3DAudioSource* source = dynamic_cast<MEA3D3DAudioSource*>(p_source);
+    if (source) {
+        return new MEA3D3DAudioSource(source, p_object);
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x004a3c60
 MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk)
 {

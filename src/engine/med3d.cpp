@@ -85,6 +85,31 @@ void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x00492360
+void MED3D::VTable0x10(float p_near, float p_far, undefined4 p_c)
+{
+    ME3DAPI::VTable0x10(p_near, p_far, p_c);
+    float matrix[4][4];
+    matrix[0][0] = 1.0f / m_unk0x40;
+    matrix[0][1] = 0.0f;
+    matrix[0][2] = 0.0f;
+    matrix[0][3] = 0.0f;
+    matrix[1][0] = 0.0f;
+    matrix[1][1] = 1.0f / m_unk0x44;
+    matrix[1][2] = 0.0f;
+    matrix[1][3] = 0.0f;
+    matrix[2][0] = 0.0f;
+    matrix[2][1] = 0.0f;
+    float depth = p_far - p_near;
+    matrix[2][2] = 1.0f / depth;
+    matrix[2][3] = 0.0f;
+    matrix[3][0] = 0.0f;
+    matrix[3][1] = 0.0f;
+    matrix[3][2] = -(p_near / depth);
+    matrix[3][3] = 1.0f;
+    m_device->VTable0x2c(3, &matrix[0][0]);
+}
+
 // FUNCTION: GRACHTEN 0x00492440
 void MED3D::VTable0x14(const METransform& p_view)
 {

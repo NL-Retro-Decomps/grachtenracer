@@ -4,6 +4,12 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
+// STUB: GRACHTEN 0x004784a0
+ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00478950
 void ME3DAPI::VTable0x2c(HDC p_dc)
 {
@@ -67,7 +73,7 @@ void ME3DAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 }
 
 // STUB: GRACHTEN 0x004793f0
-void ME3DAPI::VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+void ME3DAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
 {
     // TODO
 }
@@ -170,6 +176,12 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
     ReleaseDC(dc);
 }
 
+// STUB: GRACHTEN 0x0047a170
+void ME3DAPI::DrawFace(MEFace* p_face)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0047a410
 void ME3DAPI::FUN_0047a410(void* p_unk)
 {
@@ -180,4 +192,18 @@ void ME3DAPI::FUN_0047a410(void* p_unk)
 void ME3DAPI::FUN_0047a7d0()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047c480
+MEPlane::MEPlane() : m_normal(0.0f, 0.0f, 0.0f)
+{
+    m_normal = MEVector3(0.0f, 1.0f, 0.0f);
+    m_distance = 0.0f;
+}
+
+// FUNCTION: GRACHTEN 0x0047c4c0
+MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal(0.0f, 0.0f, 0.0f)
+{
+    m_normal = p_normal;
+    m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
 }

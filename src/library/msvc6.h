@@ -45,6 +45,36 @@
 // LIBRARY: GRACHTEN 0x004d70af
 // ??1CString@@QAE@XZ
 
+// LIBRARY: GRACHTEN 0x004d6128
+// ?Format@CString@@QAAXPBDZZ
+
+// LIBRARY: GRACHTEN 0x004d5ddb
+// ?FormatV@CString@@QAEXPBDPAD@Z
+
+// LIBRARY: GRACHTEN 0x004d7452
+// ?GetBuffer@CString@@QAEPADH@Z
+
+// LIBRARY: GRACHTEN 0x004d74a1
+// ?ReleaseBuffer@CString@@QAEXH@Z
+
+// LIBRARY: GRACHTEN 0x004ba2c8
+// __mbsinc
+
+// LIBRARY: GRACHTEN 0x004ba59a
+// __ismbcdigit
+
+// LIBRARY: GRACHTEN 0x004ba4ab
+// __mbsnbcmp
+
+// LIBRARY: GRACHTEN 0x004b9fd5
+// _wcslen
+
+// LIBRARY: GRACHTEN 0x004ba430
+// _strlen
+
+// LIBRARY: GRACHTEN 0x004ba3c7
+// _vsprintf
+
 // CWinApp::~CWinApp; the MFC build inlines the CObject part, so the
 // original copy at 0x004e052f does not match our nafxcw.lib one.
 // LIBRARY: GRACHTEN 0x004e052f
@@ -71,8 +101,21 @@
 // LIBRARY: GRACHTEN 0x004dd891
 // ??0CBrush@@QAE@K@Z
 
+// LIBRARY: GRACHTEN 0x004dd841
+// ??0CPen@@QAE@HHK@Z
+
 // LIBRARY: GRACHTEN 0x004dd82b
 // ?DeleteObject@CGdiObject@@QAEHXZ
+
+// The game's own copies of the inline GDI object destructors.
+// LIBRARY: GRACHTEN 0x0047adc0
+// ??_GCGdiObject@@UAEPAXI@Z
+
+// LIBRARY: GRACHTEN 0x0047ade0
+// ??1CGdiObject@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x0047ae20
+// ??1CBrush@@UAE@XZ
 
 // VTABLE: GRACHTEN 0x004ee56c
 // class CGdiObject

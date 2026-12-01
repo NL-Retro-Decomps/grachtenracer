@@ -32,12 +32,14 @@ public:
 class CJumpPickUp : public CPickUp {
 public:
     virtual void VTable0x04(); // vtable+0x04
+    virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
 // VTABLE: GRACHTEN 0x004ee24c
 class CMinePickUp : public CPickUp {
 public:
     virtual void VTable0x04(); // vtable+0x04
+    virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
 // VTABLE: GRACHTEN 0x004ecfc0
@@ -50,6 +52,7 @@ public:
 class CTorpedoPickUp : public CPickUp {
 public:
     virtual void VTable0x04(); // vtable+0x04
+    virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
 // FUNCTION: GRACHTEN 0x00427f20

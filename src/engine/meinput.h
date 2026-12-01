@@ -2,6 +2,7 @@
 #define MEINPUT_H
 
 #include <afx.h>
+#include <mmsystem.h>
 
 #include "decomp.h"
 #include "engine/me3dapi.h" // MEVector2
@@ -18,6 +19,39 @@ struct IMEDirectInputDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
     virtual HRESULT __stdcall Acquire() = 0;    // vtable+0x1c
     virtual HRESULT __stdcall Unacquire() = 0;  // vtable+0x20
+    virtual HRESULT __stdcall GetState(DWORD p_size, void* p_state) = 0; // vtable+0x24
+    virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
+    virtual HRESULT __stdcall VTable0x2c() = 0; // vtable+0x2c
+    virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
+    virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
+    virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
+    virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
+    virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
+    virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
+    virtual HRESULT __stdcall VTable0x48() = 0; // vtable+0x48
+    virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
+    virtual HRESULT __stdcall VTable0x50() = 0; // vtable+0x50
+    virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
+    virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
+    virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
+    virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
+    virtual HRESULT __stdcall Poll() = 0;       // vtable+0x64
+};
+
+// What a DirectInput joystick reports, the layout of DIJOYSTATE. name guessed
+struct MEJoystickState {
+    LONG m_x;                     // 0x00
+    LONG m_y;                     // 0x04
+    LONG m_unk0x08[10];           // 0x08
+    unsigned char m_buttons[32];  // 0x30
+};
+
+// What a DirectInput mouse reports, the layout of DIMOUSESTATE. name guessed
+struct MEMouseState {
+    LONG m_x;                     // 0x00
+    LONG m_y;                     // 0x04
+    LONG m_z;                     // 0x08
+    unsigned char m_buttons[4];   // 0x0c
 };
 
 struct IMEDirectInputEffect : public IUnknown { // name guessed
@@ -94,6 +128,15 @@ extern MEKeyboard* g_keyboard;
 extern MEJoystick* g_joystick;
 extern MEMouse* g_mouse;
 
+// How far the mice move per count. name guessed
+extern float g_mouseScale;
+
+// How far an arrow key moves the axis. name guessed
+extern float g_keyStep;
+
+// The joystick and the Windows keyboard scale their axes by it. name guessed
+extern float g_axisScale;
+
 // VTABLE: GRACHTEN 0x004ee870
 class MEWindowsKeyboard : public MEKeyboard {
 public:
@@ -114,8 +157,13 @@ public:
     // FUNCTION: GRACHTEN 0x00486db0
     // MEWindowsJoystick::`scalar deleting destructor'
     virtual ~MEWindowsJoystick();
+    bool VTable0x08();                 // vtable+0x08, reads the joystick
     bool VTable0x0c(bool p_on);        // vtable+0x0c
     CString GetName(); // vtable+0x04
+
+    JOYCAPS m_caps;     // 0x30, name guessed
+    UINT m_id;          // 0x1c4, name guessed: the joystick number
+    MMRESULT m_result;  // 0x1c8, name guessed: of the last read
 };
 
 // VTABLE: GRACHTEN 0x004ee8a4
@@ -126,9 +174,14 @@ public:
     // MEWindowsMouse::`scalar deleting destructor'
     virtual ~MEWindowsMouse();
     CString GetName(); // vtable+0x04
+    bool VTable0x08(); // vtable+0x08, reads the cursor and puts it back near the middle
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
-    HWND m_hwnd; // 0x34, name guessed
+    HWND m_hwnd;     // 0x34, name guessed
+    LONG m_lastX;    // 0x38, name guessed: where the cursor was put
+    LONG m_lastY;    // 0x3c, name guessed
+    LONG m_centerX;  // 0x40, name guessed
+    LONG m_centerY;  // 0x44, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee8c0
@@ -155,12 +208,18 @@ public:
     // MEDirectInputJoystick::`scalar deleting destructor'
     virtual ~MEDirectInputJoystick();
     CString GetName(); // vtable+0x04
+    bool VTable0x08(); // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+
+    bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
 
     undefined4 m_unk0x30;          // 0x30
     IMEDirectInputEffect* m_effect; // 0x34, name guessed: started when the device is acquired
     undefined4 m_unk0x38;          // 0x38
     IMEDirectInputDevice* m_device; // 0x3c, name guessed
+    undefined4 m_unk0x40;          // 0x40
+    undefined4 m_unk0x44;          // 0x44
+    HRESULT m_result;              // 0x48, name guessed: of the last call
 };
 
 // VTABLE: GRACHTEN 0x004ee8f8
@@ -171,10 +230,13 @@ public:
     // MEDirectInputMouse::`scalar deleting destructor'
     virtual ~MEDirectInputMouse();
     CString GetName(); // vtable+0x04
+    bool VTable0x08();                  // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on);         // vtable+0x0c, acquires or releases the device
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
-    undefined4 m_unk0x34;           // 0x34
+    bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
+
+    HRESULT m_result;               // 0x34, name guessed: of the last read
     HWND m_hwnd;                    // 0x38, name guessed
     undefined4 m_unk0x3c;           // 0x3c
     undefined4 m_unk0x40;           // 0x40

@@ -16,6 +16,8 @@ struct MEVector3 {
     }
 
     float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z); } // name guessed
+    float LengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; } // name guessed
+    float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 
     MEVector3 operator*(float p_scale) const
     {
@@ -51,8 +53,9 @@ class METransform;
 // Name guessed. A point is in the plane when the normal times the point is
 // m_distance. The functions are in engine/meplane.cpp.
 struct MEPlane {
-    MEPlane() {}
+    MEPlane(); // in engine/me3dapi.cpp, its only user
     MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
+    MEPlane(const MEVector3& p_point, const MEVector3& p_normal); // in engine/me3dapi.cpp, its only user
 
     MEVector3 GetPoint() const;                  // name guessed: a point of the plane on one of the axes
     void Transform(const METransform& p_matrix); // name guessed
@@ -63,5 +66,23 @@ struct MEPlane {
 
 // name guessed: how far the point lies in front of the plane
 float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point);
+
+struct MEPlaneList;
+
+// A line through m_origin along m_direction. name guessed
+struct MELine {
+    MEVector3 m_origin;    // 0x00
+    MEVector3 m_direction; // 0x0c
+};
+
+// A bounding sphere. Name guessed; the functions are in engine/meplane.cpp.
+struct MESphere {
+    void Transform(const METransform& p_matrix);         // name guessed: scales by the longest axis
+    void TransformUniform(const METransform& p_matrix);  // name guessed: scales by the x axis
+    bool IsInside(const MEPlaneList& p_planes) const;    // name guessed: not behind any of the planes
+
+    MEVector3 m_center; // 0x00
+    float m_radius;     // 0x0c
+};
 
 #endif // MEVECTOR3_H

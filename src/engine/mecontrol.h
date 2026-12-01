@@ -201,6 +201,8 @@ public:
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
+    void AddChild(MEControl* p_child); // name guessed
+
     std::vector<MEControl*> m_children; // 0xa0, name guessed
 };
 
@@ -265,8 +267,12 @@ public:
     // FUNCTION: GRACHTEN 0x00486a40
     // MESkyBoxControl::`scalar deleting destructor'
     virtual ~MESkyBoxControl();
+    void VTable0x0c();   // vtable+0x0c, draws the box around the camera
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    int m_faceCount;    // 0xa0, name guessed
+    MEFace m_faces[6];  // 0xa4, name guessed; the count of 6 is a guess
 };
 
 // VTABLE: GRACHTEN 0x004ee920

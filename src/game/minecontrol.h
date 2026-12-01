@@ -7,10 +7,12 @@
 // far.
 class CMineControl : public CFakeFloatingControl {
 public:
-    CMineControl(undefined4 p_a, undefined4 p_b); // not decompiled yet
+    CMineControl(const METransform& p_matrix, MEControl* p_owner); // not decompiled yet; p_owner name guessed
     // FUNCTION: GRACHTEN 0x00462a20
     // CMineControl::`scalar deleting destructor'
     virtual ~CMineControl();
+
+    undefined m_unk0xb8[0x0c]; // 0xb8
 };
 
 #endif // MINECONTROL_H

@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "engine/me3dapi.h"
 
 // FUNCTION: GRACHTEN 0x004a5550
@@ -16,6 +18,23 @@ MEGenesis::~MEGenesis()
 void MEGenesis::VTable0x40()
 {
     m_driver->m_unk0x5c();
+}
+
+// FUNCTION: GRACHTEN 0x004a5660
+bool MEGenesis::VTable0x38()
+{
+    ME3DAPI::VTable0x38();
+    memset(&m_state, 0, sizeof(m_state));
+    geXForm3d_SetIdentity(&m_state.m_xform);
+    geVec3d_Set(&m_state.m_unk0x60, 0.0f, 0.0f, 1.0f);
+    m_state.m_unk0x6c = 0.0f;
+    m_state.m_unk0x70 = 0.0f;
+    m_state.m_unk0x74[0] = 1.0f;
+    m_state.m_unk0x74[1] = 1.0f;
+    m_state.m_unk0x74[2] = 1.0f;
+    m_state.m_unk0x74[3] = 1.0f;
+    m_state.m_unk0x74[4] = 1.0f;
+    return m_driver->m_unk0x58(1, 1, &m_viewport) != 0;
 }
 
 // FUNCTION: GRACHTEN 0x004a56f0
