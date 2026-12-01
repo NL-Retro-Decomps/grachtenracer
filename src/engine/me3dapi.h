@@ -3,6 +3,7 @@
 
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
+#include <vector>
 
 #include "decomp.h"
 #include "engine/metransform.h"
@@ -35,6 +36,14 @@ inline bool MEDXFailed(HRESULT p_result, const char* p_where)
     return true;
 }
 
+class MEImage;
+
+// What a texture is made with; only the mipmap flag is known. name guessed
+struct METextureOptions {
+    undefined m_unk0x00[0x30]; // 0x00
+    bool m_mipmaps;            // 0x30, name guessed: every image becomes a level
+};
+
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
 // RTTI.
 // VTABLE: GRACHTEN 0x004ef8d8
@@ -43,7 +52,8 @@ public:
     // FUNCTION: GRACHTEN 0x004b62d0
     // METexture::`scalar deleting destructor'
     virtual ~METexture();
-    virtual void VTable0x04() = 0; // vtable+0x04
+    // Makes the texture from p_images: the first one, or all of them as mipmap levels.
+    virtual bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options) = 0; // vtable+0x04
 
     METexture();
 
@@ -57,7 +67,7 @@ public:
 class MED3DTexture : public METexture { // SIZE 0x1c
 public:
     MED3DTexture(MED3D* p_api);
-    void VTable0x04(); // vtable+0x04, 0x004af920
+    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004af920
     // FUNCTION: GRACHTEN 0x004af8a0
     // MED3DTexture::`scalar deleting destructor'
     virtual ~MED3DTexture();
@@ -69,7 +79,7 @@ public:
 class MEGenesisTexture : public METexture { // SIZE 0x20
 public:
     MEGenesisTexture(MEGenesis* p_api);
-    void VTable0x04(); // vtable+0x04, 0x004b2280
+    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b2280
     // FUNCTION: GRACHTEN 0x004b21f0
     // MEGenesisTexture::`scalar deleting destructor'
     virtual ~MEGenesisTexture();
@@ -82,7 +92,7 @@ public:
 class MEOpenGLTexture : public METexture { // SIZE 0x18
 public:
     MEOpenGLTexture(); // 0x004b5910
-    void VTable0x04(); // vtable+0x04, 0x004b59b0
+    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b59b0
     // FUNCTION: GRACHTEN 0x004b5930
     // MEOpenGLTexture::`scalar deleting destructor'
     virtual ~MEOpenGLTexture();
@@ -92,7 +102,7 @@ public:
 class MEDX5Texture : public METexture { // SIZE 0x20
 public:
     MEDX5Texture(MEDX5* p_api);
-    void VTable0x04(); // vtable+0x04, 0x004b5d30
+    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b5d30
     // FUNCTION: GRACHTEN 0x004b5cb0
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();

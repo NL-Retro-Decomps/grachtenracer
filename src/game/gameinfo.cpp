@@ -31,7 +31,7 @@ CGameInfo::CGameInfo() :
     unsigned char bLoaded = 0;
 
     CString strPath = GetModulePath();
-    CString strFull = JoinModuleFile(strPath, "\\Media\\GameInfo.iff");
+    CString strFull = strPath + "\\Media\\GameInfo.iff";
 
     CGameInfoParams params((const char*) strFull);
     if (params.m_unk0x00 == 0) {
@@ -125,9 +125,3 @@ CString GetModulePath()
     return CString();
 }
 
-// STUB: GRACHTEN 0x004d72b7
-CString __stdcall JoinModuleFile(const CString& p_path, const char* p_fileName)
-{
-    // TODO
-    return CString();
-}

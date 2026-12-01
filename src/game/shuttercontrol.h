@@ -12,6 +12,7 @@ public:
     CShutterControl(); // 0x0044ea60
     virtual ~CShutterControl();
     void VTable0x08();   // vtable+0x08, moves the shutter
+    void VTable0x0c();   // vtable+0x0c, draws it and the controls on it
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
     void FUN_0044f290(); // 0x0044f290, name guessed: stops and closes
@@ -21,10 +22,11 @@ public:
 
     int m_mode;                     // 0xa0, name guessed: 0 closing, 1 closed, 2 opening, 3 open
     float m_unk0xa4;                // 0xa4, name guessed: seconds per unit of height
-    undefined m_unk0xa8[0x08];      // 0xa8, gap (the vector object below starts
-                                    // four bytes before its first pointer)
+    bool m_unk0xa8;                 // 0xa8, name guessed: draws the second sprite
+    undefined m_unk0xa9[0x03];      // 0xa9
+    float m_unk0xac;                // 0xac, name guessed: 0 to 1, moves the second sprite across
     std::vector<MERefPtr<MEControl> > m_unk0xb4; // 0xb4, name guessed
-    MERefPtr<MEReferencable> m_unk0xc0; // 0xc0
+    MERefPtr<MEControl> m_unk0xc0;      // 0xc0, name guessed: a text control
     MERefPtr<MEReferencable> m_unk0xc4; // 0xc4
     MERefPtr<MEReferencable> m_unk0xc8; // 0xc8
     MEAudioSource* m_unk0xcc;           // 0xcc, name guessed; released by the destructor

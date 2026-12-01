@@ -30,6 +30,7 @@ public:
 
     void SetPosition(const MEVector3& p_position); // name guessed: the fourth column
     MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
+    MEVector3 GetTranslation() const; // 0x00419e40, name guessed: the same as GetPosition, but called
     MEVector3 GetAxisX() const; // name guessed: the first column, in engine/mevector3.cpp
     MEVector3 GetAxisY() const; // name guessed: the second column, in engine/mevector3.cpp
     MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column

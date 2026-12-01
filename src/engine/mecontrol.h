@@ -466,8 +466,12 @@ public:
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
 
+    CString GetName(); // name guessed
+
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
-    undefined m_unk0x09[0x0b];         // 0x09
+    undefined m_unk0x09[0x03];         // 0x09
+    CString m_name;                    // 0x0c, name guessed
+    undefined m_unk0x10[0x04];         // 0x10
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
     MEBoundingBox m_box;               // 0x24, name guessed
     int m_frameCount;                  // 0x4c, name guessed
@@ -490,6 +494,7 @@ public:
     MEBoundingBox* VTable0x14(MEBoundingBox* p_box); // vtable+0x14, the model's box where the control stands
     int VTable0x18();                              // vtable+0x18
     float VTable0x1c();                            // vtable+0x1c, the distance from the camera
+    CString GetName();                             // vtable+0x24
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 

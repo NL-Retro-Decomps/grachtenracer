@@ -177,9 +177,7 @@ struct CGameInfoEntry {
 // Makes the one CGameInfo the first time and returns it. name guessed
 CGameInfo* GetGameInfo(); // 0x00401d50
 
-// The path of the .exe, and that path with p_fileName behind it.
-// names guessed
+// The path of the .exe. name guessed
 CString GetModulePath(); // 0x00469ae0
-CString __stdcall JoinModuleFile(const CString& p_path, const char* p_fileName); // 0x004d72b7, the exe cleans the stack (ret 0xc)
 
 #endif // GAMEINFO_H

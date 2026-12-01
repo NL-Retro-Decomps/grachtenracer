@@ -2,6 +2,7 @@
 
 #include "game.h"
 #include "menu.h"
+#include "engine/meutil.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -71,6 +72,52 @@ void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
 {
     for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
         m_unk0xb4[i]->m_unk0x19 = p_unk;
+    }
+}
+
+// Where the second sprite goes and how big it is.
+// GLOBAL: GRACHTEN 0x004ed910
+static const float g_unk0x4ed910 = 0.1171875f;
+
+// GLOBAL: GRACHTEN 0x004ed914
+static const float g_unk0x4ed914 = 0.76171875f;
+
+// GLOBAL: GRACHTEN 0x004ed918
+static const float g_unk0x4ed918 = 0.72265625f;
+
+// GLOBAL: GRACHTEN 0x004ed91c
+static const float g_unk0x4ed91c = 0.125f;
+
+// GLOBAL: GRACHTEN 0x004ed920
+static const float g_unk0x4ed920 = 0.078125f;
+
+// FUNCTION: GRACHTEN 0x0044f430
+void CShutterControl::VTable0x0c()
+{
+    if (m_mode == 1) {
+        return;
+    }
+    if (m_unk0xc4) {
+        MEVector3 position = m_matrix.GetTranslation(); // name guessed
+        FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+    }
+    if (m_unk0xa8 && m_unk0xc8) {
+        MEVector3 position = m_matrix.GetTranslation(); // name guessed
+        FUN_00498250(
+            (g_unk0x4ed914 - g_unk0x4ed910) * m_unk0xac + g_unk0x4ed910, position.m_y + g_unk0x4ed918,
+            g_unk0x4ed91c, g_unk0x4ed920, &m_unk0xc8, &g_colorWhite
+        );
+    }
+    for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
+        MEVector3 position = m_matrix.GetTranslation(); // name guessed
+        m_unk0xb4[i]->m_matrix = METransform(MEVector3(0.0f, position.m_y, 0.0f));
+        if (m_unk0xb4[i]->m_unk0x19) {
+            m_unk0xb4[i]->VTable0x0c();
+        }
+    }
+    m_unk0xc0->m_matrix = METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f));
+    if (m_unk0xc0->m_unk0x19) {
+        m_unk0xc0->VTable0x0c();
     }
 }
 
