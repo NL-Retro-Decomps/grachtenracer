@@ -13,10 +13,17 @@ void MEWorld::VTable0x48(MEWorldUnk0xb0 p_value)
     m_unk0xb0 = p_value;
 }
 
-// STUB: GRACHTEN 0x0047e650
+// FUNCTION: GRACHTEN 0x0047e650
 MEWorld::~MEWorld()
 {
-    // TODO
+    std::vector<MENavigator*>::iterator it;
+    for (it = m_navigators.begin(); it != m_navigators.end(); it++) {
+        (*it)->Detach();
+    }
+    std::vector<MELight*>::iterator light;
+    for (light = m_lights.begin(); light != m_lights.end(); light++) {
+        (*light)->Detach();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0047e730

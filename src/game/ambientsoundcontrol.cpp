@@ -4,7 +4,7 @@
 #include "game/game.h"
 
 // STUB: GRACHTEN 0x0040ebb0
-CAmbientSoundControl::CAmbientSoundControl(undefined4 p_unk) : MEModelControl(METransform(), false)
+CAmbientSoundControl::CAmbientSoundControl(undefined4 p_unk) : MEModelControl(METransform(), NULL)
 {
     // TODO
 }

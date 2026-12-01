@@ -49,12 +49,6 @@ void MEPrintLastError() // name guessed
 // GLOBAL: GRACHTEN 0x00522d50
 MEColor g_unk0x522d50(0x7a, 0xa1, 0xb3);
 
-// STUB: GRACHTEN 0x00477510
-void FUN_00477510()
-{
-    // TODO
-}
-
 // STUB: GRACHTEN 0x0048e640
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
 {

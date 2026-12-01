@@ -1,6 +1,8 @@
 #ifndef MEMATERIAL_H
 #define MEMATERIAL_H
 
+#include <vector>
+
 #include "engine/me3dapi.h"
 #include "engine/mereferencable.h"
 
@@ -18,6 +20,7 @@ public:
     void Reset();                  // name guessed: back to white and the defaults
     void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
     int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
+    void FUN_00475fc0();           // not decompiled yet
 
     MEColor m_unk0x08;                    // 0x08
     MEColor m_unk0x0c;                    // 0x0c
@@ -44,5 +47,32 @@ public:
     bool m_unk0x4c;                       // 0x4c
     MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
+
+MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
+void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures
+
+// Every material MELoadTexture made. name guessed
+extern std::vector<MERefPtr<MEMaterial> > g_materials;
+
+// One loaded texture. Its assignment and destructor are the compiler's. Name
+// and fields guessed; MELoadTexture fills them.
+// SYNTHETIC: GRACHTEN 0x00477e10
+// METextureCacheEntry::operator=
+
+// SYNTHETIC: GRACHTEN 0x004772d0
+// METextureCacheEntry::~METextureCacheEntry
+
+// TEMPLATE: GRACHTEN 0x004778f0
+// std::vector<METextureCacheEntry,std::allocator<METextureCacheEntry> >::_Destroy
+
+struct METextureCacheEntry { // SIZE 0x14
+    CString m_name;                     // 0x00
+    CString m_unk0x04;                  // 0x04
+    int m_unk0x08;                      // 0x08
+    int m_unk0x0c;                      // 0x0c
+    MERefPtr<MEReferencable> m_texture; // 0x10
+};
+
+extern std::vector<METextureCacheEntry> g_textures; // name guessed
 
 #endif // MEMATERIAL_H

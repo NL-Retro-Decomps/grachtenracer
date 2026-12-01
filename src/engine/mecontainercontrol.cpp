@@ -1,10 +1,10 @@
 #include "engine/mecontrol.h"
 
 // Draw order for the children: the larger slot 0x1c value first. name guessed
-bool MEDrawsBefore(MEControl* const& p_a, MEControl* const& p_b);
+bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b);
 
 // A bubble sort; the original swaps through 0x0047dba0. name guessed
-void MESortControls(MEControl** p_first, MEControl** p_last, bool (*p_less)(MEControl* const&, MEControl* const&));
+void MESortControls(MERefPtr<MEControl>* p_first, MERefPtr<MEControl>* p_last, bool (*p_less)(const MERefPtr<MEControl>&, const MERefPtr<MEControl>&));
 
 // FUNCTION: GRACHTEN 0x0047d230
 MEContainerControl::MEContainerControl()
@@ -22,10 +22,9 @@ MEContainerControl::MEContainerControl(const METransform& p_matrix, const MEVect
 {
 }
 
-// STUB: GRACHTEN 0x0047d300
+// FUNCTION: GRACHTEN 0x0047d300
 MEContainerControl::~MEContainerControl()
 {
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0047d3b0
@@ -33,7 +32,7 @@ void MEContainerControl::VTable0x0c()
 {
     MEControl::VTable0x0c();
     MESortControls(m_children.begin(), m_children.end(), MEDrawsBefore);
-    for (std::vector<MEControl*>::iterator it = m_children.begin(); it != m_children.end(); it++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator it = m_children.begin(); it != m_children.end(); it++) {
         if ((*it)->m_unk0x19) {
             (*it)->VTable0x0c();
         }
@@ -44,7 +43,7 @@ void MEContainerControl::VTable0x0c()
 int MEContainerControl::VTable0x18()
 {
     int count = 0;
-    for (std::vector<MEControl*>::iterator it = m_children.begin(); it != m_children.end(); it++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator it = m_children.begin(); it != m_children.end(); it++) {
         if ((*it)->m_unk0x19) {
             count += (*it)->VTable0x18();
         }
@@ -52,10 +51,18 @@ int MEContainerControl::VTable0x18()
     return count;
 }
 
-// STUB: GRACHTEN 0x0047d450
+// FUNCTION: GRACHTEN 0x0047d450
 void MEContainerControl::VTable0x08()
 {
-    // TODO
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        if (m_children[i]->m_unk0x60) {
+            m_children[i]->VTable0x08();
+        }
+        else {
+            m_children.erase(m_children.begin() + i);
+            i--;
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0047d540
@@ -80,24 +87,32 @@ bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p
     return false;
 }
 
-// STUB: GRACHTEN 0x0047d600
+// FUNCTION: GRACHTEN 0x0047d600
 void MEContainerControl::AddChild(MEControl* p_child)
 {
-    // TODO
+    if (p_child) {
+        if (p_child->m_navigator) {
+            p_child->m_navigator->Attach();
+        }
+        for (unsigned int i = 0; i < p_child->GetOwnLights().size(); i++) {
+            p_child->GetOwnLights()[i]->Attach();
+        }
+        m_children.push_back(MERefPtr<MEControl>(p_child));
+    }
 }
 
 // The only users are in this file, so the original may have it as an inline
 // in the header that was not inlined.
 // FUNCTION: GRACHTEN 0x0047d730
-std::vector<MEReferencable*> MEControl::GetUnk0x20() const
+std::vector<MELight*> MEControl::GetOwnLights() const
 {
-    return m_unk0x20;
+    return m_ownLights;
 }
 
 // FUNCTION: GRACHTEN 0x0047d870
 MEControl* MEContainerControl::FindByName(const CString& p_name)
 {
-    for (std::vector<MEControl*>::iterator it = m_children.begin(); it != m_children.end(); it++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator it = m_children.begin(); it != m_children.end(); it++) {
         MEControl* found = (*it)->FindByName(p_name);
         if (found) {
             return found;
@@ -107,9 +122,9 @@ MEControl* MEContainerControl::FindByName(const CString& p_name)
 }
 
 // FUNCTION: GRACHTEN 0x0047da40
-bool MEDrawsBefore(MEControl* const& p_a, MEControl* const& p_b)
+bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b)
 {
-    MEControl* b = p_b;
+    MEControl* b = p_b.m_ptr;
     return p_a->VTable0x1c() > b->VTable0x1c();
 }
 
@@ -129,8 +144,31 @@ void MEContainerControl::VTable0x34(MEControlCallback p_callback)
     }
 }
 
-// STUB: GRACHTEN 0x0047db00
-void MESortControls(MEControl** p_first, MEControl** p_last, bool (*p_less)(MEControl* const&, MEControl* const&))
+// FUNCTION: GRACHTEN 0x0047db00
+void MESortControls(MERefPtr<MEControl>* p_first, MERefPtr<MEControl>* p_last, bool (*p_less)(const MERefPtr<MEControl>&, const MERefPtr<MEControl>&))
 {
-    // TODO
+    if (p_last - p_first > 1) {
+        MERefPtr<MEControl>* low = p_first;
+        MERefPtr<MEControl>* high = p_last - 1;
+        MERefPtr<MEControl>* end = p_last - 1;
+        while (low < high) {
+            MERefPtr<MEControl>* lastSwap = NULL;
+            MERefPtr<MEControl>* it;
+            for (it = low; it < high; it++) {
+                if (p_less(it[1], it[0])) {
+                    std::swap(it[0], it[1]);
+                    lastSwap = it;
+                }
+            }
+            high = lastSwap;
+            lastSwap = end;
+            for (it = high; it > low; it--) {
+                if (p_less(it[0], it[-1])) {
+                    std::swap(it[-1], it[0]);
+                    lastSwap = it;
+                }
+            }
+            low = lastSwap;
+        }
+    }
 }

@@ -1,10 +1,10 @@
 #include "engine/mecontrol.h"
 
 // FUNCTION: GRACHTEN 0x0047f3d0
-MEPointLightControl::MEPointLightControl(undefined4 p_a, float p_intensity, MEVector3 p_position, undefined4 p_c)
-    : MELightControl(p_a, p_intensity, p_c)
+MEPointLightControl::MEPointLightControl(MEColor p_color, float p_intensity, MEVector3 p_position, const char* p_texture)
+    : MELightControl(p_color, p_intensity, p_texture)
 {
-    m_light = new MEPointLight(p_a, p_intensity, this);
+    m_light = new MEPointLight(p_color, p_intensity, this);
     FUN_0047e000(m_light);
     m_matrix.SetPosition(p_position);
 }

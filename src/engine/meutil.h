@@ -26,12 +26,13 @@ void MEPrintLastError();
 // Name and arguments not known yet. MEControl::VTable0x0c calls it between
 // pushing and popping the 3D API's transform.
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c);
-void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MEReferencable** p_texture, MEColor* p_color); // draws a sprite?
+void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
 void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
 
 // Arguments not known yet. ME3DAPI::FUN_00478f30 calls both after setting up
 // the API; the first walks a vector at 0x522d3c.
 void FUN_00477510();
+void FUN_00477550(); // empties the material list
 void FUN_004968b0();
 
 #endif // MEUTIL_H

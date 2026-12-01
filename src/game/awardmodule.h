@@ -8,6 +8,7 @@
 // VTABLE: GRACHTEN 0x004ed0e0
 class CAwardModule : public CModule {
 public:
+    CAwardModule(); // not decompiled yet
     // FUNCTION: GRACHTEN 0x0042dcb0
     // CAwardModule::`scalar deleting destructor'
     virtual ~CAwardModule();

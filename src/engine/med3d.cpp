@@ -1,4 +1,10 @@
+// The D3DMATRIX constructor of DirectX 5 needs this.
+#define D3D_OVERLOADS
+#include <math.h>
+
 #include "engine/me3dapi.h"
+#include <d3dtypes.h>
+#include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x0048fe90
@@ -8,7 +14,7 @@ CString MED3D::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0048fec0
-BOOL MED3D::VTable0x60()
+bool MED3D::VTable0x60()
 {
     return (m_unk0x4b0 & 7) != 0;
 }
@@ -54,17 +60,17 @@ void MED3D::FUN_0048ff90()
         m_device->Release();
         m_device = NULL;
     }
-    if (m_unk0x454) {
-        m_unk0x454->Release();
-        m_unk0x454 = NULL;
+    if (m_d3d) {
+        m_d3d->Release();
+        m_d3d = NULL;
     }
     if (m_surface) {
         m_surface->Release();
         m_surface = NULL;
     }
-    if (m_unk0x448) {
-        m_unk0x448->Release();
-        m_unk0x448 = NULL;
+    if (m_primary) {
+        m_primary->Release();
+        m_primary = NULL;
     }
     if (m_ddraw) {
         m_ddraw->Release();
@@ -105,11 +111,268 @@ bool MED3D::IsDirectDraw7Available()
     return true;
 }
 
-// STUB: GRACHTEN 0x00491f80
-bool MED3D::FUN_00491f80()
+// Pixel format flags of DirectDraw 6 and later, which the DDRAW.H of Visual
+// C++ 6.0 does not have.
+#define ME_DDPF_LUMINANCE 0x00020000
+#define ME_DDPF_BUMPLUMINANCE 0x00040000
+#define ME_DDPF_BUMPDUDV 0x00080000
+
+// Callbacks for EnumZBufferFormats and EnumTextureFormats: each copies a
+// suitable format into p_context. Returning DDENUMRET_CANCEL stops the search.
+
+// FUNCTION: GRACHTEN 0x00491710
+HRESULT CALLBACK MEFindZBufferFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: one of the depth the context asks for
 {
-    // TODO
-    return false;
+    if (p_format->dwFlags == DDPF_ZBUFFER && p_format->dwZBufferBitDepth == ((DDPIXELFORMAT*) p_context)->dwZBufferBitDepth) {
+        *(DDPIXELFORMAT*) p_context = *p_format;
+        return DDENUMRET_CANCEL;
+    }
+    return DDENUMRET_OK;
+}
+
+HRESULT CALLBACK MEFindPalettedFormat(DDPIXELFORMAT* p_format, void* p_context);
+HRESULT CALLBACK MEFind16BitFormat(DDPIXELFORMAT* p_format, void* p_context);
+HRESULT CALLBACK MEFind16BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context);
+HRESULT CALLBACK MEFind24BitFormat(DDPIXELFORMAT* p_format, void* p_context);
+HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context);
+
+// FUNCTION: GRACHTEN 0x00491750
+bool MED3D::FindTextureFormats()
+{
+    m_device->EnumTextureFormats(MEFindPalettedFormat, &m_rgb8);
+    m_device->EnumTextureFormats(MEFind16BitFormat, &m_rgb16);
+    m_device->EnumTextureFormats(MEFind16BitAlphaFormat, &m_rgba16);
+    m_device->EnumTextureFormats(MEFind24BitFormat, &m_rgb32);
+    m_device->EnumTextureFormats(MEFind32BitAlphaFormat, &m_rgba32);
+
+    if (m_rgb16.dwSize <= 0) {
+        MEDebugPrint("DIRECTX: No RGB16 texture mode found.\n");
+        if (m_rgb32.dwSize == sizeof(DDPIXELFORMAT)) {
+            m_rgb16 = m_rgb32;
+        }
+        else if (m_rgb8.dwSize == sizeof(DDPIXELFORMAT)) {
+            m_rgb16 = m_rgb8;
+        }
+        else {
+            return false;
+        }
+    }
+    if (m_rgb8.dwSize <= 0) {
+        MEDebugPrint("DIRECTX: No RGB8 texture mode found.\n");
+        m_rgb8 = m_rgb16;
+    }
+    if (m_rgba16.dwSize <= 0) {
+        MEDebugPrint("DIRECTX: No RGBA16 texture mode found.\n");
+        if (m_rgba32.dwSize == sizeof(DDPIXELFORMAT)) {
+            m_rgba16 = m_rgba32;
+        }
+        else {
+            m_rgba16 = m_rgb16;
+        }
+    }
+    if (m_rgb32.dwSize <= 0) {
+        MEDebugPrint("DIRECTX: No RGB32 texture mode found.\n");
+        m_rgb32 = m_rgb16;
+    }
+    if (m_rgba32.dwSize <= 0) {
+        MEDebugPrint("DIRECTX: No RGBA32 texture mode found.\n");
+        m_rgba32 = m_rgba16;
+    }
+
+    MEDebugPrint("DIRECTX: RGB8 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb8.dwRBitMask, m_rgb8.dwGBitMask, m_rgb8.dwBBitMask, m_rgb8.dwRGBAlphaBitMask);
+    MEDebugPrint("DIRECTX: RGB16 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb16.dwRBitMask, m_rgb16.dwGBitMask, m_rgb16.dwBBitMask, m_rgb16.dwRGBAlphaBitMask);
+    MEDebugPrint("DIRECTX: RGBA16 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba16.dwRBitMask, m_rgba16.dwGBitMask, m_rgba16.dwBBitMask, m_rgba16.dwRGBAlphaBitMask);
+    MEDebugPrint("DIRECTX: RGB32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb32.dwRBitMask, m_rgb32.dwGBitMask, m_rgb32.dwBBitMask, m_rgb32.dwRGBAlphaBitMask);
+    MEDebugPrint("DIRECTX: RGBA32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba32.dwRBitMask, m_rgba32.dwGBitMask, m_rgba32.dwBBitMask, m_rgba32.dwRGBAlphaBitMask);
+
+    m_unk0x390 = m_unk0x4e0;
+    m_unk0x394 = m_unk0x4e4;
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x004919b0
+HRESULT CALLBACK MEFindPalettedFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: 8 bits with a palette
+{
+    if (!p_format || !p_context) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_ALPHAPIXELS) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_BUMPLUMINANCE | ME_DDPF_BUMPDUDV)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_LUMINANCE | DDPF_ALPHA)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (DDPF_YUV | DDPF_FOURCC)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_RGB)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_PALETTEINDEXED8)) {
+        return DDENUMRET_OK;
+    }
+    *(DDPIXELFORMAT*) p_context = *p_format;
+    return DDENUMRET_CANCEL;
+}
+
+// FUNCTION: GRACHTEN 0x00491a00
+HRESULT CALLBACK MEFind16BitFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: RGB without alpha, 16 bits if there is one
+{
+    if (!p_format || !p_context) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_ALPHAPIXELS) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_BUMPLUMINANCE | ME_DDPF_BUMPDUDV)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_LUMINANCE | DDPF_ALPHA)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (DDPF_YUV | DDPF_FOURCC)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_RGB)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_PALETTEINDEXED8) {
+        return DDENUMRET_OK;
+    }
+    *(DDPIXELFORMAT*) p_context = *p_format;
+    return p_format->dwRGBBitCount != 16;
+}
+
+// FUNCTION: GRACHTEN 0x00491a60
+HRESULT CALLBACK MEFind16BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: RGB with more than one alpha bit, 16 bits if there is one
+{
+    if (!p_format || !p_context) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_ALPHAPIXELS)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_BUMPLUMINANCE | ME_DDPF_BUMPDUDV)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_LUMINANCE | DDPF_ALPHA)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (DDPF_YUV | DDPF_FOURCC)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_RGB)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_PALETTEINDEXED8) {
+        return DDENUMRET_OK;
+    }
+    if (MECountBits(p_format->dwRGBAlphaBitMask) > 1 && p_format->dwRGBBitCount == 16) {
+        *(DDPIXELFORMAT*) p_context = *p_format;
+        return DDENUMRET_CANCEL;
+    }
+    if (((DDPIXELFORMAT*) p_context)->dwRGBBitCount != 16) {
+        *(DDPIXELFORMAT*) p_context = *p_format;
+    }
+    return DDENUMRET_OK;
+}
+
+// FUNCTION: GRACHTEN 0x00491ae0
+HRESULT CALLBACK MEFind24BitFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: RGB without alpha, 24 bits or more
+{
+    if (!p_format || !p_context) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_ALPHAPIXELS) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_BUMPLUMINANCE | ME_DDPF_BUMPDUDV)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_LUMINANCE | DDPF_ALPHA)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (DDPF_YUV | DDPF_FOURCC)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_RGB)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_PALETTEINDEXED8) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwRGBBitCount < 24) {
+        return DDENUMRET_OK;
+    }
+    *(DDPIXELFORMAT*) p_context = *p_format;
+    return DDENUMRET_CANCEL;
+}
+
+// FUNCTION: GRACHTEN 0x00491b40
+HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context) // name guessed: 32 bits with alpha, 8 alpha bits if there is one
+{
+    if (!p_format || !p_context) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_ALPHAPIXELS)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_BUMPLUMINANCE | ME_DDPF_BUMPDUDV)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (ME_DDPF_LUMINANCE | DDPF_ALPHA)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & (DDPF_YUV | DDPF_FOURCC)) {
+        return DDENUMRET_OK;
+    }
+    if (!(p_format->dwFlags & DDPF_RGB)) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwFlags & DDPF_PALETTEINDEXED8) {
+        return DDENUMRET_OK;
+    }
+    if (p_format->dwRGBBitCount != 32) {
+        return DDENUMRET_OK;
+    }
+    if (MECountBits(p_format->dwRGBAlphaBitMask) == 8) {
+        *(DDPIXELFORMAT*) p_context = *p_format;
+        return DDENUMRET_CANCEL;
+    }
+    *(DDPIXELFORMAT*) p_context = *p_format;
+    return DDENUMRET_OK;
+}
+
+// 95.51%: the original holds the window in edx and the vtable in edi at
+// SetCooperativeLevel; ours swaps them. Writing the flags as a ternary,
+// an if/else, a separate variable or with a local copy of m_ddraw did not
+// change it.
+// FUNCTION: GRACHTEN 0x00491f80
+bool MED3D::RestoreSurfaces()
+{
+    MEDebugPrint("DIRECTX: Resources lost, restoring everything.\n");
+    ShowWindow(m_hwnd, SW_SHOWNORMAL);
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
+    HRESULT result = m_ddraw->SetCooperativeLevel(m_hwnd, flags | DDSCL_ALLOWREBOOT);
+    if (MEDXFailed(result, "SetCooperativeLevel")) {
+        return false;
+    }
+    if (!m_unk0x18) {
+        result = m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14, 0, 0);
+        if (MEDXFailed(result, "SetDisplayMode")) {
+            return false;
+        }
+    }
+    FUN_00477550();
+    result = m_ddraw->RestoreAllSurfaces();
+    if (MEDXFailed(result, "RestoreAllSurfaces")) {
+        return false;
+    }
+    FUN_00477510();
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00492070
@@ -127,7 +390,7 @@ MEVertexBuffer* MED3D::CreateVertexBuffer(int p_count)
 // FUNCTION: GRACHTEN 0x00492140
 void MED3D::VTable0x68()
 {
-    m_unk0x548 = m_unk0x568;
+    m_rgb8 = m_rgb16;
 }
 
 // FUNCTION: GRACHTEN 0x00492160
@@ -144,10 +407,41 @@ void MED3D::VTable0x08(undefined4 p_unk)
     MEDXFailed(m_device->VTable0x34(&viewport), "SetViewPort");
 }
 
-// STUB: GRACHTEN 0x004921e0
+// FUNCTION: GRACHTEN 0x004921e0
 void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
 {
-    // TODO
+    D3DMATRIX matrix(
+        p_transform.Get(0, 0), p_transform.Get(1, 0), p_transform.Get(2, 0), 0.0f,
+        p_transform.Get(0, 1), p_transform.Get(1, 1), p_transform.Get(2, 1), 0.0f,
+        p_transform.Get(0, 2), p_transform.Get(1, 2), p_transform.Get(2, 2), 0.0f,
+        p_transform.Get(0, 3), p_transform.Get(1, 3), p_transform.Get(2, 3), 1.0f
+    );
+    *(D3DMATRIX*) p_matrix = matrix;
+}
+
+// FUNCTION: GRACHTEN 0x00492280
+void MED3D::VTable0x0c(float p_near, float p_far, undefined4 p_c)
+{
+    ME3DAPI::VTable0x0c(p_near, p_far, p_c);
+    float q = p_far / (p_far - p_near);
+    float matrix[4][4];
+    matrix[0][0] = 1.0 / tan(m_fovX * 0.5f);
+    matrix[0][1] = 0.0f;
+    matrix[0][2] = 0.0f;
+    matrix[0][3] = 0.0f;
+    matrix[1][0] = 0.0f;
+    matrix[1][1] = 1.0 / tan(m_fovY * 0.5f);
+    matrix[1][2] = 0.0f;
+    matrix[1][3] = 0.0f;
+    matrix[2][0] = 0.0f;
+    matrix[2][1] = 0.0f;
+    matrix[2][2] = q;
+    matrix[3][0] = 0.0f;
+    matrix[3][1] = 0.0f;
+    matrix[3][2] = -q * p_near;
+    matrix[3][3] = 0.0f;
+    matrix[2][3] = 1.0f;
+    m_device->VTable0x2c(3, &matrix[0][0]); // D3DTRANSFORMSTATE_PROJECTION
 }
 
 // FUNCTION: GRACHTEN 0x00492360
@@ -246,7 +540,7 @@ bool MED3D::VTable0x44(bool p_unk)
         MEDXFailed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
         return true;
     }
-    return FUN_00491f80();
+    return RestoreSurfaces();
 }
 
 // FUNCTION: GRACHTEN 0x00492700
@@ -254,7 +548,7 @@ bool MED3D::VTable0x38()
 {
     ME3DAPI::VTable0x38();
     if (FAILED(m_device->VTable0x14())) {
-        if (!FUN_00491f80()) {
+        if (!RestoreSurfaces()) {
             return false;
         }
         if (MEDXFailed(m_device->VTable0x14(), "BeginScene")) {
@@ -269,6 +563,53 @@ bool MED3D::VTable0x3c()
 {
     ME3DAPI::VTable0x3c();
     return !MEDXFailed(m_device->VTable0x18(), "EndScene");
+}
+
+// FUNCTION: GRACHTEN 0x004927c0
+void MED3D::VTable0x40()
+{
+    if (m_unk0x18) {
+        if (m_unk0x398) {
+            HDC dc = GetDC();
+            BitBlt(
+                m_unk0x398 ? m_unk0x398 : m_hdc,
+                m_viewport.left,
+                m_viewport.top,
+                m_viewport.right - m_viewport.left,
+                m_viewport.bottom - m_viewport.top,
+                dc,
+                m_viewport.left,
+                m_viewport.top,
+                SRCCOPY
+            );
+            ReleaseDC(dc);
+            return;
+        }
+        RECT source;
+        source.left = m_viewport.left;
+        source.right = m_viewport.right;
+        source.top = m_viewport.top;
+        source.bottom = m_viewport.bottom;
+        RECT client;
+        GetClientRect(m_hwnd, &client);
+        ClientToScreen(m_hwnd, (POINT*) &client.left);
+        ClientToScreen(m_hwnd, (POINT*) &client.right);
+        RECT target;
+        target.left = m_viewport.left + client.left;
+        target.top = m_viewport.top + client.top;
+        target.right = m_viewport.right - m_viewport.left + target.left;
+        target.bottom = m_viewport.bottom - m_viewport.top + target.top;
+        if (FAILED(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL))) {
+            RestoreSurfaces();
+            MEDXFailed(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL), "Blitting BackBuffer to PrimaryBuffer");
+        }
+    }
+    else {
+        if (FAILED(m_primary->Flip(NULL, DDFLIP_WAIT))) {
+            RestoreSurfaces();
+            MEDXFailed(m_primary->Flip(NULL, DDFLIP_WAIT), "Flip");
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00492970
@@ -364,5 +705,62 @@ void MED3D::VTable0x80(int p_mode)
     case 2:
         m_device->VTable0x50(0x16, 2);
         break;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00492b70
+void MED3D::VTable0x7c(bool p_on, float p_ref)
+{
+    if (p_on) {
+        if (VTable0x60()) {
+            if (p_ref < 0.0f) {
+                p_ref = 0.0f;
+            }
+            else if (p_ref > 1.0f) {
+                p_ref = 1.0f;
+            }
+            m_device->VTable0x50(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
+            m_device->VTable0x50(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
+        }
+        else if ((bool) ((m_unk0x45c >> 10) & 1)) {
+            m_device->VTable0x50(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
+        }
+    }
+    else {
+        if (VTable0x60()) {
+            m_device->VTable0x50(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+        }
+        else if ((bool) ((m_unk0x45c >> 10) & 1)) {
+            m_device->VTable0x50(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00492c60
+void MED3D::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+    if (p_fog.m_mode) {
+        float start = (m_far - m_near) * p_fog.m_start + m_near;
+        float end = (m_far - m_near) * p_fog.m_end + m_near;
+        float density = p_fog.m_density;
+        switch (p_fog.m_mode) {
+        case 1:
+            m_device->VTable0x50(0x8c, 3); // D3DRENDERSTATE_FOGVERTEXMODE: D3DFOG_LINEAR
+            break;
+        case 2:
+            m_device->VTable0x50(0x8c, 1); // D3DFOG_EXP
+            break;
+        case 3:
+            m_device->VTable0x50(0x8c, 2); // D3DFOG_EXP2
+            break;
+        }
+        m_device->VTable0x50(0x24, *(DWORD*) &start);   // D3DRENDERSTATE_FOGSTART
+        m_device->VTable0x50(0x25, *(DWORD*) &end);     // D3DRENDERSTATE_FOGEND
+        m_device->VTable0x50(0x26, *(DWORD*) &density); // D3DRENDERSTATE_FOGDENSITY
+        m_device->VTable0x50(0x22, *(DWORD*) &p_fog.m_color); // D3DRENDERSTATE_FOGCOLOR
+        m_device->VTable0x50(0x1c, TRUE); // D3DRENDERSTATE_FOGENABLE
+    }
+    else {
+        m_device->VTable0x50(0x1c, FALSE);
     }
 }

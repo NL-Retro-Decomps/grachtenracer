@@ -60,10 +60,8 @@ MEOpenGLTexture::~MEOpenGLTexture()
 }
 
 // FUNCTION: GRACHTEN 0x004b5c80
-MEDX5Texture::MEDX5Texture(MEDX5* p_api)
+MEDX5Texture::MEDX5Texture(MEDX5* p_api) : m_unk0x18(NULL), m_api(p_api)
 {
-    m_unk0x18 = 0;
-    m_api = p_api;
 }
 
 // FUNCTION: GRACHTEN 0x004b5cd0

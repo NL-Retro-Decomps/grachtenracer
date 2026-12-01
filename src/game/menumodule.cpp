@@ -1,5 +1,13 @@
 #include "menu.h"
 
+// Our build emits the vtable and the scalar deleting destructor only for a
+// class with a constructor in the source.
+// STUB: GRACHTEN 0x0041a0a0
+CMenuModule::CMenuModule()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0041a1d0
 CMenuModule::~CMenuModule()
 {

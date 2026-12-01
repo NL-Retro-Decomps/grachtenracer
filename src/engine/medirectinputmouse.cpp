@@ -1,9 +1,57 @@
 #include "engine/meinput.h"
 
-// STUB: GRACHTEN 0x00487f60
-MEDirectInputMouse::MEDirectInputMouse(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+#include <dinput.h>
+
+// The build does not link dinput.lib, so the mouse's GUIDs and data format are
+// written out.
+
+// GLOBAL: GRACHTEN 0x004ef380
+extern "C" const GUID GUID_XAxis = {0xa36d02e0, 0xc9f3, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+
+// GLOBAL: GRACHTEN 0x004ef390
+extern "C" const GUID GUID_YAxis = {0xa36d02e1, 0xc9f3, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+
+// GLOBAL: GRACHTEN 0x004ef3a0
+extern "C" const GUID GUID_ZAxis = {0xa36d02e2, 0xc9f3, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+
+// GLOBAL: GRACHTEN 0x004ef430
+extern "C" const GUID GUID_SysMouse = {0x6f1d2b60, 0xd5a0, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+
+// GLOBAL: GRACHTEN 0x00512288
+DIOBJECTDATAFORMAT c_rgodfDIMouse[7] = {
+    {&GUID_XAxis, 0x00, 0x00ffff03, 0},
+    {&GUID_YAxis, 0x04, 0x00ffff03, 0},
+    {&GUID_ZAxis, 0x08, 0x80ffff03, 0},
+    {NULL, 0x0c, 0x00ffff0c, 0},
+    {NULL, 0x0d, 0x00ffff0c, 0},
+    {NULL, 0x0e, 0x80ffff0c, 0},
+    {NULL, 0x0f, 0x80ffff0c, 0},
+};
+
+// GLOBAL: GRACHTEN 0x004ef710
+extern "C" const DIDATAFORMAT c_dfDIMouse = {sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_RELAXIS, sizeof(DIMOUSESTATE), 7, c_rgodfDIMouse};
+
+typedef HRESULT(WINAPI* MEDirectInputCreateProc)(HINSTANCE, DWORD, IMEDirectInput**, IUnknown*);
+
+// FUNCTION: GRACHTEN 0x00487f60
+MEDirectInputMouse::MEDirectInputMouse(HWND p_hwnd, HINSTANCE p_instance, bool p_exclusive)
+    : m_hwnd(p_hwnd), m_library(NULL), m_input(NULL), m_device(NULL)
 {
-    // TODO
+    m_library = LoadLibrary("DINPUT.DLL");
+    if (m_library) {
+        MEDirectInputCreateProc create = (MEDirectInputCreateProc) GetProcAddress(m_library, "DirectInputCreateA");
+        if (create) {
+            m_result = create(p_instance, 0x700, &m_input, NULL);
+            if (FAILED(m_result)) {
+                CString message;
+                message.Format("DirectInput error %x in function \"%s\" in Class \"MEDirectInputMouse\"", m_result, "DirectInputCreate");
+            }
+            else if (Init(p_exclusive)) {
+                return;
+            }
+        }
+    }
+    m_unk0x04 = false;
 }
 
 // FUNCTION: GRACHTEN 0x00488040
@@ -44,6 +92,27 @@ void MEDirectInputMouse::GetPosition(MEVector2& p_pos)
     y -= rect.top;
     p_pos.m_x = x;
     p_pos.m_y = y;
+}
+
+// Effective match: the original computes the cooperative level in eax and
+// loads the vtable into ecx; ours swaps the two registers. Writing the level as
+// a local, a constant or an if did not change it.
+// FUNCTION: GRACHTEN 0x00488180
+bool MEDirectInputMouse::Init(bool p_exclusive)
+{
+    m_result = m_input->CreateDevice(GUID_SysMouse, (IUnknown**) &m_device, NULL);
+    if (!CheckResult(m_result, "CreateDevice")) {
+        return false;
+    }
+    m_result = m_device->SetDataFormat(&c_dfDIMouse);
+    if (!CheckResult(m_result, "SetDataFormat")) {
+        return false;
+    }
+    m_result = m_device->SetCooperativeLevel(m_hwnd, p_exclusive ? DISCL_EXCLUSIVE | DISCL_FOREGROUND : DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+    if (!CheckResult(m_result, "SetCooperativeLevel")) {
+        return false;
+    }
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00488210

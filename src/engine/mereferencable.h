@@ -48,7 +48,38 @@ template <class T>
 class MERefPtr { // SIZE 0x04
 public:
     MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(T* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<T>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
     ~MERefPtr() { Clear(); }
+
+    // The shape comes from the swap 0x0047dba0 and MEBackground's constructor.
+    MERefPtr<T>& operator=(const MERefPtr<T>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    T* operator->() const { return m_ptr; }
+    operator T*() const { return m_ptr; }
 
     // Drops the reference. Unlike MERelease it works on the member itself, not
     // on a copy, so the inlined delete keeps its own NULL test. name guessed
@@ -62,5 +93,10 @@ public:
 
     T* m_ptr; // 0x00, name guessed
 };
+
+// The linker keeps one copy of Clear for all element types; the destructors
+// of vectors of these pointers call it.
+// TEMPLATE: GRACHTEN 0x0041b700
+// MERefPtr<MEReferencable>::Clear
 
 #endif // MEREFERENCABLE_H

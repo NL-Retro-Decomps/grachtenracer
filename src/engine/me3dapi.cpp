@@ -67,7 +67,7 @@ void ME3DAPI::FUN_00478f60()
 }
 
 // STUB: GRACHTEN 0x00479240
-void ME3DAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+void ME3DAPI::VTable0x0c(float p_near, float p_far, undefined4 p_c)
 {
     // TODO
 }

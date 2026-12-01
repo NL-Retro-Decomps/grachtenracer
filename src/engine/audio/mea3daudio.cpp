@@ -8,10 +8,16 @@ CString MEA3DAudioManager::GetName()
     return "Aureal A3D Audiomanager";
 }
 
-// STUB: GRACHTEN 0x004a39c0
+// FUNCTION: GRACHTEN 0x004a39c0
 MEA3DAudioManager::~MEA3DAudioManager()
 {
-    // TODO
+    DeleteSources();
+    delete m_listener;
+    m_listener = NULL;
+    if (m_device) {
+        m_device->VTable0xa0();
+        m_device = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a3a40

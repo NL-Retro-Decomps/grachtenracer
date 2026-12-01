@@ -10,9 +10,8 @@ MEInputDevice* g_unk0x5226d4;
 MEMouse* g_mouse;
 
 // FUNCTION: GRACHTEN 0x0046c0d0
-MEInputDevice::MEInputDevice()
+MEInputDevice::MEInputDevice() : m_unk0x04(true)
 {
-    m_unk0x04 = true;
     m_x = 0;
     m_y = 0;
     memset(m_buttons, 0, sizeof(m_buttons));

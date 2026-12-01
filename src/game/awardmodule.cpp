@@ -1,5 +1,13 @@
 #include "awardmodule.h"
 
+// Our build emits the vtable and the scalar deleting destructor only for a
+// class with a constructor in the source.
+// STUB: GRACHTEN 0x0042dbf0
+CAwardModule::CAwardModule()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0042dc70
 CString CAwardModule::VTable0x18()
 {

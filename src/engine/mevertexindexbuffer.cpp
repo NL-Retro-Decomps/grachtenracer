@@ -2,7 +2,9 @@
 
 #include "engine/mevertexindexbuffer.h"
 
-// Ours sets up an exception frame around the body; the original has none.
+// With <new>, operator delete is throw() and the destructor needs no
+// exception frame, as in the original.
+#include <new>
 
 // FUNCTION: GRACHTEN 0x00497a50
 MEVertexIndexBuffer::~MEVertexIndexBuffer()

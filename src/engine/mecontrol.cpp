@@ -112,7 +112,7 @@ void MEControl::VTable0x0c()
 // FUNCTION: GRACHTEN 0x0047e3b0
 bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
-    if (p_skip != this) {
+    if (this != p_skip) {
         float radius = m_unk0x4c;
         if (MEExponent(radius) > -15 && p_ray->FUN_0048eed0(&m_unk0x40, &m_matrix, p_hit)) {
             if (p_hit) {
@@ -128,7 +128,7 @@ bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 bool MEControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip)
 {
     // The base class has no shape to test against; the checks are left over.
-    if (p_skip == this) {
+    if (this == p_skip) {
         return false;
     }
     float radius = m_unk0x4c;

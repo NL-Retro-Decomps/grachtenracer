@@ -1,6 +1,7 @@
 #include "engine/mematerial.h"
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
+DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
 extern char g_unk0x520028[];
 
@@ -76,5 +77,44 @@ int MEMaterial::GetUnk0x28Kind() const
         return 3;
     default:
         return 0;
+    }
+}
+
+// GLOBAL: GRACHTEN 0x00522d38
+std::vector<MERefPtr<MEMaterial> > g_materials;
+
+// GLOBAL: GRACHTEN 0x00522c08
+std::vector<METextureCacheEntry> g_textures;
+
+// STUB: GRACHTEN 0x00476e60
+MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
+{
+    // TODO
+    return MERefPtr<MEReferencable>();
+}
+
+// STUB: GRACHTEN 0x00477160
+void FUN_00477160(MEMaterial* p_material)
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00477510
+void FUN_00477510()
+{
+    for (int i = 0; i < (int) g_materials.size(); i++) {
+        g_materials[i]->FUN_00475fc0();
+        FUN_00477160(g_materials[i]);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00477550
+void FUN_00477550()
+{
+    g_textures.clear();
+    for (int i = 0; i < (int) g_materials.size(); i++) {
+        if (g_materials[i]) {
+            g_materials[i]->m_unk0x50.Clear();
+        }
     }
 }

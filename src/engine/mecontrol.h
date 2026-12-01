@@ -4,6 +4,7 @@
 #pragma warning(disable : 4786) // STL names longer than 255 characters in debug info
 
 #include <afx.h>
+#include <list>
 #include <vector>
 
 #include "decomp.h"
@@ -86,12 +87,13 @@ public:
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
     void FUN_0047e000(MELight* p_light); // not decompiled yet
-    std::vector<MEReferencable*> GetUnk0x20() const; // a copy of m_unk0x20
+    std::vector<MELight*> GetOwnLights() const; // name guessed: a copy of m_ownLights
 
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
-    // The element types of the next three vectors are not known yet. The
-    // destructor deletes the elements of the first two.
-    std::vector<MEReferencable*> m_unk0x20; // 0x20
+    // The destructor deletes the elements of the next two vectors.
+    // MEContainerControl::AddChild attaches each light of a new child.
+    std::vector<MELight*> m_ownLights;      // 0x20, name guessed
+    // The element types of the next two vectors are not known yet.
     std::vector<MEReferencable*> m_unk0x30; // 0x30
     MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
     float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
@@ -140,13 +142,13 @@ class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
-    MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c); // not decompiled yet
+    MELightControl(MEColor p_color, float p_intensity, const char* p_texture); // p_texture name guessed
     virtual ~MELightControl(); // inline in engine/melightcontrol.cpp only
     void VTable0x0c();              // vtable+0x0c, draws the light's sprite
     virtual MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
     MELight* m_light;          // 0xa0, name guessed
-    MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
+    MERefPtr<MEReferencable> m_texture; // 0xa4, name guessed: the sprite the light draws
 };
 
 // VTABLE: GRACHTEN 0x004ec9ec
@@ -204,8 +206,16 @@ public:
 
     void AddChild(MEControl* p_child); // name guessed
 
-    std::vector<MEControl*> m_children; // 0xa0, name guessed
+    std::vector<MERefPtr<MEControl> > m_children; // 0xa0, name guessed
 };
+
+// The sort in engine/mecontainercontrol.cpp swaps two children through it.
+// TEMPLATE: GRACHTEN 0x0047dba0
+// std::swap
+
+// MEContainerControl::AddChild's push_back calls it.
+// TEMPLATE: GRACHTEN 0x0044d570
+// std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::insert
 
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
@@ -235,7 +245,7 @@ public:
 // MEAmbientLightControl's, and the linker kept one copy.
 class MEPointLightControl : public MELightControl {
 public:
-    MEPointLightControl(undefined4 p_a, float p_intensity, MEVector3 p_position, undefined4 p_c);
+    MEPointLightControl(MEColor p_color, float p_intensity, MEVector3 p_position, const char* p_texture);
     // FUNCTION: GRACHTEN 0x0047f510
     // MEPointLightControl::`scalar deleting destructor'
 
@@ -249,7 +259,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
-    MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c);
+    MEDirectionalLightControl(MEColor p_color, float p_intensity, MEVector3 p_direction, const char* p_texture);
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
@@ -285,19 +295,33 @@ public:
     MEFace m_faces[6];  // 0xa4, name guessed; the count of 6 is a guess
 };
 
+// One particle. Only the size is known, from the list nodes of 0x5c bytes.
+// name guessed
+struct MEParticle { // SIZE 0x54
+    undefined m_unk0x00[0x54]; // 0x00
+};
+
 // VTABLE: GRACHTEN 0x004ee920
 class MEParticleSystem : public MEControl {
 public:
+    MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk);
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00489190
     // MEParticleSystem::`scalar deleting destructor'
-    virtual ~MEParticleSystem();
+
+    // FUNCTION: GRACHTEN 0x004891b0
+    // MEParticleSystem::~MEParticleSystem
+
     CString GetName(); // vtable+0x24
+
+    MEFace m_face;                     // 0xa0, name guessed
+    std::list<MEParticle> m_particles; // 0xd0, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:
-    MEBackground(undefined4 p_unk0xa0, const CString& p_texture); // p_texture name guessed
+    MEBackground(undefined4 p_unk0xa0, const char* p_texture); // p_texture name guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'
@@ -375,34 +399,43 @@ struct MEModelPart {
     MEModelPartUnk0x10* m_unk0x10;  // 0x10, MEModelControl::VTable0x34 passes it to the callback
     undefined m_unk0x14[0x88];      // 0x14
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
+
+    void FUN_004992f0(); // not decompiled yet; draws the part?
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
-class MEModel {
+// The RTTI names MEReferencable as its base.
+class MEModel : public MEReferencable {
 public:
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, not decompiled yet
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
-    void FUN_00482420();                 // not decompiled yet; draws the model?
+    void FUN_00482420();                 // draws the parts when the bounds are in view
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
 
-    undefined m_unk0x04[0x10];        // 0x04
+    bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
+    undefined m_unk0x09[0x0b];         // 0x09
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
-    undefined m_unk0x24[0x28];         // 0x24
+    undefined m_unk0x24[0x18];         // 0x24
+    MESphere m_bounds;                 // 0x3c, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
 };
 
 class MEModelControl : public MEControl {
 public:
-    MEModelControl(METransform p_matrix, bool p_unk); // not decompiled yet
+    MEModelControl(METransform p_matrix, const char* p_model); // not decompiled yet; p_model name guessed: the .meo file
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'
-    virtual ~MEModelControl();
+
+    // FUNCTION: GRACHTEN 0x00410740
+    // MEModelControl::~MEModelControl
+
     void VTable0x08();                             // vtable+0x08
     void VTable0x0c();                             // vtable+0x0c, draws the model
     int VTable0x18();                              // vtable+0x18
@@ -412,9 +445,9 @@ public:
 
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
 
-    MEModel* m_model;          // 0xa0, name guessed
-    undefined m_unk0xa4[0x10]; // 0xa4
-    int m_frame;               // 0xb4, name guessed: the frame slot 0x0c draws
+    MERefPtr<MEModel> m_model;                       // 0xa0, name guessed
+    std::vector<MERefPtr<MEReferencable> > m_unk0xa4; // 0xa4
+    int m_frame;                                     // 0xb4, name guessed: the frame slot 0x0c draws
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join

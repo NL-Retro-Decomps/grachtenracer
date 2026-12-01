@@ -72,7 +72,7 @@ MEJoystick::MEJoystick()
 }
 
 // FUNCTION: GRACHTEN 0x004733b0
-bool MEJoystick::VTable0x14(undefined4 p_a, undefined4 p_b)
+bool MEJoystick::VTable0x14(float p_x, float p_y)
 {
     return false;
 }

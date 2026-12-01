@@ -3,16 +3,22 @@
 
 #include "torpedocontrol.h"
 
+class ME3DAudioSource;
+
 // The class chain comes from the RTTI. Only the destructors are declared so
 // far.
+// VTABLE: GRACHTEN 0x004ee200
 class CMineControl : public CFakeFloatingControl {
 public:
-    CMineControl(const METransform& p_matrix, MEControl* p_owner); // not decompiled yet; p_owner name guessed
+    CMineControl(const METransform& p_matrix, MEControl* p_owner); // p_owner name guessed
     // FUNCTION: GRACHTEN 0x00462a20
     // CMineControl::`scalar deleting destructor'
     virtual ~CMineControl();
 
-    undefined m_unk0xb8[0x0c]; // 0xb8
+    unsigned int m_dropTime;   // 0xb8, name guessed: the game time when it was laid
+    MEControl* m_owner;        // 0xbc, name guessed
+    ME3DAudioSource* m_sound;  // 0xc0, name guessed: the explosion
+
 };
 
 #endif // MINECONTROL_H

@@ -8,10 +8,17 @@
 
 // One vertex of the buffers. name guessed
 struct MEVertex { // SIZE 0x24
-    MEVector3 m_position;      // 0x00, name guessed
-    undefined m_unk0x0c[0x0c]; // 0x0c
-    MEColor m_color;           // 0x18, name guessed
-    float m_texCoord[2];       // 0x1c, name guessed
+    // The shape comes from the new[] in MEDefVertexBuffer::VTable0x04.
+    MEVertex() : m_position(0.0f, 0.0f, 0.0f), m_normal(0.0f, 0.0f, 0.0f)
+    {
+        m_texCoord[0] = 0.0f;
+        m_texCoord[1] = 0.0f;
+    }
+
+    MEVector3 m_position; // 0x00, name guessed
+    MEVector3 m_normal;   // 0x0c, name guessed
+    MEColor m_color;      // 0x18, name guessed
+    float m_texCoord[2];  // 0x1c, name guessed
 };
 
 // The corners the software APIs fill. name guessed
@@ -69,7 +76,7 @@ public:
 // slots have their arguments filled in.
 struct IMED3DVertexBuffer : public IUnknown { // name guessed
     virtual HRESULT __stdcall Lock(DWORD p_flags, LPVOID* p_data, LPDWORD p_size) = 0; // vtable+0x0c
-    virtual HRESULT __stdcall VTable0x10() = 0;                                      // vtable+0x10
+    virtual HRESULT __stdcall Unlock() = 0;                                          // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0;                                      // vtable+0x14
     virtual HRESULT __stdcall VTable0x18() = 0;                                      // vtable+0x18
     virtual HRESULT __stdcall VTable0x1c(IMED3DDevice* p_device, undefined4 p_unk) = 0; // vtable+0x1c
