@@ -1,5 +1,6 @@
 #include "demomodule.h"
 #include "game.h"
+#include "grachtenapp.h"
 
 // FUNCTION: GRACHTEN 0x0042ca10
 CCreditsModule::CCreditsModule()
@@ -24,6 +25,17 @@ CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
 // FUNCTION: GRACHTEN 0x0042cd10
 CDemoModule::~CDemoModule()
 {
+}
+
+// FUNCTION: GRACHTEN 0x0042cd20
+void CDemoModule::VTable0x10()
+{
+    CGameModule::VTable0x10();
+    CAppEntry* p_entry = theApp.FUN_00405cc0(); // name guessed
+    if (p_entry != NULL) {
+        p_entry = theApp.FUN_00405cc0();
+        p_entry->m_unk0x08 = m_unk0x60; // meaning guessed
+    }
 }
 
 // STUB: GRACHTEN 0x0042ce80

@@ -1,5 +1,11 @@
 #include "racemodule.h"
 
+// STUB: GRACHTEN 0x0041faf0
+void CGameModule::VTable0x10()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00421710
 CString CRaceModule::VTable0x18()
 {
