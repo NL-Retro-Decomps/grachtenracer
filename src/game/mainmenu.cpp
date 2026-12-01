@@ -25,6 +25,15 @@ int CMainMenu::VTable0x24()
     return 9;
 }
 
+// The original slot jumps to CMenuModule::VTable0x20 (0x0041ac00); the
+// linker folded the CMainMenu copy into the base function, leaving a jump.
+// Calling the base the same way makes VC6 jump there too.
+// FUNCTION: GRACHTEN 0x00419030
+void CMainMenu::VTable0x20()
+{
+    CMenuModule::VTable0x20();
+}
+
 // The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.
 void CMainMenu::VTable0x10()
 {
