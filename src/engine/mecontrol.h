@@ -324,8 +324,25 @@ public:
 
     CString GetName(); // vtable+0x24
 
+    void FUN_00489260(); // 0x00489260, not decompiled yet; the constructor ends with it
+
     MEFace m_face;                     // 0xa0, name guessed
     std::list<MEParticle> m_particles; // 0xd0, name guessed
+    int m_unk0xdc;                     // 0xdc, 1 at first
+    int m_unk0xe0;                     // 0xe0, 1 at first
+    bool m_unk0xe4;                    // 0xe4
+    float m_unk0xe8;                   // 0xe8, -1 at first
+    undefined4 m_unk0xec;              // 0xec
+    undefined m_unk0xf0[0x24];         // 0xf0
+    MEVector3 m_unk0x114;              // 0x114, zero at first
+    MEVector3 m_unk0x120;              // 0x120, zero at first
+    undefined m_unk0x12c[0x44];        // 0x12c
+    MEColor m_unk0x170;                // 0x170
+    MEColor m_unk0x174;                // 0x174
+    MEColor m_unk0x178;                // 0x178
+    MEColor m_unk0x17c;                // 0x17c
+    MEColor m_unk0x180;                // 0x180
+    MEColor m_unk0x184;                // 0x184
 };
 
 // VTABLE: GRACHTEN 0x004ee968

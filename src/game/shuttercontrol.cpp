@@ -15,10 +15,17 @@ CString CShutterControl::GetName()
     return "Shutter";
 }
 
-// STUB: GRACHTEN 0x0044f140
+// FUNCTION: GRACHTEN 0x0044f140
 CShutterControl::~CShutterControl()
 {
-    // TODO
+    if (m_unk0xcc) {
+        m_unk0xcc->Release(false);
+        m_unk0xcc = NULL;
+    }
+    if (m_unk0xd0) {
+        m_unk0xd0->Release(false);
+        m_unk0xd0 = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0044f290

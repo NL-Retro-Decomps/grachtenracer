@@ -2,10 +2,12 @@
 
 DECOMP_SIZE_ASSERT(MEParticle, 0x54)
 
-// STUB: GRACHTEN 0x00488fe0
-MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk) : MEControl(p_matrix, p_unk)
+// FUNCTION: GRACHTEN 0x00488fe0
+MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk) :
+    MEControl(p_matrix, p_unk), m_unk0xdc(1), m_unk0xe0(1), m_unk0xe4(false), m_unk0xe8(-1.0f), m_unk0xec(0),
+    m_unk0x114(0.0f, 0.0f, 0.0f), m_unk0x120(0.0f, 0.0f, 0.0f)
 {
-    // TODO
+    FUN_00489260();
 }
 
 // FUNCTION: GRACHTEN 0x00489160
