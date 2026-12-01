@@ -1,0 +1,109 @@
+name: Pull request guard
+
+# Two jobs for every pull request:
+#
+# guard    Contributors may only change src/ and docs/COMPILER.md, and may not
+#          delete or rename files. Maintainers (repository variable MAINTAINERS)
+#          may change anything; CODEOWNERS still makes a maintainer review
+#          changes outside src/. Removing a function that matched is already
+#          caught by the regression check in build.yml.
+#
+# approve  For authors in the repository variable AUTO_APPROVE_USERS, approves
+#          the pull request once the guard passes and turns on auto-merge. The
+#          pull request then enters the merge queue as soon as the required
+#          checks (guard and build) pass, and the queue merges it after its own
+#          build. Everyone else still needs a maintainer's review.
+#
+# Runs as pull_request_target so it can approve pull requests from forks. It
+# never checks out or runs code from the pull request: it only reads the list
+# of changed files through the API.
+#
+# guard is a required check, so it also has to report in the merge queue. There
+# it passes at once: every queued pull request already passed it.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-guard-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check the changed files
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          MAINTAINERS: ${{ vars.MAINTAINERS }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR/files" --paginate \
+            --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' > files.tsv
+          python3 -I - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, sys
+
+          author = os.environ["AUTHOR"].lower()
+          maintainers = os.environ.get("MAINTAINERS", "").lower().split()
+          if author in maintainers:
+              print(f"{author} is a maintainer: no limits on the changed files.")
+              sys.exit(0)
+
+          def allowed(path):
+              return path.startswith("src/") or path == "docs/COMPILER.md"
+
+          problems = []
+          for line in open("files.tsv"):
+              status, name, previous = (line.rstrip("\n").split("\t") + ["", ""])[:3]
+              if status == "removed":
+                  problems.append(f"`{name}` is deleted. Only a maintainer can delete files.")
+              elif status == "renamed":
+                  problems.append(f"`{previous}` is renamed to `{name}`. Only a maintainer can rename files.")
+              elif not allowed(name):
+                  problems.append(f"`{name}` is outside `src/`. Contributors may change only `src/` and `docs/COMPILER.md`.")
+
+          if problems:
+              print("### Changes a contributor may not make\n")
+              for p in problems:
+                  print(f"- {p}")
+              print("\nAsk a maintainer in the pull request if one of these is needed.")
+              sys.exit(1)
+          print("Only files in `src/` and `docs/COMPILER.md` change, and none are deleted or renamed.")
+          PY
+
+  approve:
+    needs: guard
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      vars.AUTO_APPROVE_USERS != '' &&
+      !github.event.pull_request.draft &&
+      contains(format(' {0} ', vars.AUTO_APPROVE_USERS), format(' {0} ', github.event.pull_request.user.login))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Approve and turn on auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr review "$PR" --repo "$REPO" --approve \
+            --body "Approved automatically: the author is on the auto-approve list and the guard passed. The merge queue merges it once the build passes."
+          # With a merge queue on main this adds the pull request to the queue
+          # as soon as the required checks pass.
+          gh pr merge "$PR" --repo "$REPO" --auto
