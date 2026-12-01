@@ -8,16 +8,19 @@
 
 // One vertex of the buffers. name guessed
 struct MEVertex { // SIZE 0x24
-    float m_position[3];       // 0x00, name guessed
+    MEVector3 m_position;      // 0x00, name guessed
     undefined m_unk0x0c[0x0c]; // 0x0c
     MEColor m_color;           // 0x18, name guessed
     float m_texCoord[2];       // 0x1c, name guessed
 };
 
 // The corners the software APIs fill. name guessed
-struct MEPolygon {
+struct MEPolygon { // SIZE 0x2d4
+    void AddVertex(const MEVertex& p_vertex); // name guessed
+    MEPlane GetPlane() const;                 // name guessed: through the first three corners
+
     int m_count;              // 0x00
-    MEVertex m_vertices[16];  // 0x04, the 16 is a guess
+    MEVertex m_vertices[20];  // 0x04, AddVertex stops at 20
 };
 
 class MEVertexBuffer : public MEReferencable {
@@ -51,9 +54,13 @@ public:
 class MEOpenGLVertexBuffer : public MEDefVertexBuffer {
 public:
     MEOpenGLVertexBuffer(int p_count);
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x004b5bb0
     // MEOpenGLVertexBuffer::`scalar deleting destructor'
-    virtual ~MEOpenGLVertexBuffer();
+
+    // FUNCTION: GRACHTEN 0x004b5bd0
+    // MEOpenGLVertexBuffer::~MEOpenGLVertexBuffer
+
     void VTable0x0c(undefined4 p_flags); // vtable+0x0c
     void VTable0x10();                   // vtable+0x10
 };

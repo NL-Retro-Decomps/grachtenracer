@@ -19,9 +19,9 @@ public:
     MEMovie();
     ~MEMovie();
 
-    BOOL Open(CString p_file); // 0x0048f880, not decompiled yet
+    BOOL Open(const char* p_file);
     void Close();              // name guessed
-    BOOL Update();             // 0x0048fb60, not decompiled yet; draws the next frame
+    BOOL Update();             // name guessed: draws the next frame
     BOOL Play();               // name guessed: from the start
 
     BOOL m_open;                             // 0x00, name guessed
@@ -32,7 +32,7 @@ public:
     IMediaStream* m_mediaStream;             // 0x20, name guessed
     IDirectDrawMediaStream* m_videoStream;   // 0x24, name guessed
     IDirectDrawStreamSample* m_sample;       // 0x28, name guessed
-    IUnknown* m_unk0x2c;                     // 0x2c
+    IDirectDrawSurface* m_sampleSurface;     // 0x2c, name guessed
     IDirectDrawSurface* m_surface;           // 0x30, name guessed
 };
 

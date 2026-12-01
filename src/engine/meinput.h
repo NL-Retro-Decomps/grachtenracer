@@ -38,6 +38,16 @@ struct IMEDirectInputDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall Poll() = 0;       // vtable+0x64
 };
 
+struct IMEDirectInput : public IUnknown { // name guessed
+    virtual HRESULT __stdcall CreateDevice(REFGUID p_guid, IUnknown** p_device, IUnknown* p_outer) = 0; // vtable+0x0c
+};
+
+// The start of DIDEVICEINSTANCE, as the enumeration callback gets it. name guessed
+struct MEDeviceInstance {
+    DWORD m_size;       // 0x00
+    GUID m_instance;    // 0x04
+};
+
 // What a DirectInput joystick reports, the layout of DIJOYSTATE. name guessed
 struct MEJoystickState {
     LONG m_x;                     // 0x00
@@ -193,8 +203,8 @@ public:
     CString GetName(); // vtable+0x04
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
 
-    undefined4 m_unk0x230;          // 0x230
-    undefined4 m_unk0x234;          // 0x234
+    HMODULE m_library;              // 0x230, name guessed: freed by the destructor
+    IMEDirectInput* m_input;        // 0x234, name guessed
     IMEDirectInputDevice* m_device; // 0x238, name guessed
     undefined4 m_unk0x23c;          // 0x23c
     HRESULT m_result;               // 0x240, name guessed: of the last acquire or release
@@ -212,10 +222,12 @@ public:
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
 
     bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
+    // name guessed: opens the first joystick DirectInput finds
+    static BOOL CALLBACK EnumDevice(const MEDeviceInstance* p_instance, void* p_context);
 
-    undefined4 m_unk0x30;          // 0x30
+    HMODULE m_library;             // 0x30, name guessed: freed by the destructor
     IMEDirectInputEffect* m_effect; // 0x34, name guessed: started when the device is acquired
-    undefined4 m_unk0x38;          // 0x38
+    IMEDirectInput* m_input;       // 0x38, name guessed
     IMEDirectInputDevice* m_device; // 0x3c, name guessed
     undefined4 m_unk0x40;          // 0x40
     undefined4 m_unk0x44;          // 0x44
@@ -238,8 +250,8 @@ public:
 
     HRESULT m_result;               // 0x34, name guessed: of the last read
     HWND m_hwnd;                    // 0x38, name guessed
-    undefined4 m_unk0x3c;           // 0x3c
-    undefined4 m_unk0x40;           // 0x40
+    HMODULE m_library;              // 0x3c, name guessed: freed by the destructor
+    IMEDirectInput* m_input;        // 0x40, name guessed
     IMEDirectInputDevice* m_device; // 0x44, name guessed
 };
 

@@ -66,7 +66,7 @@ public:
     // FUNCTION: GRACHTEN 0x004a6bb0
     // MEDX5::`scalar deleting destructor'
     virtual ~MEDX5();
-    void FUN_004a6c30(); // 0x004a6c30, not decompiled yet
+    void FUN_004a6c30(); // releases the DirectDraw and Direct3D objects
     bool FUN_004a8160(); // 0x004a8160, not decompiled yet
     bool VTable0x38();           // vtable+0x38, begins the scene
     bool VTable0x3c();           // vtable+0x3c, ends the scene
@@ -84,10 +84,10 @@ public:
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
 
     LPDIRECTDRAW m_ddraw;            // 0x47c, name guessed
-    undefined m_unk0x480[0x04];      // 0x480
+    IUnknown* m_unk0x480;            // 0x480, released by FUN_004a6c30
     LPDIRECTDRAWSURFACE m_surface;   // 0x484, name guessed. GetDC and ReleaseDC go to it; which surface it is (back buffer, primary) is not known yet
     LPDIRECTDRAWSURFACE m_zbuffer;   // 0x488, name guessed: slot 0x28 needs it
-    undefined m_unk0x48c[0x04];      // 0x48c
+    IUnknown* m_unk0x48c;            // 0x48c, released by FUN_004a6c30
     IMEDX5Device* m_device;          // 0x490, name guessed
     undefined m_unk0x494[0x7c];      // 0x494
     undefined4 m_unk0x510;           // 0x510, flags: slot 0x60 tests the low 3 bits

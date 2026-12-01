@@ -12,10 +12,23 @@ CString MEDirectInputMouse::GetName()
     return "DirectInput Mouse";
 }
 
-// STUB: GRACHTEN 0x00488090
+// FUNCTION: GRACHTEN 0x00488090
 MEDirectInputMouse::~MEDirectInputMouse()
 {
-    // TODO
+    if (m_device) {
+        m_device->Unacquire();
+        m_device->Release();
+        m_device = NULL;
+    }
+    if (m_input) {
+        m_input->Release();
+        m_input = NULL;
+    }
+    if (m_library) {
+        FreeLibrary(m_library);
+        m_library = NULL;
+    }
+    m_unk0x04 = false;
 }
 
 // FUNCTION: GRACHTEN 0x00488120

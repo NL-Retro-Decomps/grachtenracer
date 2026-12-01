@@ -1,0 +1,25 @@
+#ifndef METEXTUREINFO_H
+#define METEXTUREINFO_H
+
+#include <afx.h>
+
+#include "decomp.h"
+
+// What the texture cache (around 0x0046ea20) knows about one texture.
+// 0x0046eca0 reads it from a stream. The constructor, 0x0046f0d0, is not
+// matched yet. The struct name and all member names are guesses.
+struct METextureInfo { // SIZE 0x1c
+    int GetMipCount() const;               // name guessed
+    int GetMipWidth(int p_level) const;    // name guessed
+    int GetMipHeight(int p_level) const;   // name guessed
+
+    CString m_name;       // 0x00, name guessed
+    undefined4 m_unk0x04; // 0x04
+    int m_width;          // 0x08, name guessed
+    int m_height;         // 0x0c, name guessed
+    undefined4 m_unk0x10; // 0x10
+    undefined4 m_unk0x14; // 0x14
+    undefined4 m_unk0x18; // 0x18
+};
+
+#endif // METEXTUREINFO_H

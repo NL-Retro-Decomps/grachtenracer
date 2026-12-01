@@ -34,10 +34,43 @@ MED3D::~MED3D()
     FUN_0048ff90();
 }
 
-// STUB: GRACHTEN 0x0048ff90
+// FUNCTION: GRACHTEN 0x0048ff90
 void MED3D::FUN_0048ff90()
 {
-    // TODO
+    if (m_surface && m_zbuffer) {
+        m_surface->DeleteAttachedSurface(0, m_zbuffer);
+    }
+    if (m_device) {
+        m_device->VTable0x8c(0, 0);
+    }
+    if (m_ddraw) {
+        m_ddraw->SetCooperativeLevel(NULL, DDSCL_NORMAL);
+    }
+    if (m_zbuffer) {
+        m_zbuffer->Release();
+        m_zbuffer = NULL;
+    }
+    if (m_device) {
+        m_device->Release();
+        m_device = NULL;
+    }
+    if (m_unk0x454) {
+        m_unk0x454->Release();
+        m_unk0x454 = NULL;
+    }
+    if (m_surface) {
+        m_surface->Release();
+        m_surface = NULL;
+    }
+    if (m_unk0x448) {
+        m_unk0x448->Release();
+        m_unk0x448 = NULL;
+    }
+    if (m_ddraw) {
+        m_ddraw->Release();
+        m_ddraw = NULL;
+    }
+    m_unk0x04 = false;
 }
 
 // DDRAW.H of Visual C++ 6.0 is DirectX 5's: it has neither DirectDraw 7's
@@ -264,6 +297,19 @@ void MED3D::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_f
         p_indexCount,
         0
     );
+}
+
+// Prints a failed DirectX call. Probably a static function of this file in
+// the original (medx5.cpp has its own copy); it is not static here because
+// nothing in our source calls it yet. Name guessed.
+// FUNCTION: GRACHTEN 0x004929f0
+bool MED3DCheckResult(HRESULT p_result, const char* p_function)
+{
+    if (p_result == DD_OK) {
+        return false;
+    }
+    MEDebugPrint("DIRECTX: Error %x in %s: %s\n", p_result, p_function, FUN_004af0f0(p_result));
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00492a20

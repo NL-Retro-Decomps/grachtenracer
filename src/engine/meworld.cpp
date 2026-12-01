@@ -51,10 +51,16 @@ void MEWorld::AddLight(MELight* p_light)
     // TODO
 }
 
-// STUB: GRACHTEN 0x0047e9a0
-void MEWorld::RemoveLight(MELight* p_light)
+// FUNCTION: GRACHTEN 0x0047e9a0
+bool MEWorld::RemoveLight(MELight* p_light)
 {
-    // TODO
+    for (std::vector<MELight*>::iterator it = m_lights.begin(); it != m_lights.end(); it++) {
+        if (*it == p_light) {
+            m_lights.erase(it);
+            return true;
+        }
+    }
+    return false;
 }
 
 // STUB: GRACHTEN 0x0047ea00
@@ -63,8 +69,14 @@ void MEWorld::AddNavigator(MENavigator* p_navigator)
     // TODO
 }
 
-// STUB: GRACHTEN 0x0047ebc0
-void MEWorld::RemoveNavigator(MENavigator* p_navigator)
+// FUNCTION: GRACHTEN 0x0047ebc0
+bool MEWorld::RemoveNavigator(MENavigator* p_navigator)
 {
-    // TODO
+    for (std::vector<MENavigator*>::iterator it = m_navigators.begin(); it != m_navigators.end(); it++) {
+        if (*it == p_navigator) {
+            m_navigators.erase(it);
+            return true;
+        }
+    }
+    return false;
 }

@@ -1,6 +1,12 @@
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
 
+// STUB: GRACHTEN 0x00486370
+MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_unk)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00486a00
 float MESkyBoxControl::VTable0x1c()
 {
@@ -11,12 +17,6 @@ float MESkyBoxControl::VTable0x1c()
 CString MESkyBoxControl::GetName()
 {
     return "SkyBox";
-}
-
-// STUB: GRACHTEN 0x00486a60
-MESkyBoxControl::~MESkyBoxControl()
-{
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x00486ac0

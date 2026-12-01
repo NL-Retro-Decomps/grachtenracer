@@ -15,6 +15,12 @@
 // LIBRARY: GRACHTEN 0x004b75a8
 // _fclose
 
+// LIBRARY: GRACHTEN 0x004b9082
+// _fopen
+
+// LIBRARY: GRACHTEN 0x004b9324
+// _vfprintf
+
 // LIBRARY: GRACHTEN 0x004b99b1
 // _fgets
 
@@ -44,6 +50,23 @@
 
 // LIBRARY: GRACHTEN 0x004d70af
 // ??1CString@@QAE@XZ
+
+// The inline from AFX.INL. Calls on a returned CString do not inline it.
+// LIBRARY: GRACHTEN 0x0042bc20
+// ??BCString@@QBEPBDXZ
+
+// The inline from AFX.INL, kept once because the array constructors take its
+// address (CGame's constructor is the first).
+// LIBRARY: GRACHTEN 0x004815c0
+// ??0CString@@QAE@XZ
+
+// `eh vector constructor iterator'
+// LIBRARY: GRACHTEN 0x004b82a1
+// ??_L@YGXPAXIHP6EX0@Z1@Z
+
+// `eh vector destructor iterator'
+// LIBRARY: GRACHTEN 0x004b8323
+// ??_M@YGXPAXIHP6EX0@Z@Z
 
 // LIBRARY: GRACHTEN 0x004d6128
 // ?Format@CString@@QAAXPBDZZ
