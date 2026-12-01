@@ -1,5 +1,7 @@
 #include "menu.h"
 
+#include "gameinfo.h"
+
 // GLOBAL: GRACHTEN 0x0051ff70
 int g_unk0x51ff70;
 
@@ -45,4 +47,34 @@ void CChampionshipMenu::VTable0x2c()
         m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
     CMenuModule::VTable0x2c();
+}
+
+// CGameInfo's member at 0x00 has the layout of a vector of pointers.
+// names guessed
+static inline CGameInfoStrings* FindChampionship(CGameInfo* p_info, int p_index)
+{
+    std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x00;
+    for (unsigned int i = 0; i < entries.size(); i++) {
+        CGameInfoStrings* entry = entries[i];
+        if (entry && p_index == (int) i) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: GRACHTEN 0x00415ec0
+int CChampionshipMenu::VTable0x28()
+{
+    CMenuModule::VTable0x28();
+    CMenuModuleUnk0x18::Item* active = m_unk0x18->m_unk0x30; // name guessed
+    if (active && active->m_active && m_unk0x18) {
+        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+        CGameInfo* info = GetGameInfo(); // name guessed
+        if (info && item && FindChampionship(info, item->m_index)) {
+            FUN_0041a9e0(6);
+            return 10;
+        }
+    }
+    return 0;
 }

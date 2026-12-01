@@ -230,6 +230,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
 public:
+    MEWorld(); // 0x0047e4e0, not decompiled yet
     // FUNCTION: GRACHTEN 0x0047e630
     // MEWorld::`scalar deleting destructor'
     virtual ~MEWorld();
@@ -348,7 +349,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:
-    MEBackground(undefined4 p_unk0xa0, const char* p_texture); // p_texture name guessed
+    MEBackground(MEColor p_color, const char* p_texture); // names guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'
@@ -360,7 +361,7 @@ public:
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 
-    undefined4 m_unk0xa0;                // 0xa0
+    MEColor m_color;                     // 0xa0, name guessed
     MERefPtr<MEReferencable> m_texture;  // 0xa4, name guessed: the constructor loads it; its address goes to 0x00498250
 };
 

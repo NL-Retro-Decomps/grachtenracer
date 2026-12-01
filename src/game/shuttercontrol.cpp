@@ -11,6 +11,12 @@ static MEColor g_unk0x521bf4 = MEColor(0x7d, 0xff, 0xad);
 // GLOBAL: GRACHTEN 0x00521bf0
 static MEColor g_unk0x521bf0 = MEColor(0xb1, 0xff, 0xcd);
 
+// STUB: GRACHTEN 0x0044ea60
+CShutterControl::CShutterControl()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0044f0f0
 CString CShutterControl::GetName()
 {

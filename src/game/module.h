@@ -61,9 +61,11 @@ public:
     // FUNCTION: GRACHTEN 0x0042f940
     // CStaticCreditsModule::~CStaticCreditsModule
 
-    MERefPtr<MEReferencable> m_unk0x18; // 0x18
+    MERefPtr<CShutterControl> m_unk0x18; // 0x18
     bool m_unk0x1c;                     // 0x1c
+    void VTable0x0c(); // vtable+0x0c, builds the credits world
     void VTable0x10(); // vtable+0x10, releases the world
+    int UpdateMusic(); // vtable+0x14, also runs and draws the world
 };
 
 // SYNTHETIC: GRACHTEN 0x0041a190
