@@ -3,6 +3,11 @@
 // GLOBAL: GRACHTEN 0x0051ff70
 int g_unk0x51ff70;
 
+// FUNCTION: GRACHTEN 0x00415a70
+CChampionshipMenu::CChampionshipMenu()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00415a90
 CString CChampionshipMenu::VTable0x18()
 {

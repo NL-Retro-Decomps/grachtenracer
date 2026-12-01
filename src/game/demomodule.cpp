@@ -58,6 +58,11 @@ void CDemoModule::VTable0x20()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0042cf50
+CHighScoreModule::CHighScoreModule() : m_unk0x6c(0), m_unk0x70(0), m_unk0x74(0), m_unk0x78(1000)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0042cfa0
 CHighScoreModule::~CHighScoreModule()
 {

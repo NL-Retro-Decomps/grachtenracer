@@ -10,6 +10,13 @@ int MELowestBit(unsigned int p_value);  // 32 when no bit is set
 int MEHighestBit(unsigned int p_value); // -1 when no bit is set
 float MEAngle(float p_x, float p_y);    // the angle of (p_y, p_x), from -pi to pi
 
+// Degrees to radians. Inline: the game's angle constants call it at start-up,
+// and VC6 folds the result into a single store.
+inline float MEDegToRad(float p_degrees)
+{
+    return p_degrees * 3.1415927f / 180.0f;
+}
+
 struct MEVector2;
 struct MEVector3;
 struct MEPlane;
