@@ -53,6 +53,12 @@ void CMenuModule::FUN_0041a9e0(int p_unk)
     // TODO
 }
 
+// STUB: GRACHTEN 0x0041ac00
+void CMenuModule::VTable0x20()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0041b150
 int CMenuModule::VTable0x28()
 {

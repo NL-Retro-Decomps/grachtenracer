@@ -114,6 +114,7 @@ public:
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    void VTable0x20();       // vtable+0x20, just calls CMenuModule::VTable0x20
 };
 
 // VTABLE: GRACHTEN 0x004eca98
