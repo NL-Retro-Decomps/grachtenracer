@@ -75,6 +75,9 @@
 // LIBRARY: GRACHTEN 0x004d6128
 // ?Format@CString@@QAAXPBDZZ
 
+// LIBRARY: GRACHTEN 0x004d5da2
+// ?Find@CString@@QBEHPBD@Z
+
 // LIBRARY: GRACHTEN 0x004d5ddb
 // ?FormatV@CString@@QAEXPBDPAD@Z
 
@@ -104,6 +107,12 @@
 
 // LIBRARY: GRACHTEN 0x004b920d
 // _sprintf
+
+// LIBRARY: GRACHTEN 0x004b9b1e
+// _printf
+
+// LIBRARY: GRACHTEN 0x004b8198
+// __CxxThrowException@8
 
 // CWinApp::~CWinApp; the MFC build inlines the CObject part, so the
 // original copy at 0x004e052f does not match our nafxcw.lib one.
@@ -159,6 +168,11 @@
 
 // GLOBAL: GRACHTEN 0x004f22a8
 // GUID_NULL
+
+// The throw information for a thrown string (char *).
+
+// GLOBAL: GRACHTEN 0x004fff58
+// _TI2PAD
 
 // The table of C++ start-up functions (the constructors of global objects),
 // which _initterm calls before WinMain. reccmp needs its bounds to pair up

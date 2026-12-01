@@ -26,6 +26,7 @@ struct MEDisplayConfig { // SIZE 0x2c
 // constructor is in engine/audio/meaudioconfig.cpp. All names guessed.
 struct MEAudioConfig { // SIZE 0x10
     MEAudioConfig();
+    void CreateManager(HWND p_hwnd, const char* p_configFile); // name guessed: makes the audio manager the choices ask for
 
     int m_unk0x00;   // 0x00
     int m_unk0x04;   // 0x04

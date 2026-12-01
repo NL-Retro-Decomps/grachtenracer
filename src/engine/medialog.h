@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "decomp.h"
+#include "engine/meconfig.h"
 #include "game/music.h"
 
 // The kind of control, kept in its GWL_USERDATA. name guessed
@@ -148,12 +149,10 @@ public:
     // MEAudioDialog::`scalar deleting destructor'
     virtual ~MEAudioDialog();
     void VTable0x04(int p_id); // vtable+0x04, OK keeps the choices, Cancel drops them
+    void VTable0x08(int p_id); // vtable+0x08, a new device starts the audio manager again
 
     std::vector<MEAudioDialogEntry> m_entries; // 0x14, name guessed: the items of combo box 0x3e9
-    undefined4 m_unk0x24;                      // 0x24, from the chosen entry
-    int m_unk0x28;                             // 0x28, slider 0x3eb
-    float m_unk0x2c;                           // 0x2c, slider 0x3ee in hundredths
-    float m_unk0x30;                           // 0x30, slider 0x3f1 in hundredths
+    MEAudioConfig m_config;                    // 0x24, name guessed: the entry and sliders 0x3eb, 0x3ee, 0x3f1
     undefined4 m_unk0x34;                      // 0x34
     CString m_unk0x38;                         // 0x38
     CMusic m_music;                            // 0x3c, name guessed
