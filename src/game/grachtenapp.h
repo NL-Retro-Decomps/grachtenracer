@@ -57,7 +57,11 @@ public:
     std::vector<CAppEntry> m_entries; // 0xd4, name guessed
     CAppRecord m_unk0xe4;             // 0xe4, name guessed
     CString m_unk0x11c;               // 0x11c, name guessed
-    unsigned long m_unk0x120[0x12];   // 0x120, gap up to 0x168
+    unsigned long m_unk0x120[0x5];    // 0x120, gap
+    unsigned long m_unk0x134;         // 0x134, name guessed: the index FUN_00405cc0 looks up
+    unsigned long m_unk0x138[0xc];    // 0x138, gap up to 0x168
+
+    CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     CRefPtr m_unk0x168;               // 0x168, name guessed
 };
 
@@ -71,5 +75,8 @@ public:
 // destructor 0x00404df0 calls.
 // SYNTHETIC: GRACHTEN 0x00408750
 // std::allocator<CString>::destroy
+
+// The single instance of the application object. name guessed
+extern CGrachtenApp theApp; // name guessed
 
 #endif // GRACHTENAPP_H

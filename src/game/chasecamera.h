@@ -18,8 +18,10 @@ public:
     };
 
     Unk0xb0 FUN_0043e680(); // not decompiled yet
+    void FUN_0043e630(float p_unk); // 0x0043e630, name guessed
 
-    undefined m_unk0xac[0x04]; // 0xac
+    volatile float m_unk0xac; // 0xac, name guessed: clamped to 0..15 by
+                              // 0x0043e630; volatile as seen in the code
     Unk0xb0 m_unk0xb0;         // 0xb0
 };
 

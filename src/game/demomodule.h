@@ -12,6 +12,7 @@ public:
     // CDemoModule::`scalar deleting destructor'
     CDemoModule();
     virtual ~CDemoModule();
+    void VTable0x10(); // vtable+0x10, 0x0042cd20
     void VTable0x20(); // vtable+0x20, 0x0042ce80
 
     undefined4 m_unk0x60; // 0x60

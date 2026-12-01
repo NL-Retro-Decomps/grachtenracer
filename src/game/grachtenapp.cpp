@@ -25,6 +25,13 @@ void __stdcall DeleteUnknownPtr(void* p_ptr) // name guessed
 // GLOBAL: GRACHTEN 0x0051feb0
 CGrachtenApp theApp;
 
+// STUB: GRACHTEN 0x00405cc0
+CAppEntry* CGrachtenApp::FUN_00405cc0()
+{
+    // TODO
+    return NULL;
+}
+
 // STUB: GRACHTEN 0x0040b980
 CAppRecord::~CAppRecord()
 {

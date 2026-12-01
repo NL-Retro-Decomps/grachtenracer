@@ -9,6 +9,15 @@ CAmbientSoundControl::CAmbientSoundControl(undefined4 p_unk) : MEModelControl(ME
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0040ee30
+void CAmbientSoundControl::EnableWithWaits() // name guessed
+{
+    m_unk0xb8 = true;
+    m_minWait = 1000;
+    m_randomWait = 5000;
+    m_wait = 0;
+}
+
 // FUNCTION: GRACHTEN 0x0040eec0
 void CAmbientSoundControl::VTable0x08()
 {

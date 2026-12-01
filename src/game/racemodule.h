@@ -23,6 +23,7 @@ public:
         }
     }
 
+    void VTable0x10();               // vtable+0x10, 0x0041faf0, not decompiled yet
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
