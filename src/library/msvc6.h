@@ -54,9 +54,10 @@
 // LIBRARY: GRACHTEN 0x004d70af
 // ??1CString@@QAE@XZ
 
-// The inline from AFX.INL. Calls on a returned CString do not inline it.
-// LIBRARY: GRACHTEN 0x0042bc20
-// ??BCString@@QBEPBDXZ
+// CString's conversion to LPCTSTR (??BCString@@QBEPBDXZ, from AFX.INL) is
+// called out of line at 0x0042bc20 when the CString is a return value. The
+// linker keeps one copy for it and CMenuControlHolder::Get, which are the same
+// instruction; it is annotated there, as one address can only have one name.
 
 // The inline from AFX.INL, kept once because the array constructors take its
 // address (CGame's constructor is the first).
