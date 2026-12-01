@@ -18,16 +18,34 @@ class MELight;
 class MENavigator;
 class MEControl;
 
-// What a ray test found. Only the control is known. name guessed
-struct MEHit {
-    undefined m_unk0x00[0x1c]; // 0x00
-    MEControl* m_control;      // 0x1c
+// What a ray test found. name guessed
+struct MEHit { // SIZE 0x20
+    MEHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x0c(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+
+    MEVector3 m_unk0x00;  // 0x00
+    MEVector3 m_unk0x0c;  // 0x0c
+    float m_unk0x18;      // 0x18, CBridgeBounds keeps the hit where it is largest
+    MEControl* m_control; // 0x1c
+};
+
+// What slot 0x28 finds; MEContainerControl keeps the nearest one. names guessed
+struct MEPick { // SIZE 0x24
+    MEPick() : m_position(0.0f, 0.0f, 0.0f), m_unk0x14(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
+
+    CString m_unk0x00;    // 0x00
+    CString m_unk0x04;    // 0x04
+    MEVector3 m_position; // 0x08, name guessed: where it was hit
+    MEVector3 m_unk0x14;  // 0x14
+    undefined4 m_unk0x20; // 0x20
 };
 
 // name guessed: tests itself against the controls in slot 0x30
 class MERay {
 public:
     bool FUN_0048eed0(const MEVector3* p_center, const METransform* p_matrix, MEHit* p_hit); // not decompiled yet
+
+    MEVector3 m_center; // 0x00, name guessed
+    float m_radius;     // 0x0c, name guessed: CBridgeBounds tests a box this much around m_center
 };
 
 // The class chain comes from the RTTI. Only the slots matched so far are
@@ -88,7 +106,7 @@ public:
     virtual float VTable0x1c();                                            // vtable+0x1c. 0 here, large round numbers in the derived classes
     virtual MEControl* FindByName(const CString& p_name);                  // vtable+0x20, name guessed
     virtual CString GetName();                                             // vtable+0x24, name guessed
-    virtual bool VTable0x28(undefined4, undefined4, undefined4);           // vtable+0x28
+    virtual bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, tests the line from p_from to p_to
     virtual bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip); // vtable+0x2c
     virtual bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, tests the ray against the bounding sphere
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
@@ -216,6 +234,7 @@ public:
     int VTable0x18();                          // vtable+0x18
     MEControl* FindByName(const CString& p_name); // vtable+0x20
     CString GetName();                         // vtable+0x24
+    bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the children's pick nearest to p_from
     bool VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip); // vtable+0x2c, asks the children in turn
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, asks the children in turn
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34

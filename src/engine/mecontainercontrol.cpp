@@ -121,6 +121,26 @@ MEControl* MEContainerControl::FindByName(const CString& p_name)
     return NULL;
 }
 
+// FUNCTION: GRACHTEN 0x0047d8b0
+bool MEContainerControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+{
+    MEPick pick; // name guessed
+    float best;  // name guessed
+    bool found = false; // name guessed
+    for (unsigned int i = 0; i < m_children.size(); i++) {
+        if (m_children[i]->VTable0x28(p_from, p_to, pick)) {
+            MEVector3 offset = pick.m_position - p_from; // name guessed
+            float distance = (offset.m_y * offset.m_y + offset.m_z * offset.m_z) + offset.m_x * offset.m_x; // name guessed
+            if (!found || distance < best) {
+                best = distance;
+                p_pick = pick;
+                found = true;
+            }
+        }
+    }
+    return found;
+}
+
 // FUNCTION: GRACHTEN 0x0047da40
 bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b)
 {

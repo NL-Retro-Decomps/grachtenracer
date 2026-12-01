@@ -42,7 +42,7 @@ float MEControl::VTable0x1c()
 }
 
 // FUNCTION: GRACHTEN 0x004134e0
-bool MEControl::VTable0x28(undefined4, undefined4, undefined4)
+bool MEControl::VTable0x28(const MEVector3&, const MEVector3&, MEPick&)
 {
     return false;
 }

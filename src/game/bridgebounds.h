@@ -18,7 +18,10 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
     undefined4 m_unk0x00;                // 0x00
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
-    undefined4 m_unk0x14[4];             // 0x14
+    float m_minX;                        // 0x14, name guessed
+    float m_minZ;                        // 0x18, name guessed
+    float m_maxX;                        // 0x1c, name guessed
+    float m_maxZ;                        // 0x20, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ed200
@@ -30,6 +33,9 @@ public:
     // CBridgeBounds::`scalar deleting destructor'
     virtual ~CBridgeBounds();
     CString GetName(); // vtable+0x24
+    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, the highest hit on the spans
+
+    bool FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit); // tests one span's quads
 
     std::vector<CBridgeSpan> m_unk0xa0; // 0xa0
 };
