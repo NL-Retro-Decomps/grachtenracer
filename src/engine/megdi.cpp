@@ -2,6 +2,13 @@
 
 #include "engine/me3dapi.h"
 
+// FUNCTION: GRACHTEN 0x004a4ad0
+MEGDI::MEGDI(HWND p_hwnd) : ME3DSWAPI(p_hwnd, 0, 0, 1, false), m_dc(NULL), m_bitmap(NULL), m_oldBitmap(NULL)
+{
+    m_dc = CreateCompatibleDC(m_unk0x398 ? m_unk0x398 : m_hdc);
+    FUN_00478f30();
+}
+
 // FUNCTION: GRACHTEN 0x004a4d10
 CString MEGDI::GetName()
 {

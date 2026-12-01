@@ -50,3 +50,40 @@ bool MEDirectInputMouse::VTable0x0c(bool p_on)
     }
     return true;
 }
+
+// FUNCTION: GRACHTEN 0x00488250
+bool MEDirectInputMouse::VTable0x08()
+{
+    if (!m_unk0x04) {
+        return false;
+    }
+    if (!m_device) {
+        return false;
+    }
+    if (GetTickCount() - m_unk0x30 >= 20) {
+        m_unk0x30 = GetTickCount();
+        MEMouseState state;
+        m_result = m_device->GetState(sizeof(state), &state);
+        if (!CheckResult(m_result, "GetDeviceState")) {
+            VTable0x0c(true);
+            return false;
+        }
+        m_x = state.m_x * g_mouseScale;
+        m_y = state.m_y * g_mouseScale;
+        for (int i = 0; i < 32; i++) {
+            m_buttons[i] = state.m_buttons[i] >> 7;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x00488300
+bool MEDirectInputMouse::CheckResult(HRESULT p_result, const char* p_function)
+{
+    if (p_result >= 0) {
+        return true;
+    }
+    CString message;
+    message.Format("DirectInput error %x in function \"%s\" in Class \"MEDirectInputMouse\"", p_result, p_function);
+    return false;
+}

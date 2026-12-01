@@ -38,6 +38,12 @@ MEVertexBuffer* ME3DSWAPI::CreateVertexBuffer(int p_count)
     return new MEDefVertexBuffer(p_count);
 }
 
+// FUNCTION: GRACHTEN 0x004b1af0
+ME3DSWAPI::ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x14, p_unk0x18), m_unk0x474(0), m_unk0x478(NULL)
+{
+}
+
 // FUNCTION: GRACHTEN 0x004b1b90
 ME3DSWAPI::~ME3DSWAPI()
 {

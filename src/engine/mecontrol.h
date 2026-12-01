@@ -201,6 +201,8 @@ public:
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
+    void AddChild(MEControl* p_child); // name guessed
+
     std::vector<MEControl*> m_children; // 0xa0, name guessed
 };
 

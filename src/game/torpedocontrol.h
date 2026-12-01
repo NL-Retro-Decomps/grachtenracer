@@ -16,6 +16,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee324
 class CTorpedoControl : public CFakeFloatingControl {
 public:
+    CTorpedoControl(const METransform& p_matrix, MEControl* p_owner); // not decompiled yet; p_owner name guessed
     // FUNCTION: GRACHTEN 0x00464560
     // CTorpedoControl::`scalar deleting destructor'
     virtual ~CTorpedoControl();

@@ -80,6 +80,12 @@ bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p
     return false;
 }
 
+// STUB: GRACHTEN 0x0047d600
+void MEContainerControl::AddChild(MEControl* p_child)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0047d870
 MEControl* MEContainerControl::FindByName(const CString& p_name)
 {

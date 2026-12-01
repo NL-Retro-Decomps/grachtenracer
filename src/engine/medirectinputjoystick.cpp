@@ -38,3 +38,44 @@ bool MEDirectInputJoystick::VTable0x0c(bool p_on)
     }
     return true;
 }
+
+// FUNCTION: GRACHTEN 0x00487cb0
+bool MEDirectInputJoystick::VTable0x08()
+{
+    if (!m_unk0x04) {
+        return false;
+    }
+    if (!m_device) {
+        return false;
+    }
+    m_result = m_device->Poll();
+    if (m_result < 0) {
+        m_result = m_device->Acquire();
+        return false;
+    }
+    MEJoystickState state;
+    m_result = m_device->GetState(sizeof(state), &state);
+    if (!CheckResult(m_result, "GetDeviceState")) {
+        m_result = m_device->Acquire();
+        return false;
+    }
+    m_x = state.m_x * 0.001;
+    m_y = state.m_y * 0.001;
+    m_x *= g_axisScale;
+    m_y *= g_axisScale;
+    for (int i = 0; i < 32; i++) {
+        m_buttons[i] = state.m_buttons[i] >> 7;
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x00487ec0
+bool MEDirectInputJoystick::CheckResult(HRESULT p_result, const char* p_function)
+{
+    if (p_result >= 0) {
+        return true;
+    }
+    CString message;
+    message.Format("Joystick error %i in function \"%s\" in Class \"MEDirectInputJoystick\"", p_result, p_function);
+    return false;
+}

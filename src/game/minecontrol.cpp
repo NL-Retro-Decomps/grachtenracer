@@ -1,7 +1,7 @@
 #include "minecontrol.h"
 
 // STUB: GRACHTEN 0x00462990
-CMineControl::CMineControl(undefined4 p_a, undefined4 p_b) : CFakeFloatingControl(METransform(), false)
+CMineControl::CMineControl(const METransform& p_matrix, MEControl* p_owner) : CFakeFloatingControl(METransform(), false)
 {
     // TODO
 }

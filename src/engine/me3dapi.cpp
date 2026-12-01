@@ -4,6 +4,12 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
+// STUB: GRACHTEN 0x004784a0
+ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00478950
 void ME3DAPI::VTable0x2c(HDC p_dc)
 {
@@ -180,4 +186,18 @@ void ME3DAPI::FUN_0047a410(void* p_unk)
 void ME3DAPI::FUN_0047a7d0()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047c480
+MEPlane::MEPlane() : m_normal(0.0f, 0.0f, 0.0f)
+{
+    m_normal = MEVector3(0.0f, 1.0f, 0.0f);
+    m_distance = 0.0f;
+}
+
+// FUNCTION: GRACHTEN 0x0047c4c0
+MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal(0.0f, 0.0f, 0.0f)
+{
+    m_normal = p_normal;
+    m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
 }

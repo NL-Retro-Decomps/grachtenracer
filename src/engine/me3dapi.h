@@ -233,6 +233,7 @@ struct MEPlaneList { // SIZE 0x144
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
+    ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18); // not decompiled yet
     // FUNCTION: GRACHTEN 0x00478960
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
@@ -324,6 +325,7 @@ public:
 // VTABLE: GRACHTEN 0x004ef7fc
 class ME3DSWAPI : public ME3DAPI {
 public:
+    ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18);
     // FUNCTION: GRACHTEN 0x004b1b70
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
@@ -337,7 +339,8 @@ public:
 
     undefined m_unk0x3b8[0x74]; // 0x3b8
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
-    undefined m_unk0x45c[0x1c]; // 0x45c
+    undefined m_unk0x45c[0x18]; // 0x45c
+    undefined4 m_unk0x474;      // 0x474
     undefined* m_unk0x478;      // 0x478, deleted by the destructor
 };
 
@@ -395,6 +398,7 @@ public:
 // VTABLE: GRACHTEN 0x004eef10
 class MEGDI : public ME3DSWAPI {
 public:
+    MEGDI(HWND p_hwnd);
     // FUNCTION: GRACHTEN 0x004a4d50
     // MEGDI::`scalar deleting destructor'
     virtual ~MEGDI();

@@ -1,5 +1,11 @@
 #include "torpedocontrol.h"
 
+// STUB: GRACHTEN 0x00464340
+CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner) : CFakeFloatingControl(METransform(), false)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00464580
 CTorpedoControl::~CTorpedoControl()
 {
