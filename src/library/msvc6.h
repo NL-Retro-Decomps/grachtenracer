@@ -75,6 +75,9 @@
 // LIBRARY: GRACHTEN 0x004ba3c7
 // _vsprintf
 
+// LIBRARY: GRACHTEN 0x004b920d
+// _sprintf
+
 // CWinApp::~CWinApp; the MFC build inlines the CObject part, so the
 // original copy at 0x004e052f does not match our nafxcw.lib one.
 // LIBRARY: GRACHTEN 0x004e052f
@@ -124,6 +127,11 @@
 
 // GLOBAL: GRACHTEN 0x0051b1cc
 // _afxPchNil
+
+// The all-zero GUID from uuid.lib.
+
+// GLOBAL: GRACHTEN 0x004f22a8
+// GUID_NULL
 
 // The table of C++ start-up functions (the constructors of global objects),
 // which _initterm calls before WinMain. reccmp needs its bounds to pair up

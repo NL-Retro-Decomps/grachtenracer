@@ -40,6 +40,38 @@ void MED3D::FUN_0048ff90()
     // TODO
 }
 
+// DDRAW.H of Visual C++ 6.0 is DirectX 5's: it has neither DirectDraw 7's
+// interface ID nor DirectDrawCreateEx.
+// GLOBAL: GRACHTEN 0x004ef1f0
+extern "C" const GUID IID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}};
+
+typedef HRESULT(WINAPI* DirectDrawCreateExFunc)(GUID*, LPVOID*, REFIID, IUnknown*); // name guessed
+
+// FUNCTION: GRACHTEN 0x00490070
+bool MED3D::IsDirectDraw7Available()
+{
+    HMODULE library = LoadLibrary("DDRAW.DLL");
+    if (library == NULL) {
+        return false;
+    }
+
+    DirectDrawCreateExFunc create = (DirectDrawCreateExFunc) GetProcAddress(library, "DirectDrawCreateEx");
+    if (create == NULL) {
+        FreeLibrary(library);
+        return false;
+    }
+
+    IUnknown* directDraw;
+    if (create(NULL, (LPVOID*) &directDraw, IID_IDirectDraw7, NULL) != DD_OK) {
+        FreeLibrary(library);
+        return false;
+    }
+
+    directDraw->Release();
+    FreeLibrary(library);
+    return true;
+}
+
 // STUB: GRACHTEN 0x00491f80
 bool MED3D::FUN_00491f80()
 {

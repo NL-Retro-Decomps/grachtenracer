@@ -4,6 +4,12 @@
 #include "torpedocontrol.h"
 #include "engine/audio/meaudio.h"
 
+// FUNCTION: GRACHTEN 0x00464b60
+CTorpedoPickUp::CTorpedoPickUp() : CPickUp(1)
+{
+    m_count = 3;
+}
+
 // FUNCTION: GRACHTEN 0x00464b90
 void CTorpedoPickUp::VTable0x04()
 {

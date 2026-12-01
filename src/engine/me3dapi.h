@@ -380,6 +380,7 @@ public:
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
     void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
+    static bool IsDirectDraw7Available(); // name guessed
     bool FUN_00491f80(); // 0x00491f80, not decompiled yet
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection

@@ -41,4 +41,26 @@ inline void MERelease(T*& p_object)
     }
 }
 
+// A pointer that holds one reference and drops it when it is destroyed. Name
+// guessed; the shape comes from MEMaterial's member 0x50 and the copy
+// constructor 0x0047c280.
+template <class T>
+class MERefPtr { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+    ~MERefPtr() { Clear(); }
+
+    // Drops the reference. Unlike MERelease it works on the member itself, not
+    // on a copy, so the inlined delete keeps its own NULL test. name guessed
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    T* m_ptr; // 0x00, name guessed
+};
+
 #endif // MEREFERENCABLE_H

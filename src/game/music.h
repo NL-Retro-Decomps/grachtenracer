@@ -9,13 +9,15 @@ class CMusic {
 public:
     CMusic();
     ~CMusic();
-    void Load(int p_track);
-    void Play();
+    bool Load(int p_track);                  // tries the drives C: to Y:
+    bool Open(char p_drive, int p_track);    // name guessed: opens the CD in the drive at the track
+    bool Play();
+    void Stop();                             // name guessed
     bool IsPlaying();
 
     unsigned int m_deviceId; // 0x00
-    undefined4 m_unk0x04;    // 0x04
-    undefined4 m_unk0x08;    // 0x08
+    unsigned long m_from;    // 0x04, name guessed: where Play starts
+    unsigned long m_length;  // 0x08, name guessed: how far Play goes from m_from
 };
 
 #endif // MUSIC_H

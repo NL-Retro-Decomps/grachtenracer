@@ -38,6 +38,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee24c
 class CMinePickUp : public CPickUp {
 public:
+    CMinePickUp();
     virtual void VTable0x04(); // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
@@ -51,6 +52,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee370
 class CTorpedoPickUp : public CPickUp {
 public:
+    CTorpedoPickUp();
     virtual void VTable0x04(); // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };

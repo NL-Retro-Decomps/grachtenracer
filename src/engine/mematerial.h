@@ -1,16 +1,48 @@
 #ifndef MEMATERIAL_H
 #define MEMATERIAL_H
 
+#include "engine/me3dapi.h"
 #include "engine/mereferencable.h"
 
-// The class chain comes from the RTTI. Only the destructors are declared so
-// far.
+// The class chain comes from the RTTI. Members are known from the constructor,
+// the destructor and Reset; their names are guesses.
+// VTABLE: GRACHTEN 0x004ee4c4
+// SIZE 0x54
 class MEMaterial : public MEReferencable {
 public:
-    MEMaterial(); // not decompiled yet
+    MEMaterial();
     // FUNCTION: GRACHTEN 0x00475730
     // MEMaterial::`scalar deleting destructor'
     virtual ~MEMaterial();
+
+    void Reset();                  // name guessed: back to white and the defaults
+    void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
+    int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
+
+    MEColor m_unk0x08;                    // 0x08
+    MEColor m_unk0x0c;                    // 0x0c
+    MEColor m_unk0x10;                    // 0x10
+    float m_unk0x14;                      // 0x14
+    float m_unk0x18;                      // 0x18
+    bool m_unk0x1c;                       // 0x1c
+    bool m_unk0x1d;                       // 0x1d
+    bool m_unk0x1e;                       // 0x1e
+    CString m_unk0x20;                    // 0x20
+    CString m_unk0x24;                    // 0x24
+    int m_unk0x28;                        // 0x28
+    int m_unk0x2c;                        // 0x2c
+    bool m_unk0x30;                       // 0x30
+    undefined4 m_unk0x34;                 // 0x34
+    bool m_unk0x38;                       // 0x38
+    bool m_unk0x39;                       // 0x39
+    bool m_unk0x3a;                       // 0x3a
+    bool m_unk0x3b;                       // 0x3b
+    float m_unk0x3c;                      // 0x3c
+    bool m_unk0x40;                       // 0x40
+    int m_unk0x44;                        // 0x44
+    float m_unk0x48;                      // 0x48
+    bool m_unk0x4c;                       // 0x4c
+    MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
 
 #endif // MEMATERIAL_H
