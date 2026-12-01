@@ -1,5 +1,13 @@
 #include "engine/mecontrol.h"
 
+// The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
+// kept one copy.
+float MEModelControl::VTable0x1c()
+{
+    MEVector3 position = m_matrix.GetPosition();
+    return (position - g_unk0x522e6c->m_unk0x300.GetPosition()).Length();
+}
+
 // FUNCTION: GRACHTEN 0x00410670
 int MEModelControl::VTable0x18()
 {

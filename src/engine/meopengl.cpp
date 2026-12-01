@@ -74,7 +74,7 @@ void MEOpenGL::SetPixel(const MEVector2& p_pos, const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a6380
-void MEOpenGL::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4)
+void MEOpenGL::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor&)
 {
     g_glEnable(GL_SCISSOR_TEST);
     g_glScissor(

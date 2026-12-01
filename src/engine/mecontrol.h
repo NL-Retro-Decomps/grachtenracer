@@ -60,6 +60,7 @@ public:
     // The slots declared pure are not decompiled yet; in the original they
     // have bodies. The empty inline ones are shared one-instruction functions.
     MEControl();
+    MEControl(const METransform& p_matrix, const MEVector3& p_unk);
     // FUNCTION: GRACHTEN 0x0047dd50
     // MEControl::`scalar deleting destructor'
     virtual ~MEControl();                                                  // vtable+0x00
@@ -138,9 +139,10 @@ class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
-    MELightControl(undefined4 p_a, undefined4 p_b, undefined4 p_c); // not decompiled yet
+    MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c); // not decompiled yet
     virtual ~MELightControl();
-    MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
+    void VTable0x0c();              // vtable+0x0c, draws the light's sprite
+    virtual MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
     MELight* m_light;          // 0xa0, name guessed
     MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
@@ -185,6 +187,7 @@ public:
 class MEContainerControl : public MEControl {
 public:
     MEContainerControl();
+    MEContainerControl(const METransform& p_matrix, const MEVector3& p_unk);
     // FUNCTION: GRACHTEN 0x0047d2a0
     // MEContainerControl::`scalar deleting destructor'
     virtual ~MEContainerControl();
@@ -229,25 +232,28 @@ public:
 // MEAmbientLightControl's, and the linker kept one copy.
 class MEPointLightControl : public MELightControl {
 public:
-    MEPointLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_position, undefined4 p_c);
+    MEPointLightControl(undefined4 p_a, float p_intensity, MEVector3 p_position, undefined4 p_c);
     // FUNCTION: GRACHTEN 0x0047f510
     // MEPointLightControl::`scalar deleting destructor'
 
     // FUNCTION: GRACHTEN 0x00413520
     // MEPointLightControl::~MEPointLightControl
 
-    CString GetName(); // vtable+0x24
+    float VTable0x1c(); // vtable+0x1c, the distance from the camera
+    CString GetName();  // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
-    MEDirectionalLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_direction, undefined4 p_c);
+    MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c);
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
     virtual ~MEDirectionalLightControl();
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
+
+    MEVector3 VTable0x44();                   // vtable+0x44, a point far away against the direction, seen from the camera
 
     void SetDirection(MEVector3 p_direction); // name guessed
     MEVector3 GetDirection();                 // name guessed
@@ -355,6 +361,7 @@ public:
     void VTable0x08();                             // vtable+0x08
     void VTable0x0c();                             // vtable+0x0c, draws the model
     int VTable0x18();                              // vtable+0x18
+    float VTable0x1c();                            // vtable+0x1c, the distance from the camera
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 

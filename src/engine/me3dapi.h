@@ -21,7 +21,11 @@ class MEDX5;
 // the third and fourth are floats kept between 0.01 and 0.99, so probably
 // fog. Name and meaning not known yet.
 struct MEWorldUnk0xb0 { // name guessed
-    undefined4 m_unk0x00[5];
+    undefined4 m_unk0x00; // 0x00
+    undefined4 m_unk0x04; // 0x04
+    float m_start;        // 0x08, name guessed: ME3DAPI::VTable0x30 keeps it from 0.01 to 0.99, and below m_end
+    float m_end;          // 0x0c, name guessed
+    undefined4 m_unk0x10; // 0x10
 };
 
 // Name guessed. The text of a DirectX error code.
@@ -186,11 +190,24 @@ public:
         m_alpha = p_alpha;
     }
 
+    void Add(const MEColor& p_other);                // name guessed: adds each channel, at most 255
+    void Lerp(const MEColor& p_to, float p_amount);  // name guessed: moves red, green and blue towards p_to
+
     BYTE m_blue;  // 0x00
     BYTE m_green; // 0x01
     BYTE m_red;   // 0x02
     BYTE m_alpha; // 0x03
 };
+
+// The colour constants of engine/mecolor.cpp. All names guessed.
+extern MEColor g_colorBlack;
+extern MEColor g_colorWhite;
+extern MEColor g_colorRed;
+extern MEColor g_colorGreen;
+extern MEColor g_colorBlue;
+extern MEColor g_colorYellow;
+extern MEColor g_colorMagenta;
+extern MEColor g_colorCyan;
 
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
@@ -223,8 +240,8 @@ public:
     virtual void VTable0x40() = 0;                        // vtable+0x40, OpenGL swaps the buffers here
     virtual bool VTable0x44(bool p_unk);                  // vtable+0x44
     virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
-    virtual void VTable0x4c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x4c
-    virtual void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4 p_unk); // vtable+0x50, clears a rectangle
+    virtual void DrawLine(const MEVector2& p_from, const MEVector2& p_to, const MEColor& p_color); // vtable+0x4c, name guessed
+    virtual void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, fills a rectangle
     virtual void DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color); // vtable+0x54, name guessed
     virtual MEColor GetPixel(int p_x, int p_y);           // vtable+0x58, name guessed
     virtual void VTable0x5c();                            // vtable+0x5c, reads the window size
@@ -259,12 +276,14 @@ public:
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
     undefined m_unk0x2c[0x2a4]; // 0x2c
     METransform m_unk0x2d0;     // 0x2d0, ME3DSWAPI's slot 0x18 multiplies by it
-    undefined m_unk0x300[0x30]; // 0x300
+    METransform m_unk0x300;     // 0x300, its position is the camera's (MEDirectionalLightControl::VTable0x44)
     METransform m_unk0x330;     // 0x330
     METransform m_unk0x360;     // 0x360
     undefined m_unk0x390[0x08]; // 0x390
     HDC m_unk0x398;             // 0x398, set by slot 0x2c; OpenGL prefers it to m_hdc
     HDC m_hdc;                  // 0x39c, name guessed
+    undefined4 m_unk0x3a0;      // 0x3a0
+    MEWorldUnk0xb0 m_unk0x3a4;  // 0x3a4, set by slot 0x30
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -280,7 +299,7 @@ public:
 
     void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
 
-    undefined m_unk0x3a0[0x8c]; // 0x3a0
+    undefined m_unk0x3b8[0x74]; // 0x3b8
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
     undefined m_unk0x45c[0x1c]; // 0x45c
     undefined* m_unk0x478;      // 0x478, deleted by the destructor
@@ -320,7 +339,7 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3a0[0xa4];    // 0x3a0
+    undefined m_unk0x3b8[0x8c];    // 0x3b8
     LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
     undefined m_unk0x448[0x04];    // 0x448
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
@@ -391,7 +410,7 @@ public:
     bool VTable0x3c();                                     // vtable+0x3c
     void VTable0x40();                                     // vtable+0x40, swaps the buffers
     void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
-    void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, undefined4 p_unk); // vtable+0x50
+    void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, clears to black
     MEVertexBuffer* CreateVertexBuffer(int p_count);  // vtable+0x64, name guessed
     HDC GetDC();                                           // vtable+0x6c, name guessed. MEGenesis uses the same function
     void VTable0x74(bool p_a, bool p_b);                   // vtable+0x74, depth test and depth writes
