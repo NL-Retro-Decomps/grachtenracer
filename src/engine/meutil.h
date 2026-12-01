@@ -33,6 +33,8 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<
 // the API; the first walks a vector at 0x522d3c.
 void FUN_00477510();
 void FUN_00477550(); // empties the material list
+void FUN_004775e0(); // 0x004775e0, empties the material and texture lists
+void FUN_0047cfa0(); // not decompiled yet; empties another list of references
 void FUN_004968b0();
 
 #endif // MEUTIL_H

@@ -7,6 +7,7 @@
 #include "decomp.h"
 #include "engine/metransform.h"
 #include "engine/mereferencable.h"
+#include "engine/mevertexindexbuffer.h"
 #include "engine/meutil.h"
 
 // The 3D APIs the engine can draw with. The class chain comes from the RTTI:
@@ -273,13 +274,22 @@ extern MEColor g_colorCyan;
 // and after the camera transform. Name guessed.
 // The functions are in engine/meplanelist.cpp.
 // What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
+struct MEModelPartUnk0x10;
 struct MEFace { // SIZE 0x30
     MEFace();
     ~MEFace();
 
-    undefined4 m_unk0x00;      // 0x00
-    undefined4 m_unk0x04;      // 0x04, nothing is drawn without it
-    undefined m_unk0x08[0x28]; // 0x08
+    // The number of indices it draws: the count when one is set, else the
+    // rest of the index buffer from the start. name guessed
+    int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
+
+    undefined4 m_unk0x00;          // 0x00
+    MEModelPartUnk0x10* m_unk0x04; // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x08[0x0c];     // 0x08
+    MEVertexIndexBuffer* m_indices; // 0x14, name guessed
+    int m_start;                   // 0x18, name guessed
+    int m_count;                   // 0x1c, name guessed
+    undefined m_unk0x20[0x10];     // 0x20
 };
 
 struct MEPlaneList { // SIZE 0x144

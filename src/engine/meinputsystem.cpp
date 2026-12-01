@@ -1,6 +1,44 @@
 // The file name is a guess.
 #include "engine/audio/meaudio.h"
+#include "engine/me3dapi.h"
+#include "engine/mecontrol.h"
 #include "engine/meinput.h"
+#include "engine/meutil.h"
+#include "game/game.h"
+
+// Shuts the engine down: drops the world, empties the lists of materials and
+// textures, and deletes the 3D API, the input devices, the audio manager and
+// the game. name guessed
+// FUNCTION: GRACHTEN 0x004724e0
+void MEShutdown()
+{
+    if (g_world) {
+        g_world->ReleaseCount();
+        g_world = NULL;
+    }
+    FUN_004775e0();
+    FUN_0047cfa0();
+    delete g_unk0x522e6c;
+    delete g_mouse;
+    delete g_joystick;
+    delete g_keyboard;
+    delete g_audioManager;
+    delete g_game;
+    CoUninitialize();
+}
+
+// The 3D half of MEShutdown, for a change of 3D API? name guessed
+// FUNCTION: GRACHTEN 0x00472580
+void MEShutdown3D()
+{
+    if (g_world) {
+        g_world->Release();
+        g_world = NULL;
+    }
+    FUN_004775e0();
+    FUN_0047cfa0();
+    delete g_unk0x522e6c;
+}
 
 // FUNCTION: GRACHTEN 0x004725d0
 bool MEInputVTable0x10() // name guessed
