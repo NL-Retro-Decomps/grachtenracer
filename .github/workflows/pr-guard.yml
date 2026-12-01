@@ -14,6 +14,11 @@ name: Pull request guard
 #          checks (guard and build) pass, and the queue merges it after its own
 #          build. Everyone else still needs a maintainer's review.
 #
+#          It acts as the project's GitHub App (variable APPROVER_APP_CLIENT_ID,
+#          secret APPROVER_APP_KEY), not with GITHUB_TOKEN: GitHub starts no
+#          workflows for what GITHUB_TOKEN does, so auto-merge turned on with it
+#          never put the pull request in the queue.
+#
 # Runs as pull_request_target so it can approve pull requests from forks. It
 # never checks out or runs code from the pull request: it only reads the list
 # of changed files through the API.
@@ -88,17 +93,26 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' &&
       vars.AUTO_APPROVE_USERS != '' &&
+      vars.APPROVER_APP_CLIENT_ID != '' &&
       !github.event.pull_request.draft &&
       contains(format(' {0} ', vars.AUTO_APPROVE_USERS), format(' {0} ', github.event.pull_request.user.login))
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
+    permissions: {}
     steps:
+      # Pinned to a commit like the actions in build.yml.
+      - name: Get a token for the GitHub App
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APPROVER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.APPROVER_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Approve and turn on auto-merge
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |

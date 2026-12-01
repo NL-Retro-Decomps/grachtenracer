@@ -29,7 +29,7 @@ Removing a function that already matched fails the regression check above, so wo
 
 ## Automatic approval
 
-For authors in the repository variable `AUTO_APPROVE_USERS`, the guard workflow approves the pull request itself once `guard` passes, and turns on auto-merge. The pull request then enters the merge queue as soon as the build passes, and the queue merges it. Every new push dismisses the approval, and the next run approves again. Pull requests from everyone else wait for a maintainer's review, and changes outside `src/` always need a code owner.
+For authors in the repository variable `AUTO_APPROVE_USERS`, the guard workflow approves the pull request itself once `guard` passes, and turns on auto-merge. It does this as the project's GitHub App (variable `APPROVER_APP_CLIENT_ID`, secret `APPROVER_APP_KEY`); without them it approves nothing. The pull request then enters the merge queue as soon as the build passes, and the queue merges it. Every new push dismisses the approval, and the next run approves again. Pull requests from everyone else wait for a maintainer's review, and changes outside `src/` always need a code owner.
 
 ## Waiting for approval
 
