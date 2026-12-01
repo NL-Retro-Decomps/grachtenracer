@@ -1,5 +1,14 @@
 #include "racemodule.h"
 
+// This file's copies of constants that several files define the same way.
+// What they are for is not known yet.
+
+// GLOBAL: GRACHTEN 0x00520a34
+static MEColor g_unk0x520a34 = MEColor(0xb1, 0xcd, 0xff);
+
+// GLOBAL: GRACHTEN 0x00520a30
+static MEColor g_unk0x520a30 = MEColor(0x7d, 0xad, 0xff);
+
 // STUB: GRACHTEN 0x0041faf0
 void CGameModule::VTable0x10()
 {

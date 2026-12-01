@@ -1,4 +1,26 @@
 #include "menu.h"
+#include "hudstyle.h"
+
+// This file's copies of constants that several files define the same way.
+// What they are for is not known yet.
+
+// GLOBAL: GRACHTEN 0x005209d8
+static MESize2 g_unk0x5209d8 = MESize2(0.03f, 0.05f);
+
+// GLOBAL: GRACHTEN 0x005209d0
+static MESize2 g_unk0x5209d0 = MESize2(0.04f, 0.06f);
+
+// GLOBAL: GRACHTEN 0x005209c8
+static MESize2 g_unk0x5209c8 = MESize2(-0.025f, 0.025f);
+
+// GLOBAL: GRACHTEN 0x005209c4
+static MEColor g_unk0x5209c4 = MEColor(0x7d, 0xad, 0xff);
+
+// GLOBAL: GRACHTEN 0x005209c0
+static MEColor g_unk0x5209c0 = MEColor(0x00, 0x00, 0x00);
+
+// GLOBAL: GRACHTEN 0x005209bc
+static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
 
 // Our build emits the vtable and the scalar deleting destructor only for a
 // class with a constructor in the source.

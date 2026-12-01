@@ -1,4 +1,11 @@
 #include "menu.h"
+#include "engine/mevector3.h"
+
+// This file's copies of constants that several files define the same way.
+// What they are for is not known yet.
+
+// GLOBAL: GRACHTEN 0x005208b0
+static MEVector3 g_unk0x5208b0 = MEVector3(-0.4f, 0.24f, -2.34f);
 
 // FUNCTION: GRACHTEN 0x00417dd0
 CString CMainMenu::VTable0x18()
