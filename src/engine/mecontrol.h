@@ -34,10 +34,16 @@ public:
 // declared; the ones before them are not known yet.
 
 // An axis-aligned box: the minimum and maximum of each axis, then more. Its
-// reset (0x004807a0) fills in +FLT_MAX and -FLT_MAX. name guessed
-class MEBoundingBox {
+// reset (0x004807a0) fills in +FLT_MAX and -FLT_MAX. CSector's constructor
+// calls the same function to build its box, so it is also the constructor.
+// name guessed
+class MEBoundingBox { // SIZE 0x28
 public:
+    MEBoundingBox();     // 0x004807a0, not decompiled yet
     void FUN_004807a0(); // 0x004807a0, not decompiled yet
+
+    float m_range[6];        // 0x00, name guessed: lowest x, highest x, then y, then z
+    undefined4 m_unk0x18[4]; // 0x18
 };
 
 // The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.

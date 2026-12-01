@@ -24,16 +24,21 @@ static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
 
 // Our build emits the vtable and the scalar deleting destructor only for a
 // class with a constructor in the source.
-// STUB: GRACHTEN 0x0041a0a0
-CMenuModule::CMenuModule()
+// FUNCTION: GRACHTEN 0x0041a0a0
+CMenuModule::CMenuModule() :
+    m_unk0x18(NULL), m_unk0x1c(0), m_unk0x20(0), m_unk0x3c(0), m_unk0x40(200.0f), m_unk0x44(1.5707964f),
+    m_unk0x48(0), m_unk0x7c(0), m_unk0x80(0), m_unk0x84(0), m_unk0x88(false), m_unk0x89(false),
+    m_unk0x8a(false), m_unk0x8b(false)
 {
-    // TODO
 }
 
-// STUB: GRACHTEN 0x0041a1d0
+// FUNCTION: GRACHTEN 0x0041a1d0
 CMenuModule::~CMenuModule()
 {
-    // TODO
+    if (g_world) {
+        g_world->ReleaseCount();
+        g_world = NULL;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0041a310

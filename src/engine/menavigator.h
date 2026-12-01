@@ -52,6 +52,7 @@ public:
 
     void VTable0x04(); // vtable+0x04
 
+    METransform GetRotation(); // name guessed: the control's
     void FUN_00493df0(); // clears two vectors
     MEVector3 GetVelocityAt(const MEVector3& p_point); // name guessed
     void AddForce(const MEVector3& p_force); // name guessed

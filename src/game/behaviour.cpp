@@ -13,8 +13,12 @@ CBehaviourSet::CBehaviourSet(undefined4 p_unk) : CBehaviour(p_unk)
 {
 }
 
-// STUB: GRACHTEN 0x0045ac90
+// FUNCTION: GRACHTEN 0x0045ac90
 CBehaviourSet::~CBehaviourSet()
 {
-    // TODO
+    while (m_behaviours.size() != 0) {
+        delete m_behaviours.back();
+        m_behaviours.back() = NULL;
+        m_behaviours.pop_back();
+    }
 }

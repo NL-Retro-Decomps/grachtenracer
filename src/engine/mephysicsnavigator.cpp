@@ -13,6 +13,12 @@ void MEPhysicsNavigator::VTable0x04()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x00493dd0
+METransform MEPhysicsNavigator::GetRotation() // name guessed
+{
+    return m_control->m_matrix.GetRotation();
+}
+
 // FUNCTION: GRACHTEN 0x00493df0
 void MEPhysicsNavigator::FUN_00493df0()
 {

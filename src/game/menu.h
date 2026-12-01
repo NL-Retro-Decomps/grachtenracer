@@ -37,6 +37,16 @@ struct CSimpleMenuEntry {
 // guessed.
 class CMenuControlHolder { // SIZE 0x04, name guessed
 public:
+    // CMenuModule's constructor and destructor show both inlined.
+    CMenuControlHolder() : m_unk0x00(NULL) {}
+    ~CMenuControlHolder()
+    {
+        if (m_unk0x00) {
+            m_unk0x00->Release();
+            m_unk0x00 = NULL;
+        }
+    }
+
     void* Get();            // 0x0042bc20, name guessed
     MEPivotFocusCam* m_unk0x00;  // 0x00, name guessed: the menu's camera
 };
@@ -44,7 +54,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecbd0
 class CMenuModule : public CModule {
 public:
-    CMenuModule(); // not decompiled yet
+    CMenuModule();
     // FUNCTION: GRACHTEN 0x0041a1b0
     // CMenuModule::`scalar deleting destructor'
     virtual ~CMenuModule();
@@ -58,19 +68,33 @@ public:
     void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
     void FUN_0041b4c0();           // not decompiled yet
 
-    CMenuModuleUnk0x18* m_unk0x18; // 0x18
-    undefined m_unk0x1c[0x14];     // 0x1c
-    CMenuControlHolder m_unk0x30; // 0x30, name guessed: the menu's camera
-    undefined m_unk0x34[0x10];     // 0x34
-    float m_unk0x44;               // 0x44, pi / 2 at first
-    undefined m_unk0x48[0x04];     // 0x48
-    METransform m_unk0x4c;         // 0x4c, slot 0x2c copies 0x30's matrix here
-    undefined m_unk0x7c[0x10];     // 0x7c
+    CMenuModuleUnk0x18* m_unk0x18;      // 0x18
+    undefined4 m_unk0x1c;               // 0x1c
+    undefined4 m_unk0x20;               // 0x20
+    MERefPtr<MEReferencable> m_unk0x24; // 0x24
+    MERefPtr<MEReferencable> m_unk0x28; // 0x28
+    MERefPtr<MEReferencable> m_unk0x2c; // 0x2c
+    CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
+    MERefPtr<MEReferencable> m_unk0x34; // 0x34
+    MERefPtr<MEReferencable> m_unk0x38; // 0x38
+    undefined4 m_unk0x3c;               // 0x3c
+    float m_unk0x40;                    // 0x40, 200 at first
+    float m_unk0x44;                    // 0x44, pi / 2 at first
+    undefined4 m_unk0x48;               // 0x48
+    METransform m_unk0x4c;              // 0x4c, slot 0x2c copies 0x30's matrix here
+    undefined4 m_unk0x7c;               // 0x7c
+    undefined4 m_unk0x80;               // 0x80
+    undefined4 m_unk0x84;               // 0x84
+    bool m_unk0x88;                     // 0x88
+    bool m_unk0x89;                     // 0x89
+    bool m_unk0x8a;                     // 0x8a
+    bool m_unk0x8b;                     // 0x8b
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
 class CSimpleMenu : public CMenuModule {
 public:
+    CSimpleMenu();
     // FUNCTION: GRACHTEN 0x0041d730
     // CSimpleMenu::`scalar deleting destructor'
     virtual ~CSimpleMenu();

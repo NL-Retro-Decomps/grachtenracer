@@ -3,15 +3,25 @@
 
 #include "engine/mecontrol.h"
 
+class CController;
+class ME3DAudioSource;
+
 // The class chain comes from the RTTI. Only what decompiled code uses is
 // declared.
 
+// VTABLE: GRACHTEN 0x004ed574
+// SIZE 0xc8
 class CFloatingControl : public MEModelControl {
 public:
-    CFloatingControl(); // not decompiled yet
+    CFloatingControl();
     // FUNCTION: GRACHTEN 0x00441da0
     // CFloatingControl::`scalar deleting destructor'
     virtual ~CFloatingControl();
+
+    undefined4 m_unk0xb8;           // 0xb8
+    ME3DAudioSource* m_splash;      // 0xbc, name guessed: Splash.wav
+    ME3DAudioSource* m_bigSplash;   // 0xc0, name guessed: SplashBig.wav
+    undefined4 m_unk0xc4;           // 0xc4
 };
 
 // Held by CBoatControl at 0xd0. Class name not known yet. name guessed
@@ -30,7 +40,12 @@ public:
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
-    undefined m_unk0xb8[0x18];        // 0xb8
+
+    void SetController(CController* p_controller); // name guessed
+
+    CController* m_controller;        // 0xc8, name guessed
+    bool m_userControlled;            // 0xcc, name guessed: the controller is a CUserController
+    undefined m_unk0xcd[0x03];        // 0xcd
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
 };
 
