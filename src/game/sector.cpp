@@ -9,8 +9,8 @@ DECOMP_SIZE_ASSERT(CSector, 0x10c)
 CSector::CSector()
 {
     // No height limit: the sector reaches from -FLT_MAX to FLT_MAX in y.
-    m_unk0xb4.m_range[2] = -FLT_MAX;
-    m_unk0xb4.m_range[3] = FLT_MAX;
+    m_unk0xb4.m_minY = -FLT_MAX;
+    m_unk0xb4.m_maxY = FLT_MAX;
 }
 
 // FUNCTION: GRACHTEN 0x0044e230
