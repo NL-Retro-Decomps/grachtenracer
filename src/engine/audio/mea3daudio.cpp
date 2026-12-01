@@ -1,6 +1,43 @@
 #include "mea3daudio.h"
 
+#include "engine/meutil.h"
+
+#include <stdio.h>
+#include <string.h>
+
+extern char g_unk0x520028[];
+
+// The A3D class and interface IDs. Names guessed after the A3D SDK; the
+// messages call the device interface IID_IA3d5.
+
+// GLOBAL: GRACHTEN 0x004eed30
+static const GUID CLSID_A3dApi = {0x92fa2c24, 0x253c, 0x11d2, {0x90, 0xfb, 0x00, 0x60, 0x08, 0xa1, 0xf4, 0x41}};
+
+// GLOBAL: GRACHTEN 0x004eed80
+static const GUID IID_IA3d5 = {0x9ae07221, 0x8ac4, 0x11d3, {0xb6, 0xaa, 0x00, 0x60, 0x08, 0x79, 0xf3, 0xee}};
+
+// GLOBAL: GRACHTEN 0x004eedd0
+static const GUID IID_IA3dListener = {0xc398e563, 0xd90b, 0x11d1, {0x90, 0xfb, 0x00, 0x60, 0x08, 0xa1, 0xf4, 0x41}};
+
 DECOMP_SIZE_ASSERT(MEA3DAudioManager, 0x40)
+
+// FUNCTION: GRACHTEN 0x004a38c0
+MEA3DAudioManager::MEA3DAudioManager(HWND p_hwnd, const char* p_configFile)
+    : MEAudioManager(p_configFile), m_device(NULL)
+{
+    if (Init(p_hwnd) < 0) {
+        MEDebugPrint("A3DAudio::Failed to initialize audio.\n");
+        m_ready = false;
+        delete m_listener;
+        m_listener = NULL;
+        if (m_device) {
+            m_device->VTable0xa0();
+            m_device = NULL;
+        }
+    }
+    delete g_audioManager;
+    g_audioManager = this;
+}
 
 // FUNCTION: GRACHTEN 0x004a3970
 CString MEA3DAudioManager::GetName()
@@ -104,6 +141,84 @@ MEStereoAudioSource* MEA3DAudioManager::CloneStereoSource(MEStereoAudioSource* p
     return NULL;
 }
 
+// FUNCTION: GRACHTEN 0x004a3d90
+HRESULT MEA3DAudioManager::Init(HWND p_hwnd)
+{
+    HRESULT result = S_OK; // name guessed
+    try {
+        switch (A3dDetectHardware()) {
+        case 0:
+            MEDebugPrint("A3DAudio::No audio hardware found\n");
+            break;
+        case 1:
+            MEDebugPrint("A3DAudio::A3D audio hardware found\n");
+            break;
+        case 2:
+            MEDebugPrint("A3DAudio::Generic audio hardware found\n");
+            break;
+        }
+
+        result = A3dRegister();
+        if (FAILED(result)) {
+            throw "Failed to register the A3D library";
+        }
+
+        result = CoCreateInstance(CLSID_A3dApi, NULL, CLSCTX_INPROC_SERVER, IID_IA3d5, (void**) &m_device);
+        if (FAILED(result)) {
+            switch (result) {
+            case REGDB_E_CLASSNOTREG:
+                MEDebugPrint("A3DAudio::A specified class is not registered in the registration database\n");
+                break;
+            case CLASS_E_NOAGGREGATION:
+                MEDebugPrint("A3DAudio::This class cannot be created as part of an aggregate\n");
+                break;
+            case E_NOINTERFACE:
+                MEDebugPrint("A3DAudio::The specified class does not implement the requested interface\n");
+                break;
+            }
+            throw "Failed to CoCreate() IID_IA3d5 interface";
+        }
+
+        if (p_hwnd == NULL) {
+            throw "Unable to retrieve the window handle";
+        }
+
+        result = m_device->VTable0xa8(0, 0, 0, p_hwnd, 1);
+        if (FAILED(result)) {
+            throw "Failed to Initialize IID_IA3d5 interface";
+        }
+
+        result = m_device->QueryInterface(IID_IA3dListener, (void**) &m_unk0x3c);
+        if (FAILED(result)) {
+            throw "Failed to create listener";
+        }
+
+        DWORD bufferLength = 0; // name guessed
+        DWORD unk = 0;          // name guessed
+        result = m_device->VTable0xb4(&bufferLength, &unk);
+        if (FAILED(result)) {
+            throw "Failed to get streaming properties";
+        }
+        printf("CA3DAudioManager::AudioInit() info - Default streaming buffer length: %d\n", bufferLength);
+
+        result = m_device->VTable0xb8(bufferLength, 1);
+        if (FAILED(result)) {
+            MEDebugPrint(
+                "A3DAudio::CA3DAudioManager::AudioInit() warning - Failed to set the streaming properties.  Continuing "
+                "anyways.\n"
+            );
+        }
+    }
+    catch (const char* p_error) {
+        MEDebugPrint("A3DAudio::CA3DAudioManager:AudioInit() error - %s.\n", p_error);
+    }
+
+    if (m_device) {
+        m_device->VTable0x5c(1);
+    }
+    return result;
+}
+
 // FUNCTION: GRACHTEN 0x004a3fa0
 MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, bool p_unk)
     : MEStereoAudioSource(p_name, p_object)
@@ -124,10 +239,32 @@ MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
     }
 }
 
-// STUB: GRACHTEN 0x004a40e0
+// FUNCTION: GRACHTEN 0x004a40e0
 bool MEA3DStereoAudioSource::SetName(const char* p_name)
 {
-    // TODO
+    MEAudioSource::SetName(p_name);
+    if (strcmp(GetName(), g_unk0x520028) == 0) {
+        return true;
+    }
+    if (m_source) {
+        m_source->VTable0x38();
+        m_source->VTable0x18();
+        CString name = GetName(); // name guessed
+        name.MakeLower();
+        // Neither .mp3 nor .wav leaves the result unset; the original reads
+        // whatever is in its stack slot.
+        HRESULT result; // name guessed
+        if (name.Find(".MP3") >= 0) {
+            result = m_source->VTable0x130(GetName(), 0x10002);
+        }
+        else if (name.Find(".WAV") >= 0) {
+            result = m_source->VTable0x130(GetName(), 1);
+        }
+        if (result < 0) {
+            MEDebugPrint("A3DAudio::Could not load %s into audio source\n", p_name);
+        }
+        return result >= 0;
+    }
     return false;
 }
 
@@ -194,10 +331,19 @@ MEA3D3DAudioSource::~MEA3D3DAudioSource()
     }
 }
 
-// STUB: GRACHTEN 0x004a44a0
+// FUNCTION: GRACHTEN 0x004a44a0
 bool MEA3D3DAudioSource::SetName(const char* p_name)
 {
-    // TODO
+    MEAudioSource::SetName(p_name);
+    if (strcmp(GetName(), g_unk0x520028) == 0) {
+        return true;
+    }
+    if (m_source) {
+        m_source->VTable0x38();
+        m_source->VTable0x18();
+        HRESULT result = m_source->VTable0x130(GetName(), 1); // name guessed
+        return result >= 0;
+    }
     return false;
 }
 

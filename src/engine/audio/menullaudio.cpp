@@ -6,7 +6,7 @@ DECOMP_SIZE_ASSERT(MENullStereoAudioSource, 0x10)
 DECOMP_SIZE_ASSERT(MENullAudioManager, 0x3c)
 
 // FUNCTION: GRACHTEN 0x004a3350
-MENullAudioManager::MENullAudioManager(undefined4 p_unk0x04, const char* p_configFile)
+MENullAudioManager::MENullAudioManager(HWND p_hwnd, const char* p_configFile)
     : MEAudioManager(p_configFile), m_volume(1.0f)
 {
     delete g_audioManager;

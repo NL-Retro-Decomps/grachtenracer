@@ -106,9 +106,9 @@ bool MEMixerLine::Open(DWORD p_destination, DWORD p_source, DWORD p_controlType)
     }
 
     m_details.cbDetails = sizeof(DWORD);
-    m_details.paDetails = new DWORD
-        [m_details.cChannels *
-         (m_control.fdwControl & MIXERCONTROL_CONTROLF_MULTIPLE ? m_control.cMultipleItems : 1)];
+    DWORD count = m_details.cChannels *
+                  (m_control.fdwControl & MIXERCONTROL_CONTROLF_MULTIPLE ? m_control.cMultipleItems : 1); // name guessed
+    m_details.paDetails = new DWORD[count];
     return true;
 }
 

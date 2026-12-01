@@ -119,7 +119,7 @@ public:
 // SIZE 0x3c
 class MENullAudioManager : public MEAudioManager {
 public:
-    MENullAudioManager(undefined4 p_unk0x04, const char* p_configFile);
+    MENullAudioManager(HWND p_hwnd, const char* p_configFile);
     ~MENullAudioManager();
 
     CString GetName();                // vtable+0x04

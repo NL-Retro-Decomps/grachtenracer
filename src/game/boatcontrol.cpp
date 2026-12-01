@@ -1,6 +1,7 @@
 #include "boatcontrol.h"
 
 #include "aicontroller.h"
+#include "engine/memath.h"
 #include "engine/mevector3.h"
 
 // This file's copies of constants that several files define the same way.
@@ -17,6 +18,12 @@ static MEVector3 g_unk0x520cd8 = MEVector3(0.0f, -0.5f, -2.5f);
 
 // GLOBAL: GRACHTEN 0x00520cc8
 static MEVector3 g_unk0x520cc8 = MEVector3(0.0f, -0.5f, 4.0f);
+
+// GLOBAL: GRACHTEN 0x00520cc4
+static float g_unk0x520cc4 = sin(MEDegToRad(45.0f));
+
+// GLOBAL: GRACHTEN 0x00520cc0
+static float g_unk0x520cc0 = sin(3.1415927f * 0.2f);
 
 // STUB: GRACHTEN 0x00430be0
 CBoatControl::CBoatControl(undefined4 p_a, undefined4 p_b)

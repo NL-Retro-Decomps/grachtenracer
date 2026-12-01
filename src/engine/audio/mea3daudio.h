@@ -33,7 +33,7 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x50() = 0; // vtable+0x50
     virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
     virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
-    virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
+    virtual HRESULT __stdcall VTable0x5c(DWORD) = 0; // vtable+0x5c, set at the end of starting
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
     virtual HRESULT __stdcall VTable0x64(float p_volume) = 0; // vtable+0x64, sets the volume
     virtual HRESULT __stdcall VTable0x68(float* p_out) = 0;  // vtable+0x68, reads the volume
@@ -51,6 +51,12 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x98() = 0; // vtable+0x98
     virtual HRESULT __stdcall VTable0x9c() = 0; // vtable+0x9c
     virtual HRESULT __stdcall VTable0xa0() = 0; // vtable+0xa0, the manager's destructor calls it before letting go
+    virtual HRESULT __stdcall VTable0xa4() = 0; // vtable+0xa4
+    virtual HRESULT __stdcall VTable0xa8(undefined4, undefined4, undefined4, HWND p_hwnd, DWORD) = 0; // vtable+0xa8, starts the device for the window
+    virtual HRESULT __stdcall VTable0xac() = 0; // vtable+0xac
+    virtual HRESULT __stdcall VTable0xb0() = 0; // vtable+0xb0
+    virtual HRESULT __stdcall VTable0xb4(DWORD* p_length, DWORD*) = 0; // vtable+0xb4, reads the streaming buffer length
+    virtual HRESULT __stdcall VTable0xb8(DWORD p_length, DWORD) = 0; // vtable+0xb8, sets the streaming buffer length
 };
 
 // The A3D sound buffer behind a 3D source. Only the slots it calls have their
@@ -111,6 +117,25 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0xdc() = 0; // vtable+0xdc
     virtual HRESULT __stdcall VTable0xe0(DWORD* p_status) = 0; // vtable+0xe0, reads the play status
     virtual HRESULT __stdcall VTable0xe4(DWORD p_count, float* p_values) = 0; // vtable+0xe4, sets the pan
+    virtual HRESULT __stdcall VTable0xe8() = 0; // vtable+0xe8
+    virtual HRESULT __stdcall VTable0xec() = 0; // vtable+0xec
+    virtual HRESULT __stdcall VTable0xf0() = 0; // vtable+0xf0
+    virtual HRESULT __stdcall VTable0xf4() = 0; // vtable+0xf4
+    virtual HRESULT __stdcall VTable0xf8() = 0; // vtable+0xf8
+    virtual HRESULT __stdcall VTable0xfc() = 0; // vtable+0xfc
+    virtual HRESULT __stdcall VTable0x100() = 0; // vtable+0x100
+    virtual HRESULT __stdcall VTable0x104() = 0; // vtable+0x104
+    virtual HRESULT __stdcall VTable0x108() = 0; // vtable+0x108
+    virtual HRESULT __stdcall VTable0x10c() = 0; // vtable+0x10c
+    virtual HRESULT __stdcall VTable0x110() = 0; // vtable+0x110
+    virtual HRESULT __stdcall VTable0x114() = 0; // vtable+0x114
+    virtual HRESULT __stdcall VTable0x118() = 0; // vtable+0x118
+    virtual HRESULT __stdcall VTable0x11c() = 0; // vtable+0x11c
+    virtual HRESULT __stdcall VTable0x120() = 0; // vtable+0x120
+    virtual HRESULT __stdcall VTable0x124() = 0; // vtable+0x124
+    virtual HRESULT __stdcall VTable0x128() = 0; // vtable+0x128
+    virtual HRESULT __stdcall VTable0x12c() = 0; // vtable+0x12c
+    virtual HRESULT __stdcall VTable0x130(const char* p_file, DWORD p_flags) = 0; // vtable+0x130, loads a sound file
 };
 
 // The A3D listener object.
@@ -129,6 +154,10 @@ struct IMEA3DListener : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c(float, float, float) = 0; // vtable+0x3c
 };
+
+// Helpers of the A3D SDK, compiled into the game; see ia3dutil.cpp.
+HRESULT A3dRegister();    // name guessed
+int A3dDetectHardware();  // name guessed: 0 none, 1 A3D, 2 generic audio hardware
 
 // VTABLE: GRACHTEN 0x004eee6c
 // SIZE 0x08
@@ -152,6 +181,7 @@ class MEA3DAudioManager : public MEAudioManager {
 public:
     // FUNCTION: GRACHTEN 0x004a39a0
     // MEA3DAudioManager::`scalar deleting destructor'
+    MEA3DAudioManager(HWND p_hwnd, const char* p_configFile);
     virtual ~MEA3DAudioManager();
     CString GetName();                // vtable+0x04
     MEListener* GetListener();        // vtable+0x08
@@ -164,6 +194,8 @@ public:
     ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object); // vtable+0x28
     MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool p_unk); // vtable+0x2c
     MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object); // vtable+0x30
+
+    HRESULT Init(HWND p_hwnd); // name guessed: starts A3D for the window
 
     IMEA3DDevice* m_device; // 0x38, name guessed; released in the constructor when starting fails
     IMEA3DListener* m_unk0x3c; // 0x3c, handed to the listener
