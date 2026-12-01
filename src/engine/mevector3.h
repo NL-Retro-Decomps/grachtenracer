@@ -46,8 +46,17 @@ struct MEVector3 {
     float m_z; // 0x08
 };
 
-// Name guessed. A point is in the plane when the normal times the point is m_distance.
+class METransform;
+
+// Name guessed. A point is in the plane when the normal times the point is
+// m_distance. The functions are in engine/meplane.cpp.
 struct MEPlane {
+    MEPlane() {}
+    MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
+
+    MEVector3 GetPoint() const;                  // name guessed: a point of the plane on one of the axes
+    void Transform(const METransform& p_matrix); // name guessed
+
     MEVector3 m_normal; // 0x00
     float m_distance;   // 0x0c
 };

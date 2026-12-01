@@ -172,6 +172,12 @@ bool METransform::Transpose()
     return true;
 }
 
+// STUB: GRACHTEN 0x0046a9b0
+void METransform::FUN_0046a9b0()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0046abd0
 float METransform::Determinant() const
 {

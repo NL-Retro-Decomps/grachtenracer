@@ -1,6 +1,5 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
-#include "engine/mevector3.h"
 
 // STUB: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
@@ -48,13 +47,6 @@ void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
 void FUN_004968b0()
 {
     // TODO
-}
-
-// FUNCTION: GRACHTEN 0x00498080
-float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point)
-{
-    return p_plane.m_normal.m_x * p_point.m_x + p_plane.m_normal.m_y * p_point.m_y + p_plane.m_normal.m_z * p_point.m_z
-         - p_plane.m_distance;
 }
 
 // STUB: GRACHTEN 0x00498250

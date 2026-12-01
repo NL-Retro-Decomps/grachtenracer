@@ -118,6 +118,16 @@ public:
     WORD* m_indices;           // 0x0c, name guessed
 };
 
+// The Direct3D 7 viewport, D3DVIEWPORT7.
+struct MED3DViewport {
+    DWORD m_x;      // 0x00
+    DWORD m_y;      // 0x04
+    DWORD m_width;  // 0x08
+    DWORD m_height; // 0x0c
+    float m_minZ;   // 0x10
+    float m_maxZ;   // 0x14
+};
+
 // The Direct3D device behind MED3D, called through its vtable. Only the called
 // slots have their arguments filled in.
 struct IMED3DDevice : public IUnknown { // name guessed
@@ -138,7 +148,7 @@ struct IMED3DDevice : public IUnknown { // name guessed
     ) = 0;
     virtual HRESULT __stdcall VTable0x2c(DWORD p_state, float* p_matrix) = 0; // vtable+0x2c, sets a transform
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
-    virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
+    virtual HRESULT __stdcall VTable0x34(MED3DViewport* p_viewport) = 0; // vtable+0x34, sets the viewport
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
     virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
@@ -209,6 +219,17 @@ extern MEColor g_colorYellow;
 extern MEColor g_colorMagenta;
 extern MEColor g_colorCyan;
 
+// Up to 20 planes; ME3DAPI keeps two of them, probably the view frustum before
+// and after the camera transform. Name guessed.
+// The functions are in engine/meplanelist.cpp.
+struct MEPlaneList { // SIZE 0x144
+    void Add(const MEPlane& p_plane);            // name guessed
+    void Transform(const METransform& p_matrix); // name guessed: turns every plane
+
+    int m_count;           // 0x00
+    MEPlane m_planes[20];  // 0x04
+};
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
@@ -260,6 +281,18 @@ public:
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
     void FUN_00478ce0(int p_a, int p_b); // not decompiled yet
+    void FUN_0047a7d0();
+
+    // Name guessed. The overrides of slot 0x14 start with it.
+    void SetView(const METransform& p_view)
+    {
+        FUN_0047a7d0();
+        m_unk0x2d0 = p_view;
+        m_unk0x300 = p_view;
+        m_unk0x300.FUN_0046a9b0();
+        m_unk0x18c = m_unk0x48;
+        m_unk0x18c.Transform(m_unk0x300);
+    }
     void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
     void FUN_0047a410(void* p_unk);      // not decompiled yet
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
@@ -274,7 +307,9 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined m_unk0x2c[0x2a4]; // 0x2c
+    undefined m_unk0x2c[0x1c];  // 0x2c
+    MEPlaneList m_unk0x48;      // 0x48
+    MEPlaneList m_unk0x18c;     // 0x18c, m_unk0x48 turned by the camera; slot 0x14 sets it
     METransform m_unk0x2d0;     // 0x2d0, ME3DSWAPI's slot 0x18 multiplies by it
     METransform m_unk0x300;     // 0x300, its position is the camera's (MEDirectionalLightControl::VTable0x44)
     METransform m_unk0x330;     // 0x330
@@ -295,6 +330,7 @@ public:
     void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
     void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
+    void VTable0x14(const METransform& p_view);       // vtable+0x14
     void VTable0x18(const METransform& p_transform);  // vtable+0x18
 
     void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
@@ -330,7 +366,10 @@ public:
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
     void VTable0x68();         // vtable+0x68
+    void VTable0x08(undefined4 p_unk);               // vtable+0x08, also sets the viewport
+    void VTable0x14(const METransform& p_view);      // vtable+0x14
     void VTable0x18(const METransform& p_transform); // vtable+0x18, also hands it to the device
+    void VTable0x20(const MEColor& p_color);         // vtable+0x20, clears the screen to the colour
     void VTable0x24(const MEColor& p_color); // vtable+0x24, clears the viewport to the colour
     void VTable0x28();                   // vtable+0x28, clears the depth buffer
     void VTable0x74(bool p_a, bool p_b); // vtable+0x74, Z function and Z writes
@@ -360,10 +399,15 @@ public:
     // MEGDI::`scalar deleting destructor'
     virtual ~MEGDI();
     CString GetName(); // vtable+0x04
+    void VTable0x20(const MEColor& p_color); // vtable+0x20, fills the back buffer with the colour
+    void VTable0x24(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
     void VTable0x40(); // vtable+0x40, copies the back buffer to the window
+    void VTable0x5c(); // vtable+0x5c, also makes a new back buffer of the window's size
     HDC GetDC();       // vtable+0x6c, name guessed
 
-    HDC m_dc; // 0x47c, name guessed
+    HDC m_dc;               // 0x47c, name guessed
+    HBITMAP m_bitmap;       // 0x480, name guessed: the back buffer
+    HGDIOBJ m_oldBitmap;    // 0x484, name guessed: what m_dc had selected before
 };
 
 // The table of functions at 0x480 of MEGenesis, probably the Genesis
@@ -404,7 +448,10 @@ public:
     virtual ~MEOpenGL();
     CString GetName();                                     // vtable+0x04
     void VTable0x08(undefined4 p_unk);                     // vtable+0x08, also sets the viewport
+    void VTable0x14(const METransform& p_view);            // vtable+0x14
+    void VTable0x18(const METransform& p_transform);       // vtable+0x18, also loads the model-view matrix
     void VTable0x20(const MEColor& p_color);               // vtable+0x20
+    void VTable0x24(const MEColor& p_color);               // vtable+0x24, clears the viewport
     void VTable0x28();                                     // vtable+0x28, clears the depth buffer
     METexture* CreateTexture();                            // vtable+0x34, name guessed
     bool VTable0x3c();                                     // vtable+0x3c

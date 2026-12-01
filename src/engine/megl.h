@@ -25,6 +25,8 @@ extern void(APIENTRY* g_glDrawElements)(GLenum, GLsizei, GLenum, const GLvoid*);
 extern void(APIENTRY* g_glEnable)(GLenum);
 extern void(APIENTRY* g_glEnd)();
 extern void(APIENTRY* g_glFrontFace)(GLenum);
+extern void(APIENTRY* g_glLoadMatrixf)(const GLfloat*);
+extern void(APIENTRY* g_glMatrixMode)(GLenum);
 extern void(APIENTRY* g_glScissor)(GLint, GLint, GLsizei, GLsizei);
 extern void(APIENTRY* g_glTexCoordPointer)(GLint, GLenum, GLsizei, const GLvoid*);
 extern void(APIENTRY* g_glVertex2f)(GLfloat, GLfloat);

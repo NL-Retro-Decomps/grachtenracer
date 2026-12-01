@@ -44,6 +44,34 @@ void MEOpenGL::VTable0x08(undefined4 p_unk)
     );
 }
 
+// FUNCTION: GRACHTEN 0x004a6140
+void MEOpenGL::VTable0x14(const METransform& p_view)
+{
+    SetView(p_view);
+    VTable0x18(m_unk0x330);
+}
+
+// 99%: the original reads the product through the pointer operator* returns.
+
+// FUNCTION: GRACHTEN 0x004a61b0
+void MEOpenGL::VTable0x18(const METransform& p_transform)
+{
+    ME3DAPI::VTable0x18(p_transform);
+    METransform transform = m_unk0x2d0 * p_transform;
+    float matrix[16];
+    for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 4; column++) {
+            matrix[column * 4 + row] = transform.Get(row, column);
+        }
+    }
+    matrix[3] = 0.0f;
+    matrix[7] = 0.0f;
+    matrix[11] = 0.0f;
+    matrix[15] = 1.0f;
+    g_glMatrixMode(GL_MODELVIEW);
+    g_glLoadMatrixf(matrix);
+}
+
 // FUNCTION: GRACHTEN 0x004a6260
 void MEOpenGL::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
@@ -103,6 +131,23 @@ void MEOpenGL::VTable0x28()
     g_glDepthMask(GL_TRUE);
     g_glClearDepth(1.0);
     g_glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+// FUNCTION: GRACHTEN 0x004a64b0
+void MEOpenGL::VTable0x24(const MEColor& p_color)
+{
+    g_glEnable(GL_SCISSOR_TEST);
+    g_glScissor(
+        m_viewport.left,
+        m_height - m_viewport.bottom,
+        m_viewport.right - m_viewport.left,
+        m_viewport.bottom - m_viewport.top
+    );
+    g_glClearColor(p_color.m_red * (1.0 / 255.0), p_color.m_green * (1.0 / 255.0), p_color.m_blue * (1.0 / 255.0), 0);
+    g_glClearDepth(1.0);
+    g_glDepthMask(GL_TRUE);
+    g_glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    g_glDisable(GL_SCISSOR_TEST);
 }
 
 // FUNCTION: GRACHTEN 0x004a6560

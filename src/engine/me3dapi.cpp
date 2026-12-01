@@ -175,3 +175,9 @@ void ME3DAPI::FUN_0047a410(void* p_unk)
 {
     // TODO
 }
+
+// STUB: GRACHTEN 0x0047a7d0
+void ME3DAPI::FUN_0047a7d0()
+{
+    // TODO
+}

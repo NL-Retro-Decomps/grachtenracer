@@ -16,6 +16,15 @@ MEVideoDialog::~MEVideoDialog()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0049c9e0
+void MEVideoDialog::VTable0x10(int p_id)
+{
+    if (p_id == 0x3f0) {
+        m_unk0x5c = GetSliderPos(0x3f0);
+        SetItemText(0x3f1, m_list[m_unk0x50].m_unk0x08[m_unk0x54].m_unk0x1c[m_unk0x58].m_items[m_unk0x5c].m_name);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0049ca40
 void MEVideoDialog::VTable0x0c(int p_id)
 {
