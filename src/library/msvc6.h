@@ -33,6 +33,9 @@
 // LIBRARY: GRACHTEN 0x004b995a
 // _atof
 
+// LIBRARY: GRACHTEN 0x004b6e4a
+// __mbscmp
+
 // LIBRARY: GRACHTEN 0x004da11a
 // ?WindowProc@CWnd@@MAEJIIJ@Z
 

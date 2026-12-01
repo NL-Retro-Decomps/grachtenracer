@@ -75,6 +75,7 @@ public:
 // One record of the game info: two strings and a transform. name guessed
 class CGameInfoRecord { // SIZE 0x3c
 public:
+    // FUNCTION: GRACHTEN 0x00402e10
     CGameInfoRecord() : m_unk0x34(0) {} // name guessed
 
     // FUNCTION: GRACHTEN 0x00401d00
@@ -99,6 +100,22 @@ public:
     CString m_unk0x44; // 0x44, name guessed
     CString m_unk0x48; // 0x48, name guessed
     CString m_unk0x4c; // 0x4c, name guessed
+};
+
+// The object CGameInfo keeps at 0x20 and 0x8c and whose pointers sit in
+// the vector behind m_unk0x00: a record plus three vectors. HasValue and
+// GetRandomValue read the vectors at 0x3c and 0x5c (their data pointers at
+// +0x40/+0x44 and +0x60/+0x64). What the vectors hold is unknown. The
+// cleanup at 0x004027b0 also frees elements with two extra CStrings at
+// 0x3c, but that function is not decompiled yet. name guessed
+class CGameInfoSet : public CGameInfoRecord { // SIZE 0x6c
+public:
+    bool HasValue(unsigned long p_value); // 0x004028e0, name guessed
+    unsigned long GetRandomValue(); // 0x00402920, name guessed
+
+    std::vector<unsigned long> m_unk0x3c; // 0x3c, name guessed
+    std::vector<unsigned long> m_unk0x4c; // 0x4c, name guessed
+    std::vector<unsigned long> m_unk0x5c; // 0x5c, name guessed
 };
 
 // The object that walks the file (a stack object in the loader).
@@ -147,11 +164,22 @@ public:
 class CGameInfo { // SIZE 0x10c
 public:
     CGameInfo(); // 0x00401870
+    ~CGameInfo(); // 0x00401b00, name guessed
 
     // Walks three pointers: the value at m_unk0x00.m_unk0x04 points to a
     // pointer, that object's field at 0x40 is a pointer again, and the
     // dword behind that is returned. What it reads is unknown.
     unsigned long GetUnk(); // 0x00401df0, name guessed
+
+    // The CKeyRaw members at 0x00 and 0xfc have the layout of std::vectors
+    // in these methods (data pointers at +0x04, +0x08 and +0x0c). The
+    // elements behind m_unk0x00 are CGameInfoSet pointers in
+    // FindIndexByName; the element type of the other two is unknown.
+    // All names guessed.
+    int FindValue(unsigned long p_value); // 0x00401e20, name guessed
+    int FindIndexByName(const CString& p_name); // 0x00401e60, name guessed
+    unsigned long GetRandomValue(); // 0x00401eb0, name guessed
+    bool HasValue(unsigned long p_value); // 0x00401ee0, name guessed
 
     CKeyRaw m_unk0x00; // 0x00
     CKeyRaw m_unk0x10; // 0x10
@@ -176,6 +204,13 @@ struct CGameInfoEntry {
 
 // Makes the one CGameInfo the first time and returns it. name guessed
 CGameInfo* GetGameInfo(); // 0x00401d50
+
+// The instance GetGameInfo keeps; NULL until it is made. name guessed
+extern CGameInfo* g_pGameInfo;
+
+// Deletes g_pGameInfo and clears the pointer. Called from two places in
+// the game code (0x00405764 and 0x00407b1d). name guessed
+void DestroyGameInfo(); // 0x00401dc0, name guessed
 
 // The path of the .exe, and that path with p_fileName behind it.
 // names guessed
