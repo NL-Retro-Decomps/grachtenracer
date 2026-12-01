@@ -153,6 +153,21 @@ void METransform::SetPosition(const MEVector3& p_position)
     m_unk0x00[11] = p_position.m_z;
 }
 
+// The original inlines the identity constructor here, although it is not
+// declared inline (the same /Ob2 question as the guarded initializers); this
+// build calls it.
+// STUB: GRACHTEN 0x0046a890
+METransform METransform::GetRotation() const // name guessed
+{
+    METransform result;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            result.m_unk0x00[i * 4 + j] = m_unk0x00[i * 4 + j];
+        }
+    }
+    return result;
+}
+
 // FUNCTION: GRACHTEN 0x0046a940
 void METransform::SetRotation(const METransform& p_other)
 {

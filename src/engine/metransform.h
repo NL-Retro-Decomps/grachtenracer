@@ -18,6 +18,7 @@ public:
     MEVector3 TransformPoint(const MEVector3& p_point) const;   // name guessed
     MEVector3 RotateVector(const MEVector3& p_vector) const;   // name guessed
     void SetRotation(const METransform& p_other);               // name guessed: copies the 3x3 part
+    METransform GetRotation() const;                            // name guessed: the 3x3 part, no position
     float Determinant() const;                                  // name guessed: of the 3x3 part
     void SetCrossMatrix(const MEVector3& p_vector);             // name guessed: m * v is p_vector x v
     METransform FUN_0046b030() const;                           // the inverted rotation, transposed

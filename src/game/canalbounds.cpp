@@ -1,5 +1,7 @@
 #include "canalbounds.h"
 
+#include <float.h>
+
 // A node of the tree inside CCanalBounds and CBridgeBounds; its helper at
 // 0x0043b630 frees the children at 0x10 and 0x14 recursively. The class has
 // no RTTI, so every name here is a guess.
@@ -15,6 +17,14 @@ public:
 void CCanalBoundsNode::FUN_0043b630()
 {
     // TODO
+}
+
+DECOMP_SIZE_ASSERT(CCanalBounds, 0xcc)
+
+// FUNCTION: GRACHTEN 0x0043b890
+CCanalBounds::CCanalBounds() :
+    m_unk0xb0(NULL), m_unk0xb4(FLT_MAX, 0.0f, FLT_MAX), m_unk0xc0(FLT_MIN, 0.0f, FLT_MIN)
+{
 }
 
 // FUNCTION: GRACHTEN 0x0043b900

@@ -14,8 +14,8 @@ public:
     CString GetName(); // vtable+0x24
 
     unsigned int m_unk0xa0;            // 0xa0, the game time 7 seconds before it was made
-    std::vector<MEControl*> m_unk0xa4; // 0xa4, slot 0x0c runs their slot 0x0c
-    undefined4 m_unk0xb4;              // 0xb4
+    std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa4, slot 0x0c runs their slot 0x0c
+    MERefPtr<MEReferencable> m_unk0xb4;          // 0xb4
 };
 
 #endif // RIPPLINGTEXTCONTROL_H

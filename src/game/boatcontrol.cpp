@@ -1,4 +1,6 @@
 #include "boatcontrol.h"
+
+#include "aicontroller.h"
 #include "engine/mevector3.h"
 
 // This file's copies of constants that several files define the same way.
@@ -26,4 +28,15 @@ CBoatControl::CBoatControl(undefined4 p_a, undefined4 p_b)
 CBoatControl::~CBoatControl()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00432ae0
+void CBoatControl::SetController(CController* p_controller) // name guessed
+{
+    delete m_controller;
+    m_controller = p_controller;
+    if (p_controller) {
+        p_controller->m_control = this;
+        m_userControlled = dynamic_cast<CUserController*>(p_controller) != NULL;
+    }
 }
