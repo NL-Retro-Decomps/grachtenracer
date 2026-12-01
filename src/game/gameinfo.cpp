@@ -12,20 +12,26 @@
 
 DECOMP_SIZE_ASSERT(CGameInfoRecord, 0x3c)
 DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
+DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
+DECOMP_SIZE_ASSERT(CGameInfoBlockKeys, 0x6c)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 
+// The one instance, made by GetGameInfo. name guessed
+// GLOBAL: GRACHTEN 0x0051fc70
+CGameInfo* g_gameInfo;
+
+// One more level of inline expansion than /O2 gives by default: the original
+// inlines the block constructors, and through them the key slot that is built
+// in the class body, but still calls CKeyDef's out-of-line one.
+#pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x00401870
 CGameInfo::CGameInfo() :
     m_unk0x00(KeyDefaults().rgch),
     m_unk0x10(KeyDefaults().rgch),
-    m_unk0x5c(KeyDefaults().rgch),
-    m_unk0x6c(KeyDefaults().rgch),
-    m_unk0x7c(KeyDefaults().rgch + 1),
-    m_unk0xc8(KeyDefaults().rgch + 1),
-    m_unk0xd8(KeyDefaults().rgch),
-    m_unk0xe8(KeyDefaults().rgch + 2),
+    m_unk0x20(KeyDefaults().rgch, KeyDefaults().rgch, KeyDefaults().rgch + 1),
+    m_unk0x8c(KeyDefaults().rgch + 1, KeyDefaults().rgch, KeyDefaults().rgch + 2),
     m_unk0xfc(KeyDefaults().rgch + 2)
 {
     unsigned char bLoaded = 0;
@@ -60,10 +66,50 @@ CGameInfo::CGameInfo() :
 
     m_unk0xf8 = bLoaded;
 }
+#pragma inline_depth()
+
+// Deletes the two lists the loader filled, last entry first, and lets the
+// compiler destruct the members. The entries in the lists were allocated by
+// the loader, so ~CGameInfo really does delete them. name guessed
+// FUNCTION: GRACHTEN 0x00401b00
+CGameInfo::~CGameInfo()
+{
+    std::vector<CGameInfoStrings*>& strings =
+        *(std::vector<CGameInfoStrings*>*) &m_unk0x10; // name guessed
+    while (strings.size() != 0) {
+        delete strings.back();
+        strings.back() = NULL;
+        strings.erase(strings.end() - 1);
+    }
+
+    std::vector<CGameInfoBlock*>& blocks =
+        *(std::vector<CGameInfoBlock*>*) &m_unk0x00; // name guessed
+    while (blocks.size() != 0) {
+        delete blocks.back();
+        blocks.back() = NULL;
+        blocks.pop_back();
+    }
+}
 
 // FUNCTION: GRACHTEN 0x00401c70
 CGameInfoStrings::~CGameInfoStrings()
 {
+}
+
+// FUNCTION: GRACHTEN 0x00401d50
+CGameInfo* GetGameInfo()
+{
+    if (g_gameInfo == NULL) {
+        g_gameInfo = new CGameInfo;
+    }
+    return g_gameInfo;
+}
+
+// FUNCTION: GRACHTEN 0x00401dc0
+void DeleteGameInfo() // name guessed
+{
+    delete g_gameInfo;
+    g_gameInfo = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00401df0
@@ -78,6 +124,18 @@ unsigned long CGameInfo::GetUnk() // name guessed
 void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 {
     // TODO
+}
+
+// STUB: GRACHTEN 0x004027b0
+CGameInfoBlock::~CGameInfoBlock()
+{
+    // TODO: deletes the records behind the list at m_unk0x3c
+}
+
+// The same code as ~CGameInfoBlock; the linker kept one copy for both.
+CGameInfoBlockKeys::~CGameInfoBlockKeys()
+{
+    // TODO: deletes the records behind the list at m_unk0x3c
 }
 
 // STUB: GRACHTEN 0x00403040
