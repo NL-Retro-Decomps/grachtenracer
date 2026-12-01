@@ -8,9 +8,13 @@
 class CFakeFloatingControl : public MEModelControl {
 public:
     CFakeFloatingControl(METransform p_matrix, bool p_unk);
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00440430
     // CFakeFloatingControl::`scalar deleting destructor'
-    virtual ~CFakeFloatingControl();
+
+    // FUNCTION: GRACHTEN 0x00440450
+    // CFakeFloatingControl::~CFakeFloatingControl
+
 };
 
 // VTABLE: GRACHTEN 0x004ee324
@@ -22,8 +26,10 @@ public:
     virtual ~CTorpedoControl();
     void VTable0x04(); // vtable+0x04
 
-    undefined m_unk0xb8[0x1c];  // 0xb8
-    MEReferencable* m_unk0xd4;  // 0xd4, released by slot 0x04
+    undefined m_unk0xb8[0x14];          // 0xb8
+    MEReferencable* m_unk0xcc;          // 0xcc, deleted by the destructor; the type is not known yet
+    MEReferencable* m_unk0xd0;          // 0xd0, deleted by the destructor; the type is not known yet
+    MERefPtr<MEReferencable> m_unk0xd4; // 0xd4, released by slot 0x04
 };
 
 #endif // TORPEDOCONTROL_H

@@ -174,8 +174,9 @@ public:
 // TEMPLATE: GRACHTEN 0x0040ca20
 // std::vector<MEAudioSource *,std::allocator<MEAudioSource *> >::_Destroy
 
+// The decorated name, because other element types have a std::_Construct too.
 // TEMPLATE: GRACHTEN 0x0044b920
-// std::_Construct
+// ?_Construct@std@@YAXPAPAVMEAudioSource@@ABQAV2@@Z
 
 extern MEAudioManager* g_audioManager;
 

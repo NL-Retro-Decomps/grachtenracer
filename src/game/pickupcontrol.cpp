@@ -6,8 +6,9 @@ CPickUpControl::CPickUpControl(undefined4 p_a, undefined4 p_b) : MEModelControl(
     // TODO
 }
 
-// STUB: GRACHTEN 0x00463e70
+// FUNCTION: GRACHTEN 0x00463e70
 CPickUpControl::~CPickUpControl()
 {
-    // TODO
+    delete m_unk0xc0;
+    m_unk0xc0 = NULL;
 }

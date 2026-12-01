@@ -86,12 +86,13 @@ public:
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
     void FUN_0047e000(MELight* p_light); // not decompiled yet
-    std::vector<MEReferencable*> GetUnk0x20() const; // a copy of m_unk0x20
+    std::vector<MELight*> GetOwnLights() const; // name guessed: a copy of m_ownLights
 
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
-    // The element types of the next three vectors are not known yet. The
-    // destructor deletes the elements of the first two.
-    std::vector<MEReferencable*> m_unk0x20; // 0x20
+    // The destructor deletes the elements of the next two vectors.
+    // MEContainerControl::AddChild attaches each light of a new child.
+    std::vector<MELight*> m_ownLights;      // 0x20, name guessed
+    // The element types of the next two vectors are not known yet.
     std::vector<MEReferencable*> m_unk0x30; // 0x30
     MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
     float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
@@ -204,8 +205,16 @@ public:
 
     void AddChild(MEControl* p_child); // name guessed
 
-    std::vector<MEControl*> m_children; // 0xa0, name guessed
+    std::vector<MERefPtr<MEControl> > m_children; // 0xa0, name guessed
 };
+
+// The sort in engine/mecontainercontrol.cpp swaps two children through it.
+// TEMPLATE: GRACHTEN 0x0047dba0
+// std::swap
+
+// MEContainerControl::AddChild's push_back calls it.
+// TEMPLATE: GRACHTEN 0x0044d570
+// std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::insert
 
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
@@ -378,7 +387,8 @@ struct MEModelPart {
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
-class MEModel {
+// The RTTI names MEReferencable as its base.
+class MEModel : public MEReferencable {
 public:
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
@@ -390,7 +400,7 @@ public:
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
 
-    undefined m_unk0x04[0x10];        // 0x04
+    undefined m_unk0x08[0x0c];        // 0x08
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
     undefined m_unk0x24[0x28];         // 0x24
     int m_frameCount;                  // 0x4c, name guessed
@@ -400,9 +410,13 @@ public:
 class MEModelControl : public MEControl {
 public:
     MEModelControl(METransform p_matrix, bool p_unk); // not decompiled yet
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'
-    virtual ~MEModelControl();
+
+    // FUNCTION: GRACHTEN 0x00410740
+    // MEModelControl::~MEModelControl
+
     void VTable0x08();                             // vtable+0x08
     void VTable0x0c();                             // vtable+0x0c, draws the model
     int VTable0x18();                              // vtable+0x18
@@ -412,9 +426,9 @@ public:
 
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
 
-    MEModel* m_model;          // 0xa0, name guessed
-    undefined m_unk0xa4[0x10]; // 0xa4
-    int m_frame;               // 0xb4, name guessed: the frame slot 0x0c draws
+    MERefPtr<MEModel> m_model;                       // 0xa0, name guessed
+    std::vector<MERefPtr<MEReferencable> > m_unk0xa4; // 0xa4
+    int m_frame;                                     // 0xb4, name guessed: the frame slot 0x0c draws
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join

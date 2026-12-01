@@ -14,12 +14,6 @@ int MEModelControl::VTable0x18()
     return m_model->FUN_00482630();
 }
 
-// STUB: GRACHTEN 0x00410740
-MEModelControl::~MEModelControl()
-{
-    // TODO
-}
-
 // STUB: GRACHTEN 0x0047f0a0
 MEModelControl::MEModelControl(METransform p_matrix, bool p_unk)
 {

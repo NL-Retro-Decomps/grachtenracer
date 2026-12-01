@@ -6,8 +6,9 @@ CMineControl::CMineControl(const METransform& p_matrix, MEControl* p_owner) : CF
     // TODO
 }
 
-// STUB: GRACHTEN 0x00462a40
+// FUNCTION: GRACHTEN 0x00462a40
 CMineControl::~CMineControl()
 {
-    // TODO
+    delete m_unk0xc0;
+    m_unk0xc0 = NULL;
 }
