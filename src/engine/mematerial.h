@@ -54,4 +54,25 @@ void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the mate
 // Every material MELoadTexture made. name guessed
 extern std::vector<MERefPtr<MEMaterial> > g_materials;
 
+// One loaded texture. Its assignment and destructor are the compiler's. Name
+// and fields guessed; MELoadTexture fills them.
+// SYNTHETIC: GRACHTEN 0x00477e10
+// METextureCacheEntry::operator=
+
+// SYNTHETIC: GRACHTEN 0x004772d0
+// METextureCacheEntry::~METextureCacheEntry
+
+// TEMPLATE: GRACHTEN 0x004778f0
+// std::vector<METextureCacheEntry,std::allocator<METextureCacheEntry> >::_Destroy
+
+struct METextureCacheEntry { // SIZE 0x14
+    CString m_name;                     // 0x00
+    CString m_unk0x04;                  // 0x04
+    int m_unk0x08;                      // 0x08
+    int m_unk0x0c;                      // 0x0c
+    MERefPtr<MEReferencable> m_texture; // 0x10
+};
+
+extern std::vector<METextureCacheEntry> g_textures; // name guessed
+
 #endif // MEMATERIAL_H

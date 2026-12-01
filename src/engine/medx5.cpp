@@ -576,7 +576,7 @@ struct MEDX5Vertex {
 DECOMP_SIZE_ASSERT(MEDX5Vertex, 0x20)
 
 // GLOBAL: GRACHTEN 0x004ef7f4
-static const float g_maxDepth = 16000.0f; // name guessed: the depth the vertices are scaled into
+const float g_maxDepth = 16000.0f;
 
 // FUNCTION: GRACHTEN 0x004a88f0
 void MEDX5::DrawPolygon(MEPolygon* p_polygon)

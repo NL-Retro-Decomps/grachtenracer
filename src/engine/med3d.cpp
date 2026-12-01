@@ -1,6 +1,9 @@
+// The D3DMATRIX constructor of DirectX 5 needs this.
+#define D3D_OVERLOADS
 #include <math.h>
 
 #include "engine/me3dapi.h"
+#include <d3dtypes.h>
 #include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
 
@@ -57,9 +60,9 @@ void MED3D::FUN_0048ff90()
         m_device->Release();
         m_device = NULL;
     }
-    if (m_unk0x454) {
-        m_unk0x454->Release();
-        m_unk0x454 = NULL;
+    if (m_d3d) {
+        m_d3d->Release();
+        m_d3d = NULL;
     }
     if (m_surface) {
         m_surface->Release();
@@ -404,10 +407,16 @@ void MED3D::VTable0x08(undefined4 p_unk)
     MEDXFailed(m_device->VTable0x34(&viewport), "SetViewPort");
 }
 
-// STUB: GRACHTEN 0x004921e0
+// FUNCTION: GRACHTEN 0x004921e0
 void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
 {
-    // TODO
+    D3DMATRIX matrix(
+        p_transform.Get(0, 0), p_transform.Get(1, 0), p_transform.Get(2, 0), 0.0f,
+        p_transform.Get(0, 1), p_transform.Get(1, 1), p_transform.Get(2, 1), 0.0f,
+        p_transform.Get(0, 2), p_transform.Get(1, 2), p_transform.Get(2, 2), 0.0f,
+        p_transform.Get(0, 3), p_transform.Get(1, 3), p_transform.Get(2, 3), 1.0f
+    );
+    *(D3DMATRIX*) p_matrix = matrix;
 }
 
 // FUNCTION: GRACHTEN 0x00492280

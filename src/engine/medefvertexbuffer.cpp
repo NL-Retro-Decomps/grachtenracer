@@ -24,8 +24,24 @@ MEDefVertexBuffer::~MEDefVertexBuffer()
     delete m_vertices;
 }
 
-// STUB: GRACHTEN 0x00497960
+// 95.18%. When the count is 0 the original stores the count from its register,
+// ours stores a zero; and the original works out the smaller count in the
+// count's register. An early return, one shared ending, and several ways of
+// writing the smaller count were tried.
+// FUNCTION: GRACHTEN 0x00497960
 void MEDefVertexBuffer::VTable0x04(int p_count)
 {
-    // TODO
+    if (p_count == 0) {
+        delete[] m_vertices;
+        m_count = p_count;
+        m_vertices = NULL;
+        return;
+    }
+    MEVertex* vertices = new MEVertex[p_count];
+    if (m_vertices) {
+        memcpy(vertices, m_vertices, (p_count < m_count ? p_count : m_count) * sizeof(MEVertex));
+        delete[] m_vertices;
+    }
+    m_count = p_count;
+    m_vertices = vertices;
 }

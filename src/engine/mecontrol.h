@@ -399,6 +399,8 @@ struct MEModelPart {
     MEModelPartUnk0x10* m_unk0x10;  // 0x10, MEModelControl::VTable0x34 passes it to the callback
     undefined m_unk0x14[0x88];      // 0x14
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
+
+    void FUN_004992f0(); // not decompiled yet; draws the part?
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
@@ -410,14 +412,16 @@ public:
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, not decompiled yet
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
-    void FUN_00482420();                 // not decompiled yet; draws the model?
+    void FUN_00482420();                 // draws the parts when the bounds are in view
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
 
-    undefined m_unk0x08[0x0c];        // 0x08
+    bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
+    undefined m_unk0x09[0x0b];         // 0x09
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
-    undefined m_unk0x24[0x28];         // 0x24
+    undefined m_unk0x24[0x18];         // 0x24
+    MESphere m_bounds;                 // 0x3c, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
 };

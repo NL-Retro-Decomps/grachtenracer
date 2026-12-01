@@ -17,6 +17,9 @@ class MED3D;
 class MEGenesis;
 class MEDX5;
 
+// The depth MEDX5 and ME3DSWAPI scale the vertices into. name guessed
+extern const float g_maxDepth;
+
 // Name guessed. The text of a DirectX error code.
 const char* FUN_004af0f0(HRESULT p_result);
 
@@ -128,6 +131,22 @@ typedef HRESULT(CALLBACK* MEEnumPixelFormatsCallback)(DDPIXELFORMAT* p_format, v
 struct IMEDirectDraw7 : public IDirectDraw2 { // name guessed
     virtual HRESULT __stdcall GetSurfaceFromDC(HDC p_dc, void** p_surface) = 0; // vtable+0x60
     virtual HRESULT __stdcall RestoreAllSurfaces() = 0;                         // vtable+0x64
+};
+
+// D3DVERTEXBUFFERDESC of DirectX 7. name guessed
+struct MED3DVertexBufferDesc {
+    DWORD m_size;     // 0x00
+    DWORD m_caps;     // 0x04
+    DWORD m_fvf;      // 0x08
+    DWORD m_count;    // 0x0c
+};
+
+// The Direct3D 7 object behind MED3D (IDirect3D7). Only the called slots have
+// their arguments filled in. name guessed
+struct IMED3D7 : public IUnknown {
+    virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
+    virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
+    virtual HRESULT __stdcall CreateVertexBuffer(MED3DVertexBufferDesc* p_desc, IMED3DVertexBuffer** p_buffer, DWORD p_flags) = 0; // vtable+0x14
 };
 
 // The Direct3D device behind MED3D, called through its vtable. Only the called
@@ -350,7 +369,7 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined4 m_unk0x2c;       // 0x2c
+    int m_projection;           // 0x2c, name guessed: 1 perspective, else orthographic
     float m_near;               // 0x30, name guessed: of the last projection
     float m_far;                // 0x34, name guessed
     float m_fovX;               // 0x38, name guessed: MED3D's projection takes the tangent of half of it
@@ -387,11 +406,16 @@ public:
     virtual void DrawPolygon(MEPolygon* p_polygon) = 0;   // vtable+0x94, name guessed: fills it
     virtual void DrawLine(MEVertex* p_vertices) = 0;      // vtable+0x98, name guessed: from the first vertex to the second
 
-    void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
+    void SetProjection(); // name guessed: fills m_scaleX to m_depthOffset from the projection
 
     undefined m_unk0x3b8[0x74]; // 0x3b8
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
-    undefined m_unk0x45c[0x18]; // 0x45c
+    float m_scaleX;             // 0x45c, name guessed
+    float m_centerX;            // 0x460, name guessed
+    float m_scaleY;             // 0x464, name guessed: negative, the screen's y goes down
+    float m_centerY;            // 0x468, name guessed
+    float m_depthScale;         // 0x46c, name guessed: the far plane lands at g_maxDepth
+    float m_depthOffset;        // 0x470, name guessed
     undefined4 m_unk0x474;      // 0x474
     undefined* m_unk0x478;      // 0x478, deleted by the destructor
 };
@@ -435,12 +459,14 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3b8[0x8c];    // 0x3b8
+    undefined m_unk0x3b8[0x89];    // 0x3b8
+    bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
+    undefined m_unk0x442[0x02];    // 0x442
     IMEDirectDraw7* m_ddraw;       // 0x444, name guessed
     LPDIRECTDRAWSURFACE m_primary; // 0x448, name guessed: slot 0x40 flips it or blits to it; released by FUN_0048ff90
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
     LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
-    IUnknown* m_unk0x454;          // 0x454, released by FUN_0048ff90
+    IMED3D7* m_d3d;                // 0x454, name guessed; released by FUN_0048ff90
     IMED3DDevice* m_device;        // 0x458, name guessed
     undefined4 m_unk0x45c;         // 0x45c, device caps: bit 10 stands in for an alpha test
     undefined m_unk0x460[0x50];    // 0x460

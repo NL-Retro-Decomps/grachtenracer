@@ -80,10 +80,18 @@ MEModel::~MEModel()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00482420
+// FUNCTION: GRACHTEN 0x00482420
 void MEModel::FUN_00482420()
 {
-    // TODO
+    if (m_unk0x08) {
+        MESphere bounds = m_bounds;
+        bounds.Transform(g_unk0x522e6c->m_unk0x330);
+        if (bounds.IsInside(g_unk0x522e6c->m_unk0x18c)) {
+            for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+                (*it)->FUN_004992f0();
+            }
+        }
+    }
 }
 
 // STUB: GRACHTEN 0x00482630
@@ -100,4 +108,10 @@ void MEModel::FUN_00482680(undefined4 p_unk)
         (*it)->m_unk0x10->m_unk0x1d = true;
         (*it)->m_unk0x9c = false;
     }
+}
+
+// STUB: GRACHTEN 0x004992f0
+void MEModelPart::FUN_004992f0()
+{
+    // TODO
 }
