@@ -10,12 +10,6 @@ CLevelEditor::CLevelEditor()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00424060
-CLevelEditor::~CLevelEditor()
-{
-    // TODO
-}
-
 // FUNCTION: GRACHTEN 0x0042b860
 void CLevelEditor::Suspend() // name guessed
 {
