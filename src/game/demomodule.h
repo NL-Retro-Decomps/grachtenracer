@@ -26,13 +26,16 @@ class CHighScoreModule : public CDemoModule {
 public:
     // FUNCTION: GRACHTEN 0x0042cf80
     // CHighScoreModule::`scalar deleting destructor'
+    CHighScoreModule();
     virtual ~CHighScoreModule();
     void VTable0x0c(); // vtable+0x0c
     void VTable0x20(); // vtable+0x20
 
     void FUN_0042cff0(); // 0x0042cff0, not decompiled yet
 
-    undefined m_unk0x6c[0x0c]; // 0x6c
+    undefined4 m_unk0x6c;      // 0x6c
+    undefined4 m_unk0x70;      // 0x70
+    undefined4 m_unk0x74;      // 0x74
     int m_unk0x78;             // 0x78, milliseconds left; counts down from 5000
 };
 

@@ -61,7 +61,9 @@ public:
     CMenuModuleUnk0x18* m_unk0x18; // 0x18
     undefined m_unk0x1c[0x14];     // 0x1c
     CMenuControlHolder m_unk0x30; // 0x30, name guessed: the menu's camera
-    undefined m_unk0x34[0x18];     // 0x34
+    undefined m_unk0x34[0x10];     // 0x34
+    float m_unk0x44;               // 0x44, pi / 2 at first
+    undefined m_unk0x48[0x04];     // 0x48
     METransform m_unk0x4c;         // 0x4c, slot 0x2c copies 0x30's matrix here
     undefined m_unk0x7c[0x10];     // 0x7c
 };
@@ -87,6 +89,7 @@ public:
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
 public:
+    CChampionshipMenu();
     // FUNCTION: GRACHTEN 0x00415b40
     // CChampionshipMenu::`scalar deleting destructor'
     virtual ~CChampionshipMenu();
@@ -100,11 +103,14 @@ public:
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
+    CTrackMenu();
     CString VTable0x18();    // vtable+0x18
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
     void VTable0x2c();       // vtable+0x2c
+
+    undefined4 m_unk0x8c; // 0x8c
 };
 
 // VTABLE: GRACHTEN 0x004ecb04
@@ -119,12 +125,17 @@ public:
 // VTABLE: GRACHTEN 0x004eca98
 class CCharacterMenu : public CMenuModule {
 public:
+    CCharacterMenu();
     // FUNCTION: GRACHTEN 0x00415fe0
     // CCharacterMenu::`scalar deleting destructor'
     virtual ~CCharacterMenu();
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+
+    undefined4 m_unk0x8c; // 0x8c
+    undefined4 m_unk0x90; // 0x90
+    undefined4 m_unk0x94; // 0x94
 };
 
 // VTABLE: GRACHTEN 0x004ec6f0

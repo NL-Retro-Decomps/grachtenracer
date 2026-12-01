@@ -1,5 +1,10 @@
 #include "menu.h"
 
+// FUNCTION: GRACHTEN 0x0041e290
+CTrackMenu::CTrackMenu() : m_unk0x8c(0)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0041e2b0
 CString CTrackMenu::VTable0x18()
 {

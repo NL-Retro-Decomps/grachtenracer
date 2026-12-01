@@ -1,4 +1,13 @@
 #include "chasecamera.h"
+#include "engine/memath.h"
+
+// This file's angle constants. What they are for is not known yet.
+
+// GLOBAL: GRACHTEN 0x00521170
+static float g_unk0x521170 = MEDegToRad(90.0f);
+
+// GLOBAL: GRACHTEN 0x0052116c
+static float g_unk0x52116c = MEDegToRad(120.0f);
 
 // FUNCTION: GRACHTEN 0x0043e550
 CString CChaseCamera::GetName()

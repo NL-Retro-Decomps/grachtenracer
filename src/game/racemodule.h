@@ -35,6 +35,7 @@ public:
 // VTABLE: GRACHTEN 0x004ece6c
 class CRaceModule : public CGameModule {
 public:
+    CRaceModule();
     // FUNCTION: GRACHTEN 0x00421750
     // CRaceModule::`scalar deleting destructor'
     virtual ~CRaceModule();
@@ -61,6 +62,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecd94
 class CChampionshipRaceModule : public CRaceModule {
 public:
+    CChampionshipRaceModule();
     // FUNCTION: GRACHTEN 0x0041f1c0
     // CChampionshipRaceModule::`scalar deleting destructor'
     virtual ~CChampionshipRaceModule();
