@@ -86,6 +86,14 @@ void MEContainerControl::AddChild(MEControl* p_child)
     // TODO
 }
 
+// The only users are in this file, so the original may have it as an inline
+// in the header that was not inlined.
+// FUNCTION: GRACHTEN 0x0047d730
+std::vector<MEReferencable*> MEControl::GetUnk0x20() const
+{
+    return m_unk0x20;
+}
+
 // FUNCTION: GRACHTEN 0x0047d870
 MEControl* MEContainerControl::FindByName(const CString& p_name)
 {

@@ -6,10 +6,23 @@ CString MEDirectInputKeyboard::GetName()
     return "DirectInput Keyboard";
 }
 
-// STUB: GRACHTEN 0x00487490
+// FUNCTION: GRACHTEN 0x00487490
 MEDirectInputKeyboard::~MEDirectInputKeyboard()
 {
-    // TODO
+    if (m_device) {
+        m_device->Unacquire();
+        m_device->Release();
+        m_device = NULL;
+    }
+    if (m_input) {
+        m_input->Release();
+        m_input = NULL;
+    }
+    if (m_library) {
+        FreeLibrary(m_library);
+        m_library = NULL;
+    }
+    m_unk0x04 = false;
 }
 
 // The original puts the "return true" block after the shared "return false".

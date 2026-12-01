@@ -76,7 +76,7 @@ void MEOpenGL::VTable0x18(const METransform& p_transform)
 void MEOpenGL::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
     MEVertex* vertices = &((MEDefVertexBuffer*) p_buffer)->m_vertices[p_firstVertex];
-    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), vertices->m_position);
+    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), &vertices->m_position);
     g_glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(MEVertex), &vertices->m_color);
     g_glTexCoordPointer(2, GL_FLOAT, sizeof(MEVertex), vertices->m_texCoord);
     g_glDrawElements(GL_LINES, p_indexCount, GL_UNSIGNED_SHORT, p_list->m_indices + p_firstIndex);
@@ -86,7 +86,7 @@ void MEOpenGL::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_fi
 void MEOpenGL::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
     MEVertex* vertices = &((MEDefVertexBuffer*) p_buffer)->m_vertices[p_firstVertex];
-    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), vertices->m_position);
+    g_glVertexPointer(3, GL_FLOAT, sizeof(MEVertex), &vertices->m_position);
     g_glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(MEVertex), &vertices->m_color);
     g_glTexCoordPointer(2, GL_FLOAT, sizeof(MEVertex), vertices->m_texCoord);
     g_glDrawElements(GL_TRIANGLES, p_indexCount, GL_UNSIGNED_SHORT, p_list->m_indices + p_firstIndex);

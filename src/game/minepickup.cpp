@@ -4,6 +4,12 @@
 #include "minecontrol.h"
 #include "engine/audio/meaudio.h"
 
+// FUNCTION: GRACHTEN 0x00462d80
+CMinePickUp::CMinePickUp() : CPickUp(3)
+{
+    m_count = 2;
+}
+
 // FUNCTION: GRACHTEN 0x00462dc0
 void CMinePickUp::VTable0x04()
 {

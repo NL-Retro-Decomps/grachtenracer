@@ -86,6 +86,7 @@ public:
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
     void FUN_0047e000(MELight* p_light); // not decompiled yet
+    std::vector<MEReferencable*> GetUnk0x20() const; // a copy of m_unk0x20
 
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
     // The element types of the next three vectors are not known yet. The
@@ -140,7 +141,7 @@ public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
     MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c); // not decompiled yet
-    virtual ~MELightControl();
+    virtual ~MELightControl(); // inline in engine/melightcontrol.cpp only
     void VTable0x0c();              // vtable+0x0c, draws the light's sprite
     virtual MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
@@ -220,9 +221,9 @@ public:
     MEWorldUnk0xb0 GetUnk0xb0() { return m_unk0xb0; } // name guessed
 
     void AddLight(MELight* p_light);                // name guessed
-    void RemoveLight(MELight* p_light);             // name guessed
+    bool RemoveLight(MELight* p_light);             // name guessed: false when it was not there
     void AddNavigator(MENavigator* p_navigator);    // name guessed
-    void RemoveNavigator(MENavigator* p_navigator); // name guessed
+    bool RemoveNavigator(MENavigator* p_navigator); // name guessed: false when it was not there
 
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
     std::vector<MELight*> m_lights;          // 0xc4, name guessed
@@ -249,9 +250,13 @@ public:
 class MEDirectionalLightControl : public MELightControl {
 public:
     MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c);
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
-    virtual ~MEDirectionalLightControl();
+
+    // FUNCTION: GRACHTEN 0x004835d0
+    // MEDirectionalLightControl::~MEDirectionalLightControl
+
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 
@@ -264,9 +269,14 @@ public:
 // VTABLE: GRACHTEN 0x004ee824
 class MESkyBoxControl : public MEControl {
 public:
+    MESkyBoxControl(const char* p_texture, bool p_unk); // names guessed
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00486a40
     // MESkyBoxControl::`scalar deleting destructor'
-    virtual ~MESkyBoxControl();
+
+    // FUNCTION: GRACHTEN 0x00486a60
+    // MESkyBoxControl::~MESkyBoxControl
+
     void VTable0x0c();   // vtable+0x0c, draws the box around the camera
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
@@ -287,15 +297,20 @@ public:
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:
+    MEBackground(undefined4 p_unk0xa0, const CString& p_texture); // p_texture name guessed
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'
-    virtual ~MEBackground();
+
+    // FUNCTION: GRACHTEN 0x0048b040
+    // MEBackground::~MEBackground
+
     void VTable0x0c();   // vtable+0x0c, draws the background over the whole screen
     float VTable0x1c();  // vtable+0x1c
     CString GetName(); // vtable+0x24
 
-    undefined4 m_unk0xa0; // 0xa0
-    undefined4 m_unk0xa4; // 0xa4, its address goes to 0x00498250
+    undefined4 m_unk0xa0;                // 0xa0
+    MERefPtr<MEReferencable> m_texture;  // 0xa4, name guessed: the constructor loads it; its address goes to 0x00498250
 };
 
 // VTABLE: GRACHTEN 0x004eea10
@@ -309,19 +324,43 @@ public:
 
     void FUN_0048c510(); // not decompiled yet; rebuilds the text?
 
-    undefined m_unk0xa0[0x30];  // 0xa0
-    undefined m_unk0xd0[0x30];  // 0xd0, handed to ME3DAPI::FUN_0047a410
+    undefined m_unk0xa0[0x08];  // 0xa0
+    CString m_text;             // 0xa8, name guessed
+    undefined m_unk0xac[0x24];  // 0xac
+    MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::FUN_0047a410
     bool m_unk0x100;            // 0x100, the text is drawn only when set
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
 };
 
+// One ring or spot of a lens flare, placed along the line from the light
+// through the centre of the screen. Struct and member names guessed.
+struct MELensFlarePart { // SIZE 0x10
+    MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c);
+
+    float m_position;     // 0x00, name guessed: the game passes -0.95
+    float m_size;         // 0x04, name guessed
+    MEColor m_color;      // 0x08, name guessed
+    undefined4 m_unk0x0c; // 0x0c
+};
+
 // VTABLE: GRACHTEN 0x004ee7d4
-class MELensFlareControl : public MEControl {
+class MELensFlareControl : public MEControl { // SIZE 0xd4
 public:
+    MELensFlareControl(const MEVector3& p_direction); // p_direction name guessed
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00485010
     // MELensFlareControl::`scalar deleting destructor'
-    virtual ~MELensFlareControl();
+
+    // FUNCTION: GRACHTEN 0x00485030
+    // MELensFlareControl::~MELensFlareControl
+
     float VTable0x1c(); // vtable+0x1c
+
+    std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed
+    std::vector<MELensFlarePart> m_parts;              // 0xb0, name guessed
+    MEVector3 m_direction;                             // 0xc0, name guessed
+    float m_unk0xcc;                                   // 0xcc, 1.0 at first
+    bool m_unk0xd0;                                    // 0xd0
 };
 
 // One part of an MEModel. name guessed

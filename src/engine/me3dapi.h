@@ -180,7 +180,7 @@ struct IMED3DDevice : public IUnknown { // name guessed
     ) = 0;
     virtual HRESULT __stdcall VTable0x84() = 0; // vtable+0x84
     virtual HRESULT __stdcall VTable0x88() = 0; // vtable+0x88
-    virtual HRESULT __stdcall VTable0x8c(undefined4, undefined4) = 0; // vtable+0x8c
+    virtual HRESULT __stdcall VTable0x8c(undefined4 p_stage, undefined4 p_texture) = 0; // vtable+0x8c, sets a texture
 };
 
 // A screen position of the 2D drawing slots. name guessed
@@ -202,7 +202,14 @@ struct MEVector2 { // SIZE 0x08
 // order of a Windows RGBQUAD. name guessed
 class MEColor { // SIZE 0x04
 public:
-    MEColor() {}
+    // Opaque black; MEImage::ToRGBA's new[] shows the four stores.
+    MEColor()
+    {
+        m_red = 0;
+        m_green = 0;
+        m_blue = 0;
+        m_alpha = 0xff;
+    }
     MEColor(BYTE p_red, BYTE p_green, BYTE p_blue, BYTE p_alpha = 0xff)
     {
         m_red = p_red;
@@ -210,6 +217,9 @@ public:
         m_blue = p_blue;
         m_alpha = p_alpha;
     }
+
+    // Compares all four bytes at once, as MEImage::SetColorKey does.
+    bool operator==(const MEColor& p_other) const { return *(const DWORD*) this == *(const DWORD*) &p_other; }
 
     void Add(const MEColor& p_other);                // name guessed: adds each channel, at most 255
     void Lerp(const MEColor& p_to, float p_amount);  // name guessed: moves red, green and blue towards p_to
@@ -235,6 +245,9 @@ extern MEColor g_colorCyan;
 // The functions are in engine/meplanelist.cpp.
 // What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
 struct MEFace { // SIZE 0x30
+    MEFace();
+    ~MEFace();
+
     undefined4 m_unk0x00;      // 0x00
     undefined4 m_unk0x04;      // 0x04, nothing is drawn without it
     undefined m_unk0x08[0x28]; // 0x08
@@ -379,7 +392,8 @@ public:
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
-    void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
+    void FUN_0048ff90(); // releases the DirectDraw and Direct3D objects
+    static bool IsDirectDraw7Available(); // name guessed
     bool FUN_00491f80(); // 0x00491f80, not decompiled yet
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection
@@ -408,10 +422,10 @@ public:
 
     undefined m_unk0x3b8[0x8c];    // 0x3b8
     LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
-    undefined m_unk0x448[0x04];    // 0x448
+    IUnknown* m_unk0x448;          // 0x448, released by FUN_0048ff90
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
     LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
-    undefined m_unk0x454[0x04];    // 0x454
+    IUnknown* m_unk0x454;          // 0x454, released by FUN_0048ff90
     IMED3DDevice* m_device;        // 0x458, name guessed
     undefined m_unk0x45c[0x54];    // 0x45c
     undefined4 m_unk0x4b0;         // 0x4b0, flags: slot 0x60 tests the low 3 bits
@@ -445,7 +459,9 @@ public:
 // driver. Plain function pointers: slot 0x40 jumps through one without
 // passing an object. name guessed
 struct MEGenesisDriver {
-    undefined m_unk0x00[0x38];                    // 0x00
+    undefined m_unk0x00[0x24];                    // 0x00
+    void (*m_unk0x24)();                          // 0x24, MEGenesis's destructor calls it
+    undefined m_unk0x28[0x10];                    // 0x28
     void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
     undefined m_unk0x3c[0x1c];                    // 0x3c
     BOOL(__fastcall* m_unk0x58)(undefined4 p_a, undefined4 p_b, RECT* p_rect); // 0x58
@@ -497,7 +513,7 @@ public:
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
 
-    undefined m_unk0x47c[0x04];  // 0x47c
+    HMODULE m_library;           // 0x47c, name guessed: freed by the destructor
     MEGenesisDriver* m_driver;   // 0x480, name guessed
     MEGenesisState m_state;      // 0x484, name guessed
     undefined4 m_flags;          // 0x534, name guessed

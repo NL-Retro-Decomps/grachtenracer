@@ -28,10 +28,15 @@ HDC MEGDI::GetDC()
     return m_dc;
 }
 
-// STUB: GRACHTEN 0x004a4d70
+// FUNCTION: GRACHTEN 0x004a4d70
 MEGDI::~MEGDI()
 {
-    // TODO
+    FUN_00478f60();
+    if (m_oldBitmap) {
+        SelectObject(m_dc, m_oldBitmap);
+    }
+    DeleteObject(m_bitmap);
+    DeleteDC(m_dc);
 }
 
 // FUNCTION: GRACHTEN 0x004a4e00
@@ -43,8 +48,8 @@ void MEGDI::DrawPolygon(MEPolygon* p_polygon)
     CBrush brush(RGB(color.m_red, color.m_green, color.m_blue));
     HGDIOBJ oldBrush = SelectObject(m_dc, brush);
     for (int i = 0; i < p_polygon->m_count; i++) {
-        g_polygonPoints[i].x = p_polygon->m_vertices[i].m_position[0];
-        g_polygonPoints[i].y = p_polygon->m_vertices[i].m_position[1];
+        g_polygonPoints[i].x = p_polygon->m_vertices[i].m_position.m_x;
+        g_polygonPoints[i].y = p_polygon->m_vertices[i].m_position.m_y;
     }
     Polygon(m_dc, g_polygonPoints, p_polygon->m_count);
     SelectObject(m_dc, oldBrush);
@@ -59,8 +64,8 @@ void MEGDI::DrawLine(MEVertex* p_vertices)
     CPen pen(PS_SOLID, 1, RGB(color.m_red, color.m_green, color.m_blue));
     HGDIOBJ oldPen = SelectObject(m_dc, pen);
     for (int i = 0; i < 2; i++) {
-        g_linePoints[i].x = p_vertices[i].m_position[0];
-        g_linePoints[i].y = p_vertices[i].m_position[1];
+        g_linePoints[i].x = p_vertices[i].m_position.m_x;
+        g_linePoints[i].y = p_vertices[i].m_position.m_y;
     }
     Polygon(m_dc, g_linePoints, 2);
     SelectObject(m_dc, oldPen);

@@ -17,6 +17,21 @@ inline MEVector3 MESpringActuator::GetPointB() const
     return m_pointB;
 }
 
+DECOMP_SIZE_ASSERT(MESpringActuator, 0x34)
+
+// FUNCTION: GRACHTEN 0x0049a180
+MESpringActuator::MESpringActuator(
+    const MESpringEnd& p_a,
+    const MESpringEnd& p_b,
+    float p_unk0x28,
+    float p_unk0x2c,
+    float p_unk0x30
+)
+    : m_controlA(p_a.m_control), m_pointA(p_a.m_point), m_controlB(p_b.m_control), m_pointB(p_b.m_point),
+      m_unk0x28(p_unk0x28), m_unk0x2c(p_unk0x2c), m_unk0x30(p_unk0x30)
+{
+}
+
 // STUB: GRACHTEN 0x0049a1f0
 void MESpringActuator::Apply(MEPhysicsNavigator* p_navigator)
 {

@@ -1,6 +1,12 @@
 #include "engine/mecontrol.h"
 #include "engine/meutil.h"
 
+// STUB: GRACHTEN 0x0048aec0
+MEBackground::MEBackground(undefined4 p_unk0xa0, const CString& p_texture)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0048afe0
 float MEBackground::VTable0x1c()
 {
@@ -13,14 +19,8 @@ CString MEBackground::GetName()
     return "Background";
 }
 
-// STUB: GRACHTEN 0x0048b040
-MEBackground::~MEBackground()
-{
-    // TODO
-}
-
 // FUNCTION: GRACHTEN 0x0048b0b0
 void MEBackground::VTable0x0c()
 {
-    FUN_00498250(0.0f, 0.0f, 1.0f, 1.0f, &m_unk0xa4, &g_colorWhite);
+    FUN_00498250(0.0f, 0.0f, 1.0f, 1.0f, &m_texture, &g_colorWhite);
 }

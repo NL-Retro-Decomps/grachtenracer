@@ -39,6 +39,7 @@ struct MEVector3 {
         );
     }
 
+    void Subtract(const MEVector3& p_other);             // name guessed: this -= p_other, in engine/mevector3.cpp
     MEVector3 Perpendicular() const;                     // name guessed: a vector at right angles, in the plane of the larger of x and y
     bool IsInFrontOf(const struct MEPlane& p_plane) const; // name guessed
     MEVector3 GetAngles() const;                         // name guessed: yaw, pitch and 0

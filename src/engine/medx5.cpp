@@ -33,10 +33,44 @@ MEDX5::~MEDX5()
     FUN_004a6c30();
 }
 
-// STUB: GRACHTEN 0x004a6c30
+// FUNCTION: GRACHTEN 0x004a6c30
 void MEDX5::FUN_004a6c30()
 {
-    // TODO
+    if (m_surface && m_zbuffer) {
+        m_surface->DeleteAttachedSurface(0, m_zbuffer);
+    }
+    if (m_ddraw) {
+        m_ddraw->SetCooperativeLevel(NULL, DDSCL_NORMAL);
+    }
+    if (m_zbuffer) {
+        m_zbuffer->Release();
+        m_zbuffer = NULL;
+    }
+    if (m_d3dViewport) {
+        m_d3dViewport->Release();
+        m_d3dViewport = NULL;
+    }
+    if (m_device) {
+        m_device->Release();
+        m_device = NULL;
+    }
+    if (m_unk0x48c) {
+        m_unk0x48c->Release();
+        m_unk0x48c = NULL;
+    }
+    if (m_surface) {
+        m_surface->Release();
+        m_surface = NULL;
+    }
+    if (m_unk0x480) {
+        m_unk0x480->Release();
+        m_unk0x480 = NULL;
+    }
+    if (m_ddraw) {
+        m_ddraw->Release();
+        m_ddraw = NULL;
+    }
+    m_unk0x04 = false;
 }
 
 // STUB: GRACHTEN 0x004a8160
@@ -162,4 +196,16 @@ void MEDX5::SetTexture(METexture* p_texture)
     else {
         m_device->VTable0x5c(1, 0);
     }
+}
+
+// Prints a failed DirectDraw call, like MED3DCheckResult in med3d.cpp.
+// Not static for the same reason. Name guessed.
+// FUNCTION: GRACHTEN 0x004a89b0
+bool MEDX5CheckResult(HRESULT p_result, const char* p_function)
+{
+    if (p_result == DD_OK) {
+        return false;
+    }
+    MEDebugPrint("DX5: Error %x in %s: %s\n", p_result, p_function, FUN_004af0f0(p_result));
+    return true;
 }

@@ -8,10 +8,23 @@ CString MENormalizeName(CString p_name)
     return p_name;
 }
 
-// STUB: GRACHTEN 0x00469e30
+// FUNCTION: GRACHTEN 0x00469df0
+void MEDeleteLog() // name guessed
+{
+    DeleteFile(MENormalizeName(".\\log.txt"));
+}
+
+// Appends to .\log.txt. name guessed
+// FUNCTION: GRACHTEN 0x00469e30
 void MEDebugPrint(const char* p_format, ...)
 {
-    // TODO
+    FILE* file = fopen(MENormalizeName(".\\log.txt"), "a");
+    if (file) {
+        va_list args;
+        va_start(args, p_format);
+        vfprintf(file, p_format, args);
+        fclose(file);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00469ed0
@@ -30,6 +43,11 @@ void MEPrintLastError() // name guessed
     MEDebugPrint("GetLastError returned: %s", message);
     LocalFree(message);
 }
+
+// A colour constant (red 0x7a, green 0xa1, blue 0xb3) of the file that holds
+// 0x00477510; the material code at 0x00475fc0 reads it. Name not known.
+// GLOBAL: GRACHTEN 0x00522d50
+MEColor g_unk0x522d50(0x7a, 0xa1, 0xb3);
 
 // STUB: GRACHTEN 0x00477510
 void FUN_00477510()
@@ -50,7 +68,7 @@ void FUN_004968b0()
 }
 
 // STUB: GRACHTEN 0x00498250
-void FUN_00498250(float p_x, float p_y, float p_width, float p_height, undefined4* p_a, MEColor* p_color)
+void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
     // TODO
 }

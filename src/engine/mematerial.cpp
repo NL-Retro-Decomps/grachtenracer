@@ -1,13 +1,80 @@
 #include "engine/mematerial.h"
 
-// STUB: GRACHTEN 0x00475690
-MEMaterial::MEMaterial()
+DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
+
+extern char g_unk0x520028[];
+
+// The default for MEMaterial::m_unk0x34. Its type and name are not known.
+// GLOBAL: GRACHTEN 0x00522d4c
+undefined4 g_unk0x522d4c;
+
+// FUNCTION: GRACHTEN 0x00475690
+MEMaterial::MEMaterial() : m_unk0x08(0, 0, 0), m_unk0x0c(0, 0, 0), m_unk0x10(0, 0, 0)
 {
-    // TODO
+    Reset();
 }
 
-// STUB: GRACHTEN 0x00475750
+// FUNCTION: GRACHTEN 0x00475750
 MEMaterial::~MEMaterial()
 {
-    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004757d0
+void MEMaterial::Reset()
+{
+    m_unk0x08 = g_colorWhite;
+    m_unk0x0c = g_colorWhite;
+    m_unk0x10 = g_colorWhite;
+    m_unk0x14 = 0.0f;
+    m_unk0x18 = 0.0f;
+    m_unk0x1c = true;
+    m_unk0x1d = false;
+    m_unk0x1e = false;
+    m_unk0x20 = g_unk0x520028;
+    m_unk0x24 = g_unk0x520028;
+    m_unk0x28 = 1;
+    m_unk0x2c = 0;
+    m_unk0x38 = false;
+    m_unk0x30 = true;
+    m_unk0x34 = g_unk0x522d4c;
+    m_unk0x39 = true;
+    m_unk0x3a = true;
+    m_unk0x3b = false;
+    m_unk0x3c = 0.5f;
+    m_unk0x44 = 1;
+    m_unk0x48 = 1.5697963f;
+    m_unk0x40 = false;
+    m_unk0x4c = true;
+    m_unk0x50.Clear();
+}
+
+// FUNCTION: GRACHTEN 0x00475a40
+void MEMaterial::SetColor(MEColor p_color)
+{
+    m_unk0x18 = 0.8f;
+    m_unk0x08 = p_color;
+    m_unk0x0c = p_color;
+    m_unk0x14 = 1.0f;
+    m_unk0x10 = MEColor(0xff, 0xff, 0xff);
+}
+
+// The code is the same as the original's, but the original's size in
+// data/functions.csv (39 bytes) stops before the jump table, so reccmp
+// compares our table against nothing and reports 76%.
+// FUNCTION: GRACHTEN 0x00476530
+int MEMaterial::GetUnk0x28Kind() const
+{
+    switch (m_unk0x28) {
+    case 2:
+        return 1;
+    case 3:
+        return 2;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        return 3;
+    default:
+        return 0;
+    }
 }

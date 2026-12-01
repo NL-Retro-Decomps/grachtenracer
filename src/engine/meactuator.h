@@ -26,11 +26,18 @@ public:
     MEVector3 m_gravity; // 0x08, name guessed
 };
 
+// One end of a spring: a point in the space of a control. name guessed
+struct MESpringEnd {
+    MEControl* m_control; // 0x00, name guessed
+    MEVector3 m_point;    // 0x04, name guessed
+};
+
 // Pulls two points together. Each end is a point in the space of a control,
 // or in world space when the control is NULL.
 // VTABLE: GRACHTEN 0x004eeb44
-class MESpringActuator : public MEActuator {
+class MESpringActuator : public MEActuator { // SIZE 0x34
 public:
+    MESpringActuator(const MESpringEnd& p_a, const MESpringEnd& p_b, float p_unk0x28, float p_unk0x2c, float p_unk0x30);
     void Apply(MEPhysicsNavigator* p_navigator); // vtable+0x04, not decompiled yet
     void VTable0x0c(MEControl* p_control);       // vtable+0x0c, keeps the end of a control that goes away where it is
 
@@ -41,6 +48,9 @@ public:
     MEVector3 m_pointA;    // 0x0c, name guessed
     MEControl* m_controlB; // 0x18, name guessed
     MEVector3 m_pointB;    // 0x1c, name guessed
+    float m_unk0x28;       // 0x28, the game passes 1.0
+    float m_unk0x2c;       // 0x2c
+    float m_unk0x30;       // 0x30
 };
 
 #endif // MEACTUATOR_H

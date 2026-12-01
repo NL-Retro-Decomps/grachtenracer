@@ -8,10 +8,18 @@ CString MEGenesis::GetName()
     return "Genesis";
 }
 
-// STUB: GRACHTEN 0x004a55c0
+// FUNCTION: GRACHTEN 0x004a55c0
 MEGenesis::~MEGenesis()
 {
-    // TODO
+    FUN_00478f60();
+    if (m_driver) {
+        m_driver->m_unk0x24();
+    }
+    if (m_library) {
+        FreeLibrary(m_library);
+    }
+    m_library = NULL;
+    m_driver = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x004a5650

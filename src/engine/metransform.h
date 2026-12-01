@@ -29,6 +29,8 @@ public:
 
     void SetPosition(const MEVector3& p_position); // name guessed: the fourth column
     MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
+    MEVector3 GetAxisX() const; // name guessed: the first column, in engine/mevector3.cpp
+    MEVector3 GetAxisY() const; // name guessed: the second column, in engine/mevector3.cpp
     MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column
     float Get(int p_row, int p_column) const { return m_unk0x00[p_row * 4 + p_column]; } // name guessed
     void FUN_0046a9b0(); // inverts the matrix?
