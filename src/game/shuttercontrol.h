@@ -9,6 +9,7 @@ class CShutterControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x0044f120
     // CShutterControl::`scalar deleting destructor'
+    CShutterControl(); // 0x0044ea60
     virtual ~CShutterControl();
     void VTable0x08();   // vtable+0x08, moves the shutter
     float VTable0x1c();  // vtable+0x1c

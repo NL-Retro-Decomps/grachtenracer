@@ -16,6 +16,7 @@ class CMenuModuleUnk0x18 {
 public:
     ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
     void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
+    void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
 
     undefined m_unk0x00[0x30]; // 0x00
     struct Item {              // name guessed
@@ -125,6 +126,7 @@ public:
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    int VTable0x28();        // vtable+0x28
     void VTable0x2c();       // vtable+0x2c
 };
 
@@ -149,6 +151,10 @@ public:
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
     int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
+    int VTable0x28();        // vtable+0x28, picks the next module from the chosen item
+
+    undefined m_unk0x8c[0x14]; // 0x8c
+    float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };
 
 // VTABLE: GRACHTEN 0x004eca98

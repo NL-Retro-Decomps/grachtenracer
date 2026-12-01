@@ -3,7 +3,7 @@
 #include "engine/meutil.h"
 
 // FUNCTION: GRACHTEN 0x0048aec0
-MEBackground::MEBackground(undefined4 p_unk0xa0, const char* p_texture) : m_unk0xa0(p_unk0xa0)
+MEBackground::MEBackground(MEColor p_color, const char* p_texture) : m_color(p_color)
 {
     MEMaterial material;
     material.m_unk0x20 = p_texture;

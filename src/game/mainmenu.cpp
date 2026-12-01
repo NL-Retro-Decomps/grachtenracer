@@ -40,3 +40,42 @@ void CMainMenu::VTable0x10()
     FUN_0041b4c0();
     CMenuModule::VTable0x10();
 }
+
+// FUNCTION: GRACHTEN 0x00417e30
+int CMainMenu::VTable0x28()
+{
+    CMenuModule::VTable0x28();
+    if (m_unk0xa0 > 120.0f) {
+        FUN_0041a9e0(5);
+        return 8;
+    }
+    if (m_unk0x18 && m_unk0x18->m_unk0x30) {
+        switch (m_unk0x18->m_unk0x30->m_index) {
+        case 101:
+            FUN_0041a9e0(6);
+            return 1;
+        case 102:
+            FUN_0041a9e0(6);
+            return 2;
+        case 201:
+            FUN_0041a9e0(6);
+            return 3;
+        case 401:
+            FUN_0041a9e0(6);
+            return 5;
+        case 501:
+            FUN_0041a9e0(6);
+            return 4;
+        case 801:
+            FUN_0041a9e0(6);
+            return 7;
+        case 701:
+            FUN_0041a9e0(5);
+            return 9;
+        case 702:
+            m_unk0x18->FUN_00414b20();
+            break;
+        }
+    }
+    return 0;
+}

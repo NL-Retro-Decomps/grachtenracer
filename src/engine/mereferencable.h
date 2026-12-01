@@ -82,6 +82,19 @@ public:
         return *this;
     }
 
+    // The shape comes from CStaticCreditsModule::VTable0x0c.
+    MERefPtr<T>& operator=(T* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
     T* operator->() const { return m_ptr; }
     operator T*() const { return m_ptr; }
 
