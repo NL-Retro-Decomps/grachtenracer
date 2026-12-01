@@ -64,9 +64,9 @@ void MEDX5::FUN_004a6c30()
         m_surface->Release();
         m_surface = NULL;
     }
-    if (m_unk0x480) {
-        m_unk0x480->Release();
-        m_unk0x480 = NULL;
+    if (m_primary) {
+        m_primary->Release();
+        m_primary = NULL;
     }
     if (m_ddraw) {
         m_ddraw->Release();
@@ -332,11 +332,39 @@ void MEDX5::SetRenderStates()
     }
 }
 
-// STUB: GRACHTEN 0x004a8160
-bool MEDX5::FUN_004a8160()
+// Like MED3D's, this differs from the original only in the registers that
+// hold the window and the vtable at SetCooperativeLevel.
+// FUNCTION: GRACHTEN 0x004a8160
+bool MEDX5::RestoreSurfaces()
 {
-    // TODO
-    return false;
+    MEDebugPrint("DX5: Resources lost, restoring everything.\n");
+    ShowWindow(m_hwnd, SW_SHOWNORMAL);
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
+    HRESULT result = m_ddraw->SetCooperativeLevel(m_hwnd, flags | DDSCL_ALLOWREBOOT);
+    if (MEDX5Failed(result, "SetCooperativeLevel")) {
+        return false;
+    }
+    if (!m_unk0x18) {
+        result = m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14);
+        if (MEDX5Failed(result, "SetDisplayMode")) {
+            return false;
+        }
+    }
+    FUN_00477550();
+    result = m_primary->Restore();
+    if (MEDX5Failed(result, "Restore primary")) {
+        return false;
+    }
+    result = m_surface->Restore();
+    if (MEDX5Failed(result, "Restore back")) {
+        return false;
+    }
+    result = m_zbuffer->Restore();
+    if (MEDX5Failed(result, "Restore Z")) {
+        return false;
+    }
+    FUN_00477510();
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x004a8290
@@ -388,7 +416,7 @@ bool MEDX5::VTable0x44(bool p_unk)
         MEDX5Failed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
         return true;
     }
-    return FUN_004a8160();
+    return RestoreSurfaces();
 }
 
 // FUNCTION: GRACHTEN 0x004a8440
@@ -396,7 +424,7 @@ bool MEDX5::VTable0x38()
 {
     ME3DAPI::VTable0x38();
     if (FAILED(m_device->VTable0x28())) {
-        if (!FUN_004a8160()) {
+        if (!RestoreSurfaces()) {
             return false;
         }
         if (MEDX5Failed(m_device->VTable0x28(), "BeginScene")) {
@@ -411,6 +439,53 @@ bool MEDX5::VTable0x3c()
 {
     ME3DAPI::VTable0x3c();
     return !MEDX5Failed(m_device->VTable0x2c(), "EndScene");
+}
+
+// FUNCTION: GRACHTEN 0x004a8500
+void MEDX5::VTable0x40()
+{
+    if (m_unk0x18) {
+        if (m_unk0x398) {
+            HDC dc = GetDC();
+            BitBlt(
+                m_unk0x398 ? m_unk0x398 : m_hdc,
+                m_viewport.left,
+                m_viewport.top,
+                m_viewport.right - m_viewport.left,
+                m_viewport.bottom - m_viewport.top,
+                dc,
+                m_viewport.left,
+                m_viewport.top,
+                SRCCOPY
+            );
+            ReleaseDC(dc);
+            return;
+        }
+        RECT source;
+        source.left = m_viewport.left;
+        source.right = m_viewport.right;
+        source.top = m_viewport.top;
+        source.bottom = m_viewport.bottom;
+        RECT client;
+        GetClientRect(m_hwnd, &client);
+        ClientToScreen(m_hwnd, (POINT*) &client.left);
+        ClientToScreen(m_hwnd, (POINT*) &client.right);
+        RECT target;
+        target.left = m_viewport.left + client.left;
+        target.top = m_viewport.top + client.top;
+        target.right = m_viewport.right - m_viewport.left + target.left;
+        target.bottom = m_viewport.bottom - m_viewport.top + target.top;
+        if (FAILED(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL))) {
+            RestoreSurfaces();
+            MEDX5Failed(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL), "Blitting BackBuffer to PrimaryBuffer");
+        }
+    }
+    else {
+        if (FAILED(m_primary->Flip(NULL, DDFLIP_WAIT))) {
+            RestoreSurfaces();
+            MEDX5Failed(m_primary->Flip(NULL, DDFLIP_WAIT), "Flip");
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a86b0

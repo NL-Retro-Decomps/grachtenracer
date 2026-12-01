@@ -17,17 +17,6 @@ class MED3D;
 class MEGenesis;
 class MEDX5;
 
-// Five values the world keeps at 0xb0. Slot 0x30 of the 3D APIs takes them;
-// the third and fourth are floats kept between 0.01 and 0.99, so probably
-// fog. Name and meaning not known yet.
-struct MEWorldUnk0xb0 { // name guessed
-    undefined4 m_unk0x00; // 0x00
-    undefined4 m_unk0x04; // 0x04
-    float m_start;        // 0x08, name guessed: ME3DAPI::VTable0x30 keeps it from 0.01 to 0.99, and below m_end
-    float m_end;          // 0x0c, name guessed
-    undefined4 m_unk0x10; // 0x10
-};
-
 // Name guessed. The text of a DirectX error code.
 const char* FUN_004af0f0(HRESULT p_result);
 
@@ -134,6 +123,13 @@ struct MED3DViewport {
 // LPD3DENUMPIXELFORMATSCALLBACK.
 typedef HRESULT(CALLBACK* MEEnumPixelFormatsCallback)(DDPIXELFORMAT* p_format, void* p_context);
 
+// The DirectDraw 7 object behind MED3D. DDRAW.H of Visual C++ 6.0 is DirectX
+// 5's; DirectDraw 7 keeps IDirectDraw2's slots and adds these after them.
+struct IMEDirectDraw7 : public IDirectDraw2 { // name guessed
+    virtual HRESULT __stdcall GetSurfaceFromDC(HDC p_dc, void** p_surface) = 0; // vtable+0x60
+    virtual HRESULT __stdcall RestoreAllSurfaces() = 0;                         // vtable+0x64
+};
+
 // The Direct3D device behind MED3D, called through its vtable. Only the called
 // slots have their arguments filled in.
 struct IMED3DDevice : public IUnknown { // name guessed
@@ -234,6 +230,16 @@ public:
     BYTE m_alpha; // 0x03
 };
 
+// The fog settings the world keeps at 0xb0. Slot 0x30 of the 3D APIs takes
+// them; MEOpenGL's slot 0x88 hands them to OpenGL.
+struct MEWorldUnk0xb0 { // name guessed
+    int m_mode;           // 0x00, name guessed: 0 off, 1 linear, 2 and 3 exponential
+    MEColor m_color;      // 0x04, name guessed
+    float m_start;        // 0x08, name guessed: ME3DAPI::VTable0x30 keeps it from 0.01 to 0.99, and below m_end
+    float m_end;          // 0x0c, name guessed
+    float m_density;      // 0x10, name guessed
+};
+
 // The colour constants of engine/mecolor.cpp. All names guessed.
 extern MEColor g_colorBlack;
 extern MEColor g_colorWhite;
@@ -312,7 +318,7 @@ public:
     virtual void VTable0x7c(bool p_on, float p_ref) = 0;  // vtable+0x7c, alpha test
     virtual void VTable0x80(int p_mode) = 0;              // vtable+0x80
     virtual void SetTexture(METexture* p_texture) = 0;    // vtable+0x84, name guessed
-    virtual void VTable0x88(undefined4 p_unk) = 0;        // vtable+0x88
+    virtual void VTable0x88(const MEWorldUnk0xb0& p_fog) = 0; // vtable+0x88, sets the fog
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
@@ -344,7 +350,9 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined m_unk0x2c[0x0c];  // 0x2c
+    undefined4 m_unk0x2c;       // 0x2c
+    float m_near;               // 0x30, name guessed: of the last projection
+    float m_far;                // 0x34, name guessed
     float m_fovX;               // 0x38, name guessed: MED3D's projection takes the tangent of half of it
     float m_fovY;               // 0x3c, name guessed
     float m_unk0x40;            // 0x40, MED3D's projection divides 1 by it
@@ -396,11 +404,13 @@ public:
     virtual ~MED3D();
     void FUN_0048ff90(); // releases the DirectDraw and Direct3D objects
     static bool IsDirectDraw7Available(); // name guessed
-    bool FUN_00491f80(); // 0x00491f80, not decompiled yet
+    bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets the projection
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
+    void VTable0x40(); // vtable+0x40, shows the back buffer
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, sets the fog
     bool VTable0x38();          // vtable+0x38, begins the scene
     bool VTable0x3c();          // vtable+0x3c, ends the scene
     bool VTable0x44(bool p_unk); // vtable+0x44
@@ -426,8 +436,8 @@ public:
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
     undefined m_unk0x3b8[0x8c];    // 0x3b8
-    LPDIRECTDRAW m_ddraw;          // 0x444, name guessed
-    IUnknown* m_unk0x448;          // 0x448, released by FUN_0048ff90
+    IMEDirectDraw7* m_ddraw;       // 0x444, name guessed
+    LPDIRECTDRAWSURFACE m_primary; // 0x448, name guessed: slot 0x40 flips it or blits to it; released by FUN_0048ff90
     LPDIRECTDRAWSURFACE m_surface; // 0x44c, name guessed: GetDC and ReleaseDC go to it
     LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
     IUnknown* m_unk0x454;          // 0x454, released by FUN_0048ff90
@@ -541,6 +551,9 @@ public:
     virtual ~MEOpenGL();
     CString GetName();                                     // vtable+0x04
     void VTable0x08(undefined4 p_unk);                     // vtable+0x08, also sets the viewport
+    void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets a perspective projection
+    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets an orthographic projection
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88
     void VTable0x14(const METransform& p_view);            // vtable+0x14
     void VTable0x18(const METransform& p_transform);       // vtable+0x18, also loads the model-view matrix
     void VTable0x20(const MEColor& p_color);               // vtable+0x20

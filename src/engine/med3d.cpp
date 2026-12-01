@@ -65,9 +65,9 @@ void MED3D::FUN_0048ff90()
         m_surface->Release();
         m_surface = NULL;
     }
-    if (m_unk0x448) {
-        m_unk0x448->Release();
-        m_unk0x448 = NULL;
+    if (m_primary) {
+        m_primary->Release();
+        m_primary = NULL;
     }
     if (m_ddraw) {
         m_ddraw->Release();
@@ -343,11 +343,33 @@ HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context
     return DDENUMRET_OK;
 }
 
-// STUB: GRACHTEN 0x00491f80
-bool MED3D::FUN_00491f80()
+// 95.51%: the original holds the window in edx and the vtable in edi at
+// SetCooperativeLevel; ours swaps them. Writing the flags as a ternary,
+// an if/else, a separate variable or with a local copy of m_ddraw did not
+// change it.
+// FUNCTION: GRACHTEN 0x00491f80
+bool MED3D::RestoreSurfaces()
 {
-    // TODO
-    return false;
+    MEDebugPrint("DIRECTX: Resources lost, restoring everything.\n");
+    ShowWindow(m_hwnd, SW_SHOWNORMAL);
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
+    HRESULT result = m_ddraw->SetCooperativeLevel(m_hwnd, flags | DDSCL_ALLOWREBOOT);
+    if (MEDXFailed(result, "SetCooperativeLevel")) {
+        return false;
+    }
+    if (!m_unk0x18) {
+        result = m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14, 0, 0);
+        if (MEDXFailed(result, "SetDisplayMode")) {
+            return false;
+        }
+    }
+    FUN_00477550();
+    result = m_ddraw->RestoreAllSurfaces();
+    if (MEDXFailed(result, "RestoreAllSurfaces")) {
+        return false;
+    }
+    FUN_00477510();
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00492070
@@ -509,7 +531,7 @@ bool MED3D::VTable0x44(bool p_unk)
         MEDXFailed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
         return true;
     }
-    return FUN_00491f80();
+    return RestoreSurfaces();
 }
 
 // FUNCTION: GRACHTEN 0x00492700
@@ -517,7 +539,7 @@ bool MED3D::VTable0x38()
 {
     ME3DAPI::VTable0x38();
     if (FAILED(m_device->VTable0x14())) {
-        if (!FUN_00491f80()) {
+        if (!RestoreSurfaces()) {
             return false;
         }
         if (MEDXFailed(m_device->VTable0x14(), "BeginScene")) {
@@ -532,6 +554,53 @@ bool MED3D::VTable0x3c()
 {
     ME3DAPI::VTable0x3c();
     return !MEDXFailed(m_device->VTable0x18(), "EndScene");
+}
+
+// FUNCTION: GRACHTEN 0x004927c0
+void MED3D::VTable0x40()
+{
+    if (m_unk0x18) {
+        if (m_unk0x398) {
+            HDC dc = GetDC();
+            BitBlt(
+                m_unk0x398 ? m_unk0x398 : m_hdc,
+                m_viewport.left,
+                m_viewport.top,
+                m_viewport.right - m_viewport.left,
+                m_viewport.bottom - m_viewport.top,
+                dc,
+                m_viewport.left,
+                m_viewport.top,
+                SRCCOPY
+            );
+            ReleaseDC(dc);
+            return;
+        }
+        RECT source;
+        source.left = m_viewport.left;
+        source.right = m_viewport.right;
+        source.top = m_viewport.top;
+        source.bottom = m_viewport.bottom;
+        RECT client;
+        GetClientRect(m_hwnd, &client);
+        ClientToScreen(m_hwnd, (POINT*) &client.left);
+        ClientToScreen(m_hwnd, (POINT*) &client.right);
+        RECT target;
+        target.left = m_viewport.left + client.left;
+        target.top = m_viewport.top + client.top;
+        target.right = m_viewport.right - m_viewport.left + target.left;
+        target.bottom = m_viewport.bottom - m_viewport.top + target.top;
+        if (FAILED(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL))) {
+            RestoreSurfaces();
+            MEDXFailed(m_primary->Blt(&target, m_surface, &source, DDBLT_WAIT, NULL), "Blitting BackBuffer to PrimaryBuffer");
+        }
+    }
+    else {
+        if (FAILED(m_primary->Flip(NULL, DDFLIP_WAIT))) {
+            RestoreSurfaces();
+            MEDXFailed(m_primary->Flip(NULL, DDFLIP_WAIT), "Flip");
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00492970
@@ -655,5 +724,34 @@ void MED3D::VTable0x7c(bool p_on, float p_ref)
         else if ((bool) ((m_unk0x45c >> 10) & 1)) {
             m_device->VTable0x50(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
         }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00492c60
+void MED3D::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+    if (p_fog.m_mode) {
+        float start = (m_far - m_near) * p_fog.m_start + m_near;
+        float end = (m_far - m_near) * p_fog.m_end + m_near;
+        float density = p_fog.m_density;
+        switch (p_fog.m_mode) {
+        case 1:
+            m_device->VTable0x50(0x8c, 3); // D3DRENDERSTATE_FOGVERTEXMODE: D3DFOG_LINEAR
+            break;
+        case 2:
+            m_device->VTable0x50(0x8c, 1); // D3DFOG_EXP
+            break;
+        case 3:
+            m_device->VTable0x50(0x8c, 2); // D3DFOG_EXP2
+            break;
+        }
+        m_device->VTable0x50(0x24, *(DWORD*) &start);   // D3DRENDERSTATE_FOGSTART
+        m_device->VTable0x50(0x25, *(DWORD*) &end);     // D3DRENDERSTATE_FOGEND
+        m_device->VTable0x50(0x26, *(DWORD*) &density); // D3DRENDERSTATE_FOGDENSITY
+        m_device->VTable0x50(0x22, *(DWORD*) &p_fog.m_color); // D3DRENDERSTATE_FOGCOLOR
+        m_device->VTable0x50(0x1c, TRUE); // D3DRENDERSTATE_FOGENABLE
+    }
+    else {
+        m_device->VTable0x50(0x1c, FALSE);
     }
 }

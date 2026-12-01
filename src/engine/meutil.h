@@ -32,6 +32,7 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<
 // Arguments not known yet. ME3DAPI::FUN_00478f30 calls both after setting up
 // the API; the first walks a vector at 0x522d3c.
 void FUN_00477510();
+void FUN_00477550(); // empties the material list
 void FUN_004968b0();
 
 #endif // MEUTIL_H

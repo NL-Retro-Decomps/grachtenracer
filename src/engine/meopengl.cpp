@@ -1,3 +1,5 @@
+#include <math.h>
+
 #include "engine/me3dapi.h"
 #include "engine/megl.h"
 #include "engine/mevertexbuffer.h"
@@ -42,6 +44,65 @@ void MEOpenGL::VTable0x08(undefined4 p_unk)
         m_viewport.right - m_viewport.left,
         m_viewport.bottom - m_viewport.top
     );
+}
+
+// FUNCTION: GRACHTEN 0x004a5ef0
+void MEOpenGL::VTable0x0c(float p_near, float p_far, undefined4 p_c)
+{
+    ME3DAPI::VTable0x0c(p_near, p_far, p_c);
+    GLfloat width = tan(m_fovX * 0.5f) * p_near;
+    GLdouble zNear = p_near;
+    GLfloat height = tan(m_fovY * 0.5f) * zNear;
+    g_glMatrixMode(GL_PROJECTION);
+    g_glLoadIdentity();
+    g_glFrustum(-width, width, -height, height, zNear, p_far);
+    // Flip z: OpenGL looks down -z.
+    GLfloat flip[16];
+    flip[0] = 1.0f;
+    flip[1] = 0.0f;
+    flip[2] = 0.0f;
+    flip[3] = 0.0f;
+    flip[4] = 0.0f;
+    flip[5] = 1.0f;
+    flip[6] = 0.0f;
+    flip[7] = 0.0f;
+    flip[8] = 0.0f;
+    flip[9] = 0.0f;
+    flip[10] = -1.0f;
+    flip[11] = 0.0f;
+    flip[12] = 0.0f;
+    flip[13] = 0.0f;
+    flip[14] = 0.0f;
+    flip[15] = 1.0f;
+    g_glMultMatrixf(flip);
+}
+
+// FUNCTION: GRACHTEN 0x004a6030
+void MEOpenGL::VTable0x10(float p_near, float p_far, undefined4 p_c)
+{
+    ME3DAPI::VTable0x10(p_near, p_far, p_c);
+    g_glMatrixMode(GL_PROJECTION);
+    g_glLoadIdentity();
+    g_glOrtho(-m_unk0x40, m_unk0x40, -m_unk0x44, m_unk0x44, p_near, p_far);
+    // Flip z: OpenGL looks down -z.
+    GLfloat flip[16];
+    flip[0] = 1.0f;
+    flip[1] = 0.0f;
+    flip[2] = 0.0f;
+    flip[3] = 0.0f;
+    flip[4] = 0.0f;
+    flip[5] = 1.0f;
+    flip[6] = 0.0f;
+    flip[7] = 0.0f;
+    flip[8] = 0.0f;
+    flip[9] = 0.0f;
+    flip[10] = -1.0f;
+    flip[11] = 0.0f;
+    flip[12] = 0.0f;
+    flip[13] = 0.0f;
+    flip[14] = 0.0f;
+    flip[15] = 1.0f;
+    g_glMultMatrixf(flip);
 }
 
 // FUNCTION: GRACHTEN 0x004a6140
@@ -233,5 +294,36 @@ void MEOpenGL::VTable0x80(int p_mode)
         g_glEnable(GL_CULL_FACE);
         g_glFrontFace(GL_CCW);
         break;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a6720
+void MEOpenGL::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+    if (p_fog.m_mode) {
+        g_glEnable(GL_FOG);
+        switch (p_fog.m_mode) {
+        case 1:
+            g_glFogi(GL_FOG_MODE, GL_LINEAR);
+            break;
+        case 2:
+            g_glFogi(GL_FOG_MODE, GL_EXP);
+            break;
+        case 3:
+            g_glFogi(GL_FOG_MODE, GL_EXP); // OpenGL's GL_EXP2 would fit; the original also uses GL_EXP
+            break;
+        }
+        g_glFogf(GL_FOG_START, (m_far - m_near) * p_fog.m_start + m_near);
+        g_glFogf(GL_FOG_END, (m_far - m_near) * p_fog.m_end + m_near);
+        g_glFogf(GL_FOG_DENSITY, p_fog.m_density);
+        GLfloat color[4];
+        color[0] = p_fog.m_color.m_red / 255.0;
+        color[1] = p_fog.m_color.m_green / 255.0;
+        color[2] = p_fog.m_color.m_blue / 255.0;
+        color[3] = 0.0f;
+        g_glFogfv(GL_FOG_COLOR, color);
+    }
+    else {
+        g_glDisable(GL_FOG);
     }
 }

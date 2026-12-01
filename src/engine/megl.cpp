@@ -48,14 +48,35 @@ void(APIENTRY* g_glEnable)(GLenum);
 // GLOBAL: GRACHTEN 0x00524a1c
 void(APIENTRY* g_glEnd)();
 
+// GLOBAL: GRACHTEN 0x00524a60
+void(APIENTRY* g_glFogf)(GLenum, GLfloat);
+
+// GLOBAL: GRACHTEN 0x00524a64
+void(APIENTRY* g_glFogfv)(GLenum, const GLfloat*);
+
+// GLOBAL: GRACHTEN 0x00524a68
+void(APIENTRY* g_glFogi)(GLenum, GLint);
+
 // GLOBAL: GRACHTEN 0x00524a70
 void(APIENTRY* g_glFrontFace)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524a74
+void(APIENTRY* g_glFrustum)(GLdouble, GLdouble, GLdouble, GLdouble, GLdouble, GLdouble);
+
+// GLOBAL: GRACHTEN 0x00524b68
+void(APIENTRY* g_glLoadIdentity)();
 
 // GLOBAL: GRACHTEN 0x00524b70
 void(APIENTRY* g_glLoadMatrixf)(const GLfloat*);
 
 // GLOBAL: GRACHTEN 0x00524bac
 void(APIENTRY* g_glMatrixMode)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524bb4
+void(APIENTRY* g_glMultMatrixf)(const GLfloat*);
+
+// GLOBAL: GRACHTEN 0x00524be8
+void(APIENTRY* g_glOrtho)(GLdouble, GLdouble, GLdouble, GLdouble, GLdouble, GLdouble);
 
 // GLOBAL: GRACHTEN 0x00524ce0
 void(APIENTRY* g_glScissor)(GLint, GLint, GLsizei, GLsizei);

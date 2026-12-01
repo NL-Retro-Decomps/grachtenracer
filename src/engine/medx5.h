@@ -89,7 +89,7 @@ public:
     // MEDX5::`scalar deleting destructor'
     virtual ~MEDX5();
     void FUN_004a6c30(); // releases the DirectDraw and Direct3D objects
-    bool FUN_004a8160(); // 0x004a8160, not decompiled yet
+    bool RestoreSurfaces(); // name guessed: after a lost surface
     void SetRenderStates(); // name guessed: the defaults, with warnings for what the device lacks
     bool CreateViewport();  // name guessed
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
@@ -105,13 +105,14 @@ public:
     METexture* CreateTexture();       // vtable+0x34, name guessed
     void VTable0x74(bool p_a, bool p_b); // vtable+0x74, Z function and Z writes
     void VTable0x78(int p_mode);         // vtable+0x78, blend mode
+    void VTable0x40();                // vtable+0x40, shows the back buffer
     bool VTable0x60();                // vtable+0x60
     HDC GetDC();                      // vtable+0x6c, name guessed
     virtual void ReleaseDC(HDC p_dc); // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
 
     LPDIRECTDRAW m_ddraw;            // 0x47c, name guessed
-    IUnknown* m_unk0x480;            // 0x480, released by FUN_004a6c30
+    LPDIRECTDRAWSURFACE m_primary;   // 0x480, name guessed: slot 0x40 flips it or blits to it; released by FUN_004a6c30
     LPDIRECTDRAWSURFACE m_surface;   // 0x484, name guessed. GetDC and ReleaseDC go to it; which surface it is (back buffer, primary) is not known yet
     LPDIRECTDRAWSURFACE m_zbuffer;   // 0x488, name guessed: slot 0x28 needs it
     IMEDX5Direct3D* m_d3d;           // 0x48c, name guessed; released by FUN_004a6c30

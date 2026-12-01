@@ -103,3 +103,9 @@ void FUN_00477510()
         FUN_00477160(g_materials[i]);
     }
 }
+
+// STUB: GRACHTEN 0x00477550
+void FUN_00477550()
+{
+    // TODO
+}
