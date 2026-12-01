@@ -99,10 +99,11 @@ CGameInfoParams::~CGameInfoParams()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00465230
+// FUNCTION: GRACHTEN 0x00465230
 void CGameInfoParams::SetRange(int p_a, float p_b)
 {
-    // TODO
+    m_unk0x2c = p_a;
+    m_unk0x30 = p_b;
 }
 
 // STUB: GRACHTEN 0x004658a0

@@ -8,6 +8,8 @@
 // The game modules. The class chain comes from the RTTI; the methods and
 // members of CGameModule and CRaceModule are not known yet.
 
+class CShutterControl;
+
 // VTABLE: GRACHTEN 0x004ece1c
 class CGameModule : public CModule {
 public:
@@ -29,7 +31,13 @@ public:
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
 
-    undefined m_unk0x18[0x48]; // 0x18
+    undefined m_unk0x18[0x20];  // 0x18
+    int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
+    undefined m_unk0x3c[0x08];  // 0x3c
+    int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
+    undefined4 m_unk0x48;       // 0x48
+    CShutterControl* m_unk0x4c; // 0x4c, name guessed
+    undefined m_unk0x50[0x10];  // 0x50
 };
 
 // VTABLE: GRACHTEN 0x004ece6c

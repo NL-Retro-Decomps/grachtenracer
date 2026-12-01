@@ -10,10 +10,9 @@ CString CDirectorCamera::GetName()
     return "CDirectorCamera";
 }
 
-// STUB: GRACHTEN 0x0043f4f0
+// FUNCTION: GRACHTEN 0x0043f4f0
 CDirectorCamera::~CDirectorCamera()
 {
-    // TODO
 }
 
 // The original was compiled without inlining: Release and the holder's
@@ -36,9 +35,11 @@ void CDirectorCamera::VTable0x44(MEControl* p_target) // name guessed
         m_unk0xa0 = p_target;
         ((CRefHolder*)&m_unk0xa0)->AddRefHolder();
     }
-    m_unk0xac->VTable0x44(m_unk0xa0);
-    m_unk0xb4->VTable0x44(m_unk0xa0);
-    m_unk0xb0->VTable0x44(m_unk0xa0);
+    // With inlining off the holders' operator-> would be a call; the
+    // original reads the pointers directly.
+    m_unk0xac.m_ptr->VTable0x44(m_unk0xa0);
+    m_unk0xb4.m_ptr->VTable0x44(m_unk0xa0);
+    m_unk0xb0.m_ptr->VTable0x44(m_unk0xa0);
 }
 
 #pragma inline_depth()

@@ -17,8 +17,8 @@ public:
     void VTable0x20(); // vtable+0x20, 0x0042ce80
 
     undefined4 m_unk0x60; // 0x60
-    undefined4 m_unk0x64; // 0x64
-    undefined4 m_unk0x68; // 0x68
+    int m_unk0x64;        // 0x64, milliseconds before slot 0x20 closes the shutter
+    int m_unk0x68;        // 0x68, milliseconds counted so far
 };
 
 // VTABLE: GRACHTEN 0x004ed040
@@ -31,11 +31,12 @@ public:
     void VTable0x0c(); // vtable+0x0c
     void VTable0x20(); // vtable+0x20
 
-    void FUN_0042cff0(); // 0x0042cff0, not decompiled yet
+    void FUN_0042cff0(); // 0x0042cff0, shows the next entry of the game info
+    void FUN_0042d090(undefined4 p_unk, int p_page); // 0x0042d090
 
-    undefined4 m_unk0x6c;      // 0x6c
-    undefined4 m_unk0x70;      // 0x70
-    undefined4 m_unk0x74;      // 0x74
+    int m_unk0x6c;             // 0x6c, an index into the game info's list
+    int m_unk0x70;             // 0x70, an index into that entry's list
+    int m_unk0x74;             // 0x74, 0 or 1
     int m_unk0x78;             // 0x78, milliseconds left; counts down from 5000
 };
 

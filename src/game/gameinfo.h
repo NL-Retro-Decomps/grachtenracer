@@ -5,6 +5,7 @@
 #define GAMEINFO_H
 
 #include <afx.h>
+#include <vector>
 
 #include "decomp.h"
 #include "engine/metransform.h"
@@ -137,8 +138,8 @@ public:
     unsigned long m_unk0x20; // 0x20
     unsigned long m_unk0x24; // 0x24
     unsigned long m_unk0x28; // 0x28
-    unsigned long m_unk0x2c; // 0x2c
-    unsigned long m_unk0x30; // 0x30
+    int m_unk0x2c;           // 0x2c, set by SetRange
+    float m_unk0x30;         // 0x30, set by SetRange
     unsigned long m_unk0x34; // 0x34
 };
 
@@ -165,6 +166,16 @@ public:
     unsigned char m_unk0xf8; // 0xf8
     CKeyRaw m_unk0xfc; // 0xfc
 };
+
+// One entry of the list CGameInfo keeps at 0x00. Only its list of dwords at
+// 0x3c is known; CHighScoreModule walks both lists. name guessed
+struct CGameInfoEntry {
+    undefined m_unk0x00[0x3c];          // 0x00
+    std::vector<undefined4> m_unk0x3c;  // 0x3c
+};
+
+// Makes the one CGameInfo the first time and returns it. name guessed
+CGameInfo* GetGameInfo(); // 0x00401d50
 
 // The path of the .exe, and that path with p_fileName behind it.
 // names guessed

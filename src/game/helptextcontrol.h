@@ -12,8 +12,8 @@ public:
     void VTable0x08(); // vtable+0x08, passed on to both parts
     void VTable0x0c(); // vtable+0x0c, passed on to both parts
 
-    MEControl* m_unk0xa0; // 0xa0
-    MEControl* m_unk0xa4; // 0xa4
+    MERefPtr<MEControl> m_unk0xa0; // 0xa0
+    MERefPtr<MEControl> m_unk0xa4; // 0xa4
 };
 
 #endif // HELPTEXTCONTROL_H

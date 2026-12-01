@@ -14,6 +14,7 @@
 class CMenuModuleUnk0x18 {
 public:
     ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
+    void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
 
     undefined m_unk0x00[0x30]; // 0x00
     struct Item {              // name guessed
@@ -60,13 +61,15 @@ public:
     virtual ~CMenuModule();
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
     virtual void VTable0x0c();      // vtable+0x0c, 0x0041a360, not decompiled yet
-    virtual void VTable0x20();      // vtable+0x20
+    int UpdateMusic();              // vtable+0x14, also reads the input and runs the menu
+    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48
     virtual int VTable0x24() = 0;   // vtable+0x24
     virtual int VTable0x28();       // vtable+0x28
     virtual void VTable0x2c();      // vtable+0x2c
 
     void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
     void FUN_0041b4c0();           // not decompiled yet
+    void FUN_0041ae20();           // 0x0041ae20
 
     CMenuModuleUnk0x18* m_unk0x18;      // 0x18
     undefined4 m_unk0x1c;               // 0x1c
@@ -80,9 +83,9 @@ public:
     undefined4 m_unk0x3c;               // 0x3c
     float m_unk0x40;                    // 0x40, 200 at first
     float m_unk0x44;                    // 0x44, pi / 2 at first
-    undefined4 m_unk0x48;               // 0x48
+    int m_unk0x48;                      // 0x48, slot 0x14 returns it in state 7
     METransform m_unk0x4c;              // 0x4c, slot 0x2c copies 0x30's matrix here
-    undefined4 m_unk0x7c;               // 0x7c
+    int m_unk0x7c;                      // 0x7c, a state: 2, 3 and 7 are known
     undefined4 m_unk0x80;               // 0x80
     undefined4 m_unk0x84;               // 0x84
     bool m_unk0x88;                     // 0x88
@@ -144,7 +147,7 @@ public:
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
-    void VTable0x20();       // vtable+0x20, just calls CMenuModule::VTable0x20
+    int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
 };
 
 // VTABLE: GRACHTEN 0x004eca98
