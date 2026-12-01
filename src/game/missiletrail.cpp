@@ -6,8 +6,9 @@ CMissileTrail::CMissileTrail()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0044bf10
+// The compiler writes this one; it frees the buffer at 0xa4 and destroys
+// the face. name guessed
+// FUNCTION: GRACHTEN 0x0044bf10
 CMissileTrail::~CMissileTrail()
 {
-    // TODO
 }

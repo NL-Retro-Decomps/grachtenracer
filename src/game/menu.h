@@ -1,6 +1,8 @@
 #ifndef MENU_H
 #define MENU_H
 
+#include <vector>
+
 #include "module.h"
 #include "engine/mecontrol.h"
 
@@ -20,10 +22,23 @@ public:
     }* m_unk0x30;              // 0x30
 };
 
-// One 16-byte entry of the table CSimpleMenu keeps at 0x90. name guessed
+// One 16-byte entry of the table CSimpleMenu keeps at 0x90. The destructor
+// of ~CSimpleMenu runs ~CString on every entry, so the string is at the
+// front. name guessed
 struct CSimpleMenuEntry {
-    undefined m_unk0x00[0x0c]; // 0x00
+    CString m_unk0x00;   // 0x00
+    undefined4 m_unk0x04; // 0x04
+    undefined4 m_unk0x08; // 0x08
     int m_value;               // 0x0c
+};
+
+// The slot at CMenuModule+0x30 holds a control pointer that is read through
+// an out-of-line getter (0x0042bc20) which just returns it. Class name
+// guessed.
+class CMenuControlHolder { // SIZE 0x04, name guessed
+public:
+    void* Get();            // 0x0042bc20, name guessed
+    MEPivotFocusCam* m_unk0x00;  // 0x00, name guessed: the menu's camera
 };
 
 // VTABLE: GRACHTEN 0x004ecbd0
@@ -34,6 +49,7 @@ public:
     // CMenuModule::`scalar deleting destructor'
     virtual ~CMenuModule();
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
+    virtual void VTable0x0c();      // vtable+0x0c, 0x0041a360, not decompiled yet
     virtual void VTable0x20();      // vtable+0x20
     virtual int VTable0x24() = 0;   // vtable+0x24
     virtual int VTable0x28();       // vtable+0x28
@@ -44,11 +60,10 @@ public:
 
     CMenuModuleUnk0x18* m_unk0x18; // 0x18
     undefined m_unk0x1c[0x14];     // 0x1c
-    MEControl* m_unk0x30;          // 0x30
+    CMenuControlHolder m_unk0x30; // 0x30, name guessed: the menu's camera
     undefined m_unk0x34[0x18];     // 0x34
     METransform m_unk0x4c;         // 0x4c, slot 0x2c copies 0x30's matrix here
-    undefined m_unk0x7c[0x14];     // 0x7c
-    CSimpleMenuEntry* m_unk0x90;   // 0x90
+    undefined m_unk0x7c[0x10];     // 0x7c
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
@@ -57,9 +72,16 @@ public:
     // FUNCTION: GRACHTEN 0x0041d730
     // CSimpleMenu::`scalar deleting destructor'
     virtual ~CSimpleMenu();
+
+    void VTable0x0c(); // vtable+0x0c, puts the menu's model on the camera
     int VTable0x28();  // vtable+0x28
     void VTable0x10(); // vtable+0x10
     void VTable0x2c(); // vtable+0x2c
+
+    // The menu items. A VC6 vector keeps its first pointer four bytes into
+    // the object, so _First/_Last/_End land at 0x90, 0x94 and 0x98.
+    // name guessed
+    std::vector<CSimpleMenuEntry> m_unk0x8c; // 0x8c
 };
 
 // VTABLE: GRACHTEN 0x004eca60

@@ -19,9 +19,9 @@ void CMenuModule::VTable0x10()
 {
     delete m_unk0x18;
     m_unk0x18 = NULL;
-    if (m_unk0x30) {
-        m_unk0x30->Release();
-        m_unk0x30 = NULL;
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x30.m_unk0x00->Release();
+        m_unk0x30.m_unk0x00 = NULL;
     }
 }
 
