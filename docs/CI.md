@@ -21,6 +21,16 @@ An approved pull request is not merged straight into `main`: a maintainer adds i
 
 The queue build treats every pull request like one from a fork: the scripts come from `main`, and only `src/` is taken from the queued changes. If the queue build fails, the pull request leaves the queue and stays open, with the failed check to look at.
 
+## What a pull request may change
+
+A second check, `guard` (`.github/workflows/pr-guard.yml`), reads the list of changed files. A contributor's pull request may change only files in `src/` and `docs/COMPILER.md`, and may not delete or rename files. If a change outside `src/`, a deleted file or a moved file is really needed, ask a maintainer in the pull request. Maintainers are listed in the repository variable `MAINTAINERS`.
+
+Removing a function that already matched fails the regression check above, so work that is on `main` can't be removed by accident.
+
+## Automatic approval
+
+For authors in the repository variable `AUTO_APPROVE_USERS`, the guard workflow approves the pull request itself once `guard` passes, and turns on auto-merge. The pull request then enters the merge queue as soon as the build passes, and the queue merges it. Every new push dismisses the approval, and the next run approves again. Pull requests from everyone else wait for a maintainer's review, and changes outside `src/` always need a code owner.
+
 ## Waiting for approval
 
 A maintainer may have to start the check for a pull request from a fork, especially your first one. Until then it shows as waiting for approval. That is normal, not a broken build.
