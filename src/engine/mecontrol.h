@@ -10,7 +10,6 @@
 #include "decomp.h"
 #include "engine/mevector3.h"
 #include "engine/metransform.h"
-#include "engine/mevertexindexbuffer.h"
 #include "engine/mereferencable.h"
 #include "engine/methreedwords.h"
 #include "engine/me3dapi.h"
@@ -425,26 +424,16 @@ struct MEModelPartUnk0x10 {
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
-// The part of MEModelPart that starts at 0x0c: MEModel::FUN_00482630 adds
-// 0x0c before it reads the index fields, so it is an object of its own.
-// name guessed
-struct MEModelMesh {
-    // The number of indices it draws: the count when one is set, else the
-    // rest of the index buffer from the start. name guessed
-    int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
-
-    undefined4 m_unk0x00;               // 0x00
-    MEModelPartUnk0x10* m_unk0x04;      // 0x04, MEModelControl::VTable0x34 passes it to the callback
-    undefined m_unk0x08[0x0c];          // 0x08
-    MEVertexIndexBuffer* m_indices;     // 0x14, name guessed
-    int m_start;                        // 0x18, name guessed
-    int m_count;                        // 0x1c, name guessed
-};
-
+// Its destructor is written out in memodelcontrol.cpp; the compiler's would
+// be the same, but nothing in our source uses it yet.
 struct MEModelPart {
-    undefined m_unk0x00[0x0c];      // 0x00
-    MEModelMesh m_mesh;             // 0x0c, name guessed
-    undefined m_unk0x2c[0x70];      // 0x2c
+    ~MEModelPart();
+
+    undefined m_unk0x00[0x08];      // 0x00
+    CString m_unk0x08;              // 0x08, name guessed: the part's name?
+    MEFace m_face;                  // 0x0c, name guessed
+    std::vector<undefined4> m_unk0x3c; // 0x3c, element type guessed
+    undefined m_unk0x4c[0x50];      // 0x4c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
     void FUN_004992f0(); // not decompiled yet; draws the part?

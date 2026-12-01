@@ -57,6 +57,12 @@ void* CCanalBoundsNode::Delete(int p_flags) // name guessed
 // when its x (the float at +0x00) is larger; points within about 2^-14 of
 // each other count as equal and are ordered by the float at +0x08.
 // Free function, no class known. name guessed
+// The power of two of a float, read from its exponent bits. name guessed
+static inline int GetExponent(float p_value)
+{
+    return (int)((*(unsigned long*)&p_value >> 23) & 0xff) - 0x7f;
+}
+
 // FUNCTION: GRACHTEN 0x0043bf30
 bool ComparePoints(const float* p_a, const float* p_b) // name guessed
 {
@@ -64,14 +70,8 @@ bool ComparePoints(const float* p_a, const float* p_b) // name guessed
     if (difference < 0.0f) {
         return true;
     }
-    // Compare the size of the difference through its exponent bits.
-    int exponent = (int)((*(unsigned long*)&difference >> 23) & 0xff) - 0x7f;
-    if (exponent > -15) {
-        return false;
-    }
-    else {
-        return p_a[2] > p_b[2];
-    }
+    // Compare the size of the difference through its exponent.
+    return GetExponent(difference) <= -15 && p_a[2] > p_b[2];
 }
 
 // FUNCTION: GRACHTEN 0x0043c950

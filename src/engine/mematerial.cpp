@@ -118,3 +118,9 @@ void FUN_00477550()
         }
     }
 }
+
+// STUB: GRACHTEN 0x004775e0
+void FUN_004775e0()
+{
+    // TODO
+}
