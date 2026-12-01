@@ -28,14 +28,8 @@ bool MEPivotFocusCam::VTable0x4c() // name guessed
     return true;
 }
 
-// FUNCTION: GRACHTEN 0x00408570
-int CEntryArray::GetCount() // name guessed
-{
-    if (m_unk0x04 == 0) {
-        return 0;
-    }
-    return ((int) m_unk0x08 - (int) m_unk0x04) >> 5; // entries are 0x20 bytes
-}
+// 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
+// insert at 0x00408590 calls it. It is claimed in grachtenapp.h.
 
 // FUNCTION: GRACHTEN 0x0040ae00
 void CPtrSource::GetPtr(void*& p_out) // name guessed

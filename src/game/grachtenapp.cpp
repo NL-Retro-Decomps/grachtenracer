@@ -32,6 +32,37 @@ CAppEntry* CGrachtenApp::FUN_00405cc0()
     return NULL;
 }
 
+// The original exe has no decompiled function using these std::vector
+// instantiations yet: the CGrachtenApp methods that call them (calls at
+// 0x004055b8, 0x00405668 and 0x00405db2) are still to do. Taking the
+// members' address here instantiates the shared copies the original obj
+// kept and keeps the linker from dropping them. Delete these holders once
+// those methods are decompiled.
+static CAppEntry* (std::vector<CAppEntry>::*const g_insertOne)(CAppEntry*, const CAppEntry&) =
+    &std::vector<CAppEntry>::insert;
+static void (std::vector<CAppEntry>::*const g_insertMany)(CAppEntry*, unsigned int, const CAppEntry&) =
+    &std::vector<CAppEntry>::insert;
+
+// VC6 cannot take the address of a destructor, so the two ~vector copies
+// are kept by static objects: their CRT start-up stubs register the
+// destructors, as they did for the global objects in the original exe
+// (the atexit thunks at 0x004e2331 and 0x004e2381 jump to ~vector).
+// name guessed
+static std::vector<CString> g_wordList; // name guessed
+// name guessed
+static std::vector<CAppEntry> g_entryList; // name guessed
+
+// The static above did not keep ~vector<CString>; this explicit call does.
+// Depth 0 keeps the call out of line. Delete this when the CGrachtenApp
+// method that uses the word list is decompiled.
+// not in the exe, name guessed
+#pragma inline_depth(0)
+void CGrachtenApp::DropWordList()
+{
+    g_wordList.~vector();
+}
+#pragma inline_depth()
+
 // STUB: GRACHTEN 0x0040b980
 CAppRecord::~CAppRecord()
 {
