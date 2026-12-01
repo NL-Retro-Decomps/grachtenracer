@@ -1,6 +1,7 @@
 #include "shuttercontrol.h"
 
 #include "game.h"
+#include "menu.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -51,6 +52,17 @@ void CShutterControl::FUN_0044f2b0() // name guessed
     m_mode = 2;
     if (m_unk0xd0 != NULL) {
         m_unk0xd0->VTable0x1c(false);
+    }
+}
+
+// The original reads the pointer through the one-instruction getter the linker
+// keeps once (0x0042bc20, see CMenuControlHolder::Get); the cast to that holder
+// type is ours.
+// FUNCTION: GRACHTEN 0x0044f2d0
+void CShutterControl::SetText(const CString& p_text)
+{
+    if (m_unk0xc0) {
+        ((METextControl*) ((CMenuControlHolder&) m_unk0xc0).Get())->SetText(p_text);
     }
 }
 

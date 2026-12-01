@@ -12,6 +12,14 @@
 // are named.
 struct IMEA3DSource;
 
+// What the device reports about the sound hardware. name guessed
+struct MEA3DHardwareCaps { // SIZE 0x24
+    DWORD m_size;          // 0x00
+    DWORD m_flags;         // 0x04
+    DWORD m_unk0x08[6];    // 0x08
+    DWORD m_unk0x20;       // 0x20, zero when there is no hardware
+};
+
 struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
@@ -21,11 +29,11 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x20() = 0; // vtable+0x20
     virtual HRESULT __stdcall VTable0x24() = 0; // vtable+0x24
     virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
-    virtual HRESULT __stdcall VTable0x2c() = 0; // vtable+0x2c
+    virtual HRESULT __stdcall VTable0x2c(MEA3DHardwareCaps* p_caps) = 0; // vtable+0x2c, reads the hardware caps
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
     virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
-    virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
+    virtual HRESULT __stdcall VTable0x3c(GUID* p_driver, DWORD p_features, DWORD p_quality) = 0; // vtable+0x3c, starts the device
     virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
     virtual HRESULT __stdcall VTable0x44(DWORD p_flags, IMEA3DSource** p_source) = 0; // vtable+0x44, makes a source
     virtual HRESULT __stdcall VTable0x48(IMEA3DSource* p_source, IMEA3DSource** p_copy) = 0; // vtable+0x48, copies a source
@@ -154,6 +162,12 @@ struct IMEA3DListener : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c(float, float, float) = 0; // vtable+0x3c
 };
+
+// The A3D class and interface IDs, in mea3daudio.cpp. Names guessed after the
+// A3D SDK; the messages call the device interface IID_IA3d5.
+extern const GUID CLSID_A3dApi;
+extern const GUID IID_IA3d5;
+extern const GUID IID_IA3dListener;
 
 // Helpers of the A3D SDK, compiled into the game; see ia3dutil.cpp.
 HRESULT A3dRegister();    // name guessed

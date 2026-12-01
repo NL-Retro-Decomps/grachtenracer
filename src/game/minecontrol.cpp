@@ -16,3 +16,9 @@ CMineControl::~CMineControl()
     delete m_sound;
     m_sound = NULL;
 }
+
+// FUNCTION: GRACHTEN 0x00462b20
+void CMineControl::CreateExplosion(const METransform& p_matrix)
+{
+    MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MineExplosion.iff");
+}

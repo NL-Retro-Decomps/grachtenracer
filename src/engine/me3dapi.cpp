@@ -188,6 +188,23 @@ void ME3DAPI::FUN_0047a410(void* p_unk)
     // TODO
 }
 
+// One of the 0x6c-byte entries ME3DAPI keeps at 0x400 and sorts in slot 0x08.
+// Only the position is known. name guessed
+struct MEDrawEntry { // SIZE 0x6c
+    undefined m_unk0x00[0x60]; // 0x00, a transform at 0x30
+    MEVector3 m_position;      // 0x60, name guessed
+};
+
+// The order of slot 0x08's std::sort: the entry farther from the camera comes
+// first. name guessed
+// FUNCTION: GRACHTEN 0x0047a720
+bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
+{
+    MEVector3 a = p_a.m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 b = p_b.m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    return a.LengthSquared() > b.LengthSquared();
+}
+
 // STUB: GRACHTEN 0x0047a7d0
 void ME3DAPI::FUN_0047a7d0()
 {

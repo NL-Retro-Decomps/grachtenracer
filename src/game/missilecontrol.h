@@ -12,6 +12,7 @@ public:
     // CMissileControl::`scalar deleting destructor'
     virtual ~CMissileControl();
     void VTable0x04(); // vtable+0x04, also lets go of the two objects below
+    static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
 
     undefined4 m_unk0xb8;      // 0xb8
     MERefPtr<MEReferencable> m_unk0xbc; // 0xbc

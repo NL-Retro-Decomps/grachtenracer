@@ -16,6 +16,7 @@ public:
     CString GetName(); // vtable+0x24
     void FUN_0044f290(); // 0x0044f290, name guessed: stops and closes
     void FUN_0044f2b0(); // 0x0044f2b0, name guessed: sets mode 2
+    void SetText(const CString& p_text); // name guessed: passes it on to the text control at 0xc0
     void FUN_0044f330(bool p_unk); // 0x0044f330, name guessed
 
     int m_mode;                     // 0xa0, name guessed: 0 closing, 1 closed, 2 opening, 3 open

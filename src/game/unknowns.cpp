@@ -44,6 +44,13 @@ CThreeDwords::CThreeDwords(float p_x, float p_y, float p_z) : // name guessed
 {
 }
 
+// The copy that passing one by value makes.
+// FUNCTION: GRACHTEN 0x00419e20
+CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
+    m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_unk0x08(p_other.m_unk0x08)
+{
+}
+
 // One-instruction pointer getter. The exe links one copy for this and for
 // CString's conversion to char*, because both bodies are the same.
 // FUNCTION: GRACHTEN 0x0042bc20

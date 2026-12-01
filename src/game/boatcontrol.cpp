@@ -1,6 +1,7 @@
 #include "boatcontrol.h"
 
 #include "aicontroller.h"
+#include "game.h"
 #include "engine/memath.h"
 #include "engine/mevector3.h"
 
@@ -46,4 +47,13 @@ void CBoatControl::SetController(CController* p_controller) // name guessed
         p_controller->m_control = this;
         m_userControlled = dynamic_cast<CUserController*>(p_controller) != NULL;
     }
+}
+
+// FUNCTION: GRACHTEN 0x00432b30
+void CBoatControl::FUN_00432b30(bool p_on)
+{
+    if (p_on && p_on != m_unk0x154) {
+        m_unk0x158 = g_game->m_time;
+    }
+    m_unk0x154 = p_on;
 }

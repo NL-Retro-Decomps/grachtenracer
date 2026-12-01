@@ -14,6 +14,7 @@ class ME3DAudioSource;
 class CFloatingControl : public MEModelControl {
 public:
     CFloatingControl();
+    static void CreateSplash(const METransform& p_matrix, const CThreeDwords& p_offset); // name guessed: the game module calls it
     // FUNCTION: GRACHTEN 0x00441da0
     // CFloatingControl::`scalar deleting destructor'
     virtual ~CFloatingControl();
@@ -42,11 +43,16 @@ public:
     virtual ~CBoatControl();
 
     void SetController(CController* p_controller); // name guessed
+    void FUN_00432b30(bool p_on);                   // notes the time it was switched on
 
     CController* m_controller;        // 0xc8, name guessed
     bool m_userControlled;            // 0xcc, name guessed: the controller is a CUserController
     undefined m_unk0xcd[0x03];        // 0xcd
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
+    undefined m_unk0xd4[0x80];        // 0xd4
+    bool m_unk0x154;                  // 0x154, set by FUN_00432b30
+    undefined m_unk0x155[0x03];       // 0x155
+    unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
 };
 
 #endif // BOATCONTROL_H
