@@ -11,3 +11,20 @@ MEAudioDialog::~MEAudioDialog()
 {
     // TODO
 }
+
+// FUNCTION: GRACHTEN 0x004a1920
+void MEAudioDialog::VTable0x04(int p_id)
+{
+    switch (p_id) {
+    case 0x3f3:
+        m_unk0x24 = m_entries[GetComboSelection(0x3e9)].m_unk0x04;
+        m_unk0x28 = GetSliderPos(0x3eb);
+        m_unk0x2c = GetSliderPos(0x3ee) * 0.01f;
+        m_unk0x30 = GetSliderPos(0x3f1) * 0.01f;
+        End(1);
+        break;
+    case 0x3f4:
+        End(0);
+        break;
+    }
+}

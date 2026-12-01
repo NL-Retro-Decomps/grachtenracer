@@ -65,10 +65,33 @@ void MED3D::VTable0x68()
     m_unk0x548 = m_unk0x568;
 }
 
+// FUNCTION: GRACHTEN 0x00492160
+void MED3D::VTable0x08(undefined4 p_unk)
+{
+    ME3DAPI::VTable0x08(p_unk);
+    MED3DViewport viewport;
+    viewport.m_x = m_viewport.left;
+    viewport.m_y = m_viewport.top;
+    viewport.m_width = m_viewport.right - m_viewport.left;
+    viewport.m_height = m_viewport.bottom - m_viewport.top;
+    viewport.m_minZ = 0.0f;
+    viewport.m_maxZ = 1.0f;
+    MEDXFailed(m_device->VTable0x34(&viewport), "SetViewPort");
+}
+
 // STUB: GRACHTEN 0x004921e0
 void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00492440
+void MED3D::VTable0x14(const METransform& p_view)
+{
+    SetView(p_view);
+    float matrix[16];
+    FUN_004921e0(p_view, matrix);
+    m_device->VTable0x2c(2, matrix); // D3DTRANSFORMSTATE_VIEW
 }
 
 // FUNCTION: GRACHTEN 0x004924d0
@@ -90,6 +113,21 @@ void MED3D::VTable0x28()
         rect.right = m_viewport.right;
         rect.bottom = m_viewport.bottom;
         MEDXFailed(m_device->VTable0x28(1, &rect, 2, 0, 1.0f, 0), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004925a0
+void MED3D::VTable0x20(const MEColor& p_color)
+{
+    if (m_surface) {
+        RECT rect;
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = m_width;
+        rect.bottom = m_height;
+        DWORD color = *(const DWORD*) &p_color;
+        // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+        MEDXFailed(m_device->VTable0x28(1, &rect, 3, color, 1.0f, 0), "Clearing Screen");
     }
 }
 

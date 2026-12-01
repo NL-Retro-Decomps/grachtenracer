@@ -56,6 +56,29 @@ public:
     int m_result;         // 0x10, name guessed
 };
 
+// The lists the video dialog chooses from, three levels deep. Probably
+// drivers, their screen modes and the depths of a mode; all names guessed.
+struct MEVideoListItem { // SIZE 0x0c
+    CString m_name;        // 0x00, the text of item 0x3f1
+    undefined4 m_unk0x04;  // 0x04
+    undefined4 m_unk0x08;  // 0x08
+};
+
+struct MEVideoListUnk0x18 { // SIZE 0x18
+    undefined m_unk0x00[0x08];          // 0x00
+    std::vector<MEVideoListItem> m_items; // 0x08
+};
+
+struct MEVideoListUnk0x2c { // SIZE 0x2c
+    undefined m_unk0x00[0x1c];                  // 0x00
+    std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
+};
+
+struct MEVideoListEntry { // SIZE 0x18
+    undefined m_unk0x00[0x08];                  // 0x00
+    std::vector<MEVideoListUnk0x2c> m_unk0x08;  // 0x08
+};
+
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
@@ -66,8 +89,22 @@ public:
     virtual ~MEVideoDialog();
     void VTable0x04(int p_id); // vtable+0x04
     void VTable0x0c(int p_id); // vtable+0x0c
+    void VTable0x10(int p_id); // vtable+0x10, shows the text for slider 0x3f0
 
     void FUN_0049cd90(); // applies the settings?
+
+    std::vector<MEVideoListEntry> m_list; // 0x14, name guessed
+    undefined m_unk0x24[0x2c];            // 0x24
+    int m_unk0x50;                        // 0x50, index into m_list
+    int m_unk0x54;                        // 0x54, index one level down
+    int m_unk0x58;                        // 0x58, index two levels down
+    int m_unk0x5c;                        // 0x5c, the position of slider 0x3f0
+};
+
+// An entry of the audio dialog's list. name guessed
+struct MEAudioDialogEntry {
+    undefined4 m_unk0x00; // 0x00
+    undefined4 m_unk0x04; // 0x04, what the dialog keeps when the entry is chosen
 };
 
 // The audio settings dialog.
@@ -78,6 +115,13 @@ public:
     // FUNCTION: GRACHTEN 0x004a1530
     // MEAudioDialog::`scalar deleting destructor'
     virtual ~MEAudioDialog();
+    void VTable0x04(int p_id); // vtable+0x04, OK keeps the choices, Cancel drops them
+
+    std::vector<MEAudioDialogEntry> m_entries; // 0x14, name guessed: the items of combo box 0x3e9
+    undefined4 m_unk0x24;                      // 0x24, from the chosen entry
+    int m_unk0x28;                             // 0x28, slider 0x3eb
+    float m_unk0x2c;                           // 0x2c, slider 0x3ee in hundredths
+    float m_unk0x30;                           // 0x30, slider 0x3f1 in hundredths
 };
 
 #endif // MEDIALOG_H

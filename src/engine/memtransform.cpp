@@ -67,12 +67,59 @@ METransform::METransform(const void* p_rotation, const MEVector3& p_position)
     m_unk0x00[11] = p_position.m_z;
 }
 
+// FUNCTION: GRACHTEN 0x0046a170
+METransform& METransform::FUN_0046a170(const MEVector3& p_offset, const void* p_rotation)
+{
+    FUN_0046a4d0(p_rotation);
+    m_unk0x00[3] = m_unk0x00[0] * p_offset.m_x + m_unk0x00[1] * p_offset.m_y + m_unk0x00[2] * p_offset.m_z;
+    m_unk0x00[7] = m_unk0x00[4] * p_offset.m_x + m_unk0x00[5] * p_offset.m_y + m_unk0x00[6] * p_offset.m_z;
+    m_unk0x00[11] = m_unk0x00[8] * p_offset.m_x + m_unk0x00[9] * p_offset.m_y + m_unk0x00[10] * p_offset.m_z;
+    return *this;
+}
+
+// FUNCTION: GRACHTEN 0x0046a1d0
+METransform::METransform(const MEVector3& p_position)
+{
+    m_unk0x00[0] = 1.0f;
+    m_unk0x00[1] = 0.0f;
+    m_unk0x00[2] = 0.0f;
+    m_unk0x00[3] = p_position.m_x;
+    m_unk0x00[4] = 0.0f;
+    m_unk0x00[5] = 1.0f;
+    m_unk0x00[6] = 0.0f;
+    m_unk0x00[7] = p_position.m_y;
+    m_unk0x00[8] = 0.0f;
+    m_unk0x00[9] = 0.0f;
+    m_unk0x00[10] = 1.0f;
+    m_unk0x00[11] = p_position.m_z;
+}
+
 // FUNCTION: GRACHTEN 0x0046a2d0
 void METransform::Translate(const MEVector3& p_offset)
 {
     m_unk0x00[3] += p_offset.m_x;
     m_unk0x00[7] += p_offset.m_y;
     m_unk0x00[11] += p_offset.m_z;
+}
+
+// FUNCTION: GRACHTEN 0x0046a300
+MEVector3 METransform::TransformPoint(const MEVector3& p_point) const
+{
+    return MEVector3(
+        m_unk0x00[0] * p_point.m_x + m_unk0x00[1] * p_point.m_y + m_unk0x00[2] * p_point.m_z + m_unk0x00[3],
+        m_unk0x00[4] * p_point.m_x + m_unk0x00[5] * p_point.m_y + m_unk0x00[6] * p_point.m_z + m_unk0x00[7],
+        m_unk0x00[8] * p_point.m_x + m_unk0x00[9] * p_point.m_y + m_unk0x00[10] * p_point.m_z + m_unk0x00[11]
+    );
+}
+
+// FUNCTION: GRACHTEN 0x0046a360
+MEVector3 METransform::RotateVector(const MEVector3& p_vector) const
+{
+    return MEVector3(
+        m_unk0x00[0] * p_vector.m_x + m_unk0x00[1] * p_vector.m_y + m_unk0x00[2] * p_vector.m_z,
+        m_unk0x00[4] * p_vector.m_x + m_unk0x00[5] * p_vector.m_y + m_unk0x00[6] * p_vector.m_z,
+        m_unk0x00[8] * p_vector.m_x + m_unk0x00[9] * p_vector.m_y + m_unk0x00[10] * p_vector.m_z
+    );
 }
 
 // STUB: GRACHTEN 0x0046a3c0
@@ -106,6 +153,16 @@ void METransform::SetPosition(const MEVector3& p_position)
     m_unk0x00[11] = p_position.m_z;
 }
 
+// FUNCTION: GRACHTEN 0x0046a940
+void METransform::SetRotation(const METransform& p_other)
+{
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            m_unk0x00[i * 4 + j] = p_other.m_unk0x00[i * 4 + j];
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0046a980
 bool METransform::Transpose()
 {
@@ -113,4 +170,49 @@ bool METransform::Transpose()
     std::swap(m_unk0x00[2], m_unk0x00[8]);
     std::swap(m_unk0x00[6], m_unk0x00[9]);
     return true;
+}
+
+// STUB: GRACHTEN 0x0046a9b0
+void METransform::FUN_0046a9b0()
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0046abd0
+float METransform::Determinant() const
+{
+    return m_unk0x00[8] * m_unk0x00[1] * m_unk0x00[6] + m_unk0x00[2] * m_unk0x00[4] * m_unk0x00[9]
+         + m_unk0x00[10] * m_unk0x00[0] * m_unk0x00[5] - m_unk0x00[8] * m_unk0x00[2] * m_unk0x00[5]
+         - m_unk0x00[10] * m_unk0x00[1] * m_unk0x00[4] - m_unk0x00[0] * m_unk0x00[9] * m_unk0x00[6];
+}
+
+// FUNCTION: GRACHTEN 0x0046ae10
+void METransform::SetCrossMatrix(const MEVector3& p_vector)
+{
+    m_unk0x00[0] = 0.0f;
+    m_unk0x00[1] = -p_vector.m_z;
+    m_unk0x00[2] = p_vector.m_y;
+    m_unk0x00[3] = 0.0f;
+    m_unk0x00[4] = p_vector.m_z;
+    m_unk0x00[5] = 0.0f;
+    m_unk0x00[6] = -p_vector.m_x;
+    m_unk0x00[7] = 0.0f;
+    m_unk0x00[8] = -p_vector.m_y;
+    m_unk0x00[9] = p_vector.m_x;
+    m_unk0x00[10] = 0.0f;
+    m_unk0x00[11] = 0.0f;
+}
+
+// FUNCTION: GRACHTEN 0x0046b030
+METransform METransform::FUN_0046b030() const
+{
+    METransform result = *this;
+    result.m_unk0x00[3] = 0.0f;
+    result.m_unk0x00[7] = 0.0f;
+    result.m_unk0x00[11] = 0.0f;
+    result.FUN_0046a9b0();
+    std::swap(result.m_unk0x00[1], result.m_unk0x00[4]);
+    std::swap(result.m_unk0x00[2], result.m_unk0x00[8]);
+    std::swap(result.m_unk0x00[6], result.m_unk0x00[9]);
+    return result;
 }

@@ -1,6 +1,8 @@
 #ifndef MEVECTOR3_H
 #define MEVECTOR3_H
 
+#include <math.h>
+
 // Class name not known yet. Three floats, passed by value.
 struct MEVector3 {
     MEVector3() {}
@@ -11,6 +13,13 @@ struct MEVector3 {
     MEVector3 operator-(const MEVector3& p_other) const
     {
         return MEVector3(m_x - p_other.m_x, m_y - p_other.m_y, m_z - p_other.m_z);
+    }
+
+    float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z); } // name guessed
+
+    MEVector3 operator*(float p_scale) const
+    {
+        return MEVector3(m_x * p_scale, m_y * p_scale, m_z * p_scale);
     }
 
     MEVector3 operator+(const MEVector3& p_other) const
@@ -28,9 +37,31 @@ struct MEVector3 {
         );
     }
 
+    MEVector3 Perpendicular() const;                     // name guessed: a vector at right angles, in the plane of the larger of x and y
+    bool IsInFrontOf(const struct MEPlane& p_plane) const; // name guessed
+    MEVector3 GetAngles() const;                         // name guessed: yaw, pitch and 0
+
     float m_x; // 0x00
     float m_y; // 0x04
     float m_z; // 0x08
 };
+
+class METransform;
+
+// Name guessed. A point is in the plane when the normal times the point is
+// m_distance. The functions are in engine/meplane.cpp.
+struct MEPlane {
+    MEPlane() {}
+    MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
+
+    MEVector3 GetPoint() const;                  // name guessed: a point of the plane on one of the axes
+    void Transform(const METransform& p_matrix); // name guessed
+
+    MEVector3 m_normal; // 0x00
+    float m_distance;   // 0x0c
+};
+
+// name guessed: how far the point lies in front of the plane
+float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point);
 
 #endif // MEVECTOR3_H

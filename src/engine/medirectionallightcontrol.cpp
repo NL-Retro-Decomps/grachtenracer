@@ -1,10 +1,10 @@
 #include "engine/mecontrol.h"
 
 // FUNCTION: GRACHTEN 0x00483430
-MEDirectionalLightControl::MEDirectionalLightControl(undefined4 p_a, undefined4 p_b, MEVector3 p_direction, undefined4 p_c)
-    : MELightControl(p_a, p_b, p_c)
+MEDirectionalLightControl::MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c)
+    : MELightControl(p_a, p_intensity, p_c)
 {
-    m_light = new MEDirectionalLight(p_a, p_b, this);
+    m_light = new MEDirectionalLight(p_a, p_intensity, this);
     FUN_0047e000(m_light);
     SetDirection(p_direction);
 }
@@ -19,6 +19,12 @@ float MEDirectionalLightControl::VTable0x1c()
 CString MEDirectionalLightControl::GetName()
 {
     return "Directional Light";
+}
+
+// FUNCTION: GRACHTEN 0x00483530
+MEVector3 MEDirectionalLightControl::VTable0x44()
+{
+    return g_unk0x522e6c->m_unk0x300.GetPosition() + m_matrix.GetAxisZ() * 100.0f;
 }
 
 // STUB: GRACHTEN 0x004835d0

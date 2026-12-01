@@ -4,7 +4,7 @@
 #include "engine/mecontrol.h"
 
 // FUNCTION: GRACHTEN 0x00483a80
-MEDirectionalLight::MEDirectionalLight(undefined4 p_a, undefined4 p_b, MEControl* p_control) : MELight(p_a, p_b, p_control)
+MEDirectionalLight::MEDirectionalLight(undefined4 p_a, float p_intensity, MEControl* p_control) : MELight(p_a, p_intensity, p_control)
 {
 }
 
@@ -15,7 +15,7 @@ void MEDirectionalLight::VTable0x08(undefined4 p_a, undefined4 p_b)
 }
 
 // FUNCTION: GRACHTEN 0x00484000
-MEPointLight::MEPointLight(undefined4 p_a, undefined4 p_b, MEControl* p_control) : MELight(p_a, p_b, p_control), m_unk0x14(50.0f)
+MEPointLight::MEPointLight(undefined4 p_a, float p_intensity, MEControl* p_control) : MELight(p_a, p_intensity, p_control), m_unk0x14(50.0f)
 {
 }
 
@@ -26,7 +26,7 @@ void MEPointLight::VTable0x08(undefined4 p_a, undefined4 p_b)
 }
 
 // FUNCTION: GRACHTEN 0x004846a0
-MEAmbientLight::MEAmbientLight(undefined4 p_a, undefined4 p_b, MEControl* p_control) : MELight(p_a, p_b, p_control)
+MEAmbientLight::MEAmbientLight(undefined4 p_a, float p_intensity, MEControl* p_control) : MELight(p_a, p_intensity, p_control)
 {
 }
 

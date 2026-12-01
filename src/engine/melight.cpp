@@ -4,8 +4,8 @@
 DECOMP_SIZE_ASSERT(MELight, 0x14)
 
 // FUNCTION: GRACHTEN 0x004a8a20
-MELight::MELight(undefined4 p_a, undefined4 p_b, MEControl* p_control)
-    : m_control(p_control), m_unk0x08(p_a), m_unk0x0c(p_b), m_world(g_world)
+MELight::MELight(undefined4 p_a, float p_intensity, MEControl* p_control)
+    : m_control(p_control), m_unk0x08(p_a), m_intensity(p_intensity), m_world(g_world)
 {
     if (m_world) {
         m_world->AddLight(this);

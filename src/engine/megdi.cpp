@@ -1,3 +1,5 @@
+#include <afxwin.h>
+
 #include "engine/me3dapi.h"
 
 // FUNCTION: GRACHTEN 0x004a4d10
@@ -18,6 +20,25 @@ MEGDI::~MEGDI()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004a5040
+void MEGDI::VTable0x20(const MEColor& p_color)
+{
+    CBrush brush(RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
+    RECT rect;
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = m_width;
+    rect.bottom = m_height;
+    FillRect(m_dc, &rect, brush);
+}
+
+// FUNCTION: GRACHTEN 0x004a50f0
+void MEGDI::VTable0x24(const MEColor& p_color)
+{
+    CBrush brush(RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
+    FillRect(m_dc, &m_viewport, brush);
+}
+
 // FUNCTION: GRACHTEN 0x004a5180
 void MEGDI::VTable0x40()
 {
@@ -32,4 +53,18 @@ void MEGDI::VTable0x40()
                     m_viewport.top,
                     SRCCOPY
                 ) != FALSE;
+}
+
+// FUNCTION: GRACHTEN 0x004a51d0
+void MEGDI::VTable0x5c()
+{
+    ME3DAPI::VTable0x5c();
+    if (m_oldBitmap) {
+        SelectObject(m_dc, m_oldBitmap);
+    }
+    if (m_bitmap) {
+        DeleteObject(m_bitmap);
+    }
+    m_bitmap = CreateCompatibleBitmap(m_unk0x398 ? m_unk0x398 : m_hdc, m_width, m_height);
+    m_oldBitmap = SelectObject(m_dc, m_bitmap);
 }

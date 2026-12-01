@@ -1,9 +1,8 @@
+#include <afxwin.h>
+#include <algorithm>
+
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
-
-// The colour slot 0x1c clears the screen to. name guessed
-// GLOBAL: GRACHTEN 0x00523318
-MEColor g_unk0x523318;
 
 // FUNCTION: GRACHTEN 0x00478950
 void ME3DAPI::VTable0x2c(HDC p_dc)
@@ -33,7 +32,7 @@ void ME3DAPI::VTable0x1c()
 {
     for (int i = 0; i < 2; i++) {
         VTable0x38();
-        VTable0x20(g_unk0x523318);
+        VTable0x20(g_colorBlack);
         VTable0x3c();
         VTable0x40();
     }
@@ -98,6 +97,54 @@ bool ME3DAPI::VTable0x3c()
     return true;
 }
 
+// FUNCTION: GRACHTEN 0x00479e30
+void ME3DAPI::VTable0x30(const MEWorldUnk0xb0& p_value)
+{
+    m_unk0x3a4 = p_value;
+    if (m_unk0x3a4.m_end < m_unk0x3a4.m_start) {
+        std::swap(m_unk0x3a4.m_start, m_unk0x3a4.m_end);
+    }
+    if (m_unk0x3a4.m_start < 0.01f) {
+        m_unk0x3a4.m_start = 0.01f;
+    }
+    else if (m_unk0x3a4.m_start > 0.99f) {
+        m_unk0x3a4.m_start = 0.99f;
+    }
+    if (m_unk0x3a4.m_end < 0.01f) {
+        m_unk0x3a4.m_end = 0.01f;
+    }
+    else if (m_unk0x3a4.m_end > 0.99f) {
+        m_unk0x3a4.m_end = 0.99f;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00479ef0
+void ME3DAPI::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color)
+{
+    HDC dc = GetDC();
+    RECT rect;
+    rect.left = p_min.m_x;
+    rect.top = p_min.m_y;
+    rect.right = p_max.m_x;
+    rect.bottom = p_max.m_y;
+    CBrush brush(RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
+    FillRect(dc, &rect, brush);
+    ReleaseDC(dc);
+}
+
+// FUNCTION: GRACHTEN 0x00479fd0
+void ME3DAPI::DrawLine(const MEVector2& p_from, const MEVector2& p_to, const MEColor& p_color)
+{
+    HDC dc = GetDC();
+    HPEN pen = CreatePen(PS_SOLID, 1, RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
+    HGDIOBJ old = SelectObject(dc, pen);
+    MoveToEx(dc, (int) p_from.m_x, (int) p_from.m_y, NULL);
+    LineTo(dc, (int) p_to.m_x, (int) p_to.m_y);
+    SelectObject(dc, old);
+    DeleteObject(pen);
+    ReleaseDC(dc);
+}
+
 // FUNCTION: GRACHTEN 0x0047a070
 void ME3DAPI::SetPixel(const MEVector2& p_pos, const MEColor& p_color)
 {
@@ -125,6 +172,12 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
 
 // STUB: GRACHTEN 0x0047a410
 void ME3DAPI::FUN_0047a410(void* p_unk)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0047a7d0
+void ME3DAPI::FUN_0047a7d0()
 {
     // TODO
 }

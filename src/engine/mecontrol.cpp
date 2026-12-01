@@ -15,9 +15,6 @@ bool g_unk0x522fa1;
 // GLOBAL: GRACHTEN 0x00522fa4
 MEWorld* g_world;
 
-// GLOBAL: GRACHTEN 0x00523314
-undefined4 g_unk0x523314;
-
 // FUNCTION: GRACHTEN 0x00410600
 void MEControl::VTable0x04()
 {
@@ -63,6 +60,14 @@ MEControl::MEControl()
 {
 }
 
+// 96%: the original pushes esi a few stores earlier.
+// FUNCTION: GRACHTEN 0x0047dd70
+MEControl::MEControl(const METransform& p_matrix, const MEVector3& p_unk)
+    : m_unk0x18(true), m_unk0x19(true), m_navigator(NULL), m_unk0x40(0.0f, 0.0f, 0.0f), m_unk0x4c(0.0f),
+      m_unk0x60(true), m_matrix(p_matrix), m_unk0x94(p_unk)
+{
+}
+
 // STUB: GRACHTEN 0x0047de20
 MEControl::~MEControl()
 {
@@ -99,7 +104,7 @@ void MEControl::VTable0x0c()
     if (g_unk0x522fa0) {
         g_unk0x522e6c->FUN_00479850();
         g_unk0x522e6c->VTable0x18(m_matrix);
-        FUN_0048e640(&m_unk0x40, &g_unk0x523314, g_unk0x522fa1);
+        FUN_0048e640(&m_unk0x40, &g_colorWhite, g_unk0x522fa1);
         g_unk0x522e6c->FUN_00479870();
     }
 }

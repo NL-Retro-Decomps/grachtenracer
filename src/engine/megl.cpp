@@ -51,6 +51,12 @@ void(APIENTRY* g_glEnd)();
 // GLOBAL: GRACHTEN 0x00524a70
 void(APIENTRY* g_glFrontFace)(GLenum);
 
+// GLOBAL: GRACHTEN 0x00524b70
+void(APIENTRY* g_glLoadMatrixf)(const GLfloat*);
+
+// GLOBAL: GRACHTEN 0x00524bac
+void(APIENTRY* g_glMatrixMode)(GLenum);
+
 // GLOBAL: GRACHTEN 0x00524ce0
 void(APIENTRY* g_glScissor)(GLint, GLint, GLsizei, GLsizei);
 

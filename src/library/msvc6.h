@@ -68,6 +68,15 @@
 // LIBRARY: GRACHTEN 0x004de3c3
 // ??1CFrameWnd@@UAE@XZ
 
+// LIBRARY: GRACHTEN 0x004dd891
+// ??0CBrush@@QAE@K@Z
+
+// LIBRARY: GRACHTEN 0x004dd82b
+// ?DeleteObject@CGdiObject@@QAEHXZ
+
+// VTABLE: GRACHTEN 0x004ee56c
+// class CGdiObject
+
 // The MFC empty-string pointer that CString's default constructor stores.
 
 // GLOBAL: GRACHTEN 0x0051b1cc
