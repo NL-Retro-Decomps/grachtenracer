@@ -15,6 +15,8 @@ public:
     void VTable0x0c(); // vtable+0x0c, draws like METextControl does
     CString GetName(); // vtable+0x24
 
+    bool IsClosed() const { return m_unk0x114 || m_unk0x115; } // name guessed: accepted or cancelled
+
     undefined m_unk0x104[0x08]; // 0x104
     CString m_unk0x10c;         // 0x10c, name guessed: the text being edited
     undefined4 m_unk0x110;      // 0x110

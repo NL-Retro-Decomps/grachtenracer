@@ -10,6 +10,10 @@ public:
     // CFixedCamera::`scalar deleting destructor'
     virtual ~CFixedCamera();
     CString GetName(); // vtable+0x24
+
+    bool m_unk0xac;              // 0xac, true at first
+    bool m_unk0xad;              // 0xad, CDirectorCamera moves on from this camera while it is clear
+    undefined m_unk0xae[0x02];   // 0xae
 };
 
 #endif // FIXEDCAMERA_H

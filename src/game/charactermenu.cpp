@@ -1,3 +1,7 @@
+#include <math.h>
+
+#include "game.h"
+#include "gameinfo.h"
 #include "menu.h"
 
 // FUNCTION: GRACHTEN 0x00415f60
@@ -22,4 +26,53 @@ undefined4 CCharacterMenu::VTable0x1c()
 int CCharacterMenu::VTable0x24()
 {
     return 15;
+}
+
+// CGameInfo's member at 0x10 has the layout of a vector of pointers.
+// name guessed
+static inline std::vector<CGameInfoStrings*>& GetEntries(CGameInfo* p_info)
+{
+    return *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x10;
+}
+
+// FUNCTION: GRACHTEN 0x004160f0
+int CCharacterMenu::VTable0x28()
+{
+    CMenuModule::VTable0x28();
+    FUN_00416c00();
+    CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    CGameInfo* info; // name guessed
+    if (item && item->m_active && m_unk0x18 && (info = GetGameInfo()) != NULL) {
+        CGameInfoStrings* entry = NULL; // name guessed
+        for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
+            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
+            if (candidate && item->m_index == (int) i) {
+                entry = candidate;
+                break;
+            }
+        }
+        if (entry) {
+            FUN_0041a9e0(6);
+            m_unk0x2c->FUN_0044f330(true);
+            return 14;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GRACHTEN 0x00416170
+void CCharacterMenu::VTable0x2c()
+{
+    float time = g_game->m_time * 0.001f; // name guessed: in seconds
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    }
+    m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * 0.05, 0.0f));
+    CMenuModule::VTable0x2c();
+}
+
+// STUB: GRACHTEN 0x00416c00
+void CCharacterMenu::FUN_00416c00()
+{
+    // TODO
 }

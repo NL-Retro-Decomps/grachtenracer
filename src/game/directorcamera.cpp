@@ -43,3 +43,25 @@ void CDirectorCamera::VTable0x44(MEControl* p_target) // name guessed
 }
 
 #pragma inline_depth()
+
+// FUNCTION: GRACHTEN 0x0043f640
+void CDirectorCamera::VTable0x08()
+{
+    if (g_game->m_time - m_unk0xbc > m_unk0xc0 || (m_unk0xb8 == 1 && !m_unk0xb0->m_unk0xad)) {
+        FUN_0043f700();
+    }
+    switch (m_unk0xb8) {
+    case 0:
+        m_unk0xac->VTable0x08();
+        m_matrix = m_unk0xac->m_matrix;
+        break;
+    case 1:
+        m_unk0xb0->VTable0x08();
+        m_matrix = m_unk0xb0->m_matrix;
+        break;
+    case 2:
+        m_unk0xb4->VTable0x08();
+        m_matrix = m_unk0xb4->m_matrix;
+        break;
+    }
+}

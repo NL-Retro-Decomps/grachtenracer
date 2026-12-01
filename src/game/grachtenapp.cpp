@@ -32,6 +32,12 @@ CAppEntry* CGrachtenApp::FUN_00405cc0()
     return NULL;
 }
 
+// STUB: GRACHTEN 0x00405d00
+void CGrachtenApp::FUN_00405d00(const char* p_name)
+{
+    // TODO
+}
+
 // The original exe has no decompiled function using these std::vector
 // instantiations yet: the CGrachtenApp methods that call them (calls at
 // 0x004055b8, 0x00405668 and 0x00405db2) are still to do. Taking the
