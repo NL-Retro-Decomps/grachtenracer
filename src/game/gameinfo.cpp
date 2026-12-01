@@ -1,8 +1,10 @@
 #include "gameinfo.h"
 
+#include "../engine/memath.h"
 #include "../engine/meutil.h"
 
 #include <mmsystem.h>
+#include <tchar.h>
 
 // The classes here have no RTTI and are not named in the exe: every name is a
 // guess. The strings "\Media\GameInfo.iff" and
@@ -120,9 +122,65 @@ unsigned long CGameInfo::GetUnk() // name guessed
     return *(unsigned long*) p_b[0x40 / 4];
 }
 
+// FUNCTION: GRACHTEN 0x00401e20
+int CGameInfo::FindValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x00; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (rItems[i] == p_value) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+
+// FUNCTION: GRACHTEN 0x00401e60
+int CGameInfo::FindIndexByName(const CString& p_name) // name guessed
+{
+    std::vector<CGameInfoBlock*>& rItems = *(std::vector<CGameInfoBlock*>*) &m_unk0x00; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (_tcscmp(rItems[i]->m_unk0x00.m_unk0x38, p_name) == 0) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+
+// FUNCTION: GRACHTEN 0x00401eb0
+unsigned long CGameInfo::GetRandomValue() // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x00; // name guessed
+    return rItems[MERandom(rItems.size())];
+}
+
+// FUNCTION: GRACHTEN 0x00401ee0
+bool CGameInfo::HasValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0xfc; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (((unsigned long*) m_unk0xfc.m_unk0x04)[i] == p_value) { // name guessed
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+
 // STUB: GRACHTEN 0x00401f20
 void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 {
+    // The original keeps one out-of-line copy of the CGameInfoRecord
+    // constructor (0x00402e10); the record objects it creates (for example
+    // at 0x00402a42) call it. Until this stub is filled in the compiler
+    // would inline the constructor away, so build a small array here:
+    // an array's constructor is called out of line.
+    CGameInfoRecord rgRecords[2];
+    rgRecords[0].m_unk0x34 = 0; // keep the array "used"
     // TODO
 }
 
@@ -136,6 +194,27 @@ CGameInfoBlock::~CGameInfoBlock()
 CGameInfoBlockKeys::~CGameInfoBlockKeys()
 {
     // TODO: deletes the records behind the list at m_unk0x3c
+}
+
+// FUNCTION: GRACHTEN 0x004028e0
+bool CGameInfoBlock::HasValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x5c; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (((unsigned long*) m_unk0x5c.m_unk0x04)[i] == p_value) { // name guessed
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x00402920
+unsigned long CGameInfoBlock::GetRandomValue() // name guessed
+{
+    return ((std::vector<unsigned long>&) m_unk0x3c)[
+        MERandom(((std::vector<unsigned long>&) m_unk0x3c).size())];
 }
 
 // STUB: GRACHTEN 0x00403040

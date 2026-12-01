@@ -75,6 +75,7 @@ public:
 // One record of the game info: two strings and a transform. name guessed
 class CGameInfoRecord { // SIZE 0x3c
 public:
+    // FUNCTION: GRACHTEN 0x00402e10
     CGameInfoRecord() : m_unk0x34(0) {} // name guessed
 
     // FUNCTION: GRACHTEN 0x00401d00
@@ -115,6 +116,11 @@ public:
         m_unk0x3c(p_a), m_unk0x4c(p_b), m_unk0x5c(p_c) {}
 
     ~CGameInfoBlock(); // the body is still a placeholder, name guessed
+
+    // The key slots at 0x3c and 0x5c have the layout of std::vectors of
+    // dwords here (data pointers at +0x04 and +0x08). names guessed
+    bool HasValue(unsigned long p_value); // 0x004028e0, name guessed
+    unsigned long GetRandomValue(); // 0x00402920, name guessed
 
     CGameInfoRecord m_unk0x00; // 0x00
     CKeyRaw m_unk0x3c;         // 0x3c
@@ -190,6 +196,15 @@ public:
     // dword behind that is returned. What it reads is unknown.
     unsigned long GetUnk(); // 0x00401df0, name guessed
 
+    // These read the lists at 0x00 and 0xfc through the same cast. The
+    // entries of the list at 0x00 are CGameInfoBlock pointers in
+    // FindIndexByName; FindValue and GetRandomValue read them as dwords.
+    // All names guessed.
+    int FindValue(unsigned long p_value); // 0x00401e20, name guessed
+    int FindIndexByName(const CString& p_name); // 0x00401e60, name guessed
+    unsigned long GetRandomValue(); // 0x00401eb0, name guessed
+    bool HasValue(unsigned long p_value); // 0x00401ee0, name guessed
+
     // The three CKeyRaw members each take the 0x10 bytes of a std::vector: the
     // vectors' own first field lands at +0x00 and their three pointers at
     // +0x04, +0x08 and +0x0c, so the vectors are read through a cast (see
@@ -217,7 +232,8 @@ extern CGameInfo* g_gameInfo;
 // Makes the one CGameInfo the first time and returns it. name guessed
 CGameInfo* GetGameInfo(); // 0x00401d50
 
-// Deletes it again and clears the pointer. name guessed
+// Deletes it again and clears the pointer. Called from two places in the
+// game code (0x00405764 and 0x00407b1d). name guessed
 void DeleteGameInfo(); // 0x00401dc0
 
 // The path of the .exe. name guessed
