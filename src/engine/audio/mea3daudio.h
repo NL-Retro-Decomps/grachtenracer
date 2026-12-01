@@ -27,7 +27,7 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
     virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
-    virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
+    virtual HRESULT __stdcall VTable0x44(DWORD p_flags, IMEA3DSource** p_source) = 0; // vtable+0x44, makes a source
     virtual HRESULT __stdcall VTable0x48(IMEA3DSource* p_source, IMEA3DSource** p_copy) = 0; // vtable+0x48, copies a source
     virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
     virtual HRESULT __stdcall VTable0x50() = 0; // vtable+0x50
@@ -162,7 +162,8 @@ public:
     void VTable0x20();                // vtable+0x20
     ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object); // vtable+0x24
     ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object); // vtable+0x28
-    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk); // vtable+0x2c
+    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool p_unk); // vtable+0x2c
+    MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object); // vtable+0x30
 
     IMEA3DDevice* m_device; // 0x38, name guessed; released in the constructor when starting fails
     IMEA3DListener* m_unk0x3c; // 0x3c, handed to the listener
@@ -172,8 +173,9 @@ public:
 // VTABLE: GRACHTEN 0x004eeed4
 class MEA3DStereoAudioSource : public MEStereoAudioSource {
 public:
-    MEA3DStereoAudioSource(const char* p_name, MEObject* p_object); // not decompiled yet
-    MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, undefined4 p_unk); // not decompiled yet
+    MEA3DStereoAudioSource(MEA3DStereoAudioSource* p_source, MEObject* p_object); // a copy that plays for p_object
+    MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, bool p_unk); // p_unk adds flag 4 to the device's flag 1
+    bool SetName(const char* p_name);  // vtable+0x04
     void SetPan(float p_left, float p_right); // vtable+0x34
     // FUNCTION: GRACHTEN 0x004a4050
     // MEA3DStereoAudioSource::`scalar deleting destructor'
@@ -190,13 +192,17 @@ public:
     IMEA3DSource* m_source; // 0x10, name guessed
 };
 
+// GLOBAL: GRACHTEN 0x005115b0
+// ??_R0?AVMEA3DStereoAudioSource@@@8
+
 // GLOBAL: GRACHTEN 0x00511588
 // ??_R0?AVMEA3D3DAudioSource@@@8
 
 // VTABLE: GRACHTEN 0x004eee80
 class MEA3D3DAudioSource : public ME3DAudioSource {
 public:
-    MEA3D3DAudioSource(const char* p_name, MEObject* p_object); // not decompiled yet
+    MEA3D3DAudioSource(const char* p_name, MEObject* p_object);
+    bool SetName(const char* p_name); // vtable+0x04
     MEA3D3DAudioSource(MEA3D3DAudioSource* p_source, MEObject* p_object); // a copy that plays for p_object
     // FUNCTION: GRACHTEN 0x004a4410
     // MEA3D3DAudioSource::`scalar deleting destructor'
@@ -230,5 +236,16 @@ inline MEA3D3DAudioSource::MEA3D3DAudioSource(MEA3D3DAudioSource* p_source, MEOb
     }
 }
 
+
+// The same shape as MEA3D3DAudioSource's copy; slot 0x30 of the manager inlines it.
+inline MEA3DStereoAudioSource::MEA3DStereoAudioSource(MEA3DStereoAudioSource* p_source, MEObject* p_object)
+    : MEStereoAudioSource(p_source, p_object)
+{
+    m_source = NULL;
+    MEA3DAudioManager* manager = (MEA3DAudioManager*) g_audioManager;
+    if (manager && manager->m_device) {
+        manager->m_device->VTable0x48(p_source->m_source, &m_source);
+    }
+}
 
 #endif // MEA3DAUDIO_H

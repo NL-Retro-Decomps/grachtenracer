@@ -14,10 +14,11 @@ int MEModelControl::VTable0x18()
     return m_model->FUN_00482630();
 }
 
-// STUB: GRACHTEN 0x0047f0a0
-MEModelControl::MEModelControl(METransform p_matrix, const char* p_model)
+// FUNCTION: GRACHTEN 0x0047f0a0
+MEModelControl::MEModelControl(METransform p_matrix, const char* p_model) :
+    MEControl(p_matrix, MEVector3(0.0f, 0.0f, 0.0f)), m_frame(0)
 {
-    // TODO
+    SetModel(p_model);
 }
 
 // STUB: GRACHTEN 0x0047f530

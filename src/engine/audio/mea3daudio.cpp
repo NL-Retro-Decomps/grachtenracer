@@ -89,22 +89,30 @@ ME3DAudioSource* MEA3DAudioManager::Clone3DSource(ME3DAudioSource* p_source, MEO
 }
 
 // FUNCTION: GRACHTEN 0x004a3c60
-MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk)
+MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, bool p_unk)
 {
     return new MEA3DStereoAudioSource(p_name, p_object, p_unk);
 }
 
-// STUB: GRACHTEN 0x004a3cd0
-MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object) : MEStereoAudioSource(p_name, p_object)
+// FUNCTION: GRACHTEN 0x004a3cd0
+MEStereoAudioSource* MEA3DAudioManager::CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object)
 {
-    // TODO
+    MEA3DStereoAudioSource* source = dynamic_cast<MEA3DStereoAudioSource*>(p_source);
+    if (source) {
+        return new MEA3DStereoAudioSource(source, p_object);
+    }
+    return NULL;
 }
 
-// STUB: GRACHTEN 0x004a3fa0
-MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, undefined4 p_unk)
+// FUNCTION: GRACHTEN 0x004a3fa0
+MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, bool p_unk)
     : MEStereoAudioSource(p_name, p_object)
 {
-    // TODO
+    m_source = NULL;
+    MEA3DAudioManager* manager = (MEA3DAudioManager*) g_audioManager;
+    if (manager && manager->m_device && manager->m_device->VTable0x44((p_unk ? 4 : 0) | 1, &m_source) >= 0 && p_name) {
+        SetName(GetName());
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a4070
@@ -114,6 +122,13 @@ MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
         m_source->VTable0x38();
         m_source->Release();
     }
+}
+
+// STUB: GRACHTEN 0x004a40e0
+bool MEA3DStereoAudioSource::SetName(const char* p_name)
+{
+    // TODO
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x004a4270
@@ -160,10 +175,14 @@ bool MEA3D3DAudioSource::IsPlaying()
     return false;
 }
 
-// STUB: GRACHTEN 0x004a4360
+// FUNCTION: GRACHTEN 0x004a4360
 MEA3D3DAudioSource::MEA3D3DAudioSource(const char* p_name, MEObject* p_object) : ME3DAudioSource(p_name, p_object)
 {
-    // TODO
+    m_source = NULL;
+    MEA3DAudioManager* manager = (MEA3DAudioManager*) g_audioManager;
+    if (manager && manager->m_device && manager->m_device->VTable0x44(0, &m_source) >= 0 && p_name) {
+        SetName(GetName());
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004a4430
@@ -173,6 +192,13 @@ MEA3D3DAudioSource::~MEA3D3DAudioSource()
         m_source->VTable0x38();
         m_source->Release();
     }
+}
+
+// STUB: GRACHTEN 0x004a44a0
+bool MEA3D3DAudioSource::SetName(const char* p_name)
+{
+    // TODO
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x004a45b0

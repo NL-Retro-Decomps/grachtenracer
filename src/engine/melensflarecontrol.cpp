@@ -2,10 +2,15 @@
 
 DECOMP_SIZE_ASSERT(MELensFlareControl, 0xd4)
 
-// STUB: GRACHTEN 0x00484ef0
-MELensFlareControl::MELensFlareControl(const MEVector3& p_direction)
+// FUNCTION: GRACHTEN 0x00484ef0
+MELensFlareControl::MELensFlareControl(const MEVector3& p_direction) :
+    m_direction(p_direction), m_unk0xcc(1.0f), m_unk0xd0(false)
 {
-    // TODO
+    float scale = 1.0f / m_direction.Length();
+    m_direction.m_x *= scale;
+    m_direction.m_y *= scale;
+    m_direction.m_z *= scale;
+    FUN_00485580();
 }
 
 // FUNCTION: GRACHTEN 0x00485000
