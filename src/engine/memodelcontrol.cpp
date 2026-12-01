@@ -70,7 +70,7 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
 {
     if (m_model) {
         for (int i = 0; i < m_model->GetPartCount(); i++) {
-            p_callback(m_model->GetPart(i)->m_unk0x10);
+            p_callback(m_model->GetPart(i)->m_mesh.m_unk0x04);
         }
     }
 }
@@ -95,18 +95,21 @@ void MEModel::FUN_00482420()
     }
 }
 
-// STUB: GRACHTEN 0x00482630
-int MEModel::FUN_00482630()
+// FUNCTION: GRACHTEN 0x00482630
+int MEModel::FUN_00482630() // the number of triangles?
 {
-    // TODO
-    return 0;
+    int count = 0; // name guessed
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        count += (*it)->m_mesh.GetIndexCount() / 3;
+    }
+    return count;
 }
 
 // FUNCTION: GRACHTEN 0x00482680
 void MEModel::FUN_00482680(undefined4 p_unk)
 {
     for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
-        (*it)->m_unk0x10->m_unk0x1d = true;
+        (*it)->m_mesh.m_unk0x04->m_unk0x1d = true;
         (*it)->m_unk0x9c = false;
     }
 }

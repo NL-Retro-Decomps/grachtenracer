@@ -10,6 +10,7 @@
 #include "decomp.h"
 #include "engine/mevector3.h"
 #include "engine/metransform.h"
+#include "engine/mevertexindexbuffer.h"
 #include "engine/mereferencable.h"
 #include "engine/methreedwords.h"
 #include "engine/me3dapi.h"
@@ -424,10 +425,26 @@ struct MEModelPartUnk0x10 {
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
+// The part of MEModelPart that starts at 0x0c: MEModel::FUN_00482630 adds
+// 0x0c before it reads the index fields, so it is an object of its own.
+// name guessed
+struct MEModelMesh {
+    // The number of indices it draws: the count when one is set, else the
+    // rest of the index buffer from the start. name guessed
+    int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
+
+    undefined4 m_unk0x00;               // 0x00
+    MEModelPartUnk0x10* m_unk0x04;      // 0x04, MEModelControl::VTable0x34 passes it to the callback
+    undefined m_unk0x08[0x0c];          // 0x08
+    MEVertexIndexBuffer* m_indices;     // 0x14, name guessed
+    int m_start;                        // 0x18, name guessed
+    int m_count;                        // 0x1c, name guessed
+};
+
 struct MEModelPart {
-    undefined m_unk0x00[0x10];      // 0x00
-    MEModelPartUnk0x10* m_unk0x10;  // 0x10, MEModelControl::VTable0x34 passes it to the callback
-    undefined m_unk0x14[0x88];      // 0x14
+    undefined m_unk0x00[0x0c];      // 0x00
+    MEModelMesh m_mesh;             // 0x0c, name guessed
+    undefined m_unk0x2c[0x70];      // 0x2c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
     void FUN_004992f0(); // not decompiled yet; draws the part?
@@ -440,7 +457,7 @@ public:
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
-    int FUN_00482630();                 // 0x00482630, not decompiled yet
+    int FUN_00482630();                 // 0x00482630, adds up the parts' triangles
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
     void FUN_00482420();                 // draws the parts when the bounds are in view
 

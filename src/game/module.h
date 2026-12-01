@@ -33,13 +33,16 @@ public:
 class CNewProfileMenu : public CModule {
 public:
     CNewProfileMenu();
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0041c570
     // CNewProfileMenu::`scalar deleting destructor'
-    virtual ~CNewProfileMenu();
 
-    MEReferencable* m_unk0x18; // 0x18
-    MEReferencable* m_unk0x1c; // 0x1c
-    MEReferencable* m_unk0x20; // 0x20, released by the destructor
+    // FUNCTION: GRACHTEN 0x0041c590
+    // CNewProfileMenu::~CNewProfileMenu
+
+    MERefPtr<MEReferencable> m_unk0x18; // 0x18
+    MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
+    MERefPtr<MEReferencable> m_unk0x20; // 0x20
     bool m_unk0x24;            // 0x24
     void VTable0x10(); // vtable+0x10, releases the world
 };

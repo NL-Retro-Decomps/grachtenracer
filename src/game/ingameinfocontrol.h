@@ -17,7 +17,15 @@ public:
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
-    undefined m_unk0xa8[0x10c];  // 0xa8
+    MEFace m_unk0xa8;            // 0xa8
+    MEFace m_unk0xd8;            // 0xd8
+    MEFace m_unk0x108;           // 0x108
+    MEFace m_unk0x138;           // 0x138
+    MERefPtr<MEReferencable> m_unk0x168; // 0x168
+    MERefPtr<MEReferencable> m_unk0x16c; // 0x16c
+    MERefPtr<MEReferencable> m_unk0x170; // 0x170
+    MERefPtr<MEReferencable> m_unk0x174; // 0x174
+    undefined m_unk0x178[0x3c];  // 0x178
     int m_unk0x1b4;              // 0x1b4
 };
 

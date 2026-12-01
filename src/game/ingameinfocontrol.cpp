@@ -122,10 +122,9 @@ CString CInGameInfoControl::GetName()
     return "InGameInfoControl";
 }
 
-// STUB: GRACHTEN 0x00443f60
+// FUNCTION: GRACHTEN 0x00443f60
 CInGameInfoControl::~CInGameInfoControl()
 {
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x00444090

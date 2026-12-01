@@ -154,16 +154,20 @@ public:
 class CCharacterMenu : public CMenuModule {
 public:
     CCharacterMenu();
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00415fe0
     // CCharacterMenu::`scalar deleting destructor'
-    virtual ~CCharacterMenu();
+
+    // FUNCTION: GRACHTEN 0x00416000
+    // CCharacterMenu::~CCharacterMenu
+
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
 
-    undefined4 m_unk0x8c; // 0x8c
-    undefined4 m_unk0x90; // 0x90
-    undefined4 m_unk0x94; // 0x94
+    MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
+    undefined4 m_unk0x90;               // 0x90
+    MERefPtr<MEReferencable> m_unk0x94; // 0x94
 };
 
 // VTABLE: GRACHTEN 0x004ec6f0
