@@ -1,5 +1,7 @@
 #include "demomodule.h"
+#include "shuttercontrol.h"
 #include "game.h"
+#include "gameinfo.h"
 #include "grachtenapp.h"
 
 // This file's copies of constants that several files define the same way.
@@ -52,10 +54,29 @@ void CDemoModule::VTable0x0c()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0042ce80
+// FUNCTION: GRACHTEN 0x0042ce80
 void CDemoModule::VTable0x20()
 {
-    // TODO
+    switch (m_unk0x44) {
+    case 2:
+        if (m_unk0x64 > 0) {
+            m_unk0x68 += g_game->m_frameTime;
+            if (m_unk0x68 > m_unk0x64) {
+                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x44 = 6;
+                return;
+            }
+        }
+        break;
+    case 6:
+        if (m_unk0x4c->m_mode == 3) {
+            m_unk0x38 = 0x1a;
+            m_unk0x44 = 5;
+            return;
+        }
+        break;
+    }
+    CGameModule::VTable0x20();
 }
 
 // FUNCTION: GRACHTEN 0x0042cf50
@@ -85,8 +106,38 @@ void CHighScoreModule::VTable0x20()
     CDemoModule::VTable0x20();
 }
 
-// STUB: GRACHTEN 0x0042cff0
+// CGameInfo's member at 0x00 has the layout of a vector of entries. name guessed
+static inline std::vector<CGameInfoEntry*>& GetEntries(CGameInfo* p_info)
+{
+    return *(std::vector<CGameInfoEntry*>*) &p_info->m_unk0x00;
+}
+
+// FUNCTION: GRACHTEN 0x0042cff0
 void CHighScoreModule::FUN_0042cff0()
+{
+    if (GetGameInfo()) {
+        CGameInfoEntry* entry = GetEntries(GetGameInfo())[m_unk0x6c]; // name guessed
+        undefined4 value = entry->m_unk0x3c[m_unk0x70];               // name guessed
+        if (m_unk0x74 == 0) {
+            m_unk0x74 = 1;
+        }
+        else {
+            m_unk0x74 = 0;
+            m_unk0x70++;
+            if (m_unk0x70 >= entry->m_unk0x3c.size()) {
+                m_unk0x70 = 0;
+                m_unk0x6c++;
+                if (m_unk0x6c >= GetEntries(GetGameInfo()).size()) {
+                    m_unk0x6c = 0;
+                }
+            }
+        }
+        FUN_0042d090(value, m_unk0x74);
+    }
+}
+
+// STUB: GRACHTEN 0x0042d090
+void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
 {
     // TODO
 }

@@ -1,3 +1,4 @@
+#include "engine/meinput.h"
 #include "menu.h"
 #include "hudstyle.h"
 
@@ -58,8 +59,44 @@ void CMenuModule::FUN_0041a9e0(int p_unk)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0041ab50
+int CMenuModule::UpdateMusic()
+{
+    CModule::UpdateMusic();
+    if (m_unk0x7c == 3) {
+        m_unk0x48 = VTable0x20();
+    }
+    if (m_unk0x7c == 2 && g_unk0x5226d4 && g_keyboard && m_unk0x18) {
+        MEReadInput();
+        if (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x0d)) {
+            m_unk0x8a = true;
+            FUN_0041a9e0(3);
+        }
+        else {
+            m_unk0x8a = false;
+        }
+    }
+    FUN_0041ae20();
+    m_unk0x18->FUN_00414ce0();
+    if (m_unk0x7c == 3) {
+        m_unk0x48 = VTable0x28();
+    }
+    VTable0x2c();
+    if (m_unk0x7c == 7) {
+        return m_unk0x48;
+    }
+    return 0;
+}
+
 // STUB: GRACHTEN 0x0041ac00
-void CMenuModule::VTable0x20()
+int CMenuModule::VTable0x20()
+{
+    // TODO
+    return 0;
+}
+
+// STUB: GRACHTEN 0x0041ae20
+void CMenuModule::FUN_0041ae20()
 {
     // TODO
 }

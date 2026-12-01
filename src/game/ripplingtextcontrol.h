@@ -11,11 +11,12 @@ public:
     // FUNCTION: GRACHTEN 0x0044cf20
     // CRipplingTextControl::`scalar deleting destructor'
     virtual ~CRipplingTextControl();
+    void VTable0x0c(); // vtable+0x0c, draws the text and its children
     CString GetName(); // vtable+0x24
 
     unsigned int m_unk0xa0;            // 0xa0, the game time 7 seconds before it was made
     std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa4, slot 0x0c runs their slot 0x0c
-    MERefPtr<MEReferencable> m_unk0xb4;          // 0xb4
+    MERefPtr<MEReferencable> m_unk0xb4;          // 0xb4, a material: slot 0x0c reads its texture
 };
 
 #endif // RIPPLINGTEXTCONTROL_H

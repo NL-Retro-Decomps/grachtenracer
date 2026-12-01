@@ -42,12 +42,14 @@ void CChaseCamera::VTable0x44(MEControl* p_target)
 // FUNCTION: GRACHTEN 0x0043e630
 void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
 {
+    static const float minimum = 0.0f;  // name guessed
+    static const float maximum = 15.0f; // name guessed
     m_unk0xac = p_unk;
-    if (m_unk0xac < 0.0f) {
-        m_unk0xac = 0.0f;
+    if (m_unk0xac < minimum) {
+        m_unk0xac = minimum;
     }
-    if (m_unk0xac > 15.0f) {
-        m_unk0xac = 15.0f;
+    else if (m_unk0xac > maximum) {
+        m_unk0xac = maximum;
     }
 }
 
