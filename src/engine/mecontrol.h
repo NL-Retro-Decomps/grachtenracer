@@ -391,6 +391,8 @@ public:
 
     float VTable0x1c(); // vtable+0x1c
 
+    void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
+
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed
     std::vector<MELensFlarePart> m_parts;              // 0xb0, name guessed
     MEVector3 m_direction;                             // 0xc0, name guessed
@@ -437,9 +439,10 @@ public:
     int m_frame;                       // 0x50, name guessed
 };
 
+// VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {
 public:
-    MEModelControl(METransform p_matrix, const char* p_model); // not decompiled yet; p_model name guessed: the .meo file
+    MEModelControl(METransform p_matrix, const char* p_model); // p_model name guessed: the .meo file
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'
@@ -455,6 +458,7 @@ public:
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
+    void SetModel(const char* p_model); // 0x0047f760, not decompiled yet; name guessed
 
     MERefPtr<MEModel> m_model;                       // 0xa0, name guessed
     std::vector<MERefPtr<MEReferencable> > m_unk0xa4; // 0xa4

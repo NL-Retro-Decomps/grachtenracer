@@ -46,14 +46,14 @@ public:
     virtual void VTable0x20() = 0;                                                        // vtable+0x20
     virtual ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object) = 0;  // vtable+0x24
     virtual ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object) = 0; // vtable+0x28
-    virtual MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, undefined4) = 0; // vtable+0x2c
+    virtual MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool) = 0; // vtable+0x2c
     virtual MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object) = 0; // vtable+0x30
 
     void DeleteSources();
 
     void SetMute(bool p_mute);
     ME3DAudioSource* Get3DSource(const char* p_name, MEObject* p_object);
-    MEStereoAudioSource* GetStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk0x0c);
+    MEStereoAudioSource* GetStereoSource(const char* p_name, MEObject* p_object, bool p_unk0x0c);
 
     bool m_ready;                             // 0x04, false when the device failed to start
     std::vector<MEAudioSource*> m_sources;    // 0x08

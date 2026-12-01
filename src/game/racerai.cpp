@@ -1,4 +1,5 @@
 #include "aicontroller.h"
+#include "behaviour.h"
 #include "boatcontrol.h"
 
 // STUB: GRACHTEN 0x0045f8f0
@@ -13,10 +14,15 @@ void CRacerAIController::VTable0x0c(undefined4 p_unk)
     m_unk0x0c = p_unk;
 }
 
-// STUB: GRACHTEN 0x0045ff60
+// FUNCTION: GRACHTEN 0x0045ff60
 CRacerAIController::~CRacerAIController()
 {
-    // TODO
+    delete m_unk0x38;
+    m_unk0x38 = NULL;
+    delete m_unk0x3c;
+    m_unk0x3c = NULL;
+    delete m_unk0x40;
+    m_unk0x40 = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00460180

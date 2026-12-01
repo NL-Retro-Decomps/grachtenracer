@@ -134,7 +134,7 @@ ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_obj
 }
 
 // FUNCTION: GRACHTEN 0x00473fe0
-MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObject* p_object, undefined4 p_unk0x0c)
+MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObject* p_object, bool p_unk0x0c)
 {
     MEStereoAudioSource* source = NULL;
 

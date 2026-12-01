@@ -133,7 +133,7 @@ public:
     void VTable0x20() {}              // vtable+0x20
     ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object);           // vtable+0x24
     ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object);     // vtable+0x28
-    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, undefined4); // vtable+0x2c
+    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool); // vtable+0x2c
     MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object);   // vtable+0x30
 
     float m_volume; // 0x38
