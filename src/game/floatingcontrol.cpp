@@ -23,3 +23,9 @@ CFloatingControl::~CFloatingControl()
     delete m_splash;
     m_splash = NULL;
 }
+
+// FUNCTION: GRACHTEN 0x00441eb0
+void CFloatingControl::CreateSplash(const METransform& p_matrix, const CThreeDwords& p_offset)
+{
+    MECreateEffect(p_matrix, p_offset, "Media\\Boats\\Splash.iff");
+}

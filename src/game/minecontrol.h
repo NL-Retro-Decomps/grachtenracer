@@ -14,6 +14,7 @@ public:
     // FUNCTION: GRACHTEN 0x00462a20
     // CMineControl::`scalar deleting destructor'
     virtual ~CMineControl();
+    static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
 
     unsigned int m_dropTime;   // 0xb8, name guessed: the game time when it was laid
     MEControl* m_owner;        // 0xbc, name guessed

@@ -346,6 +346,11 @@ public:
     MEColor m_unk0x184;                // 0x184
 };
 
+// Makes a particle system at p_matrix and reads its settings from p_file, a PTCL
+// chunk; the explosions and splashes come from here. name guessed
+MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file); // 0x0048a500
+
+
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:

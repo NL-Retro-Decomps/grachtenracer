@@ -15,3 +15,10 @@ CString MEParticleSystem::GetName()
 {
     return "Particle system";
 }
+
+// STUB: GRACHTEN 0x0048a500
+MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
+{
+    // TODO: needs this file's copy of the PTCL chunk ID (0x00523620)
+    return NULL;
+}
