@@ -12,6 +12,7 @@ public:
     // CDemoModule::`scalar deleting destructor'
     CDemoModule();
     virtual ~CDemoModule();
+    void VTable0x0c(); // vtable+0x0c, 0x0042cd50
     void VTable0x10(); // vtable+0x10, 0x0042cd20
     void VTable0x20(); // vtable+0x20, 0x0042ce80
 
@@ -26,6 +27,7 @@ public:
     // FUNCTION: GRACHTEN 0x0042cf80
     // CHighScoreModule::`scalar deleting destructor'
     virtual ~CHighScoreModule();
+    void VTable0x0c(); // vtable+0x0c
     void VTable0x20(); // vtable+0x20
 
     void FUN_0042cff0(); // 0x0042cff0, not decompiled yet
