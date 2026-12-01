@@ -1,7 +1,7 @@
 #include "boatcontrol.h"
 
 // STUB: GRACHTEN 0x00441d00
-CFloatingControl::CFloatingControl() : MEModelControl(METransform(), false)
+CFloatingControl::CFloatingControl() : MEModelControl(METransform(), NULL)
 {
     // TODO
 }

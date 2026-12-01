@@ -7,7 +7,7 @@
 // VTABLE: GRACHTEN 0x004ed4a8
 class CFakeFloatingControl : public MEModelControl {
 public:
-    CFakeFloatingControl(METransform p_matrix, bool p_unk);
+    CFakeFloatingControl(METransform p_matrix, const char* p_model); // p_model name guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00440430
     // CFakeFloatingControl::`scalar deleting destructor'

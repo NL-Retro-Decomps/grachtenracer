@@ -9,6 +9,9 @@
 // LIBRARY: GRACHTEN 0x004b7ea8
 // __ftol
 
+// LIBRARY: GRACHTEN 0x004b6f77
+// _atexit
+
 // LIBRARY: GRACHTEN 0x004b8070
 // __chkstk
 

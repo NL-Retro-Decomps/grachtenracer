@@ -27,7 +27,7 @@ struct IMEDirectInputDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall Acquire() = 0;    // vtable+0x1c
     virtual HRESULT __stdcall Unacquire() = 0;  // vtable+0x20
     virtual HRESULT __stdcall GetState(DWORD p_size, void* p_state) = 0; // vtable+0x24
-    virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
+    virtual HRESULT __stdcall GetDeviceData(DWORD p_size, void* p_data, DWORD* p_count, DWORD p_flags) = 0; // vtable+0x28
     virtual HRESULT __stdcall SetDataFormat(const void* p_format) = 0; // vtable+0x2c
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
     virtual HRESULT __stdcall SetCooperativeLevel(HWND p_hwnd, DWORD p_flags) = 0; // vtable+0x34
@@ -76,7 +76,7 @@ struct IMEDirectInputEffect : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x0c() = 0;                          // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0;                          // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0;                          // vtable+0x14
-    virtual HRESULT __stdcall VTable0x18() = 0;                          // vtable+0x18
+    virtual HRESULT __stdcall SetParameters(const void* p_effect, DWORD p_flags) = 0; // vtable+0x18
     virtual HRESULT __stdcall Start(DWORD p_iterations, DWORD p_flags) = 0; // vtable+0x1c
 };
 
@@ -125,7 +125,7 @@ public:
     // FUNCTION: GRACHTEN 0x004733c0
     // MEJoystick::`scalar deleting destructor'
     virtual ~MEJoystick();
-    virtual bool VTable0x14(undefined4 p_a, undefined4 p_b); // vtable+0x14
+    virtual bool VTable0x14(float p_x, float p_y); // vtable+0x14, pushes the stick with force feedback
 };
 
 // VTABLE: GRACHTEN 0x004ee3dc
@@ -193,6 +193,7 @@ public:
     virtual ~MEWindowsMouse();
     CString GetName(); // vtable+0x04
     bool VTable0x08(); // vtable+0x08, reads the cursor and puts it back near the middle
+    bool VTable0x0c(bool p_on); // vtable+0x0c, hides and captures the cursor, or shows and frees it
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
     HWND m_hwnd;     // 0x34, name guessed
@@ -210,6 +211,7 @@ public:
     // MEDirectInputKeyboard::`scalar deleting destructor'
     virtual ~MEDirectInputKeyboard();
     CString GetName(); // vtable+0x04
+    bool VTable0x08(); // vtable+0x08, reads the keys
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
 
     bool Init(bool p_exclusive); // name guessed: makes the device
@@ -231,6 +233,7 @@ public:
     CString GetName(); // vtable+0x04
     bool VTable0x08(); // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+    bool VTable0x14(float p_x, float p_y); // vtable+0x14
 
     bool Init(bool p_exclusive); // name guessed: finds and sets up the device
     bool CheckResult(HRESULT p_result, const char* p_function); // name guessed

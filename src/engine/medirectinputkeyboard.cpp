@@ -134,3 +134,45 @@ bool MEDirectInputKeyboard::VTable0x0c(bool p_on)
     }
     return false;
 }
+
+// FUNCTION: GRACHTEN 0x00487640
+bool MEDirectInputKeyboard::VTable0x08()
+{
+    VTable0x10();
+    if (!m_device) {
+        return false;
+    }
+
+    DWORD count = 16;
+    DIDEVICEOBJECTDATA data[16];
+    m_result = m_device->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), data, &count, 0);
+    if (FAILED(m_result)) {
+        m_device->Acquire();
+        m_result = m_device->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), data, &count, 0);
+        if (FAILED(m_result)) {
+            return false;
+        }
+    }
+    for (DWORD i = 0; i < count; i++) {
+        if (data[i].dwData & 0x80) {
+            m_unk0x130[data[i].dwOfs] = true;
+        }
+    }
+
+    unsigned char state[256];
+    m_result = m_device->GetState(sizeof(state), state);
+    if (FAILED(m_result)) {
+        m_device->Acquire();
+        m_result = m_device->GetState(sizeof(state), state);
+        if (FAILED(m_result)) {
+            return false;
+        }
+    }
+    for (int key = 0; key < 256; key++) {
+        m_unk0x30[key] = state[key] >> 7;
+        if (m_unk0x30[key]) {
+            m_unk0x130[key] = true;
+        }
+    }
+    return MEKeyboard::VTable0x08();
+}

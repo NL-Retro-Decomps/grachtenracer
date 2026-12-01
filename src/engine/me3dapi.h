@@ -130,11 +130,15 @@ struct MED3DViewport {
     float m_maxZ;   // 0x14
 };
 
+// The callback of EnumTextureFormats; DirectX 6 and later have it as
+// LPD3DENUMPIXELFORMATSCALLBACK.
+typedef HRESULT(CALLBACK* MEEnumPixelFormatsCallback)(DDPIXELFORMAT* p_format, void* p_context);
+
 // The Direct3D device behind MED3D, called through its vtable. Only the called
 // slots have their arguments filled in.
 struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
-    virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
+    virtual HRESULT __stdcall EnumTextureFormats(MEEnumPixelFormatsCallback p_callback, void* p_context) = 0; // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
     virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
     virtual HRESULT __stdcall VTable0x1c() = 0; // vtable+0x1c
@@ -270,7 +274,7 @@ public:
     virtual ~ME3DAPI();
     virtual CString GetName() = 0;                        // vtable+0x04, name guessed
     virtual void VTable0x08(undefined4 p_unk);            // vtable+0x08
-    virtual void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
+    virtual void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c
     virtual void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, p_near and p_far names guessed
     virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
     // The subclasses' overrides inline this one.
@@ -298,7 +302,7 @@ public:
     virtual void DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color); // vtable+0x54, name guessed
     virtual MEColor GetPixel(int p_x, int p_y);           // vtable+0x58, name guessed
     virtual void VTable0x5c();                            // vtable+0x5c, reads the window size
-    virtual BOOL VTable0x60();                            // vtable+0x60
+    virtual bool VTable0x60();                            // vtable+0x60
     virtual MEVertexBuffer* CreateVertexBuffer(int p_count) = 0; // vtable+0x64, name guessed
     virtual void VTable0x68();                            // vtable+0x68
     virtual HDC GetDC() = 0;                              // vtable+0x6c, name guessed
@@ -340,7 +344,9 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined m_unk0x2c[0x14];  // 0x2c
+    undefined m_unk0x2c[0x0c];  // 0x2c
+    float m_fovX;               // 0x38, name guessed: MED3D's projection takes the tangent of half of it
+    float m_fovY;               // 0x3c, name guessed
     float m_unk0x40;            // 0x40, MED3D's projection divides 1 by it
     float m_unk0x44;            // 0x44
     MEPlaneList m_unk0x48;      // 0x48
@@ -349,7 +355,8 @@ public:
     METransform m_unk0x300;     // 0x300, its position is the camera's (MEDirectionalLightControl::VTable0x44)
     METransform m_unk0x330;     // 0x330
     METransform m_unk0x360;     // 0x360
-    undefined m_unk0x390[0x08]; // 0x390
+    undefined4 m_unk0x390;      // 0x390, MED3D copies its 0x4e0 here
+    undefined4 m_unk0x394;      // 0x394, MED3D copies its 0x4e4 here
     HDC m_unk0x398;             // 0x398, set by slot 0x2c; OpenGL prefers it to m_hdc
     HDC m_hdc;                  // 0x39c, name guessed
     undefined4 m_unk0x3a0;      // 0x3a0
@@ -363,7 +370,7 @@ public:
     // FUNCTION: GRACHTEN 0x004b1b70
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
-    void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
+    void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     void VTable0x14(const METransform& p_view);       // vtable+0x14
@@ -381,11 +388,6 @@ public:
     undefined* m_unk0x478;      // 0x478, deleted by the destructor
 };
 
-// 32 bytes MED3D keeps twice (0x548 and 0x568). Name and meaning not known yet.
-struct MED3DUnk0x20 { // name guessed
-    undefined4 m_unk0x00[8];
-};
-
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
@@ -396,18 +398,21 @@ public:
     static bool IsDirectDraw7Available(); // name guessed
     bool FUN_00491f80(); // 0x00491f80, not decompiled yet
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
+    void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets the projection
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection
+    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
     bool VTable0x38();          // vtable+0x38, begins the scene
     bool VTable0x3c();          // vtable+0x3c, ends the scene
     bool VTable0x44(bool p_unk); // vtable+0x44
     CString GetName();         // vtable+0x04
     METexture* CreateTexture(); // vtable+0x34, name guessed
-    BOOL VTable0x60();         // vtable+0x60
+    bool VTable0x60();         // vtable+0x60
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     HDC GetDC();               // vtable+0x6c, name guessed
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
     void VTable0x68();         // vtable+0x68
+    bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones
     void VTable0x08(undefined4 p_unk);               // vtable+0x08, also sets the viewport
     void VTable0x14(const METransform& p_view);      // vtable+0x14
     void VTable0x18(const METransform& p_transform); // vtable+0x18, also hands it to the device
@@ -427,11 +432,19 @@ public:
     LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
     IUnknown* m_unk0x454;          // 0x454, released by FUN_0048ff90
     IMED3DDevice* m_device;        // 0x458, name guessed
-    undefined m_unk0x45c[0x54];    // 0x45c
+    undefined4 m_unk0x45c;         // 0x45c, device caps: bit 10 stands in for an alpha test
+    undefined m_unk0x460[0x50];    // 0x460
     undefined4 m_unk0x4b0;         // 0x4b0, flags: slot 0x60 tests the low 3 bits
-    undefined m_unk0x4b4[0x94];    // 0x4b4
-    MED3DUnk0x20 m_unk0x548;       // 0x548, slot 0x68 copies 0x568 here
-    MED3DUnk0x20 m_unk0x568;       // 0x568
+    undefined m_unk0x4b4[0x2c];    // 0x4b4
+    undefined4 m_unk0x4e0;         // 0x4e0
+    undefined4 m_unk0x4e4;         // 0x4e4
+    undefined m_unk0x4e8[0x60];    // 0x4e8
+    // The texture formats FindTextureFormats picks. names guessed
+    DDPIXELFORMAT m_rgb8;          // 0x548, slot 0x68 copies m_rgb16 here
+    DDPIXELFORMAT m_rgb16;         // 0x568
+    DDPIXELFORMAT m_rgba16;        // 0x588
+    DDPIXELFORMAT m_rgb32;         // 0x5a8, 24 or 32 bits
+    DDPIXELFORMAT m_rgba32;        // 0x5c8
 };
 
 // VTABLE: GRACHTEN 0x004eef10

@@ -2,9 +2,9 @@
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a4b60
-void ME3DSWAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+void ME3DSWAPI::VTable0x0c(float p_near, float p_far, undefined4 p_c)
 {
-    ME3DAPI::VTable0x0c(p_a, p_b, p_c);
+    ME3DAPI::VTable0x0c(p_near, p_far, p_c);
     FUN_004b1bc0();
 }
 

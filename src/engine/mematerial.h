@@ -1,6 +1,8 @@
 #ifndef MEMATERIAL_H
 #define MEMATERIAL_H
 
+#include <vector>
+
 #include "engine/me3dapi.h"
 #include "engine/mereferencable.h"
 
@@ -18,6 +20,7 @@ public:
     void Reset();                  // name guessed: back to white and the defaults
     void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
     int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
+    void FUN_00475fc0();           // not decompiled yet
 
     MEColor m_unk0x08;                    // 0x08
     MEColor m_unk0x0c;                    // 0x0c
@@ -46,5 +49,9 @@ public:
 };
 
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
+void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures
+
+// Every material MELoadTexture made. name guessed
+extern std::vector<MERefPtr<MEMaterial> > g_materials;
 
 #endif // MEMATERIAL_H

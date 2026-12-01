@@ -15,7 +15,7 @@ int MEModelControl::VTable0x18()
 }
 
 // STUB: GRACHTEN 0x0047f0a0
-MEModelControl::MEModelControl(METransform p_matrix, bool p_unk)
+MEModelControl::MEModelControl(METransform p_matrix, const char* p_model)
 {
     // TODO
 }

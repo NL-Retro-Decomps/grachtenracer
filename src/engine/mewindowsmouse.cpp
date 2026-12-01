@@ -99,3 +99,52 @@ bool MEWindowsMouse::VTable0x08()
     m_buttons[1] = ((WORD) GetKeyState(VK_RBUTTON) >> 12) & 1;
     return true;
 }
+
+// FUNCTION: GRACHTEN 0x00487200
+bool MEWindowsMouse::VTable0x0c(bool p_on)
+{
+    // Bring the cursor's display count to 0 (shown) or -1 (hidden).
+    bool show = !p_on;
+    int count = ShowCursor(show);
+    int diff;
+    if (show) {
+        diff = 0 - count;
+    }
+    else {
+        diff = -1 - count;
+    }
+    if (diff != 0) {
+        if (diff < 0) {
+            for (int i = 0; i < -diff; i++) {
+                ShowCursor(FALSE);
+            }
+        }
+        else if (diff > 0) {
+            for (int j = 0; j < diff; j++) {
+                ShowCursor(TRUE);
+            }
+        }
+    }
+    if (p_on) {
+        SetCapture(m_hwnd);
+        if (g_unk0x522e6c && !g_unk0x522e6c->m_unk0x18) {
+            m_centerX = g_unk0x522e6c->m_width / 2;
+            m_centerY = g_unk0x522e6c->m_height / 2;
+        }
+        else {
+            RECT rect;
+            GetWindowRect(m_hwnd, &rect);
+            m_centerX = (rect.left + rect.right) / 2;
+            m_centerY = (rect.top + rect.bottom) / 2;
+        }
+        m_x = 0.0f;
+        m_lastX = m_centerX;
+        m_lastY = m_centerY;
+        m_y = 0.0f;
+        SetCursorPos(m_lastX, m_lastY);
+    }
+    else {
+        ReleaseCapture();
+    }
+    return true;
+}

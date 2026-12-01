@@ -424,7 +424,7 @@ public:
 
 class MEModelControl : public MEControl {
 public:
-    MEModelControl(METransform p_matrix, bool p_unk); // not decompiled yet
+    MEModelControl(METransform p_matrix, const char* p_model); // not decompiled yet; p_model name guessed: the .meo file
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'

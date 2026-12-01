@@ -79,9 +79,27 @@ int MEMaterial::GetUnk0x28Kind() const
     }
 }
 
+// GLOBAL: GRACHTEN 0x00522d38
+std::vector<MERefPtr<MEMaterial> > g_materials;
+
 // STUB: GRACHTEN 0x00476e60
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
 {
     // TODO
     return MERefPtr<MEReferencable>();
+}
+
+// STUB: GRACHTEN 0x00477160
+void FUN_00477160(MEMaterial* p_material)
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00477510
+void FUN_00477510()
+{
+    for (int i = 0; i < (int) g_materials.size(); i++) {
+        g_materials[i]->FUN_00475fc0();
+        FUN_00477160(g_materials[i]);
+    }
 }
