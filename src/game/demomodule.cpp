@@ -37,6 +37,12 @@ void CDemoModule::VTable0x10()
     }
 }
 
+// STUB: GRACHTEN 0x0042cd50
+void CDemoModule::VTable0x0c()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0042ce80
 void CDemoModule::VTable0x20()
 {
@@ -46,6 +52,12 @@ void CDemoModule::VTable0x20()
 // FUNCTION: GRACHTEN 0x0042cfa0
 CHighScoreModule::~CHighScoreModule()
 {
+}
+
+// FUNCTION: GRACHTEN 0x0042cfb0
+void CHighScoreModule::VTable0x0c()
+{
+    CDemoModule::VTable0x0c();
 }
 
 // FUNCTION: GRACHTEN 0x0042cfc0
