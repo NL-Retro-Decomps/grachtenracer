@@ -11,7 +11,11 @@
 class CModule {
 public:
     CModule();
-    virtual ~CModule();                    // vtable+0x00
+    // The derived destructors inline it; the scalar deleting destructor and
+    // the unwind code call this copy.
+    // FUNCTION: GRACHTEN 0x0041a150
+    // CModule::~CModule
+    virtual ~CModule() {}                  // vtable+0x00
     virtual void VTable0x04(bool) {}       // vtable+0x04, the window became active or inactive
     virtual bool VTable0x08();             // vtable+0x08
     virtual void VTable0x0c() = 0;         // vtable+0x0c
@@ -44,12 +48,15 @@ public:
 class CStaticCreditsModule : public CModule {
 public:
     CStaticCreditsModule();
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0042f920
     // CStaticCreditsModule::`scalar deleting destructor'
-    virtual ~CStaticCreditsModule();
 
-    MEReferencable* m_unk0x18; // 0x18, released by the destructor
-    bool m_unk0x1c;            // 0x1c
+    // FUNCTION: GRACHTEN 0x0042f940
+    // CStaticCreditsModule::~CStaticCreditsModule
+
+    MERefPtr<MEReferencable> m_unk0x18; // 0x18
+    bool m_unk0x1c;                     // 0x1c
     void VTable0x10(); // vtable+0x10, releases the world
 };
 

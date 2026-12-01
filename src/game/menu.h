@@ -29,6 +29,7 @@ struct CSimpleMenuEntry {
 // VTABLE: GRACHTEN 0x004ecbd0
 class CMenuModule : public CModule {
 public:
+    CMenuModule(); // not decompiled yet
     // FUNCTION: GRACHTEN 0x0041a1b0
     // CMenuModule::`scalar deleting destructor'
     virtual ~CMenuModule();
@@ -165,10 +166,7 @@ extern int g_unk0x51ff70;
 
 inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
 {
-    if (g_unk0x51ff70 == p_a || g_unk0x51ff70 == p_b || g_unk0x51ff70 == p_c || g_unk0x51ff70 == p_d) {
-        return TRUE;
-    }
-    return FALSE;
+    return g_unk0x51ff70 == p_a || g_unk0x51ff70 == p_b || g_unk0x51ff70 == p_c || g_unk0x51ff70 == p_d;
 }
 
 
