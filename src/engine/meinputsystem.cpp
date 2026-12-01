@@ -8,7 +8,7 @@ bool MEInputVTable0x10() // name guessed
     if (g_unk0x5226d4) {
         g_unk0x5226d4->VTable0x10();
     }
-    if (g_keyboard != g_unk0x5226d4) {
+    if (g_unk0x5226d4 != g_keyboard) {
         g_keyboard->VTable0x10();
     }
     return true;
@@ -20,7 +20,7 @@ bool MEReadInput() // name guessed: reads the device with the input and the keyb
     if (g_unk0x5226d4) {
         g_unk0x5226d4->VTable0x08();
     }
-    if (g_keyboard != g_unk0x5226d4) {
+    if (g_unk0x5226d4 != g_keyboard) {
         g_keyboard->VTable0x08();
     }
     return true;

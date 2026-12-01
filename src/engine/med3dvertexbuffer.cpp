@@ -1,10 +1,8 @@
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004b0070
-MED3DVertexBuffer::MED3DVertexBuffer(MED3D* p_api, int p_count) : MEVertexBuffer(p_count)
+MED3DVertexBuffer::MED3DVertexBuffer(MED3D* p_api, int p_count) : MEVertexBuffer(p_count), m_api(p_api), m_buffer(NULL)
 {
-    m_api = p_api;
-    m_buffer = NULL;
     VTable0x04(p_count);
 }
 

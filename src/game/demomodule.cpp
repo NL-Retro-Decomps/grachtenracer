@@ -2,9 +2,8 @@
 #include "game.h"
 
 // FUNCTION: GRACHTEN 0x0042ca10
-CCreditsModule::CCreditsModule()
+CCreditsModule::CCreditsModule() : m_unk0x6c(NULL)
 {
-    m_unk0x6c = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x0042ca50
