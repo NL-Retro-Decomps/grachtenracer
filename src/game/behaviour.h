@@ -81,4 +81,16 @@ public:
     float m_unk0x08; // 0x08, name guessed: added to a slow wave
 };
 
+// VTABLE: GRACHTEN 0x004edbcc
+// SIZE 0x14
+class CUsePowerupBehaviour : public CBehaviour {
+public:
+    CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    CBehaviourResult VTable0x04(); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+    undefined4 m_unk0x0c; // 0x0c
+    undefined4 m_unk0x10; // 0x10
+};
+
 #endif // BEHAVIOUR_H

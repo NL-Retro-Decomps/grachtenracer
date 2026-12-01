@@ -3,11 +3,23 @@
 
 // This file's angle constants. What they are for is not known yet.
 
+// 5.0 in the original, copied from a float constant at start-up (0x0043e4b0).
+// How the source wrote that is not known yet, so this copy starts at 0.
+// GLOBAL: GRACHTEN 0x00521174
+static float g_unk0x521174;
+
 // GLOBAL: GRACHTEN 0x00521170
 static float g_unk0x521170 = MEDegToRad(90.0f);
 
 // GLOBAL: GRACHTEN 0x0052116c
 static float g_unk0x52116c = MEDegToRad(120.0f);
+
+// FUNCTION: GRACHTEN 0x0043e4e0
+CChaseCamera::CChaseCamera() :
+    MECameraControl(NULL), m_unk0xac(g_unk0x521174), m_unk0xb0(0.0f, 0.0f, 0.0f, 1.0f), m_unk0xc0(g_unk0x521174),
+    m_unk0xc4(g_unk0x521170), m_unk0xc8(true)
+{
+}
 
 // FUNCTION: GRACHTEN 0x0043e550
 CString CChaseCamera::GetName()
