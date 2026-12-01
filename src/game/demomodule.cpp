@@ -2,6 +2,15 @@
 #include "game.h"
 #include "grachtenapp.h"
 
+// This file's copies of constants that several files define the same way.
+// What they are for is not known yet.
+
+// GLOBAL: GRACHTEN 0x00520ca4
+static MEColor g_unk0x520ca4 = MEColor(0xb1, 0xcd, 0xff);
+
+// GLOBAL: GRACHTEN 0x00520ca0
+static MEColor g_unk0x520ca0 = MEColor(0x7d, 0xad, 0xff);
+
 // FUNCTION: GRACHTEN 0x0042ca10
 CCreditsModule::CCreditsModule() : m_unk0x6c(NULL)
 {
