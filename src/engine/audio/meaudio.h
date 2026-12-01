@@ -180,4 +180,6 @@ public:
 
 extern MEAudioManager* g_audioManager;
 
+void MEDeleteAudioManager(); // name guessed
+
 #endif // MEAUDIO_H

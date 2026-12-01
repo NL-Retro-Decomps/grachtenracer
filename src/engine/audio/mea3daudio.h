@@ -38,6 +38,19 @@ struct IMEA3DDevice : public IUnknown {        // name guessed
     virtual HRESULT __stdcall VTable0x64(float p_volume) = 0; // vtable+0x64, sets the volume
     virtual HRESULT __stdcall VTable0x68(float* p_out) = 0;  // vtable+0x68, reads the volume
     virtual HRESULT __stdcall VTable0x6c(undefined4 p_unk) = 0; // vtable+0x6c
+    virtual HRESULT __stdcall VTable0x70() = 0; // vtable+0x70
+    virtual HRESULT __stdcall VTable0x74() = 0; // vtable+0x74
+    virtual HRESULT __stdcall VTable0x78() = 0; // vtable+0x78
+    virtual HRESULT __stdcall VTable0x7c() = 0; // vtable+0x7c
+    virtual HRESULT __stdcall VTable0x80() = 0; // vtable+0x80
+    virtual HRESULT __stdcall VTable0x84() = 0; // vtable+0x84
+    virtual HRESULT __stdcall VTable0x88() = 0; // vtable+0x88
+    virtual HRESULT __stdcall VTable0x8c() = 0; // vtable+0x8c
+    virtual HRESULT __stdcall VTable0x90() = 0; // vtable+0x90
+    virtual HRESULT __stdcall VTable0x94() = 0; // vtable+0x94
+    virtual HRESULT __stdcall VTable0x98() = 0; // vtable+0x98
+    virtual HRESULT __stdcall VTable0x9c() = 0; // vtable+0x9c
+    virtual HRESULT __stdcall VTable0xa0() = 0; // vtable+0xa0, the manager's destructor calls it before letting go
 };
 
 // The A3D sound buffer behind a 3D source. Only the slots it calls have their

@@ -10,10 +10,9 @@ MEVideoDialog::MEVideoDialog(undefined4 p_a, undefined4 p_b) : MEDialog(0, 0, 0,
     // TODO
 }
 
-// STUB: GRACHTEN 0x0049aee0
+// FUNCTION: GRACHTEN 0x0049aee0
 MEVideoDialog::~MEVideoDialog()
 {
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0049c9e0

@@ -12,23 +12,30 @@
 
 // The DirectInput objects behind MEDirectInputJoystick, called through their
 // vtables. Only the called slots have names.
+struct IMEDirectInputEffect;
+struct MEDeviceInstance;
+
+// DIDFT_OPTIONAL of later DirectInput versions; DINPUT.H of Visual C++ 6.0 is
+// DirectInput 5's and does not have it. The data formats below use it.
+#define ME_DIDFT_OPTIONAL 0x80000000
+
 struct IMEDirectInputDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
-    virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
+    virtual HRESULT __stdcall SetProperty(REFGUID p_property, const void* p_header) = 0; // vtable+0x18
     virtual HRESULT __stdcall Acquire() = 0;    // vtable+0x1c
     virtual HRESULT __stdcall Unacquire() = 0;  // vtable+0x20
     virtual HRESULT __stdcall GetState(DWORD p_size, void* p_state) = 0; // vtable+0x24
     virtual HRESULT __stdcall VTable0x28() = 0; // vtable+0x28
-    virtual HRESULT __stdcall VTable0x2c() = 0; // vtable+0x2c
+    virtual HRESULT __stdcall SetDataFormat(const void* p_format) = 0; // vtable+0x2c
     virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
-    virtual HRESULT __stdcall VTable0x34() = 0; // vtable+0x34
+    virtual HRESULT __stdcall SetCooperativeLevel(HWND p_hwnd, DWORD p_flags) = 0; // vtable+0x34
     virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
     virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
     virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
     virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
-    virtual HRESULT __stdcall VTable0x48() = 0; // vtable+0x48
+    virtual HRESULT __stdcall CreateEffect(REFGUID p_guid, const void* p_effect, IMEDirectInputEffect** p_out, IUnknown* p_outer) = 0; // vtable+0x48
     virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
     virtual HRESULT __stdcall VTable0x50() = 0; // vtable+0x50
     virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
@@ -40,6 +47,7 @@ struct IMEDirectInputDevice : public IUnknown { // name guessed
 
 struct IMEDirectInput : public IUnknown { // name guessed
     virtual HRESULT __stdcall CreateDevice(REFGUID p_guid, IUnknown** p_device, IUnknown* p_outer) = 0; // vtable+0x0c
+    virtual HRESULT __stdcall EnumDevices(DWORD p_type, BOOL(CALLBACK* p_callback)(const MEDeviceInstance*, void*), void* p_context, DWORD p_flags) = 0; // vtable+0x10
 };
 
 // The start of DIDEVICEINSTANCE, as the enumeration callback gets it. name guessed
@@ -179,7 +187,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee8a4
 class MEWindowsMouse : public MEMouse {
 public:
-    MEWindowsMouse(undefined4 p_unk); // not decompiled yet
+    MEWindowsMouse(HWND p_hwnd);
     // FUNCTION: GRACHTEN 0x00487040
     // MEWindowsMouse::`scalar deleting destructor'
     virtual ~MEWindowsMouse();
@@ -197,23 +205,26 @@ public:
 // VTABLE: GRACHTEN 0x004ee8c0
 class MEDirectInputKeyboard : public MEKeyboard {
 public:
+    MEDirectInputKeyboard(HWND p_hwnd, HINSTANCE p_instance, bool p_exclusive); // p_exclusive name guessed
     // FUNCTION: GRACHTEN 0x00487470
     // MEDirectInputKeyboard::`scalar deleting destructor'
     virtual ~MEDirectInputKeyboard();
     CString GetName(); // vtable+0x04
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
 
+    bool Init(bool p_exclusive); // name guessed: makes the device
+
     HMODULE m_library;              // 0x230, name guessed: freed by the destructor
     IMEDirectInput* m_input;        // 0x234, name guessed
     IMEDirectInputDevice* m_device; // 0x238, name guessed
-    undefined4 m_unk0x23c;          // 0x23c
-    HRESULT m_result;               // 0x240, name guessed: of the last acquire or release
+    HWND m_hwnd;                    // 0x23c, name guessed
+    HRESULT m_result;               // 0x240, name guessed: of the last call
 };
 
 // VTABLE: GRACHTEN 0x004ee8d8
 class MEDirectInputJoystick : public MEJoystick {
 public:
-    MEDirectInputJoystick(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d); // not decompiled yet
+    MEDirectInputJoystick(HWND p_hwnd, HINSTANCE p_instance, bool p_forceFeedback, bool p_exclusive); // names guessed
     // FUNCTION: GRACHTEN 0x00487910
     // MEDirectInputJoystick::`scalar deleting destructor'
     virtual ~MEDirectInputJoystick();
@@ -221,6 +232,7 @@ public:
     bool VTable0x08(); // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
 
+    bool Init(bool p_exclusive); // name guessed: finds and sets up the device
     bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
     // name guessed: opens the first joystick DirectInput finds
     static BOOL CALLBACK EnumDevice(const MEDeviceInstance* p_instance, void* p_context);
@@ -229,15 +241,15 @@ public:
     IMEDirectInputEffect* m_effect; // 0x34, name guessed: started when the device is acquired
     IMEDirectInput* m_input;       // 0x38, name guessed
     IMEDirectInputDevice* m_device; // 0x3c, name guessed
-    undefined4 m_unk0x40;          // 0x40
-    undefined4 m_unk0x44;          // 0x44
+    bool m_forceFeedback;          // 0x40, name guessed: Init asks for a force feedback joystick and makes an effect
+    HWND m_hwnd;                   // 0x44, name guessed
     HRESULT m_result;              // 0x48, name guessed: of the last call
 };
 
 // VTABLE: GRACHTEN 0x004ee8f8
 class MEDirectInputMouse : public MEMouse {
 public:
-    MEDirectInputMouse(undefined4 p_a, undefined4 p_b, undefined4 p_c); // not decompiled yet
+    MEDirectInputMouse(HWND p_hwnd, HINSTANCE p_instance, bool p_exclusive); // p_exclusive name guessed
     // FUNCTION: GRACHTEN 0x00488070
     // MEDirectInputMouse::`scalar deleting destructor'
     virtual ~MEDirectInputMouse();
@@ -246,6 +258,7 @@ public:
     bool VTable0x0c(bool p_on);         // vtable+0x0c, acquires or releases the device
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
+    bool Init(bool p_exclusive);                                // name guessed: makes the device
     bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
 
     HRESULT m_result;               // 0x34, name guessed: of the last read

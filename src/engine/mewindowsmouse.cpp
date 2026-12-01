@@ -1,12 +1,27 @@
 #include "engine/meinput.h"
+#include "engine/me3dapi.h"
 
 // GLOBAL: GRACHTEN 0x0050eaf4
 float g_mouseScale = 0.01f;
 
-// STUB: GRACHTEN 0x00486f70
-MEWindowsMouse::MEWindowsMouse(undefined4 p_unk)
+// FUNCTION: GRACHTEN 0x00486f70
+MEWindowsMouse::MEWindowsMouse(HWND p_hwnd) : m_hwnd(p_hwnd)
 {
-    // TODO
+    if (g_unk0x522e6c && !g_unk0x522e6c->m_unk0x18) {
+        m_centerX = g_unk0x522e6c->m_width / 2;
+        m_centerY = g_unk0x522e6c->m_height / 2;
+    }
+    else {
+        RECT rect;
+        GetWindowRect(m_hwnd, &rect);
+        m_centerX = (rect.left + rect.right) / 2;
+        m_centerY = (rect.top + rect.bottom) / 2;
+    }
+    m_x = 0.0f;
+    m_lastX = m_centerX;
+    m_lastY = m_centerY;
+    m_y = 0.0f;
+    SetCursorPos(m_lastX, m_lastY);
 }
 
 // FUNCTION: GRACHTEN 0x00487010

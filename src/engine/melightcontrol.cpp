@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/mematerial.h"
 #include "engine/meutil.h"
 
 // FUNCTION: GRACHTEN 0x00415a50
@@ -7,10 +8,18 @@ MEVector3 MELightControl::VTable0x44()
     return MEVector3(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]);
 }
 
-// STUB: GRACHTEN 0x004831a0
-MELightControl::MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c)
+// FUNCTION: GRACHTEN 0x004831a0
+MELightControl::MELightControl(MEColor p_color, float p_intensity, const char* p_texture) : m_light(NULL)
 {
-    // TODO
+    if (p_texture) {
+        MEMaterial material;
+        material.m_unk0x28 = 2;
+        material.SetColor(p_color);
+        material.m_unk0x20 = p_texture;
+        material.m_unk0x39 = false;
+        material.m_unk0x3a = false;
+        m_texture = MELoadTexture(material);
+    }
 }
 
 // The file's other classes inline it: MEDirectionalLightControl's destructor,
@@ -18,16 +27,12 @@ MELightControl::MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c
 // FUNCTION: GRACHTEN 0x004832f0
 inline MELightControl::~MELightControl()
 {
-    if (m_unk0xa4) {
-        m_unk0xa4->Release();
-        m_unk0xa4 = NULL;
-    }
 }
 
 // FUNCTION: GRACHTEN 0x00483370
 void MELightControl::VTable0x0c()
 {
-    if (m_unk0xa4) {
+    if (m_texture) {
         float intensity = 1.0f;
         if (m_light) {
             intensity = m_light->m_intensity;
@@ -37,15 +42,15 @@ void MELightControl::VTable0x0c()
         color.m_green = g_colorWhite.m_green * intensity;
         color.m_blue = g_colorWhite.m_blue * intensity;
         color.m_alpha = 0xff;
-        FUN_00498640(VTable0x44(), 50.0f, 50.0f, &m_unk0xa4, &color);
+        FUN_00498640(VTable0x44(), 50.0f, 50.0f, &m_texture, &color);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00483430
-MEDirectionalLightControl::MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c)
-    : MELightControl(p_a, p_intensity, p_c)
+MEDirectionalLightControl::MEDirectionalLightControl(MEColor p_color, float p_intensity, MEVector3 p_direction, const char* p_texture)
+    : MELightControl(p_color, p_intensity, p_texture)
 {
-    m_light = new MEDirectionalLight(p_a, p_intensity, this);
+    m_light = new MEDirectionalLight(p_color, p_intensity, this);
     FUN_0047e000(m_light);
     SetDirection(p_direction);
 }
@@ -68,10 +73,18 @@ MEVector3 MEDirectionalLightControl::VTable0x44()
     return g_unk0x522e6c->m_unk0x300.GetPosition() + m_matrix.GetAxisZ() * 100.0f;
 }
 
-// STUB: GRACHTEN 0x00483650
+// FUNCTION: GRACHTEN 0x00483650
 void MEDirectionalLightControl::SetDirection(MEVector3 p_direction)
 {
-    // TODO
+    float scale = 1.0f / p_direction.Length();
+    p_direction.m_x *= scale;
+    p_direction.m_y *= scale;
+    p_direction.m_z *= scale;
+    METransform matrix;
+    matrix.m_unk0x00[2] = p_direction.m_x;
+    matrix.m_unk0x00[6] = p_direction.m_y;
+    matrix.m_unk0x00[10] = p_direction.m_z;
+    m_matrix = matrix;
 }
 
 // FUNCTION: GRACHTEN 0x004836e0

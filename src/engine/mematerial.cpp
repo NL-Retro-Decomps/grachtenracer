@@ -78,3 +78,10 @@ int MEMaterial::GetUnk0x28Kind() const
         return 0;
     }
 }
+
+// STUB: GRACHTEN 0x00476e60
+MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
+{
+    // TODO
+    return MERefPtr<MEReferencable>();
+}

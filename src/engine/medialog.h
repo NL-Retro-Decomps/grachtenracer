@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "decomp.h"
+#include "game/music.h"
 
 // The kind of control, kept in its GWL_USERDATA. name guessed
 enum MEDialogControlType {
@@ -67,19 +68,44 @@ struct MEVideoListItem { // SIZE 0x0c
 };
 
 struct MEVideoListUnk0x18 { // SIZE 0x18
-    undefined m_unk0x00[0x08];          // 0x00
+    // The destructor is the compiler's.
+    // FUNCTION: GRACHTEN 0x0049b7e0
+    // MEVideoListUnk0x18::~MEVideoListUnk0x18
+
+    CString m_unk0x00;                  // 0x00
+    undefined m_unk0x04[0x04];          // 0x04
     std::vector<MEVideoListItem> m_items; // 0x08
 };
 
 struct MEVideoListUnk0x2c { // SIZE 0x2c
-    undefined m_unk0x00[0x1c];                  // 0x00
+    // The destructor is the compiler's.
+    // FUNCTION: GRACHTEN 0x0049b630
+    // MEVideoListUnk0x2c::~MEVideoListUnk0x2c
+
+    CString m_unk0x00;                          // 0x00
+    undefined m_unk0x04[0x14];                  // 0x04
+    CString m_unk0x18;                          // 0x18
     std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
 };
 
 struct MEVideoListEntry { // SIZE 0x18
-    undefined m_unk0x00[0x08];                  // 0x00
+    CString m_unk0x00;                          // 0x00
+    undefined m_unk0x04[0x04];                  // 0x04
     std::vector<MEVideoListUnk0x2c> m_unk0x08;  // 0x08
 };
+
+// The original calls MEAudioSetting's destructor here: the linker kept one
+// copy of the two.
+// TEMPLATE: GRACHTEN 0x0049e520
+// std::allocator<MEVideoListItem>::destroy
+
+// MEVideoListUnk0x2c's destructor calls it for each element.
+// TEMPLATE: GRACHTEN 0x0049e530
+// std::allocator<MEVideoListUnk0x18>::destroy
+
+// The video dialog's destructor calls it for each element.
+// TEMPLATE: GRACHTEN 0x0049e540
+// std::allocator<MEVideoListUnk0x2c>::destroy
 
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
@@ -96,16 +122,20 @@ public:
     void FUN_0049cd90(); // applies the settings?
 
     std::vector<MEVideoListEntry> m_list; // 0x14, name guessed
-    undefined m_unk0x24[0x2c];            // 0x24
+    undefined m_unk0x24[0x24];            // 0x24
+    CString m_unk0x48;                    // 0x48
+    undefined m_unk0x4c[0x04];            // 0x4c
     int m_unk0x50;                        // 0x50, index into m_list
     int m_unk0x54;                        // 0x54, index one level down
     int m_unk0x58;                        // 0x58, index two levels down
     int m_unk0x5c;                        // 0x5c, the position of slider 0x3f0
 };
 
+class MEAudioSource;
+
 // An entry of the audio dialog's list. name guessed
 struct MEAudioDialogEntry {
-    undefined4 m_unk0x00; // 0x00
+    CString m_unk0x00;    // 0x00
     undefined4 m_unk0x04; // 0x04, what the dialog keeps when the entry is chosen
 };
 
@@ -124,6 +154,10 @@ public:
     int m_unk0x28;                             // 0x28, slider 0x3eb
     float m_unk0x2c;                           // 0x2c, slider 0x3ee in hundredths
     float m_unk0x30;                           // 0x30, slider 0x3f1 in hundredths
+    undefined4 m_unk0x34;                      // 0x34
+    CString m_unk0x38;                         // 0x38
+    CMusic m_music;                            // 0x3c, name guessed
+    MEAudioSource* m_unk0x48;                  // 0x48, type guessed: deleted just before the audio manager
 };
 
 #endif // MEDIALOG_H

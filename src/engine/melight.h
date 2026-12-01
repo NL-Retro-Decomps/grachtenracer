@@ -13,7 +13,7 @@ class MEWorld;
 // SIZE 0x14
 class MELight {
 public:
-    MELight(undefined4 p_a, float p_intensity, MEControl* p_control);
+    MELight(MEColor p_color, float p_intensity, MEControl* p_control);
 
     // FUNCTION: GRACHTEN 0x004a8a60
     // MELight::`scalar deleting destructor'
@@ -26,7 +26,7 @@ public:
     void Detach(); // name guessed
 
     MEControl* m_control; // 0x04, name guessed: the light control that owns it
-    undefined4 m_unk0x08; // 0x08
+    MEColor m_color;      // 0x08, name guessed
     float m_intensity;    // 0x0c, name guessed: MELightControl::VTable0x0c scales the sprite colour by it
     MEWorld* m_world;     // 0x10, name guessed
 };
@@ -36,7 +36,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7a4
 class MEDirectionalLight : public MELight {
 public:
-    MEDirectionalLight(undefined4 p_a, float p_intensity, MEControl* p_control);
+    MEDirectionalLight(MEColor p_color, float p_intensity, MEControl* p_control);
     // FUNCTION: GRACHTEN 0x00483ab0
     // MEDirectionalLight::`scalar deleting destructor'
 
@@ -51,7 +51,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7b4
 class MEPointLight : public MELight {
 public:
-    MEPointLight(undefined4 p_a, float p_intensity, MEControl* p_control);
+    MEPointLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
     void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
 
@@ -61,7 +61,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee7c4
 class MEAmbientLight : public MELight {
 public:
-    MEAmbientLight(undefined4 p_a, float p_intensity, MEControl* p_control);
+    MEAmbientLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
     void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
 };

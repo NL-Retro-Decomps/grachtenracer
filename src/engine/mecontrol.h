@@ -4,6 +4,7 @@
 #pragma warning(disable : 4786) // STL names longer than 255 characters in debug info
 
 #include <afx.h>
+#include <list>
 #include <vector>
 
 #include "decomp.h"
@@ -141,13 +142,13 @@ class MELightControl : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004832d0
     // MELightControl::`scalar deleting destructor'
-    MELightControl(undefined4 p_a, float p_intensity, undefined4 p_c); // not decompiled yet
+    MELightControl(MEColor p_color, float p_intensity, const char* p_texture); // p_texture name guessed
     virtual ~MELightControl(); // inline in engine/melightcontrol.cpp only
     void VTable0x0c();              // vtable+0x0c, draws the light's sprite
     virtual MEVector3 VTable0x44(); // vtable+0x44, the position from the matrix
 
     MELight* m_light;          // 0xa0, name guessed
-    MEReferencable* m_unk0xa4; // 0xa4, released by the destructor
+    MERefPtr<MEReferencable> m_texture; // 0xa4, name guessed: the sprite the light draws
 };
 
 // VTABLE: GRACHTEN 0x004ec9ec
@@ -244,7 +245,7 @@ public:
 // MEAmbientLightControl's, and the linker kept one copy.
 class MEPointLightControl : public MELightControl {
 public:
-    MEPointLightControl(undefined4 p_a, float p_intensity, MEVector3 p_position, undefined4 p_c);
+    MEPointLightControl(MEColor p_color, float p_intensity, MEVector3 p_position, const char* p_texture);
     // FUNCTION: GRACHTEN 0x0047f510
     // MEPointLightControl::`scalar deleting destructor'
 
@@ -258,7 +259,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee754
 class MEDirectionalLightControl : public MELightControl {
 public:
-    MEDirectionalLightControl(undefined4 p_a, float p_intensity, MEVector3 p_direction, undefined4 p_c);
+    MEDirectionalLightControl(MEColor p_color, float p_intensity, MEVector3 p_direction, const char* p_texture);
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x004835b0
     // MEDirectionalLightControl::`scalar deleting destructor'
@@ -294,19 +295,33 @@ public:
     MEFace m_faces[6];  // 0xa4, name guessed; the count of 6 is a guess
 };
 
+// One particle. Only the size is known, from the list nodes of 0x5c bytes.
+// name guessed
+struct MEParticle { // SIZE 0x54
+    undefined m_unk0x00[0x54]; // 0x00
+};
+
 // VTABLE: GRACHTEN 0x004ee920
 class MEParticleSystem : public MEControl {
 public:
+    MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk);
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00489190
     // MEParticleSystem::`scalar deleting destructor'
-    virtual ~MEParticleSystem();
+
+    // FUNCTION: GRACHTEN 0x004891b0
+    // MEParticleSystem::~MEParticleSystem
+
     CString GetName(); // vtable+0x24
+
+    MEFace m_face;                     // 0xa0, name guessed
+    std::list<MEParticle> m_particles; // 0xd0, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ee968
 class MEBackground : public MEControl {
 public:
-    MEBackground(undefined4 p_unk0xa0, const CString& p_texture); // p_texture name guessed
+    MEBackground(undefined4 p_unk0xa0, const char* p_texture); // p_texture name guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0048b020
     // MEBackground::`scalar deleting destructor'

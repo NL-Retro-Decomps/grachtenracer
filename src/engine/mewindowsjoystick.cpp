@@ -1,10 +1,20 @@
 #include "engine/meinput.h"
 #include "engine/meutil.h"
 
-// STUB: GRACHTEN 0x00486cc0
+// FUNCTION: GRACHTEN 0x00486cc0
 MEWindowsJoystick::MEWindowsJoystick()
 {
-    // TODO
+    m_id = JOYSTICKID1;
+    m_result = joyGetDevCaps(JOYSTICKID1, &m_caps, sizeof(m_caps));
+    if (m_result) {
+        MEDebugPrint("Joystick Error %i in Function %s in class \"MEWindowsJoystick\" \n", m_result, "joyGetDevCaps");
+        m_id = JOYSTICKID2;
+        m_result = joyGetDevCaps(JOYSTICKID2, &m_caps, sizeof(m_caps));
+        if (m_result) {
+            MEDebugPrint("Joystick Error %i in Function %s in class \"MEWindowsJoystick\" \n", m_result, "joyGetDevCaps");
+            m_unk0x04 = false;
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00486d80

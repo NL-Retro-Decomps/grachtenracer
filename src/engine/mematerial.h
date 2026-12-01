@@ -45,4 +45,6 @@ public:
     MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
 
+MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
+
 #endif // MEMATERIAL_H

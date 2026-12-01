@@ -1,10 +1,17 @@
 #include "engine/mecontrol.h"
+#include "engine/mematerial.h"
 #include "engine/meutil.h"
 
-// STUB: GRACHTEN 0x0048aec0
-MEBackground::MEBackground(undefined4 p_unk0xa0, const CString& p_texture)
+// FUNCTION: GRACHTEN 0x0048aec0
+MEBackground::MEBackground(undefined4 p_unk0xa0, const char* p_texture) : m_unk0xa0(p_unk0xa0)
 {
-    // TODO
+    MEMaterial material;
+    material.m_unk0x20 = p_texture;
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+    m_texture = MELoadTexture(material);
 }
 
 // FUNCTION: GRACHTEN 0x0048afe0
