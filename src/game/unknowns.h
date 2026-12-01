@@ -34,9 +34,6 @@ public:
 // profile code; the entries hold CStrings. name guessed
 class CEntryArray { // SIZE 0x10, name guessed
 public:
-    // The number of entries; 0 for an empty array.
-    int GetCount(); // 0x00408570, name guessed
-
     unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
     unsigned char* m_unk0x04; // 0x04, first entry
     unsigned char* m_unk0x08; // 0x08, one past the last entry
