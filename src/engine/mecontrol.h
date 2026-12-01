@@ -41,9 +41,16 @@ class MEBoundingBox { // SIZE 0x28
 public:
     MEBoundingBox();     // 0x004807a0, not decompiled yet
     void FUN_004807a0(); // 0x004807a0, not decompiled yet
+    void FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const; // 0x00480c20, not decompiled yet: the box moved by p_offset?
 
-    float m_range[6];        // 0x00, name guessed: lowest x, highest x, then y, then z
-    undefined4 m_unk0x18[4]; // 0x18
+    // Six floats rather than an array: a copy moves them one by one (0x00433390).
+    float m_minX; // 0x00, name guessed
+    float m_maxX; // 0x04, name guessed
+    float m_minY; // 0x08, name guessed
+    float m_maxY; // 0x0c, name guessed
+    float m_minZ; // 0x10, name guessed
+    float m_maxZ; // 0x14, name guessed
+    MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
 // The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.
@@ -462,8 +469,7 @@ public:
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x0b];         // 0x09
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
-    undefined m_unk0x24[0x18];         // 0x24
-    MESphere m_bounds;                 // 0x3c, name guessed
+    MEBoundingBox m_box;               // 0x24, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
 };
@@ -481,6 +487,7 @@ public:
 
     void VTable0x08();                             // vtable+0x08
     void VTable0x0c();                             // vtable+0x0c, draws the model
+    MEBoundingBox* VTable0x14(MEBoundingBox* p_box); // vtable+0x14, the model's box where the control stands
     int VTable0x18();                              // vtable+0x18
     float VTable0x1c();                            // vtable+0x1c, the distance from the camera
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34

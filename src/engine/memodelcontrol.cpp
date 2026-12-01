@@ -14,6 +14,15 @@ int MEModelControl::VTable0x18()
     return m_model->FUN_00482630();
 }
 
+// FUNCTION: GRACHTEN 0x00433390
+MEBoundingBox* MEModelControl::VTable0x14(MEBoundingBox* p_box)
+{
+    MEVector3 position = m_matrix.GetPosition();
+    MEBoundingBox box = m_model->m_box; // name guessed
+    box.FUN_00480c20(p_box, position);
+    return p_box;
+}
+
 // FUNCTION: GRACHTEN 0x0047f0a0
 MEModelControl::MEModelControl(METransform p_matrix, const char* p_model) :
     MEControl(p_matrix, MEVector3(0.0f, 0.0f, 0.0f)), m_frame(0)
@@ -85,7 +94,7 @@ MEModel::~MEModel()
 void MEModel::FUN_00482420()
 {
     if (m_unk0x08) {
-        MESphere bounds = m_bounds;
+        MESphere bounds = m_box.m_sphere;
         bounds.Transform(g_unk0x522e6c->m_unk0x330);
         if (bounds.IsInside(g_unk0x522e6c->m_unk0x18c)) {
             for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
