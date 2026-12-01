@@ -25,6 +25,10 @@ public:
         }
     }
 
+    // The exe also keeps one out-of-line copy (0x00404530) that hands back the
+    // new count; some files call it instead of inlining Release. name guessed
+    int ReleaseCount();
+
     int m_refCount; // 0x04, name guessed
 };
 
