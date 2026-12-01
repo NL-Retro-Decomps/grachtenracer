@@ -12,6 +12,7 @@ public:
     // CEditControl::`scalar deleting destructor'
     virtual ~CEditControl();
     void VTable0x08(); // vtable+0x08, blinks a cursor behind the text
+    void VTable0x0c(); // vtable+0x0c, draws like METextControl does
     CString GetName(); // vtable+0x24
 
     undefined m_unk0x104[0x08]; // 0x104

@@ -32,3 +32,12 @@ void CEditControl::VTable0x08()
         SetText(m_unk0x10c);
     }
 }
+
+// The original slot jumps to METextControl::VTable0x0c (0x0048c4b0); the
+// linker folded the CEditControl copy into the base function, leaving a jump.
+// Calling the base the same way makes VC6 jump there too.
+// FUNCTION: GRACHTEN 0x0043fa70
+void CEditControl::VTable0x0c()
+{
+    METextControl::VTable0x0c();
+}
