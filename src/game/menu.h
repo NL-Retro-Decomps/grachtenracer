@@ -10,6 +10,8 @@
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
 
+class CGameInfoStrings;
+
 // Held by CMenuModule at 0x18 and deleted with it. Class name not known yet.
 // name guessed
 class CMenuModuleUnk0x18 {
@@ -128,6 +130,8 @@ public:
     int VTable0x24();        // vtable+0x24
     int VTable0x28();        // vtable+0x28
     void VTable0x2c();       // vtable+0x2c
+
+    CGameInfoStrings* GetSelected(); // name guessed: the championship the menu points at
 };
 
 // VTABLE: GRACHTEN 0x004ecce0
@@ -146,6 +150,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
 public:
+    CMainMenu();
     CString VTable0x18();    // vtable+0x18
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
@@ -153,7 +158,11 @@ public:
     int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
     int VTable0x28();        // vtable+0x28, picks the next module from the chosen item
 
-    undefined m_unk0x8c[0x14]; // 0x8c
+    float m_unk0x8c;           // 0x8c, starts at 3.5
+    float m_unk0x90;           // 0x90, starts at 0.5
+    undefined4 m_unk0x94;      // 0x94
+    float m_unk0x98;           // 0x98, starts at pi / 5
+    undefined4 m_unk0x9c;      // 0x9c
     float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };
 

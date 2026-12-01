@@ -14,6 +14,18 @@ int MEModelControl::VTable0x18()
     return m_model->FUN_00482630();
 }
 
+// FUNCTION: GRACHTEN 0x00410680
+CString MEModelControl::GetName()
+{
+    return "Model \"" + m_model->GetName() + "\"";
+}
+
+// FUNCTION: GRACHTEN 0x00410720
+CString MEModel::GetName()
+{
+    return m_name;
+}
+
 // FUNCTION: GRACHTEN 0x00433390
 MEBoundingBox* MEModelControl::VTable0x14(MEBoundingBox* p_box)
 {

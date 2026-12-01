@@ -26,7 +26,7 @@ CEditControl::~CEditControl()
 void CEditControl::VTable0x08()
 {
     if (!m_unk0x114 && !m_unk0x115 && g_game->m_time % 500 > 250) {
-        SetText(JoinModuleFile(m_unk0x10c, "_"));
+        SetText(m_unk0x10c + "_");
     }
     else {
         SetText(m_unk0x10c);

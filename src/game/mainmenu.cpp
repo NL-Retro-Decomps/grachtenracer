@@ -7,6 +7,33 @@
 // GLOBAL: GRACHTEN 0x005208b0
 static MEVector3 g_unk0x5208b0 = MEVector3(-0.4f, 0.24f, -2.34f);
 
+// name guessed
+static inline MEVector3 Unit(const MEVector3& p_vector)
+{
+    return p_vector * (1.0f / p_vector.Length());
+}
+
+// The direction from a point to g_unk0x5208b0.
+// GLOBAL: GRACHTEN 0x005208a0
+static MEVector3 g_unk0x5208a0 = Unit(g_unk0x5208b0 - MEVector3(0.04f, -2.14f, -1.72f));
+
+// The starting values, also put back by VTable0x0c.
+// GLOBAL: GRACHTEN 0x004ecae4
+static const float g_unk0x4ecae4 = 3.5f;
+
+// GLOBAL: GRACHTEN 0x004ecae8
+static const float g_unk0x4ecae8 = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ecaec
+static const float g_unk0x4ecaec = 0.628318548f;
+
+// FUNCTION: GRACHTEN 0x00417d80
+CMainMenu::CMainMenu() :
+    m_unk0x8c(g_unk0x4ecae4), m_unk0x90(g_unk0x4ecae8), m_unk0x94(0), m_unk0x98(g_unk0x4ecaec), m_unk0x9c(0),
+    m_unk0xa0(0.0f)
+{
+}
+
 // FUNCTION: GRACHTEN 0x00417dd0
 CString CMainMenu::VTable0x18()
 {

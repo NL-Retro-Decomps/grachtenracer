@@ -63,6 +63,25 @@ static inline CGameInfoStrings* FindChampionship(CGameInfo* p_info, int p_index)
     return NULL;
 }
 
+// FUNCTION: GRACHTEN 0x00415e70
+CGameInfoStrings* CChampionshipMenu::GetSelected()
+{
+    if (m_unk0x18) {
+        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+        CGameInfo* info = GetGameInfo(); // name guessed
+        if (info && item) {
+            std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &info->m_unk0x00;
+            for (unsigned int i = 0; i < entries.size(); i++) {
+                CGameInfoStrings* entry = entries[i]; // name guessed
+                if (entry && item->m_index == (int) i) {
+                    return entry;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x00415ec0
 int CChampionshipMenu::VTable0x28()
 {

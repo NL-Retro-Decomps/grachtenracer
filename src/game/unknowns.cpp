@@ -51,6 +51,14 @@ CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
 {
 }
 
+// GetPosition's body, but called rather than inlined: the menus and the
+// shutter use it.
+// FUNCTION: GRACHTEN 0x00419e40
+MEVector3 METransform::GetTranslation() const
+{
+    return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]);
+}
+
 // One-instruction pointer getter. The exe links one copy for this and for
 // CString's conversion to char*, because both bodies are the same.
 // FUNCTION: GRACHTEN 0x0042bc20

@@ -38,6 +38,10 @@ extern void(APIENTRY* g_glScissor)(GLint, GLint, GLsizei, GLsizei);
 extern void(APIENTRY* g_glTexCoordPointer)(GLint, GLenum, GLsizei, const GLvoid*);
 extern void(APIENTRY* g_glVertex2f)(GLfloat, GLfloat);
 extern void(APIENTRY* g_glVertexPointer)(GLint, GLenum, GLsizei, const GLvoid*);
+extern void(APIENTRY* g_glGenTextures)(GLsizei, GLuint*);
+extern void(APIENTRY* g_glPixelStorei)(GLenum, GLint);
+extern void(APIENTRY* g_glTexImage2D)(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const GLvoid*);
+extern void(APIENTRY* g_glTexParameterf)(GLenum, GLenum, GLfloat);
 extern void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
 
 // gdi32's SwapBuffers, looked up the same way.
