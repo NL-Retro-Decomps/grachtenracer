@@ -17,6 +17,7 @@ struct MEVector3 {
 
     float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z); } // name guessed
     float LengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; } // name guessed
+    float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 
     MEVector3 operator*(float p_scale) const
     {
@@ -67,6 +68,12 @@ struct MEPlane {
 float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point);
 
 struct MEPlaneList;
+
+// A line through m_origin along m_direction. name guessed
+struct MELine {
+    MEVector3 m_origin;    // 0x00
+    MEVector3 m_direction; // 0x0c
+};
 
 // A bounding sphere. Name guessed; the functions are in engine/meplane.cpp.
 struct MESphere {

@@ -9,9 +9,9 @@ void ME3DSWAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 }
 
 // FUNCTION: GRACHTEN 0x004a4b90
-void ME3DSWAPI::VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+void ME3DSWAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
 {
-    ME3DAPI::VTable0x10(p_a, p_b, p_c);
+    ME3DAPI::VTable0x10(p_near, p_far, p_c);
     FUN_004b1bc0();
 }
 
@@ -54,4 +54,9 @@ ME3DSWAPI::~ME3DSWAPI()
 void ME3DSWAPI::FUN_004b1bc0()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004b1cf0
+void ME3DSWAPI::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
+{
 }

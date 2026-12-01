@@ -101,6 +101,9 @@
 // LIBRARY: GRACHTEN 0x004dd891
 // ??0CBrush@@QAE@K@Z
 
+// LIBRARY: GRACHTEN 0x004dd841
+// ??0CPen@@QAE@HHK@Z
+
 // LIBRARY: GRACHTEN 0x004dd82b
 // ?DeleteObject@CGdiObject@@QAEHXZ
 

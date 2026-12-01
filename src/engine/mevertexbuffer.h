@@ -14,6 +14,12 @@ struct MEVertex { // SIZE 0x24
     float m_texCoord[2];       // 0x1c, name guessed
 };
 
+// The corners the software APIs fill. name guessed
+struct MEPolygon {
+    int m_count;              // 0x00
+    MEVertex m_vertices[16];  // 0x04, the 16 is a guess
+};
+
 class MEVertexBuffer : public MEReferencable {
 public:
     MEVertexBuffer(int p_count) : m_count(p_count), m_vertices(NULL), m_unk0x10(0) {}

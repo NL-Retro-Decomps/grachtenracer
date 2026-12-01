@@ -73,7 +73,7 @@ void ME3DAPI::VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c)
 }
 
 // STUB: GRACHTEN 0x004793f0
-void ME3DAPI::VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c)
+void ME3DAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
 {
     // TODO
 }
@@ -174,6 +174,12 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
     SetBkMode(dc, TRANSPARENT);
     TextOut(dc, (int) p_pos.m_x, (int) p_pos.m_y, p_text, strlen(p_text));
     ReleaseDC(dc);
+}
+
+// STUB: GRACHTEN 0x0047a170
+void ME3DAPI::DrawFace(MEFace* p_face)
+{
+    // TODO
 }
 
 // STUB: GRACHTEN 0x0047a410

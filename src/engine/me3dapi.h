@@ -109,6 +109,8 @@ public:
 };
 
 class MEVertexBuffer;
+struct MEVertex;
+struct MEPolygon;
 struct IMED3DVertexBuffer;
 
 // The index list slots 0x8c and 0x90 draw from. name guessed
@@ -183,6 +185,15 @@ struct IMED3DDevice : public IUnknown { // name guessed
 
 // A screen position of the 2D drawing slots. name guessed
 struct MEVector2 { // SIZE 0x08
+    MEVector2 operator-(const MEVector2& p_other) const
+    {
+        MEVector2 result;
+        result.m_x = m_x - p_other.m_x;
+        result.m_y = m_y - p_other.m_y;
+        return result;
+    }
+    float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; } // name guessed
+
     float m_x; // 0x00
     float m_y; // 0x04
 };
@@ -222,6 +233,13 @@ extern MEColor g_colorCyan;
 // Up to 20 planes; ME3DAPI keeps two of them, probably the view frustum before
 // and after the camera transform. Name guessed.
 // The functions are in engine/meplanelist.cpp.
+// What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
+struct MEFace { // SIZE 0x30
+    undefined4 m_unk0x00;      // 0x00
+    undefined4 m_unk0x04;      // 0x04, nothing is drawn without it
+    undefined m_unk0x08[0x28]; // 0x08
+};
+
 struct MEPlaneList { // SIZE 0x144
     void Add(const MEPlane& p_plane);            // name guessed
     void Transform(const METransform& p_matrix); // name guessed: turns every plane
@@ -240,7 +258,7 @@ public:
     virtual CString GetName() = 0;                        // vtable+0x04, name guessed
     virtual void VTable0x08(undefined4 p_unk);            // vtable+0x08
     virtual void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
-    virtual void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
+    virtual void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, p_near and p_far names guessed
     virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
     // The subclasses' overrides inline this one.
     // FUNCTION: GRACHTEN 0x00478910
@@ -299,6 +317,7 @@ public:
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
     void FUN_00479870(); // 0x00479870
+    void DrawFace(MEFace* p_face); // name guessed
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05
@@ -308,7 +327,9 @@ public:
     undefined4 m_unk0x14;       // 0x14
     bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
     RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    undefined m_unk0x2c[0x1c];  // 0x2c
+    undefined m_unk0x2c[0x14];  // 0x2c
+    float m_unk0x40;            // 0x40, MED3D's projection divides 1 by it
+    float m_unk0x44;            // 0x44
     MEPlaneList m_unk0x48;      // 0x48
     MEPlaneList m_unk0x18c;     // 0x18c, m_unk0x48 turned by the camera; slot 0x14 sets it
     METransform m_unk0x2d0;     // 0x2d0, ME3DSWAPI's slot 0x18 multiplies by it
@@ -330,10 +351,13 @@ public:
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
     void VTable0x0c(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x0c
-    void VTable0x10(undefined4 p_a, undefined4 p_b, undefined4 p_c); // vtable+0x10
+    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     void VTable0x14(const METransform& p_view);       // vtable+0x14
     void VTable0x18(const METransform& p_transform);  // vtable+0x18
+    void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x8c, does nothing here
+    virtual void DrawPolygon(MEPolygon* p_polygon) = 0;   // vtable+0x94, name guessed: fills it
+    virtual void DrawLine(MEVertex* p_vertices) = 0;      // vtable+0x98, name guessed: from the first vertex to the second
 
     void FUN_004b1bc0(); // 0x004b1bc0, not decompiled yet
 
@@ -358,6 +382,7 @@ public:
     void FUN_0048ff90(); // 0x0048ff90, not decompiled yet
     bool FUN_00491f80(); // 0x00491f80, not decompiled yet
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
+    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection
     bool VTable0x38();          // vtable+0x38, begins the scene
     bool VTable0x3c();          // vtable+0x3c, ends the scene
     bool VTable0x44(bool p_unk); // vtable+0x44
@@ -407,6 +432,8 @@ public:
     void VTable0x24(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
     void VTable0x40(); // vtable+0x40, copies the back buffer to the window
     void VTable0x5c(); // vtable+0x5c, also makes a new back buffer of the window's size
+    void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
+    void DrawLine(MEVertex* p_vertices);   // vtable+0x98
     HDC GetDC();       // vtable+0x6c, name guessed
 
     HDC m_dc;               // 0x47c, name guessed
@@ -420,8 +447,40 @@ public:
 struct MEGenesisDriver {
     undefined m_unk0x00[0x38];                    // 0x00
     void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
-    undefined m_unk0x3c[0x20];                    // 0x3c
+    undefined m_unk0x3c[0x1c];                    // 0x3c
+    BOOL(__fastcall* m_unk0x58)(undefined4 p_a, undefined4 p_b, RECT* p_rect); // 0x58
     void (*m_unk0x5c)();                          // 0x5c
+};
+
+// Genesis3D's vector and transform types and two of its helpers, which the
+// game links in. The Genesis library passes the first argument in ecx
+// (__fastcall). The names follow the Genesis3D SDK and are guessed: nothing
+// in the exe names them.
+struct geVec3d {
+    float X; // 0x00
+    float Y; // 0x04
+    float Z; // 0x08
+};
+
+struct geXForm3d { // SIZE 0x30
+    float AX, AY, AZ; // 0x00
+    float BX, BY, BZ; // 0x0c
+    float CX, CY, CZ; // 0x18
+    geVec3d Translation; // 0x24
+};
+
+void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
+void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
+
+// What MEGenesis's slot 0x38 resets. name guessed
+struct MEGenesisState { // SIZE 0xb0
+    undefined m_unk0x00[0x30]; // 0x00
+    geXForm3d m_xform;         // 0x30
+    geVec3d m_unk0x60;         // 0x60
+    float m_unk0x6c;           // 0x6c
+    float m_unk0x70;           // 0x70
+    float m_unk0x74[5];        // 0x74
+    undefined m_unk0x88[0x28]; // 0x88
 };
 
 // VTABLE: GRACHTEN 0x004eefb0
@@ -432,6 +491,7 @@ public:
     virtual ~MEGenesis();
     CString GetName();                     // vtable+0x04
     METexture* CreateTexture();            // vtable+0x34, name guessed
+    bool VTable0x38();                     // vtable+0x38, resets the state and the viewport
     void VTable0x40();                     // vtable+0x40
     void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
@@ -439,7 +499,7 @@ public:
 
     undefined m_unk0x47c[0x04];  // 0x47c
     MEGenesisDriver* m_driver;   // 0x480, name guessed
-    undefined m_unk0x484[0xb0];  // 0x484
+    MEGenesisState m_state;      // 0x484, name guessed
     undefined4 m_flags;          // 0x534, name guessed
     undefined4 m_texture;        // 0x538, name guessed: the handle of the texture set last
 };

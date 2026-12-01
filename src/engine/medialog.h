@@ -25,6 +25,8 @@ public:
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
+    // The linker keeps one copy of this empty function for many classes.
+    // FUNCTION: GRACHTEN 0x004b0ef0
     virtual void VTable0x0c(int) {}         // vtable+0x0c, a check box was clicked
     virtual void VTable0x10(int p_id);      // vtable+0x10, a slider moved
     virtual int Run();                      // vtable+0x14, name guessed: runs the dialog until it ends

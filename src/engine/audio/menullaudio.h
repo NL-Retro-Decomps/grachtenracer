@@ -127,6 +127,8 @@ public:
     void SetVolume(float p_volume);   // vtable+0x0c
     float GetVolume();                // vtable+0x10
     void VTable0x14(undefined4) {}    // vtable+0x14
+    // The linker keeps one copy of this empty function for many classes.
+    // FUNCTION: GRACHTEN 0x004b58e0
     void VTable0x1c() {}              // vtable+0x1c
     void VTable0x20() {}              // vtable+0x20
     ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object);           // vtable+0x24

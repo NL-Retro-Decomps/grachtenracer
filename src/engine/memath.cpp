@@ -1,7 +1,34 @@
 // The file name is a guess.
+#include <math.h>
 #include <stdlib.h>
 
 #include "engine/memath.h"
+#include "engine/me3dapi.h"
+
+// FUNCTION: GRACHTEN 0x0046b670
+float MEAngle(float p_x, float p_y)
+{
+    if (p_y == 0.0f) {
+        if (p_x > 0.0f) {
+            return 3.1415927f;
+        }
+        if (p_x < 0.0f) {
+            return -3.1415927f;
+        }
+        return 0.0f;
+    }
+    float angle = atan(p_x / p_y);
+    if (p_y < 0.0) {
+        angle += 3.1415927f;
+    }
+    while (angle < -3.1415927f) {
+        angle += 6.2831855f;
+    }
+    while (angle > 3.1415927f) {
+        angle -= 6.2831855f;
+    }
+    return angle;
+}
 
 // FUNCTION: GRACHTEN 0x0046b720
 int MERandom(int p_max)
@@ -54,4 +81,53 @@ int MEHighestBit(unsigned int p_value)
         p_value >>= 1;
     }
     return bit;
+}
+
+// Effective match: the original multiplies the x terms with the operands the
+// other way round and adds the y term of the origin last.
+
+// FUNCTION: GRACHTEN 0x0046b7e0
+bool MEIntersectPlane(const MEPlane& p_plane, const MELine& p_line, MEVector3* p_point)
+{
+    float speed = p_line.m_direction.m_y * p_plane.m_normal.m_y + p_line.m_direction.m_z * p_plane.m_normal.m_z +
+                  p_plane.m_normal.m_x * p_line.m_direction.m_x;
+    if (speed == 0.0f) {
+        return false;
+    }
+    float t = (p_plane.m_distance - (p_plane.m_normal.m_x * p_line.m_origin.m_x + p_plane.m_normal.m_z * p_line.m_origin.m_z +
+                                     p_plane.m_normal.m_y * p_line.m_origin.m_y)) / speed;
+    *p_point = p_line.m_origin + p_line.m_direction * t;
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x0046be40
+float MEProjectOnSegment(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_point)
+{
+    MEVector3 segment = p_b - p_a;
+    MEVector3 offset = p_point - p_a;
+    float t = offset.Dot(segment) / segment.LengthSquared();
+    if (t < 0.0f) {
+        return 0.0f;
+    }
+    if (t > 1.0f) {
+        return 1.0f;
+    }
+    return t;
+}
+
+// 85%: the original multiplies the x terms first; the 3D version matches.
+
+// FUNCTION: GRACHTEN 0x0046bee0
+float MEProjectOnSegment(const MEVector2& p_a, const MEVector2& p_b, const MEVector2& p_point)
+{
+    MEVector2 segment = p_b - p_a;
+    MEVector2 offset = p_point - p_a;
+    float t = offset.Dot(segment) / segment.Dot(segment);
+    if (t < 0.0f) {
+        return 0.0f;
+    }
+    if (t > 1.0f) {
+        return 1.0f;
+    }
+    return t;
 }

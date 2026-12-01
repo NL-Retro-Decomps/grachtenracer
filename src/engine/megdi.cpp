@@ -1,6 +1,13 @@
 #include <afxwin.h>
 
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
+
+// GLOBAL: GRACHTEN 0x00523f00
+POINT g_linePoints[2]; // name guessed: DrawLine's two ends
+
+// GLOBAL: GRACHTEN 0x00523f10
+POINT g_polygonPoints[16]; // name guessed: DrawPolygon's corners; the 16 is a guess
 
 // FUNCTION: GRACHTEN 0x004a4ad0
 MEGDI::MEGDI(HWND p_hwnd) : ME3DSWAPI(p_hwnd, 0, 0, 1, false), m_dc(NULL), m_bitmap(NULL), m_oldBitmap(NULL)
@@ -25,6 +32,38 @@ HDC MEGDI::GetDC()
 MEGDI::~MEGDI()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004a4e00
+void MEGDI::DrawPolygon(MEPolygon* p_polygon)
+{
+    const MEColor& color = p_polygon->m_vertices[0].m_color;
+    CPen pen(PS_SOLID, 1, RGB(color.m_red, color.m_green, color.m_blue));
+    HGDIOBJ oldPen = SelectObject(m_dc, pen);
+    CBrush brush(RGB(color.m_red, color.m_green, color.m_blue));
+    HGDIOBJ oldBrush = SelectObject(m_dc, brush);
+    for (int i = 0; i < p_polygon->m_count; i++) {
+        g_polygonPoints[i].x = p_polygon->m_vertices[i].m_position[0];
+        g_polygonPoints[i].y = p_polygon->m_vertices[i].m_position[1];
+    }
+    Polygon(m_dc, g_polygonPoints, p_polygon->m_count);
+    SelectObject(m_dc, oldBrush);
+    SelectObject(m_dc, oldPen);
+}
+
+
+// FUNCTION: GRACHTEN 0x004a4f60
+void MEGDI::DrawLine(MEVertex* p_vertices)
+{
+    const MEColor& color = p_vertices[0].m_color;
+    CPen pen(PS_SOLID, 1, RGB(color.m_red, color.m_green, color.m_blue));
+    HGDIOBJ oldPen = SelectObject(m_dc, pen);
+    for (int i = 0; i < 2; i++) {
+        g_linePoints[i].x = p_vertices[i].m_position[0];
+        g_linePoints[i].y = p_vertices[i].m_position[1];
+    }
+    Polygon(m_dc, g_linePoints, 2);
+    SelectObject(m_dc, oldPen);
 }
 
 // FUNCTION: GRACHTEN 0x004a5040
