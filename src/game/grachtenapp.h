@@ -14,9 +14,19 @@ struct CAppEntry { // SIZE 0x20, name guessed
     CString m_unk0x00;           // 0x00, name guessed
     CString m_unk0x04;           // 0x04, name guessed
     unsigned long m_unk0x08;     // 0x08
-    unsigned long m_unk0x0c;     // 0x0c
+    // 0x0c..0x0e are copied byte by byte in the entry copy constructor
+    // (0x0040a680), so they are bytes, not one dword. name guessed
+    unsigned char m_unk0x0c;     // 0x0c, name guessed
+    unsigned char m_unk0x0d;     // 0x0d, name guessed
+    unsigned char m_unk0x0e;     // 0x0e, name guessed
     std::vector<CString> m_list; // 0x10, name guessed
 };
+
+// The implicit destructor of one entry; _Destroy and the CGrachtenApp
+// destructor use it.
+// SYNTHETIC: GRACHTEN 0x00405e50
+// CAppEntry::~CAppEntry
+
 
 // The object at CGrachtenApp+0xe4. All that is known is that its destructor
 // (0x0040b980) frees an array of pointers. name guessed
@@ -62,8 +72,60 @@ public:
     unsigned long m_unk0x138[0xc];    // 0x138, gap up to 0x168
 
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
+    void DropWordList();       // not in the exe, name guessed
     CRefPtr m_unk0x168;               // 0x168, name guessed
 };
+
+// The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
+// cleanup use it.
+// TEMPLATE: GRACHTEN 0x004084f0
+// ??1?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAE@XZ
+
+// The std::vector<CAppEntry> destructor of m_entries.
+// TEMPLATE: GRACHTEN 0x00408530
+// ??1?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAE@XZ
+
+// m_entries.insert(_Where, _X); one entry, reallocation grown by size().
+// TEMPLATE: GRACHTEN 0x00408590
+// ?insert@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEPAUCAppEntry@@PAU3@ABU3@@Z
+
+// Destroys a range of entries; insert calls it when it reallocates.
+// TEMPLATE: GRACHTEN 0x00408720
+// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Destroy
+
+// m_entries.insert(_Where, _M, _X); several entries.
+// TEMPLATE: GRACHTEN 0x00408760
+// ?insert@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEXPAUCAppEntry@@IABU3@@Z
+
+// m_entries.size(); the insert above calls it to grow the storage.
+// TEMPLATE: GRACHTEN 0x00408570
+// ?size@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0040a680
+// ?_Construct@std@@YAXPAUCAppEntry@@ABU2@@Z
+
+// Copy-constructs a range of entries; insert calls it.
+// TEMPLATE: GRACHTEN 0x00408a60
+// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Ucopy
+
+// Copy-constructs N copies of one entry; insert calls it.
+// TEMPLATE: GRACHTEN 0x00408aa0
+// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Ufill
+
+// Shared copies the insert above calls.
+// TEMPLATE: GRACHTEN 0x0040a1b0
+// ?fill@std@@YAXPAUCAppEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0040a430
+// ?copy_backward@std@@YAPAUCAppEntry@@PAU2@00@Z
+
+// CAppEntry's implicit assignment operator, used by fill and insert.
+// SYNTHETIC: GRACHTEN 0x0040a7b0
+// CAppEntry::operator=
+
+// std::vector<CString>::operator=, used by CAppEntry::operator=.
+// TEMPLATE: GRACHTEN 0x0040ac10
+// ??4?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEAAV01@ABV01@@Z
 
 // SYNTHETIC: GRACHTEN 0x00405010
 // CGrachtenApp::`scalar deleting destructor'
