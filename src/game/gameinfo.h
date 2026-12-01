@@ -169,6 +169,6 @@ public:
 // The path of the .exe, and that path with p_fileName behind it.
 // names guessed
 CString GetModulePath(); // 0x00469ae0
-CString JoinModuleFile(const CString& p_path, const char* p_fileName); // 0x004d72b7
+CString __stdcall JoinModuleFile(const CString& p_path, const char* p_fileName); // 0x004d72b7, the exe cleans the stack (ret 0xc)
 
 #endif // GAMEINFO_H

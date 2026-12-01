@@ -1,5 +1,6 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
+#include "game/menu.h" // CMenuControlHolder
 
 // STUB: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
@@ -18,7 +19,11 @@ void MEDeleteLog() // name guessed
 // FUNCTION: GRACHTEN 0x00469e30
 void MEDebugPrint(const char* p_format, ...)
 {
-    FILE* file = fopen(MENormalizeName(".\\log.txt"), "a");
+    // The exe links one copy of a one-instruction pointer getter (0x0042bc20)
+    // that serves both the CString to char* conversion here and
+    // CMenuControlHolder::Get; the original calls it for the conversion.
+    // The cast to that holder type is ours, name guessed.
+    FILE* file = fopen((char*) ((CMenuControlHolder&) MENormalizeName(".\\log.txt")).Get(), "a");
     if (file) {
         va_list args;
         va_start(args, p_format);

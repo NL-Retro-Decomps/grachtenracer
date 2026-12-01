@@ -5,13 +5,24 @@
 
 #include "decomp.h"
 
-// What a behaviour returns from slot 0x04: two floats, returned through a
-// hidden pointer, so the original type has a constructor. Name not known.
+class CBoatControl;
+
+// What a behaviour returns from slot 0x04: floats written through a hidden
+// pointer, so the original type has a constructor. Not every behaviour uses
+// the same fields, and 0x45a4a0 reads them before writing one, so it can be
+// default constructed. Name not known.
 struct CBehaviourResult { // name guessed
+    CBehaviourResult() {} // name guessed
     CBehaviourResult(float p_a, float p_b) : m_a(p_a), m_b(p_b) {}
 
-    float m_a; // 0x00
-    float m_b; // 0x04
+    float m_a;         // 0x00
+    float m_b;         // 0x04
+    float m_unk0x08;   // 0x08
+    float m_unk0x0c;   // 0x0c
+    float m_unk0x10;   // 0x10
+    float m_unk0x14;   // 0x14
+    float m_unk0x18;   // 0x18
+    float m_unk0x1c;   // 0x1c
 };
 
 // The AI behaviours. The class chain comes from the RTTI.
@@ -44,6 +55,30 @@ public:
 class CPedalToTheMetalBehaviour : public CBehaviour {
 public:
     CBehaviourResult VTable0x04(); // vtable+0x04
+};
+
+// Straight out of the RTTI; what they do is not known yet. Names come from
+// the RTTI, the members are guesses.
+// VTABLE: GRACHTEN 0x004edaec
+class CAntiBackFlipBehaviour : public CBehaviour {
+public:
+    CBehaviourResult VTable0x04(); // vtable+0x04
+};
+
+// VTABLE: GRACHTEN 0x004edc1c
+class CAvoidBoatsBehaviour : public CBehaviour {
+public:
+    CBehaviourResult VTable0x04(); // vtable+0x04
+
+    float FUN_0045a560(CBoatControl* p_boat); // 0x0045a560, not decompiled yet
+};
+
+// VTABLE: GRACHTEN 0x004edc28
+class CMachoBehaviour : public CBehaviour {
+public:
+    CBehaviourResult VTable0x04(); // vtable+0x04
+
+    float m_unk0x08; // 0x08, name guessed: added to a slow wave
 };
 
 #endif // BEHAVIOUR_H

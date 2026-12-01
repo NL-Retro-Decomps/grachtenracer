@@ -24,6 +24,11 @@ public:
     void SetUnk0x58(bool p_value);
     int GetUnk0x58() const; // 1 when m_unk0x58 is set or DirectDraw 7 is missing
 
+    // Same value read as a single byte, which is how the game code uses it.
+    // name guessed
+    char GetUnk0x58Byte() const { return (char)GetUnk0x58(); }
+    void FUN_0047cb00(int p_unk); // 0x0047cb00, not decompiled yet
+
     MEDisplayConfig m_display; // 0x00, name guessed
     MEAudioConfig m_audio;     // 0x2c, name guessed
     int m_unk0x3c;             // 0x3c
@@ -35,5 +40,8 @@ public:
     int m_unk0x54;             // 0x54
     bool m_unk0x58;            // 0x58
 };
+
+// The one settings object, made before WinMain.
+extern CGameConfig g_gameConfig; // name guessed
 
 #endif // GAMECONFIG_H

@@ -28,8 +28,8 @@ int CTrackMenu::VTable0x24()
 // FUNCTION: GRACHTEN 0x0041e780
 void CTrackMenu::VTable0x2c()
 {
-    if (m_unk0x30) {
-        m_unk0x4c = m_unk0x30->m_matrix;
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
     CMenuModule::VTable0x2c();
 }

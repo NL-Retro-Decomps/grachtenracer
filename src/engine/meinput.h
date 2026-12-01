@@ -102,6 +102,9 @@ public:
 // The device that has the input; its destructor clears it. name guessed
 extern MEInputDevice* g_unk0x5226d4;
 
+// In engine/meinputsystem.cpp. name guessed
+bool MEReadInput();
+
 // VTABLE: GRACHTEN 0x004ee420
 class MEKeyboard : public MEInputDevice {
 public:

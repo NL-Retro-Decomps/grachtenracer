@@ -11,7 +11,14 @@ public:
     // FUNCTION: GRACHTEN 0x0043f960
     // CEditControl::`scalar deleting destructor'
     virtual ~CEditControl();
+    void VTable0x08(); // vtable+0x08, blinks a cursor behind the text
     CString GetName(); // vtable+0x24
+
+    undefined m_unk0x104[0x08]; // 0x104
+    CString m_unk0x10c;         // 0x10c, name guessed: the text being edited
+    undefined4 m_unk0x110;      // 0x110
+    bool m_unk0x114;            // 0x114, name guessed
+    bool m_unk0x115;            // 0x115, name guessed
 };
 
 #endif // EDITCONTROL_H

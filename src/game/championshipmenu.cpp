@@ -36,8 +36,8 @@ void CChampionshipMenu::VTable0x10()
 // The same code as CTrackMenu::VTable0x2c (0x0041e780); the linker kept that copy.
 void CChampionshipMenu::VTable0x2c()
 {
-    if (m_unk0x30) {
-        m_unk0x4c = m_unk0x30->m_matrix;
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
     CMenuModule::VTable0x2c();
 }

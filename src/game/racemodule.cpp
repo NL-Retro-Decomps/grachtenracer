@@ -18,8 +18,34 @@ undefined4 CRaceModule::VTable0x1c()
     return 0x2733;
 }
 
-// STUB: GRACHTEN 0x00421770
+// FUNCTION: GRACHTEN 0x00421770
 CRaceModule::~CRaceModule()
 {
-    // TODO
+    if (m_unk0x80) {
+        m_unk0x80->Release();
+        m_unk0x80 = NULL;
+    }
+}
+
+// The module drops its four controls and lets go of the counted object at
+// 0x80 after calling its slot 0x04. name guessed
+// FUNCTION: GRACHTEN 0x004217f0
+void CRaceModule::VTable0x10()
+{
+    delete m_unk0x74;
+    m_unk0x74 = NULL;
+    delete m_unk0x70;
+    m_unk0x70 = NULL;
+    delete m_unk0x78;
+    m_unk0x78 = NULL;
+    delete m_unk0x7c;
+    m_unk0x7c = NULL;
+    if (m_unk0x80) {
+        m_unk0x80->VTable0x04();
+        if (m_unk0x80) {
+            m_unk0x80->Release();
+            m_unk0x80 = NULL;
+        }
+    }
+    CGameModule::VTable0x10();
 }

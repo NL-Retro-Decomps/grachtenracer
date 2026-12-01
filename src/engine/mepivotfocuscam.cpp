@@ -15,11 +15,11 @@ MEPivotFocusCam::~MEPivotFocusCam()
 }
 
 // FUNCTION: GRACHTEN 0x0041e990
-void MEPivotFocusCam::VTable0x50(MEVector3 p_focus, undefined4 p_unk)
+void MEPivotFocusCam::VTable0x50(CThreeDwords p_focus, undefined4 p_unk)
 {
     m_unk0xf0 = false;
     MEVector3 position = m_matrix.GetPosition();
-    position.m_y = p_focus.m_y;
+    position.m_y = p_focus.m_unk0x04;
     m_matrix.SetPosition(position);
     m_focus = p_focus;
     FUN_0041eae0();
@@ -36,6 +36,12 @@ void MEPivotFocusCam::VTable0x54(float p_unk, bool p_both)
     else {
         m_unk0xf0 = false;
     }
+}
+
+// STUB: GRACHTEN 0x0041ea30
+void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, undefined4 p_1)
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0041ec70

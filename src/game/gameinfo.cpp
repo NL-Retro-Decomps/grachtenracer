@@ -125,7 +125,7 @@ CString GetModulePath()
 }
 
 // STUB: GRACHTEN 0x004d72b7
-CString JoinModuleFile(const CString& p_path, const char* p_fileName)
+CString __stdcall JoinModuleFile(const CString& p_path, const char* p_fileName)
 {
     // TODO
     return CString();
