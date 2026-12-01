@@ -1,8 +1,10 @@
 #include "gameinfo.h"
 
+#include "../engine/memath.h"
 #include "../engine/meutil.h"
 
 #include <mmsystem.h>
+#include <tchar.h>
 
 // The classes here have no RTTI and are not named in the exe: every name is a
 // guess. The strings "\Media\GameInfo.iff" and
@@ -12,20 +14,26 @@
 
 DECOMP_SIZE_ASSERT(CGameInfoRecord, 0x3c)
 DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
+DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
+DECOMP_SIZE_ASSERT(CGameInfoBlockKeys, 0x6c)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 
+// The one instance, made by GetGameInfo. name guessed
+// GLOBAL: GRACHTEN 0x0051fc70
+CGameInfo* g_gameInfo;
+
+// One more level of inline expansion than /O2 gives by default: the original
+// inlines the block constructors, and through them the key slot that is built
+// in the class body, but still calls CKeyDef's out-of-line one.
+#pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x00401870
 CGameInfo::CGameInfo() :
     m_unk0x00(KeyDefaults().rgch),
     m_unk0x10(KeyDefaults().rgch),
-    m_unk0x5c(KeyDefaults().rgch),
-    m_unk0x6c(KeyDefaults().rgch),
-    m_unk0x7c(KeyDefaults().rgch + 1),
-    m_unk0xc8(KeyDefaults().rgch + 1),
-    m_unk0xd8(KeyDefaults().rgch),
-    m_unk0xe8(KeyDefaults().rgch + 2),
+    m_unk0x20(KeyDefaults().rgch, KeyDefaults().rgch, KeyDefaults().rgch + 1),
+    m_unk0x8c(KeyDefaults().rgch + 1, KeyDefaults().rgch, KeyDefaults().rgch + 2),
     m_unk0xfc(KeyDefaults().rgch + 2)
 {
     unsigned char bLoaded = 0;
@@ -60,10 +68,50 @@ CGameInfo::CGameInfo() :
 
     m_unk0xf8 = bLoaded;
 }
+#pragma inline_depth()
+
+// Deletes the two lists the loader filled, last entry first, and lets the
+// compiler destruct the members. The entries in the lists were allocated by
+// the loader, so ~CGameInfo really does delete them. name guessed
+// FUNCTION: GRACHTEN 0x00401b00
+CGameInfo::~CGameInfo()
+{
+    std::vector<CGameInfoStrings*>& strings =
+        *(std::vector<CGameInfoStrings*>*) &m_unk0x10; // name guessed
+    while (strings.size() != 0) {
+        delete strings.back();
+        strings.back() = NULL;
+        strings.erase(strings.end() - 1);
+    }
+
+    std::vector<CGameInfoBlock*>& blocks =
+        *(std::vector<CGameInfoBlock*>*) &m_unk0x00; // name guessed
+    while (blocks.size() != 0) {
+        delete blocks.back();
+        blocks.back() = NULL;
+        blocks.pop_back();
+    }
+}
 
 // FUNCTION: GRACHTEN 0x00401c70
 CGameInfoStrings::~CGameInfoStrings()
 {
+}
+
+// FUNCTION: GRACHTEN 0x00401d50
+CGameInfo* GetGameInfo()
+{
+    if (g_gameInfo == NULL) {
+        g_gameInfo = new CGameInfo;
+    }
+    return g_gameInfo;
+}
+
+// FUNCTION: GRACHTEN 0x00401dc0
+void DeleteGameInfo() // name guessed
+{
+    delete g_gameInfo;
+    g_gameInfo = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00401df0
@@ -74,10 +122,99 @@ unsigned long CGameInfo::GetUnk() // name guessed
     return *(unsigned long*) p_b[0x40 / 4];
 }
 
+// FUNCTION: GRACHTEN 0x00401e20
+int CGameInfo::FindValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x00; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (rItems[i] == p_value) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+
+// FUNCTION: GRACHTEN 0x00401e60
+int CGameInfo::FindIndexByName(const CString& p_name) // name guessed
+{
+    std::vector<CGameInfoBlock*>& rItems = *(std::vector<CGameInfoBlock*>*) &m_unk0x00; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (_tcscmp(rItems[i]->m_unk0x00.m_unk0x38, p_name) == 0) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+
+// FUNCTION: GRACHTEN 0x00401eb0
+unsigned long CGameInfo::GetRandomValue() // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x00; // name guessed
+    return rItems[MERandom(rItems.size())];
+}
+
+// FUNCTION: GRACHTEN 0x00401ee0
+bool CGameInfo::HasValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0xfc; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (((unsigned long*) m_unk0xfc.m_unk0x04)[i] == p_value) { // name guessed
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+
 // STUB: GRACHTEN 0x00401f20
 void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 {
+    // The original keeps one out-of-line copy of the CGameInfoRecord
+    // constructor (0x00402e10); the record objects it creates (for example
+    // at 0x00402a42) call it. Until this stub is filled in the compiler
+    // would inline the constructor away, so build a small array here:
+    // an array's constructor is called out of line.
+    CGameInfoRecord rgRecords[2];
+    rgRecords[0].m_unk0x34 = 0; // keep the array "used"
     // TODO
+}
+
+// STUB: GRACHTEN 0x004027b0
+CGameInfoBlock::~CGameInfoBlock()
+{
+    // TODO: deletes the records behind the list at m_unk0x3c
+}
+
+// The same code as ~CGameInfoBlock; the linker kept one copy for both.
+CGameInfoBlockKeys::~CGameInfoBlockKeys()
+{
+    // TODO: deletes the records behind the list at m_unk0x3c
+}
+
+// FUNCTION: GRACHTEN 0x004028e0
+bool CGameInfoBlock::HasValue(unsigned long p_value) // name guessed
+{
+    std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x5c; // name guessed
+    unsigned int i = 0;
+    while (i < rItems.size()) {
+        if (((unsigned long*) m_unk0x5c.m_unk0x04)[i] == p_value) { // name guessed
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+
+// FUNCTION: GRACHTEN 0x00402920
+unsigned long CGameInfoBlock::GetRandomValue() // name guessed
+{
+    return ((std::vector<unsigned long>&) m_unk0x3c)[
+        MERandom(((std::vector<unsigned long>&) m_unk0x3c).size())];
 }
 
 // STUB: GRACHTEN 0x00403040

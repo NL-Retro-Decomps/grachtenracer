@@ -75,6 +75,7 @@ public:
 // One record of the game info: two strings and a transform. name guessed
 class CGameInfoRecord { // SIZE 0x3c
 public:
+    // FUNCTION: GRACHTEN 0x00402e10
     CGameInfoRecord() : m_unk0x34(0) {} // name guessed
 
     // FUNCTION: GRACHTEN 0x00401d00
@@ -86,9 +87,9 @@ public:
     CString m_unk0x38; // 0x38
 };
 
-// A CGameInfoRecord with five more strings behind it. The loader keeps
-// pointers to these in the pointer array at CGameInfo + 0x10, and that array's
-// cleanup (0x00401b00) destructs them before operator delete.
+// A CGameInfoRecord with five more strings behind it. CGameInfo keeps the
+// pointers to these in the vector at 0x10, and ~CGameInfo (0x00401b00)
+// destructs them before operator delete.
 // name guessed
 class CGameInfoStrings : public CGameInfoRecord { // SIZE 0x50
 public:
@@ -99,6 +100,47 @@ public:
     CString m_unk0x44; // 0x44, name guessed
     CString m_unk0x48; // 0x48, name guessed
     CString m_unk0x4c; // 0x4c, name guessed
+};
+
+// A record plus three key slots, 0x6c bytes. The loader builds these with
+// operator new (0x0040224d) and keeps the pointers in CGameInfo's list at 0x00;
+// CGameInfo also holds two of them itself, at 0x20 and 0x8c. The two classes
+// here are the same shape: they differ only in whether the first key slot is
+// built by an inlined or by an out-of-line constructor, which is how the
+// original writes it. Their destructors are the same code, so the linker kept
+// one copy at 0x004027b0. All names guessed.
+class CGameInfoBlock { // SIZE 0x6c
+public:
+    __forceinline CGameInfoBlock(const unsigned char* p_a, const unsigned char* p_b,
+                   const unsigned char* p_c) :
+        m_unk0x3c(p_a), m_unk0x4c(p_b), m_unk0x5c(p_c) {}
+
+    ~CGameInfoBlock(); // the body is still a placeholder, name guessed
+
+    // The key slots at 0x3c and 0x5c have the layout of std::vectors of
+    // dwords here (data pointers at +0x04 and +0x08). names guessed
+    bool HasValue(unsigned long p_value); // 0x004028e0, name guessed
+    unsigned long GetRandomValue(); // 0x00402920, name guessed
+
+    CGameInfoRecord m_unk0x00; // 0x00
+    CKeyRaw m_unk0x3c;         // 0x3c
+    CKeyDef m_unk0x4c;         // 0x4c
+    CKeyDef m_unk0x5c;         // 0x5c
+};
+
+// The same block with its first key slot built out of line. name guessed
+class CGameInfoBlockKeys { // SIZE 0x6c
+public:
+    __forceinline CGameInfoBlockKeys(const unsigned char* p_a, const unsigned char* p_b,
+                       const unsigned char* p_c) :
+        m_unk0x3c(p_a), m_unk0x4c(p_b), m_unk0x5c(p_c) {}
+
+    ~CGameInfoBlockKeys(); // the same code as ~CGameInfoBlock, name guessed
+
+    CGameInfoRecord m_unk0x00; // 0x00
+    CKeyDef m_unk0x3c;         // 0x3c
+    CKeyDef m_unk0x4c;         // 0x4c
+    CKeyDef m_unk0x5c;         // 0x5c
 };
 
 // The object that walks the file (a stack object in the loader).
@@ -147,24 +189,34 @@ public:
 class CGameInfo { // SIZE 0x10c
 public:
     CGameInfo(); // 0x00401870
+    ~CGameInfo(); // 0x00401b00, name guessed
 
     // Walks three pointers: the value at m_unk0x00.m_unk0x04 points to a
     // pointer, that object's field at 0x40 is a pointer again, and the
     // dword behind that is returned. What it reads is unknown.
     unsigned long GetUnk(); // 0x00401df0, name guessed
 
-    CKeyRaw m_unk0x00; // 0x00
-    CKeyRaw m_unk0x10; // 0x10
-    CGameInfoRecord m_unk0x20; // 0x20
-    CKeyRaw m_unk0x5c; // 0x5c
-    CKeyDef m_unk0x6c; // 0x6c
-    CKeyDef m_unk0x7c; // 0x7c
-    CGameInfoRecord m_unk0x8c; // 0x8c
-    CKeyDef m_unk0xc8; // 0xc8
-    CKeyDef m_unk0xd8; // 0xd8
-    CKeyDef m_unk0xe8; // 0xe8
+    // These read the lists at 0x00 and 0xfc through the same cast. The
+    // entries of the list at 0x00 are CGameInfoBlock pointers in
+    // FindIndexByName; FindValue and GetRandomValue read them as dwords.
+    // All names guessed.
+    int FindValue(unsigned long p_value); // 0x00401e20, name guessed
+    int FindIndexByName(const CString& p_name); // 0x00401e60, name guessed
+    unsigned long GetRandomValue(); // 0x00401eb0, name guessed
+    bool HasValue(unsigned long p_value); // 0x00401ee0, name guessed
+
+    // The three CKeyRaw members each take the 0x10 bytes of a std::vector: the
+    // vectors' own first field lands at +0x00 and their three pointers at
+    // +0x04, +0x08 and +0x0c, so the vectors are read through a cast (see
+    // championshipmenu.cpp and demomodule.cpp). What the original stores in the
+    // first field is not known; the value comes from an uninitialized
+    // KeyDefaults. names guessed
+    CKeyRaw m_unk0x00; // 0x00, the list of CGameInfoBlocks at 0x04
+    CKeyRaw m_unk0x10; // 0x10, the list of CGameInfoStrings at 0x14
+    CGameInfoBlock m_unk0x20; // 0x20
+    CGameInfoBlockKeys m_unk0x8c; // 0x8c
     unsigned char m_unk0xf8; // 0xf8
-    CKeyRaw m_unk0xfc; // 0xfc
+    CKeyRaw m_unk0xfc; // 0xfc, a list with nothing in it yet at 0x100
 };
 
 // One entry of the list CGameInfo keeps at 0x00. Only its list of dwords at
@@ -174,8 +226,15 @@ struct CGameInfoEntry {
     std::vector<undefined4> m_unk0x3c;  // 0x3c
 };
 
+// The one CGameInfo, made by GetGameInfo. name guessed
+extern CGameInfo* g_gameInfo;
+
 // Makes the one CGameInfo the first time and returns it. name guessed
 CGameInfo* GetGameInfo(); // 0x00401d50
+
+// Deletes it again and clears the pointer. Called from two places in the
+// game code (0x00405764 and 0x00407b1d). name guessed
+void DeleteGameInfo(); // 0x00401dc0
 
 // The path of the .exe. name guessed
 CString GetModulePath(); // 0x00469ae0
