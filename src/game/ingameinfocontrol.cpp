@@ -1,4 +1,5 @@
 #include "ingameinfocontrol.h"
+#include "boatcontrol.h"
 #include "hudstyle.h"
 #include "engine/memath.h"
 
@@ -125,4 +126,12 @@ CString CInGameInfoControl::GetName()
 CInGameInfoControl::~CInGameInfoControl()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00444090
+void CInGameInfoControl::SetTarget(MEControl* p_target) // name guessed
+{
+    m_unk0xa0 = p_target;
+    m_unk0xa4 = dynamic_cast<CBoatControl*>(p_target);
+    m_unk0x1b4 = -1;
 }

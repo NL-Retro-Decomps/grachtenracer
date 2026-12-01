@@ -11,6 +11,12 @@ public:
     // FUNCTION: GRACHTEN 0x00424040
     // CLevelEditor::`scalar deleting destructor'
     virtual ~CLevelEditor();
+
+    void Suspend(); // name guessed: before a message box
+    void Resume();  // name guessed: after it
+
+    undefined m_unk0x18[0x04]; // 0x18
+    int m_unk0x1c;             // 0x1c, 250 after a message box
 };
 
 #endif // LEVELEDITOR_H

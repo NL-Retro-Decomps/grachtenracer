@@ -4,12 +4,18 @@
 #include "engine/mecontrol.h"
 
 // VTABLE: GRACHTEN 0x004ed870
+// SIZE 0xb8
 class CRipplingTextControl : public MEControl {
 public:
+    CRipplingTextControl();
     // FUNCTION: GRACHTEN 0x0044cf20
     // CRipplingTextControl::`scalar deleting destructor'
     virtual ~CRipplingTextControl();
     CString GetName(); // vtable+0x24
+
+    unsigned int m_unk0xa0;            // 0xa0, the game time 7 seconds before it was made
+    std::vector<MEControl*> m_unk0xa4; // 0xa4, slot 0x0c runs their slot 0x0c
+    undefined4 m_unk0xb4;              // 0xb4
 };
 
 #endif // RIPPLINGTEXTCONTROL_H
