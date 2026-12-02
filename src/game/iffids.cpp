@@ -3,7 +3,7 @@
 #include <mmsystem.h>
 
 // The game code compiled the same list of chunk IDs a third time; these
-// globals sit at 0x00520244 down to 0x005200f4. Which .cpp the original
+// globals sit at 0x00520244 down to 0x0052002c. Which .cpp the original
 // copy lived in is unknown (this file name and every g_id name are guesses).
 // They are `static` because other files already use these names; that is
 // our choice, not something the exe shows.
@@ -263,3 +263,153 @@ static MEIffID g_idCBND = mmioFOURCC('C', 'B', 'N', 'D'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005200f4
 static MEIffID g_idBBND = mmioFOURCC('B', 'B', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200f0
+static MEIffID g_idWTCL = mmioFOURCC('W', 'T', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200ec
+static MEIffID g_idFLCL = mmioFOURCC('F', 'L', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200e8
+static MEIffID g_idFAKF = mmioFOURCC('F', 'A', 'K', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200e4
+static MEIffID g_idBTCL = mmioFOURCC('B', 'T', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200e0
+static MEIffID g_idWPCL = mmioFOURCC('W', 'P', 'C', 'L'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200dc
+static MEIffID g_idSCEN = mmioFOURCC('S', 'C', 'E', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200d8
+static MEIffID g_idSTAG = mmioFOURCC('S', 'T', 'A', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200d4
+static MEIffID g_idHIGH = mmioFOURCC('H', 'I', 'G', 'H'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200d0
+static MEIffID g_idPLYR = mmioFOURCC('P', 'L', 'Y', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200cc
+static MEIffID g_idHELP = mmioFOURCC('H', 'E', 'L', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200c8
+static MEIffID g_idMPOS = mmioFOURCC('M', 'P', 'O', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200c4
+static MEIffID g_idSTAN = mmioFOURCC('S', 'T', 'A', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200c0
+static MEIffID g_idMPOW = mmioFOURCC('M', 'P', 'O', 'W'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200bc
+static MEIffID g_idMAXV = mmioFOURCC('M', 'A', 'X', 'V'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200b8
+static MEIffID g_idMSND = mmioFOURCC('M', 'S', 'N', 'D'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200b4
+static MEIffID g_idPELE = mmioFOURCC('P', 'E', 'L', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200b0
+static MEIffID g_idPPNT = mmioFOURCC('P', 'P', 'N', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200ac
+static MEIffID g_idCPLS = mmioFOURCC('C', 'P', 'L', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200a8
+static MEIffID g_idCPLG = mmioFOURCC('C', 'P', 'L', 'G'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200a4
+static MEIffID g_idCPLC = mmioFOURCC('C', 'P', 'L', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x005200a0
+static MEIffID g_idSTRT = mmioFOURCC('S', 'T', 'R', 'T'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052009c
+static MEIffID g_idANIM = mmioFOURCC('A', 'N', 'I', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520098
+static MEIffID g_idSCFN = mmioFOURCC('S', 'C', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520094
+static MEIffID g_idSTFN = mmioFOURCC('S', 'T', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520090
+static MEIffID g_idGMOB = mmioFOURCC('G', 'M', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052008c
+static MEIffID g_idMNOB = mmioFOURCC('M', 'N', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520088
+static MEIffID g_idCHOB = mmioFOURCC('C', 'H', 'O', 'B'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520084
+static MEIffID g_idLVFN = mmioFOURCC('L', 'V', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520080
+static MEIffID g_idCBFN = mmioFOURCC('C', 'B', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052007c
+static MEIffID g_idBBFN = mmioFOURCC('B', 'B', 'F', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520078
+static MEIffID g_idWFN = mmioFOURCC('W', 'F', 'N', ' '); // name guessed; tag reads "WFN "
+
+// GLOBAL: GRACHTEN 0x00520074
+static MEIffID g_idBOOK = mmioFOURCC('B', 'O', 'O', 'K'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520070
+static MEIffID g_idSKY = mmioFOURCC('S', 'K', 'Y', ' '); // name guessed; tag reads "SKY "
+
+// GLOBAL: GRACHTEN 0x0052006c
+static MEIffID g_idBTIM = mmioFOURCC('B', 'T', 'I', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520068
+static MEIffID g_idLABE = mmioFOURCC('L', 'A', 'B', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520064
+static MEIffID g_idTOBE = mmioFOURCC('T', 'O', 'B', 'E'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520060
+static MEIffID g_idTRHI = mmioFOURCC('T', 'R', 'H', 'I'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052005c
+static MEIffID g_idCHAM = mmioFOURCC('C', 'H', 'A', 'M'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520058
+static MEIffID g_idBOW = mmioFOURCC('B', 'O', 'W', ' '); // name guessed; tag reads "BOW "
+
+// GLOBAL: GRACHTEN 0x00520054
+static MEIffID g_idSTRN = mmioFOURCC('S', 'T', 'R', 'N'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520050
+static MEIffID g_idLAPS = mmioFOURCC('L', 'A', 'P', 'S'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052004c
+static MEIffID g_idPKUP = mmioFOURCC('P', 'K', 'U', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520048
+static MEIffID g_idWAYP = mmioFOURCC('W', 'A', 'Y', 'P'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520044
+static MEIffID g_idSTSC = mmioFOURCC('S', 'T', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520040
+static MEIffID g_idDIFF = mmioFOURCC('D', 'I', 'F', 'F'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052003c
+static MEIffID g_idUJOY = mmioFOURCC('U', 'J', 'O', 'Y'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520038
+static MEIffID g_idAISC = mmioFOURCC('A', 'I', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520034
+static MEIffID g_idDESC = mmioFOURCC('D', 'E', 'S', 'C'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520030
+static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
+
+// GLOBAL: GRACHTEN 0x0052002c
+static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
