@@ -4,6 +4,12 @@
 #include "game.h"
 #include "unknowns.h"
 
+// STUB: GRACHTEN 0x0043f2d0
+CDirectorCamera::CDirectorCamera() : MECameraControl(NULL)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0043f4a0
 CString CDirectorCamera::GetName()
 {

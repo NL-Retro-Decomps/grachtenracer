@@ -3,10 +3,12 @@
 
 // This file's angle constants. What they are for is not known yet.
 
-// 5.0 in the original, copied from a float constant at start-up (0x0043e4b0).
-// How the source wrote that is not known yet, so this copy starts at 0.
+// GLOBAL: GRACHTEN 0x004ed360
+static const float g_unk0x4ed360 = 5.0f; // name guessed
+
+// Copied from the constant above at start-up (0x0043e4b0).
 // GLOBAL: GRACHTEN 0x00521174
-static float g_unk0x521174;
+static float g_unk0x521174 = g_unk0x4ed360;
 
 // GLOBAL: GRACHTEN 0x00521170
 static float g_unk0x521170 = MEDegToRad(90.0f);

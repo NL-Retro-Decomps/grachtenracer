@@ -11,3 +11,9 @@ CString CTextBoxControl::GetName()
 {
     return "TextBoxControl";
 }
+
+// STUB: GRACHTEN 0x00450290
+void CTextBoxControl::FUN_00450290(int p_index)
+{
+    // TODO
+}

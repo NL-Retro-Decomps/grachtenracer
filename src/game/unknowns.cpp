@@ -109,3 +109,11 @@ char CNumpunct::do_thousands_sep() const // name guessed
 void FUN_0049a150() // name guessed
 {
 }
+
+// A second empty callback. The initializer thunks at 0x004c9b65, 0x004c9e83,
+// 0x004ca9e7, 0x004caaa2, 0x004cb4aa and 0x004cc364 pass it to the same helper
+// at 0x004b6f77, next to 0x00403030. Its class is not known. name guessed
+// FUNCTION: GRACHTEN 0x004b6320
+void FUN_004b6320() // name guessed
+{
+}

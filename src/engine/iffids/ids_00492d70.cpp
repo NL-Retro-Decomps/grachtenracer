@@ -7,7 +7,7 @@
 // `static` keeps the copies apart.
 //
 // This copy has two more initializers after the list (0x004931d0 and
-// 0x004931e0), which set two floats. They are not here yet.
+// 0x004931e0), which set two floats; they are at the end.
 
 // GLOBAL: GRACHTEN 0x005238ac
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -218,3 +218,16 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00523798
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+inline double Square(double p_value) // name guessed
+{
+    return p_value * p_value;
+}
+
+// GLOBAL: GRACHTEN 0x00523794
+static float g_unk0x523794 = Square(0.5f); // name guessed
+
+// Ten degrees in radians, squared. The constant in the exe is only right to
+// the last bit when this is worked out in double, so not with MEDegToRad.
+// GLOBAL: GRACHTEN 0x00523790
+static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name guessed

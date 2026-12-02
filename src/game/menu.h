@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "module.h"
+#include "textboxcontrol.h"
 #include "grachtenapp.h"
 #include "engine/mecontrol.h"
 #include "shuttercontrol.h"
@@ -19,15 +20,40 @@ class CGameInfoStrings;
 // name guessed
 class CMenuModuleUnk0x18 {
 public:
-    ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
-    void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
-    void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
-
-    undefined m_unk0x00[0x30]; // 0x00
     struct Item {              // name guessed
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
-    }* m_unk0x30;              // 0x30
+    };
+
+    // One page of the menu: its items. name guessed
+    class Page {
+    public:
+        int Count() { return m_items.size(); } // name guessed
+        Item* Get(int p_index)                 // name guessed
+        {
+            if (p_index >= 0 && p_index < m_items.size()) {
+                return m_items[p_index];
+            }
+            return NULL;
+        }
+
+        undefined m_unk0x00[0x08];  // 0x00
+        std::vector<Item*> m_items; // 0x08, name guessed
+    };
+
+    ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
+    void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
+    void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
+    Item* GetCurrentItem(); // 0x00414c40, name guessed
+    Page* GetPage();        // 0x00414c70, name guessed
+
+    undefined m_unk0x00[0x04]; // 0x00
+    bool m_unk0x04;            // 0x04, name guessed: the menu is shown
+    undefined m_unk0x05[0x1b]; // 0x05
+    Page* m_unk0x20;           // 0x20, name guessed: the current page
+    int m_unk0x24;             // 0x24, name guessed: the current item on it
+    undefined m_unk0x28[0x08]; // 0x28
+    Item* m_unk0x30;           // 0x30
 };
 
 // One 16-byte entry of the table CSimpleMenu keeps at 0x90. The destructor
@@ -86,10 +112,11 @@ public:
     void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
     void FUN_0041b4c0();           // not decompiled yet
     void FUN_0041ae20();           // 0x0041ae20
+    void FUN_0041a6c0();           // 0x0041a6c0, not decompiled yet
 
     CMenuModuleUnk0x18* m_unk0x18;      // 0x18
     undefined4 m_unk0x1c;               // 0x1c
-    undefined4 m_unk0x20;               // 0x20
+    CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page FUN_0041a6c0 last showed?
     MERefPtr<MEReferencable> m_unk0x24; // 0x24
     MERefPtr<MEReferencable> m_unk0x28; // 0x28
     MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
