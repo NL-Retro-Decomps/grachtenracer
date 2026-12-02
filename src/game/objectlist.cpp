@@ -595,3 +595,11 @@ CItemListSource::~CItemListSource()
 {
     // TODO
 }
+
+// Nothing decompiled calls back() of the vector<CString> at 0x2c of
+// CItemListSource yet; its only call sits in the stubbed
+// CLevelEditor::VTable0x14. Taking the member's address instantiates the
+// out-of-line copy the original obj kept (docs/COMPILER.md). Delete this
+// holder once that method is decompiled.
+static CString& (std::vector<CString>::*const g_listSourceBack)() =
+    &std::vector<CString>::back;

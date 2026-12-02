@@ -88,10 +88,17 @@ public:
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
     unsigned char m_unk0x20[8]; // 0x20
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
-    unsigned char m_unk0x2c[0x20]; // 0x2c, what these hold is not known
+    unsigned char m_unk0x2c[0x20]; // 0x2c, a std::vector<CString> starts here, name guessed
     MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
     unsigned char m_unk0x50[0x34]; // 0x50, what the rest holds is not known
 };
+
+// The vector that starts at 0x2c of CItemListSource holds four-byte
+// elements: CLevelEditor::VTable0x14 takes the object at 0x0051fc7c, calls
+// back() on +0x2c (call at 0x00427815) and hands the element straight to
+// CString::operator char const* (0x0042bc20). names guessed
+// TEMPLATE: GRACHTEN 0x0042bcd0
+// std::vector<CString,std::allocator<CString> >::back
 
 // What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
 // reads the pointer at 0x48 and hands it to the boat's constructor; what the

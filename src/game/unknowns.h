@@ -68,4 +68,17 @@ public:
     int underflow() const; // 0x00408d60, name guessed
 };
 
+// The base of the locale facets the exe carries: the RTTI of the vtable at
+// 0x004ed294 calls it std::locale::facet. Only its destructor is claimed.
+// It is the function the deleting destructors of the derived facets call
+// before they free the object, and it only puts the vtable pointer back.
+// names guessed
+// VTABLE: GRACHTEN 0x004ed294
+class CFacet {
+public:
+    // name guessed. The one slot of the original's vtable holds the class's
+    // deleting destructor (0x0043aa80); that one is not claimed.
+    virtual ~CFacet();
+};
+
 #endif // UNKNOWNS_H

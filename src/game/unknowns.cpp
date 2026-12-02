@@ -89,6 +89,14 @@ unsigned char* CEntryArray::GetLastEntry() // name guessed
     return m_unk0x08;
 }
 
+// The compiler's own destructor body: the class has a vtable and nothing to
+// destroy, so it only stores the vtable pointer. The derived facets reach it
+// through a call, for example the deleting destructor at 0x0043a1e0.
+// FUNCTION: GRACHTEN 0x00438f20
+CFacet::~CFacet() // name guessed
+{
+}
+
 // The two char-returning virtuals of the numpunct<char> layout; everything
 // is a guess.
 // FUNCTION: GRACHTEN 0x00439da0
