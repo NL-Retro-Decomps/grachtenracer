@@ -28,6 +28,14 @@ bool MEPivotFocusCam::VTable0x4c() // name guessed
     return true;
 }
 
+// The 4-byte virtual of the basic_streambuf layout: the VC6 source returns
+// _Tr::eof(), the char_traits<char> EOF, which is -1. name guessed
+// FUNCTION: GRACHTEN 0x00408d60
+int CStreambuf::underflow() const // name guessed
+{
+    return -1;
+}
+
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
 // insert at 0x00408590 calls it. It is claimed in grachtenapp.h.
 
@@ -65,5 +73,33 @@ MEVector3 METransform::GetTranslation() const
 void* CMenuControlHolder::Get() // name guessed
 {
     return m_unk0x00;
+}
+
+
+// The two pointer getters of CEntryArray. names guessed
+// FUNCTION: GRACHTEN 0x0042bc30
+unsigned char* CEntryArray::GetFirstEntry() // name guessed
+{
+    return m_unk0x04;
+}
+
+// FUNCTION: GRACHTEN 0x0042bc40
+unsigned char* CEntryArray::GetLastEntry() // name guessed
+{
+    return m_unk0x08;
+}
+
+// The two char-returning virtuals of the numpunct<char> layout; everything
+// is a guess.
+// FUNCTION: GRACHTEN 0x00439da0
+char CNumpunct::do_decimal_point() const // name guessed
+{
+    return m_Dp;
+}
+
+// FUNCTION: GRACHTEN 0x00439db0
+char CNumpunct::do_thousands_sep() const // name guessed
+{
+    return m_Ks;
 }
 
