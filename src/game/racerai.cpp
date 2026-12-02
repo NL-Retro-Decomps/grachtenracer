@@ -2,6 +2,19 @@
 #include "behaviour.h"
 #include "boatcontrol.h"
 
+// Nothing to update for the player, who steers the boat himself. The exe
+// folds this with the same always-false slot of the ME3DAPI classes.
+// name guessed
+// FUNCTION: GRACHTEN 0x004036c0
+bool CUserController::VTable0x08(int p_unk) // name guessed
+{
+    return false;
+}
+
+// The controller starts without the boat it steers.
+// FUNCTION: GRACHTEN 0x0045a020
+CController::CController() : m_control(NULL) {}
+
 // STUB: GRACHTEN 0x0045f8f0
 CRacerAIController::CRacerAIController()
 {

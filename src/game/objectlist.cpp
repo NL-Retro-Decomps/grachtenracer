@@ -1,6 +1,8 @@
 #include "objectlist.h"
 
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
+#include "aicontroller.h" // CUserController, CRacerAIController
+#include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
@@ -264,6 +266,48 @@ long CObjectList::IndexOfEntry(CObjectEntry* p_entry) // name guessed
         }
     }
     return -1;
+}
+
+// The boat each entry of the block drives: the kind at 0x00 says whether the
+// entry is the player's boat (1) or a computer's (2). For those the pass makes
+// a controller of the right kind, lets the computer's take the point this list
+// keeps for it (through its vtable slot 0x0c), and hands the controller with
+// the model source at 0x04 to the boat's constructor (0x00430be0). The boat
+// then takes the place of whatever the entry held at 0x08; that assignment is
+// the reference counted one of MERefPtr (0x0041b700 shape), so the entry that
+// is replaced loses its reference and the new boat gets one. names guessed
+// FUNCTION: GRACHTEN 0x00403520
+void CObjectList::MakeBoats() // name guessed
+{
+    for (unsigned long i = 0;
+            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+        CController* pController;
+        if (m_block.m_first[i].m_unk0x00 == 1) {
+            pController = new CUserController;
+        }
+        else if (m_block.m_first[i].m_unk0x00 == 2) {
+            pController = new CRacerAIController;
+            CRacerAIController* pAI =
+                    dynamic_cast<CRacerAIController*>(pController);
+            if (pAI) {
+                pAI->VTable0x0c(g_objectList.m_unk0x04->m_unk0x28);
+            }
+        }
+        else {
+            continue;
+        }
+
+        if (pController == NULL) {
+            continue;
+        }
+
+        CBoatControl* pBoat = new CBoatControl(
+                ((CEntrySource*) m_block.m_first[i].m_unk0x04)->m_unk0x48,
+                pController);
+
+        *((MERefPtr<MEReferencable>*) &m_block.m_first[i].m_unk0x08) =
+                (MEReferencable*) pBoat;
+    }
 }
 
 // The destructor of the object at 0x00; its body is not decompiled yet, only
