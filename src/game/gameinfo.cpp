@@ -18,6 +18,7 @@ DECOMP_SIZE_ASSERT(CGameInfoPair, 0x44)
 DECOMP_SIZE_ASSERT(CGameInfoWide, 0x8c)
 DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
 DECOMP_SIZE_ASSERT(CGameInfoBlockKeys, 0x6c)
+DECOMP_SIZE_ASSERT(CKeySlot, 0x10)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
@@ -199,6 +200,13 @@ void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
     // an array's constructor is called out of line.
     CGameInfoRecord rgRecords[2];
     rgRecords[0].m_unk0x34 = 0; // keep the array "used"
+
+    // Likewise one copy of the key slot's vector destructor has to stay in the
+    // build (0x00402fe0); inline_depth(0) stops it being expanded away here.
+#pragma inline_depth(0)
+    CKeySlot slot;
+    slot.~CKeySlot();
+#pragma inline_depth()
     // TODO
 }
 
@@ -264,6 +272,52 @@ unsigned long CGameInfoBlock::GetRandomValue() // name guessed
         MERandom(((std::vector<unsigned long>&) m_unk0x3c).size())];
 }
 
+// The chunk list behind a GTRK chunk, read into p_record: the NAME, SCFN and
+// STFN strings, the transform behind MNOB (six numbers: three for the rotation
+// and three for the position) and the record's own string. The byte at 0x34
+// stays 1 only when every chunk in the list was one of those four. The file has
+// to be open (the byte at 0x10) and its first chunk has to be GTRK; every way
+// out closes the file again. names guessed
+// FUNCTION: GRACHTEN 0x00402e70
+void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                       CGameInfoPair* p_record)
+{
+    if (p_file.m_unk0x10 != 0 && p_file.m_unk0x04.m_id == g_idGTRK.m_id) {
+        p_record->m_unk0x34 = 1;
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params);
+                if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x38);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idMNOB.m_id) {
+                    float rgValues[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+                    ReadParamValue(p_params, &rgValues[0]);
+                    ReadParamValue(p_params, &rgValues[1]);
+                    ReadParamValue(p_params, &rgValues[2]);
+                    ReadParamValue(p_params, &rgValues[3]);
+                    ReadParamValue(p_params, &rgValues[4]);
+                    ReadParamValue(p_params, &rgValues[5]);
+                    p_record->m_unk0x04.FUN_0046a4d0(rgValues);
+                    p_record->m_unk0x04.SetPosition(*(MEVector3*) &rgValues[3]);
+                    ReadParamToken(p_params, p_record->m_unk0x00);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idSCFN.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x3c);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idSTFN.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x40);
+                }
+                else {
+                    p_record->m_unk0x34 = 0;
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+    }
+    p_file.Close();
+}
+
 // STUB: GRACHTEN 0x00403040
 CString MEIffID::GetIdString()
 {
@@ -296,8 +350,27 @@ CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
     // TODO
 }
 
+// STUB: GRACHTEN 0x00465a50
+bool CGameInfoFile::NextChunk()
+{
+    // TODO
+    return false;
+}
+
 // STUB: GRACHTEN 0x00465b90
 void CGameInfoFile::Close()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466120
+void ReadParamValue(CGameInfoParams& p_params, float* p_out)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466160
+void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
     // TODO
 }
