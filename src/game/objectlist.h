@@ -8,6 +8,8 @@
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "engine/metransform.h"
 
+class CWaterControl;
+
 #include <vector>
 
 // One entry of the list at 0x0c of CObjectList. The functions that search the
@@ -110,7 +112,9 @@ public:
     ~CItemSource(); // 0x0040e880, body not decompiled yet
 
     CString m_unk0x00; // 0x00, the name of the source, name guessed
-    unsigned char m_unk0x04[0x54]; // 0x04, what these hold is not known
+    unsigned char m_unk0x04[0x1c]; // 0x04, what these hold is not known
+    CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
+    unsigned char m_unk0x24[0x34]; // 0x24, what these hold is not known
 };
 
 // The object behind the pointer at 0x08 of CSortItem. Only the transform at

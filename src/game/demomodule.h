@@ -52,6 +52,7 @@ public:
 
     void VTable0x0c(); // vtable+0x0c
     void VTable0x10(); // vtable+0x10, the same as the base's
+    void VTable0x20(); // vtable+0x20, shows the next line every 7 seconds
 
     CRipplingTextControl* m_unk0x6c; // 0x6c, released by the destructor
     int m_unk0x70;                   // 0x70, 0 or 1: which logo is shown

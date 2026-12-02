@@ -11,6 +11,14 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
     return false;
 }
 
+// The mine's explosion calls this with its position and three numbers. In
+// which source file it is is not known. name guessed
+// STUB: GRACHTEN 0x00459d60
+void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3)
+{
+    // TODO
+}
+
 // The controller starts without the boat it steers.
 // FUNCTION: GRACHTEN 0x0045a020
 CController::CController() : m_control(NULL) {}
