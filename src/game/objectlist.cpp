@@ -310,6 +310,26 @@ void CObjectList::MakeBoats() // name guessed
     }
 }
 
+// Every entry drops the reference it holds through the pointer at 0x08: the
+// count drops, the last one deletes the object through its virtual
+// destructor and the pointer is cleared. That is ~CObjectEntry (0x004033b0)
+// inlined once per entry; the block is read as the std::vector it is, the way
+// IndexOfEntry (0x004034d0) does. The pointer local below is what keeps the
+// address of the member in a register over the delete (docs/COMPILER.md).
+// names guessed
+// FUNCTION: GRACHTEN 0x00403700
+void CObjectList::ReleaseEntries() // name guessed
+{
+    for (unsigned long i = 0;
+            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+        unsigned long* pRef = &m_block.m_first[i].m_unk0x08;
+        if (*pRef) {
+            ((MEReferencable*) *pRef)->Release();
+            *pRef = NULL;
+        }
+    }
+}
+
 // The destructor of the object at 0x00; its body is not decompiled yet, only
 // the call ~CObjectList makes.
 // STUB: GRACHTEN 0x0040e880
