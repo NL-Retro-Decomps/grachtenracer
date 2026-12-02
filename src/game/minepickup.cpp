@@ -13,7 +13,7 @@ CMinePickUp::CMinePickUp() : CPickUp(3)
 // FUNCTION: GRACHTEN 0x00462dc0
 void CMinePickUp::VTable0x04()
 {
-    g_soundPlayer.Play(10000);
+    g_stringTable.GetString(10000);
 }
 
 // FUNCTION: GRACHTEN 0x00462dd0

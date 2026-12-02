@@ -5,7 +5,7 @@ static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
 
 // STUB: GRACHTEN 0x0049a820
-MEVideoDialog::MEVideoDialog(undefined4 p_a, undefined4 p_b) : MEDialog(0, 0, 0, 0)
+MEVideoDialog::MEVideoDialog(HWND p_parent, undefined4 p_b) : MEDialog(0, 0, 0, 0)
 {
     // TODO
 }
@@ -47,6 +47,13 @@ void MEVideoDialog::VTable0x04(int p_id)
         End(0);
         break;
     }
+}
+
+// STUB: GRACHTEN 0x0049cae0
+int MEVideoDialog::Run()
+{
+    // TODO
+    return 0;
 }
 
 // STUB: GRACHTEN 0x0049cd90

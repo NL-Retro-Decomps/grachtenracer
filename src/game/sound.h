@@ -3,12 +3,14 @@
 
 #include "decomp.h"
 
-// Class name not known yet.
-class CSoundPlayer {
+// The game's table of texts, looked up by number (10000 to 10004 are the
+// pick-up names; the set-up dialogs use 100, 200 and numbers from 10145 on).
+// It was first taken for a sound player. The class name is not known yet.
+class CStringTable { // name guessed
 public:
-    void Play(int p_soundId);
+    const char* GetString(int p_id); // name guessed
 };
 
-extern CSoundPlayer g_soundPlayer;
+extern CStringTable g_stringTable; // name guessed
 
 #endif // SOUND_H

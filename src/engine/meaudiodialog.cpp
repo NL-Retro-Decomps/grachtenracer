@@ -2,7 +2,7 @@
 #include "engine/audio/meaudio.h"
 
 // STUB: GRACHTEN 0x004a1160
-MEAudioDialog::MEAudioDialog(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d) : MEDialog(0, 0, 0, 0)
+MEAudioDialog::MEAudioDialog(undefined4 p_a, const char* p_testSound, HWND p_parent, undefined4 p_d) : MEDialog(0, 0, 0, 0)
 {
     // TODO
 }
@@ -50,4 +50,11 @@ void MEAudioDialog::VTable0x04(int p_id)
         End(0);
         break;
     }
+}
+
+// STUB: GRACHTEN 0x004a19b0
+int MEAudioDialog::Run()
+{
+    // TODO
+    return 0;
 }

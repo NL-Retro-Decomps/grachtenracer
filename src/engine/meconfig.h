@@ -20,6 +20,7 @@ struct MEDisplayConfig { // SIZE 0x2c
     GUID m_device;       // 0x14, name guessed
     CString m_glLibrary; // 0x24, name guessed: "opengl32.dll"
     bool m_unk0x28;      // 0x28
+    bool m_unk0x29;      // 0x29
 };
 
 // The audio choices the audio dialog and the game's settings keep. The
