@@ -10,6 +10,9 @@
 class MENullListener : public MEListener {
 public:
     ~MENullListener() {}
+    // The linker keeps one copy of this empty function for this slot, the
+    // slot at 0x0c and MENull3DAudioSource::SetVelocity.
+    // FUNCTION: GRACHTEN 0x004a3890
     void SetPosition(float p_x, float p_y, float p_z) {}       // vtable+0x04
     void VTable0x08(float, float, float, float, float, float) {}        // vtable+0x08
     void SetVelocity(float p_x, float p_y, float p_z) {}       // vtable+0x0c
