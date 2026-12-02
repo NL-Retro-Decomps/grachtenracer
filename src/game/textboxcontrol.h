@@ -31,14 +31,23 @@ public:
     // FUNCTION: GRACHTEN 0x0044fef0
     // CTextBoxControl::~CTextBoxControl
 
+    void VTable0x08(); // vtable+0x08, opens and closes the box and moves the highlight
     CString GetName(); // vtable+0x24
     void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
     void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
     void SetHighlight(int p_index); // 0x00450290, name guessed: the menu passes its current item, or -1
 
-    int m_unk0xa0;                      // 0xa0, a mode: 0 or 2 so far
+    int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
-    undefined m_unk0xa8[0x2c];          // 0xa8
+    undefined m_unk0xa8[0x04];          // 0xa8
+    float m_unk0xac;                    // 0xac, grows while the box closes
+    undefined m_unk0xb0;                // 0xb0
+    bool m_unk0xb1;                     // 0xb1, name guessed: time it with timeGetTime
+    undefined m_unk0xb2[0x02];          // 0xb2
+    DWORD m_unk0xb4;                    // 0xb4, name guessed: the last timeGetTime
+    MEVector2 m_unk0xb8;                // 0xb8, name guessed: the scale across and down
+    MEVector3 m_unk0xc0;                // 0xc0, the box turns about z while it closes
+    undefined m_unk0xcc[0x08];          // 0xcc
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
     undefined m_unk0x114[0x04];         // 0x114
@@ -54,7 +63,7 @@ public:
     int m_unk0x150;                     // 0x150, name guessed: the one before
     float m_unk0x154;                   // 0x154, name guessed: where the highlight is
     float m_unk0x158;                   // 0x158, name guessed: where it goes
-    int m_unk0x15c;                     // 0x15c
+    float m_unk0x15c;                   // 0x15c
     undefined m_unk0x160[0x08];         // 0x160
     std::vector<undefined4> m_unk0x168; // 0x168, element type guessed
     std::vector<undefined4> m_unk0x178; // 0x178, element type guessed
