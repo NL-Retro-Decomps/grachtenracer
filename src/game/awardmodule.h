@@ -1,7 +1,10 @@
 #ifndef AWARDMODULE_H
 #define AWARDMODULE_H
 
+#include "engine/mecontrol.h"
+#include "engine/metransform.h"
 #include "module.h"
+#include "objectlist.h"
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
@@ -9,11 +12,31 @@
 class CAwardModule : public CModule {
 public:
     CAwardModule(); // not decompiled yet
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0042dcb0
     // CAwardModule::`scalar deleting destructor'
-    virtual ~CAwardModule();
+
+    // FUNCTION: GRACHTEN 0x0042dcd0
+    // CAwardModule::~CAwardModule
+
+    void VTable0x10();       // vtable+0x10, releases the world and hands its item source to g_objectList
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
+
+    MERefPtr<MEReferencable> m_unk0x18; // 0x18
+    MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
+    float m_unk0x20;                    // 0x20, 150.0 at the start
+    float m_unk0x24;                    // 0x24, a quarter turn at the start
+    int m_unk0x28;                      // 0x28
+    METransform m_unk0x2c;              // 0x2c
+    int m_unk0x5c;                      // 0x5c
+    undefined4 m_unk0x60;               // 0x60
+    CItemSource* m_unk0x64;             // 0x64, becomes g_objectList's item source
+    undefined4 m_unk0x68;               // 0x68
+    MERefPtr<MEReferencable> m_unk0x6c; // 0x6c
+    bool m_unk0x70;                     // 0x70
+    MERefPtr<MEControl> m_unk0x74;      // 0x74
+    MERefPtr<MEControl> m_unk0x78;      // 0x78
 };
 
 #endif // AWARDMODULE_H

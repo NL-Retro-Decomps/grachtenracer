@@ -84,7 +84,9 @@ public:
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
     unsigned char m_unk0x20[8]; // 0x20
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
-    unsigned char m_unk0x2c[0x58]; // 0x2c, what the rest holds is not known
+    unsigned char m_unk0x2c[0x20]; // 0x2c, what these hold is not known
+    MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
+    unsigned char m_unk0x50[0x34]; // 0x50, what the rest holds is not known
 };
 
 // What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
@@ -250,6 +252,9 @@ public:
     unsigned char m_unk0x08; // 0x08
     CEntryBlock m_block; // 0x0c, name guessed
 };
+
+// The one instance, in game/objectlist.cpp. name guessed
+extern CObjectList g_objectList;
 
 // The block's insert: `_M' copies of one entry before `_Where'. AddEntry
 // (0x004033e0) calls it out of line; the function inlines the vector's own

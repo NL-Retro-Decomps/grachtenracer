@@ -3,6 +3,7 @@
 #include "game.h"
 #include "gameinfo.h"
 #include "menu.h"
+#include "objectlist.h"
 
 // FUNCTION: GRACHTEN 0x00415f60
 CCharacterMenu::CCharacterMenu() : m_unk0x90(0)
@@ -69,6 +70,19 @@ void CCharacterMenu::VTable0x2c()
     }
     m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * 0.05, 0.0f));
     CMenuModule::VTable0x2c();
+}
+
+// FUNCTION: GRACHTEN 0x00416790
+void CCharacterMenu::VTable0x10()
+{
+    FUN_0041b4c0();
+    delete g_objectList.m_unk0x00;
+    g_objectList.m_unk0x00 = NULL;
+    g_objectList.m_unk0x00 = m_unk0x90;
+    if (g_objectList.m_unk0x04) {
+        g_objectList.m_unk0x04->m_unk0x4c = m_unk0x94;
+    }
+    CMenuModule::VTable0x10();
 }
 
 // STUB: GRACHTEN 0x00416c00

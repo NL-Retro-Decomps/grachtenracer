@@ -58,6 +58,7 @@ public:
 class MEBoundingBox { // SIZE 0x28
 public:
     MEBoundingBox();     // 0x004807a0, not decompiled yet
+    MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ); // 0x004808c0, not decompiled yet
     void FUN_004807a0(); // 0x004807a0, not decompiled yet
     void FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const; // 0x00480c20, not decompiled yet: the box moved by p_offset?
 
