@@ -15,7 +15,18 @@ public:
 
 protected:
     virtual LRESULT WindowProc(UINT p_message, WPARAM p_wParam, LPARAM p_lParam); // vtable+0x98
+
+    afx_msg void OnPaint();     // guessed name
+    afx_msg void OnMove(int x, int y); // guessed name
+    afx_msg void OnClose();     // guessed name
+    afx_msg void OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hMenu); // guessed name
+    afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags); // guessed name
+
+    DECLARE_MESSAGE_MAP()
 };
+// SYNTHETIC: GRACHTEN 0x0040ca50
+// CMainWindow::GetMessageMap
+
 
 // While set, the window refuses the screen saver and monitor power-off.
 // name guessed

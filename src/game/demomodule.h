@@ -29,6 +29,7 @@ public:
     CHighScoreModule();
     virtual ~CHighScoreModule();
     void VTable0x0c(); // vtable+0x0c
+    void VTable0x10(); // vtable+0x10, the same as the base's
     void VTable0x20(); // vtable+0x20
 
     void FUN_0042cff0(); // 0x0042cff0, shows the next entry of the game info
@@ -47,6 +48,8 @@ public:
     // FUNCTION: GRACHTEN 0x0042ca30
     // CCreditsModule::`scalar deleting destructor'
     virtual ~CCreditsModule();
+
+    void VTable0x10(); // vtable+0x10, the same as the base's
 
     MEReferencable* m_unk0x6c; // 0x6c, released by the destructor
 };

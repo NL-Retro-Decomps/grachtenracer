@@ -4,6 +4,18 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
+
+// FUNCTION: GRACHTEN 0x0042c8e0
+METransform* ME3DAPI::GetCameraTransform() // name guessed
+{
+    return &m_unk0x300;
+}
+
+// FUNCTION: GRACHTEN 0x0042c8f0
+MEWorldUnk0xb0* ME3DAPI::GetUnk0x3a4Ptr() // name guessed
+{
+    return &m_unk0x3a4;
+}
 // STUB: GRACHTEN 0x004784a0
 ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
 {

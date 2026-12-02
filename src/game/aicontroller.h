@@ -38,6 +38,11 @@ public:
 class CAIController : public CController {
 };
 
+// The compiler's destructor of both controllers; it only restores the
+// CController vtable pointer, so the exe keeps one copy for both.
+// SYNTHETIC: GRACHTEN 0x004036d0
+// CAIController::~CAIController
+
 // GLOBAL: GRACHTEN 0x00509ef8
 // ??_R0?AVCUserController@@@8
 

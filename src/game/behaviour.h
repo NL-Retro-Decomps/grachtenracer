@@ -65,6 +65,9 @@ public:
     CBehaviourResult VTable0x04(); // vtable+0x04
 };
 
+// SYNTHETIC: GRACHTEN 0x0045c4a0
+// CUsePowerupBehaviour::~CUsePowerupBehaviour
+
 // VTABLE: GRACHTEN 0x004edc1c
 class CAvoidBoatsBehaviour : public CBehaviour {
 public:

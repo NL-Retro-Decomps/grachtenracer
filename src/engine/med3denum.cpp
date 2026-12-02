@@ -59,3 +59,14 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
     // TODO
     return TRUE;
 }
+
+// The DDRAW.DLL handle, kept by EnumerateDevices; the exe reads it from
+// other files through this out-of-line getter. name guessed
+// GLOBAL: GRACHTEN 0x00523ef4
+HMODULE g_ddrawLibrary;
+
+// FUNCTION: GRACHTEN 0x004a24b0
+HMODULE GetDDrawLibrary() // name guessed
+{
+    return g_ddrawLibrary;
+}

@@ -10,6 +10,16 @@ MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3&
     FUN_00489260();
 }
 
+// A large negative distance, like the one METextControl::VTable0x1c returns.
+// The linker folds CMissileTrail's identical copy into this one.
+// GLOBAL: GRACHTEN 0x004ed83c
+static const float g_unk0x4ed83c = -10996.0f; // name guessed
+
+// FUNCTION: GRACHTEN 0x00489150
+float MEParticleSystem::VTable0x1c()
+{
+    return g_unk0x4ed83c;
+}
 // FUNCTION: GRACHTEN 0x00489160
 CString MEParticleSystem::GetName()
 {
@@ -22,3 +32,5 @@ MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_off
     // TODO: needs this file's copy of the PTCL chunk ID (0x00523620)
     return NULL;
 }
+
+

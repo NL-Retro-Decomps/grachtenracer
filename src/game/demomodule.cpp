@@ -27,6 +27,18 @@ CCreditsModule::~CCreditsModule()
     }
 }
 
+// The linker folds this one and CHighScoreModule's into a single copy, the
+// same jump the vtables of both classes carry.
+// FUNCTION: GRACHTEN 0x0042cac0
+void CCreditsModule::VTable0x10()
+{
+    CDemoModule::VTable0x10();
+}
+
+void CHighScoreModule::VTable0x10()
+{
+    CDemoModule::VTable0x10();
+}
 // FUNCTION: GRACHTEN 0x0042ccc0
 CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
 {
@@ -94,6 +106,7 @@ void CHighScoreModule::VTable0x0c()
 {
     CDemoModule::VTable0x0c();
 }
+
 
 // FUNCTION: GRACHTEN 0x0042cfc0
 void CHighScoreModule::VTable0x20()

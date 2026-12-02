@@ -6,6 +6,24 @@ float MECameraControl::VTable0x48()
     return m_unk0xa8;
 }
 
+
+// FUNCTION: GRACHTEN 0x0042c920
+METransform* MECameraControl::GetMatrixPtr() // name guessed
+{
+    return &m_matrix;
+}
+
+// FUNCTION: GRACHTEN 0x0042c930
+MEVector3* MECameraControl::GetUnk0x94Ptr() // name guessed
+{
+    return &m_unk0x94;
+}
+
+// FUNCTION: GRACHTEN 0x0042c940
+MEControl* MECameraControl::GetUnk0xa0() // name guessed
+{
+    return m_unk0xa0;
+}
 // FUNCTION: GRACHTEN 0x0048b100
 MECameraControl::MECameraControl(MEControl* p_target)
 {

@@ -18,6 +18,11 @@ public:
     virtual void VTable0x0c(MEControl*) {}                   // vtable+0x0c, the control is going away
 };
 
+// The compiler's destructor; it only restores the MEReferencable vtable
+// pointer, which is why it sits with the other implicit destructors.
+// SYNTHETIC: GRACHTEN 0x00475720
+// MEActuator::~MEActuator
+
 // VTABLE: GRACHTEN 0x004ec988
 class MEGravityActuator : public MEActuator {
 public:

@@ -12,3 +12,12 @@ CMissileTrail::CMissileTrail()
 CMissileTrail::~CMissileTrail()
 {
 }
+
+// The same number as MEParticleSystem::VTable0x1c; the linker folds the two
+// into one copy. Name guessed.
+static const float g_missileTrailUnk0x1c = -10996.0f; // name guessed
+
+float CMissileTrail::VTable0x1c()
+{
+    return g_missileTrailUnk0x1c;
+}

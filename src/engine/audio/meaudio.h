@@ -160,6 +160,11 @@ public:
     virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;    // vtable+0x0c
 };
 
+// The out-of-line copy of the inline destructor, kept because the vtable
+// refers to it.
+// SYNTHETIC: GRACHTEN 0x004a4830
+// MEListener::~MEListener
+
 // SYNTHETIC: GRACHTEN 0x004a3870
 // MEListener::`scalar deleting destructor'
 

@@ -1,5 +1,14 @@
 #include "engine/mecontrol.h"
 
+// The distance the text sits from the camera. What it means is not known.
+// GLOBAL: GRACHTEN 0x004ed4a0
+static const float g_unk0x4ed4a0 = -10999.0f; // name guessed
+
+// FUNCTION: GRACHTEN 0x0044fe90
+float METextControl::VTable0x1c()
+{
+    return g_unk0x4ed4a0;
+}
 // FUNCTION: GRACHTEN 0x0048c3f0
 CString METextControl::GetName()
 {
@@ -30,3 +39,5 @@ void METextControl::FUN_0048c510()
 {
     // TODO
 }
+
+

@@ -103,6 +103,8 @@ public:
     virtual void VTable0x0c();                                             // vtable+0x0c
     virtual void VTable0x10(undefined4, undefined4) {}                     // vtable+0x10
     virtual MEBoundingBox* VTable0x14(MEBoundingBox* p_box);              // vtable+0x14, resets the box
+    // Many classes share this one "return 0", so the linker keeps one copy.
+    // FUNCTION: GRACHTEN 0x00408f30
     virtual int VTable0x18() { return 0; }                                 // vtable+0x18
     virtual float VTable0x1c();                                            // vtable+0x1c. 0 here, large round numbers in the derived classes
     virtual MEControl* FindByName(const CString& p_name);                  // vtable+0x20, name guessed
@@ -165,6 +167,10 @@ public:
 
 
     void SetView(); // name guessed: hands the inverted matrix to the 3D API
+
+    METransform* GetMatrixPtr();   // 0x0042c920, name guessed
+    MEVector3* GetUnk0x94Ptr();    // 0x0042c930, name guessed
+    MEControl* GetUnk0xa0();       // 0x0042c940, name guessed
 
     MEControl* m_unk0xa0;      // 0xa0, released by slot 0x08
     bool m_unk0xa4;            // 0xa4
@@ -351,6 +357,7 @@ public:
     // MEParticleSystem::~MEParticleSystem
 
     CString GetName(); // vtable+0x24
+    float VTable0x1c();  // vtable+0x1c, a large negative number
 
     void FUN_00489260(); // 0x00489260, not decompiled yet; the constructor ends with it
 
@@ -404,6 +411,7 @@ public:
     // METextControl::`scalar deleting destructor'
     virtual ~METextControl();
     void VTable0x0c();   // vtable+0x0c, draws the text
+    float VTable0x1c();  // vtable+0x1c, a large negative number
     CString GetName(); // vtable+0x24
 
     void FUN_0048c510(); // not decompiled yet; rebuilds the text?
