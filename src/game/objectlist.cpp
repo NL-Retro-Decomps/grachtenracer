@@ -120,8 +120,7 @@ void CObjectList::DropEntries() // name guessed
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
         pDst->m_unk0x00 = pSrc->m_unk0x00;
         pDst->m_unk0x04 = pSrc->m_unk0x04;
-        if (((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00
-                != ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00) {
+        if (pDst->m_unk0x08 != pSrc->m_unk0x08) {
             ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
             ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
                 ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
@@ -135,6 +134,8 @@ void CObjectList::DropEntries() // name guessed
         pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
         pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
         pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
+        pDst->m_unk0x0c[8] = pSrc->m_unk0x0c[8];
+        pDst->m_unk0x0c[9] = pSrc->m_unk0x0c[9];
         ++pDst;
     }
 
@@ -329,6 +330,111 @@ void CObjectList::ReleaseEntries() // name guessed
         }
     }
 }
+
+// The comparator the walk at 0x00403760 uses while it moves through the entry
+// block: it swaps p_a and p_b when this returns true. An entry of the player's
+// kind (the dword at 0x00 is 1, see FindActive) is never moved, the others
+// come in the order of the float the boat at 0x08 keeps at 0x124, the larger
+// one first.
+// names guessed
+// FUNCTION: GRACHTEN 0x00403b80
+bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b)
+{
+    return (((CBoatControl*) p_a->m_unk0x08)->GetUnk0x124()
+                    > ((CBoatControl*) p_b->m_unk0x08)->GetUnk0x124()
+            || p_b->m_unk0x00 == 1)
+        && p_a->m_unk0x00 != 1;
+}
+
+// Every entry that holds a boat switches that boat on: FUN_00432b30 (1) is
+// what notes the game time the first time it sees a 1. The block is walked as
+// the std::vector it is, the same way ReleaseEntries (0x00403700) walks it.
+// names guessed
+// FUNCTION: GRACHTEN 0x00403bc0
+void CObjectList::SwitchOnBoats() // name guessed
+{
+    for (unsigned long i = 0;
+            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+        if (m_block.m_first[i].m_unk0x08) {
+            ((CBoatControl*) m_block.m_first[i].m_unk0x08)->FUN_00432b30(true);
+        }
+    }
+}
+
+// Drops the two source objects, the same two deletes ~CObjectList (0x00403250)
+// starts with, and then empties the entry block the way DropEntries
+// (0x00403300) does: the same copy of a range over the block from the front
+// (again a range that starts at the end of the block, so it copies nothing)
+// and ~CObjectEntry (0x004033b0) over the entries that are left, and the store
+// of the new end. The block keeps its storage here, unlike the destructor.
+// The reference counted member at 0x08 again goes through the out-of-line
+// MERefPtr::Clear (0x0041b700) and CRefHolder::AddRefHolder (0x00403f20).
+// names guessed
+// The copy loop below needs `#pragma inline_depth(0)' (as DropEntries does),
+// and that pragma also turns the two deletes into a call to the scalar
+// deleting destructor, which the original does not have: it calls the
+// destructor and operator delete separately. They are written out here.
+// What still differs (2026-12-02, best of five tries): the original loads
+// pDst->m_unk0x08 (`mov ecx, [edi]') after the store to 0x04, ours one
+// instruction earlier, and stores m_unk0x04 last instead of third; both are
+// VC6 scheduling, the same two spots DropEntries (0x00403300) has.
+#pragma inline_depth(0)
+
+// FUNCTION: GRACHTEN 0x00403c10
+void CObjectList::Reset() // name guessed
+{
+    CItemSource* pSource = m_unk0x00;
+    if (pSource) {
+        // The qualified calls: without the class name VC6 runs the scalar
+        // deleting destructor instead, as it does for ~CObjectEntry in
+        // DropEntries.
+        pSource->CItemSource::~CItemSource();
+        operator delete(pSource);
+    }
+    m_unk0x00 = NULL;
+
+    CItemListSource* pListSource = m_unk0x04;
+    if (pListSource) {
+        pListSource->CItemListSource::~CItemListSource();
+        operator delete(pListSource);
+    }
+    m_unk0x04 = NULL;
+
+    CObjectEntry* pDst = m_block.m_first;
+    CObjectEntry* pEnd = m_block.m_last;
+    for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
+        pDst->m_unk0x00 = pSrc->m_unk0x00;
+        pDst->m_unk0x04 = pSrc->m_unk0x04;
+        if (pDst->m_unk0x08 != pSrc->m_unk0x08) {
+            ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
+            ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
+                ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
+            ((CRefHolder*) &pDst->m_unk0x08)->AddRefHolder();
+        }
+        pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
+        pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
+        pDst->m_unk0x0c[2] = pSrc->m_unk0x0c[2];
+        pDst->m_unk0x0c[3] = pSrc->m_unk0x0c[3];
+        pDst->m_unk0x0c[4] = pSrc->m_unk0x0c[4];
+        pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
+        pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
+        pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
+        pDst->m_unk0x0c[8] = pSrc->m_unk0x0c[8];
+        pDst->m_unk0x0c[9] = pSrc->m_unk0x0c[9];
+        ++pDst;
+    }
+
+    CObjectEntry* pLast = m_block.m_last;
+    for (CObjectEntry* pEntry = pDst; pEntry != pLast; ++pEntry) {
+        // The qualified call, as in DropEntries: without the class name VC6
+        // runs the scalar deleting destructor instead.
+        pEntry->CObjectEntry::~CObjectEntry();
+    }
+
+    m_block.m_last = pDst;
+}
+
+#pragma inline_depth()
 
 // The destructor of the object at 0x00; its body is not decompiled yet, only
 // the call ~CObjectList makes.

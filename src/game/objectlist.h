@@ -131,6 +131,13 @@ public:
 // for that value (nearest first). names guessed
 bool SortItemLess(CSortItem* p_a, CSortItem* p_b); // 0x00403130, name guessed
 
+// The comparator the walk at 0x00403760 uses while it moves through the entry
+// block: it swaps p_a and p_b when this returns true. An entry of the player's
+// kind (the dword at 0x00 is 1, see FindActive) is never moved; the others
+// come in the order of the float the boat at 0x08 keeps at 0x124, the larger
+// one first. names guessed
+bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403b80, name guessed
+
 // The block of 0x34-byte entries at 0x0c of CObjectList: the first entry, one
 // past the last one and one past the storage. ~CObjectList (0x00403250) calls
 // this destructor inline: it releases the reference counted object of every
@@ -202,6 +209,15 @@ public:
     // body as ~CObjectEntry (0x004033b0) once per entry. The game module's
     // destructor (0x0041faf0) calls it on the global list. name guessed
     void ReleaseEntries(); // 0x00403700, name guessed
+
+    // Gives every entry that holds a boat to CBoatControl::FUN_00432b30 with
+    // 1, which is what notes the game time the boat went. name guessed
+    void SwitchOnBoats(); // 0x00403bc0, name guessed
+
+    // Drops the two source objects and empties the entry block the way
+    // DropEntries (0x00403300) does, without freeing the block itself.
+    // name guessed
+    void Reset(); // 0x00403c10, name guessed
 
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
