@@ -90,6 +90,11 @@
 // LIBRARY: GRACHTEN 0x004d5ddb
 // ?FormatV@CString@@QAEXPBDPAD@Z
 
+// CString::operator+=(char) from AFX.INL; the linker keeps one copy for every
+// file that appends a character.
+// LIBRARY: GRACHTEN 0x004d7425
+// ??YCString@@QAEABV0@D@Z
+
 // LIBRARY: GRACHTEN 0x004d7452
 // ?GetBuffer@CString@@QAEPADH@Z
 
