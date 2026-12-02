@@ -4,6 +4,9 @@
 #include "engine/audio/meaudio.h"
 #include "engine/mecontrol.h"
 
+// GLOBAL: GRACHTEN 0x0050a718
+// ??_R0?AVCAmbientSoundControl@@@8
+
 // The class chain comes from the RTTI. Only the destructors are declared so
 // far.
 class CAmbientSoundControl : public MEModelControl {
@@ -15,6 +18,7 @@ public:
     void VTable0x08(); // vtable+0x08, plays the sound again after a random wait
     MEBoundingBox* VTable0x14(MEBoundingBox* p_box); // vtable+0x14, a box of 2 x 2 x 2 around the control
     void EnableWithWaits(); // name guessed
+
 
     bool m_unk0xb8;            // 0xb8, nothing happens while it is clear
     MEAudioSource* m_sound;    // 0xbc, name guessed

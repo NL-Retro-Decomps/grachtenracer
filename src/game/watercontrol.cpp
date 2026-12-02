@@ -10,6 +10,14 @@ static MEVector3 g_unk0x521cc0 = MEVector3(0.0f, 0.0f, 0.0f);
 // GLOBAL: GRACHTEN 0x00521cb8
 static MEColor g_unk0x521cb8 = MEColor(0x00, 0x00, 0x00);
 
+// FUNCTION: GRACHTEN 0x004537a0
+CWaterBuffer::~CWaterBuffer()
+{
+    if (m_data) {
+        delete m_data;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004554f0
 CString CWaterControl::GetName()
 {
