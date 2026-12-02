@@ -53,6 +53,8 @@ public:
     MEReferencable* m_ptr; // 0x00, name guessed
 };
 
+struct CTrackList;
+
 // The game's MFC application. The class chain comes from the RTTI.
 // The original class does not declare a destructor: 0x00404df0 does not
 // store the vtable pointer, which VC6 only leaves out of implicit ones.
@@ -63,7 +65,11 @@ public:
 
     // Member names guessed; the layout comes from the destructor 0x00404df0
     // and from the entry array used by 0x00408570 and its callers.
-    unsigned long m_unk0xc0[5];       // 0xc0, five dwords we do not know
+    // The menus choose their slot 0x1c value from it (2 to 5, and 6 to 9).
+    // Meaning not known yet.
+    int m_unk0xc0;                    // 0xc0
+    CTrackList* m_unk0xc4;            // 0xc4, the track menu reads its tracks from it
+    unsigned long m_unk0xc8[3];       // 0xc8, three dwords we do not know
     std::vector<CAppEntry> m_entries; // 0xd4, name guessed
     CAppRecord m_unk0xe4;             // 0xe4, name guessed
     CString m_unk0x11c;               // 0x11c, name guessed

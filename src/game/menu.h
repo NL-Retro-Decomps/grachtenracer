@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "module.h"
+#include "grachtenapp.h"
 #include "engine/mecontrol.h"
 #include "shuttercontrol.h"
 
@@ -34,6 +35,10 @@ public:
 // front. name guessed
 struct CSimpleMenuEntry {
     CSimpleMenuEntry(const char* p_text, bool p_unk0x04, const char* p_model, int p_value)
+        : m_unk0x00(p_text), m_unk0x04(p_unk0x04), m_model(p_model), m_value(p_value)
+    {
+    }
+    CSimpleMenuEntry(const CString& p_text, bool p_unk0x04, const char* p_model, int p_value)
         : m_unk0x00(p_text), m_unk0x04(p_unk0x04), m_model(p_model), m_value(p_value)
     {
     }
@@ -176,8 +181,6 @@ struct CTrackList {
     std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
 };
 
-extern CTrackList* g_trackList; // name guessed
-
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
 public:
@@ -229,6 +232,7 @@ public:
     // FUNCTION: GRACHTEN 0x00406ca0
     // CProfileMenu::`scalar deleting destructor'
     virtual ~CProfileMenu();   // vtable+0x?? name guessed
+    void VTable0x0c();         // vtable+0x0c, "new profile" and the saved profiles
     CString VTable0x18();      // vtable+0x18
     undefined4 VTable0x1c();   // vtable+0x1c
     int VTable0x24();          // vtable+0x24
@@ -280,13 +284,11 @@ public:
     int VTable0x24();        // vtable+0x24
 };
 
-// Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from it
-// (2 to 5, and 6 to 9). Meaning not known yet.
-extern int g_unk0x51ff70;
-
+// Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from
+// CGrachtenApp's member at 0xc0 (2 to 5, and 6 to 9).
 inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
 {
-    return g_unk0x51ff70 == p_a || g_unk0x51ff70 == p_b || g_unk0x51ff70 == p_c || g_unk0x51ff70 == p_d;
+    return theApp.m_unk0xc0 == p_a || theApp.m_unk0xc0 == p_b || theApp.m_unk0xc0 == p_c || theApp.m_unk0xc0 == p_d;
 }
 
 
