@@ -1,7 +1,8 @@
 #include "missilecontrol.h"
 
 // STUB: GRACHTEN 0x00462ea0
-CMissileControl::CMissileControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e) : MEModelControl(METransform(), NULL)
+CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right)
+    : MEModelControl(METransform(), NULL)
 {
     // TODO
 }
@@ -32,4 +33,11 @@ void CMissileControl::VTable0x04()
     m_unk0x60 = false;
     m_unk0xbc.Clear();
     m_unk0xd8.Clear();
+}
+
+// STUB: GRACHTEN 0x00463270
+CBoat* CMissileControl::FindTarget(CBoat* p_boat) // name guessed
+{
+    // TODO
+    return NULL;
 }
