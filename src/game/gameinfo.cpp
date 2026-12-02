@@ -14,6 +14,8 @@
 
 DECOMP_SIZE_ASSERT(CGameInfoRecord, 0x3c)
 DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
+DECOMP_SIZE_ASSERT(CGameInfoPair, 0x44)
+DECOMP_SIZE_ASSERT(CGameInfoWide, 0x8c)
 DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
 DECOMP_SIZE_ASSERT(CGameInfoBlockKeys, 0x6c)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
@@ -200,17 +202,46 @@ void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
     // TODO
 }
 
-// STUB: GRACHTEN 0x004027b0
+// The loader builds these with operator new (0x00401fef); the base class's
+// constructor is inlined here, the five own strings and the second transform
+// are not.
+// FUNCTION: GRACHTEN 0x00402460
+CGameInfoWide::CGameInfoWide()
+{
+}
+
+// Deletes the records behind the first key slot (the first key slot holds the
+// four dwords of a std::vector of CGameInfoPair pointers), then lets the
+// compiler free the three key slot buffers and destruct the strings of the
+// record. The original expands one less level of inline here than this build
+// does by default: its ~CGameInfoPair leaves the record's own destructor as a
+// call. names guessed
+// ponytail: inline depth chosen so ~CGameInfoPair expands but CGameInfoRecord's does not
+#pragma inline_depth(2)
+// FUNCTION: GRACHTEN 0x004027b0
 CGameInfoBlock::~CGameInfoBlock()
 {
-    // TODO: deletes the records behind the list at m_unk0x3c
+    std::vector<CGameInfoPair*>& items =
+        *(std::vector<CGameInfoPair*>*) &m_unk0x3c; // name guessed
+    while (items.size() != 0) {
+        delete items.back();
+        items.back() = NULL;
+        items.pop_back();
+    }
 }
 
 // The same code as ~CGameInfoBlock; the linker kept one copy for both.
 CGameInfoBlockKeys::~CGameInfoBlockKeys()
 {
-    // TODO: deletes the records behind the list at m_unk0x3c
+    std::vector<CGameInfoPair*>& items =
+        *(std::vector<CGameInfoPair*>*) &m_unk0x3c; // name guessed
+    while (items.size() != 0) {
+        delete items.back();
+        items.back() = NULL;
+        items.pop_back();
+    }
 }
+#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x004028e0
 bool CGameInfoBlock::HasValue(unsigned long p_value) // name guessed

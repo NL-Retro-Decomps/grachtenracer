@@ -102,6 +102,36 @@ public:
     CString m_unk0x4c; // 0x4c, name guessed
 };
 
+// A CGameInfoRecord with two more strings: 0x44 bytes. The loader allocates
+// these with operator new (0x00402a25) and puts them in the list behind the
+// first key slot of a CGameInfoBlock; ~CGameInfoBlock deletes them again.
+// name guessed
+class CGameInfoPair : public CGameInfoRecord { // SIZE 0x44
+public: // members name guessed
+    CString m_unk0x3c; // 0x3c
+    CString m_unk0x40; // 0x40
+};
+
+// A CGameInfoRecord with five more strings, a second transform and three
+// dwords at the end that no constructor touches. The loader allocates 0x8c
+// bytes for one (0x00401fef) and pushes the result onto the same list as the
+// CGameInfoStrings objects, so ~CGameInfo destructs them with ~CGameInfoStrings.
+// name guessed
+class CGameInfoWide : public CGameInfoRecord { // SIZE 0x8c
+public: // members name guessed
+    CGameInfoWide(); // 0x00402460, name guessed
+
+    CString m_unk0x3c; // 0x3c
+    CString m_unk0x40; // 0x40
+    CString m_unk0x44; // 0x44
+    CString m_unk0x48; // 0x48
+    CString m_unk0x4c; // 0x4c
+    METransform m_unk0x50; // 0x50
+    unsigned long m_unk0x80; // 0x80
+    unsigned long m_unk0x84; // 0x84
+    unsigned long m_unk0x88; // 0x88
+};
+
 // A record plus three key slots, 0x6c bytes. The loader builds these with
 // operator new (0x0040224d) and keeps the pointers in CGameInfo's list at 0x00;
 // CGameInfo also holds two of them itself, at 0x20 and 0x8c. The two classes
@@ -152,13 +182,41 @@ public:
 
     void Close(); // 0x00465b90, name guessed
 
-    MEIffID m_unk0x00; // 0x00, the chunk ID that was read
+    // Moves to the next chunk of the file; false when the file has no more
+    // chunks. name guessed
+    bool NextChunk(); // 0x00465a50, name guessed
+
+    // 0x00: the parse helper this reads through (its own first field holds a
+    // pointer of the same kind). 0x04: the chunk ID that was read - the loader
+    // always compares the ID at 0x04. 0x10: a byte: set while the file is
+    // read, cleared by Close. All names guessed.
+    MEIffID m_unk0x00; // 0x00
     MEIffID m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08
     unsigned long m_unk0x0c; // 0x0c
-    unsigned long m_unk0x10; // 0x10
+    unsigned char m_unk0x10; // 0x10
     unsigned long m_unk0x14; // 0x14
 };
+
+// The two readers of the engine's parameter parser (engine/, no header yet).
+// ReadParamValue takes the address of one dword, ReadParamToken appends the
+// next token to p_out. Names guessed.
+void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
+void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
+
+// The chunk IDs the game info file holds; they live with the other IDs in
+// engine/meiffid.cpp. names guessed
+extern MEIffID g_idGTRK; // "GTRK"
+extern MEIffID g_idNAME; // "NAME"
+extern MEIffID g_idMNOB; // "MNOB"
+extern MEIffID g_idSCFN; // "SCFN"
+extern MEIffID g_idSTFN; // "STFN"
+
+// Reads the track chunk (GTRK) of the game info file into p_record: the NAME,
+// SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34
+// stays 1 only when every chunk in the list was one of those four. name guessed
+void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                       CGameInfoPair* p_record); // name guessed
 
 // The parse helper built from the file name (a stack object). name guessed
 class CGameInfoParams { // SIZE 0x38
