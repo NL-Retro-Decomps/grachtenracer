@@ -5,6 +5,7 @@
 #include "engine/memath.h"
 #include "engine/meinput.h"
 #include "game.h"
+#include "grachtenapp.h"
 #include "mainwindow.h"
 
 // The level editor's file names and file-dialog filters. The exe builds
@@ -83,7 +84,7 @@ bool CLevelEditor::VTable0x08()
     g_game->SetPaused(true);
     g_unk0x5226d4->VTable0x0c(false);
     g_unk0x522e6c->VTable0x44(true);
-    bool quit = AskYesNo(g_unk0x51fecc, text); // name guessed
+    bool quit = AskYesNo(theApp.m_pMainWnd, text); // name guessed
     g_unk0x522e6c->VTable0x44(false);
     g_unk0x5226d4->VTable0x0c(true);
     g_game->SetPaused(false);

@@ -3,6 +3,7 @@
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "gameconfig.h"
+#include "grachtenapp.h"
 #include "mainwindow.h"
 
 DECOMP_SIZE_ASSERT(CMovieModule, 0x54)
@@ -17,9 +18,6 @@ CMovieModule::~CMovieModule()
 {
 }
 
-// GLOBAL: GRACHTEN 0x0051fecc
-CMainWindow* g_unk0x51fecc;
-
 // The video is over when the settings say so, when the stream is gone or
 // when a key is pressed. Member and return values name guessed
 // FUNCTION: GRACHTEN 0x0042da90
@@ -30,7 +28,7 @@ void CMovieModule::VTable0x10()
         if (m_unk0x50) {
             delete g_unk0x522e6c;
             g_unk0x522e6c = NULL;
-            g_gameConfig.FUN_0047cb00((int) g_unk0x51fecc->m_hWnd);
+            g_gameConfig.FUN_0047cb00((int) theApp.m_pMainWnd->m_hWnd);
         }
     }
 }
