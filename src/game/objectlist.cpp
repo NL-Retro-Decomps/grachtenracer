@@ -1,11 +1,14 @@
 #include "objectlist.h"
 
+#include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
+#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
 
 DECOMP_SIZE_ASSERT(CObjectEntry, 0x34)
 DECOMP_SIZE_ASSERT(CObjectList, 0x18)
+DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
 DECOMP_SIZE_ASSERT(CSortItem, 0x3c)
 
 // The one instance; the exe builds it before main through the global
@@ -73,7 +76,103 @@ bool SortItemLess(CSortItem* p_a, CSortItem* p_b)
 // the byte is stack garbage. name guessed
 // FUNCTION: GRACHTEN 0x00403230
 CObjectList::CObjectList() :
-    m_unk0x00(0), m_unk0x04(0), m_unk0x08(KeyDefaults().rgch[3]),
-    m_unk0x0c(0), m_unk0x10(0), m_unk0x14(0)
+    m_unk0x00(0), m_unk0x04(0), m_unk0x08(KeyDefaults().rgch[3])
 {
+    // CEntryBlock has no constructor of its own; the original zeroes the three
+    // pointers here, right after the stores of the initializer list.
+    m_block.m_first = NULL;
+    m_block.m_last = NULL;
+    m_block.m_end = NULL;
+}
+
+// Drops the two objects; the entry block at 0x0c is a member, so its own
+// destructor (CEntryBlock, in the header) releases the entries and frees the
+// block. The two deletes here are what makes the exception frame: the block is
+// the one tracked member, and VC6 marks it (state 0, then -1) while the body
+// runs. names guessed
+// FUNCTION: GRACHTEN 0x00403250
+CObjectList::~CObjectList()
+{
+    delete m_unk0x00;
+    m_unk0x00 = NULL;
+    delete m_unk0x04;
+    m_unk0x04 = NULL;
+}
+
+// The entry block walk: it copies the entries of a range over the block from
+// the front and destroys the entries that are left over at the end through
+// ~CObjectEntry (0x004033b0), then stores the new end. The copy loop starts at
+// the end of the block, so in the exe it copies nothing and the whole call
+// just empties the block; it is written here as the machine code reads. The
+// reference counted member at 0x08 is the only field that is not copied as a
+// plain dword: the old one is dropped with MERefPtr::Clear (0x0041b700) and the
+// new one gets a reference through CRefHolder::AddRefHolder (0x00403f20), both
+// of them calls, so the original had inlining off here. names guessed
+#pragma inline_depth(0)
+
+// FUNCTION: GRACHTEN 0x00403300
+void CObjectList::DropEntries() // name guessed
+{
+    CObjectEntry* pDst = m_block.m_first;
+    CObjectEntry* pEnd = m_block.m_last;
+    for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
+        pDst->m_unk0x00 = pSrc->m_unk0x00;
+        pDst->m_unk0x04 = pSrc->m_unk0x04;
+        if (((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00
+                != ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00) {
+            ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
+            ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
+                ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
+            ((CRefHolder*) &pDst->m_unk0x08)->AddRefHolder();
+        }
+        pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
+        pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
+        pDst->m_unk0x0c[2] = pSrc->m_unk0x0c[2];
+        pDst->m_unk0x0c[3] = pSrc->m_unk0x0c[3];
+        pDst->m_unk0x0c[4] = pSrc->m_unk0x0c[4];
+        pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
+        pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
+        pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
+        ++pDst;
+    }
+
+    CObjectEntry* pLast = m_block.m_last;
+    for (CObjectEntry* pEntry = pDst; pEntry != pLast; ++pEntry) {
+        // The qualified call: written without the class name VC6 runs the
+        // scalar deleting destructor instead, and the exe calls ~CObjectEntry
+        // directly.
+        pEntry->CObjectEntry::~CObjectEntry();
+    }
+
+    m_block.m_last = pDst;
+}
+
+#pragma inline_depth()
+
+// One entry stops holding its reference counted object. The exe has this body
+// inlined in the other functions of the block; ~CObjectList (0x00403250) has
+// the same code with the release as a call to the out-of-line
+// MEReferencable::ReleaseCount (0x00404530) instead.
+// FUNCTION: GRACHTEN 0x004033b0
+CObjectEntry::~CObjectEntry()
+{
+    if (m_unk0x08) {
+        ((MEReferencable*) m_unk0x08)->Release();
+        m_unk0x08 = NULL;
+    }
+}
+
+// The destructor of the object at 0x00; its body is not decompiled yet, only
+// the call ~CObjectList makes.
+// STUB: GRACHTEN 0x0040e880
+CItemSource::~CItemSource()
+{
+    // TODO
+}
+
+// The destructor of the object at 0x04; its body is not decompiled yet.
+// STUB: GRACHTEN 0x00411620
+CItemListSource::~CItemListSource()
+{
+    // TODO
 }
