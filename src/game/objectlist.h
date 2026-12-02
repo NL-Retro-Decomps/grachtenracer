@@ -170,6 +170,16 @@ public:
     // none. name guessed
     CObjectEntry* FindActive(); // 0x00403490, name guessed
 
+    // The first entry whose pointer at 0x08 is the argument, or NULL when the
+    // block has none. The callers pass a pointer they have just looked up
+    // somewhere else, so this is most likely the reference counted object of
+    // the entry. name guessed
+    CObjectEntry* FindEntry(unsigned long p_unk0x08); // 0x004034b0, name guessed
+
+    // The place of p_entry in the block, or -1 when it is not one of the
+    // entries. name guessed
+    long IndexOfEntry(CObjectEntry* p_entry); // 0x004034d0, name guessed
+
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
     unsigned char m_unk0x08; // 0x08

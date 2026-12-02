@@ -225,6 +225,47 @@ CObjectEntry* CObjectList::FindActive() // name guessed
     return NULL;
 }
 
+// Walks the entries of the block and returns the first one whose pointer at
+// 0x08 equals the argument; NULL when the block is empty or none of them is.
+// Same shape as FindActive above, and the callers at 0x00444184 and 0x00444786
+// push a pointer they got from elsewhere.
+// name guessed
+// FUNCTION: GRACHTEN 0x004034b0
+CObjectEntry* CObjectList::FindEntry(unsigned long p_unk0x08) // name guessed
+{
+    for (CObjectEntry* pEntry = m_block.m_first; pEntry != m_block.m_last;
+            ++pEntry) {
+        if (pEntry->m_unk0x08 == p_unk0x08) {
+            return pEntry;
+        }
+    }
+    return NULL;
+}
+
+// The number of p_entry in the block, or -1 when it is not one of the
+// entries: the caller at 0x004444c1 takes the entry it found through
+// FindEntry and keeps its number. The block is read here as the std::vector
+// it is in the original, the same cast AddEntry (0x004033e0) uses, because
+// that is what makes the count come out as the signed division by the entry
+// size 0x34 that the exe has. The entry pointer of the pass is written as
+// `m_first + i' (a member read plus a running byte offset), not as `&v[i]':
+// that is the one form that reloads the member the way the exe does.
+// The test of the first pointer at the top of the loop is not written here;
+// it comes with this way of reading the block (2026-12-02 probe: leaving it
+// out of the source gives the test, writing it by hand gives it twice).
+// name guessed
+// FUNCTION: GRACHTEN 0x004034d0
+long CObjectList::IndexOfEntry(CObjectEntry* p_entry) // name guessed
+{
+    for (unsigned long i = 0;
+            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+        if (m_block.m_first + i == p_entry) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // The destructor of the object at 0x00; its body is not decompiled yet, only
 // the call ~CObjectList makes.
 // STUB: GRACHTEN 0x0040e880
