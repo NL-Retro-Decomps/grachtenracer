@@ -124,10 +124,10 @@ int CMenuModule::VTable0x28()
                         break;
                     }
                 }
-                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->FUN_00450290(i);
+                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->SetHighlight(i);
             }
             else {
-                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->FUN_00450290(-1);
+                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->SetHighlight(-1);
             }
         }
     }

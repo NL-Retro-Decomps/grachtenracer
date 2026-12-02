@@ -3,16 +3,20 @@
 
 #include "engine/mecontrol.h"
 
+class CBoat;
+
 // The class chain comes from the RTTI.
 // VTABLE: GRACHTEN 0x004ee264
 class CMissileControl : public MEModelControl {
 public:
-    CMissileControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e); // not decompiled yet
+    // not decompiled yet; names guessed
+    CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right);
     // FUNCTION: GRACHTEN 0x00463050
     // CMissileControl::`scalar deleting destructor'
     virtual ~CMissileControl();
     void VTable0x04(); // vtable+0x04, also lets go of the two objects below
     static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
+    static CBoat* FindTarget(CBoat* p_boat); // 0x00463270, not decompiled yet, name guessed
 
     undefined4 m_unk0xb8;      // 0xb8
     MERefPtr<MEReferencable> m_unk0xbc; // 0xbc

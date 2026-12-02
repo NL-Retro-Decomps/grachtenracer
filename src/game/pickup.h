@@ -47,6 +47,7 @@ public:
 class CMissilePickUp : public CPickUp {
 public:
     virtual void VTable0x04(); // vtable+0x04
+    virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
 // VTABLE: GRACHTEN 0x004ee370

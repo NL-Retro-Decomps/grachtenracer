@@ -32,16 +32,30 @@ public:
     // CTextBoxControl::~CTextBoxControl
 
     CString GetName(); // vtable+0x24
-    void FUN_00450290(int p_index); // 0x00450290, not decompiled yet: the menu passes its current item, or -1
+    void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
+    void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
+    void SetHighlight(int p_index); // 0x00450290, name guessed: the menu passes its current item, or -1
 
-    undefined m_unk0xa0[0x34];          // 0xa0
+    int m_unk0xa0;                      // 0xa0, a mode: 0 or 2 so far
+    int m_unk0xa4;                      // 0xa4
+    undefined m_unk0xa8[0x2c];          // 0xa8
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
-    undefined m_unk0x114[0x14];         // 0x114
-    std::string m_unk0x128;             // 0x128
+    undefined m_unk0x114[0x04];         // 0x114
+    float m_unk0x118;                   // 0x118, name guessed: the height of a line?
+    undefined m_unk0x11c[0x04];         // 0x11c
+    float m_unk0x120;                   // 0x120
+    float m_unk0x124;                   // 0x124, name guessed: the space between lines?
+    std::string m_unk0x128;             // 0x128, name guessed: the title?
     undefined m_unk0x138[0x0c];         // 0x138
     MERefPtr<MEReferencable> m_unk0x144; // 0x144
-    undefined m_unk0x148[0x20];         // 0x148
+    bool m_unk0x148;                    // 0x148, name guessed: a line is highlighted
+    int m_unk0x14c;                     // 0x14c, name guessed: the highlighted line
+    int m_unk0x150;                     // 0x150, name guessed: the one before
+    float m_unk0x154;                   // 0x154, name guessed: where the highlight is
+    float m_unk0x158;                   // 0x158, name guessed: where it goes
+    int m_unk0x15c;                     // 0x15c
+    undefined m_unk0x160[0x08];         // 0x160
     std::vector<undefined4> m_unk0x168; // 0x168, element type guessed
     std::vector<undefined4> m_unk0x178; // 0x178, element type guessed
     std::vector<std::vector<CTextBoxLine> > m_unk0x188; // 0x188, name guessed: the lines?
