@@ -73,14 +73,18 @@ public:
 // 0x1c; what the rest holds is not known. name guessed
 class CItemListSource { // SIZE 0x84
 public:
+    // The constructor at 0x00411340 starts by building the string at 0x00 from
+    // its argument with CString::CString(LPCTSTR). name guessed
+    CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
 
-    unsigned long m_unk0x00; // 0x00
+    CString m_unk0x00; // 0x00, a name, name guessed
     long m_unk0x04; // 0x04, the value 0x00403130 compares against
     unsigned char m_unk0x08[0x14]; // 0x08
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
     unsigned char m_unk0x20[8]; // 0x20
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
+    unsigned char m_unk0x2c[0x58]; // 0x2c, what the rest holds is not known
 };
 
 // What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
@@ -96,9 +100,15 @@ public:
 // makes it with `new 0x58` and the constructor at 0x0040e620. name guessed
 class CItemSource { // SIZE 0x58
 public:
+    // The constructor at 0x0040e620 starts by building the string at 0x00 from
+    // its argument with CString::CString(LPCTSTR), and SetItemSource
+    // (0x00403d00) copies that string out of the object to compare it. The
+    // argument of the constructor is therefore the name. name guessed
+    CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
 
-    unsigned long m_unk0x00; // 0x00, placeholder: the real members are unknown
+    CString m_unk0x00; // 0x00, the name of the source, name guessed
+    unsigned char m_unk0x04[0x54]; // 0x04, what these hold is not known
 };
 
 // The object behind the pointer at 0x08 of CSortItem. Only the transform at
@@ -218,6 +228,22 @@ public:
     // DropEntries (0x00403300) does, without freeing the block itself.
     // name guessed
     void Reset(); // 0x00403c10, name guessed
+
+    // Compares the name the item source at 0x00 holds with p_name - both made
+    // lower case and with every '/' turned into a '\\' - and replaces the
+    // source when they differ, or when there is no source yet. True when the
+    // source was replaced. names guessed
+    bool SetItemSource(const char* p_name); // 0x00403d00, name guessed
+
+    // Drops the list source at 0x04 and makes a new one for p_name, keeping no
+    // pointer to the old one in between. name guessed
+    void SetListSource(const char* p_name); // 0x00403e10, name guessed
+
+    // Takes the two source names out of the record at p_unk (the name of the
+    // item source at 0x3c and the list source name at 0x40) and loads them.
+    // The step this adds to the loading total is 0.04 when the item source
+    // changed and 1.0 when it did not. names guessed
+    void SetSources(unsigned long p_unk); // 0x00403e90, name guessed
 
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
