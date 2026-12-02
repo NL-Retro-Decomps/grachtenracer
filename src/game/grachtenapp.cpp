@@ -1,4 +1,5 @@
 #include "grachtenapp.h"
+#include "engine/meinput.h"
 
 // STUB: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
@@ -36,6 +37,12 @@ CAppEntry* CGrachtenApp::FUN_00405cc0()
 void CGrachtenApp::FUN_00405d00(const char* p_name)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x00408260
+bool CGrachtenApp::HasJoystick() // name guessed
+{
+    return g_joystick && g_joystick->m_unk0x04;
 }
 
 // The original exe has no decompiled function using these std::vector

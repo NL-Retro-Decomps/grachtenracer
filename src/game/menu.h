@@ -33,10 +33,15 @@ public:
 // of ~CSimpleMenu runs ~CString on every entry, so the string is at the
 // front. name guessed
 struct CSimpleMenuEntry {
-    CString m_unk0x00;   // 0x00
-    undefined4 m_unk0x04; // 0x04
-    undefined4 m_unk0x08; // 0x08
-    int m_value;               // 0x0c
+    CSimpleMenuEntry(const char* p_text, bool p_unk0x04, const char* p_model, int p_value)
+        : m_unk0x00(p_text), m_unk0x04(p_unk0x04), m_model(p_model), m_value(p_value)
+    {
+    }
+
+    CString m_unk0x00;   // 0x00, the text
+    bool m_unk0x04;      // 0x04
+    const char* m_model; // 0x08, name guessed: the .meo file shown for it
+    int m_value;         // 0x0c
 };
 
 // The slot at CMenuModule+0x30 holds a control pointer that is read through
@@ -109,6 +114,7 @@ public:
     virtual ~CSimpleMenu();
 
     void VTable0x0c(); // vtable+0x0c, puts the menu's model on the camera
+    void SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries); // 0x0041d8b0, name guessed
     int VTable0x28();  // vtable+0x28
     void VTable0x10(); // vtable+0x10
     void VTable0x2c(); // vtable+0x2c
@@ -118,6 +124,17 @@ public:
     // name guessed
     std::vector<CSimpleMenuEntry> m_unk0x8c; // 0x8c
 };
+
+// The entry vector's code, kept from the first menu file that fills one.
+
+// TEMPLATE: GRACHTEN 0x00417510
+// std::vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >::~vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >
+
+// TEMPLATE: GRACHTEN 0x00417550
+// std::vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >::insert
+
+// TEMPLATE: GRACHTEN 0x00417830
+// ?_Construct@std@@YAXPAUCSimpleMenuEntry@@ABU2@@Z
 
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
@@ -234,6 +251,7 @@ public:
     // FUNCTION: GRACHTEN 0x00406cc0
     // CDifficultyMenu::`scalar deleting destructor'
     virtual ~CDifficultyMenu(); // vtable+0x?? name guessed
+    void VTable0x0c();          // vtable+0x0c, the three difficulties
     CString VTable0x18();       // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
@@ -245,6 +263,7 @@ public:
     // FUNCTION: GRACHTEN 0x00406ce0
     // CControlsMenu::`scalar deleting destructor'
     virtual ~CControlsMenu(); // vtable+0x?? name guessed
+    void VTable0x0c();            // vtable+0x0c, keyboard and joystick
     CString VTable0x18();     // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24

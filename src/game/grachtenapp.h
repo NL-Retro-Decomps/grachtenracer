@@ -74,6 +74,7 @@ public:
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
     void DropWordList();       // not in the exe, name guessed
+    bool HasJoystick();        // 0x00408260, name guessed
     CRefPtr m_unk0x168;               // 0x168, name guessed
 };
 

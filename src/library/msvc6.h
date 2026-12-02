@@ -239,6 +239,15 @@
 // the copies from the game's dialog code, which is why the deleting
 // destructors count as game functions.
 
+// CWnd's inline virtuals from AFXWIN2.INL (::EnableWindow(m_hWnd, FALSE) and
+// TRUE), kept once for the three control vtables below.
+
+// FUNCTION: GRACHTEN 0x00461150
+// CWnd::BeginModalState
+
+// FUNCTION: GRACHTEN 0x00461160
+// CWnd::EndModalState
+
 // VTABLE: GRACHTEN 0x004eddc0
 // class CButton
 
