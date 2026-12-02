@@ -98,7 +98,8 @@ public:
     // MEControl::`scalar deleting destructor'
     virtual ~MEControl();                                                  // vtable+0x00
     virtual void VTable0x04();                                             // vtable+0x04
-    virtual void VTable0x08() {}                                           // vtable+0x08
+    // FUNCTION: GRACHTEN 0x00403030
+    virtual void VTable0x08() {}                                           // vtable+0x08, shared empty virtual: the linker folds all identical empty virtuals into this one `ret`
     virtual void VTable0x0c();                                             // vtable+0x0c
     virtual void VTable0x10(undefined4, undefined4) {}                     // vtable+0x10
     virtual MEBoundingBox* VTable0x14(MEBoundingBox* p_box);              // vtable+0x14, resets the box
