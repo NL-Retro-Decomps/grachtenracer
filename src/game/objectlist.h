@@ -198,6 +198,11 @@ public:
     // whatever the entry held at 0x08, dropping that reference. names guessed
     void MakeBoats(); // 0x00403520, name guessed
 
+    // Gives every entry back the reference counted object it holds, the same
+    // body as ~CObjectEntry (0x004033b0) once per entry. The game module's
+    // destructor (0x0041faf0) calls it on the global list. name guessed
+    void ReleaseEntries(); // 0x00403700, name guessed
+
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
     unsigned char m_unk0x08; // 0x08
