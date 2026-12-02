@@ -122,6 +122,22 @@ unsigned long CGameInfo::GetUnk() // name guessed
     return *(unsigned long*) p_b[0x40 / 4];
 }
 
+// The first CGameInfoBlock of the list at 0x04, taken through the vector
+// header of m_unk0x00. name guessed
+// FUNCTION: GRACHTEN 0x00401e00
+CGameInfoBlock* CGameInfo::GetFirstBlock()
+{
+    return (CGameInfoBlock*) * (unsigned long*) m_unk0x00.m_unk0x04;
+}
+
+// The first CGameInfoString of the list at 0x14, same trick through the
+// vector header of m_unk0x10. name guessed
+// FUNCTION: GRACHTEN 0x00401e10
+CGameInfoStrings* CGameInfo::GetFirstString()
+{
+    return (CGameInfoStrings*) * (unsigned long*) m_unk0x10.m_unk0x04;
+}
+
 // FUNCTION: GRACHTEN 0x00401e20
 int CGameInfo::FindValue(unsigned long p_value) // name guessed
 {

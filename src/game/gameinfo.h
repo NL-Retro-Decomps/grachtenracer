@@ -196,6 +196,12 @@ public:
     // dword behind that is returned. What it reads is unknown.
     unsigned long GetUnk(); // 0x00401df0, name guessed
 
+    // The first entry of the list of CGameInfoBlocks at 0x04 and of the list
+    // of CGameInfoStrings at 0x14. Neither load is checked: the list has to
+    // hold something. names guessed
+    CGameInfoBlock* GetFirstBlock(); // 0x00401e00, name guessed
+    CGameInfoStrings* GetFirstString(); // 0x00401e10, name guessed
+
     // These read the lists at 0x00 and 0xfc through the same cast. The
     // entries of the list at 0x00 are CGameInfoBlock pointers in
     // FindIndexByName; FindValue and GetRandomValue read them as dwords.
