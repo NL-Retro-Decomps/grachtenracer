@@ -35,3 +35,13 @@ unsigned int MEReadTimeStamp()
 {
     return 0;
 }
+
+// The `__except` filter of the __try block in MEReadTimeStamp. The scope
+// table at 0x004ee410 points at it; the filter is the compiler's own copy
+// for a filter expression that is the constant 1, so this is not a function
+// the original developers wrote. name guessed
+// FUNCTION: GRACHTEN 0x00472f97
+int MEReadTimeStampFilter() // name guessed
+{
+    return 1;
+}
