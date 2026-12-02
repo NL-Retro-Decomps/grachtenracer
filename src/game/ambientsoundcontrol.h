@@ -13,6 +13,7 @@ public:
     // CAmbientSoundControl::`scalar deleting destructor'
     virtual ~CAmbientSoundControl();
     void VTable0x08(); // vtable+0x08, plays the sound again after a random wait
+    MEBoundingBox* VTable0x14(MEBoundingBox* p_box); // vtable+0x14, a box of 2 x 2 x 2 around the control
     void EnableWithWaits(); // name guessed
 
     bool m_unk0xb8;            // 0xb8, nothing happens while it is clear

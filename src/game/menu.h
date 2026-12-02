@@ -7,6 +7,8 @@
 #include "engine/mecontrol.h"
 #include "shuttercontrol.h"
 
+class CItemSource;
+
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
 
@@ -142,10 +144,22 @@ public:
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+    int VTable0x28();        // vtable+0x28, starts the chosen track
     void VTable0x2c();       // vtable+0x2c
 
     undefined4 m_unk0x8c; // 0x8c
 };
+
+class CTrackListEntry; // name guessed: a name at 0x00 and a METransform at 0x04
+
+// The object the track menu reads its tracks from. Only the list is known.
+// name guessed
+struct CTrackList {
+    undefined m_unk0x00[0x3c];                 // 0x00
+    std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
+};
+
+extern CTrackList* g_trackList; // name guessed
 
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
@@ -183,10 +197,12 @@ public:
     int VTable0x28();        // vtable+0x28
     void VTable0x2c();       // vtable+0x2c, bobs the camera up and down
 
+    void VTable0x10();       // vtable+0x10, hands the chosen item source and character to g_objectList
+
     void FUN_00416c00(); // 0x00416c00
 
     MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
-    undefined4 m_unk0x90;               // 0x90
+    CItemSource* m_unk0x90;             // 0x90, becomes g_objectList's item source
     MERefPtr<MEReferencable> m_unk0x94; // 0x94
 };
 
