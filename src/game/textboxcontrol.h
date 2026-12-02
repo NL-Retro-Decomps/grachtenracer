@@ -48,7 +48,7 @@ public:
     CString GetName(); // vtable+0x24
     void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
     void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
-    MEVector2 FUN_004500f0(int p_unk); // 0x004500f0, not decompiled yet; name guessed: the size of the text
+    MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
     void FUN_00451050(); // 0x00451050, not decompiled yet
     void FUN_00451880(); // 0x00451880, not decompiled yet // 0x00450290, name guessed: the menu passes its current item, or -1
@@ -72,8 +72,9 @@ public:
     float m_unk0x120;                   // 0x120
     float m_unk0x124;                   // 0x124, name guessed: the space between lines?
     std::string m_unk0x128;             // 0x128, name guessed: the title?
-    undefined m_unk0x138[0x0c];         // 0x138
-    MERefPtr<MEControl> m_unk0x144;     // 0x144
+    bool m_unk0x138;                    // 0x138, name guessed: the title is shown
+    undefined m_unk0x139[0x0b];         // 0x139
+    MERefPtr<METextControl> m_unk0x144; // 0x144, name guessed: the title
     bool m_unk0x148;                    // 0x148, name guessed: a line is highlighted
     int m_unk0x14c;                     // 0x14c, name guessed: the highlighted line
     int m_unk0x150;                     // 0x150, name guessed: the one before
