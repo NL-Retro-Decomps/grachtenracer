@@ -31,11 +31,26 @@ void CTextBoxControl::FUN_00450080()
 
 // Moves the highlight to line p_index, or hides it for -1. The first time it
 // shows, it starts at the line instead of sliding there. name guessed
-// STUB: GRACHTEN 0x004500f0
-MEVector2 CTextBoxControl::FUN_004500f0(int p_unk)
+// The size of the lines and the space around the title; with p_withTitle
+// at least as wide as the title. 95.4%: the original copies the height into
+// the result with mov, ours with fld/fstp. names guessed
+// FUNCTION: GRACHTEN 0x004500f0
+MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 {
-    // TODO
-    return MEVector2(0.0f, 0.0f);
+    float width = 0.0f;  // name guessed
+    float height = 0.0f; // name guessed
+    for (unsigned int i = 0; i < m_unk0x168.size(); i++) {
+        width += m_unk0x168[i].m_unk0x08;
+    }
+    for (i = 0; i < m_unk0x178.size(); i++) {
+        height += m_unk0x124 + m_unk0x118;
+    }
+    MEVector2 size; // name guessed
+    size.m_y = height + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
+    if (p_withTitle && m_unk0x138) {
+        width = max(m_unk0x144 ? m_unk0x144->m_unk0x104 : 0.0f, width);
+    }
+    return MEVector2(width, size.m_y);
 }
 
 // FUNCTION: GRACHTEN 0x00450290
@@ -130,7 +145,7 @@ void CTextBoxControl::VTable0x08()
 // FUNCTION: GRACHTEN 0x00450db0
 void CTextBoxControl::VTable0x0c()
 {
-    MEVector2 size = FUN_004500f0(1) + m_unk0xcc * 2.0f; // name guessed
+    MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
     METransform matrix = METransform(&m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
     matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
     if (m_unk0xb0 || m_unk0x148) {

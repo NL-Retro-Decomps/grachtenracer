@@ -428,6 +428,8 @@ public:
     MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::FUN_0047a410
     bool m_unk0x100;            // 0x100, the text is drawn only when set
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
+    undefined m_unk0x102[0x02]; // 0x102
+    float m_unk0x104;           // 0x104, name guessed: the width of the text; CTextBoxControl reads it
 };
 
 // One ring or spot of a lens flare, placed along the line from the light
