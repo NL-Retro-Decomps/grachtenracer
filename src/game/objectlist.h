@@ -8,12 +8,59 @@
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "engine/metransform.h"
 
+#include <vector>
+
 // One entry of the list at 0x0c of CObjectList. The functions that search the
 // list only read the first two dwords; the entry destructor (0x00404530)
 // releases the reference counted object at 0x08. name guessed
 class CObjectEntry { // SIZE 0x34
 public:
     ~CObjectEntry(); // 0x004033b0
+
+    // The entry the function at 0x004033e0 makes on the stack: the two
+    // arguments at the front, and the reference counted pointer and the three
+    // dwords at 0x28 empty. What those three hold is not known. It is kept
+    // __forceinline although that function is written under
+    // `#pragma inline_depth(0)' and the call to this constructor stays a call
+    // there (docs/COMPILER.md).
+    // names guessed
+    __forceinline CObjectEntry(unsigned long p_unk0x00, unsigned long p_unk0x04)
+    {
+        m_unk0x00 = p_unk0x00;
+        m_unk0x04 = p_unk0x04;
+        m_unk0x08 = 0;
+        m_unk0x0c[7] = 0; // 0x28
+        m_unk0x0c[8] = 0; // 0x2c
+        m_unk0x0c[9] = 0; // 0x30
+    }
+
+    // The entry holds one reference through the pointer at 0x08, so the
+    // members VC6 writes for it are not plain copies: the copy that
+    // std::_Construct makes (0x00404270, called by the block's insert) hands
+    // over the pointer and gives the new entry a reference of its own, and
+    // the assignment the insert makes (CObjectEntry::operator=, 0x004042e0)
+    // drops the old reference before taking the new one. The dwords at 0x0c
+    // to 0x30 travel as they are. names guessed
+    CObjectEntry(const CObjectEntry& p_other)
+    {
+        m_unk0x00 = p_other.m_unk0x00;
+        m_unk0x04 = p_other.m_unk0x04;
+        m_unk0x08 = p_other.m_unk0x08;
+        if (m_unk0x08) {
+            ((MEReferencable*) m_unk0x08)->AddRef();
+        }
+        for (int i = 0; i < 10; i++) {
+            m_unk0x0c[i] = p_other.m_unk0x0c[i];
+        }
+    }
+
+    // The assignment the block's insert makes sits at 0x004042e0: it drops
+    // the reference the target held and takes one of its own. It is written
+    // out of line here (and not in the class body) because that is what the
+    // exe shows: the algorithms the vector uses call it instead of inlining
+    // it, which is what makes the insert at 0x00403f30 the big function it
+    // is. name guessed
+    CObjectEntry& operator=(const CObjectEntry& p_other);
 
     unsigned long m_unk0x00; // 0x00, compared with 1 by 0x00403490
     unsigned long m_unk0x04; // 0x04, compared with the search key by 0x004034b0
@@ -115,10 +162,26 @@ public:
     // Drops the entries of the block. name guessed
     void DropEntries(); // 0x00403300, name guessed
 
+    // Adds one entry with the two arguments at its front to the end of the
+    // block. name guessed
+    void AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04); // 0x004033e0, name guessed
+
+    // The first entry whose dword at 0x00 is 1, or NULL when the block has
+    // none. name guessed
+    CObjectEntry* FindActive(); // 0x00403490, name guessed
+
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
     unsigned char m_unk0x08; // 0x08
     CEntryBlock m_block; // 0x0c, name guessed
 };
+
+// The block's insert: `_M' copies of one entry before `_Where'. AddEntry
+// (0x004033e0) calls it out of line; the function inlines the vector's own
+// copy, fill and destroy loops and calls the entry's members (std::
+// _Construct 0x00404270, CObjectEntry::operator= 0x004042e0 and
+// ~CObjectEntry 0x004033b0). name guessed
+// TEMPLATE: GRACHTEN 0x00403f30
+// std::vector<CObjectEntry,std::allocator<CObjectEntry> >::insert
 
 #endif // OBJECTLIST_H
