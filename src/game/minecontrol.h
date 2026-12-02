@@ -15,6 +15,8 @@ public:
     // CMineControl::`scalar deleting destructor'
     virtual ~CMineControl();
     static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
+    void VTable0x08(); // vtable+0x08, goes off when a boat comes near or after a minute
+    void Explode();    // 0x00462c60, name guessed
 
     unsigned int m_dropTime;   // 0xb8, name guessed: the game time when it was laid
     MEControl* m_owner;        // 0xbc, name guessed

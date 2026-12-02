@@ -17,6 +17,7 @@ public:
     // FUNCTION: GRACHTEN 0x00424060
     // CLevelEditor::~CLevelEditor
 
+    bool VTable0x08(); // vtable+0x08, asks whether to quit
     void Suspend(); // name guessed: before a message box
     void Resume();  // name guessed: after it
 
@@ -35,5 +36,7 @@ public:
     MERefPtr<MEReferencable> m_unk0x70;      // 0x70
     MERefPtr<MEReferencable> m_unk0x74[6];   // 0x74
 };
+
+const char* GetEditorTitle(); // 0x0042b8d0, name guessed
 
 #endif // LEVELEDITOR_H

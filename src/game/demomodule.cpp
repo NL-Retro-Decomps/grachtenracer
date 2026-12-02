@@ -39,6 +39,29 @@ void CHighScoreModule::VTable0x10()
 {
     CDemoModule::VTable0x10();
 }
+
+// FUNCTION: GRACHTEN 0x0042cad0
+void CCreditsModule::VTable0x0c()
+{
+    CDemoModule::VTable0x0c();
+    m_unk0x70 = 0;
+    m_unk0x74 = 10077;
+    CRipplingTextControl* text = new CRipplingTextControl(); // name guessed
+    if (m_unk0x6c != text) {
+        if (m_unk0x6c) {
+            m_unk0x6c->Release();
+            m_unk0x6c = NULL;
+        }
+        m_unk0x6c = text;
+        if (text) {
+            text->AddRef();
+        }
+    }
+    g_world->AddChild(m_unk0x6c);
+    m_unk0x6c->FUN_0044d190("LBLogo.bmp", "LBLogo_alpha.bmp");
+    m_unk0x6c->FUN_0044d190("XPLogo.bmp", "XPLogo_alpha.bmp");
+}
+
 // FUNCTION: GRACHTEN 0x0042ccc0
 CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
 {

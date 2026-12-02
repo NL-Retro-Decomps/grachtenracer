@@ -2,6 +2,7 @@
 #define DEMOMODULE_H
 
 #include "racemodule.h"
+#include "ripplingtextcontrol.h"
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
@@ -49,9 +50,12 @@ public:
     // CCreditsModule::`scalar deleting destructor'
     virtual ~CCreditsModule();
 
+    void VTable0x0c(); // vtable+0x0c
     void VTable0x10(); // vtable+0x10, the same as the base's
 
-    MEReferencable* m_unk0x6c; // 0x6c, released by the destructor
+    CRipplingTextControl* m_unk0x6c; // 0x6c, released by the destructor
+    int m_unk0x70;                   // 0x70, 0 or 1: which logo is shown
+    int m_unk0x74;                   // 0x74, the string ID of the current line
 };
 
 #endif // DEMOMODULE_H

@@ -63,6 +63,9 @@
 // LIBRARY: GRACHTEN 0x004d70af
 // ??1CString@@QAE@XZ
 
+// LIBRARY: GRACHTEN 0x004da8ef
+// ?MessageBoxA@CWnd@@QAEHPBD0I@Z
+
 // CString's conversion to LPCTSTR (??BCString@@QBEPBDXZ, from AFX.INL) is
 // called out of line at 0x0042bc20 when the CString is a return value. The
 // linker keeps one copy for it and CMenuControlHolder::Get, which are the same

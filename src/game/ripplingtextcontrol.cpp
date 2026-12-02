@@ -23,6 +23,24 @@ CRipplingTextControl::~CRipplingTextControl()
 {
 }
 
+// STUB: GRACHTEN 0x0044d010
+void CRipplingTextControl::FUN_0044d010(const char* p_text)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0044d190
+void CRipplingTextControl::FUN_0044d190(const char* p_image, const char* p_alpha)
+{
+    // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0044d2a0
+bool CRipplingTextControl::IsDone() // name guessed
+{
+    return g_game->m_time - m_unk0xa0 >= 7000;
+}
+
 // Draws the material as a strip 0.2 wide in the left edge, its height kept
 // in proportion to the texture, then the children.
 // FUNCTION: GRACHTEN 0x0044d4c0
