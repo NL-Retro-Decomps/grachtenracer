@@ -7,7 +7,7 @@
 // FUNCTION: GRACHTEN 0x004628d0
 void CJumpPickUp::VTable0x04()
 {
-    g_soundPlayer.Play(10001);
+    g_stringTable.GetString(10001);
 }
 
 // FUNCTION: GRACHTEN 0x004628e0
