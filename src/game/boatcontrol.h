@@ -37,7 +37,7 @@ struct CBoatControlUnk0xd0 {
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
 public:
-    CBoatControl(undefined4 p_a, undefined4 p_b); // not decompiled yet
+    CBoatControl(undefined4 p_a, CController* p_b); // not decompiled yet, the second is the controller (0x00403520)
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
@@ -53,6 +53,7 @@ public:
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
+    undefined m_unk0x15c[0x30];       // 0x15c, the object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
 
 #endif // BOATCONTROL_H

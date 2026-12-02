@@ -30,6 +30,8 @@ public:
     virtual void VTable0x04();                   // vtable+0x04
     virtual bool VTable0x08(int p_unk);          // vtable+0x08
 
+    CController(); // 0x0045a020
+
     MEControl* m_control; // 0x04, name guessed: the boat it steers, set by the boat
 };
 
@@ -42,7 +44,23 @@ class CAIController : public CController {
 // The player's controller. The boat checks for it with dynamic_cast.
 // VTABLE: GRACHTEN 0x004ec544
 class CUserController : public CController {
+public:
+    // Only the member at 0x08 is cleared; the one at 0x0c is left as it came.
+    // The exe inlines this whole constructor at the `new' in 0x00403520, after
+    // a call to the base class constructor at 0x0045a020.
+    // names guessed
+    CUserController() : m_unk0x08(0) {}
+
+    // The player's controller has nothing to update; the exe folds this with
+    // the same "always false" of the ME3DAPI classes.
+    bool VTable0x08(int p_unk);                  // vtable+0x08, name guessed
+
+    undefined4 m_unk0x08; // 0x08, name guessed
+    undefined4 m_unk0x0c; // 0x0c, name guessed
 };
+
+// GLOBAL: GRACHTEN 0x00509f38
+// ??_R0?AVCRacerAIController@@@8
 
 // VTABLE: GRACHTEN 0x004edc34
 class CRacerAIController : public CAIController {
@@ -52,7 +70,7 @@ public:
     // CRacerAIController::`scalar deleting destructor'
     virtual ~CRacerAIController();
     bool VTable0x08(int p_unk);        // vtable+0x08
-    void VTable0x0c(undefined4 p_unk); // vtable+0x0c
+    virtual void VTable0x0c(undefined4 p_unk); // vtable+0x0c, the pass at 0x00403520 calls it through the vtable
 
     undefined m_unk0x08[0x04];                // 0x08
     undefined4 m_unk0x0c;                     // 0x0c
@@ -61,6 +79,7 @@ public:
     CBehaviour* m_unk0x38;                    // 0x38, type guessed; deleted by the destructor
     CBehaviour* m_unk0x3c;                    // 0x3c, type guessed; deleted by the destructor
     CBehaviour* m_unk0x40;                    // 0x40, type guessed; deleted by the destructor
+    undefined m_unk0x44[0x14];                // 0x44, the object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58
 };
 
 #endif // AICONTROLLER_H

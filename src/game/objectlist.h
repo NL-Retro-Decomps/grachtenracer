@@ -79,6 +79,17 @@ public:
     long m_unk0x04; // 0x04, the value 0x00403130 compares against
     unsigned char m_unk0x08[0x14]; // 0x08
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
+    unsigned char m_unk0x20[8]; // 0x20
+    unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
+};
+
+// What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
+// reads the pointer at 0x48 and hands it to the boat's constructor; what the
+// rest holds is not known. name guessed
+class CEntrySource { // SIZE unknown
+public:
+    unsigned char m_unk0x00[0x48]; // 0x00
+    unsigned long m_unk0x48;       // 0x48, passed to CBoatControl's constructor
 };
 
 // The other object of the list: 0x00 of CObjectList. The loader at 0x00403d00
@@ -179,6 +190,13 @@ public:
     // The place of p_entry in the block, or -1 when it is not one of the
     // entries. name guessed
     long IndexOfEntry(CObjectEntry* p_entry); // 0x004034d0, name guessed
+
+    // Walks the entries of the block and gives every entry that asks for one
+    // (the kind at 0x00 is 1 for the player's controller and 2 for the AI's)
+    // a controller of its own and a boat: the controller and the model source
+    // at 0x04 go to the boat's constructor, and the boat takes the place of
+    // whatever the entry held at 0x08, dropping that reference. names guessed
+    void MakeBoats(); // 0x00403520, name guessed
 
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)
