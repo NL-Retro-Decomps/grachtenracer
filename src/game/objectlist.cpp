@@ -539,6 +539,19 @@ CItemSource::~CItemSource()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0040f100
+void CItemSource::RemoveControl(MEControl* p_control) // name guessed
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            m_unk0x08->FUN_0044b070((undefined4) p_control);
+            m_unk0x04->FUN_0047d7a0((undefined4) p_control);
+            m_unk0x38.erase(entry);
+            return;
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0040f210
 void CItemSource::FUN_0040f210()
 {
@@ -547,14 +560,12 @@ void CItemSource::FUN_0040f210()
     }
 }
 
-// Switches the ambient sounds of the source on or off. An effective match:
-// the original loads the sound's vtable into eax for the first call and edx
-// for the second, our build the other way round. name guessed
+// Switches the ambient sounds of the source on or off. name guessed
 // FUNCTION: GRACHTEN 0x0040f220
 void CItemSource::EnableAmbientSounds(bool p_enable)
 {
     for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
-        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>(entry->m_unk0x40);
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
         if (control) {
             control->m_unk0xb8 = p_enable;
             if (control->m_sound) {

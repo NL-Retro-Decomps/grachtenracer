@@ -105,9 +105,16 @@ public:
 // One 0x44-byte entry of the list CItemSource keeps at 0x38: a placed
 // control and what it was made from. name guessed
 struct CItemSourceEntry { // SIZE 0x44
-    unsigned char m_unk0x00[0x40]; // 0x00, 0x0040f100 copies two CStrings from here
-    MEControl* m_unk0x40;          // 0x40, name guessed: the control
+    CString m_unk0x00;             // 0x00
+    CString m_unk0x04;             // 0x04
+    METransform m_unk0x08;         // 0x08, name guessed: where the control is placed
+    bool m_unk0x38;                // 0x38
+    unsigned long m_unk0x3c;       // 0x3c
+    MERefPtr<MEControl> m_unk0x40; // 0x40, name guessed: the control
 };
+
+// FUNCTION: GRACHTEN 0x0040fe00
+// CItemSourceEntry::~CItemSourceEntry
 
 // The other object of the list: 0x00 of CObjectList. The loader at 0x00403d00
 // makes it with `new 0x58` and the constructor at 0x0040e620. name guessed
@@ -119,11 +126,12 @@ public:
     // argument of the constructor is therefore the name. name guessed
     CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
+    void RemoveControl(MEControl* p_control); // 0x0040f100, name guessed
     void FUN_0040f210(); // 0x0040f210, calls the level's slot 0x3c with 1
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed
 
     CString m_unk0x00; // 0x00, the name of the source, name guessed
-    unsigned char m_unk0x04[0x04]; // 0x04, what this holds is not known
+    CLevel* m_unk0x04;             // 0x04, the type is a guess: 0x0040f100 calls 0x0047d7a0 on it
     CLevel* m_unk0x08;             // 0x08, the type is a guess: 0x0040f100 calls CLevel's 0x0044b070 on it
     unsigned char m_unk0x0c[0x14]; // 0x0c, what these hold is not known
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
