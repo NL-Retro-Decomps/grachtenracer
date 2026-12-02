@@ -37,7 +37,7 @@ public:
     void SetHighlight(int p_index); // 0x00450290, name guessed: the menu passes its current item, or -1
 
     int m_unk0xa0;                      // 0xa0, a mode: 0 or 2 so far
-    int m_unk0xa4;                      // 0xa4
+    float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
     undefined m_unk0xa8[0x2c];          // 0xa8
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
