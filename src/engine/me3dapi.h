@@ -215,6 +215,13 @@ struct IMED3DDevice : public IUnknown { // name guessed
 
 // A screen position of the 2D drawing slots. name guessed
 struct MEVector2 { // SIZE 0x08
+    MEVector2() {}
+    MEVector2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+
+    // Out of line in the exe (engine/mevector2.cpp), called from all over.
+    MEVector2 operator+(const MEVector2& p_other) const;
+    MEVector2 operator*(float p_scale) const;
+
     MEVector2 operator-(const MEVector2& p_other) const
     {
         MEVector2 result;

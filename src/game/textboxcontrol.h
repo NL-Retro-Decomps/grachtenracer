@@ -9,9 +9,21 @@
 // One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
 // reference and three dwords. Its destructor is the compiler's. name guessed
 struct CTextBoxLine {
-    std::string m_text;                 // 0x00, name guessed
-    MERefPtr<MEReferencable> m_unk0x10; // 0x10
-    undefined m_unk0x14[0x0c];          // 0x14
+    std::string m_text;            // 0x00, name guessed
+    MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
+    MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
+};
+
+// The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
+// names guessed
+struct CTextBoxUnk0x168 { // SIZE 0x10
+    undefined m_unk0x00[0x08]; // 0x00
+    float m_unk0x08;           // 0x08, 0x004500f0 adds these up
+    undefined m_unk0x0c[0x04]; // 0x0c
+};
+
+struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its size()
+    undefined m_unk0x00[0x09]; // 0x00
 };
 
 // FUNCTION: GRACHTEN 0x00450620
@@ -31,14 +43,27 @@ public:
     // FUNCTION: GRACHTEN 0x0044fef0
     // CTextBoxControl::~CTextBoxControl
 
+    void VTable0x08(); // vtable+0x08, opens and closes the box and moves the highlight
+    void VTable0x0c(); // vtable+0x0c, draws the box and places the text controls
     CString GetName(); // vtable+0x24
     void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
     void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
-    void SetHighlight(int p_index); // 0x00450290, name guessed: the menu passes its current item, or -1
+    MEVector2 FUN_004500f0(int p_unk); // 0x004500f0, not decompiled yet; name guessed: the size of the text
+    void SetHighlight(int p_index);
+    void FUN_00451050(); // 0x00451050, not decompiled yet
+    void FUN_00451880(); // 0x00451880, not decompiled yet // 0x00450290, name guessed: the menu passes its current item, or -1
 
-    int m_unk0xa0;                      // 0xa0, a mode: 0 or 2 so far
+    int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
-    undefined m_unk0xa8[0x2c];          // 0xa8
+    float m_unk0xa8;                    // 0xa8, name guessed: where the box is, across
+    float m_unk0xac;                    // 0xac, grows while the box closes
+    bool m_unk0xb0;                     // 0xb0, name guessed: draw everything once more; slot 0x0c clears it
+    bool m_unk0xb1;                     // 0xb1, name guessed: time it with timeGetTime
+    undefined m_unk0xb2[0x02];          // 0xb2
+    DWORD m_unk0xb4;                    // 0xb4, name guessed: the last timeGetTime
+    MEVector2 m_unk0xb8;                // 0xb8, name guessed: the scale across and down
+    MEVector3 m_unk0xc0;                // 0xc0, the box turns about z while it closes
+    MEVector2 m_unk0xcc;                // 0xcc, name guessed: the border
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
     undefined m_unk0x114[0x04];         // 0x114
@@ -48,16 +73,17 @@ public:
     float m_unk0x124;                   // 0x124, name guessed: the space between lines?
     std::string m_unk0x128;             // 0x128, name guessed: the title?
     undefined m_unk0x138[0x0c];         // 0x138
-    MERefPtr<MEReferencable> m_unk0x144; // 0x144
+    MERefPtr<MEControl> m_unk0x144;     // 0x144
     bool m_unk0x148;                    // 0x148, name guessed: a line is highlighted
     int m_unk0x14c;                     // 0x14c, name guessed: the highlighted line
     int m_unk0x150;                     // 0x150, name guessed: the one before
     float m_unk0x154;                   // 0x154, name guessed: where the highlight is
     float m_unk0x158;                   // 0x158, name guessed: where it goes
-    int m_unk0x15c;                     // 0x15c
-    undefined m_unk0x160[0x08];         // 0x160
-    std::vector<undefined4> m_unk0x168; // 0x168, element type guessed
-    std::vector<undefined4> m_unk0x178; // 0x178, element type guessed
+    float m_unk0x15c;                   // 0x15c
+    bool m_unk0x160;                    // 0x160
+    undefined m_unk0x161[0x07];         // 0x161
+    std::vector<CTextBoxUnk0x168> m_unk0x168; // 0x168, name guessed: the columns?
+    std::vector<CTextBoxUnk0x178> m_unk0x178; // 0x178, name guessed: the rows?
     std::vector<std::vector<CTextBoxLine> > m_unk0x188; // 0x188, name guessed: the lines?
 };
 
