@@ -3,6 +3,15 @@
 
 #include "engine/mecontrol.h"
 
+// Hangs off the nodes ~CWaterControl walks at 0x124 (at node + 0x16) and
+// owns one block of memory. Class name not known. name guessed
+class CWaterBuffer {
+public:
+    ~CWaterBuffer();
+
+    void* m_data; // 0x00, name guessed
+};
+
 // VTABLE: GRACHTEN 0x004eda04
 class CWaterControl : public MEControl {
 public:

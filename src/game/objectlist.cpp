@@ -2,8 +2,10 @@
 
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "aicontroller.h" // CUserController, CRacerAIController
+#include "ambientsoundcontrol.h"
 #include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
+#include "level.h"
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
@@ -15,6 +17,7 @@ DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
 DECOMP_SIZE_ASSERT(CSortItem, 0x3c)
 DECOMP_SIZE_ASSERT(CItemSource, 0x58)
 DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
+DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
 
 // What the loader adds to the total at the next stage (0x3e99999a = 0.3 and
 // 0x3f19999a = 0.6 in the loader at 0x0040f290, 1.0 and 0.04 here) and the
@@ -534,6 +537,47 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 CItemSource::~CItemSource()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0040f100
+void CItemSource::RemoveControl(MEControl* p_control) // name guessed
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            m_unk0x08->FUN_0044b070((undefined4) p_control);
+            m_unk0x04->FUN_0047d7a0((undefined4) p_control);
+            m_unk0x38.erase(entry);
+            return;
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0040f210
+void CItemSource::FUN_0040f210()
+{
+    if (m_unk0x08) {
+        m_unk0x08->VTable0x3c(1);
+    }
+}
+
+// Switches the ambient sounds of the source on or off. name guessed
+// FUNCTION: GRACHTEN 0x0040f220
+void CItemSource::EnableAmbientSounds(bool p_enable)
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
+        if (control) {
+            control->m_unk0xb8 = p_enable;
+            if (control->m_sound) {
+                if (p_enable) {
+                    control->m_sound->VTable0x1c(false);
+                }
+                else {
+                    control->m_sound->VTable0x24();
+                }
+            }
+        }
+    }
 }
 
 // The constructor of the object at 0x04; its body is not decompiled yet, only
