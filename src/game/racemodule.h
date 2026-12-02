@@ -26,14 +26,21 @@ public:
         }
     }
 
+    void VTable0x0c();               // vtable+0x0c, 0x0041fbf0, not decompiled yet
     void VTable0x10();               // vtable+0x10, 0x0041faf0, not decompiled yet
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
 
-    undefined m_unk0x18[0x20];  // 0x18
+    undefined m_unk0x18;        // 0x18
+    bool m_unk0x19;             // 0x19, CDemoModule clears it
+    undefined m_unk0x1a[0x02];  // 0x1a
+    bool m_unk0x1c;             // 0x1c, CDemoModule clears it
+    undefined m_unk0x1d[0x17];  // 0x1d
+    MEControl* m_unk0x34;       // 0x34, reference counted
     int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
-    undefined m_unk0x3c[0x08];  // 0x3c
+    MECameraControl* m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
+    undefined m_unk0x40[0x04];  // 0x40
     int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
     undefined4 m_unk0x48;       // 0x48
     CShutterControl* m_unk0x4c; // 0x4c, name guessed

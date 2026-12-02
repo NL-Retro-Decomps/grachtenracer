@@ -15,6 +15,12 @@ void CGameModule::VTable0x10()
     // TODO
 }
 
+// STUB: GRACHTEN 0x0041fbf0
+void CGameModule::VTable0x0c()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x004216e0
 CRaceModule::CRaceModule() : m_unk0x70(NULL), m_unk0x74(NULL), m_unk0x78(NULL), m_unk0x7c(NULL), m_unk0x80(NULL)
 {

@@ -7,6 +7,7 @@
 // VTABLE: GRACHTEN 0x004ed408
 class CDirectorCamera : public MECameraControl {
 public:
+    CDirectorCamera(); // 0x0043f2d0, not decompiled yet
     // FUNCTION: GRACHTEN 0x0043f4d0
     // CDirectorCamera::`scalar deleting destructor'
     virtual ~CDirectorCamera();
