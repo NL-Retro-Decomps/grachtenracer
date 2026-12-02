@@ -7,11 +7,24 @@
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
+#include <mbstring.h> // _mbscmp (0x004b6e4a)
 
 DECOMP_SIZE_ASSERT(CObjectEntry, 0x34)
 DECOMP_SIZE_ASSERT(CObjectList, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
 DECOMP_SIZE_ASSERT(CSortItem, 0x3c)
+DECOMP_SIZE_ASSERT(CItemSource, 0x58)
+DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
+
+// What the loader adds to the total at the next stage (0x3e99999a = 0.3 and
+// 0x3f19999a = 0.6 in the loader at 0x0040f290, 1.0 and 0.04 here) and the
+// total itself. The bytes the exe has at these two addresses are not floats;
+// whatever owns them at start-up has not been decompiled. names guessed
+// GLOBAL: GRACHTEN 0x00520014
+float g_loadStep;
+
+// GLOBAL: GRACHTEN 0x00520010
+float g_loadTotal;
 
 // The one instance; the exe builds it before main through the global
 // initializer at 0x00403100. name guessed
@@ -436,10 +449,98 @@ void CObjectList::Reset() // name guessed
 
 #pragma inline_depth()
 
+// The name of the thing this list makes boats for. The two functions here read
+// the global at its address instead of through `this'; that is what the exe
+// does, so it is written out here. names guessed
+//
+// The name is compared the way the audio manager normalizes its names
+// (MEAudioSource's constructor, 0x00474120): lower case, '/' turned into '\\'.
+// The compare itself is the wide-byte one, _mbscmp.
+// FUNCTION: GRACHTEN 0x00403d00
+bool CObjectList::SetItemSource(const char* p_name) // name guessed
+{
+    bool bChanged = true;
+
+    if (g_objectList.m_unk0x00) {
+        CString strOld(g_objectList.m_unk0x00->m_unk0x00);
+        CString strNew(p_name);
+
+        strOld.MakeLower();
+        strNew.MakeLower();
+        strOld.Replace('/', '\\');
+        strNew.Replace('/', '\\');
+        bChanged = _mbscmp((const unsigned char*) (LPCTSTR) strOld,
+                (const unsigned char*) (LPCTSTR) strNew) != 0;
+    }
+
+    if (bChanged) {
+        delete g_objectList.m_unk0x00;
+        g_objectList.m_unk0x00 = new CItemSource(p_name);
+    }
+
+    return bChanged;
+}
+
+// The list source of the same record: the old one is dropped without the
+// pointer being cleared first, and the new one takes its place. Unlike
+// SetItemSource above this is done whether or not there was a source.
+// name guessed
+// FUNCTION: GRACHTEN 0x00403e10
+void CObjectList::SetListSource(const char* p_name) // name guessed
+{
+    delete g_objectList.m_unk0x04;
+    g_objectList.m_unk0x04 = new CItemListSource(p_name);
+}
+
+// The two sources of one record of the loader: the name of the item source at
+// 0x3c and the list source at 0x40. The step this adds to the loading total is
+// 0.04 when the item source was replaced and 1.0 when the name was the one it
+// already had.
+// names guessed
+// What still differs (2026-12-03, best of five tries): the original picks the
+// step with the FPU - `je / fld [0.04] / jmp / fld [1.0] / fstp [g_loadStep]' -
+// where our build stores the two values as immediates (`mov [g_loadStep],
+// 0x3d23d70a; jne; mov [g_loadStep], 0x3f800000'). Named `static const float'
+// constants instead of literals make it two `mov reg, [const]' copies (74.51%),
+// an if/else does the same, and a pointer, a reference, a template, a local
+// float, an array of the two floats and inlined float-returning helpers all
+// fold back to the immediates (build/night_probe_step*.cpp). Only a `return'
+// of a float literal makes VC6 load a constant pool entry (`fld [const]'), so
+// the original's step is most likely the value of a helper that returned it;
+// that helper is not known.
+// FUNCTION: GRACHTEN 0x00403e90
+void CObjectList::SetSources(unsigned long p_unk) // name guessed
+{
+    if (p_unk) {
+        g_loadStep = SetItemSource(*(const char**) (p_unk + 0x3c)) ? 0.04f : 1.0f;
+        SetListSource(*(const char**) (p_unk + 0x40));
+        g_loadTotal += g_loadStep;
+    }
+}
+
+// The constructor of the object at 0x00; its body is not decompiled yet, only
+// the CString at 0x00 it starts with (through 0x004d711d) and the calls
+// SetItemSource (0x00403d00) and 0x00429040 make.
+// name guessed
+// STUB: GRACHTEN 0x0040e620
+CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
+{
+    // TODO
+}
+
 // The destructor of the object at 0x00; its body is not decompiled yet, only
 // the call ~CObjectList makes.
 // STUB: GRACHTEN 0x0040e880
 CItemSource::~CItemSource()
+{
+    // TODO
+}
+
+// The constructor of the object at 0x04; its body is not decompiled yet, only
+// the CString at 0x00 it starts with and the call SetListSource (0x00403e10)
+// and 0x00429cd0 make. name guessed
+// STUB: GRACHTEN 0x00411340
+CItemListSource::CItemListSource(const char* p_name) : m_unk0x00(p_name)
 {
     // TODO
 }
