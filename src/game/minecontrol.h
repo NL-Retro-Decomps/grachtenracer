@@ -15,11 +15,15 @@ public:
     // CMineControl::`scalar deleting destructor'
     virtual ~CMineControl();
     static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
+    void VTable0x08(); // vtable+0x08, goes off when a boat comes near or after a minute
+    void Explode();    // 0x00462c60, name guessed
 
     unsigned int m_dropTime;   // 0xb8, name guessed: the game time when it was laid
     MEControl* m_owner;        // 0xbc, name guessed
     ME3DAudioSource* m_sound;  // 0xc0, name guessed: the explosion
 
 };
+
+void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3); // in game/racerai.cpp for now
 
 #endif // MINECONTROL_H

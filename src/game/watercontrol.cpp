@@ -27,3 +27,9 @@ CWaterControl::~CWaterControl()
 {
     // TODO
 }
+
+// STUB: GRACHTEN 0x00457aa0
+void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
+{
+    // TODO
+}

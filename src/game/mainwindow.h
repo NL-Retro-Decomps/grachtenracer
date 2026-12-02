@@ -28,6 +28,10 @@ protected:
 // CMainWindow::GetMessageMap
 
 
+// The game's window. The settings get its handle and the level editor shows
+// its message boxes over it.
+extern CMainWindow* g_unk0x51fecc;
+
 // While set, the window refuses the screen saver and monitor power-off.
 // name guessed
 extern bool g_unk0x520004;

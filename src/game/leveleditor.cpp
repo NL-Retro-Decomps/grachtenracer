@@ -2,8 +2,10 @@
 
 #include "engine/audio/meaudio.h"
 #include "engine/me3dapi.h"
+#include "engine/memath.h"
 #include "engine/meinput.h"
 #include "game.h"
+#include "mainwindow.h"
 
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
@@ -66,6 +68,29 @@ CLevelEditor::CLevelEditor()
     // TODO
 }
 
+// Every message box in this file reads the text and then the window before
+// it calls GetEditorTitle, the order of an inline function's arguments.
+// name guessed
+inline bool AskYesNo(CWnd* p_window, const char* p_text)
+{
+    return p_window->MessageBox(p_text, GetEditorTitle(), MB_YESNO | MB_ICONQUESTION) == IDYES;
+}
+
+// FUNCTION: GRACHTEN 0x00423f70
+bool CLevelEditor::VTable0x08()
+{
+    CString text("Quit this excellent editor?"); // name guessed
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    bool quit = AskYesNo(g_unk0x51fecc, text); // name guessed
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return quit;
+}
+
 // FUNCTION: GRACHTEN 0x0042b860
 void CLevelEditor::Suspend() // name guessed
 {
@@ -81,6 +106,48 @@ void CLevelEditor::Resume() // name guessed
     g_unk0x5226d4->VTable0x0c(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
+}
+
+// The caption of the editor's message boxes: one of these jokes at random.
+// FUNCTION: GRACHTEN 0x0042b8d0
+const char* GetEditorTitle() // name guessed
+{
+    const char* titles[] = { // name guessed
+        "29A, the hexadecimal of the Beast.",
+        "A bug in the code is worth two in the documentation.",
+        "A)bort, R)etry or S)elf-destruct?",
+        "A)bort, R)etry, I)nfluence with large hammer.",
+        "APATHY ERROR:  Don't bother striking any key.",
+        "Artificial Intelligence: Making computers behave like they do in the movies.",
+        "Beware of programmers who carry screwdrivers.",
+        "God is REAL, unless explicitly declared INTEGER.",
+        "How do I set my laser printer on stun?",
+        "I just found the last bug.",
+        "If it was easy, the hardware people would take care of it.",
+        "It works better when you turn the brightness up.",
+        "f u cn rd ths, u cn gt a gd jb n cmptr prgmmng",
+        "Feet smell? Nose runs? Hey, you're upside down!",
+        "Goalie for the dart team.",
+        "Twisted mind? No, just bent in several strategic places.",
+        "Nothing is so smiple that it can't be screwed up",
+        "How complicated can it be? A loop's a loop isn't it?",
+        "Black holes are where God divided by zero.",
+        "Vote anarchist",
+        "I'm a Lumberjack and I'm Okay...",
+        "I can see clearly now, the brain is gone...",
+        "Perhaps a sedative?",
+        "May fortune favor the foolish.",
+        "What you get when you don't get what you want.",
+        "#define struct union /* great space saver */",
+        "It'll be in v1.2....I promise!",
+        "(c) 2000 Elmer Fudd.  All wights weserwved. Hehehehe.",
+        NULL
+    };
+    int count = 1; // name guessed
+    while (titles[count]) {
+        count++;
+    }
+    return titles[MERandom(count)];
 }
 
 // The exe keeps one out-of-line copy of this getter of the audio manager

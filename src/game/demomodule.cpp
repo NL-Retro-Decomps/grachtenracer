@@ -3,6 +3,8 @@
 #include "game.h"
 #include "gameinfo.h"
 #include "grachtenapp.h"
+#include "sound.h"
+#include "engine/meinput.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -39,6 +41,71 @@ void CHighScoreModule::VTable0x10()
 {
     CDemoModule::VTable0x10();
 }
+
+// FUNCTION: GRACHTEN 0x0042cad0
+void CCreditsModule::VTable0x0c()
+{
+    CDemoModule::VTable0x0c();
+    m_unk0x70 = 0;
+    m_unk0x74 = 10077;
+    CRipplingTextControl* text = new CRipplingTextControl(); // name guessed
+    if (m_unk0x6c != text) {
+        if (m_unk0x6c) {
+            m_unk0x6c->Release();
+            m_unk0x6c = NULL;
+        }
+        m_unk0x6c = text;
+        if (text) {
+            text->AddRef();
+        }
+    }
+    g_world->AddChild(m_unk0x6c);
+    m_unk0x6c->FUN_0044d190("LBLogo.bmp", "LBLogo_alpha.bmp");
+    m_unk0x6c->FUN_0044d190("XPLogo.bmp", "XPLogo_alpha.bmp");
+}
+
+// name guessed
+inline void ShowLine(CRipplingTextControl* p_text, int p_id)
+{
+    p_text->FUN_0044d010(g_stringTable.GetString(p_id));
+}
+
+// Ctrl+Alt+L+I leaves the credits.
+// FUNCTION: GRACHTEN 0x0042cbb0
+void CCreditsModule::VTable0x20()
+{
+    if (g_keyboard->IsKeyDown(VK_CONTROL) && g_keyboard->IsKeyDown(VK_MENU) && g_keyboard->IsKeyDown('L') && g_keyboard->IsKeyDown('I')) {
+        m_unk0x38 = 20;
+        m_unk0x44 = 5;
+        return;
+    }
+    if (m_unk0x6c->IsDone()) {
+        m_unk0x74++;
+        if (*g_stringTable.GetString(m_unk0x74) == '\0') {
+            switch (m_unk0x70) {
+            case 0:
+                m_unk0x70 = 1;
+                m_unk0x74 = 10089;
+                break;
+            case 1:
+                m_unk0x70 = 0;
+                m_unk0x74 = 10078;
+                break;
+            }
+        }
+        ShowLine(m_unk0x6c, m_unk0x74);
+        switch (m_unk0x70) {
+        case 0:
+            m_unk0x6c->FUN_0044d190("LBLogo.bmp", "LBLogo_alpha.bmp");
+            break;
+        case 1:
+            m_unk0x6c->FUN_0044d190("XPLogo.bmp", "XPLogo_alpha.bmp");
+            break;
+        }
+    }
+    CDemoModule::VTable0x20();
+}
+
 // FUNCTION: GRACHTEN 0x0042ccc0
 CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
 {
