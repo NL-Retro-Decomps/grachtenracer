@@ -204,6 +204,8 @@ public:
     CString GetName(); // vtable+0x24
 };
 
+class MEAudioSource;
+
 // VTABLE: GRACHTEN 0x004ecd14
 class MEPivotFocusCam : public MECameraControl {
 public:
@@ -214,18 +216,20 @@ public:
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
-    virtual void VTable0x58(CThreeDwords p_unk, undefined4 p_1); // vtable+0x58
+    virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed
     virtual void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
     CThreeDwords m_focus;    // 0xac, name guessed
-    undefined m_unk0xb8[0x0c]; // 0xb8
+    CThreeDwords m_unk0xb8;  // 0xb8, set by slot 0x58
     float m_unk0xc4;           // 0xc4
     float m_unk0xc8;           // 0xc8
-    undefined m_unk0xcc[0x1c]; // 0xcc
+    CThreeDwords m_unk0xcc;  // 0xcc, slot 0x58 moves it to 0xd8 at once or plays the sound
+    CThreeDwords m_unk0xd8;  // 0xd8, set by FUN_0041eae0?
+    undefined4 m_unk0xe4;      // 0xe4
     undefined4 m_unk0xe8;      // 0xe8
-    MEControl* m_unk0xec;      // 0xec, deleted by the destructor
+    MEAudioSource* m_unk0xec;  // 0xec, deleted by the destructor; name guessed: the sound of turning
     bool m_unk0xf0;            // 0xf0
 };
 

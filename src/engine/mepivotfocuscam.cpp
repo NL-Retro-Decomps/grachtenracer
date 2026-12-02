@@ -1,4 +1,8 @@
 #include "engine/mecontrol.h"
+#include "engine/audio/meaudio.h"
+#include "engine/memath.h"
+
+#include <math.h>
 
 // FUNCTION: GRACHTEN 0x0041e8e0
 CString MEPivotFocusCam::GetName()
@@ -38,10 +42,23 @@ void MEPivotFocusCam::VTable0x54(float p_unk, bool p_both)
     }
 }
 
-// STUB: GRACHTEN 0x0041ea30
-void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, undefined4 p_1)
+// FUNCTION: GRACHTEN 0x0041ea30
+void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, bool p_now)
 {
-    // TODO
+    m_unk0xb8 = p_unk;
+    FUN_0041eae0();
+    if (p_now) {
+        m_unk0xcc = m_unk0xd8;
+        return;
+    }
+    m_unk0xf0 = false;
+    if (fabs(m_unk0xcc.m_unk0x00 - m_unk0xd8.m_unk0x00) > MEDegToRad(0.5f) ||
+        fabs(m_unk0xcc.m_unk0x04 - m_unk0xd8.m_unk0x04) > MEDegToRad(0.5f)) {
+        if (m_unk0xec) {
+            m_unk0xec->VTable0x2c();
+            m_unk0xec->VTable0x1c(false);
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0041ec70
