@@ -1,4 +1,6 @@
 #include "menu.h"
+#include "grachtenapp.h"
+#include "sound.h"
 
 // FUNCTION: GRACHTEN 0x00406b30
 CString CControlsMenu::VTable0x18()
@@ -22,4 +24,15 @@ int CControlsMenu::VTable0x24()
 CControlsMenu::~CControlsMenu()
 {
     // TODO
+}
+
+// The joystick entry can only be picked when there is a joystick.
+// FUNCTION: GRACHTEN 0x004173c0
+void CControlsMenu::VTable0x0c()
+{
+    CSimpleMenu::VTable0x0c();
+    std::vector<CSimpleMenuEntry> entries; // name guessed
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10156), true, "Media/Menu/Options/Controls_Keyboard.meo", 0x8e));
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10157), theApp.HasJoystick(), "Media/Menu/Options/Controls_Joystick.meo", 0x8f));
+    SetEntries(10155, entries);
 }

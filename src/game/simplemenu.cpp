@@ -51,3 +51,9 @@ void CSimpleMenu::VTable0x10()
     FUN_0041b4c0();
     CMenuModule::VTable0x10();
 }
+
+// STUB: GRACHTEN 0x0041d8b0
+void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries) // name guessed
+{
+    // TODO
+}
