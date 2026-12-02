@@ -34,10 +34,38 @@ public:
 // profile code; the entries hold CStrings. name guessed
 class CEntryArray { // SIZE 0x10, name guessed
 public:
+    unsigned char* GetFirstEntry(); // 0x0042bc30, name guessed
+    unsigned char* GetLastEntry(); // 0x0042bc40, name guessed
+
     unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
     unsigned char* m_unk0x04; // 0x04, first entry
     unsigned char* m_unk0x08; // 0x08, one past the last entry
     unsigned char* m_unk0x0c; // 0x0c, one past the storage
+};
+
+// The std::numpunct<char> layout, only the fields the two 4-byte virtuals
+// read. The class is a VC6 std:: template and is not decompiled; only the
+// two 4-byte virtual methods are. names guessed
+class CNumpunct { // SIZE 0x18, name guessed
+public:
+    char do_decimal_point() const;  // 0x00439da0, name guessed
+    char do_thousands_sep() const;  // 0x00439db0, name guessed
+
+    void* m_vptr;         // 0x00
+    unsigned long m_unk0x04; // 0x04, the facet ref count
+    unsigned char* m_unk0x08; // 0x08, the grouping string
+    char m_Dp;            // 0x0c, decimal point
+    char m_Ks;            // 0x0d, thousands separator
+    unsigned char* m_unk0x10; // 0x10, false name
+    unsigned char* m_unk0x14; // 0x14, true name
+};
+
+// The std::basic_streambuf<char, std::char_traits<char>> layout, only the
+// 4-byte virtual that is decompiled. The class is a VC6 std:: template and
+// is not decompiled; only the 4-byte virtual methods are. names guessed
+class CStreambuf {
+public:
+    int underflow() const; // 0x00408d60, name guessed
 };
 
 #endif // UNKNOWNS_H
