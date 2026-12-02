@@ -32,6 +32,7 @@ public:
     // CTextBoxControl::~CTextBoxControl
 
     CString GetName(); // vtable+0x24
+    void FUN_00450290(int p_index); // 0x00450290, not decompiled yet: the menu passes its current item, or -1
 
     undefined m_unk0xa0[0x34];          // 0xa0
     MEFace m_unk0xd4;                   // 0xd4

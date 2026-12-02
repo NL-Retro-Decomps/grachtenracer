@@ -53,6 +53,12 @@ void CMenuModule::VTable0x10()
     }
 }
 
+// STUB: GRACHTEN 0x0041a6c0
+void CMenuModule::FUN_0041a6c0()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0041a9e0
 void CMenuModule::FUN_0041a9e0(int p_unk)
 {
@@ -101,10 +107,30 @@ void CMenuModule::FUN_0041ae20()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0041b150
+// Shows which item of the page is the current one in the text box.
+// FUNCTION: GRACHTEN 0x0041b150
 int CMenuModule::VTable0x28()
 {
-    // TODO
+    if (m_unk0x18) {
+        CMenuModuleUnk0x18::Item* current = m_unk0x18->GetCurrentItem(); // name guessed
+        if (m_unk0x28) {
+            if (m_unk0x18->GetPage() != m_unk0x20) {
+                FUN_0041a6c0();
+            }
+            if (current) {
+                int i;
+                for (i = m_unk0x18->GetPage()->Count() - 1; i >= 0; i--) {
+                    if (m_unk0x18->GetPage()->Get(i) == current) {
+                        break;
+                    }
+                }
+                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->FUN_00450290(i);
+            }
+            else {
+                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->FUN_00450290(-1);
+            }
+        }
+    }
     return 0;
 }
 
