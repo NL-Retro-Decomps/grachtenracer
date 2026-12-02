@@ -67,3 +67,10 @@ void* CMenuControlHolder::Get() // name guessed
     return m_unk0x00;
 }
 
+
+// The empty callback the big game function at 0x00499ed0 passes to the
+// shared helper at 0x004b6f77; its class is not known. name guessed
+// FUNCTION: GRACHTEN 0x0049a150
+void FUN_0049a150() // name guessed
+{
+}
