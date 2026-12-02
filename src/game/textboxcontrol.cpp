@@ -16,14 +16,14 @@ CString CTextBoxControl::GetName()
 void CTextBoxControl::FUN_00450070()
 {
     m_unk0xa0 = 0;
-    m_unk0xa4 = 0;
+    m_unk0xa4 = 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x00450080
 void CTextBoxControl::FUN_00450080()
 {
     m_unk0xa0 = 2;
-    m_unk0xa4 = 0;
+    m_unk0xa4 = 0.0f;
 }
 
 // Moves the highlight to line p_index, or hides it for -1. The first time it
