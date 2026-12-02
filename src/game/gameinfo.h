@@ -39,7 +39,6 @@ public:
 class CKeyDef { // SIZE 0x10
 public:
     CKeyDef(const unsigned char* p_key); // 0x0048d010, name guessed
-    // FUNCTION: GRACHTEN 0x00402fe0
     ~CKeyDef() {
         delete (unsigned char*) m_unk0x04;
         m_unk0x04 = 0;
@@ -51,6 +50,29 @@ public:
     unsigned long m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08
     unsigned long m_unk0x0c; // 0x0c
+};
+
+// A key slot written the way the engine's file readers use them: the 0x10
+// bytes of a std::vector of dwords (the byte at 0x00 is the vector's empty
+// allocator, 0x04/0x08/0x0c are _First/_Last/_End). The exe keeps one copy of
+// this vector destructor at 0x00402fe0; letting ~vector free the buffer is
+// what gives the extra `mov [esp + N], eax` in front of operator delete, which
+// a hand-written `delete` never produces.
+//
+// Nothing in the decompiled code has one of these as a member yet: ~CGameInfoBlock
+// (0x004027b0) frees its three slots one inline level deep, and this build only
+// expands ~vector that far for a plain std::vector member, not for a class of
+// its own. So the copy here is kept alive by an explicit destructor call (see
+// the ReadGameInfo stub) until the loader is decompiled. names guessed
+class CKeySlot { // SIZE 0x10
+public:
+    // FUNCTION: GRACHTEN 0x00402fe0
+    ~CKeySlot() { ((std::vector<unsigned long>*) this)->~vector(); } // name guessed
+
+    unsigned char m_unk0x00; // 0x00, the vector's empty allocator
+    unsigned long m_unk0x04; // 0x04, _First
+    unsigned long m_unk0x08; // 0x08, _Last
+    unsigned long m_unk0x0c; // 0x0c, _End
 };
 
 // The same shape, but the game code has the constructor inline here. The
