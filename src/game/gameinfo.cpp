@@ -318,11 +318,18 @@ void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
     p_file.Close();
 }
 
-// STUB: GRACHTEN 0x00403040
+// The four characters of the chunk ID, the lowest byte first. Every `+=` is
+// the inline CString::operator+=(char) from AFX.INL (0x004d7425), which calls
+// ConcatInPlace with the character's stack address. names guessed
+// FUNCTION: GRACHTEN 0x00403040
 CString MEIffID::GetIdString()
 {
-    // TODO
-    return CString();
+    CString strId;
+    strId += (char) m_id;
+    strId += (char) (m_id >> 8);
+    strId += (char) (m_id >> 16);
+    strId += (char) (m_id >> 24);
+    return strId;
 }
 
 // STUB: GRACHTEN 0x00464f20
