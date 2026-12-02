@@ -31,6 +31,13 @@ void CTextBoxControl::FUN_00450080()
 
 // Moves the highlight to line p_index, or hides it for -1. The first time it
 // shows, it starts at the line instead of sliding there. name guessed
+// STUB: GRACHTEN 0x004500f0
+MEVector2 CTextBoxControl::FUN_004500f0(int p_unk)
+{
+    // TODO
+    return MEVector2(0.0f, 0.0f);
+}
+
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -116,4 +123,49 @@ void CTextBoxControl::VTable0x08()
         m_unk0x154 += (m_unk0x158 - m_unk0x154) * step;
         m_unk0x15c = m_unk0x118;
     }
+}
+
+// 98.92%: the original holds the line's control in edi and adds 0x64 to it,
+// our build uses esi and a lea; a local and a cast did not help.
+// FUNCTION: GRACHTEN 0x00450db0
+void CTextBoxControl::VTable0x0c()
+{
+    MEVector2 size = FUN_004500f0(1) + m_unk0xcc * 2.0f; // name guessed
+    METransform matrix = METransform(&m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
+    matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
+    if (m_unk0xb0 || m_unk0x148) {
+        FUN_00451050();
+    }
+    g_unk0x522e6c->FUN_00478ce0(1, 1);
+    g_unk0x522e6c->VTable0x18(matrix);
+    g_unk0x522e6c->DrawFace(&m_unk0xd4);
+    g_unk0x522e6c->FUN_00478ce0(0, 1);
+    if (m_unk0xb0 || (m_unk0x148 && m_unk0x160)) {
+        FUN_00451880();
+    }
+    if (m_unk0x144) {
+        m_unk0x144->m_matrix = matrix;
+        m_unk0x144->VTable0x0c();
+    }
+    for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
+        for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+            if (m_unk0x188[j][i].m_unk0x10) {
+                m_unk0x188[j][i].m_unk0x10->m_matrix = matrix * METransform(m_unk0x188[j][i].m_unk0x14);
+                m_unk0x188[j][i].m_unk0x10->VTable0x0c();
+            }
+        }
+    }
+    m_unk0xb0 = false;
+}
+
+// STUB: GRACHTEN 0x00451050
+void CTextBoxControl::FUN_00451050()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00451880
+void CTextBoxControl::FUN_00451880()
+{
+    // TODO
 }
