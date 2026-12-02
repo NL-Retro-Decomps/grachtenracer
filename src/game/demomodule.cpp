@@ -1,4 +1,5 @@
 #include "demomodule.h"
+#include "directorcamera.h"
 #include "shuttercontrol.h"
 #include "game.h"
 #include "gameinfo.h"
@@ -127,10 +128,51 @@ void CDemoModule::VTable0x10()
     }
 }
 
-// STUB: GRACHTEN 0x0042cd50
+// The demo runs with a director camera instead of the boat's own, and
+// with the player's setting at 0x08 of the app entry switched to 2 (kept in
+// m_unk0x60 to put back later).
+// FUNCTION: GRACHTEN 0x0042cd50
 void CDemoModule::VTable0x0c()
 {
-    // TODO
+    CGameModule::VTable0x0c();
+    m_unk0x4c->FUN_0044f330(false);
+    m_unk0x1c = false;
+    m_unk0x19 = false;
+    if (m_unk0x3c) {
+        m_unk0x3c->VTable0x04();
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+        }
+    }
+    CDirectorCamera* camera = new CDirectorCamera(); // name guessed
+    if (m_unk0x3c != camera) {
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+        }
+        m_unk0x3c = camera;
+        if (camera) {
+            camera->AddRef();
+        }
+    }
+    g_world->AddChild(m_unk0x3c);
+    if (m_unk0x34) {
+        m_unk0x34->VTable0x04();
+        if (m_unk0x34) {
+            m_unk0x34->Release();
+            m_unk0x34 = NULL;
+        }
+    }
+    if (theApp.FUN_00405cc0()) {
+        m_unk0x60 = theApp.FUN_00405cc0()->m_unk0x08;
+        theApp.FUN_00405cc0()->m_unk0x08 = 2;
+    }
+    else {
+        m_unk0x60 = 1;
+    }
+    g_game->FUN_00481610();
+    g_game->FUN_00481610();
 }
 
 // FUNCTION: GRACHTEN 0x0042ce80
