@@ -1,5 +1,8 @@
 #include "textboxcontrol.h"
 
+#include <math.h>
+#include "game.h"
+
 // STUB: GRACHTEN 0x0044f9e0
 CTextBoxControl::CTextBoxControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e)
 {
@@ -28,6 +31,13 @@ void CTextBoxControl::FUN_00450080()
 
 // Moves the highlight to line p_index, or hides it for -1. The first time it
 // shows, it starts at the line instead of sliding there. name guessed
+// STUB: GRACHTEN 0x004500f0
+MEVector2 CTextBoxControl::FUN_004500f0(int p_unk)
+{
+    // TODO
+    return MEVector2(0.0f, 0.0f);
+}
+
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -45,7 +55,117 @@ void CTextBoxControl::SetHighlight(int p_index)
     }
     if (!m_unk0x148) {
         m_unk0x154 = m_unk0x158;
-        m_unk0x15c = 0;
+        m_unk0x15c = 0.0f;
     }
     m_unk0x148 = true;
+}
+
+// The timings of opening and closing the box. names guessed
+// GLOBAL: GRACHTEN 0x004ed99c
+static const float g_openTime = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed9a0
+static const float g_openWobble = 1.0f;
+
+// GLOBAL: GRACHTEN 0x004ed9a4
+static const float g_openSpeed = 12.566371f;
+
+// GLOBAL: GRACHTEN 0x004ed9a8
+static const float g_closeTime = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed9ac
+static const float g_closeSpin = 12.566371f;
+
+// GLOBAL: GRACHTEN 0x004ed9b0
+static const float g_closeGrow = 0.5f;
+
+// FUNCTION: GRACHTEN 0x00450b40
+void CTextBoxControl::VTable0x08()
+{
+    float time; // name guessed: seconds since the last frame
+    if (m_unk0xb1) {
+        DWORD now = GetTickCount(); // name guessed
+        time = min(0.5f, (now - m_unk0xb4) * 0.001f);
+        m_unk0xb4 = now;
+    }
+    else {
+        time = min(0.5f, g_game->m_frameTime * 0.001f);
+    }
+
+    switch (m_unk0xa0) {
+    case 0: {
+        m_unk0xa4 += time;
+        float left = max(0.0f, g_openTime - m_unk0xa4); // name guessed
+        m_unk0xb8.m_x = m_unk0xb8.m_y = sin(4.712389f - m_unk0xa4 * g_openSpeed) * (left / g_openTime * g_openWobble) + 1.0;
+        if (m_unk0xa4 >= g_openTime) {
+            m_unk0xb8 = MEVector2(1.0f, 1.0f);
+            m_unk0xc0 = MEVector3(0.0f, 0.0f, 0.0f);
+            m_unk0xa0 = 1;
+            m_unk0xa4 = 0.0f;
+        }
+        break;
+    }
+    case 2: {
+        m_unk0xa4 += time;
+        float left = max(0.0f, g_closeTime - m_unk0xa4); // name guessed
+        m_unk0xb8.m_x = m_unk0xb8.m_y = left / g_closeTime;
+        m_unk0xc0.m_z += g_closeSpin * time;
+        m_unk0xac += g_closeGrow * time;
+        if (m_unk0xa4 >= g_closeTime) {
+            VTable0x04();
+        }
+        break;
+    }
+    }
+
+    if (m_unk0x148) {
+        float step = min(1.0f, time * 10.0f); // name guessed
+        m_unk0x154 += (m_unk0x158 - m_unk0x154) * step;
+        m_unk0x15c = m_unk0x118;
+    }
+}
+
+// 98.92%: the original holds the line's control in edi and adds 0x64 to it,
+// our build uses esi and a lea; a local and a cast did not help.
+// FUNCTION: GRACHTEN 0x00450db0
+void CTextBoxControl::VTable0x0c()
+{
+    MEVector2 size = FUN_004500f0(1) + m_unk0xcc * 2.0f; // name guessed
+    METransform matrix = METransform(&m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
+    matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
+    if (m_unk0xb0 || m_unk0x148) {
+        FUN_00451050();
+    }
+    g_unk0x522e6c->FUN_00478ce0(1, 1);
+    g_unk0x522e6c->VTable0x18(matrix);
+    g_unk0x522e6c->DrawFace(&m_unk0xd4);
+    g_unk0x522e6c->FUN_00478ce0(0, 1);
+    if (m_unk0xb0 || (m_unk0x148 && m_unk0x160)) {
+        FUN_00451880();
+    }
+    if (m_unk0x144) {
+        m_unk0x144->m_matrix = matrix;
+        m_unk0x144->VTable0x0c();
+    }
+    for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
+        for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+            if (m_unk0x188[j][i].m_unk0x10) {
+                m_unk0x188[j][i].m_unk0x10->m_matrix = matrix * METransform(m_unk0x188[j][i].m_unk0x14);
+                m_unk0x188[j][i].m_unk0x10->VTable0x0c();
+            }
+        }
+    }
+    m_unk0xb0 = false;
+}
+
+// STUB: GRACHTEN 0x00451050
+void CTextBoxControl::FUN_00451050()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00451880
+void CTextBoxControl::FUN_00451880()
+{
+    // TODO
 }
