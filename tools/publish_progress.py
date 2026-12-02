@@ -49,15 +49,42 @@ def trailers(message):
     return NOREPLY.findall(message or '')
 
 
+MERGE_MESSAGE = re.compile(r'^Merge pull request #(\d+) ')
+LOOKUP_TRIES = 6
+LOOKUP_WAIT = 10  # seconds
+
+
+def merged_pull(repo, sha, commit):
+    """The pull request that the commit merged, or None.
+
+    The merge queue pushes main before GitHub links the merge commit to its
+    pull request, and the link can take minutes when GitHub is slow (PRs #112
+    and #117 were published with nobody to credit). So ask a few times, and
+    then fall back to the "Merge pull request #N" message, accepted only when
+    that pull request's head is a parent of the commit.
+    """
+    for attempt in range(LOOKUP_TRIES):
+        pulls = [p for p in github(f'/repos/{repo}/commits/{sha}/pulls') if p.get('merged_at')]
+        if pulls:
+            pulls.sort(key=lambda p: p.get('merge_commit_sha') != sha)
+            return pulls[0]
+        if attempt + 1 < LOOKUP_TRIES:
+            time.sleep(LOOKUP_WAIT)
+    m = MERGE_MESSAGE.match(commit['commit']['message'] or '')
+    if m:
+        p = github(f'/repos/{repo}/pulls/{m.group(1)}')
+        if p['head']['sha'] in [parent['sha'] for parent in commit.get('parents', [])]:
+            return p
+    return None
+
+
 def credit(repo, sha):
     """Return (pr dict or None, list of logins)."""
     commit = github(f'/repos/{repo}/commits/{sha}')
     logins = []
     pr = None
-    pulls = [p for p in github(f'/repos/{repo}/commits/{sha}/pulls') if p.get('merged_at')]
-    pulls.sort(key=lambda p: p.get('merge_commit_sha') != sha)
-    if pulls:
-        p = pulls[0]
+    p = merged_pull(repo, sha, commit)
+    if p:
         pr = {'number': p['number'], 'title': p['title'][:300], 'author': p['user']['login']}
         if is_person(p['user']):
             logins.append(p['user']['login'])
