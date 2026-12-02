@@ -1,10 +1,12 @@
 #include "sound.h"
 
 // GLOBAL: GRACHTEN 0x005226e0
-CSoundPlayer g_soundPlayer;
+CStringTable g_stringTable; // name guessed
 
 // STUB: GRACHTEN 0x0046d3a0
-void CSoundPlayer::Play(int p_soundId)
+const char* CStringTable::GetString(int p_id) // name guessed
 {
-    // TODO
+    // TODO: a lookup in a std::map; returns a fixed text when the number is
+    // not in the table.
+    return 0;
 }

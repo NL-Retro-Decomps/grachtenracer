@@ -195,6 +195,71 @@
 // which _initterm calls before WinMain. reccmp needs its bounds to pair up
 // those functions.
 
+// MFC's dialog and control functions that the game's set-up dialogs
+// (CAdvancedDlg, CDetailDlg, CTroubleDlg) call.
+
+// LIBRARY: GRACHTEN 0x004d867a
+// ??0CDialog@@QAE@IPAVCWnd@@@Z
+
+// LIBRARY: GRACHTEN 0x004d840d
+// ??1CDialog@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d872f
+// ?DoModal@CDialog@@UAEHXZ
+
+// LIBRARY: GRACHTEN 0x004d89b4
+// ?OnInitDialog@CDialog@@UAEHXZ
+
+// LIBRARY: GRACHTEN 0x004d8a19
+// ?OnOK@CDialog@@MAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d8a32
+// ?OnCancel@CDialog@@MAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d8ecd
+// ??0CWnd@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d8c22
+// ?SetWindowTextA@CWnd@@QAEXPBD@Z
+
+// LIBRARY: GRACHTEN 0x004d8d1b
+// ?EnableWindow@CWnd@@QAEHH@Z
+
+// LIBRARY: GRACHTEN 0x004ddf1c
+// ?DDX_Control@@YGXPAVCDataExchange@@HAAVCWnd@@@Z
+
+// LIBRARY: GRACHTEN 0x004de165
+// ??1CButton@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004de12d
+// ??1CStatic@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004de1cb
+// ??1CComboBox@@UAE@XZ
+
+// The control classes of the set-up dialogs. VC6 writes their vtables and
+// deleting destructors into each file that constructs them; the linker kept
+// the copies from the game's dialog code, which is why the deleting
+// destructors count as game functions.
+
+// VTABLE: GRACHTEN 0x004eddc0
+// class CButton
+
+// FUNCTION: GRACHTEN 0x00461170
+// CButton::`scalar deleting destructor'
+
+// VTABLE: GRACHTEN 0x004ee044
+// class CStatic
+
+// FUNCTION: GRACHTEN 0x00461900
+// CStatic::`scalar deleting destructor'
+
+// VTABLE: GRACHTEN 0x004edf78
+// class CComboBox
+
+// FUNCTION: GRACHTEN 0x00461920
+// CComboBox::`scalar deleting destructor'
+
 // GLOBAL: GRACHTEN 0x00506000
 // ___xc_a
 

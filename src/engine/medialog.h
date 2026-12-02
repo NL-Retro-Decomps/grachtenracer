@@ -112,20 +112,19 @@ struct MEVideoListEntry { // SIZE 0x18
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
 public:
-    MEVideoDialog(undefined4 p_a, undefined4 p_b); // not decompiled yet
+    MEVideoDialog(HWND p_parent, undefined4 p_b); // not decompiled yet; p_parent name guessed
     // FUNCTION: GRACHTEN 0x0049aec0
     // MEVideoDialog::`scalar deleting destructor'
     virtual ~MEVideoDialog();
     void VTable0x04(int p_id); // vtable+0x04
     void VTable0x0c(int p_id); // vtable+0x0c
     void VTable0x10(int p_id); // vtable+0x10, shows the text for slider 0x3f0
+    int Run();                 // vtable+0x14
 
     void FUN_0049cd90(); // applies the settings?
 
     std::vector<MEVideoListEntry> m_list; // 0x14, name guessed
-    undefined m_unk0x24[0x24];            // 0x24
-    CString m_unk0x48;                    // 0x48
-    undefined m_unk0x4c[0x04];            // 0x4c
+    MEDisplayConfig m_config;             // 0x24, name guessed: the game copies its settings in and out (CAdvancedDlg)
     int m_unk0x50;                        // 0x50, index into m_list
     int m_unk0x54;                        // 0x54, index one level down
     int m_unk0x58;                        // 0x58, index two levels down
@@ -144,12 +143,13 @@ struct MEAudioDialogEntry {
 // VTABLE: GRACHTEN 0x004eeb88
 class MEAudioDialog : public MEDialog {
 public:
-    MEAudioDialog(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d); // not decompiled yet
+    MEAudioDialog(undefined4 p_a, const char* p_testSound, HWND p_parent, undefined4 p_d); // not decompiled yet; p_testSound and p_parent names guessed
     // FUNCTION: GRACHTEN 0x004a1530
     // MEAudioDialog::`scalar deleting destructor'
     virtual ~MEAudioDialog();
     void VTable0x04(int p_id); // vtable+0x04, OK keeps the choices, Cancel drops them
     void VTable0x08(int p_id); // vtable+0x08, a new device starts the audio manager again
+    int Run();                 // vtable+0x14
 
     std::vector<MEAudioDialogEntry> m_entries; // 0x14, name guessed: the items of combo box 0x3e9
     MEAudioConfig m_config;                    // 0x24, name guessed: the entry and sliders 0x3eb, 0x3ee, 0x3f1
