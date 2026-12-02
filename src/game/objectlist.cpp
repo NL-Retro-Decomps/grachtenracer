@@ -162,6 +162,69 @@ CObjectEntry::~CObjectEntry()
     }
 }
 
+// The entry's assignment. It keeps one reference through the pointer at
+// 0x08, so the reference the target held is dropped before the new one is
+// taken; the dwords at 0x0c to 0x30 travel as they are. The exe has this
+// copy at 0x004042e0 and the vector's algorithms call it.
+// names guessed
+CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    if (m_unk0x08 != p_other.m_unk0x08) {
+        if (m_unk0x08) {
+            ((MEReferencable*) m_unk0x08)->Release();
+            m_unk0x08 = 0;
+        }
+        m_unk0x08 = p_other.m_unk0x08;
+        if (m_unk0x08) {
+            ((MEReferencable*) m_unk0x08)->AddRef();
+        }
+    }
+    for (int i = 0; i < 10; i++) {
+        m_unk0x0c[i] = p_other.m_unk0x0c[i];
+    }
+    return *this;
+}
+
+// Adds one entry to the end of the block, and does nothing when the second
+// argument is 0. The block is read here as the std::vector it is in the
+// original: the vector object of this toolchain is 0x10 bytes with its three
+// data pointers at +0x04, +0x08 and +0x0c (docs/COMPILER.md), so it starts at
+// 0x08 of CObjectList and the call adjusts `this' by 8. The insert itself
+// (one entry, at the end) sits at 0x00403f30; the exe keeps it out of line,
+// which this file reaches with the inline depth turned off, the same way as
+// DropEntries above. names guessed
+#pragma inline_depth(0)
+// FUNCTION: GRACHTEN 0x004033e0
+void CObjectList::AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) // name guessed
+{
+    if (p_unk0x04 == 0) {
+        return;
+    }
+
+    CObjectEntry entry(p_unk0x00, p_unk0x04);
+
+    ((std::vector<CObjectEntry>&) m_unk0x08).insert(
+            ((std::vector<CObjectEntry>&) m_unk0x08).end(), 1, entry);
+}
+#pragma inline_depth()
+
+// Walks the entries of the block and returns the first one whose dword at
+// 0x00 is 1; NULL when the block is empty or none of them is. The entry size
+// 0x34 comes from CObjectEntry. name guessed
+// FUNCTION: GRACHTEN 0x00403490
+CObjectEntry* CObjectList::FindActive() // name guessed
+{
+    for (CObjectEntry* pEntry = m_block.m_first; pEntry != m_block.m_last;
+            ++pEntry) {
+        if (pEntry->m_unk0x00 == 1) {
+            return pEntry;
+        }
+    }
+    return NULL;
+}
+
 // The destructor of the object at 0x00; its body is not decompiled yet, only
 // the call ~CObjectList makes.
 // STUB: GRACHTEN 0x0040e880
