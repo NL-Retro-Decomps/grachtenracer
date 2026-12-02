@@ -32,9 +32,13 @@ public:
     // CTextBoxControl::~CTextBoxControl
 
     CString GetName(); // vtable+0x24
+    void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
+    void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
     void FUN_00450290(int p_index); // 0x00450290, not decompiled yet: the menu passes its current item, or -1
 
-    undefined m_unk0xa0[0x34];          // 0xa0
+    int m_unk0xa0;                      // 0xa0, a mode: 0 or 2 so far
+    int m_unk0xa4;                      // 0xa4
+    undefined m_unk0xa8[0x2c];          // 0xa8
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
     undefined m_unk0x114[0x14];         // 0x114

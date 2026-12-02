@@ -12,6 +12,20 @@ CString CTextBoxControl::GetName()
     return "TextBoxControl";
 }
 
+// FUNCTION: GRACHTEN 0x00450070
+void CTextBoxControl::FUN_00450070()
+{
+    m_unk0xa0 = 0;
+    m_unk0xa4 = 0;
+}
+
+// FUNCTION: GRACHTEN 0x00450080
+void CTextBoxControl::FUN_00450080()
+{
+    m_unk0xa0 = 2;
+    m_unk0xa4 = 0;
+}
+
 // STUB: GRACHTEN 0x00450290
 void CTextBoxControl::FUN_00450290(int p_index)
 {
