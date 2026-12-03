@@ -1,5 +1,7 @@
 #include "engine/mecontrol.h"
 
+DECOMP_SIZE_ASSERT(METextControl, 0x10c)
+
 // The distance the text sits from the camera. What it means is not known.
 // GLOBAL: GRACHTEN 0x004ed4a0
 static const float g_unk0x4ed4a0 = -10999.0f; // name guessed
@@ -31,14 +33,14 @@ static int (MEFont::*const g_fontCharWidth)(unsigned char) =
 
 // STUB: GRACHTEN 0x0048c130
 METextControl::METextControl(
-    undefined4 p_unk0,
-    undefined4 p_unk1,
-    undefined4 p_unk2,
+    float p_unk0,
+    float p_unk1,
+    float p_unk2,
     float p_unk3,
-    undefined4 p_unk4,
+    float p_unk4,
     CString p_text,
-    undefined4 p_unk6,
-    undefined4 p_unk7,
+    MEColor p_unk6,
+    const char* p_font, // name guessed: the font's bitmap
     bool p_unk8,
     bool p_unk9,
     undefined4 p_unk10

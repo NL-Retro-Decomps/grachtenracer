@@ -9,6 +9,8 @@
 #include "music.h"
 #include "shuttercontrol.h"
 
+extern char g_unk0x520028[4]; // an empty text
+
 // VTABLE: GRACHTEN 0x004ecc04
 class CModule {
 public:

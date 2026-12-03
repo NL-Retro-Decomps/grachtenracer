@@ -2,6 +2,9 @@
 
 #include "game.h"
 #include "menu.h"
+#include "module.h"
+#include "sound.h"
+#include "engine/mematerial.h"
 #include "engine/meutil.h"
 
 // This file's copies of constants that several files define the same way.
@@ -13,10 +16,101 @@ static MEColor g_unk0x521bf4 = MEColor(0x7d, 0xff, 0xad);
 // GLOBAL: GRACHTEN 0x00521bf0
 static MEColor g_unk0x521bf0 = MEColor(0xb1, 0xff, 0xcd);
 
-// STUB: GRACHTEN 0x0044ea60
-CShutterControl::CShutterControl()
+// GLOBAL: GRACHTEN 0x0050e378
+static const char* g_unk0x50e378 = "Media\\Textures\\Font_Shadow.bmp"; // the font of the texts
+
+// Where the texts go and how big they are.
+// GLOBAL: GRACHTEN 0x004ed924
+static const float g_unk0x4ed924 = 0.04f;
+
+// GLOBAL: GRACHTEN 0x004ed928
+static const float g_unk0x4ed928 = 0.06f;
+
+// GLOBAL: GRACHTEN 0x004ed92c
+static const float g_unk0x4ed92c = 0.37109375f;
+
+// GLOBAL: GRACHTEN 0x004ed930
+static const float g_unk0x4ed930 = 0.125f;
+
+// GLOBAL: GRACHTEN 0x004ed934
+static const float g_unk0x4ed934 = 0.003f;
+
+// GLOBAL: GRACHTEN 0x004ed938
+static const float g_unk0x4ed938 = 0.390625f;
+
+// GLOBAL: GRACHTEN 0x004ed93c
+static const float g_unk0x4ed93c = 0.5859375f;
+
+// GLOBAL: GRACHTEN 0x004ed940
+static const float g_unk0x4ed940 = 0.025f;
+
+// GLOBAL: GRACHTEN 0x004ed944
+static const float g_unk0x4ed944 = 0.05f;
+
+// GLOBAL: GRACHTEN 0x004ed948
+static const float g_unk0x4ed948 = 0.37109375f;
+
+// GLOBAL: GRACHTEN 0x004ed94c
+static const float g_unk0x4ed94c = 0.578125f;
+
+// FUNCTION: GRACHTEN 0x0044ea60
+CShutterControl::CShutterControl() :
+    m_mode(3), m_unk0xa4(0.7f), m_unk0xa8(false), m_unk0xac(0.0f), m_unk0xcc(NULL), m_unk0xd0(NULL)
 {
-    // TODO
+    MEMaterial panel; // name guessed
+    panel.m_unk0x20 = "Media\\Texture\\Main_Logo_Panel.bmp";
+    panel.m_unk0x28 = 1;
+    panel.m_unk0x39 = false;
+    panel.m_unk0x3a = false;
+    panel.m_unk0x34 = 0;
+    panel.m_unk0x40 = true;
+    m_unk0xc4 = MELoadTexture(panel);
+
+    MEMaterial boat; // name guessed
+    boat.m_unk0x20 = "Media\\Texture\\loadboat.bmp";
+    boat.m_unk0x28 = 7;
+    boat.m_unk0x24 = "Media\\Texture\\loadboat_alpha.bmp";
+    boat.m_unk0x39 = false;
+    boat.m_unk0x3a = false;
+    boat.m_unk0x34 = 0;
+    boat.m_unk0x40 = true;
+    m_unk0xc8 = MELoadTexture(boat);
+
+    m_unk0xcc = g_audioManager->GetStereoSource("Media\\Menu\\PanelUp.wav", (MEObject*) this, true);
+    m_unk0xd0 = g_audioManager->GetStereoSource("Media\\Menu\\PanelDown.wav", (MEObject*) this, true);
+
+    m_unk0xb4.push_back(new METextControl(
+        g_unk0x4ed92c, g_unk0x4ed930, g_unk0x4ed924, g_unk0x4ed928, g_unk0x4ed934, g_stringTable.GetString(10012),
+        g_unk0x521bf0, g_unk0x50e378, true, true, 0
+    ));
+    m_unk0xb4.back()->m_unk0x19 = false;
+
+    // Each text is a name and, after a '#', its value. names guessed
+    for (int i = 0; i < 8; i++) {
+        CString name = g_stringTable.GetString(i + 10013);
+        CString value;
+        int hash = name.Find('#');
+        if (hash != -1) {
+            value = name.Right(name.GetLength() - hash - 1);
+            name = name.Left(hash);
+        }
+        float step = g_unk0x4ed944 * 0.8f;
+        m_unk0xb4.push_back(new METextControl(
+            g_unk0x4ed938, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, name,
+            g_unk0x521bf4, g_unk0x50e378, true, true, 0
+        ));
+        m_unk0xb4.back()->m_unk0x19 = false;
+        m_unk0xb4.push_back(new METextControl(
+            g_unk0x4ed93c, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934,
+            value, g_unk0x521bf4, g_unk0x50e378, true, true, 0
+        ));
+        m_unk0xb4.back()->m_unk0x19 = false;
+    }
+
+    m_unk0xc0 = new METextControl(
+        g_unk0x4ed948, g_unk0x4ed94c, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, g_unk0x520028, g_unk0x521bf4,
+        g_unk0x50e378, true, true, 0
+    );
 }
 
 // FUNCTION: GRACHTEN 0x0044f0f0
