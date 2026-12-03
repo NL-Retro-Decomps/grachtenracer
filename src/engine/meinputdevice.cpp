@@ -9,6 +9,17 @@ MEInputDevice* g_unk0x5226d4;
 // GLOBAL: GRACHTEN 0x005226d8
 MEMouse* g_mouse;
 
+// The state of the button at p_index; an index outside the table reads as 0.
+// name guessed
+// FUNCTION: GRACHTEN 0x0042c9e0
+unsigned char MEInputDevice::GetButtonState(int p_index) // name guessed
+{
+    if (p_index < 0 || p_index >= 0x20) {
+        return 0;
+    }
+    return m_buttons[p_index];
+}
+
 // FUNCTION: GRACHTEN 0x0046c0d0
 MEInputDevice::MEInputDevice() : m_unk0x04(true)
 {

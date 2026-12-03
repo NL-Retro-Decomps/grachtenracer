@@ -9,6 +9,26 @@ float METextControl::VTable0x1c()
 {
     return g_unk0x4ed4a0;
 }
+// The width one character of the face takes; the text control adds these up
+// when it lays its text out. names guessed
+// FUNCTION: GRACHTEN 0x0048bc20
+int MEFont::GetCharWidth(unsigned char p_char) // name guessed
+{
+    if (p_char == ' ') {
+        p_char = 'x';
+    }
+    else if (p_char == '\n') {
+        return 0;
+    }
+    return m_widths[p_char];
+}
+
+// Nothing decompiled measures text yet; this keeps the out-of-line copy the
+// original obj had (docs/COMPILER.md). Delete it once the function at
+// 0x0048bc50 or FUN_0048c510 is decompiled.
+static int (MEFont::*const g_fontCharWidth)(unsigned char) =
+    &MEFont::GetCharWidth;
+
 // STUB: GRACHTEN 0x0048c130
 METextControl::METextControl(
     undefined4 p_unk0,

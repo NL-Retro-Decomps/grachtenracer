@@ -88,6 +88,11 @@ public:
     // FUNCTION: GRACHTEN 0x0046c100
     // MEInputDevice::`scalar deleting destructor'
     virtual ~MEInputDevice();                  // vtable+0x00
+
+    // The state of the button at p_index, or 0 when the index is outside the
+    // table at 0x10. name guessed
+    unsigned char GetButtonState(int p_index); // 0x0042c9e0, name guessed
+
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
     virtual bool VTable0x08() = 0;             // vtable+0x08, reads the device
     virtual bool VTable0x0c(bool p_on) = 0;    // vtable+0x0c

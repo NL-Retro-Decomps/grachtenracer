@@ -11,6 +11,13 @@ MEDirectionalLight::MEDirectionalLight(MEColor p_color, float p_intensity, MECon
 // STUB: GRACHTEN 0x00483ae0
 void MEDirectionalLight::VTable0x08(undefined4 p_a, undefined4 p_b)
 {
+    // The original calls the out-of-line copy of this MEColor constructor
+    // (0x0042c840) seven times in this body. Until it is filled in, keep that
+    // copy in the build: inline_depth(0) stops it being inlined away here.
+#pragma inline_depth(0)
+    MEColor color(0, 0, 0);
+    color.m_alpha = 0; // keep it "used"
+#pragma inline_depth()
     // TODO
 }
 

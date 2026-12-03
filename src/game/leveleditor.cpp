@@ -139,6 +139,14 @@ bool CLevelEditor::FindPoint(int* p_index)
 // STUB: GRACHTEN 0x0042ab20
 bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
 {
+    // The exe has one call of the out-of-line copy of MEWorldUnk0xb0's
+    // constructor (0x0042c870), at 0x00427d1f in a level editor function that
+    // is not decompiled yet. This keeps that copy in the build until it is;
+    // inline_depth(0) stops the call being inlined away here.
+#pragma inline_depth(0)
+    MEWorldUnk0xb0 fog;
+    fog.m_mode = 0; // keep it "used"
+#pragma inline_depth()
     // TODO
     return false;
 }

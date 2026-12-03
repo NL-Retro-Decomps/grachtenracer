@@ -19,6 +19,12 @@ inline MEVector3 MESpringActuator::GetPointB() const
 
 DECOMP_SIZE_ASSERT(MESpringActuator, 0x34)
 
+// An end of a spring in world space: no control, only the point. name guessed
+// FUNCTION: GRACHTEN 0x00459400
+MESpringEnd::MESpringEnd(const MEVector3& p_point) : m_control(NULL), m_point(p_point)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0049a180
 MESpringActuator::MESpringActuator(
     const MESpringEnd& p_a,

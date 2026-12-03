@@ -249,6 +249,9 @@ public:
         m_blue = 0;
         m_alpha = 0xff;
     }
+    // The exe keeps one out-of-line copy of this constructor (the level editor
+    // builds colours with it); the stores land blue, green, red, alpha.
+    // FUNCTION: GRACHTEN 0x0042c840
     MEColor(BYTE p_red, BYTE p_green, BYTE p_blue, BYTE p_alpha = 0xff)
     {
         m_red = p_red;
@@ -277,6 +280,9 @@ struct MEWorldUnk0xb0 { // name guessed
     // blue. The colour is built on the stack and copied in as one dword,
     // which a by-value default argument gives and an initializer does not.
     // ME3DAPI's member at 0x3a4 starts with them too. names guessed
+    // The out-of-line copy of the default constructor, called by the level
+    // editor with its own five arguments.
+    // FUNCTION: GRACHTEN 0x0042c870
     MEWorldUnk0xb0(
         int p_mode = 2,
         MEColor p_color = MEColor(0x90, 0x9f, 0xdf),

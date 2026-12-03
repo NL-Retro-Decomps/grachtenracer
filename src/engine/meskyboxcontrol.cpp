@@ -1,9 +1,18 @@
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 
 // STUB: GRACHTEN 0x00486370
 MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_unk)
 {
+    // The original builds the eight corners of the box here, each with the
+    // out-of-line copy of MEVertex's constructor (0x0044e9a0); that copy only
+    // stays in the build while this body is empty. inline_depth(0) keeps the
+    // call.
+#pragma inline_depth(0)
+    MEVertex corners[8];
+    corners[0].m_position.m_x = 0; // keep it "used"
+#pragma inline_depth()
     // TODO
 }
 

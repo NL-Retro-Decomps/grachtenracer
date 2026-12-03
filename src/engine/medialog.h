@@ -63,6 +63,14 @@ public:
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
 struct MEVideoListItem { // SIZE 0x0c
+    // The order the dialog's insertion sort (in the big function at
+    // 0x0049afc0) puts the items of a list in: by the width, and by the
+    // height when those are equal. name guessed
+    bool operator<(const MEVideoListItem& p_other) const; // 0x0049a550, name guessed
+
+    // What the dialog's search compares for the same list. name guessed
+    bool operator==(const MEVideoListItem& p_other) const; // 0x0049a580, name guessed
+
     CString m_name; // 0x00, the text of item 0x3f1
     int m_width;    // 0x04, name guessed: FindItem looks for 640 here
     int m_height;   // 0x08, name guessed: and for 480 here
