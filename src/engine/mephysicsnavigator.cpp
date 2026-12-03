@@ -1,10 +1,19 @@
 #include "engine/menavigator.h"
 #include "engine/mecontrol.h"
 
-// STUB: GRACHTEN 0x004931f0
-MEPhysicsNavigator::MEPhysicsNavigator(MEControl* p_control) : MENavigator(p_control)
+DECOMP_SIZE_ASSERT(MEPhysicsNavigator, 0x114)
+
+// Starts as a box of half a unit on each side with a mass of 1.
+// FUNCTION: GRACHTEN 0x004931f0
+MEPhysicsNavigator::MEPhysicsNavigator(MEControl* p_control) :
+    MENavigator(p_control), m_size(0.0f, 0.0f, 0.0f), m_unk0x20(0.0f, 0.0f, 0.0f), m_unk0x2c(0.0f, 0.0f, 0.0f),
+    m_unk0x74(0.0f), m_force(0.0f, 0.0f, 0.0f), m_torque(0.0f, 0.0f, 0.0f), m_unk0x90(0.0f, 0.0f, 0.0f),
+    m_spin(0.0f, 0.0f, 0.0f), m_unk0xd8(p_control->m_matrix), m_unk0x108(0), m_unk0x10c(0), m_unk0x110(false),
+    m_unk0x111(false), m_unk0x112(false)
 {
-    // TODO
+    SetBody(MEVector3(0.5f, 0.5f, 0.5f), 1.0f, 0.3f, MEVector3(0.0f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
+    m_unk0x38 = 0;
+    m_unk0x3c = 0;
 }
 
 // STUB: GRACHTEN 0x004936b0

@@ -41,6 +41,7 @@ public:
 
 // It has no destructor of its own.
 // VTABLE: GRACHTEN 0x004eeb04
+// SIZE 0x114
 class MEPhysicsNavigator : public MENavigator {
 public:
     MEPhysicsNavigator(MEControl* p_control);
@@ -70,15 +71,22 @@ public:
     float m_unk0x1c;           // 0x1c
     MEVector3 m_unk0x20;       // 0x20
     MEVector3 m_unk0x2c;       // 0x2c
-    undefined m_unk0x38[0x08]; // 0x38
+    undefined4 m_unk0x38;      // 0x38
+    undefined4 m_unk0x3c;      // 0x3c
     float m_unk0x40;           // 0x40, one over the mass
     METransform m_inverseInertia; // 0x44, name guessed: only the diagonal is set
-    undefined m_unk0x74[0x04]; // 0x74
+    float m_unk0x74;           // 0x74
     MEVector3 m_force;         // 0x78, name guessed
     MEVector3 m_torque;        // 0x84, name guessed
     MEVector3 m_unk0x90;       // 0x90, the angular momentum? ApplyImpulseAt adds the arm cross the impulse
     METransform m_unk0x9c;     // 0x9c, turns 0x90 into the spin
     MEVector3 m_spin;          // 0xcc, name guessed: the angular velocity
+    METransform m_unk0xd8;     // 0xd8, the control's matrix when the navigator was made
+    undefined4 m_unk0x108;     // 0x108
+    undefined4 m_unk0x10c;     // 0x10c
+    bool m_unk0x110;           // 0x110
+    bool m_unk0x111;           // 0x111
+    bool m_unk0x112;           // 0x112
 };
 
 #endif // MENAVIGATOR_H
