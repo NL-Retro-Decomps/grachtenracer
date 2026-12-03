@@ -4,6 +4,33 @@
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
 
+// The order of the items of one list; the dialog sorts them with it.
+// names guessed
+// FUNCTION: GRACHTEN 0x0049a550
+bool MEVideoListItem::operator<(const MEVideoListItem& p_other) const // name guessed
+{
+    if (m_unk0x04 == p_other.m_unk0x04) {
+        return m_unk0x08 < p_other.m_unk0x08;
+    }
+    return m_unk0x04 < p_other.m_unk0x04;
+}
+
+// Whether two items of a list are the same. name guessed
+// FUNCTION: GRACHTEN 0x0049a580
+bool MEVideoListItem::operator==(const MEVideoListItem& p_other) const // name guessed
+{
+    return m_unk0x04 == p_other.m_unk0x04 && m_unk0x08 == p_other.m_unk0x08;
+}
+
+// Nothing decompiled sorts or searches a list of items yet; these take the
+// addresses of the two operators so the linker keeps the out-of-line copies
+// the original obj had (docs/COMPILER.md). Delete them once the function at
+// 0x0049afc0 is decompiled.
+static bool (MEVideoListItem::*const g_itemLess)(const MEVideoListItem&) const =
+    &MEVideoListItem::operator<;
+static bool (MEVideoListItem::*const g_itemSame)(const MEVideoListItem&) const =
+    &MEVideoListItem::operator==;
+
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {

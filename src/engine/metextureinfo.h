@@ -6,9 +6,11 @@
 #include "decomp.h"
 
 // What the texture cache (around 0x0046ea20) knows about one texture.
-// 0x0046eca0 reads it from a stream. The constructor, 0x0046f0d0, is not
-// matched yet. The struct name and all member names are guesses.
+// 0x0046eca0 reads it from a stream. The struct name and all member names are
+// guesses.
 struct METextureInfo { // SIZE 0x1c
+    METextureInfo(); // 0x0046f0d0, name guessed
+
     int GetMipCount() const;               // name guessed
     int GetMipWidth(int p_level) const;    // name guessed
     int GetMipHeight(int p_level) const;   // name guessed

@@ -33,6 +33,8 @@ public:
 
 // One end of a spring: a point in the space of a control. name guessed
 struct MESpringEnd {
+    MESpringEnd(const MEVector3& p_point); // 0x00459400: no control, the point in world space
+
     MEControl* m_control; // 0x00, name guessed
     MEVector3 m_point;    // 0x04, name guessed
 };

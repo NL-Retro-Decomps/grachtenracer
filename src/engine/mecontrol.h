@@ -244,6 +244,14 @@ public:
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
+    // True when either angle of 0xcc is more than half a degree away from the
+    // one of 0xd8 it turns to. name guessed
+    bool FUN_0041ec80(); // 0x0041ec80, name guessed
+
+    // True when the two numbers at 0xc4 and 0xc8 are more than 0.01 apart.
+    // name guessed
+    bool FUN_0041ecc0(); // 0x0041ecc0, name guessed
+
     CThreeDwords m_focus;    // 0xac, name guessed
     CThreeDwords m_unk0xb8;  // 0xb8, set by slot 0x58
     float m_unk0xc4;           // 0xc4
@@ -437,6 +445,18 @@ public:
     MERefPtr<MEReferencable> m_texture;  // 0xa4, name guessed: the constructor loads it; its address goes to 0x00498250
 };
 
+// What METextControl keeps at 0xa4 and measures its text with: one byte per
+// character with the width it takes. The class has no RTTI and nothing names
+// it; everything here is a guess.
+struct MEFont { // SIZE unknown, name guessed
+    // The width of p_char. A space takes the width of an 'x' and a newline
+    // none. name guessed
+    int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
+
+    unsigned char m_unk0x00[0x1c]; // 0x00
+    unsigned char m_widths[0x80];  // 0x1c, name guessed
+};
+
 // VTABLE: GRACHTEN 0x004eea10
 class METextControl : public MEControl {
 public:
@@ -466,6 +486,8 @@ public:
     void FUN_0048c510(); // not decompiled yet; rebuilds the text?
     void SetText(CString p_text); // 0x0048cf70, not decompiled yet, name guessed
 
+    // What the text is measured with (the face at 0x48bc20) sits at 0xa4;
+    // kept as bytes until its use in the stubbed constructor is decompiled.
     undefined m_unk0xa0[0x08];  // 0xa0
     CString m_text;             // 0xa8, name guessed
     undefined m_unk0xac[0x24];  // 0xac

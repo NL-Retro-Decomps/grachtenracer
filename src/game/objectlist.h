@@ -120,6 +120,9 @@ public:
     CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
 
+    // True when p_value is one of the values of the vector at 0x64. name guessed
+    bool FUN_00411d00(unsigned long p_value); // 0x00411d00
+
     CString m_unk0x00; // 0x00, a name, name guessed
     long m_unk0x04; // 0x04, the value 0x00403130 compares against
     std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed
@@ -129,6 +132,10 @@ public:
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     unsigned char m_unk0x2c[0x20]; // 0x2c, a std::vector<CString> starts here, name guessed
     MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
+    // A std::vector of four-byte values starts at 0x64: 0x00411d00 walks its
+    // begin and end (at 0x68 and 0x6c) looking for its argument. Kept as
+    // bytes for now, so the stubbed constructor does not start building it.
+    // names guessed
     unsigned char m_unk0x50[0x28]; // 0x50, what the rest holds is not known
     // The begin and end of what looks like a std::vector of 16-byte elements
     // with a control at 0x0c: CAvoidBoatsBehaviour (0x0045a560) walks it.
@@ -184,6 +191,10 @@ public:
     // argument of the constructor is therefore the name. name guessed
     CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
+    // The first entry whose control at 0x40 is p_control, or NULL when the
+    // source has none. name guessed
+    CItemSourceEntry* FindControl(MEControl* p_control); // 0x0040f030, name guessed
+
     void RemoveControl(MEControl* p_control); // 0x0040f100, name guessed
     void FUN_0040f210(); // 0x0040f210, calls the level's slot 0x3c with 1
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed

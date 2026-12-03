@@ -66,3 +66,19 @@ void MEPivotFocusCam::VTable0x5c(undefined4 p_unk)
 {
     m_unk0xe8 = p_unk;
 }
+
+// True when either of the two angles at 0xcc is still more than half a degree
+// away from the one at 0xd8 it is turning to. name guessed
+// FUNCTION: GRACHTEN 0x0041ec80
+bool MEPivotFocusCam::FUN_0041ec80() // name guessed
+{
+    return fabs(m_unk0xcc.m_unk0x00 - m_unk0xd8.m_unk0x00) > MEDegToRad(0.5f) ||
+           fabs(m_unk0xcc.m_unk0x04 - m_unk0xd8.m_unk0x04) > MEDegToRad(0.5f);
+}
+
+// True when the numbers at 0xc4 and 0xc8 are more than 0.01 apart. name guessed
+// FUNCTION: GRACHTEN 0x0041ecc0
+bool MEPivotFocusCam::FUN_0041ecc0() // name guessed
+{
+    return fabs(m_unk0xc4 - m_unk0xc8) > 0.01f;
+}

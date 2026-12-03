@@ -8,7 +8,10 @@
 
 // One vertex of the buffers. name guessed
 struct MEVertex { // SIZE 0x24
-    // The shape comes from the new[] in MEDefVertexBuffer::VTable0x04.
+    // The shape comes from the new[] in MEDefVertexBuffer::VTable0x04; the
+    // exe also keeps one out-of-line copy (0x0044e9a0), which the sky box
+    // control's corners are built with.
+    // FUNCTION: GRACHTEN 0x0044e9a0
     MEVertex() : m_position(0.0f, 0.0f, 0.0f), m_normal(0.0f, 0.0f, 0.0f)
     {
         m_texCoord[0] = 0.0f;

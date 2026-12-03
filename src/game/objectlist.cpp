@@ -559,6 +559,19 @@ CItemSource::~CItemSource()
     // TODO
 }
 
+// The entry of the control made from this source, or NULL when the source has
+// none. name guessed
+// FUNCTION: GRACHTEN 0x0040f030
+CItemSourceEntry* CItemSource::FindControl(MEControl* p_control) // name guessed
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x0040f100
 void CItemSource::RemoveControl(MEControl* p_control) // name guessed
 {
@@ -614,6 +627,20 @@ CItemListSource::CItemListSource(const char* p_name) : m_unk0x00(p_name)
 CItemListSource::~CItemListSource()
 {
     // TODO
+}
+
+// True when p_value is one of the values of the vector at 0x64. name guessed
+// FUNCTION: GRACHTEN 0x00411d00
+bool CItemListSource::FUN_00411d00(unsigned long p_value)
+{
+    // The member block at 0x50 keeps the vector as bytes; see the header.
+    std::vector<unsigned long>& values = *(std::vector<unsigned long>*) (m_unk0x50 + 0x14);
+    for (unsigned long* p = values.begin(); p != values.end(); p++) {
+        if (*p == p_value) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Nothing decompiled calls back() of the vector<CString> at 0x2c of

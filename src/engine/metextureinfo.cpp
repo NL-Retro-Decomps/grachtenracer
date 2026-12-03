@@ -1,6 +1,8 @@
 #include "engine/metextureinfo.h"
 #include "engine/memath.h"
 
+#include <string.h>
+
 // FUNCTION: GRACHTEN 0x0046ec40
 int METextureInfo::GetMipCount() const
 {
@@ -29,6 +31,17 @@ int METextureInfo::GetMipHeight(int p_level) const
         height = 1;
     }
     return height;
+}
+
+// The constructor 0x0046ed10 starts with; it empties the struct. name guessed
+// FUNCTION: GRACHTEN 0x0046f0d0
+METextureInfo::METextureInfo()
+{
+    m_unk0x04 = 0;
+    m_width = 0;
+    m_height = 0;
+    m_unk0x18 = 0;
+    memset(&m_unk0x10, 0, 8);
 }
 
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
