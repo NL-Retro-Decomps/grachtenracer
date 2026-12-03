@@ -41,11 +41,8 @@ void CMissileControl::VTable0x04()
 }
 
 // The boat the missiles go for: of the boats no more than about 45 degrees
-// off the shooter's heading, the one where the distance times 3 to the power
-// of how far it is off is smallest. NULL when there is none. An effective
-// match: the original puts the exponent of pow on the FPU before the 3.0,
-// our build the other way round (pow(3.0f, ...), a double cast and swapping
-// the product did not change that).
+// off the shooter's heading, the one where the distance times the cube of
+// how far it is off is smallest. NULL when there is none.
 // FUNCTION: GRACHTEN 0x00463270
 CBoat* CMissileControl::FindTarget(CBoat* p_boat) // name guessed
 {
@@ -61,7 +58,7 @@ CBoat* CMissileControl::FindTarget(CBoat* p_boat) // name guessed
             MEVector3 heading = -p_boat->m_matrix.GetAxisZ(); // name guessed
             float dot = heading.Dot(direction);
             if (dot >= 0.7) {
-                float score = pow(3.0, 1.1f - dot) * distance; // name guessed
+                float score = pow(1.1f - dot, 3.0) * distance; // name guessed
                 if (score < best) {
                     best = score;
                     target = boat;
