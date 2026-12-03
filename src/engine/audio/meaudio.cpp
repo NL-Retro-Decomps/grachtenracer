@@ -185,11 +185,12 @@ MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
 // FUNCTION: GRACHTEN 0x004745a0
 MEAudioSource::~MEAudioSource()
 {
-    if (g_audioManager != NULL) {
-        for (std::vector<MEAudioSource*>::iterator it = g_audioManager->m_sources.begin();
-             it != g_audioManager->m_sources.end(); it++) {
+    MEAudioManager* manager = g_audioManager; // name guessed
+    if (manager != NULL) {
+        for (std::vector<MEAudioSource*>::iterator it = manager->m_sources.begin();
+             it != manager->m_sources.end(); it++) {
             if (*it == this) {
-                g_audioManager->m_sources.erase(it);
+                manager->m_sources.erase(it);
                 break;
             }
         }

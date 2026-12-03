@@ -69,6 +69,11 @@
 // LIBRARY: GRACHTEN 0x004da8ef
 // ?MessageBoxA@CWnd@@QAEHPBD0I@Z
 
+// CWnd::ShowWindow of WINOCC.CPP (the copy that goes through m_pCtrlSite);
+// reccmp has no name for 0x004d8cd9 and prints <OFFSETn> without this claim.
+// LIBRARY: GRACHTEN 0x004d8cd9
+// ?ShowWindow@CWnd@@QAEHH@Z
+
 // CString's conversion to LPCTSTR (??BCString@@QBEPBDXZ, from AFX.INL) is
 // called out of line at 0x0042bc20 when the CString is a return value. The
 // linker keeps one copy for it and CMenuControlHolder::Get, which are the same

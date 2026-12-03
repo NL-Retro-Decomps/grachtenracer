@@ -14,6 +14,16 @@ CTurboPickUp::CTurboPickUp() : CPickUp(0)
 {
 }
 
+// FUNCTION: GRACHTEN 0x00427f70
+CJumpPickUp::CJumpPickUp() : CPickUp(4)
+{
+}
+
+// FUNCTION: GRACHTEN 0x00427f90
+CMissilePickUp::CMissilePickUp() : CPickUp(2)
+{
+}
+
 // FUNCTION: GRACHTEN 0x00463d10
 CPickUp::CPickUp(undefined4 p_unk0x08) : m_count(1), m_unk0x08(p_unk0x08)
 {

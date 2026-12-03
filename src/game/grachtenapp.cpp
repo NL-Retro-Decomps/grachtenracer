@@ -1,9 +1,11 @@
 #include "grachtenapp.h"
+#include "advanceddlg.h"
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "engine/memixer.h"
 #include "engine/audio/meaudio.h"
 #include "gameinfo.h"
+#include "module.h"
 #include "objectlist.h"
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
@@ -16,7 +18,7 @@ extern undefined4 g_unk0x509fa4; // name guessed
 
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
-    : m_unk0xc0(0), m_unk0xd0(0), m_unk0xe4(), m_config(), m_unk0x154(true), m_unk0x15c(NULL),
+    : m_unk0xc0(0), m_unk0xd0(NULL), m_unk0xe4(), m_config(), m_unk0x154(true), m_unk0x15c(NULL),
       m_unk0x160(0), m_unk0x164(1.0f), m_unk0x16c(1.0f), m_unk0x170(false), m_unk0x174(NULL)
 {
     // GlobalMemoryStatus wants a MEMORYSTATUS; the original keeps 0x20 bytes
@@ -29,6 +31,7 @@ CGrachtenApp::CGrachtenApp()
 
 DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
 DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
+DECOMP_SIZE_ASSERT(CAppFile, 0xac)
 
 // The original owner of this one-line function is unknown. It frees its
 // argument through operator delete. The `ret 4` (the callee pops the
@@ -155,6 +158,73 @@ bool CGrachtenApp::FUN_00405890() // name guessed
     return true;
 }
 
+// Opens the "advanced" options dialog with the main window minimized, and
+// afterwards writes the settings, the high scores and the profiles and puts
+// the main window back the way the command line asked for. Returns whether
+// the dialog ended with OK. name guessed
+// FUNCTION: GRACHTEN 0x004059e0
+bool CGrachtenApp::FUN_004059e0() // name guessed
+{
+    m_pMainWnd->ShowWindow(SW_SHOWMINIMIZED);
+
+    CAdvancedDlg aDlg(m_pMainWnd); // name guessed
+    bool bOk = (aDlg.DoModal() == IDOK); // name guessed
+
+    m_config.UpdateAPI();
+    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+
+    CAppRecord* pRec = &m_unk0xe4; // name guessed
+    if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
+        m_unk0xe4.FUN_0040bc30();
+        CAppFile aFile("\\highscore.iff", 0, 1); // name guessed
+        if (aFile.m_unk0x7c == 0) {
+            FUN_0040c3e0(&aFile, pRec);
+        }
+    }
+
+    std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
+#pragma inline_depth(0)
+    if (pProfiles->size() != 0) {
+        FUN_00409fa0("\\profile.iff", 0, pProfiles);
+    }
+#pragma inline_depth()
+
+    m_pMainWnd->ShowWindow(m_nCmdShow);
+    m_pMainWnd->UpdateWindow();
+    return bOk;
+}
+
+// CMainWindow's OnMenuSelect calls this with false when the menu closed and
+// true when it opened. The current module hears about it first; without one,
+// the flag is only stored. name guessed
+// FUNCTION: GRACHTEN 0x00405c20
+void CGrachtenApp::FUN_00405c20(bool p_flag) // name guessed
+{
+    if (m_unk0xd0 != NULL) {
+        m_unk0xd0->VTable0x04(p_flag);
+        m_unk0x154 = p_flag;
+    }
+    else {
+        m_unk0x154 = p_flag;
+    }
+}
+
+// CMainWindow's OnClose calls this: it asks the current module whether the
+// window may close, and runs FUN_004060b0 when the module says yes.
+// Returns true when there is no module. name guessed
+// FUNCTION: GRACHTEN 0x00405c60
+bool CGrachtenApp::FUN_00405c60() // name guessed
+{
+    bool bClose = true; // name guessed
+    if (m_unk0xd0 != NULL) {
+        bClose = m_unk0xd0->VTable0x08();
+        if (bClose) {
+            FUN_004060b0(0);
+        }
+    }
+    return bClose;
+}
+
 // The single instance of the application object; its constructor and
 // destructor run through the CRT start-up table. name guessed
 // GLOBAL: GRACHTEN 0x0051feb0
@@ -228,6 +298,12 @@ void CGrachtenApp::DropWordList()
 }
 #pragma inline_depth()
 
+// STUB: GRACHTEN 0x0040a770
+CAppFile::~CAppFile()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0040b960
 CAppRecord::CAppRecord()
     : m_unk0x10(0)
@@ -247,8 +323,20 @@ void CAppRecord::FUN_0040bc30()
     // TODO
 }
 
+// STUB: GRACHTEN 0x0040c3e0
+void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0041b560
 void FUN_0041b560()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00465440
+CAppFile::CAppFile(const char* p_path, int p_unk, int p_flag)
 {
     // TODO
 }

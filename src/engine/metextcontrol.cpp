@@ -9,6 +9,24 @@ float METextControl::VTable0x1c()
 {
     return g_unk0x4ed4a0;
 }
+// STUB: GRACHTEN 0x0048c130
+METextControl::METextControl(
+    undefined4 p_unk0,
+    undefined4 p_unk1,
+    undefined4 p_unk2,
+    float p_unk3,
+    undefined4 p_unk4,
+    CString p_text,
+    undefined4 p_unk6,
+    undefined4 p_unk7,
+    bool p_unk8,
+    bool p_unk9,
+    undefined4 p_unk10
+)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0048c3f0
 CString METextControl::GetName()
 {
