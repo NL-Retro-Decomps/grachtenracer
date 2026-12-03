@@ -43,11 +43,18 @@ MEBoundingBox MEFace::GetBox() const
 void MEFace::FlipWinding()
 {
     m_vertices->VTable0x0c(3);
-    for (int i = m_start; i <= GetIndexCount() + m_start - 1; i += 3) {
-        WORD last = m_indices->m_indices[i + 2];
-        WORD first = m_indices->m_indices[i];
-        m_indices->m_indices[i] = last;
-        m_indices->m_indices[i + 2] = first;
+    for (int i = m_start; ; i += 3) {
+        int count = m_count;
+        int start = m_start;
+        int lastIndex = (count > 0 ? count : m_indices->m_count - start) + start - 1;
+        if (i > lastIndex) {
+            break;
+        }
+        WORD* indices = m_indices->m_indices;
+        WORD last = indices[i + 2];
+        WORD first = indices[i];
+        indices[i] = last;
+        indices[i + 2] = first;
     }
     m_vertices->VTable0x10();
 }
