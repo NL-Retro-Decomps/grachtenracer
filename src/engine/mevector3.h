@@ -74,6 +74,7 @@ struct MEPlane {
     MEPlane(); // in engine/me3dapi.cpp, its only user
     MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
     MEPlane(const MEVector3& p_point, const MEVector3& p_normal); // in engine/me3dapi.cpp, its only user
+    MEPlane(const MEVector3& p_normal, float p_distance) : m_distance(p_distance) { m_normal = p_normal; }
 
     MEVector3 GetPoint() const;                  // name guessed: a point of the plane on one of the axes
     void Transform(const METransform& p_matrix); // name guessed
@@ -95,6 +96,12 @@ struct MELine {
 
     MEVector3 m_origin;    // 0x00
     MEVector3 m_direction; // 0x0c
+};
+
+// The straight piece from m_from to m_to. name guessed
+struct MESegment {
+    MEVector3 m_from; // 0x00
+    MEVector3 m_to;   // 0x0c
 };
 
 // A bounding sphere. Name guessed; the functions are in engine/meplane.cpp.

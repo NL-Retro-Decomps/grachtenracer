@@ -331,6 +331,7 @@ struct MEFace { // SIZE 0x30
     MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
     int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
     void FlipWinding();           // name guessed: swaps the first and last index of each triangle
+    const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
 
     bool m_unk0x00;                            // 0x00
     undefined m_unk0x01[0x03];                 // 0x01
@@ -341,9 +342,9 @@ struct MEFace { // SIZE 0x30
     MERefPtr<MEVertexIndexBuffer> m_indices;   // 0x14, name guessed
     int m_start;                               // 0x18, name guessed
     int m_count;                               // 0x1c, name guessed
-    bool m_unk0x20;                            // 0x20
+    bool m_unk0x20;                            // 0x20, set once GetCenter has filled m_unk0x24
     undefined m_unk0x21[0x03];                 // 0x21
-    MEVector3 m_unk0x24;                       // 0x24
+    MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
 };
 
 struct MEPlaneList { // SIZE 0x144

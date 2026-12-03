@@ -62,6 +62,7 @@ public:
     MEBoundingBox Moved(const MEVector3& p_offset) const; // name guessed: the box moved by p_offset
     void Update();                                        // name guessed: works out the sphere again
     bool Contains(const MEVector3& p_point) const; // name guessed: the edges count as inside
+    bool Intersects(const MESegment& p_segment, MEVector3* p_point) const; // name guessed: where the segment enters a side
     void AddPoint(const MEVector3& p_point);       // name guessed: grows the box to hold the point
     void Add(const MEBoundingBox& p_other);        // name guessed: grows the box to hold the other one
 

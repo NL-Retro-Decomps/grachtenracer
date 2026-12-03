@@ -21,9 +21,17 @@ struct MEVector2;
 struct MEVector3;
 struct MEPlane;
 struct MELine;
+struct MESegment;
+struct MEVertex;
 
 // name guessed: where the line meets the plane; false when they are parallel
 bool MEIntersectPlane(const MEPlane& p_plane, const MELine& p_line, MEVector3* p_point);
+// name guessed: where the segment crosses the plane going from its front to its
+// back; false when it doesn't
+bool MEIntersectPlane(const MEPlane& p_plane, const MESegment& p_segment, MEVector3* p_point);
+// name guessed: the vertex where the edge meets the plane, colour and texture
+// coordinates in between; false when the edge is parallel to it
+bool MESplitEdge(const MEPlane& p_plane, const MEVertex& p_from, const MEVertex& p_to, MEVertex* p_out);
 // name guessed: how far along p_a to p_b the point nearest p_point lies, 0 to 1
 float MEProjectOnSegment(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_point);
 float MEProjectOnSegment(const MEVector2& p_a, const MEVector2& p_b, const MEVector2& p_point);

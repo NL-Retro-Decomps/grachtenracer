@@ -52,6 +52,32 @@ void MEFace::FlipWinding()
     m_vertices->VTable0x10();
 }
 
+// 79%: the loop's end has the same difference as GetBox, and the original
+// keeps the address of m_unk0x24 in a register for the last multiplies too.
+// FUNCTION: GRACHTEN 0x00495dd0
+const MEVector3& MEFace::GetCenter()
+{
+    if (!m_unk0x20) {
+        if (GetVertexCount() <= 0) {
+            m_unk0x24 = MEVector3(0.0f, 0.0f, 0.0f);
+            m_unk0x20 = true;
+            return m_unk0x24;
+        }
+        m_vertices->VTable0x0c(1);
+        m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
+        for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+            m_unk0x24 += m_vertices->m_vertices[i].m_position;
+        }
+        m_vertices->VTable0x10();
+        float scale = 1.0f / GetVertexCount();
+        m_unk0x24.m_x *= scale;
+        m_unk0x24.m_y *= scale;
+        m_unk0x24.m_z *= scale;
+        m_unk0x20 = true;
+    }
+    return m_unk0x24;
+}
+
 // FUNCTION: GRACHTEN 0x00496750
 MEFace::MEFace(const MEFace& p_other)
     : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_vertices(p_other.m_vertices),
