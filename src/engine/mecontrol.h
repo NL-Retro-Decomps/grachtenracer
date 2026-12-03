@@ -238,13 +238,14 @@ class MEPivotFocusCam : public MECameraControl {
 public:
     // FUNCTION: GRACHTEN 0x0041e910
     // MEPivotFocusCam::`scalar deleting destructor'
+    MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2);
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed
-    virtual void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
+    virtual void VTable0x5c(float p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
@@ -255,7 +256,7 @@ public:
     CThreeDwords m_unk0xcc;  // 0xcc, slot 0x58 moves it to 0xd8 at once or plays the sound
     CThreeDwords m_unk0xd8;  // 0xd8, set by FUN_0041eae0?
     undefined4 m_unk0xe4;      // 0xe4
-    undefined4 m_unk0xe8;      // 0xe8
+    float m_unk0xe8;           // 0xe8, 0.001 at first
     MEAudioSource* m_unk0xec;  // 0xec, deleted by the destructor; name guessed: the sound of turning
     bool m_unk0xf0;            // 0xf0
 };
