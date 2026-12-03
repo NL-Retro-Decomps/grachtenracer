@@ -33,6 +33,49 @@ inline CMenuModuleUnk0x18::Item* CMenuModuleUnk0x18::CurrentItem()
     return NULL;
 }
 
+// FUNCTION: GRACHTEN 0x00414920
+void CMenuModuleUnk0x18::Previous()
+{
+    if (m_unk0x04) {
+        VTable0x04(CurrentItem());
+        if (--m_unk0x24 < 0) {
+            m_unk0x24 = m_unk0x20->Count() - 1;
+        }
+        VTable0x00(CurrentItem(), false);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004149d0
+void CMenuModuleUnk0x18::Next()
+{
+    if (m_unk0x04) {
+        VTable0x04(CurrentItem());
+        if (++m_unk0x24 >= m_unk0x20->Count()) {
+            m_unk0x24 = 0;
+        }
+        VTable0x00(CurrentItem(), false);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00414a80
+void CMenuModuleUnk0x18::Select()
+{
+    if (m_unk0x04) {
+        Item* item = CurrentItem();
+        VTable0x08(item);
+        m_unk0x30 = item;
+        if (item) {
+            Page* page = item->m_unk0x18;
+            if (page) {
+                VTable0x04(item);
+                m_unk0x20 = page;
+                m_unk0x24 = 0;
+                VTable0x00(CurrentItem(), false);
+            }
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00414b20
 void CMenuModuleUnk0x18::GoBack()
 {

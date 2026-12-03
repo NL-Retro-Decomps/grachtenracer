@@ -28,7 +28,8 @@ public:
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
         undefined m_unk0x05[0x0f]; // 0x05
-        Page* m_unk0x14;       // 0x14, name guessed: the page this item opens
+        Page* m_unk0x14;       // 0x14, name guessed: the page it is on
+        Page* m_unk0x18;       // 0x18, name guessed: the page it opens
     };
 
     // One page of the menu: its items. name guessed
@@ -54,6 +55,9 @@ public:
     ~CMenuModuleUnk0x18();
     void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
     void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
+    void Previous();       // name guessed: the item before, or the last one
+    void Next();           // name guessed: the item after, or the first one
+    void Select();         // name guessed: picks the item and opens its page, if it has one
     Item* GetCurrentItem(); // 0x00414c40, name guessed
     inline Item* CurrentItem(); // GetCurrentItem inlined, in game/3dmenucontrol.cpp
     Page* GetPage();        // 0x00414c70, name guessed
