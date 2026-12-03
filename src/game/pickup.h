@@ -31,6 +31,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecfac
 class CJumpPickUp : public CPickUp {
 public:
+    CJumpPickUp();
     virtual void VTable0x04(); // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
@@ -46,6 +47,7 @@ public:
 // VTABLE: GRACHTEN 0x004ecfc0
 class CMissilePickUp : public CPickUp {
 public:
+    CMissilePickUp();
     virtual void VTable0x04(); // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
