@@ -41,3 +41,12 @@ void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
 {
     // TODO
 }
+
+// FUNCTION: GRACHTEN 0x00458080
+MEColor MEColor::Scaled(float p_scale) const
+{
+    int blue = m_blue * p_scale;
+    int green = m_green * p_scale;
+    int red = m_red * p_scale;
+    return MEColor(red, green, blue);
+}
