@@ -12,6 +12,7 @@
 // CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
 // name guessed
 struct CAppEntry { // SIZE 0x20, name guessed
+    CAppEntry(const char* p_name); // 0x0040d580, name guessed
     CString m_unk0x00;           // 0x00, name guessed
     CString m_unk0x04;           // 0x04, name guessed
     unsigned long m_unk0x08;     // 0x08
@@ -114,6 +115,7 @@ public:
                          // then writes the settings, the scores and the profiles
     void FUN_00405c20(bool p_flag); // 0x00405c20, name guessed
     bool FUN_00405c60(); // 0x00405c60, name guessed
+    unsigned long FUN_00405c90(); // 0x00405c90, name guessed: memory used since start-up
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet

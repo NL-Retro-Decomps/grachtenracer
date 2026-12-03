@@ -98,6 +98,17 @@
 // LIBRARY: GRACHTEN 0x004d5da2
 // ?Find@CString@@QBEHPBD@Z
 
+// CString::Left(int), out of line in nafxcw. CGrachtenApp's profile picker
+// cuts the name to fifteen characters; without this claim the original's call
+// prints <OFFSET3>.
+// LIBRARY: GRACHTEN 0x004d5d2a
+// ?Left@CString@@QBE?AV1@H@Z
+
+// The case insensitive MBCS string compare that CString::CompareNoCase
+// (AFX.INL) calls. CGrachtenApp's profile picker uses it for the names.
+// LIBRARY: GRACHTEN 0x004b96c0
+// __mbsicmp
+
 // LIBRARY: GRACHTEN 0x004d5ddb
 // ?FormatV@CString@@QAEXPBDPAD@Z
 
