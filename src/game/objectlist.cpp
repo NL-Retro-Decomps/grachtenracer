@@ -18,6 +18,7 @@ DECOMP_SIZE_ASSERT(CSortItem, 0x3c)
 DECOMP_SIZE_ASSERT(CItemSource, 0x58)
 DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
 DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
+DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
 
 // What the loader adds to the total at the next stage (0x3e99999a = 0.3 and
 // 0x3f19999a = 0.6 in the loader at 0x0040f290, 1.0 and 0.04 here) and the
@@ -179,31 +180,6 @@ CObjectEntry::~CObjectEntry()
         ((MEReferencable*) m_unk0x08)->Release();
         m_unk0x08 = NULL;
     }
-}
-
-// The entry's assignment. It keeps one reference through the pointer at
-// 0x08, so the reference the target held is dropped before the new one is
-// taken; the dwords at 0x0c to 0x30 travel as they are. The exe has this
-// copy at 0x004042e0 and the vector's algorithms call it.
-// names guessed
-CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
-{
-    m_unk0x00 = p_other.m_unk0x00;
-    m_unk0x04 = p_other.m_unk0x04;
-    if (m_unk0x08 != p_other.m_unk0x08) {
-        if (m_unk0x08) {
-            ((MEReferencable*) m_unk0x08)->Release();
-            m_unk0x08 = 0;
-        }
-        m_unk0x08 = p_other.m_unk0x08;
-        if (m_unk0x08) {
-            ((MEReferencable*) m_unk0x08)->AddRef();
-        }
-    }
-    for (int i = 0; i < 10; i++) {
-        m_unk0x0c[i] = p_other.m_unk0x0c[i];
-    }
-    return *this;
 }
 
 // Adds one entry to the end of the block, and does nothing when the second
@@ -521,6 +497,41 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
     }
 }
 
+// The entry's assignment. It keeps one reference through the pointer at
+// 0x08, so the reference the target held is dropped before the new one is
+// taken; the dwords at 0x0c to 0x30 travel as they are. The exe has this
+// copy at 0x004042e0 and the vector's algorithms call it.
+// names guessed
+// FUNCTION: GRACHTEN 0x004042e0
+CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    if (m_unk0x08 != p_other.m_unk0x08) {
+        if (m_unk0x08) {
+            ((MEReferencable*) m_unk0x08)->Release();
+            m_unk0x08 = 0;
+        }
+        m_unk0x08 = p_other.m_unk0x08;
+        if (m_unk0x08) {
+            ((MEReferencable*) m_unk0x08)->AddRef();
+        }
+    }
+    // The exe copies these ten dwords one at a time at fixed offsets; a loop
+    // over the array gives a strength-reduced copy through a running pointer.
+    m_unk0x0c[0] = p_other.m_unk0x0c[0];
+    m_unk0x0c[1] = p_other.m_unk0x0c[1];
+    m_unk0x0c[2] = p_other.m_unk0x0c[2];
+    m_unk0x0c[3] = p_other.m_unk0x0c[3];
+    m_unk0x0c[4] = p_other.m_unk0x0c[4];
+    m_unk0x0c[5] = p_other.m_unk0x0c[5];
+    m_unk0x0c[6] = p_other.m_unk0x0c[6];
+    m_unk0x0c[7] = p_other.m_unk0x0c[7];
+    m_unk0x0c[8] = p_other.m_unk0x0c[8];
+    m_unk0x0c[9] = p_other.m_unk0x0c[9];
+    return *this;
+}
+
 // The constructor of the object at 0x00; its body is not decompiled yet, only
 // the CString at 0x00 it starts with (through 0x004d711d) and the calls
 // SetItemSource (0x00403d00) and 0x00429040 make.
@@ -528,6 +539,15 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
 // STUB: GRACHTEN 0x0040e620
 CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 {
+    // The exe keeps one copy of the entry block's vector destructor
+    // (0x00403ee0) and nothing in it calls it. Until a real vector member is
+    // decompiled, this call on a zeroed block of memory (which frees nothing)
+    // is what keeps that one copy in the build; inline_depth(0) stops it being
+    // expanded away here.
+#pragma inline_depth(0)
+    unsigned long rgEmpty[4] = { 0, 0, 0, 0 };
+    ((CEntryVector*) rgEmpty)->CEntryVector::~CEntryVector();
+#pragma inline_depth()
     // TODO
 }
 
