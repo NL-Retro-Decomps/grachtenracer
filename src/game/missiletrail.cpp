@@ -1,9 +1,29 @@
 #include "missiletrail.h"
 
-// STUB: GRACHTEN 0x0044bd50
-CMissileTrail::CMissileTrail()
+#include "engine/mematerial.h"
+
+DECOMP_SIZE_ASSERT(CMissileTrail, 0x118)
+
+// 99.00%: the original reads the texture through the pointer
+// MELoadTexture returns (mov edi, [eax]) and still clears the copy it
+// releases; a temporary gives the first, this named local the second.
+// FUNCTION: GRACHTEN 0x0044bd50
+CMissileTrail::CMissileTrail() :
+    m_unk0xe0(100), m_unk0xe4(1000), m_unk0xe8(0), m_unk0xec(0.2f), m_unk0xf0(2.0f), m_unk0xf4(0), m_unk0xf8(0x7f),
+    m_unk0xfc(0), m_unk0x100(false), m_unk0x104(300), m_unk0x10c(0.05f), m_unk0x110(10.0f), m_unk0x114(1.0f)
 {
-    // TODO
+    MEModelPartUnk0x10* texture; // name guessed
+    {
+        MEMaterial material; // name guessed
+        material.m_unk0x20 = "missile_trail.bmp";
+        material.m_unk0x28 = 2;
+        material.m_unk0x3a = false;
+        material.m_unk0x44 = 0;
+        material.m_unk0x40 = true;
+        MERefPtr<MEReferencable> loaded = MELoadTexture(material); // name guessed
+        texture = (MEModelPartUnk0x10*) (MEReferencable*) loaded;
+    }
+    m_unk0xb0.m_unk0x04 = texture;
 }
 
 // The compiler writes this one; it frees the buffer at 0xa4 and destroys
@@ -11,6 +31,12 @@ CMissileTrail::CMissileTrail()
 // FUNCTION: GRACHTEN 0x0044bf10
 CMissileTrail::~CMissileTrail()
 {
+}
+
+// STUB: GRACHTEN 0x0044c040
+void CMissileTrail::FUN_0044c040(const MEVector3& p_position)
+{
+    // TODO
 }
 
 // The same number as MEParticleSystem::VTable0x1c; the linker folds the two

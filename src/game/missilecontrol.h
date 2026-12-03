@@ -4,12 +4,13 @@
 #include "engine/mecontrol.h"
 
 class CBoat;
+class ME3DAudioSource;
 
 // The class chain comes from the RTTI.
 // VTABLE: GRACHTEN 0x004ee264
 class CMissileControl : public MEModelControl {
 public:
-    // not decompiled yet; names guessed
+    // names guessed
     CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right);
     // FUNCTION: GRACHTEN 0x00463050
     // CMissileControl::`scalar deleting destructor'
@@ -18,12 +19,13 @@ public:
     static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
     static CBoat* FindTarget(CBoat* p_boat); // 0x00463270, not decompiled yet, name guessed
 
-    undefined4 m_unk0xb8;      // 0xb8
-    MERefPtr<MEReferencable> m_unk0xbc; // 0xbc
-    undefined m_unk0xc0[0x10];          // 0xc0
-    MEReferencable* m_unk0xd0;          // 0xd0, deleted by the destructor; the type is not known yet
-    MEReferencable* m_unk0xd4;          // 0xd4, deleted by the destructor; the type is not known yet
-    MERefPtr<MEControl> m_unk0xd8;      // 0xd8
+    unsigned int m_unk0xb8;             // 0xb8, name guessed: g_game's time when it was fired
+    MERefPtr<MEReferencable> m_unk0xbc; // 0xbc, name guessed: the target
+    MEVector3 m_unk0xc0;                // 0xc0
+    undefined4 m_unk0xcc;               // 0xcc
+    ME3DAudioSource* m_unk0xd0;         // 0xd0, name guessed: the sound while it flies; deleted by the destructor
+    ME3DAudioSource* m_unk0xd4;         // 0xd4, name guessed: the sound when it hits; deleted by the destructor
+    MERefPtr<MEControl> m_unk0xd8;      // 0xd8, name guessed: its CMissileTrail
 };
 
 #endif // MISSILECONTROL_H
