@@ -275,7 +275,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
 public:
-    MEWorld(); // 0x0047e4e0, not decompiled yet
+    MEWorld();
     // FUNCTION: GRACHTEN 0x0047e630
     // MEWorld::`scalar deleting destructor'
     virtual ~MEWorld();

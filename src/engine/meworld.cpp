@@ -1,6 +1,21 @@
 #include "engine/mecontrol.h"
 #include "engine/audio/meaudio.h"
 
+// A new world becomes the current world. name guessed
+// FUNCTION: GRACHTEN 0x0047e4e0
+MEWorld::MEWorld()
+{
+    if (g_world != this) {
+        if (g_world) {
+            g_world->Release();
+        }
+        g_world = this;
+        if (this) {
+            AddRef();
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0047e5e0
 CString MEWorld::GetName()
 {
