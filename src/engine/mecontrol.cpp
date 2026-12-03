@@ -1,4 +1,7 @@
 #include "engine/mecontrol.h"
+
+#include <mbstring.h> // _mbscmp
+
 #include "engine/memath.h"
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
@@ -21,11 +24,13 @@ void MEControl::VTable0x04()
     m_unk0x60 = false;
 }
 
+// The compare is _mbscmp, case sensitive. 89%: the original reads the name
+// through the pointer GetName hands back, ours from the local.
 // FUNCTION: GRACHTEN 0x00410610
 MEControl* MEControl::FindByName(const CString& p_name)
 {
     CString name = GetName();
-    return _stricmp(name, p_name) == 0 ? this : NULL;
+    return _mbscmp((const unsigned char*) (LPCTSTR) name, (const unsigned char*) (LPCTSTR) p_name) == 0 ? this : NULL;
 }
 
 // FUNCTION: GRACHTEN 0x004134b0
