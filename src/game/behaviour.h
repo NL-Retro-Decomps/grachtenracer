@@ -64,6 +64,45 @@ public:
     std::vector<CBehaviour*> m_behaviours; // 0x08
 };
 
+// The constructors of the next four store a second value at 0x08; what it
+// is, is not known yet. names of the members guessed
+// VTABLE: GRACHTEN 0x004edb30
+class CCollisionAvoidanceBehaviour : public CBehaviour {
+public:
+    CCollisionAvoidanceBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
+// VTABLE: GRACHTEN 0x004edb44
+class CPathFollowingBehaviour : public CBehaviour {
+public:
+    CPathFollowingBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
+// VTABLE: GRACHTEN 0x004edb74
+class CSpeedLimitBehaviour : public CBehaviour {
+public:
+    CSpeedLimitBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+    bool m_unk0x0c;       // 0x0c
+};
+
+// VTABLE: GRACHTEN 0x004edb8c
+class CStayOnPathBehaviour : public CBehaviour {
+public:
+    CStayOnPathBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
 // VTABLE: GRACHTEN 0x004edc10
 class CPedalToTheMetalBehaviour : public CBehaviour {
 public:
