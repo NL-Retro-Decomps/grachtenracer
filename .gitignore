@@ -19,6 +19,7 @@
 __pycache__/
 *.gpr
 *.rep/
+/ghidra/
 .claude/settings.local.json
 
 # Microsoft compiler (copyrighted, never commit)
