@@ -108,6 +108,27 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
     }
 }
 
+// FUNCTION: GRACHTEN 0x00481b20
+MEModelChoice* MEModelChoiceList::Pick()
+{
+    int count = m_choices.size();
+    if (count == 0) {
+        return NULL;
+    }
+    if (count == 1) {
+        return &m_choices[0];
+    }
+    int pick = GetTickCount() % m_choices[count - 1].m_weight;
+    unsigned int i = 0;
+    while (i < m_choices.size() && m_choices[i].m_weight <= pick) {
+        i++;
+    }
+    if (i >= m_choices.size()) {
+        i = m_choices.size() - 1;
+    }
+    return &m_choices[i];
+}
+
 // STUB: GRACHTEN 0x00481ef0
 MEModel::~MEModel()
 {

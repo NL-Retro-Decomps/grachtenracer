@@ -537,6 +537,21 @@ struct MEModelPart {
     bool FUN_00499450(); // 0x00499450, name guessed
 };
 
+// One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
+// picks one per part). name guessed
+struct MEModelChoice { // SIZE 0x18
+    int m_weight;              // 0x00, name guessed: the running total of the weights up to this entry
+    undefined m_unk0x04[0x14]; // 0x04
+};
+
+// A list of weighted entries. name guessed
+class MEModelChoiceList { // SIZE 0x10
+public:
+    MEModelChoice* Pick(); // name guessed: one entry, chosen by the tick count
+
+    std::vector<MEModelChoice> m_choices; // 0x00, name guessed
+};
+
 // The model behind MEModelControl. Class name not known yet. name guessed
 // The RTTI names MEReferencable as its base.
 class MEModel : public MEReferencable {
