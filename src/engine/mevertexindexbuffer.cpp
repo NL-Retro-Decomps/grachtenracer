@@ -30,13 +30,6 @@ MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
     return g_unk0x522e6c->CreateVertexBuffer(p_count);
 }
 
-// 98%: see SetCount.
-// FUNCTION: GRACHTEN 0x00497d30
-MEVertexIndexBuffer* MECreateIndexBuffer(int p_count)
-{
-    return new MEVertexIndexBuffer(p_count);
-}
-
 // FUNCTION: GRACHTEN 0x00497cc0
 MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
 {
@@ -48,4 +41,11 @@ MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
     copy->VTable0x10();
     p_source->VTable0x10();
     return copy;
+}
+
+// 98%: see SetCount.
+// FUNCTION: GRACHTEN 0x00497d30
+MEVertexIndexBuffer* MECreateIndexBuffer(int p_count)
+{
+    return new MEVertexIndexBuffer(p_count);
 }
