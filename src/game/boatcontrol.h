@@ -29,8 +29,8 @@ public:
 // It has a virtual destructor: SetUnk0xd0 deletes it through slot 0x00.
 struct CBoatControlUnk0xd0 {
     virtual ~CBoatControlUnk0xd0(); // not decompiled yet
-    undefined m_unk0x04[0x04]; // 0x04
-    undefined4 m_unk0x08;      // 0x08
+    int m_unk0x04; // 0x04, name guessed: how many are left
+    int m_unk0x08; // 0x08, name guessed: the kind of power-up, 0 to 4
 };
 
 // GLOBAL: GRACHTEN 0x0050dcc0
