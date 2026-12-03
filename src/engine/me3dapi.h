@@ -421,6 +421,7 @@ public:
     MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
     void FUN_00479870(); // 0x00479870
     void DrawFace(MEFace* p_face); // name guessed
+    void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05

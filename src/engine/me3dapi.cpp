@@ -259,6 +259,15 @@ void ME3DAPI::FUN_0047a7d0()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0047ad60
+void ME3DAPI::DrawFaceOnce(MEFace* p_face)
+{
+    p_face->m_vertices->VTable0x10();
+    DrawFace(p_face);
+    p_face->m_vertices = NULL;
+    p_face->m_indices = NULL;
+}
+
 // FUNCTION: GRACHTEN 0x0047c480
 MEPlane::MEPlane() : m_normal(0.0f, 0.0f, 0.0f)
 {
