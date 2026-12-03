@@ -4,10 +4,19 @@
 #include "game.h"
 #include "unknowns.h"
 
-// STUB: GRACHTEN 0x0043f2d0
-CDirectorCamera::CDirectorCamera() : MECameraControl(NULL)
+// Effective match: the original loads g_game's time through eax twice, ours
+// through ecx and edx.
+// FUNCTION: GRACHTEN 0x0043f2d0
+CDirectorCamera::CDirectorCamera() :
+    MECameraControl(NULL), m_unk0xb8(0), m_unk0xbc(g_game->m_time), m_unk0xc0(9000), m_unk0xc4(g_game->m_time),
+    m_unk0xc8(15000)
 {
-    // TODO
+    m_unk0xac = new CChaseCamera();
+    m_unk0xac->m_unk0xc8 = false;
+    m_unk0xb0 = new CFixedCamera();
+    m_unk0xb4 = new CHeliCamera();
+    FUN_0043f700();
+    VTable0x08();
 }
 
 // FUNCTION: GRACHTEN 0x0043f4a0
