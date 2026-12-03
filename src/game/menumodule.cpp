@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "hudstyle.h"
 #include "game.h"
+#include "helptextcontrol.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -60,10 +61,40 @@ void CMenuModule::FUN_0041a6c0()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0041a9e0
-void CMenuModule::FUN_0041a9e0(int p_unk)
+// 89.34%: the original releases the old help text through the out-of-line
+// release (0x00404530) when it assigns the new one; ours inlines it there.
+// FUNCTION: GRACHTEN 0x0041a9e0
+void CMenuModule::SetState(int p_state) // name guessed
 {
-    // TODO
+    if (p_state == m_unk0x7c) {
+        return;
+    }
+    switch (p_state) {
+    case 2:
+        if (m_unk0x28) {
+            m_unk0x28->VTable0x04();
+            if (m_unk0x28) {
+                m_unk0x28->ReleaseCount();
+                m_unk0x28.m_ptr = NULL;
+            }
+        }
+        if (!VTable0x18().IsEmpty() && m_unk0x24 == NULL) {
+            m_unk0x24 = new CHelpTextControl(VTable0x1c());
+            g_world->AddChild(m_unk0x24);
+        }
+        break;
+    case 3:
+        if (m_unk0x24) {
+            m_unk0x24->VTable0x04();
+            m_unk0x24.Clear();
+        }
+        FUN_0041a6c0();
+        break;
+    case 5:
+        m_unk0x80 = g_game->m_time;
+        break;
+    }
+    m_unk0x7c = p_state;
 }
 
 // FUNCTION: GRACHTEN 0x0041ab50
@@ -77,7 +108,7 @@ int CMenuModule::UpdateMusic()
         MEReadInput();
         if (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x0d)) {
             m_unk0x8a = true;
-            FUN_0041a9e0(3);
+            SetState(3);
         }
         else {
             m_unk0x8a = false;
@@ -106,7 +137,7 @@ int CMenuModule::VTable0x20()
             m_unk0x84 -= g_game->m_frameTime * 0.001f;
         }
         if (g_keyboard->IsKeyDown(VK_F1) && !VTable0x18().IsEmpty()) {
-            FUN_0041a9e0(2);
+            SetState(2);
         }
         if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
             if (!m_unk0x88 || m_unk0x84 <= 0.0f) {
@@ -143,7 +174,7 @@ int CMenuModule::VTable0x20()
                 // On the first page escape leaves the menu.
                 if (m_unk0x18->GetCurrentItem() && m_unk0x18->GetCurrentItem()->m_unk0x14
                     && !m_unk0x18->GetCurrentItem()->m_unk0x14->m_unk0x00) {
-                    FUN_0041a9e0(6);
+                    SetState(6);
                     return VTable0x24();
                 }
                 m_unk0x18->GoBack();

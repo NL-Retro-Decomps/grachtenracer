@@ -6,6 +6,7 @@
 // VTABLE: GRACHTEN 0x004ed634
 class CHelpTextControl : public MEControl {
 public:
+    CHelpTextControl(undefined4 p_text); // 0x00442d70, not decompiled yet; p_text name guessed
     // FUNCTION: GRACHTEN 0x00443390
     // CHelpTextControl::`scalar deleting destructor'
     virtual ~CHelpTextControl();

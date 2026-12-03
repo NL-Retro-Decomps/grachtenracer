@@ -88,7 +88,7 @@ int CChampionshipMenu::VTable0x28()
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
         CGameInfo* info = GetGameInfo(); // name guessed
         if (info && item && FindChampionship(info, item->m_index)) {
-            FUN_0041a9e0(6);
+            SetState(6);
             return 10;
         }
     }

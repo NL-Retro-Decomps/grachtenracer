@@ -75,7 +75,7 @@ int CCharacterMenu::VTable0x28()
             }
         }
         if (entry) {
-            FUN_0041a9e0(6);
+            SetState(6);
             m_unk0x2c->FUN_0044f330(true);
             return 14;
         }

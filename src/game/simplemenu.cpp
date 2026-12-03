@@ -18,7 +18,7 @@ int CSimpleMenu::VTable0x28()
     CMenuModule::VTable0x28();
     CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30;
     if (item && item->m_active) {
-        FUN_0041a9e0(6);
+        SetState(6);
         return m_unk0x8c[item->m_index].m_value;
     }
     return 0;
