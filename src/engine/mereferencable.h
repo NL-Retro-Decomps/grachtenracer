@@ -98,6 +98,9 @@ public:
     T* operator->() const { return m_ptr; }
     operator T*() const { return m_ptr; }
 
+    // Lets std::find look for a plain pointer (MEControl::RemoveObserver).
+    bool operator==(T* p_ptr) const { return m_ptr == p_ptr; }
+
     // Drops the reference. Unlike MERelease it works on the member itself, not
     // on a copy, so the inlined delete keeps its own NULL test. name guessed
     void Clear()

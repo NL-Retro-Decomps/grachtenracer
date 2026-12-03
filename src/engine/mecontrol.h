@@ -93,12 +93,13 @@ public:
     MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
-// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.
-// name guessed
-class MEControlObserver {
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
+// are reference counted: the list holds one reference to each. name guessed
+class MEControlObserver : public MEReferencable {
 public:
-    virtual void VTable0x00() = 0;             // vtable+0x00
-    virtual void VTable0x04(undefined4 p_unk) = 0; // vtable+0x04
+    virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04
+    virtual void VTable0x08(MEControl* p_control) = 0; // vtable+0x08, AddObserver calls it once the observer is in the list
+    virtual void VTable0x0c(MEControl* p_control) = 0; // vtable+0x0c, RemoveObserver calls it before it drops the observer
 };
 
 // The callback slot 0x34 passes on to the children. name guessed
@@ -139,7 +140,10 @@ public:
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
     virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
-    std::vector<MEControlObserver*> m_unk0x08; // 0x08
+    void AddObserver(MEControlObserver* p_observer);    // name guessed
+    bool RemoveObserver(MEControlObserver* p_observer); // name guessed: false when it was not there
+
+    std::vector<MERefPtr<MEControlObserver> > m_unk0x08; // 0x08
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
