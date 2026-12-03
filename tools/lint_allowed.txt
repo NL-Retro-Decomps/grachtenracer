@@ -1,0 +1,4 @@
+# Lines of src/ that tools/lint_sources.py lets through, one per line:
+#   src/path/file.cpp: the line, as the lint prints it
+# Only for code the original really wrote this way. Add the reason in the
+# pull request; a maintainer reviews every change to this file (CODEOWNERS).
