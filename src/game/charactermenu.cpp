@@ -4,6 +4,9 @@
 #include "gameinfo.h"
 #include "menu.h"
 #include "objectlist.h"
+#include "sound.h"
+
+extern char g_unk0x520028[];
 
 // FUNCTION: GRACHTEN 0x00415f60
 CCharacterMenu::CCharacterMenu() : m_unk0x90(0)
@@ -116,4 +119,20 @@ void CCharacterMenu::VTable0x10()
 void CCharacterMenu::FUN_00416c00()
 {
     // TODO
+}
+
+// One of three texts from the string table, or an empty text. The menu's
+// slot 0x00416c00 asks for it with a number it reads at 0x80 of an entry.
+// FUNCTION: GRACHTEN 0x00417240
+CString CCharacterMenu::GetText(int p_index) // name guessed
+{
+    switch (p_index) {
+    case 0:
+        return g_stringTable.GetString(10072);
+    case 1:
+        return g_stringTable.GetString(10073);
+    case 2:
+        return g_stringTable.GetString(10074);
+    }
+    return g_unk0x520028;
 }

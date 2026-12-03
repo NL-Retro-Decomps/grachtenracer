@@ -90,8 +90,10 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
 };
 
 struct MEVideoListEntry { // SIZE 0x18
-    CString m_unk0x00;                          // 0x00
-    undefined m_unk0x04[0x04];                  // 0x04
+    MEVideoListEntry(int p_id, const char* p_name); // p_id name guessed
+
+    CString m_unk0x00;                          // 0x00, the name
+    int m_unk0x04;                              // 0x04
     std::vector<MEVideoListUnk0x2c> m_unk0x08;  // 0x08
 };
 

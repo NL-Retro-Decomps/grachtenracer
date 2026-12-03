@@ -3,6 +3,25 @@
 #include "game.h"
 #include "module.h"
 
+// Picks another of the three music tracks than the one before and starts it;
+// m_track becomes -1 when it doesn't play.
+// FUNCTION: GRACHTEN 0x0042f7c0
+void CModule::PlayRandomTrack() // name guessed
+{
+    int track;
+    do {
+        track = rand() % 3 + 1;
+    } while (track == m_track);
+
+    m_track = track;
+    m_music.Load(track + 1);
+    m_music.Play();
+    if (!m_music.IsPlaying()) {
+        m_track = -1;
+    }
+    m_lastTime = g_game->m_time;
+}
+
 // FUNCTION: GRACHTEN 0x0042f820
 int CModule::UpdateMusic()
 {

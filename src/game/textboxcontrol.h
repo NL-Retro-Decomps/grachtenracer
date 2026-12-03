@@ -48,6 +48,7 @@ public:
     CString GetName(); // vtable+0x24
     void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
     void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
+    MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
     void FUN_00451050(); // 0x00451050, not decompiled yet

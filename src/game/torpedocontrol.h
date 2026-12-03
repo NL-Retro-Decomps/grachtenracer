@@ -26,6 +26,7 @@ public:
     // CTorpedoControl::`scalar deleting destructor'
     virtual ~CTorpedoControl();
     void VTable0x04(); // vtable+0x04
+    static void CreateExplosion(const METransform& p_matrix); // name guessed, like the mine's and the missile's
 
     undefined m_unk0xb8[0x14];          // 0xb8
     MEReferencable* m_unk0xcc;          // 0xcc, deleted by the destructor; the type is not known yet

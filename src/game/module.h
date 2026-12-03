@@ -26,6 +26,8 @@ public:
     virtual CString VTable0x18();          // vtable+0x18
     virtual undefined4 VTable0x1c();       // vtable+0x1c
 
+    void PlayRandomTrack(); // name guessed
+
     CMusic m_music;          // 0x04
     int m_track;             // 0x10
     unsigned int m_lastTime; // 0x14

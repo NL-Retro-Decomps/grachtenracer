@@ -39,6 +39,12 @@ public:
     virtual void VTable0x0c(undefined4 p_flags) = 0; // vtable+0x0c, Direct3D locks the buffer here
     virtual void VTable0x10() = 0;                  // vtable+0x10, and unlocks it here
 
+    // The functions are in engine/medefvertexbuffer.cpp. Names guessed. The
+    // two setters work on p_count vertices from p_start, or on the rest of
+    // the buffer when p_count is 0 or less.
+    void SetNormal(const MEVector3& p_normal, int p_start, int p_count);
+    void SetColor(const MEColor& p_color, int p_start, int p_count);
+
     int m_count;          // 0x08, name guessed
     MEVertex* m_vertices; // 0x0c, name guessed
     undefined4 m_unk0x10; // 0x10, flags: OpenGL swaps red and blue unless bit 4 is set
