@@ -418,6 +418,7 @@ public:
     void FUN_0047a410(void* p_unk);      // not decompiled yet
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
+    MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
     void FUN_00479870(); // 0x00479870
     void DrawFace(MEFace* p_face); // name guessed
 

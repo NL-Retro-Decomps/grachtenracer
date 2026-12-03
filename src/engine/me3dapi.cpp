@@ -91,6 +91,25 @@ void ME3DAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
     // TODO
 }
 
+// 75%: the original works out x before y and keeps half the height (and in
+// the second branch the focal length) in a stack slot; ours does y first.
+// FUNCTION: GRACHTEN 0x00479590
+MEVector2 ME3DAPI::Project(const MEVector3& p_point)
+{
+    if (m_projection == 0) {
+        float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
+        float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;
+        float x = halfWidth + halfWidth * p_point.m_x / m_unk0x40;
+        float y = halfHeight - halfHeight * p_point.m_y / m_unk0x44;
+        return MEVector2(x, y);
+    }
+    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
+    float focal = halfWidth / (float) tan(m_fovX * 0.5f);
+    float x = halfWidth + focal * p_point.m_x / p_point.m_z;
+    float y = (m_viewport.bottom - m_viewport.top) * 0.5f - focal * p_point.m_y / p_point.m_z;
+    return MEVector2(x, y);
+}
+
 // STUB: GRACHTEN 0x00479850
 void ME3DAPI::FUN_00479850()
 {
