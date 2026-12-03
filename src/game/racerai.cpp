@@ -27,6 +27,10 @@ CController::CController() : m_control(NULL) {}
 CRacerAIController::CRacerAIController()
 {
     // TODO
+    // The original builds its behaviours here. Until that is written out, this
+    // keeps CMachoBehaviour's vtable and its implicit destructor (0x0045ff10)
+    // in the build.
+    new CMachoBehaviour(NULL);
 }
 
 // FUNCTION: GRACHTEN 0x0045fe50

@@ -9,6 +9,11 @@ DECOMP_SIZE_ASSERT(CTurboPickUp, 0x0c)
 // GLOBAL: GRACHTEN 0x004ee380
 static const float g_turboTime = 4.0f;
 
+// FUNCTION: GRACHTEN 0x00427f20
+CTurboPickUp::CTurboPickUp() : CPickUp(0)
+{
+}
+
 // FUNCTION: GRACHTEN 0x00463d10
 CPickUp::CPickUp(undefined4 p_unk0x08) : m_count(1), m_unk0x08(p_unk0x08)
 {

@@ -140,8 +140,22 @@ MEModelPart::~MEModelPart()
 {
 }
 
+// STUB: GRACHTEN 0x00498f30
+void MEModelPart::FUN_00498f30()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x004992f0
 void MEModelPart::FUN_004992f0()
 {
     // TODO
+}
+
+// Draws the part through FUN_00498f30 and always reports success. name guessed
+// FUNCTION: GRACHTEN 0x00499450
+bool MEModelPart::FUN_00499450() // name guessed
+{
+    FUN_00498f30();
+    return true;
 }

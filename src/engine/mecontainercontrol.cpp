@@ -1,5 +1,9 @@
 #include "engine/mecontrol.h"
 
+// The vector's own back(); the exe keeps one copy of it.
+static std::vector<MERefPtr<MEControl> >::reference (std::vector<MERefPtr<MEControl> >::*const g_backChild)(void)
+    = &std::vector<MERefPtr<MEControl> >::back;
+
 // Draw order for the children: the larger slot 0x1c value first. name guessed
 bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b);
 

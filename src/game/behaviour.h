@@ -76,9 +76,15 @@ public:
     float FUN_0045a560(CBoatControl* p_boat); // 0x0045a560, not decompiled yet
 };
 
+// The implicit destructor; the exe folds it with the ones of the other
+// behaviours, which all restore CBehaviour's vtable pointer.
+// SYNTHETIC: GRACHTEN 0x0045ff10
+// CMachoBehaviour::~CMachoBehaviour
+
 // VTABLE: GRACHTEN 0x004edc28
 class CMachoBehaviour : public CBehaviour {
 public:
+    CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
     CBehaviourResult VTable0x04(); // vtable+0x04
 
     float m_unk0x08; // 0x08, name guessed: added to a slow wave
