@@ -2,6 +2,7 @@
 
 #include "engine/meutil.h"
 #include "game/game.h"
+#include "game/gameinfo.h" // the IFF reader
 
 DECOMP_SIZE_ASSERT(MEAudioSetting, 0x0c)
 DECOMP_SIZE_ASSERT(MEAudioManager, 0x38)
@@ -15,11 +16,40 @@ MEAudioManager* g_audioManager;
 
 extern char g_unk0x520028[];
 
-// STUB: GRACHTEN 0x00473880
+// The original compares against its own copies of the two IDs (0x00522aac
+// and 0x00522a98, see iffids/ids_00473420.cpp); these are the shared ones.
+extern MEIffID g_idAUSS;
+extern MEIffID g_idITEM;
+
+// Reads the per-sound settings: an AUSS chunk with one ITEM per sound, each
+// the sound's name and two values.
+// FUNCTION: GRACHTEN 0x00473880
 MEAudioManager::MEAudioManager(const char* p_configFile)
     : m_ready(true), m_listener(NULL), m_muted(false)
 {
-    // TODO: reads the per-sound settings from p_configFile
+    if (p_configFile) {
+        CGameInfoParams params(GetModulePath() + CString("\\") + p_configFile); // name guessed
+        if (params.m_unk0x00) {
+            CGameInfoFile file(params); // name guessed
+            if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idAUSS.m_id) {
+                while (file.NextChunk()) {
+                    CGameInfoFile item(params); // name guessed
+                    m_settings.push_back(MEAudioSetting());
+                    MEAudioSetting& setting = m_settings.back(); // name guessed
+                    if (!item.m_unk0x10 && item.m_unk0x04.m_id == g_idITEM.m_id) {
+                        ReadParamToken(params, setting.m_name);
+                        setting.m_name = MENormalizeName(setting.m_name);
+                        ReadParamValue(params, &setting.m_unk0x04);
+                        ReadParamValue(params, &setting.m_unk0x08);
+                    }
+                    // The original calls 0x00465b90 twice here. Maybe two
+                    // functions with the same body that the linker folded.
+                    item.Close();
+                    item.Close();
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00473b40
