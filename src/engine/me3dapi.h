@@ -272,6 +272,21 @@ public:
 // The fog settings the world keeps at 0xb0. Slot 0x30 of the 3D APIs takes
 // them; MEOpenGL's slot 0x88 hands them to OpenGL.
 struct MEWorldUnk0xb0 { // name guessed
+    // MEWorld's constructor shows these defaults: exponential fog in a light
+    // blue. The colour is built on the stack and copied in as one dword,
+    // which a by-value default argument gives and an initializer does not.
+    // ME3DAPI's member at 0x3a4 starts with them too. names guessed
+    MEWorldUnk0xb0(
+        int p_mode = 2,
+        MEColor p_color = MEColor(0x90, 0x9f, 0xdf),
+        float p_start = 0.0f,
+        float p_end = 1.0f,
+        float p_density = 0.0001f
+    ) :
+        m_mode(p_mode), m_color(p_color), m_start(p_start), m_end(p_end), m_density(p_density)
+    {
+    }
+
     int m_mode;           // 0x00, name guessed: 0 off, 1 linear, 2 and 3 exponential
     MEColor m_color;      // 0x04, name guessed
     float m_start;        // 0x08, name guessed: ME3DAPI::VTable0x30 keeps it from 0.01 to 0.99, and below m_end
