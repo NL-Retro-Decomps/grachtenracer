@@ -1,6 +1,9 @@
 #include <float.h>
 #include "engine/mecontrol.h"
 
+class CGameInfoParams;
+void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
+
 // The bounding-box functions (0x004807a0 up to 0x00481000). The file name is
 // a guess. Only some of them are placed so far.
 
@@ -107,4 +110,18 @@ bool MEBoundingBox::Contains(const MEVector3& p_point) const
         return false;
     }
     return true;
+}
+
+// Reads a box from the parameter parser: the minimum and maximum of each axis.
+// name guessed
+// FUNCTION: GRACHTEN 0x00481400
+void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box)
+{
+    ReadParamValue(p_params, &p_box.m_minX);
+    ReadParamValue(p_params, &p_box.m_maxX);
+    ReadParamValue(p_params, &p_box.m_minY);
+    ReadParamValue(p_params, &p_box.m_maxY);
+    ReadParamValue(p_params, &p_box.m_minZ);
+    ReadParamValue(p_params, &p_box.m_maxZ);
+    p_box.UpdateSphere();
 }
