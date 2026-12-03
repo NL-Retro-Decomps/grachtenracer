@@ -37,18 +37,14 @@ MEVector3 MEPhysicsNavigator::GetVelocityAt(const MEVector3& p_point)
 // FUNCTION: GRACHTEN 0x00494000
 void MEPhysicsNavigator::AddForce(const MEVector3& p_force)
 {
-    m_force.m_x += p_force.m_x;
-    m_force.m_y += p_force.m_y;
-    m_force.m_z += p_force.m_z;
+    m_force += p_force;
 }
 
 // The original loads m_control after the three additions; ours loads it first.
 // FUNCTION: GRACHTEN 0x00494030
 void MEPhysicsNavigator::AddForceAt(const MEVector3& p_force, const MEVector3& p_point)
 {
-    m_force.m_x += p_force.m_x;
-    m_force.m_y += p_force.m_y;
-    m_force.m_z += p_force.m_z;
+    m_force += p_force;
     MEVector3 arm = p_point - m_control->m_matrix.GetPosition();
     MEVector3 torque = arm.Cross(p_force);
     m_torque.m_x += torque.m_x;

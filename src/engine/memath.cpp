@@ -83,19 +83,14 @@ int MEHighestBit(unsigned int p_value)
     return bit;
 }
 
-// Effective match: the original multiplies the x terms with the operands the
-// other way round and adds the y term of the origin last.
-
 // FUNCTION: GRACHTEN 0x0046b7e0
 bool MEIntersectPlane(const MEPlane& p_plane, const MELine& p_line, MEVector3* p_point)
 {
-    float speed = p_line.m_direction.m_y * p_plane.m_normal.m_y + p_line.m_direction.m_z * p_plane.m_normal.m_z +
-                  p_plane.m_normal.m_x * p_line.m_direction.m_x;
+    float speed = p_plane.m_normal.Dot(p_line.m_direction);
     if (speed == 0.0f) {
         return false;
     }
-    float t = (p_plane.m_distance - (p_plane.m_normal.m_x * p_line.m_origin.m_x + p_plane.m_normal.m_z * p_line.m_origin.m_z +
-                                     p_plane.m_normal.m_y * p_line.m_origin.m_y)) / speed;
+    float t = (p_plane.m_distance - p_plane.m_normal.Dot(p_line.m_origin)) / speed;
     *p_point = p_line.m_origin + p_line.m_direction * t;
     return true;
 }

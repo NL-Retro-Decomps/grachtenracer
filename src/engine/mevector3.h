@@ -30,6 +30,14 @@ struct MEVector3 {
         return MEVector3(m_x + p_other.m_x, m_y + p_other.m_y, m_z + p_other.m_z);
     }
 
+    MEVector3& operator+=(const MEVector3& p_other)
+    {
+        m_x += p_other.m_x;
+        m_y += p_other.m_y;
+        m_z += p_other.m_z;
+        return *this;
+    }
+
     // name guessed
     MEVector3 Cross(const MEVector3& p_other) const
     {
