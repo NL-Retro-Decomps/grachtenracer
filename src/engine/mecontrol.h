@@ -136,6 +136,8 @@ public:
     std::vector<undefined4> m_unk0x50; // 0x50, its elements are 0x20 bytes with a destructor
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
+    void SetMatrix(const METransform& p_matrix); // 0x0042c900, name guessed
+
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
     MEVector3 m_unk0x94;         // 0x94
 };

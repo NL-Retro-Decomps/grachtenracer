@@ -7,6 +7,14 @@ float MECameraControl::VTable0x48()
 }
 
 
+// MEControl's, between the 2D helpers and the camera getters below. The level
+// editor calls it. name guessed
+// FUNCTION: GRACHTEN 0x0042c900
+void MEControl::SetMatrix(const METransform& p_matrix)
+{
+    m_matrix = p_matrix;
+}
+
 // FUNCTION: GRACHTEN 0x0042c920
 METransform* MECameraControl::GetMatrixPtr() // name guessed
 {
