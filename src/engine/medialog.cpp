@@ -4,7 +4,7 @@
 extern char g_unk0x520028[];
 
 // STUB: GRACHTEN 0x004b0400
-MEDialog::MEDialog(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d)
+MEDialog::MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title)
 {
     // TODO
 }
@@ -79,13 +79,13 @@ void MEDialog::CreateComboBox(int p_id, int p_x, int p_y, int p_width, int p_hei
 }
 
 // FUNCTION: GRACHTEN 0x004b0980
-void MEDialog::FillComboBox(int p_id, const std::vector<CString>& p_items)
+void MEDialog::FillComboBox(int p_id, const std::vector<const char*>& p_items)
 {
     HWND item = GetDlgItem(m_hwnd, p_id);
     if (item) {
         SendMessageA(item, CB_RESETCONTENT, 0, 0);
-        for (std::vector<CString>::const_iterator it = p_items.begin(); it != p_items.end(); it++) {
-            SendMessageA(item, CB_ADDSTRING, 0, (LPARAM) (const char*) *it);
+        for (std::vector<const char*>::const_iterator it = p_items.begin(); it != p_items.end(); it++) {
+            SendMessageA(item, CB_ADDSTRING, 0, (LPARAM) *it);
         }
         HWND combo = GetDlgItem(m_hwnd, p_id);
         if (combo) {

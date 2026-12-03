@@ -167,6 +167,13 @@
 // LIBRARY: GRACHTEN 0x004d71ec
 // ??4CString@@QAEABV0@PBD@Z
 
+// CWaitCursor's constructor and destructor call these on AfxGetApp().
+// LIBRARY: GRACHTEN 0x004d7fe8
+// ?BeginWaitCursor@CCmdTarget@@QAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d7ffd
+// ?EndWaitCursor@CCmdTarget@@QAEXXZ
+
 // LIBRARY: GRACHTEN 0x004d754b
 // ?MakeLower@CString@@QAEXXZ
 
