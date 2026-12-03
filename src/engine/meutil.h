@@ -14,6 +14,11 @@ struct MEVector3;
 CString MENormalizeName(CString p_name);
 void MEDeleteLog(); // name guessed: deletes .\log.txt
 
+// Names guessed: the folder of a path and its file name. The level editor
+// splits the path for its file dialog with them.
+CString MEGetFolder(CString p_path);   // 0x00469730, not decompiled yet
+CString MEGetFileName(CString p_path); // 0x004697d0, not decompiled yet
+
 // Name guessed. printf-style debug output.
 void MEDebugPrint(const char* p_format, ...);
 

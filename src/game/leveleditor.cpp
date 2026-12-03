@@ -5,6 +5,7 @@
 #include "engine/me3dapi.h"
 #include "engine/memath.h"
 #include "engine/meinput.h"
+#include "engine/meutil.h"
 #include "game.h"
 #include "grachtenapp.h"
 #include "mainwindow.h"
@@ -228,6 +229,37 @@ bool CLevelEditor::PickColor(MEColor* p_color)
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return picked;
+}
+
+// Lets the user choose a file to open, starting in the folder of p_path;
+// true when the dialog was closed with OK, and p_path is then the chosen
+// file. 96.15%: the original reads the dialog's arguments strictly right to
+// left (the filter pointer, the main window, then the two strings); ours
+// reads the path's string first. A local for the window changes nothing.
+// names guessed
+// FUNCTION: GRACHTEN 0x0042b650
+bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
+{
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    CString folder = MEGetFolder(*p_path); // name guessed
+    *p_path = MEGetFileName(*p_path);
+    CFileDialog dialog(TRUE, NULL, *p_path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, *p_filter, theApp.m_pMainWnd); // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        *p_path = dialog.GetPathName();
+        g_unk0x522e6c->VTable0x44(false);
+        g_unk0x5226d4->VTable0x0c(true);
+        g_game->SetPaused(false);
+        m_unk0x1c = 250;
+        return true;
+    }
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x0042b860

@@ -2,6 +2,20 @@
 #include "engine/me3dapi.h"
 #include "game/menu.h" // CMenuControlHolder
 
+// STUB: GRACHTEN 0x00469730
+CString MEGetFolder(CString p_path) // name guessed
+{
+    // TODO
+    return p_path;
+}
+
+// STUB: GRACHTEN 0x004697d0
+CString MEGetFileName(CString p_path) // name guessed
+{
+    // TODO
+    return p_path;
+}
+
 // STUB: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
 {

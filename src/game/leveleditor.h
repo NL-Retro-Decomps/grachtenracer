@@ -37,7 +37,8 @@ public:
     bool PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2); // 0x0042af80, name guessed
     bool PickTransform(METransform* p_transform, bool p_unk);             // 0x0042aff0, name guessed
     bool Ask(const CString& p_question);
-    bool PickColor(MEColor* p_color); // 0x0042b540, name guessed // 0x0042b4b0, name guessed: a yes/no message box
+    bool PickColor(MEColor* p_color); // 0x0042b540, name guessed
+    bool BrowseFile(CString* p_path, const CString* p_filter); // 0x0042b650, name guessed // 0x0042b4b0, name guessed: a yes/no message box
     void Suspend(); // name guessed: before a message box
     void Resume();  // name guessed: after it
 

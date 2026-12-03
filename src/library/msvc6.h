@@ -218,6 +218,17 @@
 // LIBRARY: GRACHTEN 0x004d6670
 // ?DoModal@CColorDialog@@UAEHXZ
 
+// The file dialog the level editor opens (CLevelEditor::BrowseFile).
+
+// LIBRARY: GRACHTEN 0x004d613b
+// ??0CFileDialog@@QAE@HPBD0K0PAVCWnd@@@Z
+
+// LIBRARY: GRACHTEN 0x004d629d
+// ?DoModal@CFileDialog@@UAEHXZ
+
+// LIBRARY: GRACHTEN 0x004d6378
+// ?GetPathName@CFileDialog@@QBE?AVCString@@XZ
+
 // LIBRARY: GRACHTEN 0x004d89b4
 // ?OnInitDialog@CDialog@@UAEHXZ
 
