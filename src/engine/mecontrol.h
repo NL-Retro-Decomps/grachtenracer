@@ -96,6 +96,20 @@ public:
 
 // The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
 // are reference counted: the list holds one reference to each. name guessed
+// The elements of MEControl's vector at 0x50: a tree, each node with its
+// own children. The destructor is the compiler's (0x00429000). name guessed
+struct MEControlUnk0x50 { // SIZE 0x20
+    undefined m_unk0x00[0x10];                // 0x00
+    std::vector<MEControlUnk0x50> m_children; // 0x10, name guessed
+};
+
+// FUNCTION: GRACHTEN 0x00429000
+// MEControlUnk0x50::~MEControlUnk0x50
+
+// The out-of-line copy of its destructor that vector's _Destroy calls.
+// FUNCTION: GRACHTEN 0x00464b20
+// MEControlUnk0x50::`scalar deleting destructor'
+
 class MEControlObserver : public MEReferencable {
 public:
     virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04
@@ -159,7 +173,7 @@ public:
     std::vector<MEReferencable*> m_unk0x30; // 0x30
     MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
     float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
-    std::vector<undefined4> m_unk0x50; // 0x50, its elements are 0x20 bytes with a destructor
+    std::vector<MEControlUnk0x50> m_unk0x50; // 0x50
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     void SetMatrix(const METransform& p_matrix); // 0x0042c900, name guessed
