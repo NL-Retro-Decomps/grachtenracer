@@ -1,4 +1,5 @@
 #include "level.h"
+#include "sector.h"
 
 // FUNCTION: GRACHTEN 0x004499c0
 CString CLevel::GetName()
@@ -39,6 +40,18 @@ void CLevel::VTable0x34(MEControlCallback p_callback)
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
         m_unk0xa4[i]->VTable0x34(p_callback);
     }
+}
+
+// FUNCTION: GRACHTEN 0x0044ae60
+int CLevel::FindSector(const MEVector2& p_point)
+{
+    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
+        CSector* sector = (CSector*) m_unk0xa4[i];
+        if (sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // FUN_0047d7a0 works on a child list at 0xa4/0xa8 of its argument, so the
