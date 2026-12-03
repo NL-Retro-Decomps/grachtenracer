@@ -53,7 +53,7 @@ MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_n
 }
 
 // STUB: GRACHTEN 0x0049a820
-MEVideoDialog::MEVideoDialog(HWND p_parent, undefined4 p_b) : MEDialog(0, 0, 0, 0)
+MEVideoDialog::MEVideoDialog(HWND p_parent, undefined4 p_b) : MEDialog(NULL, 0, 0, NULL)
 {
     // TODO
 }
