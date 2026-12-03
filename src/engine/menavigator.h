@@ -58,6 +58,7 @@ public:
     void AddForce(const MEVector3& p_force); // name guessed
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
     void FUN_004940e0(const MEVector3& p_unk); // adds it, scaled by 0x40, to the control's 0x94
+    void ApplyImpulseAt(const MEVector3& p_impulse, const MEVector3& p_point); // name guessed
     void SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b); // name guessed
 
     // The inverse of a box's moment of inertia about one axis, from the two
@@ -75,8 +76,8 @@ public:
     undefined m_unk0x74[0x04]; // 0x74
     MEVector3 m_force;         // 0x78, name guessed
     MEVector3 m_torque;        // 0x84, name guessed
-    MEVector3 m_unk0x90;       // 0x90
-    undefined m_unk0x9c[0x30]; // 0x9c
+    MEVector3 m_unk0x90;       // 0x90, the angular momentum? ApplyImpulseAt adds the arm cross the impulse
+    METransform m_unk0x9c;     // 0x9c, turns 0x90 into the spin
     MEVector3 m_spin;          // 0xcc, name guessed: the angular velocity
 };
 

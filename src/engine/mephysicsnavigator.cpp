@@ -26,6 +26,17 @@ void MEPhysicsNavigator::FUN_00493df0()
     m_spin = MEVector3(0.0f, 0.0f, 0.0f);
 }
 
+// FUNCTION: GRACHTEN 0x00494150
+void MEPhysicsNavigator::ApplyImpulseAt(const MEVector3& p_impulse, const MEVector3& p_point)
+{
+    float scale = m_unk0x40;
+    m_control->m_unk0x94 = MEVector3(scale * p_impulse.m_x, scale * p_impulse.m_y, scale * p_impulse.m_z) + m_control->m_unk0x94;
+    MEVector3 arm = p_point - m_control->m_matrix.GetPosition();
+    MEVector3 cross = arm.Cross(p_impulse);
+    m_unk0x90 += cross;
+    m_spin = m_unk0x9c.TransformPoint(m_unk0x90);
+}
+
 // Effective match: the original pops the registers before the last fdivr.
 // FUNCTION: GRACHTEN 0x00493e60
 void MEPhysicsNavigator::SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b)
