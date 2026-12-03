@@ -42,6 +42,7 @@ struct MEVector3;
 // Reads x, y and z one after the other. The boat's loading code (0x004314ea)
 // calls it. name guessed
 void ReadVector(CGameInfoParams& p_params, MEVector3* p_out); // 0x00433330
+void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector); // 0x00433360, name guessed
 
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {

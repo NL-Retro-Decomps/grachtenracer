@@ -73,3 +73,11 @@ void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
     ReadParamValue(p_params, &p_out->m_y);
     ReadParamValue(p_params, &p_out->m_z);
 }
+
+// FUNCTION: GRACHTEN 0x00433360
+void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name guessed
+{
+    WriteParamValue(p_params, p_vector->m_x);
+    WriteParamValue(p_params, p_vector->m_y);
+    WriteParamValue(p_params, p_vector->m_z);
+}
