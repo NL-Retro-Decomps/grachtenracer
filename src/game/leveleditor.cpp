@@ -7,6 +7,7 @@
 #include "game.h"
 #include "grachtenapp.h"
 #include "mainwindow.h"
+#include "objectlist.h"
 
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
@@ -90,6 +91,87 @@ bool CLevelEditor::VTable0x08()
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return quit;
+}
+
+// The distance from the selected object to the nearest other placed
+// object, or 10000 when there is none. names guessed
+// FUNCTION: GRACHTEN 0x0042a390
+void CLevelEditor::UpdateNearestDistance()
+{
+    m_unk0x54 = 10000.0f;
+    MEControl* selected = m_unk0x50; // name guessed
+    if (selected) {
+        MEVector3 position = selected->m_matrix.GetPosition(); // name guessed
+        for (CItemSourceEntry* entry = g_objectList.m_unk0x00->m_unk0x38.begin(); entry != g_objectList.m_unk0x00->m_unk0x38.end(); entry++) {
+            MEControl* control = entry->m_unk0x40; // name guessed
+            if (control && control != selected) {
+                float distance = (control->m_matrix.GetPosition() - position).Length(); // name guessed
+                if (distance < m_unk0x54) {
+                    m_unk0x54 = distance;
+                }
+            }
+        }
+    }
+}
+
+// STUB: GRACHTEN 0x0042ad20
+bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
+{
+    // TODO
+    return false;
+}
+
+// The point FUN_0042ad20 finds, seen from above. names guessed
+// FUNCTION: GRACHTEN 0x0042af80
+bool CLevelEditor::PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2)
+{
+    MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+    if (FUN_0042ad20(&point, p_unk, p_unk2)) {
+        *p_point = MEVector2(point.m_x, point.m_z);
+        return true;
+    }
+    return false;
+}
+
+// The point FUN_0042ad20 finds, as a transform turned about the y axis to
+// face along the direction it gives. names guessed
+// FUNCTION: GRACHTEN 0x0042aff0
+bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
+{
+    MEVector3 point(0.0f, 0.0f, 0.0f);  // name guessed
+    MEVector2 direction(0.0f, 0.0f);    // name guessed
+    if (FUN_0042ad20(&point, &direction, p_unk)) {
+        *p_transform = METransform();
+        MEVector3 axis(-direction.m_y, 0.0f, direction.m_x); // name guessed
+        p_transform->m_unk0x00[0] = axis.m_x;
+        p_transform->m_unk0x00[4] = axis.m_y;
+        p_transform->m_unk0x00[8] = axis.m_z;
+        p_transform->m_unk0x00[1] = 0.0f;
+        p_transform->m_unk0x00[5] = 1.0f;
+        p_transform->m_unk0x00[9] = 0.0f;
+        axis = MEVector3(-direction.m_x, 0.0f, -direction.m_y);
+        p_transform->m_unk0x00[2] = axis.m_x;
+        p_transform->m_unk0x00[6] = axis.m_y;
+        p_transform->m_unk0x00[10] = axis.m_z;
+        p_transform->SetPosition(point);
+        return true;
+    }
+    return false;
+}
+
+// The same question as VTable0x08 asks, for any text. name guessed
+// FUNCTION: GRACHTEN 0x0042b4b0
+bool CLevelEditor::Ask(const CString& p_question)
+{
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    bool yes = AskYesNo(theApp.m_pMainWnd, p_question); // name guessed
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return yes;
 }
 
 // FUNCTION: GRACHTEN 0x0042b860
