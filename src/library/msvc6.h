@@ -98,6 +98,26 @@
 // LIBRARY: GRACHTEN 0x004d5da2
 // ?Find@CString@@QBEHPBD@Z
 
+// CString::Find(char), which passes 0 on to Find(char, int). CShutterControl's
+// constructor splits its texts at the '#'.
+// LIBRARY: GRACHTEN 0x004d7510
+// ?Find@CString@@QBEHD@Z
+
+// LIBRARY: GRACHTEN 0x004d751e
+// ?Find@CString@@QBEHDH@Z
+
+// The MBCS strchr that CString::Find(char, int) calls.
+// LIBRARY: GRACHTEN 0x004ba013
+// __mbschr
+
+// The prolog of functions with an exception frame, such as CString::Right.
+// LIBRARY: GRACHTEN 0x004b9ff4
+// __EH_prolog
+
+// CString::Right(int), out of line in nafxcw.
+// LIBRARY: GRACHTEN 0x004d5cae
+// ?Right@CString@@QBE?AV1@H@Z
+
 // CString::Left(int), out of line in nafxcw. CGrachtenApp's profile picker
 // cuts the name to fifteen characters; without this claim the original's call
 // prints <OFFSET3>.

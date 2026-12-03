@@ -9,20 +9,20 @@ CEditControl* g_unk0x521178;
 // It makes itself the current edit control. name guessed
 // FUNCTION: GRACHTEN 0x0043f860
 CEditControl::CEditControl(
-    undefined4 p_unk0,
-    undefined4 p_unk1,
-    undefined4 p_unk2,
+    float p_unk0,
+    float p_unk1,
+    float p_unk2,
     float p_unk3,
-    undefined4 p_unk4,
+    float p_unk4,
     CString p_text,
-    undefined4 p_unk6,
-    undefined4 p_unk7,
+    MEColor p_unk6,
+    const char* p_font, // name guessed: the font's bitmap
     bool p_unk8,
     bool p_unk9,
     undefined4 p_unk10,
     undefined4 p_unk11
 ) :
-    METextControl(p_unk0, p_unk1, p_unk2, p_unk3, p_unk4, p_text, p_unk6, p_unk7, p_unk8, p_unk9, p_unk10),
+    METextControl(p_unk0, p_unk1, p_unk2, p_unk3, p_unk4, p_text, p_unk6, p_font, p_unk8, p_unk9, p_unk10),
     m_unk0x10c(p_text), m_unk0x110(p_unk11), m_unk0x114(false), m_unk0x115(false)
 {
     g_unk0x521178 = this;

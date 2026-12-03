@@ -459,20 +459,21 @@ struct MEFont { // SIZE unknown, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004eea10
+// SIZE 0x10c
 class METextControl : public MEControl {
 public:
     // Not decompiled yet. Where the arguments go: 0xac, 0xb0, 0xb4, 0xb8 (and
     // 0xc8 scaled), 0xc4, the text to 0xa8, 0xbc and 0xc0, -, 0xa0, 0xa1, 0xcc.
     // names guessed
     METextControl(
-        undefined4 p_unk0,
-        undefined4 p_unk1,
-        undefined4 p_unk2,
+        float p_unk0,
+        float p_unk1,
+        float p_unk2,
         float p_unk3,
-        undefined4 p_unk4,
+        float p_unk4,
         CString p_text,
-        undefined4 p_unk6,
-        undefined4 p_unk7,
+        MEColor p_unk6,
+        const char* p_font, // name guessed: the font's bitmap
         bool p_unk8,
         bool p_unk9,
         undefined4 p_unk10
@@ -516,6 +517,7 @@ public:
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
     undefined m_unk0x102[0x02]; // 0x102
     float m_unk0x104;           // 0x104, name guessed: the width of the text; CTextBoxControl reads it
+    undefined4 m_unk0x108;      // 0x108, the constructor clears it
 };
 
 // One ring or spot of a lens flare, placed along the line from the light
