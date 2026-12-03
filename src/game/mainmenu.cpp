@@ -27,6 +27,21 @@ static const float g_unk0x4ecae8 = 0.5f;
 // GLOBAL: GRACHTEN 0x004ecaec
 static const float g_unk0x4ecaec = 0.628318548f;
 
+DECOMP_SIZE_ASSERT(CMainMenuItem, 0x20)
+
+// FUNCTION: GRACHTEN 0x00417ca0
+CMainMenuItem::CMainMenuItem(int p_id, MEVector3 p_rotation, MEVector3 p_position, const char* p_file) :
+    m_id(p_id)
+{
+    // The two vectors are copied differently in the original: the turn as a
+    // whole, the place one value at a time.
+    m_rotation = p_rotation;
+    m_position.m_x = p_position.m_x;
+    m_position.m_y = p_position.m_y;
+    m_position.m_z = p_position.m_z;
+    m_file = p_file;
+}
+
 // FUNCTION: GRACHTEN 0x00417d80
 CMainMenu::CMainMenu() :
     m_unk0x8c(g_unk0x4ecae4), m_unk0x90(g_unk0x4ecae8), m_unk0x94(0), m_unk0x98(g_unk0x4ecaec), m_unk0x9c(0),

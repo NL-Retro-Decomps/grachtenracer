@@ -220,6 +220,19 @@ struct CTrackList {
     std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
 };
 
+// One of the seven items of the main menu: its number, its turn and place on
+// the circle, and its model (Media\\Menu\\Main\\champion.meo and so on).
+// mainmenu.cpp's start-up code (0x00417a60) fills the table of them at
+// 0x005208c0. Names guessed.
+struct CMainMenuItem { // SIZE 0x20
+    CMainMenuItem(int p_id, MEVector3 p_rotation, MEVector3 p_position, const char* p_file);
+
+    int m_id;               // 0x00
+    MEVector3 m_rotation;   // 0x04
+    MEVector3 m_position;   // 0x10
+    const char* m_file;     // 0x1c
+};
+
 // VTABLE: GRACHTEN 0x004ecb04
 class CMainMenu : public CMenuModule {
 public:
