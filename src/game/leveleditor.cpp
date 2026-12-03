@@ -1,4 +1,5 @@
 #include "leveleditor.h"
+#include <afxdlgs.h> // CColorDialog
 
 #include "engine/audio/meaudio.h"
 #include "engine/me3dapi.h"
@@ -172,6 +173,34 @@ bool CLevelEditor::Ask(const CString& p_question)
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return yes;
+}
+
+// Lets the user choose a colour; true when the dialog was closed with OK.
+// 84.72%: the original loads the main window before the colour and keeps the
+// colour in eax, and its green byte goes through edx; ours differs in those
+// registers. Writing the RGB inside the argument list or through inline
+// MEColor conversions gives 77.78%. name guessed
+// FUNCTION: GRACHTEN 0x0042b540
+bool CLevelEditor::PickColor(MEColor* p_color)
+{
+    bool picked = false; // name guessed
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    COLORREF initial = RGB(p_color->m_red, p_color->m_green, p_color->m_blue); // name guessed
+    CColorDialog dialog(initial, CC_FULLOPEN | CC_ANYCOLOR, theApp.m_pMainWnd); // name guessed
+    if (dialog.DoModal() == IDOK) {
+        COLORREF color = dialog.GetColor(); // name guessed
+        p_color->m_red = GetRValue(color);
+        p_color->m_green = GetGValue(color);
+        p_color->m_blue = GetBValue(color);
+        picked = true;
+    }
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return picked;
 }
 
 // FUNCTION: GRACHTEN 0x0042b860
