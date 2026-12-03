@@ -16,6 +16,13 @@ extern undefined4 g_unk0x522d4c;
 // yet, so its type and name are guesses.
 extern undefined4 g_unk0x509fa4; // name guessed
 
+// CGrachtenApp's member at 0xc4 the way 0x00406000 reads it: the key slot at
+// 0x4c is a list of dwords. Same layout as CGameInfoBlock's slots. name guessed
+struct CAppTrackBlock { // SIZE 0x5c, name guessed
+    undefined m_unk0x00[0x4c];             // 0x00
+    std::vector<unsigned long> m_values;   // 0x4c, name guessed
+};
+
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
     : m_unk0xc0(0), m_unk0xd0(NULL), m_unk0xe4(), m_config(), m_unk0x154(true), m_unk0x15c(NULL),
@@ -332,6 +339,36 @@ bool CGrachtenApp::FUN_00405f60(unsigned long p_value) // name guessed
     }
 
     return pGameInfo->HasValue(p_value);
+}
+
+// Refills the global object list: the old entries are dropped, the app's
+// dword at 0xcc goes in first with 1, and the dwords of the current track
+// block's key slot at 0x4c follow with 2. Filling stops when the list holds
+// six entries, and an entry is skipped when it is the object the list's first
+// entry points at. What the numbers mean is not known yet. name guessed
+// FUNCTION: GRACHTEN 0x00406000
+void CGrachtenApp::FUN_00406000(bool p_flag) // name guessed
+{
+    g_objectList.DropEntries();
+    if (m_unk0xc8[1] != 0) {
+        g_objectList.AddEntry(1, m_unk0xc8[1]);
+    }
+
+    if (p_flag) {
+        CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
+        for (unsigned long i = 0;
+                i < ((CAppTrackBlock*) m_unk0xc4)->m_values.size(); i++) {
+            if (pFirst != NULL
+                    && (unsigned long) (g_objectList.m_block.m_last - pFirst) >= 6) {
+                break;
+            }
+            if (m_unk0xc8[1] == 0
+                    || ((CAppTrackBlock*) m_unk0xc4)->m_values[i] != pFirst->m_unk0x04) {
+                g_objectList.AddEntry(2, ((CAppTrackBlock*) m_unk0xc4)->m_values[i]);
+                pFirst = g_objectList.m_block.m_first;
+            }
+        }
+    }
 }
 
 // STUB: GRACHTEN 0x004060b0
