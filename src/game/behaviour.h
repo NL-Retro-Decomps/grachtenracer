@@ -30,6 +30,8 @@ struct CBehaviourPair { // name guessed
 // them up, each value times its weight (0x0045a9c0). Names guessed.
 struct CBehaviourResult { // name guessed
     void Add(const CBehaviourResult& p_other); // name guessed
+    // Turns the pairs into the controller's outputs, each clamped. names guessed
+    void FUN_0045aa50(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4);
 
     CBehaviourPair m_unk0x00; // 0x00
     CBehaviourPair m_unk0x08; // 0x08

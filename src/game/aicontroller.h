@@ -26,10 +26,10 @@ struct CPathNode {
     std::vector<CPathEdge> m_edges; // 0x10, name guessed
 };
 
-// A point on a route: the leg from m_from to m_to, how far along it, and
-// which leg of the route it is. Names guessed.
-struct CPathPosition { // SIZE 0x1c
-    CPathPosition() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f), m_leg(-1) {}
+// A point on a leg of the graph: the leg from m_from to m_to and how far
+// along it. CPathGraph::FindNearest fills it in. Names guessed.
+struct CPathHit { // SIZE 0x18
+    CPathHit() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f) {}
     float GetWidth() const;        // 0x0045dd40
     MEVector2 GetDirection() const; // 0x0045dd60
 
@@ -38,7 +38,21 @@ struct CPathPosition { // SIZE 0x1c
     float m_t;          // 0x08, 0 at m_from, 1 at m_to
     MEVector2 m_point;  // 0x0c
     float m_distance;   // 0x14, from the point FindNearest was given
-    int m_leg;          // 0x18
+};
+
+// A point on a route: also which leg of the route it is. Names guessed.
+struct CPathPosition : public CPathHit { // SIZE 0x1c
+    CPathPosition() : m_leg(-1) {}
+
+    int m_leg; // 0x18
+};
+
+// The waypoint graph of a level; the item list source holds it at 0x28 and
+// gives it to the AI controllers. name guessed
+class CPathGraph {
+public:
+    // The leg of the graph nearest to p_point. name guessed
+    void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e340
 };
 
 // A route through the waypoint graph: the start and, for each leg, which
@@ -66,11 +80,17 @@ struct CPath { // SIZE 0x1c
     CPathEdge* GetEdge(int p_leg);                                     // 0x0045ea20
     void FindNearest(const MEVector2& p_point, CPathPosition& p_pos);  // 0x0045ead0
     void Advance(float p_distance, CPathPosition& p_pos);              // 0x0045ebc0
+    void Reset(CPathNode* p_start);                                    // 0x0045ed10
+    void Append(int p_choice);                                         // 0x0045ed50
+    void DropFirst();                                                  // 0x0045edb0
+    float GetLength();                                                 // 0x0045ee20
+    CPathNode* GetEnd();                                               // 0x0045ee30
+    bool IsOnLeg(int p_leg, MEVector2 p_point);                        // 0x0045ee40
 
     CPathNode* m_start;         // 0x00
     std::vector<int> m_choices; // 0x04
-    undefined4 m_unk0x14;       // 0x14
-    undefined4 m_unk0x18;       // 0x18
+    CPathNode* m_end;           // 0x14, the node the choices lead to
+    float m_length;             // 0x18, the length of the legs from m_start to m_end
 };
 
 // GLOBAL: GRACHTEN 0x00509f18
@@ -83,7 +103,9 @@ public:
     // FUNCTION: GRACHTEN 0x004036e0
     // CController::`scalar deleting destructor'
     virtual ~CController() {}                    // vtable+0x00
-    virtual void VTable0x04();                   // vtable+0x04
+    // Fills in the throttle, the steering and two switches for the boat.
+    // The base class has none: the exe's slot holds _purecall. names guessed
+    virtual void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4) = 0; // vtable+0x04
     virtual bool VTable0x08(int p_unk);          // vtable+0x08
 
     CController(); // 0x0045a020
@@ -114,6 +136,7 @@ public:
 
     // The player's controller has nothing to update; the exe folds this with
     // the same "always false" of the ME3DAPI classes.
+    void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4); // vtable+0x04, names guessed
     bool VTable0x08(int p_unk);                  // vtable+0x08, name guessed
 
     undefined4 m_unk0x08; // 0x08, name guessed
@@ -130,17 +153,25 @@ public:
     // FUNCTION: GRACHTEN 0x0045ff20
     // CRacerAIController::`scalar deleting destructor'
     virtual ~CRacerAIController();
+    void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4); // vtable+0x04, names guessed
     bool VTable0x08(int p_unk);        // vtable+0x08
-    virtual void VTable0x0c(undefined4 p_unk); // vtable+0x0c, the pass at 0x00403520 calls it through the vtable
+    virtual void VTable0x0c(CPathGraph* p_graph); // vtable+0x0c, the pass at 0x00403520 calls it through the vtable
+    void FUN_004601d0();
+    void FUN_004604b0();
+    void FUN_004605e0();
 
-    undefined m_unk0x08[0x04];                // 0x08
-    undefined4 m_unk0x0c;                     // 0x0c
+    CBehaviour* m_unk0x08;                    // 0x08, name guessed: the behaviour in use, one of 0x38, 0x3c and 0x40
+    CPathGraph* m_unk0x0c;                    // 0x0c, name guessed: the level's waypoint graph
     CPath m_unk0x10;                          // 0x10, name guessed: its route
-    undefined m_unk0x2c[0x0c];                // 0x2c
+    float m_unk0x2c;                          // 0x2c, ten times the boat's float at 0x124
+    undefined4 m_unk0x30;                     // 0x30
+    int m_unk0x34;                            // 0x34, which behaviour is in use: 0, 1 or 2
     CBehaviour* m_unk0x38;                    // 0x38, type guessed; deleted by the destructor
     CBehaviour* m_unk0x3c;                    // 0x3c, type guessed; deleted by the destructor
     CBehaviour* m_unk0x40;                    // 0x40, type guessed; deleted by the destructor
-    undefined m_unk0x44[0x14];                // 0x44, the object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58
+    undefined m_unk0x44[0x10];                // 0x44
+    int m_unk0x54;                            // 0x54, a quarter of the boat's float at 0x124, rounded down
+    // The object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58
 };
 
 #endif // AICONTROLLER_H
