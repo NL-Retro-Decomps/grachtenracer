@@ -63,15 +63,18 @@ public:
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
 struct MEVideoListItem { // SIZE 0x0c
-    CString m_name;        // 0x00, the text of item 0x3f1
-    undefined4 m_unk0x04;  // 0x04
-    undefined4 m_unk0x08;  // 0x08
+    CString m_name; // 0x00, the text of item 0x3f1
+    int m_width;    // 0x04, name guessed: FindItem looks for 640 here
+    int m_height;   // 0x08, name guessed: and for 480 here
 };
 
 struct MEVideoListUnk0x18 { // SIZE 0x18
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0049b7e0
     // MEVideoListUnk0x18::~MEVideoListUnk0x18
+
+    // The index of the item of that size, else of 640 by 480, else 0. name guessed
+    int FindItem(int p_width, int p_height);
 
     CString m_unk0x00;                  // 0x00
     undefined m_unk0x04[0x04];          // 0x04
