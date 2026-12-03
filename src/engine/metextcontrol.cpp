@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/mematerial.h"
 
 DECOMP_SIZE_ASSERT(METextControl, 0x10c)
 
@@ -11,6 +12,13 @@ float METextControl::VTable0x1c()
 {
     return g_unk0x4ed4a0;
 }
+// STUB: GRACHTEN 0x0048b800
+MEFont* MEGetFont(const char* p_name) // name guessed
+{
+    // TODO
+    return NULL;
+}
+
 // The width one character of the face takes; the text control adds these up
 // when it lays its text out. names guessed
 // FUNCTION: GRACHTEN 0x0048bc20
@@ -31,7 +39,9 @@ int MEFont::GetCharWidth(unsigned char p_char) // name guessed
 static int (MEFont::*const g_fontCharWidth)(unsigned char) =
     &MEFont::GetCharWidth;
 
-// STUB: GRACHTEN 0x0048c130
+// 99.41%: the original's call to 0x004d754b is claimed as CString::MakeLower,
+// but that function upper-cases (_mbsupr, LCMAP_UPPERCASE); see the PR.
+// FUNCTION: GRACHTEN 0x0048c130
 METextControl::METextControl(
     float p_unk0,
     float p_unk1,
@@ -44,9 +54,33 @@ METextControl::METextControl(
     bool p_unk8,
     bool p_unk9,
     undefined4 p_unk10
-)
+) :
+    m_unk0xa0(p_unk8), m_unk0xa1(p_unk9), m_font(NULL), m_text(p_text), m_unk0xac(p_unk0), m_unk0xb0(p_unk1),
+    m_unk0xb4(p_unk2), m_unk0xb8(p_unk3), m_unk0xbc(p_unk6), m_unk0xc0(p_unk6), m_unk0xc4(p_unk4),
+    m_unk0xc8(p_unk3 * 0.2f), m_unk0xcc(p_unk10), m_unk0x104(0.0f), m_unk0x108(0)
 {
-    // TODO
+    if (m_unk0xb8 == 0.0f) {
+        m_unk0xb8 = (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left) * m_unk0xb4 /
+                    (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top);
+    }
+    m_font = MEGetFont(p_font);
+
+    CString alpha = p_font; // name guessed
+    alpha.MakeUpper();
+    alpha.Replace(".BMP", "_ALPHA.BMP");
+    MEMaterial material; // name guessed
+    material.SetColor(m_unk0xbc);
+    material.m_unk0x20 = p_font;
+    material.m_unk0x24 = alpha;
+    material.m_unk0x28 = 7;
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x30 = false;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+    m_face.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    m_unk0x100 = false;
+    FUN_0048c510();
 }
 
 // FUNCTION: GRACHTEN 0x0048c3f0
