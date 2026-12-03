@@ -313,6 +313,7 @@ struct MEModelPartUnk0x10;
 class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
+    MEFace(const MEFace& p_other); // member by member
     ~MEFace();
     // The original's is the compiler's: member by member (0x0047a320).
     MEFace& operator=(const MEFace& p_other);
@@ -323,6 +324,7 @@ struct MEFace { // SIZE 0x30
 
     MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
     int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
+    void FlipWinding();           // name guessed: swaps the first and last index of each triangle
 
     bool m_unk0x00;                            // 0x00
     undefined m_unk0x01[0x03];                 // 0x01
