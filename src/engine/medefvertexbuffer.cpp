@@ -1,5 +1,41 @@
 #include "engine/mevertexbuffer.h"
 
+// FUNCTION: GRACHTEN 0x00497630
+void MEVertexBuffer::SetNormal(const MEVector3& p_normal, int p_start, int p_count)
+{
+    bool locked = m_unk0x10 != 0; // name guessed
+    if (!locked) {
+        VTable0x0c(2);
+    }
+    if (p_count <= 0) {
+        p_count = m_count - p_start;
+    }
+    for (int i = p_start; i < p_start + p_count; i++) {
+        m_vertices[i].m_normal = p_normal;
+    }
+    if (!locked) {
+        VTable0x10();
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004976b0
+void MEVertexBuffer::SetColor(const MEColor& p_color, int p_start, int p_count)
+{
+    bool locked = m_unk0x10 != 0; // name guessed
+    if (!locked) {
+        VTable0x0c(2);
+    }
+    if (p_count <= 0) {
+        p_count = m_count - p_start;
+    }
+    for (int i = p_start; i < p_start + p_count; i++) {
+        m_vertices[i].m_color = p_color;
+    }
+    if (!locked) {
+        VTable0x10();
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004978a0
 MEDefVertexBuffer::MEDefVertexBuffer(int p_count) : MEVertexBuffer(p_count)
 {
