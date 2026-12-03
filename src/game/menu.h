@@ -25,9 +25,14 @@ public:
     class Page;
 
     struct Item {              // name guessed
+        inline ~Item();        // deletes the page it opens; inlined into ~Page
+
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
-        undefined m_unk0x05[0x0f]; // 0x05
+        undefined m_unk0x05[0x03]; // 0x05
+        CString m_unk0x08;     // 0x08
+        CString m_unk0x0c;     // 0x0c, VTable0x00 hands it to m_unk0x08's VTable0x20
+        float m_unk0x10;       // 0x10, VTable0x00 copies it to m_unk0x28
         Page* m_unk0x14;       // 0x14, name guessed: the page it is on
         Page* m_unk0x18;       // 0x18, name guessed: the page it opens
     };
@@ -35,7 +40,7 @@ public:
     // One page of the menu: its items. name guessed
     class Page {
     public:
-        ~Page(); // not decompiled yet
+        ~Page(); // deletes its items, and through them the pages they open
         int Count() { return m_items.size(); } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
@@ -46,14 +51,14 @@ public:
         }
 
         Item* m_unk0x00;            // 0x00, name guessed: the item that opened this page
-        undefined m_unk0x04[0x04];  // 0x04
+        CString m_unk0x04;          // 0x04
         std::vector<Item*> m_items; // 0x08, name guessed
     };
 
     // Shows the menu at once when it has all three. names guessed
-    CMenuModuleUnk0x18(undefined4 p_unk0x08, undefined4 p_unk0x0c, Page* p_page);
+    CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page);
     ~CMenuModuleUnk0x18();
-    void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
+    void FUN_00414ce0();   // CMenuModule::UpdateMusic runs it every frame; tilts the camera's zoom with its angle
     void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
     void Previous();       // name guessed: the item before, or the last one
     void Next();           // name guessed: the item after, or the first one
@@ -72,13 +77,13 @@ public:
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
     undefined m_unk0x05[0x03]; // 0x05
     undefined4 m_unk0x08;      // 0x08
-    undefined4 m_unk0x0c;      // 0x0c
+    MEPivotFocusCam* m_unk0x0c; // 0x0c, name guessed: the camera
     MEVector3 m_unk0x10;       // 0x10
     Page* m_unk0x1c;           // 0x1c, name guessed: the first page; the destructor deletes it
     Page* m_unk0x20;           // 0x20, name guessed: the current page
     int m_unk0x24;             // 0x24, name guessed: the current item on it
-    float m_unk0x28;           // 0x28, 1.0 at first
-    bool m_unk0x2c;            // 0x2c
+    float m_unk0x28;           // 0x28, 1.0 at first; passed to the camera's VTable0x54
+    bool m_unk0x2c;            // 0x2c, when set the angle does not change that value
     undefined m_unk0x2d[0x03]; // 0x2d
     Item* m_unk0x30;           // 0x30
 };
