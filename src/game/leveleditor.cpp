@@ -115,6 +115,33 @@ void CLevelEditor::UpdateNearestDistance()
     }
 }
 
+// The point of the item list within 1 of the place under the mouse, seen
+// from above. names guessed
+// FUNCTION: GRACHTEN 0x0042a450
+bool CLevelEditor::FindPoint(int* p_index)
+{
+    CEditorPick pick; // name guessed
+    if (FUN_0042ab20(&pick)) {
+        MEVector2 point(pick.m_unk0x08.m_x, pick.m_unk0x08.m_z); // name guessed
+        for (int i = 0; i < g_objectList.m_unk0x04->m_unk0x08.size(); i++) {
+            const MEVector2& other = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x00; // name guessed
+            MEVector2 offset(point.m_x - other.m_x, point.m_y - other.m_y);         // name guessed
+            if (offset.Dot(offset) < 1.0f) {
+                *p_index = i;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// STUB: GRACHTEN 0x0042ab20
+bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
+{
+    // TODO
+    return false;
+}
+
 // STUB: GRACHTEN 0x0042ad20
 bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
 {
