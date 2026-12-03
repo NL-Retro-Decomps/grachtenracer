@@ -129,7 +129,19 @@ public:
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     unsigned char m_unk0x2c[0x20]; // 0x2c, a std::vector<CString> starts here, name guessed
     MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
-    unsigned char m_unk0x50[0x34]; // 0x50, what the rest holds is not known
+    unsigned char m_unk0x50[0x28]; // 0x50, what the rest holds is not known
+    // The begin and end of what looks like a std::vector of 16-byte elements
+    // with a control at 0x0c: CAvoidBoatsBehaviour (0x0045a560) walks it.
+    // Kept as plain pointers until the vector's type is known. names guessed
+    struct CItemListSourceUnk0x78* m_unk0x78; // 0x78
+    struct CItemListSourceUnk0x78* m_unk0x7c; // 0x7c
+    unsigned char m_unk0x80[4];               // 0x80
+};
+
+// An element of the list at 0x78 of CItemListSource. name guessed
+struct CItemListSourceUnk0x78 { // SIZE 0x10
+    unsigned char m_unk0x00[0x0c]; // 0x00
+    class MEControl* m_unk0x0c;    // 0x0c
 };
 
 // The vector that starts at 0x2c of CItemListSource holds four-byte

@@ -6,6 +6,7 @@
 #include "decomp.h"
 
 class CBoatControl;
+class MEControl;
 
 // One steering value with its weight. The constructor is not inline: the
 // behaviour set calls it (0x0045a9b0) for every member. name guessed
@@ -86,7 +87,8 @@ class CAvoidBoatsBehaviour : public CBehaviour {
 public:
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    float FUN_0045a560(CBoatControl* p_boat); // 0x0045a560, not decompiled yet
+    float FUN_0045a560(CBoatControl* p_boat); // name guessed
+    float FUN_0045a660(CBoatControl* p_boat, MEControl* p_other); // not decompiled yet
 };
 
 // The implicit destructor; the exe folds it with the ones of the other
