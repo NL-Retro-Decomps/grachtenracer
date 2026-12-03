@@ -37,7 +37,7 @@ void CSimpleMenu::VTable0x2c()
 void CSimpleMenu::VTable0x0c()
 {
     CMenuModule::VTable0x0c();
-    m_unk0x30.m_unk0x00->VTable0x5c(0x3b449ba6);
+    m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
     MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
     p_control->VTable0x50(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
     p_control = (MEPivotFocusCam*) m_unk0x30.Get();

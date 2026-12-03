@@ -238,13 +238,14 @@ class MEPivotFocusCam : public MECameraControl {
 public:
     // FUNCTION: GRACHTEN 0x0041e910
     // MEPivotFocusCam::`scalar deleting destructor'
+    MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2);
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed
-    virtual void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
+    virtual void VTable0x5c(float p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
@@ -255,7 +256,7 @@ public:
     CThreeDwords m_unk0xcc;  // 0xcc, slot 0x58 moves it to 0xd8 at once or plays the sound
     CThreeDwords m_unk0xd8;  // 0xd8, set by FUN_0041eae0?
     undefined4 m_unk0xe4;      // 0xe4
-    undefined4 m_unk0xe8;      // 0xe8
+    float m_unk0xe8;           // 0xe8, 0.001 at first
     MEAudioSource* m_unk0xec;  // 0xec, deleted by the destructor; name guessed: the sound of turning
     bool m_unk0xf0;            // 0xf0
 };
@@ -562,13 +563,17 @@ public:
 
 // The model behind MEModelControl. Class name not known yet. name guessed
 // The RTTI names MEReferencable as its base.
+// VTABLE: GRACHTEN 0x004ee700
 class MEModel : public MEReferencable {
 public:
+    MEModel();
+    MEModel(const CString& p_file); // p_file name guessed
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, adds up the parts' triangles
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
+    bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
     void FUN_00482420();                 // draws the parts when the bounds are in view
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
@@ -579,12 +584,20 @@ public:
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x03];         // 0x09
     CString m_name;                    // 0x0c, name guessed
-    undefined m_unk0x10[0x04];         // 0x10
+    CString m_unk0x10;                 // 0x10, "Empty" at first like the name
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
     MEBoundingBox m_box;               // 0x24, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
+    std::vector<MEModelChoiceList> m_choiceLists; // 0x54, name guessed
+    undefined4 m_unk0x64;              // 0x64
+    undefined4 m_unk0x68;              // 0x68
+    undefined4 m_unk0x6c;              // 0x6c
+    undefined4 m_unk0x70;              // 0x70
+    std::vector<undefined4> m_unk0x74; // 0x74, element type not known yet
 };
+
+extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {

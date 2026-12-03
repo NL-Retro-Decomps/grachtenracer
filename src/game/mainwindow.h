@@ -9,6 +9,7 @@
 // VTABLE: GRACHTEN 0x004ec87c
 class CMainWindow : public CFrameWnd {
 public:
+    CMainWindow();
     // FUNCTION: GRACHTEN 0x0040cb70
     // CMainWindow::`scalar deleting destructor'
     virtual ~CMainWindow();
