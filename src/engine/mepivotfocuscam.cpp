@@ -4,6 +4,22 @@
 
 #include <math.h>
 
+// 53%: the original zeroes the four CThreeDwords members inline, ours calls
+// CThreeDwords' constructor (0x00404520) for each; the rest of the diff follows
+// from that. The same constructor is inlined in some callers and called in
+// others, which is still an open question.
+// FUNCTION: GRACHTEN 0x0041e7d0
+MEPivotFocusCam::MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2)
+    : MECameraControl(NULL), m_unk0xe8(0.001f), m_unk0xec(NULL), m_unk0xf0(false)
+{
+    VTable0x50(p_focus, 0);
+    m_unk0xc8 = p_unk2;
+    FUN_0041eae0();
+    m_unk0xc4 = p_unk2;
+    VTable0x58(p_unk, false);
+    m_unk0xec = g_audioManager->GetStereoSource("Media\\Menu\\Main\\MainSel.wav", (MEObject*) this, false);
+}
+
 // FUNCTION: GRACHTEN 0x0041e8e0
 CString MEPivotFocusCam::GetName()
 {
@@ -62,7 +78,7 @@ void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, bool p_now)
 }
 
 // FUNCTION: GRACHTEN 0x0041ec70
-void MEPivotFocusCam::VTable0x5c(undefined4 p_unk)
+void MEPivotFocusCam::VTable0x5c(float p_unk)
 {
     m_unk0xe8 = p_unk;
 }

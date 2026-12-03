@@ -9,28 +9,44 @@ static const int IDCANCEL_VIDEO = 0x3f4;
 // FUNCTION: GRACHTEN 0x0049a550
 bool MEVideoListItem::operator<(const MEVideoListItem& p_other) const // name guessed
 {
-    if (m_unk0x04 == p_other.m_unk0x04) {
-        return m_unk0x08 < p_other.m_unk0x08;
+    if (m_width == p_other.m_width) {
+        return m_height < p_other.m_height;
     }
-    return m_unk0x04 < p_other.m_unk0x04;
+    return m_width < p_other.m_width;
 }
 
-// Whether two items of a list are the same. name guessed
+// Whether two items of a list are the same mode. name guessed
 // FUNCTION: GRACHTEN 0x0049a580
 bool MEVideoListItem::operator==(const MEVideoListItem& p_other) const // name guessed
 {
-    return m_unk0x04 == p_other.m_unk0x04 && m_unk0x08 == p_other.m_unk0x08;
+    return m_width == p_other.m_width && m_height == p_other.m_height;
 }
 
-// Nothing decompiled sorts or searches a list of items yet; these take the
-// addresses of the two operators so the linker keeps the out-of-line copies
-// the original obj had (docs/COMPILER.md). Delete them once the function at
-// 0x0049afc0 is decompiled.
+// Nothing decompiled sorts a list of items yet; these take the addresses of
+// the two operators so the linker keeps the out-of-line copies the original
+// obj had (docs/COMPILER.md). Delete them once the function at 0x0049afc0 is
+// decompiled.
 static bool (MEVideoListItem::*const g_itemLess)(const MEVideoListItem&) const =
     &MEVideoListItem::operator<;
 static bool (MEVideoListItem::*const g_itemSame)(const MEVideoListItem&) const =
     &MEVideoListItem::operator==;
 
+// FUNCTION: GRACHTEN 0x0049a6b0
+int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
+{
+    unsigned int i;
+    for (i = 0; i < m_items.size(); i++) {
+        if (m_items[i].m_width == p_width && m_items[i].m_height == p_height) {
+            return i;
+        }
+    }
+    for (i = 0; i < m_items.size(); i++) {
+        if (m_items[i].m_width == 640 && m_items[i].m_height == 480) {
+            return i;
+        }
+    }
+    return 0;
+}
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {

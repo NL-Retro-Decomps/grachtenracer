@@ -93,12 +93,13 @@ public:
     MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
-// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.
-// name guessed
-class MEControlObserver {
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
+// are reference counted: the list holds one reference to each. name guessed
+class MEControlObserver : public MEReferencable {
 public:
-    virtual void VTable0x00() = 0;             // vtable+0x00
-    virtual void VTable0x04(undefined4 p_unk) = 0; // vtable+0x04
+    virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04
+    virtual void VTable0x08(MEControl* p_control) = 0; // vtable+0x08, AddObserver calls it once the observer is in the list
+    virtual void VTable0x0c(MEControl* p_control) = 0; // vtable+0x0c, RemoveObserver calls it before it drops the observer
 };
 
 // The callback slot 0x34 passes on to the children. name guessed
@@ -139,7 +140,10 @@ public:
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
     virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
-    std::vector<MEControlObserver*> m_unk0x08; // 0x08
+    void AddObserver(MEControlObserver* p_observer);    // name guessed
+    bool RemoveObserver(MEControlObserver* p_observer); // name guessed: false when it was not there
+
+    std::vector<MERefPtr<MEControlObserver> > m_unk0x08; // 0x08
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
@@ -234,13 +238,14 @@ class MEPivotFocusCam : public MECameraControl {
 public:
     // FUNCTION: GRACHTEN 0x0041e910
     // MEPivotFocusCam::`scalar deleting destructor'
+    MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2);
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed
-    virtual void VTable0x5c(undefined4 p_unk);  // vtable+0x5c
+    virtual void VTable0x5c(float p_unk);  // vtable+0x5c
 
     void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
 
@@ -259,7 +264,7 @@ public:
     CThreeDwords m_unk0xcc;  // 0xcc, slot 0x58 moves it to 0xd8 at once or plays the sound
     CThreeDwords m_unk0xd8;  // 0xd8, set by FUN_0041eae0?
     undefined4 m_unk0xe4;      // 0xe4
-    undefined4 m_unk0xe8;      // 0xe8
+    float m_unk0xe8;           // 0xe8, 0.001 at first
     MEAudioSource* m_unk0xec;  // 0xec, deleted by the destructor; name guessed: the sound of turning
     bool m_unk0xf0;            // 0xf0
 };
@@ -533,37 +538,65 @@ public:
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
-struct MEModelPartUnk0x10 {
-    undefined m_unk0x00[0x1d]; // 0x00
+// Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
+struct MEModelPartUnk0x10 : public MEReferencable {
+    undefined m_unk0x08[0x15]; // 0x08
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
 // Its destructor is written out in memodelcontrol.cpp; the compiler's would
 // be the same, but nothing in our source uses it yet.
+// One entry of the list at 0x3c of MEModelPart. name guessed
+struct MEModelPartUnk0x3c { // SIZE 0x34
+    undefined4 m_unk0x00;    // 0x00
+    METransform m_transform; // 0x04, name guessed
+};
+
 struct MEModelPart {
     ~MEModelPart();
 
     undefined m_unk0x00[0x08];      // 0x00
     CString m_unk0x08;              // 0x08, name guessed: the part's name?
     MEFace m_face;                  // 0x0c, name guessed
-    std::vector<undefined4> m_unk0x3c; // 0x3c, element type guessed
+    std::vector<MEModelPartUnk0x3c> m_unk0x3c; // 0x3c
     undefined m_unk0x4c[0x50];      // 0x4c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
+    void Transform(METransform p_matrix); // name guessed: moves the vertices, or else the matrices of the list at 0x3c
+};
+
+// One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
+// picks one per part). name guessed
+struct MEModelChoice { // SIZE 0x18
+    int m_weight;              // 0x00, name guessed: the running total of the weights up to this entry
+    undefined m_unk0x04[0x14]; // 0x04
+};
+
+// A list of weighted entries. name guessed
+class MEModelChoiceList { // SIZE 0x10
+public:
+    MEModelChoice* Pick(); // name guessed: one entry, chosen by the tick count
+
+    std::vector<MEModelChoice> m_choices; // 0x00, name guessed
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
 // The RTTI names MEReferencable as its base.
+// VTABLE: GRACHTEN 0x004ee700
 class MEModel : public MEReferencable {
 public:
+    MEModel();
+    MEModel(const CString& p_file); // p_file name guessed
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, adds up the parts' triangles
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
+    bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
+    void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
@@ -574,12 +607,20 @@ public:
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x03];         // 0x09
     CString m_name;                    // 0x0c, name guessed
-    undefined m_unk0x10[0x04];         // 0x10
+    CString m_unk0x10;                 // 0x10, "Empty" at first like the name
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
     MEBoundingBox m_box;               // 0x24, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
+    std::vector<MEModelChoiceList> m_choiceLists; // 0x54, name guessed
+    undefined4 m_unk0x64;              // 0x64
+    undefined4 m_unk0x68;              // 0x68
+    undefined4 m_unk0x6c;              // 0x6c
+    undefined4 m_unk0x70;              // 0x70
+    std::vector<undefined4> m_unk0x74; // 0x74, element type not known yet
 };
+
+extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {

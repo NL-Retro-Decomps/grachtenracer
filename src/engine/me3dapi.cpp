@@ -3,6 +3,7 @@
 
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
+#include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 
 
 // FUNCTION: GRACHTEN 0x0042c8e0
@@ -88,6 +89,25 @@ void ME3DAPI::VTable0x0c(float p_near, float p_far, undefined4 p_c)
 void ME3DAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
 {
     // TODO
+}
+
+// 75%: the original works out x before y and keeps half the height (and in
+// the second branch the focal length) in a stack slot; ours does y first.
+// FUNCTION: GRACHTEN 0x00479590
+MEVector2 ME3DAPI::Project(const MEVector3& p_point)
+{
+    if (m_projection == 0) {
+        float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
+        float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;
+        float x = halfWidth + halfWidth * p_point.m_x / m_unk0x40;
+        float y = halfHeight - halfHeight * p_point.m_y / m_unk0x44;
+        return MEVector2(x, y);
+    }
+    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
+    float focal = halfWidth / (float) tan(m_fovX * 0.5f);
+    float x = halfWidth + focal * p_point.m_x / p_point.m_z;
+    float y = (m_viewport.bottom - m_viewport.top) * 0.5f - focal * p_point.m_y / p_point.m_z;
+    return MEVector2(x, y);
 }
 
 // STUB: GRACHTEN 0x00479850
@@ -194,6 +214,22 @@ void ME3DAPI::DrawFace(MEFace* p_face)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0047a320
+MEFace& MEFace::operator=(const MEFace& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    m_vertices = p_other.m_vertices;
+    m_vertexStart = p_other.m_vertexStart;
+    m_vertexCount = p_other.m_vertexCount;
+    m_indices = p_other.m_indices;
+    m_start = p_other.m_start;
+    m_count = p_other.m_count;
+    m_unk0x20 = p_other.m_unk0x20;
+    m_unk0x24 = p_other.m_unk0x24;
+    return *this;
+}
+
 // STUB: GRACHTEN 0x0047a410
 void ME3DAPI::FUN_0047a410(void* p_unk)
 {
@@ -221,6 +257,15 @@ bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 void ME3DAPI::FUN_0047a7d0()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047ad60
+void ME3DAPI::DrawFaceOnce(MEFace* p_face)
+{
+    p_face->m_vertices->VTable0x10();
+    DrawFace(p_face);
+    p_face->m_vertices = NULL;
+    p_face->m_indices = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x0047c480

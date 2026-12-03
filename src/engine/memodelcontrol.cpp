@@ -1,4 +1,6 @@
 #include "engine/mecontrol.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/meutil.h"
 
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
@@ -108,10 +110,76 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
     }
 }
 
+// FUNCTION: GRACHTEN 0x00481b20
+MEModelChoice* MEModelChoiceList::Pick()
+{
+    int count = m_choices.size();
+    if (count == 0) {
+        return NULL;
+    }
+    if (count == 1) {
+        return &m_choices[0];
+    }
+    int pick = GetTickCount() % m_choices[count - 1].m_weight;
+    unsigned int i = 0;
+    while (i < m_choices.size() && m_choices[i].m_weight <= pick) {
+        i++;
+    }
+    if (i >= m_choices.size()) {
+        i = m_choices.size() - 1;
+    }
+    return &m_choices[i];
+}
+
+// GLOBAL: GRACHTEN 0x00522f90
+std::vector<MERefPtr<MEModel> > g_models;
+
+// 99%: the original's linker folded the vector<MERefPtr<...> >::insert copies
+// into one (0x0044d570), so the call goes to the MEControl copy there.
+// FUNCTION: GRACHTEN 0x00481c00
+MEModel::MEModel() : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
+{
+    m_unk0x08 = true;
+    m_name = "Empty";
+    m_unk0x10 = "Empty";
+    m_frameCount = 0;
+    m_frame = 0;
+    g_models.push_back(MERefPtr<MEModel>(this));
+}
+
+// The name is made lower case before it is searched for ".MEO" in capitals.
+// 99%: the same folded insert as the constructor above.
+// FUNCTION: GRACHTEN 0x00481d50
+MEModel::MEModel(const CString& p_file) : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
+{
+    m_unk0x08 = true;
+    m_name = "Empty";
+    m_unk0x10 = "Empty";
+    m_frameCount = 0;
+    m_frame = 0;
+    m_name = m_unk0x10 = MEGetFileName(p_file);
+    g_models.push_back(MERefPtr<MEModel>(this));
+    m_unk0x10.MakeLower();
+    if (m_unk0x10.Find(".MEO") >= 0) {
+        m_unk0x08 = Load(p_file);
+    }
+    else {
+        m_unk0x08 = false;
+    }
+}
+
 // STUB: GRACHTEN 0x00481ef0
 MEModel::~MEModel()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004822c0
+void MEModel::Transform(METransform p_matrix)
+{
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        (*it)->Transform(p_matrix);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00482420
@@ -147,6 +215,13 @@ void MEModel::FUN_00482680(undefined4 p_unk)
     }
 }
 
+// STUB: GRACHTEN 0x004826b0
+bool MEModel::Load(const CString& p_file)
+{
+    // TODO
+    return false;
+}
+
 // FUNCTION: GRACHTEN 0x00498ec0
 MEModelPart::~MEModelPart()
 {
@@ -156,6 +231,21 @@ MEModelPart::~MEModelPart()
 void MEModelPart::FUN_00498f30()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004990a0
+void MEModelPart::Transform(METransform p_matrix)
+{
+    if (m_unk0x3c.size() == 0) {
+        m_face.m_vertices->Transform(p_matrix);
+        if (p_matrix.Determinant() < 0.0f) {
+            m_face.FlipWinding();
+        }
+        return;
+    }
+    for (unsigned int i = 0; i < m_unk0x3c.size(); i++) {
+        m_unk0x3c[i].m_transform = p_matrix * m_unk0x3c[i].m_transform;
+    }
 }
 
 // STUB: GRACHTEN 0x004992f0

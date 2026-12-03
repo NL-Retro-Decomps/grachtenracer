@@ -316,21 +316,34 @@ extern MEColor g_colorCyan;
 // The functions are in engine/meplanelist.cpp.
 // What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
 struct MEModelPartUnk0x10;
+class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
+    MEFace(const MEFace& p_other); // member by member
     ~MEFace();
+    // The original's is the compiler's: member by member (0x0047a320).
+    MEFace& operator=(const MEFace& p_other);
 
     // The number of indices it draws: the count when one is set, else the
     // rest of the index buffer from the start. name guessed
     int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
 
-    undefined4 m_unk0x00;          // 0x00
-    MEModelPartUnk0x10* m_unk0x04; // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
-    undefined m_unk0x08[0x0c];     // 0x08
-    MEVertexIndexBuffer* m_indices; // 0x14, name guessed
-    int m_start;                   // 0x18, name guessed
-    int m_count;                   // 0x1c, name guessed
-    undefined m_unk0x20[0x10];     // 0x20
+    MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
+    int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
+    void FlipWinding();           // name guessed: swaps the first and last index of each triangle
+
+    bool m_unk0x00;                            // 0x00
+    undefined m_unk0x01[0x03];                 // 0x01
+    MERefPtr<MEModelPartUnk0x10> m_unk0x04;    // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
+    MERefPtr<MEVertexBuffer> m_vertices;       // 0x08, name guessed
+    int m_vertexStart;                         // 0x0c, name guessed
+    int m_vertexCount;                         // 0x10, name guessed: as m_count, 0 or less means the rest of the buffer
+    MERefPtr<MEVertexIndexBuffer> m_indices;   // 0x14, name guessed
+    int m_start;                               // 0x18, name guessed
+    int m_count;                               // 0x1c, name guessed
+    bool m_unk0x20;                            // 0x20
+    undefined m_unk0x21[0x03];                 // 0x21
+    MEVector3 m_unk0x24;                       // 0x24
 };
 
 struct MEPlaneList { // SIZE 0x144
@@ -413,8 +426,10 @@ public:
     void FUN_0047a410(void* p_unk);      // not decompiled yet
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
+    MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
     void FUN_00479870(); // 0x00479870
     void DrawFace(MEFace* p_face); // name guessed
+    void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05

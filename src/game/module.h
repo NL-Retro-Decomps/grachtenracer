@@ -27,6 +27,7 @@ public:
     virtual undefined4 VTable0x1c();       // vtable+0x1c
 
     void PlayRandomTrack(); // name guessed
+    void GetDebugText(CString& p_text); // name guessed: the frame rate and texture memory line
 
     CMusic m_music;          // 0x04
     int m_track;             // 0x10

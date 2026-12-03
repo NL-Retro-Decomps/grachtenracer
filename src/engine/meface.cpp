@@ -1,4 +1,5 @@
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 
 DECOMP_SIZE_ASSERT(MEFace, 0x30)
 
@@ -12,4 +13,49 @@ MEFace::MEFace()
 MEFace::~MEFace()
 {
     // TODO
+}
+
+inline int MEFace::GetVertexCount() const
+{
+    return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
+}
+
+// 91%: the original loads m_vertexStart once for the loop's end, before the
+// test of the count; ours loads it again after.
+// FUNCTION: GRACHTEN 0x00495b80
+MEBoundingBox MEFace::GetBox() const
+{
+    if (GetVertexCount() == 0) {
+        return MEBoundingBox();
+    }
+    m_vertices->VTable0x0c(1);
+    MEBoundingBox box(m_vertices->m_vertices[m_vertexStart].m_position);
+    for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+        box.AddPoint(m_vertices->m_vertices[i].m_position);
+    }
+    m_vertices->VTable0x10();
+    return box;
+}
+
+// 42%: as in GetBox, the original reads m_start once for the loop's end, and
+// it keeps i in ecx.
+// FUNCTION: GRACHTEN 0x00495d70
+void MEFace::FlipWinding()
+{
+    m_vertices->VTable0x0c(3);
+    for (int i = m_start; i <= GetIndexCount() + m_start - 1; i += 3) {
+        WORD last = m_indices->m_indices[i + 2];
+        WORD first = m_indices->m_indices[i];
+        m_indices->m_indices[i] = last;
+        m_indices->m_indices[i + 2] = first;
+    }
+    m_vertices->VTable0x10();
+}
+
+// FUNCTION: GRACHTEN 0x00496750
+MEFace::MEFace(const MEFace& p_other)
+    : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_vertices(p_other.m_vertices),
+      m_vertexStart(p_other.m_vertexStart), m_vertexCount(p_other.m_vertexCount), m_indices(p_other.m_indices),
+      m_start(p_other.m_start), m_count(p_other.m_count), m_unk0x20(p_other.m_unk0x20), m_unk0x24(p_other.m_unk0x24)
+{
 }

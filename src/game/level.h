@@ -15,6 +15,7 @@ public:
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
+    int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
 
     undefined m_unk0xa0[0x04];         // 0xa0, gap before the child list

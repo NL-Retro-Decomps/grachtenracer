@@ -28,9 +28,27 @@ struct MEVertex { // SIZE 0x24
 struct MEPolygon { // SIZE 0x2d4
     void AddVertex(const MEVertex& p_vertex); // name guessed
     MEPlane GetPlane() const;                 // name guessed: through the first three corners
+    bool Clip(const MEPlane& p_plane);        // name guessed: not decompiled yet; false when nothing is left?
+    bool ClipAll(const MEPlaneList& p_planes); // name guessed: stops at the first plane that fails
 
     int m_count;              // 0x00
     MEVertex m_vertices[20];  // 0x04, AddVertex stops at 20
+};
+
+// Fills an MEFace triangle by triangle; MESkyBoxControl's constructor builds
+// its sides with one on the stack. name guessed
+class MEFaceBuilder { // SIZE 0x10
+public:
+    MEFaceBuilder(MEFace* p_face); // gives the face new buffers of 16
+    void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // name guessed: gives the corners the face's normal
+    void AddVertex(const MEVertex& p_vertex); // name guessed: not decompiled yet; looks for an equal vertex first
+    void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more
+    void Finish(); // name guessed: gives the buffers their final sizes and normalizes the normals
+
+    MEFace* m_face;    // 0x00, name guessed
+    int m_vertexCount; // 0x04, name guessed
+    int m_indexCount;  // 0x08, name guessed
+    float m_unk0x0c;   // 0x0c, the cosine of just under a right angle
 };
 
 class MEVertexBuffer : public MEReferencable {
@@ -47,6 +65,7 @@ public:
     // the buffer when p_count is 0 or less.
     void SetNormal(const MEVector3& p_normal, int p_start, int p_count);
     void SetColor(const MEColor& p_color, int p_start, int p_count);
+    void Transform(const METransform& p_matrix); // name guessed: moves every position by the matrix
 
     int m_count;          // 0x08, name guessed
     MEVertex* m_vertices; // 0x0c, name guessed

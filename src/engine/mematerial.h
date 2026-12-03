@@ -75,4 +75,6 @@ struct METextureCacheEntry { // SIZE 0x14
 
 extern std::vector<METextureCacheEntry> g_textures; // name guessed
 
+int FUN_00477810(); // name guessed: adds up m_unk0x10 (the memory size?) of every cached texture
+
 #endif // MEMATERIAL_H

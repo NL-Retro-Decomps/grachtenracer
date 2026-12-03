@@ -1,7 +1,38 @@
 #include "mainwindow.h"
+#include "gameconfig.h"
 
 // GLOBAL: GRACHTEN 0x00520004
 bool g_unk0x520004;
+
+// Makes a small window first, then centres it at the configured size, or at
+// the screen's size when that is smaller.
+// 93%: the original keeps the screen's height in ecx and tests the width and
+// the height with opposite jumps; ternaries, if statements and both orders of
+// the comparison were tried.
+// FUNCTION: GRACHTEN 0x0040ca60
+CMainWindow::CMainWindow()
+{
+    CRect rect(0, 0, 50, 50);
+    CreateEx(
+        WS_EX_OVERLAPPEDWINDOW,
+        AfxRegisterWndClass(0, LoadCursor(NULL, IDC_ARROW)),
+        "GrachtenRacer",
+        WS_SYSMENU | WS_MINIMIZEBOX,
+        rect,
+        NULL,
+        0
+    );
+    SendMessage(WM_SETICON, ICON_BIG, (LPARAM) LoadIcon(AfxGetResourceHandle(), MAKEINTRESOURCE(101)));
+
+    int screenWidth = GetSystemMetrics(SM_CXSCREEN);  // name guessed
+    int screenHeight = GetSystemMetrics(SM_CYSCREEN); // name guessed
+    int width = screenWidth >= g_gameConfig.m_display.m_width ? g_gameConfig.m_display.m_width : screenWidth;     // name guessed
+    int height = screenHeight >= g_gameConfig.m_display.m_height ? g_gameConfig.m_display.m_height : screenHeight; // name guessed
+    int x = (screenWidth - width) / 2;   // name guessed
+    int y = (screenHeight - height) / 2; // name guessed
+    CRect windowRect(x, y, x + width, y + height); // name guessed
+    MoveWindow(&windowRect);
+}
 
 // FUNCTION: GRACHTEN 0x0040cb90
 CMainWindow::~CMainWindow()

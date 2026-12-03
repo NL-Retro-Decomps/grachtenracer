@@ -5,6 +5,13 @@
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
+// One entry of the list at 0xfc of CSector: a wall the inside is in front of.
+// name guessed
+struct CSectorWall { // SIZE 0x18
+    MEPlane m_plane;           // 0x00, name guessed
+    undefined m_unk0x10[0x08]; // 0x10
+};
+
 // VTABLE: GRACHTEN 0x004ed8c0
 // SIZE 0x10c
 class CSector : public MEContainerControl {
@@ -19,11 +26,13 @@ public:
 
     CString GetName(); // vtable+0x24
 
+    bool Contains(const MEVector3& p_point); // name guessed: inside the box and in front of every wall
+
     CString m_name;                    // 0xb0, name guessed
     MEBoundingBox m_unk0xb4;           // 0xb4
     std::vector<undefined4> m_unk0xdc; // 0xdc, element type not known yet
     std::vector<undefined4> m_unk0xec; // 0xec, element type not known yet
-    std::vector<undefined4> m_unk0xfc; // 0xfc, element type not known yet
+    std::vector<CSectorWall> m_walls;  // 0xfc, name guessed
 };
 
 #endif // SECTOR_H
