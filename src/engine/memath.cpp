@@ -168,8 +168,8 @@ float MEProjectOnSegment(const MEVector3& p_a, const MEVector3& p_b, const MEVec
     return t;
 }
 
-// 85%: the original multiplies the x terms first; the 3D version matches.
-
+// Separate accumulations make VC6 emit the x product first in both sums,
+// matching the original's x87 instruction order.
 // FUNCTION: GRACHTEN 0x0046bee0
 float MEProjectOnSegment(const MEVector2& p_a, const MEVector2& p_b, const MEVector2& p_point)
 {

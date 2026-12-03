@@ -12,6 +12,7 @@
 class CWaterControl;
 class CLevel;
 class MEControl;
+class CPathGraph;
 
 #include <vector>
 
@@ -129,7 +130,7 @@ public:
     unsigned char m_unk0x18[4]; // 0x18
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
     unsigned char m_unk0x20[8]; // 0x20
-    unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
+    CPathGraph* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     unsigned char m_unk0x2c[0x20]; // 0x2c, a std::vector<CString> starts here, name guessed
     MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
     // A std::vector of four-byte values starts at 0x64: 0x00411d00 walks its

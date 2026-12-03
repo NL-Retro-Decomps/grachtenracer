@@ -9,7 +9,7 @@ DECOMP_SIZE_ASSERT(CPath, 0x1c)
 // The AI's route through the waypoint graph. Every name here is a guess.
 
 // FUNCTION: GRACHTEN 0x0045dd40
-float CPathPosition::GetWidth() const
+float CPathHit::GetWidth() const
 {
     return (1.0f - m_t) * m_from->m_width + m_to->m_width * m_t;
 }
@@ -17,15 +17,21 @@ float CPathPosition::GetWidth() const
 // 81.63%: the original stores y and reloads the scale; no shape tried here
 // (operator-, a constructor, Dot, scaling in place) gives its order.
 // FUNCTION: GRACHTEN 0x0045dd60
-MEVector2 CPathPosition::GetDirection() const
+MEVector2 CPathHit::GetDirection() const
 {
     MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y);
     float scale = 1.0f / (float) sqrt(leg.Dot(leg));
     return MEVector2(leg.m_x * scale, leg.m_y * scale);
 }
 
+// STUB: GRACHTEN 0x0045e340
+void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0045e980
-CPath::CPath() : m_start(NULL), m_unk0x14(0), m_unk0x18(0)
+CPath::CPath() : m_start(NULL), m_end(NULL), m_length(0.0f)
 {
 }
 
@@ -126,4 +132,73 @@ void CPath::Advance(float p_distance, CPathPosition& p_pos)
     p_pos.m_from = from;
     p_pos.m_to = to;
     p_pos.m_leg = m_choices.size() - 1;
+}
+
+// Starts the route again at p_start, without legs.
+// FUNCTION: GRACHTEN 0x0045ed10
+void CPath::Reset(CPathNode* p_start)
+{
+    m_choices.clear();
+    m_start = p_start;
+    m_end = p_start;
+    m_length = 0.0f;
+}
+
+// Adds the leg along edge p_choice of the last node.
+// 83.58%: the original squares x first; separate floats inline the whole
+// vector insert instead.
+// FUNCTION: GRACHTEN 0x0045ed50
+void CPath::Append(int p_choice)
+{
+    CPathNode* next = m_end->m_edges[p_choice].m_target;
+    m_choices.push_back(p_choice);
+    MEVector2 leg = next->m_position - m_end->m_position;
+    m_end = next;
+    m_length += (float) sqrt(leg.Dot(leg));
+}
+
+// Drops the first leg: the route starts at its second node.
+// 93.88%: the original tests the size with sar and stores m_start a little
+// later.
+// FUNCTION: GRACHTEN 0x0045edb0
+void CPath::DropFirst()
+{
+    if (!m_choices.empty()) {
+        CPathNode* next = m_start->m_edges[m_choices.front()].m_target;
+        MEVector2 leg = next->m_position - m_start->m_position;
+        m_start = next;
+        m_length -= (float) sqrt(leg.Dot(leg));
+        m_choices.erase(m_choices.begin());
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0045ee20
+float CPath::GetLength()
+{
+    return m_length;
+}
+
+// FUNCTION: GRACHTEN 0x0045ee30
+CPathNode* CPath::GetEnd()
+{
+    return m_end;
+}
+
+// True when p_point lies beside leg p_leg, within the route's width there.
+// 95.68%: the original squares the leg's y first in the divisor and keeps
+// fewer values in memory.
+// FUNCTION: GRACHTEN 0x0045ee40
+bool CPath::IsOnLeg(int p_leg, MEVector2 p_point)
+{
+    CPathNode* from = NodeAt(p_leg);
+    CPathNode* to = NodeAt(p_leg + 1);
+    MEVector2 leg(to->m_position.m_x - from->m_position.m_x, to->m_position.m_y - from->m_position.m_y);
+    float t = (p_point - from->m_position).Dot(leg) / leg.Dot(leg);
+    if (t < 0.0f || t > 1.0f) {
+        return false;
+    }
+    float width = (1.0f - t) * from->m_width + to->m_width * t;
+    MEVector2 nearest(leg.m_x * t + from->m_position.m_x, leg.m_y * t + from->m_position.m_y); // name guessed
+    MEVector2 offset(p_point.m_x - nearest.m_x, p_point.m_y - nearest.m_y);                     // name guessed
+    return width * width >= offset.Dot(offset);
 }
