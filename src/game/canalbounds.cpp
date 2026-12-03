@@ -2,13 +2,18 @@
 
 #include <float.h>
 
+#include "engine/memath.h"
+
 // A node of the tree inside CCanalBounds and CBridgeBounds; its helper at
 // 0x0043b630 frees the children at 0x10 and 0x14 recursively. The class has
 // no RTTI, so every name here is a guess.
+class CCanalBoundsNode;
+
 // One corner of a node's outline. name guessed
 struct CCanalBoundsPoint { // SIZE 0x2c
-    MEVector2 m_position;      // 0x00, name guessed
-    undefined m_unk0x08[0x24]; // 0x08
+    MEVector2 m_position;          // 0x00, name guessed
+    CCanalBoundsNode* m_neighbour; // 0x08, name guessed: the node on the other side of the edge to the next corner
+    undefined m_unk0x0c[0x20];     // 0x0c
 };
 
 class CCanalBoundsNode { // SIZE ?, name guessed
@@ -102,6 +107,30 @@ bool ComparePoints(const float* p_a, const float* p_b) // name guessed
     }
     // Compare the size of the difference through its exponent.
     return GetExponent(difference) <= -15 && p_a[2] > p_b[2];
+}
+
+// Where an edge of p_a is also an edge of p_b (the same corners, the other
+// way round), each node becomes the other's neighbour across it. name guessed
+// 63%: the same steps, but the original keeps p_b in ebp and the start of
+// p_a's points in ebx, where ours swaps the two registers.
+// FUNCTION: GRACHTEN 0x0043c4b0
+void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
+{
+    for (int i = 0; i < p_a->m_points.size(); i++) {
+        const CCanalBoundsPoint& point = p_a->m_points[i];
+        const CCanalBoundsPoint& next = p_a->m_points[(i + 1) % p_a->m_points.size()];
+        for (int j = 0; j < p_b->m_points.size(); j++) {
+            const CCanalBoundsPoint& otherNext = p_b->m_points[(j + 1) % p_b->m_points.size()];
+            const CCanalBoundsPoint& other = p_b->m_points[j];
+            if (MEExponent(point.m_position.m_x - otherNext.m_position.m_x) <= -15
+                && MEExponent(point.m_position.m_y - otherNext.m_position.m_y) <= -15
+                && MEExponent(next.m_position.m_x - other.m_position.m_x) <= -15
+                && MEExponent(next.m_position.m_y - other.m_position.m_y) <= -15) {
+                p_a->m_points[i].m_neighbour = p_b;
+                p_b->m_points[j].m_neighbour = p_a;
+            }
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0043c950
