@@ -68,6 +68,13 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
     return MEVector2(width, size.m_y);
 }
 
+// STUB: GRACHTEN 0x00450200
+MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
+{
+    // TODO
+    return MEVector2(0.0f, 0.0f);
+}
+
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -194,8 +201,56 @@ void CTextBoxControl::FUN_00451050()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00451880
+// FUNCTION: GRACHTEN 0x00451880
 void CTextBoxControl::FUN_00451880()
 {
-    // TODO
+    if (m_unk0x148 && m_unk0x160 && m_unk0x14c != m_unk0x150) {
+        if (m_unk0x150 >= 0 && m_unk0x150 < m_unk0x178.size()) {
+            for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
+                if (text) {
+                    text->SetColors(m_unk0x178[m_unk0x150].m_unk0x00, m_unk0x178[m_unk0x150].m_unk0x04);
+                }
+            }
+        }
+        m_unk0x150 = m_unk0x14c;
+        if (m_unk0x14c >= 0 && m_unk0x14c < m_unk0x178.size() && m_unk0x178[m_unk0x14c].m_unk0x08) {
+            for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
+                if (text) {
+                    text->SetColors(m_unk0x161, m_unk0x161);
+                }
+            }
+        }
+    }
+
+    if (m_unk0xb0) {
+        MEVector2 size = GetTextSize(true) + MEVector2(m_unk0xcc.m_x * 2.0f, m_unk0xcc.m_y * 2.0f); // name guessed
+        if (m_unk0x144) {
+            MEVector2 offset(GetTextSize(true).m_x * 0.5f, m_unk0x124); // name guessed
+            MEVector2 pos = Sum(MEVector2(m_unk0xa8 + m_unk0xcc.m_x, m_unk0xcc.m_y + m_unk0xac), offset); // name guessed
+            m_unk0x144->SetPosition(pos.m_x - m_unk0xa8 - size.m_x * 0.5f, pos.m_y - m_unk0xac - size.m_y * 0.5f);
+        }
+        float indent = 0.0f; // name guessed: centres the texts under a wider title
+        if (m_unk0x138) {
+            float spare = ((float) (m_unk0x144 ? m_unk0x144->m_unk0x104 : 0.0) - GetTextSize(false).m_x) * 0.5f; // name guessed
+            indent = max(0.0f, spare);
+        }
+        for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
+            for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+                if (m_unk0x188[j][i].m_unk0x10) {
+                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), FUN_00450200(j, i)); // name guessed
+                    switch (m_unk0x168[j].m_unk0x00) {
+                    case 1:
+                        pos.m_x += m_unk0x168[j].m_unk0x08;
+                        break;
+                    case 2:
+                        pos.m_x += m_unk0x168[j].m_unk0x08 * 0.5f;
+                        break;
+                    }
+                    m_unk0x188[j][i].m_unk0x14 = MEVector3(pos.m_x - m_unk0xa8 - size.m_x * 0.5f, pos.m_y - m_unk0xac - size.m_y * 0.5f, 0.0f);
+                }
+            }
+        }
+    }
 }

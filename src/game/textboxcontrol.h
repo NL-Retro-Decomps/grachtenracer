@@ -17,13 +17,17 @@ struct CTextBoxLine {
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
 // names guessed
 struct CTextBoxUnk0x168 { // SIZE 0x10
-    undefined m_unk0x00[0x08]; // 0x00
+    int m_unk0x00;             // 0x00, name guessed: 1 puts the text at the right of the column, 2 in its middle
+    undefined m_unk0x04[0x04]; // 0x04
     float m_unk0x08;           // 0x08, 0x004500f0 adds these up
     undefined m_unk0x0c[0x04]; // 0x0c
 };
 
+// MEColor is four bytes, so the row needs no padding.
 struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its size()
-    undefined m_unk0x00[0x09]; // 0x00
+    MEColor m_unk0x00; // 0x00, name guessed: the row's colours, back when the highlight leaves it
+    MEColor m_unk0x04; // 0x04
+    bool m_unk0x08;    // 0x08, name guessed: the row can be highlighted
 };
 
 // FUNCTION: GRACHTEN 0x00450620
@@ -52,7 +56,8 @@ public:
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
     void FUN_00451050(); // 0x00451050, not decompiled yet
-    void FUN_00451880(); // 0x00451880, not decompiled yet // 0x00450290, name guessed: the menu passes its current item, or -1
+    void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
+    MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet
 
     int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
@@ -82,8 +87,9 @@ public:
     float m_unk0x154;                   // 0x154, name guessed: where the highlight is
     float m_unk0x158;                   // 0x158, name guessed: where it goes
     float m_unk0x15c;                   // 0x15c
-    bool m_unk0x160;                    // 0x160
-    undefined m_unk0x161[0x07];         // 0x161
+    bool m_unk0x160;                    // 0x160, name guessed: the highlighted row changes colour
+    MEColor m_unk0x161;                 // 0x161, name guessed: the highlighted row's colour
+    undefined m_unk0x165[0x03];         // 0x165
     std::vector<CTextBoxUnk0x168> m_unk0x168; // 0x168, name guessed: the columns?
     std::vector<CTextBoxUnk0x178> m_unk0x178; // 0x178, name guessed: the rows?
     std::vector<std::vector<CTextBoxLine> > m_unk0x188; // 0x188, name guessed: the lines?
