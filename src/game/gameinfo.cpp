@@ -370,10 +370,15 @@ void CGameInfoFile::Close()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00466120
+// FUNCTION: GRACHTEN 0x00466120
 void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 {
-    // TODO
+    if ((unsigned char) p_params.m_unk0x0c == 0) {
+        fscanf((FILE*) p_params.m_unk0x04, "%g", p_out);
+    }
+    else {
+        fread(p_out, sizeof(*p_out), 1, (FILE*) p_params.m_unk0x04);
+    }
 }
 
 // STUB: GRACHTEN 0x00466160
