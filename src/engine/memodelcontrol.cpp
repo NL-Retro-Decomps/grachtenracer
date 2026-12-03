@@ -174,6 +174,14 @@ MEModel::~MEModel()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004822c0
+void MEModel::Transform(METransform p_matrix)
+{
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        (*it)->Transform(p_matrix);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00482420
 void MEModel::FUN_00482420()
 {
