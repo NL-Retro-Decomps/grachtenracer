@@ -1,6 +1,9 @@
 #include "mainwindow.h"
 #include "gameconfig.h"
 
+#include "engine/me3dapi.h"
+#include "game/grachtenapp.h"
+
 // GLOBAL: GRACHTEN 0x00520004
 bool g_unk0x520004;
 
@@ -61,22 +64,26 @@ BEGIN_MESSAGE_MAP(CMainWindow, CFrameWnd)
     ON_WM_KEYDOWN()
 END_MESSAGE_MAP()
 
-// STUB: GRACHTEN 0x0040cbf0
+// FUNCTION: GRACHTEN 0x0040cbf0
 void CMainWindow::OnPaint() // name guessed
 {
-    // TODO
+    ::ValidateRect(m_hWnd, NULL);
 }
 
-// STUB: GRACHTEN 0x0040cc00
+// FUNCTION: GRACHTEN 0x0040cc00
 void CMainWindow::OnMove(int x, int y) // name guessed
 {
-    // TODO
+    if (g_unk0x522e6c != NULL) {
+        g_unk0x522e6c->VTable0x5c();
+    }
 }
 
-// STUB: GRACHTEN 0x0040cc20
+// FUNCTION: GRACHTEN 0x0040cc20
 void CMainWindow::OnClose() // name guessed
 {
-    // TODO
+    if (theApp.FUN_00405c60()) {
+        CFrameWnd::OnClose();
+    }
 }
 
 // STUB: GRACHTEN 0x0040cc40
