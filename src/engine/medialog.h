@@ -23,7 +23,7 @@ enum MEDialogControlType {
 // VTABLE: GRACHTEN 0x004ef7dc
 class MEDialog {
 public:
-    MEDialog(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d); // not decompiled yet
+    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // not decompiled yet (it adds itself to a std::map); names guessed
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
@@ -36,7 +36,7 @@ public:
     void CreateLabel(int p_id, int p_x, int p_y, int p_width, int p_height, bool p_center, const char* p_text); // name guessed
     void CreateButton(int p_id, int p_x, int p_y, int p_width, int p_height, const char* p_text);              // name guessed
     void CreateComboBox(int p_id, int p_x, int p_y, int p_width, int p_height);                                // name guessed
-    void FillComboBox(int p_id, const std::vector<CString>& p_items);                                          // name guessed
+    void FillComboBox(int p_id, const std::vector<const char*>& p_items);                                      // name guessed
     void CreateCheckBox(int p_id, int p_x, int p_y, int p_width, int p_height, const char* p_text);            // name guessed
     void CreateSlider(int p_id, int p_x, int p_y, int p_width, int p_height);                                  // name guessed
     void SetupSlider(int p_id, int p_min, int p_max, int p_tickFrequency);                                     // name guessed
@@ -148,15 +148,31 @@ class MEAudioSource;
 
 // An entry of the audio dialog's list. name guessed
 struct MEAudioDialogEntry {
-    CString m_unk0x00;    // 0x00
-    undefined4 m_unk0x04; // 0x04, what the dialog keeps when the entry is chosen
+    MEAudioDialogEntry() {}
+    MEAudioDialogEntry(const char* p_name, undefined4 p_value) : m_unk0x00(p_name), m_unk0x04(p_value) {} // names guessed
+
+    CString m_unk0x00;    // 0x00, the text in the combo box
+    undefined4 m_unk0x04; // 0x04, what the dialog keeps when the entry is chosen; 0 is no sound
 };
+
+// The insert that push_back expands to, for the entries and for the names
+// MEAudioDialog's constructor hands to FillComboBox.
+// TEMPLATE: GRACHTEN 0x004a1bb0
+// std::vector<MEAudioDialogEntry,std::allocator<MEAudioDialogEntry> >::insert
+
+// The decorated name, because other element types have a std::_Construct too.
+// TEMPLATE: GRACHTEN 0x004a1e50
+// ?_Construct@std@@YAXPAUMEAudioDialogEntry@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004aa060
+// std::vector<char const *,std::allocator<char const *> >::insert
 
 // The audio settings dialog.
 // VTABLE: GRACHTEN 0x004eeb88
 class MEAudioDialog : public MEDialog {
 public:
-    MEAudioDialog(undefined4 p_a, const char* p_testSound, HWND p_parent, undefined4 p_d); // not decompiled yet; p_testSound and p_parent names guessed
+    // p_devices: bit 0 offers "no sound", bit 1 the other device. names guessed
+    MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent, int p_devices);
     // FUNCTION: GRACHTEN 0x004a1530
     // MEAudioDialog::`scalar deleting destructor'
     virtual ~MEAudioDialog();
@@ -166,7 +182,7 @@ public:
 
     std::vector<MEAudioDialogEntry> m_entries; // 0x14, name guessed: the items of combo box 0x3e9
     MEAudioConfig m_config;                    // 0x24, name guessed: the entry and sliders 0x3eb, 0x3ee, 0x3f1
-    undefined4 m_unk0x34;                      // 0x34
+    int m_unk0x34;                             // 0x34, name guessed: the CD track Run plays
     CString m_unk0x38;                         // 0x38
     CMusic m_music;                            // 0x3c, name guessed
     MEAudioSource* m_unk0x48;                  // 0x48, type guessed: deleted just before the audio manager

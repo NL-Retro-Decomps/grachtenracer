@@ -1,10 +1,48 @@
-#include "engine/medialog.h"
-#include "engine/audio/meaudio.h"
+#include <afxwin.h>
 
-// STUB: GRACHTEN 0x004a1160
-MEAudioDialog::MEAudioDialog(undefined4 p_a, const char* p_testSound, HWND p_parent, undefined4 p_d) : MEDialog(0, 0, 0, 0)
+#include "engine/medialog.h"
+#include "engine/memixer.h"
+#include "engine/audio/meaudio.h"
+#include "game/sound.h"
+
+// 96.80%: the original keeps &m_entries in a register from its constructor
+// on and walks the names loop through it; ours reloads it from this.
+// FUNCTION: GRACHTEN 0x004a1160
+MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent, int p_devices) :
+    MEDialog(p_parent, 300, 335, g_stringTable.GetString(200)), m_unk0x48(NULL)
 {
-    // TODO
+    CWaitCursor wait; // name guessed
+    m_unk0x34 = p_track;
+    m_unk0x38 = p_testSound;
+    if (p_devices & 1) {
+        m_entries.push_back(MEAudioDialogEntry(g_stringTable.GetString(205), 0));
+    }
+    if (p_devices & 2) {
+        m_entries.push_back(MEAudioDialogEntry(g_stringTable.GetString(206), 1));
+    }
+    CreateLabel(0x3e8, 15, 15, 270, 18, false, g_stringTable.GetString(201));
+    CreateComboBox(0x3e9, 15, 33, 270, 100);
+    {
+        std::vector<const char*> names; // name guessed
+        for (std::vector<MEAudioDialogEntry>::iterator it = m_entries.begin(); it != m_entries.end(); it++) {
+            names.push_back(it->m_unk0x00);
+        }
+        FillComboBox(0x3e9, names);
+    }
+    CreateLabel(0x3ea, 15, 63, 270, 18, false, g_stringTable.GetString(202));
+    CreateSlider(0x3eb, 15, 81, 270, 30);
+    CreateLabel(0x3ec, 15, 111, 270, 18, true, "x");
+    SetupSlider(0x3eb, 4, 64, 1);
+    CreateLabel(0x3ed, 15, 129, 270, 18, false, g_stringTable.GetString(203));
+    CreateSlider(0x3ee, 15, 147, 270, 30);
+    CreateLabel(0x3ef, 15, 177, 270, 18, true, "x");
+    SetupSlider(0x3ee, 0, 100, 10);
+    CreateLabel(0x3f0, 15, 195, 270, 18, false, g_stringTable.GetString(204));
+    CreateSlider(0x3f1, 15, 213, 270, 30);
+    CreateLabel(0x3f2, 15, 243, 270, 18, true, "x");
+    SetupSlider(0x3f1, 0, 100, 10);
+    CreateButton(0x3f3, 15, 276, 80, 20, g_stringTable.GetString(0));
+    CreateButton(0x3f4, 205, 276, 80, 20, g_stringTable.GetString(1));
 }
 
 // FUNCTION: GRACHTEN 0x004a1550
@@ -52,9 +90,41 @@ void MEAudioDialog::VTable0x04(int p_id)
     }
 }
 
-// STUB: GRACHTEN 0x004a19b0
+// Plays the CD track while the dialog is open, so the volume can be tried,
+// and puts the mixer's CD line back afterwards.
+// FUNCTION: GRACHTEN 0x004a19b0
 int MEAudioDialog::Run()
 {
-    // TODO
-    return 0;
+    float volume = MEGetVolume(2); // name guessed
+    bool muted = MEIsMuted(2);     // name guessed
+    {
+        CWaitCursor wait; // name guessed
+        MEDeleteAudioManager();
+        MESetVolume(2, m_config.m_unk0x08);
+        MESetMuted(2, false);
+        m_music.Load(m_unk0x34);
+        m_music.Play();
+        SetComboSelection(0x3e9, 0);
+        for (unsigned int i = 0; i < m_entries.size(); i++) {
+            if (m_entries[i].m_unk0x04 == m_config.m_unk0x00) {
+                SetComboSelection(0x3e9, i);
+                break;
+            }
+        }
+        SetSliderPos(0x3eb, m_config.m_unk0x04);
+        SetSliderPos(0x3ee, m_config.m_unk0x08 * 100.0f);
+        SetSliderPos(0x3f1, m_config.m_unk0x0c * 100.0f);
+        VTable0x08(0x3e9);
+        VTable0x10(0x3eb);
+        VTable0x10(0x3ee);
+        VTable0x10(0x3f1);
+    }
+    int result = MEDialog::Run(); // name guessed
+    {
+        CWaitCursor wait; // name guessed
+        m_music.Stop();
+        MESetVolume(2, volume);
+        MESetMuted(2, muted);
+    }
+    return result;
 }
