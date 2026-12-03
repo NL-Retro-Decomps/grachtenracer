@@ -18,6 +18,21 @@ MEBoundingBox::MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_m
     UpdateSphere();
 }
 
+// FUNCTION: GRACHTEN 0x004809f0
+MEBoundingBox::MEBoundingBox(const MEVector3& p_point)
+{
+    m_minX = m_maxX = p_point.m_x;
+    m_minY = m_maxY = p_point.m_y;
+    m_minZ = m_maxZ = p_point.m_z;
+    UpdateSphere();
+}
+
+// FUNCTION: GRACHTEN 0x00480b20
+void MEBoundingBox::Update()
+{
+    UpdateSphere();
+}
+
 // FUNCTION: GRACHTEN 0x00480c20
 MEBoundingBox MEBoundingBox::Moved(const MEVector3& p_offset) const
 {

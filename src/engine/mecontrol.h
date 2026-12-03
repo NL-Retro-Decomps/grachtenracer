@@ -58,7 +58,9 @@ class MEBoundingBox { // SIZE 0x28
 public:
     MEBoundingBox();
     MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ);
+    MEBoundingBox(const MEVector3& p_point);              // a box around one point
     MEBoundingBox Moved(const MEVector3& p_offset) const; // name guessed: the box moved by p_offset
+    void Update();                                        // name guessed: works out the sphere again
     bool Contains(const MEVector3& p_point) const; // name guessed: the edges count as inside
     void AddPoint(const MEVector3& p_point);       // name guessed: grows the box to hold the point
     void Add(const MEBoundingBox& p_other);        // name guessed: grows the box to hold the other one
