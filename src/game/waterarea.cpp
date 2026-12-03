@@ -30,3 +30,17 @@ void CWaterArea::FUN_004591f0()
 {
     // TODO
 }
+
+// Tests the line from p_from to p_to against the two controls of the area,
+// the one at 0x1c first. name guessed
+// FUNCTION: GRACHTEN 0x00459380
+bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+{
+    if (m_unk0x1c && m_unk0x1c->VTable0x28(p_from, p_to, p_pick)) {
+        return true;
+    }
+    if (m_unk0x20 && m_unk0x20->VTable0x28(p_from, p_to, p_pick)) {
+        return true;
+    }
+    return false;
+}
