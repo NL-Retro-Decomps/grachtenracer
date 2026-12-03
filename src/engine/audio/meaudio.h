@@ -64,6 +64,13 @@ public:
     int m_updateTimer;                        // 0x34, milliseconds
 };
 
+// MEAudioManager's constructor adds the settings with push_back.
+// TEMPLATE: GRACHTEN 0x00474810
+// std::vector<MEAudioSetting,std::allocator<MEAudioSetting> >::insert
+
+// TEMPLATE: GRACHTEN 0x00474b20
+// ?_Construct@std@@YAXPAUMEAudioSetting@@ABU2@@Z
+
 // SYNTHETIC: GRACHTEN 0x00473b10
 // MEAudioManager::`scalar deleting destructor'
 
