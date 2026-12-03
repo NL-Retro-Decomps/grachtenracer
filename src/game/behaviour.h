@@ -110,8 +110,17 @@ public:
     CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    undefined4 m_unk0x08; // 0x08
-    undefined4 m_unk0x0c; // 0x0c
+    // One for each kind of power-up (CBoatControlUnk0xd0::m_unk0x08, 0 to 4):
+    // true when the power-up should be used now. Not decompiled yet.
+    bool FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045d3b0(); // not decompiled yet
+
+    int m_unk0x08;        // 0x08, name guessed: milliseconds to wait before the next power-up
+    int m_unk0x0c;        // 0x0c, name guessed: milliseconds since the last one
     undefined4 m_unk0x10; // 0x10
 };
 
