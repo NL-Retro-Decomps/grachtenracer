@@ -16,6 +16,12 @@ static MEColor g_unk0x5215c4 = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x005215c0
 static MEColor g_unk0x5215c0 = MEColor(0x7d, 0xad, 0xff);
 
+// STUB: GRACHTEN 0x00442d70
+CHelpTextControl::CHelpTextControl(undefined4 p_text)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x004433b0
 CHelpTextControl::~CHelpTextControl()
 {

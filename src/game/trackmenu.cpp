@@ -50,7 +50,7 @@ int CTrackMenu::VTable0x28()
                 }
             }
             if (entry) {
-                FUN_0041a9e0(6);
+                SetState(6);
                 return 12;
             }
         }

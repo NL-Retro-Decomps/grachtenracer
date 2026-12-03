@@ -141,7 +141,7 @@ public:
     virtual int VTable0x28();       // vtable+0x28
     virtual void VTable0x2c();      // vtable+0x2c
 
-    void FUN_0041a9e0(int p_unk); // 0x0041a9e0, not decompiled yet
+    void SetState(int p_state);    // name guessed: what leaving the old state and entering the new one takes
     void FUN_0041b4c0();           // not decompiled yet
     void FUN_0041ae20();           // 0x0041ae20
     void FUN_0041a6c0();           // 0x0041a6c0, not decompiled yet
@@ -149,8 +149,8 @@ public:
     CMenuModuleUnk0x18* m_unk0x18;      // 0x18
     undefined4 m_unk0x1c;               // 0x1c
     CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page FUN_0041a6c0 last showed?
-    MERefPtr<MEReferencable> m_unk0x24; // 0x24
-    MERefPtr<MEReferencable> m_unk0x28; // 0x28
+    MERefPtr<MEControl> m_unk0x24;      // 0x24, name guessed: the help text (a CHelpTextControl) in state 2
+    MERefPtr<MEControl> m_unk0x28;      // 0x28
     MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
     CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
     MERefPtr<MEReferencable> m_unk0x34; // 0x34
