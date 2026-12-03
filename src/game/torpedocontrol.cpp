@@ -22,6 +22,17 @@ void CTorpedoControl::VTable0x04()
     m_unk0xd4.Clear();
 }
 
+// FUNCTION: GRACHTEN 0x004646d0
+MEVector3 CTorpedoControl::GetLaunchVelocity(MEControl* p_owner)
+{
+    float speed = -p_owner->m_matrix.GetAxisZ().Dot(p_owner->m_unk0x94); // name guessed
+    if (0.0f > speed) {
+        speed = 0.0f;
+    }
+    MEVector3 velocity = -p_owner->m_matrix.GetAxisZ() * (speed + 20.0f); // name guessed
+    return MEVector3(velocity.m_x, 0.0f, velocity.m_z);
+}
+
 // FUNCTION: GRACHTEN 0x00464760
 void CTorpedoControl::CreateExplosion(const METransform& p_matrix)
 {

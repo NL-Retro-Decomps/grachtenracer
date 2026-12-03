@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+struct MESize2;
+
 class CBoatControl;
 
 // VTABLE: GRACHTEN 0x004ed74c
@@ -14,6 +16,7 @@ public:
     CString GetName(); // vtable+0x24
 
     void SetTarget(MEControl* p_target); // name guessed: the boat the display follows
+    MESize2 ToMap(const MEVector3& p_position); // name guessed: where a point of the level lies on the map, 0 to 1
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat

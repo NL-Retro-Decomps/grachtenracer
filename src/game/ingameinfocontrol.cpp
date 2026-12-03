@@ -134,3 +134,12 @@ void CInGameInfoControl::SetTarget(MEControl* p_target) // name guessed
     m_unk0xa4 = dynamic_cast<CBoatControl*>(p_target);
     m_unk0x1b4 = -1;
 }
+
+// FUNCTION: GRACHTEN 0x00448a60
+MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
+{
+    return MESize2(
+        (p_position.m_x - g_unk0x5217b0.m_x) / (g_unk0x5217a8.m_x - g_unk0x5217b0.m_x),
+        (g_unk0x5217a8.m_y - p_position.m_z) / (g_unk0x5217a8.m_y - g_unk0x5217b0.m_y)
+    );
+}

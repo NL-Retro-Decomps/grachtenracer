@@ -40,7 +40,7 @@ void CStaticCreditsModule::VTable0x10()
 int CStaticCreditsModule::UpdateMusic()
 {
     CModule::UpdateMusic();
-    g_game->FUN_00481610();
+    g_game->Update();
     g_world->VTable0x08();
     g_unk0x522e6c->VTable0x38();
     g_unk0x522e6c->VTable0x20(g_colorBlack);

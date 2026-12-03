@@ -19,11 +19,10 @@ void CAmbientSoundControl::EnableWithWaits() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0040ee60
-MEBoundingBox* CAmbientSoundControl::VTable0x14(MEBoundingBox* p_box)
+MEBoundingBox CAmbientSoundControl::VTable0x14()
 {
     MEVector3 position = m_matrix.GetPosition();
-    MEBoundingBox(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f).FUN_00480c20(p_box, position);
-    return p_box;
+    return MEBoundingBox(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f).Moved(position);
 }
 
 // FUNCTION: GRACHTEN 0x0040eec0

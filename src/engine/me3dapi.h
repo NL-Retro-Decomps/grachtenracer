@@ -262,6 +262,7 @@ public:
 
     void Add(const MEColor& p_other);                // name guessed: adds each channel, at most 255
     void Lerp(const MEColor& p_to, float p_amount);  // name guessed: moves red, green and blue towards p_to
+    MEColor Scaled(float p_scale) const;             // name guessed: red, green and blue times p_scale, opaque; in game/watercontrol.cpp
 
     BYTE m_blue;  // 0x00
     BYTE m_green; // 0x01
