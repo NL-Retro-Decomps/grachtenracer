@@ -372,10 +372,17 @@ bool CGameInfoFile::NextChunk()
 void CGameInfoFile::Close()
 {
     if (GetParams()->m_unk0x0c == 0) {
-        while (GetParams()->m_unk0x00 != 0 &&
-                (((FILE*) GetParams()->m_unk0x04)->_flag & _IOEOF) == 0 &&
-                GetParams()->m_unk0x10 > m_unk0x14) {
+        for (;;) {
             CGameInfoParams* params = GetParams(); // name guessed
+            if (params->m_unk0x00 == 0) {
+                break;
+            }
+            if (((FILE*) params->m_unk0x04)->_flag & _IOEOF) {
+                break;
+            }
+            if (params->m_unk0x10 <= m_unk0x14) {
+                break;
+            }
             char c = fgetc((FILE*) params->m_unk0x04);
             if (params->m_unk0x14 != 0) {
                 if (c == '"') {
