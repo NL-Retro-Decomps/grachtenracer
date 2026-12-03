@@ -3,6 +3,7 @@
 
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
+#include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 
 
 // FUNCTION: GRACHTEN 0x0042c8e0
@@ -192,6 +193,22 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
 void ME3DAPI::DrawFace(MEFace* p_face)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047a320
+MEFace& MEFace::operator=(const MEFace& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    m_vertices = p_other.m_vertices;
+    m_vertexStart = p_other.m_vertexStart;
+    m_vertexCount = p_other.m_vertexCount;
+    m_indices = p_other.m_indices;
+    m_start = p_other.m_start;
+    m_count = p_other.m_count;
+    m_unk0x20 = p_other.m_unk0x20;
+    m_unk0x24 = p_other.m_unk0x24;
+    return *this;
 }
 
 // STUB: GRACHTEN 0x0047a410

@@ -515,8 +515,9 @@ public:
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
-struct MEModelPartUnk0x10 {
-    undefined m_unk0x00[0x1d]; // 0x00
+// Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
+struct MEModelPartUnk0x10 : public MEReferencable {
+    undefined m_unk0x08[0x15]; // 0x08
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 

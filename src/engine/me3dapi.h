@@ -314,6 +314,8 @@ class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
     ~MEFace();
+    // The original's is the compiler's: member by member (0x0047a320).
+    MEFace& operator=(const MEFace& p_other);
 
     // The number of indices it draws: the count when one is set, else the
     // rest of the index buffer from the start. name guessed
@@ -322,15 +324,18 @@ struct MEFace { // SIZE 0x30
     MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
     int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
 
-    undefined4 m_unk0x00;          // 0x00
-    MEModelPartUnk0x10* m_unk0x04; // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
-    MEVertexBuffer* m_vertices;    // 0x08, name guessed
-    int m_vertexStart;             // 0x0c, name guessed
-    int m_vertexCount;             // 0x10, name guessed: as m_count, 0 or less means the rest of the buffer
-    MEVertexIndexBuffer* m_indices; // 0x14, name guessed
-    int m_start;                   // 0x18, name guessed
-    int m_count;                   // 0x1c, name guessed
-    undefined m_unk0x20[0x10];     // 0x20
+    bool m_unk0x00;                            // 0x00
+    undefined m_unk0x01[0x03];                 // 0x01
+    MERefPtr<MEModelPartUnk0x10> m_unk0x04;    // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
+    MERefPtr<MEVertexBuffer> m_vertices;       // 0x08, name guessed
+    int m_vertexStart;                         // 0x0c, name guessed
+    int m_vertexCount;                         // 0x10, name guessed: as m_count, 0 or less means the rest of the buffer
+    MERefPtr<MEVertexIndexBuffer> m_indices;   // 0x14, name guessed
+    int m_start;                               // 0x18, name guessed
+    int m_count;                               // 0x1c, name guessed
+    bool m_unk0x20;                            // 0x20
+    undefined m_unk0x21[0x03];                 // 0x21
+    MEVector3 m_unk0x24;                       // 0x24
 };
 
 struct MEPlaneList { // SIZE 0x144
