@@ -40,12 +40,15 @@ struct MEPick { // SIZE 0x24
 };
 
 // name guessed: tests itself against the controls in slot 0x30
-class MERay {
+// A sphere with smaller spheres inside it, a tree. CBridgeBounds goes down
+// it while the spheres touch a span. The class name is a guess.
+class MERay { // SIZE 0x20
 public:
     bool FUN_0048eed0(const MEVector3* p_center, const METransform* p_matrix, MEHit* p_hit); // not decompiled yet
 
     MEVector3 m_center; // 0x00, name guessed
     float m_radius;     // 0x0c, name guessed: CBridgeBounds tests a box this much around m_center
+    std::vector<MERay> m_children; // 0x10, name guessed
 };
 
 // The class chain comes from the RTTI. Only the slots matched so far are
