@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/mevertexbuffer.h"
 
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
@@ -177,6 +178,21 @@ MEModelPart::~MEModelPart()
 void MEModelPart::FUN_00498f30()
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x004990a0
+void MEModelPart::Transform(METransform p_matrix)
+{
+    if (m_unk0x3c.size() == 0) {
+        m_face.m_vertices->Transform(p_matrix);
+        if (p_matrix.Determinant() < 0.0f) {
+            m_face.FlipWinding();
+        }
+        return;
+    }
+    for (unsigned int i = 0; i < m_unk0x3c.size(); i++) {
+        m_unk0x3c[i].m_transform = p_matrix * m_unk0x3c[i].m_transform;
+    }
 }
 
 // STUB: GRACHTEN 0x004992f0

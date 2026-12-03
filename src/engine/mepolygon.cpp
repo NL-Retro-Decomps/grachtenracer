@@ -79,3 +79,21 @@ void MEPolygon::AddVertex(const MEVertex& p_vertex)
         m_count++;
     }
 }
+
+// FUNCTION: GRACHTEN 0x00499e90
+bool MEPolygon::ClipAll(const MEPlaneList& p_planes)
+{
+    for (int i = 0; i < p_planes.m_count; i++) {
+        if (!Clip(p_planes.m_planes[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// STUB: GRACHTEN 0x00499ed0
+bool MEPolygon::Clip(const MEPlane& p_plane)
+{
+    // TODO
+    return true;
+}

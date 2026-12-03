@@ -25,6 +25,8 @@ struct MEVertex { // SIZE 0x24
 struct MEPolygon { // SIZE 0x2d4
     void AddVertex(const MEVertex& p_vertex); // name guessed
     MEPlane GetPlane() const;                 // name guessed: through the first three corners
+    bool Clip(const MEPlane& p_plane);        // name guessed: not decompiled yet; false when nothing is left?
+    bool ClipAll(const MEPlaneList& p_planes); // name guessed: stops at the first plane that fails
 
     int m_count;              // 0x00
     MEVertex m_vertices[20];  // 0x04, AddVertex stops at 20
@@ -60,6 +62,7 @@ public:
     // the buffer when p_count is 0 or less.
     void SetNormal(const MEVector3& p_normal, int p_start, int p_count);
     void SetColor(const MEColor& p_color, int p_start, int p_count);
+    void Transform(const METransform& p_matrix); // name guessed: moves every position by the matrix
 
     int m_count;          // 0x08, name guessed
     MEVertex* m_vertices; // 0x0c, name guessed
