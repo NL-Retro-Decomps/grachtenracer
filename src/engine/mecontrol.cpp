@@ -177,7 +177,7 @@ bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 }
 
 // FUNCTION: GRACHTEN 0x0047e410
-bool MEControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip)
+bool MEControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, undefined4 p_c, MEControl* p_skip)
 {
     // The base class has no shape to test against; the checks are left over.
     if (this == p_skip) {

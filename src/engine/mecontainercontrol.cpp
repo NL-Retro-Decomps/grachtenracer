@@ -81,10 +81,10 @@ bool MEContainerControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_ski
 }
 
 // FUNCTION: GRACHTEN 0x0047d5a0
-bool MEContainerControl::VTable0x2c(undefined4 p_a, undefined4 p_b, undefined4 p_c, MEControl* p_skip)
+bool MEContainerControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, undefined4 p_c, MEControl* p_skip)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x2c(p_a, p_b, p_c, p_skip)) {
+        if (m_children[i]->VTable0x2c(p_from, p_to, p_c, p_skip)) {
             return true;
         }
     }

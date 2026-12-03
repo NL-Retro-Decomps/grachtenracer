@@ -202,7 +202,9 @@ public:
     CString m_unk0x00; // 0x00, the name of the source, name guessed
     CLevel* m_unk0x04;             // 0x04, the type is a guess: 0x0040f100 calls 0x0047d7a0 on it
     CLevel* m_unk0x08;             // 0x08, the type is a guess: 0x0040f100 calls CLevel's 0x0044b070 on it
-    unsigned char m_unk0x0c[0x14]; // 0x0c, what these hold is not known
+    unsigned char m_unk0x0c[0x04]; // 0x0c, what these hold is not known
+    MEControl* m_unk0x10;          // 0x10, the type is a guess: CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
+    unsigned char m_unk0x14[0x0c]; // 0x14, what these hold is not known
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
     unsigned char m_unk0x24[0x14]; // 0x24, what these hold is not known
     std::vector<CItemSourceEntry> m_unk0x38; // 0x38, name guessed
