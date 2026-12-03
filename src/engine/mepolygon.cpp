@@ -14,6 +14,22 @@ void MEFaceBuilder::Finish()
     m_face->m_vertices->VTable0x10();
 }
 
+// FUNCTION: GRACHTEN 0x00499d60
+void MEFaceBuilder::Reserve(int p_count)
+{
+    if (m_vertexCount + p_count > m_face->m_vertices->m_count) {
+        m_face->m_vertices->VTable0x04(m_face->m_vertices->m_count * 2);
+        m_face->m_vertices->VTable0x0c(2);
+        for (int i = m_vertexCount; i < m_vertexCount + p_count; i++) {
+            m_face->m_vertices->m_vertices[i].m_normal = MEVector3(0.0f, 0.0f, 0.0f);
+        }
+        m_face->m_vertices->VTable0x10();
+    }
+    if (m_indexCount + p_count > m_face->m_indices->m_count) {
+        m_face->m_indices->SetCount(m_face->m_indices->m_count * 2);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00499e40
 MEPlane MEPolygon::GetPlane() const
 {

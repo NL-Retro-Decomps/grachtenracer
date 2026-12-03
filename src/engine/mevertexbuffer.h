@@ -34,6 +34,7 @@ struct MEPolygon { // SIZE 0x2d4
 // its sides with one on the stack. name guessed
 class MEFaceBuilder {
 public:
+    void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more
     void Finish(); // name guessed: gives the buffers their final sizes and normalizes the normals
 
     MEFace* m_face;    // 0x00, name guessed
