@@ -563,8 +563,10 @@ public:
 
 // The model behind MEModelControl. Class name not known yet. name guessed
 // The RTTI names MEReferencable as its base.
+// VTABLE: GRACHTEN 0x004ee700
 class MEModel : public MEReferencable {
 public:
+    MEModel();
     // FUNCTION: GRACHTEN 0x00481d30
     // MEModel::`scalar deleting destructor'
     virtual ~MEModel();
@@ -580,12 +582,20 @@ public:
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x03];         // 0x09
     CString m_name;                    // 0x0c, name guessed
-    undefined m_unk0x10[0x04];         // 0x10
+    CString m_unk0x10;                 // 0x10, "Empty" at first like the name
     std::vector<MEModelPart*> m_parts; // 0x14, name guessed
     MEBoundingBox m_box;               // 0x24, name guessed
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
+    std::vector<MEModelChoiceList> m_choiceLists; // 0x54, name guessed
+    undefined4 m_unk0x64;              // 0x64
+    undefined4 m_unk0x68;              // 0x68
+    undefined4 m_unk0x6c;              // 0x6c
+    undefined4 m_unk0x70;              // 0x70
+    std::vector<undefined4> m_unk0x74; // 0x74, element type not known yet
 };
+
+extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {
