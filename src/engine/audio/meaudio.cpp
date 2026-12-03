@@ -170,9 +170,6 @@ void MEAudioSource::VTable0x2c()
     VTable0x28(0);
 }
 
-// SYNTHETIC: GRACHTEN 0x00474360
-// MEAudioSource::`scalar deleting destructor'
-
 // FUNCTION: GRACHTEN 0x00474380
 MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
     : m_object(p_object), m_name(p_source->GetName()), m_released(false)

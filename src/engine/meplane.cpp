@@ -4,6 +4,23 @@
 #include "engine/metransform.h"
 #include "engine/me3dapi.h"
 
+// FUNCTION: GRACHTEN 0x0048f720
+MELine::MELine(const MEVector3& p_from, const MEVector3& p_to) :
+    m_origin(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, 0.0f)
+{
+    m_origin = p_from;
+    m_direction = p_to - p_from;
+    m_direction.Normalize();
+}
+
+// The direction goes through the inverted rotation, transposed, as normals do.
+// FUNCTION: GRACHTEN 0x0048f7d0
+void MELine::Transform(const METransform& p_matrix)
+{
+    m_origin = p_matrix.TransformPoint(m_origin);
+    m_direction = p_matrix.FUN_0046b030().TransformPoint(m_direction);
+}
+
 // FUNCTION: GRACHTEN 0x00497e40
 MEPlane::MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c) : m_normal(0.0f, 0.0f, 0.0f)
 {
@@ -73,21 +90,4 @@ bool MESphere::IsInside(const MEPlaneList& p_planes) const
         }
     }
     return true;
-}
-
-// FUNCTION: GRACHTEN 0x0048f720
-MELine::MELine(const MEVector3& p_from, const MEVector3& p_to) :
-    m_origin(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, 0.0f)
-{
-    m_origin = p_from;
-    m_direction = p_to - p_from;
-    m_direction.Normalize();
-}
-
-// The direction goes through the inverted rotation, transposed, as normals do.
-// FUNCTION: GRACHTEN 0x0048f7d0
-void MELine::Transform(const METransform& p_matrix)
-{
-    m_origin = p_matrix.TransformPoint(m_origin);
-    m_direction = p_matrix.FUN_0046b030().TransformPoint(m_direction);
 }

@@ -302,11 +302,6 @@ public:
 // TEMPLATE: GRACHTEN 0x0044d570
 // std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::insert
 
-// The last child of a vector of children. The exe keeps one copy; the level
-// editor takes the last of its list with it (0x0042bcd0).
-// TEMPLATE: GRACHTEN 0x0042bcd0
-// std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::back
-
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
 public:
