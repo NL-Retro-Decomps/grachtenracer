@@ -36,6 +36,25 @@ static inline std::vector<CGameInfoStrings*>& GetEntries(CGameInfo* p_info)
     return *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x10;
 }
 
+// The entry of the game info that the selected item of the menu stands for,
+// or NULL. The menus before this one call it on the character menu.
+// names guessed
+// FUNCTION: GRACHTEN 0x004160a0
+CGameInfoStrings* CCharacterMenu::GetSelectedEntry()
+{
+    CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    CGameInfo* info; // name guessed
+    if (m_unk0x18 && (info = GetGameInfo()) != NULL && item) {
+        for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
+            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
+            if (candidate && item->m_index == (int) i) {
+                return candidate;
+            }
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x004160f0
 int CCharacterMenu::VTable0x28()
 {

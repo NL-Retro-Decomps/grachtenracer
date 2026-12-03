@@ -243,6 +243,7 @@ public:
     int VTable0x24();        // vtable+0x24
     int VTable0x28();        // vtable+0x28
     void VTable0x2c();       // vtable+0x2c, bobs the camera up and down
+    CGameInfoStrings* GetSelectedEntry(); // 0x004160a0, name guessed
 
     void VTable0x10();       // vtable+0x10, hands the chosen item source and character to g_objectList
 
