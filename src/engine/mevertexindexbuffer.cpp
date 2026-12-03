@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "engine/mevertexindexbuffer.h"
+#include "engine/mevertexbuffer.h"
 
 // With <new>, operator delete is throw() and the destructor needs no
 // exception frame, as in the original.
@@ -36,4 +37,28 @@ void MEVertexIndexBuffer::SetCount(int p_count)
 MEVertexIndexBuffer::MEVertexIndexBuffer()
 {
     // TODO
+}
+
+// The original inlines MEDefVertexBuffer's constructor here, while ours
+// calls the copy at 0x004978a0.
+// FUNCTION: GRACHTEN 0x00497c10
+MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
+{
+    if (g_unk0x522e6c == NULL && p_unk) {
+        return new MEDefVertexBuffer(p_count);
+    }
+    return g_unk0x522e6c->CreateVertexBuffer(p_count);
+}
+
+// FUNCTION: GRACHTEN 0x00497cc0
+MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
+{
+    int count = p_source->m_count;
+    MEVertexBuffer* copy = MECreateVertexBuffer(count, p_unk);
+    p_source->VTable0x0c(1);
+    copy->VTable0x0c(6);
+    memcpy(copy->m_vertices, p_source->m_vertices, p_source->m_count * sizeof(MEVertex));
+    copy->VTable0x10();
+    p_source->VTable0x10();
+    return copy;
 }
