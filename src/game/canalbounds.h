@@ -19,6 +19,7 @@ public:
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
 
     bool FUN_0043c970(undefined4 p_unk, MERay* p_ray, MEHit* p_hit); // 0x0043c970, not decompiled yet
+    void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
 
     std::vector<undefined4> m_unk0xa0; // 0xa0, element type not known yet
     CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree
