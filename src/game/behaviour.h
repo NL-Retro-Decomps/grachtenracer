@@ -6,6 +6,7 @@
 #include "decomp.h"
 
 class CBoatControl;
+class MEControl;
 
 // One steering value with its weight. The constructor is not inline: the
 // behaviour set calls it (0x0045a9b0) for every member. name guessed
@@ -64,6 +65,45 @@ public:
     std::vector<CBehaviour*> m_behaviours; // 0x08
 };
 
+// The constructors of the next four store a second value at 0x08; what it
+// is, is not known yet. names of the members guessed
+// VTABLE: GRACHTEN 0x004edb30
+class CCollisionAvoidanceBehaviour : public CBehaviour {
+public:
+    CCollisionAvoidanceBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
+// VTABLE: GRACHTEN 0x004edb44
+class CPathFollowingBehaviour : public CBehaviour {
+public:
+    CPathFollowingBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
+// VTABLE: GRACHTEN 0x004edb74
+class CSpeedLimitBehaviour : public CBehaviour {
+public:
+    CSpeedLimitBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+    bool m_unk0x0c;       // 0x0c
+};
+
+// VTABLE: GRACHTEN 0x004edb8c
+class CStayOnPathBehaviour : public CBehaviour {
+public:
+    CStayOnPathBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+
+    undefined4 m_unk0x08; // 0x08
+};
+
 // VTABLE: GRACHTEN 0x004edc10
 class CPedalToTheMetalBehaviour : public CBehaviour {
 public:
@@ -86,7 +126,8 @@ class CAvoidBoatsBehaviour : public CBehaviour {
 public:
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    float FUN_0045a560(CBoatControl* p_boat); // 0x0045a560, not decompiled yet
+    float FUN_0045a560(CBoatControl* p_boat); // name guessed
+    float FUN_0045a660(CBoatControl* p_boat, MEControl* p_other); // not decompiled yet
 };
 
 // The implicit destructor; the exe folds it with the ones of the other
@@ -110,8 +151,17 @@ public:
     CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    undefined4 m_unk0x08; // 0x08
-    undefined4 m_unk0x0c; // 0x0c
+    // One for each kind of power-up (CBoatControlUnk0xd0::m_unk0x08, 0 to 4):
+    // true when the power-up should be used now. Not decompiled yet.
+    bool FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045d3b0(); // not decompiled yet
+
+    int m_unk0x08;        // 0x08, name guessed: milliseconds to wait before the next power-up
+    int m_unk0x0c;        // 0x0c, name guessed: milliseconds since the last one
     undefined4 m_unk0x10; // 0x10
 };
 
