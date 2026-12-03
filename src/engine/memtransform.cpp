@@ -251,6 +251,30 @@ void METransform::SetCrossMatrix(const MEVector3& p_vector)
     m_unk0x00[11] = 0.0f;
 }
 
+// Makes the axes of the rotation length 1 and at right angles again: x keeps
+// its direction, y is rebuilt from x and z. name guessed
+// FUNCTION: GRACHTEN 0x0046ae60
+void METransform::Orthonormalize()
+{
+    MEVector3 x(m_unk0x00[0], m_unk0x00[4], m_unk0x00[8]);
+    MEVector3 y(m_unk0x00[1], m_unk0x00[5], m_unk0x00[9]);
+    x.Normalize();
+    MEVector3 z;
+    z = x.Cross(y);
+    z.Normalize();
+    y = z.Cross(x);
+    y.Normalize();
+    m_unk0x00[0] = x.m_x;
+    m_unk0x00[1] = y.m_x;
+    m_unk0x00[2] = z.m_x;
+    m_unk0x00[4] = x.m_y;
+    m_unk0x00[5] = y.m_y;
+    m_unk0x00[6] = z.m_y;
+    m_unk0x00[8] = x.m_z;
+    m_unk0x00[9] = y.m_z;
+    m_unk0x00[10] = z.m_z;
+}
+
 // FUNCTION: GRACHTEN 0x0046b030
 METransform METransform::FUN_0046b030() const
 {
