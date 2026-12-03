@@ -99,7 +99,7 @@ int CMainMenu::VTable0x28()
             FUN_0041a9e0(5);
             return 9;
         case 702:
-            m_unk0x18->FUN_00414b20();
+            m_unk0x18->GoBack();
             break;
         }
     }

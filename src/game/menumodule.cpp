@@ -1,6 +1,7 @@
 #include "engine/meinput.h"
 #include "menu.h"
 #include "hudstyle.h"
+#include "game.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -28,7 +29,7 @@ static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
 // FUNCTION: GRACHTEN 0x0041a0a0
 CMenuModule::CMenuModule() :
     m_unk0x18(NULL), m_unk0x1c(0), m_unk0x20(0), m_unk0x3c(0), m_unk0x40(200.0f), m_unk0x44(1.5707964f),
-    m_unk0x48(0), m_unk0x7c(0), m_unk0x80(0), m_unk0x84(0), m_unk0x88(false), m_unk0x89(false),
+    m_unk0x48(0), m_unk0x7c(0), m_unk0x80(0), m_unk0x84(0.0f), m_unk0x88(false), m_unk0x89(false),
     m_unk0x8a(false), m_unk0x8b(false)
 {
 }
@@ -94,10 +95,64 @@ int CMenuModule::UpdateMusic()
     return 0;
 }
 
-// STUB: GRACHTEN 0x0041ac00
+// Effective match: the original loads the vtable for VTable0x24 into eax,
+// ours into edx.
+// FUNCTION: GRACHTEN 0x0041ac00
 int CMenuModule::VTable0x20()
 {
-    // TODO
+    if (g_unk0x5226d4 && g_keyboard && m_unk0x18) {
+        MEReadInput();
+        if (m_unk0x84 > 0.0f) {
+            m_unk0x84 -= g_game->m_frameTime * 0.001f;
+        }
+        if (g_keyboard->IsKeyDown(VK_F1) && !VTable0x18().IsEmpty()) {
+            FUN_0041a9e0(2);
+        }
+        if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
+            if (!m_unk0x88 || m_unk0x84 <= 0.0f) {
+                m_unk0x84 = m_unk0x88 ? 0.2f : 0.5f;
+                m_unk0x88 = true;
+                m_unk0x18->Next();
+            }
+        }
+        else {
+            m_unk0x88 = false;
+        }
+        if (g_keyboard->IsKeyDown(VK_LEFT) || g_keyboard->IsKeyDown(VK_UP)) {
+            if (!m_unk0x89 || m_unk0x84 <= 0.0f) {
+                m_unk0x84 = m_unk0x89 ? 0.2f : 0.5f;
+                m_unk0x89 = true;
+                m_unk0x18->Previous();
+            }
+        }
+        else {
+            m_unk0x89 = false;
+        }
+        if (g_keyboard->IsKeyDown(VK_RETURN) || g_keyboard->IsKeyDown(VK_SPACE)) {
+            if (!m_unk0x8a) {
+                m_unk0x8a = true;
+                m_unk0x18->Select();
+            }
+        }
+        else {
+            m_unk0x8a = false;
+        }
+        if (g_keyboard->IsKeyDown(VK_ESCAPE)) {
+            if (!m_unk0x8b) {
+                m_unk0x8b = true;
+                // On the first page escape leaves the menu.
+                if (m_unk0x18->GetCurrentItem() && m_unk0x18->GetCurrentItem()->m_unk0x14
+                    && !m_unk0x18->GetCurrentItem()->m_unk0x14->m_unk0x00) {
+                    FUN_0041a9e0(6);
+                    return VTable0x24();
+                }
+                m_unk0x18->GoBack();
+            }
+        }
+        else {
+            m_unk0x8b = false;
+        }
+    }
     return 0;
 }
 

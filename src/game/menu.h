@@ -22,9 +22,14 @@ class CGameInfoStrings;
 // VTABLE: GRACHTEN 0x004eca3c
 class CMenuModuleUnk0x18 {
 public:
+    class Page;
+
     struct Item {              // name guessed
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
+        undefined m_unk0x05[0x0f]; // 0x05
+        Page* m_unk0x14;       // 0x14, name guessed: the page it is on
+        Page* m_unk0x18;       // 0x18, name guessed: the page it opens
     };
 
     // One page of the menu: its items. name guessed
@@ -40,7 +45,8 @@ public:
             return NULL;
         }
 
-        undefined m_unk0x00[0x08];  // 0x00
+        Item* m_unk0x00;            // 0x00, name guessed: the item that opened this page
+        undefined m_unk0x04[0x04];  // 0x04
         std::vector<Item*> m_items; // 0x08, name guessed
     };
 
@@ -48,10 +54,19 @@ public:
     CMenuModuleUnk0x18(undefined4 p_unk0x08, undefined4 p_unk0x0c, Page* p_page);
     ~CMenuModuleUnk0x18();
     void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
-    void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
+    void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
+    void Previous();       // name guessed: the item before, or the last one
+    void Next();           // name guessed: the item after, or the first one
+    void Select();         // name guessed: picks the item and opens its page, if it has one
     Item* GetCurrentItem(); // 0x00414c40, name guessed
+    inline Item* CurrentItem(); // GetCurrentItem inlined, in game/3dmenucontrol.cpp
     Page* GetPage();        // 0x00414c70, name guessed
     virtual void VTable0x00(Item* p_item, bool p_unk); // vtable+0x00
+    // Slots 0x04 to 0x0c are the linker's one copy of an empty function
+    // (0x004b0ef0, annotated in engine/medialog.h).
+    virtual void VTable0x04(Item*) {} // vtable+0x04
+    virtual void VTable0x08(Item*) {} // vtable+0x08, the argument type is a guess
+    virtual void VTable0x0c(Item*) {} // vtable+0x0c
     void SetUnk0x10(MEVector3 p_value); // 0x00416760, name guessed
 
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
@@ -116,7 +131,7 @@ public:
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
     virtual void VTable0x0c();      // vtable+0x0c, 0x0041a360, not decompiled yet
     int UpdateMusic();              // vtable+0x14, also reads the input and runs the menu
-    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48
+    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48; moves through the menu with the keys
     virtual int VTable0x24() = 0;   // vtable+0x24
     virtual int VTable0x28();       // vtable+0x28
     virtual void VTable0x2c();      // vtable+0x2c
@@ -142,11 +157,11 @@ public:
     METransform m_unk0x4c;              // 0x4c, slot 0x2c copies 0x30's matrix here
     int m_unk0x7c;                      // 0x7c, a state: 2, 3 and 7 are known
     undefined4 m_unk0x80;               // 0x80
-    undefined4 m_unk0x84;               // 0x84
-    bool m_unk0x88;                     // 0x88
-    bool m_unk0x89;                     // 0x89
-    bool m_unk0x8a;                     // 0x8a
-    bool m_unk0x8b;                     // 0x8b
+    float m_unk0x84;                    // 0x84, name guessed: seconds until a held arrow key repeats
+    bool m_unk0x88;                     // 0x88, name guessed: right or down is held
+    bool m_unk0x89;                     // 0x89, name guessed: left or up is held
+    bool m_unk0x8a;                     // 0x8a, name guessed: return or space is held
+    bool m_unk0x8b;                     // 0x8b, name guessed: escape is held
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
