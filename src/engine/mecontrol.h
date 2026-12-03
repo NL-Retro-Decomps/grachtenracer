@@ -264,7 +264,7 @@ public:
     float m_unk0xc8;           // 0xc8
     CThreeDwords m_unk0xcc;  // 0xcc, slot 0x58 moves it to 0xd8 at once or plays the sound
     CThreeDwords m_unk0xd8;  // 0xd8, set by FUN_0041eae0?
-    undefined4 m_unk0xe4;      // 0xe4
+    float m_unk0xe4;           // 0xe4, an angle in radians (the menu reads 10 to 35 degrees)
     float m_unk0xe8;           // 0xe8, 0.001 at first
     MEAudioSource* m_unk0xec;  // 0xec, deleted by the destructor; name guessed: the sound of turning
     bool m_unk0xf0;            // 0xf0

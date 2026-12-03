@@ -5,11 +5,11 @@
 // call the out-of-line copy below; see docs/COMPILER.md on /Ob1 and /Ob2.
 
 // FUNCTION: GRACHTEN 0x00414860
-CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, undefined4 p_unk0x0c, Page* p_page) :
-    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_unk0x0c), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(p_page),
+CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page) :
+    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(p_page),
     m_unk0x20(p_page), m_unk0x24(0), m_unk0x28(1.0f), m_unk0x2c(false), m_unk0x30(NULL)
 {
-    if (p_unk0x08 && p_unk0x0c && p_page) {
+    if (p_unk0x08 && p_camera && p_page) {
         m_unk0x04 = true;
         VTable0x00(m_unk0x20->Get(m_unk0x24), true);
     }
@@ -19,7 +19,7 @@ CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, undefined4 p_unk0x0
 CMenuModuleUnk0x18::~CMenuModuleUnk0x18()
 {
     m_unk0x08 = 0;
-    m_unk0x0c = 0;
+    m_unk0x0c = NULL;
     delete m_unk0x1c;
     m_unk0x1c = NULL;
 }
@@ -126,8 +126,36 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00414da0
+// 82.98%: the original stores t to the stack and compares against that
+// (fcomp dword ptr [esp]); every shape tried here keeps it on the FPU.
+// FUNCTION: GRACHTEN 0x00414ce0
+void CMenuModuleUnk0x18::FUN_00414ce0()
+{
+    // The camera's angle from 10 to 35 degrees, as 0 to 1.
+    float t = (m_unk0x0c->m_unk0xe4 - 0.17453292f) * 2.2918312f; // name guessed
+    if (0.0f > t) {
+        t = 0.0f;
+    }
+    else if (1.0f < t) {
+        t = 1.0f;
+    }
+    float offset = m_unk0x2c ? 0.0f : t * -4.0f; // name guessed
+    m_unk0x0c->VTable0x54(m_unk0x28 + offset, m_unk0x2c);
+}
+
+inline CMenuModuleUnk0x18::Item::~Item()
+{
+    delete m_unk0x18;
+    m_unk0x18 = NULL;
+}
+
+// FUNCTION: GRACHTEN 0x00414da0
 CMenuModuleUnk0x18::Page::~Page()
 {
-    // TODO
+    while (m_items.size()) {
+        Item* item = m_items.back(); // name guessed
+        delete item;
+        m_items.back() = NULL;
+        m_items.pop_back();
+    }
 }
