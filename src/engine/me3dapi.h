@@ -310,6 +310,7 @@ extern MEColor g_colorCyan;
 // The functions are in engine/meplanelist.cpp.
 // What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
 struct MEModelPartUnk0x10;
+class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
     ~MEFace();
@@ -318,9 +319,14 @@ struct MEFace { // SIZE 0x30
     // rest of the index buffer from the start. name guessed
     int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
 
+    MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
+    int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
+
     undefined4 m_unk0x00;          // 0x00
     MEModelPartUnk0x10* m_unk0x04; // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
-    undefined m_unk0x08[0x0c];     // 0x08
+    MEVertexBuffer* m_vertices;    // 0x08, name guessed
+    int m_vertexStart;             // 0x0c, name guessed
+    int m_vertexCount;             // 0x10, name guessed: as m_count, 0 or less means the rest of the buffer
     MEVertexIndexBuffer* m_indices; // 0x14, name guessed
     int m_start;                   // 0x18, name guessed
     int m_count;                   // 0x1c, name guessed
