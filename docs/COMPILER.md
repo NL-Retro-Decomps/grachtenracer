@@ -36,7 +36,7 @@ cl /c /O2 /GX /GR /MT
 
 Still open:
 - `/O2` and `/Ox` produce the same code per function. `/O2` adds `/Gy` and `/GF`, which only show up at link time (function order, string pooling). The VC6 Release default is `/O2`, so we assume that.
-- Whether the engine (`ME*`) and the game (`C*`) were built with the same flags. Test one engine function once the engine headers exist.
+- Whether the original engine and game used the same optimization and code-generation flags. The reconstructed build already distinguishes their character-set settings (see the `_MBCS` note below).
 
 ## Reproduce
 
@@ -55,7 +55,7 @@ The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f5857161
 - Member initializer lists and assignments in the constructor body compile differently. `: m_a(1), m_b(p) {}` stores the vptr **after** the members, while assignments in the body store it **before** them (e.g. `CPickUp::CPickUp`, 0x463d10).
 - Member offsets count the vtable pointer at 0x00 only when our class has a virtual function. A class whose methods are all declared non-virtual gets no vptr, and every member lands 4 bytes too low (`[ecx + 0xc]` instead of `[ecx + 0x10]`). Declare at least one slot `virtual` (e.g. `MEDefVertexBuffer::VTable0x0c`, 0x497900).
 - reccmp only scores functions our build actually emits. An inline function, implicit destructor or vtable shows up only when something in our source uses it (e.g. calls the constructor).
-- The engine (`src/engine/`, the ME* classes) was built **without `_MBCS`**: `CString ==` inlines `strcmp` there instead of calling `_mbscmp`. build.py drops `/D_MBCS` for that folder.
+- The build omits `/D_MBCS` for `src/engine/`. VC6 MFC implements `CString::operator==` through `CString::Compare` and `_tcscmp`. In an ANSI build this maps to `strcmp` without `_MBCS` and to `_mbscmp` with it. The original `MEAudioManager::GetStereoSource` (0x00473fe0) has the inline byte comparisons expected from `strcmp`. An explicit `_mbscmp` call can still appear in engine code, as in `MEControl::FindByName` (0x00410610, call to 0x004b6e4a), so that call alone does not establish the translation unit’s character-set setting.
 - The VC6 CD keeps six STL headers under 8.3 names (`XCEPTION` for `<exception>`, `FCTIONAL`, `ALGRITHM`, ...). build.py copies them to `build/include/` under their real names, so `<vector>` works.
 - `vector::pop_back()` is `erase(end() - 1)` and loads `_Last` once; writing `erase(end() - 1)` yourself loads it twice.
 - A float argument pushed with `fld; push ecx; fstp [esp]` comes from an inline getter (`s->GetX()`); a plain member gives `mov eax, [mem]; push eax`.
