@@ -10,8 +10,7 @@ CUsePowerupBehaviour::CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2) 
 }
 
 // STUB: GRACHTEN 0x0045c4b0
-CBehaviourResult CUsePowerupBehaviour::VTable0x04()
+void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
 {
     // TODO
-    return CBehaviourResult();
 }
