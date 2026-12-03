@@ -1,9 +1,18 @@
 #include "grachtenapp.h"
+#include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "engine/memixer.h"
 #include "engine/audio/meaudio.h"
 #include "gameinfo.h"
 #include "objectlist.h"
+
+// The 3D API in use; defined in engine/mecontrol.cpp. name guessed
+extern ME3DAPI* g_unk0x522e6c;
+// The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
+extern undefined4 g_unk0x522d4c;
+// Read by FUN_00405890 just before it sets it to 1. The value is not placed
+// yet, so its type and name are guesses.
+extern undefined4 g_unk0x509fa4; // name guessed
 
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
@@ -86,6 +95,64 @@ int CGrachtenApp::ExitInstance()
 
     FUN_0041b560();
     return 0;
+}
+
+// Brings the game up: switches the three input devices on, hands the main
+// window to the settings, reads the audio settings and starts the audio
+// manager with the menu music, and copies what CGameInfo loaded into the app.
+// Returns false when the 3D API or the audio manager is not ready.
+// name guessed
+// FUNCTION: GRACHTEN 0x00405890
+bool CGrachtenApp::FUN_00405890() // name guessed
+{
+    if (g_mouse != NULL) {
+        g_mouse->VTable0x0c(true);
+    }
+    if (g_joystick != NULL) {
+        g_joystick->VTable0x0c(true);
+    }
+    if (g_keyboard != NULL) {
+        g_keyboard->VTable0x0c(true);
+    }
+
+    m_config.FUN_0047cb00((int) m_pMainWnd->m_hWnd);
+    if (!g_unk0x522e6c->m_unk0x04) {
+        return false;
+    }
+
+    switch (m_config.GetUnk0x54()) {
+    case 0:
+        g_unk0x522d4c = 2;
+        break;
+    case 1:
+        g_unk0x522d4c = 1;
+        break;
+    case 2:
+        g_unk0x522d4c = 0;
+        break;
+    }
+
+    m_config.m_audio.CreateManager(m_pMainWnd->m_hWnd, "Media\\audioinfo.iff");
+    if (!g_audioManager->m_ready) {
+        return false;
+    }
+    m_unk0x15c = (CAppObject*) g_audioManager->GetStereoSource(
+        "Media\\Menu\\MenuMusicLoop.wav", NULL, true);
+    MESetVolume(2, m_config.m_audio.m_unk0x08);
+    MESetMuted(2, false);
+
+    CGameInfo* pInfo = GetGameInfo(); // name guessed
+    if (pInfo == NULL) {
+        return false;
+    }
+    m_unk0xc4 = (CTrackList*) pInfo->GetFirstBlock();
+    m_unk0xc8[0] = pInfo->GetUnk();
+    m_unk0xc8[1] = (unsigned long) pInfo->GetFirstString();
+    m_unk0xc0 = 0;
+
+    FUN_004060b0(g_unk0x509fa4);
+    g_unk0x509fa4 = 1;
+    return true;
 }
 
 // The single instance of the application object; its constructor and

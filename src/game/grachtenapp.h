@@ -89,6 +89,7 @@ public:
     bool m_unk0x170;                  // 0x170, name guessed: the mixer mute flag
     HANDLE m_unk0x174;                // 0x174, name guessed: closed by 0x00405750
 
+    bool FUN_00405890(); // 0x00405890, name guessed
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
