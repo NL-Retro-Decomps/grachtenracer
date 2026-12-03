@@ -11,6 +11,8 @@
 #include "grachtenapp.h"
 #include "mainwindow.h"
 #include "objectlist.h"
+#include "ingameinfocontrol.h"
+#include "gameconfig.h"
 
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
@@ -100,6 +102,104 @@ bool CLevelEditor::VTable0x08()
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return quit;
+}
+
+// Leaving the editor: puts the cameras back, offers to save the stage and
+// the scenery when they changed, and lets go of everything it made. names
+// guessed
+// 92.56%: the original deletes the stage source through its scalar deleting
+// destructor (0x004247d0, push 1; call) but inlines the scenery source's
+// delete; ours inlines both. The two camera stores also use other registers.
+// FUNCTION: GRACHTEN 0x00424580
+void CLevelEditor::VTable0x10()
+{
+    m_unk0x60->VTable0x44(NULL);
+    m_unk0x5c->m_unk0xa4 = true;
+    m_unk0x60->m_unk0xa4 = false;
+    m_unk0x64->m_unk0x19 = true;
+    if (m_unk0x6c) {
+        m_unk0x6c->SetTarget(m_unk0x5c);
+    }
+    if (m_unk0x68) {
+        m_unk0x68->VTable0x04();
+        m_unk0x68 = NULL;
+    }
+
+    if (g_objectList.m_unk0x04 && m_unk0x35) {
+        bool save; // name guessed
+        {
+            CString text("Save changes to stage?"); // name guessed
+            Suspend();
+            save = AskYesNo(theApp.m_pMainWnd, text);
+            Resume();
+        }
+        if (save) {
+            SaveStage();
+        }
+    }
+    m_unk0x30 = -1;
+    m_unk0x28 = -1;
+    m_unk0x2c = -1;
+    m_unk0x35 = false;
+    delete g_objectList.m_unk0x04;
+    g_objectList.m_unk0x04 = NULL;
+
+    if (g_objectList.m_unk0x00 && m_unk0x34) {
+        bool save; // name guessed
+        {
+            CString text("Save changes to scenery?"); // name guessed
+            g_game->SetPaused(true);
+            g_unk0x5226d4->VTable0x0c(false);
+            g_unk0x522e6c->VTable0x44(true);
+            save = AskYesNo(theApp.m_pMainWnd, text);
+            Resume();
+        }
+        if (save) {
+            SaveScenery();
+        }
+    }
+    delete g_objectList.m_unk0x00;
+    g_objectList.m_unk0x00 = NULL;
+
+    for (int i = 0; i < 6; i++) {
+        if (m_unk0x74[i]) {
+            m_unk0x74[i]->ReleaseCount();
+            m_unk0x74[i].m_ptr = NULL;
+        }
+    }
+    if (m_unk0x6c) {
+        m_unk0x6c->VTable0x04();
+        m_unk0x6c = NULL;
+    }
+    if (m_unk0x70) {
+        m_unk0x70->ReleaseCount();
+        m_unk0x70.m_ptr = NULL;
+    }
+    if (m_unk0x64) {
+        m_unk0x64->VTable0x04();
+        m_unk0x64 = NULL;
+    }
+    if (m_unk0x5c) {
+        m_unk0x5c->VTable0x04();
+        m_unk0x5c = NULL;
+    }
+    if (m_unk0x60) {
+        m_unk0x60->VTable0x04();
+        m_unk0x60 = NULL;
+    }
+    g_gameConfig.SetUnk0x4c(m_unk0x20);
+}
+
+// STUB: GRACHTEN 0x00429930
+void CLevelEditor::SaveScenery()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0042a040
+void CLevelEditor::SaveStage()
+{
+    // TODO
 }
 
 // The distance from the selected object to the nearest other placed

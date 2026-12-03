@@ -3,6 +3,8 @@
 
 #include "module.h"
 
+class CInGameInfoControl;
+
 // What FUN_0042ad20's sibling FUN_0042ab20 fills in: two strings and the
 // point under the mouse. names guessed
 struct CEditorPick { // SIZE 0x24, name guessed
@@ -30,6 +32,9 @@ public:
     // CLevelEditor::~CLevelEditor
 
     bool VTable0x08(); // vtable+0x08, asks whether to quit
+    void VTable0x10(); // vtable+0x10, offers to save and lets go of everything
+    void SaveScenery(); // 0x00429930, name guessed
+    void SaveStage();   // 0x0042a040, name guessed
     void UpdateNearestDistance(); // 0x0042a390, name guessed
     bool FindPoint(int* p_index); // 0x0042a450, name guessed
     bool FUN_0042ab20(CEditorPick* p_pick); // not decompiled yet
@@ -63,11 +68,11 @@ public:
     float m_unk0x54;                         // 0x54, name guessed: its distance to the nearest other object
     bool m_unk0x58;                          // 0x58
     undefined m_unk0x59[0x03];               // 0x59
-    undefined4 m_unk0x5c;                    // 0x5c
-    undefined4 m_unk0x60;                    // 0x60
-    undefined4 m_unk0x64;                    // 0x64
-    undefined4 m_unk0x68;                    // 0x68
-    undefined4 m_unk0x6c;                    // 0x6c
+    MECameraControl* m_unk0x5c;              // 0x5c, name guessed: a camera
+    MECameraControl* m_unk0x60;              // 0x60, name guessed: a second camera
+    MEControl* m_unk0x64;                    // 0x64
+    MEControl* m_unk0x68;                    // 0x68
+    CInGameInfoControl* m_unk0x6c;           // 0x6c, name guessed: shows what the camera at 0x5c follows
     MERefPtr<MEReferencable> m_unk0x70;      // 0x70
     MERefPtr<MEReferencable> m_unk0x74[6];   // 0x74
 };
