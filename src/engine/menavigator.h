@@ -58,12 +58,21 @@ public:
     void AddForce(const MEVector3& p_force); // name guessed
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
     void FUN_004940e0(const MEVector3& p_unk); // adds it, scaled by 0x40, to the control's 0x94
+    void SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b); // name guessed
 
-    undefined m_unk0x0c[0x0c]; // 0x0c
+    // The inverse of a box's moment of inertia about one axis, from the two
+    // sides across it. name guessed
+    float InverseInertia(float p_a, float p_b) { return 3.0f / ((p_a * p_a + p_b * p_b) * m_mass); }
+
+    MEVector3 m_size;          // 0x0c, name guessed: the box the inertia is worked out from
     float m_mass;              // 0x18, name guessed: the gravity actuator scales by it
-    undefined m_unk0x1c[0x24]; // 0x1c
-    float m_unk0x40;           // 0x40
-    undefined m_unk0x44[0x34]; // 0x44
+    float m_unk0x1c;           // 0x1c
+    MEVector3 m_unk0x20;       // 0x20
+    MEVector3 m_unk0x2c;       // 0x2c
+    undefined m_unk0x38[0x08]; // 0x38
+    float m_unk0x40;           // 0x40, one over the mass
+    METransform m_inverseInertia; // 0x44, name guessed: only the diagonal is set
+    undefined m_unk0x74[0x04]; // 0x74
     MEVector3 m_force;         // 0x78, name guessed
     MEVector3 m_torque;        // 0x84, name guessed
     MEVector3 m_unk0x90;       // 0x90

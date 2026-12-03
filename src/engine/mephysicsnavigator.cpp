@@ -26,6 +26,22 @@ void MEPhysicsNavigator::FUN_00493df0()
     m_spin = MEVector3(0.0f, 0.0f, 0.0f);
 }
 
+// Effective match: the original pops the registers before the last fdivr.
+// FUNCTION: GRACHTEN 0x00493e60
+void MEPhysicsNavigator::SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b)
+{
+    m_size = p_size;
+    m_mass = p_mass;
+    m_unk0x1c = p_unk;
+    m_unk0x20 = p_a;
+    m_unk0x2c = p_b;
+    m_unk0x40 = 1.0f / p_mass;
+    m_inverseInertia = METransform();
+    m_inverseInertia.m_unk0x00[0] = InverseInertia(p_size.m_y, p_size.m_z);
+    m_inverseInertia.m_unk0x00[5] = InverseInertia(p_size.m_x, p_size.m_z);
+    m_inverseInertia.m_unk0x00[10] = InverseInertia(p_size.m_x, p_size.m_y);
+}
+
 // FUNCTION: GRACHTEN 0x00493f50
 MEVector3 MEPhysicsNavigator::GetVelocityAt(const MEVector3& p_point)
 {
