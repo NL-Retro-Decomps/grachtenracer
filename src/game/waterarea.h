@@ -3,6 +3,7 @@
 
 #include "decomp.h"
 #include "engine/me3dapi.h" // MEVector2
+#include "engine/mecontrol.h"
 
 // A plain class (no vtable, so no RTTI name) whose functions sit just before
 // CWaterActuator's (0x00458c50 to 0x00459380). The level editor sets its
@@ -15,10 +16,14 @@ public:
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
     void SetUnk0x10(undefined4 p_unk0x10);         // 0x00427f10, name guessed
     void FUN_004591f0();                           // not decompiled yet; rebuilds the area
+    bool Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // 0x00459380, name guessed
 
-    MEVector2 m_position; // 0x00, name guessed
-    MEVector2 m_size;     // 0x08, name guessed
-    undefined4 m_unk0x10; // 0x10
+    MEVector2 m_position;      // 0x00, name guessed
+    MEVector2 m_size;          // 0x08, name guessed
+    undefined4 m_unk0x10;      // 0x10
+    undefined m_unk0x14[0x08]; // 0x14
+    MEControl* m_unk0x1c;      // 0x1c, made by FUN_004591f0
+    MEControl* m_unk0x20;      // 0x20, made by FUN_004591f0
 };
 
 #endif // WATERAREA_H
