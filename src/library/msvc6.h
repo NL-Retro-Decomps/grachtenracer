@@ -139,6 +139,12 @@
 // LIBRARY: GRACHTEN 0x004e052f
 // ??1CWinApp@@UAE@XZ
 
+// CWinApp::CWinApp(LPCTSTR); named so that the call in CGrachtenApp's
+// constructor (0x00404f30) pairs. Our nafxcw.lib copy differs, so the
+// LIBRARY line only gives the name.
+// LIBRARY: GRACHTEN 0x004e03e5
+// ??0CWinApp@@QAE@PBD@Z
+
 // LIBRARY: GRACHTEN 0x004d719c
 // ??4CString@@QAEABV0@ABV0@@Z
 

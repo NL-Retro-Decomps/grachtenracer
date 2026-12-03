@@ -1,14 +1,25 @@
 #include "grachtenapp.h"
 #include "engine/meinput.h"
+#include "engine/memixer.h"
+#include "engine/audio/meaudio.h"
+#include "gameinfo.h"
+#include "objectlist.h"
 
-// STUB: GRACHTEN 0x00404f30
+// FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
+    : m_unk0xc0(0), m_unk0xd0(0), m_unk0xe4(), m_config(), m_unk0x154(true), m_unk0x15c(NULL),
+      m_unk0x160(0), m_unk0x164(1.0f), m_unk0x16c(1.0f), m_unk0x170(false), m_unk0x174(NULL)
 {
-    // TODO
+    // GlobalMemoryStatus wants a MEMORYSTATUS; the original keeps 0x20 bytes
+    // on the stack and reads the fourth dword, so it cannot have used the
+    // 0x40-byte struct. name guessed
+    unsigned long aMem[8]; // name guessed
+    GlobalMemoryStatus((LPMEMORYSTATUS) aMem);
+    m_unk0x158 = aMem[3]; // name guessed
 }
 
 DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
-DECOMP_SIZE_ASSERT(CRefPtr, 0x04)
+DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
 
 // The original owner of this one-line function is unknown. It frees its
 // argument through operator delete. The `ret 4` (the callee pops the
@@ -19,6 +30,62 @@ DECOMP_SIZE_ASSERT(CRefPtr, 0x04)
 void __stdcall DeleteUnknownPtr(void* p_ptr) // name guessed
 {
     delete p_ptr;
+}
+
+// Closes the game down. It drops the world and the audio manager, switches
+// the input devices off, writes the settings, the high scores and the
+// profiles, sets the mixer back to the stored volume and mute flag, and
+// deletes the main window. Returns 0. name guessed
+// FUNCTION: GRACHTEN 0x00405750
+int CGrachtenApp::ExitInstance()
+{
+    FUN_004060b0(0);
+    g_objectList.Reset();
+    DeleteGameInfo();
+
+    if (m_unk0x15c != NULL) {
+        delete m_unk0x15c;
+    }
+    m_unk0x15c = NULL;
+
+    MEShutdown3D();
+    MEDeleteAudioManager();
+    if (g_mouse) {
+        g_mouse->VTable0x0c(false);
+    }
+    if (g_joystick) {
+        g_joystick->VTable0x0c(false);
+    }
+    if (g_keyboard) {
+        g_keyboard->VTable0x0c(false);
+    }
+
+    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+    CAppRecord* pRec = &m_unk0xe4; // name guessed
+    if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
+        pRec->FUN_0040bc30();
+        FUN_00408ad0("\\highscore.iff", 0, pRec);
+    }
+    std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
+    if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
+        FUN_00409fa0("\\profile.iff", 0, pProfiles);
+    }
+
+    MESetVolume(2, m_unk0x16c);
+    MESetMuted(2, m_unk0x170);
+    MEShutdown();
+
+    if (m_pMainWnd != NULL) {
+        delete m_pMainWnd;
+    }
+    m_pMainWnd = NULL;
+    if (m_unk0x174 != NULL) {
+        CloseHandle(m_unk0x174);
+        m_unk0x174 = NULL;
+    }
+
+    FUN_0041b560();
+    return 0;
 }
 
 // The single instance of the application object; its constructor and
@@ -39,10 +106,28 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
     // TODO
 }
 
+// STUB: GRACHTEN 0x004060b0
+void CGrachtenApp::FUN_004060b0(int p_unk)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
 {
     return g_joystick && g_joystick->m_unk0x04;
+}
+
+// STUB: GRACHTEN 0x00408ad0
+void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00409fa0
+void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list)
+{
+    // TODO
 }
 
 // The original exe has no decompiled function using these std::vector
@@ -76,8 +161,27 @@ void CGrachtenApp::DropWordList()
 }
 #pragma inline_depth()
 
+// STUB: GRACHTEN 0x0040b960
+CAppRecord::CAppRecord()
+    : m_unk0x10(0)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0040b980
 CAppRecord::~CAppRecord()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0040bc30
+void CAppRecord::FUN_0040bc30()
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x0041b560
+void FUN_0041b560()
 {
     // TODO
 }

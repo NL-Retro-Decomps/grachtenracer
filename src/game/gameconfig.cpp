@@ -19,6 +19,14 @@ CGameConfig::CGameConfig()
     m_unk0x58 = false;
 }
 
+// Writes the settings to the file whose name CGrachtenApp::ExitInstance
+// (0x00405750) passes; the body is still a placeholder. name guessed
+// STUB: GRACHTEN 0x00462020
+void CGameConfig::FUN_00462020(const char* p_path)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x004623f0
 void CGameConfig::UpdateAPI()
 {
