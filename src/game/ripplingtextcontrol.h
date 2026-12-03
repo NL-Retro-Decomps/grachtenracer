@@ -15,7 +15,7 @@ public:
     CString GetName(); // vtable+0x24
 
     void FUN_0044d010(const char* p_text);                    // not decompiled yet: shows the text
-    void FUN_0044d190(const char* p_image, const char* p_alpha); // not decompiled yet: sets the logo
+    void FUN_0044d190(const char* p_image, const char* p_alpha); // sets the logo; without p_alpha it has none
     bool IsDone();                                            // name guessed: 7 seconds have passed
 
     unsigned int m_unk0xa0;            // 0xa0, the game time 7 seconds before it was made
