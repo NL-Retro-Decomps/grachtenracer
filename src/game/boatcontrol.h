@@ -26,13 +26,23 @@ public:
 };
 
 // Held by CBoatControl at 0xd0. Class name not known yet. name guessed
+// It has a virtual destructor: SetUnk0xd0 deletes it through slot 0x00.
 struct CBoatControlUnk0xd0 {
-    undefined m_unk0x00[0x08]; // 0x00
+    virtual ~CBoatControlUnk0xd0(); // not decompiled yet
+    undefined m_unk0x04[0x04]; // 0x04
     undefined4 m_unk0x08;      // 0x08
 };
 
 // GLOBAL: GRACHTEN 0x0050dcc0
 // ??_R0?AVCBoatControl@@@8
+
+class CGameInfoParams;
+struct MEVector3;
+
+// Reads x, y and z one after the other. The boat's loading code (0x004314ea)
+// calls it. name guessed
+void ReadVector(CGameInfoParams& p_params, MEVector3* p_out); // 0x00433330
+void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector); // 0x00433360, name guessed
 
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
@@ -44,6 +54,7 @@ public:
 
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
+    void SetUnk0xd0(CBoatControlUnk0xd0* p_unk);    // name guessed
 
     // The float at 0x124, read through an inline getter: the comparator at
     // 0x00403b80 pushes both values on the FPU stack (fld / fld / fcompp),

@@ -226,6 +226,10 @@ public:
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
 
+// The writer that goes with ReadParamValue: the value as text, or its four
+// bytes when the flag at 0x58 is set. name guessed
+void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
+
 // The chunk IDs the game info file holds; they live with the other IDs in
 // engine/meiffid.cpp. names guessed
 extern MEIffID g_idGTRK; // "GTRK"

@@ -2,6 +2,7 @@
 
 #include "aicontroller.h"
 #include "game.h"
+#include "gameinfo.h"
 #include "engine/memath.h"
 #include "engine/mevector3.h"
 
@@ -56,4 +57,27 @@ void CBoatControl::FUN_00432b30(bool p_on)
         m_unk0x158 = g_game->m_time;
     }
     m_unk0x154 = p_on;
+}
+
+// FUNCTION: GRACHTEN 0x00432b60
+void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
+{
+    delete m_unk0xd0;
+    m_unk0xd0 = p_unk;
+}
+
+// FUNCTION: GRACHTEN 0x00433330
+void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
+{
+    ReadParamValue(p_params, &p_out->m_x);
+    ReadParamValue(p_params, &p_out->m_y);
+    ReadParamValue(p_params, &p_out->m_z);
+}
+
+// FUNCTION: GRACHTEN 0x00433360
+void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name guessed
+{
+    WriteParamValue(p_params, p_vector->m_x);
+    WriteParamValue(p_params, p_vector->m_y);
+    WriteParamValue(p_params, p_vector->m_z);
 }

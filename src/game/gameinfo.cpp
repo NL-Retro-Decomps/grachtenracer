@@ -382,6 +382,12 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     // TODO
 }
 
+// STUB: GRACHTEN 0x004667d0
+void WriteParamValue(CGameInfoParams& p_params, float p_value)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00469ae0
 CString GetModulePath()
 {
