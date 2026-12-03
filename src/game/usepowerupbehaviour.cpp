@@ -26,6 +26,11 @@ static float g_unk0x522244 = g_kmhToMs * 35.0f; // name guessed: 35 km/h
 // times this float, folded in double. name guessed
 #define DEGREES(p_degrees) ((p_degrees) * 0.017453292f)
 
+// The route width, in units of this, past which power-up 3 is not fired:
+// the code doubles it. name guessed
+// GLOBAL: GRACHTEN 0x004edbac
+static const float g_unk0x4edbac = 3.0f;
+
 // How far ahead the boat looks, in seconds. Being a named constant, it is
 // not folded with the speed. name guessed
 // GLOBAL: GRACHTEN 0x004edba4
@@ -100,9 +105,8 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
 // Power-up 0, fired straight ahead: only when the boat is on the route,
 // faces along it, does not spin, and the route 4 seconds ahead at 150 km/h
 // lies within 20 degrees of its heading. name guessed
-// 78.70%: the original's frame is 8 bytes smaller (a temporary shares a slot
-// with forward), and it keeps the last scale on the FPU stack; the
-// instructions are otherwise the same.
+// 96.45%: the original passes the navigator in esi, keeps the last scale on
+// the FPU stack, and places two fchs a little differently.
 // FUNCTION: GRACHTEN 0x0045c5f0
 bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
@@ -122,9 +126,11 @@ bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& 
     MEVector3 axis = p_boat->m_matrix.GetAxisZ();       // name guessed
     MEVector2 heading(axis.m_x, axis.m_z);              // name guessed
     float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
-    MEVector2 forward = heading * scale;                         // name guessed
-    heading.m_x = -forward.m_x;
-    heading.m_y = -forward.m_y;
+    {
+        MEVector2 forward = heading * scale; // name guessed
+        heading.m_x = -forward.m_x;
+        heading.m_y = -forward.m_y;
+    }
 
     CPathPosition pos; // name guessed
     m_unk0x10->FindNearest(position, pos);
@@ -167,11 +173,54 @@ bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& 
     return false;
 }
 
-// STUB: GRACHTEN 0x0045cc00
+// Power-up 3, dropped behind the boat: only when it goes forward at more
+// than 30 km/h, is on a narrow part of its route and heads along it.
+// Effective: the original pops esi one instruction later. name guessed
+// FUNCTION: GRACHTEN 0x0045cc00
 bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
-    // TODO
-    return false;
+    if (m_unk0x10 == NULL) {
+        return false;
+    }
+
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_boat->m_navigator); // name guessed
+    MEVector3 origin = p_boat->m_matrix.GetPosition(); // name guessed
+    MEVector2 position(origin.m_x, origin.m_z);        // name guessed
+    MEVector3 axis = p_boat->m_matrix.GetAxisZ();       // name guessed
+    MEVector2 heading(axis.m_x, axis.m_z);              // name guessed
+    float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
+    {
+        MEVector2 forward = heading * scale; // name guessed
+        heading.m_x = -forward.m_x;
+        heading.m_y = -forward.m_y;
+    }
+    {
+        MEVector3 across(p_boat->m_matrix.Get(0, 0), p_boat->m_matrix.Get(1, 0), p_boat->m_matrix.Get(2, 0)); // name guessed
+        MEVector2 side(across.m_x, across.m_z); // name guessed
+        scale = 1.0f / (float) sqrt(side.LengthSquared());
+        MEVector2 right = side * scale; // name guessed: not used further
+    }
+
+    if (MEVector2(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z).Dot(heading) < 30.0f / 3.6f) {
+        return false;
+    }
+
+    CPathPosition pos; // name guessed
+    m_unk0x10->FindNearest(position, pos);
+    float width = pos.GetWidth(); // name guessed
+    if (pos.m_distance > width) {
+        return false;
+    }
+    if (width > g_unk0x4edbac * 2.0f) {
+        return false;
+    }
+    if (heading.Dot(pos.GetDirection()) < 0.0f) {
+        return false;
+    }
+
+    p_result.m_unk0x20.m_value = 1.0f;
+    p_result.m_unk0x20.m_weight = 1.0f;
+    return true;
 }
 
 // STUB: GRACHTEN 0x0045ce30

@@ -7,6 +7,9 @@
 class MEControl;
 class MEWorld;
 
+// GLOBAL: GRACHTEN 0x00509f60
+// ??_R0?AVMENavigator@@@8
+
 // Moves a control around. It adds itself to the current world when it is made
 // and hands itself to its control. The class name comes from the RTTI; the
 // members are not known yet.
@@ -38,6 +41,9 @@ public:
     virtual ~MESplineNavigator();
     void VTable0x04(); // vtable+0x04
 };
+
+// GLOBAL: GRACHTEN 0x00509f80
+// ??_R0?AVMEPhysicsNavigator@@@8
 
 // It has no destructor of its own.
 // VTABLE: GRACHTEN 0x004eeb04
