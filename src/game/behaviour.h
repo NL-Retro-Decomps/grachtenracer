@@ -6,6 +6,7 @@
 #include "decomp.h"
 
 class CBoatControl;
+struct CPath;
 class MEControl;
 
 // One steering value with its weight. The constructor is not inline: the
@@ -148,7 +149,7 @@ public:
 // SIZE 0x14
 class CUsePowerupBehaviour : public CBehaviour {
 public:
-    CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2);
+    CUsePowerupBehaviour(undefined4 p_unk, CPath* p_path);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     // One for each kind of power-up (CBoatControlUnk0xd0::m_unk0x08, 0 to 4):
@@ -162,7 +163,7 @@ public:
 
     int m_unk0x08;        // 0x08, name guessed: milliseconds to wait before the next power-up
     int m_unk0x0c;        // 0x0c, name guessed: milliseconds since the last one
-    undefined4 m_unk0x10; // 0x10
+    CPath* m_unk0x10;     // 0x10, name guessed: the AI's route
 };
 
 #endif // BEHAVIOUR_H
