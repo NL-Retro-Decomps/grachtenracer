@@ -19,16 +19,28 @@ void CWaterArea::SetSize(const MEVector2& p_size)
 }
 
 // FUNCTION: GRACHTEN 0x00427f10
-void CWaterArea::SetUnk0x10(undefined4 p_unk0x10)
+void CWaterArea::SetUnk0x10(float p_unk0x10)
 {
     m_unk0x10 = p_unk0x10;
     FUN_004591f0();
 }
 
-// STUB: GRACHTEN 0x004591f0
+// 68.88%: the second side calls the out-of-line MEVector2::operator-
+// (0x004231f0, see engine/mevector2.cpp), which our header keeps inline for
+// the callers that match; the first side loads m_unk0x1c earlier.
+// FUNCTION: GRACHTEN 0x004591f0
 void CWaterArea::FUN_004591f0()
 {
-    // TODO
+    if (m_unk0x1c) {
+        MEVector2 side = m_position + MEVector2(-m_size.m_y, m_size.m_x) * m_unk0x10 * 0.5f; // name guessed
+        m_unk0x1c->m_matrix = METransform(MEVector3(side.m_x, 0.0f, side.m_y));
+        m_unk0x14->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
+    }
+    if (m_unk0x20) {
+        MEVector2 side = m_position - MEVector2(-m_size.m_y, m_size.m_x) * m_unk0x10 * 0.5f; // name guessed
+        m_unk0x20->m_matrix = METransform(MEVector3(side.m_x, 0.0f, side.m_y));
+        m_unk0x18->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
+    }
 }
 
 // Tests the line from p_from to p_to against the two controls of the area,
