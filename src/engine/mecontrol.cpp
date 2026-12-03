@@ -73,10 +73,27 @@ MEControl::MEControl(const METransform& p_matrix, const MEVector3& p_unk)
 {
 }
 
-// STUB: GRACHTEN 0x0047de20
+// 84.21%: the original destroys the observers' MERefPtrs by calling Clear
+// (0x0041b700), ours through their scalar deleting destructor; and in the
+// second loop it inlines erase but calls std::copy, which ours inlines too.
+// pop_back and erase(end() - 1) the other way round score lower.
+// FUNCTION: GRACHTEN 0x0047de20
 MEControl::~MEControl()
 {
-    // TODO
+    delete m_navigator;
+    while (m_ownLights.size()) {
+        delete m_ownLights.back();
+        m_ownLights.back() = NULL;
+        m_ownLights.pop_back();
+    }
+    while (m_unk0x30.size()) {
+        delete m_unk0x30.back();
+        m_unk0x30.back() = NULL;
+        m_unk0x30.erase(m_unk0x30.end() - 1);
+    }
+    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
+        (*it)->VTable0x0c(this);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0047dfc0
@@ -89,10 +106,15 @@ void MEControl::VTable0x38(MENavigator* p_navigator)
     m_navigator = p_navigator;
 }
 
-// STUB: GRACHTEN 0x0047e000
+// 95.88% at most: only the calls differ. The original's linker kept one
+// copy of the vector<T*> helpers for every pointer type (annotated as the
+// MEAudioSource ones in engine/audio/meaudio.h); ours keeps a copy per type.
+// FUNCTION: GRACHTEN 0x0047e000
 void MEControl::FUN_0047e000(MELight* p_light)
 {
-    // TODO
+    if (p_light) {
+        m_ownLights.push_back(p_light);
+    }
 }
 
 // 98%: only the call differs. The original's linker kept one copy of
