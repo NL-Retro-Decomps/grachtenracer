@@ -40,6 +40,8 @@ void METransform::MoveForward(float p_distance)
     Translate(GetAxisZ() * p_distance);
 }
 
+// The other translation units call this one, but the same file inlines it
+// where it needs the identity (GetRotation below).
 // FUNCTION: GRACHTEN 0x0046a090
 METransform::METransform()
 {
@@ -186,10 +188,9 @@ void METransform::SetPosition(const MEVector3& p_position)
     m_unk0x00[11] = p_position.m_z;
 }
 
-// The original inlines the identity constructor here, although it is not
-// declared inline (the same /Ob2 question as the guarded initializers); this
-// build calls it.
-// STUB: GRACHTEN 0x0046a890
+// The 3x3 part of the transform, with the position column left as it is.
+// name guessed
+// FUNCTION: GRACHTEN 0x0046a890
 METransform METransform::GetRotation() const // name guessed
 {
     METransform result;

@@ -238,7 +238,8 @@ static inline std::vector<CGameInfoEntry*>& GetEntries(CGameInfo* p_info)
 void CHighScoreModule::FUN_0042cff0()
 {
     if (GetGameInfo()) {
-        CGameInfoEntry* entry = GetEntries(GetGameInfo())[m_unk0x6c]; // name guessed
+        int entryIndex = m_unk0x6c;                                  // name guessed
+        CGameInfoEntry* entry = GetEntries(GetGameInfo())[entryIndex]; // name guessed
         undefined4 value = entry->m_unk0x3c[m_unk0x70];               // name guessed
         if (m_unk0x74 == 0) {
             m_unk0x74 = 1;

@@ -364,20 +364,52 @@ bool CGameInfoFile::NextChunk()
     return false;
 }
 
-// STUB: GRACHTEN 0x00465b90
+// The end of a chunk: while the file has more to read and is not at its end,
+// it reads characters until the braces are back to the depth in m_unk0x14,
+// skipping text between quotes. For a binary file it only seeks past the
+// chunk. names guessed
+// FUNCTION: GRACHTEN 0x00465b90
 void CGameInfoFile::Close()
 {
-    // TODO
+    if (GetParams()->m_unk0x0c == 0) {
+        while (GetParams()->m_unk0x00 != 0 &&
+                (((FILE*) GetParams()->m_unk0x04)->_flag & _IOEOF) == 0 &&
+                GetParams()->m_unk0x10 > m_unk0x14) {
+            CGameInfoParams* params = GetParams(); // name guessed
+            char c = fgetc((FILE*) params->m_unk0x04);
+            if (params->m_unk0x14 != 0) {
+                if (c == '"') {
+                    params->m_unk0x14 = 0;
+                }
+            }
+            else {
+                if (c == '{') {
+                    params->m_unk0x10++;
+                }
+                else if (c == '}') {
+                    params->m_unk0x10--;
+                }
+                else if (c == '"') {
+                    params->m_unk0x14 = 1;
+                }
+            }
+        }
+    }
+    else {
+        fseek((FILE*) GetParams()->m_unk0x04, m_unk0x0c + m_unk0x08 + 4, SEEK_SET);
+    }
 }
 
+// One value of a parameter: the four raw bytes when the byte at 0xc says the
+// file is binary, and the text form read with "%g" otherwise. name guessed
 // FUNCTION: GRACHTEN 0x00466120
 void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 {
-    if ((unsigned char) p_params.m_unk0x0c == 0) {
+    if (p_params.m_unk0x0c == 0) {
         fscanf((FILE*) p_params.m_unk0x04, "%g", p_out);
     }
     else {
-        fread(p_out, sizeof(*p_out), 1, (FILE*) p_params.m_unk0x04);
+        fread(p_out, 4, 1, (FILE*) p_params.m_unk0x04);
     }
 }
 
