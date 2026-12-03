@@ -76,6 +76,8 @@ class MEAudioSource {
 public:
     MEAudioSource(const char* p_name, MEObject* p_object);
     MEAudioSource(MEAudioSource* p_source, MEObject* p_object);
+    // SYNTHETIC: GRACHTEN 0x00474360
+    // MEAudioSource::`scalar deleting destructor'
     virtual ~MEAudioSource();                 // vtable+0x00
     virtual bool SetName(const char* p_name); // vtable+0x04
 
