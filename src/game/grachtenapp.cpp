@@ -270,13 +270,68 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
     }
 
     {
-        std::vector<CAppEntry>::iterator pEnd = m_entries.end(); // name guessed
         CAppEntry entry(name); // name guessed
 #pragma inline_depth(0)
-        m_entries.insert(pEnd, 1, entry);
+        m_entries.insert(m_entries.end(), 1, entry);
 #pragma inline_depth()
     }
     m_config.m_unk0x3c = m_entries.size() - 1;
+}
+
+// The first CString of the current profile names a CGameInfoBlock; the
+// function looks up that block's index in the list at CGameInfo+0x04 and
+// the index of p_value in the same list, and says false only when p_value
+// comes after the block there. What it is used for is not known yet.
+// name guessed
+// FUNCTION: GRACHTEN 0x00405ee0
+bool CGrachtenApp::FUN_00405ee0(unsigned long p_value) // name guessed
+{
+    CAppEntry* pEntry; // name guessed
+    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
+        pEntry = &m_entries[m_config.m_unk0x3c];
+    }
+    else {
+        pEntry = NULL;
+    }
+
+    CGameInfo* pGameInfo = GetGameInfo();
+    if (pEntry == NULL || pGameInfo == NULL) {
+        return false;
+    }
+
+    int nIndex = pGameInfo->FindIndexByName(pEntry->m_unk0x00); // name guessed
+    int nFound = pGameInfo->FindValue(p_value); // name guessed
+    return nFound == 0 || nFound <= nIndex + 1;
+}
+
+// Same lookup of the current profile's CGameInfoBlock: when it is in the
+// list its own list of dwords (0x004028e0) is searched for p_value, and
+// otherwise the list at CGameInfo+0xfc is. name guessed
+// FUNCTION: GRACHTEN 0x00405f60
+bool CGrachtenApp::FUN_00405f60(unsigned long p_value) // name guessed
+{
+    CAppEntry* pEntry; // name guessed
+    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
+        pEntry = &m_entries[m_config.m_unk0x3c];
+    }
+    else {
+        pEntry = NULL;
+    }
+
+    CGameInfo* pGameInfo = GetGameInfo();
+    if (pEntry == NULL || pGameInfo == NULL) {
+        return false;
+    }
+
+    std::vector<CGameInfoBlock*>& rBlocks =
+        *(std::vector<CGameInfoBlock*>*) &pGameInfo->m_unk0x00; // name guessed
+    int nIndex = pGameInfo->FindIndexByName(pEntry->m_unk0x00); // name guessed
+    if (nIndex >= 0 && rBlocks.begin() != NULL
+            && nIndex < rBlocks.size()) {
+        return rBlocks[nIndex]->HasValue(p_value);
+    }
+
+    return pGameInfo->HasValue(p_value);
 }
 
 // STUB: GRACHTEN 0x004060b0

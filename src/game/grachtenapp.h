@@ -118,6 +118,8 @@ public:
     unsigned long FUN_00405c90(); // 0x00405c90, name guessed: memory used since start-up
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
+    bool FUN_00405ee0(unsigned long p_value); // 0x00405ee0, name guessed
+    bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
