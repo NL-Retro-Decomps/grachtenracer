@@ -457,6 +457,14 @@ void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
     // TODO
 }
 
+// A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
+// cleared and an empty string list. The order of the four numbers follows
+// the order the original's initializer list wrote them in. name guessed
+// FUNCTION: GRACHTEN 0x0040d540
+CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
+{
+}
+
 // What a fresh profile entry holds: an empty first string, the name in the
 // second, 1 at +8 and the bytes +0xd and +0xe, and an empty string list.
 // The name is cut to 15 characters by the caller. name guessed
