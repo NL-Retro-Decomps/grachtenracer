@@ -171,8 +171,8 @@ void CDemoModule::VTable0x0c()
     else {
         m_unk0x60 = 1;
     }
-    g_game->FUN_00481610();
-    g_game->FUN_00481610();
+    g_game->Update();
+    g_game->Update();
 }
 
 // FUNCTION: GRACHTEN 0x0042ce80

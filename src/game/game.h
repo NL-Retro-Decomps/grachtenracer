@@ -11,12 +11,12 @@ public:
     CGame();
     ~CGame();
     void SetPaused(bool p_paused); // name guessed
-    void FUN_00481610();           // 0x00481610, not decompiled yet; once a frame
+    void Update();                 // name guessed: once a frame, measures the frame time
 
-    undefined4 m_unk0x00;      // 0x00
+    int m_frameCount;          // 0x00, name guessed
     DWORD m_lastTick;          // 0x04, name guessed: GetTickCount when it was made
     int m_frameTime;           // 0x08, milliseconds since the last frame (name guessed)
-    undefined4 m_unk0x0c;      // 0x0c
+    int m_averageFrameTime;    // 0x0c, name guessed: over the last 30 frames
     unsigned int m_time;       // 0x10, milliseconds
     bool m_paused;             // 0x14, name guessed
     bool m_unk0x15;            // 0x15

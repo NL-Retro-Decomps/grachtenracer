@@ -41,7 +41,7 @@ void CNewProfileMenu::VTable0x10()
 int CNewProfileMenu::UpdateMusic()
 {
     CModule::UpdateMusic();
-    g_game->FUN_00481610();
+    g_game->Update();
     g_world->VTable0x08();
     g_unk0x522e6c->VTable0x38();
     g_world->VTable0x0c();
