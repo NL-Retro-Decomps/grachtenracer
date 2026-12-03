@@ -18,6 +18,14 @@ struct MEVector3 {
 
     float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z); } // name guessed
     float LengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; } // name guessed
+    // Scales to length 1. name guessed
+    void Normalize()
+    {
+        float scale = 1.0f / Length();
+        m_x *= scale;
+        m_y *= scale;
+        m_z *= scale;
+    }
     float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 
     MEVector3 operator*(float p_scale) const
@@ -79,8 +87,12 @@ float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point);
 
 struct MEPlaneList;
 
-// A line through m_origin along m_direction. name guessed
+// A line through m_origin along m_direction. name guessed; the functions
+// are in engine/meplane.cpp.
 struct MELine {
+    MELine(const MEVector3& p_from, const MEVector3& p_to); // from p_from towards p_to, the direction of length 1
+    void Transform(const METransform& p_matrix);            // name guessed
+
     MEVector3 m_origin;    // 0x00
     MEVector3 m_direction; // 0x0c
 };
