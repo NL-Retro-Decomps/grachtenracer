@@ -355,6 +355,16 @@ struct MEPlaneList { // SIZE 0x144
     MEPlane m_planes[20];  // 0x04
 };
 
+// The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
+// names guessed
+struct ME3DMatrixSet {
+    undefined4 m_unk0x00;                  // 0x00
+    const METransform** m_arrays;          // 0x04, name guessed: each array holds 85 transforms
+    unsigned int m_count;                  // 0x08, name guessed
+    unsigned int m_unk0x0c;                // 0x0c
+    unsigned int m_unk0x10;                // 0x10
+};
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
@@ -459,6 +469,12 @@ public:
     HDC m_hdc;                  // 0x39c, name guessed
     undefined4 m_unk0x3a0;      // 0x3a0
     MEWorldUnk0xb0 m_unk0x3a4;  // 0x3a4, set by slot 0x30
+    undefined4 m_unk0x3b8;      // 0x3b8
+
+    // What FUN_00479870 picks a transform from: m_arrays points at m_count
+    // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say
+    // which of them is next. All names guessed.
+    ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -479,7 +495,7 @@ public:
 
     void SetProjection(); // name guessed: fills m_scaleX to m_depthOffset from the projection
 
-    undefined m_unk0x3b8[0x74]; // 0x3b8
+    undefined m_unk0x3d0[0x5c]; // 0x3d0
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
     float m_scaleX;             // 0x45c, name guessed
     float m_centerX;            // 0x460, name guessed
@@ -533,7 +549,7 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3b8[0x74];    // 0x3b8
+    undefined m_unk0x3d0[0x5c];    // 0x3d0
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
     undefined m_unk0x42d[0x14];    // 0x42d
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
