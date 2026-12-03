@@ -34,10 +34,9 @@ MEControl* MEControl::FindByName(const CString& p_name)
 }
 
 // FUNCTION: GRACHTEN 0x004134b0
-MEBoundingBox* MEControl::VTable0x14(MEBoundingBox* p_box)
+MEBoundingBox MEControl::VTable0x14()
 {
-    p_box->FUN_004807a0();
-    return p_box;
+    return MEBoundingBox();
 }
 
 // FUNCTION: GRACHTEN 0x004134d0

@@ -51,16 +51,14 @@ public:
 // The class chain comes from the RTTI. Only the slots matched so far are
 // declared; the ones before them are not known yet.
 
-// An axis-aligned box: the minimum and maximum of each axis, then more. Its
-// reset (0x004807a0) fills in +FLT_MAX and -FLT_MAX. CSector's constructor
-// calls the same function to build its box, so it is also the constructor.
+// An axis-aligned box: the minimum and maximum of each axis, then the sphere
+// around it. A new box is empty: +FLT_MAX minimums and -FLT_MAX maximums.
 // name guessed
 class MEBoundingBox { // SIZE 0x28
 public:
-    MEBoundingBox();     // 0x004807a0, not decompiled yet
-    MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ); // 0x004808c0, not decompiled yet
-    void FUN_004807a0(); // 0x004807a0, not decompiled yet
-    void FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const; // 0x00480c20, not decompiled yet: the box moved by p_offset?
+    MEBoundingBox();
+    MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ);
+    MEBoundingBox Moved(const MEVector3& p_offset) const; // name guessed: the box moved by p_offset
     bool Contains(const MEVector3& p_point) const; // name guessed: the edges count as inside
     void AddPoint(const MEVector3& p_point);       // name guessed: grows the box to hold the point
     void Add(const MEBoundingBox& p_other);        // name guessed: grows the box to hold the other one
@@ -124,7 +122,7 @@ public:
     virtual void VTable0x08() {}                                           // vtable+0x08, shared empty virtual: the linker folds all identical empty virtuals into this one `ret`
     virtual void VTable0x0c();                                             // vtable+0x0c
     virtual void VTable0x10(undefined4, undefined4) {}                     // vtable+0x10
-    virtual MEBoundingBox* VTable0x14(MEBoundingBox* p_box);              // vtable+0x14, resets the box
+    virtual MEBoundingBox VTable0x14();                                   // vtable+0x14, the box around the control; empty here
     // Many classes share this one "return 0", so the linker keeps one copy.
     // FUNCTION: GRACHTEN 0x00408f30
     virtual int VTable0x18() { return 0; }                                 // vtable+0x18
@@ -573,7 +571,7 @@ public:
 
     void VTable0x08();                             // vtable+0x08
     void VTable0x0c();                             // vtable+0x0c, draws the model
-    MEBoundingBox* VTable0x14(MEBoundingBox* p_box); // vtable+0x14, the model's box where the control stands
+    MEBoundingBox VTable0x14(); // vtable+0x14, the model's box where the control stands
     int VTable0x18();                              // vtable+0x18
     float VTable0x1c();                            // vtable+0x1c, the distance from the camera
     CString GetName();                             // vtable+0x24

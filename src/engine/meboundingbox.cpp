@@ -1,7 +1,15 @@
+#include <float.h>
 #include "engine/mecontrol.h"
 
 // The bounding-box functions (0x004807a0 up to 0x00481000). The file name is
 // a guess. Only some of them are placed so far.
+
+// FUNCTION: GRACHTEN 0x004807a0
+MEBoundingBox::MEBoundingBox() :
+    m_minX(FLT_MAX), m_maxX(-FLT_MAX), m_minY(FLT_MAX), m_maxY(-FLT_MAX), m_minZ(FLT_MAX), m_maxZ(-FLT_MAX)
+{
+    UpdateSphere();
+}
 
 // FUNCTION: GRACHTEN 0x004808c0
 MEBoundingBox::MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ) :
@@ -10,10 +18,18 @@ MEBoundingBox::MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_m
     UpdateSphere();
 }
 
-// STUB: GRACHTEN 0x00480c20
-void MEBoundingBox::FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const
+// FUNCTION: GRACHTEN 0x00480c20
+MEBoundingBox MEBoundingBox::Moved(const MEVector3& p_offset) const
 {
-    // TODO: p_out is this box moved by p_offset, sphere included
+    MEBoundingBox box = *this;
+    box.m_minX += p_offset.m_x;
+    box.m_maxX += p_offset.m_x;
+    box.m_minY += p_offset.m_y;
+    box.m_maxY += p_offset.m_y;
+    box.m_minZ += p_offset.m_z;
+    box.m_maxZ += p_offset.m_z;
+    box.m_sphere.m_center += p_offset;
+    return box;
 }
 
 // FUNCTION: GRACHTEN 0x00480d10

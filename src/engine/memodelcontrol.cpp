@@ -27,12 +27,11 @@ CString MEModel::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x00433390
-MEBoundingBox* MEModelControl::VTable0x14(MEBoundingBox* p_box)
+MEBoundingBox MEModelControl::VTable0x14()
 {
     MEVector3 position = m_matrix.GetPosition();
     MEBoundingBox box = m_model->m_box; // name guessed
-    box.FUN_00480c20(p_box, position);
-    return p_box;
+    return box.Moved(position);
 }
 
 // FUNCTION: GRACHTEN 0x0047f0a0
