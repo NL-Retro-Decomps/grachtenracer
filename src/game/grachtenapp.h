@@ -47,6 +47,24 @@ public:
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
+// The file CGrachtenApp saves the high scores and the profiles to. Its
+// constructor 0x00465440 takes the name and two numbers (always 0 and 1 in
+// the places that use it) and puts a table pointer at +0x00 and at +0x78.
+// Only +0x7c is read by decompiled code. Everything here is a guess.
+class CAppFile { // SIZE 0xac, name guessed
+public:
+    CAppFile(const char* p_path, int p_unk, int p_flag); // 0x00465440, name guessed
+    ~CAppFile(); // 0x0040a770, name guessed
+
+    unsigned long m_unk0x00;       // 0x00, name guessed
+    unsigned char m_unk0x04[0x74]; // 0x04, name guessed: not decompiled yet
+    unsigned long m_unk0x78;       // 0x78, name guessed
+    unsigned long m_unk0x7c;       // 0x7c, name guessed: read by 0x004059e0
+    unsigned char m_unk0x80[0x1c]; // 0x80, name guessed: not decompiled yet
+    unsigned long m_unk0x9c;       // 0x9c, name guessed
+    unsigned char m_unk0xa0[0xc];  // 0xa0, name guessed: not decompiled yet
+};
+
 // What CGrachtenApp+0x15c points at. All that is known is that ExitInstance
 // (0x00405750) deletes it and that its scalar deleting destructor sits at
 // vtable+0x00, so the class does not derive from CObject. name guessed
@@ -56,6 +74,7 @@ public:
 };
 
 struct CTrackList;
+class CModule; // the base of the class at +0xd0; see game/module.h
 
 // The game's MFC application. The class chain comes from the RTTI.
 // The original class does not declare a destructor: 0x00404df0 does not
@@ -75,7 +94,8 @@ public:
     int m_unk0xc0;                    // 0xc0
     CTrackList* m_unk0xc4;            // 0xc4, the track menu reads its tracks from it
     unsigned long m_unk0xc8[2];       // 0xc8, two dwords we do not know
-    unsigned long m_unk0xd0;          // 0xd0, zeroed by the constructor
+    CModule* m_unk0xd0;               // 0xd0, the module that is on screen; NULL to start
+                                      // with, name guessed
     std::vector<CAppEntry> m_entries; // 0xd4, name guessed
     CAppRecord m_unk0xe4;             // 0xe4, name guessed
     CGameConfig m_config;             // 0xf8, name guessed: the game's settings
@@ -90,6 +110,10 @@ public:
     HANDLE m_unk0x174;                // 0x174, name guessed: closed by 0x00405750
 
     bool FUN_00405890(); // 0x00405890, name guessed
+    bool FUN_004059e0(); // 0x004059e0, name guessed: opens CAdvancedDlg,
+                         // then writes the settings, the scores and the profiles
+    void FUN_00405c20(bool p_flag); // 0x00405c20, name guessed
+    bool FUN_00405c60(); // 0x00405c60, name guessed
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
@@ -102,6 +126,9 @@ public:
 // arguments come from the pushes at the call sites. name guessed
 void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list);
 void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
+// The other way the scores are written: 0x004059e0 uses an open CAppFile
+// instead of a file name. Not decompiled yet; name guessed
+void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);
 void FUN_0041b560();
 
 // The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
