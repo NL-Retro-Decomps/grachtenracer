@@ -29,6 +29,7 @@ struct CPathNode {
 // A point on a route: the leg from m_from to m_to, how far along it, and
 // which leg of the route it is. Names guessed.
 struct CPathPosition { // SIZE 0x1c
+    CPathPosition() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f), m_leg(-1) {}
     float GetWidth() const;        // 0x0045dd40
     MEVector2 GetDirection() const; // 0x0045dd60
 

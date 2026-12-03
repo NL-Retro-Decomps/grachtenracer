@@ -71,7 +71,9 @@ public:
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
-    undefined m_unk0x15c[0x30];       // 0x15c, the object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
+    undefined m_unk0x15c[0x0c];       // 0x15c
+    float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
+    undefined m_unk0x16c[0x20];       // 0x16c, the object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
 
 #endif // BOATCONTROL_H

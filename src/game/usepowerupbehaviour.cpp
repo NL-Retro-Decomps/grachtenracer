@@ -3,15 +3,39 @@
 #include "aicontroller.h"
 #include "boatcontrol.h"
 #include "game.h"
+#include "objectlist.h"
+#include "engine/mecontrol.h"
+#include "engine/me3dapi.h"
 #include "engine/memath.h"
+#include "engine/menavigator.h"
 
 DECOMP_SIZE_ASSERT(CUsePowerupBehaviour, 0x14)
 
+// km/h to m/s. Being a named constant, VC6 multiplies at start-up instead of
+// folding the products below.
+// GLOBAL: GRACHTEN 0x004edbb0
+static const float g_kmhToMs = 1.0f / 3.6f; // name guessed
+
+// GLOBAL: GRACHTEN 0x00522248
+static float g_unk0x522248 = g_kmhToMs * 20.0f; // name guessed: 20 km/h
+
+// GLOBAL: GRACHTEN 0x00522244
+static float g_unk0x522244 = g_kmhToMs * 35.0f; // name guessed: 35 km/h
+
+// Degrees to radians: the angle constants of this file are 15.0 and 20.0
+// times this float, folded in double. name guessed
+#define DEGREES(p_degrees) ((p_degrees) * 0.017453292f)
+
+// How far ahead the boat looks, in seconds. Being a named constant, it is
+// not folded with the speed. name guessed
+// GLOBAL: GRACHTEN 0x004edba4
+static const float g_lookAhead = 4.0f;
+
 // FUNCTION: GRACHTEN 0x0045c470
-CUsePowerupBehaviour::CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2) :
+CUsePowerupBehaviour::CUsePowerupBehaviour(undefined4 p_unk, CPath* p_path) :
     CBehaviour(p_unk), m_unk0x08(0), m_unk0x0c(0)
 {
-    m_unk0x10 = p_unk2;
+    m_unk0x10 = p_path;
 }
 
 // Waits a while after each power-up, then asks the helper for the kind of
@@ -73,11 +97,60 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
     }
 }
 
-// STUB: GRACHTEN 0x0045c5f0
+// Power-up 0, fired straight ahead: only when the boat is on the route,
+// faces along it, does not spin, and the route 4 seconds ahead at 150 km/h
+// lies within 20 degrees of its heading. name guessed
+// 78.70%: the original's frame is 8 bytes smaller (a temporary shares a slot
+// with forward), and it keeps the last scale on the FPU stack; the
+// instructions are otherwise the same.
+// FUNCTION: GRACHTEN 0x0045c5f0
 bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
-    // TODO
-    return false;
+    float reach = g_lookAhead * g_kmhToMs * 150.0f; // name guessed
+    float alongRoute = cos(DEGREES(15.0));   // name guessed
+    float toTarget = cos(DEGREES(20.0));     // name guessed
+
+    if (m_unk0x10 == NULL) {
+        return false;
+    }
+    if (p_boat && p_boat->m_turboTime > 0.0f) {
+        return false;
+    }
+
+    MEVector3 origin = p_boat->m_matrix.GetPosition(); // name guessed
+    MEVector2 position(origin.m_x, origin.m_z);        // name guessed
+    MEVector3 axis = p_boat->m_matrix.GetAxisZ();       // name guessed
+    MEVector2 heading(axis.m_x, axis.m_z);              // name guessed
+    float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
+    MEVector2 forward = heading * scale;                         // name guessed
+    heading.m_x = -forward.m_x;
+    heading.m_y = -forward.m_y;
+
+    CPathPosition pos; // name guessed
+    m_unk0x10->FindNearest(position, pos);
+    if (pos.GetWidth() < pos.m_distance) {
+        return false;
+    }
+    if (heading.Dot(pos.GetDirection()) < alongRoute) {
+        return false;
+    }
+
+    m_unk0x10->Advance(reach, pos);
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_boat->m_navigator);
+    const MEVector3& spin = navigator->m_spin;
+    if (fabs(spin.m_y) > DEGREES(15.0)) {
+        return false;
+    }
+
+    position = pos.m_point - position;
+    scale = 1.0f / (float) sqrt(position.Dot(position));
+    if (heading.Dot(MEVector2(position.m_x * scale, position.m_y * scale)) < toTarget) {
+        return false;
+    }
+
+    p_result.m_unk0x20.m_value = 1.0f;
+    p_result.m_unk0x20.m_weight = 1.0f;
+    return true;
 }
 
 // STUB: GRACHTEN 0x0045c830
@@ -98,5 +171,44 @@ bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& 
 bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
     // TODO
+    return false;
+}
+
+// STUB: GRACHTEN 0x0045ce30
+bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result)
+{
+    // TODO
+    return false;
+}
+
+// The x and z of a position: where it lies on the water, seen from above.
+// The control at 0x00463927 calls it as well. name guessed
+// FUNCTION: GRACHTEN 0x0045d390
+MEVector2 GetGroundPosition(const MEVector3& p_position)
+{
+    return MEVector2(p_position.m_x, p_position.m_z);
+}
+
+// Whether the player is more than 100 units ahead of this boat: true when
+// the player's entry comes first in the object list and is that far away.
+// name guessed
+// FUNCTION: GRACHTEN 0x0045d3b0
+bool CUsePowerupBehaviour::FUN_0045d3b0()
+{
+    CObjectEntry* entry = g_objectList.m_block.m_first;
+    CObjectEntry* last = g_objectList.m_block.m_last;
+    for (; entry != last; entry++) {
+        if (entry->m_unk0x00 == 1) {
+            MEVector3 player = ((MEControl*) entry->m_unk0x08)->m_matrix.GetPosition();
+            MEVector3 mine = ((CController*) m_unk0x04)->m_control->m_matrix.GetPosition(); // cast guessed
+            if ((player - mine).Length() > 100.0f) {
+                return true;
+            }
+            return false;
+        }
+        if (((CController*) m_unk0x04)->m_control == (MEControl*) entry->m_unk0x08) {
+            return false;
+        }
+    }
     return false;
 }
