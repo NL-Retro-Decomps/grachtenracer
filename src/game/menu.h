@@ -19,6 +19,7 @@ class CGameInfoStrings;
 // Held by CMenuModule at 0x18 and deleted with it. The RTTI next to its
 // functions (vtable 0x004eca3c) calls it C3DMenuControl; its slot 0x00 is not
 // a destructor. name guessed
+// VTABLE: GRACHTEN 0x004eca3c
 class CMenuModuleUnk0x18 {
 public:
     struct Item {              // name guessed
@@ -29,6 +30,7 @@ public:
     // One page of the menu: its items. name guessed
     class Page {
     public:
+        ~Page(); // not decompiled yet
         int Count() { return m_items.size(); } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
@@ -42,21 +44,27 @@ public:
         std::vector<Item*> m_items; // 0x08, name guessed
     };
 
-    ~CMenuModuleUnk0x18(); // 0x004148e0, not decompiled yet
+    // Shows the menu at once when it has all three. names guessed
+    CMenuModuleUnk0x18(undefined4 p_unk0x08, undefined4 p_unk0x0c, Page* p_page);
+    ~CMenuModuleUnk0x18();
     void FUN_00414ce0();   // not decompiled yet; CMenuModule::UpdateMusic runs it every frame
     void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
     Item* GetCurrentItem(); // 0x00414c40, name guessed
     Page* GetPage();        // 0x00414c70, name guessed
-    virtual void VTable0x00(Item* p_item, bool p_unk); // vtable+0x00, 0x00414c80, not decompiled yet
+    virtual void VTable0x00(Item* p_item, bool p_unk); // vtable+0x00
     void SetUnk0x10(MEVector3 p_value); // 0x00416760, name guessed
 
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
-    undefined m_unk0x05[0x0b]; // 0x05
+    undefined m_unk0x05[0x03]; // 0x05
+    undefined4 m_unk0x08;      // 0x08
+    undefined4 m_unk0x0c;      // 0x0c
     MEVector3 m_unk0x10;       // 0x10
-    undefined m_unk0x1c[0x04]; // 0x1c
+    Page* m_unk0x1c;           // 0x1c, name guessed: the first page; the destructor deletes it
     Page* m_unk0x20;           // 0x20, name guessed: the current page
     int m_unk0x24;             // 0x24, name guessed: the current item on it
-    undefined m_unk0x28[0x08]; // 0x28
+    float m_unk0x28;           // 0x28, 1.0 at first
+    bool m_unk0x2c;            // 0x2c
+    undefined m_unk0x2d[0x03]; // 0x2d
     Item* m_unk0x30;           // 0x30
 };
 

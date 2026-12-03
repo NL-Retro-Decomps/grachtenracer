@@ -98,4 +98,11 @@ public:
     IMED3DVertexBuffer* m_buffer;    // 0x18, name guessed
 };
 
+// A vertex buffer of the current 3D API, or a plain one when there is none
+// and p_unk is set. names guessed
+MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk);
+
+// A new buffer with the same vertices. names guessed
+MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk);
+
 #endif // MEVERTEXBUFFER_H

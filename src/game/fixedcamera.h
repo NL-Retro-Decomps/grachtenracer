@@ -6,6 +6,7 @@
 // VTABLE: GRACHTEN 0x004ed50c
 class CFixedCamera : public MECameraControl {
 public:
+    CFixedCamera();
     // FUNCTION: GRACHTEN 0x00440b60
     // CFixedCamera::`scalar deleting destructor'
     virtual ~CFixedCamera();

@@ -3,6 +3,7 @@
 #include "aicontroller.h"
 #include "objectlist.h"
 #include "engine/mecontrol.h"
+#include "engine/me3dapi.h"
 
 // The source file of 0x0045ce30, a helper that CUsePowerupBehaviour calls and that
 // looks at a control's MEPhysicsNavigator. Its class is not known yet; so far only
@@ -24,6 +25,14 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
 {
     // TODO
     return false;
+}
+
+// The x and z of a position: where it lies on the water, seen from above.
+// The control at 0x00463927 calls it as well. name guessed
+// FUNCTION: GRACHTEN 0x0045d390
+MEVector2 GetGroundPosition(const MEVector3& p_position)
+{
+    return MEVector2(p_position.m_x, p_position.m_z);
 }
 
 // Whether the player is more than 100 units ahead of this boat: true when
