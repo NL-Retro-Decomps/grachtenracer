@@ -1,5 +1,9 @@
 #include "behaviour.h"
 
+#include "aicontroller.h"
+#include "objectlist.h"
+#include "engine/mecontrol.h"
+
 // The source file of 0x0045ce30, a helper that CUsePowerupBehaviour calls and that
 // looks at a control's MEPhysicsNavigator. Its class is not known yet; so far only
 // the file's two speed constants are here. Names guessed.
@@ -22,9 +26,26 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
     return false;
 }
 
-// STUB: GRACHTEN 0x0045d3b0
+// Whether the player is more than 100 units ahead of this boat: true when
+// the player's entry comes first in the object list and is that far away.
+// name guessed
+// FUNCTION: GRACHTEN 0x0045d3b0
 bool CUsePowerupBehaviour::FUN_0045d3b0()
 {
-    // TODO
+    CObjectEntry* entry = g_objectList.m_block.m_first;
+    CObjectEntry* last = g_objectList.m_block.m_last;
+    for (; entry != last; entry++) {
+        if (entry->m_unk0x00 == 1) {
+            MEVector3 player = ((MEControl*) entry->m_unk0x08)->m_matrix.GetPosition();
+            MEVector3 mine = ((CController*) m_unk0x04)->m_control->m_matrix.GetPosition(); // cast guessed
+            if ((player - mine).Length() > 100.0f) {
+                return true;
+            }
+            return false;
+        }
+        if (((CController*) m_unk0x04)->m_control == (MEControl*) entry->m_unk0x08) {
+            return false;
+        }
+    }
     return false;
 }
