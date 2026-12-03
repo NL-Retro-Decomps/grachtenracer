@@ -485,13 +485,32 @@ public:
     CString GetName(); // vtable+0x24
 
     void FUN_0048c510(); // not decompiled yet; rebuilds the text?
+    // Inlined into CTextBoxControl::FUN_00451880. name guessed
+    void SetColors(MEColor p_a, MEColor p_b)
+    {
+        m_unk0xbc = p_a;
+        m_unk0xc0 = p_b;
+        m_unk0x101 = true;
+    }
+    // Inlined into CTextBoxControl::FUN_00451880. name guessed
+    void SetPosition(float p_x, float p_y)
+    {
+        m_unk0xac = p_x;
+        m_unk0xb0 = p_y;
+        m_unk0x101 = true;
+    }
     void SetText(CString p_text); // 0x0048cf70, not decompiled yet, name guessed
 
     // What the text is measured with (the face at 0x48bc20) sits at 0xa4;
     // kept as bytes until its use in the stubbed constructor is decompiled.
     undefined m_unk0xa0[0x08];  // 0xa0
     CString m_text;             // 0xa8, name guessed
-    undefined m_unk0xac[0x24];  // 0xac
+    float m_unk0xac;            // 0xac, name guessed: where the text is, across
+    float m_unk0xb0;            // 0xb0, name guessed: and down
+    undefined m_unk0xb4[0x08];  // 0xb4
+    MEColor m_unk0xbc;          // 0xbc, name guessed: the text's colours
+    MEColor m_unk0xc0;          // 0xc0
+    undefined m_unk0xc4[0x0c];  // 0xc4
     MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::FUN_0047a410
     bool m_unk0x100;            // 0x100, the text is drawn only when set
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
