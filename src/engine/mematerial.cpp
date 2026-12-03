@@ -124,3 +124,16 @@ void FUN_004775e0()
 {
     // TODO
 }
+
+// FUNCTION: GRACHTEN 0x00477810
+int FUN_00477810()
+{
+    int total = 0; // name guessed
+    for (int i = 0; i < (int) g_textures.size(); i++) {
+        METexture* texture = (METexture*) (MEReferencable*) g_textures[i].m_texture; // name guessed
+        if (texture) {
+            total += texture->m_unk0x10;
+        }
+    }
+    return total;
+}
