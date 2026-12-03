@@ -61,6 +61,7 @@ public:
     MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ); // 0x004808c0, not decompiled yet
     void FUN_004807a0(); // 0x004807a0, not decompiled yet
     void FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const; // 0x00480c20, not decompiled yet: the box moved by p_offset?
+    bool Contains(const MEVector3& p_point) const; // name guessed: the edges count as inside
 
     // Six floats rather than an array: a copy moves them one by one (0x00433390).
     float m_minX; // 0x00, name guessed
