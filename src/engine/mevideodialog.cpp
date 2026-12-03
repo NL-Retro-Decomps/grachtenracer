@@ -4,6 +4,23 @@
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
 
+// FUNCTION: GRACHTEN 0x0049a6b0
+int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
+{
+    unsigned int i;
+    for (i = 0; i < m_items.size(); i++) {
+        if (m_items[i].m_width == p_width && m_items[i].m_height == p_height) {
+            return i;
+        }
+    }
+    for (i = 0; i < m_items.size(); i++) {
+        if (m_items[i].m_width == 640 && m_items[i].m_height == 480) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {

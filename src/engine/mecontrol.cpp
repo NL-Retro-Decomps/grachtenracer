@@ -1,5 +1,6 @@
 #include "engine/mecontrol.h"
 
+#include <algorithm>
 #include <mbstring.h> // _mbscmp
 
 #include "engine/memath.h"
@@ -94,10 +95,35 @@ void MEControl::FUN_0047e000(MELight* p_light)
     // TODO
 }
 
+// 98%: only the call differs. The original's linker kept one copy of
+// vector<MERefPtr<...> >::insert for every element type (annotated as the
+// MEControl one, 0x0044d570); ours keeps a copy per type.
+// FUNCTION: GRACHTEN 0x0047e1c0
+void MEControl::AddObserver(MEControlObserver* p_observer)
+{
+    if (p_observer) {
+        m_unk0x08.push_back(p_observer);
+        p_observer->VTable0x08(this);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0047e260
+bool MEControl::RemoveObserver(MEControlObserver* p_observer)
+{
+    std::vector<MERefPtr<MEControlObserver> >::iterator it =
+        std::find(m_unk0x08.begin(), m_unk0x08.end(), p_observer);
+    if (it != m_unk0x08.end()) {
+        (*it)->VTable0x0c(this);
+        m_unk0x08.erase(it);
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: GRACHTEN 0x0047e330
 void MEControl::VTable0x40(undefined4 p_unk)
 {
-    for (std::vector<MEControlObserver*>::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
+    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
         (*it)->VTable0x04(p_unk);
     }
 }

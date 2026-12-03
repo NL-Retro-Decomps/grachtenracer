@@ -13,26 +13,6 @@ MEVertexIndexBuffer::~MEVertexIndexBuffer()
     delete m_indices;
 }
 
-// The original uses p_count for the zeros in the first branch and never puts
-// zero in a register; ours does (76%).
-// FUNCTION: GRACHTEN 0x00497a70
-void MEVertexIndexBuffer::SetCount(int p_count)
-{
-    if (!p_count) {
-        delete m_indices;
-        m_indices = NULL;
-        m_count = 0;
-        return;
-    }
-    WORD* indices = new WORD[p_count];
-    if (m_indices) {
-        memcpy(indices, m_indices, (m_count < p_count ? m_count : p_count) * sizeof(WORD));
-        delete m_indices;
-    }
-    m_count = p_count;
-    m_indices = indices;
-}
-
 // STUB: GRACHTEN 0x00497af0
 MEVertexIndexBuffer::MEVertexIndexBuffer()
 {
@@ -61,4 +41,11 @@ MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
     copy->VTable0x10();
     p_source->VTable0x10();
     return copy;
+}
+
+// 98%: see SetCount.
+// FUNCTION: GRACHTEN 0x00497d30
+MEVertexIndexBuffer* MECreateIndexBuffer(int p_count)
+{
+    return new MEVertexIndexBuffer(p_count);
 }

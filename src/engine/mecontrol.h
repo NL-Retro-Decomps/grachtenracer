@@ -93,12 +93,13 @@ public:
     MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
-// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04.
-// name guessed
-class MEControlObserver {
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
+// are reference counted: the list holds one reference to each. name guessed
+class MEControlObserver : public MEReferencable {
 public:
-    virtual void VTable0x00() = 0;             // vtable+0x00
-    virtual void VTable0x04(undefined4 p_unk) = 0; // vtable+0x04
+    virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04
+    virtual void VTable0x08(MEControl* p_control) = 0; // vtable+0x08, AddObserver calls it once the observer is in the list
+    virtual void VTable0x0c(MEControl* p_control) = 0; // vtable+0x0c, RemoveObserver calls it before it drops the observer
 };
 
 // The callback slot 0x34 passes on to the children. name guessed
@@ -139,7 +140,10 @@ public:
     virtual void VTable0x3c(undefined4) {}                                 // vtable+0x3c
     virtual void VTable0x40(undefined4 p_unk);                             // vtable+0x40
 
-    std::vector<MEControlObserver*> m_unk0x08; // 0x08
+    void AddObserver(MEControlObserver* p_observer);    // name guessed
+    bool RemoveObserver(MEControlObserver* p_observer); // name guessed: false when it was not there
+
+    std::vector<MERefPtr<MEControlObserver> > m_unk0x08; // 0x08
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
@@ -511,8 +515,9 @@ public:
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
-struct MEModelPartUnk0x10 {
-    undefined m_unk0x00[0x1d]; // 0x00
+// Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
+struct MEModelPartUnk0x10 : public MEReferencable {
+    undefined m_unk0x08[0x15]; // 0x08
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
@@ -531,6 +536,21 @@ struct MEModelPart {
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
+};
+
+// One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
+// picks one per part). name guessed
+struct MEModelChoice { // SIZE 0x18
+    int m_weight;              // 0x00, name guessed: the running total of the weights up to this entry
+    undefined m_unk0x04[0x14]; // 0x04
+};
+
+// A list of weighted entries. name guessed
+class MEModelChoiceList { // SIZE 0x10
+public:
+    MEModelChoice* Pick(); // name guessed: one entry, chosen by the tick count
+
+    std::vector<MEModelChoice> m_choices; // 0x00, name guessed
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed
