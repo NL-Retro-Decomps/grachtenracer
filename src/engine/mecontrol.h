@@ -265,6 +265,11 @@ public:
 // TEMPLATE: GRACHTEN 0x0044d570
 // std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::insert
 
+// The last child of a vector of children. The exe keeps one copy; the level
+// editor takes the last of its list with it (0x0042bcd0).
+// TEMPLATE: GRACHTEN 0x0042bcd0
+// std::vector<MERefPtr<MEControl>,std::allocator<MERefPtr<MEControl> > >::back
+
 // VTABLE: GRACHTEN 0x004ee610
 class MEWorld : public MEContainerControl {
 public:
@@ -482,7 +487,9 @@ struct MEModelPart {
     undefined m_unk0x4c[0x50];      // 0x4c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
+    void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
+    bool FUN_00499450(); // 0x00499450, name guessed
 };
 
 // The model behind MEModelControl. Class name not known yet. name guessed

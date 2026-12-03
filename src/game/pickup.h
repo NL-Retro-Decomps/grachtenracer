@@ -23,7 +23,7 @@ public:
 // SIZE 0x0c
 class CTurboPickUp : public CPickUp {
 public:
-    CTurboPickUp() : CPickUp(0) {}
+    CTurboPickUp();
     virtual void VTable0x04();           // vtable+0x04
     virtual void Use(CBoat* p_boat);     // vtable+0x0c
 };
@@ -57,9 +57,6 @@ public:
     virtual void VTable0x04(); // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
-
-// FUNCTION: GRACHTEN 0x00427f20
-// CTurboPickUp::CTurboPickUp
 
 // FUNCTION: GRACHTEN 0x00427f40
 // CPickUp::IsUsedUp
