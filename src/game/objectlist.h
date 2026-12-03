@@ -6,6 +6,7 @@
 
 #include "decomp.h"
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
+#include "engine/me3dapi.h" // MEVector2
 #include "engine/metransform.h"
 
 class CWaterControl;
@@ -101,6 +102,14 @@ public:
     CObjectEntry* m_end; // 0x0c, _End, name guessed
 };
 
+// One 16-byte entry of the vector at 0x08 of CItemListSource: a point on the
+// ground (x and z) first; the level editor picks the entry within 1 of the
+// mouse (CLevelEditor::FindPoint, 0x0042a450). names guessed
+struct CItemListPoint { // SIZE 0x10
+    MEVector2 m_unk0x00;        // 0x00, name guessed: x and z
+    unsigned char m_unk0x08[8]; // 0x08
+};
+
 // What the pointer at 0x04 of CObjectList points to. The comparator at
 // 0x00403130 reads the counter at 0x04 and the array of two-float points at
 // 0x1c; what the rest holds is not known. name guessed
@@ -113,7 +122,8 @@ public:
 
     CString m_unk0x00; // 0x00, a name, name guessed
     long m_unk0x04; // 0x04, the value 0x00403130 compares against
-    unsigned char m_unk0x08[0x14]; // 0x08
+    std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed
+    unsigned char m_unk0x18[4]; // 0x18
     float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
     unsigned char m_unk0x20[8]; // 0x20
     unsigned long m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed

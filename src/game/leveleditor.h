@@ -3,6 +3,18 @@
 
 #include "module.h"
 
+// What FUN_0042ad20's sibling FUN_0042ab20 fills in: two strings and the
+// point under the mouse. names guessed
+struct CEditorPick { // SIZE 0x24, name guessed
+    CEditorPick() : m_unk0x08(0.0f, 0.0f, 0.0f), m_unk0x14(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
+
+    CString m_unk0x00;   // 0x00
+    CString m_unk0x04;   // 0x04
+    MEVector3 m_unk0x08; // 0x08, name guessed: the point
+    MEVector3 m_unk0x14; // 0x14
+    int m_unk0x20;       // 0x20
+};
+
 // The class chain comes from the RTTI. Only the destructors are declared so
 // far.
 class CLevelEditor : public CModule {
@@ -18,6 +30,15 @@ public:
     // CLevelEditor::~CLevelEditor
 
     bool VTable0x08(); // vtable+0x08, asks whether to quit
+    void UpdateNearestDistance(); // 0x0042a390, name guessed
+    bool FindPoint(int* p_index); // 0x0042a450, name guessed
+    bool FUN_0042ab20(CEditorPick* p_pick); // not decompiled yet
+    bool FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2); // not decompiled yet; picks a point under the mouse?
+    bool PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2); // 0x0042af80, name guessed
+    bool PickTransform(METransform* p_transform, bool p_unk);             // 0x0042aff0, name guessed
+    bool Ask(const CString& p_question);
+    bool PickColor(MEColor* p_color); // 0x0042b540, name guessed
+    bool BrowseFile(CString* p_path, const CString* p_filter); // 0x0042b650, name guessed // 0x0042b4b0, name guessed: a yes/no message box
     void Suspend(); // name guessed: before a message box
     void Resume();  // name guessed: after it
 
@@ -31,8 +52,9 @@ public:
     CString m_unk0x44;                       // 0x44
     CString m_unk0x48;                       // 0x48
     CString m_unk0x4c;                       // 0x4c
-    MERefPtr<MEReferencable> m_unk0x50;      // 0x50
-    undefined m_unk0x54[0x1c];               // 0x54
+    MERefPtr<MEControl> m_unk0x50;           // 0x50, name guessed: the selected object
+    float m_unk0x54;                         // 0x54, name guessed: its distance to the nearest other object
+    undefined m_unk0x58[0x18];               // 0x58
     MERefPtr<MEReferencable> m_unk0x70;      // 0x70
     MERefPtr<MEReferencable> m_unk0x74[6];   // 0x74
 };

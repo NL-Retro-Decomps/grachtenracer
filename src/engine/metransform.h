@@ -29,6 +29,10 @@ public:
     bool Transpose();                          // name guessed: transposes the 3x3 part
 
     void SetPosition(const MEVector3& p_position); // name guessed: the fourth column
+    void SetAxisX(const MEVector3& p_axis);        // 0x0042c790, name guessed: the first column
+    void SetAxisY(const MEVector3& p_axis);        // 0x0042c7b0, name guessed: the second column
+    void SetAxisZ(const MEVector3& p_axis);        // 0x0042c7d0, name guessed: the third column
+    void MoveForward(float p_distance);            // 0x0042c7f0, name guessed: along the third column
     MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
     MEVector3 GetTranslation() const; // 0x00419e40, name guessed: the same as GetPosition, but called
     MEVector3 GetAxisX() const; // name guessed: the first column, in engine/mevector3.cpp

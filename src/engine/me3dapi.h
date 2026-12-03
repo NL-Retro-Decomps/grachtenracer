@@ -221,6 +221,7 @@ struct MEVector2 { // SIZE 0x08
     // Out of line in the exe (engine/mevector2.cpp), called from all over.
     MEVector2 operator+(const MEVector2& p_other) const;
     MEVector2 operator*(float p_scale) const;
+    MEVector2 operator/(float p_divisor) const; // 0x0042c750
 
     MEVector2 operator-(const MEVector2& p_other) const
     {
@@ -229,6 +230,7 @@ struct MEVector2 { // SIZE 0x08
         result.m_y = m_y - p_other.m_y;
         return result;
     }
+    float LengthSquared() const; // 0x0042c770, out of line too, name guessed
     float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; } // name guessed
 
     float m_x; // 0x00

@@ -17,3 +17,19 @@ MEVector2 MEVector2::operator*(float p_scale) const
 {
     return MEVector2(m_x * p_scale, m_y * p_scale);
 }
+
+// Near the end of the level editor's code like LengthSquared; 17 callers.
+// FUNCTION: GRACHTEN 0x0042c750
+MEVector2 MEVector2::operator/(float p_divisor) const
+{
+    float scale = 1.0f / p_divisor;
+    return MEVector2(m_x * scale, m_y * scale);
+}
+
+// The exe's only copy sits near the end of the level editor's code; 42
+// callers. name guessed
+// FUNCTION: GRACHTEN 0x0042c770
+float MEVector2::LengthSquared() const
+{
+    return m_x * m_x + m_y * m_y;
+}

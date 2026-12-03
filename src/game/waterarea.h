@@ -1,0 +1,24 @@
+#ifndef WATERAREA_H
+#define WATERAREA_H
+
+#include "decomp.h"
+#include "engine/me3dapi.h" // MEVector2
+
+// A plain class (no vtable, so no RTTI name) whose functions sit just before
+// CWaterActuator's (0x00458c50 to 0x00459380). The level editor sets its
+// position, size and a third value, and each setter rebuilds it through
+// FUN_004591f0, which works with MEVector2 sums and holds two controls at
+// 0x1c and 0x20. Everything here is a guess.
+class CWaterArea { // name guessed
+public:
+    void SetPosition(const MEVector2& p_position); // 0x00427ec0, name guessed
+    void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
+    void SetUnk0x10(undefined4 p_unk0x10);         // 0x00427f10, name guessed
+    void FUN_004591f0();                           // not decompiled yet; rebuilds the area
+
+    MEVector2 m_position; // 0x00, name guessed
+    MEVector2 m_size;     // 0x08, name guessed
+    undefined4 m_unk0x10; // 0x10
+};
+
+#endif // WATERAREA_H

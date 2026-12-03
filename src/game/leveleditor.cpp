@@ -1,12 +1,15 @@
 #include "leveleditor.h"
+#include <afxdlgs.h> // CColorDialog
 
 #include "engine/audio/meaudio.h"
 #include "engine/me3dapi.h"
 #include "engine/memath.h"
 #include "engine/meinput.h"
+#include "engine/meutil.h"
 #include "game.h"
 #include "grachtenapp.h"
 #include "mainwindow.h"
+#include "objectlist.h"
 
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
@@ -90,6 +93,173 @@ bool CLevelEditor::VTable0x08()
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return quit;
+}
+
+// The distance from the selected object to the nearest other placed
+// object, or 10000 when there is none. names guessed
+// FUNCTION: GRACHTEN 0x0042a390
+void CLevelEditor::UpdateNearestDistance()
+{
+    m_unk0x54 = 10000.0f;
+    MEControl* selected = m_unk0x50; // name guessed
+    if (selected) {
+        MEVector3 position = selected->m_matrix.GetPosition(); // name guessed
+        for (CItemSourceEntry* entry = g_objectList.m_unk0x00->m_unk0x38.begin(); entry != g_objectList.m_unk0x00->m_unk0x38.end(); entry++) {
+            MEControl* control = entry->m_unk0x40; // name guessed
+            if (control && control != selected) {
+                float distance = (control->m_matrix.GetPosition() - position).Length(); // name guessed
+                if (distance < m_unk0x54) {
+                    m_unk0x54 = distance;
+                }
+            }
+        }
+    }
+}
+
+// The point of the item list within 1 of the place under the mouse, seen
+// from above. names guessed
+// FUNCTION: GRACHTEN 0x0042a450
+bool CLevelEditor::FindPoint(int* p_index)
+{
+    CEditorPick pick; // name guessed
+    if (FUN_0042ab20(&pick)) {
+        MEVector2 point(pick.m_unk0x08.m_x, pick.m_unk0x08.m_z); // name guessed
+        for (int i = 0; i < g_objectList.m_unk0x04->m_unk0x08.size(); i++) {
+            const MEVector2& other = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x00; // name guessed
+            MEVector2 offset(point.m_x - other.m_x, point.m_y - other.m_y);         // name guessed
+            if (offset.Dot(offset) < 1.0f) {
+                *p_index = i;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// STUB: GRACHTEN 0x0042ab20
+bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
+{
+    // TODO
+    return false;
+}
+
+// STUB: GRACHTEN 0x0042ad20
+bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
+{
+    // TODO
+    return false;
+}
+
+// The point FUN_0042ad20 finds, seen from above. names guessed
+// FUNCTION: GRACHTEN 0x0042af80
+bool CLevelEditor::PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2)
+{
+    MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+    if (FUN_0042ad20(&point, p_unk, p_unk2)) {
+        *p_point = MEVector2(point.m_x, point.m_z);
+        return true;
+    }
+    return false;
+}
+
+// The point FUN_0042ad20 finds, as a transform turned about the y axis to
+// face along the direction it gives. names guessed
+// FUNCTION: GRACHTEN 0x0042aff0
+bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
+{
+    MEVector3 point(0.0f, 0.0f, 0.0f);  // name guessed
+    MEVector2 direction(0.0f, 0.0f);    // name guessed
+    if (FUN_0042ad20(&point, &direction, p_unk)) {
+        *p_transform = METransform();
+        MEVector3 axis(-direction.m_y, 0.0f, direction.m_x); // name guessed
+        p_transform->m_unk0x00[0] = axis.m_x;
+        p_transform->m_unk0x00[4] = axis.m_y;
+        p_transform->m_unk0x00[8] = axis.m_z;
+        p_transform->m_unk0x00[1] = 0.0f;
+        p_transform->m_unk0x00[5] = 1.0f;
+        p_transform->m_unk0x00[9] = 0.0f;
+        axis = MEVector3(-direction.m_x, 0.0f, -direction.m_y);
+        p_transform->m_unk0x00[2] = axis.m_x;
+        p_transform->m_unk0x00[6] = axis.m_y;
+        p_transform->m_unk0x00[10] = axis.m_z;
+        p_transform->SetPosition(point);
+        return true;
+    }
+    return false;
+}
+
+// The same question as VTable0x08 asks, for any text. name guessed
+// FUNCTION: GRACHTEN 0x0042b4b0
+bool CLevelEditor::Ask(const CString& p_question)
+{
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    bool yes = AskYesNo(theApp.m_pMainWnd, p_question); // name guessed
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return yes;
+}
+
+// Lets the user choose a colour; true when the dialog was closed with OK.
+// 84.72%: the original loads the main window before the colour and keeps the
+// colour in eax, and its green byte goes through edx; ours differs in those
+// registers. Writing the RGB inside the argument list or through inline
+// MEColor conversions gives 77.78%. name guessed
+// FUNCTION: GRACHTEN 0x0042b540
+bool CLevelEditor::PickColor(MEColor* p_color)
+{
+    bool picked = false; // name guessed
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    COLORREF initial = RGB(p_color->m_red, p_color->m_green, p_color->m_blue); // name guessed
+    CColorDialog dialog(initial, CC_FULLOPEN | CC_ANYCOLOR, theApp.m_pMainWnd); // name guessed
+    if (dialog.DoModal() == IDOK) {
+        COLORREF color = dialog.GetColor(); // name guessed
+        p_color->m_red = GetRValue(color);
+        p_color->m_green = GetGValue(color);
+        p_color->m_blue = GetBValue(color);
+        picked = true;
+    }
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return picked;
+}
+
+// Lets the user choose a file to open, starting in the folder of p_path;
+// true when the dialog was closed with OK, and p_path is then the chosen
+// file. 96.15%: the original reads the dialog's arguments strictly right to
+// left (the filter pointer, the main window, then the two strings); ours
+// reads the path's string first. A local for the window changes nothing.
+// names guessed
+// FUNCTION: GRACHTEN 0x0042b650
+bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
+{
+    g_game->SetPaused(true);
+    g_unk0x5226d4->VTable0x0c(false);
+    g_unk0x522e6c->VTable0x44(true);
+    CString folder = MEGetFolder(*p_path); // name guessed
+    *p_path = MEGetFileName(*p_path);
+    CFileDialog dialog(TRUE, NULL, *p_path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, *p_filter, theApp.m_pMainWnd); // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        *p_path = dialog.GetPathName();
+        g_unk0x522e6c->VTable0x44(false);
+        g_unk0x5226d4->VTable0x0c(true);
+        g_game->SetPaused(false);
+        m_unk0x1c = 250;
+        return true;
+    }
+    g_unk0x522e6c->VTable0x44(false);
+    g_unk0x5226d4->VTable0x0c(true);
+    g_game->SetPaused(false);
+    m_unk0x1c = 250;
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x0042b860
