@@ -16,8 +16,9 @@ class CItemSource;
 
 class CGameInfoStrings;
 
-// Held by CMenuModule at 0x18 and deleted with it. Class name not known yet.
-// name guessed
+// Held by CMenuModule at 0x18 and deleted with it. The RTTI next to its
+// functions (vtable 0x004eca3c) calls it C3DMenuControl; its slot 0x00 is not
+// a destructor. name guessed
 class CMenuModuleUnk0x18 {
 public:
     struct Item {              // name guessed
@@ -46,10 +47,13 @@ public:
     void FUN_00414b20();   // 0x00414b20, not decompiled yet; CMainMenu runs it for item 702
     Item* GetCurrentItem(); // 0x00414c40, name guessed
     Page* GetPage();        // 0x00414c70, name guessed
+    virtual void VTable0x00(Item* p_item, bool p_unk); // vtable+0x00, 0x00414c80, not decompiled yet
+    void SetUnk0x10(MEVector3 p_value); // 0x00416760, name guessed
 
-    undefined m_unk0x00[0x04]; // 0x00
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
-    undefined m_unk0x05[0x1b]; // 0x05
+    undefined m_unk0x05[0x0b]; // 0x05
+    MEVector3 m_unk0x10;       // 0x10
+    undefined m_unk0x1c[0x04]; // 0x1c
     Page* m_unk0x20;           // 0x20, name guessed: the current page
     int m_unk0x24;             // 0x24, name guessed: the current item on it
     undefined m_unk0x28[0x08]; // 0x28

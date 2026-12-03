@@ -91,6 +91,14 @@ void CCharacterMenu::VTable0x2c()
     CMenuModule::VTable0x2c();
 }
 
+// Sets the vector at 0x10 and shows the current item again. name guessed
+// FUNCTION: GRACHTEN 0x00416760
+void CMenuModuleUnk0x18::SetUnk0x10(MEVector3 p_value)
+{
+    m_unk0x10 = p_value;
+    VTable0x00(GetCurrentItem(), false);
+}
+
 // FUNCTION: GRACHTEN 0x00416790
 void CCharacterMenu::VTable0x10()
 {
