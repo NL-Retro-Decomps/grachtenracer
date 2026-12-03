@@ -35,8 +35,10 @@ cl /c /O2 /GX /GR /MT
 | `/MT` | CRT and MFC are statically linked (no `MSVCRT.dll`/`MFC42.dll` imports), and TLS is used. The static MFC libraries require `/MT`. |
 
 Still open:
-- `/O2` and `/Ox` produce the same code per function. `/O2` adds `/Gy` and `/GF`, which only show up at link time (function order, string pooling). The VC6 Release default is `/O2`, so we assume that.
+- Which optimization preset the original used. In a VC6 SP4 probe, `/O2`, `/O2 /Ob1` and `/Ox` all inline an explicitly inline helper and keep a plain helper call. `/O2 /Ob0` keeps both calls and `/O2 /Ob2` inlines both. Matching these instruction shapes alone cannot distinguish `/O2` from `/Ox`.
 - Whether the original engine and game used the same optimization and code-generation flags. The reconstructed build already distinguishes their character-set settings (see the `_MBCS` note below).
+
+The presets can be distinguished in the **object file**. With two functions returning the same string literal, `/O2` puts the functions in separate `.text` sections and emits one pooled symbol in writable `.data`, as with `/Gf`. Explicit `/GF` instead pools the literal in read-only `.rdata`. In the same probe `/Ox` keeps both functions in one `.text` section and emits two string copies.
 
 ## Reproduce
 
