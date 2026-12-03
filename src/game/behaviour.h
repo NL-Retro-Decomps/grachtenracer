@@ -7,22 +7,34 @@
 
 class CBoatControl;
 
-// What a behaviour returns from slot 0x04: floats written through a hidden
-// pointer, so the original type has a constructor. Not every behaviour uses
-// the same fields, and 0x45a4a0 reads them before writing one, so it can be
-// default constructed. Name not known.
-struct CBehaviourResult { // name guessed
-    CBehaviourResult() {} // name guessed
-    CBehaviourResult(float p_a, float p_b) : m_a(p_a), m_b(p_b) {}
+// One steering value with its weight. The constructor is not inline: the
+// behaviour set calls it (0x0045a9b0) for every member. name guessed
+struct CBehaviourPair { // name guessed
+    CBehaviourPair();
 
-    float m_a;         // 0x00
-    float m_b;         // 0x04
-    float m_unk0x08;   // 0x08
-    float m_unk0x0c;   // 0x0c
-    float m_unk0x10;   // 0x10
-    float m_unk0x14;   // 0x14
-    float m_unk0x18;   // 0x18
-    float m_unk0x1c;   // 0x1c
+    // name guessed
+    void Add(const CBehaviourPair& p_other)
+    {
+        m_value += p_other.m_value * p_other.m_weight;
+        m_weight += p_other.m_weight;
+    }
+
+    float m_value;  // 0x00, name guessed
+    float m_weight; // 0x04, name guessed
+};
+
+// What a behaviour fills in through slot 0x04. The caller constructs it and
+// a behaviour writes only the pairs it cares about; the behaviour set adds
+// them up, each value times its weight (0x0045a9c0). Names guessed.
+struct CBehaviourResult { // name guessed
+    void Add(const CBehaviourResult& p_other); // name guessed
+
+    CBehaviourPair m_unk0x00; // 0x00
+    CBehaviourPair m_unk0x08; // 0x08
+    CBehaviourPair m_unk0x10; // 0x10
+    CBehaviourPair m_unk0x18; // 0x18
+    CBehaviourPair m_unk0x20; // 0x20
+    CBehaviourPair m_unk0x28; // 0x28
 };
 
 // The AI behaviours. The class chain comes from the RTTI.
@@ -33,7 +45,7 @@ public:
     // FUNCTION: GRACHTEN 0x0045a480
     // CBehaviour::`scalar deleting destructor'
     virtual ~CBehaviour() {}                   // vtable+0x00
-    virtual CBehaviourResult VTable0x04() = 0; // vtable+0x04
+    virtual void VTable0x04(CBehaviourResult& p_result) = 0; // vtable+0x04
 
     undefined4 m_unk0x04; // 0x04
 };
@@ -47,6 +59,7 @@ public:
     // FUNCTION: GRACHTEN 0x0045ac70
     // CBehaviourSet::`scalar deleting destructor'
     virtual ~CBehaviourSet();
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     std::vector<CBehaviour*> m_behaviours; // 0x08
 };
@@ -54,7 +67,7 @@ public:
 // VTABLE: GRACHTEN 0x004edc10
 class CPedalToTheMetalBehaviour : public CBehaviour {
 public:
-    CBehaviourResult VTable0x04(); // vtable+0x04
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 };
 
 // Straight out of the RTTI; what they do is not known yet. Names come from
@@ -62,7 +75,7 @@ public:
 // VTABLE: GRACHTEN 0x004edaec
 class CAntiBackFlipBehaviour : public CBehaviour {
 public:
-    CBehaviourResult VTable0x04(); // vtable+0x04
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 };
 
 // SYNTHETIC: GRACHTEN 0x0045c4a0
@@ -71,7 +84,7 @@ public:
 // VTABLE: GRACHTEN 0x004edc1c
 class CAvoidBoatsBehaviour : public CBehaviour {
 public:
-    CBehaviourResult VTable0x04(); // vtable+0x04
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     float FUN_0045a560(CBoatControl* p_boat); // 0x0045a560, not decompiled yet
 };
@@ -85,7 +98,7 @@ public:
 class CMachoBehaviour : public CBehaviour {
 public:
     CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
-    CBehaviourResult VTable0x04(); // vtable+0x04
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     float m_unk0x08; // 0x08, name guessed: added to a slow wave
 };
@@ -95,10 +108,19 @@ public:
 class CUsePowerupBehaviour : public CBehaviour {
 public:
     CUsePowerupBehaviour(undefined4 p_unk, undefined4 p_unk2);
-    CBehaviourResult VTable0x04(); // vtable+0x04
+    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    undefined4 m_unk0x08; // 0x08
-    undefined4 m_unk0x0c; // 0x0c
+    // One for each kind of power-up (CBoatControlUnk0xd0::m_unk0x08, 0 to 4):
+    // true when the power-up should be used now. Not decompiled yet.
+    bool FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result);
+    bool FUN_0045d3b0(); // not decompiled yet
+
+    int m_unk0x08;        // 0x08, name guessed: milliseconds to wait before the next power-up
+    int m_unk0x0c;        // 0x0c, name guessed: milliseconds since the last one
     undefined4 m_unk0x10; // 0x10
 };
 
