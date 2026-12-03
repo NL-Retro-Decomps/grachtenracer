@@ -37,8 +37,7 @@ MEBoundingBox MEFace::GetBox() const
     return box;
 }
 
-// 42%: as in GetBox, the original reads m_start once for the loop's end, and
-// it keeps i in ecx.
+// Effective match: the loop uses EAX for the index where the original uses ECX.
 // FUNCTION: GRACHTEN 0x00495d70
 void MEFace::FlipWinding()
 {
