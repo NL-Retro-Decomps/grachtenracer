@@ -12,6 +12,7 @@
 // CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
 // name guessed
 struct CAppEntry { // SIZE 0x20, name guessed
+    CAppEntry();                 // 0x0040d540, name guessed
     CAppEntry(const char* p_name); // 0x0040d580, name guessed
     CString m_unk0x00;           // 0x00, name guessed
     CString m_unk0x04;           // 0x04, name guessed
