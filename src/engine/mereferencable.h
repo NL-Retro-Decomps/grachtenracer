@@ -116,4 +116,9 @@ public:
 // TEMPLATE: GRACHTEN 0x0041b700
 // MERefPtr<MEReferencable>::Clear
 
+// The default constructor, passed to the array constructor helper (??_M)
+// when CLevelEditor builds its six MERefPtr members.
+// TEMPLATE: GRACHTEN 0x0042bc10
+// MERefPtr<MEReferencable>::MERefPtr<MEReferencable>
+
 #endif // MEREFERENCABLE_H
