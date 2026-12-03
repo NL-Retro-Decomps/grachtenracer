@@ -29,6 +29,21 @@ void CTextBoxControl::FUN_00450080()
     m_unk0xa4 = 0.0f;
 }
 
+// MEVector2's operator+ is out of line (engine/mevector2.cpp); the original
+// adds the two sizes inline here. name guessed
+static inline MEVector2 Sum(const MEVector2& p_a, const MEVector2& p_b)
+{
+    return MEVector2(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y);
+}
+
+// The menus call it to place the box. name guessed
+// FUNCTION: GRACHTEN 0x004500a0
+MEVector2 CTextBoxControl::GetSize()
+{
+    MEVector2 border(m_unk0xcc.m_x * 2.0f, m_unk0xcc.m_y * 2.0f); // name guessed
+    return Sum(border, GetTextSize(true));
+}
+
 // Moves the highlight to line p_index, or hides it for -1. The first time it
 // shows, it starts at the line instead of sliding there. name guessed
 // The size of the lines and the space around the title; with p_withTitle

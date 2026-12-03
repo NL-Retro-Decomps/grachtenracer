@@ -260,6 +260,7 @@ public:
     void VTable0x10();       // vtable+0x10, hands the chosen item source and character to g_objectList
 
     void FUN_00416c00(); // 0x00416c00
+    CString GetText(int p_index); // name guessed: texts 10072 to 10074
 
     MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
     CItemSource* m_unk0x90;             // 0x90, becomes g_objectList's item source
