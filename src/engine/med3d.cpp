@@ -401,9 +401,9 @@ void MED3D::VTable0x68()
 }
 
 // FUNCTION: GRACHTEN 0x00492160
-void MED3D::VTable0x08(undefined4 p_unk)
+void MED3D::VTable0x08(const RECT* p_viewport)
 {
-    ME3DAPI::VTable0x08(p_unk);
+    ME3DAPI::VTable0x08(p_viewport);
     MED3DViewport viewport;
     viewport.m_x = m_viewport.left;
     viewport.m_y = m_viewport.top;

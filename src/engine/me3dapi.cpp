@@ -46,6 +46,50 @@ void ME3DAPI::VTable0x5c()
     }
 }
 
+// name guessed
+inline void Clamp(LONG& p_value, LONG p_min, LONG p_max)
+{
+    if (p_value < p_min) {
+        p_value = p_min;
+    }
+    else if (p_value > p_max) {
+        p_value = p_max;
+    }
+}
+
+bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b);
+
+// Draws the queued entries from far to near, empties the queue and sets the
+// viewport: the whole screen without p_viewport, kept inside the screen.
+// names guessed
+// 82.01%: the original calls a three-argument sort (0x0047bc70) and an
+// out-of-line vector::_Destroy (0x0047b300), both from a newer STL than VC6
+// SP4's; ours calls std::_Sort_0 and inlines _Destroy.
+// FUNCTION: GRACHTEN 0x00478b70
+void ME3DAPI::VTable0x08(const RECT* p_viewport)
+{
+    std::sort(m_drawList.begin(), m_drawList.end(), MEIsFarther);
+    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
+        VTable0x18(entry->m_transform);
+        FUN_0047a410(&entry->m_face);
+    }
+    m_drawList.clear();
+
+    if (p_viewport) {
+        m_viewport = *p_viewport;
+    }
+    else {
+        m_viewport.left = 0;
+        m_viewport.top = 0;
+        m_viewport.right = m_width;
+        m_viewport.bottom = m_height;
+    }
+    Clamp(m_viewport.left, 0, m_width);
+    Clamp(m_viewport.right, m_viewport.left, m_width);
+    Clamp(m_viewport.top, 0, m_height);
+    Clamp(m_viewport.bottom, m_viewport.top, m_height);
+}
+
 // FUNCTION: GRACHTEN 0x00478cb0
 void ME3DAPI::VTable0x1c()
 {
@@ -233,6 +277,11 @@ void ME3DAPI::DrawFace(MEFace* p_face)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0047a310
+MEDrawEntry::~MEDrawEntry()
+{
+}
+
 // FUNCTION: GRACHTEN 0x0047a320
 MEFace& MEFace::operator=(const MEFace& p_other)
 {
@@ -254,13 +303,6 @@ void ME3DAPI::FUN_0047a410(void* p_unk)
 {
     // TODO
 }
-
-// One of the 0x6c-byte entries ME3DAPI keeps at 0x400 and sorts in slot 0x08.
-// Only the position is known. name guessed
-struct MEDrawEntry { // SIZE 0x6c
-    undefined m_unk0x00[0x60]; // 0x00, a transform at 0x30
-    MEVector3 m_position;      // 0x60, name guessed
-};
 
 // The order of slot 0x08's std::sort: the entry farther from the camera comes
 // first. name guessed
@@ -285,6 +327,19 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     DrawFace(p_face);
     p_face->m_vertices = NULL;
     p_face->m_indices = NULL;
+}
+
+// 21.21%: the original is the compiler's, with MEFace's assignment inlined;
+// ours calls MEFace::operator= (0x0047a320). Declaring it out of line is what
+// makes ME3DAPI::VTable0x08 call it instead of inlining it, as the original
+// does.
+// FUNCTION: GRACHTEN 0x0047bf00
+MEDrawEntry& MEDrawEntry::operator=(const MEDrawEntry& p_other)
+{
+    m_face = p_other.m_face;
+    m_transform = p_other.m_transform;
+    m_position = p_other.m_position;
+    return *this;
 }
 
 // FUNCTION: GRACHTEN 0x0047c480

@@ -35,9 +35,9 @@ MEVertexBuffer* MEOpenGL::CreateVertexBuffer(int p_count)
 }
 
 // FUNCTION: GRACHTEN 0x004a5eb0
-void MEOpenGL::VTable0x08(undefined4 p_unk)
+void MEOpenGL::VTable0x08(const RECT* p_viewport)
 {
-    ME3DAPI::VTable0x08(p_unk);
+    ME3DAPI::VTable0x08(p_viewport);
     g_glViewport(
         m_viewport.left,
         m_height - m_viewport.bottom,

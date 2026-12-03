@@ -365,6 +365,17 @@ struct ME3DMatrixSet {
     unsigned int m_unk0x10;                // 0x10
 };
 
+// One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
+// transform, sorted by the position. names guessed
+struct MEDrawEntry { // SIZE 0x6c
+    ~MEDrawEntry();                                     // 0x0047a310
+    MEDrawEntry& operator=(const MEDrawEntry& p_other); // 0x0047bf00, member by member
+
+    MEFace m_face;           // 0x00, name guessed
+    METransform m_transform; // 0x30, name guessed
+    MEVector3 m_position;    // 0x60, name guessed
+};
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
@@ -373,7 +384,7 @@ public:
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
     virtual CString GetName() = 0;                        // vtable+0x04, name guessed
-    virtual void VTable0x08(undefined4 p_unk);            // vtable+0x08
+    virtual void VTable0x08(const RECT* p_viewport);      // vtable+0x08, draws the queued entries and sets the viewport; p_viewport name guessed
     virtual void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c
     virtual void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, p_near and p_far names guessed
     virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
@@ -475,6 +486,8 @@ public:
     // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say
     // which of them is next. All names guessed.
     ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
+    undefined m_unk0x3d0[0x2c]; // 0x3d0
+    std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -495,7 +508,7 @@ public:
 
     void SetProjection(); // name guessed: fills m_scaleX to m_depthOffset from the projection
 
-    undefined m_unk0x3d0[0x5c]; // 0x3d0
+    undefined m_unk0x40c[0x20]; // 0x40c
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
     float m_scaleX;             // 0x45c, name guessed
     float m_centerX;            // 0x460, name guessed
@@ -537,7 +550,7 @@ public:
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
     void VTable0x68();         // vtable+0x68
     bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones
-    void VTable0x08(undefined4 p_unk);               // vtable+0x08, also sets the viewport
+    void VTable0x08(const RECT* p_viewport);         // vtable+0x08, also sets the viewport
     void VTable0x14(const METransform& p_view);      // vtable+0x14
     void VTable0x18(const METransform& p_transform); // vtable+0x18, also hands it to the device
     void VTable0x20(const MEColor& p_color);         // vtable+0x20, clears the screen to the colour
@@ -549,7 +562,7 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3d0[0x5c];    // 0x3d0
+    undefined m_unk0x40c[0x20];    // 0x40c
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
     undefined m_unk0x42d[0x14];    // 0x42d
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
@@ -668,7 +681,7 @@ public:
     // MEOpenGL::`scalar deleting destructor'
     virtual ~MEOpenGL();
     CString GetName();                                     // vtable+0x04
-    void VTable0x08(undefined4 p_unk);                     // vtable+0x08, also sets the viewport
+    void VTable0x08(const RECT* p_viewport);               // vtable+0x08, also sets the viewport
     void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets a perspective projection
     void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets an orthographic projection
     void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88
