@@ -1,4 +1,5 @@
 #include "racemodule.h"
+#include "grachtenapp.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -41,10 +42,6 @@ undefined4 CRaceModule::VTable0x1c()
 // FUNCTION: GRACHTEN 0x00421770
 CRaceModule::~CRaceModule()
 {
-    if (m_unk0x80) {
-        m_unk0x80->Release();
-        m_unk0x80 = NULL;
-    }
 }
 
 // The module drops its four controls and lets go of the counted object at
@@ -62,10 +59,44 @@ void CRaceModule::VTable0x10()
     m_unk0x7c = NULL;
     if (m_unk0x80) {
         m_unk0x80->VTable0x04();
-        if (m_unk0x80) {
-            m_unk0x80->Release();
-            m_unk0x80 = NULL;
-        }
+        m_unk0x80.Clear();
     }
     CGameModule::VTable0x10();
+}
+
+// Loads the race's four sounds, sets up the game and puts an empty text in
+// the middle of the screen. names guessed
+// FUNCTION: GRACHTEN 0x00421880
+void CRaceModule::VTable0x0c()
+{
+    m_unk0x70 = g_audioManager->GetStereoSource("Media\\Countdown.wav", NULL, false);
+    m_unk0x74 = g_audioManager->GetStereoSource("Media\\Go!.wav", NULL, false);
+    m_unk0x78 = g_audioManager->GetStereoSource("Media\\Waypoint.wav", NULL, false);
+    m_unk0x7c = g_audioManager->GetStereoSource("Media\\Lap.wav", NULL, false);
+    CGameModule::VTable0x0c();
+
+    m_unk0x80 = new METextControl(
+        0.5f,
+        0.25f,
+        0.04f,
+        0.05f,
+        0.006f,
+        g_unk0x520028,
+        g_colorWhite,
+        "Media\\textures\\Font_Shadow.bmp",
+        true,
+        true,
+        1
+    );
+    m_unk0x84 = 0;
+    g_world->AddChild(m_unk0x80);
+
+    if (theApp.FUN_00405cc0() && !theApp.FUN_00405cc0()->FUN_0040d5f0("PickUp")) {
+        m_unk0x88 = true;
+    }
+    else {
+        m_unk0x88 = false;
+    }
+    m_unk0x89 = false;
+    m_unk0x8c = 5;
 }

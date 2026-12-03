@@ -4,6 +4,7 @@
 #include "module.h"
 #include "game.h"
 #include "engine/mecontrol.h"
+#include "engine/audio/meaudio.h"
 
 // The game modules. The class chain comes from the RTTI; the methods and
 // members of CGameModule and CRaceModule are not known yet.
@@ -54,24 +55,21 @@ public:
     // FUNCTION: GRACHTEN 0x00421750
     // CRaceModule::`scalar deleting destructor'
     virtual ~CRaceModule();
+    void VTable0x0c(); // vtable+0x0c
     void VTable0x10(); // vtable+0x10
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
 
-    // What the race module keeps here is not known yet. The object at 0x80
-    // is reference counted and gets a call on its slot 0x04 before it is
-    // dropped. The element types are guesses.
-    class CRaceModuleUnk0x80 : public MEReferencable { // SIZE ?, name guessed
-    public:
-        virtual void VTable0x04(); // vtable+0x04, called by slot 0x10
-    };
-
-    undefined m_unk0x60[0x10];   // 0x60
-    MEControl* m_unk0x70;        // 0x70, name guessed
-    MEControl* m_unk0x74;        // 0x74, name guessed
-    MEControl* m_unk0x78;        // 0x78, name guessed
-    MEControl* m_unk0x7c;        // 0x7c, name guessed
-    CRaceModuleUnk0x80* m_unk0x80; // 0x80, name guessed
+    undefined m_unk0x60[0x10];      // 0x60
+    MEStereoAudioSource* m_unk0x70; // 0x70, name guessed: Media\Countdown.wav
+    MEStereoAudioSource* m_unk0x74; // 0x74, name guessed: Media\Go!.wav
+    MEStereoAudioSource* m_unk0x78; // 0x78, name guessed: Media\Waypoint.wav
+    MEStereoAudioSource* m_unk0x7c; // 0x7c, name guessed: Media\Lap.wav
+    MERefPtr<METextControl> m_unk0x80; // 0x80, name guessed: a text in the middle of the screen
+    undefined4 m_unk0x84;           // 0x84
+    bool m_unk0x88;                 // 0x88, true when the profile has the "PickUp" setting off
+    bool m_unk0x89;                 // 0x89
+    int m_unk0x8c;                  // 0x8c
 };
 
 // VTABLE: GRACHTEN 0x004ecd94
