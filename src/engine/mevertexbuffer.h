@@ -30,6 +30,17 @@ struct MEPolygon { // SIZE 0x2d4
     MEVertex m_vertices[20];  // 0x04, AddVertex stops at 20
 };
 
+// Fills an MEFace triangle by triangle; MESkyBoxControl's constructor builds
+// its sides with one on the stack. name guessed
+class MEFaceBuilder {
+public:
+    void Finish(); // name guessed: gives the buffers their final sizes and normalizes the normals
+
+    MEFace* m_face;    // 0x00, name guessed
+    int m_vertexCount; // 0x04, name guessed
+    int m_indexCount;  // 0x08, name guessed
+};
+
 class MEVertexBuffer : public MEReferencable {
 public:
     MEVertexBuffer(int p_count) : m_count(p_count), m_vertices(NULL), m_unk0x10(0) {}

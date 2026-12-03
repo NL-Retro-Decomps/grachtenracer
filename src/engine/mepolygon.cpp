@@ -2,6 +2,18 @@
 
 DECOMP_SIZE_ASSERT(MEPolygon, 0x2d4)
 
+// FUNCTION: GRACHTEN 0x00499cc0
+void MEFaceBuilder::Finish()
+{
+    m_face->m_vertices->VTable0x04(m_vertexCount);
+    m_face->m_indices->SetCount(m_indexCount);
+    m_face->m_vertices->VTable0x0c(3);
+    for (int i = 0; i < m_vertexCount; i++) {
+        m_face->m_vertices->m_vertices[i].m_normal.Normalize();
+    }
+    m_face->m_vertices->VTable0x10();
+}
+
 // FUNCTION: GRACHTEN 0x00499e40
 MEPlane MEPolygon::GetPlane() const
 {
