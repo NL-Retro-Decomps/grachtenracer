@@ -62,3 +62,16 @@ CChaseCamera::Unk0xb0 CChaseCamera::FUN_0043e680()
     Unk0xb0 result;
     return result;
 }
+
+// name guessed: keeps p_value between p_min and p_max and returns it
+// FUNCTION: GRACHTEN 0x0043f220
+float MEClamp(float& p_value, float p_min, float p_max)
+{
+    if (p_value < p_min) {
+        p_value = p_min;
+    }
+    else if (p_value > p_max) {
+        p_value = p_max;
+    }
+    return p_value;
+}
