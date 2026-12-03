@@ -179,6 +179,9 @@
 // LIBRARY: GRACHTEN 0x004de3c3
 // ??1CFrameWnd@@UAE@XZ
 
+// LIBRARY: GRACHTEN 0x004dee09
+// ?OnClose@CFrameWnd@@IAEXXZ
+
 // LIBRARY: GRACHTEN 0x004dd891
 // ??0CBrush@@QAE@K@Z
 
