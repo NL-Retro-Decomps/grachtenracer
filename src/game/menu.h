@@ -131,7 +131,7 @@ public:
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
     virtual void VTable0x0c();      // vtable+0x0c, 0x0041a360, not decompiled yet
     int UpdateMusic();              // vtable+0x14, also reads the input and runs the menu
-    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48
+    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48; moves through the menu with the keys
     virtual int VTable0x24() = 0;   // vtable+0x24
     virtual int VTable0x28();       // vtable+0x28
     virtual void VTable0x2c();      // vtable+0x2c
@@ -157,11 +157,11 @@ public:
     METransform m_unk0x4c;              // 0x4c, slot 0x2c copies 0x30's matrix here
     int m_unk0x7c;                      // 0x7c, a state: 2, 3 and 7 are known
     undefined4 m_unk0x80;               // 0x80
-    undefined4 m_unk0x84;               // 0x84
-    bool m_unk0x88;                     // 0x88
-    bool m_unk0x89;                     // 0x89
-    bool m_unk0x8a;                     // 0x8a
-    bool m_unk0x8b;                     // 0x8b
+    float m_unk0x84;                    // 0x84, name guessed: seconds until a held arrow key repeats
+    bool m_unk0x88;                     // 0x88, name guessed: right or down is held
+    bool m_unk0x89;                     // 0x89, name guessed: left or up is held
+    bool m_unk0x8a;                     // 0x8a, name guessed: return or space is held
+    bool m_unk0x8b;                     // 0x8b, name guessed: escape is held
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
