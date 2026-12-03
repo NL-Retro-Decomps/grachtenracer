@@ -1,6 +1,32 @@
 #include "engine/mevertexbuffer.h"
+#include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(MEPolygon, 0x2d4)
+
+// FUNCTION: GRACHTEN 0x00499970
+void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
+{
+    Reserve(3);
+    MEVector3 normal = (p_b.m_position - p_a.m_position).Cross(p_c.m_position - p_a.m_position);
+    normal.Normalize();
+    float error = normal.LengthSquared() - 1.0f;
+    if (MEExponent(error) <= -15) {
+        p_c.m_normal = normal;
+        p_b.m_normal = normal;
+        p_a.m_normal = normal;
+        m_face->m_vertices->VTable0x0c(3);
+        AddVertex(p_a);
+        AddVertex(p_b);
+        AddVertex(p_c);
+        m_face->m_vertices->VTable0x10();
+    }
+}
+
+// STUB: GRACHTEN 0x00499ae0
+void MEFaceBuilder::AddVertex(const MEVertex& p_vertex)
+{
+    // TODO
+}
 
 // FUNCTION: GRACHTEN 0x00499cc0
 void MEFaceBuilder::Finish()
