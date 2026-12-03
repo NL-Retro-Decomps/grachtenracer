@@ -54,7 +54,12 @@ tools/reccmp.sh decomplint                  # check the annotations
 python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0   # disassembly
 python3 -I tools/analysis/rtti.py orig/GrachtenRacer.exe                # classes, bases, vtables
 python3 -I tools/lint_sources.py src        # the inline assembly check CI runs
+tools/ghidra_import.sh                      # optional: our names and types in a Ghidra project (README)
 ```
+
+If the person set up Ghidra (README, "Ghidra (optional)"), its pseudo-code shows which members
+and functions a function uses. Use it to understand the function, never as code to copy: its
+casts, `undefined4` locals and loop shapes are not what a 2000 developer wrote.
 
 `docker/run.sh` runs the same check in the container CI uses.
 
