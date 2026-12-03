@@ -526,6 +526,7 @@ public:
 class MEModelControl : public MEControl {
 public:
     MEModelControl(METransform p_matrix, const char* p_model); // p_model name guessed: the .meo file
+    MEModelControl(METransform p_matrix, const MERefPtr<MEModel>& p_model); // leaves m_frame as it is
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0047f150
     // MEModelControl::`scalar deleting destructor'
@@ -544,6 +545,7 @@ public:
 
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
     void SetModel(const char* p_model); // 0x0047f760, not decompiled yet; name guessed
+    void SetModel(MERefPtr<MEModel> p_model); // name guessed
 
     MERefPtr<MEModel> m_model;                       // 0xa0, name guessed
     std::vector<MERefPtr<MEReferencable> > m_unk0xa4; // 0xa4

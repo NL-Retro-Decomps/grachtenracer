@@ -42,6 +42,13 @@ MEModelControl::MEModelControl(METransform p_matrix, const char* p_model) :
     SetModel(p_model);
 }
 
+// FUNCTION: GRACHTEN 0x0047f170
+MEModelControl::MEModelControl(METransform p_matrix, const MERefPtr<MEModel>& p_model) :
+    MEControl(p_matrix, MEVector3(0.0f, 0.0f, 0.0f)), m_model(p_model)
+{
+    SetModel(p_model);
+}
+
 // STUB: GRACHTEN 0x0047f530
 void MEModelControl::FUN_0047f530()
 {
@@ -54,6 +61,12 @@ void MEModelControl::VTable0x3c(undefined4 p_unk)
     if (m_model) {
         m_model->FUN_00482680(p_unk);
     }
+}
+
+// STUB: GRACHTEN 0x0047f630
+void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
+{
+    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x0047f8a0
