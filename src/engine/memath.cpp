@@ -175,7 +175,11 @@ float MEProjectOnSegment(const MEVector2& p_a, const MEVector2& p_b, const MEVec
 {
     MEVector2 segment = p_b - p_a;
     MEVector2 offset = p_point - p_a;
-    float t = offset.Dot(segment) / segment.Dot(segment);
+    float dot = offset.m_x * segment.m_x;
+    dot += offset.m_y * segment.m_y;
+    float lengthSquared = segment.m_x * segment.m_x;
+    lengthSquared += segment.m_y * segment.m_y;
+    float t = dot / lengthSquared;
     if (t < 0.0f) {
         return 0.0f;
     }
