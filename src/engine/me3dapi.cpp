@@ -116,10 +116,29 @@ void ME3DAPI::FUN_00479850()
     // TODO
 }
 
-// STUB: GRACHTEN 0x00479870
+// Draws with the transform of the next entry: it counts m_unk0x0c and
+// m_unk0x10 of m_matrixSet up, takes transform number (count - 1) % 85 of
+// array (count - 1) / 85, and hands it to slot 0x18. Then it counts
+// m_unk0x10 down and forgets m_unk0x0c when it reaches zero. names guessed
+// FUNCTION: GRACHTEN 0x00479870
 void ME3DAPI::FUN_00479870()
 {
-    // TODO
+    ME3DMatrixSet* set = &m_matrixSet;
+    if (set->m_unk0x10 != 0) {
+        unsigned int total = set->m_unk0x0c + set->m_unk0x10;
+        unsigned int array = (total - 1) / 85;
+        unsigned int index = (total - 1) - array * 85;
+        if (set->m_count <= array) {
+            array -= set->m_count;
+        }
+        VTable0x18(set->m_arrays[array][index]);
+        if (set->m_unk0x10 != 0) {
+            set->m_unk0x10 = set->m_unk0x10 - 1;
+            if (set->m_unk0x10 == 0) {
+                set->m_unk0x0c = set->m_unk0x10;
+            }
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00479d40

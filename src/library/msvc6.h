@@ -30,6 +30,22 @@
 // LIBRARY: GRACHTEN 0x004b99b1
 // _fgets
 
+// The game info file is read through these two: CGameInfoParams' byte at 0x0c
+// picks the binary (fread) or the text (fscanf "%g") reader.
+// LIBRARY: GRACHTEN 0x004b9095
+// _fread
+
+// LIBRARY: GRACHTEN 0x004b91ac
+// _fscanf
+
+// Close() of the game info file walks a text chunk character by character
+// (fgetc) and jumps over a binary one (fseek).
+// LIBRARY: GRACHTEN 0x004b7ad5
+// _fgetc
+
+// LIBRARY: GRACHTEN 0x004b7bbf
+// _fseek
+
 // LIBRARY: GRACHTEN 0x004b994f
 // _atoi
 

@@ -86,10 +86,13 @@ void CMainWindow::OnClose() // name guessed
     }
 }
 
-// STUB: GRACHTEN 0x0040cc40
+// Tells the application object that a menu is open while a real item is
+// highlighted, the entry is not a popup (nFlags 1) and the window is not
+// minimised. Passing 0 means the menu was closed. name guessed
+// FUNCTION: GRACHTEN 0x0040cc40
 void CMainWindow::OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hMenu) // name guessed
 {
-    // TODO
+    theApp.FUN_00405c20(nItemID != 0 && (UINT) hMenu != 1 && !::IsIconic(m_hWnd));
 }
 
 // STUB: GRACHTEN 0x0040cc80

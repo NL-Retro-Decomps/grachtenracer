@@ -217,7 +217,11 @@ public:
     unsigned long m_unk0x08; // 0x08
     unsigned long m_unk0x0c; // 0x0c
     unsigned char m_unk0x10; // 0x10
-    unsigned long m_unk0x14; // 0x14
+    int m_unk0x14;           // 0x14, the brace depth Close() reads up to, name guessed
+
+    // The parse helper this reads through: the loader keeps its address in the
+    // dword at 0x00. name guessed
+    CGameInfoParams* GetParams() { return (CGameInfoParams*) m_unk0x00.m_id; }
 };
 
 // The two readers of the engine's parameter parser (engine/, no header yet).
@@ -256,9 +260,10 @@ public:
     unsigned char m_unk0x00; // 0x00
     unsigned long m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08
-    unsigned long m_unk0x0c; // 0x0c
-    unsigned long m_unk0x10; // 0x10
-    unsigned long m_unk0x14; // 0x14
+    unsigned char m_unk0x0c; // 0x0c, set for a binary file: ReadParamValue
+                             // then reads raw bytes instead of "%g"
+    int m_unk0x10;           // 0x10, brace depth; Close() counts { and } in it
+    unsigned char m_unk0x14; // 0x14, set inside a quoted string, name guessed
     unsigned long m_unk0x18; // 0x18
     unsigned long m_unk0x1c; // 0x1c
     unsigned long m_unk0x20; // 0x20
