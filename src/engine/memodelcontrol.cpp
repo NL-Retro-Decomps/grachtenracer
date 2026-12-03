@@ -1,5 +1,6 @@
 #include "engine/mecontrol.h"
 #include "engine/mevertexbuffer.h"
+#include "engine/meutil.h"
 
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
@@ -146,6 +147,27 @@ MEModel::MEModel() : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
     g_models.push_back(MERefPtr<MEModel>(this));
 }
 
+// The name is made lower case before it is searched for ".MEO" in capitals.
+// 99%: the same folded insert as the constructor above.
+// FUNCTION: GRACHTEN 0x00481d50
+MEModel::MEModel(const CString& p_file) : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
+{
+    m_unk0x08 = true;
+    m_name = "Empty";
+    m_unk0x10 = "Empty";
+    m_frameCount = 0;
+    m_frame = 0;
+    m_name = m_unk0x10 = MEGetFileName(p_file);
+    g_models.push_back(MERefPtr<MEModel>(this));
+    m_unk0x10.MakeLower();
+    if (m_unk0x10.Find(".MEO") >= 0) {
+        m_unk0x08 = Load(p_file);
+    }
+    else {
+        m_unk0x08 = false;
+    }
+}
+
 // STUB: GRACHTEN 0x00481ef0
 MEModel::~MEModel()
 {
@@ -183,6 +205,13 @@ void MEModel::FUN_00482680(undefined4 p_unk)
         (*it)->m_face.m_unk0x04->m_unk0x1d = true;
         (*it)->m_unk0x9c = false;
     }
+}
+
+// STUB: GRACHTEN 0x004826b0
+bool MEModel::Load(const CString& p_file)
+{
+    // TODO
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x00498ec0
