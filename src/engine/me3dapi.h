@@ -456,6 +456,9 @@ public:
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
+    // Arguments after the size guessed from CMovieModule::VTable0x0c, which
+    // passes the old API's m_unk0x18, 16, 0 and 0.
+    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2); // 0x0048fc90, not decompiled yet
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
@@ -492,7 +495,9 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x3b8[0x89];    // 0x3b8
+    undefined m_unk0x3b8[0x74];    // 0x3b8
+    bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
+    undefined m_unk0x42d[0x14];    // 0x42d
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
     undefined m_unk0x442[0x02];    // 0x442
     IMEDirectDraw7* m_ddraw;       // 0x444, name guessed
