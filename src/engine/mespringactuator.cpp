@@ -3,18 +3,18 @@
 
 inline MEVector3 MESpringActuator::GetPointA() const
 {
-    if (m_controlA) {
-        return m_controlA->m_matrix.TransformPoint(m_pointA);
+    if (m_a.m_control) {
+        return m_a.m_control->m_matrix.TransformPoint(m_a.m_point);
     }
-    return m_pointA;
+    return m_a.m_point;
 }
 
 inline MEVector3 MESpringActuator::GetPointB() const
 {
-    if (m_controlB) {
-        return m_controlB->m_matrix.TransformPoint(m_pointB);
+    if (m_b.m_control) {
+        return m_b.m_control->m_matrix.TransformPoint(m_b.m_point);
     }
-    return m_pointB;
+    return m_b.m_point;
 }
 
 DECOMP_SIZE_ASSERT(MESpringActuator, 0x34)
@@ -33,7 +33,7 @@ MESpringActuator::MESpringActuator(
     float p_unk0x2c,
     float p_unk0x30
 )
-    : m_controlA(p_a.m_control), m_pointA(p_a.m_point), m_controlB(p_b.m_control), m_pointB(p_b.m_point),
+    : m_a(p_a), m_b(p_b),
       m_unk0x28(p_unk0x28), m_unk0x2c(p_unk0x2c), m_unk0x30(p_unk0x30)
 {
 }
@@ -44,17 +44,17 @@ void MESpringActuator::Apply(MEPhysicsNavigator* p_navigator)
     // TODO
 }
 
-// 89%: the original keeps the argument in eax and reads m_controlB only after
-// clearing m_controlA.
+// 89%: the original keeps the argument in eax and reads m_b.m_control only after
+// clearing m_a.m_control.
 // FUNCTION: GRACHTEN 0x0049a470
 void MESpringActuator::VTable0x0c(MEControl* p_control)
 {
-    if (m_controlA == p_control) {
-        m_controlA = NULL;
-        m_pointA = GetPointB();
+    if (m_a.m_control == p_control) {
+        m_a.m_control = NULL;
+        m_a.m_point = GetPointB();
     }
-    else if (m_controlB == p_control) {
-        m_controlB = NULL;
-        m_pointB = GetPointA();
+    else if (m_b.m_control == p_control) {
+        m_b.m_control = NULL;
+        m_b.m_point = GetPointA();
     }
 }

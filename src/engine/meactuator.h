@@ -34,6 +34,8 @@ public:
 // One end of a spring: a point in the space of a control. name guessed
 struct MESpringEnd {
     MESpringEnd(const MEVector3& p_point); // 0x00459400: no control, the point in world space
+    // Inlined into CWaterArea::FUN_004591f0. name guessed
+    MESpringEnd(MEControl* p_control, const MEVector3& p_point) : m_control(p_control), m_point(p_point) {}
 
     MEControl* m_control; // 0x00, name guessed
     MEVector3 m_point;    // 0x04, name guessed
@@ -51,10 +53,8 @@ public:
     MEVector3 GetPointA() const; // name guessed: the first end in world space
     MEVector3 GetPointB() const; // name guessed
 
-    MEControl* m_controlA; // 0x08, name guessed
-    MEVector3 m_pointA;    // 0x0c, name guessed
-    MEControl* m_controlB; // 0x18, name guessed
-    MEVector3 m_pointB;    // 0x1c, name guessed
+    MESpringEnd m_a;       // 0x08, name guessed
+    MESpringEnd m_b;       // 0x18, name guessed
     float m_unk0x28;       // 0x28, the game passes 1.0
     float m_unk0x2c;       // 0x2c
     float m_unk0x30;       // 0x30
