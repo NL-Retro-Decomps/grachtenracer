@@ -163,8 +163,8 @@ public:
     CBehaviour* m_unk0x08;                    // 0x08, name guessed: the behaviour in use, one of 0x38, 0x3c and 0x40
     CPathGraph* m_unk0x0c;                    // 0x0c, name guessed: the level's waypoint graph
     CPath m_unk0x10;                          // 0x10, name guessed: its route
-    float m_unk0x2c;                          // 0x2c, ten times the boat's float at 0x124
-    undefined4 m_unk0x30;                     // 0x30
+    float m_unk0x2c;                          // 0x2c, ten times the boat's float at 0x124: how far ahead the route reaches
+    float m_unk0x30;                          // 0x30, in degrees: the sharpest turn the route may take
     int m_unk0x34;                            // 0x34, which behaviour is in use: 0, 1 or 2
     CBehaviour* m_unk0x38;                    // 0x38, type guessed; deleted by the destructor
     CBehaviour* m_unk0x3c;                    // 0x3c, type guessed; deleted by the destructor
