@@ -28,6 +28,7 @@ public:
     // name guessed
     char GetUnk0x58Byte() const { return (char)GetUnk0x58(); }
     void FUN_0047cb00(int p_unk); // 0x0047cb00, not decompiled yet
+    void FUN_00462020(const char* p_path); // 0x00462020, not decompiled yet; CGrachtenApp passes "\GrachtenRacer.cfg"
 
     MEDisplayConfig m_display; // 0x00, name guessed
     MEAudioConfig m_audio;     // 0x2c, name guessed

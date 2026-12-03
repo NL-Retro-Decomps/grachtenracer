@@ -6,6 +6,7 @@
 
 #include "decomp.h"
 #include "engine/mereferencable.h"
+#include "gameconfig.h"
 
 // One entry of the array at CGrachtenApp+0xd4: two CStrings and a list of
 // CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
@@ -28,29 +29,30 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // CAppEntry::~CAppEntry
 
 
-// The object at CGrachtenApp+0xe4. All that is known is that its destructor
-// (0x0040b980) frees an array of pointers. name guessed
-class CAppRecord { // SIZE 0x38, name guessed
+// The list at CGrachtenApp+0xe4. Its constructor 0x0040b960 stores a garbage
+// byte at +0x00, then three null pointers and one zero byte: that is an
+// inlined std::vector default constructor (the byte is VC6's copy of the
+// empty allocator member, the same byte CGrachtenApp+0xd4 gets) plus one more
+// member. The destructor 0x0040b980 frees what the pointers point at, and
+// 0x004057d1 tests it as `m_items.end() - m_items.begin() != 0' for a four
+// byte element. name guessed
+class CAppRecord { // SIZE 0x14, name guessed
 public:
+    CAppRecord();  // 0x0040b960
     ~CAppRecord(); // 0x0040b980, name guessed
 
-    unsigned char m_unk0x00[0x38]; // 0x00, the real layout is unknown
+    void FUN_0040bc30(); // 0x0040bc30, not decompiled yet
+
+    std::vector<void*> m_items;    // 0x00, name guessed: the elements are 4 bytes
+    unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
-// A reference-counted pointer that releases its object when it is destroyed.
-// The shape comes from the member at CGrachtenApp+0x168 in 0x00404df0.
-// name guessed
-class CRefPtr { // SIZE 4, name guessed
+// What CGrachtenApp+0x15c points at. All that is known is that ExitInstance
+// (0x00405750) deletes it and that its scalar deleting destructor sits at
+// vtable+0x00, so the class does not derive from CObject. name guessed
+class CAppObject { // SIZE unknown, name guessed
 public:
-    ~CRefPtr()
-    {
-        if (m_ptr != NULL) {
-            m_ptr->Release();
-            m_ptr = NULL;
-        }
-    }
-
-    MEReferencable* m_ptr; // 0x00, name guessed
+    virtual ~CAppObject(); // vtable+0x00, name guessed
 };
 
 struct CTrackList;
@@ -63,26 +65,43 @@ class CGrachtenApp : public CWinApp {
 public:
     CGrachtenApp(); // 0x00404f30
 
+    // MFC's; the exe has CGrachtenApp's copy at vtable+0x68 of 0x004ec5b4.
+    int ExitInstance(); // 0x00405750
+
     // Member names guessed; the layout comes from the destructor 0x00404df0
     // and from the entry array used by 0x00408570 and its callers.
     // The menus choose their slot 0x1c value from it (2 to 5, and 6 to 9).
     // Meaning not known yet.
     int m_unk0xc0;                    // 0xc0
     CTrackList* m_unk0xc4;            // 0xc4, the track menu reads its tracks from it
-    unsigned long m_unk0xc8[3];       // 0xc8, three dwords we do not know
+    unsigned long m_unk0xc8[2];       // 0xc8, two dwords we do not know
+    unsigned long m_unk0xd0;          // 0xd0, zeroed by the constructor
     std::vector<CAppEntry> m_entries; // 0xd4, name guessed
     CAppRecord m_unk0xe4;             // 0xe4, name guessed
-    CString m_unk0x11c;               // 0x11c, name guessed
-    unsigned long m_unk0x120[0x5];    // 0x120, gap
-    unsigned long m_unk0x134;         // 0x134, name guessed: the index FUN_00405cc0 looks up
-    unsigned long m_unk0x138[0xc];    // 0x138, gap up to 0x168
+    CGameConfig m_config;             // 0xf8, name guessed: the game's settings
+    bool m_unk0x154;                  // 0x154, name guessed: 1 to start with
+    unsigned long m_unk0x158;         // 0x158, name guessed: from GlobalMemoryStatus
+    CAppObject* m_unk0x15c;           // 0x15c, name guessed: deleted by 0x00405750
+    unsigned long m_unk0x160;         // 0x160, name guessed
+    float m_unk0x164;                 // 0x164, name guessed: 1.0 to start with
+    MERefPtr<MEReferencable> m_unk0x168; // 0x168, name guessed
+    float m_unk0x16c;                 // 0x16c, name guessed: the mixer volume
+    bool m_unk0x170;                  // 0x170, name guessed: the mixer mute flag
+    HANDLE m_unk0x174;                // 0x174, name guessed: closed by 0x00405750
 
     CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
+    void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
-    CRefPtr m_unk0x168;               // 0x168, name guessed
 };
+
+// The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
+// list is not empty, and the last thing it calls. Not decompiled yet; the
+// arguments come from the pushes at the call sites. name guessed
+void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list);
+void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
+void FUN_0041b560();
 
 // The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
 // cleanup use it.

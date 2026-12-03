@@ -105,6 +105,11 @@ extern MEInputDevice* g_unk0x5226d4;
 // In engine/meinputsystem.cpp. name guessed
 bool MEReadInput();
 
+// In engine/meinputsystem.cpp: drops the world, the devices, the audio
+// manager and the game. name guessed
+void MEShutdown();
+void MEShutdown3D();
+
 // VTABLE: GRACHTEN 0x004ee420
 class MEKeyboard : public MEInputDevice {
 public:
