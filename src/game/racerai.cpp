@@ -2,6 +2,7 @@
 #include "behaviour.h"
 #include "boatcontrol.h"
 #include "engine/mecontrol.h"
+#include "engine/memath.h"
 #include "engine/menavigator.h"
 #include "engine/me3dapi.h"
 #include <math.h>
@@ -164,8 +165,37 @@ void CRacerAIController::FUN_004604b0()
     FUN_004605e0();
 }
 
-// STUB: GRACHTEN 0x004605e0
+// Extends the route with random edges until it is long enough and has two
+// legs, but stops at an edge that turns more sharply than m_unk0x30
+// degrees from the first leg. names guessed
+// 87.18%: the original's frame is 4 bytes larger and orders the locals
+// differently.
+// FUNCTION: GRACHTEN 0x004605e0
 void CRacerAIController::FUN_004605e0()
 {
-    // TODO
+    while (m_unk0x10.GetLength() < m_unk0x2c || (int) m_unk0x10.m_choices.size() < 2) {
+        CPathNode* end = m_unk0x10.GetEnd(); // name guessed
+        int choice = 0;                      // name guessed
+        if (end) {
+            choice = MERandom(end->m_edges.size());
+        }
+
+        if ((int) m_unk0x10.m_choices.size() > 1) {
+            CPathNode* start = m_unk0x10.m_start;   // name guessed
+            CPathNode* second = m_unk0x10.GetNode(1); // name guessed
+            MEVector2 leg(second->m_position.m_x - start->m_position.m_x, second->m_position.m_y - start->m_position.m_y); // name guessed
+            MEVector2 first = leg * (1.0f / (float) sqrt(leg.Dot(leg))); // name guessed
+
+            CPathNode* next = m_unk0x10.GetEnd()->m_edges[choice].m_target; // name guessed
+            const MEVector2& from = m_unk0x10.GetEnd()->m_position; // name guessed
+            float dx = next->m_position.m_x - from.m_x;            // name guessed
+            float dy = next->m_position.m_y - from.m_y;            // name guessed
+            float scale = 1.0f / (float) sqrt(dy * dy + dx * dx);                 // name guessed
+            if (first.Dot(MEVector2(dx * scale, dy * scale)) < cos(m_unk0x30 * 0.017453292f)) {
+                return;
+            }
+        }
+
+        m_unk0x10.Append(choice);
+    }
 }

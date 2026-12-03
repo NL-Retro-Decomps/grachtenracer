@@ -14,6 +14,7 @@
 struct CAppEntry { // SIZE 0x20, name guessed
     CAppEntry();                 // 0x0040d540, name guessed
     CAppEntry(const char* p_name); // 0x0040d580, name guessed
+    bool FUN_0040d5f0(const CString& p_name); // 0x0040d5f0
     CString m_unk0x00;           // 0x00, name guessed
     CString m_unk0x04;           // 0x04, name guessed
     unsigned long m_unk0x08;     // 0x08

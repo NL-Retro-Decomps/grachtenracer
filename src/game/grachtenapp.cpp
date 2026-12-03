@@ -1,4 +1,6 @@
 #include "grachtenapp.h"
+
+#include <algorithm>
 #include "advanceddlg.h"
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
@@ -472,6 +474,17 @@ CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
 CAppEntry::CAppEntry(const char* p_name) // name guessed
 {
     // TODO
+}
+
+// True when p_name is in the entry's list, or when the current profile has
+// its byte at 0x0e clear. names guessed
+// FUNCTION: GRACHTEN 0x0040d5f0
+bool CAppEntry::FUN_0040d5f0(const CString& p_name)
+{
+    if (!theApp.FUN_00405cc0()->m_unk0x0e) {
+        return true;
+    }
+    return std::find(m_list.begin(), m_list.end(), p_name) != m_list.end();
 }
 
 // STUB: GRACHTEN 0x0041b560
