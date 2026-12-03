@@ -1,4 +1,7 @@
+#include <string.h>
+
 #include "engine/mematerial.h"
+#include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
@@ -47,6 +50,25 @@ void MEMaterial::Reset()
     m_unk0x40 = false;
     m_unk0x4c = true;
     m_unk0x50.Clear();
+}
+
+// Whether the two materials look the same; the two floats near 0x3c and 0x48
+// only need to be close. name guessed
+// FUNCTION: GRACHTEN 0x00475880
+BOOL MEMaterial::IsSame(const MEMaterial& p_other) const
+{
+    if (m_unk0x08 == p_other.m_unk0x08 && m_unk0x0c == p_other.m_unk0x0c && m_unk0x10 == p_other.m_unk0x10
+        && m_unk0x14 == p_other.m_unk0x14 && m_unk0x18 == p_other.m_unk0x18 && m_unk0x1c == p_other.m_unk0x1c
+        && m_unk0x1d == p_other.m_unk0x1d && m_unk0x1e == p_other.m_unk0x1e
+        && strcmp(m_unk0x20, p_other.m_unk0x20) == 0 && strcmp(m_unk0x24, p_other.m_unk0x24) == 0
+        && m_unk0x28 == p_other.m_unk0x28 && m_unk0x2c == p_other.m_unk0x2c && m_unk0x38 == p_other.m_unk0x38
+        && m_unk0x30 == p_other.m_unk0x30 && m_unk0x34 == p_other.m_unk0x34 && m_unk0x39 == p_other.m_unk0x39
+        && m_unk0x3a == p_other.m_unk0x3a && m_unk0x3b == p_other.m_unk0x3b
+        && MEExponent(m_unk0x3c - p_other.m_unk0x3c) <= -15 && m_unk0x44 == p_other.m_unk0x44
+        && MEExponent(m_unk0x48 - p_other.m_unk0x48) <= -15 && m_unk0x40 == p_other.m_unk0x40) {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // FUNCTION: GRACHTEN 0x00475a40
