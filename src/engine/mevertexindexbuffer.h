@@ -18,4 +18,7 @@ public:
     WORD* m_indices;      // 0x0c, name guessed
 };
 
+// A new index buffer of p_count indices. name guessed
+MEVertexIndexBuffer* MECreateIndexBuffer(int p_count);
+
 #endif // MEVERTEXINDEXBUFFER_H

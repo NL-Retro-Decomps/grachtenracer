@@ -50,6 +50,13 @@ MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
     return g_unk0x522e6c->CreateVertexBuffer(p_count);
 }
 
+// STUB: GRACHTEN 0x00497d30
+MEVertexIndexBuffer* MECreateIndexBuffer(int p_count)
+{
+    // TODO
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x00497cc0
 MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
 {

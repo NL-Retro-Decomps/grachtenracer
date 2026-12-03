@@ -3,6 +3,15 @@
 
 DECOMP_SIZE_ASSERT(MEPolygon, 0x2d4)
 
+// FUNCTION: GRACHTEN 0x00499890
+MEFaceBuilder::MEFaceBuilder(MEFace* p_face)
+    : m_face(p_face), m_vertexCount(0), m_indexCount(0), m_unk0x0c(cos(3.1415927f / 2 - 0.001))
+{
+    m_face->m_vertices = MECreateVertexBuffer(16, true);
+    m_face->m_vertices->SetNormal(MEVector3(0.0f, 0.0f, 0.0f), 0, 0);
+    m_face->m_indices = MECreateIndexBuffer(16);
+}
+
 // FUNCTION: GRACHTEN 0x00499970
 void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
 {

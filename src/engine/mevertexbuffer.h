@@ -32,8 +32,9 @@ struct MEPolygon { // SIZE 0x2d4
 
 // Fills an MEFace triangle by triangle; MESkyBoxControl's constructor builds
 // its sides with one on the stack. name guessed
-class MEFaceBuilder {
+class MEFaceBuilder { // SIZE 0x10
 public:
+    MEFaceBuilder(MEFace* p_face); // gives the face new buffers of 16
     void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // name guessed: gives the corners the face's normal
     void AddVertex(const MEVertex& p_vertex); // name guessed: not decompiled yet; looks for an equal vertex first
     void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more
@@ -42,6 +43,7 @@ public:
     MEFace* m_face;    // 0x00, name guessed
     int m_vertexCount; // 0x04, name guessed
     int m_indexCount;  // 0x08, name guessed
+    float m_unk0x0c;   // 0x0c, the cosine of just under a right angle
 };
 
 class MEVertexBuffer : public MEReferencable {
