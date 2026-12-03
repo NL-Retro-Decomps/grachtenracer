@@ -191,6 +191,7 @@ public:
     bool VTable0x08();                 // vtable+0x08, reads the joystick
     bool VTable0x0c(bool p_on);        // vtable+0x0c
     CString GetName(); // vtable+0x04
+    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
 
     JOYCAPS m_caps;     // 0x30, name guessed
     UINT m_id;          // 0x1c4, name guessed: the joystick number
@@ -207,6 +208,7 @@ public:
     CString GetName(); // vtable+0x04
     bool VTable0x08(); // vtable+0x08, reads the cursor and puts it back near the middle
     bool VTable0x0c(bool p_on); // vtable+0x0c, hides and captures the cursor, or shows and frees it
+    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
     HWND m_hwnd;     // 0x34, name guessed
@@ -246,6 +248,7 @@ public:
     CString GetName(); // vtable+0x04
     bool VTable0x08(); // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
     bool VTable0x14(float p_x, float p_y); // vtable+0x14
 
     bool Init(bool p_exclusive); // name guessed: finds and sets up the device
@@ -272,6 +275,7 @@ public:
     CString GetName(); // vtable+0x04
     bool VTable0x08();                  // vtable+0x08, reads the device
     bool VTable0x0c(bool p_on);         // vtable+0x0c, acquires or releases the device
+    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
     bool Init(bool p_exclusive);                                // name guessed: makes the device
