@@ -472,13 +472,16 @@ struct MEFont { // SIZE unknown, name guessed
     unsigned char m_widths[0x80];  // 0x1c, name guessed
 };
 
+// The font of the bitmap p_name; METextControl's constructor gets its font
+// here. name guessed
+MEFont* MEGetFont(const char* p_name); // 0x0048b800, not decompiled yet
+
 // VTABLE: GRACHTEN 0x004eea10
 // SIZE 0x10c
 class METextControl : public MEControl {
 public:
-    // Not decompiled yet. Where the arguments go: 0xac, 0xb0, 0xb4, 0xb8 (and
-    // 0xc8 scaled), 0xc4, the text to 0xa8, 0xbc and 0xc0, -, 0xa0, 0xa1, 0xcc.
-    // names guessed
+    // Loads the font's bitmap, with "_ALPHA.BMP" for its alpha, as the
+    // face's texture. names guessed
     METextControl(
         float p_unk0,
         float p_unk1,
@@ -516,16 +519,20 @@ public:
     }
     void SetText(CString p_text); // 0x0048cf70, not decompiled yet, name guessed
 
-    // What the text is measured with (the face at 0x48bc20) sits at 0xa4;
-    // kept as bytes until its use in the stubbed constructor is decompiled.
-    undefined m_unk0xa0[0x08];  // 0xa0
+    bool m_unk0xa0;             // 0xa0
+    bool m_unk0xa1;             // 0xa1
+    undefined m_unk0xa2[0x02];  // 0xa2
+    MEFont* m_font;             // 0xa4, name guessed: what the text is measured with
     CString m_text;             // 0xa8, name guessed
     float m_unk0xac;            // 0xac, name guessed: where the text is, across
     float m_unk0xb0;            // 0xb0, name guessed: and down
-    undefined m_unk0xb4[0x08];  // 0xb4
+    float m_unk0xb4;            // 0xb4, name guessed: the height of a character?
+    float m_unk0xb8;            // 0xb8, name guessed: its width; 0 means as the screen's shape gives
     MEColor m_unk0xbc;          // 0xbc, name guessed: the text's colours
     MEColor m_unk0xc0;          // 0xc0
-    undefined m_unk0xc4[0x0c];  // 0xc4
+    float m_unk0xc4;            // 0xc4
+    float m_unk0xc8;            // 0xc8, a fifth of the constructor's fourth argument
+    undefined4 m_unk0xcc;       // 0xcc
     MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::FUN_0047a410
     bool m_unk0x100;            // 0x100, the text is drawn only when set
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set

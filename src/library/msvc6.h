@@ -200,6 +200,9 @@
 // LIBRARY: GRACHTEN 0x004d5b0e
 // ?Replace@CString@@QAEHDD@Z
 
+// LIBRARY: GRACHTEN 0x004d5b4b
+// ?Replace@CString@@QAEHPBD0@Z
+
 // LIBRARY: GRACHTEN 0x004b706b
 // ___RTDynamicCast
 
