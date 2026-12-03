@@ -1,5 +1,18 @@
 #include "engine/mevertexbuffer.h"
 
+// 63%: the original takes the address of the result first and reads
+// p_matrix after the vertex.
+// FUNCTION: GRACHTEN 0x004975d0
+void MEVertexBuffer::Transform(const METransform& p_matrix)
+{
+    VTable0x0c(3);
+    for (int i = 0; i < m_count; i++) {
+        MEVector3& position = m_vertices[i].m_position;
+        position = p_matrix.TransformPoint(position);
+    }
+    VTable0x10();
+}
+
 // FUNCTION: GRACHTEN 0x00497630
 void MEVertexBuffer::SetNormal(const MEVector3& p_normal, int p_start, int p_count)
 {

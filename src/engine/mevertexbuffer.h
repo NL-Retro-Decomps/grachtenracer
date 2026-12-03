@@ -60,6 +60,7 @@ public:
     // the buffer when p_count is 0 or less.
     void SetNormal(const MEVector3& p_normal, int p_start, int p_count);
     void SetColor(const MEColor& p_color, int p_start, int p_count);
+    void Transform(const METransform& p_matrix); // name guessed: moves every position by the matrix
 
     int m_count;          // 0x08, name guessed
     MEVertex* m_vertices; // 0x0c, name guessed
