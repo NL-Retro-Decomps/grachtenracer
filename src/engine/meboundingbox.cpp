@@ -22,6 +22,44 @@ void MEBoundingBox::FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset
     // TODO: p_out is this box moved by p_offset, sphere included
 }
 
+// FUNCTION: GRACHTEN 0x00480d10
+void MEBoundingBox::AddPoint(const MEVector3& p_point)
+{
+    if (p_point.m_x < m_minX) {
+        m_minX = p_point.m_x;
+    }
+    if (p_point.m_x > m_maxX) {
+        m_maxX = p_point.m_x;
+    }
+    if (p_point.m_y < m_minY) {
+        m_minY = p_point.m_y;
+    }
+    if (p_point.m_y > m_maxY) {
+        m_maxY = p_point.m_y;
+    }
+    if (p_point.m_z < m_minZ) {
+        m_minZ = p_point.m_z;
+    }
+    if (p_point.m_z > m_maxZ) {
+        m_maxZ = p_point.m_z;
+    }
+    UpdateSphere();
+}
+
+// FUNCTION: GRACHTEN 0x00480e80
+void MEBoundingBox::Add(const MEBoundingBox& p_other)
+{
+    if (IsValid()) {
+        if (p_other.IsValid()) {
+            AddPoint(MEVector3(p_other.m_minX, p_other.m_minY, p_other.m_minZ));
+            AddPoint(MEVector3(p_other.m_maxX, p_other.m_maxY, p_other.m_maxZ));
+        }
+    }
+    else {
+        *this = p_other;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00480f40
 bool MEBoundingBox::Contains(const MEVector3& p_point) const
 {

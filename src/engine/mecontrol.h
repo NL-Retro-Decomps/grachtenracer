@@ -62,6 +62,26 @@ public:
     void FUN_004807a0(); // 0x004807a0, not decompiled yet
     void FUN_00480c20(MEBoundingBox* p_out, const MEVector3& p_offset) const; // 0x00480c20, not decompiled yet: the box moved by p_offset?
     bool Contains(const MEVector3& p_point) const; // name guessed: the edges count as inside
+    void AddPoint(const MEVector3& p_point);       // name guessed: grows the box to hold the point
+    void Add(const MEBoundingBox& p_other);        // name guessed: grows the box to hold the other one
+
+    // name guessed: false while a minimum is above its maximum
+    bool IsValid() const { return m_minX <= m_maxX && m_minY <= m_maxY && m_minZ <= m_maxZ; }
+
+    // The sphere around the box, or an empty one at 0 when the box is empty.
+    // name guessed
+    void UpdateSphere()
+    {
+        if (IsValid()) {
+            m_sphere.m_center =
+                MEVector3((m_maxX + m_minX) * 0.5f, (m_minY + m_maxY) * 0.5f, (m_maxZ + m_minZ) * 0.5f);
+            m_sphere.m_radius = (MEVector3(m_minX, m_minY, m_minZ) - m_sphere.m_center).Length();
+        }
+        else {
+            m_sphere.m_center = MEVector3(0.0f, 0.0f, 0.0f);
+            m_sphere.m_radius = 0.0f;
+        }
+    }
 
     // Six floats rather than an array: a copy moves them one by one (0x00433390).
     float m_minX; // 0x00, name guessed
