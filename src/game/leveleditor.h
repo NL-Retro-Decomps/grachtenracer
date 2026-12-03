@@ -19,7 +19,7 @@ struct CEditorPick { // SIZE 0x24, name guessed
 // far.
 class CLevelEditor : public CModule {
 public:
-    CLevelEditor(); // not decompiled yet
+    CLevelEditor();
     // The destructor is the compiler's. It reaches 98.6%: the original passes
     // MERefPtr::Clear (0x0041b700) to the array cleanup, because its linker
     // folded the identical ~MERefPtr into it. Ours keeps both.
@@ -42,10 +42,17 @@ public:
     void Suspend(); // name guessed: before a message box
     void Resume();  // name guessed: after it
 
-    undefined m_unk0x18[0x04]; // 0x18
+    int m_unk0x18;             // 0x18, 2 at first
     int m_unk0x1c;             // 0x1c, 250 after a message box
-    undefined m_unk0x20[0x18]; // 0x20
-    // The constructor builds the first five from the exe's folder.
+    undefined4 m_unk0x20;      // 0x20
+    int m_unk0x24;             // 0x24, 2 at first
+    int m_unk0x28;             // 0x28, -1 at first
+    int m_unk0x2c;             // 0x2c, -1 at first
+    int m_unk0x30;             // 0x30, -1 at first
+    bool m_unk0x34;            // 0x34
+    bool m_unk0x35;            // 0x35
+    undefined m_unk0x36[0x02]; // 0x36
+    // The constructor builds four of them from the exe's folder.
     CString m_unk0x38;                       // 0x38
     CString m_unk0x3c;                       // 0x3c
     CString m_unk0x40;                       // 0x40
@@ -54,7 +61,13 @@ public:
     CString m_unk0x4c;                       // 0x4c
     MERefPtr<MEControl> m_unk0x50;           // 0x50, name guessed: the selected object
     float m_unk0x54;                         // 0x54, name guessed: its distance to the nearest other object
-    undefined m_unk0x58[0x18];               // 0x58
+    bool m_unk0x58;                          // 0x58
+    undefined m_unk0x59[0x03];               // 0x59
+    undefined4 m_unk0x5c;                    // 0x5c
+    undefined4 m_unk0x60;                    // 0x60
+    undefined4 m_unk0x64;                    // 0x64
+    undefined4 m_unk0x68;                    // 0x68
+    undefined4 m_unk0x6c;                    // 0x6c
     MERefPtr<MEReferencable> m_unk0x70;      // 0x70
     MERefPtr<MEReferencable> m_unk0x74[6];   // 0x74
 };

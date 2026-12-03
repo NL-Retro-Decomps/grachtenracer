@@ -7,6 +7,7 @@
 #include "engine/meinput.h"
 #include "engine/meutil.h"
 #include "game.h"
+#include "gameinfo.h" // GetModulePath
 #include "grachtenapp.h"
 #include "mainwindow.h"
 #include "objectlist.h"
@@ -66,10 +67,16 @@ static CString g_mesFilter = "MES files (*.mes)|*.mes|All Files (*.*)|*.*||"; //
 // GLOBAL: GRACHTEN 0x00520a3c
 static CString g_editorSoundFile = "Media\\Editor\\Sound.meo"; // name guessed
 
-// STUB: GRACHTEN 0x00423df0
-CLevelEditor::CLevelEditor()
+// 98.11%: as in the destructor, the original passes MERefPtr::Clear to the
+// array helper (its linker folded ~MERefPtr into it), and the vtable at
+// 0x004ece9c is not annotated yet because most of its slots are not declared.
+// FUNCTION: GRACHTEN 0x00423df0
+CLevelEditor::CLevelEditor() :
+    m_unk0x18(2), m_unk0x1c(250), m_unk0x24(2), m_unk0x28(-1), m_unk0x2c(-1), m_unk0x30(-1), m_unk0x34(false),
+    m_unk0x35(false), m_unk0x38(GetModulePath() + g_mediaLocations), m_unk0x40(GetModulePath() + g_mediaLocations),
+    m_unk0x48(GetModulePath() + "\\Media\\Locations\\"), m_unk0x4c(GetModulePath() + "\\Media\\Locations\\"),
+    m_unk0x54(0.0f), m_unk0x58(false), m_unk0x5c(0), m_unk0x60(0), m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0)
 {
-    // TODO
 }
 
 // Every message box in this file reads the text and then the window before
