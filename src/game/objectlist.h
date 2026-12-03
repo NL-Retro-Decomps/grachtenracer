@@ -54,9 +54,18 @@ public:
         if (m_unk0x08) {
             ((MEReferencable*) m_unk0x08)->AddRef();
         }
-        for (int i = 0; i < 10; i++) {
-            m_unk0x0c[i] = p_other.m_unk0x0c[i];
-        }
+        // Copied one at a time at fixed offsets, as the exe's copy at
+        // 0x00404270 has them; a loop over the array gives a running pointer.
+        m_unk0x0c[0] = p_other.m_unk0x0c[0];
+        m_unk0x0c[1] = p_other.m_unk0x0c[1];
+        m_unk0x0c[2] = p_other.m_unk0x0c[2];
+        m_unk0x0c[3] = p_other.m_unk0x0c[3];
+        m_unk0x0c[4] = p_other.m_unk0x0c[4];
+        m_unk0x0c[5] = p_other.m_unk0x0c[5];
+        m_unk0x0c[6] = p_other.m_unk0x0c[6];
+        m_unk0x0c[7] = p_other.m_unk0x0c[7];
+        m_unk0x0c[8] = p_other.m_unk0x0c[8];
+        m_unk0x0c[9] = p_other.m_unk0x0c[9];
     }
 
     // The assignment the block's insert makes sits at 0x004042e0: it drops
@@ -71,6 +80,26 @@ public:
     unsigned long m_unk0x04; // 0x04, compared with the search key by 0x004034b0
     unsigned long m_unk0x08; // 0x08, a reference counted pointer
     unsigned long m_unk0x0c[10]; // 0x0c, what these hold is not known
+};
+
+// A block of entries written the way the original has it: the 0x10 bytes of a
+// std::vector of CObjectEntry (the byte at 0x00 is the vector's empty
+// allocator, 0x04/0x08/0x0c are _First/_Last/_End). ~vector (0x00403ee0) reads
+// `this' through exactly those three; nothing in the exe calls it any more
+// (only the linker's fold thunk at 0x004e2226 is left).
+//
+// Nothing decompiled has a vector of entries as a real member yet, so the one
+// copy of the destructor is kept in the build by an explicit call on a zeroed
+// block of memory in the CItemSource constructor stub. name guessed
+class CEntryVector { // SIZE 0x10
+public:
+    // FUNCTION: GRACHTEN 0x00403ee0
+    ~CEntryVector() { ((std::vector<CObjectEntry>*) this)->~vector(); } // name guessed
+
+    unsigned char m_unk0x00; // 0x00, the vector's empty allocator
+    CObjectEntry* m_first; // 0x04, _First, name guessed
+    CObjectEntry* m_last; // 0x08, _Last, name guessed
+    CObjectEntry* m_end; // 0x0c, _End, name guessed
 };
 
 // One 16-byte entry of the vector at 0x08 of CItemListSource: a point on the
@@ -307,5 +336,12 @@ extern CObjectList g_objectList;
 // ~CObjectEntry 0x004033b0). name guessed
 // TEMPLATE: GRACHTEN 0x00403f30
 // std::vector<CObjectEntry,std::allocator<CObjectEntry> >::insert
+
+// The STL's own construction of one entry in place, `new ((void *) _P)
+// CObjectEntry(_V)' from <xmemory>; the insert above calls it six times. The
+// `test' of the destination at the top is the placement new's, the name is the
+// STL's own.
+// TEMPLATE: GRACHTEN 0x00404270
+// ?_Construct@std@@YAXPAVCObjectEntry@@ABV2@@Z
 
 #endif // OBJECTLIST_H
