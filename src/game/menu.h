@@ -263,6 +263,7 @@ public:
     int VTable0x24();        // vtable+0x24
     int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
     int VTable0x28();        // vtable+0x28, picks the next module from the chosen item
+    int GetItemId(const CString& p_name); // 0x00418ee0, name guessed
 
     float m_unk0x8c;           // 0x8c, starts at 3.5
     float m_unk0x90;           // 0x90, starts at 0.5

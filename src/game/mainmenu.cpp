@@ -106,6 +106,47 @@ int CMainMenu::VTable0x28()
     return 0;
 }
 
+// The text or item number of an object of the menu's scene, by its name.
+// names guessed
+// FUNCTION: GRACHTEN 0x00418ee0
+int CMainMenu::GetItemId(const CString& p_name)
+{
+    if (p_name == "maintitle") {
+        return 10056;
+    }
+    if (p_name == "championship") {
+        return 10057;
+    }
+    if (p_name == "singlerace") {
+        return 10058;
+    }
+    if (p_name == "practice") {
+        return 10059;
+    }
+    if (p_name == "highscore") {
+        return 10060;
+    }
+    if (p_name == "credits") {
+        return 10061;
+    }
+    if (p_name == "options") {
+        return 10062;
+    }
+    if (p_name == "exit") {
+        return 10063;
+    }
+    if (p_name == "exittitle") {
+        return 10064;
+    }
+    if (p_name == "exityes") {
+        return 2;
+    }
+    if (p_name == "exitno") {
+        return 3;
+    }
+    return 1;
+}
+
 // The original slot jumps to CMenuModule::VTable0x20 (0x0041ac00); the
 // linker folded the CMainMenu copy into the base function, leaving a jump.
 // Calling the base the same way makes VC6 jump there too.
