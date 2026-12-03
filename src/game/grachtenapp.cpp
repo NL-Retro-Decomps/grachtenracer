@@ -225,22 +225,58 @@ bool CGrachtenApp::FUN_00405c60() // name guessed
     return bClose;
 }
 
+// Asks GlobalMemoryStatus again and returns the difference with the number
+// the constructor stored at m_unk0x158: how much memory has been used since
+// the game started. The debug string at 0x0050dc5c prints it.
+// name guessed
+// FUNCTION: GRACHTEN 0x00405c90
+unsigned long CGrachtenApp::FUN_00405c90() // name guessed
+{
+    unsigned long aMem[8]; // name guessed
+    GlobalMemoryStatus((LPMEMORYSTATUS) aMem);
+    return m_unk0x158 - aMem[3];
+}
+
 // The single instance of the application object; its constructor and
 // destructor run through the CRT start-up table. name guessed
 // GLOBAL: GRACHTEN 0x0051feb0
 CGrachtenApp theApp;
 
-// STUB: GRACHTEN 0x00405cc0
-CAppEntry* CGrachtenApp::FUN_00405cc0()
+// The profile the game is playing: CGameConfig::m_unk0x3c holds the index of
+// the entry in m_entries, -1 when there is none. Out of range gives NULL.
+// name guessed
+// FUNCTION: GRACHTEN 0x00405cc0
+CAppEntry* CGrachtenApp::FUN_00405cc0() // name guessed
 {
-    // TODO
+    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
+        return &m_entries[m_config.m_unk0x3c];
+    }
     return NULL;
 }
 
-// STUB: GRACHTEN 0x00405d00
+// The profile menus use this to make the named profile the current one. The
+// name is cut to 15 characters and compared with the second CString of every
+// entry (case insensitive). A match stores its index in the settings;
+// without one a fresh CAppEntry is appended to m_entries first. name guessed
+// FUNCTION: GRACHTEN 0x00405d00
 void CGrachtenApp::FUN_00405d00(const char* p_name)
 {
-    // TODO
+    CString name = CString(p_name).Left(15); // name guessed
+    for (int i = 0; i < m_entries.size(); i++) {
+        if (m_entries[i].m_unk0x04.CompareNoCase(name) == 0) { // name guessed
+            m_config.m_unk0x3c = i;
+            return;
+        }
+    }
+
+    {
+        std::vector<CAppEntry>::iterator pEnd = m_entries.end(); // name guessed
+        CAppEntry entry(name); // name guessed
+#pragma inline_depth(0)
+        m_entries.insert(pEnd, 1, entry);
+#pragma inline_depth()
+    }
+    m_config.m_unk0x3c = m_entries.size() - 1;
 }
 
 // STUB: GRACHTEN 0x004060b0
@@ -325,6 +361,15 @@ void CAppRecord::FUN_0040bc30()
 
 // STUB: GRACHTEN 0x0040c3e0
 void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
+{
+    // TODO
+}
+
+// What a fresh profile entry holds: an empty first string, the name in the
+// second, 1 at +8 and the bytes +0xd and +0xe, and an empty string list.
+// The name is cut to 15 characters by the caller. name guessed
+// STUB: GRACHTEN 0x0040d580
+CAppEntry::CAppEntry(const char* p_name) // name guessed
 {
     // TODO
 }
