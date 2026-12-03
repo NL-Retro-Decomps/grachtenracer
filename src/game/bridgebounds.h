@@ -16,6 +16,10 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 
 // An element of CBridgeBounds' list. name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
+    // Whether the sphere touches the span; with p_hit, where. not decompiled
+    // yet; name guessed
+    bool FUN_00433420(MERay* p_ray, MEHit* p_hit); // 0x00433420
+
     undefined4 m_unk0x00;                // 0x00
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
     float m_minX;                        // 0x14, name guessed
