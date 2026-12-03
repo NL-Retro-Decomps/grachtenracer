@@ -574,6 +574,7 @@ public:
     int FUN_00482630();                 // 0x00482630, adds up the parts' triangles
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
     bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
+    void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
