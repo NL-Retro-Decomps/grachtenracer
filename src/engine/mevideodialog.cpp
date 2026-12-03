@@ -4,6 +4,11 @@
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
 
+// FUNCTION: GRACHTEN 0x0049a7f0
+MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
+{
+}
+
 // STUB: GRACHTEN 0x0049a820
 MEVideoDialog::MEVideoDialog(HWND p_parent, undefined4 p_b) : MEDialog(0, 0, 0, 0)
 {
