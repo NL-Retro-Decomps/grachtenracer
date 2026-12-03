@@ -2,6 +2,27 @@
 #include "engine/me3dapi.h"
 #include "game/menu.h" // CMenuControlHolder
 
+// As in MEDebugPrint, the conversion of the normalized name is a call to
+// the shared one-instruction getter (0x0042bc20). name guessed
+// FUNCTION: GRACHTEN 0x004695d0
+bool MEFileExists(const char* p_path)
+{
+    HANDLE file = CreateFile(
+        (char*) ((CMenuControlHolder&) MENormalizeName(p_path)).Get(),
+        GENERIC_READ,
+        0,
+        NULL,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        NULL
+    ); // name guessed
+    if (file == INVALID_HANDLE_VALUE) {
+        return false;
+    }
+    CloseHandle(file);
+    return true;
+}
+
 // STUB: GRACHTEN 0x00469730
 CString MEGetFolder(CString p_path) // name guessed
 {
