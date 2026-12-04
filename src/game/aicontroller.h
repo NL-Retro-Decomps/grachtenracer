@@ -13,16 +13,23 @@ class MEControl;
 struct CPathNode;
 
 // A way out of a waypoint. Names guessed.
+// The loader (0x0045e520) starts each one as 10000 and no target, then
+// reads the float.
 struct CPathEdge { // SIZE 0x08
-    undefined4 m_unk0x00; // 0x00
+    CPathEdge() : m_unk0x00(10000.0f), m_target(NULL) {}
+
+    float m_unk0x00;      // 0x00
     CPathNode* m_target;  // 0x04, name guessed
 };
 
 // A waypoint of the AI's route graph. Names guessed.
-struct CPathNode {
+// The link reader (0x00413370) builds one with `new`.
+struct CPathNode { // SIZE 0x20
+    CPathNode() : m_position(0.0f, 0.0f), m_width(1.0f), m_unk0x0c(1.0f) {}
+
     MEVector2 m_position;           // 0x00, name guessed
     float m_width;                  // 0x08, name guessed: CPathPosition blends it along a leg
-    undefined m_unk0x0c[0x04];      // 0x0c
+    float m_unk0x0c;                // 0x0c, starts at 1
     std::vector<CPathEdge> m_edges; // 0x10, name guessed
 };
 
