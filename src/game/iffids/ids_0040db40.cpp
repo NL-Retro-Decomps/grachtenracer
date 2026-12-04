@@ -1,9 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/objectlist.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x0052067c down to 0x00520464. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0040db40-0x0040e3a0.
-// Which file this copy belongs to is not known. The names are guesses, and
+// VC6 puts a global's initializer where the global is defined, so this is the
+// copy of the file whose code follows, CItemSource's (0x0040e620 on); its save
+// function (0x0040fe80) uses it and is written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x0052067c
@@ -410,3 +414,51 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520464
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Saves an item source as a SCEN group: the level, canal bounds and bridge
+// bounds files, the three water files, every placed object whose control the
+// item list source does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK
+// points. names guessed
+// 91.89%: from the string after WriteTransform on, the original takes its
+// scratch registers one step further along (eax, ecx, edx where ours uses
+// ecx, edx, eax), up to the end of the BOOK loop. A reference local for the
+// transform, a pointer parameter for it and a reference for each BOOK point
+// changed nothing.
+// FUNCTION: GRACHTEN 0x0040fe80
+void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idSCEN, true); // name guessed
+    CGameInfoChunk level(p_params, g_idLVFN, false); // name guessed
+    WriteParamString(p_params, p_source->m_levelFile);
+    level.End();
+    CGameInfoChunk canal(p_params, g_idCBFN, false); // name guessed
+    WriteParamString(p_params, p_source->m_canalBoundsFile);
+    canal.End();
+    CGameInfoChunk bridge(p_params, g_idBBFN, false); // name guessed
+    WriteParamString(p_params, p_source->m_bridgeBoundsFile);
+    bridge.End();
+    CGameInfoChunk water(p_params, g_idWFN, false); // name guessed
+    WriteParamString(p_params, p_source->m_waterFiles[0]);
+    WriteParamString(p_params, p_source->m_waterFiles[1]);
+    WriteParamString(p_params, p_source->m_waterFiles[2]);
+    water.End();
+    for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
+        if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00((unsigned long) it->m_unk0x40.m_ptr)) {
+            CGameInfoChunk chunk(p_params, g_idSTSC, false); // name guessed
+            WriteParamString(p_params, it->m_unk0x00);
+            WriteTransform(p_params, it->m_unk0x08);
+            WriteParamString(p_params, it->m_unk0x04);
+            WriteParamByte(p_params, it->m_unk0x38);
+            WriteParamLong(p_params, it->m_unk0x3c);
+            chunk.End();
+        }
+    }
+    for (std::vector<MEVector3>::iterator point = p_source->m_unk0x48.begin(); point != p_source->m_unk0x48.end(); point++) {
+        CGameInfoChunk chunk(p_params, g_idBOOK, false);
+        WriteParamValue(p_params, point->m_x);
+        WriteParamValue(p_params, point->m_y);
+        WriteParamValue(p_params, point->m_z);
+        chunk.End();
+    }
+    group.End();
+}
