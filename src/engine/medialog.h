@@ -96,7 +96,8 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
 
     CString m_unk0x00;                          // 0x00
     bool m_unk0x04;                             // 0x04, the dialog puts it in check box 0x3f2
-    undefined m_unk0x05[0x13];                  // 0x05
+    undefined m_unk0x05[0x03];                  // 0x05
+    GUID m_device;                              // 0x08, name guessed: the dialog copies it into MEDisplayConfig
     CString m_unk0x18;                          // 0x18
     std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
 };

@@ -155,8 +155,26 @@ int MEVideoDialog::Run()
     return 0;
 }
 
-// STUB: GRACHTEN 0x0049cd90
+// Copies the mode the sliders point at into the dialog's display config; the
+// check box 0x3f2 asks for the standard 640 by 480 mode. names guessed
+// FUNCTION: GRACHTEN 0x0049cd90
 void MEVideoDialog::FUN_0049cd90()
 {
-    // TODO
+    MEVideoListEntry* entry = &m_list[m_unk0x50];            // name guessed
+    MEVideoListUnk0x2c* mode = &entry->m_unk0x08[m_unk0x54]; // name guessed
+    MEVideoListUnk0x18* depth = &mode->m_unk0x1c[m_unk0x58]; // name guessed
+    MEVideoListItem* item = &depth->m_items[m_unk0x5c];      // name guessed
+
+    m_config.m_api = entry->m_unk0x04;
+    m_config.m_unk0x10 = mode->m_unk0x04 && IsChecked(0x3f2);  // name guessed
+    if (m_config.m_unk0x10) {
+        m_config.m_width = 640;
+        m_config.m_height = 480;
+    } else {
+        m_config.m_width = item->m_width;
+        m_config.m_height = item->m_height;
+    }
+    m_config.m_bitDepth = depth->m_bits;
+    m_config.m_device = mode->m_device;                      // name guessed
+    m_config.m_glLibrary = mode->m_unk0x18;
 }

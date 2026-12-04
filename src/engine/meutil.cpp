@@ -101,8 +101,26 @@ void FUN_004968b0()
     // TODO
 }
 
+// A textured rectangle at p_x, p_y of p_width by p_height: it works out how much
+// of the texture to use (a little less than the whole thing, so the texel
+// centres fall inside the rectangle) and hands that to 0x00498300 together with
+// its own arguments. Two MEVector2 locals, both kept on the stack; the four
+// values are built from the texture's width and height at 0x08 and 0x0c, and
+// stay partly on the FPU stack when there is no texture (1.0 and 0.0). Best try:
+// 41.79% (2026-12-04). All names guessed.
 // STUB: GRACHTEN 0x00498250
-void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
+void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
+                  MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
+{
+    // TODO
+}
+
+// Takes the rectangle of FUN_00498250 and the two texture vectors; 828 bytes,
+// not decompiled yet. names guessed
+// STUB: GRACHTEN 0x00498300
+void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
+                  MEVector2* p_uvOffset, MEVector2* p_uvScale,
+                  MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
     // TODO
 }
