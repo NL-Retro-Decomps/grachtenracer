@@ -8,8 +8,14 @@
 class CWaterBuffer {
 public:
     ~CWaterBuffer();
+    CWaterBuffer* FindBuffer(int* p_x, int* p_y); // 0x004537b0, name guessed
 
     void* m_data; // 0x00, name guessed
+    int m_unk0x04; // 0x04, name guessed
+    CWaterBuffer* m_unk0x08; // 0x08, name guessed
+    int m_unk0x0c; // 0x0c, name guessed
+    CWaterBuffer* m_unk0x10; // 0x10, name guessed
+    unsigned char m_unk0x14[8]; // 0x14, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004eda04

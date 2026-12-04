@@ -7,6 +7,7 @@
 
 class CGameInfoParams;
 void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
+void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 
 DECOMP_SIZE_ASSERT(METransform, 0x30)
 
@@ -301,6 +302,17 @@ METransform METransform::FUN_0046b030() const
     std::swap(result.m_unk0x00[2], result.m_unk0x00[8]);
     std::swap(result.m_unk0x00[6], result.m_unk0x00[9]);
     return result;
+}
+
+// Reads a transform from its twelve numbers, row by row. name guessed
+// FUNCTION: GRACHTEN 0x0046b190
+void ReadTransform(CGameInfoParams& p_params, float* p_out) // name guessed
+{
+    for (int row = 0; row < 3; row++) { // name guessed
+        for (int column = 0; column < 4; column++) { // name guessed
+            ReadParamValue(p_params, p_out + row * 4 + column);
+        }
+    }
 }
 
 // Saves a transform as its twelve numbers, row by row. name guessed
