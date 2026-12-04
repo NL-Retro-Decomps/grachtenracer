@@ -1,10 +1,15 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mecontrol.h"
+#include "engine/melight.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x005232f8 down to
 // 0x005231e4. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x00482d40-0x00483190. It follows the code of our
-// memodelcontrol.cpp, so it is probably that file's copy. The names are
-// guesses, and `static` keeps the copies apart.
+// initializers here are at 0x00482d40-0x00483190. VC6 puts a global's
+// initializer where the global is defined, so a list included at the top of a
+// file comes before that file's code: this is the copy of the light controls'
+// file, whose save functions (0x00483840, 0x004839d0) use it and are written
+// at the end. The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x005232f8
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -215,3 +220,53 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005231e4
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// The RTTI type descriptors the two dynamic_casts below use.
+
+// GLOBAL: GRACHTEN 0x0050f4f8
+// ??_R0?AVMELight@@@8
+
+// GLOBAL: GRACHTEN 0x0050f510
+// ??_R0?AVMEDirectionalLight@@@8
+
+// GLOBAL: GRACHTEN 0x0050f538
+// ??_R0?AVMEAmbientLight@@@8
+
+// Saves a directional light: a DIRL group with the colour (red, green, blue,
+// alpha), the intensity and the direction, the third column of the control's
+// matrix. Other lights write nothing here. names guessed
+// FUNCTION: GRACHTEN 0x00483840
+void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control) // name guessed
+{
+    MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
+    if (light) {
+        CGameInfoChunk chunk(p_params, g_idDIRL, true); // name guessed
+        WriteParamUByte(p_params, light->m_color.m_red);
+        WriteParamUByte(p_params, light->m_color.m_green);
+        WriteParamUByte(p_params, light->m_color.m_blue);
+        WriteParamUByte(p_params, light->m_color.m_alpha);
+        WriteParamValue(p_params, light->GetIntensity());
+        MEVector3 direction = light->m_control->m_matrix.GetAxisZ(); // name guessed
+        WriteParamValue(p_params, direction.m_x);
+        WriteParamValue(p_params, direction.m_y);
+        WriteParamValue(p_params, direction.m_z);
+        chunk.End();
+    }
+}
+
+// Saves an ambient light: an AMBL group with the colour and the intensity.
+// names guessed
+// FUNCTION: GRACHTEN 0x004839d0
+void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control) // name guessed
+{
+    MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
+    if (light) {
+        CGameInfoChunk chunk(p_params, g_idAMBL, true); // name guessed
+        WriteParamUByte(p_params, light->m_color.m_red);
+        WriteParamUByte(p_params, light->m_color.m_green);
+        WriteParamUByte(p_params, light->m_color.m_blue);
+        WriteParamUByte(p_params, light->m_color.m_alpha);
+        WriteParamValue(p_params, light->GetIntensity());
+        chunk.End();
+    }
+}

@@ -26,6 +26,10 @@ public:
     void Detach(); // name guessed
 
     MEControl* m_control; // 0x04, name guessed: the light control that owns it
+    // The light save functions (0x00483840, 0x004839d0) read the intensity
+    // through the FPU, as an inline getter gives. name guessed
+    float GetIntensity() { return m_intensity; }
+
     MEColor m_color;      // 0x08, name guessed
     float m_intensity;    // 0x0c, name guessed: MELightControl::VTable0x0c scales the sprite colour by it
     MEWorld* m_world;     // 0x10, name guessed
