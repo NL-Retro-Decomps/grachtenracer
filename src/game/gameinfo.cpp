@@ -351,6 +351,19 @@ void CGameInfoParams::SetRange(int p_a, float p_b)
     m_unk0x30 = p_b;
 }
 
+// STUB: GRACHTEN 0x00465300
+void CGameInfoParams::AddLink(unsigned long p_id, void* p_object)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x004653d0
+void* CGameInfoParams::FindLink(unsigned long p_id)
+{
+    // TODO
+    return NULL;
+}
+
 // STUB: GRACHTEN 0x00465700
 bool CGameInfoParams::IsLinked(void* p_object)
 {
@@ -431,6 +444,19 @@ CGameInfoChunk::CGameInfoChunk(CGameInfoParams& p_params, const MEIffID& p_id, b
 void CGameInfoChunk::End()
 {
     // TODO
+}
+
+// A whole number, the same way: the raw four bytes for a binary file, "%d"
+// otherwise. name guessed
+// FUNCTION: GRACHTEN 0x00466060
+void ReadParamLong(CGameInfoParams& p_params, long* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        fscanf((FILE*) p_params.m_unk0x04, "%d", p_out);
+    }
+    else {
+        fread(p_out, 4, 1, (FILE*) p_params.m_unk0x04);
+    }
 }
 
 // One value of a parameter: the four raw bytes when the byte at 0xc says the
