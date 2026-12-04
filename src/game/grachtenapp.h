@@ -26,6 +26,10 @@ struct CAppEntry { // SIZE 0x20, name guessed
     std::vector<CString> m_list; // 0x10, name guessed
 };
 
+// The insert that push_back on an entry's string list expands to.
+// TEMPLATE: GRACHTEN 0x0041bd90
+// std::vector<CString,std::allocator<CString> >::insert
+
 // The implicit destructor of one entry; _Destroy and the CGrachtenApp
 // destructor use it.
 // SYNTHETIC: GRACHTEN 0x00405e50

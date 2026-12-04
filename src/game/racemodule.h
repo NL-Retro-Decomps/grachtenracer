@@ -33,11 +33,16 @@ public:
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
 
-    undefined m_unk0x18;        // 0x18
+    void ShowHelp(bool p_show); // 0x00421160, name guessed
+
+    bool m_unk0x18;             // 0x18, set while the help text is shown
     bool m_unk0x19;             // 0x19, CDemoModule clears it
-    undefined m_unk0x1a[0x02];  // 0x1a
+    bool m_unk0x1a;             // 0x1a, set while the help text is shown
+    undefined m_unk0x1b;        // 0x1b
     bool m_unk0x1c;             // 0x1c, CDemoModule clears it
-    undefined m_unk0x1d[0x17];  // 0x1d
+    undefined m_unk0x1d[0x07];  // 0x1d
+    MEControl* m_unk0x24;       // 0x24, name guessed: the help text, reference counted
+    undefined m_unk0x28[0x0c];  // 0x28
     MEControl* m_unk0x34;       // 0x34, reference counted
     int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
     MECameraControl* m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
