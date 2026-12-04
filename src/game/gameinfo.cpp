@@ -488,6 +488,12 @@ void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
     // TODO
 }
 
+// STUB: GRACHTEN 0x00466990
+void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00469ae0
 CString GetModulePath()
 {
