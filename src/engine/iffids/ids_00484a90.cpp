@@ -1,10 +1,15 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mecontrol.h"
+#include "engine/mematerial.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00523430 down to
 // 0x0052331c. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x00484a90-0x00484ee0. It follows the code of our
-// mecolor.cpp, so it is probably that file's copy. The names are guesses, and
-// `static` keeps the copies apart.
+// initializers here are at 0x00484a90-0x00484ee0. VC6 puts a global's
+// initializer where the global is defined, so this is the copy of the file
+// whose code follows: the lens flare control's (0x00485010 on). Its save
+// function (0x004854a0) uses it and is written at the end. The names are
+// guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00523430
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -215,3 +220,28 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052331c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Saves a lens flare: a LENS group with its materials and one FLAR chunk per
+// part (the position, the size, the colour as red, green, blue and alpha, and
+// 0x0c). names guessed
+// FUNCTION: GRACHTEN 0x004854a0
+void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idLENS, true); // name guessed
+    for (std::vector<MERefPtr<MEReferencable> >::iterator it = p_flare->m_textures.begin(); it != p_flare->m_textures.end(); it++) {
+        WriteMaterial(p_params, (MERefPtr<MEMaterial>*) it);
+    }
+    for (std::vector<MELensFlarePart>::iterator part = p_flare->m_parts.begin(); part != p_flare->m_parts.end(); part++) {
+        CGameInfoChunk chunk(p_params, g_idFLAR, false); // name guessed
+        WriteParamValue(p_params, part->m_position);
+        WriteParamValue(p_params, part->m_size);
+        const MEColor& color = part->m_color; // name guessed
+        WriteParamUByte(p_params, color.m_red);
+        WriteParamUByte(p_params, color.m_green);
+        WriteParamUByte(p_params, color.m_blue);
+        WriteParamUByte(p_params, color.m_alpha);
+        WriteParamLong(p_params, part->m_unk0x0c);
+        chunk.End();
+    }
+    group.End();
+}
