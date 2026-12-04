@@ -199,6 +199,7 @@ public:
     virtual ~MEAudioDialog();
     void VTable0x04(int p_id); // vtable+0x04, OK keeps the choices, Cancel drops them
     void VTable0x08(int p_id); // vtable+0x08, a new device starts the audio manager again
+    void VTable0x10(int p_id); // vtable+0x10, shows a slider's value and tries it out
     int Run();                 // vtable+0x14
 
     std::vector<MEAudioDialogEntry> m_entries; // 0x14, name guessed: the items of combo box 0x3e9
