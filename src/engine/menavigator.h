@@ -72,13 +72,18 @@ public:
     // sides across it. name guessed
     float InverseInertia(float p_a, float p_b) { return 3.0f / ((p_a * p_a + p_b * p_b) * m_mass); }
 
+    // The save function (0x00493540) reads these two through inline getters:
+    // their values go through the FPU, the others are pushed as dwords.
+    float GetMass() { return m_mass; } // name guessed
+    float GetUnk0x1c() { return m_unk0x1c; }
+
     MEVector3 m_size;          // 0x0c, name guessed: the box the inertia is worked out from
     float m_mass;              // 0x18, name guessed: the gravity actuator scales by it
     float m_unk0x1c;           // 0x1c
     MEVector3 m_unk0x20;       // 0x20
     MEVector3 m_unk0x2c;       // 0x2c
-    undefined4 m_unk0x38;      // 0x38
-    undefined4 m_unk0x3c;      // 0x3c
+    float m_unk0x38;           // 0x38, saved in the CDMP chunk
+    float m_unk0x3c;           // 0x3c, saved in the CDMP chunk
     float m_unk0x40;           // 0x40, one over the mass
     METransform m_inverseInertia; // 0x44, name guessed: only the diagonal is set
     float m_unk0x74;           // 0x74

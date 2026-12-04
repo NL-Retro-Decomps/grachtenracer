@@ -1,9 +1,12 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/meconfig.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00522c00 down to
 // 0x00522aec. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x00474ba0-0x00474ff0. Which file's copy it is is
-// not known. The names are guesses, and `static` keeps the copies apart.
+// initializers here are at 0x00474ba0-0x00474ff0, right before the code of our
+// audio/meaudioconfig.cpp (0x00475000), so it is probably that file's copy; the
+// audio settings' save function (0x00475080) uses it and is written at the end. The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522c00
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -214,3 +217,15 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522aec
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Saves the audio settings as one AUST chunk. names guessed
+// FUNCTION: GRACHTEN 0x00475080
+void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config) // name guessed
+{
+    CGameInfoChunk chunk(p_params, g_idAUST, false); // name guessed
+    WriteParamLong(p_params, p_config->m_unk0x00);
+    WriteParamLong(p_params, p_config->m_unk0x04);
+    WriteParamValue(p_params, p_config->m_unk0x08);
+    WriteParamValue(p_params, p_config->m_unk0x0c);
+    chunk.End();
+}

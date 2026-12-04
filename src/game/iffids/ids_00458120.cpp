@@ -1,9 +1,12 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/waterarea.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00522240 down to 0x00522028. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00458120-0x00458980.
-// Which file this copy belongs to is not known. The names are guesses, and
+// The water area's save function (0x00458ad0) uses this copy, so it is
+// written at the end; which file the copy belongs to is not known otherwise. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522240
@@ -410,3 +413,17 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522028
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Saves a water area as one WAYP chunk: the position, the size and 0x10.
+// names guessed
+// FUNCTION: GRACHTEN 0x00458ad0
+void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area) // name guessed
+{
+    CGameInfoChunk chunk(p_params, g_idWAYP, false); // name guessed
+    WriteParamValue(p_params, p_area->m_position.m_x);
+    WriteParamValue(p_params, p_area->m_position.m_y);
+    WriteParamValue(p_params, p_area->m_size.m_x);
+    WriteParamValue(p_params, p_area->m_size.m_y);
+    WriteParamValue(p_params, p_area->m_unk0x10);
+    chunk.End();
+}
