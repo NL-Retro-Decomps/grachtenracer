@@ -38,9 +38,8 @@ public:
 template <class T>
 inline void MERelease(T*& p_object)
 {
-    T* object = p_object;
-    if (object) {
-        object->Release();
+    if (p_object) {
+        p_object->Release();
         p_object = NULL;
     }
 }
