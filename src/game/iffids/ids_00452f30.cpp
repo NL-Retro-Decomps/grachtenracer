@@ -1,9 +1,12 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/watercontrol.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00522024 down to 0x00521e0c. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00452f30-0x00453790.
-// Which file this copy belongs to is not known. The names are guesses, and
+// It is likely watercontrol.cpp's copy: CWaterControl::Load, below, reads
+// the WTCL ID at 0x00521ed0. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522024
@@ -410,3 +413,36 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521e0c
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Lies with watercontrol.cpp's code; it is here because it reads this
+// file's static WTCL ID.
+// FUNCTION: GRACHTEN 0x00455fe0
+bool CWaterControl::Load(const char* p_name)
+{
+    CGameInfoParams params(p_name); // name guessed
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    CGameInfoFile chunk(params); // name guessed
+    if (chunk.m_unk0x04.m_id != g_idWTCL.m_id) {
+        return false;
+    }
+    long size; // name guessed
+    ReadParamLong(params, &size);
+    if (size != m_unk0xa0) {
+        return false;
+    }
+    MEVector2 from(0.0f, 0.0f); // name guessed
+    MEVector2 to(0.0f, 0.0f);   // name guessed
+    ReadParamValue(params, &from.m_x);
+    ReadParamValue(params, &from.m_y);
+    ReadParamValue(params, &to.m_x);
+    ReadParamValue(params, &to.m_y);
+    SetArea(from, to);
+    int bytes = m_unk0xa0 * m_unk0xa0 / 8; // name guessed
+    unsigned char* bits = new unsigned char[bytes]; // name guessed
+    ReadParamBytes(params, bits, bytes);
+    SetCells(bits);
+    delete bits;
+    return true;
+}
