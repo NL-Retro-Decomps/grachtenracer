@@ -54,14 +54,13 @@ int CLevel::FindSector(const MEVector2& p_point)
     return -1;
 }
 
-// FUN_0047d7a0 works on a child list at 0xa4/0xa8 of its argument, so the
-// children are probably not plain CLevels; the cast only lets us call it.
-// name guessed
+// The children are containers: 0x0047d7a0 is MEContainerControl::RemoveChild,
+// which takes one MEControl* out of its child list. name guessed
 // FUNCTION: GRACHTEN 0x0044b070
 void CLevel::FUN_0044b070(undefined4 p_unk) // name guessed
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        ((CLevel*)m_unk0xa4[i])->FUN_0047d7a0(p_unk);
+        ((MEContainerControl*)m_unk0xa4[i])->RemoveChild((MEControl*) p_unk);
     }
 }
 
@@ -73,8 +72,3 @@ void CLevel::VTable0x3c(undefined4 p_unk)
     }
 }
 
-// STUB: GRACHTEN 0x0047d7a0
-void CLevel::FUN_0047d7a0(undefined4 p_unk)
-{
-    // TODO
-}

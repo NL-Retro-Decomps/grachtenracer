@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "engine/mecontrol.h"
 
 // The vector's own back(); the exe keeps one copy of it.
@@ -111,6 +113,17 @@ void MEContainerControl::AddChild(MEControl* p_child)
 std::vector<MELight*> MEControl::GetOwnLights() const
 {
     return m_ownLights;
+}
+
+// The children after the found one move up one place, each keeping its own
+// reference, and the entry at the end is released. name guessed
+// FUNCTION: GRACHTEN 0x0047d7a0
+void MEContainerControl::RemoveChild(MEControl* p_child) // name guessed
+{
+    std::vector<MERefPtr<MEControl> >::iterator it = std::find(m_children.begin(), m_children.end(), p_child);
+    if (it != m_children.end()) {
+        m_children.erase(it);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0047d870

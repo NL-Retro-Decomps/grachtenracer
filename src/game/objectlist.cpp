@@ -578,7 +578,7 @@ void CItemSource::RemoveControl(MEControl* p_control) // name guessed
     for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
         if (entry->m_unk0x40 == p_control) {
             m_unk0x08->FUN_0044b070((undefined4) p_control);
-            m_unk0x04->FUN_0047d7a0((undefined4) p_control);
+            ((MEContainerControl*)m_unk0x04)->RemoveChild(p_control);
             m_unk0x38.erase(entry);
             return;
         }
