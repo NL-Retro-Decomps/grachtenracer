@@ -225,6 +225,22 @@ void FUN_0041b560();
 // SYNTHETIC: GRACHTEN 0x00408750
 // std::allocator<CString>::destroy
 
+// Shared CString helpers called by the CAppEntry copy and assignment code.
+// SYNTHETIC: GRACHTEN 0x0040a790
+// ??_GCString@@QAEPAXI@Z
+
+// TEMPLATE: GRACHTEN 0x0040a630
+// ?_Construct@std@@YAXPAVCString@@ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x0040a3f0
+// ?_Ucopy@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@IAEPAVCString@@PBV3@0PAV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0040a3c0
+// ?_Destroy@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@IAEXPAVCString@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0044b240
+// ?size@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QBEIXZ
+
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed
 
