@@ -407,6 +407,18 @@ void CGameInfoFile::Close()
     }
 }
 
+// STUB: GRACHTEN 0x00465c10
+CGameInfoChunk::CGameInfoChunk(CGameInfoParams& p_params, const MEIffID& p_id, bool p_group)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00465d80
+void CGameInfoChunk::End()
+{
+    // TODO
+}
+
 // One value of a parameter: the four raw bytes when the byte at 0xc says the
 // file is binary, and the text form read with "%g" otherwise. name guessed
 // FUNCTION: GRACHTEN 0x00466120
@@ -426,8 +438,26 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     // TODO
 }
 
+// STUB: GRACHTEN 0x004666d0
+void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466790
+void WriteParamInt(CGameInfoParams& p_params, int p_value)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x004667d0
 void WriteParamValue(CGameInfoParams& p_params, float p_value)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466810
+void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
 {
     // TODO
 }

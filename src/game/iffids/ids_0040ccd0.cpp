@@ -1,9 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/grachtenapp.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520460 down to 0x00520248. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0040ccd0-0x0040d530.
-// Which file this copy belongs to is not known. The names are guesses, and
+// The initializers end right before CAppEntry's constructor (0x0040d540),
+// so this copy is the one of the profile entry's source file: its writer
+// (0x0040d920) is below, the rest is still in game/grachtenapp.cpp. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00520460
@@ -410,3 +414,49 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520248
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Writes one profile entry: a PLYR group with its name, championship,
+// difficulty, the joystick and map flags, the help flag and the names of the
+// help texts already seen. names guessed
+// FUNCTION: GRACHTEN 0x0040d920
+void WriteProfileEntry(CGameInfoParams& p_params, CAppEntry& p_entry) // name guessed
+{
+    CGameInfoChunk player(p_params, g_idPLYR, true); // name guessed
+    {
+        CGameInfoChunk chunk(p_params, g_idNAME, false); // name guessed
+        WriteParamString(p_params, p_entry.m_unk0x04);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idCHAM, false);
+        WriteParamString(p_params, p_entry.m_unk0x00);
+        chunk.End();
+    }
+    {
+        int difficulty = p_entry.m_unk0x08; // name guessed
+        CGameInfoChunk chunk(p_params, g_idDIFF, false);
+        WriteParamInt(p_params, difficulty);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idUJOY, false);
+        WriteParamByte(p_params, p_entry.m_unk0x0c);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idMAPR, false);
+        WriteParamByte(p_params, p_entry.m_unk0x0d);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idEHLP, false);
+        WriteParamByte(p_params, p_entry.m_unk0x0e);
+        chunk.End();
+    }
+    CGameInfoChunk help(p_params, g_idHELP, false); // name guessed
+    for (unsigned int i = 0; i < p_entry.m_list.size(); i++) {
+        WriteParamString(p_params, p_entry.m_list[i]);
+    }
+    help.End();
+    player.End();
+}
