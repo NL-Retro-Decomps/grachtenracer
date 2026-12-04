@@ -43,6 +43,22 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // member. The destructor 0x0040b980 frees what the pointers point at, and
 // 0x004057d1 tests it as `m_items.end() - m_items.begin() != 0' for a four
 // byte element. name guessed
+// One time in a track's high-score list: the player's name and the time.
+// Only the two members the save code reads are known. names guessed
+struct CHighScoreEntry { // SIZE unknown, name guessed
+    CString m_name; // 0x00, name guessed
+    float m_time;   // 0x04, name guessed
+};
+
+// The high scores of one track, as the high-score file stores them: the
+// track's name and two lists, saved as TOBE (0x04) and LABE (0x14).
+// names guessed
+struct CTrackHighScores { // SIZE unknown, name guessed
+    CString m_name;                              // 0x00, name guessed
+    std::vector<CHighScoreEntry*> m_unk0x04;     // 0x04, saved as TOBE
+    std::vector<CHighScoreEntry*> m_unk0x14;     // 0x14, saved as LABE
+};
+
 class CAppRecord { // SIZE 0x14, name guessed
 public:
     CAppRecord();  // 0x0040b960
@@ -50,7 +66,7 @@ public:
 
     void FUN_0040bc30(); // 0x0040bc30, not decompiled yet
 
-    std::vector<void*> m_items;    // 0x00, name guessed: the elements are 4 bytes
+    std::vector<void*> m_items;    // 0x00, name guessed: CTrackHighScores pointers (FUN_0040c3e0)
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 

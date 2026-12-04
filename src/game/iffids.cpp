@@ -1,10 +1,13 @@
 #include "gameinfo.h"
+#include "grachtenapp.h"
 
 #include <mmsystem.h>
 
 // The game code compiled the same list of chunk IDs a third time; these
 // globals sit at 0x00520244 down to 0x0052002c. Which .cpp the original
 // copy lived in is unknown (this file name and every g_id name are guesses).
+// The high-score writers at 0x0040c3e0 and 0x0040c8e0 use these copies, so
+// they are written below.
 // They are `static` because other files already use these names; that is
 // our choice, not something the exe shows.
 
@@ -413,3 +416,53 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052002c
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+void WriteTrackHighScores(CGameInfoParams& p_params, CTrackHighScores* p_track); // 0x0040c8e0, name guessed
+
+// Writes the high-score file: a HIGH group with every track's scores. The
+// file is the CAppFile CGrachtenApp opens; the chunk writer takes it as the
+// same stream as CGameInfoParams. names guessed
+// FUNCTION: GRACHTEN 0x0040c3e0
+void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
+{
+    CGameInfoParams& params = *(CGameInfoParams*) p_file; // name guessed
+    CGameInfoChunk high(params, g_idHIGH, true); // name guessed
+    for (unsigned int i = 0; i < p_list->m_items.size(); i++) {
+        WriteTrackHighScores(params, (CTrackHighScores*) p_list->m_items[i]);
+    }
+    high.End();
+}
+
+// Writes one track's high scores: a TRHI group with the track's name and the
+// two lists, each time as a BTIM chunk with the name and the time. After each
+// list the original ends the NAME chunk a second time instead of the list's
+// own group; the code below does the same. names guessed
+// FUNCTION: GRACHTEN 0x0040c8e0
+void WriteTrackHighScores(CGameInfoParams& p_params, CTrackHighScores* p_track) // name guessed
+{
+    CGameInfoChunk track(p_params, g_idTRHI, true); // name guessed
+    CGameInfoChunk name(p_params, g_idNAME, false); // name guessed
+    WriteParamString(p_params, p_track->m_name);
+    name.End();
+
+    CGameInfoChunk labe(p_params, g_idLABE, true); // name guessed
+    for (unsigned int i = 0; i < p_track->m_unk0x14.size(); i++) {
+        CHighScoreEntry* entry = p_track->m_unk0x14[i]; // name guessed
+        CGameInfoChunk time(p_params, g_idBTIM, false); // name guessed
+        WriteParamString(p_params, entry->m_name);
+        WriteParamValue(p_params, entry->m_time);
+        time.End();
+    }
+    name.End();
+
+    CGameInfoChunk tobe(p_params, g_idTOBE, true); // name guessed
+    for (unsigned int j = 0; j < p_track->m_unk0x04.size(); j++) {
+        CHighScoreEntry* entry = p_track->m_unk0x04[j]; // name guessed
+        CGameInfoChunk time(p_params, g_idBTIM, false); // name guessed
+        WriteParamString(p_params, entry->m_name);
+        WriteParamValue(p_params, entry->m_time);
+        time.End();
+    }
+    name.End();
+    track.End();
+}
