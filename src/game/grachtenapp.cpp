@@ -435,11 +435,10 @@ CAppFile::~CAppFile()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0040b960
+// FUNCTION: GRACHTEN 0x0040b960
 CAppRecord::CAppRecord()
     : m_unk0x10(0)
 {
-    // TODO
 }
 
 // STUB: GRACHTEN 0x0040b980
