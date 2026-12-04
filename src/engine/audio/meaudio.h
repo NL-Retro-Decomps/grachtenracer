@@ -196,4 +196,7 @@ extern MEAudioManager* g_audioManager;
 
 void MEDeleteAudioManager(); // name guessed
 
+// TEMPLATE: GRACHTEN 0x0049ce50
+// ??1?$vector@UMEAudioSetting@@V?$allocator@UMEAudioSetting@@@std@@@std@@QAE@XZ
+
 #endif // MEAUDIO_H

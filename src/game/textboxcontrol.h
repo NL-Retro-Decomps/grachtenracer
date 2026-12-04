@@ -95,4 +95,10 @@ public:
     std::vector<std::vector<CTextBoxLine> > m_unk0x188; // 0x188, name guessed: the lines?
 };
 
+// TEMPLATE: GRACHTEN 0x00409a80
+// ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z
+
+// TEMPLATE: GRACHTEN 0x004172a0
+// ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+
 #endif // TEXTBOXCONTROL_H

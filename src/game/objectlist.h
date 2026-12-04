@@ -401,4 +401,7 @@ extern CObjectList g_objectList;
 // TEMPLATE: GRACHTEN 0x00404270
 // ?_Construct@std@@YAXPAVCObjectEntry@@ABV2@@Z
 
+// TEMPLATE: GRACHTEN 0x00410050
+// ??1?$vector@UCItemSourceEntry@@V?$allocator@UCItemSourceEntry@@@std@@@std@@QAE@XZ
+
 #endif // OBJECTLIST_H
