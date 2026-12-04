@@ -46,4 +46,7 @@ public:
     float m_unk0x00[12]; // 0x00
 };
 
+class CGameInfoParams;
+void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform); // 0x0046b1c0, name guessed
+
 #endif // METRANSFORM_H

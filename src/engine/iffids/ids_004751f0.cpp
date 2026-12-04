@@ -1,9 +1,14 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mematerial.h"
+#include "engine/meutil.h"
+#include "game/menu.h" // CMenuControlHolder
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00522d30 down to
 // 0x00522c1c. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x004751f0-0x00475640. Which file's copy it is is
-// not known. The names are guesses, and `static` keeps the copies apart.
+// initializers here are at 0x004751f0-0x00475640, right before MEMaterial's
+// code, so it is probably mematerial.cpp's copy; the material save function
+// (0x004768f0) uses it and is written at the end. The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522d30
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -214,3 +219,101 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522c1c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color);
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const bool& p_value);
+
+// One chunk with one value. The material save function writes every chunk
+// through these; VC6 inlines all of them there but the last, whose
+// out-of-line copy is 0x00477d50. The values come by reference: the field's
+// address is worked out before the chunk is opened, its value read after.
+// names guessed
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const MEColor& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false); // name guessed
+    WriteParamColor(p_params, p_value);
+    chunk.End();
+}
+
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const float& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamValue(p_params, p_value);
+    chunk.End();
+}
+
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const int& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamInt(p_params, p_value);
+    chunk.End();
+}
+
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const long& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamLong(p_params, p_value);
+    chunk.End();
+}
+
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const CString& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamString(p_params, p_value);
+    chunk.End();
+}
+
+// Saves a material: a MATR group with its colours, the shine, the flags, the
+// file names of its two textures and the rest of its settings. The texture
+// names reach the material through the exe's one copy of a one-instruction
+// pointer getter (0x0042bc20), shared with CMenuControlHolder::Get and
+// CString's conversion; our linker keeps such copies apart, so the cast to
+// that holder is ours, as in MEDebugPrint. Every chunk goes through an inline
+// WriteChunk; VC6 stops inlining at the last one (DFOG). names guessed
+// FUNCTION: GRACHTEN 0x004768f0
+void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material) // name guessed
+{
+    if (p_material->m_ptr) {
+        CGameInfoChunk group(p_params, g_idMATR, true); // name guessed
+        WriteChunk(p_params, g_idACOL, (*p_material)->m_unk0x08);
+        WriteChunk(p_params, g_idDCOL, (*p_material)->m_unk0x0c);
+        WriteChunk(p_params, g_idSCOL, (*p_material)->m_unk0x10);
+        WriteChunk(p_params, g_idSLVL, (*p_material)->m_unk0x14);
+        WriteChunk(p_params, g_idGLOS, (*p_material)->m_unk0x18);
+        WriteChunk(p_params, g_idANIT2, (*p_material)->m_unk0x1c);
+        WriteChunk(p_params, g_idLGT1, (*p_material)->m_unk0x1d);
+        WriteChunk(p_params, g_idLGTA, (*p_material)->m_unk0x1e);
+        WriteChunk(p_params, g_idTEX, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_unk0x20));
+        WriteChunk(p_params, g_idTEXA, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_unk0x24));
+        WriteChunk(p_params, g_idTEXE, (*p_material)->m_unk0x28);
+        WriteChunk(p_params, g_idALPH, (*p_material)->m_unk0x2c);
+        WriteChunk(p_params, g_idREFL, (*p_material)->m_unk0x38);
+        WriteChunk(p_params, g_idMIPS, (*p_material)->m_unk0x30);
+        WriteChunk(p_params, g_idZRD, (*p_material)->m_unk0x39);
+        WriteChunk(p_params, g_idZWR, (*p_material)->m_unk0x3a);
+        WriteChunk(p_params, g_idATES, (*p_material)->m_unk0x3b);
+        WriteChunk(p_params, g_idATVL, (*p_material)->m_unk0x3c);
+        WriteChunk(p_params, g_idWIND, (*p_material)->m_unk0x44);
+        WriteChunk(p_params, g_idSMOO, (*p_material)->m_unk0x48);
+        WriteChunk(p_params, g_idDFOG, (*p_material)->m_unk0x40);
+        group.End();
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00477d50
+inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const bool& p_value)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamByte(p_params, p_value);
+    chunk.End();
+}
+
+// A colour as four numbers: red, green, blue and alpha. name guessed
+// FUNCTION: GRACHTEN 0x00477ed0
+void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color) // name guessed
+{
+    WriteParamUByte(p_params, p_color.m_red);
+    WriteParamUByte(p_params, p_color.m_green);
+    WriteParamUByte(p_params, p_color.m_blue);
+    WriteParamUByte(p_params, p_color.m_alpha);
+}

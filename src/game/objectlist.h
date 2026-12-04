@@ -121,7 +121,8 @@ public:
     CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
 
-    // True when p_value is one of the values of the vector at 0x64. name guessed
+    // True when p_value is one of the values of the vector at 0x64. The item
+    // source's save function (0x0040fe80) passes a placed control. name guessed
     bool FUN_00411d00(unsigned long p_value); // 0x00411d00
 
     CString m_unk0x00; // 0x00, a name, name guessed
@@ -203,13 +204,18 @@ public:
     CString m_unk0x00; // 0x00, the name of the source, name guessed
     CLevel* m_unk0x04;             // 0x04, the type is a guess: 0x0040f100 calls 0x0047d7a0 on it
     CLevel* m_unk0x08;             // 0x08, the type is a guess: 0x0040f100 calls CLevel's 0x0044b070 on it
-    unsigned char m_unk0x0c[0x04]; // 0x0c, what these hold is not known
+    // The file names come from the save function (0x0040fe80), which writes
+    // them as LVFN, CBFN, BBFN and WFN. names guessed
+    CString m_levelFile;           // 0x0c, name guessed
     MEControl* m_unk0x10;          // 0x10, the type is a guess: CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
-    unsigned char m_unk0x14[0x0c]; // 0x14, what these hold is not known
+    CString m_canalBoundsFile;     // 0x14, name guessed
+    unsigned char m_unk0x18[0x04]; // 0x18, what this holds is not known
+    CString m_bridgeBoundsFile;    // 0x1c, name guessed
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
-    unsigned char m_unk0x24[0x14]; // 0x24, what these hold is not known
+    CString m_waterFiles[3];       // 0x24, name guessed
+    unsigned char m_unk0x30[0x08]; // 0x30, what these hold is not known
     std::vector<CItemSourceEntry> m_unk0x38; // 0x38, name guessed
-    unsigned char m_unk0x48[0x10]; // 0x48, what these hold is not known
+    std::vector<MEVector3> m_unk0x48;        // 0x48, saved as BOOK chunks, name guessed
 };
 
 // The object behind the pointer at 0x08 of CSortItem. Only the transform at
