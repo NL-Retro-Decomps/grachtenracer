@@ -453,12 +453,6 @@ void CAppRecord::FUN_0040bc30()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0040c3e0
-void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
-{
-    // TODO
-}
-
 // A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
 // cleared and an empty string list. The order of the four numbers follows
 // the order the original's initializer list wrote them in. name guessed
