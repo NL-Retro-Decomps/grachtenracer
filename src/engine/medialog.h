@@ -210,4 +210,10 @@ public:
     MEAudioSource* m_unk0x48;                  // 0x48, type guessed: deleted just before the audio manager
 };
 
+// SYNTHETIC: GRACHTEN 0x0049b550
+// ??1MEVideoListEntry@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0049d810
+// ??1?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@QAE@XZ
+
 #endif // MEDIALOG_H
