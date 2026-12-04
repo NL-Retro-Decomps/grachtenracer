@@ -298,9 +298,8 @@ bool MEDirectInputJoystick::VTable0x08()
     return true;
 }
 
-// The original's -10000.0f lies right after this class's vtable, where
-// reccmp does not take it for a float constant; the only difference left
-// is that label.
+// The original's -10000.0f lies right after this class's vtable; naming it
+// here keeps the x87 operands paired without changing the immediate stores.
 // FUNCTION: GRACHTEN 0x00487d90
 bool MEDirectInputJoystick::VTable0x14(float p_x, float p_y)
 {
