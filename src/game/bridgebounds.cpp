@@ -32,10 +32,10 @@ CBridgeBounds::~CBridgeBounds()
 bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     bool found = false; // name guessed
-    float maxX = p_ray->m_radius + p_ray->m_center.m_x; // name guessed
-    float minX = p_ray->m_center.m_x - p_ray->m_radius; // name guessed
-    float maxZ = p_ray->m_radius + p_ray->m_center.m_z; // name guessed
-    float minZ = p_ray->m_center.m_z - p_ray->m_radius; // name guessed
+    float maxX = p_ray->m_sphere.m_radius + p_ray->m_sphere.m_center.m_x; // name guessed
+    float minX = p_ray->m_sphere.m_center.m_x - p_ray->m_sphere.m_radius; // name guessed
+    float maxZ = p_ray->m_sphere.m_radius + p_ray->m_sphere.m_center.m_z; // name guessed
+    float minZ = p_ray->m_sphere.m_center.m_z - p_ray->m_sphere.m_radius; // name guessed
     MEHit hit; // name guessed
     std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
     while (it != m_unk0xa0.end() && maxX < it->m_minX) {

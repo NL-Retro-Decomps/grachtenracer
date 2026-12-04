@@ -166,7 +166,8 @@ bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     if (this != p_skip) {
         float radius = m_unk0x4c;
-        if (MEExponent(radius) > -15 && p_ray->FUN_0048eed0(&m_unk0x40, &m_matrix, p_hit)) {
+        // The bounding sphere at 0x40 and the vector at 0x50 make one tree node.
+        if (MEExponent(radius) > -15 && p_ray->Collide((const MERay*) &m_unk0x40, &m_matrix, p_hit)) {
             if (p_hit) {
                 p_hit->m_control = this;
             }
