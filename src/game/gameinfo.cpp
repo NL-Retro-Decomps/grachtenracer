@@ -351,6 +351,20 @@ void CGameInfoParams::SetRange(int p_a, float p_b)
     m_unk0x30 = p_b;
 }
 
+// STUB: GRACHTEN 0x00465700
+bool CGameInfoParams::IsLinked(void* p_object)
+{
+    // TODO
+    return false;
+}
+
+// STUB: GRACHTEN 0x00465760
+unsigned long CGameInfoParams::GetLinkId(void* p_object)
+{
+    // TODO
+    return 0;
+}
+
 // STUB: GRACHTEN 0x004658a0
 CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
 {
