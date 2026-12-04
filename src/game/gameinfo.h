@@ -227,6 +227,7 @@ public:
 // The two readers of the engine's parameter parser (engine/, no header yet).
 // ReadParamValue takes the address of one dword, ReadParamToken appends the
 // next token to p_out. Names guessed.
+void ReadParamLong(CGameInfoParams& p_params, long* p_out); // 0x00466060, name guessed
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
 
@@ -285,6 +286,11 @@ public:
     // (a new one the first time; 0 for NULL). names guessed
     bool IsLinked(void* p_object);            // 0x00465700, name guessed
     unsigned long GetLinkId(void* p_object);  // 0x00465760, name guessed
+
+    // For reading: remembers which object a link ID stands for, and finds it
+    // again (NULL for 0). Both work on a std::map at 0x18. names guessed
+    void AddLink(unsigned long p_id, void* p_object); // 0x00465300, name guessed
+    void* FindLink(unsigned long p_id);               // 0x004653d0, name guessed
     void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
 
     unsigned char m_unk0x00; // 0x00

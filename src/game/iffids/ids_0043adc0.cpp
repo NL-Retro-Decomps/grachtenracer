@@ -427,6 +427,90 @@ static MEIffID g_idLKID = mmioFOURCC('L', 'K', 'I', 'D'); // name guessed
 
 void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
 void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
+void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode** p_out);
+
+// Two floats. name guessed
+inline void ReadFloatPair(CGameInfoParams& p_params, float* p_out)
+{
+    ReadParamValue(p_params, &p_out[0]);
+    ReadParamValue(p_params, &p_out[1]);
+}
+
+// Three floats. name guessed
+inline void ReadVector3(CGameInfoParams& p_params, MEVector3* p_out)
+{
+    ReadParamValue(p_params, &p_out->m_x);
+    ReadParamValue(p_params, &p_out->m_y);
+    ReadParamValue(p_params, &p_out->m_z);
+}
+
+void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node);
+
+// Reads the canal bounds that WriteCanalBounds writes: the two corners
+// (PROP), the link to the root and the contents of every node. names guessed
+// FUNCTION: GRACHTEN 0x0043d280
+void ReadCanalBounds(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds* p_bounds) // name guessed
+{
+    CGameInfoFile prop(p_params); // name guessed
+    ReadVector3(p_params, &p_bounds->m_unk0xb4);
+    ReadVector3(p_params, &p_bounds->m_unk0xc0);
+    prop.Close();
+    CGameInfoFile link(p_params); // name guessed
+    ReadNodeLink(p_params, link, &p_bounds->m_unk0xb0);
+    link.Close();
+    CGameInfoFile contents(p_params); // name guessed
+    ReadNodeContents(p_params, contents, p_bounds->m_unk0xb0);
+    contents.Close();
+    p_file.Close();
+}
+
+// Reads what WriteNodeContents writes: the children's contents first, then
+// one chunk per corner with its position (PROP) and the link to the node
+// beyond its edge. Then works out the edges. names guessed
+// 88.55%: the empty point and the chunk sit in each other's stack slots;
+// the original keeps the edge's y on the FPU stack differently (fst/fmul
+// from memory where ours duplicates st(0)) and copies the direction from
+// its stack temporary where ours reads it through eax. A named point local
+// and a y-first sum changed nothing. The out-of-line vector insert it calls
+// (0x0043de40) is the newer STL's and scores low.
+// FUNCTION: GRACHTEN 0x0043d350
+void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node) // name guessed
+{
+    if (p_node->m_unk0x10) {
+        CGameInfoFile child(p_params); // name guessed
+        ReadNodeContents(p_params, child, p_node->m_unk0x10);
+        child.Close();
+    }
+    if (p_node->m_unk0x14) {
+        CGameInfoFile child(p_params); // name guessed
+        ReadNodeContents(p_params, child, p_node->m_unk0x14);
+        child.Close();
+    }
+    if (p_file.NextChunk()) {
+        do {
+            CGameInfoFile chunk(p_params); // name guessed
+            p_node->m_points.push_back(CCanalBoundsPoint());
+            CCanalBoundsPoint& point = p_node->m_points.back(); // name guessed
+            CGameInfoFile prop(p_params); // name guessed
+            ReadFloatPair(p_params, &point.m_position.m_x);
+            prop.Close();
+            CGameInfoFile link(p_params); // name guessed
+            ReadNodeLink(p_params, link, &point.m_neighbour);
+            link.Close();
+            chunk.Close();
+            chunk.Close();
+        } while (p_file.NextChunk());
+    }
+    for (unsigned int i = 0; i < p_node->m_points.size(); i++) {
+        CCanalBoundsPoint& corner = p_node->m_points[i]; // name guessed
+        corner.m_next = p_node->m_points[(i + 1) % p_node->m_points.size()].m_position;
+        MEVector2 edge(corner.m_next.m_x - corner.m_position.m_x, corner.m_next.m_y - corner.m_position.m_y); // name guessed
+        corner.m_direction = edge * (1.0f / (float) sqrt(edge.m_x * edge.m_x + edge.m_y * edge.m_y));
+        corner.m_length = (corner.m_next - corner.m_position).Length();
+        corner.m_normal = MEVector2(corner.m_direction.m_y, -corner.m_direction.m_x);
+        corner.m_distance = -corner.m_normal.Dot(corner.m_position);
+    }
+}
 
 // Saves a node's own plane (PROP) and links to its two children (CPLG).
 // It and WriteNodeLink call each other; each inlines the other once, so the
@@ -496,6 +580,42 @@ inline void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_nod
         point.End();
     }
     group.End();
+}
+
+// Reads a LINK chunk (what WriteNodeLink writes) into *p_out: its LKID, and
+// when a CPLG group follows, a new node with its plane (PROP) and its two
+// children, read the same way. Without one the ID names a node that was read
+// before. names guessed
+// FUNCTION: GRACHTEN 0x0043e110
+void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode** p_out) // name guessed
+{
+    if (p_file.m_unk0x04.m_id == g_idLINK.m_id) {
+        long id; // name guessed
+        CGameInfoFile lkid(p_params); // name guessed
+        ReadParamLong(p_params, &id);
+        lkid.Close();
+        if (p_file.NextChunk()) {
+            *p_out = new CCanalBoundsNode;
+            p_params.AddLink(id, *p_out);
+            CGameInfoFile plane(p_params); // name guessed
+            CCanalBoundsNode* node = *p_out; // name guessed
+            CGameInfoFile prop(p_params); // name guessed
+            ReadFloatPair(p_params, &node->m_unk0x00);
+            ReadFloatPair(p_params, &node->m_unk0x08);
+            prop.Close();
+            CGameInfoFile first(p_params); // name guessed
+            ReadNodeLink(p_params, first, &node->m_unk0x10);
+            first.Close();
+            CGameInfoFile second(p_params); // name guessed
+            ReadNodeLink(p_params, second, &node->m_unk0x14);
+            second.Close();
+            plane.Close();
+        }
+        else {
+            *p_out = (CCanalBoundsNode*) p_params.FindLink(id);
+        }
+    }
+    p_file.Close();
 }
 
 // A LINK chunk with the node's link ID (LKID); the first time a node is

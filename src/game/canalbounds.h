@@ -9,14 +9,31 @@ class CCanalBoundsNode;
 // 0x0043b630 frees the children at 0x10 and 0x14 recursively. The class has
 // no RTTI, so every name here is a guess.
 // One corner of a node's outline. name guessed
+// The loader (0x0043d350) works out everything after 0x08 from the corners:
+// the edge to the next corner, its direction, length and normal, and the
+// normal's distance from the origin. Its constructor clears all but the
+// length.
 struct CCanalBoundsPoint { // SIZE 0x2c
+    CCanalBoundsPoint() : m_position(0.0f, 0.0f), m_neighbour(NULL), m_next(0.0f, 0.0f), m_direction(0.0f, 0.0f), m_normal(0.0f, 0.0f), m_distance(0.0f) {}
+
     MEVector2 m_position;          // 0x00, name guessed
     CCanalBoundsNode* m_neighbour; // 0x08, name guessed: the node on the other side of the edge to the next corner
-    undefined m_unk0x0c[0x20];     // 0x0c
+    MEVector2 m_next;              // 0x0c, name guessed: the next corner's position
+    MEVector2 m_direction;         // 0x14, name guessed: towards the next corner, length 1
+    float m_length;                // 0x1c, name guessed: of the edge
+    MEVector2 m_normal;            // 0x20, name guessed
+    float m_distance;              // 0x28, name guessed: minus the normal dotted with the position
 };
 
-class CCanalBoundsNode { // SIZE ?, name guessed
+// The insert that push_back expands to, in the node loader (0x0043d350).
+// TEMPLATE: GRACHTEN 0x0043de40
+// std::vector<CCanalBoundsPoint,std::allocator<CCanalBoundsPoint> >::insert
+
+class CCanalBoundsNode { // SIZE 0x28, name guessed
 public:
+    // The link loader (0x0043e110) builds nodes with `new' (0x28 bytes) and
+    // this inline constructor.
+    CCanalBoundsNode() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL) {}
     void FUN_0043b630(); // 0x0043b630, not decompiled yet
     bool IsConvex() const; // name guessed
     void* Delete(int p_flags); // 0x0043ba20, name guessed
