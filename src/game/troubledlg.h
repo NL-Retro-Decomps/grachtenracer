@@ -41,4 +41,7 @@ public:
 // SYNTHETIC: GRACHTEN 0x00461080
 // CTroubleDlg::~CTroubleDlg
 
+// GLOBAL: GRACHTEN 0x004ee100
+// CTroubleDlg::messageMap
+
 #endif // TROUBLEDLG_H

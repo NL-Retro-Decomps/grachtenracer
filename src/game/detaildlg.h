@@ -47,4 +47,7 @@ public:
 // SYNTHETIC: GRACHTEN 0x00460e90
 // CDetailDlg::~CDetailDlg
 
+// GLOBAL: GRACHTEN 0x004ede80
+// CDetailDlg::messageMap
+
 #endif // DETAILDLG_H
