@@ -25,6 +25,17 @@ public:
     // That the object is a CWaterControl is a guess from where the function
     // lies in the exe.
     void FUN_00457aa0(const MEVector3& p_position, float p_unk); // not decompiled yet
+
+    // Loads the water grid's file: the WTCL chunk with the grid size, which
+    // must be m_unk0xa0, the two corners and one bit per grid cell.
+    // names guessed
+    bool Load(const char* p_name); // 0x00455fe0, name guessed
+
+    // Sets the texture and the transforms from the two corners. name guessed
+    void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
+    void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
+
+    int m_unk0xa0; // 0xa0, the grid's cells along each side
 };
 
 #endif // WATERCONTROL_H

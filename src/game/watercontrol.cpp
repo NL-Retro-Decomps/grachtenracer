@@ -36,6 +36,18 @@ CWaterControl::~CWaterControl()
     // TODO
 }
 
+// STUB: GRACHTEN 0x004561d0
+void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00456360
+void CWaterControl::SetCells(unsigned char* p_bits)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00457aa0
 void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
 {

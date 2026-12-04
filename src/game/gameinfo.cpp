@@ -478,6 +478,14 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004666a0
+void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
+{
+    if (p_params.m_unk0x0c) {
+        fread(p_out, p_size, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
 // STUB: GRACHTEN 0x004666d0
 void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
 {
