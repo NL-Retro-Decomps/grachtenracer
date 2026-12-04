@@ -5,6 +5,9 @@
 
 #include "engine/metransform.h"
 
+class CGameInfoParams;
+void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
+
 DECOMP_SIZE_ASSERT(METransform, 0x30)
 
 // Out of line near the end of the level editor's code; the level editor and
@@ -298,4 +301,15 @@ METransform METransform::FUN_0046b030() const
     std::swap(result.m_unk0x00[2], result.m_unk0x00[8]);
     std::swap(result.m_unk0x00[6], result.m_unk0x00[9]);
     return result;
+}
+
+// Saves a transform as its twelve numbers, row by row. name guessed
+// FUNCTION: GRACHTEN 0x0046b1c0
+void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform) // name guessed
+{
+    for (int row = 0; row < 3; row++) { // name guessed
+        for (int column = 0; column < 4; column++) { // name guessed
+            WriteParamValue(p_params, p_transform.m_unk0x00[row * 4 + column]);
+        }
+    }
 }
