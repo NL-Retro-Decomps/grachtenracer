@@ -1,9 +1,15 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/boatcontrol.h"
+#include "game/module.h" // g_unk0x520028
+#include "engine/audio/meaudio.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520f1c down to 0x00520d04. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x004302d0-0x00430b30.
-// Which file this copy belongs to is not known. The names are guesses, and
+// VC6 puts a global's initializer where the global is defined, so this is the
+// copy of the file whose code follows, our boatcontrol.cpp (0x00430be0 on);
+// the boat's save function (0x00431740) uses it and is written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00520f1c
@@ -410,3 +416,67 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520d04
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// A chunk that holds one string. Inline: the boat's save keeps the string's
+// temporaries until after End(), so the whole chunk is one statement there.
+// name guessed
+inline void WriteStringChunk(CGameInfoParams& p_params, const MEIffID& p_id, const CString& p_string)
+{
+    CGameInfoChunk chunk(p_params, p_id, false);
+    WriteParamString(p_params, p_string);
+    chunk.End();
+}
+
+// Saves a boat: a BTCL group with its vectors and floats, the name of its
+// sound (or an empty name), one ANIM chunk per element of the list at 0x180,
+// and then what every floating control saves. names guessed
+// FUNCTION: GRACHTEN 0x00431740
+void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idBTCL, true); // name guessed
+    {
+        CGameInfoChunk chunk(p_params, g_idMPOS, false); // name guessed
+        WriteVector(p_params, &p_boat->m_unk0x104);
+        WriteVector(p_params, &p_boat->m_unk0x110);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idSTAN, false); // name guessed
+        WriteParamValue(p_params, p_boat->m_unk0x11c);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idMPOW, false); // name guessed
+        WriteParamValue(p_params, p_boat->m_unk0x120);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idMAXV, false); // name guessed
+        WriteParamValue(p_params, p_boat->m_unk0x124);
+        WriteParamValue(p_params, p_boat->m_unk0x128);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idBOW, false); // name guessed
+        WriteVector(p_params, &p_boat->m_unk0x134);
+        chunk.End();
+    }
+    {
+        CGameInfoChunk chunk(p_params, g_idSTRN, false); // name guessed
+        WriteVector(p_params, &p_boat->m_unk0x140);
+        chunk.End();
+    }
+    WriteStringChunk(p_params, g_idMSND, p_boat->m_sound ? p_boat->m_sound->GetName() : CString(g_unk0x520028));
+    for (std::list<CBoatControlAnim>::iterator it = p_boat->m_anims.begin(); it != p_boat->m_anims.end(); it++) {
+        CGameInfoChunk chunk(p_params, g_idANIM, false); // name guessed
+        WriteParamString(p_params, it->m_name);
+        WriteParamValue(p_params, it->m_unk0x04[0]);
+        WriteParamValue(p_params, it->m_unk0x04[1]);
+        WriteParamValue(p_params, it->m_unk0x04[2]);
+        WriteParamValue(p_params, it->m_unk0x04[3]);
+        WriteParamValue(p_params, it->m_unk0x04[4]);
+        chunk.End();
+    }
+    WriteFloatingControl(p_params, p_boat);
+    group.End();
+}

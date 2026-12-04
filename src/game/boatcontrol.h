@@ -43,6 +43,16 @@ struct MEVector3;
 // calls it. name guessed
 void ReadVector(CGameInfoParams& p_params, MEVector3* p_out); // 0x00433330
 void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector); // 0x00433360, name guessed
+void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control); // 0x004421f0, name guessed
+
+class MEAudioSource;
+
+// One element of the boat's list at 0x180: a name and five floats, saved as
+// an ANIM chunk. names guessed
+struct CBoatControlAnim { // SIZE 0x18
+    CString m_name;     // 0x00
+    float m_unk0x04[5]; // 0x04
+};
 
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
@@ -65,15 +75,25 @@ public:
     bool m_userControlled;            // 0xcc, name guessed: the controller is a CUserController
     undefined m_unk0xcd[0x03];        // 0xcd
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
-    undefined m_unk0xd4[0x50];        // 0xd4
+    MEAudioSource* m_sound;           // 0xd4, name guessed: the save writes its name
+    undefined m_unk0xd8[0x2c];        // 0xd8
+    MEVector3 m_unk0x104;             // 0x104
+    MEVector3 m_unk0x110;             // 0x110
+    float m_unk0x11c;                 // 0x11c
+    float m_unk0x120;                 // 0x120
     float m_unk0x124;                 // 0x124, order key (0x00403b80), name guessed
-    undefined m_unk0x128[0x2c];       // 0x128
+    float m_unk0x128;                 // 0x128
+    undefined m_unk0x12c[0x08];       // 0x12c
+    MEVector3 m_unk0x134;             // 0x134
+    MEVector3 m_unk0x140;             // 0x140
+    undefined m_unk0x14c[0x08];       // 0x14c
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
     undefined m_unk0x15c[0x0c];       // 0x15c
     float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
-    undefined m_unk0x16c[0x20];       // 0x16c, the object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
+    undefined m_unk0x16c[0x14];       // 0x16c
+    std::list<CBoatControlAnim> m_anims; // 0x180, name guessed: one ANIM chunk each. The object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
 
 #endif // BOATCONTROL_H
