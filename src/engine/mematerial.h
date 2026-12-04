@@ -34,7 +34,7 @@ public:
     CString m_unk0x20;                    // 0x20
     CString m_unk0x24;                    // 0x24
     int m_unk0x28;                        // 0x28
-    int m_unk0x2c;                        // 0x2c
+    long m_unk0x2c;                       // 0x2c, saved through WriteParamLong (ALPH)
     bool m_unk0x30;                       // 0x30
     undefined4 m_unk0x34;                 // 0x34
     bool m_unk0x38;                       // 0x38
@@ -48,6 +48,9 @@ public:
     bool m_unk0x4c;                       // 0x4c
     MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
+
+class CGameInfoParams;
+void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
 void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures

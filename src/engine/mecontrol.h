@@ -553,7 +553,7 @@ struct MELensFlarePart { // SIZE 0x10
     float m_position;     // 0x00, name guessed: the game passes -0.95
     float m_size;         // 0x04, name guessed
     MEColor m_color;      // 0x08, name guessed
-    undefined4 m_unk0x0c; // 0x0c
+    long m_unk0x0c;       // 0x0c, saved through WriteParamLong
 };
 
 // VTABLE: GRACHTEN 0x004ee7d4
@@ -571,7 +571,7 @@ public:
 
     void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
 
-    std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed
+    std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial
     std::vector<MELensFlarePart> m_parts;              // 0xb0, name guessed
     MEVector3 m_direction;                             // 0xc0, name guessed
     float m_unk0xcc;                                   // 0xcc, 1.0 at first
