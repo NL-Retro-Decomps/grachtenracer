@@ -357,6 +357,95 @@ HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context
 // SetCooperativeLevel; ours swaps them. Writing the flags as a ternary,
 // an if/else, a separate variable or with a local copy of m_ddraw did not
 // change it.
+// The render and texture stage states the constructor starts with, and
+// warnings in the log for what the device can't do. names guessed
+// FUNCTION: GRACHTEN 0x00491bb0
+void MED3D::SetDefaultStates()
+{
+    m_device->VTable0x50(0x88, 1); // D3DRENDERSTATE_CLIPPING
+    m_device->VTable0x50(0x8a, 0); // D3DRENDERSTATE_EXTENTS
+    m_device->VTable0x50(0x98, 0); // D3DRENDERSTATE_CLIPPLANEENABLE
+    m_device->VTable0x50(0x34, 0); // D3DRENDERSTATE_STENCILENABLE
+    m_device->VTable0x50(9, 2);    // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
+    m_device->VTable0x50(8, 3);    // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
+    m_device->VTable0x50(0x21, 0); // D3DRENDERSTATE_STIPPLEDALPHA
+    m_device->VTable0x50(0x8d, 1); // D3DRENDERSTATE_COLORVERTEX
+    if (m_unk0x4a0 & 1) {
+        m_device->VTable0x50(0x1a, 1); // D3DRENDERSTATE_DITHERENABLE
+    }
+    else {
+        m_device->VTable0x50(0x1a, 0);
+    }
+    m_device->VTable0x50(2, 0);    // D3DRENDERSTATE_ANTIALIAS
+    m_device->VTable0x50(0x28, 0); // D3DRENDERSTATE_EDGEANTIALIAS
+    m_device->VTable0x50(0x97, 0); // D3DRENDERSTATE_VERTEXBLEND
+    m_device->VTable0x50(0x89, 0); // D3DRENDERSTATE_LIGHTING
+    m_device->VTable0x50(0x1c, 0); // D3DRENDERSTATE_FOGENABLE
+    m_device->VTable0x50(0x23, 0); // D3DRENDERSTATE_FOGTABLEMODE
+    m_device->VTable0x50(0x30, 0); // D3DRENDERSTATE_RANGEFOGENABLE
+    m_device->VTable0x50(0x16, 3); // D3DRENDERSTATE_CULLMODE: D3DCULL_CCW
+    if (!VTable0x60()) {
+        MEDebugPrint("DIRECTX: No alpha test supported, using color keying instead.\n");
+    }
+    m_device->VTable0x50(0x0f, VTable0x60() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
+    m_device->VTable0x50(0x19, 8);            // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+    if (!VTable0x60() && !(bool) ((m_unk0x45c >> 10) & 1)) {
+        MEDebugPrint("DIRECTX: Color keying and alpha test not supported, things will look really weird.\n");
+    }
+    m_device->VTable0x50(0x90, 0); // D3DRENDERSTATE_COLORKEYBLENDENABLE
+    m_device->VTable0x50(0x29, 0); // D3DRENDERSTATE_COLORKEYENABLE
+    m_device->VTable0x50(0x1b, 1); // D3DRENDERSTATE_ALPHABLENDENABLE
+    m_device->VTable0x50(0x2f, 0); // D3DRENDERSTATE_ZBIAS
+    if (!m_zbuffer) {
+        m_device->VTable0x50(7, 0); // D3DRENDERSTATE_ZENABLE: off
+    }
+    else if (m_unk0x4a0 & 0x40000) {
+        m_device->VTable0x50(7, 2); // D3DZB_USEW
+    }
+    else {
+        m_device->VTable0x50(7, 1); // D3DZB_TRUE
+    }
+    if (m_unk0x4bc & 0x4000000) {
+        m_device->VTable0x94(0, 0x10, 5); // D3DTSS_MAGFILTER: anisotropic
+    }
+    else if (m_unk0x4bc & 0x2000000) {
+        m_device->VTable0x94(0, 0x10, 2); // linear
+    }
+    else {
+        m_device->VTable0x94(0, 0x10, 1); // point
+    }
+    if (m_unk0x4bc & 0x400) {
+        m_device->VTable0x94(0, 0x11, 3); // D3DTSS_MINFILTER: anisotropic
+    }
+    else if (m_unk0x4bc & 0x200) {
+        m_device->VTable0x94(0, 0x11, 2); // linear
+    }
+    else {
+        m_device->VTable0x94(0, 0x11, 1); // point
+    }
+    if (m_unk0x4bc & 0x20) {
+        m_device->VTable0x94(0, 0x12, 3); // D3DTSS_MIPFILTER: linear
+    }
+    else {
+        m_device->VTable0x94(0, 0x12, 2); // point
+    }
+    m_device->VTable0x94(0, 0x0c, 1); // D3DTSS_ADDRESS: D3DTADDRESS_WRAP
+    m_device->VTable0x94(1, 1, 1);    // D3DTSS_COLOROP: D3DTOP_DISABLE, stages 1 to 7
+    m_device->VTable0x94(2, 1, 1);
+    m_device->VTable0x94(3, 1, 1);
+    m_device->VTable0x94(4, 1, 1);
+    m_device->VTable0x94(5, 1, 1);
+    m_device->VTable0x94(6, 1, 1);
+    m_device->VTable0x94(7, 1, 1);
+    if (!(m_unk0x4b8 & 1)) {
+        MEDebugPrint("DIRECTX: Perspective correct texturing not supported, things will look really weird.\n");
+    }
+    m_device->VTable0x50(4, 1); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
+    if (m_unk0x4b8 & 0x20) {
+        MEDebugPrint("DIRECTX: Device accepts only square textures, scaling textures, things will look less good.\n");
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00491f80
 bool MED3D::RestoreSurfaces()
 {

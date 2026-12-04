@@ -211,6 +211,8 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x84() = 0; // vtable+0x84
     virtual HRESULT __stdcall VTable0x88() = 0; // vtable+0x88
     virtual HRESULT __stdcall VTable0x8c(undefined4 p_stage, undefined4 p_texture) = 0; // vtable+0x8c, sets a texture
+    virtual HRESULT __stdcall VTable0x90() = 0; // vtable+0x90
+    virtual HRESULT __stdcall VTable0x94(undefined4 p_stage, undefined4 p_state, undefined4 p_value) = 0; // vtable+0x94, sets a texture stage state
 };
 
 // A screen position of the 2D drawing slots. name guessed
@@ -545,6 +547,7 @@ public:
     CString GetName();         // vtable+0x04
     METexture* CreateTexture(); // vtable+0x34, name guessed
     bool VTable0x60();         // vtable+0x60
+    void SetDefaultStates();   // 0x00491bb0, name guessed: the constructor's render and texture stage states
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     HDC GetDC();               // vtable+0x6c, name guessed
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
@@ -575,9 +578,16 @@ public:
     IMED3D7* m_d3d;                // 0x454, name guessed; released by FUN_0048ff90
     IMED3DDevice* m_device;        // 0x458, name guessed
     undefined4 m_unk0x45c;         // 0x45c, device caps: bit 10 stands in for an alpha test
-    undefined m_unk0x460[0x50];    // 0x460
+    // 0x45c to 0x4df look like a D3DDEVICEDESC7: the tests below fit its
+    // triangle caps (dpcTriCaps from 0x498).
+    undefined m_unk0x460[0x40];    // 0x460
+    undefined4 m_unk0x4a0;         // 0x4a0, raster caps: bit 0 dithering, 0x40000 a w-buffer
+    undefined m_unk0x4a4[0x0c];    // 0x4a4
     undefined4 m_unk0x4b0;         // 0x4b0, flags: slot 0x60 tests the low 3 bits
-    undefined m_unk0x4b4[0x2c];    // 0x4b4
+    undefined m_unk0x4b4[0x04];    // 0x4b4
+    undefined4 m_unk0x4b8;         // 0x4b8, texture caps: bit 0 perspective, 0x20 square only
+    undefined4 m_unk0x4bc;         // 0x4bc, texture filter caps
+    undefined m_unk0x4c0[0x20];    // 0x4c0
     undefined4 m_unk0x4e0;         // 0x4e0
     undefined4 m_unk0x4e4;         // 0x4e4
     undefined m_unk0x4e8[0x60];    // 0x4e8
