@@ -1,9 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/canalbounds.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00521168 down to 0x00520f50. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0043adc0-0x0043b620.
-// Which file this copy belongs to is not known. The names are guesses, and
+// They end right before the code of our canalbounds.cpp (0x0043b630), so this
+// is that file's copy; the canal bounds' save functions use it and are
+// written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00521168
@@ -410,3 +414,103 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520f50
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Two more chunk IDs with their own initializers (0x0043e490-0x0043e4a0),
+// which come right after the canal bounds' code: the link chunks the save
+// functions below write. names guessed
+
+// GLOBAL: GRACHTEN 0x00520f4c
+static MEIffID g_idLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed
+
+// GLOBAL: GRACHTEN 0x00520f48
+static MEIffID g_idLKID = mmioFOURCC('L', 'K', 'I', 'D'); // name guessed
+
+void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
+void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
+
+// Saves a node's own plane (PROP) and links to its two children (CPLG).
+// It and WriteNodeLink call each other; each inlines the other once, so the
+// two out-of-line copies differ. The original's out-of-line copy of this one
+// is at 0x0043d8b0, called from WriteCanalBounds' loop; our build inlines it
+// there too (see WriteCanalBounds), so it has no copy to compare yet.
+// names guessed
+inline void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idCPLG, true); // name guessed
+    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
+    WriteParamValue(p_params, p_node->m_unk0x00);
+    WriteParamValue(p_params, p_node->m_unk0x04);
+    WriteParamValue(p_params, p_node->m_unk0x08);
+    WriteParamValue(p_params, p_node->m_unk0x0c);
+    prop.End();
+    WriteNodeLink(p_params, p_node->m_unk0x10);
+    WriteNodeLink(p_params, p_node->m_unk0x14);
+    group.End();
+}
+
+// Saves the canal bounds: the corners of the box around them (PROP), a link
+// to the tree's root and the contents of every node. names guessed
+// 79.31%: in the root's loop the original stops inlining at WriteNodeLink
+// and calls WriteNodePlane (0x0043d8b0); ours inlines that too, which makes
+// the frame 0x50 bytes bigger. Inside the out-of-line WriteNodeContents the
+// same chain is inlined in both. `#pragma inline_depth' 1 to 3 changed
+// nothing.
+// FUNCTION: GRACHTEN 0x0043d5f0
+void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idCBND, true); // name guessed
+    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
+    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_x);
+    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_y);
+    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_z);
+    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_x);
+    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_y);
+    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_z);
+    prop.End();
+    WriteNodeLink(p_params, p_bounds->m_unk0xb0);
+    WriteNodeContents(p_params, p_bounds->m_unk0xb0);
+    group.End();
+}
+
+// Saves a node's contents (CPLC): first its two children, then each corner
+// of its outline (CPLS) with the position and a link to the neighbouring
+// node. It calls itself, so the original keeps an out-of-line copy of this
+// inline function too. names guessed
+// FUNCTION: GRACHTEN 0x0043da10
+inline void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idCPLC, true); // name guessed
+    if (p_node->m_unk0x10) {
+        WriteNodeContents(p_params, p_node->m_unk0x10);
+    }
+    if (p_node->m_unk0x14) {
+        WriteNodeContents(p_params, p_node->m_unk0x14);
+    }
+    for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
+        CGameInfoChunk point(p_params, g_idCPLS, true); // name guessed
+        CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
+        WriteParamValue(p_params, it->m_position.m_x);
+        WriteParamValue(p_params, it->m_position.m_y);
+        prop.End();
+        WriteNodeLink(p_params, it->m_neighbour);
+        point.End();
+    }
+    group.End();
+}
+
+// A LINK chunk with the node's link ID (LKID); the first time a node is
+// linked, its CPLG chunk follows. names guessed
+// FUNCTION: GRACHTEN 0x0043e290
+inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+{
+    CGameInfoChunk link(p_params, g_idLINK, true); // name guessed
+    bool written = p_params.IsLinked(p_node); // name guessed
+    unsigned long id = p_params.GetLinkId(p_node); // name guessed
+    CGameInfoChunk lkid(p_params, g_idLKID, false); // name guessed
+    WriteParamLong(p_params, id);
+    lkid.End();
+    if (p_node && !written) {
+        WriteNodePlane(p_params, p_node);
+    }
+    link.End();
+}

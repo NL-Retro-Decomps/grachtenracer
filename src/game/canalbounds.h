@@ -5,6 +5,31 @@
 
 class CCanalBoundsNode;
 
+// A node of the tree inside CCanalBounds and CBridgeBounds; its helper at
+// 0x0043b630 frees the children at 0x10 and 0x14 recursively. The class has
+// no RTTI, so every name here is a guess.
+// One corner of a node's outline. name guessed
+struct CCanalBoundsPoint { // SIZE 0x2c
+    MEVector2 m_position;          // 0x00, name guessed
+    CCanalBoundsNode* m_neighbour; // 0x08, name guessed: the node on the other side of the edge to the next corner
+    undefined m_unk0x0c[0x20];     // 0x0c
+};
+
+class CCanalBoundsNode { // SIZE ?, name guessed
+public:
+    void FUN_0043b630(); // 0x0043b630, not decompiled yet
+    bool IsConvex() const; // name guessed
+    void* Delete(int p_flags); // 0x0043ba20, name guessed
+
+    float m_unk0x00;                           // 0x00, saved in the CPLG chunk with the next three
+    float m_unk0x04;                           // 0x04
+    float m_unk0x08;                           // 0x08
+    float m_unk0x0c;                           // 0x0c
+    CCanalBoundsNode* m_unk0x10;               // 0x10, a child
+    CCanalBoundsNode* m_unk0x14;               // 0x14, a child
+    std::vector<CCanalBoundsPoint> m_points;   // 0x18, name guessed
+};
+
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
 // VTABLE: GRACHTEN 0x004ed300

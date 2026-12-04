@@ -279,6 +279,11 @@ public:
     ~CGameInfoParams(); // 0x00465160
 
     void SetRange(int p_a, float p_b); // 0x00465230, name guessed
+
+    // For writing: whether p_object already has a link ID, and its link ID
+    // (a new one the first time; 0 for NULL). names guessed
+    bool IsLinked(void* p_object);            // 0x00465700, name guessed
+    unsigned long GetLinkId(void* p_object);  // 0x00465760, name guessed
     void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
 
     unsigned char m_unk0x00; // 0x00
