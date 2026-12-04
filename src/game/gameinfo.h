@@ -267,6 +267,11 @@ extern MEIffID g_idNAME; // "NAME"
 extern MEIffID g_idMNOB; // "MNOB"
 extern MEIffID g_idSCFN; // "SCFN"
 extern MEIffID g_idSTFN; // "STFN"
+extern MEIffID g_idGCHR; // "GCHR"
+extern MEIffID g_idDESC; // "DESC"
+extern MEIffID g_idPROP; // "PROP"
+extern MEIffID g_idGMOB; // "GMOB"
+extern MEIffID g_idCHOB; // "CHOB"
 
 // Reads the track chunk (GTRK) of the game info file into p_record: the NAME,
 // SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34
