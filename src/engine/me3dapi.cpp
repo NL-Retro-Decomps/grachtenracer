@@ -17,6 +17,14 @@ MEWorldUnk0xb0* ME3DAPI::GetUnk0x3a4Ptr() // name guessed
 {
     return &m_unk0x3a4;
 }
+
+// The camera's position: the translation of the inverted view matrix at 0x300.
+// name guessed
+// FUNCTION: GRACHTEN 0x004580f0
+MEVector3 ME3DAPI::GetCameraPosition() // name guessed
+{
+    return m_unk0x300.GetPosition();
+}
 // STUB: GRACHTEN 0x004784a0
 ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
 {

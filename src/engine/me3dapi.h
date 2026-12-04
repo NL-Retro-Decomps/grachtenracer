@@ -413,6 +413,7 @@ public:
     // Out-of-line accessors of the members below; CLevelEditor calls them.
     METransform* GetCameraTransform();   // 0x0042c8e0, name guessed
     MEWorldUnk0xb0* GetUnk0x3a4Ptr();    // 0x0042c8f0, name guessed
+    MEVector3 GetCameraPosition();       // 0x004580f0, name guessed: the position of m_unk0x300, the camera's
     virtual bool VTable0x44(bool p_unk);                  // vtable+0x44
     virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
     virtual void DrawLine(const MEVector2& p_from, const MEVector2& p_to, const MEColor& p_color); // vtable+0x4c, name guessed
