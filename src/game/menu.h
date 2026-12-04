@@ -194,8 +194,12 @@ public:
 // TEMPLATE: GRACHTEN 0x00417510
 // std::vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >::~vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >
 
+// The decorated names, because the two overloads share one name.
 // TEMPLATE: GRACHTEN 0x00417550
-// std::vector<CSimpleMenuEntry,std::allocator<CSimpleMenuEntry> >::insert
+// ?insert@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QAEXPAUCSimpleMenuEntry@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0041e0e0
+// ?insert@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QAEPAUCSimpleMenuEntry@@PAU3@ABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x00417830
 // ?_Construct@std@@YAXPAUCSimpleMenuEntry@@ABU2@@Z
@@ -354,9 +358,12 @@ public:
     // FUNCTION: GRACHTEN 0x00406bd0
     // CSoundVolumeMenu::`scalar deleting destructor'
     virtual ~CSoundVolumeMenu(); // vtable+0x?? name guessed
+    void VTable0x0c();           // vtable+0x0c, five volumes, the current one chosen
     CString VTable0x18();        // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
+
+    bool m_unk0x9c; // 0x9c, name guessed: set for the CD music, clear for the sound effects
 };
 
 // Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from

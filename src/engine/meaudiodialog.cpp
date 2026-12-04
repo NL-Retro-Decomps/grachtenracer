@@ -73,6 +73,46 @@ void MEAudioDialog::VTable0x08(int p_id)
     }
 }
 
+// A slider moved: shows its value under it, sets the CD volume for slider
+// 0x3ee, and plays the test sound at the volume of slider 0x3f1. names guessed
+// Effective match: the original keeps the entries in ebx and &m_config in edi,
+// ours the other way round. NULL comparisons, an if chain (64%) and an inline
+// helper for the four config lines did not change it.
+// FUNCTION: GRACHTEN 0x004a1710
+void MEAudioDialog::VTable0x10(int p_id)
+{
+    CString text; // name guessed
+    m_config.m_unk0x00 = m_entries[GetComboSelection(0x3e9)].m_unk0x04;
+    m_config.m_unk0x04 = GetSliderPos(0x3eb);
+    m_config.m_unk0x08 = GetSliderPos(0x3ee) * 0.01f;
+    m_config.m_unk0x0c = GetSliderPos(0x3f1) * 0.01f;
+    switch (p_id) {
+    case 0x3eb:
+        text.Format(g_stringTable.GetString(208), GetSliderPos(0x3eb));
+        SetItemText(0x3ec, text);
+        break;
+    case 0x3ee:
+        text.Format(g_stringTable.GetString(207), GetSliderPos(0x3ee));
+        SetItemText(0x3ef, text);
+        MESetVolume(2, m_config.m_unk0x08);
+        break;
+    case 0x3f1:
+        text.Format(g_stringTable.GetString(207), GetSliderPos(0x3f1));
+        SetItemText(0x3f2, text);
+        if (!g_audioManager) {
+            m_config.CreateManager(m_hwnd, NULL);
+        }
+        if (!m_unk0x48 || !m_unk0x48->IsPlaying()) {
+            delete m_unk0x48;
+            m_unk0x48 = NULL;
+            m_unk0x48 = g_audioManager->GetStereoSource(m_unk0x38, NULL, false);
+            m_unk0x48->VTable0x1c(false);
+        }
+        g_audioManager->SetVolume(m_config.m_unk0x0c);
+        break;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004a1920
 void MEAudioDialog::VTable0x04(int p_id)
 {
