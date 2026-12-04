@@ -1,5 +1,8 @@
 #include "watercontrol.h"
+#include "decomp.h"
 #include "engine/mevector3.h"
+
+DECOMP_SIZE_ASSERT(CWaterBuffer, 0x1c)
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -16,6 +19,29 @@ CWaterBuffer::~CWaterBuffer()
     if (m_data) {
         delete m_data;
     }
+}
+
+// The water control builds a tree of these blocks (the builder at 0x4569c6
+// allocates 0x1c bytes and zeroes the two child pointers). FindBuffer walks
+// the tree with two grid coordinates: a coordinate above 7 belongs to a child
+// block, so the function lowers it by 8 and descends. The callers in
+// 0x00457c60 sample the water height around a position with this.
+// FUNCTION: GRACHTEN 0x004537b0
+CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
+{
+    CWaterBuffer* p_result = this;
+    if (*p_x >= 8) {
+        *p_x -= 8;
+        p_result = p_result->m_unk0x08;
+        if (p_result == NULL) {
+            return NULL;
+        }
+    }
+    if (*p_y >= 8) {
+        *p_y -= 8;
+        p_result = p_result->m_unk0x10;
+    }
+    return p_result;
 }
 
 // FUNCTION: GRACHTEN 0x004554f0

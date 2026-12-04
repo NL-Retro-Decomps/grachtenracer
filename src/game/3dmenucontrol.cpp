@@ -143,6 +143,18 @@ void CMenuModuleUnk0x18::FUN_00414ce0()
     m_unk0x0c->VTable0x54(m_unk0x28 + offset, m_unk0x2c);
 }
 
+DECOMP_SIZE_ASSERT(CMenuEntry, 0x18)
+
+// One entry of the list the menus build from the text table while they fill
+// the 3D menu; the vtable+0x0c functions of CChampionshipMenu, CCharacterMenu
+// and CTrackMenu news one per entry. name guessed
+// FUNCTION: GRACHTEN 0x00414d70
+CMenuEntry::CMenuEntry(const CString& p_text, int p_value) :
+    m_unk0x00(p_value), m_unk0x04(p_text), m_unk0x0c(0), m_unk0x10(0), m_unk0x14(0)
+{
+    m_unk0x08 = p_value;
+}
+
 inline CMenuModuleUnk0x18::Item::~Item()
 {
     delete m_unk0x18;

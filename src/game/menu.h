@@ -88,6 +88,22 @@ public:
     Item* m_unk0x30;           // 0x30
 };
 
+// One entry of the list the menus build while they fill the 3D menu. name
+// guessed
+// SIZE 0x18
+class CMenuEntry { // name guessed
+public:
+    CMenuEntry(const CString& p_text, int p_value); // 0x00414d70, name guessed
+
+    int m_unk0x00;             // 0x00, name guessed
+    CString m_unk0x04;         // 0x04, name guessed: the text
+    char m_unk0x08;      // 0x08, name guessed: the low byte of m_unk0x00
+    undefined m_unk0x09[0x03]; // 0x09
+    int m_unk0x0c;       // 0x0c, name guessed: empty at first, three zero dwords
+    int m_unk0x10;       // 0x10, name guessed
+    int m_unk0x14;       // 0x14, name guessed
+};
+
 // One 16-byte entry of the table CSimpleMenu keeps at 0x90. The destructor
 // of ~CSimpleMenu runs ~CString on every entry, so the string is at the
 // front. name guessed
