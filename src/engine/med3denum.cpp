@@ -8,6 +8,7 @@
 // values. All names guessed.
 
 #define D3DENUMERR_NODIRECTDRAW 0x81000004
+#define D3DENUMERR_NODEVICES 0x81000003
 
 // DDRAW.H of Visual C++ 6.0 only declares DirectDrawEnumerateEx's callback
 // when WINVER is 0x0500 or later.
@@ -15,17 +16,68 @@ typedef BOOL(WINAPI* DDEnumCallbackExFunc)(GUID*, LPSTR, LPSTR, LPVOID, void*);
 typedef HRESULT(WINAPI* DirectDrawEnumerateExFunc)(DDEnumCallbackExFunc, LPVOID, DWORD);
 typedef HRESULT(WINAPI* DirectDrawCreateExFunc)(GUID*, LPVOID*, REFIID, IUnknown*);
 
+// One Direct3D device of a driver; only the fields this file's enumeration
+// touches are named. names guessed
+struct DdDeviceData { // SIZE 0x12c
+    undefined m_unk0x00[0x114];     // 0x00
+    unsigned int m_unk0x114;        // 0x114, name guessed: the flag SelectDefaultDevice looks devices up by
+    unsigned int m_unk0x118;        // 0x118, name guessed: SelectDefaultDevice wants it set for hardware
+    unsigned int m_unk0x11c;        // 0x11c, set by SelectDefaultDevice
+    undefined m_unk0x120[8];        // 0x120
+    DdDeviceData* m_next;           // 0x128, name guessed
+};
+
+// One DirectDraw driver and its devices; DriverEnumCallback builds the list.
+// Only the fields this file's enumeration touches are named. names guessed
+struct DdDriverData { // SIZE 0x36c, DriverEnumCallback allocates that much
+    undefined m_unk0x00[0x6c];      // 0x00
+    unsigned int m_unk0x6c;         // 0x6c, name guessed: its 0x80000 bit says "hardware"
+    undefined m_unk0x70[0x2f0];     // 0x70
+    DdDeviceData* m_selectedDevice; // 0x360, name guessed: set by SelectDefaultDevice
+    DdDeviceData* m_firstDevice;    // 0x364, name guessed
+    DdDriverData* m_next;           // 0x368, name guessed
+};
+
 // GLOBAL: GRACHTEN 0x00523eec
 DirectDrawCreateExFunc g_directDrawCreateEx;
 
 BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, LPVOID p_context, void* p_monitor);
 
-// Picks the first device that fits; 0x81000003 when none does.
-// STUB: GRACHTEN 0x004a1f40
+// The driver list DriverEnumCallback builds, and the driver that fits best.
+// names guessed
+// GLOBAL: GRACHTEN 0x00523ef4
+DdDriverData* g_firstDriver;
+// GLOBAL: GRACHTEN 0x00523ef8
+DdDriverData* g_selectedDriver;
+
+// Walks the driver list four times, first asking for a hardware driver with a
+// hardware z-buffer device and then relaxing that; the first device that fits
+// becomes the default. 0x81000003 when the list holds nothing. names guessed
+// FUNCTION: GRACHTEN 0x004a1f40
 HRESULT SelectDefaultDevice()
 {
-    // TODO
-    return S_OK;
+    DdDriverData* pFirstDriver = g_firstDriver; // name guessed
+    for (WORD wFlag = 0; wFlag < 4; wFlag++) { // name guessed
+        WORD wFlags = ~wFlag; // name guessed
+        unsigned int hwZBuffer = wFlags & 0x0001; // name guessed
+        unsigned int hardwareOnly = (wFlags >> 1) & 0x0001; // name guessed
+
+        for (DdDriverData* pDriver = pFirstDriver; pDriver != NULL; pDriver = pDriver->m_next) {
+            if (hardwareOnly != 0 && (pDriver->m_unk0x6c & 0x00080000) == 0) {
+                continue;
+            }
+            for (DdDeviceData* pDevice = pDriver->m_firstDevice; pDevice != NULL; pDevice = pDevice->m_next) {
+                if (hwZBuffer == pDevice->m_unk0x114 &&
+                    (hardwareOnly == 0 || pDevice->m_unk0x118 != 0)) {
+                    pDevice->m_unk0x11c = hardwareOnly;
+                    g_selectedDriver = pDriver;
+                    pDriver->m_selectedDevice = pDevice;
+                    return S_OK;
+                }
+            }
+        }
+    }
+    return D3DENUMERR_NODEVICES;
 }
 
 // FUNCTION: GRACHTEN 0x004a1fd0
@@ -60,13 +112,11 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
     return TRUE;
 }
 
-// The DDRAW.DLL handle, kept by EnumerateDevices; the exe reads it from
-// other files through this out-of-line getter. name guessed
-// GLOBAL: GRACHTEN 0x00523ef4
-HMODULE g_ddrawLibrary;
-
+// The out-of-line getter of the driver list; it was called g_ddrawLibrary
+// before, but EnumerateDevices never stores the DDRAW.DLL handle anywhere.
+// name guessed
 // FUNCTION: GRACHTEN 0x004a24b0
-HMODULE GetDDrawLibrary() // name guessed
+DdDriverData* GetFirstDriver() // name guessed
 {
-    return g_ddrawLibrary;
+    return g_firstDriver;
 }
