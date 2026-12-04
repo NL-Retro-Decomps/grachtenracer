@@ -27,6 +27,14 @@ static float g_unk0x520cc4 = sin(MEDegToRad(45.0f));
 // GLOBAL: GRACHTEN 0x00520cc0
 static float g_unk0x520cc0 = sin(3.1415927f * 0.2f);
 
+// FUNCTION: GRACHTEN 0x00430b60
+void ResetBoatCameraOffset() // name guessed
+{
+    g_unk0x520ce8.m_x = 0.0f;
+    g_unk0x520ce8.m_y = -0.2f;
+    g_unk0x520ce8.m_z = 3.4f;
+}
+
 // STUB: GRACHTEN 0x00430be0
 CBoatControl::CBoatControl(undefined4 p_a, CController* p_b)
 {
