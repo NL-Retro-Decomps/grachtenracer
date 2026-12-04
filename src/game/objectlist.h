@@ -8,11 +8,15 @@
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "engine/me3dapi.h" // MEVector2
 #include "engine/metransform.h"
+#include "engine/mecontrol.h" // MELightControl, for the MERefPtr at 0x4c
 
 class CWaterControl;
 class CLevel;
 class MEControl;
 class CPathGraph;
+class CWaterArea;
+class CPickUpControl;
+class MELensFlareControl;
 
 #include <vector>
 
@@ -107,8 +111,16 @@ public:
 // ground (x and z) first; the level editor picks the entry within 1 of the
 // mouse (CLevelEditor::FindPoint, 0x0042a450). names guessed
 struct CItemListPoint { // SIZE 0x10
-    MEVector2 m_unk0x00;        // 0x00, name guessed: x and z
-    unsigned char m_unk0x08[8]; // 0x08
+    MEVector2 m_unk0x00; // 0x00, name guessed: x and z
+    MEVector2 m_unk0x08; // 0x08, the stage save writes it as a second point
+};
+
+// An element of the vector at 0x74 of CItemListSource. name guessed
+struct CItemListSourceUnk0x78 { // SIZE 0x10
+    CString m_unk0x00;             // 0x00, a file; the stage save writes it relative to the game's folder
+    CString m_unk0x04;             // 0x04, a file, the same
+    unsigned char m_unk0x08[4];    // 0x08
+    class MEControl* m_unk0x0c;    // 0x0c
 };
 
 // What the pointer at 0x04 of CObjectList points to. The comparator at
@@ -121,37 +133,31 @@ public:
     CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
 
-    // True when p_value is one of the values of the vector at 0x64. The item
-    // source's save function (0x0040fe80) passes a placed control. name guessed
-    bool FUN_00411d00(unsigned long p_value); // 0x00411d00
+    // True when p_control is one of the controls of the vector at 0x64. The
+    // item source's save function (0x0040fe80) asks it. name guessed
+    bool FUN_00411d00(MEControl* p_control); // 0x00411d00
 
     CString m_unk0x00; // 0x00, a name, name guessed
-    long m_unk0x04; // 0x04, the value 0x00403130 compares against
-    std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed
-    unsigned char m_unk0x18[4]; // 0x18
-    float* m_unk0x1c[1]; // 0x1c, one point per value of m_unk0x04, name guessed
-    unsigned char m_unk0x20[8]; // 0x20
+    long m_unk0x04; // 0x04, the value 0x00403130 compares against; the stage save writes it as LAPS
+    std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed: one STRT chunk each
+    std::vector<CWaterArea*> m_waypoints; // 0x18, name guessed: WAYP chunks; 0x00403130 reads one per value of m_unk0x04
     CPathGraph* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
-    unsigned char m_unk0x2c[0x20]; // 0x2c, a std::vector<CString> starts here, name guessed
-    MERefPtr<MEReferencable> m_unk0x4c; // 0x4c, the character menu puts its choice here (0x00416790)
-    // A std::vector of four-byte values starts at 0x64: 0x00411d00 walks its
-    // begin and end (at 0x68 and 0x6c) looking for its argument. Kept as
-    // bytes for now, so the stubbed constructor does not start building it.
-    // names guessed
-    unsigned char m_unk0x50[0x28]; // 0x50, what the rest holds is not known
-    // The begin and end of what looks like a std::vector of 16-byte elements
-    // with a control at 0x0c: CAvoidBoatsBehaviour (0x0045a560) walks it.
-    // Kept as plain pointers until the vector's type is known. names guessed
-    struct CItemListSourceUnk0x78* m_unk0x78; // 0x78
-    struct CItemListSourceUnk0x78* m_unk0x7c; // 0x7c
-    unsigned char m_unk0x80[4];               // 0x80
+    // CLevelEditor::VTable0x14 calls back() on it (0x00427815) and reads the
+    // pointer through the shared getter 0x0042bc20. name guessed
+    std::vector<CPickUpControl*> m_pickups; // 0x2c, one PKUP chunk each
+    unsigned char m_unk0x3c[4]; // 0x3c
+    CString m_sky; // 0x40, name guessed: the SKY chunk
+    MELensFlareControl* m_lensFlare; // 0x44, name guessed
+    MELightControl* m_ambientLight; // 0x48, name guessed
+    MERefPtr<MELightControl> m_directionalLight; // 0x4c, name guessed: the character menu puts its choice here (0x00416790)
+    MEWorldUnk0xb0 m_fog; // 0x50, name guessed
+    // Controls of the level whose STSC chunks the stage save writes, when the
+    // item source knows them. name guessed
+    std::vector<MEControl*> m_unk0x64; // 0x64
+    // CAvoidBoatsBehaviour (0x0045a560) walks it; AISC chunks. names guessed
+    std::vector<CItemListSourceUnk0x78> m_unk0x74; // 0x74
 };
 
-// An element of the list at 0x78 of CItemListSource. name guessed
-struct CItemListSourceUnk0x78 { // SIZE 0x10
-    unsigned char m_unk0x00[0x0c]; // 0x00
-    class MEControl* m_unk0x0c;    // 0x0c
-};
 
 // The vector that starts at 0x2c of CItemListSource holds four-byte
 // elements: CLevelEditor::VTable0x14 takes the object at 0x0051fc7c, calls
@@ -182,6 +188,25 @@ struct CItemSourceEntry { // SIZE 0x44
 
 // FUNCTION: GRACHTEN 0x0040fe00
 // CItemSourceEntry::~CItemSourceEntry
+
+class CGameInfoParams;
+void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810
+void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value);   // 0x004666d0
+void WriteParamLong(CGameInfoParams& p_params, long p_value);            // 0x00466750
+void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform); // 0x0046b1c0
+
+// What an STSC chunk holds for one placed object: its two names, its
+// transform, 0x38 and 0x3c. Inline: the item source's save (0x0040fe80)
+// inlines it; the original's stage save (0x00412700) calls an out-of-line
+// copy at 0x0040e430, which our build does not have yet. names guessed
+inline void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+{
+    WriteParamString(p_params, p_entry->m_unk0x00);
+    WriteTransform(p_params, p_entry->m_unk0x08);
+    WriteParamString(p_params, p_entry->m_unk0x04);
+    WriteParamByte(p_params, p_entry->m_unk0x38);
+    WriteParamLong(p_params, p_entry->m_unk0x3c);
+}
 
 // The other object of the list: 0x00 of CObjectList. The loader at 0x00403d00
 // makes it with `new 0x58` and the constructor at 0x0040e620. name guessed

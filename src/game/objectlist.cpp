@@ -6,6 +6,7 @@
 #include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
 #include "level.h"
+#include "waterarea.h" // the waypoints
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
@@ -78,13 +79,13 @@ bool SortItemLess(CSortItem* p_a, CSortItem* p_b)
         return false;
     }
 
-    const float* pPoint = pSource->m_unk0x1c[p_a->m_unk0x1c];
+    const MEVector2& rPoint = pSource->m_waypoints[p_a->m_unk0x1c]->m_position;
     const METransform& rA = p_a->m_unk0x08->m_unk0x64;
     const METransform& rB = p_b->m_unk0x08->m_unk0x64;
-    float fDxA = rA.m_unk0x00[3] - pPoint[0];
-    float fDzA = rA.m_unk0x00[11] - pPoint[1];
-    float fDxB = rB.m_unk0x00[3] - pPoint[0];
-    float fDzB = rB.m_unk0x00[11] - pPoint[1];
+    float fDxA = rA.m_unk0x00[3] - rPoint.m_x;
+    float fDzA = rA.m_unk0x00[11] - rPoint.m_y;
+    float fDxB = rB.m_unk0x00[3] - rPoint.m_x;
+    float fDzB = rB.m_unk0x00[11] - rPoint.m_y;
     float fNearA = sqrt(fDxA * fDxA + fDzA * fDzA);
     float fNearB = sqrt(fDxB * fDxB + fDzB * fDzB);
     return fNearB > fNearA;
@@ -629,14 +630,12 @@ CItemListSource::~CItemListSource()
     // TODO
 }
 
-// True when p_value is one of the values of the vector at 0x64. name guessed
+// True when p_control is one of the controls of the vector at 0x64. name guessed
 // FUNCTION: GRACHTEN 0x00411d00
-bool CItemListSource::FUN_00411d00(unsigned long p_value)
+bool CItemListSource::FUN_00411d00(MEControl* p_control)
 {
-    // The member block at 0x50 keeps the vector as bytes; see the header.
-    std::vector<unsigned long>& values = *(std::vector<unsigned long>*) (m_unk0x50 + 0x14);
-    for (unsigned long* p = values.begin(); p != values.end(); p++) {
-        if (*p == p_value) {
+    for (std::vector<MEControl*>::iterator p = m_unk0x64.begin(); p != m_unk0x64.end(); p++) {
+        if (*p == p_control) {
             return true;
         }
     }

@@ -364,4 +364,7 @@ void DeleteGameInfo(); // 0x00401dc0
 // The path of the .exe. name guessed
 CString GetModulePath(); // 0x00469ae0
 
+// Makes p_path relative to the folder p_base. name guessed
+void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, name guessed
+
 #endif // GAMEINFO_H
