@@ -1,9 +1,15 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/objectlist.h"
+#include "game/pickupcontrol.h"
+#include "game/waterarea.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x0052089c down to 0x00520684. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00410810-0x00411070.
-// Which file this copy belongs to is not known. The names are guesses, and
+// VC6 puts a global's initializer where the global is defined, so this is the
+// copy of the file whose code follows (CItemListSource, 0x00411340 on); the
+// stage's save function (0x00412700) uses it and is written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x0052089c
@@ -410,3 +416,85 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520684
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);              // 0x00458ad0
+void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog);                 // 0x00478420
+void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
+void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
+void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare);      // 0x004854a0
+
+// Two floats of a point. name guessed
+inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
+{
+    WriteParamValue(p_params, p_vector.m_x);
+    WriteParamValue(p_params, p_vector.m_y);
+}
+
+// Saves the stage as a STAG group: the laps, the start points, the
+// waypoints, the pickups, fog, lights and sky, the lens flare, the placed
+// objects the item source knows and the AI files. names guessed
+// 78.62%: the original calls the out-of-line copy of WriteItemSourceEntry
+// (0x0040e430) in the STSC loop, where ours inlines it. VC6 stops inlining
+// after a budget (docs/COMPILER.md), so the original probably had more inline
+// calls earlier in this function; the MERefPtr conversion operator for the
+// light was not enough. The rest are register choices in the pickup loop.
+// FUNCTION: GRACHTEN 0x00412700
+void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idSTAG, true); // name guessed
+    CGameInfoChunk laps(p_params, g_idLAPS, false); // name guessed
+    WriteParamLong(p_params, p_source->m_unk0x04);
+    laps.End();
+    for (int i = 0; i < p_source->m_unk0x08.size(); i++) {
+        CGameInfoChunk chunk(p_params, g_idSTRT, false); // name guessed
+        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x00);
+        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x08);
+        chunk.End();
+    }
+    for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
+        WriteWaterArea(p_params, *waypoint);
+    }
+    for (std::vector<CPickUpControl*>::iterator pickup = p_source->m_pickups.begin(); pickup != p_source->m_pickups.end(); pickup++) {
+        CGameInfoChunk chunk(p_params, g_idPKUP, false); // name guessed
+        WriteParamLong(p_params, (*pickup)->m_type);
+        MEVector3 position((*pickup)->m_matrix.m_unk0x00[3], (*pickup)->m_matrix.m_unk0x00[7], (*pickup)->m_matrix.m_unk0x00[11]); // name guessed
+        WriteParamValue(p_params, position.m_x);
+        WriteParamValue(p_params, position.m_y);
+        WriteParamValue(p_params, position.m_z);
+        chunk.End();
+    }
+    WriteFog(p_params, &p_source->m_fog);
+    if (p_source->m_ambientLight) {
+        WriteAmbientLight(p_params, p_source->m_ambientLight);
+    }
+    if (p_source->m_directionalLight) {
+        WriteDirectionalLight(p_params, p_source->m_directionalLight);
+    }
+    CGameInfoChunk sky(p_params, g_idSKY, false); // name guessed
+    CString file = p_source->m_sky; // name guessed
+    MakeRelativePath(file, GetModulePath());
+    WriteParamString(p_params, file);
+    sky.End();
+    if (p_source->m_lensFlare) {
+        WriteLensFlare(p_params, p_source->m_lensFlare);
+    }
+    for (std::vector<MEControl*>::iterator control = p_source->m_unk0x64.begin(); control != p_source->m_unk0x64.end(); control++) {
+        CItemSourceEntry* entry = g_objectList.m_unk0x00->FindControl(*control); // name guessed
+        if (entry) {
+            CGameInfoChunk chunk(p_params, g_idSTSC, false); // name guessed
+            WriteItemSourceEntry(p_params, entry);
+            chunk.End();
+        }
+    }
+    for (std::vector<CItemListSourceUnk0x78>::iterator ai = p_source->m_unk0x74.begin(); ai != p_source->m_unk0x74.end(); ai++) {
+        CGameInfoChunk chunk(p_params, g_idAISC, false); // name guessed
+        CString path = ai->m_unk0x00; // name guessed
+        MakeRelativePath(path, GetModulePath());
+        WriteParamString(p_params, path);
+        path = ai->m_unk0x04;
+        MakeRelativePath(path, GetModulePath());
+        WriteParamString(p_params, path);
+        chunk.End();
+    }
+    group.End();
+}

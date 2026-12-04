@@ -110,7 +110,7 @@ void CCharacterMenu::VTable0x10()
     g_objectList.m_unk0x00 = NULL;
     g_objectList.m_unk0x00 = m_unk0x90;
     if (g_objectList.m_unk0x04) {
-        g_objectList.m_unk0x04->m_unk0x4c = m_unk0x94;
+        g_objectList.m_unk0x04->m_directionalLight = m_unk0x94;
     }
     CMenuModule::VTable0x10();
 }

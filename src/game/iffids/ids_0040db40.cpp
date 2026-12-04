@@ -443,13 +443,9 @@ void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source) // name g
     WriteParamString(p_params, p_source->m_waterFiles[2]);
     water.End();
     for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
-        if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00((unsigned long) it->m_unk0x40.m_ptr)) {
+        if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00(it->m_unk0x40.m_ptr)) {
             CGameInfoChunk chunk(p_params, g_idSTSC, false); // name guessed
-            WriteParamString(p_params, it->m_unk0x00);
-            WriteTransform(p_params, it->m_unk0x08);
-            WriteParamString(p_params, it->m_unk0x04);
-            WriteParamByte(p_params, it->m_unk0x38);
-            WriteParamLong(p_params, it->m_unk0x3c);
+            WriteItemSourceEntry(p_params, it);
             chunk.End();
         }
     }

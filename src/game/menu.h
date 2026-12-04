@@ -302,7 +302,7 @@ public:
 
     MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
     CItemSource* m_unk0x90;             // 0x90, becomes g_objectList's item source
-    MERefPtr<MEReferencable> m_unk0x94; // 0x94
+    MERefPtr<MELightControl> m_unk0x94; // 0x94, becomes the stage's directional light (0x00416790)
 };
 
 // VTABLE: GRACHTEN 0x004ec6f0

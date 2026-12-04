@@ -30,8 +30,8 @@ float CAvoidBoatsBehaviour::FUN_0045a560(CBoatControl* p_boat)
         }
     }
 
-    for (CItemListSourceUnk0x78* item = g_objectList.m_unk0x04->m_unk0x78; item != g_objectList.m_unk0x04->m_unk0x7c;
-         item++) {
+    for (std::vector<CItemListSourceUnk0x78>::iterator item = g_objectList.m_unk0x04->m_unk0x74.begin();
+         item != g_objectList.m_unk0x04->m_unk0x74.end(); item++) {
         if ((CBoatControl*) item->m_unk0x0c != p_boat) {
             float distance = FUN_0045a660(p_boat, item->m_unk0x0c);
             if (distance < nearest) {
