@@ -1,4 +1,6 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mecontrol.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x0052378c down to
 // 0x00523678. Each source file that included the ID list got its own copy; the
@@ -214,3 +216,49 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00523678
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// The node's sphere grown around each child's: the out-of-line vector
+// constructor at 0x00413490 (CThreeDwords, see methreedwords.h) builds the
+// differences, so it waits for that question.
+// STUB: GRACHTEN 0x0048eba0
+void MEControlUnk0x50::Grow()
+{
+}
+
+// Reads a sphere tree: an SPHT group with the node's sphere (SPHR) and an
+// SPHT group per child, each added to the children after the node's sphere
+// is grown around it. names guessed
+// FUNCTION: GRACHTEN 0x0048f270
+void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node) // name guessed
+{
+    if (p_file.m_unk0x04.m_id == g_idSPHT.m_id) {
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (chunk.m_unk0x04.m_id == g_idSPHR.m_id) {
+                    ReadParamValue(p_params, &p_node->m_center.m_x);
+                    ReadParamValue(p_params, &p_node->m_center.m_y);
+                    ReadParamValue(p_params, &p_node->m_center.m_z);
+                    ReadParamValue(p_params, &p_node->m_radius);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idSPHT.m_id) {
+                    MEControlUnk0x50 child; // name guessed
+                    ReadSphereTree(p_params, chunk, &child);
+                    p_node->m_children.push_back(child);
+                    p_node->Grow();
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+    }
+    p_file.Close();
+}
+
+// The insert that push_back expands to, in ReadSphereTree.
+// TEMPLATE: GRACHTEN 0x0048f3f0
+// std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::insert
+
+// Copies one node into the vector, children and all; the insert above calls
+// it. The decorated name, because other element types have one too.
+// TEMPLATE: GRACHTEN 0x0042c5d0
+// ?_Construct@std@@YAXPAUMEControlUnk0x50@@ABU2@@Z

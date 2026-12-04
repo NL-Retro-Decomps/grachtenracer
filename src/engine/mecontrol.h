@@ -101,8 +101,17 @@ public:
 // are reference counted: the list holds one reference to each. name guessed
 // The elements of MEControl's vector at 0x50: a tree, each node with its
 // own children. The destructor is the compiler's (0x00429000). name guessed
+// The first 0x10 bytes are a bounding sphere: the loader (0x0048f270) reads
+// four floats into them, and 0x0048eba0 grows it around each child. Not an
+// MESphere, whose constructor leaves the radius alone: the loader's local
+// node starts with all four at 0.
 struct MEControlUnk0x50 { // SIZE 0x20
-    undefined m_unk0x00[0x10];                // 0x00
+    MEControlUnk0x50() : m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f) {}
+
+    void Grow(); // 0x0048eba0, name guessed: makes the sphere hold every child's
+
+    MEVector3 m_center;                       // 0x00, name guessed
+    float m_radius;                           // 0x0c, name guessed
     std::vector<MEControlUnk0x50> m_children; // 0x10, name guessed
 };
 
