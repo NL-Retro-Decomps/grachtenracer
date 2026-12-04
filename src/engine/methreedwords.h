@@ -12,6 +12,10 @@
 // - CUsePowerupBehaviour::FUN_0045c830 computes `velocity * 3 + position` with
 //   both results built through 0x00413490, as a temporary: vector operators
 //   that return through the out-of-line constructor.
+// - CMenuModule::VTable0x0c (0x0041a360) builds the MEVector3 argument of
+//   MEDirectionalLightControl's constructor through 0x00413490. Our build
+//   calls MEVector3(float, float, float) out of line at the same spot; that
+//   call is the function's only difference (99.61%).
 // Tried without success: deeper inline nesting, out-of-class template members,
 // inline bodies after the caller, and an inline operator+ here. /Ob0-style
 // inline_depth(0) produces the calls but also un-inlines MEVector3's

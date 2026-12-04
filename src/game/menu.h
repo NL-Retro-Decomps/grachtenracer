@@ -134,7 +134,7 @@ public:
     // CMenuModule::`scalar deleting destructor'
     virtual ~CMenuModule();
     void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
-    virtual void VTable0x0c();      // vtable+0x0c, 0x0041a360, not decompiled yet
+    virtual void VTable0x0c();      // vtable+0x0c, builds the menu's world
     int UpdateMusic();              // vtable+0x14, also reads the input and runs the menu
     virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48; moves through the menu with the keys
     virtual int VTable0x24() = 0;   // vtable+0x24
@@ -155,7 +155,7 @@ public:
     CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
     MERefPtr<MEReferencable> m_unk0x34; // 0x34
     MERefPtr<MEReferencable> m_unk0x38; // 0x38
-    undefined4 m_unk0x3c;               // 0x3c
+    MEContainerControl* m_unk0x3c;      // 0x3c, name guessed: an empty container in the world
     float m_unk0x40;                    // 0x40, 200 at first
     float m_unk0x44;                    // 0x44, pi / 2 at first
     int m_unk0x48;                      // 0x48, slot 0x14 returns it in state 7

@@ -240,6 +240,9 @@ public:
 // VTABLE: GRACHTEN 0x004ec9ec
 class MEAmbientLightControl : public MELightControl {
 public:
+    // Inline, in engine/melight.h, where MEAmbientLight is known.
+    inline MEAmbientLightControl(MEColor p_color, float p_intensity, const char* p_texture);
+
     CString GetName(); // vtable+0x24
 };
 
