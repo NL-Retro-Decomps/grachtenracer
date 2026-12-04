@@ -433,6 +433,110 @@ void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
     high.End();
 }
 
+// Sorts a high-score list by time, fastest first: a shaker sort that runs
+// up and down between the last swaps. names guessed
+inline void SortByTime(CHighScoreEntry** p_first, CHighScoreEntry** p_end) // name guessed
+{
+    if (p_end - p_first > 1) {
+        CHighScoreEntry** last = p_end - 1; // name guessed
+        CHighScoreEntry** bottom = p_first; // name guessed
+        CHighScoreEntry** top = last;       // name guessed
+        while (bottom < top) {
+            CHighScoreEntry** swapped = NULL; // name guessed
+            CHighScoreEntry** p;
+            for (p = bottom; p < top; p++) {
+                CHighScoreEntry* next = p[1]; // name guessed
+                CHighScoreEntry* entry = p[0]; // name guessed
+                if (next->m_time < entry->m_time) {
+                    p[0] = next;
+                    p[1] = entry;
+                    swapped = p;
+                }
+            }
+            top = swapped;
+            swapped = last;
+            for (p = top; p > bottom; p--) {
+                CHighScoreEntry* entry = p[0]; // name guessed
+                CHighScoreEntry* previous = p[-1]; // name guessed
+                if (entry->m_time < previous->m_time) {
+                    p[-1] = entry;
+                    p[0] = previous;
+                    swapped = p;
+                }
+            }
+            bottom = swapped;
+        }
+    }
+}
+
+// Reads one BTIM chunk: the name and the time. name guessed
+inline void ReadHighScoreEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CHighScoreEntry* p_entry)
+{
+    if (p_file.m_unk0x04.m_id == g_idBTIM.m_id) {
+        ReadParamToken(p_params, p_entry->m_name);
+        ReadParamValue(p_params, &p_entry->m_time);
+    }
+    p_file.Close();
+}
+
+// Reads what WriteTrackHighScores writes: the name and the two lists of
+// BTIM chunks, each list sorted by time afterwards. names guessed
+// 97.81%: the two push_back calls go to our own copy of the vector insert
+// for CHighScoreEntry*, where the original linker kept one copy for every
+// pointer type (see MEWorld::AddLight), and each sort's first test reads the
+// end pointer from another register.
+// FUNCTION: GRACHTEN 0x0040c580
+void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrackHighScores* p_track) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idTRHI.m_id) {
+        p_track->m_unk0x24 = true;
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
+                    ReadParamToken(p_params, p_track->m_name);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idLABE.m_id) {
+                    if (chunk.NextChunk()) {
+                        do {
+                            CGameInfoFile time(p_params); // name guessed
+                            if (time.m_unk0x04.m_id == g_idBTIM.m_id) {
+                                CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
+                                if (entry) {
+                                    ReadHighScoreEntry(p_params, time, entry);
+                                    p_track->m_unk0x14.push_back(entry);
+                                }
+                            }
+                            time.Close();
+                        } while (chunk.NextChunk());
+                    }
+                    SortByTime(p_track->m_unk0x14.begin(), p_track->m_unk0x14.end());
+                }
+                else if (chunk.m_unk0x04.m_id == g_idTOBE.m_id) {
+                    if (chunk.NextChunk()) {
+                        do {
+                            CGameInfoFile time(p_params); // name guessed
+                            if (time.m_unk0x04.m_id == g_idBTIM.m_id) {
+                                CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
+                                if (entry) {
+                                    ReadHighScoreEntry(p_params, time, entry);
+                                    p_track->m_unk0x04.push_back(entry);
+                                }
+                            }
+                            time.Close();
+                        } while (chunk.NextChunk());
+                    }
+                    SortByTime(p_track->m_unk0x04.begin(), p_track->m_unk0x04.end());
+                }
+                else {
+                    p_track->m_unk0x24 = false;
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+    }
+}
+
 // Writes one track's high scores: a TRHI group with the track's name and the
 // two lists, each time as a BTIM chunk with the name and the time. After each
 // list the original ends the NAME chunk a second time instead of the list's

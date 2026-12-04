@@ -39,6 +39,7 @@ CGrachtenApp::CGrachtenApp()
 }
 
 DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
+DECOMP_SIZE_ASSERT(CHighScoreEntry, 0x08)
 DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
 DECOMP_SIZE_ASSERT(CAppFile, 0xac)
 

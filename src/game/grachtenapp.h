@@ -8,6 +8,8 @@
 #include "engine/mereferencable.h"
 #include "gameconfig.h"
 
+extern char g_unk0x520028[]; // an empty text, defined in module.cpp
+
 // One entry of the array at CGrachtenApp+0xd4: two CStrings and a list of
 // CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
 // name guessed
@@ -45,7 +47,9 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // byte element. name guessed
 // One time in a track's high-score list: the player's name and the time.
 // Only the two members the save code reads are known. names guessed
-struct CHighScoreEntry { // SIZE unknown, name guessed
+struct CHighScoreEntry { // SIZE 0x08, name guessed
+    CHighScoreEntry() : m_name(g_unk0x520028) { m_time = 0.0f; }
+
     CString m_name; // 0x00, name guessed
     float m_time;   // 0x04, name guessed
 };
@@ -57,6 +61,7 @@ struct CTrackHighScores { // SIZE unknown, name guessed
     CString m_name;                              // 0x00, name guessed
     std::vector<CHighScoreEntry*> m_unk0x04;     // 0x04, saved as TOBE
     std::vector<CHighScoreEntry*> m_unk0x14;     // 0x14, saved as LABE
+    bool m_unk0x24;                              // 0x24, cleared when the file holds an unknown chunk
 };
 
 class CAppRecord { // SIZE 0x14, name guessed
