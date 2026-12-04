@@ -719,4 +719,13 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 #include "engine/melight.h"
 #include "engine/menavigator.h"
 
+// The insert that push_back expands to, in ReadSphereTree.
+// TEMPLATE: GRACHTEN 0x0048f3f0
+// std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::insert
+
+// Copies one node into the vector, children and all; the insert above calls
+// it. The decorated name, because other element types have one too.
+// TEMPLATE: GRACHTEN 0x0042c5d0
+// ?_Construct@std@@YAXPAUMEControlUnk0x50@@ABU2@@Z
+
 #endif // MECONTROL_H

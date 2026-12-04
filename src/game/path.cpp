@@ -65,10 +65,6 @@ void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPat
     p_file.Close();
 }
 
-// The insert that push_back expands to, in ReadPathNodeContents.
-// TEMPLATE: GRACHTEN 0x0045f1e0
-// std::vector<CPathEdge,std::allocator<CPathEdge> >::insert
-
 // FUNCTION: GRACHTEN 0x0045e980
 CPath::CPath() : m_start(NULL), m_end(NULL), m_length(0.0f)
 {

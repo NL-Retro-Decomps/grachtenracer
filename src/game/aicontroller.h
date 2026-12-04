@@ -181,4 +181,8 @@ public:
     // The object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58
 };
 
+// The insert that push_back expands to, in ReadPathNodeContents.
+// TEMPLATE: GRACHTEN 0x0045f1e0
+// std::vector<CPathEdge,std::allocator<CPathEdge> >::insert
+
 #endif // AICONTROLLER_H
