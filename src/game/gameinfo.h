@@ -237,6 +237,8 @@ void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, n
 // The other writers of the same kind, as text or raw when the flag at 0x58 is
 // set. names guessed
 void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004666d0, name guessed
+void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x00466710, name guessed: as a number
+void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
 void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
 

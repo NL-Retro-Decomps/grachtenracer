@@ -1,10 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/menavigator.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x005238ac down to
 // 0x00523798. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x00492d70-0x004931c0. It follows the code of our
 // med3d.cpp, so it is probably that file's copy. The names are guesses, and
-// `static` keeps the copies apart.
+// `static` keeps the copies apart. The physics navigator's save function
+// (0x00493540) uses this copy, so it is written at the end.
 //
 // This copy has two more initializers after the list (0x004931d0 and
 // 0x004931e0), which set two floats; they are at the end.
@@ -231,3 +234,36 @@ static float g_unk0x523794 = Square(0.5f); // name guessed
 // the last bit when this is worked out in double, so not with MEDegToRad.
 // GLOBAL: GRACHTEN 0x00523790
 static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name guessed
+
+// Saves a physics navigator's body: a PHYS group with the box size (DIM), the
+// mass (MASS), 0x1c (ELAS), the two vectors 0x20 and 0x2c (FRIC) and 0x38 and
+// 0x3c (CDMP). names guessed
+// FUNCTION: GRACHTEN 0x00493540
+void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator) // name guessed
+{
+    CGameInfoChunk physics(p_params, g_idPHYS, true); // name guessed
+    CGameInfoChunk dim(p_params, g_idDIM, false); // name guessed
+    WriteParamValue(p_params, p_navigator->m_size.m_x);
+    WriteParamValue(p_params, p_navigator->m_size.m_y);
+    WriteParamValue(p_params, p_navigator->m_size.m_z);
+    dim.End();
+    CGameInfoChunk mass(p_params, g_idMASS, false); // name guessed
+    WriteParamValue(p_params, p_navigator->GetMass());
+    mass.End();
+    CGameInfoChunk elasticity(p_params, g_idELAS, false); // name guessed
+    WriteParamValue(p_params, p_navigator->GetUnk0x1c());
+    elasticity.End();
+    CGameInfoChunk friction(p_params, g_idFRIC, false); // name guessed
+    WriteParamValue(p_params, p_navigator->m_unk0x20.m_x);
+    WriteParamValue(p_params, p_navigator->m_unk0x20.m_y);
+    WriteParamValue(p_params, p_navigator->m_unk0x20.m_z);
+    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_x);
+    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_y);
+    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_z);
+    friction.End();
+    CGameInfoChunk damping(p_params, g_idCDMP, false); // name guessed
+    WriteParamValue(p_params, p_navigator->m_unk0x38);
+    WriteParamValue(p_params, p_navigator->m_unk0x3c);
+    damping.End();
+    physics.End();
+}

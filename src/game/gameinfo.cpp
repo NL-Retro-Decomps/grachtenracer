@@ -444,6 +444,18 @@ void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
     // TODO
 }
 
+// STUB: GRACHTEN 0x00466710
+void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466750
+void WriteParamLong(CGameInfoParams& p_params, long p_value)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00466790
 void WriteParamInt(CGameInfoParams& p_params, int p_value)
 {

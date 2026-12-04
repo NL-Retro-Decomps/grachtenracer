@@ -1,10 +1,14 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/me3dapi.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00522e68 down to
 // 0x00522d54. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x00477f10-0x00478360. It follows the code of our
 // meutil.cpp, so it is probably that file's copy. The names are guesses, and
-// `static` keeps the copies apart.
+// `static` keeps the copies apart. The fog settings' save function
+// (0x00478420), which sits with me3dapi.cpp's code, uses this copy and is
+// written at the end.
 
 // GLOBAL: GRACHTEN 0x00522e68
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -215,3 +219,20 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522d54
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Saves the fog settings as one FOG chunk: the mode, the colour as red,
+// green, blue and alpha, and the three distances. names guessed
+// FUNCTION: GRACHTEN 0x00478420
+void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog) // name guessed
+{
+    CGameInfoChunk chunk(p_params, g_idFOG, false); // name guessed
+    WriteParamLong(p_params, p_fog->m_mode);
+    WriteParamUByte(p_params, p_fog->m_color.m_red);
+    WriteParamUByte(p_params, p_fog->m_color.m_green);
+    WriteParamUByte(p_params, p_fog->m_color.m_blue);
+    WriteParamUByte(p_params, p_fog->m_color.m_alpha);
+    WriteParamValue(p_params, p_fog->m_start);
+    WriteParamValue(p_params, p_fog->m_end);
+    WriteParamValue(p_params, p_fog->m_density);
+    chunk.End();
+}
