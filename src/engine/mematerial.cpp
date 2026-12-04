@@ -8,6 +8,11 @@ DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
 extern char g_unk0x520028[];
 
+// The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
+// the level's folder. name guessed
+// GLOBAL: GRACHTEN 0x00522d48
+CString g_unk0x522d48;
+
 // The default for MEMaterial::m_unk0x34. Its type and name are not known.
 // GLOBAL: GRACHTEN 0x00522d4c
 undefined4 g_unk0x522d4c;

@@ -18,6 +18,9 @@ public:
     void SetTarget(MEControl* p_target); // name guessed: the boat the display follows
     MESize2 ToMap(const MEVector3& p_position); // name guessed: where a point of the level lies on the map, 0 to 1
 
+    // The constructor (0x00443c40) sets up the four faces with these.
+    void SetUpMap(); // 0x004450b0, name guessed: m_unk0xa8, the level's map
+
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
     MEFace m_unk0xa8;            // 0xa8

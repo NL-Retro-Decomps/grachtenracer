@@ -2,6 +2,12 @@
 #include "boatcontrol.h"
 #include "hudstyle.h"
 #include "engine/memath.h"
+#include "engine/mematerial.h"
+#include "engine/meutil.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
+#include "objectlist.h"
+#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -133,6 +139,73 @@ void CInGameInfoControl::SetTarget(MEControl* p_target) // name guessed
     m_unk0xa0 = p_target;
     m_unk0xa4 = dynamic_cast<CBoatControl*>(p_target);
     m_unk0x1b4 = -1;
+}
+
+// Points p_ref at p_object the way this file's code does it: through the
+// out-of-line MEReferencable::ReleaseCount and CRefHolder::AddRefHolder, as
+// racemodule.cpp writes it out. name guessed
+template <class T>
+inline void SetRef(MERefPtr<T>& p_ref, T* p_object)
+{
+    if (p_ref.m_ptr != p_object) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_object;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+template <class T>
+inline void SetRef(MERefPtr<T>& p_ref, const MERefPtr<T>& p_other)
+{
+    if (p_ref.m_ptr != p_other.m_ptr) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_other.m_ptr;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+// The map in the corner: a square face with the level's in_game_kaart.bmp.
+// Textures then come from the level's folder. names guessed
+// 90.76%: the original destroys MELoadTexture's temporary through the
+// out-of-line ReleaseCount too, where ours inlines MERefPtr::Clear, and it
+// stores the exception state before the index writes.
+// FUNCTION: GRACHTEN 0x004450b0
+void CInGameInfoControl::SetUpMap()
+{
+    CString folder; // name guessed
+    if (g_objectList.m_unk0x04) {
+        folder = MEGetFolder(g_objectList.m_unk0x04->m_unk0x00);
+    }
+    else if (g_objectList.m_unk0x00) {
+        folder = MEGetFolder(g_objectList.m_unk0x00->m_unk0x00);
+    }
+    else {
+        folder = "Media\\Locations\\Amsterdam\\";
+    }
+    g_unk0x522d48 = (const char*) MEGetFolder(folder);
+
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "in_game_kaart.bmp";
+    material.m_unk0x28 = 1;
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+    SetRef(m_unk0xa8.m_unk0x04, (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material));
+    SetRef(m_unk0xa8.m_vertices, MECreateVertexBuffer(4, true));
+    SetRef(m_unk0xa8.m_indices, MECreateIndexBuffer(6));
+    m_unk0xa8.m_indices->m_indices[0] = 0;
+    m_unk0xa8.m_indices->m_indices[1] = 1;
+    m_unk0xa8.m_indices->m_indices[2] = 2;
+    m_unk0xa8.m_indices->m_indices[3] = 0;
+    m_unk0xa8.m_indices->m_indices[4] = 2;
+    m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
 // FUNCTION: GRACHTEN 0x00448a60
