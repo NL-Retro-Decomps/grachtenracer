@@ -100,4 +100,7 @@ public:
     bool m_unk0x112;           // 0x112
 };
 
+class CGameInfoParams;
+void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator); // 0x00493540, name guessed
+
 #endif // MENAVIGATOR_H
