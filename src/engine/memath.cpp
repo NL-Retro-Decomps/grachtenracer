@@ -153,6 +153,114 @@ bool MESplitEdge(const MEPlane& p_plane, const MEVertex& p_from, const MEVertex&
     return true;
 }
 
+// MEIntersectPlane's segment steps, which MEIntersectPolygon has inlined.
+// MEIntersectPlane itself calling this drops it to an effective match.
+inline bool IntersectSegment(const MEPlane& p_plane, const MESegment& p_segment, MEVector3* p_point)
+{
+    float from = MEPlaneDistance(p_plane, p_segment.m_from);
+    if (from == 0.0f) {
+        *p_point = p_segment.m_from;
+        return true;
+    }
+    if (from < 0.0f) {
+        return false;
+    }
+    float to = MEPlaneDistance(p_plane, p_segment.m_to);
+    if (to == 0.0f) {
+        *p_point = p_segment.m_to;
+        return true;
+    }
+    if (to > 0.0f) {
+        return false;
+    }
+    return IntersectPlane(p_plane, MELine(p_segment.m_from, p_segment.m_to), p_point);
+}
+
+// Where the segment crosses the polygon's plane from front to back, and
+// whether that point lies inside the polygon: the test drops the axis the
+// plane faces most and checks that the point is on the inner side of every
+// edge. names guessed
+// FUNCTION: GRACHTEN 0x0046bb00
+bool MEIntersectPolygon(const MEPolygon& p_polygon, const MESegment& p_segment, MEVector3* p_point)
+{
+    MEPlane plane = p_polygon.GetPlane(); // name guessed
+    if (!IntersectSegment(plane, p_segment, p_point)) {
+        return false;
+    }
+    float x = fabs(plane.m_normal.m_x); // name guessed
+    float y = fabs(plane.m_normal.m_y); // name guessed
+    float z = fabs(plane.m_normal.m_z); // name guessed
+    float largest = y > z ? y : z;      // name guessed
+    largest = x > largest ? x : largest;
+    if (x == largest) {
+        for (int i = 0; i < p_polygon.m_count; i++) {
+            int j = i + 1; // name guessed
+            if (j == p_polygon.m_count) {
+                j = 0;
+            }
+            float toAy = p_polygon.m_vertices[i].m_position.m_y - p_point->m_y; // name guessed
+            float toAz = p_polygon.m_vertices[i].m_position.m_z - p_point->m_z; // name guessed
+            float edgey = p_polygon.m_vertices[j].m_position.m_y - p_polygon.m_vertices[i].m_position.m_y;       // name guessed
+            float edgez = p_polygon.m_vertices[j].m_position.m_z - p_polygon.m_vertices[i].m_position.m_z;       // name guessed
+            if (plane.m_normal.m_x < 0.0f) {
+                if (toAy * edgez - toAz * edgey > 0.0f) {
+                    return false;
+                }
+            }
+            else {
+                if (toAy * edgez - toAz * edgey < 0.0f) {
+                    return false;
+                }
+            }
+        }
+    }
+    else if (y == largest) {
+        for (int i = 0; i < p_polygon.m_count; i++) {
+            int j = i + 1; // name guessed
+            if (j == p_polygon.m_count) {
+                j = 0;
+            }
+            float toAx = p_polygon.m_vertices[i].m_position.m_x - p_point->m_x; // name guessed
+            float toAz = p_polygon.m_vertices[i].m_position.m_z - p_point->m_z; // name guessed
+            float edgex = p_polygon.m_vertices[j].m_position.m_x - p_polygon.m_vertices[i].m_position.m_x;       // name guessed
+            float edgez = p_polygon.m_vertices[j].m_position.m_z - p_polygon.m_vertices[i].m_position.m_z;       // name guessed
+            if (plane.m_normal.m_y > 0.0f) {
+                if (toAx * edgez - toAz * edgex > 0.0f) {
+                    return false;
+                }
+            }
+            else {
+                if (toAx * edgez - toAz * edgex < 0.0f) {
+                    return false;
+                }
+            }
+        }
+    }
+    else {
+        for (int i = 0; i < p_polygon.m_count; i++) {
+            int j = i + 1; // name guessed
+            if (j == p_polygon.m_count) {
+                j = 0;
+            }
+            float toAx = p_polygon.m_vertices[i].m_position.m_x - p_point->m_x; // name guessed
+            float toAy = p_polygon.m_vertices[i].m_position.m_y - p_point->m_y; // name guessed
+            float edgex = p_polygon.m_vertices[j].m_position.m_x - p_polygon.m_vertices[i].m_position.m_x;       // name guessed
+            float edgey = p_polygon.m_vertices[j].m_position.m_y - p_polygon.m_vertices[i].m_position.m_y;       // name guessed
+            if (plane.m_normal.m_z < 0.0f) {
+                if (toAx * edgey - toAy * edgex > 0.0f) {
+                    return false;
+                }
+            }
+            else {
+                if (toAx * edgey - toAy * edgex < 0.0f) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
 // FUNCTION: GRACHTEN 0x0046be40
 float MEProjectOnSegment(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_point)
 {
