@@ -218,6 +218,73 @@ CGameInfoWide::CGameInfoWide()
 {
 }
 
+// The chunk list behind a GCHR chunk, read into p_record: the NAME string,
+// three DESC strings, three PROP numbers, the GMOB string, and twice six
+// numbers (rotation, then position) with a string: MNOB for the record's own
+// transform, CHOB for the second one. Like ReadGameInfoTrack, any other chunk
+// clears the byte at 0x34, but nothing sets it first. names guessed
+// FUNCTION: GRACHTEN 0x00402500
+void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                           CGameInfoWide* p_record) // name guessed
+{
+    if (p_file.m_unk0x10 != 0 && p_file.m_unk0x04.m_id == g_idGCHR.m_id) {
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params);
+                if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x38);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idDESC.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x3c);
+                    ReadParamToken(p_params, p_record->m_unk0x40);
+                    ReadParamToken(p_params, p_record->m_unk0x44);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idPROP.m_id) {
+                    long value; // name guessed
+                    ReadParamLong(p_params, &value);
+                    p_record->m_unk0x80 = value;
+                    ReadParamLong(p_params, &value);
+                    p_record->m_unk0x84 = value;
+                    ReadParamLong(p_params, &value);
+                    p_record->m_unk0x88 = value;
+                }
+                else if (chunk.m_unk0x04.m_id == g_idGMOB.m_id) {
+                    ReadParamToken(p_params, p_record->m_unk0x48);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idMNOB.m_id) {
+                    MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
+                    MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
+                    ReadParamValue(p_params, &rotation.m_x);
+                    ReadParamValue(p_params, &rotation.m_y);
+                    ReadParamValue(p_params, &rotation.m_z);
+                    ReadParamValue(p_params, &position.m_x);
+                    ReadParamValue(p_params, &position.m_y);
+                    ReadParamValue(p_params, &position.m_z);
+                    p_record->m_unk0x04 = METransform(&rotation, position);
+                    ReadParamToken(p_params, p_record->m_unk0x00);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idCHOB.m_id) {
+                    MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
+                    MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
+                    ReadParamValue(p_params, &rotation.m_x);
+                    ReadParamValue(p_params, &rotation.m_y);
+                    ReadParamValue(p_params, &rotation.m_z);
+                    ReadParamValue(p_params, &position.m_x);
+                    ReadParamValue(p_params, &position.m_y);
+                    ReadParamValue(p_params, &position.m_z);
+                    p_record->m_unk0x50 = METransform(&rotation, position);
+                    ReadParamToken(p_params, p_record->m_unk0x4c);
+                }
+                else {
+                    p_record->m_unk0x34 = 0;
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+    }
+    p_file.Close();
+}
+
 // Deletes the records behind the first key slot (the first key slot holds the
 // four dwords of a std::vector of CGameInfoPair pointers), then lets the
 // compiler free the three key slot buffers and destruct the strings of the
