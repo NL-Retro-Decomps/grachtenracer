@@ -220,6 +220,25 @@ public:
 // TEMPLATE: GRACHTEN 0x00417830
 // ?_Construct@std@@YAXPAUCSimpleMenuEntry@@ABU2@@Z
 
+// The single-entry insert calls these helpers.
+// TEMPLATE: GRACHTEN 0x0041d430
+// ?_Ucopy@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@IAEPAUCSimpleMenuEntry@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0041d400
+// ?_Destroy@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@IAEXPAUCSimpleMenuEntry@@0@Z
+
+// TEMPLATE: GRACHTEN 0x00485f60
+// ?size@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0041d470
+// ?_Ufill@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@IAEXPAUCSimpleMenuEntry@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0041d4a0
+// ?fill@std@@YAXPAUCSimpleMenuEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0041d4e0
+// ?copy_backward@std@@YAPAUCSimpleMenuEntry@@PAU2@00@Z
+
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
 public:
