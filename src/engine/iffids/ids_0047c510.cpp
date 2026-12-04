@@ -1,10 +1,14 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/meconfig.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00522f84 down to
 // 0x00522e70. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x0047c510-0x0047c960. It follows the code of our
-// me3dapi.cpp, so it is probably that file's copy. The names are guesses, and
-// `static` keeps the copies apart.
+// initializers here are at 0x0047c510-0x0047c960. VC6 puts a global's
+// initializer where the global is defined, so this is the copy of the file
+// whose code follows, our medisplayconfig.cpp (0x0047c970 on); the display
+// settings' save function (0x0047ca70) uses it and is written at the end. The
+// names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522f84
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -215,3 +219,22 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522e70
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Saves the display settings as one 3DST chunk: the API, the screen mode, the
+// flag at 0x10, the device, the OpenGL library and the two flags at 0x28.
+// names guessed
+// FUNCTION: GRACHTEN 0x0047ca70
+void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config) // name guessed
+{
+    CGameInfoChunk chunk(p_params, g_id3DST, false); // name guessed
+    WriteParamLong(p_params, p_config->m_api);
+    WriteParamLong(p_params, p_config->m_width);
+    WriteParamLong(p_params, p_config->m_height);
+    WriteParamLong(p_params, p_config->m_bitDepth);
+    WriteParamByte(p_params, p_config->m_unk0x10);
+    WriteParamGuid(p_params, p_config->m_device);
+    WriteParamString(p_params, p_config->m_glLibrary);
+    WriteParamByte(p_params, p_config->m_unk0x28);
+    WriteParamByte(p_params, p_config->m_unk0x29);
+    chunk.End();
+}

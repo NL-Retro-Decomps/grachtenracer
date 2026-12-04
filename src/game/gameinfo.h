@@ -241,6 +241,7 @@ void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004
 void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
 void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
+void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
 
 // One chunk of a file being written, the counterpart of CGameInfoFile: the
 // constructor writes the chunk's ID (and an opening brace for a group) and
