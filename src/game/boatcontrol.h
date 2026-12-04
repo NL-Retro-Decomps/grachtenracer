@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+class MEPhysicsNavigator;
+
 class CController;
 class ME3DAudioSource;
 
@@ -19,7 +21,7 @@ public:
     // CFloatingControl::`scalar deleting destructor'
     virtual ~CFloatingControl();
 
-    undefined4 m_unk0xb8;           // 0xb8
+    MEPhysicsNavigator* m_physics;  // 0xb8, name guessed: the loader (0x004420c0) makes it
     ME3DAudioSource* m_splash;      // 0xbc, name guessed: Splash.wav
     ME3DAudioSource* m_bigSplash;   // 0xc0, name guessed: SplashBig.wav
     undefined4 m_unk0xc4;           // 0xc4
@@ -47,11 +49,24 @@ void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control
 
 class MEAudioSource;
 
-// One element of the boat's list at 0x180: a name and five floats, saved as
-// an ANIM chunk. names guessed
-struct CBoatControlAnim { // SIZE 0x18
-    CString m_name;     // 0x00
-    float m_unk0x04[5]; // 0x04
+// One element of the boat's list at 0x180: a name and seven floats; an ANIM
+// chunk holds the name and the first five. The loader (0x00431440) builds one
+// with these defaults (0x40490fdb is pi). names guessed
+struct CBoatControlAnim { // SIZE 0x20
+    CBoatControlAnim()
+        : m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(3.1415927f), m_unk0x14(12.566371f),
+          m_unk0x18(0.0f), m_unk0x1c(3.1415927f)
+    {
+    }
+
+    CString m_name;  // 0x00
+    float m_unk0x04; // 0x04
+    float m_unk0x08; // 0x08
+    float m_unk0x0c; // 0x0c
+    float m_unk0x10; // 0x10
+    float m_unk0x14; // 0x14
+    float m_unk0x18; // 0x18
+    float m_unk0x1c; // 0x1c
 };
 
 // VTABLE: GRACHTEN 0x004ed19c

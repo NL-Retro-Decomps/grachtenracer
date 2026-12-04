@@ -417,6 +417,29 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x005213a0
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
+// Reads a floating control: the model named in the NAME chunk, and a new
+// physics navigator for the PHYS group that follows. names guessed
+// FUNCTION: GRACHTEN 0x004420c0
+void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloatingControl* p_control) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idFLCL.m_id) {
+        CGameInfoFile name(p_params); // name guessed
+        if (name.m_unk0x04.m_id == g_idNAME.m_id) {
+            CString file; // name guessed
+            ReadParamToken(p_params, file);
+            p_control->SetModel(file);
+            name.Close();
+        }
+        CGameInfoFile physics(p_params); // name guessed
+        if (physics.m_unk0x10 && physics.m_unk0x04.m_id == g_idPHYS.m_id) {
+            p_control->m_physics = new MEPhysicsNavigator(p_control);
+            ReadPhysics(p_params, physics, p_control->m_physics);
+            physics.Close();
+        }
+    }
+    p_file.Close();
+}
+
 // Saves a floating control: an FLCL group with the file of its model (or an
 // empty name) and, for a physics navigator, its body. names guessed
 // FUNCTION: GRACHTEN 0x004421f0
