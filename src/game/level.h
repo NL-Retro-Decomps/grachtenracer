@@ -24,8 +24,6 @@ public:
                                        // pointer, which nothing matched yet
                                        // reads. The original layout differs.
                                        // name guessed
-
-    void FUN_0047d7a0(undefined4 p_unk); // 0x0047d7a0, not decompiled yet
 };
 
 #endif // LEVEL_H

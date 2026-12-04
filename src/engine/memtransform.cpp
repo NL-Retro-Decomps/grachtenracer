@@ -157,11 +157,21 @@ MEVector3 METransform::RotateVector(const MEVector3& p_vector) const
     );
 }
 
-// STUB: GRACHTEN 0x0046a3c0
+// The three rows of this transform times the whole of p_other; the last
+// column of the row is added again at the end.
+// FUNCTION: GRACHTEN 0x0046a3c0
 METransform METransform::operator*(const METransform& p_other) const
 {
-    // TODO
-    return *this;
+    METransform result;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 4; j++) {
+            result.m_unk0x00[i * 4 + j] = p_other.m_unk0x00[j] * m_unk0x00[i * 4]
+                                        + p_other.m_unk0x00[4 + j] * m_unk0x00[i * 4 + 1]
+                                        + p_other.m_unk0x00[8 + j] * m_unk0x00[i * 4 + 2];
+        }
+        result.m_unk0x00[i * 4 + 3] += m_unk0x00[i * 4 + 3];
+    }
+    return result;
 }
 
 // FUNCTION: GRACHTEN 0x0046a4a0

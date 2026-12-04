@@ -307,6 +307,7 @@ public:
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
 
     void AddChild(MEControl* p_child); // name guessed
+    void RemoveChild(MEControl* p_child); // 0x0047d7a0, name guessed
 
     std::vector<MERefPtr<MEControl> > m_children; // 0xa0, name guessed
 };
