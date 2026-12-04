@@ -44,4 +44,7 @@ public:
 // SYNTHETIC: GRACHTEN 0x00405b90
 // CAdvancedDlg::~CAdvancedDlg
 
+// GLOBAL: GRACHTEN 0x004edc68
+// CAdvancedDlg::messageMap
+
 #endif // ADVANCEDDLG_H

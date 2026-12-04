@@ -731,6 +731,13 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0042c5d0
 // ?_Construct@std@@YAXPAUMEControlUnk0x50@@ABU2@@Z
 
+// Helpers already emitted by the control's containers.
+// TEMPLATE: GRACHTEN 0x0044d830
+// ?_Construct@std@@YAXPAV?$MERefPtr@VMEControl@@@@ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x0047e430
+// ?erase@?$vector@PAVMELight@@V?$allocator@PAVMELight@@@std@@@std@@QAEPAPAVMELight@@PAPAV3@@Z
+
 // TEMPLATE: GRACHTEN 0x0047ffc0
 // ?_Ucopy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEPAUMEControlUnk0x50@@PBU3@0PAU3@@Z
 

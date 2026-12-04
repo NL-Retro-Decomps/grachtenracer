@@ -33,4 +33,7 @@ protected:
 // name guessed
 extern bool g_unk0x520004;
 
+// GLOBAL: GRACHTEN 0x004ec7e0
+// CMainWindow::messageMap
+
 #endif // MAINWINDOW_H

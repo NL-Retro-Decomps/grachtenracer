@@ -52,6 +52,8 @@ public:
 class CGameInfoParams;
 void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
+extern CString g_unk0x522d48; // the folder textures are loaded from, name guessed
+
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
 void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures
 
