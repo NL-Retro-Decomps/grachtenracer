@@ -235,6 +235,56 @@ static float g_unk0x523794 = Square(0.5f); // name guessed
 // GLOBAL: GRACHTEN 0x00523790
 static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name guessed
 
+// Reads a PHYS group into p_navigator: starts from the body it has, takes
+// what the DIM, MASS, ELAS and FRIC chunks give and sets the body with it;
+// CDMP goes straight to 0x38 and 0x3c. names guessed
+// FUNCTION: GRACHTEN 0x00493370
+void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPHYS.m_id) {
+        MEVector3 size = p_navigator->m_size; // name guessed
+        MEVector3 friction = p_navigator->m_unk0x20; // name guessed
+        float mass = p_navigator->GetMass(); // name guessed
+        MEVector3 friction2; // name guessed
+        friction2 = p_navigator->m_unk0x2c;
+        float elasticity = p_navigator->GetUnk0x1c(); // name guessed
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params);
+                if (chunk.m_unk0x04.m_id == g_idDIM.m_id) {
+                    ReadParamValue(p_params, &size.m_x);
+                    ReadParamValue(p_params, &size.m_y);
+                    ReadParamValue(p_params, &size.m_z);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idMASS.m_id) {
+                    ReadParamValue(p_params, &mass);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idELAS.m_id) {
+                    ReadParamValue(p_params, &elasticity);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idFRIC.m_id) {
+                    ReadParamValue(p_params, &friction.m_x);
+                    ReadParamValue(p_params, &friction.m_y);
+                    ReadParamValue(p_params, &friction.m_z);
+                    ReadParamValue(p_params, &friction2.m_x);
+                    ReadParamValue(p_params, &friction2.m_y);
+                    ReadParamValue(p_params, &friction2.m_z);
+                }
+                else if (chunk.m_unk0x04.m_id == g_idCDMP.m_id) {
+                    float damping; // name guessed
+                    float damping2; // name guessed
+                    ReadParamValue(p_params, &damping);
+                    ReadParamValue(p_params, &damping2);
+                    p_navigator->SetDamping(damping, damping2);
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+        p_navigator->SetBody(size, mass, elasticity, friction, friction2);
+    }
+    p_file.Close();
+}
+
 // Saves a physics navigator's body: a PHYS group with the box size (DIM), the
 // mass (MASS), 0x1c (ELAS), the two vectors 0x20 and 0x2c (FRIC) and 0x38 and
 // 0x3c (CDMP). names guessed

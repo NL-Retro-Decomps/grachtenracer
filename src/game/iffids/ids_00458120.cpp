@@ -414,6 +414,43 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00522028
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
+// The two floats of a point. name guessed
+inline void ReadVector2(CGameInfoParams& p_params, MEVector2* p_out)
+{
+    ReadParamValue(p_params, &p_out->m_x);
+    ReadParamValue(p_params, &p_out->m_y);
+}
+
+// Reads a water area: either one WAYP chunk with the position, the size and
+// 0x10 (what WriteWaterArea writes), or a WPCL group whose SPHR chunk gives
+// only the position, with a default size and 0x10. Then the area puts its
+// controls and springs in place. names guessed
+// FUNCTION: GRACHTEN 0x004589d0
+void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idWAYP.m_id) {
+        ReadVector2(p_params, &p_area->m_position);
+        ReadVector2(p_params, &p_area->m_size);
+        ReadParamValue(p_params, &p_area->m_unk0x10);
+        p_area->FUN_004591f0();
+    }
+    else if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idWPCL.m_id) {
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params);
+                if (chunk.m_unk0x04.m_id == g_idSPHR.m_id) {
+                    ReadVector2(p_params, &p_area->m_position);
+                    p_area->m_unk0x10 = 2.0f;
+                    p_area->m_size = MEVector2(0.0f, 1.0f);
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+        p_area->FUN_004591f0();
+    }
+    p_file.Close();
+}
+
 // Saves a water area as one WAYP chunk: the position, the size and 0x10.
 // names guessed
 // FUNCTION: GRACHTEN 0x00458ad0

@@ -76,6 +76,13 @@ public:
     // their values go through the FPU, the others are pushed as dwords.
     float GetMass() { return m_mass; } // name guessed
     float GetUnk0x1c() { return m_unk0x1c; }
+    // The loader (0x00493370) stores the CDMP values through the FPU, which is
+    // what floats passed to an inline function do. name guessed
+    void SetDamping(float p_unk0x38, float p_unk0x3c)
+    {
+        m_unk0x38 = p_unk0x38;
+        m_unk0x3c = p_unk0x3c;
+    }
 
     MEVector3 m_size;          // 0x0c, name guessed: the box the inertia is worked out from
     float m_mass;              // 0x18, name guessed: the gravity actuator scales by it
@@ -101,6 +108,8 @@ public:
 };
 
 class CGameInfoParams;
+class CGameInfoFile;
+void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator); // 0x00493370, name guessed
 void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator); // 0x00493540, name guessed
 
 #endif // MENAVIGATOR_H
