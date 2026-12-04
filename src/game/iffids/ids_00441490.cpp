@@ -1,9 +1,15 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "game/boatcontrol.h"
+#include "game/module.h" // g_unk0x520028
+#include "engine/menavigator.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x005215b8 down to 0x005213a0. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00441490-0x00441cf0.
-// Which file this copy belongs to is not known. The names are guesses, and
+// VC6 puts a global's initializer where the global is defined, so this is the
+// copy of the file whose code follows, our floatingcontrol.cpp (0x00441d00
+// on); its save function (0x004421f0) uses it and is written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x005215b8
@@ -410,3 +416,19 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005213a0
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Saves a floating control: an FLCL group with the file of its model (or an
+// empty name) and, for a physics navigator, its body. names guessed
+// FUNCTION: GRACHTEN 0x004421f0
+void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idFLCL, true); // name guessed
+    CGameInfoChunk name(p_params, g_idNAME, false); // name guessed
+    WriteParamString(p_params, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(g_unk0x520028));
+    name.End();
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_control->m_navigator); // name guessed
+    if (navigator) {
+        WritePhysics(p_params, navigator);
+    }
+    group.End();
+}

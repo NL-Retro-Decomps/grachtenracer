@@ -646,6 +646,11 @@ public:
 
     CString GetName(); // name guessed
 
+    // Returns a CString, so VC6 does not inline it: the floating control's
+    // save function has its own copy. name guessed
+    // FUNCTION: GRACHTEN 0x004423c0
+    CString GetFile() { return m_unk0x10; }
+
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x03];         // 0x09
     CString m_name;                    // 0x0c, name guessed
@@ -688,6 +693,11 @@ public:
     void FUN_0047f530(); // 0x0047f530, not decompiled yet
     void SetModel(const char* p_model); // 0x0047f760, not decompiled yet; name guessed
     void SetModel(MERefPtr<MEModel> p_model); // name guessed
+
+    // Returns an MERefPtr, so VC6 does not inline it: the floating control's
+    // save function has its own copy. name guessed
+    // FUNCTION: GRACHTEN 0x004423e0
+    MERefPtr<MEModel> GetModel() { return m_model; }
 
     MERefPtr<MEModel> m_model;                       // 0xa0, name guessed
     std::vector<MERefPtr<MEReferencable> > m_unk0xa4; // 0xa4
