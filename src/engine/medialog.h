@@ -85,7 +85,7 @@ struct MEVideoListUnk0x18 { // SIZE 0x18
     int FindItem(int p_width, int p_height);
 
     CString m_unk0x00;                  // 0x00
-    undefined m_unk0x04[0x04];          // 0x04
+    int m_bits;                         // 0x04, name guessed: the dialog prefers 16
     std::vector<MEVideoListItem> m_items; // 0x08
 };
 
@@ -95,7 +95,8 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
     // MEVideoListUnk0x2c::~MEVideoListUnk0x2c
 
     CString m_unk0x00;                          // 0x00
-    undefined m_unk0x04[0x14];                  // 0x04
+    bool m_unk0x04;                             // 0x04, the dialog puts it in check box 0x3f2
+    undefined m_unk0x05[0x13];                  // 0x05
     CString m_unk0x18;                          // 0x18
     std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
 };
@@ -132,9 +133,28 @@ public:
     void VTable0x04(int p_id); // vtable+0x04
     void VTable0x0c(int p_id); // vtable+0x0c
     void VTable0x10(int p_id); // vtable+0x10, shows the text for slider 0x3f0
+    void VTable0x08(int p_id); // vtable+0x08, fills the lists below the one that changed
     int Run();                 // vtable+0x14
 
     void FUN_0049cd90(); // applies the settings?
+
+    // Puts the names of a list in combo box p_id. name guessed
+    template <class T>
+    void FillNames(int p_id, const std::vector<T>& p_list)
+    {
+        std::vector<const char*> names; // name guessed
+        for (const T* it = p_list.begin(); it != p_list.end(); it++) { // name guessed
+            names.push_back(it->m_unk0x00);
+        }
+        FillComboBox(p_id, names);
+    }
+
+    // The decorated names, because the two copies share one name.
+    // TEMPLATE: GRACHTEN 0x0049ed30
+    // ?FillNames@MEVideoDialog@@QAEXHABV?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@@Z
+
+    // TEMPLATE: GRACHTEN 0x0049edd0
+    // ?FillNames@MEVideoDialog@@QAEXHABV?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@@Z
 
     std::vector<MEVideoListEntry> m_list; // 0x14, name guessed
     MEDisplayConfig m_config;             // 0x24, name guessed: the game copies its settings in and out (CAdvancedDlg)

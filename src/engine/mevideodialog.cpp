@@ -63,6 +63,57 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
+// A list changed: fills the lists below it, keeping the depth and the screen
+// size of the old choice where it can (else 16 bits and 640 by 480), and
+// moves the slider. names guessed
+// 72.21%: the two searches for the depth keep the index and the element
+// offset in other registers and stack slots than the original.
+// FUNCTION: GRACHTEN 0x0049c7f0
+void MEVideoDialog::VTable0x08(int p_id)
+{
+    MEVideoListEntry* entry = &m_list[m_unk0x50];            // name guessed
+    MEVideoListUnk0x2c* mode = &entry->m_unk0x08[m_unk0x54]; // name guessed
+    MEVideoListUnk0x18* depth = &mode->m_unk0x1c[m_unk0x58]; // name guessed
+    MEVideoListItem* item = &depth->m_items[m_unk0x5c];      // name guessed
+
+    switch (p_id) {
+    case 0x3e9:
+        m_unk0x50 = GetComboSelection(0x3e9);
+        entry = &m_list[m_unk0x50];
+        FillNames(0x3eb, entry->m_unk0x08);
+        // fall through
+    case 0x3eb: {
+        m_unk0x54 = GetComboSelection(0x3eb);
+        mode = &entry->m_unk0x08[m_unk0x54];
+        FillNames(0x3ee, mode->m_unk0x1c);
+        unsigned int i;
+        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
+            if (mode->m_unk0x1c[i].m_bits == depth->m_bits) {
+                goto found;
+            }
+        }
+        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
+            if (mode->m_unk0x1c[i].m_bits == 16) {
+                goto found;
+            }
+        }
+        i = 0;
+    found:
+        SetComboSelection(0x3ee, i);
+        SetCheck(0x3f2, mode->m_unk0x04);
+        VTable0x0c(0x3f2);
+    }
+        // fall through
+    case 0x3ee:
+        m_unk0x58 = GetComboSelection(0x3ee);
+        depth = &mode->m_unk0x1c[m_unk0x58];
+        SetupSlider(0x3f0, 0, depth->m_items.size() - 1, 1);
+        SetSliderPos(0x3f0, depth->FindItem(item->m_width, item->m_height));
+        VTable0x10(0x3f0);
+        break;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0049c9e0
 void MEVideoDialog::VTable0x10(int p_id)
 {
