@@ -3,6 +3,9 @@
 #include <dinput.h>
 #include <math.h>
 
+// GLOBAL: GRACHTEN 0x004ee8f0
+static const float g_unk0x4ee8f0 = -10000.0f; // name guessed
+
 // Like the mouse's, the joystick's GUIDs and data format are written out, as
 // the build does not link dinput.lib. GUID_XAxis to GUID_ZAxis are in
 // engine/medirectinputmouse.cpp.
@@ -295,9 +298,8 @@ bool MEDirectInputJoystick::VTable0x08()
     return true;
 }
 
-// The original's -10000.0f lies right after this class's vtable, where
-// reccmp does not take it for a float constant; the only difference left
-// is that label.
+// The original's -10000.0f lies right after this class's vtable; naming it
+// here keeps the x87 operands paired without changing the immediate stores.
 // FUNCTION: GRACHTEN 0x00487d90
 bool MEDirectInputJoystick::VTable0x14(float p_x, float p_y)
 {
@@ -307,14 +309,14 @@ bool MEDirectInputJoystick::VTable0x14(float p_x, float p_y)
 
     p_x *= 10000.0f;
     p_y *= 10000.0f;
-    if (p_x < -10000.0f) {
+    if (p_x < g_unk0x4ee8f0) {
         p_x = -10000.0f;
     }
     else if (p_x > 10000.0f) {
         p_x = 10000.0f;
     }
-    if (p_y < -10000.0f) {
-        p_y = -10000.0f;
+    if (p_y < g_unk0x4ee8f0) {
+        p_y = g_unk0x4ee8f0;
     }
     else if (p_y > 10000.0f) {
         p_y = 10000.0f;
