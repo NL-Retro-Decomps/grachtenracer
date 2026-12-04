@@ -234,6 +234,28 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, n
 // bytes when the flag at 0x58 is set. name guessed
 void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
 
+// The other writers of the same kind, as text or raw when the flag at 0x58 is
+// set. names guessed
+void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004666d0, name guessed
+void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
+void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
+
+// One chunk of a file being written, the counterpart of CGameInfoFile: the
+// constructor writes the chunk's ID (and an opening brace for a group) and
+// End() closes it. The save functions build one as a local per chunk and
+// call End() themselves; no destructor runs. names guessed
+class CGameInfoChunk { // SIZE 0x28, name guessed
+public:
+    CGameInfoChunk(CGameInfoParams& p_params, const MEIffID& p_id, bool p_group); // 0x00465c10, name guessed
+    void End(); // 0x00465d80, name guessed
+
+    CGameInfoParams* m_unk0x00; // 0x00
+    MEIffID m_unk0x04;          // 0x04, the chunk ID
+    undefined m_unk0x08[0x18];  // 0x08
+    bool m_unk0x20;             // 0x20, p_group
+    undefined m_unk0x21[0x07];  // 0x21
+};
+
 // The chunk IDs the game info file holds; they live with the other IDs in
 // engine/meiffid.cpp. names guessed
 extern MEIffID g_idGTRK; // "GTRK"
