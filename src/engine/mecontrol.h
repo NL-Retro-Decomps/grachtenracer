@@ -42,12 +42,15 @@ struct MEPick { // SIZE 0x24
 // name guessed: tests itself against the controls in slot 0x30
 // A sphere with smaller spheres inside it, a tree. CBridgeBounds goes down
 // it while the spheres touch a span. The class name is a guess.
+// It has the same layout as MEControlUnk0x50 below, and MEControl's 0x40 to
+// 0x5f is one of them too: the three may be one class.
 class MERay { // SIZE 0x20
 public:
-    bool FUN_0048eed0(const MEVector3* p_center, const METransform* p_matrix, MEHit* p_hit); // not decompiled yet
+    // Whether the tree touches p_other's, p_other's moved by p_matrix. With
+    // p_hit it fills in the deepest touch of two leaves. name guessed
+    bool Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_hit); // 0x0048eed0
 
-    MEVector3 m_center; // 0x00, name guessed
-    float m_radius;     // 0x0c, name guessed: CBridgeBounds tests a box this much around m_center
+    MESphere m_sphere;             // 0x00, name guessed: CBridgeBounds tests a box this much around the centre
     std::vector<MERay> m_children; // 0x10, name guessed
 };
 

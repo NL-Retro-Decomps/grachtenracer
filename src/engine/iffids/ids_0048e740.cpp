@@ -1,5 +1,6 @@
 #include "game/gameinfo.h"
 #include "engine/mecontrol.h"
+#include "engine/memath.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x0052378c down to
@@ -223,6 +224,78 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // STUB: GRACHTEN 0x0048eba0
 void MEControlUnk0x50::Grow()
 {
+}
+
+// Whether two sphere trees touch: the spheres must overlap, then two
+// leaves touch; otherwise each child of either tree is tried. Without p_hit
+// the first touch is enough. names guessed
+// 99.32%: where the original scales the offset's x as `fld st(0); fmul x`
+// ours loads x first (`fld x; fmul st(1)`). `scale * x`, a `*=` helper and
+// `offset * (1 / length)` (81.09%) did not change it.
+// FUNCTION: GRACHTEN 0x0048eed0
+bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_hit)
+{
+    MESphere sphere = p_other->m_sphere; // name guessed
+    if (p_matrix) {
+        sphere.TransformUniform(*p_matrix);
+    }
+    MEVector3 offset = m_sphere.m_center - sphere.m_center; // name guessed
+    float distance = offset.LengthSquared(); // name guessed: squared
+    float reach = sphere.m_radius + m_sphere.m_radius; // name guessed
+    if (distance >= reach * reach) {
+        return false;
+    }
+    if (m_children.size() == 0 && p_other->m_children.size() == 0) {
+        if (p_hit) {
+            float length = sqrt(distance); // name guessed
+            float size = length;            // name guessed
+            if (MEExponent(size) > -15) {
+                float scale = 1.0f / length; // name guessed
+                offset.m_x *= scale;
+                offset.m_y *= scale;
+                offset.m_z *= scale;
+            }
+            else {
+                offset = MEVector3(0.0f, 0.0f, 0.0f);
+            }
+            p_hit->m_unk0x00 = sphere.m_center + offset * sphere.m_radius;
+            p_hit->m_unk0x0c = offset;
+            p_hit->m_unk0x18 = sphere.m_radius + m_sphere.m_radius - length;
+        }
+        return true;
+    }
+    if (p_hit == NULL) {
+        for (unsigned int i = 0; i < m_children.size(); i++) {
+            if (m_children[i].Collide(p_other, p_matrix, NULL)) {
+                return true;
+            }
+        }
+        for (unsigned int j = 0; j < p_other->m_children.size(); j++) {
+            if (Collide(&p_other->m_children[j], p_matrix, NULL)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    bool found = false; // name guessed
+    MEHit hit;          // name guessed
+    for (unsigned int k = 0; k < m_children.size(); k++) {
+        if (m_children[k].Collide(p_other, p_matrix, &hit)) {
+            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+                *p_hit = hit;
+            }
+            found = true;
+        }
+    }
+    for (k = 0; k < p_other->m_children.size(); k++) {
+        if (Collide(&p_other->m_children[k], p_matrix, &hit)) {
+            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+                *p_hit = hit;
+            }
+            found = true;
+        }
+    }
+    return found;
 }
 
 // Reads a sphere tree: an SPHT group with the node's sphere (SPHR) and an
