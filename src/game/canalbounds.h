@@ -34,7 +34,9 @@ public:
     // The link loader (0x0043e110) builds nodes with `new' (0x28 bytes) and
     // this inline constructor.
     CCanalBoundsNode() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL) {}
-    void FUN_0043b630(); // 0x0043b630, not decompiled yet
+    ~CCanalBoundsNode();
+    // Adds a corner to the outline and grows the box around it. name guessed
+    void AddPoint(const CCanalBoundsPoint& p_point);
     bool IsConvex() const; // name guessed
     // Whether the point is on the inner side of every edge. name guessed
     // FUNCTION: GRACHTEN 0x0043cc80
@@ -85,9 +87,19 @@ public:
     // nodes beyond; with p_hit, the deepest touch. name guessed
     bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
+    // Looks for an edge p_a and p_b share and, for the first one whose join
+    // is convex, leaves that join in p_out. False when there is none.
+    // name guessed
+    bool TryJoin(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, CCanalBoundsNode* p_out);
+    // Fills p_out with p_a's corners from p_aStart round to p_aEnd, then
+    // p_b's from p_bStart round to p_bEnd, and the box around both. names guessed
+    void JoinNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, unsigned int p_aEnd, unsigned int p_aStart,
+                   unsigned int p_bEnd, unsigned int p_bStart, CCanalBoundsNode* p_out);
     // The node from p_node on (its children, then the next ones) whose box and
     // outline hold the point; NULL when none does. name guessed
     CCanalBoundsNode* FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point);
+    // The same search from the root of the tree. name guessed
+    CCanalBoundsNode* FindNode(const MEVector2& p_point);
 
     std::vector<CCanalBoundsNode*> m_unk0xa0; // 0xa0, the nodes the sphere test has visited
     CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree

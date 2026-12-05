@@ -2,8 +2,10 @@
 #define INGAMEINFOCONTROL_H
 
 #include "engine/mecontrol.h"
+#include "game/hudstyle.h"
 
-struct MESize2;
+#include <vector>
+
 
 class CBoatControl;
 
@@ -20,6 +22,16 @@ public:
 
     // The constructor (0x00443c40) sets up the four faces with these.
     void SetUpMap(); // 0x004450b0, name guessed: m_unk0xa8, the level's map
+    // Moves points of the map texture to where the map is drawn. name guessed
+    void ToScreen(std::vector<MESize2>& p_points);
+    // One point of the map texture on the screen; without p_place only scaled
+    // to the map's size. names guessed
+    MEVector3 ToScreen(const MESize2& p_point, bool p_place);
+    MESize2 MapHeading(const METransform& p_matrix); // name guessed: does not use the control
+    // Colours the model at 0x174: p_color where the vertex lies in front,
+    // half as bright behind. name guessed
+    void SetModelColor(const MEColor& p_color);
+    void ToView(MESize2& p_point); // name guessed: in place
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
@@ -31,8 +43,20 @@ public:
     MERefPtr<MEReferencable> m_unk0x16c; // 0x16c
     MERefPtr<MEReferencable> m_unk0x170; // 0x170
     MERefPtr<MEReferencable> m_unk0x174; // 0x174
-    undefined m_unk0x178[0x3c];  // 0x178
+    undefined m_unk0x178[0x08];  // 0x178
+    float m_mapX;                // 0x180, name guessed: where the map is drawn
+    float m_mapY;                // 0x184, name guessed
+    float m_mapWidth;            // 0x188, name guessed
+    float m_mapHeight;           // 0x18c, name guessed
+    undefined m_unk0x190[0x24];  // 0x190
     int m_unk0x1b4;              // 0x1b4
+    undefined m_unk0x1b8[0x18];  // 0x1b8
+    // The view that ToView maps into. names guessed
+    MESize2 m_viewPosition;      // 0x1d0, name guessed
+    MESize2 m_viewSize;          // 0x1d8, name guessed
+    float m_viewRange;           // 0x1e0, name guessed: ToView divides by it
+    MESize2 m_viewCenter;        // 0x1e4, name guessed
+    float m_viewTurn[4];         // 0x1ec, name guessed: a 2x2 rotation, row by row
 };
 
 #endif // INGAMEINFOCONTROL_H
