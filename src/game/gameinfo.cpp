@@ -4,7 +4,14 @@
 #include "../engine/meutil.h"
 
 #include <mmsystem.h>
+#include <ostream>
 #include <tchar.h>
+
+// The writers' stream is a std::ostream underneath: their text goes through the
+// iostream inserter std::operator<<(ostream&, const char*), 0x00467fd0.
+// Until CGameInfoParams models the writing side, the writers cast to it.
+// name guessed
+typedef std::basic_ostream<char, std::char_traits<char> > CGameInfoStream;
 
 // The classes here have no RTTI and are not named in the exe: every name is a
 // guess. The strings "\Media\GameInfo.iff" and
@@ -808,7 +815,7 @@ void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
 void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        WriteText(p_params.GetByteText(p_value), " ");
+        *(CGameInfoStream*) p_params.GetByteText(p_value) << " ";
     }
     else {
         p_params.WriteRaw(&p_value, 1);
@@ -825,7 +832,7 @@ void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value)
 void WriteParamLong(CGameInfoParams& p_params, long p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        WriteText(p_params.GetLongText(p_value), " ");
+        *(CGameInfoStream*) p_params.GetLongText(p_value) << " ";
     }
     else {
         p_params.WriteRaw(&p_value, 4);
@@ -836,7 +843,7 @@ void WriteParamLong(CGameInfoParams& p_params, long p_value)
 void WriteParamInt(CGameInfoParams& p_params, int p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        WriteText(p_params.GetIntText(p_value), " ");
+        *(CGameInfoStream*) p_params.GetIntText(p_value) << " ";
     }
     else {
         p_params.WriteRaw(&p_value, 4);
@@ -859,7 +866,7 @@ void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
 void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        WriteText(WriteText(&p_params, p_id.GetIdString()), " ");
+        *(CGameInfoStream*) &p_params << (LPCTSTR) p_id.GetIdString() << " ";
     }
     else {
         unsigned long id = p_id.m_id; // name guessed
@@ -900,14 +907,6 @@ void CGameInfoParams::WriteRaw(void* p_data, int p_size)
     // TODO
 }
 
-// Its code is the iostream inserter operator<<(ostream&, const char*): the
-// object behind p_params is an output stream when writing.
-// STUB: GRACHTEN 0x00467fd0
-CGameInfoParams* WriteText(CGameInfoParams* p_params, const char* p_text)
-{
-    // TODO
-    return p_params;
-}
 
 // STUB: GRACHTEN 0x00469940
 void MakeRelativePath(CString& p_path, const CString& p_base)
@@ -922,3 +921,11 @@ CString GetModulePath()
     return CString();
 }
 
+
+// The iostream inserter for text and the check it starts with, instantiated
+// from VC6's <ostream> by the writers above.
+// TEMPLATE: GRACHTEN 0x00467fd0
+// ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z
+
+// TEMPLATE: GRACHTEN 0x00467a40
+// ?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ
