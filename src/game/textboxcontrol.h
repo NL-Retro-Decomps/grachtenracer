@@ -56,6 +56,7 @@ public:
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
+    void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void FUN_00451050(); // 0x00451050, not decompiled yet
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
     MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet

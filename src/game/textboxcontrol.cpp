@@ -135,6 +135,19 @@ void CTextBoxControl::SetHighlight(int p_index)
     m_unk0x148 = true;
 }
 
+// FUNCTION: GRACHTEN 0x00450a70
+void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b)
+{
+    m_unk0x178[p_row].m_unk0x00 = p_a;
+    m_unk0x178[p_row].m_unk0x04 = p_b;
+    for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+        METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][p_row].m_unk0x10; // name guessed
+        if (text) {
+            text->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+        }
+    }
+}
+
 // The timings of opening and closing the box. names guessed
 // GLOBAL: GRACHTEN 0x004ed99c
 static const float g_openTime = 0.5f;
