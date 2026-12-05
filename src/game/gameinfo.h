@@ -229,6 +229,7 @@ public:
 // next token to p_out. Names guessed.
 void ReadParamLong(CGameInfoParams& p_params, long* p_out); // 0x00466060, name guessed
 void ReadParamSignedLong(CGameInfoParams& p_params, long* p_out); // 0x004660a0, name guessed
+void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x004660e0, name guessed
 // p_size raw bytes; only from a binary file. name guessed
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size); // 0x004666a0
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
