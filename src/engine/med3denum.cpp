@@ -1,5 +1,6 @@
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
+#include <d3d.h> // D3DENUMRET_*
 #include <stdio.h>
 #include <string.h>
 
@@ -26,12 +27,21 @@ struct DdModeData { // SIZE 0xa8
     DdModeData* m_next;    // 0xa4
 };
 
+// D3DDEVICEDESC7 of DirectX 7; only the fields used here. names guessed
+struct MED3DDeviceDesc7 { // SIZE 0xec
+    DWORD dwDevCaps;              // 0x00
+    undefined m_unk0x04[0x70];    // 0x04
+    DWORD dwDeviceRenderBitDepth; // 0x74, the DDBD_* depths it can draw to
+    undefined m_unk0x78[0x4c];    // 0x78
+    GUID deviceGUID;              // 0xc4
+    undefined m_unk0xd4[0x18];    // 0xd4
+};
+
 // One Direct3D device of a driver; only the fields this file's enumeration
 // touches are named. names guessed
 struct DdDeviceData { // SIZE 0x12c
-    undefined m_unk0x00[0x9c];      // 0x00
-    DWORD m_renderBitDepth;         // 0x9c, name guessed: the DDBD_* depths it can draw to
-    undefined m_unk0xa0[0x74];      // 0xa0
+    char m_name[40];                // 0x00
+    MED3DDeviceDesc7 m_desc;        // 0x28
     unsigned int m_unk0x114;        // 0x114, name guessed: the flag SelectDefaultDevice looks devices up by
     unsigned int m_unk0x118;        // 0x118, name guessed: SelectDefaultDevice wants it set for hardware
     unsigned int m_unk0x11c;        // 0x11c, set by SelectDefaultDevice
@@ -76,7 +86,13 @@ extern "C" const GUID IID_IDirectDraw7;
 // GLOBAL: GRACHTEN 0x004ef590
 extern "C" const GUID IID_IDirect3D7 = {0xf5049e77, 0x4861, 0x11d2, {0xa4, 0x07, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
 
-HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, void* p_desc, void* p_context);
+// GLOBAL: GRACHTEN 0x004ef5e0
+extern "C" const GUID IID_IDirect3DRefDevice = {0x50936643, 0x13e9, 0x11d1, {0x89, 0xaa, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
+// GLOBAL: GRACHTEN 0x004ef5f0
+extern "C" const GUID IID_IDirect3DNullDevice = {0x8767df22, 0xbacc, 0x11d1, {0x89, 0x69, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
+
+HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDeviceDesc7* p_desc, void* p_context);
+HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context);
 
 BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, LPVOID p_context, void* p_monitor);
 
@@ -192,12 +208,66 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
     return TRUE;
 }
 
-// Adds one Direct3D device of the driver, with its display modes.
-// STUB: GRACHTEN 0x004a21b0
-HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, void* p_desc, void* p_context)
+// Adds one Direct3D device of the driver, with its display modes. The null
+// and reference devices are left out, and so are software devices of a
+// secondary driver. A device without modes is dropped again.
+// FUNCTION: GRACHTEN 0x004a21b0
+HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDeviceDesc7* p_desc, void* p_context)
 {
-    // TODO
-    return 1; // D3DENUMRET_OK
+    DdDriverData* pDriver = (DdDriverData*) p_context; // name guessed
+    MEDebugPrint("DIRECTX: Device %s (%s)\n", p_name, p_description);
+
+    if (p_desc->deviceGUID == IID_IDirect3DNullDevice) {
+        return D3DENUMRET_OK;
+    }
+    if (p_desc->deviceGUID == IID_IDirect3DRefDevice) {
+        return D3DENUMRET_OK;
+    }
+
+    DWORD dwHardware = p_desc->dwDevCaps & 0x00080000; // name guessed: D3DDEVCAPS_HWRASTERIZATION
+    if (pDriver->m_pGUID != NULL && dwHardware == 0) {
+        return D3DENUMRET_OK;
+    }
+
+    DdDeviceData* pDevice = new DdDeviceData; // name guessed
+    if (pDevice == NULL) {
+        return D3DENUMRET_CANCEL;
+    }
+    ZeroMemory(pDevice, sizeof(DdDeviceData));
+    strncpy(pDevice->m_name, p_name, 39);
+    memcpy(&pDevice->m_desc, p_desc, sizeof(MED3DDeviceDesc7));
+    pDevice->m_unk0x114 = dwHardware;
+    pDriver->m_selectedDevice = pDevice;
+
+    g_pDD->EnumDisplayModes(0, NULL, pDevice, (LPDDENUMMODESCALLBACK) ModeEnumCallback);
+
+    MEDDSurfaceDesc2 ddsd; // name guessed
+    ddsd.dwSize = sizeof(ddsd);
+    g_pDD->GetDisplayMode((LPDDSURFACEDESC) &ddsd);
+
+    if (pDriver->m_unk0x6c & 0x00080000) {
+        for (DdModeData* pMode = pDevice->m_firstMode; pMode != NULL; pMode = pMode->m_next) { // name guessed
+            if (pMode->m_desc.ddpfPixelFormat.dwRGBBitCount == ddsd.ddpfPixelFormat.dwRGBBitCount) {
+                pDevice->m_unk0x118 = TRUE;
+                if (pDriver->m_pGUID == NULL) {
+                    pDevice->m_unk0x11c = TRUE;
+                }
+                break;
+            }
+        }
+    }
+
+    if (pDevice->m_firstMode != NULL) {
+        DdDeviceData** ppLink = &pDriver->m_firstDevice; // name guessed
+        while (*ppLink != NULL) {
+            ppLink = &(*ppLink)->m_next;
+        }
+        *ppLink = pDevice;
+    }
+    else {
+        delete pDevice;
+    }
+    return D3DENUMRET_OK;
 }
 
 // Adds one display mode to the device's list when the device can draw at its
@@ -216,7 +286,7 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
         p_desc->ddpfPixelFormat.dwRGBBitCount
     );
     DWORD dwBitDepth = p_desc->ddpfPixelFormat.dwRGBBitCount; // name guessed
-    DWORD dwDeviceDepths = pDevice->m_renderBitDepth; // name guessed
+    DWORD dwDeviceDepths = pDevice->m_desc.dwDeviceRenderBitDepth; // name guessed
     if (dwBitDepth == 32) {
         if (!(dwDeviceDepths & DDBD_32)) {
             return DDENUMRET_OK;
