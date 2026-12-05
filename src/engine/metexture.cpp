@@ -442,7 +442,7 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     MEImage* image = p_images[0]; // name guessed
     m_unk0x08 = image->m_width;
     m_unk0x0c = image->m_height;
-    if (m_api->m_unk0x518 & 0x20) {
+    if (m_api->m_deviceDesc.dpcTriCaps.dwTextureCaps & 0x20) {
         if (m_unk0x08 > m_unk0x0c) {
             m_unk0x0c = m_unk0x08;
         }
@@ -450,11 +450,11 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
             m_unk0x08 = m_unk0x0c;
         }
     }
-    if (m_api->m_minTextureWidth > m_unk0x08) {
-        m_unk0x08 = m_api->m_minTextureWidth;
+    if (m_api->m_deviceDesc.dwMinTextureWidth > m_unk0x08) {
+        m_unk0x08 = m_api->m_deviceDesc.dwMinTextureWidth;
     }
-    if (m_api->m_minTextureHeight > m_unk0x0c) {
-        m_unk0x0c = m_api->m_minTextureHeight;
+    if (m_api->m_deviceDesc.dwMinTextureHeight > m_unk0x0c) {
+        m_unk0x0c = m_api->m_deviceDesc.dwMinTextureHeight;
     }
 
     DDSURFACEDESC desc; // name guessed
