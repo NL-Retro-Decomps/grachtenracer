@@ -11,7 +11,7 @@ CString MEDX5::GetName()
 // FUNCTION: GRACHTEN 0x004a6b60
 bool MEDX5::VTable0x60()
 {
-    return (m_unk0x510 & 7) != 0;
+    return (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & 7) != 0;
 }
 
 // FUNCTION: GRACHTEN 0x004a6b70
@@ -73,6 +73,332 @@ void MEDX5::FUN_004a6c30()
         m_ddraw = NULL;
     }
     m_unk0x04 = false;
+}
+
+// The interface IDs the game links in itself.
+// GLOBAL: GRACHTEN 0x004ef570
+extern "C" const GUID IID_IDirect3D2 = {0x6aae1ec1, 0x662a, 0x11d0, {0x88, 0x9d, 0x00, 0xaa, 0x00, 0xbb, 0xb7, 0x6a}};
+
+// GLOBAL: GRACHTEN 0x004ef5c0
+extern "C" const GUID IID_IDirect3DHALDevice = {0x84e63de0, 0x46aa, 0x11cf, {0x81, 0x6f, 0x00, 0x00, 0xc0, 0x20, 0x15, 0x6e}};
+
+// FUNCTION: GRACHTEN 0x004a6e10
+bool MEDX5::CreateDevice()
+{
+    if (m_ddraw->QueryInterface(IID_IDirect3D2, (void**) &m_d3d) < 0) {
+        MEDebugPrint("DX5: Unable to query IDirect3D2 interface\n");
+        return false;
+    }
+    if (MEDX5Failed(m_d3d->CreateDevice(IID_IDirect3DHALDevice, m_surface, &m_device), "CreateDevice")) {
+        return false;
+    }
+
+    m_deviceDesc.dwSize = sizeof(m_deviceDesc);
+    D3DDEVICEDESC software; // name guessed
+    memset(&software, 0, sizeof(software));
+    software.dwSize = sizeof(software);
+    m_device->GetCaps(&m_deviceDesc, &software);
+
+    MEDebugPrint("DX5: Device caps:");
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_CANRENDERAFTERFLIP) {
+        MEDebugPrint(" D3DDEVCAPS_CANRENDERAFTERFLIP");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX) {
+        MEDebugPrint(" D3DDEVCAPS_DRAWPRIMTLVERTEX");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_SORTDECREASINGZ) {
+        MEDebugPrint(" D3DDEVCAPS_SORTDECREASINGZ");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_SORTEXACT) {
+        MEDebugPrint(" D3DDEVCAPS_SORTEXACT");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_SORTINCREASINGZ) {
+        MEDebugPrint(" D3DDEVCAPS_SORTINCREASINGZ");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM) {
+        MEDebugPrint(" D3DDEVCAPS_TEXTURENONLOCALVIDMEM");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY) {
+        MEDebugPrint(" D3DDEVCAPS_TEXTURESYSTEMMEMORY");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY) {
+        MEDebugPrint(" D3DDEVCAPS_TEXTUREVIDEOMEMORY");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_TLVERTEXSYSTEMMEMORY) {
+        MEDebugPrint(" D3DDEVCAPS_TLVERTEXSYSTEMMEMORY");
+    }
+    if (m_deviceDesc.dwDevCaps & D3DDEVCAPS_TLVERTEXVIDEOMEMORY) {
+        MEDebugPrint(" D3DDEVCAPS_TLVERTEXVIDEOMEMORY");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Render bit depth:");
+    if (m_deviceDesc.dwDeviceRenderBitDepth & DDBD_8) {
+        MEDebugPrint(" DDBD_8");
+    }
+    if (m_deviceDesc.dwDeviceRenderBitDepth & DDBD_16) {
+        MEDebugPrint(" DDBD_16");
+    }
+    if (m_deviceDesc.dwDeviceRenderBitDepth & DDBD_24) {
+        MEDebugPrint(" DDBD_24");
+    }
+    if (m_deviceDesc.dwDeviceRenderBitDepth & DDBD_32) {
+        MEDebugPrint(" DDBD_32");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Z-buffer bit depth:");
+    if (m_deviceDesc.dwDeviceZBufferBitDepth & DDBD_8) {
+        MEDebugPrint(" DDBD_8");
+    }
+    if (m_deviceDesc.dwDeviceZBufferBitDepth & DDBD_16) {
+        MEDebugPrint(" DDBD_16");
+    }
+    if (m_deviceDesc.dwDeviceZBufferBitDepth & DDBD_24) {
+        MEDebugPrint(" DDBD_24");
+    }
+    if (m_deviceDesc.dwDeviceZBufferBitDepth & DDBD_32) {
+        MEDebugPrint(" DDBD_32");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Minimal texture width: %d.\n", m_deviceDesc.dwMinTextureWidth);
+    MEDebugPrint("DX5: Minimal texture height: %d.\n", m_deviceDesc.dwMinTextureHeight);
+    MEDebugPrint("DX5: Maximum texture width: %d.\n", m_deviceDesc.dwMaxTextureWidth);
+    MEDebugPrint("DX5: Maximum texture height: %d.\n", m_deviceDesc.dwMaxTextureHeight);
+    MEDebugPrint("DX5: Triangle misc caps:");
+    if (m_deviceDesc.dpcTriCaps.dwMiscCaps & D3DPMISCCAPS_CULLCCW) {
+        MEDebugPrint(" D3DPMISCCAPS_CULLCCW");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwMiscCaps & D3DPMISCCAPS_CULLCW) {
+        MEDebugPrint(" D3DPMISCCAPS_CULLCW");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwMiscCaps & D3DPMISCCAPS_CULLNONE) {
+        MEDebugPrint(" D3DPMISCCAPS_CULLNONE");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle raster caps:");
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ANISOTROPY) {
+        MEDebugPrint(" D3DPRASTERCAPS_ANISOTROPY");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ANTIALIASEDGES) {
+        MEDebugPrint(" D3DPRASTERCAPS_ANTIALIASEDGES");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ANTIALIASSORTDEPENDENT) {
+        MEDebugPrint(" D3DPRASTERCAPS_ANTIALIASSORTDEPENDENT");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ANTIALIASSORTINDEPENDENT) {
+        MEDebugPrint(" D3DPRASTERCAPS_ANTIALIASSORTINDEPENDENT");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_DITHER) {
+        MEDebugPrint(" D3DPRASTERCAPS_DITHER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGRANGE) {
+        MEDebugPrint(" D3DPRASTERCAPS_FOGRANGE");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE) {
+        MEDebugPrint(" D3DPRASTERCAPS_FOGTABLE");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGVERTEX) {
+        MEDebugPrint(" D3DPRASTERCAPS_FOGVERTEX");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_MIPMAPLODBIAS) {
+        MEDebugPrint(" D3DPRASTERCAPS_MIPMAPLODBIAS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBIAS) {
+        MEDebugPrint(" D3DPRASTERCAPS_ZBIAS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR) {
+        MEDebugPrint(" D3DPRASTERCAPS_ZBUFFERLESSHSR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ZTEST) {
+        MEDebugPrint(" D3DPRASTERCAPS_ZTEST");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle Z-buffer caps:");
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_ALWAYS) {
+        MEDebugPrint(" D3DPCMPCAPS_ALWAYS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_EQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_EQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_GREATER) {
+        MEDebugPrint(" D3DPCMPCAPS_GREATER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_GREATEREQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_GREATEREQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_LESS) {
+        MEDebugPrint(" D3DPCMPCAPS_LESS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_LESSEQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_LESSEQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_NEVER) {
+        MEDebugPrint(" D3DPCMPCAPS_NEVER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwZCmpCaps & D3DPCMPCAPS_NOTEQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_NOTEQUAL");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle src blend caps:");
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_BOTHINVSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_BOTHINVSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_BOTHSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_BOTHSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_DESTALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_DESTALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_DESTCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_DESTCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_INVDESTALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVDESTALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_INVDESTCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVDESTCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_INVSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_INVSRCCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVSRCCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ONE) {
+        MEDebugPrint(" D3DPBLENDCAPS_ONE");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHASAT) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCALPHASAT");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ZERO) {
+        MEDebugPrint(" D3DPBLENDCAPS_ZERO");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle dest blend caps:");
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_BOTHINVSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_BOTHINVSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_BOTHSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_BOTHSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_DESTALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_DESTALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_DESTCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_DESTCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_INVDESTALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVDESTALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_INVDESTCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVDESTCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_INVSRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVSRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_INVSRCCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_INVSRCCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ONE) {
+        MEDebugPrint(" D3DPBLENDCAPS_ONE");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHA) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHASAT) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCALPHASAT");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCCOLOR) {
+        MEDebugPrint(" D3DPBLENDCAPS_SRCCOLOR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ZERO) {
+        MEDebugPrint(" D3DPBLENDCAPS_ZERO");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle alpha caps:");
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_ALWAYS) {
+        MEDebugPrint(" D3DPCMPCAPS_ALWAYS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_EQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_EQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_GREATER) {
+        MEDebugPrint(" D3DPCMPCAPS_GREATER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_GREATEREQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_GREATEREQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_LESS) {
+        MEDebugPrint(" D3DPCMPCAPS_LESS");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_LESSEQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_LESSEQUAL");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_NEVER) {
+        MEDebugPrint(" D3DPCMPCAPS_NEVER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_NOTEQUAL) {
+        MEDebugPrint(" D3DPCMPCAPS_NOTEQUAL");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle texture caps:");
+    if (m_deviceDesc.dpcTriCaps.dwTextureCaps & D3DPTEXTURECAPS_ALPHA) {
+        MEDebugPrint(" D3DPTEXTURECAPS_ALPHA");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureCaps & D3DPTEXTURECAPS_PERSPECTIVE) {
+        MEDebugPrint(" D3DPTEXTURECAPS_PERSPECTIVE");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
+        MEDebugPrint(" D3DPTEXTURECAPS_SQUAREONLY");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureCaps & D3DPTEXTURECAPS_TRANSPARENCY) {
+        MEDebugPrint(" D3DPTEXTURECAPS_TRANSPARENCY");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle texture filter caps:");
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEAR) {
+        MEDebugPrint(" D3DPTFILTERCAPS_LINEAR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPLINEAR) {
+        MEDebugPrint(" D3DPTFILTERCAPS_LINEARMIPLINEAR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST) {
+        MEDebugPrint(" D3DPTFILTERCAPS_LINEARMIPNEAREST");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_MIPLINEAR) {
+        MEDebugPrint(" D3DPTFILTERCAPS_MIPLINEAR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_MIPNEAREST) {
+        MEDebugPrint(" D3DPTFILTERCAPS_MIPNEAREST");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_NEAREST) {
+        MEDebugPrint(" D3DPTFILTERCAPS_NEAREST");
+    }
+    MEDebugPrint(".\n");
+    MEDebugPrint("DX5: Triangle texture addressing mode caps:");
+    if (m_deviceDesc.dpcTriCaps.dwTextureAddressCaps & D3DPTADDRESSCAPS_BORDER) {
+        MEDebugPrint(" D3DPTADDRESSCAPS_BORDER");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureAddressCaps & D3DPTADDRESSCAPS_CLAMP) {
+        MEDebugPrint(" D3DPTADDRESSCAPS_CLAMP");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureAddressCaps & D3DPTADDRESSCAPS_INDEPENDENTUV) {
+        MEDebugPrint(" D3DPTADDRESSCAPS_INDEPENDENTUV");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureAddressCaps & D3DPTADDRESSCAPS_MIRROR) {
+        MEDebugPrint(" D3DPTADDRESSCAPS_MIRROR");
+    }
+    if (m_deviceDesc.dpcTriCaps.dwTextureAddressCaps & D3DPTADDRESSCAPS_WRAP) {
+        MEDebugPrint(" D3DPTADDRESSCAPS_WRAP");
+    }
+    MEDebugPrint(".\n");
+
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x004a7860
@@ -157,8 +483,8 @@ bool MEDX5::FindTextureFormats()
     MEDebugPrint("DX5: RGB32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb32.dwRBitMask, m_rgb32.dwGBitMask, m_rgb32.dwBBitMask, m_rgb32.dwRGBAlphaBitMask);
     MEDebugPrint("DX5: RGBA32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba32.dwRBitMask, m_rgba32.dwGBitMask, m_rgba32.dwBBitMask, m_rgba32.dwRGBAlphaBitMask);
 
-    m_unk0x390 = m_unk0x548;
-    m_unk0x394 = m_unk0x54c;
+    m_unk0x390 = m_deviceDesc.dwMaxTextureWidth;
+    m_unk0x394 = m_deviceDesc.dwMaxTextureHeight;
     return true;
 }
 
@@ -300,7 +626,7 @@ HRESULT WINAPI MEDX5Find32BitAlphaFormat(DDSURFACEDESC* p_desc, void* p_context)
 // FUNCTION: GRACHTEN 0x004a7ff0
 void MEDX5::SetRenderStates()
 {
-    if (m_unk0x500 & 1) {
+    if (m_deviceDesc.dpcTriCaps.dwRasterCaps & 1) {
         m_device->VTable0x5c(0x1a, TRUE); // D3DRENDERSTATE_DITHERENABLE
     }
     else {
@@ -313,21 +639,21 @@ void MEDX5::SetRenderStates()
     }
     m_device->VTable0x5c(0x0f, VTable0x60() != FALSE); // D3DRENDERSTATE_ALPHATESTENABLE
     m_device->VTable0x5c(0x19, 8);                     // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
-    if (!VTable0x60() && !(bool) ((m_unk0x4a0 >> 10) & 1)) {
+    if (!VTable0x60() && !(bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DX5: Color keying and alpha test not supported, things will look really weird.\n");
     }
     m_device->VTable0x5c(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
     m_device->VTable0x5c(0x1b, TRUE);  // D3DRENDERSTATE_ALPHABLENDENABLE
     m_device->VTable0x5c(0x07, TRUE);  // D3DRENDERSTATE_ZENABLE
     m_device->VTable0x5c(0x2f, 0);     // D3DRENDERSTATE_ZBIAS
-    if (!(m_unk0x518 & 1)) {
+    if (!(m_deviceDesc.dpcTriCaps.dwTextureCaps & 1)) {
         MEDebugPrint("DX5: Perspective correct texturing not supported, things will look really weird.\n");
     }
     m_device->VTable0x5c(0x04, TRUE); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
     m_device->VTable0x5c(0x15, 2);    // D3DRENDERSTATE_TEXTUREMAPBLEND: D3DTBLEND_MODULATE
     m_device->VTable0x5c(0x11, 2);    // D3DRENDERSTATE_TEXTUREMAG: D3DFILTER_LINEAR
     m_device->VTable0x5c(0x12, 2);    // D3DRENDERSTATE_TEXTUREMIN: D3DFILTER_LINEAR
-    if (m_unk0x518 & 0x20) {
+    if (m_deviceDesc.dpcTriCaps.dwTextureCaps & 0x20) {
         MEDebugPrint("DX5: Device accepts only square textures, scaling textures, things will look less good.\n");
     }
 }
@@ -546,7 +872,7 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
             m_device->VTable0x5c(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
             m_device->VTable0x5c(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
         }
-        else if ((bool) ((m_unk0x4a0 >> 10) & 1)) {
+        else if ((bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
             m_device->VTable0x5c(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
@@ -554,7 +880,7 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
         if (VTable0x60()) {
             m_device->VTable0x5c(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
-        else if ((bool) ((m_unk0x4a0 >> 10) & 1)) {
+        else if ((bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
             m_device->VTable0x5c(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }

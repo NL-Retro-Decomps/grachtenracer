@@ -37,11 +37,16 @@ inline bool MEDXFailed(HRESULT p_result, const char* p_where)
 }
 
 class MEImage;
+struct IDirectDrawSurface;
 
 // What a texture is made with; only the mipmap flag is known. name guessed
 struct METextureOptions {
-    undefined m_unk0x00[0x30]; // 0x00
+    undefined m_unk0x00[0x28]; // 0x00
+    int m_unk0x28;             // 0x28, MEGenesisTexture puts the blue channel in alpha when it is 2
+    undefined m_unk0x2c[0x04]; // 0x2c
     bool m_mipmaps;            // 0x30, name guessed: every image becomes a level
+    undefined m_unk0x31[0x0a]; // 0x31
+    bool m_colorKey;           // 0x3b, name guessed: MEDX5Texture gives the surface a source colour key
 };
 
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
@@ -57,9 +62,9 @@ public:
 
     METexture();
 
-    undefined4 m_unk0x08; // 0x08
-    undefined4 m_unk0x0c; // 0x0c
-    undefined4 m_unk0x10; // 0x10
+    int m_unk0x08;        // 0x08, the width
+    int m_unk0x0c;        // 0x0c, the height
+    undefined4 m_unk0x10; // 0x10, the memory used
     undefined4 m_handle;  // 0x14, name guessed: passed on to the device
 };
 
@@ -71,6 +76,9 @@ public:
     // FUNCTION: GRACHTEN 0x004af8a0
     // MED3DTexture::`scalar deleting destructor'
     virtual ~MED3DTexture();
+
+    // Copies one image into one level of the surface. p_level is not used. name guessed
+    bool CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* p_surface);
 
     MED3D* m_api; // 0x18, name guessed
 };
@@ -107,7 +115,7 @@ public:
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();
 
-    IUnknown* m_unk0x18;  // 0x18, released by the destructor
+    IDirectDrawSurface* m_unk0x18; // 0x18, released by the destructor
     MEDX5* m_api;         // 0x1c, name guessed
 };
 
@@ -569,7 +577,8 @@ public:
 
     undefined m_unk0x40c[0x20];    // 0x40c
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
-    undefined m_unk0x42d[0x14];    // 0x42d
+    undefined m_unk0x42d[0x13];    // 0x42d
+    bool m_videoTextures;          // 0x440, name guessed: textures go to video memory and are managed
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
     undefined m_unk0x442[0x02];    // 0x442
     IMEDirectDraw7* m_ddraw;       // 0x444, name guessed
@@ -588,7 +597,9 @@ public:
     undefined m_unk0x4b4[0x04];    // 0x4b4
     undefined4 m_unk0x4b8;         // 0x4b8, texture caps: bit 0 perspective, 0x20 square only
     undefined4 m_unk0x4bc;         // 0x4bc, texture filter caps
-    undefined m_unk0x4c0[0x20];    // 0x4c0
+    undefined m_unk0x4c0[0x18];    // 0x4c0
+    DWORD m_minTextureWidth;       // 0x4d8, name guessed
+    DWORD m_minTextureHeight;      // 0x4dc, name guessed
     undefined4 m_unk0x4e0;         // 0x4e0
     undefined4 m_unk0x4e4;         // 0x4e4
     undefined m_unk0x4e8[0x60];    // 0x4e8
@@ -621,15 +632,28 @@ public:
     HGDIOBJ m_oldBitmap;    // 0x484, name guessed: what m_dc had selected before
 };
 
+// The pixel format MEGenesisDriver's slot 0x34 takes. names guessed
+struct MEGenesisPixelFormat {
+    int m_format; // 0x00, 7 (16-bit), 1 (8-bit with palette) or 0xf (the palette)
+    int m_flags;  // 0x04
+};
+
 // The table of functions at 0x480 of MEGenesis, probably the Genesis
 // driver. Plain function pointers: slot 0x40 jumps through one without
 // passing an object. name guessed
 struct MEGenesisDriver {
     undefined m_unk0x00[0x24];                    // 0x00
     void (*m_unk0x24)();                          // 0x24, MEGenesis's destructor calls it
-    undefined m_unk0x28[0x10];                    // 0x28
+    undefined m_unk0x28[0x0c];                    // 0x28
+    // 0x34, makes a texture handle; 0 on failure. name guessed
+    undefined4(__fastcall* m_createTexture)(int p_width, int p_height, int p_levels, MEGenesisPixelFormat* p_format);
     void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
-    undefined m_unk0x3c[0x1c];                    // 0x3c
+    // 0x3c and 0x40 lock and unlock one level of a texture. names guessed
+    undefined4(__fastcall* m_lock)(undefined4 p_handle, int p_level, void** p_bits);
+    undefined4(__fastcall* m_unlock)(undefined4 p_handle, int p_level);
+    // 0x44, gives a texture the palette texture p_palette. name guessed
+    undefined4(__fastcall* m_setPalette)(undefined4 p_handle, undefined4 p_palette);
+    undefined m_unk0x48[0x10];                    // 0x48
     BOOL(__fastcall* m_unk0x58)(undefined4 p_a, undefined4 p_b, RECT* p_rect); // 0x58
     void (*m_unk0x5c)();                          // 0x5c
 };

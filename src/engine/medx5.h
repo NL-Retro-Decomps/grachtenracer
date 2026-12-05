@@ -4,6 +4,7 @@
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
 #include <d3dtypes.h>
+#include <d3dcaps.h>
 
 #include "decomp.h"
 #include "engine/me3dapi.h"
@@ -26,7 +27,7 @@ inline bool MEDX5Failed(HRESULT p_result, const char* p_where)
 struct IMEDX5Viewport;
 
 struct IMEDX5Device : public IUnknown {
-    virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
+    virtual HRESULT __stdcall GetCaps(D3DDEVICEDESC* p_hardware, D3DDEVICEDESC* p_software) = 0; // vtable+0x0c
     virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
     virtual HRESULT __stdcall AddViewport(IMEDX5Viewport* p_viewport) = 0; // vtable+0x18
@@ -80,6 +81,8 @@ struct IMEDX5Direct3D : public IUnknown {
     virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
     virtual HRESULT __stdcall CreateViewport(IMEDX5Viewport** p_viewport, IUnknown* p_outer) = 0; // vtable+0x18
+    virtual HRESULT __stdcall VTable0x1c() = 0; // vtable+0x1c
+    virtual HRESULT __stdcall CreateDevice(REFCLSID p_class, LPDIRECTDRAWSURFACE p_surface, IMEDX5Device** p_device) = 0; // vtable+0x20
 };
 
 // VTABLE: GRACHTEN 0x004ef0f4
@@ -91,6 +94,7 @@ public:
     void FUN_004a6c30(); // releases the DirectDraw and Direct3D objects
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void SetRenderStates(); // name guessed: the defaults, with warnings for what the device lacks
+    bool CreateDevice();    // name guessed: also prints the device's caps
     bool CreateViewport();  // name guessed
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
     void DrawPolygon(MEPolygon* p_polygon);   // vtable+0x94
@@ -117,18 +121,9 @@ public:
     LPDIRECTDRAWSURFACE m_zbuffer;   // 0x488, name guessed: slot 0x28 needs it
     IMEDX5Direct3D* m_d3d;           // 0x48c, name guessed; released by FUN_004a6c30
     IMEDX5Device* m_device;          // 0x490, name guessed
-    undefined m_unk0x494[0x0c];      // 0x494
-    undefined4 m_unk0x4a0;           // 0x4a0, device caps: bit 10 stands in for an alpha test
-    undefined m_unk0x4a4[0x5c];      // 0x4a4
-    undefined4 m_unk0x500;           // 0x500, raster caps: bit 0 is dithering
-    undefined m_unk0x504[0x0c];      // 0x504
-    undefined4 m_unk0x510;           // 0x510, flags: slot 0x60 tests the low 3 bits
-    undefined m_unk0x514[0x04];      // 0x514
-    undefined4 m_unk0x518;           // 0x518, texture caps: bit 0 perspective, bit 5 square only
-    undefined m_unk0x51c[0x2c];      // 0x51c
-    undefined4 m_unk0x548;           // 0x548
-    undefined4 m_unk0x54c;           // 0x54c
-    undefined m_unk0x550[0x10];      // 0x550
+    // The hardware caps CreateDevice asks for: bit 10 of dwDevCaps stands in for
+    // an alpha test, slot 0x60 tests the low 3 bits of the alpha compare caps.
+    D3DDEVICEDESC m_deviceDesc;      // 0x494, name guessed
     IMEDX5Viewport* m_d3dViewport;   // 0x560, name guessed
     // The texture formats FindTextureFormats picks. names guessed
     DDPIXELFORMAT m_rgb8;            // 0x564
