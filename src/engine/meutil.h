@@ -23,8 +23,8 @@ FILETIME MEGetFileTime(const char* p_path); // 0x00469670
 
 // Names guessed: the folder of a path and its file name. The level editor
 // splits the path for its file dialog with them.
-CString MEGetFolder(CString p_path);   // 0x00469730, not decompiled yet
-CString MEGetFileName(CString p_path); // 0x004697d0, not decompiled yet
+CString MEGetFolder(CString p_path);   // 0x00469730, with the last separator
+CString MEGetFileName(CString p_path); // 0x004697d0
 CString MEGetExtension(const CString& p_path); // 0x00469880, name guessed: without the dot
 
 // Name guessed. printf-style debug output.

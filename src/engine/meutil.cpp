@@ -45,17 +45,32 @@ FILETIME MEGetFileTime(const char* p_path)
     return time;
 }
 
-// STUB: GRACHTEN 0x00469730
+// FUNCTION: GRACHTEN 0x00469730
 CString MEGetFolder(CString p_path) // name guessed
 {
-    // TODO
+    for (int i = p_path.GetLength() - 1; i >= 0; i--) {
+        char c = p_path[i]; // name guessed
+        if (c == '\\' || c == ':' || c == '/') {
+            return p_path.Left(i + 1);
+        }
+    }
     return p_path;
 }
 
-// STUB: GRACHTEN 0x004697d0
+// FUNCTION: GRACHTEN 0x004697d0
 CString MEGetFileName(CString p_path) // name guessed
 {
-    // TODO
+    int start = 0; // name guessed
+    int length = p_path.GetLength(); // name guessed
+    const char* text = p_path; // name guessed
+    for (int i = 0; i < length; i++) {
+        if (text[i] == '\\' || text[i] == ':' || text[i] == '/') {
+            start = i + 1;
+        }
+    }
+    if (start > 0) {
+        return p_path.Right(length - start);
+    }
     return p_path;
 }
 
