@@ -1,5 +1,6 @@
 #include "canalbounds.h"
 
+#include <algorithm>
 #include <float.h>
 
 #include "engine/memath.h"
@@ -109,8 +110,142 @@ void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
     }
 }
 
+// FUNCTION: GRACHTEN 0x0043c8a0
+CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point)
+{
+    while (p_node && p_node->m_unk0x00 <= p_point.m_x) {
+        if (p_node->m_unk0x08 >= p_point.m_x) {
+            if (p_point.m_y >= p_node->m_unk0x04 && p_point.m_y <= p_node->m_unk0x0c && p_node->Contains(p_point)) {
+                return p_node;
+            }
+            CCanalBoundsNode* found = FindNode(p_node->m_unk0x10, p_point); // name guessed
+            if (found) {
+                return found;
+            }
+        }
+        p_node = p_node->m_unk0x14;
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x0043c950
 bool CCanalBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*)
 {
-    return FUN_0043c970(0, p_ray, p_hit);
+    return FUN_0043c970(NULL, p_ray, p_hit);
+}
+
+// FUNCTION: GRACHTEN 0x0043c970
+bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit)
+{
+    MEVector2 center(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z); // name guessed
+    CCanalBoundsNode* node = NULL; // name guessed
+    if (p_node) {
+        if (p_node->IsInside(center)) {
+            node = p_node;
+        }
+        else {
+            for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
+                if (it->m_neighbour && it->m_neighbour->IsInside(center)) {
+                    node = it->m_neighbour;
+                    break;
+                }
+            }
+        }
+    }
+    if (!node) {
+        node = FindNode(m_unk0xb0, center);
+        if (!node) {
+            if (p_hit) {
+                p_hit->m_unk0x00 = p_ray->m_sphere.m_center;
+                p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
+                p_hit->m_unk0x18 = p_ray->m_sphere.m_radius;
+                p_hit->m_control = this;
+            }
+            return true;
+        }
+    }
+#pragma inline_depth(0)
+    m_unk0xa0.clear();
+#pragma inline_depth()
+    float radius = p_ray->m_sphere.m_radius; // name guessed
+    if (!FUN_0043ccd0(node, center, radius * radius, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
+        return false;
+    }
+    if (p_ray->m_children.size() == 0) {
+        if (p_hit) {
+            p_hit->m_unk0x00.m_y = p_ray->m_sphere.m_center.m_y;
+        }
+        return true;
+    }
+    unsigned int i; // name guessed
+    if (!p_hit) {
+        for (i = 0; i < p_ray->m_children.size(); i++) {
+            if (FUN_0043c970(node, &p_ray->m_children[i], NULL)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    bool found = false; // name guessed
+    MEHit hit;          // name guessed
+    for (i = 0; i < p_ray->m_children.size(); i++) {
+        if (FUN_0043c970(node, &p_ray->m_children[i], &hit)) {
+            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+                *p_hit = hit;
+            }
+            found = true;
+        }
+    }
+    return found;
+}
+
+// FUNCTION: GRACHTEN 0x0043ccd0
+bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit)
+{
+    bool found = false; // name guessed
+    m_unk0xa0.push_back(p_node);
+    for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
+        MEVector2 offset = p_center - it->m_position;     // name guessed
+        float along = offset.Dot(it->m_direction);        // name guessed
+        float distance = offset.Dot(offset) - along * along; // name guessed: squared
+        if (distance > p_radiusSquared) {
+            continue;
+        }
+        if (along < 0.0f) {
+            MEVector2 corner = it->m_position - p_center; // name guessed
+            distance = corner.Dot(corner);
+            if (distance > p_radiusSquared) {
+                continue;
+            }
+            along = 0.0f;
+        }
+        if (along > it->m_length) {
+            MEVector2 corner = it->m_next - p_center; // name guessed
+            distance = corner.Dot(corner);
+            if (distance > p_radiusSquared) {
+                continue;
+            }
+            along = it->m_length;
+        }
+        if (it->m_neighbour == NULL) {
+            if (!p_hit) {
+                return true;
+            }
+            float depth = sqrt(p_radiusSquared) - (distance < 0.0f ? 0.0 : sqrt(distance)); // name guessed
+            if (!found || depth > p_hit->m_unk0x18) {
+                MEVector2 step = along * it->m_direction; // name guessed
+                MEVector2 point(step.m_x + it->m_position.m_x, step.m_y + it->m_position.m_y); // name guessed
+                p_hit->m_unk0x00 = MEVector3(point.m_x, 0.0f, point.m_y);
+                p_hit->m_unk0x0c = MEVector3(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
+                p_hit->m_unk0x18 = depth;
+                p_hit->m_control = this;
+            }
+            found = true;
+        }
+        else if (std::find(m_unk0xa0.begin(), m_unk0xa0.end(), it->m_neighbour) == m_unk0xa0.end()
+                 && FUN_0043ccd0(it->m_neighbour, p_center, p_radiusSquared, p_hit)) {
+            found = true;
+        }
+    }
+    return found;
 }

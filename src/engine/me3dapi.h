@@ -271,6 +271,15 @@ struct MEVector2 { // SIZE 0x08
         result.m_y = m_y - p_other.m_y;
         return result;
     }
+    // Inline; the bridge span's sphere test builds its push-out normal with it.
+    // name guessed
+    MEVector2 operator-() const
+    {
+        MEVector2 result;
+        result.m_x = -m_x;
+        result.m_y = -m_y;
+        return result;
+    }
     float LengthSquared() const; // 0x0042c770, out of line too, name guessed
     float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; } // name guessed
     float Length() const { return sqrt(m_x * m_x + m_y * m_y); } // name guessed
@@ -278,6 +287,16 @@ struct MEVector2 { // SIZE 0x08
     float m_x; // 0x00
     float m_y; // 0x04
 };
+
+// Scale first, unlike the out-of-line member operator*; inline. The bridge
+// span's sphere test scales the edge normal with it. name guessed
+inline MEVector2 operator*(float p_scale, const MEVector2& p_vector)
+{
+    MEVector2 result;
+    result.m_x = p_scale * p_vector.m_x;
+    result.m_y = p_scale * p_vector.m_y;
+    return result;
+}
 
 // A colour as the 2D drawing slots pass it: blue, green, red, alpha, the byte
 // order of a Windows RGBQUAD. name guessed
@@ -675,6 +694,16 @@ struct MEGenesisPixelFormat {
 // The table of functions at 0x480 of MEGenesis, probably the Genesis
 // driver. Plain function pointers: slot 0x40 jumps through one without
 // passing an object. name guessed
+// A corner as the Genesis driver draws it: screen position, texture
+// coordinates and colour, each channel 0 to 255. names follow the Genesis3D
+// SDK's DRV_TLVertex and are guessed
+struct GE_TLVertex { // SIZE 0x24
+    float x, y, z; // 0x00
+    float u, v;    // 0x0c
+    float r, g, b; // 0x14
+    float a;       // 0x20
+};
+
 struct MEGenesisDriver {
     undefined m_unk0x00[0x24];                    // 0x00
     void (*m_unk0x24)();                          // 0x24, MEGenesis's destructor calls it
@@ -690,6 +719,11 @@ struct MEGenesisDriver {
     undefined m_unk0x48[0x10];                    // 0x48
     BOOL(__fastcall* m_unk0x58)(undefined4 p_a, undefined4 p_b, RECT* p_rect); // 0x58
     void (*m_unk0x5c)();                          // 0x5c
+    undefined m_unk0x60[0x18];                    // 0x60
+    // 0x78 and 0x80 draw a polygon, without and with a texture. names guessed
+    void(__fastcall* m_renderGouraudPoly)(GE_TLVertex* p_vertices, int p_count, undefined4 p_flags);
+    undefined4 m_unk0x7c;                         // 0x7c
+    void(__fastcall* m_renderTexturePoly)(GE_TLVertex* p_vertices, int p_count, undefined4 p_texture, undefined4 p_flags);
 };
 
 // Genesis3D's vector and transform types and two of its helpers, which the
@@ -736,6 +770,7 @@ public:
     void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
+    void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
 
     HMODULE m_library;           // 0x47c, name guessed: freed by the destructor
     MEGenesisDriver* m_driver;   // 0x480, name guessed
