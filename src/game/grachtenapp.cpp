@@ -380,6 +380,51 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     // TODO
 }
 
+// The choice the menu hands over: 1 to 4 open a menu of their own, 5, 7 and 8
+// reload the track and open one, and 9 closes the main window. The numbers
+// handed to FUN_004060b0 are the menus it opens. names guessed
+// FUNCTION: GRACHTEN 0x004072b0
+void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 1:
+        FUN_004060b0(2);
+        break;
+    case 2:
+        FUN_004060b0(6);
+        break;
+    case 3:
+        FUN_004060b0(10);
+        break;
+    case 4:
+        FUN_004060b0(0x17);
+        break;
+    case 5:
+        FUN_00407ce0();
+        m_unk0xc8[1] = 0;
+        FUN_00406000(true);
+        FUN_004060b0(0x13);
+        break;
+    case 7:
+        FUN_00407ce0();
+        m_unk0xc8[1] = 0;
+        FUN_00406000(true);
+        FUN_004060b0(0x11);
+        break;
+    case 8:
+        FUN_00407ce0();
+        m_unk0xc8[1] = 0;
+        FUN_00406000(true);
+        FUN_004060b0(0x14);
+        break;
+    case 9:
+        if (m_pMainWnd != NULL) {
+            PostMessageA(m_pMainWnd->m_hWnd, WM_CLOSE, 0, 0);
+        }
+        break;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
 {

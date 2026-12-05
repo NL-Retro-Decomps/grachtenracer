@@ -189,9 +189,12 @@ public:
 class CSimpleMenu : public CMenuModule {
 public:
     CSimpleMenu();
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0041d730
     // CSimpleMenu::`scalar deleting destructor'
-    virtual ~CSimpleMenu();
+
+    // FUNCTION: GRACHTEN 0x0041d750
+    // CSimpleMenu::~CSimpleMenu
 
     void VTable0x0c(); // vtable+0x0c, puts the menu's model on the camera
     void SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries); // 0x0041d8b0, name guessed
@@ -357,9 +360,16 @@ public:
 // VTABLE: GRACHTEN 0x004ec724
 class COptionsMenu : public CSimpleMenu {
 public:
+    // The original has no separate constructor: 0x004060b0 inlines the base
+    // constructor and the vtable store. This copy keeps the vtable and the
+    // compiler's destructor in the build until that code is decompiled.
+    COptionsMenu(); // name guessed
+    // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00406c80
     // COptionsMenu::`scalar deleting destructor'
-    virtual ~COptionsMenu(); // vtable+0x?? name guessed
+
+    // FUNCTION: GRACHTEN 0x00406d00
+    // COptionsMenu::~COptionsMenu
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24

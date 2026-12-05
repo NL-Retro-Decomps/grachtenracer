@@ -6,12 +6,6 @@ CSimpleMenu::CSimpleMenu()
     m_unk0x44 = 0.7853982f; // pi / 4
 }
 
-// The entry table at 0x8c is freed by the vector's own destructor.
-// FUNCTION: GRACHTEN 0x0041d750
-CSimpleMenu::~CSimpleMenu()
-{
-}
-
 // FUNCTION: GRACHTEN 0x0041d7e0
 int CSimpleMenu::VTable0x28()
 {

@@ -149,6 +149,8 @@ public:
     bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
     void FUN_00406000(bool p_flag); // 0x00406000, name guessed
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
+    void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
+    void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
 };
