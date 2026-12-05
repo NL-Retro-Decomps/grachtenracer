@@ -11,6 +11,9 @@ import argparse, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stl_patch
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 BUILD = ROOT / 'build'
@@ -77,6 +80,8 @@ def stl_long_names():
         src = TOOLCHAIN / 'VC98' / 'INCLUDE' / short
         if src.exists() and not (TOOLCHAIN / 'VC98' / 'INCLUDE' / long).exists():
             shutil.copyfile(src, inc / long)
+    # The game's <xtree> differs from VC6 SP4's (tools/build/stl_patch.py).
+    stl_patch.make_xtree(TOOLCHAIN / 'VC98' / 'INCLUDE' / 'XTREE', inc / 'xtree')
 
 
 def main():
@@ -86,7 +91,7 @@ def main():
     # location (host vs container) or with other flags is unusable: start clean.
     stamp = BUILD / 'obj' / '.stamp'
     want = '\n'.join([str(ROOT), os.environ.get('MSVC6_ROOT', ''), ' '.join(CFLAGS), ' '.join(ENGINE_CFLAGS),
-                      'one pdb per object'])
+                      'one pdb per object', f'xtree {stl_patch.VERSION}'])
     if not stamp.exists() or stamp.read_text() != want:
         shutil.rmtree(BUILD / 'obj', ignore_errors=True)
         (BUILD / 'obj').mkdir(parents=True)
