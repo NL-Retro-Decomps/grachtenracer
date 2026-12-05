@@ -135,6 +135,32 @@ void CTextBoxControl::SetHighlight(int p_index)
     m_unk0x148 = true;
 }
 
+// GLOBAL: GRACHTEN 0x004ed9b4
+static const float g_titleScale = 0.003125f; // name guessed
+
+// 99.01%: std::string::npos is not claimed, so its load stays an offset.
+// FUNCTION: GRACHTEN 0x00450330
+void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
+{
+    m_unk0x128 = p_title;
+    m_unk0x138 = p_show;
+    if (m_unk0x144) {
+        m_unk0x144->VTable0x04();
+        if (m_unk0x144) {
+            m_unk0x144->ReleaseCount();
+            m_unk0x144.m_ptr = NULL;
+        }
+    }
+    if (p_title.size() != 0) {
+        m_unk0x144 = new METextControl(
+            0.0f, 0.0f, m_unk0x11c, m_unk0x120, g_titleScale, p_title.c_str(), g_colorWhite, m_unk0x104.c_str(),
+            true, false, 1
+        );
+        m_unk0x144->SetColors(m_unk0x139, m_unk0x13d);
+    }
+    m_unk0xb0 = true;
+}
+
 // FUNCTION: GRACHTEN 0x00450a70
 void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b)
 {

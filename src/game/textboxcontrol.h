@@ -56,6 +56,7 @@ public:
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
+    void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void FUN_00451050(); // 0x00451050, not decompiled yet
@@ -77,12 +78,14 @@ public:
     std::string m_unk0x104;             // 0x104
     undefined m_unk0x114[0x04];         // 0x114
     float m_unk0x118;                   // 0x118, name guessed: the height of a line?
-    undefined m_unk0x11c[0x04];         // 0x11c
+    float m_unk0x11c;                   // 0x11c, name guessed: the title's height?
     float m_unk0x120;                   // 0x120
     float m_unk0x124;                   // 0x124, name guessed: the space between lines?
     std::string m_unk0x128;             // 0x128, name guessed: the title?
     bool m_unk0x138;                    // 0x138, name guessed: the title is shown
-    undefined m_unk0x139[0x0b];         // 0x139
+    MEColor m_unk0x139;                 // 0x139, name guessed: the title's colours
+    MEColor m_unk0x13d;                 // 0x13d
+    undefined m_unk0x141[0x03];         // 0x141
     MERefPtr<METextControl> m_unk0x144; // 0x144, name guessed: the title
     bool m_unk0x148;                    // 0x148, name guessed: a line is highlighted
     int m_unk0x14c;                     // 0x14c, name guessed: the highlighted line
@@ -103,5 +106,13 @@ public:
 
 // TEMPLATE: GRACHTEN 0x004172a0
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+
+// SetTitle calls it for the title's copy.
+// TEMPLATE: GRACHTEN 0x0042c020
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
+// The original keeps c_str out of line; SetTitle calls it twice.
+// TEMPLATE: GRACHTEN 0x00451c70
+// ?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ
 
 #endif // TEXTBOXCONTROL_H
