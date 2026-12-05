@@ -71,6 +71,33 @@ public:
     CStreambuf* setbuf(char* p_buf, int p_n); // 0x00408f20, name guessed
 };
 
+// The std::basic_streambuf<char, std::char_traits<char>> layout, kept only so
+// the uflow virtual (vtable+0x14) compiles to the exe's bytes: it calls the
+// virtual at vtable+0x10 and moves two buffer pointers. The five pure virtuals
+// before uflow are placeholders that put that callee at vtable+0x10; the class
+// is a VC6 std:: template and is not decompiled. names guessed
+class CStreambufUflow { // name guessed
+public:
+    virtual int VTable0x00() = 0; // placeholder, vtable+0x00
+    virtual int VTable0x04() = 0; // placeholder, vtable+0x04
+    virtual int VTable0x08() = 0; // placeholder, vtable+0x08
+    virtual int VTable0x0c() = 0; // placeholder, vtable+0x0c
+    virtual int VTable0x10() = 0; // placeholder, vtable+0x10, the callee uflow calls
+    virtual int uflow();          // 0x00408d70, name guessed
+
+    unsigned long m_unk0x04; // 0x04
+    unsigned long m_unk0x08; // 0x08
+    unsigned long m_unk0x0c; // 0x0c
+    unsigned long m_unk0x10; // 0x10
+    unsigned long m_unk0x14; // 0x14
+    unsigned long m_unk0x18; // 0x18
+    char** m_unk0x1c;        // 0x1c, name guessed: the get pointer uflow moves
+    unsigned long m_unk0x20; // 0x20
+    unsigned long m_unk0x24; // 0x24
+    unsigned long m_unk0x28; // 0x28
+    int* m_unk0x2c;          // 0x2c, name guessed: a count uflow steps back
+};
+
 // The std::basic_ios<char> layout, only the destructor that is decompiled.
 // The class is a VC6 std:: template and is not decompiled; the destructors
 // of the exe's streams reach this one. name guessed
