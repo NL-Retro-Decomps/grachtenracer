@@ -34,6 +34,19 @@ DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 // GLOBAL: GRACHTEN 0x0051fc70
 CGameInfo* g_gameInfo;
 
+// The exe keeps an out-of-line copy of std::locale's default constructor
+// (0x0040b080) in the game's code: the shape inlining off gives, with the
+// incref of the global locale inlined into it. The CRT library's copy of the
+// constructor has the opposite shape, so this unused function keeps the
+// game's shape in the build; nothing in the game calls it. name guessed
+#pragma inline_depth(0)
+void FUN_0040b080_holder() // name guessed
+{
+    std::locale loc; // name guessed
+    (void) loc;
+}
+#pragma inline_depth()
+
 // One more level of inline expansion than /O2 gives by default: the original
 // inlines the block constructors, and through them the key slot that is built
 // in the class body, but still calls CKeyDef's out-of-line one.
