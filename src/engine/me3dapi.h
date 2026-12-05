@@ -414,6 +414,10 @@ struct MEFace { // SIZE 0x30
 };
 
 struct MEPlaneList { // SIZE 0x144
+    MEPlaneList() { m_count = 0; }
+    // The side planes of a polygon seen from the eye (0, 0, 0) or, without
+    // p_fromEye, from 100 behind each corner. names guessed
+    MEPlaneList(const MEPolygon& p_polygon, bool p_fromEye);
     void Add(const MEPlane& p_plane);            // name guessed
     void Transform(const METransform& p_matrix); // name guessed: turns every plane
 

@@ -30,6 +30,14 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
 // STUB: GRACHTEN 0x004784a0
 ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
 {
+    // The original builds the planes of its two plane lists with the
+    // out-of-line copy of MEPlane's constructor (0x0047c480); that copy only
+    // stays in the build while this body is empty. inline_depth(0) keeps the
+    // call, as in the sky box's constructor.
+#pragma inline_depth(0)
+    MEPlane plane;
+    plane.m_distance = 0; // keep it "used"
+#pragma inline_depth()
     // TODO
 }
 
@@ -404,13 +412,6 @@ void* MERefEntry::Delete(int p_flags) // name guessed
         operator delete(this);
     }
     return this;
-}
-
-// FUNCTION: GRACHTEN 0x0047c480
-MEPlane::MEPlane() : m_normal(0.0f, 0.0f, 0.0f)
-{
-    m_normal = MEVector3(0.0f, 1.0f, 0.0f);
-    m_distance = 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x0047c4c0
