@@ -2,6 +2,9 @@
 #define TORPEDOCONTROL_H
 
 #include "engine/mecontrol.h"
+#include "missiletrail.h"
+
+class ME3DAudioSource;
 
 // The class chain comes from the RTTI.
 // VTABLE: GRACHTEN 0x004ed4a8
@@ -30,11 +33,15 @@ public:
     // fast the owner moves backwards
     static MEVector3 GetLaunchVelocity(MEControl* p_owner);
     static void CreateExplosion(const METransform& p_matrix); // name guessed, like the mine's and the missile's
+    void Explode(); // name guessed, like the mine's
 
     undefined m_unk0xb8[0x14];          // 0xb8
-    MEReferencable* m_unk0xcc;          // 0xcc, deleted by the destructor; the type is not known yet
-    MEReferencable* m_unk0xd0;          // 0xd0, deleted by the destructor; the type is not known yet
-    MERefPtr<MEReferencable> m_unk0xd4; // 0xd4, released by slot 0x04
+    ME3DAudioSource* m_unk0xcc;       // 0xcc, name guessed: the sound while it runs; deleted by the destructor
+    ME3DAudioSource* m_unk0xd0;       // 0xd0, name guessed: the explosion sound; deleted by the destructor
+    MERefPtr<CMissileTrail> m_unk0xd4; // 0xd4, name guessed: its trail; released by slot 0x04
 };
+
+// The mine and the torpedo call this with their blast. in game/racerai.cpp for now
+void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3); // in game/racerai.cpp for now
 
 #endif // TORPEDOCONTROL_H
