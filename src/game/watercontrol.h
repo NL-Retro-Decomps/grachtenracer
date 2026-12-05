@@ -21,6 +21,7 @@ public:
     ~CWaterBuffer();
     CWaterBuffer* FindBuffer(int* p_x, int* p_y); // 0x004537b0, name guessed
     void Update();                                // 0x00453890, name guessed
+    void Stir(int p_strength);                    // name guessed: random heights on the water cells
 
     // The four neighbours: FindBuffer steps to 0x08 for x and to 0x10 for y,
     // and Update reads the left and upper edges from 0x04 and 0x0c.

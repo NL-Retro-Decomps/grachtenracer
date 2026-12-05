@@ -230,6 +230,41 @@ void CInGameInfoControl::SetUpMap()
     m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
+// FUNCTION: GRACHTEN 0x00448880
+void CInGameInfoControl::SetModelColor(const MEColor& p_color)
+{
+    for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
+        MEFace& face = ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face; // name guessed
+        face.m_vertices->VTable0x0c(3);
+        for (int j = 0; j < face.m_vertices->m_count; j++) {
+            if (face.m_vertices->m_vertices[j].m_position.m_z > 0.0f) {
+                face.m_vertices->m_vertices[j].m_color = p_color;
+            }
+            else {
+                face.m_vertices->m_vertices[j].m_color = MEColor(p_color.m_red * 0.5f, p_color.m_green * 0.5f, p_color.m_blue * 0.5f);
+            }
+        }
+        face.m_vertices->VTable0x10();
+    }
+}
+
+// The way a transform faces, seen from above as on the map, length 1: the
+// third axis, or the second when the third points straight up or down.
+// name guessed
+// FUNCTION: GRACHTEN 0x004489a0
+MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
+{
+    MEVector2 heading; // name guessed
+    heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
+    if (MEExponent(heading.m_x * heading.m_x + heading.m_y * heading.m_y) <= -15) {
+        heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
+    }
+    float scale = 1.0f / heading.Length(); // name guessed
+    heading.m_x = scale * heading.m_x;
+    heading.m_y = scale * heading.m_y;
+    return MESize2(-heading.m_x, -heading.m_y);
+}
+
 // FUNCTION: GRACHTEN 0x00448a60
 MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
 {
@@ -237,4 +272,45 @@ MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
         (p_position.m_x - g_unk0x5217b0.m_x) / (g_unk0x5217a8.m_x - g_unk0x5217b0.m_x),
         (g_unk0x5217a8.m_y - p_position.m_z) / (g_unk0x5217a8.m_y - g_unk0x5217b0.m_y)
     );
+}
+
+// Moves p_point from around the view's centre into the view: turned,
+// scaled to the view's size over the range and placed from its middle.
+// name guessed
+// 93.07%: the original multiplies the y term of each row first.
+// FUNCTION: GRACHTEN 0x00448aa0
+void CInGameInfoControl::ToView(MESize2& p_point)
+{
+    p_point.m_x -= m_viewCenter.m_x;
+    p_point.m_y -= m_viewCenter.m_y;
+    MESize2 turned( // name guessed
+        (m_viewTurn[0] * p_point.m_x + m_viewTurn[1] * p_point.m_y) * m_viewSize.m_x,
+        (m_viewTurn[2] * p_point.m_x + m_viewTurn[3] * p_point.m_y) * m_viewSize.m_y
+    );
+    turned = turned / m_viewRange;
+    p_point = m_viewSize * 0.5f + m_viewPosition + turned;
+}
+
+// FUNCTION: GRACHTEN 0x00448b70
+MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
+{
+    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    if (p_place) {
+        return MEVector3(scale.m_x * p_point.m_x + offset.m_x, scale.m_y * p_point.m_y + offset.m_y, 0.0f);
+    }
+    return MEVector3(scale.m_x * p_point.m_x, scale.m_y * p_point.m_y, 0.0f);
+}
+
+// FUNCTION: GRACHTEN 0x00448c20
+void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
+{
+    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); it++) {
+        MESize2 point(scale.m_x * it->m_x, scale.m_y * it->m_y); // name guessed
+        *it = point + offset;
+    }
 }

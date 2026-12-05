@@ -2,6 +2,8 @@
 #include "decomp.h"
 #include "engine/mevector3.h"
 
+#include <stdlib.h>
+
 DECOMP_SIZE_ASSERT(CWaterBuffer, 0x1c)
 
 // This file's copies of constants that several files define the same way.
@@ -42,6 +44,31 @@ CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
         p_result = p_result->m_unk0x10;
     }
     return p_result;
+}
+
+// Gives every water cell of both generations a random height from
+// -p_strength to p_strength - 1, then lets the ripples run two steps.
+// name guessed
+// FUNCTION: GRACHTEN 0x004537f0
+void CWaterBuffer::Stir(int p_strength)
+{
+    for (int y = 0; y < 8; y++) {
+        for (int x = 0; x < 8; x++) {
+            int height; // name guessed
+            if ((m_unk0x14[y] >> x) & 1) {
+                height = rand() % (p_strength * 2) - p_strength;
+            }
+            else {
+                height = 0;
+            }
+            m_data->Previous()[y * 8 + x] = height;
+            m_data->Current()[y * 8 + x] = height;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        Update();
+        m_data->m_current = 1 - m_data->m_current;
+    }
 }
 
 // A block's cells next to a missing neighbour read as calm water. name guessed
@@ -227,6 +254,23 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
     // TODO
+}
+
+// What the water control sorts by distance at 0x00456d9a. Type not known
+// yet. name guessed
+struct CWaterSortEntry {
+    undefined4 m_unk0x00;  // 0x00
+    MEVector3 m_position;  // 0x04, name guessed
+};
+
+// True when p_a lies nearer to the camera than p_b. The sort at 0x00456d9a
+// swaps two neighbours when the second one is nearer. name guessed
+// FUNCTION: GRACHTEN 0x004573b0
+bool IsNearer(CWaterSortEntry* p_a, CWaterSortEntry* p_b)
+{
+    MEVector3 a = p_a->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 b = p_b->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    return a.LengthSquared() < b.LengthSquared();
 }
 
 // STUB: GRACHTEN 0x00457aa0
