@@ -22,6 +22,33 @@ MEOpenGL::~MEOpenGL()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004a5cf0
+bool MEOpenGL::SetFullscreen()
+{
+    DEVMODE mode; // name guessed
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    mode.dmDriverExtra = 0;
+    mode.dmBitsPerPel = m_unk0x14;
+    mode.dmPelsWidth = m_width;
+    mode.dmPelsHeight = m_height;
+    mode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
+    bool ok = ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL; // name guessed
+    if (!ok) {
+        MEDebugPrint("OPENGL: Unable to switch resolution at once, trying resolution/bitdepths in separate steps.\n");
+        mode.dmFields = DM_BITSPERPEL;
+        ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN);
+        mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT;
+        ok = ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL;
+    }
+    SetWindowLong(m_hwnd, GWL_STYLE, WS_POPUP);
+    SetWindowLong(m_hwnd, GWL_EXSTYLE, 0);
+    SetWindowPos(m_hwnd, NULL, 0, 0, m_width, m_height, SWP_FRAMECHANGED);
+    UpdateWindow(m_hwnd);
+    ShowWindow(m_hwnd, SW_SHOW);
+    return ok;
+}
+
 // FUNCTION: GRACHTEN 0x004a5df0
 METexture* MEOpenGL::CreateTexture()
 {

@@ -823,6 +823,7 @@ public:
     void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, clears to black
     MEVertexBuffer* CreateVertexBuffer(int p_count);  // vtable+0x64, name guessed
     HDC GetDC();                                           // vtable+0x6c, name guessed. MEGenesis uses the same function
+    bool SetFullscreen(); // name guessed: the display to m_width x m_height at m_unk0x14 bits, the window over all of it
     void VTable0x74(bool p_a, bool p_b);                   // vtable+0x74, depth test and depth writes
     void VTable0x78(int p_mode);                           // vtable+0x78, blend mode
     void VTable0x7c(bool p_on, float p_ref);               // vtable+0x7c, alpha test
