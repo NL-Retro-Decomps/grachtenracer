@@ -40,7 +40,9 @@ class MEImage;
 
 // What a texture is made with; only the mipmap flag is known. name guessed
 struct METextureOptions {
-    undefined m_unk0x00[0x30]; // 0x00
+    undefined m_unk0x00[0x28]; // 0x00
+    int m_unk0x28;             // 0x28, MEGenesisTexture puts the blue channel in alpha when it is 2
+    undefined m_unk0x2c[0x04]; // 0x2c
     bool m_mipmaps;            // 0x30, name guessed: every image becomes a level
 };
 
@@ -621,15 +623,28 @@ public:
     HGDIOBJ m_oldBitmap;    // 0x484, name guessed: what m_dc had selected before
 };
 
+// The pixel format MEGenesisDriver's slot 0x34 takes. names guessed
+struct MEGenesisPixelFormat {
+    int m_format; // 0x00, 7 (16-bit), 1 (8-bit with palette) or 0xf (the palette)
+    int m_flags;  // 0x04
+};
+
 // The table of functions at 0x480 of MEGenesis, probably the Genesis
 // driver. Plain function pointers: slot 0x40 jumps through one without
 // passing an object. name guessed
 struct MEGenesisDriver {
     undefined m_unk0x00[0x24];                    // 0x00
     void (*m_unk0x24)();                          // 0x24, MEGenesis's destructor calls it
-    undefined m_unk0x28[0x10];                    // 0x28
+    undefined m_unk0x28[0x0c];                    // 0x28
+    // 0x34, makes a texture handle; 0 on failure. name guessed
+    undefined4(__fastcall* m_createTexture)(int p_width, int p_height, int p_levels, MEGenesisPixelFormat* p_format);
     void(__fastcall* m_unk0x38)(undefined4 p_handle); // 0x38, frees a texture handle
-    undefined m_unk0x3c[0x1c];                    // 0x3c
+    // 0x3c and 0x40 lock and unlock one level of a texture. names guessed
+    undefined4(__fastcall* m_lock)(undefined4 p_handle, int p_level, void** p_bits);
+    undefined4(__fastcall* m_unlock)(undefined4 p_handle, int p_level);
+    // 0x44, gives a texture the palette texture p_palette. name guessed
+    undefined4(__fastcall* m_setPalette)(undefined4 p_handle, undefined4 p_palette);
+    undefined m_unk0x48[0x10];                    // 0x48
     BOOL(__fastcall* m_unk0x58)(undefined4 p_a, undefined4 p_b, RECT* p_rect); // 0x58
     void (*m_unk0x5c)();                          // 0x5c
 };
