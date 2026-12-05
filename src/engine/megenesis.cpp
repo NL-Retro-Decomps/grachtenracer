@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a5550
 CString MEGenesis::GetName()
@@ -87,5 +88,28 @@ void MEGenesis::SetTexture(METexture* p_texture)
     }
     else {
         m_texture = 0;
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004a57f0
+void MEGenesis::DrawPolygon(MEPolygon* p_polygon)
+{
+    GE_TLVertex vertices[20]; // name guessed
+    for (int i = 0; i < p_polygon->m_count; i++) {
+        vertices[i].x = p_polygon->m_vertices[i].m_position.m_x;
+        vertices[i].y = p_polygon->m_vertices[i].m_position.m_y;
+        vertices[i].z = p_polygon->m_vertices[i].m_position.m_z;
+        vertices[i].u = p_polygon->m_vertices[i].m_texCoord[0];
+        vertices[i].v = p_polygon->m_vertices[i].m_texCoord[1];
+        vertices[i].r = p_polygon->m_vertices[i].m_color.m_red;
+        vertices[i].g = p_polygon->m_vertices[i].m_color.m_green;
+        vertices[i].b = p_polygon->m_vertices[i].m_color.m_blue;
+        vertices[i].a = 255.0f;
+    }
+    if (m_texture) {
+        m_driver->m_renderTexturePoly(vertices, p_polygon->m_count, m_texture, m_flags);
+    }
+    else {
+        m_driver->m_renderGouraudPoly(vertices, p_polygon->m_count, m_flags);
     }
 }

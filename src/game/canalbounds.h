@@ -36,6 +36,24 @@ public:
     CCanalBoundsNode() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL) {}
     void FUN_0043b630(); // 0x0043b630, not decompiled yet
     bool IsConvex() const; // name guessed
+    // Whether the point is on the inner side of every edge. name guessed
+    // FUNCTION: GRACHTEN 0x0043cc80
+    bool Contains(const MEVector2& p_point)
+    {
+        for (std::vector<CCanalBoundsPoint>::iterator it = m_points.begin(); it != m_points.end(); it++) {
+            MEVector2 offset = p_point - it->m_position; // name guessed
+            if (offset.m_y * it->m_direction.m_x - offset.m_x * it->m_direction.m_y > 0.0f) {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Inside the box and the outline. name guessed
+    bool IsInside(const MEVector2& p_point)
+    {
+        return p_point.m_x >= m_unk0x00 && p_point.m_x <= m_unk0x08 && p_point.m_y >= m_unk0x04
+            && p_point.m_y <= m_unk0x0c && Contains(p_point);
+    }
     void* Delete(int p_flags); // 0x0043ba20, name guessed
 
     float m_unk0x00;                           // 0x00, saved in the CPLG chunk with the next three
@@ -60,10 +78,18 @@ public:
     CString GetName();                                        // vtable+0x24
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
 
-    bool FUN_0043c970(undefined4 p_unk, MERay* p_ray, MEHit* p_hit); // 0x0043c970, not decompiled yet
+    // Whether the sphere tree touches the canal's walls; p_node is where to
+    // look first. With p_hit, the deepest touch. name guessed
+    bool FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit);
+    // The circle against the walls of p_node, and through its open edges the
+    // nodes beyond; with p_hit, the deepest touch. name guessed
+    bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
+    // The node from p_node on (its children, then the next ones) whose box and
+    // outline hold the point; NULL when none does. name guessed
+    CCanalBoundsNode* FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point);
 
-    std::vector<undefined4> m_unk0xa0; // 0xa0, element type not known yet
+    std::vector<CCanalBoundsNode*> m_unk0xa0; // 0xa0, the nodes the sphere test has visited
     CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree
     MEVector3 m_unk0xb4;              // 0xb4, name guessed: the lowest corner, y left at 0
     MEVector3 m_unk0xc0;              // 0xc0, name guessed: the highest corner, y left at 0

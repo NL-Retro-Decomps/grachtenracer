@@ -163,7 +163,7 @@ public:
     virtual MEControl* FindByName(const CString& p_name);                  // vtable+0x20, name guessed
     virtual CString GetName();                                             // vtable+0x24, name guessed
     virtual bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, tests the line from p_from to p_to
-    virtual bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, undefined4 p_c, MEControl* p_skip); // vtable+0x2c, tests the line from p_from to p_to, names guessed
+    virtual bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip); // vtable+0x2c, tests the line from p_from to p_to, names guessed
     virtual bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, tests the ray against the bounding sphere
     virtual void VTable0x34(MEControlCallback) {}                          // vtable+0x34
     virtual void VTable0x38(MENavigator* p_navigator);                     // vtable+0x38, replaces the navigator
@@ -315,7 +315,7 @@ public:
     MEControl* FindByName(const CString& p_name); // vtable+0x20
     CString GetName();                         // vtable+0x24
     bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the children's pick nearest to p_from
-    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, undefined4 p_c, MEControl* p_skip); // vtable+0x2c, asks the children in turn
+    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip); // vtable+0x2c, asks the children in turn
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, asks the children in turn
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
