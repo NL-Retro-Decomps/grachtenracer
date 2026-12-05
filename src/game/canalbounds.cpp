@@ -109,6 +109,24 @@ void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
     }
 }
 
+// FUNCTION: GRACHTEN 0x0043c8a0
+CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point)
+{
+    while (p_node && p_node->m_unk0x00 <= p_point.m_x) {
+        if (p_node->m_unk0x08 >= p_point.m_x) {
+            if (p_point.m_y >= p_node->m_unk0x04 && p_point.m_y <= p_node->m_unk0x0c && p_node->Contains(p_point)) {
+                return p_node;
+            }
+            CCanalBoundsNode* found = FindNode(p_node->m_unk0x10, p_point); // name guessed
+            if (found) {
+                return found;
+            }
+        }
+        p_node = p_node->m_unk0x14;
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x0043c950
 bool CCanalBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*)
 {

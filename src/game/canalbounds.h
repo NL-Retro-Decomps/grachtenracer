@@ -36,6 +36,17 @@ public:
     CCanalBoundsNode() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL) {}
     void FUN_0043b630(); // 0x0043b630, not decompiled yet
     bool IsConvex() const; // name guessed
+    // Whether the point is on the inner side of every edge. name guessed
+    bool Contains(const MEVector2& p_point)
+    {
+        for (std::vector<CCanalBoundsPoint>::iterator it = m_points.begin(); it != m_points.end(); it++) {
+            MEVector2 offset = p_point - it->m_position; // name guessed
+            if (offset.m_y * it->m_direction.m_x - offset.m_x * it->m_direction.m_y > 0.0f) {
+                return false;
+            }
+        }
+        return true;
+    }
     void* Delete(int p_flags); // 0x0043ba20, name guessed
 
     float m_unk0x00;                           // 0x00, saved in the CPLG chunk with the next three
@@ -62,6 +73,9 @@ public:
 
     bool FUN_0043c970(undefined4 p_unk, MERay* p_ray, MEHit* p_hit); // 0x0043c970, not decompiled yet
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
+    // The node from p_node on (its children, then the next ones) whose box and
+    // outline hold the point; NULL when none does. name guessed
+    CCanalBoundsNode* FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point);
 
     std::vector<undefined4> m_unk0xa0; // 0xa0, element type not known yet
     CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree
