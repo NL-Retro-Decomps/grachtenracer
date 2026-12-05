@@ -19,9 +19,10 @@ struct CTextBoxLine {
 // names guessed
 struct CTextBoxUnk0x168 { // SIZE 0x10
     int m_unk0x00;             // 0x00, name guessed: 1 puts the text at the right of the column, 2 in its middle
-    undefined m_unk0x04[0x04]; // 0x04
+    bool m_unk0x04;            // 0x04, name guessed: the column is as wide as its widest text
+    undefined m_unk0x05[0x03]; // 0x05
     float m_unk0x08;           // 0x08, 0x004500f0 adds these up
-    undefined m_unk0x0c[0x04]; // 0x0c
+    float m_unk0x0c;           // 0x0c, name guessed: the least width
 };
 
 // MEColor is four bytes, so the row needs no padding.
@@ -57,6 +58,7 @@ public:
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
+    void SetCell(int p_column, int p_row, const std::string& p_text); // name guessed
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void FUN_00451050(); // 0x00451050, not decompiled yet
@@ -76,7 +78,7 @@ public:
     MEVector2 m_unk0xcc;                // 0xcc, name guessed: the border
     MEFace m_unk0xd4;                   // 0xd4
     std::string m_unk0x104;             // 0x104
-    undefined m_unk0x114[0x04];         // 0x114
+    float m_unk0x114;                   // 0x114, name guessed: the size of a cell's text?
     float m_unk0x118;                   // 0x118, name guessed: the height of a line?
     float m_unk0x11c;                   // 0x11c, name guessed: the title's height?
     float m_unk0x120;                   // 0x120
@@ -110,6 +112,13 @@ public:
 // SetTitle calls it for the title's copy.
 // TEMPLATE: GRACHTEN 0x0042c020
 // ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
+// SetCell calls both out of line.
+// TEMPLATE: GRACHTEN 0x0042bc50
+// ??A?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAEAAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@1@I@Z
+
+// TEMPLATE: GRACHTEN 0x00451d40
+// ??A?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@QAEAAUCTextBoxLine@@I@Z
 
 // The original keeps c_str out of line; SetTitle calls it twice.
 // TEMPLATE: GRACHTEN 0x00451c70
