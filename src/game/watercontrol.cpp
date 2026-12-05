@@ -215,6 +215,23 @@ void CWaterControl::SetCells(unsigned char* p_bits)
     // TODO
 }
 
+// What the water control sorts by distance at 0x00456d9a. Type not known
+// yet. name guessed
+struct CWaterSortEntry {
+    undefined4 m_unk0x00;  // 0x00
+    MEVector3 m_position;  // 0x04, name guessed
+};
+
+// True when p_a lies nearer to the camera than p_b. The sort at 0x00456d9a
+// swaps two neighbours when the second one is nearer. name guessed
+// FUNCTION: GRACHTEN 0x004573b0
+bool IsNearer(CWaterSortEntry* p_a, CWaterSortEntry* p_b)
+{
+    MEVector3 a = p_a->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 b = p_b->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    return a.LengthSquared() < b.LengthSquared();
+}
+
 // STUB: GRACHTEN 0x00457aa0
 void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
 {
