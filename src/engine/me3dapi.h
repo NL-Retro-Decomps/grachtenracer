@@ -37,6 +37,7 @@ inline bool MEDXFailed(HRESULT p_result, const char* p_where)
 }
 
 class MEImage;
+struct IDirectDrawSurface;
 
 // What a texture is made with; only the mipmap flag is known. name guessed
 struct METextureOptions {
@@ -44,6 +45,8 @@ struct METextureOptions {
     int m_unk0x28;             // 0x28, MEGenesisTexture puts the blue channel in alpha when it is 2
     undefined m_unk0x2c[0x04]; // 0x2c
     bool m_mipmaps;            // 0x30, name guessed: every image becomes a level
+    undefined m_unk0x31[0x0a]; // 0x31
+    bool m_colorKey;           // 0x3b, name guessed: MEDX5Texture gives the surface a source colour key
 };
 
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
@@ -59,9 +62,9 @@ public:
 
     METexture();
 
-    undefined4 m_unk0x08; // 0x08
-    undefined4 m_unk0x0c; // 0x0c
-    undefined4 m_unk0x10; // 0x10
+    int m_unk0x08;        // 0x08, the width
+    int m_unk0x0c;        // 0x0c, the height
+    undefined4 m_unk0x10; // 0x10, the memory used
     undefined4 m_handle;  // 0x14, name guessed: passed on to the device
 };
 
@@ -109,7 +112,7 @@ public:
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();
 
-    IUnknown* m_unk0x18;  // 0x18, released by the destructor
+    IDirectDrawSurface* m_unk0x18; // 0x18, released by the destructor
     MEDX5* m_api;         // 0x1c, name guessed
 };
 

@@ -125,7 +125,9 @@ public:
     undefined4 m_unk0x510;           // 0x510, flags: slot 0x60 tests the low 3 bits
     undefined m_unk0x514[0x04];      // 0x514
     undefined4 m_unk0x518;           // 0x518, texture caps: bit 0 perspective, bit 5 square only
-    undefined m_unk0x51c[0x2c];      // 0x51c
+    undefined m_unk0x51c[0x24];      // 0x51c
+    DWORD m_minTextureWidth;         // 0x540, name guessed
+    DWORD m_minTextureHeight;        // 0x544, name guessed
     undefined4 m_unk0x548;           // 0x548
     undefined4 m_unk0x54c;           // 0x54c
     undefined m_unk0x550[0x10];      // 0x550
