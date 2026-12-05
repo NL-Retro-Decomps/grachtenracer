@@ -47,4 +47,13 @@ extern void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
 // gdi32's SwapBuffers, looked up the same way.
 extern BOOL(WINAPI* g_SwapBuffers)(HDC);
 
+// opengl32's wgl functions, looked up the same way.
+extern BOOL(WINAPI* g_wglDeleteContext)(HGLRC);
+extern BOOL(WINAPI* g_wglMakeCurrent)(HDC, HGLRC);
+
+// Empty in the exe. It follows the loader, so probably its counterpart that
+// lets go of opengl32. The linker folds it with the other empty functions
+// (0x004b58e0, annotated in engine/audio/menullaudio.h). name guessed
+void MEGLRelease();
+
 #endif // MEGL_H

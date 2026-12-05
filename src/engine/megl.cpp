@@ -107,3 +107,13 @@ void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
 
 // GLOBAL: GRACHTEN 0x00524ed4
 BOOL(WINAPI* g_SwapBuffers)(HDC);
+
+// GLOBAL: GRACHTEN 0x00524edc
+BOOL(WINAPI* g_wglDeleteContext)(HGLRC);
+
+// GLOBAL: GRACHTEN 0x00524ee0
+BOOL(WINAPI* g_wglMakeCurrent)(HDC, HGLRC);
+
+void MEGLRelease()
+{
+}

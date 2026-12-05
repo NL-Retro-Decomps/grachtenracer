@@ -831,6 +831,9 @@ public:
     void SetTexture(METexture* p_texture);                 // vtable+0x84, name guessed
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
+
+    undefined m_unk0x40c[0x20]; // 0x40c
+    HGLRC m_context;            // 0x42c, name guessed: the destructor deletes it
 };
 
 // The 3D API in use. name guessed

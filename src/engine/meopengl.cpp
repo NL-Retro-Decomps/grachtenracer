@@ -4,6 +4,8 @@
 #include "engine/megl.h"
 #include "engine/mevertexbuffer.h"
 
+DECOMP_SIZE_ASSERT(MEOpenGL, 0x430)
+
 // FUNCTION: GRACHTEN 0x004a5c00
 CString MEOpenGL::GetName()
 {
@@ -16,10 +18,18 @@ HDC MEOpenGL::GetDC()
     return m_unk0x398 ? m_unk0x398 : m_hdc;
 }
 
-// STUB: GRACHTEN 0x004a5c70
+// 96.88%: the exe calls the shared empty function 0x004b58e0 that the linker
+// folded MEGLRelease into; our build keeps MEGLRelease apart.
+// FUNCTION: GRACHTEN 0x004a5c70
 MEOpenGL::~MEOpenGL()
 {
-    // TODO
+    FUN_00478f60();
+    if (m_context) {
+        g_wglDeleteContext(m_context);
+        g_wglMakeCurrent(NULL, NULL);
+    }
+    MEGLRelease();
+    ChangeDisplaySettings(NULL, 0);
 }
 
 // FUNCTION: GRACHTEN 0x004a5cf0
