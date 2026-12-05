@@ -252,6 +252,8 @@ public:
 // VTABLE: GRACHTEN 0x004ec9ec
 class MEAmbientLightControl : public MELightControl {
 public:
+    // Inline: CMenuModule::VTable0x0c builds one with this body.
+    MEAmbientLightControl(MEColor p_color, float p_intensity, const char* p_texture);
     CString GetName(); // vtable+0x24
 };
 

@@ -3,6 +3,7 @@
 #include "hudstyle.h"
 #include "game.h"
 #include "helptextcontrol.h"
+#include "unknowns.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -53,6 +54,49 @@ void CMenuModule::VTable0x10()
         m_unk0x30.m_unk0x00->Release();
         m_unk0x30.m_unk0x00 = NULL;
     }
+}
+
+// FUNCTION: GRACHTEN 0x0041a360
+void CMenuModule::VTable0x0c()
+{
+    m_unk0x7c = 1;
+    MEWorld* world = new MEWorld(); // name guessed
+    if (g_world != world) {
+        if (g_world) {
+            g_world->ReleaseCount();
+            g_world = NULL;
+        }
+        g_world = world;
+        ((CRefHolder*) &g_world)->AddRefHolder();
+    }
+    CShutterControl* shutter = new CShutterControl(); // name guessed
+    if (m_unk0x2c != shutter) {
+        if (m_unk0x2c) {
+            m_unk0x2c->ReleaseCount();
+            m_unk0x2c.m_ptr = NULL;
+        }
+        m_unk0x2c.m_ptr = shutter;
+        ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
+    }
+    g_world->AddChild(m_unk0x2c.m_ptr);
+    m_unk0x3c = new MEContainerControl(METransform(), MEVector3(0.0f, 0.0f, 0.0f));
+    g_world->AddChild(m_unk0x3c);
+    g_world->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
+    MEPivotFocusCam* camera = new MEPivotFocusCam(CThreeDwords(), CThreeDwords(), 0.0f); // name guessed
+    if (m_unk0x30.m_unk0x00 != camera) {
+        if (m_unk0x30.m_unk0x00) {
+            m_unk0x30.m_unk0x00->ReleaseCount();
+            m_unk0x30.m_unk0x00 = NULL;
+        }
+        m_unk0x30.m_unk0x00 = camera;
+        ((CRefHolder*) &m_unk0x30)->AddRefHolder();
+    }
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+    }
+    g_world->AddChild(m_unk0x30.m_unk0x00);
+    m_unk0x34 = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
+    m_unk0x38 = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
 }
 
 // STUB: GRACHTEN 0x0041a6c0

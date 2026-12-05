@@ -70,4 +70,12 @@ public:
     void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
 };
 
+// Here and not in mecontrol.h: it needs MEAmbientLight.
+inline MEAmbientLightControl::MEAmbientLightControl(MEColor p_color, float p_intensity, const char* p_texture)
+    : MELightControl(p_color, p_intensity, p_texture)
+{
+    m_light = new MEAmbientLight(p_color, p_intensity, this);
+    FUN_0047e000(m_light);
+}
+
 #endif // MELIGHT_H
