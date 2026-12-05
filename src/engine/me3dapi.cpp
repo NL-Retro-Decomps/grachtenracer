@@ -5,6 +5,8 @@
 #include "engine/meutil.h"
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 
+DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
+
 
 // FUNCTION: GRACHTEN 0x0042c8e0
 METransform* ME3DAPI::GetCameraTransform() // name guessed
@@ -384,6 +386,24 @@ MEDrawEntry& MEDrawEntry::operator=(const MEDrawEntry& p_other)
     m_transform = p_other.m_transform;
     m_position = p_other.m_position;
     return *this;
+}
+
+// Looks like the compiler's `scalar deleting destructor', but the class has
+// no vtable and the exe keeps the function out of every vtable, so the
+// destructor's code calls this helper instead; every caller in the exe passes
+// 0. The shape is the one MEAudioSetting::Delete (0x0041c420) has, and the
+// pragma keeps the Clear call out of line as in CObjectList::DropEntries
+// (0x00403300). name guessed
+// FUNCTION: GRACHTEN 0x0047c030
+void* MERefEntry::Delete(int p_flags) // name guessed
+{
+#pragma inline_depth(0)
+    m_unk0x00.Clear();
+#pragma inline_depth()
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
 }
 
 // FUNCTION: GRACHTEN 0x0047c480
