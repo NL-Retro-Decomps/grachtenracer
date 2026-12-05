@@ -579,10 +579,17 @@ void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
     }
 }
 
-// STUB: GRACHTEN 0x004666d0
+// The writers test a byte at 0x58 that the class does not declare yet: set
+// for a binary file, as m_unk0x0c is on the reading side. name guessed
+// FUNCTION: GRACHTEN 0x004666d0
 void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        WriteText(p_params.GetByteText(p_value), " ");
+    }
+    else {
+        p_params.WriteRaw(&p_value, 1);
+    }
 }
 
 // STUB: GRACHTEN 0x00466710
@@ -591,16 +598,26 @@ void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00466750
+// FUNCTION: GRACHTEN 0x00466750
 void WriteParamLong(CGameInfoParams& p_params, long p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        WriteText(p_params.GetLongText(p_value), " ");
+    }
+    else {
+        p_params.WriteRaw(&p_value, 4);
+    }
 }
 
-// STUB: GRACHTEN 0x00466790
+// FUNCTION: GRACHTEN 0x00466790
 void WriteParamInt(CGameInfoParams& p_params, int p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        WriteText(p_params.GetIntText(p_value), " ");
+    }
+    else {
+        p_params.WriteRaw(&p_value, 4);
+    }
 }
 
 // STUB: GRACHTEN 0x004667d0
@@ -617,6 +634,39 @@ void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
 
 // STUB: GRACHTEN 0x00466990
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00466b10
+CGameInfoParams* CGameInfoParams::GetByteText(unsigned char p_value)
+{
+    // TODO
+    return this;
+}
+
+// STUB: GRACHTEN 0x00466d50
+CGameInfoParams* CGameInfoParams::GetLongText(long p_value)
+{
+    // TODO
+    return this;
+}
+
+// STUB: GRACHTEN 0x004671d0
+CGameInfoParams* CGameInfoParams::GetIntText(int p_value)
+{
+    // TODO
+    return this;
+}
+
+// STUB: GRACHTEN 0x004677c0
+void CGameInfoParams::WriteRaw(void* p_data, int p_size)
+{
+    // TODO
+}
+
+// STUB: GRACHTEN 0x00467fd0
+void WriteText(CGameInfoParams* p_params, const char* p_text)
 {
     // TODO
 }
