@@ -44,6 +44,147 @@ CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
     return p_result;
 }
 
+// A block's cells next to a missing neighbour read as calm water. name guessed
+// GLOBAL: GRACHTEN 0x00521ccc
+signed char g_calmCells[64];
+
+// Indexed with -128 to 127: the next height for a value. The control at
+// 0x00455750 fills it. name guessed
+// GLOBAL: GRACHTEN 0x00521d0c
+signed char g_waterDamping[256];
+
+// name guessed
+static inline signed char* PreviousCells(CWaterBuffer* p_buffer)
+{
+    return p_buffer && p_buffer->m_data ? p_buffer->m_data->Previous() : g_calmCells;
+}
+
+// name guessed
+static inline void Ripple(signed char* p_cell, int p_sum)
+{
+    int value = (p_sum >> 2) - *p_cell;
+    if (value < -128) {
+        value = -128;
+    }
+    else if (value > 127) {
+        value = 127;
+    }
+    *p_cell = g_waterDamping[value + 128];
+}
+
+// One step of the ripples: every water cell becomes the average of its eight
+// neighbours in the other generation minus its own height, damped through
+// the table. The edges read the neighbouring blocks.
+// FUNCTION: GRACHTEN 0x00453890
+void CWaterBuffer::Update()
+{
+    CWaterBuffer* left = m_left;
+    CWaterBuffer* right = m_unk0x08;
+    CWaterBuffer* up = m_up;
+    CWaterBuffer* down = m_unk0x10;
+
+    CWaterBuffer* upLeft = NULL;
+    if (left) {
+        upLeft = left->m_up;
+    }
+    if (!upLeft && up) {
+        upLeft = up->m_left;
+    }
+    CWaterBuffer* downLeft = NULL;
+    if (left) {
+        downLeft = left->m_unk0x10;
+    }
+    if (!downLeft && down) {
+        downLeft = down->m_left;
+    }
+    CWaterBuffer* upRight = NULL;
+    if (right) {
+        upRight = right->m_up;
+    }
+    if (!upRight && up) {
+        upRight = up->m_unk0x08;
+    }
+    CWaterBuffer* downRight = NULL;
+    if (right) {
+        downRight = right->m_unk0x10;
+    }
+    if (!downRight && down) {
+        downRight = down->m_unk0x08;
+    }
+
+    signed char* cur = m_data->Current();
+    signed char* prev = m_data->Previous();
+    signed char* l = PreviousCells(left);
+    signed char* r = PreviousCells(right);
+    signed char* u = PreviousCells(up);
+    signed char* d = PreviousCells(down);
+    signed char* ul = PreviousCells(upLeft);
+    signed char* dl = PreviousCells(downLeft);
+    signed char* ur = PreviousCells(upRight);
+    signed char* dr = PreviousCells(downRight);
+    int x;
+
+    // Start at the edge next to this block.
+    l += 7;
+    u += 56;
+    dl += 7;
+    ur += 56;
+
+    if (m_unk0x14[0] & 1) {
+        Ripple(cur, ul[63] + prev[9] + u[0] + prev[8] + u[1] + l[8] + l[0] + prev[1]);
+    }
+    cur++;
+    prev++;
+    u++;
+    l += 8;
+    for (x = 1; x < 7; x++, cur++, prev++, u++) {
+        if ((m_unk0x14[0] >> x) & 1) {
+            Ripple(cur, u[-1] + prev[9] + u[0] + prev[8] + u[1] + prev[7] + prev[-1] + prev[1]);
+        }
+    }
+    if (m_unk0x14[0] & 0x80) {
+        Ripple(cur, u[-1] + r[8] + u[0] + prev[8] + ur[0] + prev[7] + prev[-1] + r[0]);
+    }
+    cur++;
+    prev++;
+    r += 8;
+
+    for (int y = 1; y < 7; y++) {
+        if (m_unk0x14[y] & 1) {
+            Ripple(cur, l[-8] + prev[9] + prev[-8] + prev[8] + prev[-7] + l[8] + l[0] + prev[1]);
+        }
+        cur++;
+        prev++;
+        l += 8;
+        for (x = 1; x < 7; x++, cur++, prev++) {
+            if ((m_unk0x14[y] >> x) & 1) {
+                Ripple(cur, prev[-9] + prev[9] + prev[-8] + prev[8] + prev[-7] + prev[7] + prev[-1] + prev[1]);
+            }
+        }
+        if (m_unk0x14[y] & 0x80) {
+            Ripple(cur, prev[-9] + r[8] + prev[-8] + prev[8] + r[-8] + prev[7] + prev[-1] + r[0]);
+        }
+        cur++;
+        prev++;
+        r += 8;
+    }
+
+    if (m_unk0x14[7] & 1) {
+        Ripple(cur, l[-8] + d[1] + prev[-8] + d[0] + prev[-7] + dl[0] + l[0] + prev[1]);
+    }
+    cur++;
+    prev++;
+    d++;
+    for (x = 1; x < 7; x++, cur++, prev++, d++) {
+        if ((m_unk0x14[7] >> x) & 1) {
+            Ripple(cur, prev[-9] + d[1] + prev[-8] + d[0] + prev[-7] + d[-1] + prev[-1] + prev[1]);
+        }
+    }
+    if (m_unk0x14[7] & 0x80) {
+        Ripple(cur, prev[-9] + dr[0] + prev[-8] + d[0] + r[-8] + d[-1] + prev[-1] + r[0]);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004554f0
 CString CWaterControl::GetName()
 {
