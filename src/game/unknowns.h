@@ -8,6 +8,7 @@
 #include "decomp.h"
 #include "engine/mereferencable.h"
 #include "engine/methreedwords.h" // CThreeDwords lives here now
+#include <ostream> // std::basic_ios, for CIos below
 
 // Holds a pointer to a reference counted object at 0x00. name guessed
 class CRefHolder { // SIZE 0x04, name guessed
@@ -61,11 +62,21 @@ public:
 };
 
 // The std::basic_streambuf<char, std::char_traits<char>> layout, only the
-// 4-byte virtual that is decompiled. The class is a VC6 std:: template and
-// is not decompiled; only the 4-byte virtual methods are. names guessed
+// small virtuals that are decompiled. The class is a VC6 std:: template and
+// is not decompiled; only its tiny virtual methods are. names guessed
 class CStreambuf {
 public:
-    int underflow() const; // 0x00408d60, name guessed
+    int overflow(int p_c);                  // 0x00408d50, name guessed
+    int underflow() const;                  // 0x00408d60, name guessed
+    CStreambuf* setbuf(char* p_buf, int p_n); // 0x00408f20, name guessed
+};
+
+// The std::basic_ios<char> layout, only the destructor that is decompiled.
+// The class is a VC6 std:: template and is not decompiled; the destructors
+// of the exe's streams reach this one. name guessed
+class CIos : public std::basic_ios<char, std::char_traits<char> > { // name guessed
+public:
+    ~CIos(); // 0x00409980, name guessed
 };
 
 // A streambuf-derived class of the game's file code. Its constructor
