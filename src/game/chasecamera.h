@@ -26,6 +26,9 @@ public:
             m_unk0x00[3] = p_w;
         }
 
+        float FUN_0043f270() const;      // name guessed: adds up the squares of the four values; in chasecamera.cpp
+        void FUN_0043f2a0(float p_scale); // name guessed: multiplies the four values by p_scale; in chasecamera.cpp
+
         float m_unk0x00[4]; // 0x00
     };
 
