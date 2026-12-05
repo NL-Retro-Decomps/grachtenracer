@@ -42,6 +42,7 @@ public:
     float Get(int p_row, int p_column) const { return m_unk0x00[p_row * 4 + p_column]; } // name guessed
     void FUN_0046a9b0(); // inverts the matrix?
     METransform operator*(const METransform& p_other) const; // not decompiled yet
+    METransform operator+(const METransform& p_other) const; // name guessed: value by value
 
     float m_unk0x00[12]; // 0x00
 };

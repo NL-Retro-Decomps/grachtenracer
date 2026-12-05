@@ -133,6 +133,20 @@ METransform::METransform(const MEVector3& p_position)
     m_unk0x00[11] = p_position.m_z;
 }
 
+// Like GetRotation, the original has the identity constructor inlined here;
+// our build calls it.
+// FUNCTION: GRACHTEN 0x0046a220
+METransform METransform::operator+(const METransform& p_other) const
+{
+    METransform result;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 4; j++) {
+            result.m_unk0x00[i * 4 + j] = p_other.m_unk0x00[i * 4 + j] + m_unk0x00[i * 4 + j];
+        }
+    }
+    return result;
+}
+
 // FUNCTION: GRACHTEN 0x0046a2d0
 void METransform::Translate(const MEVector3& p_offset)
 {
