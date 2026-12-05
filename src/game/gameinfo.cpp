@@ -812,48 +812,58 @@ void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
 // The writers test a byte at 0x58 that the class does not declare yet: set
 // for a binary file, as m_unk0x0c is on the reading side. name guessed
 // FUNCTION: GRACHTEN 0x004666d0
-void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value)
+void WriteParamByte(CGameInfoParams& p_params, bool p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        *(CGameInfoStream*) p_params.GetByteText(p_value) << " ";
+        *(CGameInfoStream*) &p_params << p_value << " ";
     }
     else {
-        p_params.WriteRaw(&p_value, 1);
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 1);
     }
 }
 
-// STUB: GRACHTEN 0x00466710
+// FUNCTION: GRACHTEN 0x00466710
 void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        *(CGameInfoStream*) &p_params << (unsigned int) p_value << " ";
+    }
+    else {
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 1);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00466750
 void WriteParamLong(CGameInfoParams& p_params, long p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        *(CGameInfoStream*) p_params.GetLongText(p_value) << " ";
+        *(CGameInfoStream*) &p_params << (int) p_value << " "; // the int inserter
     }
     else {
-        p_params.WriteRaw(&p_value, 4);
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 4);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00466790
-void WriteParamInt(CGameInfoParams& p_params, int p_value)
+void WriteParamInt(CGameInfoParams& p_params, unsigned long p_value)
 {
     if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
-        *(CGameInfoStream*) p_params.GetIntText(p_value) << " ";
+        *(CGameInfoStream*) &p_params << p_value << " ";
     }
     else {
-        p_params.WriteRaw(&p_value, 4);
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 4);
     }
 }
 
-// STUB: GRACHTEN 0x004667d0
+// FUNCTION: GRACHTEN 0x004667d0
 void WriteParamValue(CGameInfoParams& p_params, float p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        *(CGameInfoStream*) &p_params << p_value << " ";
+    }
+    else {
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 4);
+    }
 }
 
 // STUB: GRACHTEN 0x00466810
@@ -870,7 +880,7 @@ void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id)
     }
     else {
         unsigned long id = p_id.m_id; // name guessed
-        p_params.WriteRaw(&id, 4);
+        ((CGameInfoStream*) &p_params)->write((const char*) &id, 4);
     }
 }
 
@@ -879,34 +889,6 @@ void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
 {
     // TODO
 }
-
-// STUB: GRACHTEN 0x00466b10
-CGameInfoParams* CGameInfoParams::GetByteText(unsigned char p_value)
-{
-    // TODO
-    return this;
-}
-
-// STUB: GRACHTEN 0x00466d50
-CGameInfoParams* CGameInfoParams::GetLongText(long p_value)
-{
-    // TODO
-    return this;
-}
-
-// STUB: GRACHTEN 0x004671d0
-CGameInfoParams* CGameInfoParams::GetIntText(int p_value)
-{
-    // TODO
-    return this;
-}
-
-// STUB: GRACHTEN 0x004677c0
-void CGameInfoParams::WriteRaw(void* p_data, int p_size)
-{
-    // TODO
-}
-
 
 // STUB: GRACHTEN 0x00469940
 void MakeRelativePath(CString& p_path, const CString& p_base)
@@ -929,3 +911,24 @@ CString GetModulePath()
 
 // TEMPLATE: GRACHTEN 0x00467a40
 // ?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ
+
+// The number inserters and write() of the same ostream, instantiated from
+// VC6's <ostream> by the writers above. int and long, and unsigned int and
+// unsigned long, give the same code; the writers' types pick these.
+// TEMPLATE: GRACHTEN 0x00466b10
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@_N@Z
+
+// TEMPLATE: GRACHTEN 0x00466d50
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+
+// TEMPLATE: GRACHTEN 0x00466f90
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@I@Z
+
+// TEMPLATE: GRACHTEN 0x004671d0
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@K@Z
+
+// TEMPLATE: GRACHTEN 0x00467410
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
+
+// TEMPLATE: GRACHTEN 0x004677c0
+// ?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBDH@Z

@@ -246,10 +246,10 @@ void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, n
 
 // The other writers of the same kind, as text or raw when the flag at 0x58 is
 // set. names guessed
-void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004666d0, name guessed
+void WriteParamByte(CGameInfoParams& p_params, bool p_value); // 0x004666d0, name guessed: writes a bool
 void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x00466710, name guessed: as a number
 void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
-void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
+void WriteParamInt(CGameInfoParams& p_params, unsigned long p_value); // 0x00466790, name guessed: unsigned
 
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
 void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
@@ -317,13 +317,6 @@ public:
     void* FindLink(unsigned long p_id);               // 0x004653d0, name guessed
     void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
 
-    // The writers below go through these: the Get... functions turn one value
-    // into text and give the object back, WriteRaw writes the raw bytes. All
-    // names guessed.
-    CGameInfoParams* GetByteText(unsigned char p_value); // 0x00466b10, name guessed
-    CGameInfoParams* GetLongText(long p_value);          // 0x00466d50, name guessed
-    CGameInfoParams* GetIntText(int p_value);            // 0x004671d0, name guessed
-    void WriteRaw(void* p_data, int p_size);             // 0x004677c0, name guessed
 
     unsigned char m_unk0x00; // 0x00
     unsigned long m_unk0x04; // 0x04
