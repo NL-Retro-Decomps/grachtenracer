@@ -412,10 +412,51 @@ CGameInfoParams::~CGameInfoParams()
 }
 
 // FUNCTION: GRACHTEN 0x00465230
-void CGameInfoParams::SetRange(int p_a, float p_b)
+void CGameInfoParams::SetRange(CGameInfoProgressFunc p_callback, float p_step)
 {
-    m_unk0x2c = p_a;
-    m_unk0x30 = p_b;
+    m_progressFunc = p_callback;
+    m_progressStep = p_step;
+}
+
+// FUNCTION: GRACHTEN 0x00465250
+char CGameInfoParams::GetChar()
+{
+    char c = fgetc((FILE*) m_unk0x04); // name guessed
+    if (m_unk0x14 != 0) {
+        if (c == '"') {
+            m_unk0x14 = 0;
+        }
+    }
+    else if (c == '{') {
+        m_unk0x10++;
+    }
+    else if (c == '}') {
+        m_unk0x10--;
+    }
+    else if (c == '"') {
+        m_unk0x14 = 1;
+    }
+    return c;
+}
+
+// FUNCTION: GRACHTEN 0x004652a0
+void CGameInfoParams::UngetChar(char p_c)
+{
+    ungetc(p_c, (FILE*) m_unk0x04);
+    if (m_unk0x14 != 0) {
+        if (p_c == '"') {
+            m_unk0x14 = 0;
+        }
+    }
+    else if (p_c == '{') {
+        m_unk0x10--;
+    }
+    else if (p_c == '}') {
+        m_unk0x10++;
+    }
+    else if (p_c == '"') {
+        m_unk0x14 = 1;
+    }
 }
 
 // STUB: GRACHTEN 0x00465300
@@ -612,6 +653,88 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
     // TODO
+}
+
+// Reports the progress first. In a text file the ID is up to four characters
+// after any whitespace, padded with spaces; whitespace or '{' ends it early and
+// is put back. names guessed
+// 89.74%: the original stores the progress and loads it again before the
+// clamp, and its whitespace loop is not rotated (no test at the bottom).
+// FUNCTION: GRACHTEN 0x00466360
+void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
+{
+    int i = 0; // name guessed
+    if (p_params.m_progressFunc != NULL) {
+        float progress = (float) (int) ftell((FILE*) p_params.m_unk0x04) / (int) p_params.m_unk0x08; // name guessed
+        if (progress > p_params.m_progressStep + p_params.m_progress) {
+            p_params.m_progress = progress;
+            if (p_params.m_progress < 0.0f) {
+                p_params.m_progress = 0.0f;
+            }
+            else if (p_params.m_progress > 1.0f) {
+                p_params.m_progress = 1.0f;
+            }
+            p_params.m_progressFunc(p_params.m_progress);
+        }
+    }
+
+    if (p_params.m_unk0x0c == 0) {
+        while (p_params.m_unk0x00 != 0 && !(((FILE*) p_params.m_unk0x04)->_flag & _IOEOF)) {
+            char c = p_params.GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+            p_params.UngetChar(c);
+            break;
+        }
+
+        char id[4]; // name guessed
+        id[0] = ' ';
+        id[1] = ' ';
+        id[2] = ' ';
+        id[3] = ' ';
+        for (; i < 4; i++) {
+            char c = fgetc((FILE*) p_params.m_unk0x04); // name guessed
+            if (p_params.m_unk0x14 != 0) {
+                if (c == '"') {
+                    p_params.m_unk0x14 = 0;
+                }
+            }
+            else if (c == '{') {
+                p_params.m_unk0x10++;
+            }
+            else if (c == '}') {
+                p_params.m_unk0x10--;
+            }
+            else if (c == '"') {
+                p_params.m_unk0x14 = 1;
+            }
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t' || c == '{') {
+                ungetc(c, (FILE*) p_params.m_unk0x04);
+                if (p_params.m_unk0x14 != 0) {
+                    if (c == '"') {
+                        p_params.m_unk0x14 = 0;
+                    }
+                }
+                else if (c == '{') {
+                    p_params.m_unk0x10--;
+                }
+                else if (c == '}') {
+                    p_params.m_unk0x10++;
+                }
+                else if (c == '"') {
+                    p_params.m_unk0x14 = 1;
+                }
+                break;
+            }
+            id[i] = c;
+        }
+        *p_out = (((unsigned char) id[3] * 256 + (unsigned char) id[2]) * 256 + (unsigned char) id[1]) * 256 +
+                 (unsigned char) id[0];
+    }
+    else {
+        fread(p_out, 4, 1, (FILE*) p_params.m_unk0x04);
+    }
 }
 
 // GLOBAL: GRACHTEN 0x0050e978
