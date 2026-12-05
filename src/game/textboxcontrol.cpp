@@ -3,6 +3,44 @@
 #include <math.h>
 #include "game.h"
 
+// The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
+// of a frame. The last row divides where the others multiply.
+// GLOBAL: GRACHTEN 0x00521c38
+static MEVector2 g_unk0x521c38[16] = {
+    MEVector2(0.0f, 0.0f) * 0.0078125f,
+    MEVector2(3.0f, 0.0f) * 0.0078125f,
+    MEVector2(124.0f, 0.0f) * 0.0078125f,
+    MEVector2(126.0f, 0.0f) * 0.0078125f,
+    MEVector2(0.0f, 3.0f) * 0.0078125f,
+    MEVector2(3.0f, 3.0f) * 0.0078125f,
+    MEVector2(124.0f, 3.0f) * 0.0078125f,
+    MEVector2(126.0f, 3.0f) * 0.0078125f,
+    MEVector2(0.0f, 123.0f) * 0.0078125f,
+    MEVector2(3.0f, 123.0f) * 0.0078125f,
+    MEVector2(124.0f, 123.0f) * 0.0078125f,
+    MEVector2(126.0f, 123.0f) * 0.0078125f,
+    MEVector2(0.0f, 127.0f) / 128.0f,
+    MEVector2(3.0f, 127.0f) / 128.0f,
+    MEVector2(124.0f, 127.0f) / 128.0f,
+    MEVector2(126.0f, 127.0f) / 128.0f
+};
+
+// GLOBAL: GRACHTEN 0x00521c18
+static MEVector2 g_unk0x521c18[4] = {
+    MEVector2(0.0390625f, 0.1328125f),
+    MEVector2(0.9453125f, 0.1328125f),
+    MEVector2(0.0390625f, 0.9453125f),
+    MEVector2(0.9453125f, 0.9453125f)
+};
+
+// GLOBAL: GRACHTEN 0x00521bf8
+static MEVector2 g_unk0x521bf8[4] = {
+    MEVector2(0.03125f, 0.03125f),
+    MEVector2(0.9609375f, 0.03125f),
+    MEVector2(0.03125f, 0.109375f),
+    MEVector2(0.9609375f, 0.109375f)
+};
+
 // STUB: GRACHTEN 0x0044f9e0
 CTextBoxControl::CTextBoxControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e)
 {

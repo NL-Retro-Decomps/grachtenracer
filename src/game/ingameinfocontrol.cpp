@@ -68,6 +68,28 @@ static MESize2 g_unk0x5216e8[4] = {
     MESize2(0.0f, 0.29296875f),
 };
 
+// The texture coordinates of a 4 x 4 grid, in 256ths: the corners and edges
+// of a frame. The last row divides where the others multiply.
+// GLOBAL: GRACHTEN 0x00521668
+static MEVector2 g_unk0x521668[16] = {
+    MEVector2(208.0f, 50.0f) * 0.00390625f,
+    MEVector2(223.0f, 50.0f) * 0.00390625f,
+    MEVector2(239.0f, 50.0f) * 0.00390625f,
+    MEVector2(255.0f, 50.0f) * 0.00390625f,
+    MEVector2(208.0f, 65.0f) * 0.00390625f,
+    MEVector2(223.0f, 65.0f) * 0.00390625f,
+    MEVector2(239.0f, 65.0f) * 0.00390625f,
+    MEVector2(255.0f, 65.0f) * 0.00390625f,
+    MEVector2(208.0f, 81.0f) * 0.00390625f,
+    MEVector2(223.0f, 81.0f) * 0.00390625f,
+    MEVector2(239.0f, 81.0f) * 0.00390625f,
+    MEVector2(255.0f, 81.0f) * 0.00390625f,
+    MEVector2(208.0f, 97.0f) / 256.0f,
+    MEVector2(223.0f, 97.0f) / 256.0f,
+    MEVector2(239.0f, 97.0f) / 256.0f,
+    MEVector2(255.0f, 97.0f) / 256.0f
+};
+
 // GLOBAL: GRACHTEN 0x00521660
 static MESize2 g_unk0x521660 = MESize2(0.17578125f, 0.0f);
 
