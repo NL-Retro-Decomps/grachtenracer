@@ -28,6 +28,7 @@ public:
     void Translate(const MEVector3& p_offset); // name guessed
     void FUN_0046a4a0(float p_scale);          // scales all twelve values
     void FUN_0046a4d0(const void* p_rotation); // not decompiled yet
+    void GetAngles(MEVector3* p_angles) const; // name guessed: the three rotation angles, each from 0 to 2 pi
     bool Transpose();                          // name guessed: transposes the 3x3 part
 
     void SetPosition(const MEVector3& p_position); // name guessed: the fourth column

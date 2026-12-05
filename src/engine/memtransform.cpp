@@ -2,9 +2,11 @@
 // Name guessed; it sits between other engine code.
 
 #include <algorithm>
+#include <math.h>
 
 #include "engine/metransform.h"
 #include "engine/mequaternion.h"
+#include "engine/memath.h"
 
 class CGameInfoParams;
 void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
@@ -207,6 +209,48 @@ void METransform::FUN_0046a4a0(float p_scale)
 void METransform::FUN_0046a4d0(const void* p_rotation)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0046a6f0
+void METransform::GetAngles(MEVector3* p_angles) const
+{
+    float x; // name guessed
+    float y; // name guessed
+    float z; // name guessed
+    if (m_unk0x00[8] == 0.0f && m_unk0x00[10] == 0.0f) {
+        x = 0.0f;
+        y = 1.5707964f;
+        if (m_unk0x00[9] >= 0.0f) {
+            y = -1.5707964f;
+        }
+        z = MEAngle(m_unk0x00[0], m_unk0x00[4]);
+    }
+    else {
+        x = atan2(m_unk0x00[8], m_unk0x00[10]);
+        y = asin(-m_unk0x00[9]);
+        z = atan2(m_unk0x00[1], m_unk0x00[5]);
+        while (x < 0.0f) {
+            x += 6.2831855f;
+        }
+        while (x > 6.2831855f) {
+            x -= 6.2831855f;
+        }
+    }
+    while (y < 0.0f) {
+        y += 6.2831855f;
+    }
+    while (y > 6.2831855f) {
+        y -= 6.2831855f;
+    }
+    while (z < 0.0f) {
+        z += 6.2831855f;
+    }
+    while (z > 6.2831855f) {
+        z -= 6.2831855f;
+    }
+    p_angles->m_x = x;
+    p_angles->m_y = y;
+    p_angles->m_z = z;
 }
 
 // FUNCTION: GRACHTEN 0x0046a870
