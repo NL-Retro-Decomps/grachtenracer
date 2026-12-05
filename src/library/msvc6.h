@@ -447,6 +447,14 @@
 // LIBRARY: GRACHTEN 0x004c9974
 // ??1_Lockit@std@@QAE@XZ
 
+// The ios_base destructor; the basic_ios destructor at 0x00409980 jumps to it.
+// LIBRARY: GRACHTEN 0x004c979e
+// ??1ios_base@std@@UAE@XZ
+
+// The vtable the basic_ios destructor at 0x00409980 stores.
+// VTABLE: GRACHTEN 0x004ec758
+// class std::basic_ios<char, struct std::char_traits<char>>
+
 // LIBRARY: GRACHTEN 0x004c9b92
 // ?_Getfacet@locale@std@@QBEPBVfacet@12@I_N@Z
 
