@@ -30,12 +30,39 @@ bool MEPivotFocusCam::VTable0x4c() // name guessed
     return true;
 }
 
+// The virtual overflow of the basic_streambuf layout: the VC6 source returns
+// _Tr::eof(), the char_traits<char> EOF, which is -1; pbackfail has the same
+// body and the exe folds the two into this one function. name guessed
+// FUNCTION: GRACHTEN 0x00408d50
+int CStreambuf::overflow(int p_c) // name guessed
+{
+    return -1;
+}
+
 // The 4-byte virtual of the basic_streambuf layout: the VC6 source returns
 // _Tr::eof(), the char_traits<char> EOF, which is -1. name guessed
 // FUNCTION: GRACHTEN 0x00408d60
 int CStreambuf::underflow() const // name guessed
 {
     return -1;
+}
+
+// The virtual setbuf of the basic_streambuf layout: the VC6 source returns
+// this. name guessed
+// FUNCTION: GRACHTEN 0x00408f20
+CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
+{
+    return this;
+}
+
+// The compiler's own destructor body: the class adds nothing to the VC6
+// std::basic_ios template, so it only stores the basic_ios vtable pointer
+// and jumps to the ios_base destructor of the library at 0x004c979e. The
+// deleting destructors of the exe's streams reach it, for example the
+// basic_ios one at 0x00409990. name guessed
+// FUNCTION: GRACHTEN 0x00409980
+CIos::~CIos() // name guessed
+{
 }
 
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
