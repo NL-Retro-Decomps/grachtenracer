@@ -866,10 +866,21 @@ void WriteParamValue(CGameInfoParams& p_params, float p_value)
     }
 }
 
-// STUB: GRACHTEN 0x00466810
+// As text the string goes in quotes, with its own quotes escaped; as bytes a
+// 2-byte length comes first.
+// FUNCTION: GRACHTEN 0x00466810
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        CString text(p_value); // name guessed
+        text.Replace("\"", "\\\"");
+        *(CGameInfoStream*) &p_params << "\"" << (LPCTSTR) text << "\" ";
+    }
+    else {
+        short length = p_value.GetLength(); // name guessed
+        ((CGameInfoStream*) &p_params)->write((const char*) &length, 2);
+        ((CGameInfoStream*) &p_params)->write(p_value, p_value.GetLength());
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004668f0
@@ -884,10 +895,41 @@ void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id)
     }
 }
 
-// STUB: GRACHTEN 0x00466990
+// The GUID's text is written the way WriteParamString writes a string; the
+// original has that code here too, not a call.
+// FUNCTION: GRACHTEN 0x00466990
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        CString text; // name guessed
+        text.Format(
+            g_guidFormat,
+            p_value.Data1,
+            p_value.Data2,
+            p_value.Data3,
+            p_value.Data4[0],
+            p_value.Data4[1],
+            p_value.Data4[2],
+            p_value.Data4[3],
+            p_value.Data4[4],
+            p_value.Data4[5],
+            p_value.Data4[6],
+            p_value.Data4[7]
+        );
+        if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+            CString quoted(text); // name guessed
+            quoted.Replace("\"", "\\\"");
+            *(CGameInfoStream*) &p_params << "\"" << (LPCTSTR) quoted << "\" ";
+        }
+        else {
+            short length = text.GetLength(); // name guessed
+            ((CGameInfoStream*) &p_params)->write((const char*) &length, 2);
+            ((CGameInfoStream*) &p_params)->write(text, text.GetLength());
+        }
+    }
+    else {
+        ((CGameInfoStream*) &p_params)->write((const char*) &p_value, 16);
+    }
 }
 
 // STUB: GRACHTEN 0x00469940
