@@ -11,6 +11,31 @@ void CCanalBoundsNode::FUN_0043b630()
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x0043b6b0
+void CCanalBoundsNode::AddPoint(const CCanalBoundsPoint& p_point)
+{
+    m_points.push_back(p_point);
+    if (m_points.size() == 1) {
+        m_unk0x00 = p_point.m_position.m_x;
+        m_unk0x08 = p_point.m_position.m_x;
+        m_unk0x04 = p_point.m_position.m_y;
+        m_unk0x0c = p_point.m_position.m_y;
+        return;
+    }
+    if (p_point.m_position.m_x < m_unk0x00) {
+        m_unk0x00 = p_point.m_position.m_x;
+    }
+    if (p_point.m_position.m_x > m_unk0x08) {
+        m_unk0x08 = p_point.m_position.m_x;
+    }
+    if (p_point.m_position.m_y < m_unk0x04) {
+        m_unk0x04 = p_point.m_position.m_y;
+    }
+    if (p_point.m_position.m_y > m_unk0x0c) {
+        m_unk0x0c = p_point.m_position.m_y;
+    }
+}
+
 // Whether the outline turns the same way at every corner. name guessed
 // FUNCTION: GRACHTEN 0x0043b760
 bool CCanalBoundsNode::IsConvex() const
@@ -90,6 +115,36 @@ bool ComparePoints(const float* p_a, const float* p_b) // name guessed
 // way round), each node becomes the other's neighbour across it. name guessed
 // 63%: the same steps, but the original keeps p_b in ebp and the start of
 // p_a's points in ebx, where ours swaps the two registers.
+// JoinNodes copies the first value before it compares, as a function that
+// takes the floats by value does. names guessed
+inline float MinFloat(float p_a, float p_b)
+{
+    return p_a < p_b ? p_a : p_b;
+}
+
+inline float MaxFloat(float p_a, float p_b)
+{
+    return p_a > p_b ? p_a : p_b;
+}
+
+// FUNCTION: GRACHTEN 0x0043c360
+void CCanalBounds::JoinNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, unsigned int p_aEnd, unsigned int p_aStart,
+                             unsigned int p_bEnd, unsigned int p_bStart, CCanalBoundsNode* p_out)
+{
+    while (p_aStart != p_aEnd) {
+        p_out->m_points.push_back(p_a->m_points[p_aStart]);
+        p_aStart = (p_aStart + 1) % p_a->m_points.size();
+    }
+    while (p_bStart != p_bEnd) {
+        p_out->m_points.push_back(p_b->m_points[p_bStart]);
+        p_bStart = (p_bStart + 1) % p_b->m_points.size();
+    }
+    p_out->m_unk0x00 = MinFloat(p_a->m_unk0x00, p_b->m_unk0x00);
+    p_out->m_unk0x04 = MinFloat(p_a->m_unk0x04, p_b->m_unk0x04);
+    p_out->m_unk0x08 = MaxFloat(p_a->m_unk0x08, p_b->m_unk0x08);
+    p_out->m_unk0x0c = MaxFloat(p_a->m_unk0x0c, p_b->m_unk0x0c);
+}
+
 // FUNCTION: GRACHTEN 0x0043c4b0
 void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
 {
@@ -108,6 +163,25 @@ void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
             }
         }
     }
+}
+
+// FUNCTION: GRACHTEN 0x0043c7f0
+CCanalBoundsNode* CCanalBounds::FindNode(const MEVector2& p_point)
+{
+    CCanalBoundsNode* node = m_unk0xb0; // name guessed
+    while (node && node->m_unk0x00 <= p_point.m_x) {
+        if (node->m_unk0x08 >= p_point.m_x) {
+            if (p_point.m_y >= node->m_unk0x04 && p_point.m_y <= node->m_unk0x0c && node->Contains(p_point)) {
+                return node;
+            }
+            CCanalBoundsNode* found = FindNode(node->m_unk0x10, p_point); // name guessed
+            if (found) {
+                return found;
+            }
+        }
+        node = node->m_unk0x14;
+    }
+    return NULL;
 }
 
 // FUNCTION: GRACHTEN 0x0043c8a0
