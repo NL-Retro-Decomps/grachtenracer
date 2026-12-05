@@ -248,6 +248,29 @@ void MEModelPart::Transform(METransform p_matrix)
     }
 }
 
+// FUNCTION: GRACHTEN 0x00499160
+METransform MEModelPart::GetTransform() const
+{
+    if (m_unk0x3c.size() == 0) {
+        return METransform();
+    }
+    if (m_unk0x3c.size() == 1) {
+        return m_unk0x3c[0].m_transform;
+    }
+    int frame = m_model->m_frame; // name guessed
+    if (frame == m_model->m_frameCount) {
+        return m_unk0x3c[m_unk0x3c.size() - 1].m_transform;
+    }
+    unsigned int i = 0;
+    while (i < m_unk0x3c.size() && m_unk0x3c[i].m_unk0x00 <= frame) {
+        i++;
+    }
+    if (i >= m_unk0x3c.size()) {
+        i = m_unk0x3c.size() - 1;
+    }
+    return m_unk0x3c[i].m_transform;
+}
+
 // STUB: GRACHTEN 0x004992f0
 void MEModelPart::FUN_004992f0()
 {

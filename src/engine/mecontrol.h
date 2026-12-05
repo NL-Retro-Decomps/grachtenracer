@@ -651,14 +651,17 @@ struct MEModelPartUnk0x10 : public MEReferencable {
 // be the same, but nothing in our source uses it yet.
 // One entry of the list at 0x3c of MEModelPart. name guessed
 struct MEModelPartUnk0x3c { // SIZE 0x34
-    undefined4 m_unk0x00;    // 0x00
+    float m_unk0x00;         // 0x00, name guessed: the frame this transform holds from
     METransform m_transform; // 0x04, name guessed
 };
+
+class MEModel;
 
 struct MEModelPart {
     ~MEModelPart();
 
-    undefined m_unk0x00[0x08];      // 0x00
+    undefined m_unk0x00[0x04];      // 0x00
+    MEModel* m_model;               // 0x04, name guessed: the model it is part of
     CString m_unk0x08;              // 0x08, name guessed: the part's name?
     MEFace m_face;                  // 0x0c, name guessed
     std::vector<MEModelPartUnk0x3c> m_unk0x3c; // 0x3c
@@ -668,6 +671,7 @@ struct MEModelPart {
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
+    METransform GetTransform() const; // name guessed: the list at 0x3c's transform for the model's frame
     void Transform(METransform p_matrix); // name guessed: moves the vertices, or else the matrices of the list at 0x3c
 };
 
