@@ -33,6 +33,19 @@ public:
     unsigned char m_unk0x14[8];  // 0x14, one bit per cell that is water
 };
 
+// The water grid's blocks: CWaterControl keeps a list of them at 0x124 and
+// its destructor (0x00455550) walks it. Each block holds four record links
+// at 0x14 (0xffff = none) and the 28-byte records behind the links, so a
+// link is the record's number from the block's start. The links double as a
+// child pointer when the first one is 0xffff. Class name not known. name guessed
+class CWaterNode {
+public:
+    CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
+
+    unsigned char m_unk0x00[0x14];   // 0x00, name guessed
+    unsigned short m_unk0x14[4];     // 0x14, name guessed: the record links
+};
+
 // VTABLE: GRACHTEN 0x004eda04
 class CWaterControl : public MEControl {
 public:

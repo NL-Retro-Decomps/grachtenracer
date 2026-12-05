@@ -23,6 +23,11 @@ public:
 // SYNTHETIC: GRACHTEN 0x00475720
 // MEActuator::~MEActuator
 
+// The compiler's scalar deleting destructor: it calls the destructor above
+// and deletes the object when the flag says so.
+// FUNCTION: GRACHTEN 0x00410650
+// MEActuator::`scalar deleting destructor'
+
 // VTABLE: GRACHTEN 0x004ec988
 class MEGravityActuator : public MEActuator {
 public:

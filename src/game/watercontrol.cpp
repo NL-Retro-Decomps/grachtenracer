@@ -230,6 +230,20 @@ CWaterControl::~CWaterControl()
     // TODO
 }
 
+// The record a link points to: the block's records sit behind the links at
+// 28 bytes each, and the first link is 0xffff when the block has none.
+// FUNCTION: GRACHTEN 0x004556a0
+CWaterNode* CWaterNode::FindRecord(int p_index)
+{
+    if (m_unk0x14[0] != 0xffff) {
+        unsigned short index = m_unk0x14[p_index];
+        if (index != 0) {
+            return (CWaterNode*)((unsigned char*)this + index * 28);
+        }
+    }
+    return NULL;
+}
+
 // STUB: GRACHTEN 0x004561d0
 void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 {
