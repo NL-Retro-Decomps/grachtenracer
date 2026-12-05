@@ -237,6 +237,7 @@ void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size); // 0x004666a0
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
+void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out); // 0x00466540, name guessed
 
 // The writer that goes with ReadParamValue: the value as text, or its four
 // bytes when the flag at 0x58 is set. name guessed

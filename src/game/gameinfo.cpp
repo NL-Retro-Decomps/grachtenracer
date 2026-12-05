@@ -614,6 +614,63 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     // TODO
 }
 
+// GLOBAL: GRACHTEN 0x0050e978
+static const char* g_guidFormat = "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X"; // name guessed
+
+// A GUID: its 16 raw bytes for a binary file, otherwise a token in the usual
+// text form. name guessed
+// 43.98%: the original has an exception frame for the CString; ours drops it,
+// probably because VC6 sees that the ReadParamToken stub cannot throw.
+// FUNCTION: GRACHTEN 0x00466540
+void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        CString text; // name guessed
+        ReadParamToken(p_params, text);
+        unsigned int data1 = -1; // name guessed
+        unsigned int data2 = -1; // name guessed
+        unsigned int data3 = -1; // name guessed
+        unsigned int data4[8];   // name guessed
+        data4[0] = -1;
+        data4[1] = -1;
+        data4[2] = -1;
+        data4[3] = -1;
+        data4[4] = -1;
+        data4[5] = -1;
+        data4[6] = -1;
+        data4[7] = -1;
+        sscanf(
+            text,
+            g_guidFormat,
+            &data1,
+            &data2,
+            &data3,
+            &data4[0],
+            &data4[1],
+            &data4[2],
+            &data4[3],
+            &data4[4],
+            &data4[5],
+            &data4[6],
+            &data4[7]
+        );
+        p_out->Data1 = data1;
+        p_out->Data2 = data2;
+        p_out->Data3 = data3;
+        p_out->Data4[0] = data4[0];
+        p_out->Data4[1] = data4[1];
+        p_out->Data4[2] = data4[2];
+        p_out->Data4[3] = data4[3];
+        p_out->Data4[4] = data4[4];
+        p_out->Data4[5] = data4[5];
+        p_out->Data4[6] = data4[6];
+        p_out->Data4[7] = data4[7];
+    }
+    else {
+        fread(p_out, 16, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004666a0
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
 {
