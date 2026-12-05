@@ -421,6 +421,8 @@ void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEM
 void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
+struct MEModelPart;
+void ReadModelPart(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModelPart* p_part); // in engine/iffids/ids_004989e0.cpp
 
 struct MEPlaneList { // SIZE 0x144
     MEPlaneList() { m_count = 0; }

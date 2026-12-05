@@ -1,9 +1,12 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mecontrol.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00523bf4 down to
 // 0x00523ae0. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x004989e0-0x00498e30. Which file's copy it is is
-// not known. The names are guesses, and `static` keeps the copies apart.
+// not known; the model part reader below uses this copy. The names are
+// guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00523bf4
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -214,3 +217,22 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00523ae0
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Reads an SMDL chunk into p_part: its name and its face. names guessed
+// FUNCTION: GRACHTEN 0x004997d0
+void ReadModelPart(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModelPart* p_part)
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idSMDL.m_id && p_file.NextChunk()) {
+        do {
+            CGameInfoFile chunk(p_params); // name guessed
+            if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
+                ReadParamToken(p_params, p_part->m_unk0x08);
+            }
+            else if (chunk.m_unk0x04.m_id == g_idMESH.m_id) {
+                ReadFace(p_params, chunk, &p_part->m_face);
+            }
+            chunk.Close();
+        } while (p_file.NextChunk());
+    }
+    p_file.Close();
+}
