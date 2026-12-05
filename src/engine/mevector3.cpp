@@ -4,6 +4,15 @@
 #include "engine/memath.h"
 #include "engine/metransform.h"
 
+// name guessed: the twin MEVector2::operator/ at 0x0042c750 has the same
+// shape; the callers pass the length they measured with 0x00423230 and fsqrt
+// FUNCTION: GRACHTEN 0x004332e0
+MEVector3 MEVector3::operator/(float p_divisor) const
+{
+    float scale = 1.0f / p_divisor;
+    return MEVector3(m_x * scale, m_y * scale, m_z * scale);
+}
+
 // FUNCTION: GRACHTEN 0x0048b6c0
 MEVector3 METransform::GetAxisX() const
 {
