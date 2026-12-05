@@ -8,6 +8,36 @@
 
 extern MEColor g_unk0x522d50;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
+bool MED3DCheckResult(HRESULT p_result, const char* p_function);
+
+// DDSURFACEDESC2 and DDSCAPS2 of DirectX 7, which the DDRAW.H of Visual C++ 6.0
+// does not have. names guessed
+struct MEDDSCaps2 {
+    DWORD dwCaps;  // 0x00
+    DWORD dwCaps2; // 0x04
+    DWORD dwCaps3; // 0x08
+    DWORD dwCaps4; // 0x0c
+};
+
+struct MEDDSurfaceDesc2 { // SIZE 0x7c
+    DWORD dwSize;                 // 0x00
+    DWORD dwFlags;                // 0x04
+    DWORD dwHeight;               // 0x08
+    DWORD dwWidth;                // 0x0c
+    LONG lPitch;                  // 0x10
+    DWORD dwBackBufferCount;      // 0x14
+    DWORD dwMipMapCount;          // 0x18
+    DWORD dwAlphaBitDepth;        // 0x1c
+    DWORD dwReserved;             // 0x20
+    LPVOID lpSurface;             // 0x24
+    DDCOLORKEY ddckCKDestOverlay; // 0x28
+    DDCOLORKEY ddckCKDestBlt;     // 0x30
+    DDCOLORKEY ddckCKSrcOverlay;  // 0x38
+    DDCOLORKEY ddckCKSrcBlt;      // 0x40
+    DDPIXELFORMAT ddpfPixelFormat; // 0x48
+    MEDDSCaps2 ddsCaps;           // 0x68
+    DWORD dwTextureStage;         // 0x78
+};
 
 // The game links its own copy of the interface ID instead of dxguid.lib's.
 // GLOBAL: GRACHTEN 0x004ef660
@@ -36,6 +66,170 @@ MED3DTexture::~MED3DTexture()
         ((IUnknown*) m_handle)->Release(); // the handle is a Direct3D object here
         m_handle = 0;
     }
+}
+
+// FUNCTION: GRACHTEN 0x004af920
+bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
+{
+    m_unk0x10 = 0;
+    int levels; // name guessed
+    if (p_options.m_mipmaps) {
+        levels = p_images.size();
+    }
+    else {
+        levels = 1;
+    }
+    m_unk0x08 = p_images[0]->m_width;
+    m_unk0x0c = p_images[0]->m_height;
+    if (m_api->m_unk0x4b8 & 0x20) {
+        if (m_unk0x08 > m_unk0x0c) {
+            m_unk0x0c = m_unk0x08;
+        }
+        else {
+            m_unk0x08 = m_unk0x0c;
+        }
+    }
+    if (m_api->m_minTextureWidth > m_unk0x08) {
+        m_unk0x08 = m_api->m_minTextureWidth;
+    }
+    if (m_api->m_minTextureHeight > m_unk0x0c) {
+        m_unk0x0c = m_api->m_minTextureHeight;
+    }
+
+    MEDDSurfaceDesc2 desc; // name guessed
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = (levels > 1 ? DDSD_MIPMAPCOUNT : 0) | 0x100000 | DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    desc.ddsCaps.dwCaps = (m_api->m_videoTextures ? 0 : DDSCAPS_SYSTEMMEMORY) |
+                          (levels > 1 ? DDSCAPS_MIPMAP | DDSCAPS_COMPLEX : 0) | DDSCAPS_TEXTURE;
+    desc.ddsCaps.dwCaps2 = m_api->m_videoTextures ? 0x20000 : 0;
+    desc.dwWidth = m_unk0x08;
+    desc.dwHeight = m_unk0x0c;
+    desc.dwMipMapCount = levels;
+    if (p_options.m_colorKey && !m_api->VTable0x60()) {
+        desc.ddpfPixelFormat = m_api->m_rgb16;
+        desc.dwFlags |= DDSD_CKSRCBLT;
+    }
+    else if (p_images[0]->m_hasAlpha) {
+        desc.ddpfPixelFormat = m_api->m_rgba16;
+    }
+    else if (p_images[0]->m_indices) {
+        desc.ddpfPixelFormat = m_api->m_rgb8;
+    }
+    else {
+        desc.ddpfPixelFormat = m_api->m_rgb16;
+    }
+
+    // How far each channel is cut down and where it goes. names guessed
+    int redLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRBitMask);
+    int redShift = MELowestBit(desc.ddpfPixelFormat.dwRBitMask);
+    int greenLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwGBitMask);
+    int greenShift = MELowestBit(desc.ddpfPixelFormat.dwGBitMask);
+    int blueLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwBBitMask);
+    int blueShift = MELowestBit(desc.ddpfPixelFormat.dwBBitMask);
+    int alphaLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
+    int alphaShift = MELowestBit(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
+
+    DWORD key = ((g_unk0x522d50.m_alpha >> alphaLoss) << alphaShift) + ((g_unk0x522d50.m_blue >> blueLoss) << blueShift) +
+                ((g_unk0x522d50.m_green >> greenLoss) << greenShift) +
+                ((g_unk0x522d50.m_red >> redLoss) << redShift); // name guessed
+    desc.ddckCKSrcBlt.dwColorSpaceLowValue = key;
+    desc.ddckCKSrcBlt.dwColorSpaceHighValue = key;
+
+    if (m_api->m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, (LPDIRECTDRAWSURFACE*) &m_handle, NULL) < 0) {
+        return false;
+    }
+
+    LPDIRECTDRAWPALETTE palette = NULL; // name guessed
+    if (desc.ddpfPixelFormat.dwRGBBitCount == 8) {
+        PALETTEENTRY entries[256]; // name guessed
+        for (int i = 0; i < 256; i++) {
+            MEColor color = p_images[0]->m_palette[(BYTE) i]; // name guessed
+            entries[i].peRed = color.m_red;
+            entries[i].peGreen = color.m_green;
+            entries[i].peBlue = color.m_blue;
+            entries[i].peFlags = 0;
+        }
+        m_api->m_ddraw->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, entries, &palette, NULL);
+    }
+
+    LPDIRECTDRAWSURFACE surface = (LPDIRECTDRAWSURFACE) m_handle; // name guessed
+    for (int level = 0; level < levels; level++) {
+        if (palette) {
+            surface->SetPalette(palette);
+        }
+        if (!CopyLevel(p_images[level], level, surface)) {
+            return false;
+        }
+        MEDDSCaps2 caps; // name guessed
+        memset(&caps, 0, sizeof(caps));
+        caps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
+        if (surface->GetAttachedSurface((LPDDSCAPS) &caps, &surface) >= 0) {
+            surface->Release();
+        }
+    }
+    if (palette) {
+        palette->Release();
+    }
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x004afd10
+bool MED3DTexture::CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* p_surface)
+{
+    MEDDSurfaceDesc2 desc; // name guessed
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.ddpfPixelFormat.dwSize = sizeof(desc.ddpfPixelFormat);
+    if (MED3DCheckResult(p_surface->Lock(NULL, (LPDDSURFACEDESC) &desc, DDLOCK_WAIT, NULL), "Lock Mip")) {
+        return false;
+    }
+
+    m_unk0x10 += (desc.ddpfPixelFormat.dwRGBBitCount >> 3) * desc.dwWidth * desc.dwHeight;
+    p_image->Resize(desc.dwWidth, desc.dwHeight);
+
+    // How far each channel is cut down and where it goes. names guessed
+    int redLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRBitMask);
+    int redShift = MELowestBit(desc.ddpfPixelFormat.dwRBitMask);
+    int greenLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwGBitMask);
+    int greenShift = MELowestBit(desc.ddpfPixelFormat.dwGBitMask);
+    int blueLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwBBitMask);
+    int blueShift = MELowestBit(desc.ddpfPixelFormat.dwBBitMask);
+    int alphaLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
+    int alphaShift = MELowestBit(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
+
+    for (DWORD y = 0; y < desc.dwHeight; y++) {
+        switch (desc.ddpfPixelFormat.dwRGBBitCount) {
+        case 8:
+            memcpy((BYTE*) desc.lpSurface + desc.lPitch * y, p_image->m_indices + p_image->m_width * y, desc.dwWidth);
+            break;
+        case 16: {
+            MEColor* source = p_image->m_pixels + p_image->m_width * y;           // name guessed
+            WORD* target = (WORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
+            for (DWORD x = 0; x < desc.dwWidth; x++) {
+                *target++ = ((WORD) (BYTE) (source->m_alpha >> alphaLoss) << alphaShift) +
+                            ((WORD) (BYTE) (source->m_green >> greenLoss) << greenShift) +
+                            ((WORD) (BYTE) (source->m_red >> redLoss) << redShift) +
+                            ((WORD) (BYTE) (source->m_blue >> blueLoss) << blueShift);
+                source++;
+            }
+            break;
+        }
+        case 32: {
+            MEColor* source = p_image->m_pixels + p_image->m_width * y;             // name guessed
+            DWORD* target = (DWORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
+            for (DWORD x = 0; x < desc.dwWidth; x++) {
+                *target++ = ((source->m_red >> redLoss) << redShift) + ((source->m_green >> greenLoss) << greenShift) +
+                            ((source->m_alpha >> alphaLoss) << alphaShift) +
+                            ((source->m_blue >> blueLoss) << blueShift);
+                source++;
+            }
+            break;
+        }
+        }
+    }
+    p_surface->Unlock(NULL);
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x004b21c0

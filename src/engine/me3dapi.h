@@ -77,6 +77,9 @@ public:
     // MED3DTexture::`scalar deleting destructor'
     virtual ~MED3DTexture();
 
+    // Copies one image into one level of the surface. p_level is not used. name guessed
+    bool CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* p_surface);
+
     MED3D* m_api; // 0x18, name guessed
 };
 
@@ -574,7 +577,8 @@ public:
 
     undefined m_unk0x40c[0x20];    // 0x40c
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
-    undefined m_unk0x42d[0x14];    // 0x42d
+    undefined m_unk0x42d[0x13];    // 0x42d
+    bool m_videoTextures;          // 0x440, name guessed: textures go to video memory and are managed
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
     undefined m_unk0x442[0x02];    // 0x442
     IMEDirectDraw7* m_ddraw;       // 0x444, name guessed
@@ -593,7 +597,9 @@ public:
     undefined m_unk0x4b4[0x04];    // 0x4b4
     undefined4 m_unk0x4b8;         // 0x4b8, texture caps: bit 0 perspective, 0x20 square only
     undefined4 m_unk0x4bc;         // 0x4bc, texture filter caps
-    undefined m_unk0x4c0[0x20];    // 0x4c0
+    undefined m_unk0x4c0[0x18];    // 0x4c0
+    DWORD m_minTextureWidth;       // 0x4d8, name guessed
+    DWORD m_minTextureHeight;      // 0x4dc, name guessed
     undefined4 m_unk0x4e0;         // 0x4e0
     undefined4 m_unk0x4e4;         // 0x4e4
     undefined m_unk0x4e8[0x60];    // 0x4e8
