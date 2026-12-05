@@ -57,8 +57,7 @@ void MEFace::Light(undefined4 p_unk)
     m_vertices->VTable0x10();
 }
 
-// 91%: the original loads m_vertexStart once for the loop's end, before the
-// test of the count; ours loads it again after.
+// Effective match: the original pops EBX after the last stores.
 // FUNCTION: GRACHTEN 0x00495b80
 MEBoundingBox MEFace::GetBox() const
 {
@@ -67,7 +66,7 @@ MEBoundingBox MEFace::GetBox() const
     }
     m_vertices->VTable0x0c(1);
     MEBoundingBox box(m_vertices->m_vertices[m_vertexStart].m_position);
-    for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+    for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
         box.AddPoint(m_vertices->m_vertices[i].m_position);
     }
     m_vertices->VTable0x10();
@@ -95,8 +94,8 @@ void MEFace::FlipWinding()
     m_vertices->VTable0x10();
 }
 
-// 79%: the loop's end has the same difference as GetBox, and the original
-// keeps the address of m_unk0x24 in a register for the last multiplies too.
+// 84%: the original builds the zero vector in other registers and sets
+// m_unk0x20 after the scaling, with the count's branches the other way round.
 // FUNCTION: GRACHTEN 0x00495dd0
 const MEVector3& MEFace::GetCenter()
 {
@@ -108,7 +107,7 @@ const MEVector3& MEFace::GetCenter()
         }
         m_vertices->VTable0x0c(1);
         m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
-        for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+        for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
             m_unk0x24 += m_vertices->m_vertices[i].m_position;
         }
         m_vertices->VTable0x10();
