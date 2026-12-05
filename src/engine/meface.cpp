@@ -74,6 +74,24 @@ MEBoundingBox MEFace::GetBox() const
 }
 
 // Effective match: the loop uses EAX for the index where the original uses ECX.
+// 86%: the original inlines the polygon's constructor but calls the
+// out-of-line copy of MEVertex's (0x0044e9a0) for each corner, as the sky
+// box does. Without the pragma ours inlines both; with it, it calls both.
+// FUNCTION: GRACHTEN 0x00495c70
+MEPolygon MEFace::GetTriangle(int p_index) const
+{
+#pragma inline_depth(0)
+    MEPolygon triangle; // name guessed
+#pragma inline_depth()
+    triangle.m_count = 3;
+    m_vertices->VTable0x0c(1);
+    for (int i = 0; i < 3; i++) {
+        triangle.m_vertices[i] = m_vertices->m_vertices[m_indices->m_indices[m_start + p_index * 3 + i]];
+    }
+    m_vertices->VTable0x10();
+    return triangle;
+}
+
 // FUNCTION: GRACHTEN 0x00495d70
 void MEFace::FlipWinding()
 {

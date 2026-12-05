@@ -397,6 +397,7 @@ struct MEFace { // SIZE 0x30
     void FlipWinding();           // name guessed: swaps the first and last index of each triangle
     const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
     void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
+    MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
 
     bool m_unk0x00;                            // 0x00
     undefined m_unk0x01[0x03];                 // 0x01
