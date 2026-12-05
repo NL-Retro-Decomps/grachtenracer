@@ -72,21 +72,23 @@ public:
 };
 
 // The std::basic_streambuf<char, std::char_traits<char>> layout, kept only so
-// the uflow virtual (vtable+0x14) and the xsgetn virtual (vtable+0x18) compile
-// to the exe's bytes: uflow calls the virtual at vtable+0x10 and moves two
-// buffer pointers; xsgetn copies from the get buffer and calls uflow. The five
-// pure virtuals before uflow are placeholders that put that callee at
-// vtable+0x10; the class is a VC6 std:: template and is not decompiled.
-// names guessed
+// the uflow virtual (vtable+0x14), the xsgetn virtual (vtable+0x18) and the
+// xsputn virtual (vtable+0x1c) compile to the exe's bytes: uflow calls the
+// virtual at vtable+0x10 and moves two buffer pointers; xsgetn copies from the
+// get buffer and calls uflow; xsputn copies to the put buffer and calls the
+// virtual at vtable+0x04. The five pure virtuals before uflow are placeholders
+// that put those callees at their slots; the class is a VC6 std:: template and
+// is not decompiled. names guessed
 class CStreambufUflow { // name guessed
 public:
     virtual int VTable0x00() = 0; // placeholder, vtable+0x00
-    virtual int VTable0x04() = 0; // placeholder, vtable+0x04
+    virtual int VTable0x04(int p_c) = 0; // placeholder, vtable+0x04, the callee xsputn calls with the character
     virtual int VTable0x08() = 0; // placeholder, vtable+0x08
     virtual int VTable0x0c() = 0; // placeholder, vtable+0x0c
     virtual int VTable0x10() = 0; // placeholder, vtable+0x10, the callee uflow calls
     virtual int uflow();          // 0x00408d70, name guessed
     virtual int xsgetn(char* p_s, int p_n); // 0x00408da0, name guessed
+    virtual int xsputn(const char* p_s, int p_n); // 0x00408e40, name guessed
 
     unsigned long m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08
@@ -95,10 +97,11 @@ public:
     unsigned long m_unk0x14; // 0x14
     unsigned long m_unk0x18; // 0x18
     char** m_unk0x1c;        // 0x1c, name guessed: the get pointer uflow moves
-    unsigned long m_unk0x20; // 0x20
+    char** m_unk0x20;        // 0x20, name guessed: the put pointer xsputn moves
     unsigned long m_unk0x24; // 0x24
     unsigned long m_unk0x28; // 0x28
     int* m_unk0x2c;          // 0x2c, name guessed: a count uflow steps back
+    int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
 };
 
 // The std::basic_ios<char> layout, only the destructor that is decompiled.

@@ -6,6 +6,7 @@
 #include <mmsystem.h>
 #include <ostream>
 #include <streambuf> // std::basic_streambuf, for CSbInitHolder below
+#include <fstream>   // std::basic_filebuf, for CSbCloseHolder below
 #include <tchar.h>
 
 // The writers' stream is a std::ostream underneath: their text goes through the
@@ -62,6 +63,24 @@ public:
 CSbInitHolder::InitFn FUN_00409b10_holder() // name guessed
 {
     return CSbInitHolder::GetInit();
+}
+
+// The exe keeps an out-of-line copy of std::basic_filebuf's close
+// (0x00409b70): it closes the file, runs the streambuf _Init above through
+// _Init(0, _Closefl) and returns this or 0. The template's other users inline
+// it away, so this unused function takes its address to keep the game's copy
+// in the build; nothing in the game calls it. name guessed
+class CSbCloseHolder { // name guessed
+public:
+    typedef std::basic_filebuf<char, std::char_traits<char> > CFbuf; // name guessed
+    typedef CFbuf* (CFbuf::*CloseFn)(); // name guessed
+    static CloseFn GetClose() { return &CFbuf::close; }
+};
+
+// name guessed
+CSbCloseHolder::CloseFn FUN_00409b70_holder() // name guessed
+{
+    return CSbCloseHolder::GetClose();
 }
 
 // One more level of inline expansion than /O2 gives by default: the original
