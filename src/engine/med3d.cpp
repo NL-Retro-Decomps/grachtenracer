@@ -9,7 +9,7 @@
 
 // STUB: GRACHTEN 0x0048fc90
 MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2)
-    : ME3DAPI(p_hwnd, p_width, p_height, p_depth, p_unk0x18)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth)
 {
     // TODO
 }

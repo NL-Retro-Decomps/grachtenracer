@@ -192,6 +192,9 @@
 // LIBRARY: GRACHTEN 0x004b9b1e
 // _printf
 
+// LIBRARY: GRACHTEN 0x004b9b5f
+// __putenv
+
 // LIBRARY: GRACHTEN 0x004b8198
 // __CxxThrowException@8
 

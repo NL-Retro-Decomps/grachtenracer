@@ -27,18 +27,34 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
 {
     return m_unk0x300.GetPosition();
 }
+// Not decompiled yet: the lists from 0x3b8 on are not known well enough. The
+// original builds the planes of its two plane lists with the out-of-line copy
+// of MEPlane's constructor (0x0047c480); inline_depth(0) keeps that copy in
+// the build until then.
 // STUB: GRACHTEN 0x004784a0
-ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18)
+ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth)
 {
-    // The original builds the planes of its two plane lists with the
-    // out-of-line copy of MEPlane's constructor (0x0047c480); that copy only
-    // stays in the build while this body is empty. inline_depth(0) keeps the
-    // call, as in the sky box's constructor.
 #pragma inline_depth(0)
     MEPlane plane;
-    plane.m_distance = 0; // keep it "used"
+    plane.m_distance = 0;
 #pragma inline_depth()
-    // TODO
+    m_unk0x04 = true;
+    m_hwnd = p_hwnd;
+    m_width = p_width;
+    m_height = p_height;
+    m_unk0x14 = p_depth;
+    m_unk0x18 = p_unk0x18;
+    m_unk0x390 = 256;
+    m_unk0x394 = 256;
+    m_unk0x398 = NULL;
+    m_hdc = ::GetDC(m_hwnd);
+    if (m_unk0x18) {
+        RECT rect; // name guessed
+        GetClientRect(m_hwnd, &rect);
+        m_width = rect.right - rect.left;
+        m_height = rect.bottom - rect.top;
+    }
+    g_unk0x522e6c = this;
 }
 
 // FUNCTION: GRACHTEN 0x00478950
