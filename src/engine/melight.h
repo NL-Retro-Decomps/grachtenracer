@@ -30,6 +30,8 @@ public:
     // The light save functions (0x00483840, 0x004839d0) read the intensity
     // through the FPU, as an inline getter gives. name guessed
     float GetIntensity() { return m_intensity; }
+    // The DIRL reader (0x00483720) stores it through the FPU too. name guessed
+    void SetIntensity(float p_intensity) { m_intensity = p_intensity; }
 
     MEColor m_color;      // 0x08, name guessed
     float m_intensity;    // 0x0c, name guessed: MELightControl::VTable0x0c scales the sprite colour by it

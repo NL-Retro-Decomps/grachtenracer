@@ -220,6 +220,27 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00522e70
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+// Reads the 3DST chunk that WriteDisplayConfig writes. The API goes through a
+// local, the other numbers are read in place. name guessed
+// FUNCTION: GRACHTEN 0x0047c9d0
+void ReadDisplayConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDisplayConfig* p_config) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_id3DST.m_id) {
+        long api; // name guessed
+        ReadParamLong(p_params, &api);
+        p_config->m_api = api;
+        ReadParamLong(p_params, (long*) &p_config->m_width);
+        ReadParamLong(p_params, (long*) &p_config->m_height);
+        ReadParamLong(p_params, (long*) &p_config->m_bitDepth);
+        ReadParamBool(p_params, &p_config->m_unk0x10);
+        ReadParamGuid(p_params, &p_config->m_device);
+        ReadParamToken(p_params, p_config->m_glLibrary);
+        ReadParamBool(p_params, &p_config->m_unk0x28);
+        ReadParamBool(p_params, &p_config->m_unk0x29);
+    }
+    p_file.Close();
+}
+
 // Saves the display settings as one 3DST chunk: the API, the screen mode, the
 // flag at 0x10, the device, the OpenGL library and the two flags at 0x28.
 // names guessed
