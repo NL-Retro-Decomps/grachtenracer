@@ -6,7 +6,10 @@
 // An element of CBridgeBounds' inner list. What it holds is not known yet.
 // name guessed
 struct CBridgeQuad { // SIZE 0x28, name guessed
-    undefined4 m_unk0x00[0x0a]; // 0x00
+    MEVector2 m_corner;         // 0x00, x and z on the ground plane, name guessed
+    undefined4 m_unk0x08[2];    // 0x08
+    MEVector2 m_edge;           // 0x10, the edge's direction, name guessed
+    undefined4 m_unk0x18[4];    // 0x18
 };
 
 // The destructor calls it for each element. The linker kept one copy of all
@@ -20,7 +23,11 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // yet; name guessed
     bool FUN_00433420(MERay* p_ray, MEHit* p_hit); // 0x00433420
 
-    undefined4 m_unk0x00;                // 0x00
+    // Whether the segment from p_from to p_to comes down through the span's
+    // height inside all its quad edges; with p_hit, where. name guessed
+    bool FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit);
+
+    float m_height;                      // 0x00, name guessed
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
     float m_minX;                        // 0x14, name guessed
     float m_minZ;                        // 0x18, name guessed
