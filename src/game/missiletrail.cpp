@@ -1,5 +1,6 @@
 #include "missiletrail.h"
 
+#include "game.h"
 #include "engine/mematerial.h"
 
 DECOMP_SIZE_ASSERT(CMissileTrail, 0x118)
@@ -37,6 +38,15 @@ CMissileTrail::~CMissileTrail()
 void CMissileTrail::FUN_0044c040(const MEVector3& p_position)
 {
     // TODO
+}
+
+// Sets the active flag and notes the time it started; the missile control
+// calls it when the trail begins. name guessed
+// FUNCTION: GRACHTEN 0x0044c2c0
+void CMissileTrail::Start()
+{
+    m_unk0x100 = true;
+    m_unk0x108 = g_game->m_time;
 }
 
 // The same number as MEParticleSystem::VTable0x1c; the linker folds the two
