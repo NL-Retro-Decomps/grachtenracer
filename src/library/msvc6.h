@@ -409,3 +409,9 @@
 
 // SYNTHETIC: GRACHTEN 0x0043ad90
 // ??_H@YGXPAXIHP6EX0@Z@Z
+
+// LIBRARY: GRACHTEN 0x004c9530
+// ?clear@ios_base@std@@QAEXH_N@Z
+
+// LIBRARY: GRACHTEN 0x004cafc2
+// ?uncaught_exception@std@@YA_NXZ
