@@ -152,6 +152,35 @@ struct IMEDirectDraw7 : public IDirectDraw2 { // name guessed
     virtual HRESULT __stdcall RestoreAllSurfaces() = 0;                         // vtable+0x64
 };
 
+// DDSURFACEDESC2 and DDSCAPS2 of DirectX 7, which the DDRAW.H of Visual C++ 6.0
+// does not have. names guessed
+struct MEDDSCaps2 {
+    DWORD dwCaps;  // 0x00
+    DWORD dwCaps2; // 0x04
+    DWORD dwCaps3; // 0x08
+    DWORD dwCaps4; // 0x0c
+};
+
+struct MEDDSurfaceDesc2 { // SIZE 0x7c
+    DWORD dwSize;                 // 0x00
+    DWORD dwFlags;                // 0x04
+    DWORD dwHeight;               // 0x08
+    DWORD dwWidth;                // 0x0c
+    LONG lPitch;                  // 0x10
+    DWORD dwBackBufferCount;      // 0x14
+    DWORD dwMipMapCount;          // 0x18
+    DWORD dwAlphaBitDepth;        // 0x1c
+    DWORD dwReserved;             // 0x20
+    LPVOID lpSurface;             // 0x24
+    DDCOLORKEY ddckCKDestOverlay; // 0x28
+    DDCOLORKEY ddckCKDestBlt;     // 0x30
+    DDCOLORKEY ddckCKSrcOverlay;  // 0x38
+    DDCOLORKEY ddckCKSrcBlt;      // 0x40
+    DDPIXELFORMAT ddpfPixelFormat; // 0x48
+    MEDDSCaps2 ddsCaps;           // 0x68
+    DWORD dwTextureStage;         // 0x78
+};
+
 // D3DVERTEXBUFFERDESC of DirectX 7. name guessed
 struct MED3DVertexBufferDesc {
     DWORD m_size;     // 0x00
@@ -543,6 +572,7 @@ public:
     virtual ~MED3D();
     void FUN_0048ff90(); // releases the DirectDraw and Direct3D objects
     static bool IsDirectDraw7Available(); // name guessed
+    bool CreateSurfaces();                // name guessed: the primary surface and the one drawn to
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets the projection

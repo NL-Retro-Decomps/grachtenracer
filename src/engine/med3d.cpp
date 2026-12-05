@@ -118,6 +118,73 @@ bool MED3D::IsDirectDraw7Available()
     return true;
 }
 
+// MEDX5::CreateSurfaces with the DirectDraw 7 structures, without the second
+// try outside video memory, and with the free memory printed at the end.
+// FUNCTION: GRACHTEN 0x004902c0
+bool MED3D::CreateSurfaces()
+{
+    MEDDSurfaceDesc2 desc; // name guessed
+    if (!m_unk0x18) {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX | DDSCAPS_3DDEVICE;
+        desc.dwBackBufferCount = 1;
+        if (MEDXFailed(m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, &m_primary, NULL), "CreateSurface PrimaryBuffer")) {
+            return false;
+        }
+        MEDDSCaps2 caps; // name guessed
+        memset(&caps, 0, sizeof(caps));
+        caps.dwCaps = DDSCAPS_BACKBUFFER;
+        if (MEDXFailed(m_primary->GetAttachedSurface((LPDDSCAPS) &caps, &m_surface), "GetAttachedSurface")) {
+            return false;
+        }
+    }
+    else {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+        if (MEDXFailed(m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, &m_primary, NULL), "CreateSurface PrimaryBuffer")) {
+            return false;
+        }
+
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+        desc.dwWidth = m_width;
+        desc.dwHeight = m_height;
+        desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
+        if (MEDXFailed(m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, &m_surface, NULL), "CreateSurface BackBuffer")) {
+            return false;
+        }
+
+        LPDIRECTDRAWCLIPPER clipper; // name guessed
+        if (MEDXFailed(m_ddraw->CreateClipper(0, &clipper, NULL), "CreateClipper")) {
+            return false;
+        }
+        if (MEDXFailed(clipper->SetHWnd(0, m_hwnd), "SetHWnd")) {
+            return false;
+        }
+        if (MEDXFailed(m_primary->SetClipper(clipper), "SetClipper")) {
+            return false;
+        }
+        clipper->Release();
+    }
+
+    MEDDSCaps2 caps; // name guessed
+    DWORD total;     // name guessed
+    DWORD free;      // name guessed
+    memset(&caps, 0, sizeof(caps));
+    caps.dwCaps = DDSCAPS_VIDEOMEMORY;
+    m_ddraw->GetAvailableVidMem((LPDDSCAPS) &caps, &total, &free);
+    MEDebugPrint("DIRECTX: Total video memory: %d.\n", free);
+    caps.dwCaps = DDSCAPS_TEXTURE;
+    m_ddraw->GetAvailableVidMem((LPDDSCAPS) &caps, &total, &free);
+    MEDebugPrint("DIRECTX: Total texture memory: %d.\n", free);
+    return true;
+}
+
 // Pixel format flags of DirectDraw 6 and later, which the DDRAW.H of Visual
 // C++ 6.0 does not have.
 #define ME_DDPF_LUMINANCE 0x00020000
