@@ -5,11 +5,33 @@ DECOMP_SIZE_ASSERT(CBridgeSpan, 0x24)
 DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
 DECOMP_SIZE_ASSERT(MERay, 0x20)
 
-// STUB: GRACHTEN 0x00433420
+// FUNCTION: GRACHTEN 0x00433420
 bool CBridgeSpan::FUN_00433420(MERay* p_ray, MEHit* p_hit)
 {
-    // TODO
-    return false;
+    float depth = p_ray->m_sphere.m_center.m_y + p_ray->m_sphere.m_radius - m_height; // name guessed
+    if (depth < 0.0f) {
+        return false;
+    }
+    if (p_hit) {
+        p_hit->m_unk0x00 = MEVector3(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_y + (p_ray->m_sphere.m_radius - depth), p_ray->m_sphere.m_center.m_z);
+        p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
+        p_hit->m_unk0x18 = depth;
+    }
+    for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
+        float inside = MEVector2(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z).Dot(it->m_normal) + it->m_distance + p_ray->m_sphere.m_radius; // name guessed
+        if (inside < 0.0f) {
+            return false;
+        }
+        if (p_hit && inside < p_hit->m_unk0x18) {
+            float distance = p_ray->m_sphere.m_radius - inside; // name guessed
+            MEVector2 push = distance * it->m_normal; // name guessed
+            p_hit->m_unk0x00 = MEVector3(push.m_x + p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_y, push.m_y + p_ray->m_sphere.m_center.m_z);
+            MEVector2 normal = -it->m_normal; // name guessed
+            p_hit->m_unk0x0c = MEVector3(normal.m_x, 0.0f, normal.m_y);
+            p_hit->m_unk0x18 = inside;
+        }
+    }
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00433860

@@ -9,7 +9,9 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
     MEVector2 m_corner;         // 0x00, x and z on the ground plane, name guessed
     undefined4 m_unk0x08[2];    // 0x08
     MEVector2 m_edge;           // 0x10, the edge's direction, name guessed
-    undefined4 m_unk0x18[4];    // 0x18
+    undefined4 m_unk0x18;       // 0x18
+    MEVector2 m_normal;         // 0x1c, the edge's inward normal, name guessed
+    float m_distance;           // 0x24, the edge line's offset along m_normal, name guessed
 };
 
 // The destructor calls it for each element. The linker kept one copy of all
@@ -19,9 +21,9 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 
 // An element of CBridgeBounds' list. name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
-    // Whether the sphere touches the span; with p_hit, where. not decompiled
-    // yet; name guessed
-    bool FUN_00433420(MERay* p_ray, MEHit* p_hit); // 0x00433420
+    // Whether the sphere reaches up through the span's height inside all its
+    // quad edges; with p_hit, the shallowest push out. name guessed
+    bool FUN_00433420(MERay* p_ray, MEHit* p_hit);
 
     // Whether the segment from p_from to p_to comes down through the span's
     // height inside all its quad edges; with p_hit, where. name guessed

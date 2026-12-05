@@ -271,6 +271,15 @@ struct MEVector2 { // SIZE 0x08
         result.m_y = m_y - p_other.m_y;
         return result;
     }
+    // Inline; the bridge span's sphere test builds its push-out normal with it.
+    // name guessed
+    MEVector2 operator-() const
+    {
+        MEVector2 result;
+        result.m_x = -m_x;
+        result.m_y = -m_y;
+        return result;
+    }
     float LengthSquared() const; // 0x0042c770, out of line too, name guessed
     float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; } // name guessed
     float Length() const { return sqrt(m_x * m_x + m_y * m_y); } // name guessed
@@ -278,6 +287,16 @@ struct MEVector2 { // SIZE 0x08
     float m_x; // 0x00
     float m_y; // 0x04
 };
+
+// Scale first, unlike the out-of-line member operator*; inline. The bridge
+// span's sphere test scales the edge normal with it. name guessed
+inline MEVector2 operator*(float p_scale, const MEVector2& p_vector)
+{
+    MEVector2 result;
+    result.m_x = p_scale * p_vector.m_x;
+    result.m_y = p_scale * p_vector.m_y;
+    return result;
+}
 
 // A colour as the 2D drawing slots pass it: blue, green, red, alpha, the byte
 // order of a Windows RGBQUAD. name guessed
