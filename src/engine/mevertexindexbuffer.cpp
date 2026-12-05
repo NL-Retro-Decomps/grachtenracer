@@ -13,12 +13,6 @@ MEVertexIndexBuffer::~MEVertexIndexBuffer()
     delete m_indices;
 }
 
-// STUB: GRACHTEN 0x00497af0
-MEVertexIndexBuffer::MEVertexIndexBuffer()
-{
-    // TODO
-}
-
 // The original inlines MEDefVertexBuffer's constructor here, while ours
 // calls the copy at 0x004978a0.
 // FUNCTION: GRACHTEN 0x00497c10

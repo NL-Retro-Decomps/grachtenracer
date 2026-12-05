@@ -10,7 +10,6 @@
 // VTABLE: GRACHTEN 0x004eeb2c
 class MEVertexIndexBuffer : public MEReferencable {
 public:
-    MEVertexIndexBuffer(); // not decompiled yet
     // MECreateIndexBuffer inlines it, and SetCount with it.
     MEVertexIndexBuffer(int p_count) : m_count(p_count), m_indices(NULL) { SetCount(p_count); }
     // FUNCTION: GRACHTEN 0x00497a30

@@ -1,5 +1,6 @@
 #include "game/gameinfo.h"
 #include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00523adc down to
@@ -271,6 +272,41 @@ void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr
                 ReadParamBytes(p_params, (*p_buffer)->m_vertices, count * sizeof(MEVertex));
             }
             (*p_buffer)->VTable0x10();
+        }
+    }
+    p_file.Close();
+}
+
+// Reads a VTIB chunk into p_buffer: the index count, then the indices as
+// text, or all of them as raw bytes from a binary file. names guessed
+// 30.77%: the original inlines the constructor but calls SetCount
+// (0x00497a70); ours inlines both, also with inline_depth(1).
+// FUNCTION: GRACHTEN 0x00497af0
+void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idVTIB.m_id) {
+        long count; // name guessed
+        ReadParamLong(p_params, &count);
+        MEVertexIndexBuffer* buffer = new MEVertexIndexBuffer(count); // name guessed
+        if (p_buffer->m_ptr != buffer) {
+            if (p_buffer->m_ptr) {
+                p_buffer->m_ptr->ReleaseCount();
+                p_buffer->m_ptr = NULL;
+            }
+            p_buffer->m_ptr = buffer;
+            if (buffer) {
+                buffer->AddRef();
+            }
+        }
+        if (count > 0) {
+            if (!p_params.m_unk0x0c) {
+                for (int i = 0; i < count; i++) {
+                    ReadParamShort(p_params, &(*p_buffer)->m_indices[i]);
+                }
+            }
+            else {
+                ReadParamBytes(p_params, (*p_buffer)->m_indices, count * sizeof(WORD));
+            }
         }
     }
     p_file.Close();
