@@ -47,6 +47,21 @@ int CStreambuf::underflow() const // name guessed
     return -1;
 }
 
+// The uflow virtual of the basic_streambuf layout: it calls the virtual at
+// vtable+0x10 (underflow) and, unless that returns the -1 EOF, steps the two
+// buffer pointers and returns the char at the old get pointer. name guessed
+// FUNCTION: GRACHTEN 0x00408d70
+int CStreambufUflow::uflow() // name guessed
+{
+    int result = VTable0x10();
+    if (result == -1)
+        return result;
+    *m_unk0x2c -= 1;
+    char* p = *m_unk0x1c;
+    *m_unk0x1c = p + 1;
+    return (unsigned char)*p;
+}
+
 // The virtual setbuf of the basic_streambuf layout: the VC6 source returns
 // this. name guessed
 // FUNCTION: GRACHTEN 0x00408f20
