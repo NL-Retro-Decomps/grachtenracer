@@ -218,6 +218,21 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00522aec
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+// Reads the AUST chunk that WriteAudioConfig writes. name guessed
+// FUNCTION: GRACHTEN 0x00475020
+void ReadAudioConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEAudioConfig* p_config) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idAUST.m_id) {
+        long value; // name guessed
+        ReadParamLong(p_params, &value);
+        p_config->m_unk0x00 = value;
+        ReadParamLong(p_params, (long*) &p_config->m_unk0x04);
+        ReadParamValue(p_params, &p_config->m_unk0x08);
+        ReadParamValue(p_params, &p_config->m_unk0x0c);
+    }
+    p_file.Close();
+}
+
 // Saves the audio settings as one AUST chunk. names guessed
 // FUNCTION: GRACHTEN 0x00475080
 void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config) // name guessed
