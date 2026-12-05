@@ -12,6 +12,9 @@
 // LIBRARY: GRACHTEN 0x004b8b60
 // __CIpow
 
+// LIBRARY: GRACHTEN 0x004b8a90
+// __CIacos
+
 // LIBRARY: GRACHTEN 0x004b6f77
 // _atexit
 

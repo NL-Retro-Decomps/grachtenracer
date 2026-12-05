@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "engine/metransform.h"
+#include "engine/mequaternion.h"
 
 class CGameInfoParams;
 void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
@@ -316,6 +317,18 @@ METransform METransform::FUN_0046b030() const
     std::swap(result.m_unk0x00[2], result.m_unk0x00[8]);
     std::swap(result.m_unk0x00[6], result.m_unk0x00[9]);
     return result;
+}
+
+// The rotation part p_t of the way from this transform to p_other, turned
+// along the shortest arc; the position stays 0. name guessed
+// 80.56%: the original copies the turn into MENormalize's parameter after
+// pushing the result's address, and loads y, z and w for the length first.
+// FUNCTION: GRACHTEN 0x0046b0b0
+METransform METransform::Interpolate(const METransform& p_other, float p_t) const
+{
+    MEQuaternion from(*this);  // name guessed
+    MEQuaternion to(p_other);  // name guessed
+    return MENormalize(from.Slerp(to, p_t)).ToMatrix();
 }
 
 // Reads a transform from its twelve numbers, row by row. name guessed
