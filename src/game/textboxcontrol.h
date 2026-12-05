@@ -56,6 +56,7 @@ public:
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
+    void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void FUN_00451050(); // 0x00451050, not decompiled yet
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
@@ -66,9 +67,9 @@ public:
     float m_unk0xa8;                    // 0xa8, name guessed: where the box is, across
     float m_unk0xac;                    // 0xac, grows while the box closes
     bool m_unk0xb0;                     // 0xb0, name guessed: draw everything once more; slot 0x0c clears it
-    bool m_unk0xb1;                     // 0xb1, name guessed: time it with timeGetTime
+    bool m_unk0xb1;                     // 0xb1, name guessed: time it with GetTickCount
     undefined m_unk0xb2[0x02];          // 0xb2
-    DWORD m_unk0xb4;                    // 0xb4, name guessed: the last timeGetTime
+    DWORD m_unk0xb4;                    // 0xb4, name guessed: the last GetTickCount
     MEVector2 m_unk0xb8;                // 0xb8, name guessed: the scale across and down
     MEVector3 m_unk0xc0;                // 0xc0, the box turns about z while it closes
     MEVector2 m_unk0xcc;                // 0xcc, name guessed: the border

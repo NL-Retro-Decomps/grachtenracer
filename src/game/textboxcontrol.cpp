@@ -148,6 +148,15 @@ void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor&
     }
 }
 
+// FUNCTION: GRACHTEN 0x00450b10
+void CTextBoxControl::SetRealTime(bool p_realTime)
+{
+    m_unk0xb1 = p_realTime;
+    if (p_realTime) {
+        m_unk0xb4 = GetTickCount();
+    }
+}
+
 // The timings of opening and closing the box. names guessed
 // GLOBAL: GRACHTEN 0x004ed99c
 static const float g_openTime = 0.5f;
