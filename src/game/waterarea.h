@@ -11,8 +11,9 @@
 // position, size and a third value, and each setter rebuilds it through
 // FUN_004591f0, which works with MEVector2 sums and holds two controls at
 // 0x1c and 0x20. Everything here is a guess.
-class CWaterArea { // name guessed
+class CWaterArea { // name guessed, SIZE 0x24
 public:
+    CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_unk0x10); // 0x00458990, name guessed
     void SetPosition(const MEVector2& p_position); // 0x00427ec0, name guessed
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
     void SetUnk0x10(float p_unk0x10);              // 0x00427f10, name guessed

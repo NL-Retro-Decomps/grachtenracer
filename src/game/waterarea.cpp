@@ -1,5 +1,7 @@
 #include "waterarea.h"
 
+DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
+
 // The three setters are only called from the level editor's big slot
 // (CLevelEditor::VTable0x14), which keeps them out of line: their copies sit
 // after it, at 0x00427ec0. They were probably inline in the class.
@@ -23,6 +25,15 @@ void CWaterArea::SetUnk0x10(float p_unk0x10)
 {
     m_unk0x10 = p_unk0x10;
     FUN_004591f0();
+}
+
+// The level editor's big slot news these with a position, a size and 0x10;
+// the controls and the springs stay NULL until FUN_004591f0. names guessed
+// FUNCTION: GRACHTEN 0x00458990
+CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_unk0x10)
+    : m_position(p_position), m_size(p_size), m_unk0x10(p_unk0x10),
+      m_unk0x14(NULL), m_unk0x18(NULL), m_unk0x1c(NULL), m_unk0x20(NULL)
+{
 }
 
 // 68.88%: the second side calls the out-of-line MEVector2::operator-

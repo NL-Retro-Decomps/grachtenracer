@@ -33,3 +33,14 @@ float MEVector2::LengthSquared() const
 {
     return m_x * m_x + m_y * m_y;
 }
+
+// The unit vector of this one: each component times 1 / Length(). Far from
+// the other operators; the power-up behaviour and the object list call it.
+// name guessed
+// FUNCTION: GRACHTEN 0x0045d480
+MEVector2 MEVector2::Normalized() const // name guessed
+{
+    float fLen = sqrt(m_x * m_x + m_y * m_y);
+    float fScale = 1.0f / fLen;
+    return MEVector2(m_x * fScale, m_y * fScale);
+}
