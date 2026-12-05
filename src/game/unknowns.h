@@ -61,6 +61,21 @@ public:
     unsigned char* m_unk0x14; // 0x14, true name
 };
 
+// The std::streampos (std::fpos<int> in the exe) layout, only the part the
+// two seek defaults of CStreambuf below build: the exe's out-of-line
+// constructor (0x00409ad0, not decompiled yet) stores _BADOFF (-1) in the
+// offset and zeroes the file position and the conversion state. names guessed
+class CStreampos { // SIZE 0x18, name guessed
+public:
+    // The exe's streampos constructor, inlined into its callers; the call to
+    // Init below stays out of line, as in the exe. name guessed
+    CStreampos(int p_off) { Init(p_off); }
+    void Init(int p_off); // 0x00409ad0, not decompiled yet, name guessed
+    long m_Off;       // 0x00, name guessed: the offset, _BADOFF (-1) when bad
+    __int64 m_Fpos;   // 0x08, name guessed: the file position, from std::_Fpz
+    int m_State;      // 0x10, name guessed: the conversion state, from a zero
+};
+
 // The std::basic_streambuf<char, std::char_traits<char>> layout, only the
 // small virtuals that are decompiled. The class is a VC6 std:: template and
 // is not decompiled; only its tiny virtual methods are. names guessed
@@ -69,6 +84,8 @@ public:
     int overflow(int p_c);                  // 0x00408d50, name guessed
     int underflow() const;                  // 0x00408d60, name guessed
     CStreambuf* setbuf(char* p_buf, int p_n); // 0x00408f20, name guessed
+    CStreampos seekoff(long p_off, int p_dir, int p_mode); // 0x00408ee0, name guessed
+    CStreampos seekpos(CStreampos p_pos, int p_mode); // 0x00408f00, name guessed
 };
 
 // The std::basic_streambuf<char, std::char_traits<char>> layout, kept only so

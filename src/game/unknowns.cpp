@@ -5,6 +5,7 @@ DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
+DECOMP_SIZE_ASSERT(CStreampos, 0x18)
 DECOMP_SIZE_ASSERT(CUnknownFilebuf, 0x34)
 DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
 
@@ -113,6 +114,24 @@ int CStreambufUflow::xsputn(const char* p_s, int p_n) // name guessed
     return (_Ns);
 }
 
+// The seekoff default of the basic_streambuf layout: the VC6 source returns
+// streampos(_BADOFF); the constructor's out-of-line half is the STUB in
+// unknowns.h. name guessed
+// FUNCTION: GRACHTEN 0x00408ee0
+CStreampos CStreambuf::seekoff(long p_off, int p_dir, int p_mode) // name guessed
+{
+    return CStreampos(std::_BADOFF);
+}
+
+// The seekpos default of the basic_streambuf layout: the VC6 source returns
+// streampos(_BADOFF), like seekoff above; the constructor's out-of-line half
+// is the STUB in unknowns.h. name guessed
+// FUNCTION: GRACHTEN 0x00408f00
+CStreampos CStreambuf::seekpos(CStreampos p_pos, int p_mode) // name guessed
+{
+    return CStreampos(std::_BADOFF);
+}
+
 // The virtual setbuf of the basic_streambuf layout: the VC6 source returns
 // this. name guessed
 // FUNCTION: GRACHTEN 0x00408f20
@@ -129,6 +148,18 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
 // FUNCTION: GRACHTEN 0x00409980
 CIos::~CIos() // name guessed
 {
+}
+
+// The out-of-line half of the streampos constructor CStreampos inlines: the
+// exe stores _BADOFF in the offset, then the file position from std::_Fpz and
+// the zero conversion state under a _Lockit. Not decompiled yet; the two seek
+// defaults above call it. name guessed
+// STUB: GRACHTEN 0x00409ad0
+void CStreampos::Init(int p_off) // name guessed
+{
+    m_Off = p_off;
+    m_Fpos = 0;
+    m_State = 0;
 }
 
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
