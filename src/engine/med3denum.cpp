@@ -1,7 +1,9 @@
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
+#include <stdio.h>
 
 #include "decomp.h"
+#include "engine/me3dapi.h" // MEDDSurfaceDesc2; MEDebugPrint comes with it
 
 // The device enumeration of the DirectX 7 SDK samples (d3denum.cpp), changed
 // to load DDRAW.DLL itself. The error codes are the sample's D3DENUMERR_*
@@ -16,14 +18,24 @@ typedef BOOL(WINAPI* DDEnumCallbackExFunc)(GUID*, LPSTR, LPSTR, LPVOID, void*);
 typedef HRESULT(WINAPI* DirectDrawEnumerateExFunc)(DDEnumCallbackExFunc, LPVOID, DWORD);
 typedef HRESULT(WINAPI* DirectDrawCreateExFunc)(GUID*, LPVOID*, REFIID, IUnknown*);
 
+// One display mode of a device, with its size as text. names guessed
+struct DdModeData { // SIZE 0xa8
+    MEDDSurfaceDesc2 m_desc; // 0x00
+    char m_name[0x28];     // 0x7c, "640 x 480 x 16"
+    DdModeData* m_next;    // 0xa4
+};
+
 // One Direct3D device of a driver; only the fields this file's enumeration
 // touches are named. names guessed
 struct DdDeviceData { // SIZE 0x12c
-    undefined m_unk0x00[0x114];     // 0x00
+    undefined m_unk0x00[0x9c];      // 0x00
+    DWORD m_renderBitDepth;         // 0x9c, name guessed: the DDBD_* depths it can draw to
+    undefined m_unk0xa0[0x74];      // 0xa0
     unsigned int m_unk0x114;        // 0x114, name guessed: the flag SelectDefaultDevice looks devices up by
     unsigned int m_unk0x118;        // 0x118, name guessed: SelectDefaultDevice wants it set for hardware
     unsigned int m_unk0x11c;        // 0x11c, set by SelectDefaultDevice
-    undefined m_unk0x120[8];        // 0x120
+    DdModeData* m_selectedMode;     // 0x120, name guessed: 640 x 480 x 16, or else the first mode
+    DdModeData* m_firstMode;        // 0x124, name guessed
     DdDeviceData* m_next;           // 0x128, name guessed
 };
 
@@ -110,6 +122,65 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
 {
     // TODO
     return TRUE;
+}
+
+// Adds one display mode to the device's list when the device can draw at its
+// depth; 640 x 480 x 16 becomes the selected mode. names guessed
+// FUNCTION: GRACHTEN 0x004a2360
+HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
+{
+    DdDeviceData* pDevice = (DdDeviceData*) p_context; // name guessed
+    if (p_desc == NULL || pDevice == NULL) {
+        return DDENUMRET_CANCEL;
+    }
+    MEDebugPrint(
+        "DIRECTX: Mode %dx%dx%d\n",
+        p_desc->dwWidth,
+        p_desc->dwHeight,
+        p_desc->ddpfPixelFormat.dwRGBBitCount
+    );
+    DWORD dwBitDepth = p_desc->ddpfPixelFormat.dwRGBBitCount; // name guessed
+    DWORD dwDeviceDepths = pDevice->m_renderBitDepth; // name guessed
+    if (dwBitDepth == 32) {
+        if (!(dwDeviceDepths & DDBD_32)) {
+            return DDENUMRET_OK;
+        }
+    }
+    else if (dwBitDepth == 24) {
+        if (!(dwDeviceDepths & DDBD_24)) {
+            return DDENUMRET_OK;
+        }
+    }
+    else if (dwBitDepth == 16) {
+        if (!(dwDeviceDepths & DDBD_16)) {
+            return DDENUMRET_OK;
+        }
+    }
+    else if (dwBitDepth == 8) {
+        return DDENUMRET_OK;
+    }
+
+    DdModeData* pMode = new DdModeData; // name guessed
+    if (pMode == NULL) {
+        return DDENUMRET_CANCEL;
+    }
+    ZeroMemory(pMode, sizeof(DdModeData));
+    memcpy(&pMode->m_desc, p_desc, sizeof(MEDDSurfaceDesc2));
+    sprintf(pMode->m_name, "%ld x %ld x %ld", p_desc->dwWidth, p_desc->dwHeight, dwBitDepth);
+
+    DdModeData** ppLink = &pDevice->m_firstMode; // name guessed
+    while (*ppLink != NULL) {
+        ppLink = &(*ppLink)->m_next;
+    }
+    *ppLink = pMode;
+
+    if (p_desc->dwWidth == 640 && p_desc->dwHeight == 480 && p_desc->ddpfPixelFormat.dwRGBBitCount == 16) {
+        pDevice->m_selectedMode = pMode;
+    }
+    if (pDevice->m_selectedMode == NULL) {
+        pDevice->m_selectedMode = pMode;
+    }
+    return DDENUMRET_OK;
 }
 
 // The out-of-line getter of the driver list; it was called g_ddrawLibrary
