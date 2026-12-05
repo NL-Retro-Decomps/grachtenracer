@@ -284,7 +284,9 @@ struct CTrackList {
 // mainmenu.cpp's start-up code (0x00417a60) fills the table of them at
 // 0x005208c0. Names guessed.
 struct CMainMenuItem { // SIZE 0x20
-    CMainMenuItem(int p_id, MEVector3 p_rotation, MEVector3 p_position, const char* p_file);
+    // The place comes in as a CThreeDwords: the constructor copies it one value
+    // at a time and the table's initializer builds it in place through 0x00413490.
+    CMainMenuItem(int p_id, MEVector3 p_rotation, CThreeDwords p_position, const char* p_file);
 
     int m_id;               // 0x00
     MEVector3 m_rotation;   // 0x04

@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "engine/methreedwords.h"
 #include "engine/mevector3.h"
 
 // This file's copies of constants that several files define the same way.
@@ -30,17 +31,30 @@ static const float g_unk0x4ecaec = 0.628318548f;
 DECOMP_SIZE_ASSERT(CMainMenuItem, 0x20)
 
 // FUNCTION: GRACHTEN 0x00417ca0
-CMainMenuItem::CMainMenuItem(int p_id, MEVector3 p_rotation, MEVector3 p_position, const char* p_file) :
+CMainMenuItem::CMainMenuItem(int p_id, MEVector3 p_rotation, CThreeDwords p_position, const char* p_file) :
     m_id(p_id)
 {
     // The two vectors are copied differently in the original: the turn as a
     // whole, the place one value at a time.
     m_rotation = p_rotation;
-    m_position.m_x = p_position.m_x;
-    m_position.m_y = p_position.m_y;
-    m_position.m_z = p_position.m_z;
+    m_position.m_x = p_position.m_unk0x00;
+    m_position.m_y = p_position.m_unk0x04;
+    m_position.m_z = p_position.m_unk0x08;
     m_file = p_file;
 }
+
+// The seven items of the main menu, around a circle a seventh of a turn apart.
+// name guessed
+// GLOBAL: GRACHTEN 0x005208c0
+static CMainMenuItem g_mainMenuItems[] = {
+    CMainMenuItem(101, (const MEVector3&) CThreeDwords(-1.5707964f, 0.0f, 0.0f), CThreeDwords(-14.0f, 0.0f, 1.6f), "Media\\Menu\\Main\\champion.meo"),
+    CMainMenuItem(102, (const MEVector3&) CThreeDwords(-0.67319846f, 0.0f, 0.0f), CThreeDwords(-7.6f, 0.0f, 12.0f), "Media\\Menu\\Main\\timetrial.meo"),
+    CMainMenuItem(201, (const MEVector3&) CThreeDwords(0.22439948f, 0.0f, 0.0f), CThreeDwords(4.6f, 0.0f, 13.4f), "Media\\Menu\\Main\\sights.meo"),
+    CMainMenuItem(401, (const MEVector3&) CThreeDwords(1.1219974f, 0.0f, 0.0f), CThreeDwords(13.4f, 0.0f, 4.8f), "Media\\Menu\\Main\\hiscore.meo"),
+    CMainMenuItem(501, (const MEVector3&) CThreeDwords(2.9171932f, 0.0f, 0.0f), CThreeDwords(12.0f, 0.0f, -7.6f), "Media\\Menu\\Main\\options.meo"),
+    CMainMenuItem(801, (const MEVector3&) CThreeDwords(2.0195954f, 0.0f, 0.0f), CThreeDwords(1.6f, 0.0f, -14.0f), "Media\\Menu\\Main\\credits.meo"),
+    CMainMenuItem(701, (const MEVector3&) CThreeDwords(3.8147912f, 0.0f, 0.0f), CThreeDwords(-10.0f, 0.0f, -10.0f), "Media\\Menu\\Main\\exit.meo")
+};
 
 // FUNCTION: GRACHTEN 0x00417d80
 CMainMenu::CMainMenu() :
