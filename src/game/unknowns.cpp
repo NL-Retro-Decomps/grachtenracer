@@ -5,6 +5,8 @@ DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
+DECOMP_SIZE_ASSERT(CUnknownFilebuf, 0x34)
+DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
 
 // FUNCTION: GRACHTEN 0x00403f20
 void CRefHolder::AddRefHolder() // name guessed
@@ -89,6 +91,20 @@ unsigned char* CEntryArray::GetLastEntry() // name guessed
     return m_unk0x08;
 }
 
+// The constructor of the streambuf-derived class at 0x00435060 is not
+// decompiled yet; it calls this to point the six buffer pointers of the
+// object at the buffer it was given. name guessed
+// FUNCTION: GRACHTEN 0x00435da0
+void CUnknownFilebuf::FUN_00435da0(void* p_1, void* p_2, void* p_3, void* p_4, void* p_5, void* p_6) // name guessed
+{
+    m_unk0x0c = p_1;
+    m_unk0x10 = p_4;
+    m_unk0x1c = p_2;
+    m_unk0x20 = p_5;
+    m_unk0x2c = p_3;
+    m_unk0x30 = p_6;
+}
+
 // The compiler's own destructor body: the class has a vtable and nothing to
 // destroy, so it only stores the vtable pointer. The derived facets reach it
 // through a call, for example the deleting destructor at 0x0043a1e0.
@@ -109,6 +125,20 @@ char CNumpunct::do_decimal_point() const // name guessed
 char CNumpunct::do_thousands_sep() const // name guessed
 {
     return m_Ks;
+}
+
+// The copy the two AI path behaviours make of their block of six values;
+// the zeroing helper next to it in the exe (0x0045b890) clears the same
+// block. name guessed
+// FUNCTION: GRACHTEN 0x0045b8b0
+CUnknownPathBlock::CUnknownPathBlock(const CUnknownPathBlock& p_other) : // name guessed
+    m_unk0x00(p_other.m_unk0x00),
+    m_unk0x04(p_other.m_unk0x04),
+    m_unk0x08(p_other.m_unk0x08),
+    m_unk0x0c(p_other.m_unk0x0c),
+    m_unk0x10(p_other.m_unk0x10),
+    m_unk0x14(p_other.m_unk0x14)
+{
 }
 
 // The empty callback the big game function at 0x00499ed0 passes to the
