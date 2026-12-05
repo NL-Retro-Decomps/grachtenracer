@@ -92,7 +92,7 @@ public:
     virtual CString GetName() { return m_name; } // vtable+0x08
 
     virtual void VTable0x0c(undefined4) = 0; // vtable+0x0c
-    virtual void VTable0x10(undefined4) = 0; // vtable+0x10
+    virtual void VTable0x10(float p_volume) = 0; // vtable+0x10, p_volume name guessed: 0 to 1, CBoatControl passes it
     virtual void VTable0x14(undefined4) = 0; // vtable+0x14
     virtual float VTable0x18() = 0;          // vtable+0x18
     virtual void VTable0x1c(bool) = 0;       // vtable+0x1c

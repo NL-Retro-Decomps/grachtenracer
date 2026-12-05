@@ -41,7 +41,7 @@ public:
     }
 
     void VTable0x0c(undefined4) {} // vtable+0x0c
-    void VTable0x10(undefined4) {} // vtable+0x10
+    void VTable0x10(float) {}      // vtable+0x10
     void VTable0x14(undefined4) {} // vtable+0x14
 
     // FUNCTION: GRACHTEN 0x004a3560
@@ -100,7 +100,7 @@ public:
     MENullStereoAudioSource(MEAudioSource* p_source, MEObject* p_object) : MEStereoAudioSource(p_source, p_object) {}
 
     void VTable0x0c(undefined4) {}   // vtable+0x0c
-    void VTable0x10(undefined4) {}   // vtable+0x10
+    void VTable0x10(float) {}        // vtable+0x10
     void VTable0x14(undefined4) {}   // vtable+0x14
     float VTable0x18() { return -1.0f; } // vtable+0x18
     void VTable0x1c(bool) {}         // vtable+0x1c

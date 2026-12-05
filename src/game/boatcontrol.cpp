@@ -4,6 +4,7 @@
 #include "game.h"
 #include "gameinfo.h"
 #include "engine/memath.h"
+#include "engine/audio/meaudio.h"
 #include "engine/mevector3.h"
 
 // This file's copies of constants that several files define the same way.
@@ -27,14 +28,6 @@ static float g_unk0x520cc4 = sin(MEDegToRad(45.0f));
 // GLOBAL: GRACHTEN 0x00520cc0
 static float g_unk0x520cc0 = sin(3.1415927f * 0.2f);
 
-// FUNCTION: GRACHTEN 0x00430b60
-void ResetBoatCameraOffset() // name guessed
-{
-    g_unk0x520ce8.m_x = 0.0f;
-    g_unk0x520ce8.m_y = -0.2f;
-    g_unk0x520ce8.m_z = 3.4f;
-}
-
 // STUB: GRACHTEN 0x00430be0
 CBoatControl::CBoatControl(undefined4 p_a, CController* p_b)
 {
@@ -45,6 +38,89 @@ CBoatControl::CBoatControl(undefined4 p_a, CController* p_b)
 CBoatControl::~CBoatControl()
 {
     // TODO
+}
+
+// The speeds of a bump, in km/h. names guessed
+// GLOBAL: GRACHTEN 0x004ed150
+static const float g_softBumpSpeed = 7.5f / 3.6f;
+
+// GLOBAL: GRACHTEN 0x004ed154
+static const float g_hardBumpSpeed = 15.0f / 3.6f;
+
+// GLOBAL: GRACHTEN 0x004ed158
+static const float g_loudestBumpSpeed = 50.0f / 3.6f;
+
+// GLOBAL: GRACHTEN 0x004ed15c
+static const float g_scrapeTime = 0.1f;
+
+// GLOBAL: GRACHTEN 0x004ed160
+static const float g_scrapeSpeed = 10.0f / 3.6f;
+
+// GLOBAL: GRACHTEN 0x004ed164
+static const float g_loudestScrapeSpeed = 100.0f / 3.6f;
+
+// The next of the bump sounds to play. names guessed
+// GLOBAL: GRACHTEN 0x00520f20
+unsigned int g_hardBumpIndex = 0;
+
+// GLOBAL: GRACHTEN 0x00520f24
+unsigned int g_softBumpIndex = 0;
+
+// The boat hit something: p_hit's 0x0c is the normal. Fast into it plays one
+// of the bump sounds, louder with the speed; along it plays the scrape.
+// FUNCTION: GRACHTEN 0x004319f0
+void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
+{
+    float speed = -p_hit.m_unk0x0c.Dot(p_velocity); // name guessed
+    if (speed > g_softBumpSpeed) {
+        MEAudioSource* sound; // name guessed
+        float volume;         // name guessed
+        if (speed < g_hardBumpSpeed) {
+#pragma inline_depth(0)
+            if (m_softBumps.size() == 0) {
+                return;
+            }
+#pragma inline_depth()
+            g_softBumpIndex++;
+            if (g_softBumpIndex >= m_softBumps.size()) {
+                g_softBumpIndex = 0;
+            }
+            sound = m_softBumps[g_softBumpIndex];
+            if (sound == NULL) {
+                return;
+            }
+            volume = min(1.0f, ((speed - g_softBumpSpeed) / (g_hardBumpSpeed - g_softBumpSpeed) + 1.0f) * 0.5f);
+        }
+        else {
+#pragma inline_depth(0)
+            if (m_hardBumps.size() == 0) {
+                return;
+            }
+#pragma inline_depth()
+            g_hardBumpIndex++;
+            if (g_hardBumpIndex >= m_hardBumps.size()) {
+                g_hardBumpIndex = 0;
+            }
+            sound = m_hardBumps[g_hardBumpIndex];
+            if (sound == NULL) {
+                return;
+            }
+            volume = min(1.0f, ((speed - g_hardBumpSpeed) / (g_loudestBumpSpeed - g_hardBumpSpeed) + 1.0f) * 0.5f);
+        }
+        sound->VTable0x10(volume);
+        sound->VTable0x24();
+        sound->VTable0x2c();
+        sound->VTable0x1c(false);
+    }
+    else {
+        MEVector3 slide = p_hit.m_unk0x0c * speed + p_velocity; // name guessed
+        float length = slide.Length();                            // name guessed
+        if (length > g_scrapeSpeed) {
+            m_scrape->VTable0x10(min(1.0f, (length - g_scrapeSpeed) / g_loudestScrapeSpeed));
+            m_scrape->VTable0x1c(true);
+            m_unk0xfc = g_scrapeTime;
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00432ae0
