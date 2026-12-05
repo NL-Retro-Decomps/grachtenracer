@@ -5,10 +5,11 @@
 
 #include "engine/memath.h"
 
-// STUB: GRACHTEN 0x0043b630
-void CCanalBoundsNode::FUN_0043b630()
+// FUNCTION: GRACHTEN 0x0043b630
+CCanalBoundsNode::~CCanalBoundsNode()
 {
-    // TODO
+    delete m_unk0x10;
+    delete m_unk0x14;
 }
 
 // FUNCTION: GRACHTEN 0x0043b6b0
@@ -83,7 +84,7 @@ CCanalBounds::~CCanalBounds()
 // FUNCTION: GRACHTEN 0x0043ba20
 void* CCanalBoundsNode::Delete(int p_flags) // name guessed
 {
-    FUN_0043b630();
+    this->CCanalBoundsNode::~CCanalBoundsNode();
     if (p_flags & 1) {
         operator delete(this);
     }
