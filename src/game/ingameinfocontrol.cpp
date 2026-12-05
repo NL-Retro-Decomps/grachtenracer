@@ -230,6 +230,23 @@ void CInGameInfoControl::SetUpMap()
     m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
+// The way a transform faces, seen from above as on the map, length 1: the
+// third axis, or the second when the third points straight up or down.
+// name guessed
+// FUNCTION: GRACHTEN 0x004489a0
+MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
+{
+    MEVector2 heading; // name guessed
+    heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
+    if (MEExponent(heading.m_x * heading.m_x + heading.m_y * heading.m_y) <= -15) {
+        heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
+    }
+    float scale = 1.0f / heading.Length(); // name guessed
+    heading.m_x = scale * heading.m_x;
+    heading.m_y = scale * heading.m_y;
+    return MESize2(-heading.m_x, -heading.m_y);
+}
+
 // FUNCTION: GRACHTEN 0x00448a60
 MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
 {

@@ -27,6 +27,7 @@ public:
     // One point of the map texture on the screen; without p_place only scaled
     // to the map's size. names guessed
     MEVector3 ToScreen(const MESize2& p_point, bool p_place);
+    MESize2 MapHeading(const METransform& p_matrix); // name guessed: does not use the control
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
