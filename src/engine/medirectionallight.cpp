@@ -9,7 +9,7 @@ MEDirectionalLight::MEDirectionalLight(MEColor p_color, float p_intensity, MECon
 }
 
 // STUB: GRACHTEN 0x00483ae0
-void MEDirectionalLight::VTable0x08(undefined4 p_a, undefined4 p_b)
+void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_b)
 {
     // The original calls the out-of-line copy of this MEColor constructor
     // (0x0042c840) seven times in this body. Until it is filled in, keep that
@@ -27,7 +27,7 @@ MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_cont
 }
 
 // STUB: GRACHTEN 0x00484030
-void MEPointLight::VTable0x08(undefined4 p_a, undefined4 p_b)
+void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_b)
 {
     // TODO
 }
@@ -38,7 +38,7 @@ MEAmbientLight::MEAmbientLight(MEColor p_color, float p_intensity, MEControl* p_
 }
 
 // STUB: GRACHTEN 0x004846d0
-void MEAmbientLight::VTable0x08(undefined4 p_a, undefined4 p_b)
+void MEAmbientLight::VTable0x08(MEFace* p_face, undefined4 p_b)
 {
     // TODO
 }

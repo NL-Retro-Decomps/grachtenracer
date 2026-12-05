@@ -20,6 +20,43 @@ inline int MEFace::GetVertexCount() const
     return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
 }
 
+// The index of the last vertex it draws. name guessed
+inline int LastVertex(const MEFace& p_face)
+{
+    int start = p_face.m_vertexStart;
+    int count = p_face.m_vertexCount; // name guessed
+    if (count <= 0) {
+        count = p_face.m_vertices->m_count - start;
+    }
+    return count + start - 1;
+}
+
+// White without lights; else black, and every light of the world adds its
+// part. names guessed
+// FUNCTION: GRACHTEN 0x00495a70
+void MEFace::Light(undefined4 p_unk)
+{
+    if (!m_unk0x04.m_ptr->m_unk0x1c) {
+        return;
+    }
+    if (g_world->m_lights.empty()) {
+        m_vertices->VTable0x0c(2);
+        for (int i = m_vertexStart; i <= LastVertex(*this); i++) {
+            m_vertices->m_vertices[i].m_color = g_colorWhite;
+        }
+        m_vertices->VTable0x10();
+        return;
+    }
+    m_vertices->VTable0x0c(3);
+    for (int j = m_vertexStart; j <= LastVertex(*this); j++) {
+        m_vertices->m_vertices[j].m_color = g_colorBlack;
+    }
+    for (int k = 0; k < g_world->GetLightCount(); k++) {
+        g_world->GetLight(k)->VTable0x08(this, p_unk);
+    }
+    m_vertices->VTable0x10();
+}
+
 // 91%: the original loads m_vertexStart once for the loop's end, before the
 // test of the count; ours loads it again after.
 // FUNCTION: GRACHTEN 0x00495b80

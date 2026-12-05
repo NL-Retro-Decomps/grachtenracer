@@ -5,6 +5,7 @@
 #include "engine/mecontrol.h"
 
 class MEWorld;
+struct MEFace;
 
 // A light in the world. It adds itself to the current world when it is made
 // and removes itself again when it is destroyed. The class names come from the
@@ -20,7 +21,7 @@ public:
     virtual ~MELight();
 
     virtual void VTable0x04() {}                          // vtable+0x04
-    virtual void VTable0x08(undefined4, undefined4) = 0; // vtable+0x08
+    virtual void VTable0x08(MEFace* p_face, undefined4) = 0; // vtable+0x08, adds the light to the face's vertex colours
 
     void Attach(); // name guessed: adds the light to the current world if it is in none
     void Detach(); // name guessed
@@ -49,7 +50,7 @@ public:
     // FUNCTION: GRACHTEN 0x00483ad0
     // MEDirectionalLight::~MEDirectionalLight
 
-    void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
+    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
 };
 
 // VTABLE: GRACHTEN 0x004ee7b4
@@ -57,7 +58,7 @@ class MEPointLight : public MELight {
 public:
     MEPointLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
-    void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
+    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
 
     float m_unk0x14; // 0x14
 };
@@ -67,7 +68,7 @@ class MEAmbientLight : public MELight {
 public:
     MEAmbientLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
-    void VTable0x08(undefined4 p_a, undefined4 p_b); // vtable+0x08
+    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
 };
 
 // Here and not in mecontrol.h: it needs MEAmbientLight.

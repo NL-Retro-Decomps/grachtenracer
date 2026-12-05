@@ -354,6 +354,9 @@ public:
     bool RemoveNavigator(MENavigator* p_navigator); // name guessed: false when it was not there
 
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
+    int GetLightCount() { return m_lights.size(); } // name guessed
+    MELight* GetLight(int p_index) { return m_lights[p_index]; } // name guessed
+
     std::vector<MELight*> m_lights;          // 0xc4, name guessed
     std::vector<MENavigator*> m_navigators;  // 0xd4, name guessed
 };
@@ -639,7 +642,8 @@ public:
 // What a model part points to at 0x10. Class name not known yet.
 // Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
 struct MEModelPartUnk0x10 : public MEReferencable {
-    undefined m_unk0x08[0x15]; // 0x08
+    undefined m_unk0x08[0x14]; // 0x08
+    bool m_unk0x1c;            // 0x1c, MEFace::Light lights the face only when set
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
