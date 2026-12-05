@@ -21,6 +21,20 @@ extern char g_unk0x520028[];
 extern MEIffID g_idAUSS;
 extern MEIffID g_idITEM;
 
+// Looks like the compiler's `scalar deleting destructor', but the destructor
+// it calls stores no vtable pointer, so the class is not polymorphic. The
+// shape is reproduced with an explicit helper and operator delete.
+// name guessed
+// FUNCTION: GRACHTEN 0x0041c420
+void* MEAudioSetting::Delete(int p_flags) // name guessed
+{
+    this->MEAudioSetting::~MEAudioSetting();
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}
+
 // Reads the per-sound settings: an AUSS chunk with one ITEM per sound, each
 // the sound's name and two values.
 // FUNCTION: GRACHTEN 0x00473880

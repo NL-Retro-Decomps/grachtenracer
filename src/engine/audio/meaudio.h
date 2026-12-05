@@ -21,6 +21,7 @@ struct MEAudioSetting {
 
     float GetUnk0x04() const { return m_unk0x04; }
     float GetUnk0x08() const { return m_unk0x08; }
+    void* Delete(int p_flags); // 0x0041c420, name guessed
 
     CString m_name;  // 0x00
     float m_unk0x04; // 0x04, passed to ME3DAudioSource::VTable0x4c

@@ -12,6 +12,7 @@ struct CTextBoxLine {
     std::string m_text;            // 0x00, name guessed
     MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
     MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
+    void* Delete(int p_flags);     // 0x00452ac0, name guessed
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.

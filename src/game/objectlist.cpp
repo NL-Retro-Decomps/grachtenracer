@@ -649,3 +649,17 @@ bool CItemListSource::FUN_00411d00(MEControl* p_control)
 // holder once that method is decompiled.
 static CString& (std::vector<CString>::*const g_listSourceBack)() =
     &std::vector<CString>::back;
+
+// Looks like the compiler's `scalar deleting destructor', but the destructor
+// it calls stores no vtable pointer, so the class is not polymorphic. The
+// shape is reproduced with an explicit helper and operator delete.
+// name guessed
+// FUNCTION: GRACHTEN 0x004247d0
+void* CItemListSource::Delete(int p_flags) // name guessed
+{
+    this->CItemListSource::~CItemListSource();
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}

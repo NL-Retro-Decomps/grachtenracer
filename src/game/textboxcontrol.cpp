@@ -292,3 +292,17 @@ void CTextBoxControl::FUN_00451880()
         }
     }
 }
+
+// Looks like the compiler's `scalar deleting destructor', but the destructor
+// it calls stores no vtable pointer, so the class is not polymorphic. The
+// shape is reproduced with an explicit helper and operator delete.
+// name guessed
+// FUNCTION: GRACHTEN 0x00452ac0
+void* CTextBoxLine::Delete(int p_flags) // name guessed
+{
+    this->CTextBoxLine::~CTextBoxLine();
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}
