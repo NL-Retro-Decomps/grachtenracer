@@ -1,5 +1,11 @@
 #include "menu.h"
 
+// Keeps COptionsMenu's vtable and the compiler's destructor in the build;
+// the original builds the menu inside 0x004060b0, which is not decompiled yet.
+COptionsMenu::COptionsMenu()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00406a40
 CString COptionsMenu::VTable0x18()
 {
@@ -16,10 +22,4 @@ undefined4 COptionsMenu::VTable0x1c()
 int COptionsMenu::VTable0x24()
 {
     return 0x23;
-}
-
-// STUB: GRACHTEN 0x00406d00
-COptionsMenu::~COptionsMenu()
-{
-    // TODO
 }
