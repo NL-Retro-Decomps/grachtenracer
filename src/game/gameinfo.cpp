@@ -513,6 +513,49 @@ void CGameInfoChunk::End()
     // TODO
 }
 
+// A flag: one raw byte for a binary file, otherwise a number read with "%d"
+// that is set when it is not 0. name guessed
+// FUNCTION: GRACHTEN 0x00465f70
+void ReadParamBool(CGameInfoParams& p_params, bool* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%d", &value);
+        *p_out = value != 0;
+    }
+    else {
+        fread(p_out, 1, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
+// A byte: the raw byte for a binary file, "%u" otherwise. name guessed
+// FUNCTION: GRACHTEN 0x00465fc0
+void ReadParamByte(CGameInfoParams& p_params, unsigned char* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        unsigned int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%u", &value);
+        *p_out = value;
+    }
+    else {
+        fread(p_out, 1, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
+// A short: the two raw bytes for a binary file, "%u" otherwise. name guessed
+// FUNCTION: GRACHTEN 0x00466010
+void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        unsigned int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%u", &value);
+        *p_out = value;
+    }
+    else {
+        fread(p_out, 2, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
 // A whole number, the same way: the raw four bytes for a binary file, "%d"
 // otherwise. name guessed
 // FUNCTION: GRACHTEN 0x00466060
