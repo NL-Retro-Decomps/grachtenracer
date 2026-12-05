@@ -423,6 +423,22 @@
 // TEMPLATE: GRACHTEN 0x0040b040
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 
+// The default locale constructor: _Init, then _Global->_Incref under a lock.
+// TEMPLATE: GRACHTEN 0x0040b080
+// ??0locale@std@@QAE@XZ
+
+// locale::_Init, the out-of-line half of the constructor above.
+// LIBRARY: GRACHTEN 0x004c9c23
+// ?_Init@locale@std@@CAPAV_Locimp@12@XZ
+
+// facet::_Incref, which the constructor's _Global->_Incref() call compiles
+// to out of line in some of our objects.
+// TEMPLATE: GRACHTEN 0x0043aa30
+// ?_Incref@facet@locale@std@@QAEXXZ
+
+// GLOBAL: GRACHTEN 0x00527304
+// std::locale::_Locimp::_Global
+
 // TEMPLATE: GRACHTEN 0x0043aa00
 // ??Bid@locale@std@@QAEIXZ
 

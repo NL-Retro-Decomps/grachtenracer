@@ -49,6 +49,7 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // Only the two members the save code reads are known. names guessed
 struct CHighScoreEntry { // SIZE 0x08, name guessed
     CHighScoreEntry() : m_name(g_unk0x520028) { m_time = 0.0f; }
+    CHighScoreEntry(CString p_name, float p_time); // 0x0040bf80, name guessed
 
     CString m_name; // 0x00, name guessed
     float m_time;   // 0x04, name guessed

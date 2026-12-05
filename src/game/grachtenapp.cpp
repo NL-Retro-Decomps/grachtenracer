@@ -498,6 +498,16 @@ void CAppRecord::FUN_0040bc30()
     // TODO
 }
 
+// One high score read from a high-score file: the player's name and the
+// time. The callers (0x0040bdd0 and 0x0040bfe0, not decompiled yet) allocate
+// eight bytes and build the entry with a copy of the name and the time.
+// name guessed
+// FUNCTION: GRACHTEN 0x0040bf80
+CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
+    : m_name(p_name), m_time(p_time)
+{
+}
+
 // A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
 // cleared and an empty string list. The order of the four numbers follows
 // the order the original's initializer list wrote them in. name guessed
