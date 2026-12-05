@@ -1,10 +1,12 @@
 #include "gameinfo.h"
+#include "gameconfig.h"
 
 #include <mmsystem.h>
 
 // The fourth copy of the chunk-ID list, at 0x005225a4 down to 0x00522490.
-// Its initializers sit after the setup dialogs (0x00461940-0x00461d90), so
-// the original copy was probably compiled into the dialogs' file. The file
+// Its initializers sit after the setup dialogs (0x00461940-0x00461d90), and
+// the settings loader (0x00461e10) right after them uses this copy, so it is
+// probably the copy of the settings' file; the loader is written at the end. The file
 // name and every g_id name are guesses; the globals are `static` because
 // other files already use these names.
 
@@ -217,3 +219,54 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522490
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Reads the settings file: the display, audio and PROP chunks, in that order.
+// All names guessed.
+// FUNCTION: GRACHTEN 0x00461e10
+bool CGameConfig::Load(const char* p_path)
+{
+    CGameInfoParams params(p_path); // name guessed
+    if (!params.m_unk0x00) {
+        return false;
+    }
+
+    CGameInfoFile display(params); // name guessed
+    if (display.m_unk0x04.m_id != g_id3DST.m_id) {
+        return false;
+    }
+    ReadDisplayConfig(params, display, &m_display);
+    display.Close();
+
+    CGameInfoFile audio(params); // name guessed
+    if (audio.m_unk0x04.m_id != g_idAUST.m_id) {
+        return false;
+    }
+    ReadAudioConfig(params, audio, &m_audio);
+    audio.Close();
+
+    CGameInfoFile props(params); // name guessed
+    if (props.m_unk0x04.m_id != g_idPROP.m_id) {
+        return false;
+    }
+    ReadParamLong(params, (long*) &m_unk0x3c);
+    ReadParamULong(params, (unsigned long*) &m_unk0x44);
+    ReadParamULong(params, (unsigned long*) &m_unk0x48);
+    ReadParamULong(params, (unsigned long*) &m_unk0x4c);
+    ReadParamULong(params, (unsigned long*) &m_unk0x50);
+    ReadParamULong(params, (unsigned long*) &m_unk0x54);
+    ReadParamBool(params, &m_unk0x58);
+    ReadParamBool(params, &m_unk0x40);
+    props.Close();
+
+    if (m_unk0x40) {
+        if (m_display.m_api == 0) {
+            m_display.m_api = 1;
+        }
+    }
+    else {
+        if (m_display.m_api == 1) {
+            m_display.m_api = 0;
+        }
+    }
+    return true;
+}

@@ -35,4 +35,11 @@ struct MEAudioConfig { // SIZE 0x10
     float m_unk0x0c; // 0x0c
 };
 
+// The readers of the 3DST and AUST chunks, in engine/iffids/ids_0047c510.cpp
+// and engine/iffids/ids_00474ba0.cpp. names guessed
+class CGameInfoParams;
+class CGameInfoFile;
+void ReadDisplayConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDisplayConfig* p_config); // 0x0047c9d0
+void ReadAudioConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEAudioConfig* p_config);     // 0x00475020
+
 #endif // MECONFIG_H
