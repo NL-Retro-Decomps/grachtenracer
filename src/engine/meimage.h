@@ -17,7 +17,7 @@ public:
     MEImage(int p_width, int p_height, BYTE* p_indices, MEColor* p_palette);
     ~MEImage();
 
-    bool Load(const char* p_file, bool p_alpha); // 0x004a2830, not decompiled yet
+    bool Load(const char* p_file, bool p_alpha); // name guessed: p_alpha reads the file into the alpha channel
     void ToRGBA();                               // 0x004a3150, not decompiled yet
     void ToIndexed();                            // name guessed: a fixed 3-3-2 palette
     void SetAlpha(BYTE p_alpha);                 // name guessed
