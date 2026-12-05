@@ -1,4 +1,7 @@
 #include "engine/mecontrol.h"
+#include "engine/me3dapi.h"
+#include "engine/meutil.h"
+#include "engine/methreedwords.h"
 
 DECOMP_SIZE_ASSERT(MELensFlareControl, 0xd4)
 
@@ -25,4 +28,72 @@ DECOMP_SIZE_ASSERT(MELensFlarePart, 0x10)
 MELensFlarePart::MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c)
     : m_position(p_position), m_size(p_size), m_color(p_color), m_unk0x0c(p_unk0x0c)
 {
+}
+
+// FUNCTION: GRACHTEN 0x00485a60
+void MELensFlareControl::VTable0x0c()
+{
+    if (g_unk0x522e6c->m_projection != 1) {
+        return;
+    }
+    if (m_unk0xd0) {
+        // Something between the camera and the light hides the flare.
+        MEPick pick; // name guessed
+        CThreeDwords offset(m_direction.m_x * 1000.0f, m_direction.m_y * 1000.0f, m_direction.m_z * 1000.0f); // name guessed
+        MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+        CThreeDwords to(offset.m_unk0x00 + camera.m_x, offset.m_unk0x04 + camera.m_y, offset.m_unk0x08 + camera.m_z); // name guessed
+        MEVector3 from = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+        if (g_world->VTable0x28(from, (const MEVector3&) to, pick)) {
+            return;
+        }
+    }
+
+    CThreeDwords offset(m_direction.m_x * 1000.0f, m_direction.m_y * 1000.0f, m_direction.m_z * 1000.0f); // name guessed
+    MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    CThreeDwords light(offset.m_unk0x00 + camera.m_x, offset.m_unk0x04 + camera.m_y, offset.m_unk0x08 + camera.m_z); // name guessed
+    (MEVector3&) light = g_unk0x522e6c->m_unk0x2d0.TransformPoint((const MEVector3&) light);
+    MEVector2 screen = g_unk0x522e6c->Project((const MEVector3&) light); // name guessed
+    if (light.m_unk0x08 <= 0.0f || screen.m_x <= 0.0f) {
+        return;
+    }
+    float width = g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left; // name guessed
+    if (screen.m_x >= width || screen.m_y <= 0.0f) {
+        return;
+    }
+    int height = g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top; // name guessed
+    if (screen.m_y >= height) {
+        return;
+    }
+
+    // Where the light is, from the centre of the screen. names guessed
+    float centerX = screen.m_x / width - 0.5;
+    float centerY = screen.m_y / height - 0.5;
+    for (unsigned int i = 0; i < m_parts.size(); i++) {
+        if (m_parts[i].m_unk0x0c < 0 || m_parts[i].m_unk0x0c >= m_textures.size()) {
+            continue;
+        }
+        float scaleX = 1.0f; // name guessed
+        float scaleY = 1.0f; // name guessed
+        float aspect = (float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                       (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left); // name guessed
+        if (aspect > 1.0f) {
+            scaleY = aspect;
+        }
+        else {
+            scaleX = aspect;
+        }
+        float x = centerX * m_parts[i].m_position + 0.5 - scaleX * m_parts[i].m_size * 0.5f; // name guessed
+        float y = centerY * m_parts[i].m_position + 0.5 - scaleY * m_parts[i].m_size * 0.5f; // name guessed
+        if (m_parts[i].m_unk0x0c >= m_textures.size()) {
+            continue;
+        }
+        float intensity = m_unk0xcc; // name guessed
+        MEColor color(
+            m_parts[i].m_color.m_red * intensity, m_parts[i].m_color.m_green * intensity,
+            m_parts[i].m_color.m_blue * intensity
+        ); // name guessed
+        FUN_00498250(
+            x, y, scaleX * m_parts[i].m_size, scaleY * m_parts[i].m_size, &m_textures[m_parts[i].m_unk0x0c], &color
+        );
+    }
 }

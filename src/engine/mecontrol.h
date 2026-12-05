@@ -579,6 +579,7 @@ public:
     // FUNCTION: GRACHTEN 0x00485030
     // MELensFlareControl::~MELensFlareControl
 
+    void VTable0x0c();  // vtable+0x0c, draws the flare when the light is on the screen
     float VTable0x1c(); // vtable+0x1c
 
     void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
