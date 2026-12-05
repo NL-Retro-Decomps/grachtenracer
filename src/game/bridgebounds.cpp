@@ -67,6 +67,27 @@ CBridgeBounds::~CBridgeBounds()
 {
 }
 
+// Whether the point is on or under a span and inside all its quad edges.
+// 76.71%: the original loads x and z onto the FPU stack once before the
+// quad loop; ours reads them from memory for each quad.
+// FUNCTION: GRACHTEN 0x004341b0
+bool CBridgeBounds::Contains(const MEVector3& p_point)
+{
+    std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
+    while (it != m_unk0xa0.end() && p_point.m_x < it->m_minX) {
+        it++;
+    }
+    for (; it != m_unk0xa0.end(); it++) {
+        if (p_point.m_x <= it->m_maxX && p_point.m_z >= it->m_minZ && p_point.m_z <= it->m_maxZ
+            && p_point.m_y >= it->m_height) {
+            if (it->IsInside(p_point.m_x, p_point.m_z)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // FUNCTION: GRACHTEN 0x00434270
 bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {

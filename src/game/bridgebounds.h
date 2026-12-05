@@ -32,6 +32,17 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // height inside all its quad edges; with p_hit, where. name guessed
     bool FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit);
 
+    // Inside every quad edge, on the ground plane. name guessed
+    bool IsInside(float p_x, float p_z)
+    {
+        for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
+            if (p_x * it->m_normal.m_x + p_z * it->m_normal.m_y + it->m_distance < 0.0f) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     float m_height;                      // 0x00, name guessed
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
     float m_minX;                        // 0x14, name guessed
@@ -53,6 +64,7 @@ public:
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, the highest hit on the spans
 
     bool FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit); // tests one span's quads
+    bool Contains(const MEVector3& p_point); // name guessed: on or under a span, inside its quads
 
     std::vector<CBridgeSpan> m_unk0xa0; // 0xa0
 };
