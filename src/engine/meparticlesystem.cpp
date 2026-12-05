@@ -2,10 +2,46 @@
 
 DECOMP_SIZE_ASSERT(MEParticle, 0x54)
 
+// Moves the particle on by p_time seconds under p_gravity. The values at 0x2c
+// and 0x40 grow at their rates; the step that takes one past 1 instead sets a
+// new rate that reaches 1 when the particle dies. names guessed
+// FUNCTION: GRACHTEN 0x00488df0
+bool MEParticle::Update(float p_time, const MEVector3& p_gravity)
+{
+    m_life -= p_time;
+    if (m_life <= 0.0f) {
+        return false;
+    }
+
+    m_position += m_velocity * p_time + p_gravity * 0.5f * p_time * p_time;
+    m_velocity += p_gravity * p_time;
+    m_unk0x1c += p_time * m_unk0x20;
+    m_unk0x24 += p_time * m_unk0x28;
+
+    if (m_unk0x2c < 1.0f && m_unk0x2c + p_time * m_unk0x30 >= 1.0f) {
+        float time = (1.0 - m_unk0x2c) / m_unk0x30; // name guessed
+        m_unk0x30 = 1.0f / (time + m_life);
+        m_unk0x2c = 1.0f + m_unk0x30 * time;
+    }
+    else {
+        m_unk0x2c += p_time * m_unk0x30;
+    }
+
+    if (m_unk0x40 < 1.0f && m_unk0x40 + p_time * m_unk0x44 >= 1.0f) {
+        float time = (1.0 - m_unk0x40) / m_unk0x44; // name guessed
+        m_unk0x44 = 1.0f / (time + m_life);
+        m_unk0x40 = 1.0f + m_unk0x44 * time;
+    }
+    else {
+        m_unk0x40 += p_time * m_unk0x44;
+    }
+    return true;
+}
+
 // FUNCTION: GRACHTEN 0x00488fe0
 MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk) :
     MEControl(p_matrix, p_unk), m_unk0xdc(1), m_unk0xe0(1), m_unk0xe4(false), m_unk0xe8(-1.0f), m_unk0xec(0),
-    m_unk0x114(0.0f, 0.0f, 0.0f), m_unk0x120(0.0f, 0.0f, 0.0f)
+    m_unk0x114(0.0f, 0.0f, 0.0f), m_gravity(0.0f, 0.0f, 0.0f)
 {
     FUN_00489260();
 }
@@ -24,6 +60,44 @@ float MEParticleSystem::VTable0x1c()
 CString MEParticleSystem::GetName()
 {
     return "Particle system";
+}
+
+// FUNCTION: GRACHTEN 0x00489260
+void MEParticleSystem::FUN_00489260()
+{
+    m_unk0xf0 = 100.0f;
+    m_unk0xf4 = 3.1415927f / 16.0f;
+    m_unk0xf8 = 3.1415927f / 16.0f;
+    m_unk0xfc = 0.1f;
+    m_unk0x100 = 0.1f;
+    m_unk0x104 = 0.5f;
+    m_unk0x108 = 1.0f;
+    m_unk0x10c = 3.5f;
+    m_unk0x110 = 4.0f;
+    m_unk0x114 = MEVector3(0.0f, 0.0f, 0.0f);
+    m_gravity = MEVector3(0.0f, -9.81f, 0.0f);
+    m_unk0x12c = true;
+    m_unk0x130 = 0.1f;
+    m_unk0x134 = false;
+    m_unk0x140 = false;
+    m_unk0x14c = 0;
+    m_unk0x150 = 0;
+    m_unk0x154 = 0.05f;
+    m_unk0x158 = 0.1f;
+    m_unk0x15c = 0.1f;
+    m_unk0x160 = 0.2f;
+    m_unk0x164 = true;
+    m_unk0x168 = 0.3f;
+    m_unk0x16c = 0.3f;
+    m_unk0x170 = MEColor(0xff, 0xff, 0xff, 0xff);
+    m_unk0x174 = MEColor(0xff, 0xff, 0xff, 0xff);
+    m_unk0x178 = MEColor(0xff, 0x00, 0x00, 0xff);
+    m_unk0x17c = MEColor(0x00, 0xff, 0x00, 0xff);
+    m_unk0x180 = MEColor(0x00, 0x00, 0x00, 0xff);
+    m_unk0x184 = MEColor(0x00, 0x00, 0x00, 0xff);
+    m_unk0x188 = true;
+    m_unk0x18c = 0.4f;
+    m_unk0x190 = 0.6f;
 }
 
 // STUB: GRACHTEN 0x0048a500

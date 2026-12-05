@@ -162,6 +162,42 @@ MEVector2 ME3DAPI::Project(const MEVector3& p_point)
     return MEVector2(x, y);
 }
 
+// The way back from the screen: the point is kept inside the viewport and
+// becomes a line from the camera, or a straight-ahead line in the
+// orthographic projection.
+// FUNCTION: GRACHTEN 0x00479660
+MELine ME3DAPI::Unproject(int p_x, int p_y)
+{
+    int halfWidth = (m_viewport.right - m_viewport.left) / 2;   // name guessed
+    int halfHeight = (m_viewport.bottom - m_viewport.top) / 2;  // name guessed
+    p_x -= (m_viewport.right + m_viewport.left) / 2;
+    p_y = (m_viewport.bottom + m_viewport.top) / 2 - p_y;
+    if (p_x < -halfWidth) {
+        p_x = -halfWidth;
+    }
+    else if (p_x > halfWidth) {
+        p_x = halfWidth;
+    }
+    if (p_y < -halfHeight) {
+        p_y = -halfHeight;
+    }
+    else if (p_y > halfHeight) {
+        p_y = halfHeight;
+    }
+
+    MELine line; // name guessed
+    if (m_projection == 0) {
+        line.m_origin = MEVector3(p_x * m_unk0x40 / halfWidth, p_y * m_unk0x44 / halfHeight, 0.0f);
+        line.m_direction = MEVector3(0.0f, 0.0f, 1.0f);
+    }
+    else {
+        line.m_origin = MEVector3(0.0f, 0.0f, 0.0f);
+        line.m_direction = MEVector3(p_x, p_y, halfWidth / tan(m_fovX * 0.5f));
+        line.m_direction.Normalize();
+    }
+    return line;
+}
+
 // STUB: GRACHTEN 0x00479850
 void ME3DAPI::FUN_00479850()
 {

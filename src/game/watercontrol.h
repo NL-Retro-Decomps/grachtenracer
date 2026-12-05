@@ -3,19 +3,33 @@
 
 #include "engine/mecontrol.h"
 
+// The two generations of one block's 8x8 grid of water heights: the step at
+// 0x00453890 writes the current one from the other. names guessed
+struct CWaterCells {
+    signed char* Current() { return m_cells[m_current]; }
+    signed char* Previous() { return m_cells[1 - m_current]; }
+
+    undefined m_unk0x00[0x0c];
+    int m_current;              // 0x0c, name guessed
+    signed char m_cells[2][64]; // 0x10, name guessed
+};
+
 // Hangs off the nodes ~CWaterControl walks at 0x124 (at node + 0x16) and
 // owns one block of memory. Class name not known. name guessed
 class CWaterBuffer {
 public:
     ~CWaterBuffer();
     CWaterBuffer* FindBuffer(int* p_x, int* p_y); // 0x004537b0, name guessed
+    void Update();                                // 0x00453890, name guessed
 
-    void* m_data; // 0x00, name guessed
-    int m_unk0x04; // 0x04, name guessed
-    CWaterBuffer* m_unk0x08; // 0x08, name guessed
-    int m_unk0x0c; // 0x0c, name guessed
-    CWaterBuffer* m_unk0x10; // 0x10, name guessed
-    unsigned char m_unk0x14[8]; // 0x14, name guessed
+    // The four neighbours: FindBuffer steps to 0x08 for x and to 0x10 for y,
+    // and Update reads the left and upper edges from 0x04 and 0x0c.
+    CWaterCells* m_data;         // 0x00, name guessed
+    CWaterBuffer* m_left;        // 0x04, name guessed
+    CWaterBuffer* m_unk0x08;     // 0x08, the right neighbour
+    CWaterBuffer* m_up;          // 0x0c, name guessed
+    CWaterBuffer* m_unk0x10;     // 0x10, the lower neighbour
+    unsigned char m_unk0x14[8];  // 0x14, one bit per cell that is water
 };
 
 // VTABLE: GRACHTEN 0x004eda04

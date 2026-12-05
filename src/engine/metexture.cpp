@@ -10,35 +10,6 @@ extern MEColor g_unk0x522d50;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
-// DDSURFACEDESC2 and DDSCAPS2 of DirectX 7, which the DDRAW.H of Visual C++ 6.0
-// does not have. names guessed
-struct MEDDSCaps2 {
-    DWORD dwCaps;  // 0x00
-    DWORD dwCaps2; // 0x04
-    DWORD dwCaps3; // 0x08
-    DWORD dwCaps4; // 0x0c
-};
-
-struct MEDDSurfaceDesc2 { // SIZE 0x7c
-    DWORD dwSize;                 // 0x00
-    DWORD dwFlags;                // 0x04
-    DWORD dwHeight;               // 0x08
-    DWORD dwWidth;                // 0x0c
-    LONG lPitch;                  // 0x10
-    DWORD dwBackBufferCount;      // 0x14
-    DWORD dwMipMapCount;          // 0x18
-    DWORD dwAlphaBitDepth;        // 0x1c
-    DWORD dwReserved;             // 0x20
-    LPVOID lpSurface;             // 0x24
-    DDCOLORKEY ddckCKDestOverlay; // 0x28
-    DDCOLORKEY ddckCKDestBlt;     // 0x30
-    DDCOLORKEY ddckCKSrcOverlay;  // 0x38
-    DDCOLORKEY ddckCKSrcBlt;      // 0x40
-    DDPIXELFORMAT ddpfPixelFormat; // 0x48
-    MEDDSCaps2 ddsCaps;           // 0x68
-    DWORD dwTextureStage;         // 0x78
-};
-
 // The game links its own copy of the interface ID instead of dxguid.lib's.
 // GLOBAL: GRACHTEN 0x004ef660
 extern "C" const GUID IID_IDirect3DTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};

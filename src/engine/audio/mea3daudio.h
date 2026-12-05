@@ -107,7 +107,7 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x94() = 0; // vtable+0x94
     virtual HRESULT __stdcall VTable0x98(undefined4, undefined4, BOOL) = 0; // vtable+0x98
     virtual HRESULT __stdcall VTable0x9c() = 0; // vtable+0x9c
-    virtual HRESULT __stdcall VTable0xa0(undefined4) = 0; // vtable+0xa0
+    virtual HRESULT __stdcall VTable0xa0(float p_gain) = 0; // vtable+0xa0, p_gain name guessed
     virtual HRESULT __stdcall VTable0xa4() = 0; // vtable+0xa4
     virtual HRESULT __stdcall VTable0xa8(undefined4) = 0; // vtable+0xa8
     virtual HRESULT __stdcall VTable0xac(float*) = 0; // vtable+0xac
@@ -227,7 +227,7 @@ public:
     // MEA3DStereoAudioSource::`scalar deleting destructor'
     virtual ~MEA3DStereoAudioSource();
     void VTable0x0c(undefined4 p_unk); // vtable+0x0c
-    void VTable0x10(undefined4 p_unk); // vtable+0x10
+    void VTable0x10(float p_volume); // vtable+0x10
     void VTable0x14(undefined4 p_unk); // vtable+0x14
     float VTable0x18();                // vtable+0x18
     void VTable0x1c(bool p_on);        // vtable+0x1c
@@ -254,7 +254,7 @@ public:
     // MEA3D3DAudioSource::`scalar deleting destructor'
     virtual ~MEA3D3DAudioSource();
     void VTable0x0c(undefined4 p_unk); // vtable+0x0c
-    void VTable0x10(undefined4 p_unk); // vtable+0x10
+    void VTable0x10(float p_volume); // vtable+0x10
     void VTable0x14(undefined4 p_unk); // vtable+0x14
     float VTable0x18();                // vtable+0x18
     void VTable0x1c(bool p_on);        // vtable+0x1c

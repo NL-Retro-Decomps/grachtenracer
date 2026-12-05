@@ -96,6 +96,7 @@ public:
     void SetRenderStates(); // name guessed: the defaults, with warnings for what the device lacks
     bool CreateDevice();    // name guessed: also prints the device's caps
     bool CreateViewport();  // name guessed
+    bool CreateSurfaces();  // name guessed: the primary surface and the one drawn to
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
     void DrawPolygon(MEPolygon* p_polygon);   // vtable+0x94
     bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones

@@ -154,7 +154,7 @@ public:
     // FUNCTION: GRACHTEN 0x00403030
     virtual void VTable0x08() {}                                           // vtable+0x08, shared empty virtual: the linker folds all identical empty virtuals into this one `ret`
     virtual void VTable0x0c();                                             // vtable+0x0c
-    virtual void VTable0x10(undefined4, undefined4) {}                     // vtable+0x10
+    virtual void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity) {} // vtable+0x10, names guessed: CBoatControl plays its bump sounds here
     virtual MEBoundingBox VTable0x14();                                   // vtable+0x14, the box around the control; empty here
     // Many classes share this one "return 0", so the linker keeps one copy.
     // FUNCTION: GRACHTEN 0x00408f30
@@ -416,7 +416,21 @@ public:
 // One particle. Only the size is known, from the list nodes of 0x5c bytes.
 // name guessed
 struct MEParticle { // SIZE 0x54
-    undefined m_unk0x00[0x54]; // 0x00
+    bool Update(float p_time, const MEVector3& p_gravity); // 0x00488df0, name guessed: false once it has died
+
+    float m_life;              // 0x00, name guessed: seconds left
+    MEVector3 m_position;      // 0x04, name guessed
+    MEVector3 m_velocity;      // 0x10, name guessed
+    float m_unk0x1c;           // 0x1c
+    float m_unk0x20;           // 0x20, how fast 0x1c changes
+    float m_unk0x24;           // 0x24
+    float m_unk0x28;           // 0x28, how fast 0x24 changes
+    float m_unk0x2c;           // 0x2c
+    float m_unk0x30;           // 0x30, how fast 0x2c changes
+    undefined m_unk0x34[0x0c]; // 0x34
+    float m_unk0x40;           // 0x40
+    float m_unk0x44;           // 0x44, how fast 0x40 changes
+    undefined m_unk0x48[0x0c]; // 0x48
 };
 
 // VTABLE: GRACHTEN 0x004ee920
@@ -433,7 +447,7 @@ public:
     CString GetName(); // vtable+0x24
     float VTable0x1c();  // vtable+0x1c, a large negative number
 
-    void FUN_00489260(); // 0x00489260, not decompiled yet; the constructor ends with it
+    void FUN_00489260(); // the defaults; the constructor ends with it
 
     MEFace m_face;                     // 0xa0, name guessed
     std::list<MEParticle> m_particles; // 0xd0, name guessed
@@ -442,16 +456,44 @@ public:
     bool m_unk0xe4;                    // 0xe4
     float m_unk0xe8;                   // 0xe8, -1 at first
     undefined4 m_unk0xec;              // 0xec
-    undefined m_unk0xf0[0x24];         // 0xf0
+    float m_unk0xf0;                   // 0xf0, 100 by default
+    float m_unk0xf4;                   // 0xf4, pi / 16 by default
+    float m_unk0xf8;                   // 0xf8, pi / 16 by default
+    float m_unk0xfc;                   // 0xfc
+    float m_unk0x100;                  // 0x100
+    float m_unk0x104;                  // 0x104
+    float m_unk0x108;                  // 0x108
+    float m_unk0x10c;                  // 0x10c
+    float m_unk0x110;                  // 0x110
     MEVector3 m_unk0x114;              // 0x114, zero at first
-    MEVector3 m_unk0x120;              // 0x120, zero at first
-    undefined m_unk0x12c[0x44];        // 0x12c
-    MEColor m_unk0x170;                // 0x170
-    MEColor m_unk0x174;                // 0x174
-    MEColor m_unk0x178;                // 0x178
-    MEColor m_unk0x17c;                // 0x17c
-    MEColor m_unk0x180;                // 0x180
-    MEColor m_unk0x184;                // 0x184
+    MEVector3 m_gravity;               // 0x120, name guessed: (0, -9.81, 0) by default
+    bool m_unk0x12c;                   // 0x12c
+    undefined m_unk0x12d[0x03];        // 0x12d
+    float m_unk0x130;                  // 0x130
+    bool m_unk0x134;                   // 0x134
+    undefined m_unk0x135[0x0b];        // 0x135
+    bool m_unk0x140;                   // 0x140
+    undefined m_unk0x141[0x0b];        // 0x141
+    undefined4 m_unk0x14c;             // 0x14c
+    undefined4 m_unk0x150;             // 0x150
+    float m_unk0x154;                  // 0x154
+    float m_unk0x158;                  // 0x158
+    float m_unk0x15c;                  // 0x15c
+    float m_unk0x160;                  // 0x160
+    bool m_unk0x164;                   // 0x164
+    undefined m_unk0x165[0x03];        // 0x165
+    float m_unk0x168;                  // 0x168
+    float m_unk0x16c;                  // 0x16c
+    MEColor m_unk0x170;                // 0x170, white by default
+    MEColor m_unk0x174;                // 0x174, white by default
+    MEColor m_unk0x178;                // 0x178, red by default
+    MEColor m_unk0x17c;                // 0x17c, green by default
+    MEColor m_unk0x180;                // 0x180, black by default
+    MEColor m_unk0x184;                // 0x184, black by default
+    bool m_unk0x188;                   // 0x188
+    undefined m_unk0x189[0x03];        // 0x189
+    float m_unk0x18c;                  // 0x18c
+    float m_unk0x190;                  // 0x190
 };
 
 // Makes a particle system at p_matrix and reads its settings from p_file, a PTCL

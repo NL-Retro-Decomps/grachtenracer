@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+#include <vector>
+
 class MEPhysicsNavigator;
 
 class CController;
@@ -76,6 +78,7 @@ public:
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
+    void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
 
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
@@ -91,7 +94,11 @@ public:
     undefined m_unk0xcd[0x03];        // 0xcd
     CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
     MEAudioSource* m_sound;           // 0xd4, name guessed: the save writes its name
-    undefined m_unk0xd8[0x2c];        // 0xd8
+    std::vector<MEAudioSource*> m_hardBumps; // 0xd8, name guessed
+    std::vector<MEAudioSource*> m_softBumps; // 0xe8, name guessed
+    MEAudioSource* m_scrape;          // 0xf8, name guessed
+    float m_unk0xfc;                  // 0xfc, set to 0.1 while the boat scrapes
+    undefined m_unk0x100[0x04];       // 0x100
     MEVector3 m_unk0x104;             // 0x104
     MEVector3 m_unk0x110;             // 0x110
     float m_unk0x11c;                 // 0x11c

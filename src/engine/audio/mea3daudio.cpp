@@ -389,10 +389,10 @@ void MEA3D3DAudioSource::VTable0x28(undefined4 p_unk)
 }
 
 // FUNCTION: GRACHTEN 0x004a4650
-void MEA3D3DAudioSource::VTable0x10(undefined4 p_unk)
+void MEA3D3DAudioSource::VTable0x10(float p_volume)
 {
     if (m_source) {
-        m_source->VTable0xa0(p_unk);
+        m_source->VTable0xa0(p_volume);
     }
 }
 
@@ -500,10 +500,10 @@ void MEA3DStereoAudioSource::VTable0x0c(undefined4 p_unk)
     }
 }
 
-void MEA3DStereoAudioSource::VTable0x10(undefined4 p_unk)
+void MEA3DStereoAudioSource::VTable0x10(float p_volume)
 {
     if (m_source) {
-        m_source->VTable0xa0(p_unk);
+        m_source->VTable0xa0(p_volume);
     }
 }
 

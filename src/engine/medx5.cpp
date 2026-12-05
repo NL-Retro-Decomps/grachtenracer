@@ -434,6 +434,65 @@ HRESULT WINAPI MEDX5Find16BitAlphaFormat(DDSURFACEDESC* p_desc, void* p_context)
 HRESULT WINAPI MEDX5Find24BitFormat(DDSURFACEDESC* p_desc, void* p_context);
 HRESULT WINAPI MEDX5Find32BitAlphaFormat(DDSURFACEDESC* p_desc, void* p_context);
 
+// Full screen asks for a flipping chain, first in video memory and then
+// anywhere; in a window the back buffer is a plain surface and the primary
+// gets a clipper for the window.
+// FUNCTION: GRACHTEN 0x004a7930
+bool MEDX5::CreateSurfaces()
+{
+    DDSURFACEDESC desc; // name guessed
+    if (!m_unk0x18) {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX | DDSCAPS_3DDEVICE | DDSCAPS_VIDEOMEMORY;
+        desc.dwBackBufferCount = 1;
+        if (m_ddraw->CreateSurface(&desc, &m_primary, NULL) < 0) {
+            desc.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
+            if (MEDX5Failed(m_ddraw->CreateSurface(&desc, &m_primary, NULL), "CreateSurface")) {
+                return false;
+            }
+        }
+        DDSCAPS caps; // name guessed
+        caps.dwCaps = DDSCAPS_BACKBUFFER;
+        if (MEDX5Failed(m_primary->GetAttachedSurface(&caps, &m_surface), "GetAttachedSurface")) {
+            return false;
+        }
+    }
+    else {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS;
+        desc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+        if (MEDX5Failed(m_ddraw->CreateSurface(&desc, &m_primary, NULL), "CreateSurface PrimaryBuffer")) {
+            return false;
+        }
+
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(desc);
+        desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+        desc.dwWidth = m_width;
+        desc.dwHeight = m_height;
+        desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
+        if (MEDX5Failed(m_ddraw->CreateSurface(&desc, &m_surface, NULL), "CreateSurface BackBuffer")) {
+            return false;
+        }
+
+        LPDIRECTDRAWCLIPPER clipper; // name guessed
+        if (MEDX5Failed(m_ddraw->CreateClipper(0, &clipper, NULL), "CreateClipper")) {
+            return false;
+        }
+        if (MEDX5Failed(clipper->SetHWnd(0, m_hwnd), "SetHWnd")) {
+            return false;
+        }
+        if (MEDX5Failed(m_primary->SetClipper(clipper), "SetClipper")) {
+            return false;
+        }
+        clipper->Release();
+    }
+    return true;
+}
+
 // FUNCTION: GRACHTEN 0x004a7bb0
 bool MEDX5::FindTextureFormats()
 {
