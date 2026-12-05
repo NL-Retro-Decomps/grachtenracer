@@ -416,7 +416,21 @@ public:
 // One particle. Only the size is known, from the list nodes of 0x5c bytes.
 // name guessed
 struct MEParticle { // SIZE 0x54
-    undefined m_unk0x00[0x54]; // 0x00
+    bool Update(float p_time, const MEVector3& p_gravity); // 0x00488df0, name guessed: false once it has died
+
+    float m_life;              // 0x00, name guessed: seconds left
+    MEVector3 m_position;      // 0x04, name guessed
+    MEVector3 m_velocity;      // 0x10, name guessed
+    float m_unk0x1c;           // 0x1c
+    float m_unk0x20;           // 0x20, how fast 0x1c changes
+    float m_unk0x24;           // 0x24
+    float m_unk0x28;           // 0x28, how fast 0x24 changes
+    float m_unk0x2c;           // 0x2c
+    float m_unk0x30;           // 0x30, how fast 0x2c changes
+    undefined m_unk0x34[0x0c]; // 0x34
+    float m_unk0x40;           // 0x40
+    float m_unk0x44;           // 0x44, how fast 0x40 changes
+    undefined m_unk0x48[0x0c]; // 0x48
 };
 
 // VTABLE: GRACHTEN 0x004ee920

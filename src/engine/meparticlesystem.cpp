@@ -2,6 +2,42 @@
 
 DECOMP_SIZE_ASSERT(MEParticle, 0x54)
 
+// Moves the particle on by p_time seconds under p_gravity. The values at 0x2c
+// and 0x40 grow at their rates; the step that takes one past 1 instead sets a
+// new rate that reaches 1 when the particle dies. names guessed
+// FUNCTION: GRACHTEN 0x00488df0
+bool MEParticle::Update(float p_time, const MEVector3& p_gravity)
+{
+    m_life -= p_time;
+    if (m_life <= 0.0f) {
+        return false;
+    }
+
+    m_position += m_velocity * p_time + p_gravity * 0.5f * p_time * p_time;
+    m_velocity += p_gravity * p_time;
+    m_unk0x1c += p_time * m_unk0x20;
+    m_unk0x24 += p_time * m_unk0x28;
+
+    if (m_unk0x2c < 1.0f && m_unk0x2c + p_time * m_unk0x30 >= 1.0f) {
+        float time = (1.0 - m_unk0x2c) / m_unk0x30; // name guessed
+        m_unk0x30 = 1.0f / (time + m_life);
+        m_unk0x2c = 1.0f + m_unk0x30 * time;
+    }
+    else {
+        m_unk0x2c += p_time * m_unk0x30;
+    }
+
+    if (m_unk0x40 < 1.0f && m_unk0x40 + p_time * m_unk0x44 >= 1.0f) {
+        float time = (1.0 - m_unk0x40) / m_unk0x44; // name guessed
+        m_unk0x44 = 1.0f / (time + m_life);
+        m_unk0x40 = 1.0f + m_unk0x44 * time;
+    }
+    else {
+        m_unk0x40 += p_time * m_unk0x44;
+    }
+    return true;
+}
+
 // FUNCTION: GRACHTEN 0x00488fe0
 MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3& p_unk) :
     MEControl(p_matrix, p_unk), m_unk0xdc(1), m_unk0xe0(1), m_unk0xe4(false), m_unk0xe8(-1.0f), m_unk0xec(0),
