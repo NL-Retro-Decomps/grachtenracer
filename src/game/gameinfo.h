@@ -245,6 +245,10 @@ void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value); // 0x0046
 void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x00466710, name guessed: as a number
 void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
 void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
+
+// The text writer the writers end with: appends p_text to the object's text.
+// name guessed
+void WriteText(CGameInfoParams* p_params, const char* p_text); // 0x00467fd0, name guessed
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
 
@@ -301,6 +305,14 @@ public:
     void AddLink(unsigned long p_id, void* p_object); // 0x00465300, name guessed
     void* FindLink(unsigned long p_id);               // 0x004653d0, name guessed
     void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
+
+    // The writers below go through these: the Get... functions turn one value
+    // into text and give the object back, WriteRaw writes the raw bytes. All
+    // names guessed.
+    CGameInfoParams* GetByteText(unsigned char p_value); // 0x00466b10, name guessed
+    CGameInfoParams* GetLongText(long p_value);          // 0x00466d50, name guessed
+    CGameInfoParams* GetIntText(int p_value);            // 0x004671d0, name guessed
+    void WriteRaw(void* p_data, int p_size);             // 0x004677c0, name guessed
 
     unsigned char m_unk0x00; // 0x00
     unsigned long m_unk0x04; // 0x04
