@@ -115,6 +115,31 @@ bool ComparePoints(const float* p_a, const float* p_b) // name guessed
 // way round), each node becomes the other's neighbour across it. name guessed
 // 63%: the same steps, but the original keeps p_b in ebp and the start of
 // p_a's points in ebx, where ours swaps the two registers.
+// FUNCTION: GRACHTEN 0x0043c160
+bool CCanalBounds::TryJoin(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, CCanalBoundsNode* p_out)
+{
+    for (int i = 0; i < p_a->m_points.size(); i++) {
+        int nextI = (i + 1) % p_a->m_points.size(); // name guessed
+        const CCanalBoundsPoint& point = p_a->m_points[i];
+        const CCanalBoundsPoint& next = p_a->m_points[nextI];
+        for (int j = 0; j < p_b->m_points.size(); j++) {
+            int nextJ = (j + 1) % p_b->m_points.size(); // name guessed
+            const CCanalBoundsPoint& otherNext = p_b->m_points[nextJ];
+            const CCanalBoundsPoint& other = p_b->m_points[j];
+            if (MEExponent(point.m_position.m_x - otherNext.m_position.m_x) <= -15
+                && MEExponent(point.m_position.m_y - otherNext.m_position.m_y) <= -15
+                && MEExponent(next.m_position.m_x - other.m_position.m_x) <= -15
+                && MEExponent(next.m_position.m_y - other.m_position.m_y) <= -15) {
+                JoinNodes(p_a, p_b, i, nextI, j, nextJ, p_out);
+                if (p_out->IsConvex()) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 // JoinNodes copies the first value before it compares, as a function that
 // takes the floats by value does. names guessed
 inline float MinFloat(float p_a, float p_b)

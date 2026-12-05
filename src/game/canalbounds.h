@@ -87,6 +87,10 @@ public:
     // nodes beyond; with p_hit, the deepest touch. name guessed
     bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
+    // Looks for an edge p_a and p_b share and, for the first one whose join
+    // is convex, leaves that join in p_out. False when there is none.
+    // name guessed
+    bool TryJoin(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, CCanalBoundsNode* p_out);
     // Fills p_out with p_a's corners from p_aStart round to p_aEnd, then
     // p_b's from p_bStart round to p_bEnd, and the box around both. names guessed
     void JoinNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, unsigned int p_aEnd, unsigned int p_aStart,
