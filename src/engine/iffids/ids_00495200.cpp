@@ -1,9 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/me3dapi.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x005239c4 down to
 // 0x005238b0. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x00495200-0x00495650. Which file's copy it is is
-// not known. The names are guesses, and `static` keeps the copies apart.
+// not known; the face reader below uses this copy and sits between the
+// functions of engine/meface.cpp, so it is probably that file's. The names
+// are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x005239c4
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -214,3 +218,26 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005238b0
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+
+// Reads a MESH chunk into p_face: its material, vertices and indices.
+// names guessed
+// FUNCTION: GRACHTEN 0x004969a0
+void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face)
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idMESH.m_id && p_file.NextChunk()) {
+        do {
+            CGameInfoFile chunk(p_params); // name guessed
+            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
+                ReadMaterial(p_params, chunk, &p_face->m_unk0x04);
+            }
+            else if (chunk.m_unk0x04.m_id == g_idVTXB.m_id) {
+                ReadVertexBuffer(p_params, chunk, &p_face->m_vertices);
+            }
+            else if (chunk.m_unk0x04.m_id == g_idVTIB.m_id) {
+                ReadIndexBuffer(p_params, chunk, &p_face->m_indices);
+            }
+            chunk.Close();
+        } while (p_file.NextChunk());
+    }
+}

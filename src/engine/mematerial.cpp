@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "engine/mematerial.h"
+#include "game/gameinfo.h"
 #include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
@@ -105,6 +106,14 @@ int MEMaterial::GetUnk0x28Kind() const
     default:
         return 0;
     }
+}
+
+// Reads a MATR chunk into p_material; ReadFace (0x004969a0) calls it for the
+// face's material. Not decompiled yet. name guessed
+// STUB: GRACHTEN 0x00476570
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material)
+{
+    // TODO
 }
 
 // GLOBAL: GRACHTEN 0x00522d38

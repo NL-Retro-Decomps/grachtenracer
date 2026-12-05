@@ -413,6 +413,15 @@ struct MEFace { // SIZE 0x30
     MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
 };
 
+// The readers of a MESH chunk and the chunks in it. names guessed
+class CGameInfoParams;
+class CGameInfoFile;
+class MEVertexIndexBuffer;
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material); // in engine/mematerial.cpp
+void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
+
 struct MEPlaneList { // SIZE 0x144
     MEPlaneList() { m_count = 0; }
     // The side planes of a polygon seen from the eye (0, 0, 0) or, without
