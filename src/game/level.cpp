@@ -1,6 +1,8 @@
 #include "level.h"
 #include "sector.h"
 
+DECOMP_SIZE_ASSERT(CLevel, 0xdc)
+
 // FUNCTION: GRACHTEN 0x004499c0
 CString CLevel::GetName()
 {
@@ -32,6 +34,23 @@ void CLevel::FUN_0044a220(CString p_str) // name guessed
 {
     CString& name = *(CString*)((char*)&m_unk0xa4 + 0xc); // name guessed
     name = p_str;
+}
+
+// FUNCTION: GRACHTEN 0x0044a270
+void CLevel::VTable0x08()
+{
+    for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
+        m_unk0xa4[*it]->VTable0x08();
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0044a2d0
+void CLevel::VTable0x0c()
+{
+    FUN_0044a750();
+    for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
+        m_unk0xa4[*it]->VTable0x0c();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0044a330
@@ -92,3 +111,12 @@ void CLevel::VTable0x3c(undefined4 p_unk)
     }
 }
 
+// STUB: GRACHTEN 0x0044a750
+void CLevel::FUN_0044a750()
+{
+    // TODO
+}
+
+// The set loops in slots 0x08 and 0x0c call the tree's _Min out of line
+// (0x0044b840); VC6 inlines it in our build whatever the header does, which
+// is all that is left of their diff (docs/COMPILER.md).
