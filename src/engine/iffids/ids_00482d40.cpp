@@ -232,6 +232,33 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // GLOBAL: GRACHTEN 0x0050f538
 // ??_R0?AVMEAmbientLight@@@8
 
+// Reads the DIRL group that WriteDirectionalLight writes into the control's
+// light. names guessed
+// FUNCTION: GRACHTEN 0x00483720
+void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idDIRL.m_id) {
+        MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
+        if (light) {
+            MEColor color;                            // name guessed
+            MEVector3 direction(0.0f, 0.0f, 0.0f);    // name guessed
+            float intensity;                          // name guessed
+            ReadParamByte(p_params, &color.m_red);
+            ReadParamByte(p_params, &color.m_green);
+            ReadParamByte(p_params, &color.m_blue);
+            ReadParamByte(p_params, &color.m_alpha);
+            ReadParamValue(p_params, &intensity);
+            ReadParamValue(p_params, &direction.m_x);
+            ReadParamValue(p_params, &direction.m_y);
+            ReadParamValue(p_params, &direction.m_z);
+            light->m_color = color;
+            light->SetIntensity(intensity);
+            p_control->SetDirection(direction);
+        }
+    }
+    p_file.Close();
+}
+
 // Saves a directional light: a DIRL group with the colour (red, green, blue,
 // alpha), the intensity and the direction, the third column of the control's
 // matrix. Other lights write nothing here. names guessed
