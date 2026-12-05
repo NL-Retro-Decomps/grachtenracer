@@ -251,10 +251,11 @@ void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004
 void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
 void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
 
-// The text writer the writers end with: appends p_text to the object's text.
-// name guessed
-void WriteText(CGameInfoParams* p_params, const char* p_text); // 0x00467fd0, name guessed
+// The text writer the writers end with: appends p_text to the object's text
+// and gives the object back, so calls can be chained. name guessed
+CGameInfoParams* WriteText(CGameInfoParams* p_params, const char* p_text); // 0x00467fd0, name guessed
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
+void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
 
 // One chunk of a file being written, the counterpart of CGameInfoFile: the

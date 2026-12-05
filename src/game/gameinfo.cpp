@@ -855,6 +855,18 @@ void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004668f0
+void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id)
+{
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        WriteText(WriteText(&p_params, p_id.GetIdString()), " ");
+    }
+    else {
+        unsigned long id = p_id.m_id; // name guessed
+        p_params.WriteRaw(&id, 4);
+    }
+}
+
 // STUB: GRACHTEN 0x00466990
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
 {
@@ -888,10 +900,13 @@ void CGameInfoParams::WriteRaw(void* p_data, int p_size)
     // TODO
 }
 
+// Its code is the iostream inserter operator<<(ostream&, const char*): the
+// object behind p_params is an output stream when writing.
 // STUB: GRACHTEN 0x00467fd0
-void WriteText(CGameInfoParams* p_params, const char* p_text)
+CGameInfoParams* WriteText(CGameInfoParams* p_params, const char* p_text)
 {
     // TODO
+    return p_params;
 }
 
 // STUB: GRACHTEN 0x00469940
