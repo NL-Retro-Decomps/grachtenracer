@@ -1,5 +1,6 @@
 #include "canalbounds.h"
 
+#include <algorithm>
 #include <float.h>
 
 #include "engine/memath.h"
@@ -198,9 +199,53 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
     return found;
 }
 
-// STUB: GRACHTEN 0x0043ccd0
+// FUNCTION: GRACHTEN 0x0043ccd0
 bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit)
 {
-    // TODO
-    return false;
+    bool found = false; // name guessed
+    m_unk0xa0.push_back(p_node);
+    for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
+        MEVector2 offset = p_center - it->m_position;     // name guessed
+        float along = offset.Dot(it->m_direction);        // name guessed
+        float distance = offset.Dot(offset) - along * along; // name guessed: squared
+        if (distance > p_radiusSquared) {
+            continue;
+        }
+        if (along < 0.0f) {
+            MEVector2 corner = it->m_position - p_center; // name guessed
+            distance = corner.Dot(corner);
+            if (distance > p_radiusSquared) {
+                continue;
+            }
+            along = 0.0f;
+        }
+        if (along > it->m_length) {
+            MEVector2 corner = it->m_next - p_center; // name guessed
+            distance = corner.Dot(corner);
+            if (distance > p_radiusSquared) {
+                continue;
+            }
+            along = it->m_length;
+        }
+        if (it->m_neighbour == NULL) {
+            if (!p_hit) {
+                return true;
+            }
+            float depth = sqrt(p_radiusSquared) - (distance < 0.0f ? 0.0 : sqrt(distance)); // name guessed
+            if (!found || depth > p_hit->m_unk0x18) {
+                MEVector2 step = along * it->m_direction; // name guessed
+                MEVector2 point(step.m_x + it->m_position.m_x, step.m_y + it->m_position.m_y); // name guessed
+                p_hit->m_unk0x00 = MEVector3(point.m_x, 0.0f, point.m_y);
+                p_hit->m_unk0x0c = MEVector3(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
+                p_hit->m_unk0x18 = depth;
+                p_hit->m_control = this;
+            }
+            found = true;
+        }
+        else if (std::find(m_unk0xa0.begin(), m_unk0xa0.end(), it->m_neighbour) == m_unk0xa0.end()
+                 && FUN_0043ccd0(it->m_neighbour, p_center, p_radiusSquared, p_hit)) {
+            found = true;
+        }
+    }
+    return found;
 }

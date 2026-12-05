@@ -81,14 +81,15 @@ public:
     // Whether the sphere tree touches the canal's walls; p_node is where to
     // look first. With p_hit, the deepest touch. name guessed
     bool FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit);
-    // The sphere against the walls of p_node and on. not decompiled yet
+    // The circle against the walls of p_node, and through its open edges the
+    // nodes beyond; with p_hit, the deepest touch. name guessed
     bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
     // The node from p_node on (its children, then the next ones) whose box and
     // outline hold the point; NULL when none does. name guessed
     CCanalBoundsNode* FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point);
 
-    std::vector<undefined4> m_unk0xa0; // 0xa0, element type not known yet
+    std::vector<CCanalBoundsNode*> m_unk0xa0; // 0xa0, the nodes the sphere test has visited
     CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree
     MEVector3 m_unk0xb4;              // 0xb4, name guessed: the lowest corner, y left at 0
     MEVector3 m_unk0xc0;              // 0xc0, name guessed: the highest corner, y left at 0
