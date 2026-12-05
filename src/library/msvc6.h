@@ -447,6 +447,12 @@
 // TEMPLATE: GRACHTEN 0x0040b080
 // ??0locale@std@@QAE@XZ
 
+// std::locale's destructor: if (_Ptr != 0) delete _Ptr->_Decref();. The
+// locale local of FUN_0040b080_holder in gameinfo.cpp emits it; the exe's
+// stream destructors and the CRT's locale code call it.
+// TEMPLATE: GRACHTEN 0x0040b0d0
+// ??1locale@std@@QAE@XZ
+
 // locale::_Init, the out-of-line half of the constructor above.
 // LIBRARY: GRACHTEN 0x004c9c23
 // ?_Init@locale@std@@CAPAV_Locimp@12@XZ
