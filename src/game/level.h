@@ -2,15 +2,19 @@
 #define LEVEL_H
 
 #include <afx.h>
+#include <set>
 
 #include "engine/mecontrol.h"
 
 // VTABLE: GRACHTEN 0x004ed7b0
+// SIZE 0xdc
 class CLevel : public MEControl {
 public:
     // FUNCTION: GRACHTEN 0x004499f0
     // CLevel::`scalar deleting destructor'
     virtual ~CLevel();
+    void VTable0x08();                 // vtable+0x08, passes slot 0x08 on to the children in m_unk0xb4
+    void VTable0x0c();                 // vtable+0x0c, the same for slot 0x0c, after FUN_0044a750
     CString GetName();                 // vtable+0x24
     bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the sectors' pick nearest to p_from
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
@@ -18,6 +22,7 @@ public:
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
+    void FUN_0044a750();               // 0x0044a750, name guessed
 
     undefined m_unk0xa0[0x04];         // 0xa0, gap before the child list
     std::vector<MEControl*> m_unk0xa4; // 0xa8 in our build; the CString at
@@ -25,6 +30,10 @@ public:
                                        // pointer, which nothing matched yet
                                        // reads. The original layout differs.
                                        // name guessed
+    std::set<int> m_unk0xb4;           // 0xb4, indexes into m_unk0xa4: the
+                                       // children slots 0x08 and 0x0c reach.
+                                       // name guessed
+    std::set<int> m_unk0xc8;           // 0xc8, name guessed
 };
 
 #endif // LEVEL_H
