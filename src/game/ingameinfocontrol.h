@@ -2,10 +2,10 @@
 #define INGAMEINFOCONTROL_H
 
 #include "engine/mecontrol.h"
+#include "game/hudstyle.h"
 
 #include <vector>
 
-struct MESize2;
 
 class CBoatControl;
 
@@ -31,6 +31,7 @@ public:
     // Colours the model at 0x174: p_color where the vertex lies in front,
     // half as bright behind. name guessed
     void SetModelColor(const MEColor& p_color);
+    void ToView(MESize2& p_point); // name guessed: in place
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
@@ -49,6 +50,13 @@ public:
     float m_mapHeight;           // 0x18c, name guessed
     undefined m_unk0x190[0x24];  // 0x190
     int m_unk0x1b4;              // 0x1b4
+    undefined m_unk0x1b8[0x18];  // 0x1b8
+    // The view that ToView maps into. names guessed
+    MESize2 m_viewPosition;      // 0x1d0, name guessed
+    MESize2 m_viewSize;          // 0x1d8, name guessed
+    float m_viewRange;           // 0x1e0, name guessed: ToView divides by it
+    MESize2 m_viewCenter;        // 0x1e4, name guessed
+    float m_viewTurn[4];         // 0x1ec, name guessed: a 2x2 rotation, row by row
 };
 
 #endif // INGAMEINFOCONTROL_H

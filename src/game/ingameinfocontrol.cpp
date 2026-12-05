@@ -274,6 +274,23 @@ MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
     );
 }
 
+// Moves p_point from around the view's centre into the view: turned,
+// scaled to the view's size over the range and placed from its middle.
+// name guessed
+// 93.07%: the original multiplies the y term of each row first.
+// FUNCTION: GRACHTEN 0x00448aa0
+void CInGameInfoControl::ToView(MESize2& p_point)
+{
+    p_point.m_x -= m_viewCenter.m_x;
+    p_point.m_y -= m_viewCenter.m_y;
+    MESize2 turned( // name guessed
+        (m_viewTurn[0] * p_point.m_x + m_viewTurn[1] * p_point.m_y) * m_viewSize.m_x,
+        (m_viewTurn[2] * p_point.m_x + m_viewTurn[3] * p_point.m_y) * m_viewSize.m_y
+    );
+    turned = turned / m_viewRange;
+    p_point = m_viewSize * 0.5f + m_viewPosition + turned;
+}
+
 // FUNCTION: GRACHTEN 0x00448b70
 MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
 {
