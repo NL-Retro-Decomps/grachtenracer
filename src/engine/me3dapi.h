@@ -283,6 +283,9 @@ struct MEVector2 { // SIZE 0x08
     float LengthSquared() const; // 0x0042c770, out of line too, name guessed
     float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; } // name guessed
     float Length() const { return sqrt(m_x * m_x + m_y * m_y); } // name guessed
+    // Out of line in the exe, far from the other operators; the unit vector
+    // of this one, by value. name guessed
+    MEVector2 Normalized() const; // 0x0045d480, name guessed
 
     float m_x; // 0x00
     float m_y; // 0x04

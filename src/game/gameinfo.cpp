@@ -526,6 +526,19 @@ void ReadParamLong(CGameInfoParams& p_params, long* p_out)
     }
 }
 
+// A signed long, the same way: the raw four bytes for a binary file, "%ld"
+// otherwise. name guessed
+// FUNCTION: GRACHTEN 0x004660a0
+void ReadParamSignedLong(CGameInfoParams& p_params, long* p_out) // name guessed
+{
+    if (p_params.m_unk0x0c == 0) {
+        fscanf((FILE*) p_params.m_unk0x04, "%ld", p_out);
+    }
+    else {
+        fread(p_out, 4, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
 // One value of a parameter: the four raw bytes when the byte at 0xc says the
 // file is binary, and the text form read with "%g" otherwise. name guessed
 // FUNCTION: GRACHTEN 0x00466120
