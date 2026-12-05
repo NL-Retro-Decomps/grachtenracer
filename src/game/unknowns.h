@@ -72,10 +72,12 @@ public:
 };
 
 // The std::basic_streambuf<char, std::char_traits<char>> layout, kept only so
-// the uflow virtual (vtable+0x14) compiles to the exe's bytes: it calls the
-// virtual at vtable+0x10 and moves two buffer pointers. The five pure virtuals
-// before uflow are placeholders that put that callee at vtable+0x10; the class
-// is a VC6 std:: template and is not decompiled. names guessed
+// the uflow virtual (vtable+0x14) and the xsgetn virtual (vtable+0x18) compile
+// to the exe's bytes: uflow calls the virtual at vtable+0x10 and moves two
+// buffer pointers; xsgetn copies from the get buffer and calls uflow. The five
+// pure virtuals before uflow are placeholders that put that callee at
+// vtable+0x10; the class is a VC6 std:: template and is not decompiled.
+// names guessed
 class CStreambufUflow { // name guessed
 public:
     virtual int VTable0x00() = 0; // placeholder, vtable+0x00
@@ -84,6 +86,7 @@ public:
     virtual int VTable0x0c() = 0; // placeholder, vtable+0x0c
     virtual int VTable0x10() = 0; // placeholder, vtable+0x10, the callee uflow calls
     virtual int uflow();          // 0x00408d70, name guessed
+    virtual int xsgetn(char* p_s, int p_n); // 0x00408da0, name guessed
 
     unsigned long m_unk0x04; // 0x04
     unsigned long m_unk0x08; // 0x08

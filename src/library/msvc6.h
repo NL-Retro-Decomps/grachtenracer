@@ -420,6 +420,13 @@
 // (<ostream>, <xlocale>): the functions in the game's range are inline or
 // template code compiled into the game's objects, the rest is LIBCMT/LIBCP.
 
+// basic_streambuf's _Init: aims the six buffer pointers at the object's own
+// _Gbeg/_Gnext/_Gcnt/_Pbeg/_Pnext/_Pcnt members and zeroes them. The
+// CSbInitHolder in gameinfo.cpp takes its address to keep this copy in the
+// build; a filebuf-shaped stream constructor calls it.
+// TEMPLATE: GRACHTEN 0x00409b10
+// ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ
+
 // TEMPLATE: GRACHTEN 0x0040b040
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 

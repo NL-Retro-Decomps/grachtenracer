@@ -5,6 +5,7 @@
 
 #include <mmsystem.h>
 #include <ostream>
+#include <streambuf> // std::basic_streambuf, for CSbInitHolder below
 #include <tchar.h>
 
 // The writers' stream is a std::ostream underneath: their text goes through the
@@ -46,6 +47,22 @@ void FUN_0040b080_holder() // name guessed
     (void) loc;
 }
 #pragma inline_depth()
+
+// The exe keeps an out-of-line copy of std::basic_streambuf's _Init
+// (0x00409b10): a filebuf-shaped stream constructor calls it. The template's
+// other users inline it away, so this unused function takes its address to
+// keep the game's copy in the build; nothing in the game calls it. name guessed
+class CSbInitHolder : public std::basic_streambuf<char, std::char_traits<char> > { // name guessed
+public:
+    typedef void (CSbInitHolder::*InitFn)(); // name guessed
+    static InitFn GetInit() { return &CSbInitHolder::_Init; }
+};
+
+// name guessed
+CSbInitHolder::InitFn FUN_00409b10_holder() // name guessed
+{
+    return CSbInitHolder::GetInit();
+}
 
 // One more level of inline expansion than /O2 gives by default: the original
 // inlines the block constructors, and through them the key slot that is built
