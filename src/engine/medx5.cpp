@@ -76,6 +76,36 @@ void MEDX5::FUN_004a6c30()
 }
 
 // The interface IDs the game links in itself.
+// GLOBAL: GRACHTEN 0x004ef1c0
+extern "C" const GUID IID_IDirectDraw = {0x6c14db80, 0xa733, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}};
+
+// 89.22%: only the registers of the cooperative-level flags differ (the
+// original computes them in al and keeps the vtable in ebx).
+// FUNCTION: GRACHTEN 0x004a6d10
+bool MEDX5::CreateDirectDraw(GUID* p_driver)
+{
+    if (CoCreateInstance(CLSID_DirectDraw, NULL, CLSCTX_INPROC_SERVER, IID_IDirectDraw, (void**) &m_ddraw) < 0) {
+        MEDebugPrint("DX5: Unable to create IDirectDraw interface, DirectX 5.0 is required\n");
+        return false;
+    }
+    if (m_ddraw->Initialize(p_driver) < 0) {
+        MEDebugPrint("DX5: Unable to initialize IDirectDraw interface\n");
+        return false;
+    }
+    if (MEDX5Failed(
+            m_ddraw->SetCooperativeLevel(m_hwnd, (m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE) | DDSCL_ALLOWREBOOT),
+            "SetCooperativeLevel"
+        )) {
+        return false;
+    }
+    if (!m_unk0x18) {
+        if (MEDX5Failed(m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14), "SetDisplayMode")) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // GLOBAL: GRACHTEN 0x004ef570
 extern "C" const GUID IID_IDirect3D2 = {0x6aae1ec1, 0x662a, 0x11d0, {0x88, 0x9d, 0x00, 0xaa, 0x00, 0xbb, 0xb7, 0x6a}};
 

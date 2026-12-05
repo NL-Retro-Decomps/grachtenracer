@@ -92,6 +92,7 @@ public:
     // MEDX5::`scalar deleting destructor'
     virtual ~MEDX5();
     void FUN_004a6c30(); // releases the DirectDraw and Direct3D objects
+    bool CreateDirectDraw(GUID* p_driver); // name guessed: also sets the display mode when fullscreen
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void SetRenderStates(); // name guessed: the defaults, with warnings for what the device lacks
     bool CreateDevice();    // name guessed: also prints the device's caps
