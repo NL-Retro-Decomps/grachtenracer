@@ -354,6 +354,9 @@ public:
     bool RemoveNavigator(MENavigator* p_navigator); // name guessed: false when it was not there
 
     MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
+    int GetLightCount() { return m_lights.size(); } // name guessed
+    MELight* GetLight(int p_index) { return m_lights[p_index]; } // name guessed
+
     std::vector<MELight*> m_lights;          // 0xc4, name guessed
     std::vector<MENavigator*> m_navigators;  // 0xd4, name guessed
 };
@@ -639,7 +642,8 @@ public:
 // What a model part points to at 0x10. Class name not known yet.
 // Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
 struct MEModelPartUnk0x10 : public MEReferencable {
-    undefined m_unk0x08[0x15]; // 0x08
+    undefined m_unk0x08[0x14]; // 0x08
+    bool m_unk0x1c;            // 0x1c, MEFace::Light lights the face only when set
     bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
 };
 
@@ -647,14 +651,17 @@ struct MEModelPartUnk0x10 : public MEReferencable {
 // be the same, but nothing in our source uses it yet.
 // One entry of the list at 0x3c of MEModelPart. name guessed
 struct MEModelPartUnk0x3c { // SIZE 0x34
-    undefined4 m_unk0x00;    // 0x00
+    float m_unk0x00;         // 0x00, name guessed: the frame this transform holds from
     METransform m_transform; // 0x04, name guessed
 };
+
+class MEModel;
 
 struct MEModelPart {
     ~MEModelPart();
 
-    undefined m_unk0x00[0x08];      // 0x00
+    undefined m_unk0x00[0x04];      // 0x00
+    MEModel* m_model;               // 0x04, name guessed: the model it is part of
     CString m_unk0x08;              // 0x08, name guessed: the part's name?
     MEFace m_face;                  // 0x0c, name guessed
     std::vector<MEModelPartUnk0x3c> m_unk0x3c; // 0x3c
@@ -664,6 +671,8 @@ struct MEModelPart {
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
+    METransform GetTransform() const; // name guessed: the list at 0x3c's transform for the model's frame
+    bool Pick(const MEVector3& p_point, MEPick& p_pick); // 0x00499460, name guessed: not decompiled yet
     void Transform(METransform p_matrix); // name guessed: moves the vertices, or else the matrices of the list at 0x3c
 };
 
@@ -697,6 +706,7 @@ public:
     bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
+    bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed

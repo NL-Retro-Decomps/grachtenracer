@@ -412,10 +412,51 @@ CGameInfoParams::~CGameInfoParams()
 }
 
 // FUNCTION: GRACHTEN 0x00465230
-void CGameInfoParams::SetRange(int p_a, float p_b)
+void CGameInfoParams::SetRange(CGameInfoProgressFunc p_callback, float p_step)
 {
-    m_unk0x2c = p_a;
-    m_unk0x30 = p_b;
+    m_progressFunc = p_callback;
+    m_progressStep = p_step;
+}
+
+// FUNCTION: GRACHTEN 0x00465250
+char CGameInfoParams::GetChar()
+{
+    char c = fgetc((FILE*) m_unk0x04); // name guessed
+    if (m_unk0x14 != 0) {
+        if (c == '"') {
+            m_unk0x14 = 0;
+        }
+    }
+    else if (c == '{') {
+        m_unk0x10++;
+    }
+    else if (c == '}') {
+        m_unk0x10--;
+    }
+    else if (c == '"') {
+        m_unk0x14 = 1;
+    }
+    return c;
+}
+
+// FUNCTION: GRACHTEN 0x004652a0
+void CGameInfoParams::UngetChar(char p_c)
+{
+    ungetc(p_c, (FILE*) m_unk0x04);
+    if (m_unk0x14 != 0) {
+        if (p_c == '"') {
+            m_unk0x14 = 0;
+        }
+    }
+    else if (p_c == '{') {
+        m_unk0x10--;
+    }
+    else if (p_c == '}') {
+        m_unk0x10++;
+    }
+    else if (p_c == '"') {
+        m_unk0x14 = 1;
+    }
 }
 
 // STUB: GRACHTEN 0x00465300
@@ -513,6 +554,49 @@ void CGameInfoChunk::End()
     // TODO
 }
 
+// A flag: one raw byte for a binary file, otherwise a number read with "%d"
+// that is set when it is not 0. name guessed
+// FUNCTION: GRACHTEN 0x00465f70
+void ReadParamBool(CGameInfoParams& p_params, bool* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%d", &value);
+        *p_out = value != 0;
+    }
+    else {
+        fread(p_out, 1, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
+// A byte: the raw byte for a binary file, "%u" otherwise. name guessed
+// FUNCTION: GRACHTEN 0x00465fc0
+void ReadParamByte(CGameInfoParams& p_params, unsigned char* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        unsigned int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%u", &value);
+        *p_out = value;
+    }
+    else {
+        fread(p_out, 1, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
+// A short: the two raw bytes for a binary file, "%u" otherwise. name guessed
+// FUNCTION: GRACHTEN 0x00466010
+void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        unsigned int value; // name guessed
+        fscanf((FILE*) p_params.m_unk0x04, "%u", &value);
+        *p_out = value;
+    }
+    else {
+        fread(p_out, 2, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
 // A whole number, the same way: the raw four bytes for a binary file, "%d"
 // otherwise. name guessed
 // FUNCTION: GRACHTEN 0x00466060
@@ -569,6 +653,145 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
     // TODO
+}
+
+// Reports the progress first. In a text file the ID is up to four characters
+// after any whitespace, padded with spaces; whitespace or '{' ends it early and
+// is put back. names guessed
+// 89.74%: the original stores the progress and loads it again before the
+// clamp, and its whitespace loop is not rotated (no test at the bottom).
+// FUNCTION: GRACHTEN 0x00466360
+void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
+{
+    int i = 0; // name guessed
+    if (p_params.m_progressFunc != NULL) {
+        float progress = (float) (int) ftell((FILE*) p_params.m_unk0x04) / (int) p_params.m_unk0x08; // name guessed
+        if (progress > p_params.m_progressStep + p_params.m_progress) {
+            p_params.m_progress = progress;
+            if (p_params.m_progress < 0.0f) {
+                p_params.m_progress = 0.0f;
+            }
+            else if (p_params.m_progress > 1.0f) {
+                p_params.m_progress = 1.0f;
+            }
+            p_params.m_progressFunc(p_params.m_progress);
+        }
+    }
+
+    if (p_params.m_unk0x0c == 0) {
+        while (p_params.m_unk0x00 != 0 && !(((FILE*) p_params.m_unk0x04)->_flag & _IOEOF)) {
+            char c = p_params.GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+            p_params.UngetChar(c);
+            break;
+        }
+
+        char id[4]; // name guessed
+        id[0] = ' ';
+        id[1] = ' ';
+        id[2] = ' ';
+        id[3] = ' ';
+        for (; i < 4; i++) {
+            char c = fgetc((FILE*) p_params.m_unk0x04); // name guessed
+            if (p_params.m_unk0x14 != 0) {
+                if (c == '"') {
+                    p_params.m_unk0x14 = 0;
+                }
+            }
+            else if (c == '{') {
+                p_params.m_unk0x10++;
+            }
+            else if (c == '}') {
+                p_params.m_unk0x10--;
+            }
+            else if (c == '"') {
+                p_params.m_unk0x14 = 1;
+            }
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t' || c == '{') {
+                ungetc(c, (FILE*) p_params.m_unk0x04);
+                if (p_params.m_unk0x14 != 0) {
+                    if (c == '"') {
+                        p_params.m_unk0x14 = 0;
+                    }
+                }
+                else if (c == '{') {
+                    p_params.m_unk0x10--;
+                }
+                else if (c == '}') {
+                    p_params.m_unk0x10++;
+                }
+                else if (c == '"') {
+                    p_params.m_unk0x14 = 1;
+                }
+                break;
+            }
+            id[i] = c;
+        }
+        *p_out = (((unsigned char) id[3] * 256 + (unsigned char) id[2]) * 256 + (unsigned char) id[1]) * 256 +
+                 (unsigned char) id[0];
+    }
+    else {
+        fread(p_out, 4, 1, (FILE*) p_params.m_unk0x04);
+    }
+}
+
+// GLOBAL: GRACHTEN 0x0050e978
+static const char* g_guidFormat = "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X"; // name guessed
+
+// A GUID: its 16 raw bytes for a binary file, otherwise a token in the usual
+// text form. name guessed
+// 43.98%: the original has an exception frame for the CString; ours drops it,
+// probably because VC6 sees that the ReadParamToken stub cannot throw.
+// FUNCTION: GRACHTEN 0x00466540
+void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out)
+{
+    if (p_params.m_unk0x0c == 0) {
+        CString text; // name guessed
+        ReadParamToken(p_params, text);
+        unsigned int data1 = -1; // name guessed
+        unsigned int data2 = -1; // name guessed
+        unsigned int data3 = -1; // name guessed
+        unsigned int data4[8];   // name guessed
+        data4[0] = -1;
+        data4[1] = -1;
+        data4[2] = -1;
+        data4[3] = -1;
+        data4[4] = -1;
+        data4[5] = -1;
+        data4[6] = -1;
+        data4[7] = -1;
+        sscanf(
+            text,
+            g_guidFormat,
+            &data1,
+            &data2,
+            &data3,
+            &data4[0],
+            &data4[1],
+            &data4[2],
+            &data4[3],
+            &data4[4],
+            &data4[5],
+            &data4[6],
+            &data4[7]
+        );
+        p_out->Data1 = data1;
+        p_out->Data2 = data2;
+        p_out->Data3 = data3;
+        p_out->Data4[0] = data4[0];
+        p_out->Data4[1] = data4[1];
+        p_out->Data4[2] = data4[2];
+        p_out->Data4[3] = data4[3];
+        p_out->Data4[4] = data4[4];
+        p_out->Data4[5] = data4[5];
+        p_out->Data4[6] = data4[6];
+        p_out->Data4[7] = data4[7];
+    }
+    else {
+        fread(p_out, 16, 1, (FILE*) p_params.m_unk0x04);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x004666a0
@@ -632,6 +855,18 @@ void WriteParamString(CGameInfoParams& p_params, const CString& p_value)
     // TODO
 }
 
+// FUNCTION: GRACHTEN 0x004668f0
+void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id)
+{
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) == 0) {
+        WriteText(WriteText(&p_params, p_id.GetIdString()), " ");
+    }
+    else {
+        unsigned long id = p_id.m_id; // name guessed
+        p_params.WriteRaw(&id, 4);
+    }
+}
+
 // STUB: GRACHTEN 0x00466990
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
 {
@@ -665,10 +900,13 @@ void CGameInfoParams::WriteRaw(void* p_data, int p_size)
     // TODO
 }
 
+// Its code is the iostream inserter operator<<(ostream&, const char*): the
+// object behind p_params is an output stream when writing.
 // STUB: GRACHTEN 0x00467fd0
-void WriteText(CGameInfoParams* p_params, const char* p_text)
+CGameInfoParams* WriteText(CGameInfoParams* p_params, const char* p_text)
 {
     // TODO
+    return p_params;
 }
 
 // STUB: GRACHTEN 0x00469940

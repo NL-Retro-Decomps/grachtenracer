@@ -1,8 +1,77 @@
 #include <math.h>
+#include <stdlib.h>
 
 #include "engine/me3dapi.h"
 #include "engine/megl.h"
 #include "engine/mevertexbuffer.h"
+
+DECOMP_SIZE_ASSERT(MEOpenGL, 0x430)
+
+// FUNCTION: GRACHTEN 0x004a5950
+MEOpenGL::MEOpenGL(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, const char* p_library)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_windowed, p_depth), m_context(NULL)
+{
+    MEDebugPrint(
+        "OPENGL: Create width = %d, height = %d, bpp = %d, windowed = %d\n",
+        p_width,
+        p_height,
+        p_depth,
+        p_windowed
+    );
+    _putenv("FX_GLIDE_NO_SPLASH=1");
+    if (!m_unk0x18) {
+        m_unk0x04 = SetFullscreen();
+        if (!m_unk0x04) {
+            MEDebugPrint("OPENGL: Unable to switch resolution.\n");
+            return;
+        }
+    }
+    m_unk0x04 = MELoadOpenGL(p_library);
+    if (!m_unk0x04) {
+        MEDebugPrint("OPENGL: Unable to load OpenGL DLL.\n");
+        return;
+    }
+    PIXELFORMATDESCRIPTOR format; // name guessed
+    memset(&format, 0, sizeof(format));
+    format.nSize = sizeof(format);
+    format.nVersion = 1;
+    format.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+    format.iPixelType = PFD_TYPE_RGBA;
+    format.cColorBits = p_depth;
+    format.cDepthBits = 16;
+    format.iLayerType = PFD_MAIN_PLANE;
+    int index = g_ChoosePixelFormat(GetDC(), &format); // name guessed
+    if (!g_SetPixelFormat(GetDC(), index, &format)) {
+        MEPrintLastError();
+        MEDebugPrint("OPENGL: Unable to execute SetPixelFormat.\n");
+        m_unk0x04 = false;
+        return;
+    }
+    m_context = g_wglCreateContext(GetDC());
+    if (!m_context) {
+        MEPrintLastError();
+        MEDebugPrint("OPENGL: Unable to execute wglCreateContext.\n");
+        m_unk0x04 = false;
+        return;
+    }
+    g_wglMakeCurrent(GetDC(), m_context);
+    MEDebugPrint("OPENGL: Vendor: %s.\n", g_glGetString(GL_VENDOR));
+    MEDebugPrint("OPENGL: Renderer: %s.\n", g_glGetString(GL_RENDERER));
+    MEDebugPrint("OPENGL: Version: %s.\n", g_glGetString(GL_VERSION));
+    g_glEnable(GL_DEPTH_TEST);
+    g_glEnable(GL_CULL_FACE);
+    g_glFrontFace(GL_CW);
+    g_glEnable(GL_TEXTURE_2D);
+    g_glEnable(GL_BLEND);
+    g_glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+    g_glHint(GL_FOG_HINT, GL_NICEST);
+    g_glEnableClientState(GL_VERTEX_ARRAY);
+    g_glEnableClientState(GL_COLOR_ARRAY);
+    g_glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_unk0x390);
+    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_unk0x394);
+    FUN_00478f30();
+}
 
 // FUNCTION: GRACHTEN 0x004a5c00
 CString MEOpenGL::GetName()
@@ -10,16 +79,45 @@ CString MEOpenGL::GetName()
     return "OpenGL";
 }
 
-// FUNCTION: GRACHTEN 0x004a5c30
-HDC MEOpenGL::GetDC()
-{
-    return m_unk0x398 ? m_unk0x398 : m_hdc;
-}
-
-// STUB: GRACHTEN 0x004a5c70
+// 96.88%: the exe calls the shared empty function 0x004b58e0 that the linker
+// folded MEGLRelease into; our build keeps MEGLRelease apart.
+// FUNCTION: GRACHTEN 0x004a5c70
 MEOpenGL::~MEOpenGL()
 {
-    // TODO
+    FUN_00478f60();
+    if (m_context) {
+        g_wglDeleteContext(m_context);
+        g_wglMakeCurrent(NULL, NULL);
+    }
+    MEGLRelease();
+    ChangeDisplaySettings(NULL, 0);
+}
+
+// FUNCTION: GRACHTEN 0x004a5cf0
+bool MEOpenGL::SetFullscreen()
+{
+    DEVMODE mode; // name guessed
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    mode.dmDriverExtra = 0;
+    mode.dmBitsPerPel = m_unk0x14;
+    mode.dmPelsWidth = m_width;
+    mode.dmPelsHeight = m_height;
+    mode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
+    bool ok = ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL; // name guessed
+    if (!ok) {
+        MEDebugPrint("OPENGL: Unable to switch resolution at once, trying resolution/bitdepths in separate steps.\n");
+        mode.dmFields = DM_BITSPERPEL;
+        ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN);
+        mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT;
+        ok = ChangeDisplaySettings(&mode, CDS_RESET | CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL;
+    }
+    SetWindowLong(m_hwnd, GWL_STYLE, WS_POPUP);
+    SetWindowLong(m_hwnd, GWL_EXSTYLE, 0);
+    SetWindowPos(m_hwnd, NULL, 0, 0, m_width, m_height, SWP_FRAMECHANGED);
+    UpdateWindow(m_hwnd);
+    ShowWindow(m_hwnd, SW_SHOW);
+    return ok;
 }
 
 // FUNCTION: GRACHTEN 0x004a5df0

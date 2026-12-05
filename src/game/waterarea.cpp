@@ -1,4 +1,5 @@
 #include "waterarea.h"
+#include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
 
@@ -34,6 +35,27 @@ CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, flo
     : m_position(p_position), m_size(p_size), m_unk0x10(p_unk0x10),
       m_unk0x14(NULL), m_unk0x18(NULL), m_unk0x1c(NULL), m_unk0x20(NULL)
 {
+}
+
+// Whether the step from p_from to p_to crosses the area's line (through
+// m_position, along m_size) between its two sides, with 6 to spare.
+// name guessed
+// 53.75%: the original keeps the first offset's x on the FPU stack and stores
+// the two along values in the parameter slots before the sign test.
+// FUNCTION: GRACHTEN 0x00458b40
+bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
+{
+    MEVector2 from = p_from - m_position; // name guessed
+    float alongFrom = from.Dot(m_size);   // name guessed
+    MEVector2 to = p_to - m_position;     // name guessed
+    float alongTo = to.Dot(m_size);       // name guessed
+    if (!MESignDiff(alongTo, alongFrom)) {
+        return false;
+    }
+    float acrossFrom = MEVector2(-m_size.m_y, m_size.m_x).Dot(from) / (m_unk0x10 * 0.5f + 6.0f); // name guessed
+    float acrossTo = MEVector2(-m_size.m_y, m_size.m_x).Dot(to) / (m_unk0x10 * 0.5f + 6.0f);     // name guessed
+    float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
+    return across >= -1.0f && across <= 1.0f;
 }
 
 // 68.88%: the second side calls the out-of-line MEVector2::operator-

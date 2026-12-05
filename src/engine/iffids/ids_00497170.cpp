@@ -1,9 +1,14 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00523adc down to
 // 0x005239c8. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x00497170-0x004975c0. Which file's copy it is is
-// not known. The names are guesses, and `static` keeps the copies apart.
+// not known; the vertex buffer reader below uses this copy and sits between
+// the functions of engine/medefvertexbuffer.cpp, so it is probably that
+// file's. The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00523adc
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -214,3 +219,95 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005239c8
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// The reader inlines these two. names guessed
+inline void ReadParamValue(CGameInfoParams& p_params, MEVector3& p_vector)
+{
+    ReadParamValue(p_params, &p_vector.m_x);
+    ReadParamValue(p_params, &p_vector.m_y);
+    ReadParamValue(p_params, &p_vector.m_z);
+}
+
+inline void ReadParamValue(CGameInfoParams& p_params, MEColor& p_color)
+{
+    ReadParamByte(p_params, &p_color.m_red);
+    ReadParamByte(p_params, &p_color.m_green);
+    ReadParamByte(p_params, &p_color.m_blue);
+    ReadParamByte(p_params, &p_color.m_alpha);
+}
+
+// Reads a VTXB chunk into p_buffer: the vertex count, then each vertex as
+// text, or all of them as raw bytes from a binary file. names guessed
+// FUNCTION: GRACHTEN 0x00497710
+void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idVTXB.m_id) {
+        long count; // name guessed
+        ReadParamLong(p_params, &count);
+        MEVertexBuffer* buffer = MECreateVertexBuffer(count, true); // name guessed
+        if (p_buffer->m_ptr != buffer) {
+            if (p_buffer->m_ptr) {
+                p_buffer->m_ptr->ReleaseCount();
+                p_buffer->m_ptr = NULL;
+            }
+            p_buffer->m_ptr = buffer;
+            if (buffer) {
+                buffer->AddRef();
+            }
+        }
+        if (count > 0) {
+            (*p_buffer)->VTable0x0c(6);
+            if (!p_params.m_unk0x0c) {
+                for (int i = 0; i < count; i++) {
+                    MEVertex& vertex = (*p_buffer)->m_vertices[i]; // name guessed
+                    ReadParamValue(p_params, vertex.m_position);
+                    ReadParamValue(p_params, vertex.m_normal);
+                    ReadParamValue(p_params, vertex.m_color);
+                    float* texCoord = vertex.m_texCoord; // name guessed
+                    ReadParamValue(p_params, &texCoord[0]);
+                    ReadParamValue(p_params, &texCoord[1]);
+                }
+            }
+            else {
+                ReadParamBytes(p_params, (*p_buffer)->m_vertices, count * sizeof(MEVertex));
+            }
+            (*p_buffer)->VTable0x10();
+        }
+    }
+    p_file.Close();
+}
+
+// Reads a VTIB chunk into p_buffer: the index count, then the indices as
+// text, or all of them as raw bytes from a binary file. names guessed
+// 30.77%: the original inlines the constructor but calls SetCount
+// (0x00497a70); ours inlines both, also with inline_depth(1).
+// FUNCTION: GRACHTEN 0x00497af0
+void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idVTIB.m_id) {
+        long count; // name guessed
+        ReadParamLong(p_params, &count);
+        MEVertexIndexBuffer* buffer = new MEVertexIndexBuffer(count); // name guessed
+        if (p_buffer->m_ptr != buffer) {
+            if (p_buffer->m_ptr) {
+                p_buffer->m_ptr->ReleaseCount();
+                p_buffer->m_ptr = NULL;
+            }
+            p_buffer->m_ptr = buffer;
+            if (buffer) {
+                buffer->AddRef();
+            }
+        }
+        if (count > 0) {
+            if (!p_params.m_unk0x0c) {
+                for (int i = 0; i < count; i++) {
+                    ReadParamShort(p_params, &(*p_buffer)->m_indices[i]);
+                }
+            }
+            else {
+                ReadParamBytes(p_params, (*p_buffer)->m_indices, count * sizeof(WORD));
+            }
+        }
+    }
+    p_file.Close();
+}

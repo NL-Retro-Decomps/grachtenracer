@@ -34,6 +34,26 @@ void CLevel::FUN_0044a220(CString p_str) // name guessed
     name = p_str;
 }
 
+// FUNCTION: GRACHTEN 0x0044a330
+bool CLevel::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+{
+    MEPick pick; // name guessed
+    float best;  // name guessed
+    bool found = false; // name guessed
+    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
+        if (m_unk0xa4[i]->VTable0x28(p_from, p_to, pick)) {
+            MEVector3 offset = pick.m_position - p_from; // name guessed
+            float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y + offset.m_z * offset.m_z; // name guessed
+            if (!found || distance < best) {
+                best = distance;
+                p_pick = pick;
+                found = true;
+            }
+        }
+    }
+    return found;
+}
+
 // FUNCTION: GRACHTEN 0x0044a710
 void CLevel::VTable0x34(MEControlCallback p_callback)
 {

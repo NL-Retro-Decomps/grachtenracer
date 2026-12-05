@@ -396,6 +396,8 @@ struct MEFace { // SIZE 0x30
     int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
     void FlipWinding();           // name guessed: swaps the first and last index of each triangle
     const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
+    void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
+    MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
 
     bool m_unk0x00;                            // 0x00
     undefined m_unk0x01[0x03];                 // 0x01
@@ -411,7 +413,22 @@ struct MEFace { // SIZE 0x30
     MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
 };
 
+// The readers of a MESH chunk and the chunks in it. names guessed
+class CGameInfoParams;
+class CGameInfoFile;
+class MEVertexIndexBuffer;
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material); // in engine/mematerial.cpp
+void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
+struct MEModelPart;
+void ReadModelPart(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModelPart* p_part); // in engine/iffids/ids_004989e0.cpp
+
 struct MEPlaneList { // SIZE 0x144
+    MEPlaneList() { m_count = 0; }
+    // The side planes of a polygon seen from the eye (0, 0, 0) or, without
+    // p_fromEye, from 100 behind each corner. names guessed
+    MEPlaneList(const MEPolygon& p_polygon, bool p_fromEye);
     void Add(const MEPlane& p_plane);            // name guessed
     void Transform(const METransform& p_matrix); // name guessed: turns every plane
 
@@ -455,7 +472,7 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
-    ME3DAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18); // not decompiled yet
+    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // not decompiled yet
     // FUNCTION: GRACHTEN 0x00478960
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
@@ -552,8 +569,8 @@ public:
     METransform m_unk0x300;     // 0x300, its position is the camera's (MEDirectionalLightControl::VTable0x44)
     METransform m_unk0x330;     // 0x330
     METransform m_unk0x360;     // 0x360
-    undefined4 m_unk0x390;      // 0x390, MED3D copies its 0x4e0 here
-    undefined4 m_unk0x394;      // 0x394, MED3D copies its 0x4e4 here
+    int m_unk0x390;             // 0x390, MED3D copies its 0x4e0 here; OpenGL's largest texture size
+    int m_unk0x394;             // 0x394, MED3D copies its 0x4e4 here; OpenGL's largest texture size
     HDC m_unk0x398;             // 0x398, set by slot 0x2c; OpenGL prefers it to m_hdc
     HDC m_hdc;                  // 0x39c, name guessed
     undefined4 m_unk0x3a0;      // 0x3a0
@@ -571,7 +588,7 @@ public:
 // VTABLE: GRACHTEN 0x004ef7fc
 class ME3DSWAPI : public ME3DAPI {
 public:
-    ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, undefined4 p_unk0x14, bool p_unk0x18);
+    ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth);
     // FUNCTION: GRACHTEN 0x004b1b70
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
@@ -797,6 +814,7 @@ public:
 // VTABLE: GRACHTEN 0x004ef050
 class MEOpenGL : public ME3DAPI {
 public:
+    MEOpenGL(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, const char* p_library); // names guessed
     // FUNCTION: GRACHTEN 0x004a5c50
     // MEOpenGL::`scalar deleting destructor'
     virtual ~MEOpenGL();
@@ -816,7 +834,11 @@ public:
     void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
     void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, clears to black
     MEVertexBuffer* CreateVertexBuffer(int p_count);  // vtable+0x64, name guessed
-    HDC GetDC();                                           // vtable+0x6c, name guessed. MEGenesis uses the same function
+    // vtable+0x6c, name guessed. MEGenesis uses the same function. Inline:
+    // the constructor inlines it.
+    // FUNCTION: GRACHTEN 0x004a5c30
+    HDC GetDC() { return m_unk0x398 ? m_unk0x398 : m_hdc; }
+    bool SetFullscreen(); // name guessed: the display to m_width x m_height at m_unk0x14 bits, the window over all of it
     void VTable0x74(bool p_a, bool p_b);                   // vtable+0x74, depth test and depth writes
     void VTable0x78(int p_mode);                           // vtable+0x78, blend mode
     void VTable0x7c(bool p_on, float p_ref);               // vtable+0x7c, alpha test
@@ -824,6 +846,9 @@ public:
     void SetTexture(METexture* p_texture);                 // vtable+0x84, name guessed
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
+
+    undefined m_unk0x40c[0x20]; // 0x40c
+    HGLRC m_context;            // 0x42c, name guessed: the destructor deletes it
 };
 
 // The 3D API in use. name guessed

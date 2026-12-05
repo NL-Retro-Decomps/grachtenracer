@@ -46,4 +46,10 @@ inline int MEExponent(const float& p_value)
     return ((*(const unsigned int*) &p_value >> 23) & 0xff) - 0x7f;
 }
 
+// name guessed: the sign bit is set when the two floats differ in sign
+inline unsigned int MESignDiff(const float& p_a, const float& p_b)
+{
+    return (*(const unsigned int*) &p_a ^ *(const unsigned int*) &p_b) & 0x80000000;
+}
+
 #endif // MEMATH_H

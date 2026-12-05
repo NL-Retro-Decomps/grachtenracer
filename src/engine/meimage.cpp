@@ -1,5 +1,9 @@
 #include "engine/meimage.h"
 
+#include <stdio.h>
+
+#include "engine/meutil.h"
+
 DECOMP_SIZE_ASSERT(MEImage, 0x1c)
 
 // FUNCTION: GRACHTEN 0x004a24e0
@@ -39,6 +43,136 @@ MEImage::~MEImage()
     delete[] m_pixels;
     delete[] m_indices;
     delete[] m_palette;
+}
+
+// 86.38%: the original puts the shared "return false" block right after the
+// header checks and keeps the buffer in ebp; nested ifs and if/else did not
+// move it.
+// Reads an uncompressed 8, 16 or 24 bit BMP. With p_alpha the file must have
+// the image's size, and the average of its red, green and blue becomes the
+// alpha of the pixels already loaded.
+// FUNCTION: GRACHTEN 0x004a2830
+bool MEImage::Load(const char* p_file, bool p_alpha)
+{
+    CString file = MENormalizeName(p_file); // name guessed
+    if (p_alpha) {
+        if (m_pixels == NULL) {
+            return false;
+        }
+    }
+    else {
+        delete[] m_pixels;
+        m_pixels = NULL;
+        delete[] m_indices;
+        m_indices = NULL;
+        delete[] m_palette;
+        m_palette = NULL;
+    }
+
+    FILE* f = fopen(file, "rb"); // name guessed
+    if (f == NULL) {
+        return false;
+    }
+    fseek(f, 0, SEEK_END);
+    int size = ftell(f); // name guessed
+    fseek(f, 0, SEEK_SET);
+    if (size <= 0) {
+        fclose(f);
+        return false;
+    }
+    BYTE* buffer = new BYTE[size]; // name guessed
+    if (buffer == NULL) {
+        fclose(f);
+        return false;
+    }
+    if (fread(buffer, size, 1, f) != 1) {
+        fclose(f);
+        delete[] buffer;
+        return false;
+    }
+    fclose(f);
+
+    BITMAPFILEHEADER* fileHeader = (BITMAPFILEHEADER*) buffer;                            // name guessed
+    BITMAPINFOHEADER* infoHeader = (BITMAPINFOHEADER*) (buffer + sizeof(BITMAPFILEHEADER)); // name guessed
+    BYTE* data = buffer + fileHeader->bfOffBits;                                          // name guessed
+    int stride = ((infoHeader->biBitCount >> 3) * infoHeader->biWidth + 3) & ~3;          // name guessed
+
+    if (p_alpha && (m_width != infoHeader->biWidth || m_height != infoHeader->biHeight)) {
+        delete[] buffer;
+        return false;
+    }
+    m_width = infoHeader->biWidth;
+    m_height = infoHeader->biHeight;
+    if (fileHeader->bfType != 0x4d42 || infoHeader->biHeight <= 0 ||
+        (infoHeader->biBitCount != 8 && infoHeader->biBitCount != 16 && infoHeader->biBitCount != 24) ||
+        infoHeader->biCompression != BI_RGB || size < m_height * stride + (int) fileHeader->bfOffBits) {
+        delete[] buffer;
+        return false;
+    }
+
+    if (m_pixels == NULL) {
+        m_pixels = new MEColor[m_width * m_height];
+    }
+    if (infoHeader->biBitCount == 8) {
+        if (m_indices == NULL) {
+            m_indices = new BYTE[m_height * m_width];
+        }
+        if (m_palette == NULL) {
+            m_palette = new MEColor[256];
+        }
+        int colors = 256; // name guessed
+        if (infoHeader->biClrUsed != 0) {
+            colors = infoHeader->biClrUsed;
+        }
+        RGBQUAD* palette = (RGBQUAD*) (infoHeader + 1); // name guessed
+        for (int i = 0; i < colors; i++) {
+            m_palette[i].m_red = palette[i].rgbRed;
+            m_palette[i].m_green = palette[i].rgbGreen;
+            m_palette[i].m_blue = palette[i].rgbBlue;
+            m_palette[i].m_alpha = 0xff;
+        }
+    }
+
+    MEColor color; // name guessed
+    for (int y = 0; y < m_height; y++) {
+        for (int x = 0; x < m_width; x++) {
+            int index = m_width * y + x; // name guessed
+            if (infoHeader->biBitCount == 8) {
+                m_indices[index] = data[(m_height - y - 1) * stride + x];
+                color = m_palette[m_indices[index]];
+            }
+            else if (infoHeader->biBitCount == 16) {
+                WORD value = ((WORD*) (data + (m_height - y - 1) * stride))[x]; // name guessed
+                color.m_red = (value >> 7) & 0xf8;
+                color.m_green = (value >> 2) & 0xf8;
+                color.m_blue = value << 3;
+                color.m_alpha = 0xff;
+            }
+            else {
+                BYTE* src = data + (m_height - y - 1) * stride + x * 3; // name guessed
+                color.m_red = src[2];
+                color.m_green = src[1];
+                color.m_blue = src[0];
+                color.m_alpha = 0xff;
+            }
+            if (!p_alpha) {
+                m_pixels[index] = color;
+            }
+            else {
+                m_pixels[index].m_alpha = (color.m_blue + color.m_green + color.m_red) / 3;
+            }
+        }
+    }
+
+    delete[] buffer;
+    if (p_alpha) {
+        m_hasAlpha = true;
+        delete[] m_indices;
+        m_indices = NULL;
+        delete[] m_palette;
+        m_palette = NULL;
+    }
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x004a2c80

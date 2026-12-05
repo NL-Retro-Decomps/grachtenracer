@@ -23,18 +23,73 @@ bool MEFileExists(const char* p_path)
     return true;
 }
 
-// STUB: GRACHTEN 0x00469730
+// FUNCTION: GRACHTEN 0x00469670
+FILETIME MEGetFileTime(const char* p_path)
+{
+    FILETIME time; // name guessed
+    time.dwLowDateTime = 0;
+    time.dwHighDateTime = 0;
+    HANDLE file = CreateFile(
+        (char*) ((CMenuControlHolder&) MENormalizeName(p_path)).Get(),
+        GENERIC_READ,
+        0,
+        NULL,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        NULL
+    ); // name guessed
+    if (file != INVALID_HANDLE_VALUE) {
+        GetFileTime(file, NULL, NULL, &time);
+        CloseHandle(file);
+    }
+    return time;
+}
+
+// FUNCTION: GRACHTEN 0x00469730
 CString MEGetFolder(CString p_path) // name guessed
 {
-    // TODO
+    for (int i = p_path.GetLength() - 1; i >= 0; i--) {
+        char c = p_path[i]; // name guessed
+        if (c == '\\' || c == ':' || c == '/') {
+            return p_path.Left(i + 1);
+        }
+    }
     return p_path;
 }
 
-// STUB: GRACHTEN 0x004697d0
+// FUNCTION: GRACHTEN 0x004697d0
 CString MEGetFileName(CString p_path) // name guessed
 {
-    // TODO
+    int start = 0; // name guessed
+    int length = p_path.GetLength(); // name guessed
+    const char* text = p_path; // name guessed
+    for (int i = 0; i < length; i++) {
+        if (text[i] == '\\' || text[i] == ':' || text[i] == '/') {
+            start = i + 1;
+        }
+    }
+    if (start > 0) {
+        return p_path.Right(length - start);
+    }
     return p_path;
+}
+
+// The text after the last dot of the file name; empty without one.
+// FUNCTION: GRACHTEN 0x00469880
+CString MEGetExtension(const CString& p_path)
+{
+    CString extension; // name guessed
+    for (int i = p_path.GetLength() - 1; i >= 0; i--) {
+        char c = p_path[i]; // name guessed
+        if (c == '.') {
+            extension = p_path.Right(p_path.GetLength() - i - 1);
+            break;
+        }
+        if (c == ':' || c == '\\' || c == '/') {
+            break;
+        }
+    }
+    return extension;
 }
 
 // STUB: GRACHTEN 0x00469bc0

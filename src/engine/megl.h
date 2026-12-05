@@ -47,4 +47,26 @@ extern void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
 // gdi32's SwapBuffers, looked up the same way.
 extern BOOL(WINAPI* g_SwapBuffers)(HDC);
 
+extern const GLubyte*(APIENTRY* g_glGetString)(GLenum);
+extern void(APIENTRY* g_glHint)(GLenum, GLenum);
+extern void(APIENTRY* g_glEnableClientState)(GLenum);
+extern void(APIENTRY* g_glGetIntegerv)(GLenum, GLint*);
+
+// opengl32's wgl functions and gdi32's pixel format functions, looked up the
+// same way.
+extern HGLRC(WINAPI* g_wglCreateContext)(HDC);
+extern BOOL(WINAPI* g_wglDeleteContext)(HGLRC);
+extern BOOL(WINAPI* g_wglMakeCurrent)(HDC, HGLRC);
+extern int(WINAPI* g_ChoosePixelFormat)(HDC, const PIXELFORMATDESCRIPTOR*);
+extern BOOL(WINAPI* g_SetPixelFormat)(HDC, int, const PIXELFORMATDESCRIPTOR*);
+
+// Loads the OpenGL DLL and looks up all the pointers above; false when one is
+// missing. name guessed
+bool MELoadOpenGL(const char* p_library);
+
+// Empty in the exe. It follows the loader, so probably its counterpart that
+// lets go of opengl32. The linker folds it with the other empty functions
+// (0x004b58e0, annotated in engine/audio/menullaudio.h). name guessed
+void MEGLRelease();
+
 #endif // MEGL_H

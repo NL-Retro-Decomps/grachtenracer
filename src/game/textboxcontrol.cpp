@@ -135,6 +135,99 @@ void CTextBoxControl::SetHighlight(int p_index)
     m_unk0x148 = true;
 }
 
+// GLOBAL: GRACHTEN 0x004ed9b4
+static const float g_titleScale = 0.003125f; // name guessed
+
+// 99.01%: std::string::npos is not claimed, so its load stays an offset.
+// FUNCTION: GRACHTEN 0x00450330
+void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
+{
+    m_unk0x128 = p_title;
+    m_unk0x138 = p_show;
+    if (m_unk0x144) {
+        m_unk0x144->VTable0x04();
+        if (m_unk0x144) {
+            m_unk0x144->ReleaseCount();
+            m_unk0x144.m_ptr = NULL;
+        }
+    }
+    if (p_title.size() != 0) {
+        m_unk0x144 = new METextControl(
+            0.0f, 0.0f, m_unk0x11c, m_unk0x120, g_titleScale, p_title.c_str(), g_colorWhite, m_unk0x104.c_str(),
+            true, false, 1
+        );
+        m_unk0x144->SetColors(m_unk0x139, m_unk0x13d);
+    }
+    m_unk0xb0 = true;
+}
+
+// 90.00%: besides npos, the original calls folded copies (0x0041b700 for
+// Clear, 0x0042bc20 for the pointer) and drops the old text with
+// ReleaseCount followed by 0x00403f20.
+// FUNCTION: GRACHTEN 0x004507d0
+void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text)
+{
+    m_unk0x188[p_column][p_row].m_text = p_text;
+    if (p_text.size() != 0) {
+        if (!m_unk0x188[p_column][p_row].m_unk0x10) {
+            int align = 0; // name guessed
+            switch (m_unk0x168[p_column].m_unk0x00) {
+            case 1:
+                align = 4;
+                break;
+            case 2:
+                align = 1;
+                break;
+            }
+            m_unk0x188[p_column][p_row].m_unk0x10 = new METextControl(
+                0.0f, 0.0f, m_unk0x114, m_unk0x118, g_titleScale, p_text.c_str(), g_colorWhite, m_unk0x104.c_str(),
+                true, false, align
+            );
+            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)
+                ->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+        }
+        else {
+            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)->SetText(p_text.c_str());
+        }
+    }
+    else if (m_unk0x188[p_column][p_row].m_unk0x10) {
+        m_unk0x188[p_column][p_row].m_unk0x10->VTable0x04();
+        m_unk0x188[p_column][p_row].m_unk0x10 = NULL;
+    }
+    if (m_unk0x168[p_column].m_unk0x04) {
+        m_unk0x168[p_column].m_unk0x08 = m_unk0x168[p_column].m_unk0x0c;
+        for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
+            METextControl* text = (METextControl*) (MEControl*) m_unk0x188[p_column][i].m_unk0x10; // name guessed
+            if (text && text->m_unk0x104 > m_unk0x168[p_column].m_unk0x08) {
+                m_unk0x168[p_column].m_unk0x08 = text->m_unk0x104;
+            }
+        }
+    }
+    m_unk0xb0 = true;
+}
+
+// FUNCTION: GRACHTEN 0x00450a70
+void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b)
+{
+    m_unk0x178[p_row].m_unk0x00 = p_a;
+    m_unk0x178[p_row].m_unk0x04 = p_b;
+    for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
+        METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][p_row].m_unk0x10; // name guessed
+        if (text) {
+            text->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00450b10
+void CTextBoxControl::SetRealTime(bool p_realTime)
+{
+    m_unk0xb1 = p_realTime;
+    if (p_realTime) {
+        m_unk0xb4 = GetTickCount();
+    }
+}
+
 // The timings of opening and closing the box. names guessed
 // GLOBAL: GRACHTEN 0x004ed99c
 static const float g_openTime = 0.5f;

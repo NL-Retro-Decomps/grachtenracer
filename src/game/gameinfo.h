@@ -227,6 +227,9 @@ public:
 // The two readers of the engine's parameter parser (engine/, no header yet).
 // ReadParamValue takes the address of one dword, ReadParamToken appends the
 // next token to p_out. Names guessed.
+void ReadParamBool(CGameInfoParams& p_params, bool* p_out); // 0x00465f70, name guessed
+void ReadParamByte(CGameInfoParams& p_params, unsigned char* p_out); // 0x00465fc0, name guessed
+void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out); // 0x00466010, name guessed
 void ReadParamLong(CGameInfoParams& p_params, long* p_out); // 0x00466060, name guessed
 void ReadParamSignedLong(CGameInfoParams& p_params, long* p_out); // 0x004660a0, name guessed
 void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x004660e0, name guessed
@@ -234,6 +237,8 @@ void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size); // 0x004666a0
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
+void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466360, name guessed: a chunk ID of four characters
+void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out); // 0x00466540, name guessed
 
 // The writer that goes with ReadParamValue: the value as text, or its four
 // bytes when the flag at 0x58 is set. name guessed
@@ -246,10 +251,11 @@ void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x004
 void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
 void WriteParamInt(CGameInfoParams& p_params, int p_value); // 0x00466790, name guessed
 
-// The text writer the writers end with: appends p_text to the object's text.
-// name guessed
-void WriteText(CGameInfoParams* p_params, const char* p_text); // 0x00467fd0, name guessed
+// The text writer the writers end with: appends p_text to the object's text
+// and gives the object back, so calls can be chained. name guessed
+CGameInfoParams* WriteText(CGameInfoParams* p_params, const char* p_text); // 0x00467fd0, name guessed
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
+void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
 
 // One chunk of a file being written, the counterpart of CGameInfoFile: the
@@ -287,13 +293,21 @@ extern MEIffID g_idCHOB; // "CHOB"
 void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
                        CGameInfoPair* p_record); // name guessed
 
+// Gets the share of the file read so far, 0 to 1. name guessed
+typedef void (*CGameInfoProgressFunc)(float p_progress);
+
 // The parse helper built from the file name (a stack object). name guessed
 class CGameInfoParams { // SIZE 0x38
 public:
     CGameInfoParams(const char* p_name); // 0x00464f20, name guessed
     ~CGameInfoParams(); // 0x00465160
 
-    void SetRange(int p_a, float p_b); // 0x00465230, name guessed
+    void SetRange(CGameInfoProgressFunc p_callback, float p_step); // 0x00465230, name guessed
+
+    // One character of a text file, and putting one back; both keep the brace
+    // depth and the quote flag up to date. names guessed
+    char GetChar();            // 0x00465250, name guessed
+    void UngetChar(char p_c);  // 0x004652a0, name guessed
 
     // For writing: whether p_object already has a link ID, and its link ID
     // (a new one the first time; 0 for NULL). names guessed
@@ -326,9 +340,9 @@ public:
     unsigned long m_unk0x20; // 0x20
     unsigned long m_unk0x24; // 0x24
     unsigned long m_unk0x28; // 0x28
-    int m_unk0x2c;           // 0x2c, set by SetRange
-    float m_unk0x30;         // 0x30, set by SetRange
-    unsigned long m_unk0x34; // 0x34
+    CGameInfoProgressFunc m_progressFunc; // 0x2c, set by SetRange, name guessed
+    float m_progressStep;    // 0x30, set by SetRange: the least change reported, name guessed
+    float m_progress;        // 0x34, the share last reported, name guessed
 };
 
 // Reads Media\GameInfo.iff. name guessed

@@ -12,6 +12,12 @@
 // LIBRARY: GRACHTEN 0x004b8b60
 // __CIpow
 
+// LIBRARY: GRACHTEN 0x004b8a90
+// __CIacos
+
+// LIBRARY: GRACHTEN 0x004b9360
+// __CIasin
+
 // LIBRARY: GRACHTEN 0x004b6f77
 // _atexit
 
@@ -188,6 +194,18 @@
 
 // LIBRARY: GRACHTEN 0x004b9b1e
 // _printf
+
+// LIBRARY: GRACHTEN 0x004b7b06
+// _ungetc
+
+// LIBRARY: GRACHTEN 0x004b8ece
+// _ftell
+
+// LIBRARY: GRACHTEN 0x004b9a20
+// _strncpy
+
+// LIBRARY: GRACHTEN 0x004b9b5f
+// __putenv
 
 // LIBRARY: GRACHTEN 0x004b8198
 // __CxxThrowException@8

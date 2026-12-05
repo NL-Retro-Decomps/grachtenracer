@@ -45,6 +45,9 @@ void(APIENTRY* g_glDrawElements)(GLenum, GLsizei, GLenum, const GLvoid*);
 // GLOBAL: GRACHTEN 0x00524a14
 void(APIENTRY* g_glEnable)(GLenum);
 
+// GLOBAL: GRACHTEN 0x00524a18
+void(APIENTRY* g_glEnableClientState)(GLenum);
+
 // GLOBAL: GRACHTEN 0x00524a1c
 void(APIENTRY* g_glEnd)();
 
@@ -65,6 +68,15 @@ void(APIENTRY* g_glFrustum)(GLdouble, GLdouble, GLdouble, GLdouble, GLdouble, GL
 
 // GLOBAL: GRACHTEN 0x00524a7c
 void(APIENTRY* g_glGenTextures)(GLsizei, GLuint*);
+
+// GLOBAL: GRACHTEN 0x00524a94
+void(APIENTRY* g_glGetIntegerv)(GLenum, GLint*);
+
+// GLOBAL: GRACHTEN 0x00524ac8
+const GLubyte*(APIENTRY* g_glGetString)(GLenum);
+
+// GLOBAL: GRACHTEN 0x00524af4
+void(APIENTRY* g_glHint)(GLenum, GLenum);
 
 // GLOBAL: GRACHTEN 0x00524b68
 void(APIENTRY* g_glLoadIdentity)();
@@ -107,3 +119,29 @@ void(APIENTRY* g_glViewport)(GLint, GLint, GLsizei, GLsizei);
 
 // GLOBAL: GRACHTEN 0x00524ed4
 BOOL(WINAPI* g_SwapBuffers)(HDC);
+
+// GLOBAL: GRACHTEN 0x00524ed8
+HGLRC(WINAPI* g_wglCreateContext)(HDC);
+
+// GLOBAL: GRACHTEN 0x00524edc
+BOOL(WINAPI* g_wglDeleteContext)(HGLRC);
+
+// GLOBAL: GRACHTEN 0x00524ee0
+BOOL(WINAPI* g_wglMakeCurrent)(HDC, HGLRC);
+
+// GLOBAL: GRACHTEN 0x00524eec
+int(WINAPI* g_ChoosePixelFormat)(HDC, const PIXELFORMATDESCRIPTOR*);
+
+// GLOBAL: GRACHTEN 0x00524ef4
+BOOL(WINAPI* g_SetPixelFormat)(HDC, int, const PIXELFORMATDESCRIPTOR*);
+
+// STUB: GRACHTEN 0x004b2830
+bool MELoadOpenGL(const char* p_library)
+{
+    // TODO
+    return false;
+}
+
+void MEGLRelease()
+{
+}

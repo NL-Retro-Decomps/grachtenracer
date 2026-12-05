@@ -72,7 +72,15 @@ class METransform;
 // Name guessed. A point is in the plane when the normal times the point is
 // m_distance. The functions are in engine/meplane.cpp.
 struct MEPlane {
-    MEPlane(); // in engine/me3dapi.cpp, its only user
+    // Inline: MEPlaneList's constructor (0x004a48d0) inlines it. ME3DAPI's
+    // constructor reaches it through MEPlaneList's inline default constructor,
+    // and VC6 does not inline that second level, so this copy stays.
+    // FUNCTION: GRACHTEN 0x0047c480
+    MEPlane() : m_normal(0.0f, 0.0f, 0.0f)
+    {
+        m_normal = MEVector3(0.0f, 1.0f, 0.0f);
+        m_distance = 0.0f;
+    }
     MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
     MEPlane(const MEVector3& p_point, const MEVector3& p_normal); // in engine/me3dapi.cpp, its only user
     MEPlane(const MEVector3& p_normal, float p_distance) : m_distance(p_distance) { m_normal = p_normal; }

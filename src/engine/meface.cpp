@@ -20,8 +20,44 @@ inline int MEFace::GetVertexCount() const
     return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
 }
 
-// 91%: the original loads m_vertexStart once for the loop's end, before the
-// test of the count; ours loads it again after.
+// The index of the last vertex it draws. name guessed
+inline int LastVertex(const MEFace& p_face)
+{
+    int start = p_face.m_vertexStart;
+    int count = p_face.m_vertexCount; // name guessed
+    if (count <= 0) {
+        count = p_face.m_vertices->m_count - start;
+    }
+    return count + start - 1;
+}
+
+// White without lights; else black, and every light of the world adds its
+// part. names guessed
+// FUNCTION: GRACHTEN 0x00495a70
+void MEFace::Light(undefined4 p_unk)
+{
+    if (!m_unk0x04.m_ptr->m_unk0x1c) {
+        return;
+    }
+    if (g_world->m_lights.empty()) {
+        m_vertices->VTable0x0c(2);
+        for (int i = m_vertexStart; i <= LastVertex(*this); i++) {
+            m_vertices->m_vertices[i].m_color = g_colorWhite;
+        }
+        m_vertices->VTable0x10();
+        return;
+    }
+    m_vertices->VTable0x0c(3);
+    for (int j = m_vertexStart; j <= LastVertex(*this); j++) {
+        m_vertices->m_vertices[j].m_color = g_colorBlack;
+    }
+    for (int k = 0; k < g_world->GetLightCount(); k++) {
+        g_world->GetLight(k)->VTable0x08(this, p_unk);
+    }
+    m_vertices->VTable0x10();
+}
+
+// Effective match: the original pops EBX after the last stores.
 // FUNCTION: GRACHTEN 0x00495b80
 MEBoundingBox MEFace::GetBox() const
 {
@@ -30,7 +66,7 @@ MEBoundingBox MEFace::GetBox() const
     }
     m_vertices->VTable0x0c(1);
     MEBoundingBox box(m_vertices->m_vertices[m_vertexStart].m_position);
-    for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+    for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
         box.AddPoint(m_vertices->m_vertices[i].m_position);
     }
     m_vertices->VTable0x10();
@@ -38,6 +74,24 @@ MEBoundingBox MEFace::GetBox() const
 }
 
 // Effective match: the loop uses EAX for the index where the original uses ECX.
+// 86%: the original inlines the polygon's constructor but calls the
+// out-of-line copy of MEVertex's (0x0044e9a0) for each corner, as the sky
+// box does. Without the pragma ours inlines both; with it, it calls both.
+// FUNCTION: GRACHTEN 0x00495c70
+MEPolygon MEFace::GetTriangle(int p_index) const
+{
+#pragma inline_depth(0)
+    MEPolygon triangle; // name guessed
+#pragma inline_depth()
+    triangle.m_count = 3;
+    m_vertices->VTable0x0c(1);
+    for (int i = 0; i < 3; i++) {
+        triangle.m_vertices[i] = m_vertices->m_vertices[m_indices->m_indices[m_start + p_index * 3 + i]];
+    }
+    m_vertices->VTable0x10();
+    return triangle;
+}
+
 // FUNCTION: GRACHTEN 0x00495d70
 void MEFace::FlipWinding()
 {
@@ -58,8 +112,8 @@ void MEFace::FlipWinding()
     m_vertices->VTable0x10();
 }
 
-// 79%: the loop's end has the same difference as GetBox, and the original
-// keeps the address of m_unk0x24 in a register for the last multiplies too.
+// 84%: the original builds the zero vector in other registers and sets
+// m_unk0x20 after the scaling, with the count's branches the other way round.
 // FUNCTION: GRACHTEN 0x00495dd0
 const MEVector3& MEFace::GetCenter()
 {
@@ -71,7 +125,7 @@ const MEVector3& MEFace::GetCenter()
         }
         m_vertices->VTable0x0c(1);
         m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
-        for (int i = m_vertexStart + 1; i <= GetVertexCount() + m_vertexStart - 1; i++) {
+        for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
             m_unk0x24 += m_vertices->m_vertices[i].m_position;
         }
         m_vertices->VTable0x10();
