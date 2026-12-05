@@ -83,9 +83,11 @@ You stay responsible for the result:
 - Say in the pull request description that an AI assistant helped.
 - Be ready to answer review questions about the change. If you can't explain a line, ask the assistant to explain it before you open the pull request.
 
+If you run more than one assistant session, or work on two things at once, give each its own folder with `tools/worktree.sh <branch>`. Otherwise one session can switch the branch under the other. The [README](README.md#helper-scripts) lists the other helper scripts.
+
 ## Open a pull request
 
-When `tools/reccmp.sh --verbose <address>` prints `OK!` and `tools/check.sh` still runs through, commit and push your branch:
+When `tools/reccmp.sh --verbose <address>` prints `OK!` and `tools/check.sh` still runs through, check that no other function got worse. `tools/baseline.sh` compares your build with main's, the way CI will (it needs the [GitHub CLI](https://cli.github.com), logged in), and must print `no regressions`. Then commit and push your branch:
 
 ```sh
 git add <the files you changed>
