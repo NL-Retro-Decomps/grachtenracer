@@ -12,6 +12,7 @@ public:
     // CLevel::`scalar deleting destructor'
     virtual ~CLevel();
     CString GetName();                 // vtable+0x24
+    bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the sectors' pick nearest to p_from
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
