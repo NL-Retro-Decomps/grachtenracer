@@ -1,5 +1,5 @@
 # Original game files are copyrighted. Never commit them.
-/orig/
+/orig
 *.iso
 *.exe
 *.dll
@@ -14,8 +14,8 @@
 *.map
 !tests/**/*.map
 
-# Local tooling
-/.venv/
+# Local tooling. No trailing slash: these also match the links tools/worktree.sh makes.
+/.venv
 __pycache__/
 *.gpr
 *.rep/
@@ -23,7 +23,7 @@ __pycache__/
 .claude/settings.local.json
 
 # Microsoft compiler (copyrighted, never commit)
-/toolchain/
+/toolchain
 reccmp-user.yml
 reccmp-build.yml
 
