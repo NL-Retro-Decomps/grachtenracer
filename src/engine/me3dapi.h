@@ -150,6 +150,8 @@ typedef HRESULT(CALLBACK* MEEnumPixelFormatsCallback)(DDPIXELFORMAT* p_format, v
 struct IMEDirectDraw7 : public IDirectDraw2 { // name guessed
     virtual HRESULT __stdcall GetSurfaceFromDC(HDC p_dc, void** p_surface) = 0; // vtable+0x60
     virtual HRESULT __stdcall RestoreAllSurfaces() = 0;                         // vtable+0x64
+    virtual HRESULT __stdcall TestCooperativeLevel() = 0;                       // vtable+0x68
+    virtual HRESULT __stdcall GetDeviceIdentifier(void* p_identifier, DWORD p_flags) = 0; // vtable+0x6c
 };
 
 // DDSURFACEDESC2 and DDSCAPS2 of DirectX 7, which the DDRAW.H of Visual C++ 6.0
@@ -572,6 +574,7 @@ public:
     virtual ~MED3D();
     void FUN_0048ff90(); // releases the DirectDraw and Direct3D objects
     static bool IsDirectDraw7Available(); // name guessed
+    bool CreateDirectDraw(GUID* p_driver); // name guessed: also sets the window's cooperative level and the display mode
     bool CreateSurfaces();                // name guessed: the primary surface and the one drawn to
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix

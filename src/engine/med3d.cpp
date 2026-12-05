@@ -118,6 +118,58 @@ bool MED3D::IsDirectDraw7Available()
     return true;
 }
 
+// The game links its own copy of the class ID.
+// GLOBAL: GRACHTEN 0x004ef190
+extern "C" const GUID CLSID_DirectDraw = {0xd7b70ee0, 0x4340, 0x11cf, {0xb0, 0x63, 0x00, 0x20, 0xaf, 0xc2, 0xcd, 0x35}};
+
+// DDDEVICEIDENTIFIER2 of DirectX 7, which the DDRAW.H of Visual C++ 6.0 does
+// not have. names guessed
+struct MEDDDeviceIdentifier2 {
+    char szDriver[512];            // 0x000
+    char szDescription[512];       // 0x200
+    LARGE_INTEGER liDriverVersion; // 0x400
+    DWORD dwVendorId;              // 0x408
+    DWORD dwDeviceId;              // 0x40c
+    DWORD dwSubSysId;              // 0x410
+    DWORD dwRevision;              // 0x414
+    GUID guidDeviceIdentifier;     // 0x418
+    DWORD dwWHQLLevel;             // 0x428
+};
+
+// FUNCTION: GRACHTEN 0x004900e0
+bool MED3D::CreateDirectDraw(GUID* p_driver)
+{
+    if (CoCreateInstance(CLSID_DirectDraw, NULL, CLSCTX_INPROC_SERVER, IID_IDirectDraw7, (void**) &m_ddraw) < 0) {
+        MEDebugPrint("DIRECTX: Unable to create IDirectDraw7 interface, DirectX 7.0 is required\n");
+        return false;
+    }
+    if (m_ddraw->Initialize(p_driver) < 0) {
+        MEDebugPrint("DIRECTX: Unable to initialize IDirectDraw7 interface, DirectX 7.0 is required\n");
+        return false;
+    }
+
+    MEDDDeviceIdentifier2 identifier; // name guessed
+    m_ddraw->GetDeviceIdentifier(&identifier, 0);
+    MEDebugPrint("DIRECTX: Driver: %s.\n", identifier.szDriver);
+    MEDebugPrint("DIRECTX: Description: %s.\n", identifier.szDescription);
+    MEDebugPrint("DIRECTX: Version: %x.\n", identifier.liDriverVersion);
+    MEDebugPrint("DIRECTX: Vendor ID: %x.\n", identifier.dwVendorId);
+    MEDebugPrint("DIRECTX: Device ID: %x.\n", identifier.dwDeviceId);
+    MEDebugPrint("DIRECTX: Sub-system ID: %x.\n", identifier.dwSubSysId);
+    MEDebugPrint("DIRECTX: Revision: %d.\n", identifier.dwRevision);
+    MEDebugPrint("DIRECTX: WHQL Level: %d.\n", identifier.dwWHQLLevel);
+
+    if (MEDXFailed(m_ddraw->SetCooperativeLevel(m_hwnd, (m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE) | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
+        return false;
+    }
+    if (!m_unk0x18) {
+        if (MEDXFailed(m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14, 0, 0), "SetDisplayMode")) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // MEDX5::CreateSurfaces with the DirectDraw 7 structures, without the second
 // try outside video memory, and with the free memory printed at the end.
 // FUNCTION: GRACHTEN 0x004902c0
