@@ -238,3 +238,27 @@ MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
         (g_unk0x5217a8.m_y - p_position.m_z) / (g_unk0x5217a8.m_y - g_unk0x5217b0.m_y)
     );
 }
+
+// FUNCTION: GRACHTEN 0x00448b70
+MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
+{
+    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    if (p_place) {
+        return MEVector3(scale.m_x * p_point.m_x + offset.m_x, scale.m_y * p_point.m_y + offset.m_y, 0.0f);
+    }
+    return MEVector3(scale.m_x * p_point.m_x, scale.m_y * p_point.m_y, 0.0f);
+}
+
+// FUNCTION: GRACHTEN 0x00448c20
+void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
+{
+    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); it++) {
+        MESize2 point(scale.m_x * it->m_x, scale.m_y * it->m_y); // name guessed
+        *it = point + offset;
+    }
+}
