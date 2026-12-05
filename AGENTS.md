@@ -55,7 +55,29 @@ python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0   # disass
 python3 -I tools/analysis/rtti.py orig/GrachtenRacer.exe                # classes, bases, vtables
 python3 -I tools/lint_sources.py src        # the inline assembly check CI runs
 tools/ghidra_import.sh                      # optional: our names and types in a Ghidra project (README)
+tools/baseline.sh                           # after check.sh: regressions against main's CI report
+tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
+tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
+python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
 ```
+
+### Habits that save time
+
+- **One worktree per task.** Another person or AI session may use the same checkout and
+  switch its branch while you work. `tools/worktree.sh <branch>` gives you your own folder that
+  shares the game, the compiler and `.venv`. Check `git branch --show-current` before each commit.
+- **Start each pull request from a fresh `origin/main`.** Merged branches are deleted on GitHub
+  automatically; don't keep committing to a branch whose pull request was merged, or the commits
+  end up in a second pull request.
+- **Before a pull request**, run `tools/check.sh`, then `tools/baseline.sh`. It must print
+  `no regressions`. A drop from 100% to an effective match counts as a regression.
+- **Test compiler guesses with `tools/probe.sh`** on a small file instead of editing `src/` and
+  rebuilding everything. Then put what you learned in docs/COMPILER.md.
+- **Pick big functions with `tools/analysis/screen.py`.** `stl` (vector, list, sort) usually
+  caps below 100% because our build inlines helpers the game calls. `tree` (set, map) works with
+  the game's `<xtree>` that the build generates, but still caps a little below 100% because of
+  one out-of-line helper. `iostream` is no blocker. `jumptable` caps below 100%.
+  docs/COMPILER.md has the details of each.
 
 If the person set up Ghidra (README, "Ghidra (optional)"), its pseudo-code shows which members
 and functions a function uses. Use it to understand the function, never as code to copy: its

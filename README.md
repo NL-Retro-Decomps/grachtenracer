@@ -52,6 +52,22 @@ tools/reccmp.sh decomplint                 # check annotations
 
 The recompiled exe does not run yet. It is linked with `/FORCE:UNRESOLVED` so that partly decompiled code can be compared.
 
+### Helper scripts
+
+```sh
+tools/baseline.sh                          # compare your build with main's, as CI does (needs gh)
+tools/worktree.sh my-branch                # a second checkout on its own branch, ready to build
+tools/probe.sh test.cpp Walk               # compile a test file with the build's flags, print Walk's assembly
+python3 -I tools/analysis/screen.py --clean  # unclaimed functions without known blockers, largest first
+python3 -I tools/regressions.py OLD.json NEW.json  # what CI's regression check runs
+```
+
+- `tools/baseline.sh` downloads the report of main's newest CI build and runs `tools/regressions.py` against your `build/report.json` (run `tools/check.sh` first). A function that drops from 100% to an effective match counts as a regression.
+- `tools/worktree.sh` makes a git worktree that shares this checkout's `orig/`, `toolchain/` and `.venv` through links. Use one per task, so that two people or AI sessions never switch branches under each other. Remove it with `git worktree remove <path>`.
+- `tools/probe.sh` writes the full listing to `build/probe/`. Add `--engine` for the engine's flags, or `-- /Ob2` for extra compiler options. It is the quick way to test a guess about the compiler before changing `src/`.
+- `tools/analysis/screen.py` tags each unclaimed function by what tends to block a match (`stl`, `tree`, `jumptable`, `iostream`) and counts the unclaimed functions it calls. Its docstring explains the tags.
+- The build generates the game's version of `<xtree>` (`std::set`/`std::map`) into `build/include/` from the toolchain's own header (`tools/build/stl_patch.py`). See [docs/COMPILER.md](docs/COMPILER.md).
+
 ## Ghidra (optional)
 
 [Ghidra](https://ghidra-sre.org)'s pseudo-code is easier to read than the disassembly once it knows our names. reccmp can load every class, member, vtable and function name of the decomp into a Ghidra project of the original exe:

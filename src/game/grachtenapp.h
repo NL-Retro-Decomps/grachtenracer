@@ -22,9 +22,9 @@ struct CAppEntry { // SIZE 0x20, name guessed
     unsigned long m_unk0x08;     // 0x08
     // 0x0c..0x0e are copied byte by byte in the entry copy constructor
     // (0x0040a680), so they are bytes, not one dword. name guessed
-    unsigned char m_unk0x0c;     // 0x0c, name guessed
-    unsigned char m_unk0x0d;     // 0x0d, name guessed
-    unsigned char m_unk0x0e;     // 0x0e, name guessed
+    bool m_unk0x0c;              // 0x0c, name guessed: written with WriteParamByte, a bool
+    bool m_unk0x0d;              // 0x0d, name guessed
+    bool m_unk0x0e;              // 0x0e, name guessed
     std::vector<CString> m_list; // 0x10, name guessed
 };
 

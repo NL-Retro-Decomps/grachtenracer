@@ -415,3 +415,70 @@
 
 // LIBRARY: GRACHTEN 0x004cafc2
 // ?uncaught_exception@std@@YA_NXZ
+
+// VC6's iostream and locale code. The game's streams are VC6 SP4's own
+// (<ostream>, <xlocale>): the functions in the game's range are inline or
+// template code compiled into the game's objects, the rest is LIBCMT/LIBCP.
+
+// TEMPLATE: GRACHTEN 0x0040b040
+// ?_Decref@facet@locale@std@@QAEPAV123@XZ
+
+// TEMPLATE: GRACHTEN 0x0043aa00
+// ??Bid@locale@std@@QAEIXZ
+
+// TEMPLATE: GRACHTEN 0x0043ad10
+// ?getloc@ios_base@std@@QBE?AVlocale@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00467920
+// ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+
+// TEMPLATE: GRACHTEN 0x00468260
+// ??0?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x004693b0
+// ?_Save@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z
+
+// LIBRARY: GRACHTEN 0x004b80ee
+// ??0exception@@QAE@ABQBD@Z
+
+// LIBRARY: GRACHTEN 0x004c98d8
+// ??0_Lockit@std@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004c9974
+// ??1_Lockit@std@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004c9b92
+// ?_Getfacet@locale@std@@QBEPBVfacet@12@I_N@Z
+
+// LIBRARY: GRACHTEN 0x004c9be8
+// ?_Iscloc@locale@std@@QBE_NXZ
+
+// GLOBAL: GRACHTEN 0x00527320
+// std::num_put<char,std::ostreambuf_iterator<char,std::char_traits<char> > >::id
+
+// GLOBAL: GRACHTEN 0x00527308
+// std::locale::id::_Id_cnt
+
+// GLOBAL: GRACHTEN 0x005225b8
+// std::_Tidyfac<std::num_put<char,std::ostreambuf_iterator<char,std::char_traits<char> > > >::_Facsav
+
+// TEMPLATE: GRACHTEN 0x00469430
+// ?_Tidy@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAXXZ
+
+// LIBRARY: GRACHTEN 0x004ca3e4
+// ??0_Locinfo@std@@QAE@PBD@Z
+
+// LIBRARY: GRACHTEN 0x004ca49d
+// ??1_Locinfo@std@@QAE@XZ
+
+// VTABLE: GRACHTEN 0x004ee398
+// class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
+
+// GLOBAL: GRACHTEN 0x005225b4
+// ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x004fae40
+// _TI2?AVbad_cast@std@@
+
+// VTABLE: GRACHTEN 0x004ed29c
+// class std::bad_cast
