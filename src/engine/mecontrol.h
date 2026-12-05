@@ -672,6 +672,7 @@ struct MEModelPart {
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
     METransform GetTransform() const; // name guessed: the list at 0x3c's transform for the model's frame
+    bool Pick(const MEVector3& p_point, MEPick& p_pick); // 0x00499460, name guessed: not decompiled yet
     void Transform(METransform p_matrix); // name guessed: moves the vertices, or else the matrices of the list at 0x3c
 };
 
@@ -705,6 +706,7 @@ public:
     bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
+    bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed

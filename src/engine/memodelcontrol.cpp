@@ -196,6 +196,25 @@ void MEModel::FUN_00482420()
     }
 }
 
+// FUNCTION: GRACHTEN 0x004824a0
+bool MEModel::Pick(const MEVector3& p_point, MEPick& p_pick)
+{
+    bool found = false; // name guessed
+    float best = 0.0f;  // name guessed
+    MEPick pick; // name guessed
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        if ((*it)->Pick(p_point, pick)) {
+            float distance = (pick.m_position - p_point).Length(); // name guessed
+            if (!found || distance < best) {
+                best = distance;
+                found = true;
+                p_pick = pick;
+            }
+        }
+    }
+    return found;
+}
+
 // FUNCTION: GRACHTEN 0x00482630
 int MEModel::FUN_00482630() // the number of triangles?
 {
@@ -283,4 +302,11 @@ bool MEModelPart::FUN_00499450() // name guessed
 {
     FUN_00498f30();
     return true;
+}
+
+// STUB: GRACHTEN 0x00499460
+bool MEModelPart::Pick(const MEVector3& p_point, MEPick& p_pick)
+{
+    // TODO
+    return false;
 }
