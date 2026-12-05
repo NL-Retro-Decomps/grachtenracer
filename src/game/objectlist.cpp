@@ -614,6 +614,25 @@ void CItemSource::EnableAmbientSounds(bool p_enable)
     }
 }
 
+// 69.14%: the original keeps -y on the FPU stack for both corners and passes
+// x through a float temporary.
+// FUNCTION: GRACHTEN 0x00411080
+METransform CItemListPoint::GetTransform() const
+{
+    METransform result;
+    result.m_unk0x00[0] = -m_unk0x08.m_y;
+    result.m_unk0x00[1] = 0.0f;
+    result.m_unk0x00[2] = -m_unk0x08.m_x;
+    result.m_unk0x00[4] = 0.0f;
+    result.m_unk0x00[5] = 1.0f;
+    result.m_unk0x00[6] = 0.0f;
+    result.m_unk0x00[8] = m_unk0x08.m_x;
+    result.m_unk0x00[9] = 0.0f;
+    result.m_unk0x00[10] = -m_unk0x08.m_y;
+    result.SetPosition(MEVector3(m_unk0x00.m_x, 0.0f, m_unk0x00.m_y));
+    return result;
+}
+
 // The constructor of the object at 0x04; its body is not decompiled yet, only
 // the CString at 0x00 it starts with and the call SetListSource (0x00403e10)
 // and 0x00429cd0 make. name guessed

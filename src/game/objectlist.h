@@ -112,7 +112,9 @@ public:
 // mouse (CLevelEditor::FindPoint, 0x0042a450). names guessed
 struct CItemListPoint { // SIZE 0x10
     MEVector2 m_unk0x00; // 0x00, name guessed: x and z
-    MEVector2 m_unk0x08; // 0x08, the stage save writes it as a second point
+    MEVector2 m_unk0x08; // 0x08, the stage save writes it as a second point; GetTransform faces along it
+
+    METransform GetTransform() const; // name guessed: at the point, facing along 0x08
 };
 
 // An element of the vector at 0x74 of CItemListSource. name guessed
