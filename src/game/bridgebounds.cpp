@@ -6,32 +6,39 @@ DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
 DECOMP_SIZE_ASSERT(MERay, 0x20)
 
 // FUNCTION: GRACHTEN 0x00433420
-bool CBridgeSpan::FUN_00433420(MERay* p_ray, MEHit* p_hit)
+bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
 {
-    float depth = p_ray->m_sphere.m_center.m_y + p_ray->m_sphere.m_radius - m_height; // name guessed
+    float depth = p_sphere->m_center.m_y + p_sphere->m_radius - m_height; // name guessed
     if (depth < 0.0f) {
         return false;
     }
     if (p_hit) {
-        p_hit->m_unk0x00 = MEVector3(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_y + (p_ray->m_sphere.m_radius - depth), p_ray->m_sphere.m_center.m_z);
+        p_hit->m_unk0x00 = MEVector3(p_sphere->m_center.m_x, p_sphere->m_center.m_y + (p_sphere->m_radius - depth), p_sphere->m_center.m_z);
         p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
         p_hit->m_unk0x18 = depth;
     }
     for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
-        float inside = MEVector2(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z).Dot(it->m_normal) + it->m_distance + p_ray->m_sphere.m_radius; // name guessed
+        float inside = MEVector2(p_sphere->m_center.m_x, p_sphere->m_center.m_z).Dot(it->m_normal) + it->m_distance + p_sphere->m_radius; // name guessed
         if (inside < 0.0f) {
             return false;
         }
         if (p_hit && inside < p_hit->m_unk0x18) {
-            float distance = p_ray->m_sphere.m_radius - inside; // name guessed
+            float distance = p_sphere->m_radius - inside; // name guessed
             MEVector2 push = distance * it->m_normal; // name guessed
-            p_hit->m_unk0x00 = MEVector3(push.m_x + p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_y, push.m_y + p_ray->m_sphere.m_center.m_z);
+            p_hit->m_unk0x00 = MEVector3(push.m_x + p_sphere->m_center.m_x, p_sphere->m_center.m_y, push.m_y + p_sphere->m_center.m_z);
             MEVector2 normal = -it->m_normal; // name guessed
             p_hit->m_unk0x0c = MEVector3(normal.m_x, 0.0f, normal.m_y);
             p_hit->m_unk0x18 = inside;
         }
     }
     return true;
+}
+
+// STUB: GRACHTEN 0x004335b0
+bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
+{
+    // TODO
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x00433860
@@ -117,7 +124,7 @@ bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 // FUNCTION: GRACHTEN 0x004343d0
 bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit)
 {
-    if (!p_span->FUN_00433420(p_ray, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
+    if (!p_span->FUN_00433420(&p_ray->m_sphere, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
         return false;
     }
     if (p_ray->m_children.empty()) {
@@ -138,6 +145,52 @@ bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit
             if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
                 found = true;
                 *p_hit = hit;
+            }
+        }
+    }
+    return found;
+}
+
+// FUNCTION: GRACHTEN 0x00434540
+bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
+{
+    bool found = false; // name guessed
+    MEHit hit;          // name guessed
+    for (std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin(); it != m_unk0xa0.end(); it++) {
+        if (p_from.m_x < it->m_minX && p_to.m_x < it->m_minX) {
+            continue;
+        }
+        if (p_from.m_x > it->m_maxX && p_to.m_x > it->m_maxX) {
+            continue;
+        }
+        // The exe compares the end with m_maxZ here, not m_minZ.
+        if (p_from.m_z < it->m_minZ && p_to.m_z < it->m_maxZ) {
+            continue;
+        }
+        if (p_from.m_z > it->m_maxZ && p_to.m_z > it->m_maxZ) {
+            continue;
+        }
+        MESphere start; // name guessed: the start as a sphere of no size
+        start.m_center = p_from;
+        start.m_radius = 0.0f;
+        if (it->FUN_00433420(&start, NULL)) {
+            if (!p_hit) {
+                return true;
+            }
+            p_hit->m_unk0x00 = p_from;
+            p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
+            p_hit->m_control = this;
+            p_hit->m_unk0x18 = (p_to - p_from).Length();
+            return true;
+        }
+        if (it->FUN_004335b0(p_from, p_to, p_hit ? &hit : NULL)) {
+            if (!p_hit) {
+                return true;
+            }
+            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+                found = true;
+                *p_hit = hit;
+                p_hit->m_control = this;
             }
         }
     }

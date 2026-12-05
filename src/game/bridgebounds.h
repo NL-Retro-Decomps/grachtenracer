@@ -23,7 +23,10 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
     // Whether the sphere reaches up through the span's height inside all its
     // quad edges; with p_hit, the shallowest push out. name guessed
-    bool FUN_00433420(MERay* p_ray, MEHit* p_hit);
+    bool FUN_00433420(const MESphere* p_sphere, MEHit* p_hit);
+    // The segment against the span's quads; with p_hit, where. not decompiled
+    // yet; name guessed
+    bool FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit);
 
     // Whether the segment from p_from to p_to comes down through the span's
     // height inside all its quad edges; with p_hit, where. name guessed
@@ -46,6 +49,7 @@ public:
     // CBridgeBounds::`scalar deleting destructor'
     virtual ~CBridgeBounds();
     CString GetName(); // vtable+0x24
+    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip); // vtable+0x2c, the farthest hit on the spans
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, the highest hit on the spans
 
     bool FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit); // tests one span's quads
