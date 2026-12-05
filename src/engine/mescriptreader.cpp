@@ -7,10 +7,89 @@
 DECOMP_SIZE_ASSERT(MEScriptLine, 0x1774)
 DECOMP_SIZE_ASSERT(MEScriptReader, 0x1b68)
 
-// STUB: GRACHTEN 0x004883a0
+// Parses one script line into words. Text between double quotes stays one
+// word; a backslash before a quote inside quotes keeps the quote.
+// FUNCTION: GRACHTEN 0x004883a0
 MEScriptLine::MEScriptLine(const char* p_line)
 {
-    // TODO
+    m_wordCount = 0;
+    for (int i = 0; i < 50; i++) {
+        m_words[i][0] = 0;
+    }
+
+    int len = strlen(p_line);
+    if (len > 0 && len < 1000) {
+        strcpy(m_text, p_line);
+
+        int i = 0;
+        bool inQuote = false;
+        char c;
+        do {
+            // Skip the separators in front of a word.
+            for (;;) {
+                c = m_text[i];
+                if (!(c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
+                      || c == '=' || c == '(' || c == ')')) {
+                    break;
+                }
+                i++;
+                if (i >= len) {
+                    return;
+                }
+            }
+            if (i >= len) {
+                break;
+            }
+
+            int j = 0;
+            m_wordCount = m_wordCount + 1;
+            if (m_wordCount > 50) {
+                return;
+            }
+            if (m_text[i] == '"') {
+                inQuote = true;
+                i++;
+            }
+
+            char prev = 0;
+            do {
+                prev = c;
+                c = m_text[i];
+                if (inQuote) {
+                    if (c == '"') {
+                        if (prev == '\\') {
+                            m_words[m_wordCount - 1][j - 1] = c;
+                        }
+                        else {
+                            i++;
+                            break;
+                        }
+                    }
+                    else {
+                        m_words[m_wordCount - 1][j] = c;
+                        j++;
+                    }
+                }
+                else if (c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
+                         || c == '=' || c == '(' || c == ')') {
+                    break;
+                }
+                else {
+                    m_words[m_wordCount - 1][j] = c;
+                    j++;
+                }
+                if (j > 100) {
+                    break;
+                }
+                i++;
+            } while (i < len);
+
+            inQuote = false;
+            if (m_wordCount > 0) {
+                m_words[m_wordCount - 1][j] = 0;
+            }
+        } while (i < len);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00488630

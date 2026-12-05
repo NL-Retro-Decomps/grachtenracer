@@ -15,8 +15,9 @@ struct MEScriptLine {
     MEScriptLine(const char* p_line);
     ~MEScriptLine() {}
 
-    undefined m_unk0x00[0x3ec]; // 0x000
-    char m_words[50][100];      // 0x3ec, name guessed
+    char m_text[1000];     // 0x000, name guessed: the line as passed in
+    int m_wordCount;       // 0x3e8, name guessed: words parsed so far
+    char m_words[50][100]; // 0x3ec, name guessed
 };
 
 // Reads a script file one line at a time.
