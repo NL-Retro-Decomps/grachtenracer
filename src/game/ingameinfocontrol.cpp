@@ -230,6 +230,24 @@ void CInGameInfoControl::SetUpMap()
     m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
+// FUNCTION: GRACHTEN 0x00448880
+void CInGameInfoControl::SetModelColor(const MEColor& p_color)
+{
+    for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
+        MEFace& face = ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face; // name guessed
+        face.m_vertices->VTable0x0c(3);
+        for (int j = 0; j < face.m_vertices->m_count; j++) {
+            if (face.m_vertices->m_vertices[j].m_position.m_z > 0.0f) {
+                face.m_vertices->m_vertices[j].m_color = p_color;
+            }
+            else {
+                face.m_vertices->m_vertices[j].m_color = MEColor(p_color.m_red * 0.5f, p_color.m_green * 0.5f, p_color.m_blue * 0.5f);
+            }
+        }
+        face.m_vertices->VTable0x10();
+    }
+}
+
 // The way a transform faces, seen from above as on the map, length 1: the
 // third axis, or the second when the third points straight up or down.
 // name guessed

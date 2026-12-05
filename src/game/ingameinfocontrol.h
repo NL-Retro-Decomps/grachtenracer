@@ -28,6 +28,9 @@ public:
     // to the map's size. names guessed
     MEVector3 ToScreen(const MESize2& p_point, bool p_place);
     MESize2 MapHeading(const METransform& p_matrix); // name guessed: does not use the control
+    // Colours the model at 0x174: p_color where the vertex lies in front,
+    // half as bright behind. name guessed
+    void SetModelColor(const MEColor& p_color);
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
