@@ -1,6 +1,7 @@
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
 #include <stdio.h>
+#include <string.h>
 
 #include "decomp.h"
 #include "engine/me3dapi.h" // MEDDSurfaceDesc2; MEDebugPrint comes with it
@@ -42,9 +43,17 @@ struct DdDeviceData { // SIZE 0x12c
 // One DirectDraw driver and its devices; DriverEnumCallback builds the list.
 // Only the fields this file's enumeration touches are named. names guessed
 struct DdDriverData { // SIZE 0x36c, DriverEnumCallback allocates that much
-    undefined m_unk0x00[0x6c];      // 0x00
+    GUID m_guid;                    // 0x00
+    GUID* m_pGUID;                  // 0x10, NULL for the primary display driver
+    char m_description[40];         // 0x14
+    char m_name[40];                // 0x3c
+    DWORD m_driverCapsSize;         // 0x64, DDCAPS of DirectX 7: 0x17c bytes
+    undefined m_unk0x68[4];         // 0x68
     unsigned int m_unk0x6c;         // 0x6c, name guessed: its 0x80000 bit says "hardware"
-    undefined m_unk0x70[0x2f0];     // 0x70
+    undefined m_unk0x70[0x170];     // 0x70
+    DWORD m_helCapsSize;            // 0x1e0, the emulation layer's DDCAPS
+    undefined m_unk0x1e4[0x178];    // 0x1e4
+    void* m_monitor;                // 0x35c
     DdDeviceData* m_selectedDevice; // 0x360, name guessed: set by SelectDefaultDevice
     DdDeviceData* m_firstDevice;    // 0x364, name guessed
     DdDriverData* m_next;           // 0x368, name guessed
@@ -52,6 +61,22 @@ struct DdDriverData { // SIZE 0x36c, DriverEnumCallback allocates that much
 
 // GLOBAL: GRACHTEN 0x00523eec
 DirectDrawCreateExFunc g_directDrawCreateEx;
+
+// The DirectDraw object of the driver being enumerated. name guessed
+// GLOBAL: GRACHTEN 0x00523ef0
+IMEDirectDraw7* g_pDD;
+
+// IDirect3D7 of DirectX 7, which Visual C++ 6.0 does not have; only the slots
+// used here. names guessed
+struct IMEDirect3D7 : public IUnknown {
+    virtual HRESULT __stdcall EnumDevices(void* p_callback, void* p_context) = 0; // vtable+0x0c
+};
+
+extern "C" const GUID IID_IDirectDraw7;
+// GLOBAL: GRACHTEN 0x004ef590
+extern "C" const GUID IID_IDirect3D7 = {0xf5049e77, 0x4861, 0x11d2, {0xa4, 0x07, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
+
+HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, void* p_desc, void* p_context);
 
 BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, LPVOID p_context, void* p_monitor);
 
@@ -116,12 +141,63 @@ HRESULT EnumerateDevices()
     return S_OK;
 }
 
-// Adds one DirectDraw driver and its Direct3D devices to the list.
-// STUB: GRACHTEN 0x004a2040
+// Adds one DirectDraw driver and its Direct3D devices to the list. A driver
+// without devices is dropped again.
+// FUNCTION: GRACHTEN 0x004a2040
 BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, LPVOID p_context, void* p_monitor)
 {
-    // TODO
+    MEDebugPrint("DIRECTX: Driver %s (%s)\n", p_name, p_description);
+
+    DdDriverData* pDriver = new DdDriverData; // name guessed
+    if (pDriver == NULL) {
+        return FALSE;
+    }
+    ZeroMemory(pDriver, sizeof(DdDriverData));
+
+    if (p_guid != NULL) {
+        pDriver->m_guid = *p_guid;
+        pDriver->m_pGUID = &pDriver->m_guid;
+    }
+    strncpy(pDriver->m_description, p_description, 39);
+    strncpy(pDriver->m_name, p_name, 39);
+    pDriver->m_monitor = p_monitor;
+
+    if (FAILED(g_directDrawCreateEx(p_guid, (void**) &g_pDD, IID_IDirectDraw7, NULL))) {
+        return TRUE;
+    }
+
+    pDriver->m_driverCapsSize = 0x17c;
+    pDriver->m_helCapsSize = 0x17c;
+    g_pDD->GetCaps((LPDDCAPS) &pDriver->m_driverCapsSize, (LPDDCAPS) &pDriver->m_helCapsSize);
+
+    IMEDirect3D7* pD3D = NULL; // name guessed
+    if (FAILED(g_pDD->QueryInterface(IID_IDirect3D7, (void**) &pD3D))) {
+        g_pDD->Release();
+        return TRUE;
+    }
+    pD3D->EnumDevices(DeviceEnumCallback, pDriver);
+    pD3D->Release();
+    g_pDD->Release();
+
+    if (pDriver->m_firstDevice != NULL) {
+        DdDriverData** ppLink = &g_firstDriver; // name guessed
+        while (*ppLink != NULL) {
+            ppLink = &(*ppLink)->m_next;
+        }
+        *ppLink = pDriver;
+    }
+    else {
+        delete pDriver;
+    }
     return TRUE;
+}
+
+// Adds one Direct3D device of the driver, with its display modes.
+// STUB: GRACHTEN 0x004a21b0
+HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, void* p_desc, void* p_context)
+{
+    // TODO
+    return 1; // D3DENUMRET_OK
 }
 
 // Adds one display mode to the device's list when the device can draw at its

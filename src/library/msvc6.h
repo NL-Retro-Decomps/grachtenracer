@@ -195,6 +195,9 @@
 // LIBRARY: GRACHTEN 0x004b9b1e
 // _printf
 
+// LIBRARY: GRACHTEN 0x004b9a20
+// _strncpy
+
 // LIBRARY: GRACHTEN 0x004b9b5f
 // __putenv
 
