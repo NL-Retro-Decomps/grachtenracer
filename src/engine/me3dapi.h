@@ -437,6 +437,18 @@ struct MEDrawEntry { // SIZE 0x6c
     MEVector3 m_position;    // 0x60, name guessed
 };
 
+// One of the 8-byte entries ME3DAPI's destructor frees at 0x410: a reference
+// and one unknown dword. The class and both names are guesses.
+struct MERefEntry { // SIZE 0x08, name guessed
+    // Destroys the entry and frees it when p_flags says so; every caller in
+    // the exe passes 0. The shape is the one MEAudioSetting::Delete
+    // (0x0041c420) has. name guessed
+    void* Delete(int p_flags); // 0x0047c030, name guessed
+
+    MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
+    int m_unk0x04;                      // 0x04, name guessed
+};
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
