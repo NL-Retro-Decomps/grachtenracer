@@ -41,35 +41,14 @@ bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, M
     return false;
 }
 
-// FUNCTION: GRACHTEN 0x00433860
+// STUB: GRACHTEN 0x00433860
 bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
 {
-    MEVector2 from(p_from.m_x, p_from.m_z); // name guessed
-    MEVector2 to(p_to.m_x, p_to.m_z);       // name guessed
-    float drop = p_to.m_y - p_from.m_y;     // name guessed
-    if (drop < 1e-08f) {
-        return false;
-    }
-    float t = (m_height - p_from.m_y) / drop; // name guessed
-    if (t < 0.0f || t > 1.0f) {
-        return false;
-    }
-    MEVector2 delta = to - from; // name guessed
-    MEVector2 step(delta.m_x * t, delta.m_y * t); // name guessed
-    MEVector2 point(from.m_x + step.m_x, from.m_y + step.m_y); // name guessed
-    for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
-        MEVector2 offset = point - it->m_corner; // name guessed
-        if (offset.m_x * it->m_edge.m_y - offset.m_y * it->m_edge.m_x < 0.0f) {
-            return false;
-        }
-    }
-    if (!p_hit) {
-        return true;
-    }
-    p_hit->m_unk0x00 = MEVector3(point.m_x, m_height, point.m_y);
-    p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
-    p_hit->m_unk0x18 = (p_to - p_hit->m_unk0x00).Length();
-    return true;
+    // A 76.92% body is in commit 53ce078. Its 1e-08f constant moves
+    // charactermenu.obj's doubles onto the other 8-byte parity in our sorted
+    // link order, which costs CCharacterMenu::VTable0x2c (0x00416170) its 0.05
+    // label, so it waits for the link order to be fixed.
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x00433a00
