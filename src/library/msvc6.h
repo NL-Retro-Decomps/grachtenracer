@@ -427,6 +427,19 @@
 // TEMPLATE: GRACHTEN 0x00409b10
 // ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ
 
+// basic_filebuf's close: closes the file with fclose, then runs _Init(0,
+// _Closefl) (the streambuf _Init above inlined into it) and returns this or
+// 0. The CSbCloseHolder in gameinfo.cpp takes its address to keep this copy
+// in the build; the game's stream destructors call it.
+// TEMPLATE: GRACHTEN 0x00409b70
+// ?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@XZ
+
+// The _Stinit static local of basic_filebuf::_Init that close() above loads
+// into _State and _State0; our build names the same variable by its decorated
+// name, which is how reccmp pairs the two loads.
+// GLOBAL: GRACHTEN 0x00527834
+// ?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA
+
 // TEMPLATE: GRACHTEN 0x0040b040
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 

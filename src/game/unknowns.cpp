@@ -87,6 +87,32 @@ int CStreambufUflow::xsgetn(char* p_s, int p_n) // name guessed
     return (_Ns);
 }
 
+// The xsputn virtual of the basic_streambuf layout, the VC6 STREAMBF source
+// with pptr()/*_IPnext for m_unk0x20, epptr() - pptr() (which is *_IPcnt) for
+// m_unk0x30, _Tr::copy as memcpy, pbump written out and the overflow virtual
+// at vtable+0x04 taking the character as an unsigned char. name guessed
+// FUNCTION: GRACHTEN 0x00408e40
+int CStreambufUflow::xsputn(const char* p_s, int p_n) // name guessed
+{
+    int _C;
+    int _M, _Ns;
+    for (_Ns = 0; 0 < p_n; )
+        if (*m_unk0x20 != 0 && 0 < (_M = *m_unk0x30))
+            {
+            if (p_n < _M)
+                _M = p_n;
+            memcpy(*m_unk0x20, p_s, _M);
+            p_s += _M, _Ns += _M, p_n -= _M;
+            *m_unk0x30 -= _M;
+            *m_unk0x20 += _M;
+            }
+        else if (-1 == (_C = VTable0x04((unsigned char)*p_s)))
+            break;
+        else
+            ++p_s, ++_Ns, --p_n;
+    return (_Ns);
+}
+
 // The virtual setbuf of the basic_streambuf layout: the VC6 source returns
 // this. name guessed
 // FUNCTION: GRACHTEN 0x00408f20
