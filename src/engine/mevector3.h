@@ -89,8 +89,10 @@ float MEPlaneDistance(const MEPlane& p_plane, const MEVector3& p_point);
 struct MEPlaneList;
 
 // A line through m_origin along m_direction. name guessed; the functions
-// are in engine/meplane.cpp.
+// are in engine/meplane.cpp. ME3DAPI::Unproject makes one for the level
+// editor's mouse picking.
 struct MELine {
+    MELine() {}
     MELine(const MEVector3& p_from, const MEVector3& p_to); // from p_from towards p_to, the direction of length 1
     void Transform(const METransform& p_matrix);            // name guessed
 
