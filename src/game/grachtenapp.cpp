@@ -187,11 +187,14 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         m_unk0xe4.FUN_0040bc30();
+        // The original calls CAppFile::~CAppFile here; /Ob2 would inline it.
+#pragma inline_depth(0)
         CAppFile aFile("\\highscore.iff", 0, 1); // name guessed
         if (aFile.m_unk0x7c == 0) {
             FUN_0040c3e0(&aFile, pRec);
         }
     }
+#pragma inline_depth()
 
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
 #pragma inline_depth(0)

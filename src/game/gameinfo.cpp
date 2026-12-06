@@ -343,6 +343,8 @@ void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // record. The original expands one less level of inline here than this build
 // does by default: its ~CGameInfoPair leaves the record's own destructor as a
 // call. names guessed
+// The original calls ~CGameInfoBlock from ~CGameInfo; /Ob2 would inline it.
+#pragma auto_inline(off)
 // ponytail: inline depth chosen so ~CGameInfoPair expands but CGameInfoRecord's does not
 #pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x004027b0
@@ -369,6 +371,7 @@ CGameInfoBlockKeys::~CGameInfoBlockKeys()
     }
 }
 #pragma inline_depth()
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x004028e0
 bool CGameInfoBlock::HasValue(unsigned long p_value) // name guessed
