@@ -154,6 +154,7 @@ CIos::~CIos() // name guessed
 // exe stores _BADOFF in the offset, then the file position from std::_Fpz and
 // the zero conversion state under a _Lockit. Not decompiled yet; the two seek
 // defaults above call it. name guessed
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00409ad0
 void CStreampos::Init(int p_off) // name guessed
 {
@@ -161,6 +162,7 @@ void CStreampos::Init(int p_off) // name guessed
     m_Fpos = 0;
     m_State = 0;
 }
+#pragma auto_inline(on)
 
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
 // insert at 0x00408590 calls it. It is claimed in grachtenapp.h.

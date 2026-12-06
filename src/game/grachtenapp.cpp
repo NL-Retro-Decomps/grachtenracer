@@ -375,11 +375,13 @@ void CGrachtenApp::FUN_00406000(bool p_flag) // name guessed
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x004060b0
 void CGrachtenApp::FUN_004060b0(int p_unk)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // The choice the menu hands over: 1 to 4 open a menu of their own, 5, 7 and 8
 // reload the track and open one, and 9 closes the main window. The numbers
@@ -432,17 +434,21 @@ bool CGrachtenApp::HasJoystick() // name guessed
     return g_joystick && g_joystick->m_unk0x04;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00408ad0
 void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00409fa0
 void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // The original exe has no decompiled function using these std::vector
 // instantiations yet: the CGrachtenApp methods that call them (calls at
@@ -496,122 +502,4 @@ CAppFile::~CAppFile()
 // STUB: GRACHTEN 0x0040a9e0
 void CAppFileIos::FUN_0040a9e0()
 {
-}
-
-// FUNCTION: GRACHTEN 0x0040b960
-CAppRecord::CAppRecord()
-    : m_unk0x10(0)
-{
-}
-
-// The high-score records free their entries from the back. The slot is
-// cleared before the list shrinks, as 0x0040c440 does for its own lists.
-// name guessed
-// FUNCTION: GRACHTEN 0x0040b980
-CAppRecord::~CAppRecord()
-{
-    while (m_items.size() != 0)
-    {
-        CTrackHighScores* p = (CTrackHighScores*) m_items.back(); // name guessed
-        if (p != NULL)
-            delete p;
-        m_items.back() = NULL;
-        m_items.pop_back();
-    }
-}
-
-// Not decompiled yet: walks m_items comparing the names with _mbscmp, and
-// when the key is not there makes a CTrackHighScores with the empty name,
-// appends it and returns it.
-// STUB: GRACHTEN 0x0040ba30
-CTrackHighScores* CHighScoreTable::FUN_0040ba30(void* p_key) // name guessed
-{
-    return NULL;
-}
-
-// STUB: GRACHTEN 0x0040bc30
-void CAppRecord::FUN_0040bc30()
-{
-    // TODO
-}
-
-// The high-score check of the race module: the key's list must hold at
-// least ten entries and its last entry's time, rounded down, must not be
-// below p_time. The size is read twice, as the source asked for it twice.
-// name guessed
-// FUNCTION: GRACHTEN 0x0040bd70
-bool CHighScoreTable::FUN_0040bd70(void* p_key, float p_time) // name guessed
-{
-    CTrackHighScores* p = FUN_0040ba30(p_key); // name guessed
-    if (p == NULL)
-        return true;
-    if (p->m_unk0x14.size() == 0)
-        return true;
-    if (p->m_unk0x14.size() < 10)
-        return true;
-    CHighScoreEntry* p_entry = p->m_unk0x14.back(); // name guessed
-    if ((int) p_entry->m_time < p_time)
-        return false;
-    return true;
-}
-
-// One high score read from a high-score file: the player's name and the
-// time. The callers (0x0040bdd0 and 0x0040bfe0, not decompiled yet) allocate
-// eight bytes and build the entry with a copy of the name and the time.
-// name guessed
-// FUNCTION: GRACHTEN 0x0040bf80
-CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
-    : m_name(p_name), m_time(p_time)
-{
-}
-
-// A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
-// cleared and an empty string list. The order of the four numbers follows
-// the order the original's initializer list wrote them in. name guessed
-// The destructor of one track's high scores; 0x0040b980 calls it for every
-// entry it removes. Not decompiled yet: it walks the two lists at +0x04 and
-// +0x14, deletes every entry, then frees the lists and the name.
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0040c440
-CTrackHighScores::~CTrackHighScores()
-{
-    // TODO
-}
-#pragma auto_inline(on)
-
-// FUNCTION: GRACHTEN 0x0040d540
-CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
-{
-}
-
-// What a fresh profile entry holds: an empty first string, the name in the
-// second, 1 at +8 and the bytes +0xd and +0xe, and an empty string list.
-// The name is cut to 15 characters by the caller. name guessed
-// STUB: GRACHTEN 0x0040d580
-CAppEntry::CAppEntry(const char* p_name) // name guessed
-{
-    // TODO
-}
-
-// True when p_name is in the entry's list, or when the current profile has
-// its byte at 0x0e clear. names guessed
-// FUNCTION: GRACHTEN 0x0040d5f0
-bool CAppEntry::FUN_0040d5f0(const CString& p_name)
-{
-    if (!theApp.FUN_00405cc0()->m_unk0x0e) {
-        return true;
-    }
-    return std::find(m_list.begin(), m_list.end(), p_name) != m_list.end();
-}
-
-// STUB: GRACHTEN 0x0041b560
-void FUN_0041b560()
-{
-    // TODO
-}
-
-// STUB: GRACHTEN 0x00465440
-CAppFile::CAppFile(const char* p_path, int p_unk, int p_flag)
-{
-    // TODO
 }

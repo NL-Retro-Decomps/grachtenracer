@@ -240,6 +240,7 @@ bool CGameInfo::HasValue(unsigned long p_value) // name guessed
     return false;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00401f20
 void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 {
@@ -259,6 +260,7 @@ void CGameInfoParams::ReadGameInfo(CGameInfoFile& p_file, CGameInfo* p_info)
 #pragma inline_depth()
     // TODO
 }
+#pragma auto_inline(on)
 
 // The loader builds these with operator new (0x00401fef); the base class's
 // constructor is inlined here, the five own strings and the second transform
