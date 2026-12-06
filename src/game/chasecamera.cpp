@@ -1,5 +1,6 @@
 #include "chasecamera.h"
 #include "engine/memath.h"
+#include "engine/metransform.h"
 
 // This file's angle constants. What they are for is not known yet.
 
@@ -55,15 +56,43 @@ void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0043e680
-CChaseCamera::Unk0xb0 CChaseCamera::FUN_0043e680()
+// The direction behind the target on the ground (its z axis turned round,
+// without height), as a rotation: the matrix has that direction as its z axis,
+// straight up as its y axis and the side between them as its x axis. Without a
+// target, no rotation. names guessed
+// 96.26%: in Normalize the original multiplies x by the scale without keeping
+// a copy of the scale (fxch st(2); fmul st(2)); `back * scale`, `/ Length()`
+// and a new vector from the products are all further off.
+// FUNCTION: GRACHTEN 0x0043e680
+MEQuaternion CChaseCamera::FUN_0043e680()
 {
-    // TODO
-    Unk0xb0 result;
-    return result;
+    if (m_unk0xa0 == NULL) {
+        return MEQuaternion(0.0f, 0.0f, 0.0f, 1.0f);
+    }
+
+    MEVector3 axis = m_unk0xa0->m_matrix.GetAxisZ(); // name guessed
+    MEVector3 back(-axis.m_x, 0.0f, -axis.m_z);     // name guessed
+    if (MEExponent(back.LengthSquared()) <= -15) {
+        back = MEVector3(0.0f, 0.0f, 1.0f);
+    }
+    else {
+        back.Normalize();
+    }
+    MEVector3 up(0.0f, 1.0f, 0.0f);   // name guessed
+    MEVector3 side = up.Cross(back); // name guessed
+
+    METransform matrix; // name guessed
+    matrix.m_unk0x00[0] = side.m_x;
+    matrix.m_unk0x00[4] = side.m_y;
+    matrix.m_unk0x00[8] = side.m_z;
+    matrix.m_unk0x00[1] = up.m_x;
+    matrix.m_unk0x00[5] = up.m_y;
+    matrix.m_unk0x00[9] = up.m_z;
+    matrix.m_unk0x00[2] = back.m_x;
+    matrix.m_unk0x00[6] = back.m_y;
+    matrix.m_unk0x00[10] = back.m_z;
+    return MEQuaternion(matrix);
 }
-#pragma auto_inline(on)
 
 // name guessed: keeps p_value between p_min and p_max and returns it
 // FUNCTION: GRACHTEN 0x0043f220
@@ -81,20 +110,19 @@ float MEClamp(float& p_value, float p_min, float p_max)
 // name guessed: adds up the squares of the four values; the caller in
 // 0x0043e7d0 takes the square root of the result
 // FUNCTION: GRACHTEN 0x0043f270
-float CChaseCamera::Unk0xb0::FUN_0043f270() const
+float MEQuaternion::LengthSquared() const
 {
-    return m_unk0x00[0] * m_unk0x00[0] + m_unk0x00[1] * m_unk0x00[1] + m_unk0x00[2] * m_unk0x00[2] +
-        m_unk0x00[3] * m_unk0x00[3];
+    return m_x * m_x + m_y * m_y + m_z * m_z + m_w * m_w;
 }
 
 // name guessed: multiplies the four values by p_scale. The original keeps
 // this in eax (mov eax, ecx); five source shapes all compile to [ecx] here,
 // so it stays at 37.04% (2026-12-05).
 // FUNCTION: GRACHTEN 0x0043f2a0
-void CChaseCamera::Unk0xb0::FUN_0043f2a0(float p_scale)
+void MEQuaternion::Scale(float p_scale)
 {
-    m_unk0x00[0] *= p_scale;
-    m_unk0x00[1] *= p_scale;
-    m_unk0x00[2] *= p_scale;
-    m_unk0x00[3] *= p_scale;
+    m_x *= p_scale;
+    m_y *= p_scale;
+    m_z *= p_scale;
+    m_w *= p_scale;
 }

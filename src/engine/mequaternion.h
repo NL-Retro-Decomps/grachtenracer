@@ -16,6 +16,8 @@ struct MEQuaternion { // SIZE 0x10
     METransform ToMatrix() const;                                   // name guessed
     float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z + m_w * m_w); } // name guessed
     MEQuaternion Slerp(const MEQuaternion& p_to, float p_t) const; // name guessed
+    float LengthSquared() const;                                    // 0x0043f270, name guessed: in game/chasecamera.cpp
+    void Scale(float p_scale);                                      // 0x0043f2a0, name guessed: in game/chasecamera.cpp
 
     float m_x; // 0x00
     float m_y; // 0x04
