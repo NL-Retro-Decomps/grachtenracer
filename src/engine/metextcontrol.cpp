@@ -1,5 +1,6 @@
 #include "engine/mecontrol.h"
 #include "engine/mematerial.h"
+#include "engine/meimage.h"
 
 DECOMP_SIZE_ASSERT(METextControl, 0x10c)
 
@@ -17,6 +18,13 @@ MEFont* MEGetFont(const char* p_name) // name guessed
 {
     // TODO
     return NULL;
+}
+
+// FUNCTION: GRACHTEN 0x0048bba0
+MEFont::~MEFont()
+{
+    delete m_image;
+    m_image = NULL;
 }
 
 // The width one character of the face takes; the text control adds these up

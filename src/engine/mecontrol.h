@@ -5,6 +5,7 @@
 
 #include <afx.h>
 #include <list>
+#include <string>
 #include <vector>
 
 #include "decomp.h"
@@ -526,13 +527,19 @@ public:
 // What METextControl keeps at 0xa4 and measures its text with: one byte per
 // character with the width it takes. The class has no RTTI and nothing names
 // it; everything here is a guess.
+// MEGetFont keeps them in a map by name and builds a temporary one with the
+// string empty and the three dwords after it 0.
 struct MEFont { // SIZE unknown, name guessed
+    ~MEFont(); // 0x0048bba0
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
     int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
 
-    unsigned char m_unk0x00[0x1c]; // 0x00
-    unsigned char m_widths[0x80];  // 0x1c, name guessed
+    std::string m_unk0x00;        // 0x00
+    MEImage* m_image;             // 0x10, name guessed: deleted with the font
+    undefined4 m_unk0x14;         // 0x14
+    undefined4 m_unk0x18;         // 0x18
+    unsigned char m_widths[0x80]; // 0x1c, name guessed
 };
 
 // The font of the bitmap p_name; METextControl's constructor gets its font
