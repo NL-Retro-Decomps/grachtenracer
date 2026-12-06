@@ -94,6 +94,15 @@ public:
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
+// The object embedded at CAppFile+0x78: the exe destroys it with two calls,
+// the one below and the basic_ios destructor 0x00409980. Its constructor
+// stores the basic_ios vtable 0x4ec758 at +0x78 and later 0x4ee388. What the
+// class is has not been worked out. name guessed
+class CAppFileIos { // name guessed
+public:
+    void FUN_0040a9e0(); // name guessed, STUB at its address
+};
+
 // The file CGrachtenApp saves the high scores and the profiles to. Its
 // constructor 0x00465440 takes the name and two numbers (always 0 and 1 in
 // the places that use it) and puts a table pointer at +0x00 and at +0x78.
