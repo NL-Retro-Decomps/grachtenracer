@@ -1,4 +1,5 @@
 #include "gameinfo.h"
+#include "grachtenapp.h" // CAppFile
 
 #include "../engine/memath.h"
 #include "../engine/meutil.h"
@@ -85,6 +86,12 @@ void* CGameInfoParams::FindLink(unsigned long p_id)
 {
     // TODO
     return NULL;
+}
+
+// STUB: GRACHTEN 0x00465440
+CAppFile::CAppFile(const char* p_path, int p_unk, int p_flag)
+{
+    // TODO
 }
 
 // STUB: GRACHTEN 0x00465700

@@ -55,6 +55,7 @@ void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0043e680
 CChaseCamera::Unk0xb0 CChaseCamera::FUN_0043e680()
 {
@@ -62,6 +63,7 @@ CChaseCamera::Unk0xb0 CChaseCamera::FUN_0043e680()
     Unk0xb0 result;
     return result;
 }
+#pragma auto_inline(on)
 
 // name guessed: keeps p_value between p_min and p_max and returns it
 // FUNCTION: GRACHTEN 0x0043f220

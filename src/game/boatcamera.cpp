@@ -16,9 +16,11 @@ void CBoatCamera::VTable0x44(MEControl* p_target)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042fcb0
 float CBoatCamera::FUN_0042fcb0()
 {
     // TODO
     return 0.0f;
 }
+#pragma auto_inline(on)
