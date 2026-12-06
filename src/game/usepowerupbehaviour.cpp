@@ -78,11 +78,14 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
     }
 
     m_unk0x0c += frameTime;
+    // The original calls FUN_0045d3b0 here; /Ob2 would inline it.
+#pragma inline_depth(0)
     if (FUN_0045d3b0() && boat->m_unk0xd0->m_unk0x08 > 0 && boat->m_unk0xd0->m_unk0x08 <= 3) {
         p_result.m_unk0x28.m_value = 1.0f;
         p_result.m_unk0x28.m_weight = 1.0f;
         return;
     }
+#pragma inline_depth()
 
     bool used;
     switch (boat->m_unk0xd0->m_unk0x08) {

@@ -303,6 +303,9 @@ void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
     }
 
     if (p_params.m_unk0x0c == 0) {
+// The original calls GetChar and UngetChar here but inlines them in the
+// loop below; /Ob2 inlines both unless told not to.
+#pragma inline_depth(0)
         while (p_params.m_unk0x00 != 0 && !(((FILE*) p_params.m_unk0x04)->_flag & _IOEOF)) {
             char c = p_params.GetChar(); // name guessed
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
@@ -311,6 +314,7 @@ void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
             p_params.UngetChar(c);
             break;
         }
+#pragma inline_depth()
 
         char id[4]; // name guessed
         id[0] = ' ';
@@ -318,37 +322,9 @@ void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
         id[2] = ' ';
         id[3] = ' ';
         for (; i < 4; i++) {
-            char c = fgetc((FILE*) p_params.m_unk0x04); // name guessed
-            if (p_params.m_unk0x14 != 0) {
-                if (c == '"') {
-                    p_params.m_unk0x14 = 0;
-                }
-            }
-            else if (c == '{') {
-                p_params.m_unk0x10++;
-            }
-            else if (c == '}') {
-                p_params.m_unk0x10--;
-            }
-            else if (c == '"') {
-                p_params.m_unk0x14 = 1;
-            }
+            char c = p_params.GetChar(); // name guessed
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t' || c == '{') {
-                ungetc(c, (FILE*) p_params.m_unk0x04);
-                if (p_params.m_unk0x14 != 0) {
-                    if (c == '"') {
-                        p_params.m_unk0x14 = 0;
-                    }
-                }
-                else if (c == '{') {
-                    p_params.m_unk0x10--;
-                }
-                else if (c == '}') {
-                    p_params.m_unk0x10++;
-                }
-                else if (c == '"') {
-                    p_params.m_unk0x14 = 1;
-                }
+                p_params.UngetChar(c);
                 break;
             }
             id[i] = c;
