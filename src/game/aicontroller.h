@@ -26,6 +26,9 @@ struct CPathEdge { // SIZE 0x08
 // The link reader (0x00413370) builds one with `new`.
 struct CPathNode { // SIZE 0x20
     CPathNode() : m_position(0.0f, 0.0f), m_width(1.0f), m_unk0x0c(1.0f) {}
+    // The angle between the way into the edge's target and the way out of it
+    // along that target's edge p_next. name guessed
+    float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
 
     MEVector2 m_position;           // 0x00, name guessed
     float m_width;                  // 0x08, name guessed: CPathPosition blends it along a leg

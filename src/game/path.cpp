@@ -27,6 +27,21 @@ MEVector2 CPathHit::GetDirection() const
     return MEVector2(leg.m_x * scale, leg.m_y * scale);
 }
 
+// The racer AI calls it at 0x0045bbaa. 84.91%: the original stores the first
+// leg's y and squares x first, the same order GetDirection above misses; the
+// second leg's y is stored and read back before the dot product.
+// FUNCTION: GRACHTEN 0x0045e290
+float CPathNode::GetTurnAngle(int p_edge, int p_next)
+{
+    CPathNode* node = m_edges[p_edge].m_target;
+    CPathNode* next = node->m_edges[p_next].m_target;
+    MEVector2 out = next->m_position - node->m_position;
+    out = (1.0f / out.Length()) * out;
+    MEVector2 in = node->m_position - m_position;
+    in = (1.0f / in.Length()) * in;
+    return acos(in.Dot(out));
+}
+
 // STUB: GRACHTEN 0x0045e340
 void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {

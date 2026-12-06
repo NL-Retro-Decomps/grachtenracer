@@ -17,6 +17,8 @@ public:
     void SetPosition(const MEVector2& p_position); // 0x00427ec0, name guessed
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
     void SetUnk0x10(float p_unk0x10);              // 0x00427f10, name guessed
+    ~CWaterArea(); // 0x00411910
+    void Destroy(); // 0x00459180, name guessed: the destructor at 0x00411910 runs it first
     void FUN_004591f0();                           // name guessed: puts the controls and the springs at the two sides
     bool Crosses(const MEVector2& p_from, const MEVector2& p_to); // name guessed: the line through the area, within its width
     bool Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // 0x00459380, name guessed
@@ -24,10 +26,10 @@ public:
     MEVector2 m_position;      // 0x00, name guessed
     MEVector2 m_size;          // 0x08, name guessed
     float m_unk0x10;               // 0x10, name guessed: how far the sides are apart, across m_size
-    MESpringActuator* m_unk0x14;   // 0x14, name guessed: its first end follows the control at 0x1c
-    MESpringActuator* m_unk0x18;   // 0x18, name guessed: and this one's the control at 0x20
-    MEControl* m_unk0x1c;      // 0x1c, made by FUN_004591f0
-    MEControl* m_unk0x20;      // 0x20, made by FUN_004591f0
+    MERefPtr<MESpringActuator> m_unk0x14; // 0x14, name guessed: its first end follows the control at 0x1c
+    MERefPtr<MESpringActuator> m_unk0x18; // 0x18, name guessed: and this one's the control at 0x20
+    MERefPtr<MEControl> m_unk0x1c;        // 0x1c, made by FUN_004591f0
+    MERefPtr<MEControl> m_unk0x20;        // 0x20, made by FUN_004591f0
 };
 
 #endif // WATERAREA_H
