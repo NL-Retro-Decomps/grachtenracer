@@ -50,11 +50,13 @@ MEModelControl::MEModelControl(METransform p_matrix, const MERefPtr<MEModel>& p_
     SetModel(p_model);
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0047f530
 void MEModelControl::FUN_0047f530()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047f610
 void MEModelControl::VTable0x3c(undefined4 p_unk)
