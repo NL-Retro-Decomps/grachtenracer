@@ -134,6 +134,12 @@ public:
     // its argument with CString::CString(LPCTSTR). name guessed
     CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
+
+    // The compiler's `scalar deleting destructor' for this class without a
+    // vtable: VC6 makes one for a `delete` it does not inline
+    // (CLevelEditor::VTable0x10).
+    // SYNTHETIC: GRACHTEN 0x004247d0
+    // CItemListSource::`scalar deleting destructor'
     // True when p_control is one of the controls of the vector at 0x64. The
     // item source's save function (0x0040fe80) asks it. name guessed
     bool FUN_00411d00(MEControl* p_control); // 0x00411d00

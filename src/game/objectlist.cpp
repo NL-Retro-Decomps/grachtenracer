@@ -533,7 +533,3 @@ CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
     return *this;
 }
 
-// The compiler's `scalar deleting destructor' for a class without a vtable:
-// VC6 makes one for a `delete` it does not inline (CLevelEditor::VTable0x10).
-// SYNTHETIC: GRACHTEN 0x004247d0
-// CItemListSource::`scalar deleting destructor'
