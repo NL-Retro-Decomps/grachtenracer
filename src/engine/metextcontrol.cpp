@@ -49,8 +49,6 @@ int MEFont::GetCharWidth(unsigned char p_char) // name guessed
 static int (MEFont::*const g_fontCharWidth)(unsigned char) =
     &MEFont::GetCharWidth;
 
-// 99.41%: the original's call to 0x004d754b is claimed as CString::MakeLower,
-// but that function upper-cases (_mbsupr, LCMAP_UPPERCASE); see the PR.
 // FUNCTION: GRACHTEN 0x0048c130
 METextControl::METextControl(
     float p_unk0,

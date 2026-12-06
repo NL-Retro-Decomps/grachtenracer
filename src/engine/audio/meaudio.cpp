@@ -201,7 +201,7 @@ MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObjec
 MEAudioSource::MEAudioSource(const char* p_name, MEObject* p_object)
     : m_object(p_object), m_name(p_name), m_released(false)
 {
-    m_name.MakeLower();
+    m_name.MakeUpper();
     m_name.Replace('/', '\\');
     if (g_audioManager != NULL) {
         g_audioManager->m_sources.push_back(this);

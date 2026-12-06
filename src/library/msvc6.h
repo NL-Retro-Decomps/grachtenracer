@@ -234,8 +234,10 @@
 // LIBRARY: GRACHTEN 0x004d7ffd
 // ?EndWaitCursor@CCmdTarget@@QAEXXZ
 
+// CString::MakeUpper: its _mbsupr maps with LCMAP_UPPERCASE (0x004ba0aa).
+// The game has no MakeLower.
 // LIBRARY: GRACHTEN 0x004d754b
-// ?MakeLower@CString@@QAEXXZ
+// ?MakeUpper@CString@@QAEXXZ
 
 // LIBRARY: GRACHTEN 0x004d5b0e
 // ?Replace@CString@@QAEHDD@Z
