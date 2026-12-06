@@ -107,9 +107,11 @@ bool CLevelEditor::VTable0x08()
 // Leaving the editor: puts the cameras back, offers to save the stage and
 // the scenery when they changed, and lets go of everything it made. names
 // guessed
-// 92.56%: the original deletes the stage source through its scalar deleting
-// destructor (0x004247d0, push 1; call) but inlines the scenery source's
-// delete; ours inlines both. The two camera stores also use other registers.
+// The original calls Suspend, Resume and the stage source's scalar deleting
+// destructor (0x004247d0) but inlines AskYesNo, the second Suspend and the
+// scenery source's delete. /Ob2 would inline them all; inline_depth(0) around
+// single statements keeps those calls. The two camera stores also use other
+// registers.
 // FUNCTION: GRACHTEN 0x00424580
 void CLevelEditor::VTable0x10()
 {
@@ -129,9 +131,13 @@ void CLevelEditor::VTable0x10()
         bool save; // name guessed
         {
             CString text("Save changes to stage?"); // name guessed
+#pragma inline_depth(0)
             Suspend();
+#pragma inline_depth()
             save = AskYesNo(theApp.m_pMainWnd, text);
+#pragma inline_depth(0)
             Resume();
+#pragma inline_depth()
         }
         if (save) {
             SaveStage();
@@ -141,7 +147,9 @@ void CLevelEditor::VTable0x10()
     m_unk0x28 = -1;
     m_unk0x2c = -1;
     m_unk0x35 = false;
+#pragma inline_depth(0)
     delete g_objectList.m_unk0x04;
+#pragma inline_depth()
     g_objectList.m_unk0x04 = NULL;
 
     if (g_objectList.m_unk0x00 && m_unk0x34) {
@@ -152,7 +160,9 @@ void CLevelEditor::VTable0x10()
             g_unk0x5226d4->VTable0x0c(false);
             g_unk0x522e6c->VTable0x44(true);
             save = AskYesNo(theApp.m_pMainWnd, text);
+#pragma inline_depth(0)
             Resume();
+#pragma inline_depth()
         }
         if (save) {
             SaveScenery();

@@ -533,16 +533,7 @@ CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
     return *this;
 }
 
-// Looks like the compiler's `scalar deleting destructor', but the destructor
-// it calls stores no vtable pointer, so the class is not polymorphic. The
-// shape is reproduced with an explicit helper and operator delete.
-// name guessed
-// FUNCTION: GRACHTEN 0x004247d0
-void* CItemListSource::Delete(int p_flags) // name guessed
-{
-    this->CItemListSource::~CItemListSource();
-    if (p_flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
+// The compiler's `scalar deleting destructor' for a class without a vtable:
+// VC6 makes one for a `delete` it does not inline (CLevelEditor::VTable0x10).
+// SYNTHETIC: GRACHTEN 0x004247d0
+// CItemListSource::`scalar deleting destructor'
