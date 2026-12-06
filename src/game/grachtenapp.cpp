@@ -9,6 +9,7 @@
 #include "gameinfo.h"
 #include "module.h"
 #include "objectlist.h"
+#include "unknowns.h"
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
@@ -474,10 +475,27 @@ void CGrachtenApp::DropWordList()
 }
 #pragma inline_depth()
 
-// STUB: GRACHTEN 0x0040a770
+// The object at +0x78 is destroyed by two calls: the FUN_0040a9e0 placeholder
+// below and the basic_ios destructor. The qualified ~CIos() keeps the second
+// call direct, as the exe has it; the depth-0 pragma keeps the first call out
+// of line.
+// FUNCTION: GRACHTEN 0x0040a770
+#pragma inline_depth(0)
 CAppFile::~CAppFile()
 {
-    // TODO
+    ((CAppFileIos*)&m_unk0x78)->FUN_0040a9e0();
+    ((CIos*)&m_unk0x78)->CIos::~CIos();
+}
+#pragma inline_depth()
+
+// Not decompiled yet. The exe's CAppFile destructor calls it on the object
+// at +0x78 before the basic_ios destructor 0x00409980; it frees a list and
+// closes a file-like member (it stores the basic_ofstream vtable 0x4ec7a0
+// and the basic_filebuf vtable 0x4ec768 and calls _fclose 0x004b75a8).
+// name guessed
+// STUB: GRACHTEN 0x0040a9e0
+void CAppFileIos::FUN_0040a9e0()
+{
 }
 
 // FUNCTION: GRACHTEN 0x0040b960
