@@ -397,5 +397,7 @@ CString GetModulePath(); // 0x00469ae0
 
 // Makes p_path relative to the folder p_base. name guessed
 void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, name guessed
+// The path in one case with backslashes only. name guessed
+CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 
 #endif // GAMEINFO_H
