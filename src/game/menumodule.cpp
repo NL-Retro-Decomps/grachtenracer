@@ -99,11 +99,13 @@ void CMenuModule::VTable0x0c()
     m_unk0x38 = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0041a6c0
 void CMenuModule::FUN_0041a6c0()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // 89.34%: the original releases the old help text through the out-of-line
 // release (0x00404530) when it assigns the new one; ours inlines it there.
@@ -231,11 +233,13 @@ int CMenuModule::VTable0x20()
     return 0;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0041ae20
 void CMenuModule::FUN_0041ae20()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // Shows which item of the page is the current one in the text box.
 // FUNCTION: GRACHTEN 0x0041b150

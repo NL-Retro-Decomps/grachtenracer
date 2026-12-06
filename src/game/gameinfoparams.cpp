@@ -264,11 +264,13 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00466160
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // Reports the progress first. In a text file the ID is up to four characters
 // after any whitespace, padded with spaces; whitespace or '{' ends it early and

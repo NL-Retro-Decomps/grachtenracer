@@ -111,11 +111,13 @@ void CLevel::VTable0x3c(undefined4 p_unk)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0044a750
 void CLevel::FUN_0044a750()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // The set loops in slots 0x08 and 0x0c call the tree's _Min out of line
 // (0x0044b840); VC6 inlines it in our build whatever the header does, which

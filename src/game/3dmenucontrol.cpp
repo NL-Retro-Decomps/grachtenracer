@@ -120,11 +120,13 @@ CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
     return m_unk0x20;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00414c80
 void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // 82.98%: the original stores t to the stack and compares against that
 // (fcomp dword ptr [esp]); every shape tried here keeps it on the FPU.

@@ -34,12 +34,14 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
     return true;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x004335b0
 bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
 {
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
 // STUB: GRACHTEN 0x00433860
 bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)

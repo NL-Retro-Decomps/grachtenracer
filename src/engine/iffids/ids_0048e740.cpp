@@ -221,10 +221,12 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // The node's sphere grown around each child's: the out-of-line vector
 // constructor at 0x00413490 (CThreeDwords, see methreedwords.h) builds the
 // differences, so it waits for that question.
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0048eba0
 void MEControlUnk0x50::Grow()
 {
 }
+#pragma auto_inline(on)
 
 // Whether two sphere trees touch: the spheres must overlap, then two
 // leaves touch; otherwise each child of either tree is tried. Without p_hit

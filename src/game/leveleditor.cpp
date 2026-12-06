@@ -190,17 +190,21 @@ void CLevelEditor::VTable0x10()
     g_gameConfig.SetUnk0x4c(m_unk0x20);
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // The distance from the selected object to the nearest other placed
 // object, or 10000 when there is none. names guessed
@@ -243,6 +247,7 @@ bool CLevelEditor::FindPoint(int* p_index)
     return false;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042ab20
 bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
 {
@@ -257,13 +262,16 @@ bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042ad20
 bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
 {
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
 // The point FUN_0042ad20 finds, seen from above. names guessed
 // FUNCTION: GRACHTEN 0x0042af80

@@ -106,12 +106,14 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
     return MEVector2(width, size.m_y);
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00450200
 MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
 {
     // TODO
     return MEVector2(0.0f, 0.0f);
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
@@ -326,11 +328,13 @@ void CTextBoxControl::VTable0x0c()
     m_unk0xb0 = false;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00451050
 void CTextBoxControl::FUN_00451050()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00451880
 void CTextBoxControl::FUN_00451880()

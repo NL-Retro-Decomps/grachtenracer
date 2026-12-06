@@ -115,11 +115,13 @@ void CCharacterMenu::VTable0x10()
     CMenuModule::VTable0x10();
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00416c00
 void CCharacterMenu::FUN_00416c00()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // One of three texts from the string table, or an empty text. The menu's
 // slot 0x00416c00 asks for it with a number it reads at 0x80 of an entry.
