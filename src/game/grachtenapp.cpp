@@ -486,16 +486,55 @@ CAppRecord::CAppRecord()
 {
 }
 
-// STUB: GRACHTEN 0x0040b980
+// The high-score records free their entries from the back. The slot is
+// cleared before the list shrinks, as 0x0040c440 does for its own lists.
+// name guessed
+// FUNCTION: GRACHTEN 0x0040b980
 CAppRecord::~CAppRecord()
 {
-    // TODO
+    while (m_items.size() != 0)
+    {
+        CTrackHighScores* p = (CTrackHighScores*) m_items.back(); // name guessed
+        if (p != NULL)
+            delete p;
+        m_items.back() = NULL;
+        m_items.pop_back();
+    }
+}
+
+// Not decompiled yet: walks m_items comparing the names with _mbscmp, and
+// when the key is not there makes a CTrackHighScores with the empty name,
+// appends it and returns it.
+// STUB: GRACHTEN 0x0040ba30
+CTrackHighScores* CHighScoreTable::FUN_0040ba30(void* p_key) // name guessed
+{
+    return NULL;
 }
 
 // STUB: GRACHTEN 0x0040bc30
 void CAppRecord::FUN_0040bc30()
 {
     // TODO
+}
+
+// The high-score check of the race module: the key's list must hold at
+// least ten entries and its last entry's time, rounded down, must not be
+// below p_time. The size is read twice, as the source asked for it twice.
+// name guessed
+// FUNCTION: GRACHTEN 0x0040bd70
+bool CHighScoreTable::FUN_0040bd70(void* p_key, float p_time) // name guessed
+{
+    CTrackHighScores* p = FUN_0040ba30(p_key); // name guessed
+    if (p == NULL)
+        return true;
+    if (p->m_unk0x14.size() == 0)
+        return true;
+    if (p->m_unk0x14.size() < 10)
+        return true;
+    CHighScoreEntry* p_entry = p->m_unk0x14.back(); // name guessed
+    if ((int) p_entry->m_time < p_time)
+        return false;
+    return true;
 }
 
 // One high score read from a high-score file: the player's name and the
@@ -511,6 +550,15 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
 // A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
 // cleared and an empty string list. The order of the four numbers follows
 // the order the original's initializer list wrote them in. name guessed
+// The destructor of one track's high scores; 0x0040b980 calls it for every
+// entry it removes. Not decompiled yet: it walks the two lists at +0x04 and
+// +0x14, deletes every entry, then frees the lists and the name.
+// STUB: GRACHTEN 0x0040c440
+CTrackHighScores::~CTrackHighScores()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0040d540
 CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
 {

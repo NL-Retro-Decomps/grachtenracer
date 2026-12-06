@@ -59,10 +59,28 @@ struct CHighScoreEntry { // SIZE 0x08, name guessed
 // track's name and two lists, saved as TOBE (0x04) and LABE (0x14).
 // names guessed
 struct CTrackHighScores { // SIZE unknown, name guessed
+    ~CTrackHighScores(); // 0x0040c440, name guessed: deletes the entries of both lists
+
     CString m_name;                              // 0x00, name guessed
     std::vector<CHighScoreEntry*> m_unk0x04;     // 0x04, saved as TOBE
     std::vector<CHighScoreEntry*> m_unk0x14;     // 0x14, saved as LABE
     bool m_unk0x24;                              // 0x24, cleared when the file holds an unknown chunk
+};
+
+// The global at 0x51ff94 that the high-score code calls into: the tracks'
+// high-score lists, found or made by name. The callers pass a key whose
+// name sits at 0x38. name guessed
+class CHighScoreTable { // name guessed
+public:
+    // The list of one track; makes it when the name is not in m_items yet.
+    // 0x0040ba30 names it after the key and appends the new list.
+    CTrackHighScores* FUN_0040ba30(void* p_key); // 0x0040ba30, name guessed
+
+    // True when the last of a track's at least ten entries is not below
+    // p_time. 0x0040bd70, name guessed
+    bool FUN_0040bd70(void* p_key, float p_time); // name guessed
+
+    std::vector<CTrackHighScores*> m_items; // 0x00, name guessed
 };
 
 class CAppRecord { // SIZE 0x14, name guessed
