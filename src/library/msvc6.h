@@ -440,6 +440,12 @@
 // GLOBAL: GRACHTEN 0x00527834
 // ?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA
 
+// The guard of std::ctype<unsigned short>::id's initializer (<xlocale>): every
+// source file that includes the locale headers emits a 32-byte initializer
+// that sets bit 0 and registers the empty destructor with atexit.
+// GLOBAL: GRACHTEN 0x00527838
+// ??_B?1???id@?$ctype@G@std@@$D@@9@51
+
 // TEMPLATE: GRACHTEN 0x0040b040
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 
