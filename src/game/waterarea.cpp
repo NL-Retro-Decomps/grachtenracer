@@ -3,6 +3,16 @@
 
 DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
 
+// The exe keeps this copy among the item list source's code (objectlist.cpp),
+// whose destructor deletes the areas, so the class body probably defined it
+// inline. Nothing decompiled deletes an area yet, so it is out of line here.
+// Destroy clears the members first, so their own destructors find NULL.
+// FUNCTION: GRACHTEN 0x00411910
+CWaterArea::~CWaterArea()
+{
+    Destroy();
+}
+
 // The three setters are only called from the level editor's big slot
 // (CLevelEditor::VTable0x14), which keeps them out of line: their copies sit
 // after it, at 0x00427ec0. They were probably inline in the class.
@@ -56,16 +66,6 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
     float acrossTo = MEVector2(-m_size.m_y, m_size.m_x).Dot(to) / (m_unk0x10 * 0.5f + 6.0f);     // name guessed
     float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
     return across >= -1.0f && across <= 1.0f;
-}
-
-// The exe keeps this copy among the item list source's code (objectlist.cpp),
-// whose destructor deletes the areas, so the class body probably defined it
-// inline. Nothing decompiled deletes an area yet, so it is out of line here.
-// Destroy clears the members first, so their own destructors find NULL.
-// FUNCTION: GRACHTEN 0x00411910
-CWaterArea::~CWaterArea()
-{
-    Destroy();
 }
 
 // Drops the springs and the controls; each control gets its slot 0x04 call
