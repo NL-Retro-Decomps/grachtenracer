@@ -51,7 +51,7 @@ MEModel::MEModel(const CString& p_file) : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(
     m_frame = 0;
     m_name = m_unk0x10 = MEGetFileName(p_file);
     g_models.push_back(MERefPtr<MEModel>(this));
-    m_unk0x10.MakeLower();
+    m_unk0x10.MakeUpper();
     if (m_unk0x10.Find(".MEO") >= 0) {
         m_unk0x08 = Load(p_file);
     }

@@ -445,8 +445,8 @@ bool CObjectList::SetItemSource(const char* p_name) // name guessed
         CString strOld(g_objectList.m_unk0x00->m_unk0x00);
         CString strNew(p_name);
 
-        strOld.MakeLower();
-        strNew.MakeLower();
+        strOld.MakeUpper();
+        strNew.MakeUpper();
         strOld.Replace('/', '\\');
         strNew.Replace('/', '\\');
         bChanged = _mbscmp((const unsigned char*) (LPCTSTR) strOld,

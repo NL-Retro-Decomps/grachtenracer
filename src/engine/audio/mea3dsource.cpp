@@ -38,7 +38,7 @@ bool MEA3DStereoAudioSource::SetName(const char* p_name)
         m_source->VTable0x38();
         m_source->VTable0x18();
         CString name = GetName(); // name guessed
-        name.MakeLower();
+        name.MakeUpper();
         // Neither .mp3 nor .wav leaves the result unset; the original reads
         // whatever is in its stack slot.
         HRESULT result; // name guessed

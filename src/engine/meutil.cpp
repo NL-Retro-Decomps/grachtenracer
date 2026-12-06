@@ -99,13 +99,12 @@ void MakeRelativePath(CString& p_path, const CString& p_base)
     // TODO
 }
 
-// The case call is 0x004d754b, which the project claims as CString::MakeLower
-// (see metextcontrol.cpp: it may really upper-case). name guessed
+// Upper-cases the path and turns '/' into '\\'. name guessed
 // FUNCTION: GRACHTEN 0x00469a50
 CString NormalizePath(const CString& p_path)
 {
     CString path = p_path; // name guessed
-    path.MakeLower();
+    path.MakeUpper();
     path.Replace('/', '\\');
     return path;
 }
