@@ -35,19 +35,3 @@ MEInputDevice::~MEInputDevice()
         g_unk0x5226d4 = NULL;
     }
 }
-
-// FUNCTION: GRACHTEN 0x0046c180
-MEMouse::MEMouse()
-{
-    m_unk0x30 = 0;
-    if (g_mouse) {
-        delete g_mouse;
-    }
-    g_mouse = this;
-}
-
-// FUNCTION: GRACHTEN 0x0046c200
-MEMouse::~MEMouse()
-{
-    g_mouse = NULL;
-}
