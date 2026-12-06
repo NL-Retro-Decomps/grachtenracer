@@ -1,6 +1,7 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
 #include "game/menu.h" // CMenuControlHolder
+#include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
 
 // As in MEDebugPrint, the conversion of the normalized name is a call to
 // the shared one-instruction getter (0x0042bc20). name guessed
@@ -90,6 +91,30 @@ CString MEGetExtension(const CString& p_path)
         }
     }
     return extension;
+}
+
+// STUB: GRACHTEN 0x00469940
+void MakeRelativePath(CString& p_path, const CString& p_base)
+{
+    // TODO
+}
+
+// The case call is 0x004d754b, which the project claims as CString::MakeLower
+// (see metextcontrol.cpp: it may really upper-case). name guessed
+// FUNCTION: GRACHTEN 0x00469a50
+CString NormalizePath(const CString& p_path)
+{
+    CString path = p_path; // name guessed
+    path.MakeLower();
+    path.Replace('/', '\\');
+    return path;
+}
+
+// STUB: GRACHTEN 0x00469ae0
+CString GetModulePath()
+{
+    // TODO
+    return CString();
 }
 
 // STUB: GRACHTEN 0x00469bc0
