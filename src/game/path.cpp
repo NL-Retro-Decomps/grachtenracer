@@ -27,16 +27,22 @@ MEVector2 CPathHit::GetDirection() const
     return MEVector2(leg.m_x * scale, leg.m_y * scale);
 }
 
-// The racer AI calls it at 0x0045bbaa. 84.91%: the original stores the first
-// leg's y and squares x first, the same order GetDirection above misses; the
-// second leg's y is stored and read back before the dot product.
+// The length with the first square in parentheses: VC6 keeps parentheses
+// around a float expression as their own node, and only this form stores y
+// and squares x first, as the original does here. name guessed
+static inline float LegLength(const MEVector2& p_leg)
+{
+    return sqrt((p_leg.m_x * p_leg.m_x) + p_leg.m_y * p_leg.m_y);
+}
+
+// The racer AI calls it at 0x0045bbaa.
 // FUNCTION: GRACHTEN 0x0045e290
 float CPathNode::GetTurnAngle(int p_edge, int p_next)
 {
     CPathNode* node = m_edges[p_edge].m_target;
     CPathNode* next = node->m_edges[p_next].m_target;
     MEVector2 out = next->m_position - node->m_position;
-    out = (1.0f / out.Length()) * out;
+    out = (1.0f / LegLength(out)) * out;
     MEVector2 in = node->m_position - m_position;
     in = (1.0f / in.Length()) * in;
     return acos(in.Dot(out));
