@@ -247,23 +247,27 @@ void MEModel::FUN_00482680(undefined4 p_unk)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x004826b0
 bool MEModel::Load(const CString& p_file)
 {
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00498ec0
 MEModelPart::~MEModelPart()
 {
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00498f30
 void MEModelPart::FUN_00498f30()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x004990a0
 void MEModelPart::Transform(METransform p_matrix)

@@ -205,11 +205,13 @@ void METransform::FUN_0046a4a0(float p_scale)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0046a4d0
 void METransform::FUN_0046a4d0(const void* p_rotation)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0046a6f0
 void METransform::GetAngles(MEVector3* p_angles) const
@@ -294,11 +296,13 @@ bool METransform::Transpose()
     return true;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0046a9b0
 void METransform::FUN_0046a9b0()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0046abd0
 float METransform::Determinant() const

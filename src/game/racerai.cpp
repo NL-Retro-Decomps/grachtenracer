@@ -122,11 +122,13 @@ bool CRacerAIController::VTable0x08(int p_unk)
     return false;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x004601d0
 void CRacerAIController::FUN_004601d0()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // Keeps the route in step with the boat. Without a route it starts one on
 // the nearest leg of the graph; otherwise it drops the legs the boat has

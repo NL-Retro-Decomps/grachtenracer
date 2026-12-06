@@ -22,6 +22,7 @@ const char* CStringTable::GetString(int p_id) // name guessed
     return "UNTRANSLATED!";
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0046e180
 CStringTableEntry* CStringTable::FUN_0046e180(int& p_id) // name guessed
 {
@@ -29,3 +30,4 @@ CStringTableEntry* CStringTable::FUN_0046e180(int& p_id) // name guessed
     // returns the first entry whose number is not below p_id.
     return 0;
 }
+#pragma auto_inline(on)

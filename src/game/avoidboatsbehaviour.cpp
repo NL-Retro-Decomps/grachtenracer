@@ -46,12 +46,14 @@ float CAvoidBoatsBehaviour::FUN_0045a560(CBoatControl* p_boat)
     return -1.0f;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0045a660
 float CAvoidBoatsBehaviour::FUN_0045a660(CBoatControl* p_boat, MEControl* p_other)
 {
     // TODO
     return 0.0f;
 }
+#pragma auto_inline(on)
 
 // Finds the boat through dynamic_cast; 0x45a560 says how far it is.
 // name guessed

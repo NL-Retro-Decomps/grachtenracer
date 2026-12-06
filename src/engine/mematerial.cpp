@@ -129,11 +129,13 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
     return MERefPtr<MEReferencable>();
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00477160
 void FUN_00477160(MEMaterial* p_material)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00477510
 void FUN_00477510()

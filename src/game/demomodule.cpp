@@ -259,8 +259,10 @@ void CHighScoreModule::FUN_0042cff0()
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042d090
 void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
 {
     // TODO
 }
+#pragma auto_inline(on)

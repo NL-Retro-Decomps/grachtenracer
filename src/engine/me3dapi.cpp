@@ -341,11 +341,13 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
     ReleaseDC(dc);
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0047a170
 void ME3DAPI::DrawFace(MEFace* p_face)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047a310
 MEDrawEntry::~MEDrawEntry()
@@ -368,11 +370,13 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     return *this;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0047a410
 void ME3DAPI::FUN_0047a410(void* p_unk)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // The order of slot 0x08's std::sort: the entry farther from the camera comes
 // first. name guessed

@@ -571,11 +571,13 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
 // The destructor of one track's high scores; 0x0040b980 calls it for every
 // entry it removes. Not decompiled yet: it walks the two lists at +0x04 and
 // +0x14, deletes every entry, then frees the lists and the name.
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0040c440
 CTrackHighScores::~CTrackHighScores()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0040d540
 CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)

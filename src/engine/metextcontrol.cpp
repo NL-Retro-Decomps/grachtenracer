@@ -13,12 +13,14 @@ float METextControl::VTable0x1c()
 {
     return g_unk0x4ed4a0;
 }
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0048b800
 MEFont* MEGetFont(const char* p_name) // name guessed
 {
     // TODO
     return NULL;
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0048bba0
 MEFont::~MEFont()
@@ -116,10 +118,12 @@ void METextControl::VTable0x0c()
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0048c510
 void METextControl::FUN_0048c510()
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 

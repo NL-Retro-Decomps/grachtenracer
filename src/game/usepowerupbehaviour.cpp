@@ -218,12 +218,14 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
     return false;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0045ca60
 bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
 // Power-up 3, dropped behind the boat: only when it goes forward at more
 // than 30 km/h, is on a narrow part of its route and heads along it.
@@ -275,12 +277,14 @@ bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& 
     return true;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0045ce30
 bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
     // TODO
     return false;
 }
+#pragma auto_inline(on)
 
 // The x and z of a position: where it lies on the water, seen from above.
 // The control at 0x00463927 calls it as well. name guessed

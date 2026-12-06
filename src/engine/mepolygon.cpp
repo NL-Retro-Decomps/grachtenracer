@@ -31,11 +31,13 @@ void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00499ae0
 void MEFaceBuilder::AddVertex(const MEVertex& p_vertex)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00499cc0
 void MEFaceBuilder::Finish()
@@ -91,9 +93,11 @@ bool MEPolygon::ClipAll(const MEPlaneList& p_planes)
     return true;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00499ed0
 bool MEPolygon::Clip(const MEPlane& p_plane)
 {
     // TODO
     return true;
 }
+#pragma auto_inline(on)
