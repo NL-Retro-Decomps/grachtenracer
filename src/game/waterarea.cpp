@@ -3,6 +3,16 @@
 
 DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
 
+// The exe keeps this copy among the item list source's code (objectlist.cpp),
+// whose destructor deletes the areas, so the class body probably defined it
+// inline. Nothing decompiled deletes an area yet, so it is out of line here.
+// Destroy clears the members first, so their own destructors find NULL.
+// FUNCTION: GRACHTEN 0x00411910
+CWaterArea::~CWaterArea()
+{
+    Destroy();
+}
+
 // The three setters are only called from the level editor's big slot
 // (CLevelEditor::VTable0x14), which keeps them out of line: their copies sit
 // after it, at 0x00427ec0. They were probably inline in the class.
@@ -58,7 +68,35 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
     return across >= -1.0f && across <= 1.0f;
 }
 
-// 68.88%: the second side calls the out-of-line MEVector2::operator-
+// Drops the springs and the controls; each control gets its slot 0x04 call
+// first. The first three releases call the out-of-line copy (0x00404530) the
+// way an inlined MERefPtr::Clear does when VC6 doesn't inline through it; the
+// last one is inlined. name guessed
+// FUNCTION: GRACHTEN 0x00459180
+void CWaterArea::Destroy()
+{
+    if (m_unk0x14) {
+        m_unk0x14->ReleaseCount();
+        m_unk0x14.m_ptr = NULL;
+    }
+    if (m_unk0x18) {
+        m_unk0x18->ReleaseCount();
+        m_unk0x18.m_ptr = NULL;
+    }
+    if (m_unk0x1c) {
+        m_unk0x1c->VTable0x04();
+        if (m_unk0x1c) {
+            m_unk0x1c->ReleaseCount();
+            m_unk0x1c.m_ptr = NULL;
+        }
+    }
+    if (m_unk0x20) {
+        m_unk0x20->VTable0x04();
+        MERelease(m_unk0x20.m_ptr);
+    }
+}
+
+// 75.52%: the second side calls the out-of-line MEVector2::operator-
 // (0x004231f0, see engine/mevector2.cpp), which our header keeps inline for
 // the callers that match; the first side loads m_unk0x1c earlier.
 // FUNCTION: GRACHTEN 0x004591f0

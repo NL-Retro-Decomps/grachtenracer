@@ -5,6 +5,7 @@
 
 #include <afx.h>
 #include <list>
+#include <string>
 #include <vector>
 
 #include "decomp.h"
@@ -526,13 +527,19 @@ public:
 // What METextControl keeps at 0xa4 and measures its text with: one byte per
 // character with the width it takes. The class has no RTTI and nothing names
 // it; everything here is a guess.
+// MEGetFont keeps them in a map by name and builds a temporary one with the
+// string empty and the three dwords after it 0.
 struct MEFont { // SIZE unknown, name guessed
+    ~MEFont(); // 0x0048bba0
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
     int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
 
-    unsigned char m_unk0x00[0x1c]; // 0x00
-    unsigned char m_widths[0x80];  // 0x1c, name guessed
+    std::string m_unk0x00;        // 0x00
+    MEImage* m_image;             // 0x10, name guessed: deleted with the font
+    undefined4 m_unk0x14;         // 0x14
+    undefined4 m_unk0x18;         // 0x18
+    unsigned char m_widths[0x80]; // 0x1c, name guessed
 };
 
 // The font of the bitmap p_name; METextControl's constructor gets its font
@@ -668,6 +675,10 @@ struct MEModelPart {
     undefined m_unk0x4c[0x50];      // 0x4c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
+    // Returns a CString, so VC6 keeps it out of line; the linker folded it into
+    // MEAudioSource::GetName (0x004822a0), which has the same body. name guessed
+    CString GetName() { return m_unk0x08; }
+
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
@@ -707,6 +718,7 @@ public:
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
     bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
+    MEModelPart* FindPart(const char* p_name); // 0x00482220, name guessed: NULL when no part has that name
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed
