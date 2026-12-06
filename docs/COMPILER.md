@@ -22,20 +22,20 @@ Versions ruled out:
 ## Flags
 
 ```
-cl /c /O2 /GX /GR /MT
+cl /c /O2 /Ob2 /GX /GR /MT
 ```
 
 | Flag | Evidence |
 |---|---|
 | `/O2` | `CModule::UpdateMusic` (0x42f820, 184 bytes) matches with `/O2`. `/O1` gives 27% and `/G6` gives 37%. |
 | CPU: default (`/GB` = `/G5`) | `/G5` and the default match. `/G6` does not. |
-| `/Ob1` (implied by `/O2`) | Small getters defined in the same file are called, not inlined. `/Ob2` would inline them. This is evidence, not proof. |
+| `/Ob2` | The 178 guarded initializers (guard 0x00527838, `atexit(0x00403030)`), one per source file, and the global `CString` initializers are single functions only with `/Ob2`; `/O2` alone (`/Ob1`) splits them in two. Plain functions of the same file are inlined, as in the exe once the source files follow its file boundaries (see "Getting ready for `/Ob2`" below). |
 | `/GX` | 484 functions use the MSVC C++ EH prolog (`push -1; push handler; mov eax, fs:[0]`) |
 | `/GR` | RTTI type descriptors for all game classes |
 | `/MT` | CRT and MFC are statically linked (no `MSVCRT.dll`/`MFC42.dll` imports), and TLS is used. The static MFC libraries require `/MT`. |
 
 Still open:
-- Which optimization preset the original used. In a VC6 SP4 probe, `/O2`, `/O2 /Ob1` and `/Ox` all inline an explicitly inline helper and keep a plain helper call. `/O2 /Ob0` keeps both calls and `/O2 /Ob2` inlines both. Matching these instruction shapes alone cannot distinguish `/O2` from `/Ox`.
+- Which optimization preset the original used. In a VC6 SP4 probe, `/O2`, `/O2 /Ob1` and `/Ox` all inline an explicitly inline helper and keep a plain helper call. `/O2 /Ob0` keeps both calls and `/O2 /Ob2` inlines both. Matching these instruction shapes alone cannot distinguish `/O2` from `/Ox`. (2026-12-06: `/Ob2` on top of `/O2`, from the guarded initializers; `/Ox` is still not ruled out.)
 - Whether the original engine and game used the same optimization and code-generation flags. The reconstructed build already distinguishes their character-set settings (see the `_MBCS` note below).
 
 The presets can be distinguished in the **object file**. With two functions returning the same string literal, `/O2` puts the functions in separate `.text` sections and emits one pooled symbol in writable `.data`, as with `/Gf`. Explicit `/GF` instead pools the literal in read-only `.rdata`. In the same probe `/Ox` keeps both functions in one `.text` section and emits two string copies.

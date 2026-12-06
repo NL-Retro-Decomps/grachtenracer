@@ -17,7 +17,7 @@ An example that matches: [MENullAudioManager::SetVolume](https://decomp.me/scrat
 |---|---|
 | Platform | Windows (9x/NT) |
 | Compiler | Microsoft Visual C/C++ 6.0 SP4 (`msvc6.4`) |
-| Flags | `/TP /O2 /GX /GR /MT` |
+| Flags | `/TP /O2 /Ob2 /GX /GR /MT` |
 | Diff label | the function's decorated name, for example `?SetVolume@MENullAudioManager@@UAEXM@Z` |
 
 The flags are the ones the game was built with ([COMPILER.md](COMPILER.md)).

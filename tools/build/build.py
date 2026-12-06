@@ -25,7 +25,7 @@ TOOLCHAIN = Path(os.environ.get('MSVC6_ROOT', ROOT / 'toolchain' / 'vs6sp4'))
 STL_LONG_NAMES = {'ALGRITHM': 'algorithm', 'FCTIONAL': 'functional', 'STDXCEPT': 'stdexcept',
                   'STREAMBF': 'streambuf', 'STRSTREM': 'strstream', 'XCEPTION': 'exception'}
 
-CFLAGS = ['/O2', '/GX', '/GR', '/MT', '/W3', '/Zi', '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/D_MBCS']
+CFLAGS = ['/O2', '/Ob2', '/GX', '/GR', '/MT', '/W3', '/Zi', '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/D_MBCS']
 # The engine (ME* classes, src/engine/) was a separate project built without _MBCS:
 # its CString comparisons inline strcmp instead of calling _mbscmp.
 ENGINE_CFLAGS = [f for f in CFLAGS if f != '/D_MBCS']
