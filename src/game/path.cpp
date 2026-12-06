@@ -17,22 +17,27 @@ float CPathHit::GetWidth() const
     return (1.0f - m_t) * m_from->m_width + m_to->m_width * m_t;
 }
 
-// 81.63%: the original stores y and reloads the scale; no shape tried here
-// (operator-, a constructor, Dot, scaling in place) gives its order.
-// FUNCTION: GRACHTEN 0x0045dd60
-MEVector2 CPathHit::GetDirection() const
-{
-    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y);
-    float scale = 1.0f / (float) sqrt(leg.Dot(leg));
-    return MEVector2(leg.m_x * scale, leg.m_y * scale);
-}
-
 // The length with the first square in parentheses: VC6 keeps parentheses
 // around a float expression as their own node, and only this form stores y
 // and squares x first, as the original does here. name guessed
 static inline float LegLength(const MEVector2& p_leg)
 {
     return sqrt((p_leg.m_x * p_leg.m_x) + p_leg.m_y * p_leg.m_y);
+}
+
+// The unit vector along p_leg; the scale in its own local, as
+// MEVector2::Normalized has it. name guessed
+static inline MEVector2 LegDirection(const MEVector2& p_leg)
+{
+    float scale = 1.0f / LegLength(p_leg); // name guessed
+    return MEVector2(scale * p_leg.m_x, scale * p_leg.m_y);
+}
+
+// FUNCTION: GRACHTEN 0x0045dd60
+MEVector2 CPathHit::GetDirection() const
+{
+    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y); // name guessed
+    return LegDirection(leg);
 }
 
 // The racer AI calls it at 0x0045bbaa.
@@ -216,14 +221,16 @@ void CPath::Append(int p_choice)
 // Drops the first leg: the route starts at its second node.
 // 93.88%: the original tests the size with sar and stores m_start a little
 // later.
+// Effective: the original stores m_start one instruction later, between the
+// two squares and their sum; no statement order moves it.
 // FUNCTION: GRACHTEN 0x0045edb0
 void CPath::DropFirst()
 {
-    if (!m_choices.empty()) {
+    if (m_choices.size() > 0) {
         CPathNode* next = m_start->m_edges[m_choices.front()].m_target;
         MEVector2 leg = next->m_position - m_start->m_position;
-        m_start = next;
         m_length -= (float) sqrt(leg.Dot(leg));
+        m_start = next;
         m_choices.erase(m_choices.begin());
     }
 }
@@ -249,12 +256,13 @@ bool CPath::IsOnLeg(int p_leg, MEVector2 p_point)
     CPathNode* from = NodeAt(p_leg);
     CPathNode* to = NodeAt(p_leg + 1);
     MEVector2 leg(to->m_position.m_x - from->m_position.m_x, to->m_position.m_y - from->m_position.m_y);
-    float t = (p_point - from->m_position).Dot(leg) / leg.Dot(leg);
+    float t = (p_point - from->m_position).Dot(leg) / (leg.m_x * leg.m_x + (leg.m_y * leg.m_y));
     if (t < 0.0f || t > 1.0f) {
         return false;
     }
     float width = (1.0f - t) * from->m_width + to->m_width * t;
-    MEVector2 nearest(leg.m_x * t + from->m_position.m_x, leg.m_y * t + from->m_position.m_y); // name guessed
+    MEVector2 along(leg.m_x * t, leg.m_y * t);                                                   // name guessed
+    MEVector2 nearest(along.m_x + from->m_position.m_x, along.m_y + from->m_position.m_y);        // name guessed
     MEVector2 offset(p_point.m_x - nearest.m_x, p_point.m_y - nearest.m_y);                     // name guessed
     return width * width >= offset.Dot(offset);
 }
