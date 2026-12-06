@@ -675,6 +675,10 @@ struct MEModelPart {
     undefined m_unk0x4c[0x50];      // 0x4c
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
+    // Returns a CString, so VC6 keeps it out of line; the linker folded it into
+    // MEAudioSource::GetName (0x004822a0), which has the same body. name guessed
+    CString GetName() { return m_unk0x08; }
+
     void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
@@ -714,6 +718,7 @@ public:
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
     bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
+    MEModelPart* FindPart(const char* p_name); // 0x00482220, name guessed: NULL when no part has that name
 
     int GetPartCount() { return m_parts.size(); }          // name guessed
     MEModelPart* GetPart(int p_index) { return m_parts[p_index]; } // name guessed

@@ -174,6 +174,19 @@ MEModel::~MEModel()
     // TODO
 }
 
+// 0x004822a0 here is the folded copy of MEModelPart::GetName, which reccmp
+// knows as MEAudioSource::GetName; our build keeps the two apart.
+// FUNCTION: GRACHTEN 0x00482220
+MEModelPart* MEModel::FindPart(const char* p_name)
+{
+    for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
+        if ((*it)->GetName() == p_name) {
+            return *it;
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x004822c0
 void MEModel::Transform(METransform p_matrix)
 {
