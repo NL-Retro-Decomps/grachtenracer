@@ -503,6 +503,11 @@
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
 
+// std::string::npos, the constant the game compares string::find results
+// against.
+// GLOBAL: GRACHTEN 0x004ec7dc
+// std::basic_string<char,std::char_traits<char>,std::allocator<char> >::npos
+
 // LIBRARY: GRACHTEN 0x004c9b92
 // ?_Getfacet@locale@std@@QBEPBVfacet@12@I_N@Z
 
