@@ -279,3 +279,9 @@ void CMenuModule::FUN_0041b4c0()
 {
     // TODO
 }
+
+// STUB: GRACHTEN 0x0041b560
+void FUN_0041b560()
+{
+    // TODO
+}

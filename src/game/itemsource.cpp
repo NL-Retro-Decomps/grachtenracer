@@ -1,0 +1,94 @@
+#include "objectlist.h"
+
+#include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
+#include "aicontroller.h" // CUserController, CRacerAIController
+#include "ambientsoundcontrol.h"
+#include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
+#include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
+#include "level.h"
+#include "waterarea.h" // the waypoints
+#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+
+#include <math.h>
+#include <mbstring.h> // _mbscmp (0x004b6e4a)
+
+// The constructor of the object at 0x00; its body is not decompiled yet, only
+// the CString at 0x00 it starts with (through 0x004d711d) and the calls
+// SetItemSource (0x00403d00) and 0x00429040 make.
+// name guessed
+// STUB: GRACHTEN 0x0040e620
+CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
+{
+    // The exe keeps one copy of the entry block's vector destructor
+    // (0x00403ee0) and nothing in it calls it. Until a real vector member is
+    // decompiled, this call on a zeroed block of memory (which frees nothing)
+    // is what keeps that one copy in the build; inline_depth(0) stops it being
+    // expanded away here.
+#pragma inline_depth(0)
+    unsigned long rgEmpty[4] = { 0, 0, 0, 0 };
+    ((CEntryVector*) rgEmpty)->CEntryVector::~CEntryVector();
+#pragma inline_depth()
+    // TODO
+}
+
+// The destructor of the object at 0x00; its body is not decompiled yet, only
+// the call ~CObjectList makes.
+// STUB: GRACHTEN 0x0040e880
+CItemSource::~CItemSource()
+{
+    // TODO
+}
+
+// The entry of the control made from this source, or NULL when the source has
+// none. name guessed
+// FUNCTION: GRACHTEN 0x0040f030
+CItemSourceEntry* CItemSource::FindControl(MEControl* p_control) // name guessed
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: GRACHTEN 0x0040f100
+void CItemSource::RemoveControl(MEControl* p_control) // name guessed
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            m_unk0x08->FUN_0044b070((undefined4) p_control);
+            ((MEContainerControl*)m_unk0x04)->RemoveChild(p_control);
+            m_unk0x38.erase(entry);
+            return;
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0040f210
+void CItemSource::FUN_0040f210()
+{
+    if (m_unk0x08) {
+        m_unk0x08->VTable0x3c(1);
+    }
+}
+
+// Switches the ambient sounds of the source on or off. name guessed
+// FUNCTION: GRACHTEN 0x0040f220
+void CItemSource::EnableAmbientSounds(bool p_enable)
+{
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
+        if (control) {
+            control->m_unk0xb8 = p_enable;
+            if (control->m_sound) {
+                if (p_enable) {
+                    control->m_sound->VTable0x1c(false);
+                }
+                else {
+                    control->m_sound->VTable0x24();
+                }
+            }
+        }
+    }
+}

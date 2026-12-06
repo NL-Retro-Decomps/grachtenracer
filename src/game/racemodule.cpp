@@ -12,68 +12,6 @@ static MEColor g_unk0x520a34 = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x00520a30
 static MEColor g_unk0x520a30 = MEColor(0x7d, 0xad, 0xff);
 
-// STUB: GRACHTEN 0x0041faf0
-void CGameModule::VTable0x10()
-{
-    // TODO
-}
-
-// STUB: GRACHTEN 0x0041fbf0
-void CGameModule::VTable0x0c()
-{
-    // TODO
-}
-
-// Shows the module's help text, once the module has a name, and notes in the
-// profile that it has been seen; or takes it away again. The sound is muted
-// while it is shown. names guessed
-// 76.75%: the original passes the name on through the pointer the call
-// returns and keeps its frame registers for the inner block; ours addresses
-// the temporary on the stack and sets up a zero register at the start.
-// FUNCTION: GRACHTEN 0x00421160
-void CGameModule::ShowHelp(bool p_show)
-{
-    if (p_show) {
-        if (!VTable0x18().IsEmpty()) {
-            if (theApp.FUN_00405cc0()) {
-                const CString& name = VTable0x18(); // name guessed
-                CAppEntry* entry = theApp.FUN_00405cc0(); // name guessed
-                if (!entry->FUN_0040d5f0(name)) {
-                    entry->m_list.push_back(name);
-                }
-            }
-            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
-            if (m_unk0x24 != help) {
-                if (m_unk0x24) {
-                    m_unk0x24->ReleaseCount();
-                    m_unk0x24 = NULL;
-                }
-                m_unk0x24 = help;
-                ((CRefHolder*) &m_unk0x24)->AddRefHolder();
-            }
-            g_world->AddChild(m_unk0x24);
-            if (g_audioManager) {
-                g_audioManager->SetMute(true);
-            }
-            m_unk0x18 = true;
-            m_unk0x1a = true;
-            return;
-        }
-    }
-    if (m_unk0x24) {
-        m_unk0x24->VTable0x04();
-        if (m_unk0x24) {
-            m_unk0x24->Release();
-            m_unk0x24 = NULL;
-        }
-    }
-    if (g_audioManager) {
-        g_audioManager->SetMute(false);
-    }
-    m_unk0x18 = false;
-    m_unk0x1a = false;
-}
-
 // FUNCTION: GRACHTEN 0x004216e0
 CRaceModule::CRaceModule() : m_unk0x70(NULL), m_unk0x74(NULL), m_unk0x78(NULL), m_unk0x7c(NULL), m_unk0x80(NULL)
 {
