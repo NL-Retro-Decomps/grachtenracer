@@ -17,22 +17,27 @@ float CPathHit::GetWidth() const
     return (1.0f - m_t) * m_from->m_width + m_to->m_width * m_t;
 }
 
-// 81.63%: the original stores y and reloads the scale; no shape tried here
-// (operator-, a constructor, Dot, scaling in place) gives its order.
-// FUNCTION: GRACHTEN 0x0045dd60
-MEVector2 CPathHit::GetDirection() const
-{
-    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y);
-    float scale = 1.0f / (float) sqrt(leg.Dot(leg));
-    return MEVector2(leg.m_x * scale, leg.m_y * scale);
-}
-
 // The length with the first square in parentheses: VC6 keeps parentheses
 // around a float expression as their own node, and only this form stores y
 // and squares x first, as the original does here. name guessed
 static inline float LegLength(const MEVector2& p_leg)
 {
     return sqrt((p_leg.m_x * p_leg.m_x) + p_leg.m_y * p_leg.m_y);
+}
+
+// The unit vector along p_leg; the scale in its own local, as
+// MEVector2::Normalized has it. name guessed
+static inline MEVector2 LegDirection(const MEVector2& p_leg)
+{
+    float scale = 1.0f / LegLength(p_leg); // name guessed
+    return MEVector2(scale * p_leg.m_x, scale * p_leg.m_y);
+}
+
+// FUNCTION: GRACHTEN 0x0045dd60
+MEVector2 CPathHit::GetDirection() const
+{
+    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y); // name guessed
+    return LegDirection(leg);
 }
 
 // The racer AI calls it at 0x0045bbaa.
