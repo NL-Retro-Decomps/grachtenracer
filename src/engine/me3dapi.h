@@ -457,6 +457,16 @@ struct MEDrawEntry { // SIZE 0x6c
     MEVector3 m_position;    // 0x60, name guessed
 };
 
+// The insert into ME3DAPI's draw list and the entry's copy it calls; see the
+// holder at the end of me3dapi.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0047b5c0
+// ?insert@?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAEXPAUMEDrawEntry@@IABU3@@Z
+
+// 15.73%: the original inlines MEFace's copy constructor here, where ours
+// calls it (0x00496750, matched at its own address).
+// TEMPLATE: GRACHTEN 0x0047be40
+// ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
+
 // One of the 8-byte entries ME3DAPI's destructor frees at 0x410: a reference
 // and one unknown dword. The class and both names are guesses.
 struct MERefEntry { // SIZE 0x08, name guessed

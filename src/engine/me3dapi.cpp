@@ -440,3 +440,15 @@ MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal
     m_normal = p_normal;
     m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
 }
+
+// DrawFace (0x0047a170, a stub so far) adds its entry to m_drawList; the exe
+// keeps that list's insert (0x0047b5c0) and the entry's copy (0x0047be40)
+// out of line. This unused function inserts into the list, so that the build
+// emits them; remove it once DrawFace
+// is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p_entry) // name guessed
+{
+    p_list.insert(p_list.end(), 2, p_entry);
+}
+#pragma inline_depth()
