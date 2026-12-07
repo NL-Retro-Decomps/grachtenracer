@@ -21,6 +21,7 @@ public:
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
+    CString GetSectorName(const MEVector3& p_position); // 0x00444680, defined in game/ingameinfocontrol.cpp, name guessed
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
     void FUN_0044a750();               // 0x0044a750, name guessed
 

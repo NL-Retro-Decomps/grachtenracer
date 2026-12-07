@@ -1,5 +1,8 @@
 #include "ingameinfocontrol.h"
 #include "boatcontrol.h"
+#include "level.h"
+
+extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
 #include "engine/mematerial.h"
@@ -190,6 +193,22 @@ inline void SetRef(MERefPtr<T>& p_ref, const MERefPtr<T>& p_other)
         p_ref.m_ptr = p_other.m_ptr;
         ((CRefHolder*) &p_ref)->AddRefHolder();
     }
+}
+
+// The name of the sector that holds p_position, or an empty string when no
+// sector holds it. Defined here rather than in level.cpp because that is
+// where the exe puts it (between the CInGameInfoControl functions). name guessed
+// FUNCTION: GRACHTEN 0x00444680
+CString CLevel::GetSectorName(const MEVector3& p_position)
+{
+    int index = FindSector(MEVector2(p_position.m_x, p_position.m_z));
+    MEControl* sector = (index >= 0) ? m_unk0xa4[index] : NULL; // name guessed
+    if (sector != NULL) {
+        CString name = sector->GetName(); // name guessed
+        return name;
+    }
+    CString empty = g_unk0x520028; // name guessed
+    return empty;
 }
 
 // The map in the corner: a square face with the level's in_game_kaart.bmp.

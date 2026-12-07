@@ -7,6 +7,7 @@
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
 #include "level.h"
 #include "waterarea.h" // the waypoints
+#include "watercontrol.h" // CWaterControl (0x0040eae0 adds it to the world)
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
@@ -37,6 +38,32 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 CItemSource::~CItemSource()
 {
     // TODO
+}
+
+// Adds the source's controls and its two observers to the world, switches the
+// ambient sounds of its entries on, and wakes the level at 0x08. name guessed
+// FUNCTION: GRACHTEN 0x0040eae0
+void CItemSource::FUN_0040eae0() // name guessed
+{
+    g_world->AddChild(m_unk0x04);
+    g_world->AddChild(m_unk0x08);
+    g_world->AddChild(m_unk0x10);
+    g_world->AddChild(m_unk0x18);
+    g_world->AddChild(m_unk0x20);
+    g_world->AddObserver(m_unk0x30[0]);
+    g_world->AddObserver(m_unk0x30[1]);
+    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
+        if (control) {
+            control->m_unk0xb8 = true;
+            if (control->m_sound) {
+                control->m_sound->VTable0x1c(false);
+            }
+        }
+    }
+    if (m_unk0x08) {
+        m_unk0x08->VTable0x3c(1);
+    }
 }
 
 // The entry of the control made from this source, or NULL when the source has
