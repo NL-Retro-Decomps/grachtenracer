@@ -163,6 +163,28 @@ void FUN_004775e0()
     // TODO
 }
 
+// Drops the materials and textures nothing but the caches holds any more.
+// name guessed
+// 49.80%: the original calls the material list's _Destroy (0x004778b0) and
+// the texture entry's assignment (0x00477e10) out of line where ours inlines
+// them; the rest follows from that.
+// FUNCTION: GRACHTEN 0x004776c0
+void FUN_004776c0()
+{
+    for (int i = 0; i < (int) g_materials.size(); i++) {
+        if (g_materials[i]->m_refCount == 1) {
+            g_materials.erase(g_materials.begin() + i);
+            i--;
+        }
+    }
+    for (int j = 0; j < (int) g_textures.size(); j++) {
+        if (g_textures[j].m_texture->m_refCount == 1) {
+            g_textures.erase(g_textures.begin() + j);
+            j--;
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00477810
 int FUN_00477810()
 {
