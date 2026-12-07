@@ -51,3 +51,18 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
 {
     // TODO
 }
+
+// Copies a range of entries into an existing table, string by string. name guessed
+// FUNCTION: GRACHTEN 0x0041dd50
+CSimpleMenuEntry* CopyMenuEntries(CSimpleMenuEntry* p_first, CSimpleMenuEntry* p_last, CSimpleMenuEntry* p_dest) // name guessed
+{
+    while (p_first != p_last) {
+        p_dest->m_unk0x00 = p_first->m_unk0x00;
+        p_dest->m_unk0x04 = p_first->m_unk0x04;
+        p_dest->m_model = p_first->m_model;
+        p_dest->m_value = p_first->m_value;
+        p_first++;
+        p_dest++;
+    }
+    return p_dest;
+}
