@@ -110,6 +110,9 @@ public:
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 
 // SetTitle calls it for the title's copy.
+// TEMPLATE: GRACHTEN 0x004172e0
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+
 // TEMPLATE: GRACHTEN 0x0042c020
 // ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 
