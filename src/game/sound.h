@@ -15,6 +15,7 @@ class CStringTable { // SIZE 0x14, name guessed
 public:
     CStringTable(); // 0x0046c6d0
 
+    bool Load(const char* p_name);   // 0x0046ce80, name guessed
     const char* GetString(int p_id); // 0x0046d3a0, name guessed
 
     // Replaces the text of p_id. VC6 inlines it in the first nine calls of the
