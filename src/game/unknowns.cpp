@@ -208,6 +208,23 @@ unsigned char* CEntryArray::GetLastEntry() // name guessed
     return m_unk0x08;
 }
 
+// Drops the 0x10-sized entry at p_entry by sliding the later entries one
+// place down and shrinking the end. name guessed
+// FUNCTION: GRACHTEN 0x0042bc60
+unsigned char* CEntryArray::Erase(unsigned char* p_entry) // name guessed
+{
+    unsigned char* end = m_unk0x08;
+    unsigned char* src = p_entry + 0x10;
+    unsigned char* dst = p_entry;
+    while (src != end) {
+        memcpy(dst, src, 0x10);
+        src += 0x10;
+        dst += 0x10;
+    }
+    m_unk0x08 -= 0x10;
+    return p_entry;
+}
+
 // The two char-returning virtuals of the numpunct<char> layout; everything
 // is a guess.
 // FUNCTION: GRACHTEN 0x00439da0

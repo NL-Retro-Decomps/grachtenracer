@@ -9,6 +9,7 @@ class CInGameInfoControl;
 // point under the mouse. names guessed
 struct CEditorPick { // SIZE 0x24, name guessed
     CEditorPick() : m_unk0x08(0.0f, 0.0f, 0.0f), m_unk0x14(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
+    ~CEditorPick(); // 0x00427fb0, name guessed
 
     CString m_unk0x00;   // 0x00
     CString m_unk0x04;   // 0x04
