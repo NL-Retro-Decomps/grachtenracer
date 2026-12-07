@@ -49,6 +49,36 @@ public:
     MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
 
+// std::vector<MEMaterial>'s insert and what it calls; see the holder at the
+// end of mematerial.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x004ac1e0
+// ??1?$vector@VMEMaterial@@V?$allocator@VMEMaterial@@@std@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x004ac230
+// ?_Destroy@?$vector@VMEMaterial@@V?$allocator@VMEMaterial@@@std@@@std@@IAEXPAVMEMaterial@@0@Z
+
+// TEMPLATE: GRACHTEN 0x004ac260
+// ?insert@?$vector@VMEMaterial@@V?$allocator@VMEMaterial@@@std@@@std@@QAEXPAVMEMaterial@@IABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x004ac9d0
+// ?_Construct@std@@YAXPAVMEMaterial@@ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x004ac560
+// ?insert@?$vector@UMEVector3@@V?$allocator@UMEVector3@@@std@@@std@@QAEXPAUMEVector3@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004ac850
+// ?copy@std@@YAPAVMEMaterial@@PAV2@00@Z
+
+// TEMPLATE: GRACHTEN 0x004ac960
+// ?copy@std@@YAPAUMEVector3@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x004ac9a0
+// ?copy@std@@YAPAUMEVector2@@PAU2@00@Z
+
+// The compiler's assignment, member by member.
+// FUNCTION: GRACHTEN 0x004acae0
+// MEMaterial::operator=
+
 class CGameInfoParams;
 void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
