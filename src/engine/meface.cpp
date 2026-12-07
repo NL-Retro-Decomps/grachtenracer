@@ -1,18 +1,30 @@
 #include "engine/me3dapi.h"
 #include "engine/mevertexbuffer.h"
 
+#include <set>
+
 DECOMP_SIZE_ASSERT(MEFace, 0x30)
 
-// STUB: GRACHTEN 0x00495660
-MEFace::MEFace()
+// Every face there is: each one adds itself and takes itself out again. The
+// set is a static of an inline function both call. names guessed
+inline std::set<MEFace*>& GetAllFaces()
 {
-    // TODO
+    static std::set<MEFace*> s_faces;
+    return s_faces;
 }
 
-// STUB: GRACHTEN 0x00495920
+// FUNCTION: GRACHTEN 0x00495660
+MEFace::MEFace()
+    : m_unk0x00(false), m_vertexStart(0), m_vertexCount(0), m_start(0), m_count(0), m_unk0x20(false),
+      m_unk0x24(0.0f, 0.0f, 0.0f)
+{
+    GetAllFaces().insert(this);
+}
+
+// FUNCTION: GRACHTEN 0x00495920
 MEFace::~MEFace()
 {
-    // TODO
+    GetAllFaces().erase(this);
 }
 
 inline int MEFace::GetVertexCount() const
