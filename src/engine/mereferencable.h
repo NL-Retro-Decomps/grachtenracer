@@ -123,4 +123,7 @@ public:
 // TEMPLATE: GRACHTEN 0x0042bc10
 // MERefPtr<MEReferencable>::MERefPtr<MEReferencable>
 
+// TEMPLATE: GRACHTEN 0x00477870
+// MERefPtr<MEControl>::operator=
+
 #endif // MEREFERENCABLE_H
