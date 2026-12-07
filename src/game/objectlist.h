@@ -237,6 +237,7 @@ public:
     // argument of the constructor is therefore the name. name guessed
     CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
+    void FUN_0040eae0(); // 0x0040eae0, name guessed: adds the source to the world and switches its ambient sounds on
     // The first entry whose control at 0x40 is p_control, or NULL when the
     // source has none. name guessed
     CItemSourceEntry* FindControl(MEControl* p_control); // 0x0040f030, name guessed
@@ -253,11 +254,11 @@ public:
     CString m_levelFile;           // 0x0c, name guessed
     MEControl* m_unk0x10;          // 0x10, the type is a guess: CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
     CString m_canalBoundsFile;     // 0x14, name guessed
-    unsigned char m_unk0x18[0x04]; // 0x18, what this holds is not known
+    MEControl* m_unk0x18;          // 0x18, name guessed: a control 0x0040eae0 adds to the world
     CString m_bridgeBoundsFile;    // 0x1c, name guessed
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
     CString m_waterFiles[3];       // 0x24, name guessed
-    unsigned char m_unk0x30[0x08]; // 0x30, what these hold is not known
+    MEControlObserver* m_unk0x30[2]; // 0x30, name guessed: two observers 0x0040eae0 adds to the world
     std::vector<CItemSourceEntry> m_unk0x38; // 0x38, name guessed
     std::vector<MEVector3> m_unk0x48;        // 0x48, saved as BOOK chunks, name guessed
 };
