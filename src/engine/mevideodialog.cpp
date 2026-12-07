@@ -266,5 +266,6 @@ void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_en
     device.m_unk0x1c.erase(device.m_unk0x1c.begin());
     entry.m_unk0x08.~vector();
     device.m_unk0x1c.~vector();
+    std::swap(device.m_unk0x1c[0].m_items[0], device.m_unk0x1c[0].m_items[1]);
 }
 #pragma inline_depth()

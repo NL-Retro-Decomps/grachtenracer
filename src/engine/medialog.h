@@ -280,6 +280,10 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049ef00
 // ?copy@std@@YAPAUMEVideoListItem@@PBU2@0PAU2@@Z
 
+// The video dialog (0x0049afc0) sorts the modes with it.
+// TEMPLATE: GRACHTEN 0x004a0f40
+// ?swap@std@@YAXAAUMEVideoListItem@@0@Z
+
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
