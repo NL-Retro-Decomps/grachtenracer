@@ -175,3 +175,50 @@ int FUN_00477810()
     }
     return total;
 }
+
+// The exe keeps std::vector<MEMaterial>'s insert and the helpers it calls
+// (0x004ac260 to 0x004acae0): a loader not decompiled yet (0x004ab070)
+// keeps a list of materials by value. These unused functions insert into
+// such lists, so that the build emits the inserts; remove them once that
+// loader is decompiled. names guessed
+#pragma inline_depth(0)
+void FUN_material_vector_holder(std::vector<MEMaterial>& p_list, const MEMaterial& p_material) // name guessed
+{
+    p_list.insert(p_list.end(), 2, p_material);
+}
+
+// The same loader's list of points (0x004ac560). name guessed
+void FUN_point_vector_holder(std::vector<MEVector3>& p_list, const MEVector3& p_point) // name guessed
+{
+    p_list.insert(p_list.end(), 2, p_point);
+}
+
+// MELoadTexture (0x004775e0, not decompiled yet) adds its entries to
+// g_textures; the exe keeps that list's insert (0x00477920) and the entry's
+// copy (0x00477d90) out of line. name guessed
+void FUN_texture_vector_holder(const METextureCacheEntry& p_entry) // name guessed
+{
+    g_textures.insert(g_textures.end(), 2, p_entry);
+}
+
+// The loader also copies its lists with std::copy (0x004ac850, 0x004ac960,
+// 0x004ac9a0). names guessed
+void FUN_list_copy_holder(MEMaterial* p_materials, MEVector3* p_points, MEVector2* p_coords, int p_count) // name guessed
+{
+    std::copy(p_materials, p_materials + p_count, p_materials + p_count);
+    std::copy(p_points, p_points + p_count, p_points + p_count);
+    std::copy(p_coords, p_coords + p_count, p_coords + p_count);
+}
+
+// And it frees its list of materials: the destructor (0x004ac1e0) and the
+// protected _Destroy (0x004ac230). name guessed
+struct CMaterialVectorHolder : std::vector<MEMaterial> {
+    static void Keep(); // name guessed
+};
+
+void CMaterialVectorHolder::Keep() // name guessed
+{
+    CMaterialVectorHolder list; // name guessed
+    list._Destroy(list.begin(), list.end());
+}
+#pragma inline_depth()

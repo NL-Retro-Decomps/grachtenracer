@@ -121,9 +121,21 @@ struct CItemListPoint { // SIZE 0x10
 struct CItemListSourceUnk0x78 { // SIZE 0x10
     CString m_unk0x00;             // 0x00, a file; the stage save writes it relative to the game's folder
     CString m_unk0x04;             // 0x04, a file, the same
-    unsigned char m_unk0x08[4];    // 0x08
-    class MEControl* m_unk0x0c;    // 0x0c
+    int m_unk0x08;                 // 0x08
+    MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
 };
+
+// The compiler's destructor, and the insert of CItemListSource's AI list
+// with the element copy it calls; see the holder at the end of
+// game/iffids/ids_00410810.cpp. names guessed
+// FUNCTION: GRACHTEN 0x00412680
+// CItemListSourceUnk0x78::~CItemListSourceUnk0x78
+
+// TEMPLATE: GRACHTEN 0x00412e70
+// ?insert@?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAEXPAUCItemListSourceUnk0x78@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004132e0
+// ?_Construct@std@@YAXPAUCItemListSourceUnk0x78@@ABU2@@Z
 
 // What the pointer at 0x04 of CObjectList points to. The comparator at
 // 0x00403130 reads the counter at 0x04 and the array of two-float points at
