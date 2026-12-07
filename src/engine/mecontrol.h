@@ -595,7 +595,7 @@ public:
         m_unk0xb0 = p_y;
         m_unk0x101 = true;
     }
-    void SetText(CString p_text); // 0x0048cf70, not decompiled yet, name guessed
+    void SetText(CString p_text); // name guessed
 
     bool m_unk0xa0;             // 0xa0
     bool m_unk0xa1;             // 0xa1
