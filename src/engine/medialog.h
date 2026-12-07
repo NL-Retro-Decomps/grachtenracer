@@ -133,6 +133,18 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049e540
 // std::allocator<MEVideoListUnk0x2c>::destroy
 
+// The capacity of the mode items' list and the size of the device entries'
+// list. The exe keeps them out of line (0x0049d980 and 0x0049e040, called
+// by the list builders around 0x0049b260 and the insert at 0x0049de40); the
+// holders in mevideodialog.cpp keep the copies in our build. The decorated
+// name for the capacity, because vector has a second overload that takes a
+// size. names guessed
+// TEMPLATE: GRACHTEN 0x0049d980
+// ?capacity@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0049e040
+// std::vector<MEVideoListUnk0x2c,std::allocator<MEVideoListUnk0x2c> >::size
+
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {

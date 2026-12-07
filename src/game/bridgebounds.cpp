@@ -198,3 +198,25 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
     }
     return found;
 }
+
+// The holder below is not in the exe, names guessed. The exe keeps
+// CBridgeSpan's quad list out of line: its size at 0x00435520, called by
+// the span copy at 0x0043a7a0 and by the list's insert at 0x00435320 (the
+// inventory splits that one at 0x00435345, so it cannot be claimed); the
+// callers are not decompiled yet. Keep turns the inline depth off for one
+// statement, which keeps the call as a call and makes VC6 emit the member;
+// the derived class is only there so the protected _Destroy can be named.
+// Delete all of it once the callers are decompiled.
+struct CBridgeQuadVectorHolder : std::vector<CBridgeQuad> {
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CBridgeQuadVectorHolder::Keep() // name guessed
+{
+    CBridgeQuadVectorHolder v;
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+#pragma inline_depth()

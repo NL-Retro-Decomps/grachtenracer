@@ -73,3 +73,25 @@ bool MEModelPart::Pick(const MEVector3& p_point, MEPick& p_pick)
     // TODO
     return false;
 }
+
+// The holder below is not in the exe, names guessed. The exe keeps the
+// transform list of MEModelPart (the vector at 0x3c) out of line: its size
+// at 0x00419250, called by the menu's scene builder (0x00418197 and the
+// like) and by MEModel::Load (through 0x004ad040); those callers are not
+// decompiled yet. Keep turns the inline depth off for one statement, which
+// keeps the call as a call and makes VC6 emit the member; the derived class
+// is only there so the protected _Destroy can be named. Delete all of it
+// once the callers are decompiled.
+struct CModelPartVectorHolder : std::vector<MEModelPartUnk0x3c> {
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CModelPartVectorHolder::Keep() // name guessed
+{
+    CModelPartVectorHolder v;
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+#pragma inline_depth()

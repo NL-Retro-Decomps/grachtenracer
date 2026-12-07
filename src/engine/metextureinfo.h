@@ -24,4 +24,10 @@ struct METextureInfo { // SIZE 0x1c
     undefined4 m_unk0x18; // 0x18
 };
 
+// The size of the texture cache's list of these. The exe keeps it out of
+// line (0x00471720, called by the insert at 0x004709b0); the holder in
+// metextureinfo.cpp keeps the copy in our build. names guessed
+// TEMPLATE: GRACHTEN 0x00471720
+// std::vector<METextureInfo,std::allocator<METextureInfo> >::size
+
 #endif // METEXTUREINFO_H

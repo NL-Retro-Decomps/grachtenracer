@@ -203,3 +203,37 @@ void* MEVideoListUnk0x2c::Delete(int p_flags) // name guessed
     }
     return this;
 }
+
+// The holders below are not in the exe, names guessed. The exe keeps two of
+// the video dialog's lists out of line: the mode items' capacity at
+// 0x0049d980 and the device entries' size at 0x0049e040, called by the list
+// builders around 0x0049b260 and the insert at 0x0049de40; those callers are
+// not decompiled yet. Keep turns the inline depth off for one statement,
+// which keeps the call as a call and makes VC6 emit the member; the derived
+// classes are only there so the protected _Destroy can be named. Delete all
+// of it once the callers are decompiled.
+struct CVideoItemVectorHolder : std::vector<MEVideoListItem> {
+    static void Keep(); // name guessed
+};
+
+struct CVideoDeviceVectorHolder : std::vector<MEVideoListUnk0x2c> {
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CVideoItemVectorHolder::Keep() // name guessed
+{
+    CVideoItemVectorHolder v;
+    if (v.capacity() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+
+void CVideoDeviceVectorHolder::Keep() // name guessed
+{
+    CVideoDeviceVectorHolder v;
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+#pragma inline_depth()
