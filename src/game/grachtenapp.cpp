@@ -485,15 +485,16 @@ void CGrachtenApp::DropWordList()
 #pragma inline_depth()
 
 // The object at +0x78 is destroyed by two calls: the FUN_0040a9e0 placeholder
-// below and the basic_ios destructor. The qualified ~CIos() keeps the second
-// call direct, as the exe has it; the depth-0 pragma keeps the first call out
-// of line.
+// below and the basic_ios destructor. The qualified destructor call keeps
+// the second call direct, as the exe has it; the depth-0 pragma keeps the
+// first call out of line.
 // FUNCTION: GRACHTEN 0x0040a770
 #pragma inline_depth(0)
 CAppFile::~CAppFile()
 {
     ((CAppFileIos*)&m_unk0x78)->FUN_0040a9e0();
-    ((CIos*)&m_unk0x78)->CIos::~CIos();
+    typedef std::basic_ios<char, std::char_traits<char> > Ios; // name guessed
+    ((Ios*)&m_unk0x78)->Ios::~Ios();
 }
 #pragma inline_depth()
 
