@@ -142,16 +142,6 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
     return this;
 }
 
-// The compiler's own destructor body: the class adds nothing to the VC6
-// std::basic_ios template, so it only stores the basic_ios vtable pointer
-// and jumps to the ios_base destructor of the library at 0x004c979e. The
-// deleting destructors of the exe's streams reach it, for example the
-// basic_ios one at 0x00409990. name guessed
-// FUNCTION: GRACHTEN 0x00409980
-CIos::~CIos() // name guessed
-{
-}
-
 // The out-of-line half of the streampos constructor CStreampos inlines: the
 // exe stores _BADOFF in the offset, then the file position from std::_Fpz and
 // the zero conversion state under a _Lockit. Not decompiled yet; the two seek

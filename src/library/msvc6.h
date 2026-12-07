@@ -501,6 +501,11 @@
 // LIBRARY: GRACHTEN 0x004c979e
 // ??1ios_base@std@@UAE@XZ
 
+// basic_ios's destructor: it stores the basic_ios vtable pointer and jumps to
+// the ios_base destructor above. The stream destructors reach it.
+// TEMPLATE: GRACHTEN 0x00409980
+// ??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 // The vtable the basic_ios destructor at 0x00409980 stores.
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
@@ -769,6 +774,14 @@
 
 // VTABLE: GRACHTEN 0x004ec768
 // class std::basic_filebuf<char, struct std::char_traits<char>>
+
+// The virtual-base destructor of the reader's ifstream (its unwind code
+// calls it) and basic_istream's destructor.
+// TEMPLATE: GRACHTEN 0x00434160
+// ??_D?$basic_ifstream@DU?$char_traits@D@std@@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00434850
+// ??1?$basic_istream@DU?$char_traits@D@std@@@std@@UAE@XZ
 
 // VTABLE: GRACHTEN 0x004ed248
 // class std::basic_istream<char, struct std::char_traits<char>>
