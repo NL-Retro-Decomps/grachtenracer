@@ -8,7 +8,6 @@ DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
 DECOMP_SIZE_ASSERT(CStreampos, 0x18)
-DECOMP_SIZE_ASSERT(CUnknownFilebuf, 0x34)
 DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
 
 // FUNCTION: GRACHTEN 0x00403f20
@@ -219,20 +218,6 @@ unsigned char* CEntryArray::GetLastEntry() // name guessed
     return m_unk0x08;
 }
 
-// The constructor of the streambuf-derived class at 0x00435060 is not
-// decompiled yet; it calls this to point the six buffer pointers of the
-// object at the buffer it was given. name guessed
-// FUNCTION: GRACHTEN 0x00435da0
-void CUnknownFilebuf::FUN_00435da0(void* p_1, void* p_2, void* p_3, void* p_4, void* p_5, void* p_6) // name guessed
-{
-    m_unk0x0c = p_1;
-    m_unk0x10 = p_4;
-    m_unk0x1c = p_2;
-    m_unk0x20 = p_5;
-    m_unk0x2c = p_3;
-    m_unk0x30 = p_6;
-}
-
 // The compiler's own destructor body: the class has a vtable and nothing to
 // destroy, so it only stores the vtable pointer. The derived facets reach it
 // through a call, for example the deleting destructor at 0x0043a1e0.
@@ -297,3 +282,16 @@ int FUN_num_get_holder(const char* p_name) // name guessed
     file >> value;
     return value;
 }
+
+// The number reader inlines its ifstream's constructor but calls the
+// constructors of the file buffer (0x00435060) and of the input stream
+// (0x004347a0) in it. This unused function keeps both calls, so that the
+// build emits them; it allocates the objects so that no destructor is
+// compiled under the depth-0 pragma. Remove it with the holder above.
+// name guessed
+#pragma inline_depth(0)
+std::istream* FUN_stream_ctor_holder() // name guessed
+{
+    return new std::istream(new std::filebuf); // name guessed
+}
+#pragma inline_depth()

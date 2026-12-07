@@ -770,6 +770,32 @@
 // VTABLE: GRACHTEN 0x004ec768
 // class std::basic_filebuf<char, struct std::char_traits<char>>
 
+// The constructors the reader's inlined ifstream constructor calls.
+// TEMPLATE: GRACHTEN 0x00435060
+// ??0?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAE@PAU_iobuf@@@Z
+
+// TEMPLATE: GRACHTEN 0x004347a0
+// ??0?$basic_istream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N@Z
+
+// TEMPLATE: GRACHTEN 0x00435770
+// ?setg@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAD00@Z
+
+// TEMPLATE: GRACHTEN 0x00435790
+// ?setp@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAD0@Z
+
+// The filebuf constructor calls it to point the buffer pointers at the FILE.
+// TEMPLATE: GRACHTEN 0x00435da0
+// ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAPAD0PAH001@Z
+
+// GLOBAL: GRACHTEN 0x004ed25c
+// std::basic_istream<char, struct std::char_traits<char>>::`vbtable'
+
+// LIBRARY: GRACHTEN 0x004c9810
+// ?_Addstd@ios_base@std@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004c985e
+// ?_Init@ios_base@std@@IAEXXZ
+
 // VTABLE: GRACHTEN 0x004ed248
 // class std::basic_istream<char, struct std::char_traits<char>>
 
