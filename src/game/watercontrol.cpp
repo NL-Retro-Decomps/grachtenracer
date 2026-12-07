@@ -212,6 +212,30 @@ void CWaterBuffer::Update()
     }
 }
 
+// Adds the vertices and indices the block's water surface needs to the two
+// counters: its own grid and the seams to the right and lower blocks. The
+// block's buffer hangs at 0x16 when the first link is 0xffff. names guessed
+// FUNCTION: GRACHTEN 0x00454000
+void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
+{
+    CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
+    CWaterBuffer* rightBuffer = buffer->m_unk0x08; // name guessed
+    CWaterBuffer* lowerBuffer = buffer->m_unk0x10; // name guessed
+    CWaterCells* cells = buffer->m_data;           // name guessed
+    CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL; // name guessed
+    CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL; // name guessed
+    int width = cells ? cells->m_unk0x04 : 1;           // name guessed
+    int height = cells ? cells->m_unk0x08 : 1;          // name guessed
+    int rightHeight = right ? right->m_unk0x08 : 1;     // name guessed
+    int lowerWidth = lower ? lower->m_unk0x04 : 1;      // name guessed
+    *p_vertices += width * height;
+    *p_indices += (width - 1) * (height - 1) * 6;
+    *p_vertices += rightHeight + 1;
+    *p_indices += (height + rightHeight - 1) * 3;
+    *p_vertices += lowerWidth;
+    *p_indices += (lowerWidth + width - 1) * 3;
+}
+
 // FUNCTION: GRACHTEN 0x004554f0
 CString CWaterControl::GetName()
 {
