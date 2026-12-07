@@ -163,6 +163,16 @@ void MEPrintLastError() // name guessed
     LocalFree(message);
 }
 
+// STUB: GRACHTEN 0x00469f20
+bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
+{
+    // TODO: walks the fixed drives (GetLogicalDrives / GetDriveTypeA),
+    // builds "<drive>:\" + p_path and tries to open the result; on the
+    // first hit copies the full path into p_out and returns true, else
+    // sets p_out to "" and returns false. Called by FUN_00408400.
+    return false;
+}
+
 // A colour constant (red 0x7a, green 0xa1, blue 0xb3) of the file that holds
 // 0x00477510; the material code at 0x00475fc0 reads it. Name not known.
 // GLOBAL: GRACHTEN 0x00522d50
