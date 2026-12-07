@@ -125,3 +125,14 @@ void METextControl::FUN_0048c510()
 #pragma auto_inline(on)
 
 
+
+// Takes the new text and marks the control for a rebuild, unless the text
+// stays the same.
+// FUNCTION: GRACHTEN 0x0048cf70
+void METextControl::SetText(CString p_text)
+{
+    if (m_text != p_text) {
+        m_text = p_text;
+        m_unk0x101 = true;
+    }
+}
