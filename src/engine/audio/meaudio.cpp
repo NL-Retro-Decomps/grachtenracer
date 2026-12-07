@@ -203,8 +203,9 @@ MEAudioSource::MEAudioSource(const char* p_name, MEObject* p_object)
 {
     m_name.MakeUpper();
     m_name.Replace('/', '\\');
-    if (g_audioManager != NULL) {
-        g_audioManager->m_sources.push_back(this);
+    MEAudioManager* manager = g_audioManager; // name guessed
+    if (manager != NULL) {
+        manager->m_sources.push_back(this);
     }
 }
 
