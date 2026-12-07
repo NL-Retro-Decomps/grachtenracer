@@ -403,3 +403,18 @@ void* CTextBoxLine::Delete(int p_flags) // name guessed
     }
     return this;
 }
+
+// The exe keeps the inserts of the box's four lists (0x00451d50 to
+// 0x00452620) and the element copies they call: the functions that grow the
+// lists (0x00450490, 0x004506a0) are not decompiled yet. This unused
+// function inserts into each list, so that the build emits them; remove it
+// once those are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_textbox_vector_holder(CTextBoxControl* p_box, const CTextBoxLine& p_line) // name guessed
+{
+    p_box->m_unk0x168.insert(p_box->m_unk0x168.end(), 2, CTextBoxUnk0x168());
+    p_box->m_unk0x178.insert(p_box->m_unk0x178.end(), 2, CTextBoxUnk0x178());
+    p_box->m_unk0x188.insert(p_box->m_unk0x188.end(), 2, std::vector<CTextBoxLine>());
+    p_box->m_unk0x188[0].insert(p_box->m_unk0x188[0].end(), 2, p_line);
+}
+#pragma inline_depth()
