@@ -671,6 +671,81 @@
 // TEMPLATE: GRACHTEN 0x0043a420
 // ?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z
 
+// The other facets' _Save and _Tidy: the callers tell them apart. num_get's
+// _Save (0x0043a3a0) is called by the two operator>> at 0x00434860 and
+// 0x00434a70, codecvt's (0x0043a4a0) by basic_filebuf::_Initcvt (0x004357b0).
+
+// TEMPLATE: GRACHTEN 0x0043a320
+// ?_Save@?$_Tidyfac@V?$ctype@D@std@@@std@@SAPAV?$ctype@D@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a3a0
+// ?_Save@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a4a0
+// ?_Save@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAPAV?$codecvt@DDH@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a5c0
+// ?_Tidy@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a700
+// ?_Tidy@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAXXZ
+
+// GLOBAL: GRACHTEN 0x00520f40
+// std::_Tidyfac<std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > > >::_Facsav
+
+// GLOBAL: GRACHTEN 0x00520f44
+// std::_Tidyfac<std::codecvt<char,char,int> >::_Facsav
+
+// TEMPLATE: GRACHTEN 0x004357b0
+// ?_Initcvt@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00434860
+// ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAH@Z
+
+// What those two call: the stream prefix, the facets' constructors and ids.
+
+// TEMPLATE: GRACHTEN 0x00434dc0
+// ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z
+
+// TEMPLATE: GRACHTEN 0x00435d60
+// ?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAE?AVlocale@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00435e40
+// ?_Addfac@std@@YA?AVlocale@1@V21@PAV?$codecvt@DDH@1@@Z
+
+// TEMPLATE: GRACHTEN 0x004365b0
+// ??0?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043a130
+// ??0?$codecvt@DDH@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043aa60
+// ??0locale@std@@QAE@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x00434760
+// ?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+
+// TEMPLATE: GRACHTEN 0x0043aad0
+// ??0?$ctype@D@std@@QAE@PBF_NI@Z
+
+// LIBRARY: GRACHTEN 0x004c9ec5
+// ?_Addfac@locale@std@@QAEAAV12@PAVfacet@12@II@Z
+
+// LIBRARY: GRACHTEN 0x004cade0
+// __Getcvt
+
+// GLOBAL: GRACHTEN 0x00520f28
+// ?_Psave@?1??use_facet@std@@YAABV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f30
+// ?_Psave@?1??use_facet@std@@YAABV?$codecvt@DDH@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00527310
+// std::codecvt<char,char,int>::id
+
+// GLOBAL: GRACHTEN 0x00527314
+// std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > >::id
+
 // TEMPLATE: GRACHTEN 0x0043a970
 // ??0bad_cast@std@@QAE@PBD@Z
 
