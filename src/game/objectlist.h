@@ -411,4 +411,36 @@ extern CObjectList g_objectList;
 // TEMPLATE: GRACHTEN 0x00410050
 // ??1?$vector@UCItemSourceEntry@@V?$allocator@UCItemSourceEntry@@@std@@@std@@QAE@XZ
 
+// The out-of-line members of the two vectors above that the item source keeps:
+// the entry vector's _Destroy, size, _Ucopy and _Ufill, the point vector's
+// _Ucopy and _Ufill, and the two std::_Construct the loops call. The callers
+// (the loader's insert at 0x00410090 and the point vector's users) are not
+// decompiled yet; the holders in objectlist.cpp keep these copies in the
+// build. names guessed
+
+// TEMPLATE: GRACHTEN 0x00410280
+// std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Destroy
+
+// TEMPLATE: GRACHTEN 0x004102b0
+// std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::size
+
+// TEMPLATE: GRACHTEN 0x004102e0
+// std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Ucopy
+
+// TEMPLATE: GRACHTEN 0x00410320
+// std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Ufill
+
+// TEMPLATE: GRACHTEN 0x00410350
+// std::vector<MEVector3,std::allocator<MEVector3> >::_Ucopy
+
+// TEMPLATE: GRACHTEN 0x00410390
+// std::vector<MEVector3,std::allocator<MEVector3> >::_Ufill
+
+// The decorated name, because other element types have a std::_Construct too.
+// TEMPLATE: GRACHTEN 0x00410510
+// ?_Construct@std@@YAXPAUCItemSourceEntry@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004105a0
+// ?_Construct@std@@YAXPAUMEVector3@@ABU2@@Z
+
 #endif // OBJECTLIST_H
