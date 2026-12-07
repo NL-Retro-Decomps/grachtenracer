@@ -64,6 +64,7 @@ public:
     void VTable0x10(); // vtable+0x10
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
+    void SetText(const CString& p_text, undefined4 p_value); // 0x00421ce0, name guessed
 
     undefined m_unk0x60[0x10];      // 0x60
     MEStereoAudioSource* m_unk0x70; // 0x70, name guessed: Media\Countdown.wav

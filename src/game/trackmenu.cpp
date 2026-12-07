@@ -58,6 +58,26 @@ int CTrackMenu::VTable0x28()
     return 0;
 }
 
+// The track the menu points at, or NULL. name guessed
+// FUNCTION: GRACHTEN 0x0041e720
+CTrackListEntry* CTrackMenu::GetSelected() // name guessed
+{
+    if (m_unk0x18) {
+        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+        if (GetGameInfo() && item && theApp.m_unk0xc4) {
+            unsigned int i;
+            int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
+            for (i = 0, id = 1; i < theApp.m_unk0xc4->m_entries.size(); i++, id += 20) {
+                CTrackListEntry* candidate = theApp.m_unk0xc4->m_entries[i]; // name guessed
+                if (candidate && item->m_index == id) {
+                    return candidate;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x0041e780
 void CTrackMenu::VTable0x2c()
 {
