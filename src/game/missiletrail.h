@@ -42,4 +42,6 @@ public:
     float m_unk0x114;   // 0x114, 1.0 at first
 };
 
+MEReferencable* LoadMissileTrailTexture(); // 0x0044bf90, name guessed
+
 #endif // MISSILETRAIL_H
