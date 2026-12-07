@@ -770,6 +770,13 @@
 // VTABLE: GRACHTEN 0x004ec768
 // class std::basic_filebuf<char, struct std::char_traits<char>>
 
+// The open CAppFile's constructor calls (0x00465440).
+// TEMPLATE: GRACHTEN 0x00435250
+// ?open@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@PBDH@Z
+
+// LIBRARY: GRACHTEN 0x004ca9f3
+// ?__Fiopen@std@@YAPAU_iobuf@@PBDH@Z
+
 // VTABLE: GRACHTEN 0x004ed248
 // class std::basic_istream<char, struct std::char_traits<char>>
 
