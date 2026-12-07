@@ -115,6 +115,32 @@ void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPat
     p_file.Close();
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0045e7a0
+void CPathNode::DrawEdge(int p_edge)
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
+// FUNCTION: GRACHTEN 0x0045e740
+inline void CPathNode::DrawLegs()
+{
+    if (g_visitedNodes.insert(this).second) {
+        for (unsigned int i = 0; i < m_edges.size(); i++) {
+            DrawEdge(i);
+            m_edges[i].m_target->DrawLegs();
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x0045e630
+void CPathNode::DrawGraph()
+{
+    g_visitedNodes.clear();
+    DrawLegs();
+}
+
 // FUNCTION: GRACHTEN 0x0045e980
 CPath::CPath() : m_start(NULL), m_end(NULL), m_length(0.0f)
 {
