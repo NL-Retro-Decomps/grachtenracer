@@ -439,6 +439,21 @@ bool CGrachtenApp::HasJoystick() // name guessed
     return g_joystick && g_joystick->m_unk0x04;
 }
 
+// The options menu (COptionsMenu::VTable0x0c) and CUserController::VTable0x04
+// ask this: whether the current profile allows the joystick. The entry's
+// m_unk0x0c byte and the joystick itself must both be set. The second bounds
+// check before the entry read is redundant but the original has it: the
+// ternary makes VC6 mask the pointer branchlessly (docs/COMPILER.md). name guessed
+// FUNCTION: GRACHTEN 0x00408280
+bool CGrachtenApp::FUN_00408280() // name guessed
+{
+    return m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
+            && &m_entries[m_config.m_unk0x3c] != NULL
+            && (m_config.m_unk0x3c < m_entries.size()
+                ? &m_entries[m_config.m_unk0x3c] : NULL)->m_unk0x0c
+            && HasJoystick();
+}
+
 // The registration key of the game holds the player's name; the profile menus
 // hand it to FUN_00405d00 the same way. When the current profile already has
 // an entry the name is not read again. name guessed
