@@ -121,30 +121,6 @@ public:
     int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
 };
 
-// A streambuf-derived class of the game's file code. Its constructor
-// (0x00435060) is not decompiled yet, so only the layout the one function
-// below writes is here; the real object is larger (it stores a pointer at
-// 0x50). names guessed
-// SIZE 0x34 is only the part up to the last member written below
-class CUnknownFilebuf { // SIZE 0x34, name guessed
-public:
-    void FUN_00435da0(void* p_1, void* p_2, void* p_3, void* p_4, void* p_5, void* p_6); // 0x00435da0, name guessed
-
-    void* m_unk0x00; // 0x00, name guessed
-    void* m_unk0x04; // 0x04, name guessed
-    void* m_unk0x08; // 0x08, name guessed
-    void* m_unk0x0c; // 0x0c, name guessed
-    void* m_unk0x10; // 0x10, name guessed
-    void* m_unk0x14; // 0x14, name guessed
-    void* m_unk0x18; // 0x18, name guessed
-    void* m_unk0x1c; // 0x1c, name guessed
-    void* m_unk0x20; // 0x20, name guessed
-    void* m_unk0x24; // 0x24, name guessed
-    void* m_unk0x28; // 0x28, name guessed
-    void* m_unk0x2c; // 0x2c, name guessed
-    void* m_unk0x30; // 0x30, name guessed
-};
-
 // A block of six 4-byte values the AI path code copies around; the code
 // around the copy reads the first two as pointers. Its class is not known.
 // name guessed
