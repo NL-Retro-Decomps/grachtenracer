@@ -182,3 +182,14 @@ void CMenuModuleUnk0x18::Page::AddItem(Item* p_item) // name guessed
     m_items.push_back(p_item);
     p_item->m_unk0x14 = this;
 }
+
+// One item of a menu page: its number, its two texts, a value, whether it is
+// active, and the page it sits on and the page it opens. The menu builders
+// news one per entry while they fill the 3D menu. name guessed
+// FUNCTION: GRACHTEN 0x004154e0
+CMenuModuleUnk0x18::Item::Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c,
+    float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18) :
+    m_index(p_index), m_active(p_active), m_unk0x08(p_unk0x08), m_unk0x0c(p_unk0x0c),
+    m_unk0x10(p_unk0x10), m_unk0x14(p_unk0x14), m_unk0x18(p_unk0x18)
+{
+}
