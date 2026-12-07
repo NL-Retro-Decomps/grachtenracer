@@ -539,6 +539,15 @@ void CGrachtenApp::DropWordList()
 {
     g_wordList.~vector();
 }
+
+// The exe also keeps the single-element insert of a CString list out of
+// line (0x00423020, called by 0x00421d50), with the helpers the inserts call
+// (0x0040da80 to 0x0040dae0). Delete this when its caller is decompiled.
+// not in the exe, name guessed
+void FUN_word_list_holder(const CString& p_word) // name guessed
+{
+    g_wordList.insert(g_wordList.end(), p_word);
+}
 #pragma inline_depth()
 
 // The object at +0x78 is destroyed by two calls: the FUN_0040a9e0 placeholder
