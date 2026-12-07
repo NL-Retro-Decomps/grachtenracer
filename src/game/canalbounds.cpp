@@ -5,6 +5,16 @@
 
 #include "engine/memath.h"
 
+// The game's clear of m_unk0xa0 is the newer STL's out-of-line erase at
+// 0x0043de00; this unused call keeps the build emitting that copy, the way
+// FUN_anims_clear_holder in boatcontrol.cpp does for std::list. name guessed
+#pragma inline_depth(0)
+void FUN_erase_holder(std::vector<CCanalBoundsNode*>& p_list) // name guessed
+{
+    p_list.erase(p_list.begin(), p_list.end());
+}
+#pragma inline_depth()
+
 // FUNCTION: GRACHTEN 0x0043b630
 CCanalBoundsNode::~CCanalBoundsNode()
 {
