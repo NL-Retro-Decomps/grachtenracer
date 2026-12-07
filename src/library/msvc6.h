@@ -590,6 +590,18 @@
 // GLOBAL: GRACHTEN 0x004fae40
 // _TI2?AVbad_cast@std@@
 
+// std::locale::facet, the base of the facets: its destructor only puts the
+// vtable pointer back; the deleting destructors of num_get, num_put and
+// codecvt are folded into one (0x0043a1e0) that calls it.
+// TEMPLATE: GRACHTEN 0x00438f20
+// ??1facet@locale@std@@UAE@XZ
+
+// FUNCTION: GRACHTEN 0x0043aa80
+// std::locale::facet::`scalar deleting destructor'
+
+// VTABLE: GRACHTEN 0x004ed294
+// class std::locale::facet
+
 // VTABLE: GRACHTEN 0x004ed29c
 // class std::bad_cast
 
