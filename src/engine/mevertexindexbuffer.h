@@ -24,8 +24,8 @@ public:
     {
         if (!p_count) {
             delete m_indices;
+            m_count = p_count;
             m_indices = NULL;
-            m_count = 0;
             return;
         }
         WORD* indices = new WORD[p_count];
