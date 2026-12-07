@@ -150,6 +150,20 @@ void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
     m_unk0xd0 = p_unk;
 }
 
+// The exe keeps std::list<CBoatControlAnim>::clear (0x00433100) out of line,
+// although no function in it calls clear; the game was built with a newer STL
+// than VC6 SP4's. This unused call keeps the build emitting that copy until
+// the day something of the boat's does clear it. It stays at 87.32%: the
+// newer STL frees its heap-allocated sentinel node at the end, where VC6's
+// embedded one heals itself, and the newer STL destroys the name with its own
+// out-of-line std::string destructor. name guessed
+#pragma inline_depth(0)
+void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
+{
+    p_list.clear();
+}
+#pragma inline_depth()
+
 // FUNCTION: GRACHTEN 0x00433330
 void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
 {

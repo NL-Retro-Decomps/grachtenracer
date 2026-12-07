@@ -71,6 +71,9 @@ struct CBoatControlAnim { // SIZE 0x20
     float m_unk0x1c; // 0x1c
 };
 
+// TEMPLATE: GRACHTEN 0x00433100
+// ?clear@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAEXXZ
+
 // TEMPLATE: GRACHTEN 0x004331f0
 // ?erase@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AViterator@12@V312@@Z
 

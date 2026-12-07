@@ -548,6 +548,7 @@ public:
     virtual void VTable0x40() = 0;                        // vtable+0x40, OpenGL swaps the buffers here
 
     // Out-of-line accessors of the members below; CLevelEditor calls them.
+    MEVector2* GetViewportCenter(MEVector2* p_out); // 0x0042c8a0, name guessed: writes the viewport's centre to p_out and returns it
     METransform* GetCameraTransform();   // 0x0042c8e0, name guessed
     MEWorldUnk0xb0* GetUnk0x3a4Ptr();    // 0x0042c8f0, name guessed
     MEVector3 GetCameraPosition();       // 0x004580f0, name guessed: the position of m_unk0x300, the camera's
