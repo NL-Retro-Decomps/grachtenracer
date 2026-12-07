@@ -537,6 +537,47 @@
 // VTABLE: GRACHTEN 0x004ee398
 // class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
 
+// Its do_put overloads, in reverse order in the vtable: do_put(const void*)
+// at +0x04, do_put(bool) at +0x18.
+
+// TEMPLATE: GRACHTEN 0x004682c0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@D_N@Z
+
+// TEMPLATE: GRACHTEN 0x004685f0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DJ@Z
+
+// TEMPLATE: GRACHTEN 0x00468690
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DK@Z
+
+// TEMPLATE: GRACHTEN 0x00468730
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DN@Z
+
+// TEMPLATE: GRACHTEN 0x00468810
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DO@Z
+
+// TEMPLATE: GRACHTEN 0x004688f0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBX@Z
+
+// The helpers do_put calls.
+
+// TEMPLATE: GRACHTEN 0x004685a0
+// ?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+
+// TEMPLATE: GRACHTEN 0x00468ab0
+// ?_Fput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBDII@Z
+
+// TEMPLATE: GRACHTEN 0x00468eb0
+// ?_Iput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPADI@Z
+
+// TEMPLATE: GRACHTEN 0x00469350
+// ??4?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@QAEAAV01@D@Z
+
+// TEMPLATE: GRACHTEN 0x004692d0
+// ?_Rep@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@DI@Z
+
+// LIBRARY: GRACHTEN 0x004b9260
+// _strcspn
+
 // GLOBAL: GRACHTEN 0x005225b4
 // ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
 
@@ -545,3 +586,305 @@
 
 // VTABLE: GRACHTEN 0x004ed29c
 // class std::bad_cast
+
+// std::num_get<char> and the helpers its do_get overloads call, instantiated
+// by a text reader that reads numbers with operator>> (not decompiled yet;
+// see FUN_num_get_holder in game/unknowns.cpp). MSVC puts the overloads of
+// one virtual name into the vtable in reverse order: do_get(void*&) is at
+// vtable+0x04 and do_get(bool&) at vtable+0x24.
+
+// TEMPLATE: GRACHTEN 0x00436610
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAA_N@Z
+
+// TEMPLATE: GRACHTEN 0x00436a00
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
+
+// TEMPLATE: GRACHTEN 0x00436ad0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAG@Z
+
+// TEMPLATE: GRACHTEN 0x00436f00
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAI@Z
+
+// TEMPLATE: GRACHTEN 0x00437330
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAJ@Z
+
+// TEMPLATE: GRACHTEN 0x00437740
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAK@Z
+
+// TEMPLATE: GRACHTEN 0x00437b50
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAM@Z
+
+// TEMPLATE: GRACHTEN 0x00438080
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAN@Z
+
+// TEMPLATE: GRACHTEN 0x004385b0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAO@Z
+
+// TEMPLATE: GRACHTEN 0x00438ae0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAPAX@Z
+
+// TEMPLATE: GRACHTEN 0x00438ee0
+// ?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// TEMPLATE: GRACHTEN 0x00438f30
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@IDABV?$allocator@D@1@@Z
+
+// TEMPLATE: GRACHTEN 0x00439000
+// ?_Getifld@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@CAHPADAAV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@1HABVlocale@2@@Z
+
+// TEMPLATE: GRACHTEN 0x004395a0
+// ??D?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@QBEABDXZ
+
+// TEMPLATE: GRACHTEN 0x004395f0
+// ?falsename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439610
+// ?truename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439630
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
+
+// TEMPLATE: GRACHTEN 0x004396f0
+// ??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z
+
+// TEMPLATE: GRACHTEN 0x004397a0
+// ?_Inc@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@AAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00439850
+// ?grouping@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439870
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
+// TEMPLATE: GRACHTEN 0x00439960
+// ?use_facet@std@@YAABV?$ctype@D@1@ABVlocale@1@PBV21@_N@Z
+
+// TEMPLATE: GRACHTEN 0x00439b80
+// ?use_facet@std@@YAABV?$numpunct@D@1@ABVlocale@1@PBV21@_N@Z
+
+// TEMPLATE: GRACHTEN 0x0043a080
+// ?equal@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@QBE_NABV12@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a200
+// ??0?$numpunct@D@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043a420
+// ?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a970
+// ??0bad_cast@std@@QAE@PBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043aab0
+// ?is@?$ctype@D@std@@QBE_NFD@Z
+
+// The CRT functions num_get calls. __Stof and __Stold are one function
+// in the exe (0x004caaea), folded by the linker.
+
+// LIBRARY: GRACHTEN 0x004b8540
+// _memchr
+
+// LIBRARY: GRACHTEN 0x004b8614
+// _strtol
+
+// LIBRARY: GRACHTEN 0x004b8830
+// _strtoul
+
+// LIBRARY: GRACHTEN 0x004b88ba
+// __errno
+
+// LIBRARY: GRACHTEN 0x004b88cc
+// _localeconv
+
+// LIBRARY: GRACHTEN 0x004caaae
+// __Stod
+
+// LIBRARY: GRACHTEN 0x004caaea
+// __Stof
+
+// The basic_string, streambuf and facet helpers those call in turn.
+
+// TEMPLATE: GRACHTEN 0x00409c10
+// ?_Freeze@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00409c90
+// ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z
+
+// TEMPLATE: GRACHTEN 0x00409ea0
+// ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+
+// TEMPLATE: GRACHTEN 0x00417380
+// ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+
+// TEMPLATE: GRACHTEN 0x00435040
+// ?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// TEMPLATE: GRACHTEN 0x00439800
+// ?_Peek@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@AAEDXZ
+
+// TEMPLATE: GRACHTEN 0x0043a520
+// ?_Tidy@?$_Tidyfac@V?$ctype@D@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a660
+// ?_Tidy@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a8b0
+// ?_Maklocstr@std@@YAPADPBDPAD@Z
+
+// The facets' ids and saved pointers.
+
+// GLOBAL: GRACHTEN 0x00520f2c
+// ?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f34
+// ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f38
+// std::_Tidyfac<std::ctype<char> >::_Facsav
+
+// GLOBAL: GRACHTEN 0x00520f3c
+// std::_Tidyfac<std::numpunct<char> >::_Facsav
+
+// GLOBAL: GRACHTEN 0x0052730c
+// std::ctype<char>::_Cltab
+
+// GLOBAL: GRACHTEN 0x00527318
+// std::ctype<char>::id
+
+// GLOBAL: GRACHTEN 0x0052731c
+// std::numpunct<char>::id
+
+// LIBRARY: GRACHTEN 0x004c9989
+// ?_Xlen@std@@YAXXZ
+
+// LIBRARY: GRACHTEN 0x004c9a47
+// ?_Xran@std@@YAXXZ
+
+// LIBRARY: GRACHTEN 0x004cac66
+// __Getctype
+
+// The vtables of the stream classes and facets the number reader uses.
+
+// VTABLE: GRACHTEN 0x004ec768
+// class std::basic_filebuf<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed248
+// class std::basic_istream<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed250
+// class std::basic_ifstream<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed268
+// class std::num_get<char, class std::istreambuf_iterator<char, struct std::char_traits<char>>>
+
+// VTABLE: GRACHTEN 0x004ed2ac
+// class std::ctype<char>
+
+// VTABLE: GRACHTEN 0x004ed2c4
+// class std::numpunct<char>
+
+// VTABLE: GRACHTEN 0x004ed2e0
+// class std::codecvt<char, char, int>
+
+// The facets' virtuals. MSVC fills the vtable with the overloads of one
+// name in reverse order (do_tolower(char*, const char*) before
+// do_tolower(char)). The linker folded identical bodies: 0x0043a1e0 is the
+// deleting destructor of num_get, num_put and codecvt.
+
+// FUNCTION: GRACHTEN 0x0043a1e0
+// std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > >::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x0043acc0
+// std::ctype<char>::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x0043a030
+// std::numpunct<char>::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x0043ac20
+// ?do_tolower@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac00
+// ?do_tolower@?$ctype@D@std@@MBEDD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac80
+// ?do_toupper@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac60
+// ?do_toupper@?$ctype@D@std@@MBEDD@Z
+
+// TEMPLATE: GRACHTEN 0x00439dc0
+// ?do_grouping@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439e90
+// ?do_falsename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439f60
+// ?do_truename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: GRACHTEN 0x004caaff
+// __Tolower
+
+// LIBRARY: GRACHTEN 0x004cae62
+// __Toupper
+
+// The file stream the number reader opens: basic_filebuf's virtuals and
+// the deleting destructors of the two stream classes.
+
+// FUNCTION: GRACHTEN 0x00409a00
+// std::basic_filebuf<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x004091b0
+// std::basic_filebuf<char,std::char_traits<char> >::overflow
+
+// TEMPLATE: GRACHTEN 0x00409390
+// std::basic_filebuf<char,std::char_traits<char> >::pbackfail
+
+// TEMPLATE: GRACHTEN 0x00409520
+// std::basic_filebuf<char,std::char_traits<char> >::underflow
+
+// TEMPLATE: GRACHTEN 0x00409550
+// std::basic_filebuf<char,std::char_traits<char> >::uflow
+
+// TEMPLATE: GRACHTEN 0x00409740
+// std::basic_filebuf<char,std::char_traits<char> >::seekoff
+
+// TEMPLATE: GRACHTEN 0x004097c0
+// std::basic_filebuf<char,std::char_traits<char> >::seekpos
+
+// TEMPLATE: GRACHTEN 0x00409900
+// std::basic_filebuf<char,std::char_traits<char> >::setbuf
+
+// TEMPLATE: GRACHTEN 0x00409930
+// std::basic_filebuf<char,std::char_traits<char> >::sync
+
+// FUNCTION: GRACHTEN 0x00434d60
+// std::basic_istream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x00434d90
+// std::basic_ifstream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x00409060
+// std::basic_filebuf<char,std::char_traits<char> >::~basic_filebuf<char,std::char_traits<char> >
+
+// TEMPLATE: GRACHTEN 0x00434c50
+// std::basic_ifstream<char,std::char_traits<char> >::~basic_ifstream<char,std::char_traits<char> >
+
+// LIBRARY: GRACHTEN 0x004b7625
+// _fwrite
+
+// LIBRARY: GRACHTEN 0x004b775e
+// _fputc
+
+// LIBRARY: GRACHTEN 0x004b77a0
+// _memmove
+
+// LIBRARY: GRACHTEN 0x004b7b9d
+// _fgetpos
+
+// LIBRARY: GRACHTEN 0x004b7c78
+// _fsetpos
+
+// LIBRARY: GRACHTEN 0x004b7c90
+// _setvbuf
+
+// LIBRARY: GRACHTEN 0x004b7d3f
+// _fflush
