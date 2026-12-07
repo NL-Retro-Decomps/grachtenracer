@@ -537,6 +537,47 @@
 // VTABLE: GRACHTEN 0x004ee398
 // class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
 
+// Its do_put overloads, in reverse order in the vtable: do_put(const void*)
+// at +0x04, do_put(bool) at +0x18.
+
+// TEMPLATE: GRACHTEN 0x004682c0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@D_N@Z
+
+// TEMPLATE: GRACHTEN 0x004685f0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DJ@Z
+
+// TEMPLATE: GRACHTEN 0x00468690
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DK@Z
+
+// TEMPLATE: GRACHTEN 0x00468730
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DN@Z
+
+// TEMPLATE: GRACHTEN 0x00468810
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DO@Z
+
+// TEMPLATE: GRACHTEN 0x004688f0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBX@Z
+
+// The helpers do_put calls.
+
+// TEMPLATE: GRACHTEN 0x004685a0
+// ?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+
+// TEMPLATE: GRACHTEN 0x00468ab0
+// ?_Fput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBDII@Z
+
+// TEMPLATE: GRACHTEN 0x00468eb0
+// ?_Iput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPADI@Z
+
+// TEMPLATE: GRACHTEN 0x00469350
+// ??4?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@QAEAAV01@D@Z
+
+// TEMPLATE: GRACHTEN 0x004692d0
+// ?_Rep@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@DI@Z
+
+// LIBRARY: GRACHTEN 0x004b9260
+// _strcspn
+
 // GLOBAL: GRACHTEN 0x005225b4
 // ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
 
@@ -698,19 +739,19 @@
 // ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
 
 // GLOBAL: GRACHTEN 0x00520f38
-// ?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A
+// std::_Tidyfac<std::ctype<char> >::_Facsav
 
 // GLOBAL: GRACHTEN 0x00520f3c
-// ?_Facsav@?$_Tidyfac@V?$numpunct@D@std@@@std@@0PAV?$numpunct@D@2@A
+// std::_Tidyfac<std::numpunct<char> >::_Facsav
 
 // GLOBAL: GRACHTEN 0x0052730c
-// ?_Cltab@?$ctype@D@std@@0PBFB
+// std::ctype<char>::_Cltab
 
 // GLOBAL: GRACHTEN 0x00527318
-// ?id@?$ctype@D@std@@2V0locale@2@A
+// std::ctype<char>::id
 
 // GLOBAL: GRACHTEN 0x0052731c
-// ?id@?$numpunct@D@std@@2V0locale@2@A
+// std::numpunct<char>::id
 
 // LIBRARY: GRACHTEN 0x004c9989
 // ?_Xlen@std@@YAXXZ
