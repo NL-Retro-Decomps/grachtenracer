@@ -64,13 +64,49 @@ int MEFont::GetCharWidth(unsigned char p_char) // name guessed
 static int (MEFont::*const g_fontCharWidth)(unsigned char) =
     &MEFont::GetCharWidth;
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0048bfe0
+// Loads the font's bitmap, a grid of 16 by 16 characters, and measures each
+// character: its width is the rightmost column of its cell that has an
+// opaque pixel. A space and a newline measure from the first cell.
+// 49.35%: the original keeps the counter in ebx and the cell's height on the
+// stack, and stores the two scales through stack temporaries; an MEVector2
+// for them matched those stores but cost MEGetFont its inlined pair
+// destructor.
+// FUNCTION: GRACHTEN 0x0048bfe0
 void MEFont::Load()
 {
-    // TODO
+    if (m_image == NULL) {
+        m_image = MEGetImage(m_unk0x00.c_str(), true);
+    }
+    m_unk0x14 = 1.0f / m_image->m_width;
+    m_unk0x18 = 1.0f / m_image->m_height;
+    memset(m_unk0x11c, 0xff, sizeof(m_unk0x11c));
+    for (int c = 0; c < 256; c++) {
+        int cellWidth = m_image->m_width / 16;   // name guessed
+        int cellHeight = m_image->m_height / 16; // name guessed
+        int left;                                // name guessed
+        int top;                                 // name guessed
+        if ((unsigned char) c == ' ' || (unsigned char) c == '\n') {
+            left = 0;
+            top = 0;
+        }
+        else {
+            left = (unsigned char) c % 16 * cellWidth;
+            top = (unsigned char) c / 16 * cellHeight;
+        }
+        m_widths[c] = 0;
+        for (int y = 0; y < cellHeight; y++) {
+            for (int x = cellWidth - 1; x >= 0; x--) {
+                MEColor pixel = m_image->m_pixels[(top + y) * m_image->m_width + x + left]; // name guessed
+                if (pixel.m_alpha > 127) {
+                    if (x > m_widths[c]) {
+                        m_widths[c] = x;
+                    }
+                    break;
+                }
+            }
+        }
+    }
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0048c130
 METextControl::METextControl(
