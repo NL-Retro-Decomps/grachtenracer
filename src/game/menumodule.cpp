@@ -5,6 +5,8 @@
 #include "helptextcontrol.h"
 #include "unknowns.h"
 
+#include <map>
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 
@@ -25,6 +27,10 @@ static MEColor g_unk0x5209c0 = MEColor(0x00, 0x00, 0x00);
 
 // GLOBAL: GRACHTEN 0x005209bc
 static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
+
+// The item each menu was on, by the menu's name. names guessed
+// GLOBAL: GRACHTEN 0x005209a8
+std::map<CString, int> g_menuItems;
 
 // Our build emits the vtable and the scalar deleting destructor only for a
 // class with a constructor in the source.
@@ -274,14 +280,20 @@ void CMenuModule::VTable0x2c()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0041b4c0
+// Remembers the item the menu is on under the menu's name. name guessed
+// FUNCTION: GRACHTEN 0x0041b4c0
 void CMenuModule::FUN_0041b4c0()
 {
-    // TODO
+    if (m_unk0x18) {
+        int item = m_unk0x18->m_unk0x24; // name guessed
+        g_menuItems[VTable0x18()] = item;
+    }
 }
 
-// STUB: GRACHTEN 0x0041b560
+// Forgets the remembered items; the app calls it when it ends. name guessed
+// FUNCTION: GRACHTEN 0x0041b560
 void FUN_0041b560()
 {
-    // TODO
+    g_menuItems.erase(g_menuItems.begin(), g_menuItems.end());
+    g_menuItems.clear();
 }
