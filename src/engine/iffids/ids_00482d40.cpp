@@ -281,6 +281,28 @@ void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control)
     }
 }
 
+// Reads the AMBL group that WriteAmbientLight writes: the colour and the
+// intensity. names guessed
+// FUNCTION: GRACHTEN 0x00483910
+void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idAMBL.m_id) {
+        MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
+        if (light) {
+            MEColor color;                            // name guessed
+            float intensity;                          // name guessed
+            ReadParamByte(p_params, &color.m_red);
+            ReadParamByte(p_params, &color.m_green);
+            ReadParamByte(p_params, &color.m_blue);
+            ReadParamByte(p_params, &color.m_alpha);
+            ReadParamValue(p_params, &intensity);
+            light->m_color = color;
+            light->SetIntensity(intensity);
+        }
+    }
+    p_file.Close();
+}
+
 // Saves an ambient light: an AMBL group with the colour and the intensity.
 // names guessed
 // FUNCTION: GRACHTEN 0x004839d0

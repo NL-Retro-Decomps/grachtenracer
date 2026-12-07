@@ -181,6 +181,7 @@ public:
     void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
+    bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
     bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
 };
