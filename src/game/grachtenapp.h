@@ -273,6 +273,20 @@ void FUN_0041b560();
 // TEMPLATE: GRACHTEN 0x0044b240
 // ?size@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QBEIXZ
 
+// The single-element insert and the helpers the inserts call; see the
+// holder in grachtenapp.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00423020
+// ?insert@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEPAVCString@@PAV3@ABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0040da80
+// ?_Ufill@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@IAEXPAVCString@@IABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0040dab0
+// ?fill@std@@YAXPAVCString@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x0040dae0
+// ?copy_backward@std@@YAPAVCString@@PAV2@00@Z
+
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed
 
