@@ -8,9 +8,18 @@
 // One entry of the list at 0xfc of CSector: a wall the inside is in front of.
 // name guessed
 struct CSectorWall { // SIZE 0x18
-    MEPlane m_plane;           // 0x00, name guessed
-    undefined m_unk0x10[0x08]; // 0x10
+    MEPlane m_plane; // 0x00, name guessed
+    bool m_unk0x10;  // 0x10, the copy (0x0044e950) moves one byte here
+    int m_unk0x14;   // 0x14
 };
+
+// The insert of CSector's wall list and the element copy it calls; see the
+// holder at the end of sector.cpp. name guessed
+// TEMPLATE: GRACHTEN 0x0044e680
+// ?insert@?$vector@UCSectorWall@@V?$allocator@UCSectorWall@@@std@@@std@@QAEXPAUCSectorWall@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044e950
+// ?_Construct@std@@YAXPAUCSectorWall@@ABU2@@Z
 
 // VTABLE: GRACHTEN 0x004ed8c0
 // SIZE 0x10c
