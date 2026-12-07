@@ -41,6 +41,7 @@ public:
     class Page {
     public:
         ~Page(); // deletes its items, and through them the pages they open
+        void AddItem(Item* p_item); // name guessed
         int Count() { return m_items.size(); } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
