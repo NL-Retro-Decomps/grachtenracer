@@ -173,3 +173,12 @@ CMenuModuleUnk0x18::Page::~Page()
         m_items.pop_back();
     }
 }
+
+// Adds an item to the page and tells the item which page it is on; the menu
+// builders call it for every entry. name guessed
+// FUNCTION: GRACHTEN 0x00414eb0
+void CMenuModuleUnk0x18::Page::AddItem(Item* p_item) // name guessed
+{
+    m_items.push_back(p_item);
+    p_item->m_unk0x14 = this;
+}
