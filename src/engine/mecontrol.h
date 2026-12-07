@@ -701,6 +701,26 @@ struct MEModelPart {
 // TEMPLATE: GRACHTEN 0x00419250
 // std::vector<MEModelPartUnk0x3c,std::allocator<MEModelPartUnk0x3c> >::size
 
+// Its two inserts, its erase and the helpers they call; see the holders in
+// memodelpart.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00419040
+// ?insert@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEPAUMEModelPartUnk0x3c@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00419280
+// ?erase@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEPAUMEModelPartUnk0x3c@@PAU3@0@Z
+
+// TEMPLATE: GRACHTEN 0x00419570
+// ?insert@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEXPAUMEModelPartUnk0x3c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004198a0
+// ?_Ucopy@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@IAEPAUMEModelPartUnk0x3c@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004198e0
+// ?_Ufill@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@IAEXPAUMEModelPartUnk0x3c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00419910
+// ?_Construct@std@@YAXPAUMEModelPartUnk0x3c@@ABU2@@Z
+
 // One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
 // picks one per part). name guessed
 struct MEModelChoice { // SIZE 0x18

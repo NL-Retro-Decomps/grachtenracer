@@ -6,6 +6,37 @@
 
 #include "engine/mecontrol.h"
 
+// An entry of the list the level loader (0x00449ec0, not decompiled yet)
+// builds while it reads the sectors. names guessed
+struct CLevelUnk0x0c { // SIZE 0x0c
+    CString m_unk0x00;   // 0x00, name guessed: a name
+    MEVector2 m_unk0x04; // 0x04, copied as one member, name guessed: a point
+};
+
+// The insert into that list, its erase and the helpers they call; see the
+// holder at the end of level.cpp. Its _Destroy is 0x0049db80, which the linker shares with
+// MEVideoListItem's. names guessed
+// TEMPLATE: GRACHTEN 0x0044b940
+// ?insert@?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEPAUCLevelUnk0x0c@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044bb40
+// ?erase@?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEPAUCLevelUnk0x0c@@PAU3@0@Z
+
+// TEMPLATE: GRACHTEN 0x0044bbd0
+// ?_Ucopy@?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@IAEPAUCLevelUnk0x0c@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044bc10
+// ?_Ufill@?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@IAEXPAUCLevelUnk0x0c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044bc40
+// ?fill@std@@YAXPAUCLevelUnk0x0c@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0044bc80
+// ?copy_backward@std@@YAPAUCLevelUnk0x0c@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0044bcd0
+// ?_Construct@std@@YAXPAUCLevelUnk0x0c@@ABU2@@Z
+
 // VTABLE: GRACHTEN 0x004ed7b0
 // SIZE 0xdc
 class CLevel : public MEControl {
