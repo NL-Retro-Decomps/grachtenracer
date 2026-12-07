@@ -51,6 +51,13 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     float m_maxZ;                        // 0x20, name guessed
 };
 
+// The size of the quad list above. The exe keeps it out of line (0x00435520,
+// called by the span copy at 0x0043a7a0 and by the list's insert at
+// 0x00435320); the holder in bridgebounds.cpp keeps the copy in our build.
+// names guessed
+// TEMPLATE: GRACHTEN 0x00435520
+// std::vector<CBridgeQuad,std::allocator<CBridgeQuad> >::size
+
 // VTABLE: GRACHTEN 0x004ed200
 // SIZE 0xb0
 class CBridgeBounds : public MEControl {

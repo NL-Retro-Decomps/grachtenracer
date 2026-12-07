@@ -2,6 +2,7 @@
 #include "engine/memath.h"
 
 #include <string.h>
+#include <vector>
 
 // FUNCTION: GRACHTEN 0x0046ec40
 int METextureInfo::GetMipCount() const
@@ -46,3 +47,24 @@ METextureInfo::METextureInfo()
 
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
 
+
+// The holder below is not in the exe, names guessed. The exe keeps the
+// texture cache's list of these out of line: its size at 0x00471720, called
+// by the insert at 0x004709b0 (the cache adds what 0x0046ed10 reads from
+// the stream); those callers are not decompiled yet. Keep turns the inline
+// depth off for one statement, which keeps the call as a call and makes VC6
+// emit the member; the derived class is only there so the protected
+// _Destroy can be named. Delete all of it once the callers are decompiled.
+struct CTextureInfoVectorHolder : std::vector<METextureInfo> {
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CTextureInfoVectorHolder::Keep() // name guessed
+{
+    CTextureInfoVectorHolder v;
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+#pragma inline_depth()

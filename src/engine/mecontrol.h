@@ -687,6 +687,12 @@ struct MEModelPart {
     void Transform(METransform p_matrix); // name guessed: moves the vertices, or else the matrices of the list at 0x3c
 };
 
+// The size of the transform list above. The exe keeps it out of line
+// (0x00419250, called by the menu's scene builder and by MEModel::Load);
+// the holder in memodelpart.cpp keeps the copy in our build. names guessed
+// TEMPLATE: GRACHTEN 0x00419250
+// std::vector<MEModelPartUnk0x3c,std::allocator<MEModelPartUnk0x3c> >::size
+
 // One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
 // picks one per part). name guessed
 struct MEModelChoice { // SIZE 0x18
