@@ -29,6 +29,12 @@ struct CCanalBoundsPoint { // SIZE 0x2c
 // TEMPLATE: GRACHTEN 0x0043de40
 // std::vector<CCanalBoundsPoint,std::allocator<CCanalBoundsPoint> >::insert
 
+// The newer STL keeps vector<CCanalBoundsNode*>::erase out of line; its
+// clear (called from 0x0043c970) expands to it at 0x0043de00. Our build only
+// emits the copy through FUN_erase_holder in canalbounds.cpp.
+// TEMPLATE: GRACHTEN 0x0043de00
+// ?erase@?$vector@PAVCCanalBoundsNode@@V?$allocator@PAVCCanalBoundsNode@@@std@@@std@@QAEPAPAVCCanalBoundsNode@@PAPAV3@0@Z
+
 // The insert the visited-node list's push_back expands to (0x0043ccd0).
 // TEMPLATE: GRACHTEN 0x004a0da0
 // ?insert@?$vector@PAVCCanalBoundsNode@@V?$allocator@PAVCCanalBoundsNode@@@std@@@std@@QAEPAPAVCCanalBoundsNode@@PAPAV3@ABQAV3@@Z

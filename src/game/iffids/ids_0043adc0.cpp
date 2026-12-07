@@ -634,3 +634,21 @@ inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) /
     }
     link.End();
 }
+
+// The newer STL's vector<CCanalBoundsPoint> insert (0x0043de40) copies its
+// elements one by one through this; our build's insert inlines the copy, so
+// nothing in src calls it. Member by member, the way the exe has it: a whole
+// struct assignment compiles to rep movsd. names guessed
+// FUNCTION: GRACHTEN 0x0043e390
+void CopyPoint(CCanalBoundsPoint* p_out, const CCanalBoundsPoint& p_in) // name guessed
+{
+    if (p_out) {
+        p_out->m_position = p_in.m_position;
+        p_out->m_neighbour = p_in.m_neighbour;
+        p_out->m_next = p_in.m_next;
+        p_out->m_direction = p_in.m_direction;
+        p_out->m_length = p_in.m_length;
+        p_out->m_normal = p_in.m_normal;
+        p_out->m_distance = p_in.m_distance;
+    }
+}
