@@ -5,6 +5,7 @@
 #define GAMEINFO_H
 
 #include <afx.h>
+#include <map>
 #include <vector>
 
 #include "decomp.h"
@@ -312,9 +313,9 @@ public:
     unsigned long GetLinkId(void* p_object);  // 0x00465760, name guessed
 
     // For reading: remembers which object a link ID stands for, and finds it
-    // again (NULL for 0). Both work on a std::map at 0x18. names guessed
-    void AddLink(unsigned long p_id, void* p_object); // 0x00465300, name guessed
-    void* FindLink(unsigned long p_id);               // 0x004653d0, name guessed
+    // again (NULL for 0). names guessed
+    void AddLink(long p_id, void* p_object); // 0x00465300, name guessed
+    void* FindLink(long p_id);               // 0x004653d0, name guessed
     void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
 
 
@@ -325,15 +326,15 @@ public:
                              // then reads raw bytes instead of "%g"
     int m_unk0x10;           // 0x10, brace depth; Close() counts { and } in it
     unsigned char m_unk0x14; // 0x14, set inside a quoted string, name guessed
-    unsigned long m_unk0x18; // 0x18
-    unsigned long m_unk0x1c; // 0x1c
-    unsigned long m_unk0x20; // 0x20
-    unsigned long m_unk0x24; // 0x24
-    unsigned long m_unk0x28; // 0x28
+    std::map<long, void*> m_links; // 0x18, name guessed: the objects read so far by link ID
     CGameInfoProgressFunc m_progressFunc; // 0x2c, set by SetRange, name guessed
     float m_progressStep;    // 0x30, set by SetRange: the least change reported, name guessed
     float m_progress;        // 0x34, the share last reported, name guessed
 };
+
+// The insert AddLink's std::map calls out of line. name guessed
+// TEMPLATE: GRACHTEN 0x00467b00
+// ?_Insert@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBJPAX@2@@Z
 
 // Reads Media\GameInfo.iff. name guessed
 class CGameInfo { // SIZE 0x10c
