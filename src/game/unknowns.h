@@ -37,6 +37,7 @@ class CEntryArray { // SIZE 0x10, name guessed
 public:
     unsigned char* GetFirstEntry(); // 0x0042bc30, name guessed
     unsigned char* GetLastEntry(); // 0x0042bc40, name guessed
+    unsigned char* Erase(unsigned char* p_entry); // 0x0042bc60, name guessed
 
     unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
     unsigned char* m_unk0x04; // 0x04, first entry

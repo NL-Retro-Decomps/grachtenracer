@@ -200,6 +200,12 @@ void CLevelEditor::VTable0x10()
     g_gameConfig.SetUnk0x4c(m_unk0x20);
 }
 
+// The pick's two CStrings (m_unk0x00, m_unk0x04) are destroyed here.
+// FUNCTION: GRACHTEN 0x00427fb0
+CEditorPick::~CEditorPick() // name guessed
+{
+}
+
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
