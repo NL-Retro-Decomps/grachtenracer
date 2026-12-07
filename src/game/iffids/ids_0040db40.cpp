@@ -415,6 +415,35 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00520464
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
+// Reads one STSC chunk into an entry the loader makes on its stack: the two
+// names, the transform, 0x38 and 0x3c. 0x3c keeps 2 when the file leaves it
+// out, and the entry gives up the reference it held at 0x40. names guessed
+// FUNCTION: GRACHTEN 0x0040e3b0
+void ReadItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+{
+    long unk = 2; // name guessed
+    ReadParamToken(p_params, p_entry->m_unk0x00);
+    ReadTransform(p_params, (float*) &p_entry->m_unk0x08);
+    ReadParamToken(p_params, p_entry->m_unk0x04);
+    ReadParamBool(p_params, &p_entry->m_unk0x38);
+    ReadParamLong(p_params, &unk);
+    p_entry->m_unk0x3c = unk;
+    p_entry->m_unk0x40.Clear();
+}
+
+// Writes one STSC chunk of a placed object: its two names, its transform,
+// 0x38 and 0x3c. The item source's save inlines this copy (same file); the
+// stage save (0x00412700) calls it. names guessed
+// FUNCTION: GRACHTEN 0x0040e430
+void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+{
+    WriteParamString(p_params, p_entry->m_unk0x00);
+    WriteTransform(p_params, p_entry->m_unk0x08);
+    WriteParamString(p_params, p_entry->m_unk0x04);
+    WriteParamByte(p_params, p_entry->m_unk0x38);
+    WriteParamLong(p_params, p_entry->m_unk0x3c);
+}
+
 // Saves an item source as a SCEN group: the level, canal bounds and bridge
 // bounds files, the three water files, every placed object whose control the
 // item list source does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK

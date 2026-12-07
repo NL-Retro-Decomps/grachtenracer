@@ -137,6 +137,12 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // TEMPLATE: GRACHTEN 0x004132e0
 // ?_Construct@std@@YAXPAUCItemListSourceUnk0x78@@ABU2@@Z
 
+// The AI list vector's out-of-line destructor. Nothing calls it: the item
+// source's destructor (0x00411620) inlines the same loop. The holder at the
+// end of game/iffids/ids_00410810.cpp keeps the copy in the build.
+// TEMPLATE: GRACHTEN 0x00412ab0
+// ??1?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAE@XZ
+
 // What the pointer at 0x04 of CObjectList points to. The comparator at
 // 0x00403130 reads the counter at 0x04 and the array of two-float points at
 // 0x1c; what the rest holds is not known. name guessed
@@ -215,17 +221,11 @@ void WriteParamLong(CGameInfoParams& p_params, long p_value);            // 0x00
 void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform); // 0x0046b1c0
 
 // What an STSC chunk holds for one placed object: its two names, its
-// transform, 0x38 and 0x3c. Inline: the item source's save (0x0040fe80)
-// inlines it; the original's stage save (0x00412700) calls an out-of-line
-// copy at 0x0040e430, which our build does not have yet. names guessed
-inline void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
-{
-    WriteParamString(p_params, p_entry->m_unk0x00);
-    WriteTransform(p_params, p_entry->m_unk0x08);
-    WriteParamString(p_params, p_entry->m_unk0x04);
-    WriteParamByte(p_params, p_entry->m_unk0x38);
-    WriteParamLong(p_params, p_entry->m_unk0x3c);
-}
+// transform, 0x38 and 0x3c. The item source's save (0x0040fe80) inlines the
+// copy in its own file (game/iffids/ids_0040db40.cpp); the stage save
+// (0x00412700) calls the out-of-line ones. names guessed
+void ReadItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry);  // 0x0040e3b0
+void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry); // 0x0040e430
 
 // The other object of the list: 0x00 of CObjectList. The loader at 0x00403d00
 // makes it with `new 0x58` and the constructor at 0x0040e620. name guessed

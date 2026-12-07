@@ -433,11 +433,7 @@ inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
 // Saves the stage as a STAG group: the laps, the start points, the
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
 // objects the item source knows and the AI files. names guessed
-// 78.62%: the original calls the out-of-line copy of WriteItemSourceEntry
-// (0x0040e430) in the STSC loop, where ours inlines it. VC6 stops inlining
-// after a budget (docs/COMPILER.md), so the original probably had more inline
-// calls earlier in this function; the MERefPtr conversion operator for the
-// light was not enough. The rest are register choices in the pickup loop.
+// 81.71%: the rest are register choices in the pickup and sky loops.
 // FUNCTION: GRACHTEN 0x00412700
 void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) // name guessed
 {
@@ -499,15 +495,20 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     group.End();
 }
 
-// The exe keeps the insert of the item source's AI list (0x00412e70) and the
-// element copy it calls (0x004132e0): the loader that fills the list
-// (0x00411d30) is not decompiled yet. This unused function inserts into the
-// list, so that the build emits them; remove it once that loader is
-// decompiled. name guessed
+// The exe keeps the insert of the item source's AI list (0x00412e70), the
+// element copy it calls (0x004132e0) and the list's out-of-line destructor
+// (0x00412ab0): the loader that fills the list (0x00411d30) is not decompiled
+// yet. These unused functions insert into and destroy the list, so that the
+// build emits them; remove them once that loader is decompiled. names guessed
 #pragma inline_depth(0)
 void FUN_ai_list_holder(CItemListSource* p_source, const CItemListSourceUnk0x78& p_entry) // name guessed
 {
     p_source->m_unk0x74.insert(p_source->m_unk0x74.end(), 2, p_entry);
+}
+
+void FUN_ai_list_dtor_holder(std::vector<CItemListSourceUnk0x78>* p_list) // name guessed
+{
+    p_list->~vector();
 }
 #pragma inline_depth()
 
