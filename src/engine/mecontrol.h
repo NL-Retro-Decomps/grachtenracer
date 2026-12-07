@@ -782,6 +782,45 @@ public:
 
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 
+// MEModel::Load's loader (0x004ad040, not decompiled yet) keeps lists of
+// lists of these 0x18-byte records; the exe has the template members for
+// both lists out of line. What the six dwords hold is not known. name guessed
+struct MEModelLoadUnk0x18 { // SIZE 0x18
+    float m_unk0x00;     // 0x00
+    MEVector3 m_unk0x04; // 0x04
+    float m_unk0x10;     // 0x10
+    float m_unk0x14;     // 0x14
+};
+
+// The members of the two record lists the loader calls out of line; see the
+// holders in memodelloader.cpp.
+// TEMPLATE: GRACHTEN 0x004aea20
+// ?size@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x004aea50
+// ?_Ucopy@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEPAUMEModelLoadUnk0x18@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004aea90
+// ?_Ufill@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEXPAUMEModelLoadUnk0x18@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004aeaf0
+// ?_Ucopy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEMo5f9336f4
+
+// TEMPLATE: GRACHTEN 0x004aeb30
+// ?_Ufill@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEM09d5d8ad
+
+// TEMPLATE: GRACHTEN 0x004aeb60
+// ?copy@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aed90
+// ?copy_backward@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aefc0
+// ?_Construct@std@@YAXPAUMEModelLoadUnk0x18@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004aeff0
+// ?_Construct@std@@YAXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@ABV21@@Z
+
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {
 public:
