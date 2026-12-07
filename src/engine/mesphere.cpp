@@ -4,15 +4,19 @@
 #include "engine/metransform.h"
 #include "engine/me3dapi.h"
 
-// 95%: the original multiplies the first column in the order z, y, x; the
-// other two columns match.
+// The original squares each column's z first, then y, then x: the squared
+// length written out with the y and z terms grouped, per column, in its own
+// MEVector3 local. name guessed
 // FUNCTION: GRACHTEN 0x004980c0
 void MESphere::Transform(const METransform& p_matrix)
 {
     m_center = p_matrix.TransformPoint(m_center);
-    float x = MEVector3(p_matrix.Get(0, 0), p_matrix.Get(1, 0), p_matrix.Get(2, 0)).LengthSquared();
-    float y = MEVector3(p_matrix.Get(0, 1), p_matrix.Get(1, 1), p_matrix.Get(2, 1)).LengthSquared();
-    float z = MEVector3(p_matrix.Get(0, 2), p_matrix.Get(1, 2), p_matrix.Get(2, 2)).LengthSquared();
+    MEVector3 col0(p_matrix.Get(0, 0), p_matrix.Get(1, 0), p_matrix.Get(2, 0)); // name guessed
+    float x = (col0.m_y * col0.m_y + col0.m_z * col0.m_z) + col0.m_x * col0.m_x;
+    MEVector3 col1(p_matrix.Get(0, 1), p_matrix.Get(1, 1), p_matrix.Get(2, 1)); // name guessed
+    float y = (col1.m_y * col1.m_y + col1.m_z * col1.m_z) + col1.m_x * col1.m_x;
+    MEVector3 col2(p_matrix.Get(0, 2), p_matrix.Get(1, 2), p_matrix.Get(2, 2)); // name guessed
+    float z = (col2.m_y * col2.m_y + col2.m_z * col2.m_z) + col2.m_x * col2.m_x;
     float scale = x > y ? x : y;
     scale = scale > z ? scale : z;
     m_radius *= sqrt(scale);
