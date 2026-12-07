@@ -443,6 +443,16 @@ extern CObjectList g_objectList;
 // TEMPLATE: GRACHTEN 0x00410320
 // std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Ufill
 
+// The loader's insert into the entry vector and the copies it calls.
+// TEMPLATE: GRACHTEN 0x00410090
+// ?insert@?$vector@UCItemSourceEntry@@V?$allocator@UCItemSourceEntry@@@std@@@std@@QAEPAUCItemSourceEntry@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004103c0
+// ?fill@std@@YAXPAUCItemSourceEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x00410450
+// ?copy_backward@std@@YAPAUCItemSourceEntry@@PAU2@00@Z
+
 // TEMPLATE: GRACHTEN 0x00410350
 // std::vector<MEVector3,std::allocator<MEVector3> >::_Ucopy
 
