@@ -92,6 +92,7 @@ inline void Clamp(LONG& p_value, LONG p_min, LONG p_max)
 }
 
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b);
+void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b); // name guessed
 
 // Draws the queued entries from far to near, empties the queue and sets the
 // viewport: the whole screen without p_viewport, kept inside the screen.
@@ -403,6 +404,37 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     p_face->m_indices = NULL;
 }
 
+// Sorts the queued entries from far to near: bubble passes forward and back,
+// each only as far as the last swap of the pass before. names guessed
+// FUNCTION: GRACHTEN 0x0047bc70
+void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, bool (*p_compare)(const MEDrawEntry&, const MEDrawEntry&)) // name guessed
+{
+    if (p_last - p_first <= 1) {
+        return;
+    }
+    MEDrawEntry* last = p_last - 1; // name guessed
+    MEDrawEntry* high = last;       // name guessed
+    while (p_first < high) {
+        MEDrawEntry* swap = NULL; // name guessed
+        MEDrawEntry* it;          // name guessed
+        for (it = p_first; it < high; it++) {
+            if (p_compare(it[1], it[0])) {
+                SwapDrawEntries(it[0], it[1]);
+                swap = it;
+            }
+        }
+        high = swap;
+        swap = last;
+        for (it = high; it > p_first; it--) {
+            if (p_compare(it[0], it[-1])) {
+                SwapDrawEntries(it[-1], it[0]);
+                swap = it;
+            }
+        }
+        p_first = swap;
+    }
+}
+
 // 21.21%: the original is the compiler's, with MEFace's assignment inlined;
 // ours calls MEFace::operator= (0x0047a320). Declaring it out of line is what
 // makes ME3DAPI::VTable0x08 call it instead of inlining it, as the original
@@ -433,6 +465,15 @@ void* MERefEntry::Delete(int p_flags) // name guessed
     }
     return this;
 }
+
+// The swap SortDrawEntries uses. Not decompiled yet; claiming its address is
+// what makes the sort's two calls pair. name guessed
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0047c050
+void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
+{
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047c4c0
 MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal(0.0f, 0.0f, 0.0f)
