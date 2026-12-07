@@ -510,6 +510,9 @@
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
 
+// TEMPLATE: GRACHTEN 0x00408d00
+// ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 // TEMPLATE: GRACHTEN 0x0042c5a0
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
@@ -591,6 +594,18 @@
 
 // GLOBAL: GRACHTEN 0x004fae40
 // _TI2?AVbad_cast@std@@
+
+// std::locale::facet, the base of the facets: its destructor only puts the
+// vtable pointer back; the deleting destructors of num_get, num_put and
+// codecvt are folded into one (0x0043a1e0) that calls it.
+// TEMPLATE: GRACHTEN 0x00438f20
+// ??1facet@locale@std@@UAE@XZ
+
+// FUNCTION: GRACHTEN 0x0043aa80
+// std::locale::facet::`scalar deleting destructor'
+
+// VTABLE: GRACHTEN 0x004ed294
+// class std::locale::facet
 
 // VTABLE: GRACHTEN 0x004ed29c
 // class std::bad_cast
@@ -678,6 +693,84 @@
 
 // TEMPLATE: GRACHTEN 0x0043a420
 // ?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z
+
+// The other facets' _Save and _Tidy: the callers tell them apart. num_get's
+// _Save (0x0043a3a0) is called by the two operator>> at 0x00434860 and
+// 0x00434a70, codecvt's (0x0043a4a0) by basic_filebuf::_Initcvt (0x004357b0).
+
+// TEMPLATE: GRACHTEN 0x0043a320
+// ?_Save@?$_Tidyfac@V?$ctype@D@std@@@std@@SAPAV?$ctype@D@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a3a0
+// ?_Save@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a4a0
+// ?_Save@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAPAV?$codecvt@DDH@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a5c0
+// ?_Tidy@?$_Tidyfac@V?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a700
+// ?_Tidy@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAXXZ
+
+// GLOBAL: GRACHTEN 0x00520f40
+// std::_Tidyfac<std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > > >::_Facsav
+
+// GLOBAL: GRACHTEN 0x00520f44
+// std::_Tidyfac<std::codecvt<char,char,int> >::_Facsav
+
+// TEMPLATE: GRACHTEN 0x004357b0
+// ?_Initcvt@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00434860
+// ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAH@Z
+
+// TEMPLATE: GRACHTEN 0x00434a70
+// ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAM@Z
+
+// What those two call: the stream prefix, the facets' constructors and ids.
+
+// TEMPLATE: GRACHTEN 0x00434dc0
+// ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z
+
+// TEMPLATE: GRACHTEN 0x00435d60
+// ?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAE?AVlocale@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00435e40
+// ?_Addfac@std@@YA?AVlocale@1@V21@PAV?$codecvt@DDH@1@@Z
+
+// TEMPLATE: GRACHTEN 0x004365b0
+// ??0?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043a130
+// ??0?$codecvt@DDH@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043aa60
+// ??0locale@std@@QAE@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x00434760
+// ?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+
+// TEMPLATE: GRACHTEN 0x0043aad0
+// ??0?$ctype@D@std@@QAE@PBF_NI@Z
+
+// LIBRARY: GRACHTEN 0x004c9ec5
+// ?_Addfac@locale@std@@QAEAAV12@PAVfacet@12@II@Z
+
+// LIBRARY: GRACHTEN 0x004cade0
+// __Getcvt
+
+// GLOBAL: GRACHTEN 0x00520f28
+// ?_Psave@?1??use_facet@std@@YAABV?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f30
+// ?_Psave@?1??use_facet@std@@YAABV?$codecvt@DDH@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00527310
+// std::codecvt<char,char,int>::id
+
+// GLOBAL: GRACHTEN 0x00527314
+// std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > >::id
 
 // TEMPLATE: GRACHTEN 0x0043a970
 // ??0bad_cast@std@@QAE@PBD@Z
@@ -782,6 +875,13 @@
 
 // TEMPLATE: GRACHTEN 0x00434850
 // ??1?$basic_istream@DU?$char_traits@D@std@@@std@@UAE@XZ
+
+// The open CAppFile's constructor calls (0x00465440).
+// TEMPLATE: GRACHTEN 0x00435250
+// ?open@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@PBDH@Z
+
+// LIBRARY: GRACHTEN 0x004ca9f3
+// ?__Fiopen@std@@YAPAU_iobuf@@PBDH@Z
 
 // VTABLE: GRACHTEN 0x004ed248
 // class std::basic_istream<char, struct std::char_traits<char>>
@@ -904,3 +1004,24 @@
 
 // LIBRARY: GRACHTEN 0x004b7d3f
 // _fflush
+
+// More of the file stream and the facets: basic_filebuf's _Init, the two
+// facet destructors and ctype's atexit cleanup.
+
+// TEMPLATE: GRACHTEN 0x00409dc0
+// ?_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a050
+// ??1?$numpunct@D@std@@UAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0043ace0
+// ??1?$ctype@D@std@@UAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0043abf0
+// ?_Term@?$ctype@D@std@@KAXXZ
+
+// VTABLE: GRACHTEN 0x004ec7a8
+// class std::basic_streambuf<char, struct std::char_traits<char>>
+
+// FUNCTION: GRACHTEN 0x004099b0
+// std::basic_streambuf<char,std::char_traits<char> >::`scalar deleting destructor'
