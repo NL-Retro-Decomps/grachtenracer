@@ -193,6 +193,14 @@ void FUN_point_vector_holder(std::vector<MEVector3>& p_list, const MEVector3& p_
     p_list.insert(p_list.end(), 2, p_point);
 }
 
+// MELoadTexture (0x004775e0, not decompiled yet) adds its entries to
+// g_textures; the exe keeps that list's insert (0x00477920) and the entry's
+// copy (0x00477d90) out of line. name guessed
+void FUN_texture_vector_holder(const METextureCacheEntry& p_entry) // name guessed
+{
+    g_textures.insert(g_textures.end(), 2, p_entry);
+}
+
 // The loader also copies its lists with std::copy (0x004ac850, 0x004ac960,
 // 0x004ac9a0). names guessed
 void FUN_list_copy_holder(MEMaterial* p_materials, MEVector3* p_points, MEVector2* p_coords, int p_count) // name guessed
