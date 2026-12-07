@@ -34,6 +34,20 @@ CMissileTrail::~CMissileTrail()
 {
 }
 
+// The texture of the trail. The reference MELoadTexture returns goes away at
+// once, so only the texture cache keeps it. name guessed
+// FUNCTION: GRACHTEN 0x0044bf90
+MEReferencable* LoadMissileTrailTexture() // name guessed
+{
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "missile_trail.bmp";
+    material.m_unk0x28 = 2;
+    material.m_unk0x3a = false;
+    material.m_unk0x44 = 0;
+    material.m_unk0x40 = true;
+    return MELoadTexture(material);
+}
+
 // STUB: GRACHTEN 0x0044c040
 void CMissileTrail::FUN_0044c040(const MEVector3& p_position)
 {
