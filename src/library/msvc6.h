@@ -888,3 +888,24 @@
 
 // LIBRARY: GRACHTEN 0x004b7d3f
 // _fflush
+
+// More of the file stream and the facets: basic_filebuf's _Init, the two
+// facet destructors and ctype's atexit cleanup.
+
+// TEMPLATE: GRACHTEN 0x00409dc0
+// ?_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a050
+// ??1?$numpunct@D@std@@UAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0043ace0
+// ??1?$ctype@D@std@@UAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0043abf0
+// ?_Term@?$ctype@D@std@@KAXXZ
+
+// VTABLE: GRACHTEN 0x004ec7a8
+// class std::basic_streambuf<char, struct std::char_traits<char>>
+
+// FUNCTION: GRACHTEN 0x004099b0
+// std::basic_streambuf<char,std::char_traits<char> >::`scalar deleting destructor'
