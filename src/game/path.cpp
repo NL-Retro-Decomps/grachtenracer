@@ -3,6 +3,7 @@
 #include "gameinfo.h"
 
 #include <float.h>
+#include <set>
 
 DECOMP_SIZE_ASSERT(CPathPosition, 0x1c)
 DECOMP_SIZE_ASSERT(CPath, 0x1c)
@@ -41,6 +42,29 @@ MEVector2 CPathHit::GetDirection() const
 }
 
 // The racer AI calls it at 0x0045bbaa.
+// The nodes a walk over the graph has seen; the graph has cycles. name guessed
+// GLOBAL: GRACHTEN 0x00522260
+std::set<CPathNode*> g_visitedNodes;
+
+// FUNCTION: GRACHTEN 0x0045dec0
+void CPathNode::DeleteGraph()
+{
+    g_visitedNodes.clear();
+    g_visitedNodes.insert(this);
+    delete this;
+}
+
+// Deletes the nodes its edges lead to that no node has deleted yet.
+// FUNCTION: GRACHTEN 0x0045dfb0
+CPathNode::~CPathNode()
+{
+    for (unsigned int i = 0; i < m_edges.size(); i++) {
+        if (g_visitedNodes.insert(m_edges[i].m_target).second) {
+            delete m_edges[i].m_target;
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0045e290
 float CPathNode::GetTurnAngle(int p_edge, int p_next)
 {
