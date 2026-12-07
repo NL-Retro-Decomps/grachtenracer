@@ -538,8 +538,9 @@ CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
 // vector members out of line (the entry vector's _Destroy, size, _Ucopy and
 // _Ufill at 0x00410280 to 0x00410320, the point vector's _Ucopy and _Ufill at
 // 0x00410350 and 0x00410390, and the two std::_Construct the loops call at
-// 0x00410510 and 0x004105a0); the functions that call them are not
-// decompiled yet. The Keep functions below call the members with the inline
+// 0x00410510 and 0x004105a0), and the loader's insert into the entry vector
+// (0x00410090) with the copies it calls; the functions that call them are
+// not decompiled yet. The Keep functions below call the members with the inline
 // depth turned off, which keeps the calls as calls and VC6 emits what it
 // calls (the way AddEntry keeps the block's insert); the derived classes are
 // only there so the protected _Destroy/_Ucopy/_Ufill can be named. The two
@@ -564,6 +565,7 @@ void CItemSourceVectorHolder::Keep() // name guessed
     if (v.size() == 0) {
         v._Destroy(v.begin(), v.end());
     }
+    v.insert(v.end(), *v.begin());
 }
 
 void CPointVectorHolder::Keep() // name guessed
