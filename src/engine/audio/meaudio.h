@@ -168,6 +168,8 @@ public:
     virtual void SetPosition(float p_x, float p_y, float p_z) = 0;    // vtable+0x04
     virtual void VTable0x08(float, float, float, float, float, float) = 0;     // vtable+0x08
     virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;    // vtable+0x0c
+
+    void UpdateFromTransform(const METransform& p_transform); // 0x00474780, name guessed: position and the z and y axes
 };
 
 // The out-of-line copy of the inline destructor, kept because the vtable
