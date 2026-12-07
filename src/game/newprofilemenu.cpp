@@ -23,6 +23,17 @@ static MEColor g_unk0x5209e8 = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x005209e0
 static MESize2 g_unk0x5209e0 = MESize2(0.03125f, 0.0625f);
 
+// The normalized copy of this vector, returned by value. It sits between the
+// ctype facet initializer at 0x0041c440 and this file's own global
+// initializers at 0x0041c4b0, so this is the file the original kept it in;
+// the menu code builds a direction with it (0x0041b2fe). name guessed
+// FUNCTION: GRACHTEN 0x0041c460
+MEVector3 MEVector3::GetNormalized() const // name guessed
+{
+    float scale = 1.0f / Length();
+    return MEVector3(m_x * scale, m_y * scale, m_z * scale);
+}
+
 // FUNCTION: GRACHTEN 0x0041c550
 CNewProfileMenu::CNewProfileMenu() : m_unk0x24(false)
 {

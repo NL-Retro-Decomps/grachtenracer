@@ -26,6 +26,9 @@ struct MEVector3 {
         m_y *= scale;
         m_z *= scale;
     }
+    // The normalized copy, returned by value; the out-of-line copy is at
+    // 0x0041c460 in game/newprofilemenu.cpp. name guessed
+    MEVector3 GetNormalized() const; // name guessed
     float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 
     MEVector3 operator*(float p_scale) const
