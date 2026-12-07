@@ -702,6 +702,9 @@
 // TEMPLATE: GRACHTEN 0x00434860
 // ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAH@Z
 
+// TEMPLATE: GRACHTEN 0x00434a70
+// ??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAM@Z
+
 // What those two call: the stream prefix, the facets' constructors and ids.
 
 // TEMPLATE: GRACHTEN 0x00434dc0
