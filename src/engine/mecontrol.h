@@ -870,4 +870,8 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048a9c0
 // ??1?$list@UMEParticle@@V?$allocator@UMEParticle@@@std@@@std@@QAE@XZ
 
+// See the holder at the end of meparticlesystem.cpp.
+// TEMPLATE: GRACHTEN 0x0048ab20
+// ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
+
 #endif // MECONTROL_H

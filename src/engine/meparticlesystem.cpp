@@ -108,3 +108,13 @@ MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_off
 }
 
 
+
+// The emitter (0x00489440, not decompiled yet) adds particles with an inlined
+// push_back that calls _Construct out of line; this unused function keeps it
+// in the build. name guessed
+#pragma inline_depth(0)
+void FUN_particle_list_holder(MEParticleSystem* p_system, const MEParticle& p_particle) // name guessed
+{
+    p_system->m_particles.push_back(p_particle);
+}
+#pragma inline_depth()
