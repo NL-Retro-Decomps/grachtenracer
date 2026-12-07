@@ -75,17 +75,23 @@ void CGameInfoParams::UngetChar(char p_c)
     }
 }
 
-// STUB: GRACHTEN 0x00465300
-void CGameInfoParams::AddLink(unsigned long p_id, void* p_object)
+// FUNCTION: GRACHTEN 0x00465300
+void CGameInfoParams::AddLink(long p_id, void* p_object)
 {
-    // TODO
+    m_links.insert(std::make_pair(p_id, p_object));
 }
 
-// STUB: GRACHTEN 0x004653d0
-void* CGameInfoParams::FindLink(unsigned long p_id)
+// FUNCTION: GRACHTEN 0x004653d0
+void* CGameInfoParams::FindLink(long p_id)
 {
-    // TODO
-    return NULL;
+    if (p_id == 0) {
+        return NULL;
+    }
+    std::map<long, void*>::iterator it = m_links.find(p_id); // name guessed
+    if (it == m_links.end()) {
+        return NULL;
+    }
+    return (*it).second;
 }
 
 // STUB: GRACHTEN 0x00465440
