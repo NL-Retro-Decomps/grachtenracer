@@ -25,6 +25,7 @@ public:
     class Page;
 
     struct Item {              // name guessed
+        Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
