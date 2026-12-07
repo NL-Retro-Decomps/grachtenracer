@@ -1,5 +1,7 @@
 #include "bridgebounds.h"
 
+#include <fstream>
+
 DECOMP_SIZE_ASSERT(CBridgeQuad, 0x28)
 DECOMP_SIZE_ASSERT(CBridgeSpan, 0x24)
 DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
@@ -67,6 +69,104 @@ CString CBridgeBounds::GetName()
 // FUNCTION: GRACHTEN 0x00433a90
 CBridgeBounds::~CBridgeBounds()
 {
+}
+
+// Reads the bridge from a text file: a list of points, then the spans, each
+// a list of point numbers that are the corners of its quads. Each quad gets
+// its edge to the next corner, and the spans end up sorted by m_minX.
+// names guessed
+// FUNCTION: GRACHTEN 0x00433b70
+bool CBridgeBounds::Load(const char* p_name)
+{
+    std::ifstream file(p_name); // name guessed
+    if (!file.is_open()) {
+        return false;
+    }
+
+    std::vector<MEVector3> points; // name guessed
+    int pointCount;                 // name guessed
+    file >> pointCount;
+    for (int i = 0; i < pointCount; i++) {
+        MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+        file >> point.m_x >> point.m_y >> point.m_z;
+        points.push_back(point);
+    }
+
+    int spanCount; // name guessed
+    file >> spanCount;
+    for (int j = 0; j < spanCount; j++) {
+        CBridgeSpan span; // name guessed
+        int quadCount;    // name guessed
+        file >> quadCount;
+        for (int k = 0; k < quadCount; k++) {
+            int index; // name guessed
+            file >> index;
+            CBridgeQuad quad; // name guessed
+            quad.m_corner = MEVector2(points[index].m_x, points[index].m_z);
+            span.m_unk0x04.push_back(quad);
+            span.m_height = points[index].m_y;
+        }
+
+        for (unsigned int n = 0; n < span.m_unk0x04.size(); n++) {
+            CBridgeQuad& quad = span.m_unk0x04[n]; // name guessed
+            quad.m_next = span.m_unk0x04[(n + 1) % span.m_unk0x04.size()].m_corner;
+            MEVector2 edge = quad.m_next - quad.m_corner; // name guessed
+            float scale = 1.0f / (float) sqrt(edge.LengthSquared()); // name guessed
+            MEVector2 direction = edge * scale; // name guessed
+            quad.m_edge = direction;
+            quad.m_length = (quad.m_next - quad.m_corner).Length();
+            quad.m_normal = MEVector2(quad.m_edge.m_y, -quad.m_edge.m_x);
+            quad.m_distance = -quad.m_normal.Dot(quad.m_corner);
+            if (n == 0) {
+                span.m_minX = quad.m_corner.m_x;
+                span.m_minZ = quad.m_corner.m_y;
+                span.m_maxX = quad.m_corner.m_x;
+                span.m_maxZ = quad.m_corner.m_y;
+            }
+            else {
+                if (span.m_minX > quad.m_corner.m_x) {
+                    span.m_minX = quad.m_corner.m_x;
+                }
+                if (span.m_minZ > quad.m_corner.m_y) {
+                    span.m_minZ = quad.m_corner.m_y;
+                }
+                if (span.m_maxX < quad.m_corner.m_x) {
+                    span.m_maxX = quad.m_corner.m_x;
+                }
+                if (span.m_maxZ < quad.m_corner.m_y) {
+                    span.m_maxZ = quad.m_corner.m_y;
+                }
+            }
+        }
+        m_unk0xa0.push_back(span);
+    }
+
+    // A shaker sort by m_minX, both ways in turn. names guessed
+    if (m_unk0xa0.size() > 1) {
+        CBridgeSpan* last = m_unk0xa0.end() - 1;
+        CBridgeSpan* lo = m_unk0xa0.begin();
+        CBridgeSpan* hi = last;
+        while (lo < hi) {
+            CBridgeSpan* swapped = NULL;
+            CBridgeSpan* it;
+            for (it = lo; it < hi; it++) {
+                if (it[1].m_minX < it->m_minX) {
+                    std::swap(it[0], it[1]);
+                    swapped = it;
+                }
+            }
+            hi = swapped;
+            swapped = last;
+            for (it = hi; it > lo; it--) {
+                if (it->m_minX < it[-1].m_minX) {
+                    std::swap(it[-1], it[0]);
+                    swapped = it;
+                }
+            }
+            lo = swapped;
+        }
+    }
+    return true;
 }
 
 // Whether the point is on or under a span and inside all its quad edges.
