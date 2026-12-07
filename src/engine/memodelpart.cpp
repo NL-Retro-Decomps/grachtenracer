@@ -94,4 +94,14 @@ void CModelPartVectorHolder::Keep() // name guessed
         v._Destroy(v.begin(), v.end());
     }
 }
+
+// The scene builder and the model loader also insert into and erase from
+// such lists; the exe keeps both inserts and the erase out of line
+// (0x00419040, 0x00419570, 0x00419280).
+void FUN_transform_list_holder(std::vector<MEModelPartUnk0x3c>& p_list, const MEModelPartUnk0x3c& p_entry) // name guessed
+{
+    p_list.insert(p_list.end(), p_entry);
+    p_list.insert(p_list.end(), 2, p_entry);
+    p_list.erase(p_list.begin(), p_list.end());
+}
 #pragma inline_depth()
