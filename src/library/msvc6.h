@@ -505,6 +505,9 @@
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
 
+// TEMPLATE: GRACHTEN 0x00408d00
+// ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 // TEMPLATE: GRACHTEN 0x0042c5a0
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
