@@ -281,3 +281,16 @@ void FUN_0049a150() // name guessed
 void FUN_004b6320() // name guessed
 {
 }
+
+// The exe keeps std::num_get<char> and the helpers of its do_get overloads
+// (0x00436610 to 0x0043aab0, claimed in library/msvc6.h): a text reader that
+// reads numbers with operator>> instantiates them, and it is not decompiled
+// yet. This unused function reads one number so that the build emits the
+// facet; nothing in the game calls it. Remove it once that reader is
+// decompiled. name guessed
+int FUN_num_get_holder(std::istream& p_stream) // name guessed
+{
+    int value; // name guessed
+    p_stream >> value;
+    return value;
+}

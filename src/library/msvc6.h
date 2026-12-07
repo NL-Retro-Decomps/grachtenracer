@@ -545,3 +545,178 @@
 
 // VTABLE: GRACHTEN 0x004ed29c
 // class std::bad_cast
+
+// std::num_get<char> and the helpers its do_get overloads call, instantiated
+// by a text reader that reads numbers with operator>> (not decompiled yet;
+// see FUN_num_get_holder in game/unknowns.cpp). MSVC puts the overloads of
+// one virtual name into the vtable in reverse order: do_get(void*&) is at
+// vtable+0x04 and do_get(bool&) at vtable+0x24.
+
+// TEMPLATE: GRACHTEN 0x00436610
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAA_N@Z
+
+// TEMPLATE: GRACHTEN 0x00436a00
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
+
+// TEMPLATE: GRACHTEN 0x00436ad0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAG@Z
+
+// TEMPLATE: GRACHTEN 0x00436f00
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAI@Z
+
+// TEMPLATE: GRACHTEN 0x00437330
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAJ@Z
+
+// TEMPLATE: GRACHTEN 0x00437740
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAK@Z
+
+// TEMPLATE: GRACHTEN 0x00437b50
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAM@Z
+
+// TEMPLATE: GRACHTEN 0x00438080
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAN@Z
+
+// TEMPLATE: GRACHTEN 0x004385b0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAO@Z
+
+// TEMPLATE: GRACHTEN 0x00438ae0
+// ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAAPAX@Z
+
+// TEMPLATE: GRACHTEN 0x00438ee0
+// ?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// TEMPLATE: GRACHTEN 0x00438f30
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@IDABV?$allocator@D@1@@Z
+
+// TEMPLATE: GRACHTEN 0x00439000
+// ?_Getifld@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@CAHPADAAV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@1HABVlocale@2@@Z
+
+// TEMPLATE: GRACHTEN 0x004395a0
+// ??D?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@QBEABDXZ
+
+// TEMPLATE: GRACHTEN 0x004395f0
+// ?falsename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439610
+// ?truename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439630
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
+
+// TEMPLATE: GRACHTEN 0x004396f0
+// ??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z
+
+// TEMPLATE: GRACHTEN 0x004397a0
+// ?_Inc@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@AAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00439850
+// ?grouping@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439870
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
+// TEMPLATE: GRACHTEN 0x00439960
+// ?use_facet@std@@YAABV?$ctype@D@1@ABVlocale@1@PBV21@_N@Z
+
+// TEMPLATE: GRACHTEN 0x00439b80
+// ?use_facet@std@@YAABV?$numpunct@D@1@ABVlocale@1@PBV21@_N@Z
+
+// TEMPLATE: GRACHTEN 0x0043a080
+// ?equal@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@QBE_NABV12@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a200
+// ??0?$numpunct@D@std@@QAE@I@Z
+
+// TEMPLATE: GRACHTEN 0x0043a420
+// ?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z
+
+// TEMPLATE: GRACHTEN 0x0043a970
+// ??0bad_cast@std@@QAE@PBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043aab0
+// ?is@?$ctype@D@std@@QBE_NFD@Z
+
+// The CRT functions num_get calls. __Stof and __Stold are one function
+// in the exe (0x004caaea), folded by the linker.
+
+// LIBRARY: GRACHTEN 0x004b8540
+// _memchr
+
+// LIBRARY: GRACHTEN 0x004b8614
+// _strtol
+
+// LIBRARY: GRACHTEN 0x004b8830
+// _strtoul
+
+// LIBRARY: GRACHTEN 0x004b88ba
+// __errno
+
+// LIBRARY: GRACHTEN 0x004b88cc
+// _localeconv
+
+// LIBRARY: GRACHTEN 0x004caaae
+// __Stod
+
+// LIBRARY: GRACHTEN 0x004caaea
+// __Stof
+
+// The basic_string, streambuf and facet helpers those call in turn.
+
+// TEMPLATE: GRACHTEN 0x00409c10
+// ?_Freeze@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00409c90
+// ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z
+
+// TEMPLATE: GRACHTEN 0x00409ea0
+// ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+
+// TEMPLATE: GRACHTEN 0x00417380
+// ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+
+// TEMPLATE: GRACHTEN 0x00435040
+// ?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// TEMPLATE: GRACHTEN 0x00439800
+// ?_Peek@?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@AAEDXZ
+
+// TEMPLATE: GRACHTEN 0x0043a520
+// ?_Tidy@?$_Tidyfac@V?$ctype@D@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a660
+// ?_Tidy@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a8b0
+// ?_Maklocstr@std@@YAPADPBDPAD@Z
+
+// The facets' ids and saved pointers.
+
+// GLOBAL: GRACHTEN 0x00520f2c
+// ?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f34
+// ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: GRACHTEN 0x00520f38
+// ?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A
+
+// GLOBAL: GRACHTEN 0x00520f3c
+// ?_Facsav@?$_Tidyfac@V?$numpunct@D@std@@@std@@0PAV?$numpunct@D@2@A
+
+// GLOBAL: GRACHTEN 0x0052730c
+// ?_Cltab@?$ctype@D@std@@0PBFB
+
+// GLOBAL: GRACHTEN 0x00527318
+// ?id@?$ctype@D@std@@2V0locale@2@A
+
+// GLOBAL: GRACHTEN 0x0052731c
+// ?id@?$numpunct@D@std@@2V0locale@2@A
+
+// LIBRARY: GRACHTEN 0x004c9989
+// ?_Xlen@std@@YAXXZ
+
+// LIBRARY: GRACHTEN 0x004c9a47
+// ?_Xran@std@@YAXXZ
+
+// LIBRARY: GRACHTEN 0x004cac66
+// __Getctype
