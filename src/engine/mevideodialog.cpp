@@ -238,9 +238,10 @@ void CVideoDeviceVectorHolder::Keep() // name guessed
 }
 #pragma inline_depth()
 
-// The list builders also add to these lists one element at a time and copy
-// them; the exe keeps those inserts, the assignments and the members they
-// call out of line (0x0049ce90 to 0x004a0aa0).
+// The list builders also add to these lists one element at a time, copy,
+// erase from and free them; the exe keeps those inserts, the assignments, an
+// erase, two destructors and the members they call out of line (0x0049ce90
+// to 0x004a07f0).
 // names guessed
 #pragma inline_depth(0)
 void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_entry, const MEVideoListUnk0x2c& p_device,
@@ -255,5 +256,8 @@ void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_en
     entry.m_unk0x08 = p_entry.m_unk0x08;
     device.m_unk0x1c = p_device.m_unk0x1c;
     device.m_unk0x1c[0].m_items = p_mode.m_items;
+    device.m_unk0x1c.erase(device.m_unk0x1c.begin());
+    entry.m_unk0x08.~vector();
+    device.m_unk0x1c.~vector();
 }
 #pragma inline_depth()
