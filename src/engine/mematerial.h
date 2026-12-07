@@ -101,6 +101,12 @@ extern std::vector<MERefPtr<MEMaterial> > g_materials;
 // TEMPLATE: GRACHTEN 0x004778f0
 // std::vector<METextureCacheEntry,std::allocator<METextureCacheEntry> >::_Destroy
 
+// TEMPLATE: GRACHTEN 0x00477920
+// ?insert@?$vector@UMETextureCacheEntry@@V?$allocator@UMETextureCacheEntry@@@std@@@std@@QAEXPAUMETextureCacheEntry@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00477d90
+// ?_Construct@std@@YAXPAUMETextureCacheEntry@@ABU2@@Z
+
 struct METextureCacheEntry { // SIZE 0x14
     CString m_name;                     // 0x00
     CString m_unk0x04;                  // 0x04
