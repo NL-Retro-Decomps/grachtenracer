@@ -1025,3 +1025,375 @@
 
 // FUNCTION: GRACHTEN 0x004099b0
 // std::basic_streambuf<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// CRT and MFC functions the game's code calls, found by lining up the calls of
+// paired functions with our build's.
+
+// LIBRARY: GRACHTEN 0x004b6ef9
+// __onexit
+
+// LIBRARY: GRACHTEN 0x004b7182
+// ??0bad_cast@@QAE@ABQBD@Z
+
+// LIBRARY: GRACHTEN 0x004b7488
+// __cinit
+
+// LIBRARY: GRACHTEN 0x004b74b5
+// _exit
+
+// LIBRARY: GRACHTEN 0x004b75d9
+// __fclose_lk
+
+// LIBRARY: GRACHTEN 0x004b7654
+// __fwrite_lk
+
+// LIBRARY: GRACHTEN 0x004b7b2f
+// __ungetc_lk
+
+// LIBRARY: GRACHTEN 0x004b7beb
+// __fseek_lk
+
+// LIBRARY: GRACHTEN 0x004b7d6e
+// __fflush_lk
+
+// LIBRARY: GRACHTEN 0x004b7d9c
+// __flush
+
+// LIBRARY: GRACHTEN 0x004b89d0
+// _strchr
+
+// LIBRARY: GRACHTEN 0x004b8e85
+// __amsg_exit
+
+// LIBRARY: GRACHTEN 0x004b8ef0
+// __ftell_lk
+
+// LIBRARY: GRACHTEN 0x004b9051
+// __fsopen
+
+// LIBRARY: GRACHTEN 0x004b90c4
+// __fread_lk
+
+// LIBRARY: GRACHTEN 0x004b91d9
+// _sscanf
+
+// LIBRARY: GRACHTEN 0x004b9510
+// _strncmp
+
+// LIBRARY: GRACHTEN 0x004b98c4
+// _atol
+
+// LIBRARY: GRACHTEN 0x004b9b80
+// __putenv_lk
+
+// LIBRARY: GRACHTEN 0x004b9ca0
+// _memcpy
+
+// LIBRARY: GRACHTEN 0x004ba0aa
+// __mbsupr
+
+// LIBRARY: GRACHTEN 0x004ba134
+// _malloc
+
+// LIBRARY: GRACHTEN 0x004ba270
+// _memset
+
+// LIBRARY: GRACHTEN 0x004ba2df
+// __mbsstr
+
+// LIBRARY: GRACHTEN 0x004ba418
+// __mbclen
+
+// LIBRARY: GRACHTEN 0x004ba629
+// __strdup
+
+// LIBRARY: GRACHTEN 0x004bc60c
+// __mtinit
+
+// LIBRARY: GRACHTEN 0x004bc673
+// __getptd
+
+// LIBRARY: GRACHTEN 0x004bcc59
+// __lock
+
+// LIBRARY: GRACHTEN 0x004bccba
+// __unlock
+
+// LIBRARY: GRACHTEN 0x004bccd0
+// _strcmp
+
+// LIBRARY: GRACHTEN 0x004bd13f
+// __lock_file
+
+// LIBRARY: GRACHTEN 0x004bd16e
+// __lock_file2
+
+// LIBRARY: GRACHTEN 0x004bd191
+// __unlock_file
+
+// LIBRARY: GRACHTEN 0x004bd1c0
+// __unlock_file2
+
+// LIBRARY: GRACHTEN 0x004bd2c3
+// __freebuf
+
+// LIBRARY: GRACHTEN 0x004bd2ee
+// __flsbuf
+
+// LIBRARY: GRACHTEN 0x004bd5f6
+// __filbuf
+
+// LIBRARY: GRACHTEN 0x004bd716
+// __ftelli64
+
+// LIBRARY: GRACHTEN 0x004bd9a6
+// __fseeki64
+
+// LIBRARY: GRACHTEN 0x004bf918
+// _setlocale
+
+// LIBRARY: GRACHTEN 0x004bff8e
+// __isctype
+
+// LIBRARY: GRACHTEN 0x004c0178
+// __heap_init
+
+// LIBRARY: GRACHTEN 0x004c021d
+// ___sbh_find_block
+
+// LIBRARY: GRACHTEN 0x004c0248
+// ___sbh_free_block
+
+// LIBRARY: GRACHTEN 0x004c14d8
+// __checkTOS_withFB
+
+// LIBRARY: GRACHTEN 0x004c197c
+// __XcptFilter
+
+// LIBRARY: GRACHTEN 0x004c1af4
+// __wincmdln
+
+// LIBRARY: GRACHTEN 0x004c1b4c
+// __setenvp
+
+// LIBRARY: GRACHTEN 0x004c1c05
+// __setargv
+
+// LIBRARY: GRACHTEN 0x004c1e52
+// ___crtGetEnvironmentStringsA
+
+// LIBRARY: GRACHTEN 0x004c1f84
+// __ioinit
+
+// LIBRARY: GRACHTEN 0x004c2742
+// __input
+
+// LIBRARY: GRACHTEN 0x004c31f3
+// __output
+
+// LIBRARY: GRACHTEN 0x004c3a78
+// __stbuf
+
+// LIBRARY: GRACHTEN 0x004c3b05
+// __ftbuf
+
+// LIBRARY: GRACHTEN 0x004c3e54
+// __fltin2
+
+// LIBRARY: GRACHTEN 0x004c4467
+// ___crtGetStringTypeA
+
+// LIBRARY: GRACHTEN 0x004c95cc
+// ??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+
+// LIBRARY: GRACHTEN 0x004c9896
+// ?_Tidy@ios_base@std@@AAEXXZ
+
+// LIBRARY: GRACHTEN 0x004c99e3
+// ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+
+// LIBRARY: GRACHTEN 0x004c9d37
+// ??0_Locimp@locale@std@@AAE@_N@Z
+
+// LIBRARY: GRACHTEN 0x004ca211
+// ??0_Locimp@locale@std@@AAE@ABV012@@Z
+
+// LIBRARY: GRACHTEN 0x004ca331
+// ?_Addfac@_Locimp@locale@std@@AAEXPAVfacet@23@I@Z
+
+// LIBRARY: GRACHTEN 0x004cab7e
+// __Tolower_lk
+
+// LIBRARY: GRACHTEN 0x004caee1
+// __Toupper_lk
+
+// LIBRARY: GRACHTEN 0x004d547b
+// _strtod
+
+// LIBRARY: GRACHTEN 0x004d5db0
+// ?Find@CString@@QBEHPBDH@Z
+
+// LIBRARY: GRACHTEN 0x004d669f
+// ?GetSavedCustomColors@CColorDialog@@SGPAKXZ
+
+// LIBRARY: GRACHTEN 0x004d673f
+// ?AfxThrowNotSupportedException@@YGXXZ
+
+// LIBRARY: GRACHTEN 0x004d69fd
+// ??0CPtrList@@QAE@H@Z
+
+// LIBRARY: GRACHTEN 0x004d6a5c
+// ??1CPtrList@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d6f1c
+// ?AllocBuffer@CString@@IAEXH@Z
+
+// LIBRARY: GRACHTEN 0x004d6f9e
+// ?FreeData@CString@@KIXPAUCStringData@@@Z
+
+// LIBRARY: GRACHTEN 0x004d6fe6
+// ?Release@CString@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d7017
+// ?Release@CString@@KGXPAUCStringData@@@Z
+
+// LIBRARY: GRACHTEN 0x004d703a
+// ?Empty@CString@@QAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d7058
+// ?CopyBeforeWrite@CString@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d70d9
+// ?AllocCopy@CString@@IBEXAAV1@HHH@Z
+
+// LIBRARY: GRACHTEN 0x004d716f
+// ?AssignCopy@CString@@IAEXHPBD@Z
+
+// LIBRARY: GRACHTEN 0x004d739f
+// ?ConcatInPlace@CString@@IAEXHPBD@Z
+
+// LIBRARY: GRACHTEN 0x004d7d7f
+// ??0CCmdTarget@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d844b
+// ?CreateDlgIndirect@CWnd@@IAEHPBUDLGTEMPLATE@@PAV1@PAUHINSTANCE__@@@Z
+
+// LIBRARY: GRACHTEN 0x004d86b3
+// ?PreModal@CDialog@@IAEPAUHWND__@@XZ
+
+// LIBRARY: GRACHTEN 0x004d86ed
+// ?PostModal@CDialog@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004d888f
+// ?EndDialog@CDialog@@QAEXH@Z
+
+// LIBRARY: GRACHTEN 0x004d895e
+// ?AfxHelpEnabled@@YGHXZ
+
+// LIBRARY: GRACHTEN 0x004d8b32
+// ?GetDlgItem@CWnd@@QBEPAV1@H@Z
+
+// LIBRARY: GRACHTEN 0x004d8bbd
+// ?GetStyle@CWnd@@QBEKXZ
+
+// LIBRARY: GRACHTEN 0x004d8c8a
+// ?SetWindowPos@CWnd@@QAEHPBV1@HHHHI@Z
+
+// LIBRARY: GRACHTEN 0x004d8da0
+// ?AttachControlSite@CWnd@@QAEXPAV1@@Z
+
+// LIBRARY: GRACHTEN 0x004d92d4
+// ?FromHandle@CWnd@@SGPAV1@PAUHWND__@@@Z
+
+// LIBRARY: GRACHTEN 0x004d9787
+// ?AfxHookWindowCreate@@YGXPAVCWnd@@@Z
+
+// LIBRARY: GRACHTEN 0x004d97d3
+// ?AfxUnhookWindowCreate@@YGHXZ
+
+// LIBRARY: GRACHTEN 0x004d985c
+// ?CreateEx@CWnd@@QAEHKPBD0KHHHHPAUHWND__@@PAUHMENU__@@PAX@Z
+
+// LIBRARY: GRACHTEN 0x004d998e
+// ??1CWnd@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004d9b4b
+// ?DestroyWindow@CWnd@@UAEHXZ
+
+// LIBRARY: GRACHTEN 0x004d9e57
+// ?AfxRegisterClass@@YGHPAUtagWNDCLASSA@@@Z
+
+// LIBRARY: GRACHTEN 0x004da803
+// ?GetParentFrame@CWnd@@QBEPAVCFrameWnd@@XZ
+
+// LIBRARY: GRACHTEN 0x004db21f
+// ?UpdateData@CWnd@@QAEHH@Z
+
+// LIBRARY: GRACHTEN 0x004db490
+// ?ExecuteDlgInit@CWnd@@QAEHPBD@Z
+
+// LIBRARY: GRACHTEN 0x004db4e0
+// ?ExecuteDlgInit@CWnd@@QAEHPAX@Z
+
+// LIBRARY: GRACHTEN 0x004db5e2
+// ?RunModalLoop@CWnd@@QAEHK@Z
+
+// LIBRARY: GRACHTEN 0x004dbafd
+// ?SubclassWindow@CWnd@@QAEHPAUHWND__@@@Z
+
+// LIBRARY: GRACHTEN 0x004dbb65
+// ?Delete@CException@@QAEXXZ
+
+// LIBRARY: GRACHTEN 0x004dc2d8
+// ?LoadStringA@CString@@QAEHI@Z
+
+// LIBRARY: GRACHTEN 0x004dd7d4
+// ?Attach@CGdiObject@@QAEHPAX@Z
+
+// LIBRARY: GRACHTEN 0x004dd801
+// ?Detach@CGdiObject@@QAEPAXXZ
+
+// LIBRARY: GRACHTEN 0x004dd8db
+// ?AfxThrowResourceException@@YGXXZ
+
+// LIBRARY: GRACHTEN 0x004ddac6
+// ?AfxGlobalFree@@YGXPAX@Z
+
+// LIBRARY: GRACHTEN 0x004ddb4e
+// ?HideApplication@CWinApp@@QAEXXZ
+
+// LIBRARY: GRACHTEN 0x004ddc1a
+// ?CloseAllDocuments@CWinApp@@QAEXH@Z
+
+// LIBRARY: GRACHTEN 0x004ddeed
+// ?PrepareCtrl@CDataExchange@@QAEPAUHWND__@@H@Z
+
+// LIBRARY: GRACHTEN 0x004de443
+// ?AddFrameWnd@CFrameWnd@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004de467
+// ?RemoveFrameWnd@CFrameWnd@@IAEXXZ
+
+// LIBRARY: GRACHTEN 0x004e0399
+// ?AfxOleCanExitApp@@YGHXZ
+
+// LIBRARY: GRACHTEN 0x004e03a9
+// ?AfxOleSetUserCtrl@@YGXH@Z
+
+// LIBRARY: GRACHTEN 0x004e073f
+// ??0CWinThread@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004e0b35
+// ?AfxGetThreadState@@YGPAV_AFX_THREAD_STATE@@XZ
+
+// LIBRARY: GRACHTEN 0x004e155f
+// ?GetData@CThreadLocalObject@@QAEPAVCNoTrackObject@@P6GPAV2@XZ@Z
+
+// LIBRARY: GRACHTEN 0x004e15f4
+// ?GetData@CProcessLocalObject@@QAEPAVCNoTrackObject@@P6GPAV2@XZ@Z
+
+// LIBRARY: GRACHTEN 0x004e1d97
+// ?AfxPostQuitMessage@@YGXH@Z
+
+// LIBRARY: GRACHTEN 0x004e1dba
+// ??1CWinThread@@UAE@XZ
