@@ -287,13 +287,15 @@ void FUN_004b6320() // name guessed
 // The exe keeps std::num_get<char> and the helpers of its do_get overloads
 // (0x00436610 to 0x0043aab0, claimed in library/msvc6.h): a text reader that
 // reads numbers from a file with operator>> instantiates them, and it is not
-// decompiled yet. This unused function opens a file and reads one number so
-// that the build emits the facet and the file stream classes; nothing in the
-// game calls it. Remove it once that reader is decompiled. name guessed
+// decompiled yet. This unused function opens a file and reads an int and a
+// float, the two operator>> the exe has, so that the build emits them, the
+// facet and the file stream classes; nothing in the game calls it. Remove it
+// once that reader is decompiled. name guessed
 int FUN_num_get_holder(const char* p_name) // name guessed
 {
     std::ifstream file(p_name); // name guessed
-    int value; // name guessed
-    file >> value;
-    return value;
+    int value;                  // name guessed
+    float number;               // name guessed
+    file >> value >> number;
+    return value + (int) number;
 }
