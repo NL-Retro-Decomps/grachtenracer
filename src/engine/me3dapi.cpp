@@ -8,6 +8,19 @@
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 
 
+// The centre of the viewport, written to p_out and returned; the level
+// editor's picking (0x0042ad20, a stub so far) unprojects around it.
+// name guessed
+// FUNCTION: GRACHTEN 0x0042c8a0
+MEVector2* ME3DAPI::GetViewportCenter(MEVector2* p_out)
+{
+    float centerY = (m_viewport.bottom + m_viewport.top) / 2; // name guessed
+    int centerX = (m_viewport.right + m_viewport.left) / 2;   // name guessed
+    p_out->m_x = centerX;
+    p_out->m_y = centerY;
+    return p_out;
+}
+
 // FUNCTION: GRACHTEN 0x0042c8e0
 METransform* ME3DAPI::GetCameraTransform() // name guessed
 {
