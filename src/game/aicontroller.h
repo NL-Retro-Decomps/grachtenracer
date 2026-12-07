@@ -26,6 +26,10 @@ struct CPathEdge { // SIZE 0x08
 // The link reader (0x00413370) builds one with `new`.
 struct CPathNode { // SIZE 0x20
     CPathNode() : m_position(0.0f, 0.0f), m_width(1.0f), m_unk0x0c(1.0f) {}
+    ~CPathNode(); // 0x0045dfb0
+
+    // Deletes the node and every node it leads to. name guessed
+    void DeleteGraph(); // 0x0045dec0
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
@@ -35,6 +39,21 @@ struct CPathNode { // SIZE 0x20
     float m_unk0x0c;                // 0x0c, starts at 1
     std::vector<CPathEdge> m_edges; // 0x10, name guessed
 };
+
+// The members of g_visitedNodes (path.cpp) the exe has out of line; the linker
+// shares several with other sets of pointers. names guessed
+
+// _Tree::insert
+// TEMPLATE: GRACHTEN 0x0045efb0
+// ?insert@?$_Tree@PAUCPathNode@@PAU1@U_Kfn@?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@U?$less@PAUCPathNode@@@4@V?$allocator@PAUCPathNode@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAUCPathNode@@PAU1@U_Kfn@?$setdff36f82
+
+// _Erase
+// TEMPLATE: GRACHTEN 0x0045f800
+// ?_Erase@?$_Tree@PAUCPathNode@@PAU1@U_Kfn@?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@U?$less@PAUCPathNode@@@4@V?$allocator@PAUCPathNode@@@4@@std@@IAEXPAU_Node@12@@Z
+
+// _Buynode
+// TEMPLATE: GRACHTEN 0x0045f840
+// ?_Buynode@?$_Tree@PAUCPathNode@@PAU1@U_Kfn@?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@U?$less@PAUCPathNode@@@4@V?$allocator@PAUCPathNode@@@4@@std@@IAEPAU_Node@12@PAU312@D@Z
 
 // A point on a leg of the graph: the leg from m_from to m_to and how far
 // along it. CPathGraph::FindNearest fills it in. Names guessed.

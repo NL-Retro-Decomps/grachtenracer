@@ -46,6 +46,15 @@ METextureInfo::METextureInfo()
 }
 
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
+DECOMP_SIZE_ASSERT(METextureCache, 0x20)
+
+// GLOBAL: GRACHTEN 0x00522810
+METextureCache g_textureCache; // name guessed
+
+// FUNCTION: GRACHTEN 0x0046eb80
+METextureCache::METextureCache()
+{
+}
 
 
 // The holder below is not in the exe, names guessed. The exe keeps the
