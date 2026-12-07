@@ -106,7 +106,6 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
 
     CString m_unk0x00;                          // 0x00
     bool m_unk0x04;                             // 0x04, the dialog puts it in check box 0x3f2
-    undefined m_unk0x05[0x03];                  // 0x05
     GUID m_device;                              // 0x08, name guessed: the dialog copies it into MEDisplayConfig
     CString m_unk0x18;                          // 0x18
     std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
@@ -144,6 +143,124 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // TEMPLATE: GRACHTEN 0x0049e040
 // std::vector<MEVideoListUnk0x2c,std::allocator<MEVideoListUnk0x2c> >::size
+
+// BEGIN video list claims
+// The video list builders resize the lists of the dialog; the exe keeps the
+// resizes and the helpers they call out of line. See the holder at the end of
+// mevideodialog.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0049d9a0
+// ?insert@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QAEPAUMEVideoListItem@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049dbf0
+// ?insert@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEPAUMEVideoListUnk0x18@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049de40
+// ?insert@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAEPAUMEVideoListUnk0x2c@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e0e0
+// ?insert@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@QAEPAUMEVideoListEntry@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004a07f0
+// ??4MEVideoListUnk0x2c@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0570
+// ??4MEVideoListUnk0x18@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ffe0
+// ?copy_backward@std@@YAPAUMEVideoListEntry@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd50
+// ?fill@std@@YAXPAUMEVideoListEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f290
+// ?copy_backward@std@@YAPAUMEVideoListUnk0x18@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049f020
+// ?fill@std@@YAXPAUMEVideoListUnk0x18@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f510
+// ?_Construct@std@@YAXPAUMEVideoListUnk0x18@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ef80
+// ?copy_backward@std@@YAPAUMEVideoListItem@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049db80
+// ?_Destroy@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEXPAUMEVideoListItem@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049dbb0
+// ?_Ucopy@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEPAUMEVideoListItem@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ddd0
+// ?_Destroy@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEXPAUMEVideoListUnk0x18@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049de00
+// ?_Ucopy@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEPAUMEVideoListUnk0x18@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e070
+// ?_Destroy@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEXPAUMEVideoListUnk0x2c@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049e0a0
+// ?_Ucopy@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEPAUMEVideoListUnk0x2c@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e2c0
+// ?_Destroy@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEXPAUMEVideoListEntry@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049ea00
+// ?_Ucopy@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEPAUMEVideoListEntry@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e970
+// ?_Ufill@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEXPAUMEVideoListItem@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e9a0
+// ?_Ufill@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEXPAUMEVideoListUnk0x18@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e9d0
+// ?_Ufill@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEXPAUMEVideoListUnk0x2c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ea40
+// ?_Ufill@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEXPAUMEVideoListEntry@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ef40
+// ?fill@std@@YAXPAUMEVideoListItem@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049efc0
+// ?_Construct@std@@YAXPAUMEVideoListItem@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f600
+// ?fill@std@@YAXPAUMEVideoListUnk0x2c@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f8b0
+// ?copy_backward@std@@YAPAUMEVideoListUnk0x2c@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049fb70
+// ?_Construct@std@@YAXPAUMEVideoListUnk0x2c@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0280
+// ?_Construct@std@@YAXPAUMEVideoListEntry@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0540
+// ??4MEVideoListItem@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd10
+// ?construct@?$allocator@UMEVideoListItem@@@std@@QAEXPAUMEVideoListItem@@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd30
+// ?_Allocate@std@@YAPAUMEVideoListItem@@HPAU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0420
+// ?construct@?$allocator@UMEVideoListUnk0x18@@@std@@QAEXPAUMEVideoListUnk0x18@@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0440
+// ?_Allocate@std@@YAPAUMEVideoListUnk0x18@@HPAU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ce90
+// ??4?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x0049d150
+// ??4?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x0049d5a0
+// ??4?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAEAAV01@ABV01@@Z
 
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
