@@ -747,15 +747,14 @@ void MEDX5::SetRenderStates()
     }
 }
 
-// Like MED3D's, this differs from the original only in the registers that
-// hold the window and the vtable at SetCooperativeLevel.
 // FUNCTION: GRACHTEN 0x004a8160
 bool MEDX5::RestoreSurfaces()
 {
     MEDebugPrint("DX5: Resources lost, restoring everything.\n");
     ShowWindow(m_hwnd, SW_SHOWNORMAL);
+    HWND hwnd = m_hwnd; // name guessed
     DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
-    HRESULT result = m_ddraw->SetCooperativeLevel(m_hwnd, flags | DDSCL_ALLOWREBOOT);
+    HRESULT result = m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT);
     if (MEDX5Failed(result, "SetCooperativeLevel")) {
         return false;
     }
