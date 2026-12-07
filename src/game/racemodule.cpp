@@ -1,5 +1,6 @@
 #include "racemodule.h"
 #include "grachtenapp.h"
+#include "menu.h"
 #include "unknowns.h"
 #include "helptextcontrol.h"
 
@@ -89,4 +90,14 @@ void CRaceModule::VTable0x0c()
     }
     m_unk0x89 = false;
     m_unk0x8c = 5;
+}
+
+// Sets the middle text and the value that goes with it. name guessed
+// FUNCTION: GRACHTEN 0x00421ce0
+void CRaceModule::SetText(const CString& p_text, undefined4 p_value) // name guessed
+{
+    if (m_unk0x80) {
+        ((METextControl*) ((CMenuControlHolder&) m_unk0x80).Get())->SetText(p_text);
+        m_unk0x84 = p_value;
+    }
 }

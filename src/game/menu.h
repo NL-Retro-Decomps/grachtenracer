@@ -261,6 +261,8 @@ public:
     CGameInfoStrings* GetSelected(); // name guessed: the championship the menu points at
 };
 
+class CTrackListEntry; // name guessed: a name at 0x00 and a METransform at 0x04
+
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
@@ -271,11 +273,10 @@ public:
     int VTable0x24();        // vtable+0x24
     int VTable0x28();        // vtable+0x28, starts the chosen track
     void VTable0x2c();       // vtable+0x2c
+    CTrackListEntry* GetSelected(); // 0x0041e720, name guessed: the track the menu points at
 
     undefined4 m_unk0x8c; // 0x8c
 };
-
-class CTrackListEntry; // name guessed: a name at 0x00 and a METransform at 0x04
 
 // The object the track menu reads its tracks from. Only the list is known.
 // name guessed
