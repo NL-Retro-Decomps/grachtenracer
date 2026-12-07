@@ -68,3 +68,14 @@ void CTextureInfoVectorHolder::Keep() // name guessed
     }
 }
 #pragma inline_depth()
+
+// The cache's insert (0x004709b0), its erase (0x00471980, called by
+// 0x0046ed10) and the helpers they call are out of line in the exe too.
+// name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METextureInfo& p_info) // name guessed
+{
+    p_list.insert(p_list.end(), p_info);
+    p_list.erase(p_list.begin(), p_list.end());
+}
+#pragma inline_depth()
