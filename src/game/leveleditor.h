@@ -79,4 +79,12 @@ public:
 
 const char* GetEditorTitle(); // 0x0042b8d0, name guessed
 
+// A vector erase slot 0x14 (0x004247f0) calls out of line; see the holder at
+// the end of leveleditor.cpp. The element type is a guess. Not claimed:
+// basic_string::append(size_type, char) (0x0042bf50, 51.5%) and std::rotate
+// over four-byte elements (0x0042c6a0, 59.3%), which come from the game's
+// newer STL headers.
+// TEMPLATE: GRACHTEN 0x0042be80
+// ?erase@?$vector@V?$MERefPtr@VMEReferencable@@@@V?$allocator@V?$MERefPtr@VMEReferencable@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEReferencable@@@@PAV3@@Z
+
 #endif // LEVELEDITOR_H
