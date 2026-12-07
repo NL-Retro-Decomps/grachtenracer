@@ -13,14 +13,29 @@ float METextControl::VTable0x1c()
 {
     return g_unk0x4ed4a0;
 }
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0048b800
+
+// Fonts are kept by their bitmap's name, in capitals and with backslashes;
+// the first request loads one. name guessed
+// FUNCTION: GRACHTEN 0x0048b800
 MEFont* MEGetFont(const char* p_name) // name guessed
 {
-    // TODO
-    return NULL;
+    // GLOBAL: GRACHTEN 0x00523660
+    static std::map<CString, MEFont> s_fonts; // name guessed
+    CString name(p_name);                     // name guessed
+    name.MakeUpper();
+    name.Replace('/', '\\');
+    std::map<CString, MEFont>::iterator it = s_fonts.find(name);
+    if (it != s_fonts.end()) {
+        return &(*it).second;
+    }
+    {
+        MEFont font(p_name); // name guessed
+        s_fonts[name] = font;
+    }
+    MEFont* result = &(*s_fonts.find(name)).second; // name guessed
+    result->Load();
+    return result;
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0048bba0
 MEFont::~MEFont()
@@ -48,6 +63,14 @@ int MEFont::GetCharWidth(unsigned char p_char) // name guessed
 // 0x0048bc50 or FUN_0048c510 is decompiled.
 static int (MEFont::*const g_fontCharWidth)(unsigned char) =
     &MEFont::GetCharWidth;
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0048bfe0
+void MEFont::Load()
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0048c130
 METextControl::METextControl(
