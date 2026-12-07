@@ -30,6 +30,12 @@ struct CPathNode { // SIZE 0x20
 
     // Deletes the node and every node it leads to. name guessed
     void DeleteGraph(); // 0x0045dec0
+
+    // Draws every leg of the graph that can be reached from the node, for
+    // debugging; DrawLegs is the walk, DrawEdge one leg. names guessed
+    void DrawGraph();         // 0x0045e630
+    void DrawLegs();          // 0x0045e740
+    void DrawEdge(int p_edge); // 0x0045e7a0
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
