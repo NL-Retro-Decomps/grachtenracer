@@ -326,6 +326,11 @@
 // LIBRARY: GRACHTEN 0x004d6378
 // ?GetPathName@CFileDialog@@QBE?AVCString@@XZ
 
+// CFileDialog's implicit destructor, emitted where the level editor uses the
+// dialog: the filter CString, then CDialog's destructor.
+// TEMPLATE: GRACHTEN 0x00428000
+// ??1CFileDialog@@UAE@XZ
+
 // LIBRARY: GRACHTEN 0x004d89b4
 // ?OnInitDialog@CDialog@@UAEHXZ
 
@@ -609,6 +614,43 @@
 
 // VTABLE: GRACHTEN 0x004ed29c
 // class std::bad_cast
+
+// bad_cast's members, next to its vtable's other users: the destructor, the
+// _Doraise slot, the deleting destructor and the copy constructor.
+// TEMPLATE: GRACHTEN 0x0043a990
+// ??1bad_cast@std@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004b8175
+// ??1exception@@UAE@XZ
+
+// LIBRARY: GRACHTEN 0x004b812b
+// ??0exception@@QAE@ABV0@@Z
+
+// VTABLE: GRACHTEN 0x004f12ac
+// class exception
+
+// LIBRARY: GRACHTEN 0x004b80d2
+// ??_Eexception@@UAEPAXI@Z
+
+// LIBRARY: GRACHTEN 0x004b818b
+// ?what@exception@@UBEPBDXZ
+
+// LIBRARY: GRACHTEN 0x004bef20
+// _strcpy
+
+// TEMPLATE: GRACHTEN 0x0043a9a0
+// ?_Doraise@bad_cast@std@@MBEXXZ
+
+// TEMPLATE: GRACHTEN 0x0043a9c0
+// std::bad_cast::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x0043a9e0
+// ??0bad_cast@std@@QAE@ABV01@@Z
+
+// std::logic_error::what. Its other members in our build come from the
+// library, compiled with other options, and are not claimed.
+// TEMPLATE: GRACHTEN 0x00419ab0
+// ?what@logic_error@std@@UBEPBDXZ
 
 // std::num_get<char> and the helpers its do_get overloads call, instantiated
 // by a text reader that reads numbers with operator>> (not decompiled yet;
