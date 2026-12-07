@@ -720,3 +720,130 @@
 
 // LIBRARY: GRACHTEN 0x004cac66
 // __Getctype
+
+// The vtables of the stream classes and facets the number reader uses.
+
+// VTABLE: GRACHTEN 0x004ec768
+// class std::basic_filebuf<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed248
+// class std::basic_istream<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed250
+// class std::basic_ifstream<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ed268
+// class std::num_get<char, class std::istreambuf_iterator<char, struct std::char_traits<char>>>
+
+// VTABLE: GRACHTEN 0x004ed2ac
+// class std::ctype<char>
+
+// VTABLE: GRACHTEN 0x004ed2c4
+// class std::numpunct<char>
+
+// VTABLE: GRACHTEN 0x004ed2e0
+// class std::codecvt<char, char, int>
+
+// The facets' virtuals. MSVC fills the vtable with the overloads of one
+// name in reverse order (do_tolower(char*, const char*) before
+// do_tolower(char)). The linker folded identical bodies: 0x0043a1e0 is the
+// deleting destructor of num_get, num_put and codecvt.
+
+// FUNCTION: GRACHTEN 0x0043a1e0
+// std::num_get<char,std::istreambuf_iterator<char,std::char_traits<char> > >::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x0043acc0
+// std::ctype<char>::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x0043a030
+// std::numpunct<char>::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x0043ac20
+// ?do_tolower@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac00
+// ?do_tolower@?$ctype@D@std@@MBEDD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac80
+// ?do_toupper@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// TEMPLATE: GRACHTEN 0x0043ac60
+// ?do_toupper@?$ctype@D@std@@MBEDD@Z
+
+// TEMPLATE: GRACHTEN 0x00439dc0
+// ?do_grouping@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439e90
+// ?do_falsename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// TEMPLATE: GRACHTEN 0x00439f60
+// ?do_truename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: GRACHTEN 0x004caaff
+// __Tolower
+
+// LIBRARY: GRACHTEN 0x004cae62
+// __Toupper
+
+// The file stream the number reader opens: basic_filebuf's virtuals and
+// the deleting destructors of the two stream classes.
+
+// FUNCTION: GRACHTEN 0x00409a00
+// std::basic_filebuf<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x004091b0
+// std::basic_filebuf<char,std::char_traits<char> >::overflow
+
+// TEMPLATE: GRACHTEN 0x00409390
+// std::basic_filebuf<char,std::char_traits<char> >::pbackfail
+
+// TEMPLATE: GRACHTEN 0x00409520
+// std::basic_filebuf<char,std::char_traits<char> >::underflow
+
+// TEMPLATE: GRACHTEN 0x00409550
+// std::basic_filebuf<char,std::char_traits<char> >::uflow
+
+// TEMPLATE: GRACHTEN 0x00409740
+// std::basic_filebuf<char,std::char_traits<char> >::seekoff
+
+// TEMPLATE: GRACHTEN 0x004097c0
+// std::basic_filebuf<char,std::char_traits<char> >::seekpos
+
+// TEMPLATE: GRACHTEN 0x00409900
+// std::basic_filebuf<char,std::char_traits<char> >::setbuf
+
+// TEMPLATE: GRACHTEN 0x00409930
+// std::basic_filebuf<char,std::char_traits<char> >::sync
+
+// FUNCTION: GRACHTEN 0x00434d60
+// std::basic_istream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x00434d90
+// std::basic_ifstream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x00409060
+// std::basic_filebuf<char,std::char_traits<char> >::~basic_filebuf<char,std::char_traits<char> >
+
+// TEMPLATE: GRACHTEN 0x00434c50
+// std::basic_ifstream<char,std::char_traits<char> >::~basic_ifstream<char,std::char_traits<char> >
+
+// LIBRARY: GRACHTEN 0x004b7625
+// _fwrite
+
+// LIBRARY: GRACHTEN 0x004b775e
+// _fputc
+
+// LIBRARY: GRACHTEN 0x004b77a0
+// _memmove
+
+// LIBRARY: GRACHTEN 0x004b7b9d
+// _fgetpos
+
+// LIBRARY: GRACHTEN 0x004b7c78
+// _fsetpos
+
+// LIBRARY: GRACHTEN 0x004b7c90
+// _setvbuf
+
+// LIBRARY: GRACHTEN 0x004b7d3f
+// _fflush
