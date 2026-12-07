@@ -33,3 +33,14 @@ bool CSector::Contains(const MEVector3& p_point)
     }
     return true;
 }
+
+// The exe keeps the insert of the wall list (0x0044e680) and the element copy
+// it calls (0x0044e950): the function that fills the list (0x0044e3c0) is not
+// decompiled yet. This unused function inserts into the list, so that the
+// build emits them; remove it once that function is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_sector_wall_holder(CSector* p_sector, const CSectorWall& p_wall) // name guessed
+{
+    p_sector->m_walls.insert(p_sector->m_walls.end(), 2, p_wall);
+}
+#pragma inline_depth()

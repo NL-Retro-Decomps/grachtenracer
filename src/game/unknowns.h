@@ -121,14 +121,6 @@ public:
     int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
 };
 
-// The std::basic_ios<char> layout, only the destructor that is decompiled.
-// The class is a VC6 std:: template and is not decompiled; the destructors
-// of the exe's streams reach this one. name guessed
-class CIos : public std::basic_ios<char, std::char_traits<char> > { // name guessed
-public:
-    ~CIos(); // 0x00409980, name guessed
-};
-
 // A block of six 4-byte values the AI path code copies around; the code
 // around the copy reads the first two as pointers. Its class is not known.
 // name guessed

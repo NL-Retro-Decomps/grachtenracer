@@ -9,7 +9,9 @@
 #include "gameinfo.h"
 #include "module.h"
 #include "objectlist.h"
+#include "sound.h" // g_stringTable
 #include "unknowns.h"
+#include "engine/meutil.h" // MEDebugPrint
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
@@ -437,6 +439,76 @@ bool CGrachtenApp::HasJoystick() // name guessed
     return g_joystick && g_joystick->m_unk0x04;
 }
 
+// The options menu (COptionsMenu::VTable0x0c) and CUserController::VTable0x04
+// ask this: whether the current profile allows the joystick. The entry's
+// m_unk0x0c byte and the joystick itself must both be set. The second bounds
+// check before the entry read is redundant but the original has it: the
+// ternary makes VC6 mask the pointer branchlessly (docs/COMPILER.md). name guessed
+// FUNCTION: GRACHTEN 0x00408280
+bool CGrachtenApp::FUN_00408280() // name guessed
+{
+    return m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
+            && &m_entries[m_config.m_unk0x3c] != NULL
+            && (m_config.m_unk0x3c < m_entries.size()
+                ? &m_entries[m_config.m_unk0x3c] : NULL)->m_unk0x0c
+            && HasJoystick();
+}
+
+// The registration key of the game holds the player's name; the profile menus
+// hand it to FUN_00405d00 the same way. When the current profile already has
+// an entry the name is not read again. name guessed
+// FUNCTION: GRACHTEN 0x00408300
+void CGrachtenApp::FUN_00408300() // name guessed
+{
+    HKEY hKey;       // name guessed
+    DWORD nSize = 0x100; // name guessed
+    DWORD nType = 0; // name guessed
+    char aName[0x100]; // name guessed
+
+    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
+            && &m_entries[m_config.m_unk0x3c] != NULL) {
+        return;
+    }
+
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software\\Davilex\\Shared\\Registration", 0,
+            KEY_READ, &hKey) != 0) {
+        MEDebugPrint(
+            "Unable to open HKEY_LOCAL_MACHINE\\Software\\Davilex\\Shared\\Registration\n");
+    }
+    else {
+        if (RegQueryValueExA(hKey, "FullName", NULL, &nType, (LPBYTE) aName, &nSize) == 0
+                && nType == REG_SZ) {
+            RegCloseKey(hKey);
+            FUN_00405d00(aName);
+            return;
+        }
+        RegCloseKey(hKey);
+        MEDebugPrint("Unable to read FullName from the registry\n");
+    }
+    FUN_00405d00(g_stringTable.GetString(0x27a4));
+}
+
+// The two Blaze manager files have to be on a fixed drive before the game
+// starts; the caller shows a message when this returns false. name guessed
+// FUNCTION: GRACHTEN 0x00408400
+bool CGrachtenApp::FUN_00408400() // name guessed
+{
+    CString idxPath; // name guessed
+    CString datPath; // name guessed
+    bool ok; // name guessed
+    {
+        CString name("MEDIA\\BLAZEMGR.idx"); // name guessed
+        ok = FUN_00469f20(name, idxPath) & 1;
+    }
+    {
+        CString name("MEDIA\\BLAZEMGR.dat"); // name guessed
+        ok = ok & FUN_00469f20(name, datPath);
+    }
+    ok = ok & MEFileExists(idxPath);
+    ok = ok & MEFileExists(datPath);
+    return ok;
+}
+
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00408ad0
 void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list)
@@ -482,18 +554,28 @@ void CGrachtenApp::DropWordList()
 {
     g_wordList.~vector();
 }
+
+// The exe also keeps the single-element insert of a CString list out of
+// line (0x00423020, called by 0x00421d50), with the helpers the inserts call
+// (0x0040da80 to 0x0040dae0). Delete this when its caller is decompiled.
+// not in the exe, name guessed
+void FUN_word_list_holder(const CString& p_word) // name guessed
+{
+    g_wordList.insert(g_wordList.end(), p_word);
+}
 #pragma inline_depth()
 
 // The object at +0x78 is destroyed by two calls: the FUN_0040a9e0 placeholder
-// below and the basic_ios destructor. The qualified ~CIos() keeps the second
-// call direct, as the exe has it; the depth-0 pragma keeps the first call out
-// of line.
+// below and the basic_ios destructor. The qualified destructor call keeps
+// the second call direct, as the exe has it; the depth-0 pragma keeps the
+// first call out of line.
 // FUNCTION: GRACHTEN 0x0040a770
 #pragma inline_depth(0)
 CAppFile::~CAppFile()
 {
     ((CAppFileIos*)&m_unk0x78)->FUN_0040a9e0();
-    ((CIos*)&m_unk0x78)->CIos::~CIos();
+    typedef std::basic_ios<char, std::char_traits<char> > Ios; // name guessed
+    ((Ios*)&m_unk0x78)->Ios::~Ios();
 }
 #pragma inline_depth()
 

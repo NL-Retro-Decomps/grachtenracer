@@ -1,18 +1,62 @@
 #include "engine/medialog.h"
 
+#include <map>
+
 // An empty window title. Declared in src/game/module.cpp.
 extern char g_unk0x520028[];
 
-// STUB: GRACHTEN 0x004b0400
+// Every open dialog by its window; the window procedure hands the messages
+// to the dialog it finds here. name guessed
+// GLOBAL: GRACHTEN 0x005248e0
+std::map<HWND, MEDialog*> g_dialogs;
+
+LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // name guessed
+
+// Registers the window class, opens a window of the size asked for in the
+// middle of the work area and gives it the dialog font. names guessed
+// FUNCTION: GRACHTEN 0x004b0400
 MEDialog::MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title)
+    : m_hwnd(NULL), m_font(NULL), m_done(false), m_result(0)
 {
-    // TODO
+    InitCommonControls();
+    WNDCLASSA windowClass; // name guessed
+    memset(&windowClass, 0, sizeof(windowClass));
+    windowClass.style = CS_HREDRAW | CS_VREDRAW;
+    windowClass.lpfnWndProc = MEDialogWindowProc;
+    windowClass.hInstance = GetModuleHandleA(NULL);
+    windowClass.hCursor = LoadCursorA(NULL, IDC_ARROW);
+    windowClass.hbrBackground = (HBRUSH) (COLOR_MENU + 1);
+    windowClass.lpszClassName = "MEDialog";
+    RegisterClassA(&windowClass);
+    RECT area; // name guessed
+    SystemParametersInfoA(SPI_GETWORKAREA, 0, &area, 1);
+    int x = area.left + (area.right - area.left - p_width) / 2;  // name guessed
+    int y = area.top + (area.bottom - area.top - p_height) / 2; // name guessed
+    m_hwnd = CreateWindowExA(
+        0,
+        "MEDialog",
+        p_title,
+        WS_POPUP | WS_CAPTION,
+        x,
+        y,
+        p_width,
+        p_height,
+        p_parent,
+        NULL,
+        GetModuleHandleA(NULL),
+        NULL
+    );
+    m_font = CreateFontA(8, 0, 0, 0, 0, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, 0, 0, "MS Sans Serif");
+    SendMessageA(m_hwnd, WM_SETFONT, (WPARAM) m_font, 0);
+    g_dialogs.insert(std::make_pair(m_hwnd, this));
 }
 
-// STUB: GRACHTEN 0x004b0700
+// FUNCTION: GRACHTEN 0x004b0700
 MEDialog::~MEDialog()
 {
-    // TODO
+    g_dialogs.erase(m_hwnd);
+    DestroyWindow(m_hwnd);
+    DeleteObject(m_font);
 }
 
 // FUNCTION: GRACHTEN 0x004b0820
@@ -250,6 +294,17 @@ int MEDialog::Run()
         } while (!m_done);
     }
     return m_result;
+}
+
+// The window procedure of every dialog. name guessed
+// FUNCTION: GRACHTEN 0x004b0d90
+LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+{
+    std::map<HWND, MEDialog*>::iterator it = g_dialogs.find(p_hwnd); // name guessed
+    if (it != g_dialogs.end()) {
+        return MEDialog::HandleMessage((*it).second, p_hwnd, p_msg, p_wParam, p_lParam);
+    }
+    return DefWindowProcA(p_hwnd, p_msg, p_wParam, p_lParam);
 }
 
 // FUNCTION: GRACHTEN 0x004b0e10

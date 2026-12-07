@@ -5,6 +5,7 @@
 
 #include <afx.h>
 #include <list>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -537,22 +538,69 @@ public:
 // it; everything here is a guess.
 // MEGetFont keeps them in a map by name and builds a temporary one with the
 // string empty and the three dwords after it 0.
-struct MEFont { // SIZE unknown, name guessed
+struct MEFont { // SIZE 0x1011c, name guessed
+    MEFont() : m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
+    MEFont(const char* p_name) : m_unk0x00(p_name), m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
     ~MEFont(); // 0x0048bba0
+    void Load(); // 0x0048bfe0, not decompiled yet, name guessed: loads the bitmap and measures the characters
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
     int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
 
     std::string m_unk0x00;        // 0x00
     MEImage* m_image;             // 0x10, name guessed: deleted with the font
-    undefined4 m_unk0x14;         // 0x14
-    undefined4 m_unk0x18;         // 0x18
-    unsigned char m_widths[0x80]; // 0x1c, name guessed
+    float m_unk0x14;              // 0x14, Load sets it from the bitmap's width
+    float m_unk0x18;              // 0x18, and this one from its height
+    unsigned char m_widths[0x100];     // 0x1c, name guessed
+    unsigned char m_unk0x11c[0x10000]; // 0x11c
 };
 
 // The font of the bitmap p_name; METextControl's constructor gets its font
 // here. name guessed
-MEFont* MEGetFont(const char* p_name); // 0x0048b800, not decompiled yet
+MEFont* MEGetFont(const char* p_name);
+
+// The members of MEGetFont's std::map<CString, MEFont> that the exe has out
+// of line. The pair's constructor (0x0048d230) and _Construct (0x0048db50)
+// stay low: the exe calls the string's assign (0x0042c020) where ours
+// inlines it.
+// TEMPLATE: GRACHTEN 0x00470880
+// ?find@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@ABVCString@@@Z
+
+// TEMPLATE: GRACHTEN 0x0048bad0
+// ??1?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0048d030
+// ??1?$pair@$$CBVCString@@UMEFont@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0048d0d0
+// ?insert@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@fbc1d4e0
+
+// TEMPLATE: GRACHTEN 0x0048d230
+// ??0?$pair@$$CBVCString@@UMEFont@@@std@@QAE@ABVCString@@ABUMEFont@@@Z
+
+// TEMPLATE: GRACHTEN 0x0048d2d0
+// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@V312@@Z
+
+// TEMPLATE: GRACHTEN 0x0048d720
+// ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// TEMPLATE: GRACHTEN 0x0048d760
+// ?_Init@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXXZ
+
+// TEMPLATE: GRACHTEN 0x0048d7d0
+// ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVCS127dd510
+
+// TEMPLATE: GRACHTEN 0x0048daa0
+// ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x0048db00
+// ?_Inc@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x0048db50
+// ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@UMEFont@@@1@ABU21@@Z
+
+// TEMPLATE: GRACHTEN 0x0048dc00
+// ??_G?$pair@$$CBVCString@@UMEFont@@@std@@QAEPAXI@Z
 
 // VTABLE: GRACHTEN 0x004eea10
 // SIZE 0x10c
@@ -595,7 +643,7 @@ public:
         m_unk0xb0 = p_y;
         m_unk0x101 = true;
     }
-    void SetText(CString p_text); // 0x0048cf70, not decompiled yet, name guessed
+    void SetText(CString p_text); // name guessed
 
     bool m_unk0xa0;             // 0xa0
     bool m_unk0xa1;             // 0xa1
@@ -701,6 +749,26 @@ struct MEModelPart {
 // TEMPLATE: GRACHTEN 0x00419250
 // std::vector<MEModelPartUnk0x3c,std::allocator<MEModelPartUnk0x3c> >::size
 
+// Its two inserts, its erase and the helpers they call; see the holders in
+// memodelpart.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00419040
+// ?insert@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEPAUMEModelPartUnk0x3c@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00419280
+// ?erase@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEPAUMEModelPartUnk0x3c@@PAU3@0@Z
+
+// TEMPLATE: GRACHTEN 0x00419570
+// ?insert@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEXPAUMEModelPartUnk0x3c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004198a0
+// ?_Ucopy@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@IAEPAUMEModelPartUnk0x3c@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004198e0
+// ?_Ufill@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@IAEXPAUMEModelPartUnk0x3c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00419910
+// ?_Construct@std@@YAXPAUMEModelPartUnk0x3c@@ABU2@@Z
+
 // One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
 // picks one per part). name guessed
 struct MEModelChoice { // SIZE 0x18
@@ -762,6 +830,45 @@ public:
 
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 
+// MEModel::Load's loader (0x004ad040, not decompiled yet) keeps lists of
+// lists of these 0x18-byte records; the exe has the template members for
+// both lists out of line. What the six dwords hold is not known. name guessed
+struct MEModelLoadUnk0x18 { // SIZE 0x18
+    float m_unk0x00;     // 0x00
+    MEVector3 m_unk0x04; // 0x04
+    float m_unk0x10;     // 0x10
+    float m_unk0x14;     // 0x14
+};
+
+// The members of the two record lists the loader calls out of line; see the
+// holders in memodelloader.cpp.
+// TEMPLATE: GRACHTEN 0x004aea20
+// ?size@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x004aea50
+// ?_Ucopy@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEPAUMEModelLoadUnk0x18@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004aea90
+// ?_Ufill@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEXPAUMEModelLoadUnk0x18@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004aeaf0
+// ?_Ucopy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEMo5f9336f4
+
+// TEMPLATE: GRACHTEN 0x004aeb30
+// ?_Ufill@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEM09d5d8ad
+
+// TEMPLATE: GRACHTEN 0x004aeb60
+// ?copy@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aed90
+// ?copy_backward@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aefc0
+// ?_Construct@std@@YAXPAUMEModelLoadUnk0x18@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004aeff0
+// ?_Construct@std@@YAXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@ABV21@@Z
+
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {
 public:
@@ -816,6 +923,31 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0044d830
 // ?_Construct@std@@YAXPAV?$MERefPtr@VMEControl@@@@ABV2@@Z
 
+// The insert and push_back of lists of control references and the helpers
+// they call;
+// see the holder at the end of game/iffids/ids_00410810.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00412ce0
+// ?insert@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEControl@@@@PAV3@ABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0042bce0
+// ?push_back@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEXABV?$MERefPtr@VMEControl@@@@@Z
+
+// The linker shares this one with the other lists of references.
+// TEMPLATE: GRACHTEN 0x004778b0
+// ?_Destroy@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEXPAV?$MERefPtr@VMEControl@@@@0@Z
+
+// TEMPLATE: GRACHTEN 0x004131f0
+// ?_Ucopy@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEPAV?$MERefPtr@VMEControl@@@@PBV3@0PAV3@@Z
+
+// TEMPLATE: GRACHTEN 0x00486260
+// ?_Ufill@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEXPAV?$MERefPtr@VMEControl@@@@IABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x00413230
+// ?fill@std@@YAXPAV?$MERefPtr@VMEControl@@@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x00413280
+// ?copy_backward@std@@YAPAV?$MERefPtr@VMEControl@@@@PAV2@00@Z
+
 // TEMPLATE: GRACHTEN 0x0047e430
 // ?erase@?$vector@PAVMELight@@V?$allocator@PAVMELight@@@std@@@std@@QAEPAPAVMELight@@PAPAV3@@Z
 
@@ -824,5 +956,9 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 
 // TEMPLATE: GRACHTEN 0x0048a9c0
 // ??1?$list@UMEParticle@@V?$allocator@UMEParticle@@@std@@@std@@QAE@XZ
+
+// See the holder at the end of meparticlesystem.cpp.
+// TEMPLATE: GRACHTEN 0x0048ab20
+// ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 
 #endif // MECONTROL_H

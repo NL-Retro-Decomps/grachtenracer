@@ -36,6 +36,10 @@ const char* FUN_004af0f0(HRESULT p_result);
 // Name guessed. Prints the text of GetLastError.
 void MEPrintLastError();
 
+// Name guessed. 0x00469f20, STUB: walks the fixed drives for p_path and
+// copies the full path found into p_out. Called by FUN_00408400.
+bool FUN_00469f20(CString& p_path, CString& p_out);
+
 // Name and arguments not known yet. MEControl::VTable0x0c calls it between
 // pushing and popping the 3D API's transform.
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c);
@@ -49,7 +53,8 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height, MEVector2
 void FUN_00477510();
 void FUN_00477550(); // empties the material list
 void FUN_004775e0(); // 0x004775e0, empties the material and texture lists
-void FUN_0047cfa0(); // not decompiled yet; empties another list of references
+void FUN_0047cfa0(); // empties the model list
+void FUN_0047d020(); // drops the models only the list holds
 void FUN_004968b0();
 
 #endif // MEUTIL_H

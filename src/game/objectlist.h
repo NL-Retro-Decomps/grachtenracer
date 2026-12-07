@@ -121,9 +121,21 @@ struct CItemListPoint { // SIZE 0x10
 struct CItemListSourceUnk0x78 { // SIZE 0x10
     CString m_unk0x00;             // 0x00, a file; the stage save writes it relative to the game's folder
     CString m_unk0x04;             // 0x04, a file, the same
-    unsigned char m_unk0x08[4];    // 0x08
-    class MEControl* m_unk0x0c;    // 0x0c
+    int m_unk0x08;                 // 0x08
+    MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
 };
+
+// The compiler's destructor, and the insert of CItemListSource's AI list
+// with the element copy it calls; see the holder at the end of
+// game/iffids/ids_00410810.cpp. names guessed
+// FUNCTION: GRACHTEN 0x00412680
+// CItemListSourceUnk0x78::~CItemListSourceUnk0x78
+
+// TEMPLATE: GRACHTEN 0x00412e70
+// ?insert@?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAEXPAUCItemListSourceUnk0x78@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004132e0
+// ?_Construct@std@@YAXPAUCItemListSourceUnk0x78@@ABU2@@Z
 
 // What the pointer at 0x04 of CObjectList points to. The comparator at
 // 0x00403130 reads the counter at 0x04 and the array of two-float points at
@@ -225,6 +237,7 @@ public:
     // argument of the constructor is therefore the name. name guessed
     CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
+    void FUN_0040eae0(); // 0x0040eae0, name guessed: adds the source to the world and switches its ambient sounds on
     // The first entry whose control at 0x40 is p_control, or NULL when the
     // source has none. name guessed
     CItemSourceEntry* FindControl(MEControl* p_control); // 0x0040f030, name guessed
@@ -241,11 +254,11 @@ public:
     CString m_levelFile;           // 0x0c, name guessed
     MEControl* m_unk0x10;          // 0x10, the type is a guess: CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
     CString m_canalBoundsFile;     // 0x14, name guessed
-    unsigned char m_unk0x18[0x04]; // 0x18, what this holds is not known
+    MEControl* m_unk0x18;          // 0x18, name guessed: a control 0x0040eae0 adds to the world
     CString m_bridgeBoundsFile;    // 0x1c, name guessed
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
     CString m_waterFiles[3];       // 0x24, name guessed
-    unsigned char m_unk0x30[0x08]; // 0x30, what these hold is not known
+    MEControlObserver* m_unk0x30[2]; // 0x30, name guessed: two observers 0x0040eae0 adds to the world
     std::vector<CItemSourceEntry> m_unk0x38; // 0x38, name guessed
     std::vector<MEVector3> m_unk0x48;        // 0x48, saved as BOOK chunks, name guessed
 };
@@ -429,6 +442,16 @@ extern CObjectList g_objectList;
 
 // TEMPLATE: GRACHTEN 0x00410320
 // std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Ufill
+
+// The loader's insert into the entry vector and the copies it calls.
+// TEMPLATE: GRACHTEN 0x00410090
+// ?insert@?$vector@UCItemSourceEntry@@V?$allocator@UCItemSourceEntry@@@std@@@std@@QAEPAUCItemSourceEntry@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004103c0
+// ?fill@std@@YAXPAUCItemSourceEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x00410450
+// ?copy_backward@std@@YAPAUCItemSourceEntry@@PAU2@00@Z
 
 // TEMPLATE: GRACHTEN 0x00410350
 // std::vector<MEVector3,std::allocator<MEVector3> >::_Ucopy

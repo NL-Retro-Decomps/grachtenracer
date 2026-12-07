@@ -41,6 +41,7 @@ public:
     class Page {
     public:
         ~Page(); // deletes its items, and through them the pages they open
+        void AddItem(Item* p_item); // name guessed
         int Count() { return m_items.size(); } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
@@ -158,7 +159,7 @@ public:
     virtual void VTable0x2c();      // vtable+0x2c
 
     void SetState(int p_state);    // name guessed: what leaving the old state and entering the new one takes
-    void FUN_0041b4c0();           // not decompiled yet
+    void FUN_0041b4c0();           // 0x0041b4c0
     void FUN_0041ae20();           // 0x0041ae20
     void FUN_0041a6c0();           // 0x0041a6c0, not decompiled yet
 
@@ -420,5 +421,32 @@ inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
     return theApp.m_unk0xc0 == p_a || theApp.m_unk0xc0 == p_b || theApp.m_unk0xc0 == p_c || theApp.m_unk0xc0 == p_d;
 }
 
+
+// The members of g_menuItems (menumodule.cpp) the exe has out of line. names
+// guessed
+
+// _Tree::insert
+// TEMPLATE: GRACHTEN 0x0041b730
+// ?insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map1af03554
+
+// erase(iterator)
+// TEMPLATE: GRACHTEN 0x0041b970
+// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@QAE?AViterator@12@V312@@Z
+
+// _Erase
+// TEMPLATE: GRACHTEN 0x0041bd50
+// ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@IAEXPAU_Node@12@@Z
+
+// _Insert
+// TEMPLATE: GRACHTEN 0x0041c010
+// ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVCString@@H@2@@Z
+
+// _Buynode
+// TEMPLATE: GRACHTEN 0x0041c350
+// ?_Buynode@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@IAEPAU_Node@12@PAU312@D@Z
+
+// _Construct of a value
+// TEMPLATE: GRACHTEN 0x0041c3d0
+// ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@H@1@ABU21@@Z
 
 #endif // MENU_H

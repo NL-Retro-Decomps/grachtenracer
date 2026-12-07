@@ -47,6 +47,13 @@ int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
     }
     return 0;
 }
+
+// FUNCTION: GRACHTEN 0x0049a760
+MEVideoListUnk0x2c::MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18)
+    : m_unk0x00(p_name), m_unk0x04(p_unk0x04), m_device(p_device), m_unk0x18(p_unk0x18)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {
@@ -235,5 +242,30 @@ void CVideoDeviceVectorHolder::Keep() // name guessed
     if (v.size() == 0) {
         v._Destroy(v.begin(), v.end());
     }
+}
+#pragma inline_depth()
+
+// The list builders also add to these lists one element at a time, copy,
+// erase from and free them; the exe keeps those inserts, the assignments, an
+// erase, two destructors and the members they call out of line (0x0049ce90
+// to 0x004a07f0).
+// names guessed
+#pragma inline_depth(0)
+void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_entry, const MEVideoListUnk0x2c& p_device,
+                           const MEVideoListUnk0x18& p_mode, const MEVideoListItem& p_item) // name guessed
+{
+    MEVideoListEntry& entry = p_dialog->m_list[0];            // name guessed
+    MEVideoListUnk0x2c& device = entry.m_unk0x08[0];          // name guessed
+    p_dialog->m_list.insert(p_dialog->m_list.end(), p_entry);
+    entry.m_unk0x08.insert(entry.m_unk0x08.end(), p_device);
+    device.m_unk0x1c.insert(device.m_unk0x1c.end(), p_mode);
+    device.m_unk0x1c[0].m_items.insert(device.m_unk0x1c[0].m_items.end(), p_item);
+    entry.m_unk0x08 = p_entry.m_unk0x08;
+    device.m_unk0x1c = p_device.m_unk0x1c;
+    device.m_unk0x1c[0].m_items = p_mode.m_items;
+    device.m_unk0x1c.erase(device.m_unk0x1c.begin());
+    entry.m_unk0x08.~vector();
+    device.m_unk0x1c.~vector();
+    std::swap(device.m_unk0x1c[0].m_items[0], device.m_unk0x1c[0].m_items[1]);
 }
 #pragma inline_depth()

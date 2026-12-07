@@ -122,3 +122,25 @@ void CLevel::FUN_0044a750()
 // The set loops in slots 0x08 and 0x0c call the tree's _Min out of line
 // (0x0044b840); VC6 inlines it in our build whatever the header does, which
 // is all that is left of their diff (docs/COMPILER.md).
+
+// The exe keeps the insert into the loader's list and its erase out of line
+// (0x0044b940, 0x0044bb40) with the helpers they call. This unused function
+// calls both, so that the build emits them; remove it once the loader (0x00449ec0) is
+// decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_level_list_holder(std::vector<CLevelUnk0x0c>& p_list, const CLevelUnk0x0c& p_entry) // name guessed
+{
+    p_list.insert(p_list.end(), p_entry);
+    p_list.erase(p_list.begin(), p_list.end());
+}
+#pragma inline_depth()
+
+// The level's set insert (0x0044b270, called by 0x0044a600 and 0x0044aac0)
+// and the members it calls are out of line in the exe; this unused function
+// keeps them in the build until those callers are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_level_set_holder(CLevel* p_level, int p_index) // name guessed
+{
+    p_level->m_unk0xb4.insert(p_index);
+}
+#pragma inline_depth()

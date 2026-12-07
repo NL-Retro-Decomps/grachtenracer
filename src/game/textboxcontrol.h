@@ -110,12 +110,35 @@ public:
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 
 // SetTitle calls it for the title's copy.
+// TEMPLATE: GRACHTEN 0x004172e0
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+
 // TEMPLATE: GRACHTEN 0x0042c020
 // ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 
 // SetCell calls both out of line.
 // TEMPLATE: GRACHTEN 0x0042bc50
 // ??A?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAEAAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@1@I@Z
+
+// The inserts of the box's lists and the element copies they call; see the
+// holder at the end of textboxcontrol.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00451d50
+// ?insert@?$vector@UCTextBoxUnk0x168@@V?$allocator@UCTextBoxUnk0x168@@@std@@@std@@QAEXPAUCTextBoxUnk0x168@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00452060
+// ?insert@?$vector@UCTextBoxUnk0x178@@V?$allocator@UCTextBoxUnk0x178@@@std@@@std@@QAEXPAUCTextBoxUnk0x178@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00452390
+// ?insert@?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAEXPAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@2@IABV32@@Z
+
+// TEMPLATE: GRACHTEN 0x00452620
+// ?insert@?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@QAEXPAUCTextBoxLine@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00452940
+// ?_Construct@std@@YAXPAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@1@ABV21@@Z
+
+// TEMPLATE: GRACHTEN 0x00452a40
+// ?_Construct@std@@YAXPAUCTextBoxLine@@ABU2@@Z
 
 // TEMPLATE: GRACHTEN 0x00451d40
 // ??A?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@QAEAAUCTextBoxLine@@I@Z

@@ -498,3 +498,26 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     }
     group.End();
 }
+
+// The exe keeps the insert of the item source's AI list (0x00412e70) and the
+// element copy it calls (0x004132e0): the loader that fills the list
+// (0x00411d30) is not decompiled yet. This unused function inserts into the
+// list, so that the build emits them; remove it once that loader is
+// decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_ai_list_holder(CItemListSource* p_source, const CItemListSourceUnk0x78& p_entry) // name guessed
+{
+    p_source->m_unk0x74.insert(p_source->m_unk0x74.end(), 2, p_entry);
+}
+#pragma inline_depth()
+
+// The item list loader (0x00411d30) and an engine loader (0x00485580) also
+// add to lists of control references; the exe keeps the insert (0x00412ce0),
+// push_back (0x0042bce0) and the helpers they call out of line. name guessed
+#pragma inline_depth(0)
+void FUN_control_list_holder(std::vector<MERefPtr<MEControl> >& p_list, const MERefPtr<MEControl>& p_control) // name guessed
+{
+    p_list.insert(p_list.end(), p_control);
+    p_list.push_back(p_control);
+}
+#pragma inline_depth()

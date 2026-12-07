@@ -46,6 +46,15 @@ METextureInfo::METextureInfo()
 }
 
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
+DECOMP_SIZE_ASSERT(METextureCache, 0x20)
+
+// GLOBAL: GRACHTEN 0x00522810
+METextureCache g_textureCache; // name guessed
+
+// FUNCTION: GRACHTEN 0x0046eb80
+METextureCache::METextureCache()
+{
+}
 
 
 // The holder below is not in the exe, names guessed. The exe keeps the
@@ -66,5 +75,16 @@ void CTextureInfoVectorHolder::Keep() // name guessed
     if (v.size() == 0) {
         v._Destroy(v.begin(), v.end());
     }
+}
+#pragma inline_depth()
+
+// The cache's insert (0x004709b0), its erase (0x00471980, called by
+// 0x0046ed10) and the helpers they call are out of line in the exe too.
+// name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METextureInfo& p_info) // name guessed
+{
+    p_list.insert(p_list.end(), p_info);
+    p_list.erase(p_list.begin(), p_list.end());
 }
 #pragma inline_depth()

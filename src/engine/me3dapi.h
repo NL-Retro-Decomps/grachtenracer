@@ -413,6 +413,43 @@ struct MEFace { // SIZE 0x30
     MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
 };
 
+// GetAllFaces's static set (engine/meface.cpp), its guard, and the members of
+// the set the exe has out of line. names guessed
+
+// GLOBAL: GRACHTEN 0x00527840
+// ?s_faces@?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@4V23@A
+
+// GLOBAL: GRACHTEN 0x00527839
+// ??_B?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@51
+
+// _Init, shared with set<int>
+// TEMPLATE: GRACHTEN 0x0044b590
+// ?_Init@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@IAEXXZ
+
+// erase(first, last)
+// TEMPLATE: GRACHTEN 0x00496bb0
+// ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@V312@0@Z
+
+// the pair insert returns
+// TEMPLATE: GRACHTEN 0x00496d90
+// ??0?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@_N@std@@QAE@ABViterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFafa43d610
+
+// _Insert, shared with other sets of pointers
+// TEMPLATE: GRACHTEN 0x00496df0
+// ?_Insert@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABQAUMEFace@@@Z
+
+// lower_bound
+// TEMPLATE: GRACHTEN 0x00497040
+// ?lower_bound@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@ABQAUMEFace@@@Z
+
+// upper_bound
+// TEMPLATE: GRACHTEN 0x00497080
+// ?upper_bound@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@ABQAUMEFace@@@Z
+
+// _Distance
+// TEMPLATE: GRACHTEN 0x004970f0
+// ?_Distance@std@@YAXViterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@1@0AAIUbidirectional_iterator_tag@1@@Z
+
 // The readers of a MESH chunk and the chunks in it. names guessed
 class CGameInfoParams;
 class CGameInfoFile;
@@ -456,6 +493,16 @@ struct MEDrawEntry { // SIZE 0x6c
     METransform m_transform; // 0x30, name guessed
     MEVector3 m_position;    // 0x60, name guessed
 };
+
+// The insert into ME3DAPI's draw list and the entry's copy it calls; see the
+// holder at the end of me3dapi.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0047b5c0
+// ?insert@?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAEXPAUMEDrawEntry@@IABU3@@Z
+
+// 15.73%: the original inlines MEFace's copy constructor here, where ours
+// calls it (0x00496750, matched at its own address).
+// TEMPLATE: GRACHTEN 0x0047be40
+// ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
 
 // One of the 8-byte entries ME3DAPI's destructor frees at 0x410: a reference
 // and one unknown dword. The class and both names are guesses.

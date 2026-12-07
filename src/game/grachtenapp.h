@@ -181,6 +181,9 @@ public:
     void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
+    bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
+    void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
+    bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
 };
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
@@ -270,6 +273,20 @@ void FUN_0041b560();
 
 // TEMPLATE: GRACHTEN 0x0044b240
 // ?size@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QBEIXZ
+
+// The single-element insert and the helpers the inserts call; see the
+// holder in grachtenapp.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00423020
+// ?insert@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEPAVCString@@PAV3@ABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0040da80
+// ?_Ufill@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@IAEXPAVCString@@IABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0040dab0
+// ?fill@std@@YAXPAVCString@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x0040dae0
+// ?copy_backward@std@@YAPAVCString@@PAV2@00@Z
 
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed

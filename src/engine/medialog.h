@@ -23,7 +23,7 @@ enum MEDialogControlType {
 // VTABLE: GRACHTEN 0x004ef7dc
 class MEDialog {
 public:
-    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // not decompiled yet (it adds itself to a std::map); names guessed
+    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // names guessed
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
@@ -60,6 +60,38 @@ public:
     int m_result;         // 0x10, name guessed
 };
 
+// The members of g_dialogs (medialog.cpp) the exe has out of line. Several
+// are copies the linker shares with other maps of pointers. names guessed
+// TEMPLATE: GRACHTEN 0x0040ab60
+// ??1?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0041b690
+// ??0?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@ABU?$less@PAUHWND__@@@1@ABV?$allocator@PAVMEDialog@@@1@@Z
+
+// TEMPLATE: GRACHTEN 0x0041c370
+// ?_Dec@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00467d50
+// ?_Insert@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAE?AViterator@12@PAU_Node@12@03788d00f
+
+// TEMPLATE: GRACHTEN 0x00467fa0
+// ?_Lbound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004970c0
+// ?_Ubound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004b0f60
+// ?erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAE?AViterator@12@V312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1330
+// ?_Erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1370
+// ?_Min@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@KAPAU_Node@12@PAU312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1390
+// ?_Inc@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
+
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
 struct MEVideoListItem { // SIZE 0x0c
@@ -95,6 +127,7 @@ struct MEVideoListUnk0x18 { // SIZE 0x18
 };
 
 struct MEVideoListUnk0x2c { // SIZE 0x2c
+    MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18); // names guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0049b630
     // MEVideoListUnk0x2c::~MEVideoListUnk0x2c
@@ -106,7 +139,6 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
 
     CString m_unk0x00;                          // 0x00
     bool m_unk0x04;                             // 0x04, the dialog puts it in check box 0x3f2
-    undefined m_unk0x05[0x03];                  // 0x05
     GUID m_device;                              // 0x08, name guessed: the dialog copies it into MEDisplayConfig
     CString m_unk0x18;                          // 0x18
     std::vector<MEVideoListUnk0x18> m_unk0x1c;  // 0x1c
@@ -144,6 +176,145 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // TEMPLATE: GRACHTEN 0x0049e040
 // std::vector<MEVideoListUnk0x2c,std::allocator<MEVideoListUnk0x2c> >::size
+
+// BEGIN video list claims
+// The video list builders resize the lists of the dialog; the exe keeps the
+// resizes and the helpers they call out of line. See the holder at the end of
+// mevideodialog.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0049d9a0
+// ?insert@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QAEPAUMEVideoListItem@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049dbf0
+// ?insert@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEPAUMEVideoListUnk0x18@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049de40
+// ?insert@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAEPAUMEVideoListUnk0x2c@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e0e0
+// ?insert@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@QAEPAUMEVideoListEntry@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004a07f0
+// ??4MEVideoListUnk0x2c@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0570
+// ??4MEVideoListUnk0x18@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ffe0
+// ?copy_backward@std@@YAPAUMEVideoListEntry@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd50
+// ?fill@std@@YAXPAUMEVideoListEntry@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f290
+// ?copy_backward@std@@YAPAUMEVideoListUnk0x18@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049f020
+// ?fill@std@@YAXPAUMEVideoListUnk0x18@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f510
+// ?_Construct@std@@YAXPAUMEVideoListUnk0x18@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ef80
+// ?copy_backward@std@@YAPAUMEVideoListItem@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049db80
+// ?_Destroy@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEXPAUMEVideoListItem@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049dbb0
+// ?_Ucopy@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEPAUMEVideoListItem@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ddd0
+// ?_Destroy@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEXPAUMEVideoListUnk0x18@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049de00
+// ?_Ucopy@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEPAUMEVideoListUnk0x18@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e070
+// ?_Destroy@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEXPAUMEVideoListUnk0x2c@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049e0a0
+// ?_Ucopy@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEPAUMEVideoListUnk0x2c@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e2c0
+// ?_Destroy@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEXPAUMEVideoListEntry@@0@Z
+
+// TEMPLATE: GRACHTEN 0x0049ea00
+// ?_Ucopy@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEPAUMEVideoListEntry@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e970
+// ?_Ufill@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@IAEXPAUMEVideoListItem@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e9a0
+// ?_Ufill@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@IAEXPAUMEVideoListUnk0x18@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e9d0
+// ?_Ufill@?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@IAEXPAUMEVideoListUnk0x2c@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ea40
+// ?_Ufill@?$vector@UMEVideoListEntry@@V?$allocator@UMEVideoListEntry@@@std@@@std@@IAEXPAUMEVideoListEntry@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ef40
+// ?fill@std@@YAXPAUMEVideoListItem@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049efc0
+// ?_Construct@std@@YAXPAUMEVideoListItem@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f600
+// ?fill@std@@YAXPAUMEVideoListUnk0x2c@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049f8b0
+// ?copy_backward@std@@YAPAUMEVideoListUnk0x2c@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x0049fb70
+// ?_Construct@std@@YAXPAUMEVideoListUnk0x2c@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0280
+// ?_Construct@std@@YAXPAUMEVideoListEntry@@ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0540
+// ??4MEVideoListItem@@QAEAAU0@ABU0@@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd10
+// ?construct@?$allocator@UMEVideoListItem@@@std@@QAEXPAUMEVideoListItem@@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0049fd30
+// ?_Allocate@std@@YAPAUMEVideoListItem@@HPAU2@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0420
+// ?construct@?$allocator@UMEVideoListUnk0x18@@@std@@QAEXPAUMEVideoListUnk0x18@@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004a0440
+// ?_Allocate@std@@YAPAUMEVideoListUnk0x18@@HPAU2@@Z
+
+// TEMPLATE: GRACHTEN 0x0049ce90
+// ??4?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x0049d150
+// ??4?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x0049d5a0
+// ??4?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x0049d110
+// ??1?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0049d560
+// ??1?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0049d3d0
+// ?erase@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEPAUMEVideoListUnk0x18@@PAU3@@Z
+
+// The erase above calls these two. The linker shares the size with other
+// lists of 12-byte entries.
+// TEMPLATE: GRACHTEN 0x0044bb20
+// ?size@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0049ef00
+// ?copy@std@@YAPAUMEVideoListItem@@PBU2@0PAU2@@Z
+
+// The video dialog (0x0049afc0) sorts the modes with it.
+// TEMPLATE: GRACHTEN 0x004a0f40
+// ?swap@std@@YAXAAUMEVideoListItem@@0@Z
 
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c

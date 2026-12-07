@@ -2,6 +2,7 @@
 #define METEXTUREINFO_H
 
 #include <afx.h>
+#include <map>
 
 #include "decomp.h"
 
@@ -24,10 +25,73 @@ struct METextureInfo { // SIZE 0x1c
     undefined4 m_unk0x18; // 0x18
 };
 
+// The texture cache (g_textureCache, 0x00522810): what it knows about each
+// texture, by name. 0x0046ed10 reads it from a stream. The class name and all
+// member names are guesses.
+class METextureCache { // SIZE 0x20
+public:
+    METextureCache(); // 0x0046eb80
+
+    CString m_unk0x00; // 0x00
+    CString m_unk0x04; // 0x04
+    CString m_unk0x08; // 0x08
+    std::map<CString, METextureInfo> m_textures; // 0x0c, name guessed
+};
+
+extern METextureCache g_textureCache; // name guessed
+
+// The members of the cache's map that its destructor calls. names guessed
+
+// erase(iterator)
+// TEMPLATE: GRACHTEN 0x00470be0
+// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAE?AViterator@12@V312@@Z
+
+// _Erase
+// TEMPLATE: GRACHTEN 0x00470fc0
+// ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// const_iterator::_Inc
+// TEMPLATE: GRACHTEN 0x00470960
+// ?_Inc@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAEXXZ
+
+// the value's scalar deleting destructor
+// TEMPLATE: GRACHTEN 0x00471960
+// ??_G?$pair@$$CBVCString@@UMETextureInfo@@@std@@QAEPAXI@Z
+
+// the value's destructor
+// TEMPLATE: GRACHTEN 0x0046f150
+// ??1?$pair@$$CBVCString@@UMETextureInfo@@@std@@QAE@XZ
+
 // The size of the texture cache's list of these. The exe keeps it out of
 // line (0x00471720, called by the insert at 0x004709b0); the holder in
 // metextureinfo.cpp keeps the copy in our build. names guessed
 // TEMPLATE: GRACHTEN 0x00471720
 // std::vector<METextureInfo,std::allocator<METextureInfo> >::size
+
+// The cache's insert, its erase and the helpers they call; see the holder
+// at the end of metextureinfo.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x004709b0
+// ?insert@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00471980
+// ?erase@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@0@Z
+
+// TEMPLATE: GRACHTEN 0x00470bb0
+// ?_Destroy@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@IAEXPAUMETextureInfo@@0@Z
+
+// TEMPLATE: GRACHTEN 0x00471750
+// ?_Ucopy@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@IAEPAUMETextureInfo@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00471790
+// ?_Ufill@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@IAEXPAUMETextureInfo@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004717c0
+// ?fill@std@@YAXPAUMETextureInfo@@0ABU2@@Z
+
+// TEMPLATE: GRACHTEN 0x00471810
+// ?copy_backward@std@@YAPAUMETextureInfo@@PAU2@00@Z
+
+// TEMPLATE: GRACHTEN 0x004718f0
+// ?_Construct@std@@YAXPAUMETextureInfo@@ABU2@@Z
 
 #endif // METEXTUREINFO_H
