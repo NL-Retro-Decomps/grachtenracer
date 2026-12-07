@@ -23,7 +23,7 @@ enum MEDialogControlType {
 // VTABLE: GRACHTEN 0x004ef7dc
 class MEDialog {
 public:
-    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // not decompiled yet (it adds itself to a std::map); names guessed
+    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // names guessed
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
@@ -59,6 +59,35 @@ public:
     bool m_done;          // 0x0c, name guessed
     int m_result;         // 0x10, name guessed
 };
+
+// The members of g_dialogs (medialog.cpp) the exe has out of line. Several
+// are copies the linker shares with other maps of pointers. names guessed
+// TEMPLATE: GRACHTEN 0x0041b690
+// ??0?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@ABU?$less@PAUHWND__@@@1@ABV?$allocator@PAVMEDialog@@@1@@Z
+
+// TEMPLATE: GRACHTEN 0x0041c370
+// ?_Dec@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00467d50
+// ?_Insert@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAE?AViterator@12@PAU_Node@12@03788d00f
+
+// TEMPLATE: GRACHTEN 0x00467fa0
+// ?_Lbound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004970c0
+// ?_Ubound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004b0f60
+// ?erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAE?AViterator@12@V312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1330
+// ?_Erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1370
+// ?_Min@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@KAPAU_Node@12@PAU312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1390
+// ?_Inc@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
 
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
