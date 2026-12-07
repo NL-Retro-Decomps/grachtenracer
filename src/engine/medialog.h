@@ -262,6 +262,23 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049d5a0
 // ??4?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAEAAV01@ABV01@@Z
 
+// TEMPLATE: GRACHTEN 0x0049d110
+// ??1?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0049d560
+// ??1?$vector@UMEVideoListUnk0x2c@@V?$allocator@UMEVideoListUnk0x2c@@@std@@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0049d3d0
+// ?erase@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QAEPAUMEVideoListUnk0x18@@PAU3@@Z
+
+// The erase above calls these two. The linker shares the size with other
+// lists of 12-byte entries.
+// TEMPLATE: GRACHTEN 0x0044bb20
+// ?size@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0049ef00
+// ?copy@std@@YAPAUMEVideoListItem@@PBU2@0PAU2@@Z
+
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
