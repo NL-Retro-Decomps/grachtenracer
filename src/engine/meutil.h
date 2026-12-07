@@ -53,7 +53,8 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height, MEVector2
 void FUN_00477510();
 void FUN_00477550(); // empties the material list
 void FUN_004775e0(); // 0x004775e0, empties the material and texture lists
-void FUN_0047cfa0(); // not decompiled yet; empties another list of references
+void FUN_0047cfa0(); // empties the model list
+void FUN_0047d020(); // drops the models only the list holds
 void FUN_004968b0();
 
 #endif // MEUTIL_H
