@@ -6,6 +6,14 @@
 #include "engine/me3dapi.h"
 #include "engine/mecontrol.h"
 
+// One point of the trail: where the missile was and when. FUN_0044c040 adds
+// one each time. names guessed
+struct CMissileTrailPoint { // SIZE 0x14
+    MEVector3 m_position; // 0x00
+    float m_time;         // 0x0c, the game's time then
+    float m_unk0x10;      // 0x10, the same time again
+};
+
 // The class chain comes from the RTTI. Only the destructors are declared so
 // far.
 // VTABLE: GRACHTEN 0x004ed7f8
@@ -22,8 +30,8 @@ public:
     void Start();            // name guessed: 0x0044c2c0, sets the flag and the start time
 
     // The VC6 vector object starts four bytes before its first pointer, so
-    // this lands its pointers at 0xa4, 0xa8 and 0xac. element type guessed
-    std::vector<undefined4> m_unk0xa0; // 0xa0, freed by the destructor
+    // this lands its pointers at 0xa4, 0xa8 and 0xac.
+    std::vector<CMissileTrailPoint> m_points; // 0xa0, name guessed
     MEFace m_unk0xb0;   // 0xb0, name guessed
     int m_unk0xe0;      // 0xe0, 100 at first
     int m_unk0xe4;      // 0xe4, 1000 at first
@@ -41,5 +49,22 @@ public:
     float m_unk0x110;   // 0x110, 10.0 at first
     float m_unk0x114;   // 0x114, 1.0 at first
 };
+
+// The insert (0x0044cbb0) and its helpers; see the holder at the end of
+// missiletrail.cpp.
+// TEMPLATE: GRACHTEN 0x0044cbb0
+// ?insert@?$vector@UCMissileTrailPoint@@V?$allocator@UCMissileTrailPoint@@@std@@@std@@QAEPAUCMissileTrailPoint@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044cdb0
+// ?size@?$vector@UCMissileTrailPoint@@V?$allocator@UCMissileTrailPoint@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x0044cde0
+// ?_Ucopy@?$vector@UCMissileTrailPoint@@V?$allocator@UCMissileTrailPoint@@@std@@@std@@IAEPAUCMissileTrailPoint@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044ce20
+// ?_Ufill@?$vector@UCMissileTrailPoint@@V?$allocator@UCMissileTrailPoint@@@std@@@std@@IAEXPAUCMissileTrailPoint@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x0044ce50
+// ?_Construct@std@@YAXPAUCMissileTrailPoint@@ABU2@@Z
 
 #endif // MISSILETRAIL_H

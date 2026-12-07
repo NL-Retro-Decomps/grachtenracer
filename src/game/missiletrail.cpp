@@ -57,3 +57,13 @@ float CMissileTrail::VTable0x1c()
 {
     return g_missileTrailUnk0x1c;
 }
+
+// FUN_0044c040 adds the points with an inlined push_back that calls the
+// vector's insert out of line; this unused function keeps it and its helpers
+// in the build until that function is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_trail_points_holder(CMissileTrail* p_trail, const CMissileTrailPoint& p_point) // name guessed
+{
+    p_trail->m_points.insert(p_trail->m_points.end(), p_point);
+}
+#pragma inline_depth()
