@@ -50,6 +50,8 @@ public:
     float m_unk0x114;   // 0x114, 1.0 at first
 };
 
+MEReferencable* LoadMissileTrailTexture(); // 0x0044bf90, name guessed
+
 // The insert (0x0044cbb0) and its helpers; see the holder at the end of
 // missiletrail.cpp.
 // TEMPLATE: GRACHTEN 0x0044cbb0

@@ -45,6 +45,15 @@ MEImage::~MEImage()
     delete[] m_palette;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x004a25f0
+MEImage* MEGetImage(const char* p_file, bool p_unk) // name guessed
+{
+    // TODO
+    return NULL;
+}
+#pragma auto_inline(on)
+
 // 86.38%: the original puts the shared "return false" block right after the
 // header checks and keeps the buffer in ebp; nested ifs and if/else did not
 // move it.

@@ -461,3 +461,13 @@ MEAudioManager* GetAudioManager() // name guessed
 {
     return g_audioManager;
 }
+
+// The editor's slot 0x14 (0x004247f0, not decompiled yet) calls this
+// vector's erase out of line. The element type is not known: the code is the
+// same for any MERefPtr. name guessed
+#pragma inline_depth(0)
+void FUN_editor_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_list) // name guessed
+{
+    p_list.erase(p_list.begin());
+}
+#pragma inline_depth()

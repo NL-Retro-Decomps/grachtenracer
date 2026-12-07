@@ -9,7 +9,9 @@ struct CWaterCells {
     signed char* Current() { return m_cells[m_current]; }
     signed char* Previous() { return m_cells[1 - m_current]; }
 
-    undefined m_unk0x00[0x0c];
+    undefined4 m_unk0x00;       // 0x00
+    int m_unk0x04;              // 0x04, name guessed: the width in vertices? 0x00454000 counts with it
+    int m_unk0x08;              // 0x08, name guessed: the height in vertices?
     int m_current;              // 0x0c, name guessed
     signed char m_cells[2][64]; // 0x10, name guessed
 };
@@ -41,6 +43,7 @@ public:
 class CWaterNode {
 public:
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
+    void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
 
     unsigned char m_unk0x00[0x14];   // 0x00, name guessed
     unsigned short m_unk0x14[4];     // 0x14, name guessed: the record links

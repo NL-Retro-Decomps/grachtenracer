@@ -60,13 +60,14 @@ bool CHighScoreTable::FUN_0040bd70(void* p_key, float p_time) // name guessed
     CTrackHighScores* p = FUN_0040ba30(p_key); // name guessed
     if (p == NULL)
         return true;
-    if (p->m_unk0x14.size() == 0)
-        return true;
-    if (p->m_unk0x14.size() < 10)
-        return true;
-    CHighScoreEntry* p_entry = p->m_unk0x14.back(); // name guessed
-    if ((int) p_entry->m_time < p_time)
-        return false;
+    if (p->m_unk0x14.size() > 0) // name guessed
+    {
+        if (p->m_unk0x14.size() < 10)
+            return true;
+        CHighScoreEntry* p_entry = p->m_unk0x14.back(); // name guessed
+        if ((int) p_entry->m_time < p_time)
+            return false;
+    }
     return true;
 }
 

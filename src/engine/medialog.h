@@ -23,7 +23,7 @@ enum MEDialogControlType {
 // VTABLE: GRACHTEN 0x004ef7dc
 class MEDialog {
 public:
-    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // not decompiled yet (it adds itself to a std::map); names guessed
+    MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // names guessed
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
@@ -60,6 +60,38 @@ public:
     int m_result;         // 0x10, name guessed
 };
 
+// The members of g_dialogs (medialog.cpp) the exe has out of line. Several
+// are copies the linker shares with other maps of pointers. names guessed
+// TEMPLATE: GRACHTEN 0x0040ab60
+// ??1?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@XZ
+
+// TEMPLATE: GRACHTEN 0x0041b690
+// ??0?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@ABU?$less@PAUHWND__@@@1@ABV?$allocator@PAVMEDialog@@@1@@Z
+
+// TEMPLATE: GRACHTEN 0x0041c370
+// ?_Dec@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
+
+// TEMPLATE: GRACHTEN 0x00467d50
+// ?_Insert@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAE?AViterator@12@PAU_Node@12@03788d00f
+
+// TEMPLATE: GRACHTEN 0x00467fa0
+// ?_Lbound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004970c0
+// ?_Ubound@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IBEPAU_Node@12@ABQAUHWND__@@@Z
+
+// TEMPLATE: GRACHTEN 0x004b0f60
+// ?erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAE?AViterator@12@V312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1330
+// ?_Erase@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1370
+// ?_Min@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@KAPAU_Node@12@PAU312@@Z
+
+// TEMPLATE: GRACHTEN 0x004b1390
+// ?_Inc@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
+
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
 struct MEVideoListItem { // SIZE 0x0c
@@ -95,6 +127,7 @@ struct MEVideoListUnk0x18 { // SIZE 0x18
 };
 
 struct MEVideoListUnk0x2c { // SIZE 0x2c
+    MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18); // names guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0049b630
     // MEVideoListUnk0x2c::~MEVideoListUnk0x2c
@@ -278,6 +311,10 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // TEMPLATE: GRACHTEN 0x0049ef00
 // ?copy@std@@YAPAUMEVideoListItem@@PBU2@0PAU2@@Z
+
+// The video dialog (0x0049afc0) sorts the modes with it.
+// TEMPLATE: GRACHTEN 0x004a0f40
+// ?swap@std@@YAXAAUMEVideoListItem@@0@Z
 
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c

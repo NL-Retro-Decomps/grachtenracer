@@ -47,6 +47,13 @@ int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
     }
     return 0;
 }
+
+// FUNCTION: GRACHTEN 0x0049a760
+MEVideoListUnk0x2c::MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18)
+    : m_unk0x00(p_name), m_unk0x04(p_unk0x04), m_device(p_device), m_unk0x18(p_unk0x18)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {
@@ -259,5 +266,6 @@ void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_en
     device.m_unk0x1c.erase(device.m_unk0x1c.begin());
     entry.m_unk0x08.~vector();
     device.m_unk0x1c.~vector();
+    std::swap(device.m_unk0x1c[0].m_items[0], device.m_unk0x1c[0].m_items[1]);
 }
 #pragma inline_depth()

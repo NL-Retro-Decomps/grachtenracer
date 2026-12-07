@@ -23,9 +23,6 @@ MEModelChoice* MEModelChoiceList::Pick()
     return &m_choices[i];
 }
 
-// GLOBAL: GRACHTEN 0x00522f90
-std::vector<MERefPtr<MEModel> > g_models;
-
 // 99%: the original's linker folded the vector<MERefPtr<...> >::insert copies
 // into one (0x0044d570), so the call goes to the MEControl copy there.
 // FUNCTION: GRACHTEN 0x00481c00

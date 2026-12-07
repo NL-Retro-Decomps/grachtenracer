@@ -1,6 +1,7 @@
 #include "meaudio.h"
 
 #include "engine/meutil.h"
+#include "engine/metransform.h"
 #include "game/game.h"
 #include "game/gameinfo.h" // the IFF reader
 
@@ -276,4 +277,16 @@ void ME3DAudioSource::Update()
         SetPosition(position.m_x, position.m_y, position.m_z);
         SetVelocity(0.0f, 0.0f, 0.0f);
     }
+}
+
+// The listener's position from the transform's fourth column, and its
+// orientation from the third and second columns.
+// FUNCTION: GRACHTEN 0x00474780
+void MEListener::UpdateFromTransform(const METransform& p_transform) // name guessed
+{
+    MEVector3 position = p_transform.GetPosition();
+    SetPosition(position.m_x, position.m_y, position.m_z);
+    MEVector3 axisZ = p_transform.GetAxisZ();
+    MEVector3 axisY(p_transform.m_unk0x00[1], p_transform.m_unk0x00[5], p_transform.m_unk0x00[9]);
+    VTable0x08(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
 }

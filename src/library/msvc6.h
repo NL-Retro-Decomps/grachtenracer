@@ -281,6 +281,12 @@
 // GLOBAL: GRACHTEN 0x0051b1cc
 // _afxPchNil
 
+// The empty string basic_string::c_str returns for an empty string. The
+// linker folded it with every other "" of the game.
+
+// GLOBAL: GRACHTEN 0x004ecba4
+// ?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB
+
 // The all-zero GUID from uuid.lib.
 
 // GLOBAL: GRACHTEN 0x004f22a8
@@ -848,6 +854,9 @@
 
 // TEMPLATE: GRACHTEN 0x00409c10
 // ?_Freeze@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+
+// TEMPLATE: GRACHTEN 0x004194b0
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBDABV?$allocator@D@1@@Z
 
 // TEMPLATE: GRACHTEN 0x00409c90
 // ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z
