@@ -533,3 +533,49 @@ CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
     return *this;
 }
 
+
+// The holders below are not in the exe, names guessed. The exe keeps these
+// vector members out of line (the entry vector's _Destroy, size, _Ucopy and
+// _Ufill at 0x00410280 to 0x00410320, the point vector's _Ucopy and _Ufill at
+// 0x00410350 and 0x00410390, and the two std::_Construct the loops call at
+// 0x00410510 and 0x004105a0); the functions that call them are not
+// decompiled yet. The Keep functions below call the members with the inline
+// depth turned off, which keeps the calls as calls and VC6 emits what it
+// calls (the way AddEntry keeps the block's insert); the derived classes are
+// only there so the protected _Destroy/_Ucopy/_Ufill can be named. The two
+// std::_Construct pointers take the address of the instantiation, which VC6
+// does not inline either (docs/COMPILER.md). Delete all of it once the
+// callers are decompiled.
+struct CItemSourceVectorHolder : std::vector<CItemSourceEntry> {
+    static void Keep(); // name guessed
+};
+
+struct CPointVectorHolder : std::vector<MEVector3> {
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CItemSourceVectorHolder::Keep() // name guessed
+{
+    CItemSourceVectorHolder v;
+    v._Destroy(v.begin(), v.end());
+    v._Ucopy(v.begin(), v.end(), v.begin());
+    v._Ufill(v.begin(), 0, *v.begin());
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+
+void CPointVectorHolder::Keep() // name guessed
+{
+    CPointVectorHolder v;
+    v._Ucopy(v.begin(), v.end(), v.begin());
+    v._Ufill(v.begin(), 0, *v.begin());
+}
+#pragma inline_depth()
+
+static void (*const g_constructEntry)(CItemSourceEntry*, const CItemSourceEntry&) =
+    &std::_Construct<CItemSourceEntry, CItemSourceEntry>;
+
+static void (*const g_constructPoint)(MEVector3*, const MEVector3&) =
+    &std::_Construct<MEVector3, MEVector3>;
