@@ -32,6 +32,27 @@ static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x005209a8
 std::map<CString, int> g_menuItems;
 
+// The struct the colour callback below writes: two unknown dwords and three
+// colours. The real size is not known, only that it reaches 0x14. names guessed
+struct MEColorCallbackData { // name guessed
+    int m_unk0x00;     // name guessed
+    int m_unk0x04;     // name guessed
+    MEColor m_unk0x08; // name guessed
+    MEColor m_unk0x0c; // name guessed
+    MEColor m_unk0x10; // name guessed
+};
+
+// The championship and character menus register this through slot 0x34 of the
+// object's vtable (0x00415cfb and 0x004165ac); what the object is and when the
+// callback runs is not known yet. name guessed
+// FUNCTION: GRACHTEN 0x0041a040
+void FUN_0041a040(MEColorCallbackData* p_data)
+{
+    p_data->m_unk0x08 = MEColor(0x1f, 0x1f, 0x1f);
+    p_data->m_unk0x0c = MEColor(0x1f, 0x1f, 0x1f);
+    p_data->m_unk0x10 = MEColor(0x00, 0x00, 0x00);
+}
+
 // Our build emits the vtable and the scalar deleting destructor only for a
 // class with a constructor in the source.
 // FUNCTION: GRACHTEN 0x0041a0a0
