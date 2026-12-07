@@ -95,6 +95,7 @@ struct MEVideoListUnk0x18 { // SIZE 0x18
 };
 
 struct MEVideoListUnk0x2c { // SIZE 0x2c
+    MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18); // names guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0049b630
     // MEVideoListUnk0x2c::~MEVideoListUnk0x2c

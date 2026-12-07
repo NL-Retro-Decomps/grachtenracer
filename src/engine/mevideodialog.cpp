@@ -47,6 +47,13 @@ int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
     }
     return 0;
 }
+
+// FUNCTION: GRACHTEN 0x0049a760
+MEVideoListUnk0x2c::MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18)
+    : m_unk0x00(p_name), m_unk0x04(p_unk0x04), m_device(p_device), m_unk0x18(p_unk0x18)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0049a7f0
 MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
 {
