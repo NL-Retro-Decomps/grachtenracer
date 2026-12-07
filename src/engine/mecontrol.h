@@ -836,6 +836,31 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0044d830
 // ?_Construct@std@@YAXPAV?$MERefPtr@VMEControl@@@@ABV2@@Z
 
+// The insert and push_back of lists of control references and the helpers
+// they call;
+// see the holder at the end of game/iffids/ids_00410810.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00412ce0
+// ?insert@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEControl@@@@PAV3@ABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x0042bce0
+// ?push_back@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEXABV?$MERefPtr@VMEControl@@@@@Z
+
+// The linker shares this one with the other lists of references.
+// TEMPLATE: GRACHTEN 0x004778b0
+// ?_Destroy@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEXPAV?$MERefPtr@VMEControl@@@@0@Z
+
+// TEMPLATE: GRACHTEN 0x004131f0
+// ?_Ucopy@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEPAV?$MERefPtr@VMEControl@@@@PBV3@0PAV3@@Z
+
+// TEMPLATE: GRACHTEN 0x00486260
+// ?_Ufill@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@IAEXPAV?$MERefPtr@VMEControl@@@@IABV3@@Z
+
+// TEMPLATE: GRACHTEN 0x00413230
+// ?fill@std@@YAXPAV?$MERefPtr@VMEControl@@@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x00413280
+// ?copy_backward@std@@YAPAV?$MERefPtr@VMEControl@@@@PAV2@00@Z
+
 // TEMPLATE: GRACHTEN 0x0047e430
 // ?erase@?$vector@PAVMELight@@V?$allocator@PAVMELight@@@std@@@std@@QAEPAPAVMELight@@PAPAV3@@Z
 
