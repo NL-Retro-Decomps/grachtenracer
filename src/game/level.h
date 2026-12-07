@@ -36,4 +36,17 @@ public:
     std::set<int> m_unk0xc8;           // 0xc8, name guessed
 };
 
+// The std::set<int> members that CLevel's destructor calls.
+// TEMPLATE: GRACHTEN 0x0045f430
+// ?erase@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AViterator@12@V312@@Z
+
+// TEMPLATE: GRACHTEN 0x0044b4a0
+// ?erase@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AViterator@12@V312@0@Z
+
+// TEMPLATE: GRACHTEN 0x0044b550
+// ?_Erase@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@IAEXPAU_Node@12@@Z
+
+// TEMPLATE: GRACHTEN 0x0044b860
+// ??Eiterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AV012@H@Z
+
 #endif // LEVEL_H

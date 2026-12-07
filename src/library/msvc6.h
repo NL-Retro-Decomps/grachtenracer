@@ -505,6 +505,9 @@
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
 
+// TEMPLATE: GRACHTEN 0x0042c5a0
+// ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
+
 // std::string::npos, the constant the game compares string::find results
 // against.
 // GLOBAL: GRACHTEN 0x004ec7dc
