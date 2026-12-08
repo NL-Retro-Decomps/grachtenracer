@@ -273,6 +273,11 @@
 // LIBRARY: GRACHTEN 0x0047ae20
 // ??1CBrush@@UAE@XZ
 
+// The game's copy of the CPen destructor; CPen's vtable slot 1 (0x004b662e)
+// calls it, and it is the same shape as the two above.
+// LIBRARY: GRACHTEN 0x004a5240
+// ??1CPen@@UAE@XZ
+
 // VTABLE: GRACHTEN 0x004ee56c
 // class CGdiObject
 
