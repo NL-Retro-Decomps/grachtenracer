@@ -4,6 +4,7 @@
 #include <fstream>
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
+DECOMP_SIZE_ASSERT(CPairArray, 0x0c)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
@@ -237,6 +238,54 @@ char CNumpunct::do_decimal_point() const // name guessed
 char CNumpunct::do_thousands_sep() const // name guessed
 {
     return m_Ks;
+}
+
+// The camera controls' VTable0x44 keeps its target behind m_unk0xa0 with
+// this; the out-of-line copy at 0x00441410 is the one CFixedCamera's override
+// calls. name guessed
+// FUNCTION: GRACHTEN 0x00441410
+CRefHolder* CRefHolder::SetRef(MEReferencable* p_ptr) // name guessed
+{
+    if (m_unk0x00 != p_ptr) {
+        if (m_unk0x00) {
+            m_unk0x00->Release();
+            m_unk0x00 = NULL;
+        }
+        m_unk0x00 = p_ptr;
+        if (m_unk0x00) {
+            m_unk0x00->AddRef();
+        }
+    }
+    return this;
+}
+
+// name guessed
+// FUNCTION: GRACHTEN 0x00449050
+void CPairArray::CopyPairs(unsigned long* p_dst, unsigned long* p_src) // name guessed
+{
+    unsigned long* end = m_unk0x08;
+    while (p_src != end) {
+        p_dst[0] = p_src[0];
+        p_dst[1] = p_src[1];
+        p_dst += 2;
+        p_src += 2;
+    }
+    m_unk0x08 = p_dst;
+}
+
+// The two array cleanups that call it (0x00411620 and 0x0044d010) pass 0:
+// they drop the references but keep the array. name guessed
+// FUNCTION: GRACHTEN 0x0044d850
+CRefHolder* CRefHolder::ClearRef(int p_flag) // name guessed
+{
+    if (m_unk0x00) {
+        m_unk0x00->Release();
+        m_unk0x00 = NULL;
+    }
+    if (p_flag & 1) {
+        delete this;
+    }
+    return this;
 }
 
 // The copy the two AI path behaviours make of their block of six values;
