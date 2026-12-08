@@ -378,6 +378,11 @@ struct MEAudioDialogEntry {
 // TEMPLATE: GRACHTEN 0x004a1e50
 // ?_Construct@std@@YAXPAUMEAudioDialogEntry@@ABU2@@Z
 
+// The destructor of the entries' vector; the exe keeps it out of line even
+// though MEAudioDialog's destructor inlines it. name guessed
+// TEMPLATE: GRACHTEN 0x004a1b70
+// ??1?$vector@UMEAudioDialogEntry@@V?$allocator@UMEAudioDialogEntry@@@std@@@std@@QAE@XZ
+
 // TEMPLATE: GRACHTEN 0x004aa060
 // std::vector<char const *,std::allocator<char const *> >::insert
 
