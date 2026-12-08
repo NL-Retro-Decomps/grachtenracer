@@ -961,4 +961,9 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048ab20
 // ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 
+// The lens flare reader (0x00485100) calls this out of line; see the holder at
+// the end of melensflarecontrol.cpp.
+// TEMPLATE: GRACHTEN 0x00486290
+// ?_Ucopy@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEPAUMELensFlarePart@@PBU3@0PAU3@@Z
+
 #endif // MECONTROL_H
