@@ -97,3 +97,32 @@ void MELensFlareControl::VTable0x0c()
         );
     }
 }
+
+// The lens flare reader (0x00485100, not decompiled yet) calls the members of
+// its part list out of line; this unused function keeps them in the build
+// until the reader is decompiled. The derived class is only there so the
+// protected members can be named. names guessed
+struct CMELensFlarePartListHolder : std::vector<MELensFlarePart> {
+    static void Keep(const MELensFlarePart& p_part); // name guessed
+};
+
+#pragma inline_depth(0)
+void CMELensFlarePartListHolder::Keep(const MELensFlarePart& p_part) // name guessed
+{
+    CMELensFlarePartListHolder v;
+    if (v.size() == 0) {
+        v._Ufill(v.begin(), 1, p_part);
+        v._Ucopy(v.begin(), v.end(), v.begin());
+    }
+}
+#pragma inline_depth()
+
+// The lens flare reader (0x00485100) calls vector<MELensFlarePart>::erase out
+// of line at 0x00486210; this unused call keeps the build emitting that copy
+// until the reader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_parts_erase_holder(std::vector<MELensFlarePart>& p_parts) // name guessed
+{
+    p_parts.erase(p_parts.begin(), p_parts.end());
+}
+#pragma inline_depth()

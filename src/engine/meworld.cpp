@@ -1,6 +1,17 @@
 #include "engine/mecontrol.h"
 #include "engine/audio/meaudio.h"
 
+// Drops the reference the current world holds and clears the global. Runs at
+// exit; registered by the initialiser at 0x0047e490. name guessed
+// FUNCTION: GRACHTEN 0x0047e4b0
+void ReleaseCurrentWorld() // name guessed
+{
+    if (g_world) {
+        g_world->Release();
+        g_world = NULL;
+    }
+}
+
 // A new world becomes the current world. name guessed
 // FUNCTION: GRACHTEN 0x0047e4e0
 MEWorld::MEWorld()
