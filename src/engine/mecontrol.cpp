@@ -201,3 +201,24 @@ void FUN_nodeList_copy_holder(const std::vector<MEControlUnk0x50>& p_src) // nam
     std::vector<MEControlUnk0x50> local = p_src; // name guessed
 }
 #pragma inline_depth()
+
+// The exe keeps the destroy loop of the children list out of line
+// (0x0042c2c0): the level editor's object code (0x004284b0) and
+// CTorpedoControl::VTable0x08 (0x00464790) call it and free the buffer
+// themselves; those callers are not decompiled yet. The derived class is only
+// there so the protected _Destroy can be named. Delete all of it once the
+// callers are decompiled. names guessed
+struct CNodeListDestroyHolder : std::vector<MEControlUnk0x50> // name guessed
+{
+    static void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CNodeListDestroyHolder::Keep() // name guessed
+{
+    CNodeListDestroyHolder v;
+    if (v.size() == 0) {
+        v._Destroy(v.begin(), v.end());
+    }
+}
+#pragma inline_depth()
