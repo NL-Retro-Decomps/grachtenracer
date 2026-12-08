@@ -76,6 +76,21 @@ METextureInfo::METextureInfo(const METextureInfo& p_info)
 {
 }
 
+// The vector code at 0x004712a0 assigns the value it fills with through
+// this; the exe keeps the copy out of line. name guessed
+// FUNCTION: GRACHTEN 0x004715f0
+METextureInfo& METextureInfo::operator=(const METextureInfo& p_info)
+{
+    m_name = p_info.m_name;
+    m_unk0x04 = p_info.m_unk0x04;
+    m_width = p_info.m_width;
+    m_height = p_info.m_height;
+    m_unk0x10 = p_info.m_unk0x10;
+    m_unk0x14 = p_info.m_unk0x14;
+    m_unk0x18 = p_info.m_unk0x18;
+    return *this;
+}
+
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
 DECOMP_SIZE_ASSERT(METextureCache, 0x20)
 

@@ -12,6 +12,7 @@
 struct METextureInfo { // SIZE 0x1c
     METextureInfo(); // 0x0046f0d0, name guessed
     METextureInfo(const METextureInfo& p_info); // 0x004704b0, name guessed
+    METextureInfo& operator=(const METextureInfo& p_info); // 0x004715f0, name guessed
 
     int GetMipCount() const;               // name guessed
     int GetMipWidth(int p_level) const;    // name guessed
