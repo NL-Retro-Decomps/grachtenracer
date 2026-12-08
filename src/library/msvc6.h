@@ -663,6 +663,16 @@
 // TEMPLATE: GRACHTEN 0x00419ab0
 // ?what@logic_error@std@@UBEPBDXZ
 
+// The _Doraise slots of the two exception vtables. Our build's copies come
+// from the library: they have a frame pointer and, for logic_error, an EH
+// cleanup the game's own compilation does not have, so they pair but do not
+// match.
+// TEMPLATE: GRACHTEN 0x00419ac0
+// ?_Doraise@logic_error@std@@MBEXXZ
+
+// TEMPLATE: GRACHTEN 0x00419cb0
+// ?_Doraise@length_error@std@@MBEXXZ
+
 // std::num_get<char> and the helpers its do_get overloads call, instantiated
 // by a text reader that reads numbers with operator>> (not decompiled yet;
 // see FUN_num_get_holder in game/unknowns.cpp). MSVC puts the overloads of
