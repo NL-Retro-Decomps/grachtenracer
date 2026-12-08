@@ -287,6 +287,17 @@ struct CWaterSortEntry {
     MEVector3 m_position;  // 0x04, name guessed
 };
 
+// The second sort of the water mesh (the loop at 0x00456e9d) compares two
+// neighbours with this; it reads the same buffer a block keeps behind its
+// links when the first link is 0xffff. names guessed
+// FUNCTION: GRACHTEN 0x00457370
+bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b) // name guessed
+{
+    CWaterBuffer* a = p_a->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**)&p_a->m_unk0x14[1] : NULL; // name guessed
+    CWaterBuffer* b = p_b->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**)&p_b->m_unk0x14[1] : NULL; // name guessed
+    return a->m_data->m_unk0x00 < b->m_data->m_unk0x00;
+}
+
 // True when p_a lies nearer to the camera than p_b. The sort at 0x00456d9a
 // swaps two neighbours when the second one is nearer. name guessed
 // FUNCTION: GRACHTEN 0x004573b0
