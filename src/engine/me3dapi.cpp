@@ -6,6 +6,7 @@
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
+DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
 
 
 // The centre of the viewport, written to p_out and returned; the level
@@ -417,6 +418,37 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     p_face->m_indices = NULL;
 }
 
+// Frees every transform array and the pointer array itself. ~ME3DAPI
+// (0x00478980, a stub so far) calls it for each of its three sets; the
+// holder at the end of this file keeps it out of line until then.
+// name guessed
+// FUNCTION: GRACHTEN 0x0047b4f0
+void ME3DMatrixSet::FreeArrays() // name guessed
+{
+    unsigned int count = m_count; // name guessed
+    while (count > 0) {
+        --count;
+        delete m_arrays[count];
+    }
+    delete m_arrays;
+    m_count = 0;
+    m_arrays = NULL;
+}
+
+// The transform of m_index in the set, wrapping the array number by the
+// set's count once. The holder at the end of this file keeps it out of
+// line until FUN_00478ce0 is decompiled. name guessed
+// FUNCTION: GRACHTEN 0x0047b530
+const METransform* METransformQuery::Get() const
+{
+    unsigned int array = m_index / 85;          // name guessed: 85 transforms per array
+    unsigned int offset = m_index - array * 85; // name guessed: the transform in the array
+    if (m_set->m_count <= array) {
+        array -= m_set->m_count;
+    }
+    return m_set->m_arrays[array] + offset;
+}
+
 // Sorts the queued entries from far to near: bubble passes forward and back,
 // each only as far as the last swap of the pass before. names guessed
 // FUNCTION: GRACHTEN 0x0047bc70
@@ -512,6 +544,34 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
 // (0x00478980, a stub so far) is decompiled. name guessed
 #pragma inline_depth(0)
 void FUN_draw_list_dtor_holder(std::vector<MEDrawEntry>* p_list) // name guessed
+{
+    p_list->~vector();
+}
+#pragma inline_depth()
+
+// The freeing of one of ME3DAPI's three matrix sets; ~ME3DAPI (0x00478980, a
+// stub so far) calls it for each. Remove it once ~ME3DAPI is decompiled.
+// name guessed
+#pragma inline_depth(0)
+void FUN_matrix_set_holder(ME3DMatrixSet* p_set) // name guessed
+{
+    p_set->FreeArrays();
+}
+#pragma inline_depth()
+
+// The query FUN_00478ce0 (a stub so far) builds on the stack. Remove it once
+// FUN_00478ce0 is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_transform_query_holder(METransformQuery* p_query) // name guessed
+{
+    p_query->Get();
+}
+#pragma inline_depth()
+
+// The vector of MERefEntry's out-of-line destructor (0x0047aea0, claimed in
+// the header); depth 0 keeps the explicit call out of line. name guessed
+#pragma inline_depth(0)
+void FUN_ref_entry_list_dtor_holder(std::vector<MERefEntry>* p_list) // name guessed
 {
     p_list->~vector();
 }
