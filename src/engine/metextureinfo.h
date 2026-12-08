@@ -56,6 +56,10 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x00470960
 // ?_Inc@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAEXXZ
 
+// const_iterator::_Dec
+// TEMPLATE: GRACHTEN 0x004716c0
+// ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAEXXZ
+
 // the value's scalar deleting destructor
 // TEMPLATE: GRACHTEN 0x00471960
 // ??_G?$pair@$$CBVCString@@UMETextureInfo@@@std@@QAEPAXI@Z
