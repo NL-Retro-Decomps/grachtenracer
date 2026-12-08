@@ -241,3 +241,58 @@ void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face)
         } while (p_file.NextChunk());
     }
 }
+
+// The mesh code keeps one singleton at 0x00527840; the thunks at 0x004963f0
+// and 0x0045ddb0 build it on first use and register the destructor at
+// 0x00495850 with _atexit. It keeps two trees of the nodes below; the search
+// at 0x00496ac0 walks them by the key at 0x0c. All names guessed.
+class CUnkTreeNode { // SIZE 0x14, name guessed
+public:
+    CUnkTreeNode* m_left;      // 0x00
+    CUnkTreeNode* m_parent;    // 0x04
+    CUnkTreeNode* m_right;     // 0x08
+    int m_key;                 // 0x0c
+    unsigned char m_unk0x10;   // 0x10
+    unsigned char m_unk0x11;   // 0x11
+};
+
+class CUnk0x527840 { // SIZE 0x14, name guessed
+public:
+    CUnk0x527840* Init(unsigned char* p_a, unsigned char* p_b); // name guessed
+
+    unsigned char m_unk0x00;    // 0x00
+    unsigned char m_unk0x01;    // 0x01
+    undefined m_unk0x02[0x02];  // 0x02
+    CUnkTreeNode* m_unk0x04;    // 0x04
+    CUnkTreeNode* m_unk0x08;    // 0x08
+    unsigned char m_unk0x0c;    // 0x0c
+    undefined m_unk0x0d[0x03];  // 0x0d
+    int m_unk0x10;              // 0x10
+};
+
+DECOMP_SIZE_ASSERT(CUnk0x527840, 0x14)
+
+// Builds the two empty trees of the singleton; the two bytes it copies are
+// neighbours on the caller's stack. names guessed
+// FUNCTION: GRACHTEN 0x00496a50
+CUnk0x527840* CUnk0x527840::Init(unsigned char* p_a, unsigned char* p_b) // name guessed
+{
+    m_unk0x00 = *p_b;
+    m_unk0x01 = *p_a;
+    m_unk0x0c = 0;
+    m_unk0x08 = new CUnkTreeNode;
+    m_unk0x08->m_parent = 0;
+    m_unk0x08->m_unk0x10 = 1;
+    m_unk0x08->m_unk0x11 = 0;
+    m_unk0x08->m_unk0x11 = 1;
+    m_unk0x08->m_left = 0;
+    m_unk0x08->m_right = 0;
+    m_unk0x04 = new CUnkTreeNode;
+    m_unk0x04->m_parent = m_unk0x08;
+    m_unk0x04->m_unk0x10 = 0;
+    m_unk0x04->m_unk0x11 = 0;
+    m_unk0x04->m_left = m_unk0x04;
+    m_unk0x04->m_right = m_unk0x04;
+    m_unk0x10 = 0;
+    return this;
+}
