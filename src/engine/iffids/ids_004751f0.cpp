@@ -308,6 +308,17 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const boo
     chunk.End();
 }
 
+// A colour as four numbers, the reader that goes with WriteParamColor below:
+// red, green, blue and alpha, in that order. name guessed
+// FUNCTION: GRACHTEN 0x00477e90
+void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color) // name guessed
+{
+    ReadParamByte(p_params, &p_color->m_red);
+    ReadParamByte(p_params, &p_color->m_green);
+    ReadParamByte(p_params, &p_color->m_blue);
+    ReadParamByte(p_params, &p_color->m_alpha);
+}
+
 // A colour as four numbers: red, green, blue and alpha. name guessed
 // FUNCTION: GRACHTEN 0x00477ed0
 void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color) // name guessed

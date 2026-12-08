@@ -504,6 +504,11 @@ struct MEDrawEntry { // SIZE 0x6c
 // TEMPLATE: GRACHTEN 0x0047be40
 // ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
 
+// The list's destructor, kept out of line by the holder at the end of
+// me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047ae60
+// ??1?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAE@XZ
+
 // One of the 8-byte entries ME3DAPI's destructor frees at 0x410: a reference
 // and one unknown dword. The class and both names are guesses.
 struct MERefEntry { // SIZE 0x08, name guessed

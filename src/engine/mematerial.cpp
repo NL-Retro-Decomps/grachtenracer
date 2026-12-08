@@ -122,6 +122,25 @@ std::vector<MERefPtr<MEMaterial> > g_materials;
 // GLOBAL: GRACHTEN 0x00522c08
 std::vector<METextureCacheEntry> g_textures;
 
+// The state byte of the two caches, next to the texture list: bit 0 goes with
+// the material cleanup (0x00476d50, not decompiled yet), bit 1 with this one.
+// Its type and both names are guesses.
+// GLOBAL: GRACHTEN 0x00522c18
+char g_unk0x522c18; // name guessed
+
+// Drops every cached texture and frees the list's buffer; the _atexit thunk
+// at 0x00476dd0 registers it, and the state byte keeps it from running twice.
+// name guessed
+// FUNCTION: GRACHTEN 0x00476e00
+void FUN_00476e00() // name guessed
+{
+    if ((g_unk0x522c18 & 2) != 0) {
+        return;
+    }
+    g_unk0x522c18 |= 2;
+    g_textures.~vector();
+}
+
 // STUB: GRACHTEN 0x00476e60
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
 {
