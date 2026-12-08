@@ -364,10 +364,15 @@ void ME3DAPI::DrawFace(MEFace* p_face)
 }
 #pragma auto_inline(on)
 
+// The draw list's out-of-line destroy (0x0047b300) and the vector's own
+// destructor call this; auto_inline keeps those calls calls, as the exe has
+// them. name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047a310
 MEDrawEntry::~MEDrawEntry()
 {
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047a320
 MEFace& MEFace::operator=(const MEFace& p_other)
@@ -416,6 +421,32 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     DrawFace(p_face);
     p_face->m_vertices = NULL;
     p_face->m_indices = NULL;
+}
+
+// The draw list's out-of-line element destroy: the original exe's newer STL
+// keeps this loop out of line (its callers pass the list in ecx), where VC6
+// SP4's inlines it into clear() and ~vector(). Unused here; the destructor's
+// auto_inline(off) above is what keeps the call a call. name guessed
+// FUNCTION: GRACHTEN 0x0047b300
+void ME3DAPI::DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last) // name guessed
+{
+    for (; p_first != p_last; p_first++) {
+        p_first->~MEDrawEntry();
+    }
+}
+
+// The same out-of-line element destroy for the vector of MERefEntry: each
+// entry drops its reference through MERefPtr::Clear (0x0041b700). Unused
+// here; depth 0 keeps the Clear call out of line, as in CObjectList::
+// DropEntries. name guessed
+// FUNCTION: GRACHTEN 0x0047b4c0
+void ME3DAPI::DestroyRefEntries(MERefEntry* p_first, MERefEntry* p_last) // name guessed
+{
+#pragma inline_depth(0)
+    for (; p_first != p_last; p_first++) {
+        p_first->m_unk0x00.Clear();
+    }
+#pragma inline_depth()
 }
 
 // Frees every transform array and the pointer array itself. ~ME3DAPI
@@ -620,3 +651,4 @@ void FUN_ref_entry_list_dtor_holder(std::vector<MERefEntry>* p_list) // name gue
     p_list->~vector();
 }
 #pragma inline_depth()
+

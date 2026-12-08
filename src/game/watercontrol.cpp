@@ -268,6 +268,15 @@ CWaterNode* CWaterNode::FindRecord(int p_index)
     return NULL;
 }
 
+// Sets the area from the two corners and clears the cells. name guessed
+// FUNCTION: GRACHTEN 0x004561a0
+void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)
+{
+    SetArea(p_min, p_max);
+    SetCells(NULL);
+}
+
+#pragma auto_inline(off) // a stub: FUN_004561a0's calls must stay out of line
 // STUB: GRACHTEN 0x004561d0
 void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 {
@@ -279,6 +288,7 @@ void CWaterControl::SetCells(unsigned char* p_bits)
 {
     // TODO
 }
+#pragma auto_inline(on)
 
 // What the water control sorts by distance at 0x00456d9a. Type not known
 // yet. name guessed
