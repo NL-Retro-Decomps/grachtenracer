@@ -496,6 +496,11 @@ struct METransformQuery { // SIZE 0x08, name guessed
     // The transform of m_index in the set, wrapping the array number by the
     // set's count once. name guessed
     const METransform* Get() const;   // 0x0047b530, name guessed
+
+    // The same query for sets whose arrays hold 256 entries of 16 bytes
+    // each: the array number is the index's high byte and the entry the low
+    // byte, wrapping the array number by the set's count once. name guessed
+    const char* GetEntry() const;     // 0x0047b570, name guessed
 };
 
 // One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
