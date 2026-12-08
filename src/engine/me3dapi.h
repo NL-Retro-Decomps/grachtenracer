@@ -476,11 +476,26 @@ struct MEPlaneList { // SIZE 0x144
 // The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
 // names guessed
 struct ME3DMatrixSet {
+    // Frees every transform array and the pointer array itself, and resets
+    // the count. name guessed
+    void FreeArrays(); // 0x0047b4f0, name guessed
+
     undefined4 m_unk0x00;                  // 0x00
-    const METransform** m_arrays;          // 0x04, name guessed: each array holds 85 transforms
+    METransform** m_arrays;                 // 0x04, name guessed: each array holds 85 transforms; ~ME3DAPI deletes them, so not const
     unsigned int m_count;                  // 0x08, name guessed
     unsigned int m_unk0x0c;                // 0x0c
     unsigned int m_unk0x10;                // 0x10
+};
+
+// A transform number together with the set it is picked from; FUN_00478ce0
+// builds one on the stack and calls Get through it. names guessed
+struct METransformQuery { // SIZE 0x08, name guessed
+    unsigned int m_index;             // 0x00, name guessed
+    ME3DMatrixSet* m_set;             // 0x04, name guessed
+
+    // The transform of m_index in the set, wrapping the array number by the
+    // set's count once. name guessed
+    const METransform* Get() const;   // 0x0047b530, name guessed
 };
 
 // One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
@@ -520,6 +535,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
     MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
     int m_unk0x04;                      // 0x04, name guessed
 };
+
+// The out-of-line destructor of the vector of these entries, kept out of line
+// by the holder at the end of me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047aea0
+// ??1?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAE@XZ
 
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
