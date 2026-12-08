@@ -16,7 +16,28 @@ public:
     // AddRef() on the object behind m_unk0x00, if there is one.
     void AddRefHolder(); // 0x00403f20, name guessed
 
+    // Takes one reference on p_ptr and drops the reference on the old object.
+    // 0x00441410, name guessed
+    CRefHolder* SetRef(MEReferencable* p_ptr);
+
+    // Drops the reference on the object behind m_unk0x00 and, when bit 0 of
+    // p_flag is set, deletes this too. 0x0044d850, name guessed
+    CRefHolder* ClearRef(int p_flag);
+
     MEReferencable* m_unk0x00; // 0x00, name guessed
+};
+
+// A range of 8-byte items with the end of the range at 0x08; some code copies
+// a range of them elsewhere and moves the end along. name guessed
+class CPairArray { // SIZE 0x0c, name guessed
+public:
+    // Copies the items from p_src up to the member's end into p_dst and sets
+    // the member's end to one past the last copied item. 0x00449050, name guessed
+    void CopyPairs(unsigned long* p_dst, unsigned long* p_src);
+
+    unsigned long* m_unk0x00; // 0x00, name guessed
+    unsigned long* m_unk0x04; // 0x04, name guessed
+    unsigned long* m_unk0x08; // 0x08, name guessed: the end of the items
 };
 
 // Copy-outs the first dword behind the pointer at 0x04 into the argument.
