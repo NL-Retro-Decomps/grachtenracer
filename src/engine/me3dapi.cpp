@@ -449,6 +449,20 @@ const METransform* METransformQuery::Get() const
     return m_set->m_arrays[array] + offset;
 }
 
+// The same query as Get for sets whose arrays hold 256 entries of 16 bytes
+// each. The caller (FUN_00479090, not decompiled yet) reads a dword at the
+// start of the entry it picks. name guessed
+// FUNCTION: GRACHTEN 0x0047b570
+const char* METransformQuery::GetEntry() const // name guessed
+{
+    unsigned int array = m_index >> 8;          // name guessed: 256 entries per array
+    unsigned int entry = m_index - (array << 8); // name guessed: the entry in the array
+    if (m_set->m_count <= array) {
+        array -= m_set->m_count;
+    }
+    return (const char*)m_set->m_arrays[array] + entry * 16; // name guessed: 16 bytes per entry
+}
+
 // Sorts the queued entries from far to near: bubble passes forward and back,
 // each only as far as the last swap of the pass before. names guessed
 // FUNCTION: GRACHTEN 0x0047bc70
@@ -478,6 +492,35 @@ void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, bool (*p_compare
         }
         p_first = swap;
     }
+}
+
+// Gives every entry in [p_first, p_last) the reference and number of
+// p_value; the reference's count drops or rises by one. The caller
+// (0x0047b330, not decompiled yet) uses it to fill a vector of entries.
+// name guessed
+// FUNCTION: GRACHTEN 0x0047bd70
+void AssignRefEntries(MERefEntry* p_first, MERefEntry* p_last, const MERefEntry& p_value) // name guessed
+{
+    for (; p_first != p_last; p_first++) {
+        p_first->m_unk0x00 = p_value.m_unk0x00;
+        p_first->m_unk0x04 = p_value.m_unk0x04;
+    }
+}
+
+// Copies [p_first, p_last) backwards so the last entry ends at p_result - 1,
+// and returns where the copy started; the entries keep their references.
+// The caller (0x0047b330, not decompiled yet) shifts a vector of entries down
+// by one. name guessed
+// FUNCTION: GRACHTEN 0x0047bdd0
+MERefEntry* AssignRefEntriesBackward(MERefEntry* p_first, MERefEntry* p_last, MERefEntry* p_result) // name guessed
+{
+    while (p_first != p_last) {
+        --p_last;
+        p_result--;
+        p_result->m_unk0x00 = p_last->m_unk0x00;
+        p_result->m_unk0x04 = p_last->m_unk0x04;
+    }
+    return p_result;
 }
 
 // 21.21%: the original is the compiler's, with MEFace's assignment inlined;
@@ -565,6 +608,7 @@ void FUN_matrix_set_holder(ME3DMatrixSet* p_set) // name guessed
 void FUN_transform_query_holder(METransformQuery* p_query) // name guessed
 {
     p_query->Get();
+    p_query->GetEntry();
 }
 #pragma inline_depth()
 
