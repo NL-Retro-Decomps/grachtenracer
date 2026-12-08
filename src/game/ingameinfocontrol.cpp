@@ -147,6 +147,12 @@ static MESize2 g_unk0x5215e8 = MESize2(0.22265625f, 0.05859375f);
 // GLOBAL: GRACHTEN 0x005215e0
 static MESize2 g_unk0x5215e0 = MESize2(0.0f, 0.1171875f);
 
+// Two colours the map's marks are drawn with, red and yellow; the code that
+// uses them (0x00447cf0, not decompiled yet) loads them as whole dwords.
+// names guessed
+// GLOBAL: GRACHTEN 0x005215d8
+static MEColor g_unk0x5215d8[2] = { MEColor(0xff, 0x00, 0x00), MEColor(0xff, 0xff, 0x00) };
+
 // FUNCTION: GRACHTEN 0x00443f10
 CString CInGameInfoControl::GetName()
 {
