@@ -11,6 +11,7 @@
 // guesses.
 struct METextureInfo { // SIZE 0x1c
     METextureInfo(); // 0x0046f0d0, name guessed
+    METextureInfo(const METextureInfo& p_info); // 0x004704b0, name guessed
 
     int GetMipCount() const;               // name guessed
     int GetMipWidth(int p_level) const;    // name guessed
@@ -67,6 +68,12 @@ extern METextureCache g_textureCache; // name guessed
 // metextureinfo.cpp keeps the copy in our build. names guessed
 // TEMPLATE: GRACHTEN 0x00471720
 // std::vector<METextureInfo,std::allocator<METextureInfo> >::size
+
+// The list's destructor: the exe keeps it out of line (its EH cleanup thunks
+// jump to it) and nothing decompiled calls it yet; the holder in
+// metextureinfo.cpp keeps the copy in our build. name guessed
+// TEMPLATE: GRACHTEN 0x00470470
+// ??1?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAE@XZ
 
 // The cache's insert, its erase and the helpers they call; see the holder
 // at the end of metextureinfo.cpp. names guessed

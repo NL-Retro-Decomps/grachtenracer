@@ -54,8 +54,11 @@ static MEIffID g_idAUSS = mmioFOURCC('A', 'U', 'S', 'S'); // name guessed
 // GLOBAL: GRACHTEN 0x00522908
 static MEIffID g_idPTCL = mmioFOURCC('P', 'T', 'C', 'L'); // name guessed
 
+// The texture code (engine/metextureinfo.cpp) reads this one; it is not
+// `static` so that file can extern it. The shared g_idTDBE in
+// engine/meiffid.cpp is a different copy at 0x0051fc2c. name guessed
 // GLOBAL: GRACHTEN 0x00522904
-static MEIffID g_idTDBE = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
+MEIffID g_idTDBE_tex = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522900
 static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
