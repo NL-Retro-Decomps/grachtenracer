@@ -179,3 +179,20 @@ void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name g
     WriteParamValue(p_params, p_vector->m_y);
     WriteParamValue(p_params, p_vector->m_z);
 }
+
+// The boat's constructor (0x00430be0) inlines the m_anims list constructor,
+// which calls std::list<CBoatControlAnim>::_Buynode (0x004331c0) out of line
+// for the sentinel node, with both default arguments pushed as zero. Nothing
+// in the decompiled code calls it yet; this unused call keeps the build
+// emitting that copy. The derived class is only there so the protected member
+// can be named. names guessed
+struct CBoatAnimListHolder : std::list<CBoatControlAnim> { // name guessed
+    void KeepNode(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CBoatAnimListHolder::KeepNode() // name guessed
+{
+    _Buynode();
+}
+#pragma inline_depth()

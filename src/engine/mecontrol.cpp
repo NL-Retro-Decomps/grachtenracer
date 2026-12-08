@@ -190,3 +190,14 @@ bool MEControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit
     }
     return false;
 }
+
+// The level editor's object code (0x004284b0) and the physics step
+// (0x004936b0) copy vector<MEControlUnk0x50> out of line through its copy
+// constructor (0x0042bba0); this unused copy keeps the build emitting that
+// constructor until they are decompiled. names guessed
+#pragma inline_depth(0)
+void FUN_nodeList_copy_holder(const std::vector<MEControlUnk0x50>& p_src) // name guessed
+{
+    std::vector<MEControlUnk0x50> local = p_src; // name guessed
+}
+#pragma inline_depth()

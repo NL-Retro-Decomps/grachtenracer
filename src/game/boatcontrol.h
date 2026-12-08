@@ -77,6 +77,12 @@ struct CBoatControlAnim { // SIZE 0x20
 // TEMPLATE: GRACHTEN 0x004331f0
 // ?erase@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AViterator@12@V312@@Z
 
+// The list's node allocator: the boat's constructor (0x00430be0, which inlines
+// the list constructor) calls it for the sentinel node, with both default
+// arguments pushed as zero; see the holder in boatcontrol.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x004331c0
+// ?_Buynode@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z
+
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
 public:
