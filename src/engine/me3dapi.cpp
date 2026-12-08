@@ -506,3 +506,13 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
     p_list.insert(p_list.end(), 2, p_entry);
 }
 #pragma inline_depth()
+
+// The same list's out-of-line destructor (0x0047ae60, claimed in the header);
+// depth 0 keeps the explicit call out of line. Remove it once ~ME3DAPI
+// (0x00478980, a stub so far) is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_draw_list_dtor_holder(std::vector<MEDrawEntry>* p_list) // name guessed
+{
+    p_list->~vector();
+}
+#pragma inline_depth()
