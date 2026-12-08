@@ -220,3 +220,22 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
     }
 }
 #pragma inline_depth()
+
+// The newer STL's vector<CBridgeQuad> operations (the span copy at 0x0043a7a0
+// and the insert at 0x00435320) copy their elements one by one through this,
+// the way CopyPoint (0x0043e390) does for CCanalBoundsPoint; our build's vector
+// operations inline the copy, so nothing in src calls it. Member by member, the
+// way the exe has it: a whole struct assignment compiles to rep movsd. names guessed
+// FUNCTION: GRACHTEN 0x00435f50
+void CopyQuad(CBridgeQuad* p_out, const CBridgeQuad& p_in) // name guessed
+{
+    if (p_out) {
+        p_out->m_corner = p_in.m_corner;
+        p_out->m_unk0x08[0] = p_in.m_unk0x08[0];
+        p_out->m_unk0x08[1] = p_in.m_unk0x08[1];
+        p_out->m_edge = p_in.m_edge;
+        p_out->m_unk0x18 = p_in.m_unk0x18;
+        p_out->m_normal = p_in.m_normal;
+        p_out->m_distance = p_in.m_distance;
+    }
+}
