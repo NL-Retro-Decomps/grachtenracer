@@ -966,4 +966,8 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x00486290
 // ?_Ucopy@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEPAUMELensFlarePart@@PBU3@0PAU3@@Z
 
+// The same reader calls the fill of the part list out of line too.
+// TEMPLATE: GRACHTEN 0x004862e0
+// ?_Ufill@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEXPAUMELensFlarePart@@IABU3@@Z
+
 #endif // MECONTROL_H

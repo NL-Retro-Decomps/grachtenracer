@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "game/gameinfo.h" // the IFF reader the effect functions use
 
 DECOMP_SIZE_ASSERT(MEParticle, 0x54)
 
@@ -105,6 +106,26 @@ MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_off
 {
     // TODO: needs this file's copy of the PTCL chunk ID (0x00523620)
     return NULL;
+}
+
+// When the chunk the file is on is the one p_id names, reads two more colours
+// into p_color and p_color2, byte by byte: red, green, blue, alpha. The effect
+// reader (0x0048a5d0, not decompiled yet) calls it for the ECOL chunk with the
+// particle system's m_unk0x180 and m_unk0x184. names guessed
+// FUNCTION: GRACHTEN 0x0048aa10
+void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile* p_file, const MEIffID* p_id, // name guessed
+    MEColor* p_color, MEColor* p_color2) // name guessed
+{
+    if (p_file->m_unk0x04.m_id == p_id->m_id) {
+        ReadParamByte(p_params, &p_color->m_red);
+        ReadParamByte(p_params, &p_color->m_green);
+        ReadParamByte(p_params, &p_color->m_blue);
+        ReadParamByte(p_params, &p_color->m_alpha);
+        ReadParamByte(p_params, &p_color2->m_red);
+        ReadParamByte(p_params, &p_color2->m_green);
+        ReadParamByte(p_params, &p_color2->m_blue);
+        ReadParamByte(p_params, &p_color2->m_alpha);
+    }
 }
 
 
