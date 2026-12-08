@@ -135,6 +135,17 @@ void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METexture
 }
 #pragma inline_depth()
 
+// The exe also keeps the map iterator's decrement out of line (0x004716c0,
+// called by the insert at 0x004704f0, not decompiled yet); this unused call
+// keeps our build emitting that copy. name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_dec_holder(std::map<CString, METextureInfo>& p_map) // name guessed
+{
+    std::map<CString, METextureInfo>::iterator it = p_map.begin();
+    it._Dec();
+}
+#pragma inline_depth()
+
 // The exe keeps the list's destructor out of line (0x00470470): its EH
 // cleanup thunks jump to it. This unused call keeps our build emitting that
 // copy; delete it once the loader (0x0046ed10) is decompiled. name guessed
