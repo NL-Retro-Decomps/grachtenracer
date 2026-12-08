@@ -954,6 +954,12 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0047ffc0
 // ?_Ucopy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEPAUMEControlUnk0x50@@PBU3@0PAU3@@Z
 
+// The copy constructor of the same node list: the level editor's object code
+// (0x004284b0) and the physics step (0x004936b0) copy MEControl's m_unk0x50
+// through it; see the holder at the end of mecontrol.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0042bba0
+// ??0?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@QAE@ABV01@@Z
+
 // TEMPLATE: GRACHTEN 0x0048a9c0
 // ??1?$list@UMEParticle@@V?$allocator@UMEParticle@@@std@@@std@@QAE@XZ
 
