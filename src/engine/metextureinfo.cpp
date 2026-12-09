@@ -146,6 +146,16 @@ void FUN_texture_info_dec_holder(std::map<CString, METextureInfo>& p_map) // nam
 }
 #pragma inline_depth()
 
+// The exe also keeps the map value's construction out of line (0x00471870,
+// the _Insert at 0x00471000 calls it); this unused call keeps our build
+// emitting that copy. name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_map_holder(std::map<CString, METextureInfo>::value_type* p_pair, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
+{
+    std::_Construct(p_pair, p_value);
+}
+#pragma inline_depth()
+
 // The exe keeps the list's destructor out of line (0x00470470): its EH
 // cleanup thunks jump to it. This unused call keeps our build emitting that
 // copy; delete it once the loader (0x0046ed10) is decompiled. name guessed

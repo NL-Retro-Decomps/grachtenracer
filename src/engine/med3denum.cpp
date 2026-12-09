@@ -103,6 +103,31 @@ DdDriverData* g_firstDriver;
 // GLOBAL: GRACHTEN 0x00523ef8
 DdDriverData* g_selectedDriver;
 
+// Frees the driver list DriverEnumCallback built: every mode of every device
+// of every driver, then the devices, then the drivers. name guessed
+// FUNCTION: GRACHTEN 0x004a1ec0
+void FreeDriverList() // name guessed
+{
+    DdDriverData* pDriver = g_firstDriver; // name guessed
+    while (pDriver != NULL) {
+        g_firstDriver = pDriver->m_next;
+        DdDeviceData* pDevice = pDriver->m_firstDevice; // name guessed
+        while (pDevice != NULL) {
+            pDriver->m_firstDevice = pDevice->m_next;
+            DdModeData* pMode = pDevice->m_firstMode; // name guessed
+            while (pMode != NULL) {
+                pDevice->m_firstMode = pMode->m_next;
+                delete pMode;
+                pMode = pDevice->m_firstMode;
+            }
+            delete pDevice;
+            pDevice = pDriver->m_firstDevice;
+        }
+        delete pDriver;
+        pDriver = g_firstDriver;
+    }
+}
+
 // Walks the driver list four times, first asking for a hardware driver with a
 // hardware z-buffer device and then relaxing that; the first device that fits
 // becomes the default. 0x81000003 when the list holds nothing. names guessed
