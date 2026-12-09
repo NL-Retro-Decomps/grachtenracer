@@ -21,6 +21,11 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 
 // An element of CBridgeBounds' list. name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
+    // The compiler's destructor of one span; the vector's operations call
+    // it. The static list in bridgebounds.cpp keeps the copy in the build.
+    // SYNTHETIC: GRACHTEN 0x00434180
+    // CBridgeSpan::~CBridgeSpan
+
     // Whether the sphere reaches up through the span's height inside all its
     // quad edges; with p_hit, the shallowest push out. name guessed
     bool FUN_00433420(const MESphere* p_sphere, MEHit* p_hit);

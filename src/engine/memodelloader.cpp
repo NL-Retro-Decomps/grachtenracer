@@ -35,6 +35,7 @@ void CModelLoadListsHolder::Keep(const MEModelLoadList& p_list) // name guessed
         v._Ucopy(v.begin(), v.end(), v.begin());
         std::copy(v.begin(), v.end(), v.begin());
         std::copy_backward(v.begin(), v.end(), v.end());
+        v._Destroy(v.begin(), v.end());
     }
 }
 #pragma inline_depth()
