@@ -212,6 +212,25 @@ void CWaterBuffer::Update()
     }
 }
 
+// Frees the node's records, and when the first link is 0xffff the water
+// buffer behind it. name guessed
+// FUNCTION: GRACHTEN 0x00453e60
+void CWaterNode::FreeTree()
+{
+    for (int i = 0; i < 4; i++) {
+        CWaterNode* record = FindRecord(i); // name guessed
+        if (record != NULL) {
+            record->FreeTree();
+        }
+    }
+    if (m_unk0x14[0] == 0xffff) {
+        CWaterBuffer* buffer = *(CWaterBuffer**) &m_unk0x14[1]; // name guessed
+        if (buffer != NULL) {
+            delete buffer;
+        }
+    }
+}
+
 // Adds the vertices and indices the block's water surface needs to the two
 // counters: its own grid and the seams to the right and lower blocks. The
 // block's buffer hangs at 0x16 when the first link is 0xffff. names guessed

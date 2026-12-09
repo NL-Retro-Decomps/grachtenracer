@@ -114,6 +114,7 @@ struct MEControlUnk0x50 { // SIZE 0x20
     MEControlUnk0x50() : m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f) {}
 
     void Grow(); // 0x0048eba0, name guessed: makes the sphere hold every child's
+    void TransformTree(const METransform& p_transform); // 0x0048edb0, name guessed: transforms this node's and its children's centers
 
     MEVector3 m_center;                       // 0x00, name guessed
     float m_radius;                           // 0x0c, name guessed

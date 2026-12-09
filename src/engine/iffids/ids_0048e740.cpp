@@ -228,6 +228,17 @@ void MEControlUnk0x50::Grow()
 }
 #pragma auto_inline(on)
 
+// Transforms this node's center and every child's center by p_transform.
+// name guessed
+// FUNCTION: GRACHTEN 0x0048edb0
+void MEControlUnk0x50::TransformTree(const METransform& p_transform)
+{
+    m_center = p_transform.TransformPoint(m_center); // name guessed
+    for (int i = 0; i < m_children.size(); i++) {
+        m_children[i].TransformTree(p_transform);
+    }
+}
+
 // Whether two sphere trees touch: the spheres must overlap, then two
 // leaves touch; otherwise each child of either tree is tried. Without p_hit
 // the first touch is enough. names guessed
