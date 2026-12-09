@@ -312,6 +312,34 @@ CWaterNode* CWaterNode::FreeNode(int p_flag)
     return this;
 }
 
+// Fills the damping table from the two quality settings: below -m_unk0xc0 and
+// above it the value is the height times m_unk0xbc rounded, in between the
+// height itself. Nothing in the exe calls it; 0x00455750 keeps the same two
+// loops at its end. names guessed
+// FUNCTION: GRACHTEN 0x00455890
+void CWaterControl::FUN_00455890()
+{
+    int value; // name guessed
+    for (int i = -128; i <= 0; i++) {
+        if (i > -m_unk0xc0) {
+            value = i;
+        }
+        else {
+            value = (signed char)(i * m_unk0xbc - 0.5f);
+        }
+        g_waterDamping[i + 128] = value;
+    }
+    for (i = 0; i <= 127; i++) {
+        if (i < m_unk0xc0) {
+            value = i;
+        }
+        else {
+            value = (signed char)(i * m_unk0xbc + 0.5f);
+        }
+        g_waterDamping[i + 128] = value;
+    }
+}
+
 // Sets the area from the two corners and clears the cells. name guessed
 // FUNCTION: GRACHTEN 0x004561a0
 void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)

@@ -10,6 +10,7 @@
 // members of CGameModule and CRaceModule are not known yet.
 
 class CShutterControl;
+class CTextBoxControl;
 
 // VTABLE: GRACHTEN 0x004ece1c
 class CGameModule : public CModule {
@@ -34,6 +35,8 @@ public:
     virtual void VTable0x20();     // vtable+0x20
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
+    void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
+    void FUN_00421300(bool p_unk); // 0x00421300, not decompiled yet, name guessed
 
     bool m_unk0x18;             // 0x18, set while the help text is shown
     bool m_unk0x19;             // 0x19, CDemoModule clears it
@@ -42,7 +45,8 @@ public:
     bool m_unk0x1c;             // 0x1c, CDemoModule clears it
     undefined m_unk0x1d[0x07];  // 0x1d
     MEControl* m_unk0x24;       // 0x24, name guessed: the help text, reference counted
-    undefined m_unk0x28[0x0c];  // 0x28
+    undefined m_unk0x28[0x08];       // 0x28
+    CTextBoxControl* m_unk0x30;      // 0x30, name guessed: the text box the keys work on
     MEControl* m_unk0x34;       // 0x34, reference counted
     int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
     MECameraControl* m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here

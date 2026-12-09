@@ -537,6 +537,14 @@
 // TEMPLATE: GRACHTEN 0x0042c5a0
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
+// The exe keeps the search of a string for a substring out of line at
+// 0x0042c230; nothing in the exe calls it. The unused holder at the end of
+// mecontrol.cpp keeps the build emitting it. Our build calls the two
+// char_traits helpers out of line where the exe inlines them, so this caps
+// below a full match.
+// TEMPLATE: GRACHTEN 0x0042c230
+// ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+
 // std::string::npos, the constant the game compares string::find results
 // against.
 // GLOBAL: GRACHTEN 0x004ec7dc

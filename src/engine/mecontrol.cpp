@@ -255,3 +255,16 @@ void CNodeListDestroyHolder::Keep() // name guessed
     }
 }
 #pragma inline_depth()
+
+// The exe keeps the search of a string for a substring out of line
+// (0x0042c230), but nothing in the exe calls it: the linker kept it from the
+// STL object the children list's destroy loop (0x0042c2c0) comes from. This
+// unused copy keeps the build emitting it so the address can be claimed.
+// names guessed
+#pragma inline_depth(0)
+unsigned int FUN_stringFindHolder(const std::string& p_str, const char* p_sub, // name guessed
+    unsigned int p_pos, unsigned int p_n)
+{
+    return p_str.find(p_sub, p_pos, p_n);
+}
+#pragma inline_depth()
