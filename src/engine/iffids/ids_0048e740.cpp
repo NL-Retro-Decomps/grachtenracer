@@ -239,6 +239,15 @@ void MEControlUnk0x50::TransformTree(const METransform& p_transform)
     }
 }
 
+// Zeroes this node's sphere and drops its children. name guessed
+// FUNCTION: GRACHTEN 0x0048ee10
+void MEControlUnk0x50::Clear() // name guessed
+{
+    m_center = MEVector3(0.0f, 0.0f, 0.0f);
+    m_radius = 0.0f;
+    m_children.clear();
+}
+
 // Whether two sphere trees touch: the spheres must overlap, then two
 // leaves touch; otherwise each child of either tree is tried. Without p_hit
 // the first touch is enough. names guessed

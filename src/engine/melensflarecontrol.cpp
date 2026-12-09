@@ -137,3 +137,15 @@ void FUN_parts_construct_holder(MELensFlarePart* p_dest, const MELensFlarePart& 
 }
 #pragma inline_depth()
 
+// The lens flare reader (0x00485100) clears the texture list and
+// MEModelControl::SetModel (0x0047f630) the model control's list through the
+// two-iterator erase of vector<MERefPtr<MEReferencable>>, out of line at
+// 0x00485f80; this unused call keeps the build emitting that copy until they
+// are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_textures_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_textures) // name guessed
+{
+    p_textures.erase(p_textures.begin(), p_textures.end());
+}
+#pragma inline_depth()
+
