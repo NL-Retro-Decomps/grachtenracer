@@ -2,6 +2,37 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 
+// One row of the set below: 1024 entries the key's low bits pick from. The
+// set and the query are the shape 0x004192c0 (not decompiled yet) fills in
+// for the menu's scene builder. names guessed
+struct CAnimRowSet { // name guessed
+    undefined m_unk0x00;       // 0x00, name guessed
+    undefined4** m_rows;       // 0x04, name guessed: one row per keyframe, each 1024 entries
+    unsigned int m_count;      // 0x08, name guessed: the rows there are; the frame wraps by it
+};
+
+// name guessed
+struct CAnimKeyQuery { // SIZE 0x08, name guessed
+    unsigned int m_key;     // 0x00, name guessed: the frame in the bits above 10, the entry below
+    CAnimRowSet* m_set;     // 0x04, name guessed
+
+    // The entry of the row the key picks; the set wraps the frame by m_count
+    // once. name guessed
+    undefined4* GetRow(); // 0x00419870
+};
+
+// FUNCTION: GRACHTEN 0x00419870
+undefined4* CAnimKeyQuery::GetRow() // name guessed
+{
+    unsigned int key = m_key;
+    unsigned int frame = key >> 10;
+    unsigned int sub = key - (frame << 10);
+    if (m_set->m_count <= frame) {
+        frame -= m_set->m_count;
+    }
+    return m_set->m_rows[frame] + sub;
+}
+
 // FUNCTION: GRACHTEN 0x00498ec0
 MEModelPart::~MEModelPart()
 {

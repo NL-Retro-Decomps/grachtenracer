@@ -546,6 +546,12 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047aea0
 // ??1?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAE@XZ
 
+// The element's construct, which the vector's insert, erase, _Ucopy and
+// _Ufill call per element; kept out of line by the holder at the end of
+// me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047bed0
+// ?_Construct@std@@YAXPAUMERefEntry@@ABU2@@Z
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
