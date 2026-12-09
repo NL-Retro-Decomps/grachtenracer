@@ -11,6 +11,7 @@ public:
     // CFixedCamera::`scalar deleting destructor'
     virtual ~CFixedCamera();
     CString GetName(); // vtable+0x24
+    void VTable0x08();                    // vtable+0x08, turns towards the target and checks that it is in sight
     void VTable0x44(MEControl* p_target); // vtable+0x44, picks a new random place near the target
 
     bool m_unk0xac;              // 0xac, true at first
