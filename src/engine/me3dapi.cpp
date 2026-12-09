@@ -681,3 +681,20 @@ void FUN_ref_entry_list_holder(std::vector<MERefEntry>& p_list, const MERefEntry
 }
 #pragma inline_depth()
 
+// The same list's _Ucopy (0x0047bc00, claimed in the header), which the
+// insert and the erase call per range; depth 0 keeps it out of line. The
+// derived class is only there so the protected _Ucopy can be named.
+// name guessed
+struct CMERefEntryVectorHolder : std::vector<MERefEntry> {
+    static void Keep(const MERefEntry& p_entry); // name guessed
+};
+
+#pragma inline_depth(0)
+void CMERefEntryVectorHolder::Keep(const MERefEntry& p_entry) // name guessed
+{
+    CMERefEntryVectorHolder v;
+    if (v.size() == 0) {
+        v._Ucopy(v.begin(), v.end(), v.begin());
+    }
+}
+#pragma inline_depth()

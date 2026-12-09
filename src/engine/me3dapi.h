@@ -556,6 +556,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047bed0
 // ?_Construct@std@@YAXPAUMERefEntry@@ABU2@@Z
 
+// The list's _Ucopy, which the insert and the erase call per range; kept out
+// of line by the holder at the end of me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047bc00
+// ?_Ucopy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEPAUMERefEntry@@PBU3@0PAU3@@Z
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:

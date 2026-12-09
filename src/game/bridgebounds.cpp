@@ -205,8 +205,8 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
 // inventory splits that one at 0x00435345, so it cannot be claimed); the
 // callers are not decompiled yet. Keep turns the inline depth off for one
 // statement, which keeps the call as a call and makes VC6 emit the member;
-// the derived class is only there so the protected _Destroy can be named.
-// Delete all of it once the callers are decompiled.
+// the derived class is only there so the protected _Destroy and _Ucopy can be
+// named. Delete all of it once the callers are decompiled.
 struct CBridgeQuadVectorHolder : std::vector<CBridgeQuad> {
     static void Keep(); // name guessed
 };
@@ -217,9 +217,16 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
     CBridgeQuadVectorHolder v;
     if (v.size() == 0) {
         v._Destroy(v.begin(), v.end());
+        v._Ucopy(v.begin(), v.end(), v.begin());
     }
 }
 #pragma inline_depth()
+
+// The element's construct (0x00435f50), which the _Ucopy above calls per
+// element; taking its address keeps VC6 from inlining it into the loop.
+// name guessed
+static void (*const g_constructQuad)(CBridgeQuad*, const CBridgeQuad&) =
+    &std::_Construct<CBridgeQuad, CBridgeQuad>;
 
 // VC6 cannot take the address of a destructor, so the compiler's destructor
 // of one span is kept by a static object: its CRT start-up stub registers
@@ -227,9 +234,7 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
 // callers are decompiled. name guessed
 static std::vector<CBridgeSpan> g_spanList; // name guessed
 
-void CopyQuad(CBridgeQuad* p_out, const CBridgeQuad& p_in); // name guessed
-
-// The quad list's insert fills its new entries through this, one CopyQuad at
+// The quad list's insert fills its new entries through this, one element at
 // a time; the caller (0x00435345, not decompiled yet) passes the quad list as
 // this, which the body never reads. The pragma keeps the call a call.
 // FUNCTION: GRACHTEN 0x00435e10
@@ -237,28 +242,9 @@ void CBridgeSpan::FillQuads(CBridgeQuad* p_out, unsigned int p_count, const CBri
 {
 #pragma inline_depth(0)
     while (p_count > 0) {
-        CopyQuad(p_out, p_in);
+        std::_Construct(p_out, p_in);
         p_out++;
         p_count--;
     }
 #pragma inline_depth()
-}
-
-// The newer STL's vector<CBridgeQuad> operations (the span copy at 0x0043a7a0
-// and the insert at 0x00435320) copy their elements one by one through this,
-// the way CopyPoint (0x0043e390) does for CCanalBoundsPoint; our build's vector
-// operations inline the copy, so nothing in src calls it. Member by member, the
-// way the exe has it: a whole struct assignment compiles to rep movsd. names guessed
-// FUNCTION: GRACHTEN 0x00435f50
-void CopyQuad(CBridgeQuad* p_out, const CBridgeQuad& p_in) // name guessed
-{
-    if (p_out) {
-        p_out->m_corner = p_in.m_corner;
-        p_out->m_unk0x08[0] = p_in.m_unk0x08[0];
-        p_out->m_unk0x08[1] = p_in.m_unk0x08[1];
-        p_out->m_edge = p_in.m_edge;
-        p_out->m_unk0x18 = p_in.m_unk0x18;
-        p_out->m_normal = p_in.m_normal;
-        p_out->m_distance = p_in.m_distance;
-    }
 }

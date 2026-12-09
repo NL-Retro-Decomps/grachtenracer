@@ -334,6 +334,24 @@ void CEntryBufferEntry::Reset()
 }
 #pragma auto_inline(on)
 
+// Resets every entry, frees the storage and zeroes the three pointers. The
+// loaders around 0x004a9040 call it out of line on the blocks they drop.
+// name guessed
+// FUNCTION: GRACHTEN 0x004a9da0
+void CEntryBuffer::Free()
+{
+    CEntryBufferEntry* last = m_unk0x08; // name guessed
+    CEntryBufferEntry* it = m_unk0x04;   // name guessed
+    while (it != last) {
+        it->Reset();
+        it++;
+    }
+    operator delete(m_unk0x04);
+    m_unk0x04 = 0;
+    m_unk0x08 = 0;
+    m_unk0x0c = 0;
+}
+
 // The number of 0x24-sized entries the block's storage holds, 0 when it has
 // no storage. name guessed
 // FUNCTION: GRACHTEN 0x004aa270

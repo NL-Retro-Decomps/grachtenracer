@@ -6,6 +6,20 @@
 // An element of CBridgeBounds' inner list. What it holds is not known yet.
 // name guessed
 struct CBridgeQuad { // SIZE 0x28, name guessed
+    // The exe's element construct (0x00435f50) copies field by field instead
+    // of as a block of dwords, the way MEVector3's does, so the struct has a
+    // user-written copy constructor. name guessed
+    CBridgeQuad(const CBridgeQuad& p_other) // name guessed
+    {
+        m_corner = p_other.m_corner;
+        m_unk0x08[0] = p_other.m_unk0x08[0];
+        m_unk0x08[1] = p_other.m_unk0x08[1];
+        m_edge = p_other.m_edge;
+        m_unk0x18 = p_other.m_unk0x18;
+        m_normal = p_other.m_normal;
+        m_distance = p_other.m_distance;
+    }
+
     MEVector2 m_corner;         // 0x00, x and z on the ground plane, name guessed
     undefined4 m_unk0x08[2];    // 0x08
     MEVector2 m_edge;           // 0x10, the edge's direction, name guessed
@@ -68,6 +82,18 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
 // names guessed
 // TEMPLATE: GRACHTEN 0x00435520
 // std::vector<CBridgeQuad,std::allocator<CBridgeQuad> >::size
+
+// The quad list's _Ucopy, which the insert calls per range; kept out of line
+// by the holder in bridgebounds.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x00435dd0
+// ?_Ucopy@?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@IAEPAUCBridgeQuad@@PBU3@0PAU3@@Z
+
+// The quad list's element construct, which the fill loop at 0x00435e10 and
+// the _Ucopy call per element; the copy constructor above keeps VC6 from
+// turning it into a rep movsd. Kept out of line by taking its address in
+// bridgebounds.cpp.
+// TEMPLATE: GRACHTEN 0x00435f50
+// ?_Construct@std@@YAXPAUCBridgeQuad@@ABU2@@Z
 
 // VTABLE: GRACHTEN 0x004ed200
 // SIZE 0xb0
