@@ -430,6 +430,10 @@ struct MEFace { // SIZE 0x30
 // TEMPLATE: GRACHTEN 0x00496bb0
 // ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@V312@0@Z
 
+// The erase the set's destructor and erase call out of line.
+// TEMPLATE: GRACHTEN 0x00496db0
+// ?_Erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@IAEXPAU_Node@12@@Z
+
 // the pair insert returns
 // TEMPLATE: GRACHTEN 0x00496d90
 // ??0?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@_N@std@@QAE@ABViterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFafa43d610

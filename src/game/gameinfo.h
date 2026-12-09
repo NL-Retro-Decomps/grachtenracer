@@ -336,6 +336,10 @@ public:
 // TEMPLATE: GRACHTEN 0x00467b00
 // ?_Insert@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBJPAX@2@@Z
 
+// The erase the map's destructor and clear call out of line.
+// TEMPLATE: GRACHTEN 0x00467ac0
+// ?_Erase@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAEXPAU_Node@12@@Z
+
 // Reads Media\GameInfo.iff. name guessed
 class CGameInfo { // SIZE 0x10c
 public:
