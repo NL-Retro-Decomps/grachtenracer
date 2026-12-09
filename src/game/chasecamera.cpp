@@ -292,10 +292,13 @@ void CChaseCamera::VTable0x08()
     matrix.SetPosition(target);
 
     distance = m_unk0xac;                                  // name guessed
-    float height = // name guessed
-        (PositionOf(m_unk0xa0).m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance;
-    MEClamp(distance, g_minDistance, g_maxDistance);
-    float wanted = max(distance, height); // name guessed
+    float wanted; // name guessed
+    {
+        float height = // name guessed
+            (PositionOf(m_unk0xa0).m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance;
+        MEClamp(height, g_minDistance, g_maxDistance);
+        wanted = max(distance, height);
+    }
     distance = wanted;
 
     if (GetCanalBounds()->VTable0x2c(
@@ -356,7 +359,7 @@ void CChaseCamera::VTable0x08()
     }
 
     MEVector3 forward(lookAt.m_x - eye.m_x, lookAt.m_y - eye.m_y, lookAt.m_z - eye.m_z); // name guessed
-    if (MEExponent(forward.LengthSquared()) <= -15) {
+    if (MEExponent(forward.m_y * forward.m_y + forward.m_x * forward.m_x + forward.m_z * forward.m_z) <= -15) {
         forward = MEVector3(0.0f, 0.0f, 1.0f);
     }
     else {
