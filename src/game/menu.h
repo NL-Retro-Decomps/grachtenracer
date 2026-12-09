@@ -160,6 +160,7 @@ public:
     virtual void VTable0x2c();      // vtable+0x2c
 
     void SetState(int p_state);    // name guessed: what leaving the old state and entering the new one takes
+    void FUN_0041b400();           // 0x0041b400
     void FUN_0041b4c0();           // 0x0041b4c0
     void FUN_0041ae20();           // 0x0041ae20
     void FUN_0041a6c0();           // 0x0041a6c0, not decompiled yet
@@ -442,6 +443,10 @@ inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
 // _Insert
 // TEMPLATE: GRACHTEN 0x0041c010
 // ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVCString@@H@2@@Z
+
+// _Lbound
+// TEMPLATE: GRACHTEN 0x0041c250
+// ?_Lbound@?$_Tree@VCString@@U?$pair@$$CBVCString@@H@std@@U_Kfn@?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@3@U?$less@VCString@@@3@V?$allocator@H@3@@std@@IBEPAU_Node@12@ABVCString@@@Z
 
 // _Buynode
 // TEMPLATE: GRACHTEN 0x0041c350
