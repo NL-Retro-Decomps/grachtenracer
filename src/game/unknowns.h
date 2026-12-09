@@ -180,6 +180,9 @@ public:
     // 0x004aa480, name guessed
     void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
 
+    // Resets every entry and frees the storage. 0x004a9da0, name guessed
+    void Free();
+
     unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
     CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
     CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
