@@ -153,13 +153,19 @@ public:
     // and 0x20. 0x004a9b80, name guessed
     void Reset();
 
-    unsigned long m_unk0x00; // 0x00, name guessed
+    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte
     float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float
     unsigned long m_unk0x08; // 0x08, name guessed
     unsigned long m_unk0x0c; // 0x0c, name guessed
     unsigned long m_unk0x10; // 0x10, name guessed
     std::vector<unsigned long> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
 };
+
+// The copy of one entry the loaders call per entry (0x004aab00), the std
+// element construct of the entry list; the holder in unknowns.cpp keeps it
+// out of line. names guessed
+// TEMPLATE: GRACHTEN 0x004aab00
+// ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
 // with 0x24-sized entries: the first entry at 0x04, one past the last entry

@@ -410,6 +410,12 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
     }
 }
 
+// The copy the loaders make of one entry (0x004aab00); taking its address
+// keeps VC6 from inlining it into the loops around 0x004a9040 and
+// 0x004aa2a0, the way the quad construct in bridgebounds.cpp does. name guessed
+static void (*const g_constructEntry)(CEntryBufferEntry*, const CEntryBufferEntry&) =
+    &std::_Construct<CEntryBufferEntry, CEntryBufferEntry>;
+
 #pragma auto_inline(off) // the stub is too small to inline away; the exe keeps the call
 // STUB: GRACHTEN 0x004aaf20
 void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // name guessed
