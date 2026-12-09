@@ -699,6 +699,10 @@ public:
     // cannot express; the member is guessed. name guessed
     void FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part);
 
+    // Copies the parts from p_src up to p_src_end to p_dest; the exe keeps
+    // it out of line at 0x00413180. name guessed
+    MELensFlarePart* CopyParts(MELensFlarePart* p_src, MELensFlarePart* p_src_end, MELensFlarePart* p_dest);
+
     void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
 
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial
