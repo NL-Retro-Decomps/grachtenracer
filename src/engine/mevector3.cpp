@@ -4,6 +4,21 @@
 #include "engine/memath.h"
 #include "engine/metransform.h"
 
+// The exe calls out-of-line copies of operator+ and operator* (claimed in
+// the header at 0x00415a20 and 0x0041f070) from code that is not decompiled
+// yet; this holder keeps the copies in the build until then, the way
+// FUN_draw_list_holder in engine/me3dapi.cpp does. This file has no locale
+// initializer of its own, so the copies here cannot disturb the pairing of
+// those; the copy of operator- (0x00440a70) sits in game/fixedcamera.cpp
+// instead, where the exe keeps it. Direct call sites elsewhere inline the
+// operators. Remove the holders once that code is decompiled. name guessed
+#pragma inline_depth(0)
+MEVector3 FUN_vector_op_holder(const MEVector3& p_a, const MEVector3& p_b) // name guessed
+{
+    return (p_a + p_b) * 2.0f;
+}
+#pragma inline_depth()
+
 // name guessed: the twin MEVector2::operator/ at 0x0042c750 has the same
 // shape; the callers pass the length they measured with 0x00423230 and fsqrt
 // FUNCTION: GRACHTEN 0x004332e0
