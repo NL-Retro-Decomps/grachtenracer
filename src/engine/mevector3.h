@@ -77,6 +77,16 @@ struct MEVector3 {
     float m_z; // 0x08
 };
 
+// The scale first. The strafing camera (0x0048b260) inlines this but calls
+// the member operator* inside it; defining it under inline_depth(0) gives
+// that. name guessed
+#pragma inline_depth(0)
+inline MEVector3 operator*(float p_scale, const MEVector3& p_vector)
+{
+    return p_vector * p_scale;
+}
+#pragma inline_depth()
+
 class METransform;
 
 // Name guessed. A point is in the plane when the normal times the point is

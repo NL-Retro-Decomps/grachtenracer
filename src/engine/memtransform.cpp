@@ -68,7 +68,7 @@ METransform::METransform(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: GRACHTEN 0x0046a140
-METransform::METransform(const void* p_rotation, const MEVector3& p_position)
+METransform::METransform(const MEVector3& p_rotation, const MEVector3& p_position)
 {
     FUN_0046a4d0(p_rotation);
     m_unk0x00[3] = p_position.m_x;
@@ -77,7 +77,7 @@ METransform::METransform(const void* p_rotation, const MEVector3& p_position)
 }
 
 // FUNCTION: GRACHTEN 0x0046a170
-METransform& METransform::FUN_0046a170(const MEVector3& p_offset, const void* p_rotation)
+METransform& METransform::FUN_0046a170(const MEVector3& p_offset, const MEVector3& p_rotation)
 {
     FUN_0046a4d0(p_rotation);
     m_unk0x00[3] = m_unk0x00[0] * p_offset.m_x + m_unk0x00[1] * p_offset.m_y + m_unk0x00[2] * p_offset.m_z;
@@ -174,7 +174,7 @@ void METransform::FUN_0046a4a0(float p_scale)
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0046a4d0
-void METransform::FUN_0046a4d0(const void* p_rotation)
+void METransform::FUN_0046a4d0(const MEVector3& p_rotation)
 {
     // TODO
 }

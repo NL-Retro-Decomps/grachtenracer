@@ -270,9 +270,16 @@ public:
 };
 
 // VTABLE: GRACHTEN 0x004ecf14
+// The free camera: the mouse turns it, the arrow keys move it (Ctrl: up and
+// down instead of forward and back, Shift: slower).
 class MEStrafingCamera : public MECameraControl {
 public:
+    void VTable0x08(); // vtable+0x08, moves it with the keyboard and mouse
     CString GetName(); // vtable+0x24
+
+    float m_yaw;      // 0xac, name guessed
+    float m_pitch;    // 0xb0, name guessed: kept between -pi / 2 and pi / 2
+    float m_unk0xb4;  // 0xb4, set to 0 each frame
 };
 
 class MEAudioSource;

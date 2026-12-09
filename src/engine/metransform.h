@@ -11,10 +11,10 @@ public:
     METransform(); // 0x0046a090, defined in engine/memtransform.cpp
     METransform(float p_scale);
     METransform(float p_x, float p_y, float p_z);
-    METransform(const void* p_rotation, const MEVector3& p_position);
+    METransform(const MEVector3& p_rotation, const MEVector3& p_position); // p_rotation: three angles
     METransform(const MEVector3& p_position);
 
-    METransform& FUN_0046a170(const MEVector3& p_offset, const void* p_rotation); // the position is the offset turned by the rotation
+    METransform& FUN_0046a170(const MEVector3& p_offset, const MEVector3& p_rotation); // the position is the offset turned by the rotation
     MEVector3 TransformPoint(const MEVector3& p_point) const;   // name guessed
     MEVector3 RotateVector(const MEVector3& p_vector) const;   // name guessed
     void SetRotation(const METransform& p_other);               // name guessed: copies the 3x3 part
@@ -27,7 +27,7 @@ public:
 
     void Translate(const MEVector3& p_offset); // name guessed
     void FUN_0046a4a0(float p_scale);          // scales all twelve values
-    void FUN_0046a4d0(const void* p_rotation); // not decompiled yet
+    void FUN_0046a4d0(const MEVector3& p_rotation); // not decompiled yet: the rotation from three angles
     void GetAngles(MEVector3* p_angles) const; // name guessed: the three rotation angles, each from 0 to 2 pi
     bool Transpose();                          // name guessed: transposes the 3x3 part
 

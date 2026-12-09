@@ -312,7 +312,7 @@ void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
                     ReadParamValue(p_params, &position.m_x);
                     ReadParamValue(p_params, &position.m_y);
                     ReadParamValue(p_params, &position.m_z);
-                    p_record->m_unk0x04 = METransform(&rotation, position);
+                    p_record->m_unk0x04 = METransform(rotation, position);
                     ReadParamToken(p_params, p_record->m_unk0x00);
                 }
                 else if (chunk.m_unk0x04.m_id == g_idCHOB.m_id) {
@@ -324,7 +324,7 @@ void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
                     ReadParamValue(p_params, &position.m_x);
                     ReadParamValue(p_params, &position.m_y);
                     ReadParamValue(p_params, &position.m_z);
-                    p_record->m_unk0x50 = METransform(&rotation, position);
+                    p_record->m_unk0x50 = METransform(rotation, position);
                     ReadParamToken(p_params, p_record->m_unk0x4c);
                 }
                 else {
@@ -420,7 +420,7 @@ void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
                     ReadParamValue(p_params, &rgValues[3]);
                     ReadParamValue(p_params, &rgValues[4]);
                     ReadParamValue(p_params, &rgValues[5]);
-                    p_record->m_unk0x04.FUN_0046a4d0(rgValues);
+                    p_record->m_unk0x04.FUN_0046a4d0(*(MEVector3*) &rgValues[0]);
                     p_record->m_unk0x04.SetPosition(*(MEVector3*) &rgValues[3]);
                     ReadParamToken(p_params, p_record->m_unk0x00);
                 }
