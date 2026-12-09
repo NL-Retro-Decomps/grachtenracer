@@ -989,4 +989,10 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x004862e0
 // ?_Ufill@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEXPAUMELensFlarePart@@IABU3@@Z
 
+// The element copy of the part list's insert (0x00486020), which FUN_00485580
+// calls thirteen times; the insert itself is not decompiled yet. See the
+// holder at the end of melensflarecontrol.cpp.
+// TEMPLATE: GRACHTEN 0x00486320
+// ?_Construct@std@@YAXPAUMELensFlarePart@@ABU2@@Z
+
 #endif // MECONTROL_H
