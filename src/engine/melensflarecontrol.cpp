@@ -126,3 +126,13 @@ void FUN_parts_erase_holder(std::vector<MELensFlarePart>& p_parts) // name guess
     p_parts.erase(p_parts.begin(), p_parts.end());
 }
 #pragma inline_depth()
+
+// The part list's insert (0x00486020, called from FUN_00485580) copies its
+// elements through std::_Construct at 0x00486320; this unused call keeps the
+// build emitting that copy until the insert is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_parts_construct_holder(MELensFlarePart* p_dest, const MELensFlarePart& p_part) // name guessed
+{
+    std::_Construct(p_dest, p_part);
+}
+#pragma inline_depth()

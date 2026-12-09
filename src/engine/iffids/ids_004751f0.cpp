@@ -300,6 +300,36 @@ void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material) 
     }
 }
 
+// The material reader (ReadMaterial, 0x00476570, not decompiled yet) reads a
+// few chunks through these: they read the value only when the file is on the
+// chunk p_id names. The reader calls the three out of line. names guessed
+// FUNCTION: GRACHTEN 0x00477cc0
+void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                      const MEIffID& p_id, float* p_out) // name guessed
+{
+    if (p_file.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamValue(p_params, p_out);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00477cf0
+void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                     const MEIffID& p_id, bool* p_out) // name guessed
+{
+    if (p_file.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamBool(p_params, p_out);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00477d20
+void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                      const MEIffID& p_id, unsigned long* p_out) // name guessed
+{
+    if (p_file.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamULong(p_params, p_out);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00477d50
 inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const bool& p_value)
 {
