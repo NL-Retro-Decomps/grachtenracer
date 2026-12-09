@@ -196,6 +196,12 @@ static inline MEVector3 PositionOf(MEControl* p_control)
     return p_control->m_matrix.GetTranslation();
 }
 
+// name guessed: the smaller of the two, by value
+static inline float Min(float p_a, float p_b)
+{
+    return p_a < p_b ? p_a : p_b;
+}
+
 // The bits of a float, by value. names guessed
 static inline unsigned long FloatBits(float p_value)
 {
@@ -322,11 +328,13 @@ void CChaseCamera::VTable0x08()
         distance = min(distance, sqrt(dz * dz + dx * dx) - g_wallMargin);
     }
 
-    if (GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), &hit, NULL)) {
-        float roof = ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance); // name guessed
-        distance = min(distance, roof - g_wallMargin);
-    }
-    float clamped = ClampValue(distance, g_minDistance, g_maxDistance); // name guessed
+    float clamped = ClampValue( // name guessed
+        GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), &hit, NULL)
+            ? Min(distance, ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
+            : distance,
+        g_minDistance,
+        g_maxDistance
+    );
 
     if (clamped < m_unk0xc0) {
         m_unk0xc0 = (1.0f - closer) * m_unk0xc0 + clamped * closer;
