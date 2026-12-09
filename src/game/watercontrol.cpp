@@ -390,10 +390,23 @@ bool IsNearer(CWaterSortEntry* p_a, CWaterSortEntry* p_b)
     return a.LengthSquared() < b.LengthSquared();
 }
 
+// STUB: GRACHTEN 0x004576c0
+void CWaterControl::FUN_004576c0(const MEVector3& p_position)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x00457aa0
 void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
 {
     // TODO
+}
+
+// STUB: GRACHTEN 0x00457c60
+float CWaterControl::FUN_00457c60(const MEVector3& p_position)
+{
+    // TODO
+    return 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x00458080

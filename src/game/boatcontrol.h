@@ -18,15 +18,16 @@ class ME3DAudioSource;
 class CFloatingControl : public MEModelControl {
 public:
     CFloatingControl();
-    static void CreateSplash(const METransform& p_matrix, const CThreeDwords& p_offset); // name guessed: the game module calls it
+    static MEParticleSystem* CreateSplash(const METransform& p_matrix, const CThreeDwords& p_offset); // name guessed: the game module calls it
     // FUNCTION: GRACHTEN 0x00441da0
     // CFloatingControl::`scalar deleting destructor'
     virtual ~CFloatingControl();
+    void VTable0x08(); // vtable+0x08, splashes when the boat lands in the water
 
     MEPhysicsNavigator* m_physics;  // 0xb8, name guessed: the loader (0x004420c0) makes it
     ME3DAudioSource* m_splash;      // 0xbc, name guessed: Splash.wav
     ME3DAudioSource* m_bigSplash;   // 0xc0, name guessed: SplashBig.wav
-    undefined4 m_unk0xc4;           // 0xc4
+    float m_splashDelay;            // 0xc4, name guessed: seconds until the next splash
 };
 
 // Held by CBoatControl at 0xd0. Class name not known yet. name guessed
