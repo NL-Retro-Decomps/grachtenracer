@@ -78,6 +78,11 @@ public:
     void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
 
     int m_unk0xa0; // 0xa0, the grid's cells along each side
+    undefined m_unk0xa4[0x18]; // 0xa4, name guessed: the quality settings 0x00455750 writes
+    float m_unk0xbc;           // 0xbc, name guessed: the damping factor of the table
+    int m_unk0xc0;             // 0xc0, name guessed: where the table stops being linear
+
+    void FUN_00455890(); // 0x00455890, name guessed: fills the damping table from the two above
 };
 
 #endif // WATERCONTROL_H

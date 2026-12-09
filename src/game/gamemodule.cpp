@@ -3,6 +3,9 @@
 #include "grachtenapp.h"
 #include "unknowns.h"
 #include "helptextcontrol.h"
+#include "textboxcontrol.h"
+#include "shuttercontrol.h"
+#include "engine/meinput.h"
 
 // This file's copies of the text sizes and colours. names guessed
 
@@ -54,6 +57,29 @@ void CGameModule::VTable0x0c()
     // TODO
 }
 
+// Moves the text box's highlight with the arrow keys and takes the selection
+// with space or return; nothing in the exe calls it. names guessed
+// FUNCTION: GRACHTEN 0x00420920
+void CGameModule::FUN_00420920()
+{
+    if (g_unk0x5226d4 && g_keyboard) {
+        if (g_keyboard->IsKeyDown(VK_UP)) {
+            m_unk0x30->SetHighlight(0);
+        }
+        if (g_keyboard->IsKeyDown(VK_DOWN)) {
+            m_unk0x30->SetHighlight(1);
+        }
+        if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
+            if (m_unk0x30->m_unk0x14c == 0) {
+                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x4c->FUN_0044f330(false);
+                m_unk0x44 = 4;
+            }
+            FUN_00421300(false);
+        }
+    }
+}
+
 // Shows the module's help text, once the module has a name, and notes in the
 // profile that it has been seen; or takes it away again. The sound is muted
 // while it is shown. names guessed
@@ -103,3 +129,11 @@ void CGameModule::ShowHelp(bool p_show)
     m_unk0x18 = false;
     m_unk0x1a = false;
 }
+
+#pragma auto_inline(off) // a stub: FUN_00420920's call must stay out of line
+// STUB: GRACHTEN 0x00421300
+void CGameModule::FUN_00421300(bool p_unk) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
