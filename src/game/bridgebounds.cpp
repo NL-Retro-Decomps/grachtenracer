@@ -227,6 +227,23 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
 // callers are decompiled. name guessed
 static std::vector<CBridgeSpan> g_spanList; // name guessed
 
+void CopyQuad(CBridgeQuad* p_out, const CBridgeQuad& p_in); // name guessed
+
+// The quad list's insert fills its new entries through this, one CopyQuad at
+// a time; the caller (0x00435345, not decompiled yet) passes the quad list as
+// this, which the body never reads. The pragma keeps the call a call.
+// FUNCTION: GRACHTEN 0x00435e10
+void CBridgeSpan::FillQuads(CBridgeQuad* p_out, unsigned int p_count, const CBridgeQuad& p_in)
+{
+#pragma inline_depth(0)
+    while (p_count > 0) {
+        CopyQuad(p_out, p_in);
+        p_out++;
+        p_count--;
+    }
+#pragma inline_depth()
+}
+
 // The newer STL's vector<CBridgeQuad> operations (the span copy at 0x0043a7a0
 // and the insert at 0x00435320) copy their elements one by one through this,
 // the way CopyPoint (0x0043e390) does for CCanalBoundsPoint; our build's vector

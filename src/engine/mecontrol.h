@@ -692,6 +692,13 @@ public:
     void VTable0x0c();  // vtable+0x0c, draws the flare when the light is on the screen
     float VTable0x1c(); // vtable+0x1c
 
+    // Fills p_count parts at p_out with p_part; the exe keeps this out of
+    // line for the 16-byte element lists (the item list loader's region,
+    // 0x00412af0, not decompiled yet) and passes the list as this, which the
+    // body never reads. The owner is the game's vector, which this build
+    // cannot express; the member is guessed. name guessed
+    void FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part);
+
     void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
 
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial

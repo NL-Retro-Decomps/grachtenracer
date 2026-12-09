@@ -48,6 +48,12 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
         return true;
     }
 
+    // Fills p_count quads at p_out with p_in; the insert (0x00435345, not
+    // decompiled yet) calls it with this = the quad list below. The owner is
+    // the game's vector, which this build cannot express; the member is
+    // guessed. name guessed
+    void FillQuads(CBridgeQuad* p_out, unsigned int p_count, const CBridgeQuad& p_in);
+
     float m_height;                      // 0x00, name guessed
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
     float m_minX;                        // 0x14, name guessed
