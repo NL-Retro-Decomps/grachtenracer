@@ -498,6 +498,11 @@
 // TEMPLATE: GRACHTEN 0x00467920
 // ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
 
+// basic_ostream's sentry destructor: if (!uncaught_exception()) the stream's
+// osfx(), whose unitbuf test and flush's body the compiler inlines into it.
+// TEMPLATE: GRACHTEN 0x004679d0
+// ??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ
+
 // TEMPLATE: GRACHTEN 0x00468260
 // ??0?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z
 

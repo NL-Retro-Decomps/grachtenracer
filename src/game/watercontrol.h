@@ -43,6 +43,7 @@ public:
 class CWaterNode {
 public:
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
+    void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
 
     unsigned char m_unk0x00[0x14];   // 0x00, name guessed
