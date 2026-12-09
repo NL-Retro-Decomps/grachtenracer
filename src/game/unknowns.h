@@ -154,7 +154,7 @@ public:
     void Reset();
 
     unsigned long m_unk0x00; // 0x00, name guessed
-    unsigned long m_unk0x04; // 0x04, name guessed
+    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float
     unsigned long m_unk0x08; // 0x08, name guessed
     unsigned long m_unk0x0c; // 0x0c, name guessed
     unsigned long m_unk0x10; // 0x10, name guessed

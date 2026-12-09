@@ -375,6 +375,49 @@ void CEntryBuffer::ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p
     }
 }
 
+void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second); // name guessed
+
+// The sort the loader at 0x004a92d0 calls when its flag byte is set: bubble
+// passes over the entries, ordered by the float at 0x04. It swaps two
+// entries through the helper at 0x004aaf20, not decompiled yet. name guessed
+// FUNCTION: GRACHTEN 0x004aa520
+void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name guessed
+{
+    // the entries are 0x24 bytes: the count is the byte range over the entry size
+    if (((char*) p_last - (char*) p_first) / 0x24 <= 1) {
+        return;
+    }
+    CEntryBufferEntry* last = p_last - 1; // name guessed
+    CEntryBufferEntry* bound = last;      // name guessed
+    while (p_first < bound) {
+        CEntryBufferEntry* mark = NULL; // name guessed: the last swap of a pass
+        CEntryBufferEntry* it;          // name guessed
+        for (it = p_first; it < bound; it++) {
+            if (it[1].m_unk0x04 < it->m_unk0x04) {
+                SwapEntries(it, it + 1);
+                mark = it;
+            }
+        }
+        bound = mark;
+        mark = last;
+        for (it = bound; it > p_first; it--) {
+            if (it->m_unk0x04 < it[-1].m_unk0x04) {
+                SwapEntries(it - 1, it);
+                mark = it;
+            }
+        }
+        p_first = mark;
+    }
+}
+
+#pragma auto_inline(off) // the stub is too small to inline away; the exe keeps the call
+// STUB: GRACHTEN 0x004aaf20
+void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
 // A second empty callback. The initializer thunks at 0x004c9b65, 0x004c9e83,
 // 0x004ca9e7, 0x004caaa2, 0x004cb4aa and 0x004cc364 pass it to the same helper
 // at 0x004b6f77, next to 0x00403030. Its class is not known. name guessed
