@@ -115,6 +115,7 @@ struct MEControlUnk0x50 { // SIZE 0x20
 
     void Grow(); // 0x0048eba0, name guessed: makes the sphere hold every child's
     void TransformTree(const METransform& p_transform); // 0x0048edb0, name guessed: transforms this node's and its children's centers
+    void Clear(); // 0x0048ee10, name guessed: zeroes the sphere and drops the children
 
     MEVector3 m_center;                       // 0x00, name guessed
     float m_radius;                           // 0x0c, name guessed
@@ -1006,5 +1007,13 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // holder at the end of melensflarecontrol.cpp.
 // TEMPLATE: GRACHTEN 0x00486320
 // ?_Construct@std@@YAXPAUMELensFlarePart@@ABU2@@Z
+
+// The lens flare reader (0x00485100) clears the texture list and
+// MEModelControl::SetModel (0x0047f630) the model control's list through this
+// erase of the reference lists, out of line; see the holder at the end of
+// melensflarecontrol.cpp. The decorated name, because the one-iterator erase
+// (0x0042be80) has one too. name guessed
+// TEMPLATE: GRACHTEN 0x00485f80
+// ?erase@?$vector@V?$MERefPtr@VMEReferencable@@@@V?$allocator@V?$MERefPtr@VMEReferencable@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEReferencable@@@@PAV3@0@Z
 
 #endif // MECONTROL_H
