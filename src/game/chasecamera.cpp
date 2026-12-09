@@ -167,6 +167,41 @@ static inline void NormalizeVector(MEVector3& p_vector)
 }
 #pragma inline_depth()
 
+// name guessed: p_value kept between p_min and p_max, by value
+static inline float ClampValue(float p_value, float p_min, float p_max)
+{
+    if (p_value < p_min) {
+        return p_min;
+    }
+    if (p_value > p_max) {
+        return p_max;
+    }
+    return p_value;
+}
+
+// name guessed: MEClamp without the result
+static inline void ClampInPlace(float& p_value, float p_min, float p_max)
+{
+    if (p_value < p_min) {
+        p_value = p_min;
+    }
+    else if (p_value > p_max) {
+        p_value = p_max;
+    }
+}
+
+// name guessed
+static inline MEVector3 PositionOf(MEControl* p_control)
+{
+    return p_control->m_matrix.GetTranslation();
+}
+
+// name guessed: the smaller of the two, by value
+static inline float Min(float p_a, float p_b)
+{
+    return p_a < p_b ? p_a : p_b;
+}
+
 // The bits of a float, by value. names guessed
 static inline unsigned long FloatBits(float p_value)
 {
@@ -225,12 +260,12 @@ void CChaseCamera::VTable0x08()
 
     float time = g_game->m_frameTime * 0.001f; // name guessed
 
-    float turn = g_turnRate * time; // name guessed
-    if (turn < 0.0f) {
-        turn = 0.0f;
+    float distance = g_turnRate * time; // name guessed
+    if (distance < 0.0f) {
+        distance = 0.0f;
     }
-    else if (turn > 1.0f) {
-        turn = 1.0f;
+    else if (distance > 1.0f) {
+        distance = 1.0f;
     }
     float closer = g_closeInRate * time; // name guessed
     if (closer < 0.0f) {
@@ -247,16 +282,18 @@ void CChaseCamera::VTable0x08()
         further = 1.0f;
     }
 
-    m_unk0xb0 = Normalized(m_unk0xb0.Slerp(FUN_0043e680(), turn));
+    MEQuaternion heading = FUN_0043e680();                   // name guessed
+    MEQuaternion rotation = m_unk0xb0.Slerp(heading, distance); // name guessed
+    m_unk0xb0 = Normalized(rotation);
 
     MEVector3 target = m_unk0xa0->m_matrix.GetTranslation(); // name guessed
     target.m_y = 0.0f;
     METransform matrix = m_unk0xb0.ToMatrix(); // name guessed
     matrix.SetPosition(target);
 
-    float distance = m_unk0xac;                                  // name guessed
-    MEVector3 position = m_unk0xa0->m_matrix.GetTranslation(); // name guessed
-    float height = (position.m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance; // name guessed
+    distance = m_unk0xac;                                  // name guessed
+    float height = // name guessed
+        (PositionOf(m_unk0xa0).m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance;
     MEClamp(distance, g_minDistance, g_maxDistance);
     float wanted = max(distance, height); // name guessed
     distance = wanted;
@@ -291,18 +328,19 @@ void CChaseCamera::VTable0x08()
         distance = min(distance, sqrt(dz * dz + dx * dx) - g_wallMargin);
     }
 
-    MEVector3 above(target.m_x, target.m_y + 100.0f, target.m_z); // name guessed
-    if (GetBridgeBounds()->VTable0x2c(target, above, &hit, NULL)) {
-        float roof = min(max((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance), g_maxDistance); // name guessed
-        distance = min(distance, roof - g_wallMargin);
-    }
-    distance = min(max(distance, g_minDistance), g_maxDistance);
+    float clamped = ClampValue( // name guessed
+        GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), &hit, NULL)
+            ? Min(distance, ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
+            : distance,
+        g_minDistance,
+        g_maxDistance
+    );
 
-    if (distance < m_unk0xc0) {
-        m_unk0xc0 = (1.0f - closer) * m_unk0xc0 + distance * closer;
+    if (clamped < m_unk0xc0) {
+        m_unk0xc0 = (1.0f - closer) * m_unk0xc0 + clamped * closer;
     }
     else {
-        m_unk0xc0 = (1.0f - further) * m_unk0xc0 + distance * further;
+        m_unk0xc0 = (1.0f - further) * m_unk0xc0 + clamped * further;
     }
 
     MEVector3 eye = matrix.TransformPoint(MEVector3(0.0f, g_heightPerDistance * m_unk0xc0 + g_baseHeight, -m_unk0xc0)); // name guessed
@@ -335,7 +373,7 @@ void CChaseCamera::VTable0x08()
     if (turbo) {
         float seconds = g_game->m_time * 0.001f;                 // name guessed
         float shake = fabs(sin(seconds) * g_shakeSize) + g_shakeSize;          // name guessed
-        eye = MEVector3(sin(seconds * g_shakeRateX) * shake + eye.m_x, cos(seconds * g_shakeRateY) * shake + eye.m_y, eye.m_z);
+        eye += MEVector3(sin(seconds * g_shakeRateX) * shake, cos(seconds * g_shakeRateY) * shake, 0.0f);
     }
 
     METransform view; // name guessed
@@ -352,19 +390,9 @@ void CChaseCamera::VTable0x08()
     m_matrix = view;
 
     m_unk0xc4 += ((turbo ? g_unk0x52116c : g_unk0x521170) - m_unk0xc4) * g_zoomRate * time;
-    if (m_unk0xc4 < g_unk0x521170) {
-        m_unk0xc4 = g_unk0x521170;
-    }
-    else if (m_unk0xc4 > g_unk0x52116c) {
-        m_unk0xc4 = g_unk0x52116c;
-    }
+    ClampInPlace(m_unk0xc4, g_unk0x521170, g_unk0x52116c);
 
-    if (lookBack) {
-        m_unk0xa8 = g_unk0x521170;
-    }
-    else {
-        m_unk0xa8 = m_unk0xc4;
-    }
+    m_unk0xa8 = lookBack ? g_unk0x521170 : m_unk0xc4;
 }
 
 #pragma auto_inline(off)
