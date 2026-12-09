@@ -65,6 +65,12 @@ public:
     // lies in the exe.
     void FUN_00457aa0(const MEVector3& p_position, float p_unk); // not decompiled yet
 
+    // CFloatingControl::VTable0x08 calls these with its position: the first
+    // when a boat drops into the water fast, with the height set 3 below the
+    // water; the second gives the water's height there. names guessed
+    void FUN_004576c0(const MEVector3& p_position);  // not decompiled yet
+    float FUN_00457c60(const MEVector3& p_position); // not decompiled yet
+
     // Loads the water grid's file: the WTCL chunk with the grid size, which
     // must be m_unk0xa0, the two corners and one bit per grid cell.
     // names guessed
