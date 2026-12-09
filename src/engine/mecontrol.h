@@ -851,6 +851,9 @@ struct MEModelLoadUnk0x18 { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x004aea90
 // ?_Ufill@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEXPAUMEModelLoadUnk0x18@@IABU3@@Z
 
+// TEMPLATE: GRACHTEN 0x004aeac0
+// ?_Destroy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UM35c63bf1
+
 // TEMPLATE: GRACHTEN 0x004aeaf0
 // ?_Ucopy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEMo5f9336f4
 

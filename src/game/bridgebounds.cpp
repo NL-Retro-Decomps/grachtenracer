@@ -221,6 +221,12 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
 }
 #pragma inline_depth()
 
+// VC6 cannot take the address of a destructor, so the compiler's destructor
+// of one span is kept by a static object: its CRT start-up stub registers
+// the destructor, which destroys the spans through it. Delete this once the
+// callers are decompiled. name guessed
+static std::vector<CBridgeSpan> g_spanList; // name guessed
+
 // The newer STL's vector<CBridgeQuad> operations (the span copy at 0x0043a7a0
 // and the insert at 0x00435320) copy their elements one by one through this,
 // the way CopyPoint (0x0043e390) does for CCanalBoundsPoint; our build's vector

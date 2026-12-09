@@ -9,6 +9,7 @@
 #include "engine/mereferencable.h"
 #include "engine/methreedwords.h" // CThreeDwords lives here now
 #include <ostream> // std::basic_ios, for CIos below
+#include <vector>
 
 // Holds a pointer to a reference counted object at 0x00. name guessed
 class CRefHolder { // SIZE 0x04, name guessed
@@ -144,12 +145,12 @@ public:
 };
 
 // A 0x24-sized entry of CEntryBuffer below. The only member known is the
-// pointer at 0x18: the reset at 0x004a9b80 deletes it and zeroes 0x18,
-// 0x1c and 0x20. The rest is a placeholder. name guessed
+// vector at 0x14: the reset at 0x004a9b80 destroys it, which frees its
+// buffer and zeroes 0x18, 0x1c and 0x20. The rest is a placeholder. name guessed
 class CEntryBufferEntry { // SIZE 0x24, name guessed
 public:
-    // Deletes the pointer at 0x18 and zeroes 0x18, 0x1c and 0x20.
-    // 0x004a9b80, name guessed
+    // Destroys the vector at 0x14: frees its buffer and zeroes 0x18, 0x1c
+    // and 0x20. 0x004a9b80, name guessed
     void Reset();
 
     unsigned long m_unk0x00; // 0x00, name guessed
@@ -157,10 +158,7 @@ public:
     unsigned long m_unk0x08; // 0x08, name guessed
     unsigned long m_unk0x0c; // 0x0c, name guessed
     unsigned long m_unk0x10; // 0x10, name guessed
-    unsigned long m_unk0x14; // 0x14, name guessed
-    unsigned long* m_unk0x18; // 0x18, name guessed: the pointer Reset deletes
-    unsigned long m_unk0x1c; // 0x1c, name guessed
-    unsigned long m_unk0x20; // 0x20, name guessed
+    std::vector<unsigned long> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
 };
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but

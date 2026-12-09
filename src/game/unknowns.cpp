@@ -323,11 +323,14 @@ void FUN_0049a150() // name guessed
 {
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004a9b80
+// Resets the entry: the vector's destructor frees its buffer and zeroes the
+// three pointers. The callers around 0x004a9040 and 0x004aa2a0 call it out
+// of line, so the pragma keeps the copy from being inlined away. name guessed
+#pragma auto_inline(off)
+// FUNCTION: GRACHTEN 0x004a9b80
 void CEntryBufferEntry::Reset()
 {
-    // TODO
+    m_unk0x14.~vector();
 }
 #pragma auto_inline(on)
 
