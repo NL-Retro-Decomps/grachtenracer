@@ -143,6 +143,51 @@ public:
     int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
 };
 
+// A 0x24-sized entry of CEntryBuffer below. The only member known is the
+// pointer at 0x18: the reset at 0x004a9b80 deletes it and zeroes 0x18,
+// 0x1c and 0x20. The rest is a placeholder. name guessed
+class CEntryBufferEntry { // SIZE 0x24, name guessed
+public:
+    // Deletes the pointer at 0x18 and zeroes 0x18, 0x1c and 0x20.
+    // 0x004a9b80, name guessed
+    void Reset();
+
+    unsigned long m_unk0x00; // 0x00, name guessed
+    unsigned long m_unk0x04; // 0x04, name guessed
+    unsigned long m_unk0x08; // 0x08, name guessed
+    unsigned long m_unk0x0c; // 0x0c, name guessed
+    unsigned long m_unk0x10; // 0x10, name guessed
+    unsigned long m_unk0x14; // 0x14, name guessed
+    unsigned long* m_unk0x18; // 0x18, name guessed: the pointer Reset deletes
+    unsigned long m_unk0x1c; // 0x1c, name guessed
+    unsigned long m_unk0x20; // 0x20, name guessed
+};
+
+// A hand-written array of CEntryBufferEntry's, like CEntryArray above but
+// with 0x24-sized entries: the first entry at 0x04, one past the last entry
+// at 0x08 and one past the storage at 0x0c. The spline navigator (0x00480370)
+// and the loaders around 0x004a9040 keep their parsed entries in one.
+// name guessed
+class CEntryBuffer { // SIZE 0x10, name guessed
+public:
+    // The number of entries in use: (last - first) / 0x24, or 0 when there
+    // is no storage. 0x00480740, name guessed
+    int GetCount();
+
+    // The number of entries the storage holds: (storage_end - first) / 0x24.
+    // 0x004aa270, name guessed
+    int GetCapacity();
+
+    // Resets the entries from p_first up to, but not including, p_last.
+    // 0x004aa480, name guessed
+    void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
+
+    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
+    CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
+    CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
+    CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
+};
+
 // A block of six 4-byte values the AI path code copies around; the code
 // around the copy reads the first two as pointers. Its class is not known.
 // name guessed

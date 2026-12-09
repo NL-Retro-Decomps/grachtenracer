@@ -10,6 +10,8 @@ DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
 DECOMP_SIZE_ASSERT(CStreampos, 0x18)
 DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
+DECOMP_SIZE_ASSERT(CEntryBufferEntry, 0x24)
+DECOMP_SIZE_ASSERT(CEntryBuffer, 0x10)
 
 // FUNCTION: GRACHTEN 0x00403f20
 void CRefHolder::AddRefHolder() // name guessed
@@ -302,11 +304,54 @@ CUnknownPathBlock::CUnknownPathBlock(const CUnknownPathBlock& p_other) : // name
 {
 }
 
+// The number of 0x24-sized entries in the block, 0 when it has no storage.
+// The spline navigator's VTable0x04 (0x00480370) and the loaders around
+// 0x004a9040 call it on their blocks. name guessed
+// FUNCTION: GRACHTEN 0x00480740
+int CEntryBuffer::GetCount()
+{
+    if (m_unk0x04 == 0) {
+        return 0;
+    }
+    return m_unk0x08 - m_unk0x04; // the pointer difference is the count: the entries are 0x24 bytes
+}
+
 // The empty callback the big game function at 0x00499ed0 passes to the
 // shared helper at 0x004b6f77; its class is not known. name guessed
 // FUNCTION: GRACHTEN 0x0049a150
 void FUN_0049a150() // name guessed
 {
+}
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x004a9b80
+void CEntryBufferEntry::Reset()
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
+// The number of 0x24-sized entries the block's storage holds, 0 when it has
+// no storage. name guessed
+// FUNCTION: GRACHTEN 0x004aa270
+int CEntryBuffer::GetCapacity()
+{
+    if (m_unk0x04 == 0) {
+        return 0;
+    }
+    return m_unk0x0c - m_unk0x04; // the pointer difference is the count: the entries are 0x24 bytes
+}
+
+// Resets the entries from p_first up to, but not including, p_last. The
+// merge and grow code around 0x004a9140 and 0x004aa2a0 calls it on the
+// ranges they drop. name guessed
+// FUNCTION: GRACHTEN 0x004aa480
+void CEntryBuffer::ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last)
+{
+    while (p_first != p_last) {
+        p_first->Reset();
+        p_first++;
+    }
 }
 
 // A second empty callback. The initializer thunks at 0x004c9b65, 0x004c9e83,
