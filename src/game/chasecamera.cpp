@@ -1,11 +1,26 @@
 #include "chasecamera.h"
+#include "boatcontrol.h"
+#include "engine/meinput.h"
 #include "engine/memath.h"
 #include "engine/metransform.h"
+#include "engine/meutil.h"
+#include "game.h"
+#include "objectlist.h"
 
-// This file's angle constants. What they are for is not known yet.
+// This file's distance and angle constants. The four distances are the ones
+// number keys 1 to 4 choose. names guessed
+
+// GLOBAL: GRACHTEN 0x004ed35c
+static const float g_minDistance = 0.0f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ed360
 static const float g_unk0x4ed360 = 5.0f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ed364
+static const float g_farDistance = 10.0f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ed368
+static const float g_maxDistance = 15.0f; // name guessed
 
 // Copied from the constant above at start-up (0x0043e4b0).
 // GLOBAL: GRACHTEN 0x00521174
@@ -45,14 +60,12 @@ void CChaseCamera::VTable0x44(MEControl* p_target)
 // FUNCTION: GRACHTEN 0x0043e630
 void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
 {
-    static const float minimum = 0.0f;  // name guessed
-    static const float maximum = 15.0f; // name guessed
     m_unk0xac = p_unk;
-    if (m_unk0xac < minimum) {
-        m_unk0xac = minimum;
+    if (m_unk0xac < g_minDistance) {
+        m_unk0xac = g_minDistance;
     }
-    else if (m_unk0xac > maximum) {
-        m_unk0xac = maximum;
+    else if (m_unk0xac > g_maxDistance) {
+        m_unk0xac = g_maxDistance;
     }
 }
 
@@ -94,6 +107,267 @@ MEQuaternion CChaseCamera::FUN_0043e680()
     return MEQuaternion(matrix);
 }
 
+// The chase camera's own constants. names guessed
+// GLOBAL: GRACHTEN 0x004ed36c
+static const float g_baseHeight = 2.0f;
+// GLOBAL: GRACHTEN 0x004ed370
+static const float g_heightPerDistance = 0.3f;
+// GLOBAL: GRACHTEN 0x004ed374
+static const float g_lookAhead = 20.0f;
+// GLOBAL: GRACHTEN 0x004ed378
+static const float g_turnRate = 3.0f;
+// GLOBAL: GRACHTEN 0x004ed37c
+static const float g_closeInRate = 7.0f;
+// GLOBAL: GRACHTEN 0x004ed380
+static const float g_backOffRate = 2.0f;
+// GLOBAL: GRACHTEN 0x004ed384
+static const float g_wallMargin = 1.0f;
+// GLOBAL: GRACHTEN 0x004ed388
+static const float g_zoomRate = 1.0f;
+// GLOBAL: GRACHTEN 0x004ed38c
+static const float g_targetHeight = 2.0f;
+// GLOBAL: GRACHTEN 0x004ed3e4
+static const float g_shakeRateY = 45.0f;
+// GLOBAL: GRACHTEN 0x004ed3e8
+static const float g_shakeRateX = 40.0f;
+// GLOBAL: GRACHTEN 0x004ed3f0
+static const double g_shakeSize = 0.02;
+
+float MEClamp(float& p_value, float p_min, float p_max); // below
+
+// The level's two collision controls, read through inline functions: the
+// original keeps the object in a register across the arguments. names guessed
+static inline MEControl* GetCanalBounds()
+{
+    return g_objectList.m_unk0x00->m_unk0x10;
+}
+
+static inline MEControl* GetBridgeBounds()
+{
+    return g_objectList.m_unk0x00->m_unk0x18;
+}
+
+// The two normalizations are inlined, but the original calls the functions
+// inside them (VC6's inline budget, docs/COMPILER.md); written under
+// inline_depth(0) they do the same here. names guessed
+#pragma inline_depth(0)
+static inline MEQuaternion Normalized(MEQuaternion p_quaternion)
+{
+    float length = sqrt(p_quaternion.LengthSquared()); // name guessed
+    p_quaternion.Scale(1.0f / length);
+    return p_quaternion;
+}
+
+static inline void NormalizeVector(MEVector3& p_vector)
+{
+    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
+    p_vector.m_x *= scale;
+    p_vector.m_y *= scale;
+    p_vector.m_z *= scale;
+}
+#pragma inline_depth()
+
+// The bits of a float, by value. names guessed
+static inline unsigned long FloatBits(float p_value)
+{
+    return *(unsigned long*) &p_value;
+}
+
+static inline bool IsInfinite(float p_value)
+{
+    return (FloatBits(p_value) & 0x7fffffff) == 0x7f800000;
+}
+
+static inline bool IsNaN(float p_value)
+{
+    return (FloatBits(p_value) & 0x7f800000) == 0x7f800000 && (FloatBits(p_value) & 0x7fffff) != 0;
+}
+
+// name guessed: false when a part is infinite or not a number
+static inline bool IsRational(const MEVector3& p_vector)
+{
+    return !IsInfinite(p_vector.m_x) && !IsNaN(p_vector.m_x) && !IsInfinite(p_vector.m_y) && !IsNaN(p_vector.m_y)
+           && !IsInfinite(p_vector.m_z) && !IsNaN(p_vector.m_z);
+}
+
+// Follows the target from behind: turns towards its heading, keeps the camera
+// out of the canal's walls, the bridges and the roofs (three line tests), and
+// looks at a point 20 ahead. The keys 1 to 4 choose the distance, 5 or shift
+// look back; with turbo the camera shakes and the view widens. names guessed
+// FUNCTION: GRACHTEN 0x0043e7d0
+void CChaseCamera::VTable0x08()
+{
+    MEHit hit; // name guessed
+
+    if (m_unk0xa0 == NULL) {
+        return;
+    }
+
+    bool lookBack = false; // name guessed
+    if (m_unk0xc8) {
+        if (g_keyboard->IsKeyDown('1')) {
+            m_unk0xac = g_minDistance;
+        }
+        if (g_keyboard->IsKeyDown('2')) {
+            m_unk0xac = g_unk0x4ed360;
+        }
+        if (g_keyboard->IsKeyDown('3')) {
+            m_unk0xac = g_farDistance;
+        }
+        if (g_keyboard->IsKeyDown('4')) {
+            m_unk0xac = g_maxDistance;
+        }
+        lookBack = g_keyboard->IsKeyDown('5') || g_keyboard->IsKeyDown(VK_SHIFT);
+    }
+
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_unk0xa0); // name guessed
+    bool turbo = boat && boat->m_turboTime > 0.0f;                // name guessed
+
+    float time = g_game->m_frameTime * 0.001f; // name guessed
+
+    float turn = g_turnRate * time; // name guessed
+    if (turn < 0.0f) {
+        turn = 0.0f;
+    }
+    else if (turn > 1.0f) {
+        turn = 1.0f;
+    }
+    float closer = g_closeInRate * time; // name guessed
+    if (closer < 0.0f) {
+        closer = 0.0f;
+    }
+    else if (closer > 1.0f) {
+        closer = 1.0f;
+    }
+    float further = g_backOffRate * time; // name guessed
+    if (further < 0.0f) {
+        further = 0.0f;
+    }
+    else if (further > 1.0f) {
+        further = 1.0f;
+    }
+
+    m_unk0xb0 = Normalized(m_unk0xb0.Slerp(FUN_0043e680(), turn));
+
+    MEVector3 target = m_unk0xa0->m_matrix.GetTranslation(); // name guessed
+    target.m_y = 0.0f;
+    METransform matrix = m_unk0xb0.ToMatrix(); // name guessed
+    matrix.SetPosition(target);
+
+    float distance = m_unk0xac;                                  // name guessed
+    MEVector3 position = m_unk0xa0->m_matrix.GetTranslation(); // name guessed
+    float height = (position.m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance; // name guessed
+    MEClamp(distance, g_minDistance, g_maxDistance);
+    float wanted = max(distance, height); // name guessed
+    distance = wanted;
+
+    if (GetCanalBounds()->VTable0x2c(
+            target,
+            matrix.TransformPoint(MEVector3(
+                0.0f,
+                (g_wallMargin + wanted) * g_heightPerDistance + g_baseHeight,
+                -(g_wallMargin + wanted)
+            )),
+            &hit,
+            NULL
+        )) {
+        float dx = hit.m_unk0x00.m_x - target.m_x;
+        float dz = hit.m_unk0x00.m_z - target.m_z;
+        distance = min(wanted, sqrt(dz * dz + dx * dx) - g_wallMargin);
+    }
+
+    if (GetBridgeBounds()->VTable0x2c(
+            target,
+            matrix.TransformPoint(MEVector3(
+                0.0f,
+                (g_wallMargin + distance) * g_heightPerDistance + g_baseHeight,
+                -(g_wallMargin + distance)
+            )),
+            &hit,
+            NULL
+        )) {
+        float dx = hit.m_unk0x00.m_x - target.m_x;
+        float dz = hit.m_unk0x00.m_z - target.m_z;
+        distance = min(distance, sqrt(dz * dz + dx * dx) - g_wallMargin);
+    }
+
+    MEVector3 above(target.m_x, target.m_y + 100.0f, target.m_z); // name guessed
+    if (GetBridgeBounds()->VTable0x2c(target, above, &hit, NULL)) {
+        float roof = min(max((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance), g_maxDistance); // name guessed
+        distance = min(distance, roof - g_wallMargin);
+    }
+    distance = min(max(distance, g_minDistance), g_maxDistance);
+
+    if (distance < m_unk0xc0) {
+        m_unk0xc0 = (1.0f - closer) * m_unk0xc0 + distance * closer;
+    }
+    else {
+        m_unk0xc0 = (1.0f - further) * m_unk0xc0 + distance * further;
+    }
+
+    MEVector3 eye = matrix.TransformPoint(MEVector3(0.0f, g_heightPerDistance * m_unk0xc0 + g_baseHeight, -m_unk0xc0)); // name guessed
+    if (!IsRational(eye)) {
+        MEDebugPrint("ERROR: Camera position is irrational\n");
+        return;
+    }
+
+    MEVector3 lookAt = matrix.TransformPoint(MEVector3(0.0f, 0.0f, g_lookAhead)); // name guessed
+    if (!IsRational(lookAt)) {
+        MEDebugPrint("ERROR: Camera target is irrational\n");
+        return;
+    }
+
+    MEVector3 forward(lookAt.m_x - eye.m_x, lookAt.m_y - eye.m_y, lookAt.m_z - eye.m_z); // name guessed
+    if (MEExponent(forward.LengthSquared()) <= -15) {
+        forward = MEVector3(0.0f, 0.0f, 1.0f);
+    }
+    else {
+        NormalizeVector(forward);
+    }
+    if (lookBack) {
+        forward.m_x = -forward.m_x;
+        forward.m_z = -forward.m_z;
+    }
+
+    MEVector3 side = MEVector3(0.0f, 1.0f, 0.0f).Cross(forward); // name guessed
+    MEVector3 up = forward.Cross(side);                          // name guessed
+
+    if (turbo) {
+        float seconds = g_game->m_time * 0.001f;                 // name guessed
+        float shake = fabs(sin(seconds) * g_shakeSize) + g_shakeSize;          // name guessed
+        eye = MEVector3(sin(seconds * g_shakeRateX) * shake + eye.m_x, cos(seconds * g_shakeRateY) * shake + eye.m_y, eye.m_z);
+    }
+
+    METransform view; // name guessed
+    view.m_unk0x00[0] = side.m_x;
+    view.m_unk0x00[4] = side.m_y;
+    view.m_unk0x00[8] = side.m_z;
+    view.m_unk0x00[1] = up.m_x;
+    view.m_unk0x00[5] = up.m_y;
+    view.m_unk0x00[9] = up.m_z;
+    view.m_unk0x00[2] = forward.m_x;
+    view.m_unk0x00[6] = forward.m_y;
+    view.m_unk0x00[10] = forward.m_z;
+    view.SetPosition(eye);
+    m_matrix = view;
+
+    m_unk0xc4 += ((turbo ? g_unk0x52116c : g_unk0x521170) - m_unk0xc4) * g_zoomRate * time;
+    if (m_unk0xc4 < g_unk0x521170) {
+        m_unk0xc4 = g_unk0x521170;
+    }
+    else if (m_unk0xc4 > g_unk0x52116c) {
+        m_unk0xc4 = g_unk0x52116c;
+    }
+
+    if (lookBack) {
+        m_unk0xa8 = g_unk0x521170;
+    }
+    else {
+        m_unk0xa8 = m_unk0xc4;
+    }
+}
+
+#pragma auto_inline(off)
 // name guessed: keeps p_value between p_min and p_max and returns it
 // FUNCTION: GRACHTEN 0x0043f220
 float MEClamp(float& p_value, float p_min, float p_max)
@@ -106,11 +380,12 @@ float MEClamp(float& p_value, float p_min, float p_max)
     }
     return p_value;
 }
+#pragma auto_inline(on)
 
 // name guessed: adds up the squares of the four values; the caller in
 // 0x0043e7d0 takes the square root of the result
 // FUNCTION: GRACHTEN 0x0043f270
-float MEQuaternion::LengthSquared() const
+inline float MEQuaternion::LengthSquared() const
 {
     return m_x * m_x + m_y * m_y + m_z * m_z + m_w * m_w;
 }
@@ -119,7 +394,7 @@ float MEQuaternion::LengthSquared() const
 // this in eax (mov eax, ecx); five source shapes all compile to [ecx] here,
 // so it stays at 37.04% (2026-12-05).
 // FUNCTION: GRACHTEN 0x0043f2a0
-void MEQuaternion::Scale(float p_scale)
+inline void MEQuaternion::Scale(float p_scale)
 {
     m_x *= p_scale;
     m_y *= p_scale;
