@@ -652,3 +652,14 @@ void FUN_ref_entry_list_dtor_holder(std::vector<MERefEntry>* p_list) // name gue
 }
 #pragma inline_depth()
 
+// The same list's inserts (0x0047b950 and its family), which call the element's
+// construct 0x0047bed0 (claimed in the header) per element; the holder at the
+// end keeps that out of line. name guessed
+#pragma inline_depth(0)
+void FUN_ref_entry_list_holder(std::vector<MERefEntry>& p_list, const MERefEntry& p_entry) // name guessed
+{
+    p_list.insert(p_list.end(), p_entry);
+    p_list.insert(p_list.end(), 2, p_entry);
+}
+#pragma inline_depth()
+
