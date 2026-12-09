@@ -626,6 +626,12 @@ public:
     void DrawFace(MEFace* p_face); // name guessed
     void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
 
+    // The out-of-line destroys of the queued entries and of the reference
+    // entries: the original's newer STL keeps those loops out of line, where
+    // VC6 SP4's inlines them into clear() and ~vector(). names guessed
+    void DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last); // 0x0047b300, name guessed
+    void DestroyRefEntries(MERefEntry* p_first, MERefEntry* p_last);    // 0x0047b4c0, name guessed
+
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05
     HWND m_hwnd;                // 0x08, name guessed: GetClientRect reads it

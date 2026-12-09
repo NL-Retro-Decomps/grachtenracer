@@ -68,6 +68,9 @@ public:
     // names guessed
     bool Load(const char* p_name); // 0x00455fe0, name guessed
 
+    // Sets the area from the two corners and clears the cells. name guessed
+    void FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max); // 0x004561a0, name guessed
+
     // Sets the texture and the transforms from the two corners. name guessed
     void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
     void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
