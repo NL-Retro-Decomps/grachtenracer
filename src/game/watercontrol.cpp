@@ -287,6 +287,31 @@ CWaterNode* CWaterNode::FindRecord(int p_index)
     return NULL;
 }
 
+// Frees the node's records and, when the first link is 0xffff, the water
+// buffer behind them, deletes the node itself when p_flag has bit 0, and
+// returns the node. The three callers in the exe all pass 0 and ignore the
+// result. name guessed
+// FUNCTION: GRACHTEN 0x004556d0
+CWaterNode* CWaterNode::FreeNode(int p_flag)
+{
+    for (int i = 0; i < 4; i++) {
+        CWaterNode* record = FindRecord(i); // name guessed
+        if (record != NULL) {
+            record->FreeNode(0);
+        }
+    }
+    if (m_unk0x14[0] == 0xffff) {
+        CWaterBuffer* buffer = *(CWaterBuffer**) &m_unk0x14[1]; // name guessed
+        if (buffer != NULL) {
+            delete buffer;
+        }
+    }
+    if (p_flag & 1) {
+        delete this;
+    }
+    return this;
+}
+
 // Sets the area from the two corners and clears the cells. name guessed
 // FUNCTION: GRACHTEN 0x004561a0
 void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)

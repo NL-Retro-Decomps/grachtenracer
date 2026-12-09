@@ -88,6 +88,12 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x00471980
 // ?erase@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@0@Z
 
+// The map's _Consval keeps the value's construction out of line (0x00471870,
+// called by the _Insert at 0x00471000); nothing decompiled calls it yet.
+// name guessed
+// TEMPLATE: GRACHTEN 0x00471870
+// ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@UMETextureInfo@@@1@ABU21@@Z
+
 // TEMPLATE: GRACHTEN 0x00470bb0
 // ?_Destroy@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@IAEXPAUMETextureInfo@@0@Z
 
