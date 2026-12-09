@@ -301,7 +301,7 @@ void CTextBoxControl::VTable0x08()
 void CTextBoxControl::VTable0x0c()
 {
     MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
-    METransform matrix = METransform(&m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
+    METransform matrix = METransform(m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
     matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
     if (m_unk0xb0 || m_unk0x148) {
         FUN_00451050();
