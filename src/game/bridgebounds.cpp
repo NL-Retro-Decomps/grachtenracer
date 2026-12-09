@@ -228,6 +228,12 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
 static void (*const g_constructQuad)(CBridgeQuad*, const CBridgeQuad&) =
     &std::_Construct<CBridgeQuad, CBridgeQuad>;
 
+// The same for the spans: the insert of the span list (0x004359f0, not
+// decompiled yet) constructs its new entries through 0x00435fa0, so the
+// build keeps the copy out of line the same way. name guessed
+static void (*const g_constructSpan)(CBridgeSpan*, const CBridgeSpan&) =
+    &std::_Construct<CBridgeSpan, CBridgeSpan>;
+
 // VC6 cannot take the address of a destructor, so the compiler's destructor
 // of one span is kept by a static object: its CRT start-up stub registers
 // the destructor, which destroys the spans through it. Delete this once the

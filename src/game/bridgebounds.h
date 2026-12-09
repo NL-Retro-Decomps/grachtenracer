@@ -95,6 +95,12 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
 // TEMPLATE: GRACHTEN 0x00435f50
 // ?_Construct@std@@YAXPAUCBridgeQuad@@ABU2@@Z
 
+// The span list's element construct, which the span list's insert (0x004359f0,
+// not decompiled yet) calls per entry; the holder in bridgebounds.cpp keeps it
+// out of line. names guessed
+// TEMPLATE: GRACHTEN 0x00435fa0
+// ?_Construct@std@@YAXPAUCBridgeSpan@@ABU2@@Z
+
 // VTABLE: GRACHTEN 0x004ed200
 // SIZE 0xb0
 class CBridgeBounds : public MEControl {
