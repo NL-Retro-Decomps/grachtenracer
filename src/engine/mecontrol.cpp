@@ -34,6 +34,22 @@ MEControl* MEControl::FindByName(const CString& p_name)
     return _mbscmp((const unsigned char*) (LPCTSTR) name, (const unsigned char*) (LPCTSTR) p_name) == 0 ? this : NULL;
 }
 
+// The part list's insert fills its new entries through this, one
+// std::_Construct at a time; the caller (0x00412af0, not decompiled yet)
+// passes the 16-byte element list as this, which the body never reads. The
+// pragma keeps the call a call. name guessed
+// FUNCTION: GRACHTEN 0x004131c0
+void MELensFlareControl::FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part)
+{
+#pragma inline_depth(0)
+    while (p_count > 0) {
+        std::_Construct(p_out, p_part);
+        p_out++;
+        p_count--;
+    }
+#pragma inline_depth()
+}
+
 // FUNCTION: GRACHTEN 0x004134b0
 MEBoundingBox MEControl::VTable0x14()
 {

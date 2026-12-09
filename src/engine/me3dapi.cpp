@@ -525,6 +525,24 @@ void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, bool (*p_compare
     }
 }
 
+// Copies [p_first, p_last) to p_dest and returns where the copy ends; the
+// callers (ten of them, e.g. 0x00401b6f and 0x004193c2) shift and fill arrays
+// of dwords with it. The element type is a guess. name guessed
+// FUNCTION: GRACHTEN 0x0047bd20
+int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
+{
+    if (p_first != p_last) {
+        int* it = p_dest; // name guessed
+        do {
+            *it = *p_first;
+            p_first++;
+            it++;
+        } while (p_first != p_last);
+        return it;
+    }
+    return p_dest;
+}
+
 // Gives every entry in [p_first, p_last) the reference and number of
 // p_value; the reference's count drops or rises by one. The caller
 // (0x0047b330, not decompiled yet) uses it to fill a vector of entries.
