@@ -52,6 +52,7 @@ public:
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
+    bool FUN_0044aed0(const MEVector2& p_point); // 0x0044aed0, name guessed: true when a slot in m_unk0xb4 holds it
     CString GetSectorName(const MEVector3& p_position); // 0x00444680, defined in game/ingameinfocontrol.cpp, name guessed
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
     void FUN_0044a750();               // 0x0044a750, name guessed
@@ -83,6 +84,11 @@ public:
 
 // TEMPLATE: GRACHTEN 0x0044b860
 // ??Eiterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AV012@H@Z
+
+// The out-of-line _Min the iterator increment of m_unk0xb4 calls; the exe keeps
+// it a call at 0x0044b840 and our build does the same in 0x0044aed0.
+// TEMPLATE: GRACHTEN 0x0044b840
+// ?_Min@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@KAPAU_Node@12@PAU312@@Z
 
 // TEMPLATE: GRACHTEN 0x0045f860
 // ?_Inc@const_iterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAEXXZ

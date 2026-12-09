@@ -93,6 +93,19 @@ int CLevel::FindSector(const MEVector2& p_point)
     return -1;
 }
 
+// The same test over the slots in m_unk0xb4 instead of every child. name guessed
+// FUNCTION: GRACHTEN 0x0044aed0
+bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
+{
+    for (std::set<int>::const_iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
+        CSector* sector = (CSector*) m_unk0xa4[*it];
+        if (sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The children are containers: 0x0047d7a0 is MEContainerControl::RemoveChild,
 // which takes one MEControl* out of its child list. name guessed
 // FUNCTION: GRACHTEN 0x0044b070
