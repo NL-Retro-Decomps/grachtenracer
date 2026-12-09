@@ -301,6 +301,19 @@ void CMenuModule::VTable0x2c()
     // TODO
 }
 
+// Puts the menu back on the item it was on last time, under the menu's
+// name. name guessed
+// FUNCTION: GRACHTEN 0x0041b400
+void CMenuModule::FUN_0041b400() // name guessed
+{
+    std::map<CString, int>::iterator it = g_menuItems.find(VTable0x18()); // name guessed
+    CMenuModuleUnk0x18* menu = m_unk0x18; // name guessed
+    if (menu && it != g_menuItems.end()) {
+        menu->m_unk0x24 = it->second; // name guessed
+        menu->VTable0x00(menu->GetCurrentItem(), false);
+    }
+}
+
 // Remembers the item the menu is on under the menu's name. name guessed
 // FUNCTION: GRACHTEN 0x0041b4c0
 void CMenuModule::FUN_0041b4c0()
