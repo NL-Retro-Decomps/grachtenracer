@@ -128,6 +128,29 @@ void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile* p_file, const MEIffI
     }
 }
 
+// When the chunk the file is on is the one p_id names (MCOL), reads a flag,
+// two colours and two values into the pointers the effect reader (0x0048a5d0,
+// not decompiled yet) passes: m_unk0x188, m_unk0x178, m_unk0x17c, m_unk0x18c
+// and m_unk0x190. names guessed
+// FUNCTION: GRACHTEN 0x0048aa80
+void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile* p_file, const MEIffID* p_id, // name guessed
+    bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2) // name guessed
+{
+    if (p_file->m_unk0x04.m_id == p_id->m_id) {
+        ReadParamBool(p_params, p_flag);
+        ReadParamByte(p_params, &p_color->m_red);
+        ReadParamByte(p_params, &p_color->m_green);
+        ReadParamByte(p_params, &p_color->m_blue);
+        ReadParamByte(p_params, &p_color->m_alpha);
+        ReadParamByte(p_params, &p_color2->m_red);
+        ReadParamByte(p_params, &p_color2->m_green);
+        ReadParamByte(p_params, &p_color2->m_blue);
+        ReadParamByte(p_params, &p_color2->m_alpha);
+        ReadParamValue(p_params, p_value);
+        ReadParamValue(p_params, p_value2);
+    }
+}
+
 
 
 // The emitter (0x00489440, not decompiled yet) adds particles with an inlined
