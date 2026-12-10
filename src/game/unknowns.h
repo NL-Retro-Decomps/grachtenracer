@@ -11,6 +11,8 @@
 #include <ostream> // std::basic_ios, for CIos below
 #include <vector>
 
+class MEAudioSource; // forward declaration only, the class lives in engine/audio/meaudio.h
+
 // Holds a pointer to a reference counted object at 0x00. name guessed
 class CRefHolder { // SIZE 0x04, name guessed
 public:
@@ -158,7 +160,10 @@ public:
     unsigned long m_unk0x08; // 0x08, name guessed
     unsigned long m_unk0x0c; // 0x0c, name guessed
     unsigned long m_unk0x10; // 0x10, name guessed
-    std::vector<unsigned long> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
+    // name guessed: the entry copy at 0x004aab00 copies the buffer inline, but the
+    // temporary copy in the swap at 0x004aaf20 copies it element by element with
+    // std::_Construct(MEAudioSource**), so the elements are MEAudioSource pointers.
+    std::vector<MEAudioSource*> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
 };
 
 // The copy of one entry the loaders call per entry (0x004aab00), the std
@@ -166,6 +171,13 @@ public:
 // out of line. names guessed
 // TEMPLATE: GRACHTEN 0x004aab00
 // ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
+
+// The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
+// out of line. The elements are MEAudioSource pointers (the copy construct in
+// the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
+// is the MEAudioSource* instantiation. names guessed
+// TEMPLATE: GRACHTEN 0x004aad90
+// ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
 // with 0x24-sized entries: the first entry at 0x04, one past the last entry
