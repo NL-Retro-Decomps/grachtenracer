@@ -184,6 +184,7 @@ public:
 
     void AddObserver(MEControlObserver* p_observer);    // name guessed
     bool RemoveObserver(MEControlObserver* p_observer); // name guessed: false when it was not there
+    void SetUnk0x19(bool p_unk) { m_unk0x19 = p_unk; } // name guessed
 
     std::vector<MERefPtr<MEControlObserver> > m_unk0x08; // 0x08
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
@@ -241,6 +242,7 @@ public:
     METransform* GetMatrixPtr();   // 0x0042c920, name guessed
     MEVector3* GetUnk0x94Ptr();    // 0x0042c930, name guessed
     MEControl* GetUnk0xa0();       // 0x0042c940, name guessed
+    void SetUnk0xa4(bool p_unk) { m_unk0xa4 = p_unk; } // name guessed
 
     MEControl* m_unk0xa0;      // 0xa0, released by slot 0x08
     bool m_unk0xa4;            // 0xa4
