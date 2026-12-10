@@ -439,6 +439,17 @@
 // SYNTHETIC: GRACHTEN 0x0043ad90
 // ??_H@YGXPAXIHP6EX0@Z@Z
 
+// The constructor and destructor of std::ios_base::Init, which the static
+// _Ios_init object of <iostream> calls: the constructor initialises the
+// standard streams the first time, the destructor flushes them at exit when
+// the last object goes away. ids_0046e5c0.cpp declares such an object; the
+// game's own copy of it is at 0x00522949.
+// LIBRARY: GRACHTEN 0x004cb132
+// ??0Init@ios_base@std@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004cb2b1
+// ??1Init@ios_base@std@@QAE@XZ
+
 // LIBRARY: GRACHTEN 0x004c9530
 // ?clear@ios_base@std@@QAEXH_N@Z
 
