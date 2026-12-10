@@ -124,6 +124,9 @@ public:
     virtual ~MEKeyboard();
     bool VTable0x08(); // vtable+0x08, turns the arrow keys into m_x and m_y
 
+    // The level editor's huge VTable0x14 keeps this out of line (0x0042ca00);
+    // the holder in mekeyboard.cpp keeps our copy. name guessed
+    // FUNCTION: GRACHTEN 0x0042ca00
     unsigned char IsKeyDown(int p_key) { return m_unk0x130[p_key]; } // name guessed
     void VTable0x10(); // vtable+0x10, clears both key tables
 

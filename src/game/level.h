@@ -37,6 +37,11 @@ struct CLevelUnk0x0c { // SIZE 0x0c
 // TEMPLATE: GRACHTEN 0x0044bcd0
 // ?_Construct@std@@YAXPAUCLevelUnk0x0c@@ABU2@@Z
 
+// The loader reads the entries back out of line with operator[] (0x0044b260);
+// the holder in level.cpp keeps the instantiation. name guessed
+// TEMPLATE: GRACHTEN 0x0044b260
+// ??A?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEAAUCLevelUnk0x0c@@I@Z
+
 // VTABLE: GRACHTEN 0x004ed7b0
 // SIZE 0xdc
 class CLevel : public MEControl {

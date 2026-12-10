@@ -214,6 +214,12 @@ void FUN_level_list_holder(std::vector<CLevelUnk0x0c>& p_list, const CLevelUnk0x
 }
 #pragma inline_depth()
 
+// The loader's operator[] on the list (0x0044b260); taking the member's
+// address keeps the instantiation in the build until the loader is
+// decompiled. name guessed
+static CLevelUnk0x0c& (std::vector<CLevelUnk0x0c>::*const g_levelListIndex)(size_t) =
+    &std::vector<CLevelUnk0x0c>::operator[];
+
 // The level's set insert (0x0044b270, called by 0x0044a600 and 0x0044aac0)
 // and the members it calls are out of line in the exe; this unused function
 // keeps them in the build until those callers are decompiled. name guessed

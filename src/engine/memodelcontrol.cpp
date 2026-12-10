@@ -2,6 +2,12 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 
+// Nothing decompiled calls operator[] on MEModelChoiceList::m_choices yet;
+// 0x0047f230 does it out of line (0x0047ff50). Taking the member's address
+// keeps the instantiation in the build. name guessed
+static MEModelChoice& (std::vector<MEModelChoice>::*const g_modelChoiceIndex)(size_t) =
+    &std::vector<MEModelChoice>::operator[];
+
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
 float MEModelControl::VTable0x1c()

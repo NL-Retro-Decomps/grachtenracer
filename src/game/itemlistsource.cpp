@@ -66,3 +66,9 @@ bool CItemListSource::FUN_00411d00(MEControl* p_control)
 // holder once that method is decompiled.
 static CString& (std::vector<CString>::*const g_listSourceBack)() =
     &std::vector<CString>::back;
+
+// operator[] of the same vector (0x0042bcc0); the level editor and
+// 0x0044f360 call it out of line. Taking its address keeps the
+// instantiation in the build. name guessed
+static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
+    &std::vector<CString>::operator[];

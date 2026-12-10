@@ -361,7 +361,10 @@ inline MEVector2 operator*(float p_scale, const MEVector2& p_vector)
 // order of a Windows RGBQUAD. name guessed
 class MEColor { // SIZE 0x04
 public:
-    // Opaque black; MEImage::ToRGBA's new[] shows the four stores.
+    // Opaque black; MEImage::ToRGBA's new[] shows the four stores. The exe
+    // keeps this constructor out of line (0x0043ad70); the holder in
+    // mecolor.cpp keeps the build emitting that copy.
+    // FUNCTION: GRACHTEN 0x0043ad70
     MEColor()
     {
         m_red = 0;
