@@ -42,7 +42,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     }
     m_unk0x08 = p_images[0]->m_width;
     m_unk0x0c = p_images[0]->m_height;
-    if (m_api->m_unk0x4b8 & 0x20) {
+    if (m_api->m_caps.dpcTriCaps.dwTextureCaps & 0x20) {
         if (m_unk0x08 > m_unk0x0c) {
             m_unk0x0c = m_unk0x08;
         }
@@ -50,11 +50,11 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
             m_unk0x08 = m_unk0x0c;
         }
     }
-    if (m_api->m_minTextureWidth > m_unk0x08) {
-        m_unk0x08 = m_api->m_minTextureWidth;
+    if (m_api->m_caps.dwMinTextureWidth > m_unk0x08) {
+        m_unk0x08 = m_api->m_caps.dwMinTextureWidth;
     }
-    if (m_api->m_minTextureHeight > m_unk0x0c) {
-        m_unk0x0c = m_api->m_minTextureHeight;
+    if (m_api->m_caps.dwMinTextureHeight > m_unk0x0c) {
+        m_unk0x0c = m_api->m_caps.dwMinTextureHeight;
     }
 
     MEDDSurfaceDesc2 desc; // name guessed
