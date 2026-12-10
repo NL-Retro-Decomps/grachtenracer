@@ -215,10 +215,12 @@ struct CBridgeQuadVectorHolder : std::vector<CBridgeQuad> {
 void CBridgeQuadVectorHolder::Keep() // name guessed
 {
     CBridgeQuadVectorHolder v;
+    CBridgeQuadVectorHolder w; // name guessed
     if (v.size() == 0) {
         v._Destroy(v.begin(), v.end());
         v._Ucopy(v.begin(), v.end(), v.begin());
     }
+    w = v; // keeps the operator= (0x00436380) out of line
 }
 #pragma inline_depth()
 
@@ -233,6 +235,11 @@ static void (*const g_constructQuad)(CBridgeQuad*, const CBridgeQuad&) =
 // build keeps the copy out of line the same way. name guessed
 static void (*const g_constructSpan)(CBridgeSpan*, const CBridgeSpan&) =
     &std::_Construct<CBridgeSpan, CBridgeSpan>;
+
+// The quad list's operator= (0x00436380), which the span list's insert
+// (0x004359f0, not decompiled yet) calls per element. The assignment in
+// CBridgeQuadVectorHolder::Keep above keeps VC6 from inlining it, as the exe
+// has it. name guessed
 
 // VC6 cannot take the address of a destructor, so the compiler's destructor
 // of one span is kept by a static object: its CRT start-up stub registers
