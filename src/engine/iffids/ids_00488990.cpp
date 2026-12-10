@@ -1,9 +1,13 @@
-#include "engine/iffids/meiffid.h"
+#include "game/gameinfo.h"
+#include "engine/mecontrol.h"
+#include "engine/me3dapi.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x0052365c down to
 // 0x00523548. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x00488990-0x00488de0. It follows the code of our
-// mescriptreader.cpp, so it is probably that file's copy. The names are
+// initializers here are at 0x00488990-0x00488de0, right before the particle
+// system's code at 0x00488df0, so it is probably that file's copy; the
+// particle system's reader below uses it. The names are
 // guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x0052365c
@@ -215,3 +219,91 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00523548
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// FUNCTION: GRACHTEN 0x0048a5d0
+void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPTCL.m_id && p_file.NextChunk()) {
+        do {
+            CGameInfoFile chunk(p_params); // name guessed
+            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
+                ReadMaterial(p_params, chunk, &p_system->m_face.m_unk0x04);
+            }
+            if (chunk.m_unk0x04.m_id == g_idTEXF.m_id) {
+                ReadParamLong(p_params, &p_system->m_unk0xdc);
+                ReadParamLong(p_params, &p_system->m_unk0xe0);
+            }
+            if (chunk.m_unk0x04.m_id == g_idDEST.m_id) {
+                ReadParamBool(p_params, &p_system->m_unk0xe4);
+                ReadParamValue(p_params, &p_system->m_unk0xe8);
+            }
+            if (chunk.m_unk0x04.m_id == g_idEMIS.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0xf0);
+            }
+            if (chunk.m_unk0x04.m_id == g_idLIFE.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0x104);
+                ReadParamValue(p_params, &p_system->m_unk0x108);
+            }
+            if (chunk.m_unk0x04.m_id == g_idSPRD.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0xf4);
+                ReadParamValue(p_params, &p_system->m_unk0xf8);
+            }
+            if (chunk.m_unk0x04.m_id == g_idSPEE.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0x10c);
+                ReadParamValue(p_params, &p_system->m_unk0x110);
+            }
+            if (chunk.m_unk0x04.m_id == g_idPLAN.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0xfc);
+                ReadParamValue(p_params, &p_system->m_unk0x100);
+            }
+            if (chunk.m_unk0x04.m_id == g_idISPD.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0x114.m_x);
+                ReadParamValue(p_params, &p_system->m_unk0x114.m_y);
+                ReadParamValue(p_params, &p_system->m_unk0x114.m_z);
+            }
+            if (chunk.m_unk0x04.m_id == g_idACCL.m_id) {
+                ReadParamValue(p_params, &p_system->m_gravity.m_x);
+                ReadParamValue(p_params, &p_system->m_gravity.m_y);
+                ReadParamValue(p_params, &p_system->m_gravity.m_z);
+            }
+            if (chunk.m_unk0x04.m_id == g_idLINE.m_id) {
+                ReadParamBool(p_params, &p_system->m_unk0x12c);
+                ReadParamValue(p_params, &p_system->m_unk0x130);
+            }
+            if (chunk.m_unk0x04.m_id == g_idRSPD.m_id) {
+                ReadParamBool(p_params, &p_system->m_unk0x134);
+                ReadParamValue(p_params, &p_system->m_unk0x138);
+                ReadParamValue(p_params, &p_system->m_unk0x13c);
+            }
+            if (chunk.m_unk0x04.m_id == g_idANIT.m_id) {
+                ReadParamBool(p_params, &p_system->m_unk0x140);
+                ReadParamBool(p_params, &p_system->m_unk0x141);
+                ReadParamValue(p_params, &p_system->m_unk0x144);
+                ReadParamValue(p_params, &p_system->m_unk0x148);
+            }
+            if (chunk.m_unk0x04.m_id == g_idSSZE.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0x14c);
+                ReadParamValue(p_params, &p_system->m_unk0x150);
+            }
+            if (chunk.m_unk0x04.m_id == g_idMSZE.m_id) {
+                ReadParamBool(p_params, &p_system->m_unk0x164);
+                ReadParamValue(p_params, &p_system->m_unk0x154);
+                ReadParamValue(p_params, &p_system->m_unk0x158);
+                ReadParamValue(p_params, &p_system->m_unk0x168);
+                ReadParamValue(p_params, &p_system->m_unk0x16c);
+            }
+            if (chunk.m_unk0x04.m_id == g_idESZE.m_id) {
+                ReadParamValue(p_params, &p_system->m_unk0x15c);
+                ReadParamValue(p_params, &p_system->m_unk0x160);
+            }
+            if (chunk.m_unk0x04.m_id == g_idSCOL2.m_id) {
+                ReadParamColor(p_params, &p_system->m_unk0x170);
+                ReadParamColor(p_params, &p_system->m_unk0x174);
+            }
+            FUN_0048aa80(p_params, chunk, &g_idMCOL, &p_system->m_unk0x188, &p_system->m_unk0x178,
+                &p_system->m_unk0x17c, &p_system->m_unk0x18c, &p_system->m_unk0x190);
+            FUN_0048aa10(p_params, chunk, &g_idECOL, &p_system->m_unk0x180, &p_system->m_unk0x184);
+            chunk.Close();
+        } while (p_file.NextChunk());
+    }
+}
