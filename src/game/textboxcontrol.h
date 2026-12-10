@@ -6,6 +6,8 @@
 
 #include "engine/mecontrol.h"
 
+struct MESize2;
+
 // One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
 // reference and three dwords. Its destructor is the compiler's. name guessed
 struct CTextBoxLine {
@@ -41,7 +43,8 @@ struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its siz
 // VTABLE: GRACHTEN 0x004ed9bc
 class CTextBoxControl : public MEControl {
 public:
-    CTextBoxControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e); // not decompiled yet
+    // not decompiled yet; names guessed
+    CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize);
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0044fed0
     // CTextBoxControl::`scalar deleting destructor'
@@ -57,6 +60,15 @@ public:
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
+    // name guessed: puts the box at p_position and draws it again
+    void SetPosition(const MEVector2& p_position)
+    {
+        m_unk0xb0 = true;
+        m_unk0xa8 = p_position.m_x;
+        m_unk0xac = p_position.m_y;
+    }
+    void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, not decompiled yet, names guessed
+    void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, not decompiled yet, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
     void SetCell(int p_column, int p_row, const std::string& p_text); // name guessed
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on

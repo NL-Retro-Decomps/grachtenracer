@@ -48,7 +48,9 @@ public:
     float m_mapY;                // 0x184, name guessed
     float m_mapWidth;            // 0x188, name guessed
     float m_mapHeight;           // 0x18c, name guessed
-    undefined m_unk0x190[0x24];  // 0x190
+    undefined m_unk0x190[0x08];  // 0x190
+    bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
+    undefined m_unk0x199[0x1b];  // 0x199
     int m_unk0x1b4;              // 0x1b4
     undefined m_unk0x1b8[0x18];  // 0x1b8
     // The view that ToView maps into. names guessed
