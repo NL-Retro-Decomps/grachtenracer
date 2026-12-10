@@ -12,6 +12,7 @@ public:
     ~CGame();
     void SetPaused(bool p_paused); // name guessed
     void Update();                 // name guessed: once a frame, measures the frame time
+    unsigned int GetTime() const { return m_time; } // name guessed
 
     int m_frameCount;          // 0x00, name guessed
     DWORD m_lastTick;          // 0x04, name guessed: GetTickCount when it was made

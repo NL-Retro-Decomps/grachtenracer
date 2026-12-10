@@ -17,7 +17,7 @@ static const float g_maxDistance = 15.0f; // name guessed
 // through ecx and edx.
 // FUNCTION: GRACHTEN 0x0043f2d0
 CDirectorCamera::CDirectorCamera() :
-    MECameraControl(NULL), m_unk0xb8(0), m_unk0xbc(g_game->m_time), m_unk0xc0(9000), m_unk0xc4(g_game->m_time),
+    MECameraControl(NULL), m_unk0xb8(0), m_unk0xbc(g_game->GetTime()), m_unk0xc0(9000), m_unk0xc4(g_game->GetTime()),
     m_unk0xc8(15000)
 {
     m_unk0xac = new CChaseCamera();
