@@ -96,6 +96,7 @@ public:
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
     void SetUnk0xd0(CBoatControlUnk0xd0* p_unk);    // name guessed
+    void VTable0x40(undefined4 p_unk);              // vtable+0x40, the physics step: p_unk is the boat's MEPhysicsNavigator
 
     // The float at 0x124, read through an inline getter: the comparator at
     // 0x00403b80 pushes both values on the FPU stack (fld / fld / fcompp),
@@ -125,9 +126,17 @@ public:
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
-    undefined m_unk0x15c[0x0c];       // 0x15c
+    float m_throttle;                 // 0x15c, name guessed: the controller's first output, -1 to 1
+    float m_steering;                 // 0x160, name guessed: the controller's second output
+    bool m_inWater;                   // 0x164, name guessed: the point at 0x104 is below the water
+    undefined m_unk0x165[0x03];       // 0x165
     float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
-    undefined m_unk0x16c[0x14];       // 0x16c
+    undefined m_unk0x16c[0x04];       // 0x16c
+    float m_unk0x170;                 // 0x170, above 0 the boat is being turned upright, -1 once it is
+    bool m_unk0x174;                  // 0x174, the controller's fourth output
+    bool m_unk0x175;                  // 0x175, the controller's third output
+    undefined m_unk0x176[0x06];       // 0x176
+    int m_unk0x17c;                   // 0x17c, name guessed: steps since the controller was last asked
     std::list<CBoatControlAnim> m_anims; // 0x180, name guessed: one ANIM chunk each. The object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
 
