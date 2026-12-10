@@ -1,4 +1,7 @@
-#include "watercontrol.h"
+ #include "watercontrol.h"
+#include "engine/methreedwords.h"
+
+#include <new.h>
 #include "decomp.h"
 #include "engine/mevector3.h"
 
@@ -370,6 +373,98 @@ void CWaterControl::SetCells(unsigned char* p_bits)
     // TODO
 }
 #pragma auto_inline(on)
+
+// The record's sphere is worked out with the vector constructor (0x00413490,
+// engine/methreedwords.h) and the member operator* out of line. names guessed
+static inline CThreeDwords ScaledBy(const MEVector3& p_vector, float p_scale)
+{
+    return CThreeDwords(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
+}
+
+#pragma inline_depth(0)
+static inline void FreeTreeOf(CWaterNode* p_node)
+{
+    p_node->FreeTree();
+}
+
+static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
+{
+    return p_vector * p_scale;
+}
+#pragma inline_depth()
+
+// One row of 8 cells from the bits: all water without bits, none outside
+// the grid. name guessed
+inline unsigned char CWaterControl::RowAt(unsigned char* p_bits, int p_x, int p_y)
+{
+    if (!p_bits) {
+        return 0xff;
+    }
+    if (p_x >= 0 && p_x < m_unk0xa0 && p_y >= 0 && p_y < m_unk0xa0) {
+        return p_bits[(p_y * m_unk0xa0 + p_x) / 8];
+    }
+    return 0;
+}
+
+// The links of a record are the numbers of its children counted from its
+// own. name guessed
+static inline unsigned short LinkTo(int p_child, int p_index)
+{
+    return p_child ? p_child - p_index : 0;
+}
+
+// FUNCTION: GRACHTEN 0x00456740
+int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size)
+{
+    CWaterNode* node = new (&m_unk0x124[m_unk0x128]) CWaterNode; // name guessed
+    int index = m_unk0x128++; // name guessed
+    MEVector3 low = m_matrix.TransformPoint(MEVector3(p_x, -128.0f, p_y)); // name guessed
+    node->m_x = p_x;
+    node->m_y = p_y;
+    MEVector3 high = m_matrix.TransformPoint(MEVector3(p_x + p_size, 127.0f, p_y + p_size)); // name guessed
+    node->m_center = (const MEVector3&) ScaledBy(low + high, 0.5f);
+    node->m_radius = Times(high - low, 0.5f).Length();
+
+    if (p_size > 8) {
+        int half = p_size / 2; // name guessed
+        int a = BuildTree(p_bits, p_x + half, p_y, half); // name guessed
+        int b = BuildTree(p_bits, p_x, p_y, half);        // name guessed
+        int c = BuildTree(p_bits, p_x, p_y + half, half); // name guessed
+        int d = BuildTree(p_bits, p_x + half, p_y + half, half); // name guessed
+        node->m_unk0x14[0] = LinkTo(a, index);
+        node->m_unk0x14[1] = LinkTo(b, index);
+        node->m_unk0x14[2] = LinkTo(c, index);
+        node->m_unk0x14[3] = LinkTo(d, index);
+        if (node->m_unk0x14[0] == 0xffff
+            || (node->m_unk0x14[0] == 0 && node->m_unk0x14[1] == 0 && node->m_unk0x14[2] == 0
+                && node->m_unk0x14[3] == 0)) {
+            FreeTreeOf(node);
+            m_unk0x128--;
+            return 0;
+        }
+        return index;
+    }
+
+    // A block of 8 by 8 cells: one byte of bits per row. Without bits it is
+    // all water.
+    CWaterBuffer* buffer = new CWaterBuffer; // name guessed
+    node->m_unk0x14[0] = 0xffff;
+    *(CWaterBuffer**) &node->m_unk0x14[1] = buffer;
+    bool empty = true; // name guessed
+    for (int i = 0; i < 8; i++, p_y++) {
+        unsigned char row = RowAt(p_bits, p_x, p_y); // name guessed
+        buffer->m_unk0x14[i] = row;
+        if (row) {
+            empty = false;
+        }
+    }
+    if (empty) {
+        node->FreeNode(0);
+        m_unk0x128--;
+        return 0;
+    }
+    return index;
+}
 
 // What the water control sorts by distance at 0x00456d9a. Type not known
 // yet. name guessed
