@@ -230,6 +230,11 @@
 // LIBRARY: GRACHTEN 0x004d73fe
 // ??YCString@@QAEABV0@PBD@Z
 
+// CString::operator+=(CString const&), out of line in nafxcw: it reads the
+// argument's data pointer and length and calls ConcatInPlace (0x004d739f).
+// LIBRARY: GRACHTEN 0x004d743a
+// ??YCString@@QAEABV0@ABV0@@Z
+
 // LIBRARY: GRACHTEN 0x004d71ec
 // ??4CString@@QAEABV0@PBD@Z
 
