@@ -291,6 +291,7 @@ public:
     // MEPivotFocusCam::`scalar deleting destructor'
     MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2);
     virtual ~MEPivotFocusCam();
+    void VTable0x08();                  // vtable+0x08, turns towards the angles at 0xd8 and moves to the distance at 0xc8
     CString GetName();                  // vtable+0x24
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
