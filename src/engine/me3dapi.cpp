@@ -206,6 +206,8 @@ MEVector2 ME3DAPI::Project(const MEVector3& p_point)
 // The way back from the screen: the point is kept inside the viewport and
 // becomes a line from the camera, or a straight-ahead line in the
 // orthographic projection.
+// The direction is scaled through Scale with the inverse length as its
+// argument; Normalize multiplies x the other way round (98.64%).
 // FUNCTION: GRACHTEN 0x00479660
 MELine ME3DAPI::Unproject(int p_x, int p_y)
 {
@@ -234,7 +236,7 @@ MELine ME3DAPI::Unproject(int p_x, int p_y)
     else {
         line.m_origin = MEVector3(0.0f, 0.0f, 0.0f);
         line.m_direction = MEVector3(p_x, p_y, halfWidth / tan(m_fovX * 0.5f));
-        line.m_direction.Normalize();
+        line.m_direction.Scale(1.0f / line.m_direction.Length());
     }
     return line;
 }
