@@ -4,6 +4,7 @@
 #include <float.h>
 
 #include "engine/memath.h"
+#include "engine/methreedwords.h"
 
 // The game's clear of m_unk0xa0 is the newer STL's out-of-line erase at
 // 0x0043de00; this unused call keeps the build emitting that copy, the way
@@ -345,4 +346,87 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
         }
     }
     return found;
+}
+
+// The line test below calls the vector constructor (0x00413490,
+// engine/methreedwords.h), MEVector3::LengthSquared and the member operator*
+// out of line; these helpers keep those calls. names guessed
+static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+}
+
+#pragma inline_depth(0)
+static inline float LengthOf(const MEVector3& p_vector)
+{
+    return (float) sqrt(p_vector.LengthSquared());
+}
+
+static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
+{
+    return p_vector * p_scale;
+}
+#pragma inline_depth()
+
+// Walks the line through the nodes, from the one that holds p_from over the
+// open edges it crosses, until a node holds p_to (no wall in the way) or the
+// line crosses an edge with no node behind it (the wall). Outside every node
+// counts as a hit at the start. names guessed
+// FUNCTION: GRACHTEN 0x0043cf30
+bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*)
+{
+    MEVector2 from(p_from.m_x, p_from.m_z); // name guessed
+    MEVector2 to(p_to.m_x, p_to.m_z);       // name guessed
+    MEVector2 delta = to - from;            // name guessed
+    CCanalBoundsNode* node = FindNode(from); // name guessed
+    if (!node) {
+        if (p_hit) {
+            p_hit->m_unk0x00 = p_from;
+            p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
+            p_hit->m_unk0x18 = LengthOf((const MEVector3&) Difference(p_to, p_from));
+            p_hit->m_control = this;
+        }
+        return true;
+    }
+    float lengthSquared = delta.m_y * delta.m_y + delta.m_x * delta.m_x; // name guessed
+    if (MEExponent(lengthSquared) > -15) {
+        std::vector<CCanalBoundsPoint>::iterator it; // name guessed
+        float t; // name guessed: how far along the line it crosses the edge
+        while (!node->IsInside(to)) {
+            for (it = node->m_points.begin();; it++) {
+                if (it == node->m_points.end()) {
+                    return false;
+                }
+                const MEVector2& normal = it->m_normal; // name guessed
+                float facing = delta.m_x * normal.m_x + delta.m_y * normal.m_y; // name guessed
+                if (facing > -1e-08f) {
+                    continue;
+                }
+                t = -((from.m_x * normal.m_x + from.m_y * normal.m_y + it->m_distance) / facing);
+                if (t < 0.0f || t > 1.0f) {
+                    continue;
+                }
+                MEVector2 step(delta.m_x * t, delta.m_y * t); // name guessed
+                MEVector2 point(step.m_x + from.m_x, step.m_y + from.m_y); // name guessed
+                float along = (point - it->m_position).Dot(it->m_direction); // name guessed
+                if (along >= 0.0f && along <= it->m_length) {
+                    break;
+                }
+            }
+            node = it->m_neighbour;
+            if (!node) {
+                if (p_hit) {
+                    p_hit->m_unk0x00 = Times((const MEVector3&) Difference(p_to, p_from), t) + p_from;
+                    {
+                        CThreeDwords normal(it->m_normal.m_x, 0.0f, it->m_normal.m_y); // name guessed
+                        p_hit->m_unk0x0c = (const MEVector3&) normal;
+                    }
+                    p_hit->m_unk0x18 = LengthOf((const MEVector3&) Difference(p_to, p_hit->m_unk0x00));
+                    p_hit->m_control = this;
+                }
+                return true;
+            }
+        }
+    }
+    return false;
 }
