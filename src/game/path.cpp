@@ -77,6 +77,31 @@ float CPathNode::GetTurnAngle(int p_edge, int p_next)
     return acos(in.Dot(out));
 }
 
+// FUNCTION: GRACHTEN 0x0045e410
+void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
+{
+    if (!g_visitedNodes.insert(this).second) {
+        return;
+    }
+    for (unsigned int i = 0; i < m_edges.size(); i++) {
+        float t = MEProjectOnSegment(m_position, m_edges[i].m_target->m_position, p_point); // name guessed
+        MEVector2 step = t * (m_edges[i].m_target->m_position - m_position); // name guessed
+        MEVector2 point;                                                      // name guessed
+        point.m_x = step.m_x + m_position.m_x;
+        point.m_y = step.m_y + m_position.m_y;
+        MEVector2 offset = p_point - point; // name guessed
+        float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y; // name guessed
+        if (distance < p_hit.m_distance) {
+            p_hit.m_from = this;
+            p_hit.m_to = m_edges[i].m_target;
+            p_hit.m_distance = distance;
+            p_hit.m_t = t;
+            p_hit.m_point = point;
+        }
+        m_edges[i].m_target->FindNearest(p_point, p_hit);
+    }
+}
+
 // STUB: GRACHTEN 0x0045e340
 void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {

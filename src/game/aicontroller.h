@@ -11,6 +11,7 @@ class MEControl;
 #include "engine/me3dapi.h" // MEVector2
 
 struct CPathNode;
+struct CPathHit;
 
 // A way out of a waypoint. Names guessed.
 // The loader (0x0045e520) starts each one as 10000 and no target, then
@@ -39,6 +40,9 @@ struct CPathNode { // SIZE 0x20
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
+    // Walks the graph from this node and keeps in p_hit the point of a leg
+    // nearest to p_point, if it is nearer than p_hit already is. name guessed
+    void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e410
 
     MEVector2 m_position;           // 0x00, name guessed
     float m_width;                  // 0x08, name guessed: CPathPosition blends it along a leg
