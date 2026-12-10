@@ -255,6 +255,163 @@ void CInGameInfoControl::SetUpMap()
     m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
+// The constructor's second face: in_game_info.bmp on a quad, then one triangle
+// per entry of the level and a quad after them. names guessed
+// FUNCTION: GRACHTEN 0x00445310
+void CInGameInfoControl::SetUpInfo()
+{
+    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
+    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x28 = 7;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+
+    // The swap goes through the out-of-line MERefPtr::Clear (0x0041b700) and
+    // CRefHolder::AddRefHolder (0x00403f20), as objectlist.cpp writes it.
+    // names guessed
+#pragma inline_depth(0)
+    MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    if (m_unk0xd8.m_unk0x04.m_ptr != texture.m_ptr) {
+        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_unk0x04)->Clear();
+        ((CRefHolder*)&m_unk0xd8.m_unk0x04)->m_unk0x00 = texture.m_ptr;
+        ((CRefHolder*)&m_unk0xd8.m_unk0x04)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
+    int count; // name guessed: the level's entries, three vertices each
+    if (pFirst == NULL) {
+        count = 0;
+    }
+    else {
+        count = g_objectList.m_block.m_last - pFirst;
+    }
+    MEVertexBuffer* pVertices = MECreateVertexBuffer(count * 3 + 8, true); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0xd8.m_vertices.m_ptr != pVertices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_vertices)->Clear();
+        ((CRefHolder*)&m_unk0xd8.m_vertices)->m_unk0x00 = pVertices;
+        ((CRefHolder*)&m_unk0xd8.m_vertices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    pFirst = g_objectList.m_block.m_first; // name guessed
+    if (pFirst == NULL) {
+        count = 0;
+    }
+    else {
+        count = g_objectList.m_block.m_last - pFirst;
+    }
+    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(count * 3 + 0xc); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0xd8.m_indices.m_ptr != pIndices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_indices)->Clear();
+        ((CRefHolder*)&m_unk0xd8.m_indices)->m_unk0x00 = pIndices;
+        ((CRefHolder*)&m_unk0xd8.m_indices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    m_unk0xd8.m_indices->m_indices[0] = 0;
+    m_unk0xd8.m_indices->m_indices[1] = 1;
+    m_unk0xd8.m_indices->m_indices[2] = 2;
+    m_unk0xd8.m_indices->m_indices[3] = 0;
+    m_unk0xd8.m_indices->m_indices[4] = 2;
+    m_unk0xd8.m_indices->m_indices[5] = 3;
+
+    int vertex = 4; // name guessed: the quad above used 0 to 3
+    int index = 6; // name guessed: the quad above used 0 to 5
+    for (int i = 0; i < count; i++) {
+        m_unk0xd8.m_indices->m_indices[index] = vertex;
+        m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
+        m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
+        vertex += 3;
+        index += 3;
+    }
+    m_unk0xd8.m_indices->m_indices[index] = vertex;
+    m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
+    m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
+    m_unk0xd8.m_indices->m_indices[index + 3] = vertex;
+    m_unk0xd8.m_indices->m_indices[index + 4] = vertex + 2;
+    m_unk0xd8.m_indices->m_indices[index + 5] = vertex + 3;
+}
+
+// The constructor's fourth face: in_game_info.bmp on two quads and on a 3 x 3
+// grid of quads. names guessed
+// FUNCTION: GRACHTEN 0x004457d0
+void CInGameInfoControl::SetUpInfo2()
+{
+    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
+    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x28 = 7;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+
+    // As in SetUpInfo: the out-of-line MERefPtr::Clear and
+    // CRefHolder::AddRefHolder. names guessed
+#pragma inline_depth(0)
+    MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    if (m_unk0x138.m_unk0x04.m_ptr != texture.m_ptr) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_unk0x04)->Clear();
+        ((CRefHolder*)&m_unk0x138.m_unk0x04)->m_unk0x00 = texture.m_ptr;
+        ((CRefHolder*)&m_unk0x138.m_unk0x04)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    MEVertexBuffer* pVertices = MECreateVertexBuffer(0x18, true); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0x138.m_vertices.m_ptr != pVertices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_vertices)->Clear();
+        ((CRefHolder*)&m_unk0x138.m_vertices)->m_unk0x00 = pVertices;
+        ((CRefHolder*)&m_unk0x138.m_vertices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(0x42); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0x138.m_indices.m_ptr != pIndices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_indices)->Clear();
+        ((CRefHolder*)&m_unk0x138.m_indices)->m_unk0x00 = pIndices;
+        ((CRefHolder*)&m_unk0x138.m_indices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    m_unk0x138.m_indices->m_indices[0] = 0;
+    m_unk0x138.m_indices->m_indices[1] = 1;
+    m_unk0x138.m_indices->m_indices[2] = 2;
+    m_unk0x138.m_indices->m_indices[3] = 0;
+    m_unk0x138.m_indices->m_indices[4] = 2;
+    m_unk0x138.m_indices->m_indices[5] = 3;
+    m_unk0x138.m_indices->m_indices[6] = 4;
+    m_unk0x138.m_indices->m_indices[7] = 5;
+    m_unk0x138.m_indices->m_indices[8] = 6;
+    m_unk0x138.m_indices->m_indices[9] = 4;
+    m_unk0x138.m_indices->m_indices[10] = 6;
+    m_unk0x138.m_indices->m_indices[11] = 7;
+
+    for (int row = 0; row < 3; row++) { // name guessed: the grid's rows
+        for (int col = 0; col < 3; col++) { // name guessed: the grid's columns
+            int first = 8 + row * 4 + col; // name guessed: the quad's first vertex
+            int index = 12 + (row * 3 + col) * 6; // name guessed
+            m_unk0x138.m_indices->m_indices[index] = first;
+            m_unk0x138.m_indices->m_indices[index + 1] = first + 1;
+            m_unk0x138.m_indices->m_indices[index + 2] = first + 13;
+            m_unk0x138.m_indices->m_indices[index + 3] = first;
+            m_unk0x138.m_indices->m_indices[index + 4] = first + 13;
+            m_unk0x138.m_indices->m_indices[index + 5] = first + 12;
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00448880
 void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 {

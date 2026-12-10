@@ -22,6 +22,8 @@ public:
 
     // The constructor (0x00443c40) sets up the four faces with these.
     void SetUpMap(); // 0x004450b0, name guessed: m_unk0xa8, the level's map
+    void SetUpInfo();  // 0x00445310, name guessed: m_unk0xd8, in_game_info.bmp
+    void SetUpInfo2(); // 0x004457d0, name guessed: m_unk0x138, in_game_info.bmp
     // Moves points of the map texture to where the map is drawn. name guessed
     void ToScreen(std::vector<MESize2>& p_points);
     // One point of the map texture on the screen; without p_place only scaled

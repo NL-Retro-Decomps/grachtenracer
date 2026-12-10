@@ -620,6 +620,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047bc00
 // ?_Ucopy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEPAUMERefEntry@@PBU3@0PAU3@@Z
 
+// The list's insert, which FUN_0047a9d0 (a stub so far) calls per entry; kept
+// out of line by the holder at the end of me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047b950
+// ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEXPAUMERefEntry@@IABU3@@Z
+
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
