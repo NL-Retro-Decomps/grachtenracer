@@ -828,6 +828,11 @@ public:
     std::vector<MEModelChoice> m_choices; // 0x00, name guessed
 };
 
+// The choice lists' operator[], out of line in the exe where 0x0047f230
+// picks entries; the holder in memodelcontrol.cpp keeps our copy. name guessed
+// TEMPLATE: GRACHTEN 0x0047ff50
+// ??A?$vector@UMEModelChoice@@V?$allocator@UMEModelChoice@@@std@@@std@@QAEAAUMEModelChoice@@I@Z
+
 // The model behind MEModelControl. Class name not known yet. name guessed
 // The RTTI names MEReferencable as its base.
 // VTABLE: GRACHTEN 0x004ee700
