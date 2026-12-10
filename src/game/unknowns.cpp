@@ -416,11 +416,15 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
 static void (*const g_constructEntry)(CEntryBufferEntry*, const CEntryBufferEntry&) =
     &std::_Construct<CEntryBufferEntry, CEntryBufferEntry>;
 
-#pragma auto_inline(off) // the stub is too small to inline away; the exe keeps the call
-// STUB: GRACHTEN 0x004aaf20
+// Swaps two entries by copying them through a temporary: the copy ctor and
+// the copy assignment the compiler generates for the entry. name guessed
+#pragma auto_inline(off) // the exe keeps the call; do not inline it into the sort
+// FUNCTION: GRACHTEN 0x004aaf20
 void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // name guessed
 {
-    // TODO
+    CEntryBufferEntry tmp = *p_first;
+    *p_first = *p_second;
+    *p_second = tmp;
 }
 #pragma auto_inline(on)
 

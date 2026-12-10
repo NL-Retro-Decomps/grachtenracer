@@ -3,6 +3,12 @@
 
 #include "engine/mecontrol.h"
 
+#include <string.h>
+
+// A block's cells next to a missing neighbour read as calm water; in
+// game/watercontrol.cpp. name guessed
+extern signed char g_calmCells[64];
+
 // The two generations of one block's 8x8 grid of water heights: the step at
 // 0x00453890 writes the current one from the other. names guessed
 struct CWaterCells {
@@ -20,6 +26,17 @@ struct CWaterCells {
 // owns one block of memory. Class name not known. name guessed
 class CWaterBuffer {
 public:
+    // The tree builder (0x00456740) inlines it. It also clears the calm
+    // cells. names guessed
+    CWaterBuffer() : m_data(NULL)
+    {
+        memset(m_unk0x14, 0, sizeof(m_unk0x14));
+        m_left = NULL;
+        m_unk0x08 = NULL;
+        m_up = NULL;
+        m_unk0x10 = NULL;
+        memset(g_calmCells, 0, sizeof(g_calmCells));
+    }
     ~CWaterBuffer();
     CWaterBuffer* FindBuffer(int* p_x, int* p_y); // 0x004537b0, name guessed
     void Update();                                // 0x00453890, name guessed
@@ -42,18 +59,28 @@ public:
 // child pointer when the first one is 0xffff. Class name not known. name guessed
 class CWaterNode {
 public:
+    // The tree builder (0x00456740) builds the records in place with it.
+    // names guessed
+    CWaterNode() : m_x(0), m_y(0), m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f)
+    {
+        memset(m_unk0x14, 0, sizeof(m_unk0x14));
+    }
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
 
-    unsigned char m_unk0x00[0x14];   // 0x00, name guessed
+    short m_x;                       // 0x00, name guessed: the first grid cell
+    short m_y;                       // 0x02, name guessed
+    MEVector3 m_center;              // 0x04, name guessed: of the bounding sphere
+    float m_radius;                  // 0x10, name guessed
     unsigned short m_unk0x14[4];     // 0x14, name guessed: the record links
 };
 
 // VTABLE: GRACHTEN 0x004eda04
-class CWaterControl : public MEControl {
+class CWaterControl : public MEControl { // SIZE 0x164
 public:
+    CWaterControl(); // 0x004553e0, name guessed
     // FUNCTION: GRACHTEN 0x00455530
     // CWaterControl::`scalar deleting destructor'
     virtual ~CWaterControl();
@@ -82,11 +109,36 @@ public:
     // Sets the texture and the transforms from the two corners. name guessed
     void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
     void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
+    // Builds the records for the p_size by p_size cells from p_x, p_y, down to
+    // blocks of 8 by 8, and returns the number of the record, or 0 when there
+    // is no water there. names guessed
+    int BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size); // 0x00456740
+    unsigned char RowAt(unsigned char* p_bits, int p_x, int p_y); // name guessed
 
     int m_unk0xa0; // 0xa0, the grid's cells along each side
-    undefined m_unk0xa4[0x18]; // 0xa4, name guessed: the quality settings 0x00455750 writes
+    // The quality settings 0x00455750 writes, four per level. names guessed
+    int m_unk0xa4;  // 0xa4
+    int m_unk0xa8;  // 0xa8
+    float m_unk0xac; // 0xac
+    float m_unk0xb0; // 0xb0, name guessed
+    float m_unk0xb4; // 0xb4, name guessed
+    int m_unk0xb8;   // 0xb8
     float m_unk0xbc;           // 0xbc, name guessed: the damping factor of the table
     int m_unk0xc0;             // 0xc0, name guessed: where the table stops being linear
+    MEFace m_face;             // 0xc4, name guessed
+    METransform m_unk0xf4;     // 0xf4, name guessed
+    CWaterNode* m_unk0x124;    // 0x124, name guessed: the first block; 0x00456360 fills the array and 0x00455550 walks it
+    int m_unk0x128;            // 0x128, name guessed: how many blocks there are
+    // Three lists of blocks. names guessed
+    std::vector<CWaterNode*> m_unk0x12c; // 0x12c
+    std::vector<CWaterNode*> m_unk0x13c; // 0x13c
+    std::vector<CWaterNode*> m_unk0x14c; // 0x14c
+    float m_unk0x15c;          // 0x15c, name guessed
+    float m_unk0x160;          // 0x160, name guessed
+
+    // Sets the water quality p_level: the grid size and three settings per
+    // level, then fills the damping table. name guessed
+    void SetQuality(int p_level); // 0x00455750
 
     void FUN_00455890(); // 0x00455890, name guessed: fills the damping table from the two above
 };

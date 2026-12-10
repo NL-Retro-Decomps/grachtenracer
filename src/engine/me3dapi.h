@@ -396,6 +396,9 @@ struct MEFace { // SIZE 0x30
     int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
     void FlipWinding();           // name guessed: swaps the first and last index of each triangle
     const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
+    // Gives every vertex of the face a texture coordinate worked out from
+    // p_position and an opaque black colour. name guessed
+    void FUN_00495f00(const MEVector3& p_position); // name guessed
     void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
     MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
 
@@ -458,7 +461,7 @@ struct MEFace { // SIZE 0x30
 class CGameInfoParams;
 class CGameInfoFile;
 class MEVertexIndexBuffer;
-void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material); // in engine/mematerial.cpp
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material); // in engine/iffids/ids_004751f0.cpp
 void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face); // in engine/iffids/ids_00495200.cpp

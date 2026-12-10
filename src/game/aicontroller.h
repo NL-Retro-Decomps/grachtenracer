@@ -174,6 +174,9 @@ public:
     void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4); // vtable+0x04, names guessed
     bool VTable0x08(int p_unk);                  // vtable+0x08, name guessed
 
+    // Puts the boat back on the route graph. Nothing in the exe calls it.
+    void FUN_0045a2c0(); // name guessed
+
     undefined4 m_unk0x08; // 0x08, name guessed
     undefined4 m_unk0x0c; // 0x0c, name guessed
 };

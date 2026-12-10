@@ -263,6 +263,115 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const CSt
     chunk.End();
 }
 
+// The readers below that ReadMaterial calls out of line.
+void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                      const MEIffID& p_id, float* p_out); // 0x00477cc0
+void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                     const MEIffID& p_id, bool* p_out); // 0x00477cf0
+void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                      const MEIffID& p_id, unsigned long* p_out); // 0x00477d20
+void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
+
+// Reads a MATR chunk: each of its chunks sets one setting of a material, and
+// the reader then looks up the texture for it (MELoadTexture) and puts that
+// in p_material. ReadFace (0x004969a0) calls it for the face's material.
+// The exe keeps the colour reads, the three readers defined below and the
+// assignment as calls; the pragmas keep them out of line here too.
+// The exe inlines the material's constructor (0x00475690) here, with three
+// out-of-line calls of MEColor() (0x0043ad70): this file and mematerial.cpp
+// were one file. With the constructor moved into this file our build inlines
+// it, but it also pulls MEReferencable's scalar deleting destructor into this
+// early object, which breaks reccmp's pairing of two guarded initializers
+// (0x004105c0, 0x00477e70). So the constructor stays in mematerial.cpp and is
+// called, until the two files are merged. names guessed
+// FUNCTION: GRACHTEN 0x00476570
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material)
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idMATR.m_id) {
+        MEMaterial material; // name guessed
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (chunk.m_unk0x04.m_id == g_idACOL.m_id) {
+#pragma inline_depth(0)
+                    ReadParamColor(p_params, &material.m_unk0x08);
+#pragma inline_depth()
+                }
+                if (chunk.m_unk0x04.m_id == g_idDCOL.m_id) {
+#pragma inline_depth(0)
+                    ReadParamColor(p_params, &material.m_unk0x0c);
+#pragma inline_depth()
+                }
+                if (chunk.m_unk0x04.m_id == g_idSCOL.m_id) {
+#pragma inline_depth(0)
+                    ReadParamColor(p_params, &material.m_unk0x10);
+#pragma inline_depth()
+                }
+                if (chunk.m_unk0x04.m_id == g_idSLVL.m_id) {
+                    ReadParamValue(p_params, &material.m_unk0x14);
+                }
+                if (chunk.m_unk0x04.m_id == g_idGLOS.m_id) {
+                    ReadParamValue(p_params, &material.m_unk0x18);
+                }
+                if (chunk.m_unk0x04.m_id == g_idANIT2.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x1c);
+                }
+                if (chunk.m_unk0x04.m_id == g_idLGT1.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x1d);
+                }
+                if (chunk.m_unk0x04.m_id == g_idLGTA.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x1e);
+                }
+                if (chunk.m_unk0x04.m_id == g_idTEX.m_id) {
+                    ReadParamToken(p_params, material.m_unk0x20);
+                }
+                if (chunk.m_unk0x04.m_id == g_idTEXA.m_id) {
+                    ReadParamToken(p_params, material.m_unk0x24);
+                }
+                if (chunk.m_unk0x04.m_id == g_idTEXE.m_id) {
+                    ReadParamULong(p_params, (unsigned long*) &material.m_unk0x28);
+                }
+                if (chunk.m_unk0x04.m_id == g_idALPH.m_id) {
+                    ReadParamLong(p_params, &material.m_unk0x2c);
+                }
+                if (chunk.m_unk0x04.m_id == g_idREFL.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x38);
+                }
+                if (chunk.m_unk0x04.m_id == g_idMIPS.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x30);
+                }
+                if (chunk.m_unk0x04.m_id == g_idZRD.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x39);
+                }
+                if (chunk.m_unk0x04.m_id == g_idZWR.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x3a);
+                }
+                if (chunk.m_unk0x04.m_id == g_idATES.m_id) {
+                    ReadParamBool(p_params, &material.m_unk0x3b);
+                }
+                if (chunk.m_unk0x04.m_id == g_idATVL.m_id) {
+                    ReadParamValue(p_params, &material.m_unk0x3c);
+                }
+#pragma inline_depth(0)
+                ReadParamULongIf(p_params, chunk, g_idWIND, (unsigned long*) &material.m_unk0x44);
+                ReadParamValueIf(p_params, chunk, g_idSMOO, &material.m_unk0x48);
+                ReadParamBoolIf(p_params, chunk, g_idDFOG, &material.m_unk0x40);
+#pragma inline_depth()
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+        if (material.m_unk0x28 == 7) {
+            material.m_unk0x3b = true;
+            material.m_unk0x39 = true;
+            material.m_unk0x3a = true;
+        }
+#pragma inline_depth(0)
+        *p_material = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+#pragma inline_depth()
+    }
+    p_file.Close();
+}
+
 // Saves a material: a MATR group with its colours, the shine, the flags, the
 // file names of its two textures and the rest of its settings. The texture
 // names reach the material through the exe's one copy of a one-instruction

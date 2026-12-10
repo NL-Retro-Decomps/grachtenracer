@@ -17,6 +17,9 @@ class CPathGraph;
 class CWaterArea;
 class CPickUpControl;
 class MELensFlareControl;
+class MEActuator;
+class MEGravityActuator;
+class CWaterActuator;
 
 #include <vector>
 
@@ -235,6 +238,7 @@ public:
     // its argument with CString::CString(LPCTSTR), and SetItemSource
     // (0x00403d00) copies that string out of the object to compare it. The
     // argument of the constructor is therefore the name. name guessed
+    CItemSource(); // 0x0040e470, name guessed
     CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
     ~CItemSource(); // 0x0040e880, body not decompiled yet
     void FUN_0040eae0(); // 0x0040eae0, name guessed: adds the source to the world and switches its ambient sounds on
@@ -247,7 +251,10 @@ public:
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed
 
     CString m_unk0x00; // 0x00, the name of the source, name guessed
-    CLevel* m_unk0x04;             // 0x04, the type is a guess: 0x0040f100 calls 0x0047d7a0 on it
+    // The constructors (0x0040e470 and 0x0040e620) make it with
+    // `new 0xb0` and MEContainerControl's constructor; 0x0040f100 calls
+    // RemoveChild on it. name guessed
+    MERefPtr<MEContainerControl> m_unk0x04;
     CLevel* m_unk0x08;             // 0x08, the type is a guess: 0x0040f100 calls CLevel's 0x0044b070 on it
     // The file names come from the save function (0x0040fe80), which writes
     // them as LVFN, CBFN, BBFN and WFN. names guessed
@@ -257,8 +264,13 @@ public:
     MEControl* m_unk0x18;          // 0x18, name guessed: a control 0x0040eae0 adds to the world
     CString m_bridgeBoundsFile;    // 0x1c, name guessed
     CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
-    CString m_waterFiles[3];       // 0x24, name guessed
-    MEControlObserver* m_unk0x30[2]; // 0x30, name guessed: two observers 0x0040eae0 adds to the world
+    CString m_waterFile0;          // 0x24, name guessed: the three water files; the constructors (0x0040e470, 0x0040e620) leave them empty one by one, which is why they are not an array
+    CString m_waterFile1;          // 0x28, name guessed
+    CString m_waterFile2;          // 0x2c, name guessed
+    // The actuators the constructors (0x0040e470 and 0x0040e620) make; the
+    // game hands them to AddObserver in 0x0040eae0. names guessed
+    MERefPtr<MEGravityActuator> m_unk0x30;      // 0x30
+    MERefPtr<CWaterActuator> m_unk0x34;         // 0x34
     std::vector<CItemSourceEntry> m_unk0x38; // 0x38, name guessed
     std::vector<MEVector3> m_unk0x48;        // 0x48, saved as BOOK chunks, name guessed
 };

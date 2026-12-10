@@ -13,6 +13,17 @@
 #include <math.h>
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
 
+// The default constructor: the gravity and water actuators and the container
+// the source works with; the initializer list empties the four plain pointer
+// members the compiler would otherwise leave alone. name guessed
+// FUNCTION: GRACHTEN 0x0040e470
+CItemSource::CItemSource() : m_unk0x08(NULL), m_unk0x10(NULL), m_unk0x18(NULL), m_unk0x20(NULL)
+{
+    m_unk0x30 = new MEGravityActuator();
+    m_unk0x34 = new CWaterActuator();
+    m_unk0x04 = new MEContainerControl();
+}
+
 // The constructor of the object at 0x00; its body is not decompiled yet, only
 // the CString at 0x00 it starts with (through 0x004d711d) and the calls
 // SetItemSource (0x00403d00) and 0x00429040 make.
@@ -50,8 +61,8 @@ void CItemSource::FUN_0040eae0() // name guessed
     g_world->AddChild(m_unk0x10);
     g_world->AddChild(m_unk0x18);
     g_world->AddChild(m_unk0x20);
-    g_world->AddObserver(m_unk0x30[0]);
-    g_world->AddObserver(m_unk0x30[1]);
+    g_world->AddObserver((MEControlObserver*) m_unk0x30.m_ptr);
+    g_world->AddObserver((MEControlObserver*) m_unk0x34.m_ptr);
     for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
         CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
         if (control) {

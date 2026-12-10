@@ -17,7 +17,7 @@ public:
     void VTable0x08();                    // vtable+0x08, runs the camera in use and takes its matrix
     void VTable0x44(MEControl* p_target); // vtable+0x44, passes the target on to its three cameras
 
-    void FUN_0043f700(); // 0x0043f700, not decompiled yet; picks another camera
+    void ChangeCamera(); // 0x0043f700, name guessed: picks another target and camera
 
     MERefPtr<CChaseCamera> m_unk0xac;    // 0xac, name guessed: the first of its three cameras
     MERefPtr<CFixedCamera> m_unk0xb0;    // 0xb0, name guessed: the second

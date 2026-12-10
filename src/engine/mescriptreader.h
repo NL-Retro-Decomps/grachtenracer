@@ -21,9 +21,10 @@ struct MEScriptLine {
 };
 
 // Reads a script file one line at a time.
-// SIZE 0x1b68
+// SIZE 0x1b6c
 class MEScriptReader {
 public:
+    MEScriptReader(const char* p_file, int p_write, int p_unk); // name guessed
     ~MEScriptReader();
 
     bool NextLine();               // name guessed
@@ -37,6 +38,7 @@ public:
     FILE* m_file;              // 0x03ec, name guessed
     MEScriptLine m_line;       // 0x03f0, name guessed
     CString m_unk0x1b64;       // 0x1b64
+    int m_unk0x1b68;           // 0x1b68, name guessed: the p_write flag of the constructor
 };
 
 #endif // MESCRIPTREADER_H

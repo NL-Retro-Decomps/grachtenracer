@@ -108,14 +108,6 @@ int MEMaterial::GetUnk0x28Kind() const
     }
 }
 
-// Reads a MATR chunk into p_material; ReadFace (0x004969a0) calls it for the
-// face's material. Not decompiled yet. name guessed
-// STUB: GRACHTEN 0x00476570
-void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material)
-{
-    // TODO
-}
-
 // GLOBAL: GRACHTEN 0x00522d38
 std::vector<MERefPtr<MEMaterial> > g_materials;
 

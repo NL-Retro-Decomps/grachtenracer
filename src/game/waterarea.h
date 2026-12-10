@@ -32,4 +32,14 @@ public:
     MERefPtr<MEControl> m_unk0x20;        // 0x20, made by FUN_004591f0
 };
 
+// The water's actuator; the RTTI names it. Its functions sit just after
+// CWaterArea's (Apply is the 2289-byte 0x00459420, not decompiled yet). The
+// item source's constructors make one each (0x0040e470) and 0x0040eae0 hands
+// it to AddObserver. name guessed
+// VTABLE: GRACHTEN 0x004ec974
+class CWaterActuator : public MEActuator { // SIZE 0x08, name guessed
+public:
+    void Apply(MEPhysicsNavigator* p_navigator) {} // vtable+0x04, name guessed: the real body is not decompiled yet
+};
+
 #endif // WATERAREA_H

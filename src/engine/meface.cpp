@@ -1,4 +1,6 @@
 #include "engine/me3dapi.h"
+#include "engine/memath.h"
+#include "engine/methreedwords.h"
 #include "engine/mevertexbuffer.h"
 
 #include <set>
@@ -148,6 +150,29 @@ const MEVector3& MEFace::GetCenter()
         m_unk0x20 = true;
     }
     return m_unk0x24;
+}
+
+// Gives every vertex of the face a texture coordinate worked out from
+// p_position and an opaque black colour. name guessed
+// FUNCTION: GRACHTEN 0x00495f00
+void MEFace::FUN_00495f00(const MEVector3& p_position) // name guessed
+{
+    m_vertices->VTable0x0c(3);
+    for (int i = m_vertexStart; i <= LastVertex(*this); i++) {
+        MEVertex& vertex = m_vertices->m_vertices[i]; // name guessed
+        MEVector3 delta = vertex.m_position - p_position;                                                                 // name guessed
+        float dot = vertex.m_normal.m_x * delta.m_x + vertex.m_normal.m_y * delta.m_y + vertex.m_normal.m_z * delta.m_z; // name guessed
+        float twice = dot + dot;                                                                                          // name guessed
+        CThreeDwords offset(twice * vertex.m_normal.m_x, twice * vertex.m_normal.m_y, twice * vertex.m_normal.m_z);       // name guessed
+        float cx = offset.m_unk0x00 - delta.m_x; // name guessed
+        float cy = offset.m_unk0x04 - delta.m_y; // name guessed
+        float cz = offset.m_unk0x08 - delta.m_z + 1.0f; // name guessed
+        float length = 2.0f * (float) sqrt(cz * cz + cy * cy + cx * cx); // name guessed
+        vertex.m_texCoord[0] = cx / length + 0.5f; // name guessed
+        vertex.m_texCoord[1] = cy / length + 0.5f; // name guessed
+        vertex.m_color = MEColor(); // name guessed: opaque black
+    }
+    m_vertices->VTable0x10();
 }
 
 // FUNCTION: GRACHTEN 0x00496750

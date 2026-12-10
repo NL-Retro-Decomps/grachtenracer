@@ -31,6 +31,9 @@ public:
 // VTABLE: GRACHTEN 0x004ec988
 class MEGravityActuator : public MEActuator {
 public:
+    // The default constructor gives the gravity its default pull; the item
+    // source's constructors (0x0040e470 and 0x0040e620) each make one. name guessed
+    MEGravityActuator() : m_gravity(0.0f, -10.0f, 0.0f) {} // name guessed
     void Apply(MEPhysicsNavigator* p_navigator); // vtable+0x04
 
     MEVector3 m_gravity; // 0x08, name guessed

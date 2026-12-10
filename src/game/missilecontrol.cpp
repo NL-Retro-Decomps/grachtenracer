@@ -4,6 +4,10 @@
 #include "objectlist.h"
 #include "game.h"
 #include "missiletrail.h"
+#include "bridgebounds.h"
+#include "canalbounds.h"
+#include "engine/metransform.h"
+#include "engine/methreedwords.h"
 #include "engine/audio/meaudio.h"
 
 #include <math.h>
@@ -14,7 +18,7 @@
 // FUNCTION: GRACHTEN 0x00462ea0
 CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right) :
     MEModelControl(p_matrix, "Media\\Powerups\\w_missile.meo"), m_unk0xb8(g_game->m_time), m_unk0xbc(p_target),
-    m_unk0xc0(p_position), m_unk0xcc(0), m_unk0xd0(NULL), m_unk0xd4(NULL)
+    m_velocity(p_position), m_speed(0), m_unk0xd0(NULL), m_unk0xd4(NULL)
 {
     if (p_right) {
         m_unk0xd4 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
@@ -86,4 +90,146 @@ CBoat* CMissileControl::FindTarget(CBoat* p_boat) // name guessed
         }
     }
     return target;
+}
+
+// The x and z of a position, in game/usepowerupbehaviour.cpp. name guessed
+MEVector2 GetGroundPosition(const MEVector3& p_position);
+
+
+// The flight below runs out of VC6's inline budget: it inlines these but
+// calls the vector constructor (0x00413490, engine/methreedwords.h) inside
+// them, and MEVector3::LengthSquared, Scale and the member operator* in the
+// ones under inline_depth(0). names guessed
+static inline CThreeDwords PositionOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+
+static inline CThreeDwords AxisXOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+}
+
+static inline CThreeDwords AxisZOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+}
+
+static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+}
+
+static inline CThreeDwords Sum(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
+}
+
+static inline CThreeDwords Negated(const MEVector3& p_vector)
+{
+    return CThreeDwords(-p_vector.m_x, -p_vector.m_y, -p_vector.m_z);
+}
+
+static inline CThreeDwords ScaledBy(const MEVector3& p_vector, float p_scale)
+{
+    return CThreeDwords(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
+}
+
+static inline CThreeDwords ScaledFirst(float p_scale, const MEVector3& p_vector)
+{
+    return CThreeDwords(p_scale * p_vector.m_x, p_scale * p_vector.m_y, p_scale * p_vector.m_z);
+}
+
+static inline CThreeDwords CrossOf(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(
+        p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y,
+        p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z,
+        p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x
+    );
+}
+
+#pragma inline_depth(0)
+static inline float LengthOf(const MEVector3& p_vector)
+{
+    return (float) sqrt(p_vector.LengthSquared());
+}
+
+static inline void ScaleBy(MEVector3& p_vector, float p_scale)
+{
+    p_vector.Scale(p_scale);
+}
+
+static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
+{
+    return p_vector * p_scale;
+}
+#pragma inline_depth()
+
+// Flies for the time of the frame, in steps of at most 0.05 seconds: speeds
+// up, heads for the target (or straight on without one) and turns to face
+// where it goes, leaving the trail behind. It explodes after 20 seconds,
+// below the water, close to the target, outside the canal or in a bridge.
+// names guessed
+// FUNCTION: GRACHTEN 0x004633c0
+void CMissileControl::VTable0x08()
+{
+    MEModelControl::VTable0x08();
+    if (g_game->m_time - m_unk0xb8 > 20000) {
+        FUN_004639a0();
+        return;
+    }
+    METransform matrix = m_matrix; // name guessed
+    float time = g_game->m_frameTime * 0.001f; // name guessed
+    while (time > 0.0f) {
+        float step = time > 0.05f ? 0.05f : time; // name guessed
+        time -= step;
+        m_speed = min(step * 75.0f + m_speed, 150.0f);
+
+        MEVector3 direction = m_unk0xbc.m_ptr
+            ? (const MEVector3&) Difference(
+                  (const MEVector3&) PositionOf(((MEControl*) m_unk0xbc.m_ptr)->m_matrix),
+                  (const MEVector3&) PositionOf(matrix)
+              )
+            : (const MEVector3&) ScaledBy((const MEVector3&) Negated((const MEVector3&) AxisZOf(m_matrix)), 100.0f); // name guessed
+        float distance = LengthOf(direction); // name guessed
+        ScaleBy(direction, 1.0f / distance);
+        MEVector3 acceleration = Times(direction, m_speed); // name guessed
+
+        CThreeDwords move = ScaledBy(acceleration, step * step * 0.5f); // name guessed
+        CThreeDwords drift = ScaledFirst(step, m_velocity); // name guessed
+        matrix.SetPosition((const MEVector3&) Sum(
+            (const MEVector3&) move,
+            (const MEVector3&) Sum((const MEVector3&) drift, (const MEVector3&) PositionOf(matrix))
+        ));
+        m_velocity += (const MEVector3&) ScaledBy(acceleration, step);
+        float speed = LengthOf(m_velocity); // name guessed
+        if (speed > 75.0f) {
+            m_velocity.Scale(75.0f / speed);
+        }
+
+        // Face along the flight: z backwards, x at right angles, y from both.
+        CThreeDwords back = Negated(direction); // name guessed
+        matrix.m_unk0x00[2] = back.m_unk0x00;
+        matrix.m_unk0x00[6] = back.m_unk0x04;
+        matrix.m_unk0x00[10] = back.m_unk0x08;
+        MEVector3 side = direction.Perpendicular(); // name guessed
+        matrix.m_unk0x00[0] = side.m_x;
+        matrix.m_unk0x00[4] = side.m_y;
+        matrix.m_unk0x00[8] = side.m_z;
+        CThreeDwords up = CrossOf((const MEVector3&) AxisZOf(matrix), (const MEVector3&) AxisXOf(matrix)); // name guessed
+        matrix.m_unk0x00[1] = up.m_unk0x00;
+        matrix.m_unk0x00[5] = up.m_unk0x04;
+        matrix.m_unk0x00[9] = up.m_unk0x08;
+
+        CMissileTrail* trail = (CMissileTrail*) m_unk0xd8.m_ptr; // name guessed
+        trail->FUN_0044c040(matrix.GetTranslation());
+        if (matrix.GetTranslation().m_y < -2.0f || distance < 5.0f
+            || !((CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10)->FindNode(GetGroundPosition(matrix.GetTranslation()))
+            || ((CBridgeBounds*) g_objectList.m_unk0x00->m_unk0x18)->Contains(matrix.GetTranslation())) {
+            FUN_004639a0();
+            return;
+        }
+    }
+    m_matrix = matrix;
 }

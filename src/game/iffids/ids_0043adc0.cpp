@@ -512,26 +512,6 @@ void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBo
     }
 }
 
-// Saves a node's own plane (PROP) and links to its two children (CPLG).
-// It and WriteNodeLink call each other; each inlines the other once, so the
-// two out-of-line copies differ. The original's out-of-line copy of this one
-// is at 0x0043d8b0, called from WriteCanalBounds' loop; our build inlines it
-// there too (see WriteCanalBounds), so it has no copy to compare yet.
-// names guessed
-inline void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
-{
-    CGameInfoChunk group(p_params, g_idCPLG, true); // name guessed
-    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
-    WriteParamValue(p_params, p_node->m_unk0x00);
-    WriteParamValue(p_params, p_node->m_unk0x04);
-    WriteParamValue(p_params, p_node->m_unk0x08);
-    WriteParamValue(p_params, p_node->m_unk0x0c);
-    prop.End();
-    WriteNodeLink(p_params, p_node->m_unk0x10);
-    WriteNodeLink(p_params, p_node->m_unk0x14);
-    group.End();
-}
-
 // Saves the canal bounds: the corners of the box around them (PROP), a link
 // to the tree's root and the contents of every node. names guessed
 // 79.31%: in the root's loop the original stops inlining at WriteNodeLink
@@ -553,6 +533,27 @@ void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name
     prop.End();
     WriteNodeLink(p_params, p_bounds->m_unk0xb0);
     WriteNodeContents(p_params, p_bounds->m_unk0xb0);
+    group.End();
+}
+
+// Saves a node's own plane (PROP) and links to its two children (CPLG).
+// It and WriteNodeLink call each other; each inlines the other once, so the
+// two out-of-line copies differ. The original's out-of-line copy of this one
+// is at 0x0043d8b0, called from WriteCanalBounds' loop; our build inlines it
+// there too (see WriteCanalBounds).
+// names guessed
+// FUNCTION: GRACHTEN 0x0043d8b0
+void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+{
+    CGameInfoChunk group(p_params, g_idCPLG, true); // name guessed
+    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
+    WriteParamValue(p_params, p_node->m_unk0x00);
+    WriteParamValue(p_params, p_node->m_unk0x04);
+    WriteParamValue(p_params, p_node->m_unk0x08);
+    WriteParamValue(p_params, p_node->m_unk0x0c);
+    prop.End();
+    WriteNodeLink(p_params, p_node->m_unk0x10);
+    WriteNodeLink(p_params, p_node->m_unk0x14);
     group.End();
 }
 
