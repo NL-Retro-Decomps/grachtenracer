@@ -191,18 +191,74 @@ struct MED3DVertexBufferDesc {
     DWORD m_count;    // 0x0c
 };
 
+// D3DPRIMCAPS, the same in DirectX 5 and 7.
+struct MED3DPrimCaps { // SIZE 0x38
+    DWORD dwSize;               // 0x00
+    DWORD dwMiscCaps;           // 0x04
+    DWORD dwRasterCaps;         // 0x08
+    DWORD dwZCmpCaps;           // 0x0c
+    DWORD dwSrcBlendCaps;       // 0x10
+    DWORD dwDestBlendCaps;      // 0x14
+    DWORD dwAlphaCmpCaps;       // 0x18
+    DWORD dwShadeCaps;          // 0x1c
+    DWORD dwTextureCaps;        // 0x20
+    DWORD dwTextureFilterCaps;  // 0x24
+    DWORD dwTextureBlendCaps;   // 0x28
+    DWORD dwTextureAddressCaps; // 0x2c
+    DWORD dwStippleWidth;       // 0x30
+    DWORD dwStippleHeight;      // 0x34
+};
+
+// D3DDEVICEDESC7 of DirectX 7, which the headers of Visual C++ 6.0 do not have.
+struct MED3DDeviceDesc7 { // SIZE 0xec
+    DWORD dwDevCaps;                 // 0x00
+    MED3DPrimCaps dpcLineCaps;       // 0x04
+    MED3DPrimCaps dpcTriCaps;        // 0x3c
+    DWORD dwDeviceRenderBitDepth;    // 0x74, the DDBD_* depths it can draw to
+    DWORD dwDeviceZBufferBitDepth;   // 0x78
+    DWORD dwMinTextureWidth;         // 0x7c
+    DWORD dwMinTextureHeight;        // 0x80
+    DWORD dwMaxTextureWidth;         // 0x84
+    DWORD dwMaxTextureHeight;        // 0x88
+    DWORD dwMaxTextureRepeat;        // 0x8c
+    DWORD dwMaxTextureAspectRatio;   // 0x90
+    DWORD dwMaxAnisotropy;           // 0x94
+    float dvGuardBandLeft;           // 0x98
+    float dvGuardBandTop;            // 0x9c
+    float dvGuardBandRight;          // 0xa0
+    float dvGuardBandBottom;         // 0xa4
+    float dvExtentsAdjust;           // 0xa8
+    DWORD dwStencilCaps;             // 0xac
+    DWORD dwFVFCaps;                 // 0xb0
+    DWORD dwTextureOpCaps;           // 0xb4
+    WORD wMaxTextureBlendStages;     // 0xb8
+    WORD wMaxSimultaneousTextures;   // 0xba
+    DWORD dwMaxActiveLights;         // 0xbc
+    float dvMaxVertexW;              // 0xc0
+    GUID deviceGUID;                 // 0xc4
+    WORD wMaxUserClipPlanes;         // 0xd4
+    WORD wMaxVertexBlendMatrices;    // 0xd6
+    DWORD dwVertexProcessingCaps;    // 0xd8
+    DWORD dwReserved1;               // 0xdc
+    DWORD dwReserved2;               // 0xe0
+    DWORD dwReserved3;               // 0xe4
+    DWORD dwReserved4;               // 0xe8
+};
+
+struct IMED3DDevice;
+
 // The Direct3D 7 object behind MED3D (IDirect3D7). Only the called slots have
 // their arguments filled in. name guessed
 struct IMED3D7 : public IUnknown {
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
-    virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
+    virtual HRESULT __stdcall CreateDevice(REFCLSID p_device, LPDIRECTDRAWSURFACE p_surface, IMED3DDevice** p_out) = 0; // vtable+0x10
     virtual HRESULT __stdcall CreateVertexBuffer(MED3DVertexBufferDesc* p_desc, IMED3DVertexBuffer** p_buffer, DWORD p_flags) = 0; // vtable+0x14
 };
 
 // The Direct3D device behind MED3D, called through its vtable. Only the called
 // slots have their arguments filled in.
 struct IMED3DDevice : public IUnknown { // name guessed
-    virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
+    virtual HRESULT __stdcall GetCaps(MED3DDeviceDesc7* p_desc) = 0; // vtable+0x0c
     virtual HRESULT __stdcall EnumTextureFormats(MEEnumPixelFormatsCallback p_callback, void* p_context) = 0; // vtable+0x10
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
     virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
@@ -730,6 +786,7 @@ public:
     static bool IsDirectDraw7Available(); // name guessed
     bool CreateDirectDraw(GUID* p_driver); // name guessed: also sets the window's cooperative level and the display mode
     bool CreateSurfaces();                // name guessed: the primary surface and the one drawn to
+    bool CreateDevice(GUID* p_device);   // name guessed: also prints the device caps
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets the projection
@@ -764,7 +821,8 @@ public:
 
     undefined m_unk0x40c[0x20];    // 0x40c
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
-    undefined m_unk0x42d[0x13];    // 0x42d
+    undefined m_unk0x42d[0x03];    // 0x42d
+    GUID m_deviceGuid;             // 0x430, name guessed: the Direct3D device CreateDevice made
     bool m_videoTextures;          // 0x440, name guessed: textures go to video memory and are managed
     bool m_hardware;               // 0x441, name guessed: vertex buffers go to system memory without it
     undefined m_unk0x442[0x02];    // 0x442
@@ -774,22 +832,7 @@ public:
     LPDIRECTDRAWSURFACE m_zbuffer; // 0x450, name guessed: slot 0x28 needs it
     IMED3D7* m_d3d;                // 0x454, name guessed; released by FUN_0048ff90
     IMED3DDevice* m_device;        // 0x458, name guessed
-    undefined4 m_unk0x45c;         // 0x45c, device caps: bit 10 stands in for an alpha test
-    // 0x45c to 0x4df look like a D3DDEVICEDESC7: the tests below fit its
-    // triangle caps (dpcTriCaps from 0x498).
-    undefined m_unk0x460[0x40];    // 0x460
-    undefined4 m_unk0x4a0;         // 0x4a0, raster caps: bit 0 dithering, 0x40000 a w-buffer
-    undefined m_unk0x4a4[0x0c];    // 0x4a4
-    undefined4 m_unk0x4b0;         // 0x4b0, flags: slot 0x60 tests the low 3 bits
-    undefined m_unk0x4b4[0x04];    // 0x4b4
-    undefined4 m_unk0x4b8;         // 0x4b8, texture caps: bit 0 perspective, 0x20 square only
-    undefined4 m_unk0x4bc;         // 0x4bc, texture filter caps
-    undefined m_unk0x4c0[0x18];    // 0x4c0
-    DWORD m_minTextureWidth;       // 0x4d8, name guessed
-    DWORD m_minTextureHeight;      // 0x4dc, name guessed
-    undefined4 m_unk0x4e0;         // 0x4e0
-    undefined4 m_unk0x4e4;         // 0x4e4
-    undefined m_unk0x4e8[0x60];    // 0x4e8
+    MED3DDeviceDesc7 m_caps;       // 0x45c, name guessed: what the device can do
     // The texture formats FindTextureFormats picks. names guessed
     DDPIXELFORMAT m_rgb8;          // 0x548, slot 0x68 copies m_rgb16 here
     DDPIXELFORMAT m_rgb16;         // 0x568

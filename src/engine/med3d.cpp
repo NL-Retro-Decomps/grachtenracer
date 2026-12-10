@@ -4,6 +4,7 @@
 
 #include "engine/me3dapi.h"
 #include <d3dtypes.h>
+#include <d3dcaps.h>
 #include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
 
@@ -23,7 +24,7 @@ CString MED3D::GetName()
 // FUNCTION: GRACHTEN 0x0048fec0
 bool MED3D::VTable0x60()
 {
-    return (m_unk0x4b0 & 7) != 0;
+    return (m_caps.dpcTriCaps.dwAlphaCmpCaps & 7) != 0;
 }
 
 // FUNCTION: GRACHTEN 0x0048fed0
@@ -237,6 +238,266 @@ bool MED3D::CreateSurfaces()
     return true;
 }
 
+// The device caps of DirectX 6 and 7 that the D3DCAPS.H of Visual C++ 6.0
+// does not have; CreateDevice prints them.
+#define D3DDEVCAPS_CANBLTSYSTONONLOCAL 0x00020000L
+#define D3DDEVCAPS_HWRASTERIZATION 0x00080000L
+#define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00010000L
+#define D3DDEVCAPS_SEPARATETEXTUREMEMORIES 0x00004000L
+#define D3DTEXOPCAPS_ADD 0x00000040L
+#define D3DTEXOPCAPS_ADDSIGNED 0x00000080L
+#define D3DTEXOPCAPS_ADDSIGNED2X 0x00000100L
+#define D3DTEXOPCAPS_ADDSMOOTH 0x00000400L
+#define D3DTEXOPCAPS_BLENDCURRENTALPHA 0x00008000L
+#define D3DTEXOPCAPS_BLENDDIFFUSEALPHA 0x00000800L
+#define D3DTEXOPCAPS_BLENDFACTORALPHA 0x00002000L
+#define D3DTEXOPCAPS_BLENDTEXTUREALPHA 0x00001000L
+#define D3DTEXOPCAPS_BLENDTEXTUREALPHAPM 0x00004000L
+#define D3DTEXOPCAPS_BUMPENVMAP 0x00200000L
+#define D3DTEXOPCAPS_BUMPENVMAPLUMINANCE 0x00400000L
+#define D3DTEXOPCAPS_DISABLE 0x00000001L
+#define D3DTEXOPCAPS_DOTPRODUCT3 0x00800000L
+#define D3DTEXOPCAPS_MODULATE 0x00000008L
+#define D3DTEXOPCAPS_MODULATE2X 0x00000010L
+#define D3DTEXOPCAPS_MODULATE4X 0x00000020L
+#define D3DTEXOPCAPS_MODULATEALPHA_ADDCOLOR 0x00020000L
+#define D3DTEXOPCAPS_MODULATECOLOR_ADDALPHA 0x00040000L
+#define D3DTEXOPCAPS_MODULATEINVALPHA_ADDCOLOR 0x00080000L
+#define D3DTEXOPCAPS_MODULATEINVCOLOR_ADDALPHA 0x00100000L
+#define D3DTEXOPCAPS_PREMODULATE 0x00010000L
+#define D3DTEXOPCAPS_SELECTARG1 0x00000002L
+#define D3DTEXOPCAPS_SELECTARG2 0x00000004L
+#define D3DTEXOPCAPS_SUBTRACT 0x00000200L
+#define D3DPRASTERCAPS_TRANSLUCENTSORTINDEPENDENT 0x00080000L
+#define D3DPRASTERCAPS_WBUFFER 0x00040000L
+#define D3DPRASTERCAPS_WFOG 0x00100000L
+#define D3DPRASTERCAPS_ZFOG 0x00200000L
+#define D3DPTEXTURECAPS_ALPHAPALETTE 0x00000080L
+#define D3DPTEXTURECAPS_COLORKEYBLEND 0x00001000L
+#define D3DPTEXTURECAPS_CUBEMAP 0x00000800L
+#define D3DPTEXTURECAPS_TEXREPEATNOTSCALEDBYSIZE 0x00000040L
+#define D3DPTFILTERCAPS_MAGFAFLATCUBIC 0x08000000L
+#define D3DPTFILTERCAPS_MAGFANISOTROPIC 0x04000000L
+#define D3DPTFILTERCAPS_MAGFGAUSSIANCUBIC 0x10000000L
+#define D3DPTFILTERCAPS_MAGFLINEAR 0x02000000L
+#define D3DPTFILTERCAPS_MAGFPOINT 0x01000000L
+#define D3DPTFILTERCAPS_MINFANISOTROPIC 0x00000400L
+#define D3DPTFILTERCAPS_MINFLINEAR 0x00000200L
+#define D3DPTFILTERCAPS_MINFPOINT 0x00000100L
+#define D3DPTFILTERCAPS_MIPFLINEAR 0x00020000L
+#define D3DPTFILTERCAPS_MIPFPOINT 0x00010000L
+
+extern "C" const GUID IID_IDirect3D7;
+extern "C" const GUID IID_IDirect3DRGBDevice;
+extern "C" const GUID IID_IDirect3DHALDevice;
+extern "C" const GUID IID_IDirect3DTnLHalDevice;
+
+// Prints the name of p_cap when p_caps has it. name guessed
+#define ME_PRINT_CAP(p_caps, p_cap) \
+    if ((p_caps) & (p_cap)) { \
+        MEDebugPrint(" " #p_cap); \
+    }
+
+// Makes the Direct3D device: the one p_device names, or else the first of a
+// hardware device with transform and lighting, a hardware device and the
+// software (RGB) device that works. Then it prints everything the device can
+// do. name guessed
+// FUNCTION: GRACHTEN 0x00490580
+bool MED3D::CreateDevice(GUID* p_device)
+{
+    if (MEDXFailed(m_ddraw->QueryInterface(IID_IDirect3D7, (void**) &m_d3d), "QueryInterface IID_IDirect3D7")) {
+        return false;
+    }
+    if (p_device != NULL && m_d3d->CreateDevice(*p_device, m_surface, &m_device) >= 0) {
+        m_deviceGuid = *p_device;
+    }
+    else {
+        m_deviceGuid = IID_IDirect3DTnLHalDevice;
+        if (m_d3d->CreateDevice(m_deviceGuid, m_surface, &m_device) < 0) {
+            m_deviceGuid = IID_IDirect3DHALDevice;
+            if (m_d3d->CreateDevice(m_deviceGuid, m_surface, &m_device) < 0) {
+                m_deviceGuid = IID_IDirect3DRGBDevice;
+                if (MEDXFailed(m_d3d->CreateDevice(m_deviceGuid, m_surface, &m_device), "CreateDevice")) {
+                    return false;
+                }
+            }
+        }
+    }
+    m_device->GetCaps(&m_caps);
+    m_videoTextures = m_deviceGuid != IID_IDirect3DRGBDevice;
+    m_hardware = m_deviceGuid == IID_IDirect3DTnLHalDevice;
+
+    MEDebugPrint("DIRECTX: Device caps:");
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_CANBLTSYSTONONLOCAL);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_CANRENDERAFTERFLIP);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_DRAWPRIMTLVERTEX);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_HWRASTERIZATION);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_HWTRANSFORMANDLIGHT);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_SEPARATETEXTUREMEMORIES);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_SORTDECREASINGZ);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_SORTEXACT);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_SORTINCREASINGZ);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_TEXTURENONLOCALVIDMEM);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_TEXTURESYSTEMMEMORY);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_TEXTUREVIDEOMEMORY);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_TLVERTEXSYSTEMMEMORY);
+    ME_PRINT_CAP(m_caps.dwDevCaps, D3DDEVCAPS_TLVERTEXVIDEOMEMORY);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Render bit depth:");
+    ME_PRINT_CAP(m_caps.dwDeviceRenderBitDepth, DDBD_8);
+    ME_PRINT_CAP(m_caps.dwDeviceRenderBitDepth, DDBD_16);
+    ME_PRINT_CAP(m_caps.dwDeviceRenderBitDepth, DDBD_24);
+    ME_PRINT_CAP(m_caps.dwDeviceRenderBitDepth, DDBD_32);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Z-buffer bit depth:");
+    ME_PRINT_CAP(m_caps.dwDeviceZBufferBitDepth, DDBD_8);
+    ME_PRINT_CAP(m_caps.dwDeviceZBufferBitDepth, DDBD_16);
+    ME_PRINT_CAP(m_caps.dwDeviceZBufferBitDepth, DDBD_24);
+    ME_PRINT_CAP(m_caps.dwDeviceZBufferBitDepth, DDBD_32);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Minimal texture width: %d.\n", m_caps.dwMinTextureWidth);
+    MEDebugPrint("DIRECTX: Minimal texture height: %d.\n", m_caps.dwMinTextureHeight);
+    MEDebugPrint("DIRECTX: Maximum texture width: %d.\n", m_caps.dwMaxTextureWidth);
+    MEDebugPrint("DIRECTX: Maximum texture height: %d.\n", m_caps.dwMaxTextureHeight);
+    MEDebugPrint("DIRECTX: Maximum texture repeat: %d.\n", m_caps.dwMaxTextureRepeat);
+    MEDebugPrint("DIRECTX: Maximum texture aspect: %d.\n", m_caps.dwMaxTextureAspectRatio);
+    MEDebugPrint("DIRECTX: Texture operation caps:");
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_ADD);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_ADDSIGNED);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_ADDSIGNED2X);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_ADDSMOOTH);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BLENDCURRENTALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BLENDDIFFUSEALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BLENDFACTORALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BLENDTEXTUREALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BLENDTEXTUREALPHAPM);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BUMPENVMAP);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_BUMPENVMAPLUMINANCE);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_DISABLE);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_DOTPRODUCT3);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATE);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATE2X);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATE4X);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATEALPHA_ADDCOLOR);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATECOLOR_ADDALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATEINVALPHA_ADDCOLOR);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_MODULATEINVCOLOR_ADDALPHA);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_PREMODULATE);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_SELECTARG1);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_SELECTARG2);
+    ME_PRINT_CAP(m_caps.dwTextureOpCaps, D3DTEXOPCAPS_SUBTRACT);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle misc caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwMiscCaps, D3DPMISCCAPS_CULLCCW);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwMiscCaps, D3DPMISCCAPS_CULLCW);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwMiscCaps, D3DPMISCCAPS_CULLNONE);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle raster caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ANISOTROPY);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ANTIALIASEDGES);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ANTIALIASSORTDEPENDENT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ANTIALIASSORTINDEPENDENT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_DITHER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_FOGRANGE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_FOGTABLE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_FOGVERTEX);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_MIPMAPLODBIAS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_TRANSLUCENTSORTINDEPENDENT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_WBUFFER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_WFOG);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ZBIAS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ZBUFFERLESSHSR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ZFOG);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwRasterCaps, D3DPRASTERCAPS_ZTEST);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle Z-buffer caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_ALWAYS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_EQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_GREATER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_GREATEREQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_LESS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_LESSEQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_NEVER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwZCmpCaps, D3DPCMPCAPS_NOTEQUAL);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle src blend caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_BOTHINVSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_BOTHSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_DESTALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_DESTCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_INVDESTALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_INVDESTCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_INVSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_INVSRCCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_ONE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_SRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_SRCALPHASAT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_SRCCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwSrcBlendCaps, D3DPBLENDCAPS_ZERO);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle dest blend caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_BOTHINVSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_BOTHSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_DESTALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_DESTCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_INVDESTALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_INVDESTCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_INVSRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_INVSRCCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_ONE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_SRCALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_SRCALPHASAT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_SRCCOLOR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwDestBlendCaps, D3DPBLENDCAPS_ZERO);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle alpha caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_ALWAYS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_EQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_GREATER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_GREATEREQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_LESS);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_LESSEQUAL);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_NEVER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwAlphaCmpCaps, D3DPCMPCAPS_NOTEQUAL);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle texture caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_ALPHA);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_ALPHAPALETTE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_COLORKEYBLEND);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_CUBEMAP);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_PERSPECTIVE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_SQUAREONLY);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_TEXREPEATNOTSCALEDBYSIZE);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureCaps, D3DPTEXTURECAPS_TRANSPARENCY);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle texture filter caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_LINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_LINEARMIPLINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_LINEARMIPNEAREST);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MIPLINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MIPNEAREST);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_NEAREST);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MAGFAFLATCUBIC);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MAGFANISOTROPIC);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MAGFGAUSSIANCUBIC);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MAGFLINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MAGFPOINT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MINFANISOTROPIC);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MINFLINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MINFPOINT);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MIPFLINEAR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureFilterCaps, D3DPTFILTERCAPS_MIPFPOINT);
+    MEDebugPrint(".\n");
+    MEDebugPrint("DIRECTX: Triangle texture addressing mode caps:");
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_BORDER);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_CLAMP);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_INDEPENDENTUV);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_MIRROR);
+    ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_WRAP);
+    MEDebugPrint(".\n");
+    return true;
+}
+
 // Pixel format flags of DirectDraw 6 and later, which the DDRAW.H of Visual
 // C++ 6.0 does not have.
 #define ME_DDPF_LUMINANCE 0x00020000
@@ -311,8 +572,8 @@ bool MED3D::FindTextureFormats()
     MEDebugPrint("DIRECTX: RGB32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb32.dwRBitMask, m_rgb32.dwGBitMask, m_rgb32.dwBBitMask, m_rgb32.dwRGBAlphaBitMask);
     MEDebugPrint("DIRECTX: RGBA32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba32.dwRBitMask, m_rgba32.dwGBitMask, m_rgba32.dwBBitMask, m_rgba32.dwRGBAlphaBitMask);
 
-    m_unk0x390 = m_unk0x4e0;
-    m_unk0x394 = m_unk0x4e4;
+    m_unk0x390 = m_caps.dwMaxTextureWidth;
+    m_unk0x394 = m_caps.dwMaxTextureHeight;
     return true;
 }
 
@@ -489,7 +750,7 @@ void MED3D::SetDefaultStates()
     m_device->VTable0x50(8, 3);    // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
     m_device->VTable0x50(0x21, 0); // D3DRENDERSTATE_STIPPLEDALPHA
     m_device->VTable0x50(0x8d, 1); // D3DRENDERSTATE_COLORVERTEX
-    if (m_unk0x4a0 & 1) {
+    if (m_caps.dpcTriCaps.dwRasterCaps & 1) {
         m_device->VTable0x50(0x1a, 1); // D3DRENDERSTATE_DITHERENABLE
     }
     else {
@@ -508,7 +769,7 @@ void MED3D::SetDefaultStates()
     }
     m_device->VTable0x50(0x0f, VTable0x60() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
     m_device->VTable0x50(0x19, 8);            // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
-    if (!VTable0x60() && !(bool) ((m_unk0x45c >> 10) & 1)) {
+    if (!VTable0x60() && !(bool) ((m_caps.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DIRECTX: Color keying and alpha test not supported, things will look really weird.\n");
     }
     m_device->VTable0x50(0x90, 0); // D3DRENDERSTATE_COLORKEYBLENDENABLE
@@ -518,31 +779,31 @@ void MED3D::SetDefaultStates()
     if (!m_zbuffer) {
         m_device->VTable0x50(7, 0); // D3DRENDERSTATE_ZENABLE: off
     }
-    else if (m_unk0x4a0 & 0x40000) {
+    else if (m_caps.dpcTriCaps.dwRasterCaps & 0x40000) {
         m_device->VTable0x50(7, 2); // D3DZB_USEW
     }
     else {
         m_device->VTable0x50(7, 1); // D3DZB_TRUE
     }
-    if (m_unk0x4bc & 0x4000000) {
+    if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x4000000) {
         m_device->VTable0x94(0, 0x10, 5); // D3DTSS_MAGFILTER: anisotropic
     }
-    else if (m_unk0x4bc & 0x2000000) {
+    else if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x2000000) {
         m_device->VTable0x94(0, 0x10, 2); // linear
     }
     else {
         m_device->VTable0x94(0, 0x10, 1); // point
     }
-    if (m_unk0x4bc & 0x400) {
+    if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x400) {
         m_device->VTable0x94(0, 0x11, 3); // D3DTSS_MINFILTER: anisotropic
     }
-    else if (m_unk0x4bc & 0x200) {
+    else if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x200) {
         m_device->VTable0x94(0, 0x11, 2); // linear
     }
     else {
         m_device->VTable0x94(0, 0x11, 1); // point
     }
-    if (m_unk0x4bc & 0x20) {
+    if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x20) {
         m_device->VTable0x94(0, 0x12, 3); // D3DTSS_MIPFILTER: linear
     }
     else {
@@ -556,11 +817,11 @@ void MED3D::SetDefaultStates()
     m_device->VTable0x94(5, 1, 1);
     m_device->VTable0x94(6, 1, 1);
     m_device->VTable0x94(7, 1, 1);
-    if (!(m_unk0x4b8 & 1)) {
+    if (!(m_caps.dpcTriCaps.dwTextureCaps & 1)) {
         MEDebugPrint("DIRECTX: Perspective correct texturing not supported, things will look really weird.\n");
     }
     m_device->VTable0x50(4, 1); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
-    if (m_unk0x4b8 & 0x20) {
+    if (m_caps.dpcTriCaps.dwTextureCaps & 0x20) {
         MEDebugPrint("DIRECTX: Device accepts only square textures, scaling textures, things will look less good.\n");
     }
 }
@@ -938,7 +1199,7 @@ void MED3D::VTable0x7c(bool p_on, float p_ref)
             m_device->VTable0x50(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
             m_device->VTable0x50(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
         }
-        else if ((bool) ((m_unk0x45c >> 10) & 1)) {
+        else if ((bool) ((m_caps.dwDevCaps >> 10) & 1)) {
             m_device->VTable0x50(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
@@ -946,7 +1207,7 @@ void MED3D::VTable0x7c(bool p_on, float p_ref)
         if (VTable0x60()) {
             m_device->VTable0x50(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
-        else if ((bool) ((m_unk0x45c >> 10) & 1)) {
+        else if ((bool) ((m_caps.dwDevCaps >> 10) & 1)) {
             m_device->VTable0x50(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }

@@ -1,6 +1,31 @@
 #include "game/gameinfo.h"
 #include "engine/me3dapi.h"
+#include "engine/mecontrol.h" // ReadParamColor
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+
+// The colour reader and writer come before this file's ID list, right after
+// its guard initializer (0x00477e70); the material reader and save function
+// and the particle reader call them.
+// A colour as four numbers, the reader that goes with WriteParamColor:
+// red, green, blue and alpha, in that order. name guessed
+// FUNCTION: GRACHTEN 0x00477e90
+void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color) // name guessed
+{
+    ReadParamByte(p_params, &p_color->m_red);
+    ReadParamByte(p_params, &p_color->m_green);
+    ReadParamByte(p_params, &p_color->m_blue);
+    ReadParamByte(p_params, &p_color->m_alpha);
+}
+
+// A colour as four numbers: red, green, blue and alpha. name guessed
+// FUNCTION: GRACHTEN 0x00477ed0
+void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color) // name guessed
+{
+    WriteParamUByte(p_params, p_color.m_red);
+    WriteParamUByte(p_params, p_color.m_green);
+    WriteParamUByte(p_params, p_color.m_blue);
+    WriteParamUByte(p_params, p_color.m_alpha);
+}
 
 // One more copy of the chunk-ID list, for the globals at 0x00522e68 down to
 // 0x00522d54. Each source file that included the ID list got its own copy; the
