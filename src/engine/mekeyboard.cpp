@@ -12,6 +12,15 @@ float g_keyStep = 0.1f; // name guessed: how far an arrow key moves the axis
 // GLOBAL: GRACHTEN 0x0050f1ec
 float g_axisScale = 0.1f; // name guessed: the joystick and the Windows keyboard scale by it
 
+// The level editor's huge VTable0x14 keeps IsKeyDown out of line (0x0042ca00);
+// this unused call keeps the build emitting it. name guessed
+#pragma inline_depth(0)
+bool FUN_keyboard_isKeyDown_holder(MEKeyboard* p_keyboard, int p_key) // name guessed
+{
+    return p_keyboard->IsKeyDown(p_key) != 0;
+}
+#pragma inline_depth()
+
 // FUNCTION: GRACHTEN 0x004731d0
 MEKeyboard::MEKeyboard()
 {
