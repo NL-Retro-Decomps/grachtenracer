@@ -6,16 +6,17 @@
 // VTABLE: GRACHTEN 0x004ecec0
 class CBoatCamera : public MECameraControl {
 public:
+    void VTable0x08();                    // vtable+0x08, follows the boat; the mouse turns and moves it
     CString GetName();                    // vtable+0x24
     void VTable0x44(MEControl* p_target); // vtable+0x44, also sets 0xb8 and 0xbc from the target
 
     float FUN_0042fcb0(); // not decompiled yet
 
-    undefined m_unk0xac[0x04]; // 0xac
-    float m_unk0xb0;           // 0xb0, added to the target's height
-    undefined m_unk0xb4[0x04]; // 0xb4
-    float m_unk0xb8;           // 0xb8
-    float m_unk0xbc;           // 0xbc
+    float m_unk0xac;           // 0xac, the distance behind, -2 to 50 (the mouse with button 0)
+    float m_unk0xb0;           // 0xb0, added to the target's height, 0 to 50
+    float m_unk0xb4;           // 0xb4, the pitch, -pi/2 to pi/2 (the mouse with button 1)
+    float m_unk0xb8;           // 0xb8, the heading, follows FUN_0042fcb0
+    float m_unk0xbc;           // 0xbc, the height
 };
 
 #endif // BOATCAMERA_H
