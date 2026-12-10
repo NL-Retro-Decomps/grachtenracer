@@ -27,6 +27,9 @@ static MEColor g_textColorLight = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x004ece08
 static const float g_border = 0.009375f; // name guessed
 
+// GLOBAL: GRACHTEN 0x004ece04
+static const float g_lineSpace = -0.003f; // name guessed
+
 // STUB: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
 {
@@ -84,6 +87,79 @@ void CGameModule::FUN_00420920()
             FUN_00421300(false);
         }
     }
+}
+
+// Builds two text boxes: an empty one at 0x28 for the caller to fill, opened
+// at once when p_unk is set, and one with a single line of text at 0x2c.
+// names guessed
+// 45.96%: as in TogglePause, the std::string temporary inlines its assign and
+// the registers shift with it (zero in ebx, this in ebp). The exe stores
+// m_unk0x124 through the FPU, which an inline float setter reproduces, and
+// copies g_border into a MEVector2 local as a dword; both forms realign the
+// diff and score lower (35.6%, 35.2%), so they are not used here.
+// FUNCTION: GRACHTEN 0x00420b90
+void CGameModule::FUN_00420b90(bool p_unk)
+{
+    if (m_unk0x28) {
+        m_unk0x28->VTable0x04();
+        ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
+    }
+    if (m_unk0x2c) {
+        m_unk0x2c->VTable0x04();
+        ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
+    }
+    CTextBoxControl* box = new CTextBoxControl( // name guessed
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+        g_textSizeLarge
+    );
+#pragma inline_depth(0)
+    if (m_unk0x28 != box) {
+        ((MERefPtr<MEReferencable>*) &m_unk0x28)->Clear();
+        m_unk0x28 = box;
+        ((CRefHolder*) &m_unk0x28)->AddRefHolder();
+    }
+#pragma inline_depth()
+    m_unk0x28->m_unk0x139 = g_textColorLight;
+    m_unk0x28->m_unk0x13d = g_textColorLight;
+    m_unk0x28->m_unk0x124 = g_lineSpace;
+    m_unk0x28->m_unk0xcc = MEVector2(
+        g_border,
+        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+    );
+    if (p_unk) {
+        m_unk0x28->FUN_00450070();
+    }
+    g_world->AddChild(m_unk0x28);
+
+    box = new CTextBoxControl(
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+        g_textSizeSmall
+    );
+    if (m_unk0x2c != box) {
+#pragma inline_depth(0)
+        ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
+#pragma inline_depth()
+        m_unk0x2c = box;
+        if (m_unk0x2c) {
+            m_unk0x2c->AddRef();
+        }
+    }
+    m_unk0x2c->m_unk0xcc = MEVector2(
+        g_border,
+        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+    );
+    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+    m_unk0x2c->AddColumn(0.1f, 2, true);
+    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+    m_unk0x2c->AddRow(g_textColor, g_textColor, true);
+    m_unk0x2c->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
+    m_unk0x2c->SetHighlight(0);
+    m_unk0x2c->SetPosition(
+        MEVector2((1.0f - m_unk0x2c->GetSize().m_x) * 0.5f, 1.0f - m_unk0x2c->GetSize().m_y - g_textSizeSmall.m_y)
+    );
+    g_world->AddChild(m_unk0x2c);
 }
 
 // Pauses the game and shows a box with the pause text, or takes it away

@@ -37,6 +37,7 @@ public:
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
+    void FUN_00420b90(bool p_unk); // 0x00420b90, name guessed
     void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
     void FUN_00421300(bool p_unk); // 0x00421300, not decompiled yet, name guessed
 
@@ -47,7 +48,7 @@ public:
     bool m_unk0x1c;             // 0x1c, CDemoModule clears it
     undefined m_unk0x1d[0x07];  // 0x1d
     MEControl* m_unk0x24;       // 0x24, name guessed: the help text, reference counted
-    undefined4 m_unk0x28;       // 0x28
+    CTextBoxControl* m_unk0x28; // 0x28, name guessed: a second text box, reference counted
     CTextBoxControl* m_unk0x2c; // 0x2c, name guessed: the pause box, reference counted
     CTextBoxControl* m_unk0x30;      // 0x30, name guessed: the text box the keys work on
     CInGameInfoControl* m_unk0x34; // 0x34, reference counted
