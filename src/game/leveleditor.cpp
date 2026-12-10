@@ -117,9 +117,9 @@ bool CLevelEditor::VTable0x08()
 void CLevelEditor::VTable0x10()
 {
     m_unk0x60->VTable0x44(NULL);
-    m_unk0x5c->m_unk0xa4 = true;
-    m_unk0x60->m_unk0xa4 = false;
-    m_unk0x64->m_unk0x19 = true;
+    m_unk0x5c->SetUnk0xa4(true);
+    m_unk0x60->SetUnk0xa4(false);
+    m_unk0x64->SetUnk0x19(true);
     if (m_unk0x6c) {
         m_unk0x6c->SetTarget(m_unk0x5c);
     }
