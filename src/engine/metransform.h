@@ -35,6 +35,9 @@ public:
     void SetAxisX(const MEVector3& p_axis);        // 0x0042c790, name guessed: the first column
     void SetAxisY(const MEVector3& p_axis);        // 0x0042c7b0, name guessed: the second column
     void SetAxisZ(const MEVector3& p_axis);        // 0x0042c7d0, name guessed: the third column
+    // Builds the rotation from two axes and puts p_position in the fourth
+    // column. name guessed
+    void FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up); // 0x0046ac10, name guessed
     void MoveForward(float p_distance);            // 0x0042c7f0, name guessed: along the third column
     MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
     MEVector3 GetTranslation() const; // 0x00419e40, name guessed: the same as GetPosition, but called

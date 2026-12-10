@@ -279,6 +279,12 @@ float METransform::Determinant() const
          - m_unk0x00[10] * m_unk0x00[1] * m_unk0x00[4] - m_unk0x00[0] * m_unk0x00[9] * m_unk0x00[6];
 }
 
+// STUB: GRACHTEN 0x0046ac10
+void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up)
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0046ae10
 void METransform::SetCrossMatrix(const MEVector3& p_vector)
 {
