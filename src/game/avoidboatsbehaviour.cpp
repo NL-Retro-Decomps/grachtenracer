@@ -60,8 +60,7 @@ float CAvoidBoatsBehaviour::FUN_0045a660(CBoatControl* p_boat, MEControl* p_othe
 // FUNCTION: GRACHTEN 0x0045a910
 void CAvoidBoatsBehaviour::VTable0x04(CBehaviourResult& p_result)
 {
-    CRacerAIController* controller = (CRacerAIController*)m_unk0x04; // cast guessed
-    CBoatControl* boat = dynamic_cast<CBoatControl*>(controller->m_control);
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(((CRacerAIController*) m_unk0x04)->m_control); // cast guessed
 
     if (boat != NULL) {
         float distance = FUN_0045a560(boat);
