@@ -2,6 +2,8 @@
 #include "game.h"
 #include "gameinfo.h"
 
+#include <windows.h>
+
 // The last CEditControl that was made; its destructor clears it. name guessed
 // GLOBAL: GRACHTEN 0x00521178
 CEditControl* g_unk0x521178;
@@ -61,4 +63,36 @@ void CEditControl::VTable0x08()
 void CEditControl::VTable0x0c()
 {
     METextControl::VTable0x0c();
+}
+
+// While the text is not accepted or cancelled: Backspace deletes the last
+// character, Enter accepts and Escape cancels, and any other key is appended
+// while the text is shorter than the maximum. CMainWindow::OnKeyDown hands
+// the key to it. name guessed
+// FUNCTION: GRACHTEN 0x0043fa80
+void CEditControl::OnKeyDown(UINT p_key, int p_unk1, int p_unk2)
+{
+    if (m_unk0x114 || m_unk0x115) {
+        return;
+    }
+    if (p_key == VK_BACK) {
+        int length = m_unk0x10c.GetLength();
+        if (length != 0) {
+            m_unk0x10c = m_unk0x10c.Left(length - 1);
+        }
+    }
+    else if (p_key == VK_RETURN) {
+        m_unk0x114 = true;
+    }
+    else if (p_key == VK_ESCAPE) {
+        m_unk0x115 = true;
+    }
+    else if (m_unk0x10c.GetLength() < (int)m_unk0x110) {
+        BYTE keys[256]; // name guessed: the state of every key
+        WORD ch;        // name guessed: the character the key stands for
+        GetKeyboardState(keys);
+        if (ToAscii(p_key, 0, keys, &ch, 0) > 0) {
+            m_unk0x10c += (LPCSTR)&ch;
+        }
+    }
 }
