@@ -163,6 +163,40 @@ void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
     m_unk0xb0 = true;
 }
 
+// Adds a column, with an empty line in it for each row. names guessed
+// FUNCTION: GRACHTEN 0x00450490
+void CTextBoxControl::AddColumn(float p_width, int p_align, bool p_unk)
+{
+    CTextBoxUnk0x168 column; // name guessed
+    column.m_unk0x00 = p_align;
+    column.m_unk0x04 = p_unk;
+    column.m_unk0x08 = p_width;
+    column.m_unk0x0c = p_width;
+    m_unk0x168.push_back(column);
+    std::vector<CTextBoxLine> lines; // name guessed
+    for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
+        lines.push_back(CTextBoxLine());
+    }
+    m_unk0x188.push_back(lines);
+    m_unk0xb0 = true;
+}
+
+// Adds a row with its two colours, and an empty line for it in each column.
+// names guessed
+// FUNCTION: GRACHTEN 0x004506a0
+void CTextBoxControl::AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk)
+{
+    CTextBoxUnk0x178 row; // name guessed
+    row.m_unk0x00 = p_a;
+    row.m_unk0x04 = p_b;
+    row.m_unk0x08 = p_unk;
+    m_unk0x178.push_back(row);
+    for (unsigned int i = 0; i < m_unk0x168.size(); i++) {
+        m_unk0x188[i].push_back(CTextBoxLine());
+    }
+    m_unk0xb0 = true;
+}
+
 // 90.00%: besides npos, the original calls folded copies (0x0041b700 for
 // Clear, 0x0042bc20 for the pointer) and drops the old text with
 // ReleaseCount followed by 0x00403f20.
@@ -403,18 +437,3 @@ void* CTextBoxLine::Delete(int p_flags) // name guessed
     }
     return this;
 }
-
-// The exe keeps the inserts of the box's four lists (0x00451d50 to
-// 0x00452620) and the element copies they call: the functions that grow the
-// lists (0x00450490, 0x004506a0) are not decompiled yet. This unused
-// function inserts into each list, so that the build emits them; remove it
-// once those are decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_textbox_vector_holder(CTextBoxControl* p_box, const CTextBoxLine& p_line) // name guessed
-{
-    p_box->m_unk0x168.insert(p_box->m_unk0x168.end(), 2, CTextBoxUnk0x168());
-    p_box->m_unk0x178.insert(p_box->m_unk0x178.end(), 2, CTextBoxUnk0x178());
-    p_box->m_unk0x188.insert(p_box->m_unk0x188.end(), 2, std::vector<CTextBoxLine>());
-    p_box->m_unk0x188[0].insert(p_box->m_unk0x188[0].end(), 2, p_line);
-}
-#pragma inline_depth()
