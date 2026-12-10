@@ -24,6 +24,8 @@ enum MEDialogControlType {
 class MEDialog {
 public:
     MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // names guessed
+    // FUNCTION: GRACHTEN 0x004b05d0
+    // MEDialog::`scalar deleting destructor'
     virtual ~MEDialog();
     virtual void VTable0x04(int) {}         // vtable+0x04, a button was clicked
     virtual void VTable0x08(int p_id);      // vtable+0x08, a combo box changed
