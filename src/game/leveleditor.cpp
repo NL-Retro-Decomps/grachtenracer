@@ -11,6 +11,7 @@
 #include "grachtenapp.h"
 #include "mainwindow.h"
 #include "objectlist.h"
+#include "waterarea.h" // the waypoints FindWater picks through
 #include "ingameinfocontrol.h"
 #include "gameconfig.h"
 
@@ -259,6 +260,30 @@ bool CLevelEditor::FindPoint(int* p_index)
                 return true;
             }
         }
+    }
+    return false;
+}
+
+// The index of the water area the line through the viewport's centre hits,
+// when there is one: the camera's forward ray. names guessed
+// FUNCTION: GRACHTEN 0x0042a730
+bool CLevelEditor::FindWater(int* p_index) // name guessed
+{
+    float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+    float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
+    MELine line = g_unk0x522e6c->Unproject(x, y);
+    line.Transform(g_unk0x522e6c->m_unk0x300);
+    MEVector3 to = line.m_origin + line.m_direction * 1000.0f;
+    MEVector3 from = line.m_origin;
+    *p_index = 0;
+    for (std::vector<CWaterArea*>::iterator it = g_objectList.m_unk0x04->m_waypoints.begin();
+         it != g_objectList.m_unk0x04->m_waypoints.end();
+         it++) {
+        MEPick pick;
+        if ((*it)->Pick(from, to, pick)) {
+            return true;
+        }
+        (*p_index)++;
     }
     return false;
 }
