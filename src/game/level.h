@@ -57,6 +57,7 @@ public:
     bool FUN_0044aed0(const MEVector2& p_point); // 0x0044aed0, name guessed: true when a slot in m_unk0xb4 holds it
     CString GetSectorName(const MEVector3& p_position); // 0x00444680, defined in game/ingameinfocontrol.cpp, name guessed
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
+    void FUN_0044af70(MEControl* p_control); // 0x0044af70, name guessed: puts the control in the sector it is in
     void FUN_0044a750();               // 0x0044a750, name guessed
 
     undefined m_unk0xa0[0x04];         // 0xa0, gap before the child list

@@ -15,16 +15,13 @@ CLevel::~CLevel()
     // TODO
 }
 
-// A free function between CLevel's functions; it copies two floats and puts
-// a zero between them. name guessed
+// A free function between CLevel's functions: the point (x, y) as (x, 0, y).
+// It returns the vector by value: FUN_0044af70's copy of FindSector calls it
+// and passes the returned pointer on. name guessed
 // FUNCTION: GRACHTEN 0x0044a1e0
-void FUN_0044a1e0(MEVector3* p_dst, const float* p_src) // name guessed
+MEVector3 FUN_0044a1e0(const MEVector2& p_point) // name guessed
 {
-    float first = p_src[0];
-    float second = p_src[1];
-    (*p_dst).m_x = first;
-    (*p_dst).m_y = 0.0f;
-    (*p_dst).m_z = second;
+    return MEVector3(p_point.m_x, 0.0f, p_point.m_y);
 }
 
 // The CString at 0xb0 overlaps the child vector's third pointer in our
@@ -131,7 +128,7 @@ int CLevel::FindSector(const MEVector2& p_point)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
         CSector* sector = (CSector*) m_unk0xa4[i];
-        if (sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
+        if (sector->Contains(FUN_0044a1e0(p_point))) {
             return i;
         }
     }
@@ -149,6 +146,30 @@ bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
         }
     }
     return false;
+}
+
+// Adds p_control to the sector its position is in, or prints that there is
+// none. 39.5%: the exe inlines FindSector here but calls its size() (0x0044b240)
+// and FUN_0044a1e0 out of line; ours inlines those too, and inline_depth(1)
+// does not stop that. name guessed
+// FUNCTION: GRACHTEN 0x0044af70
+void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
+{
+    if (p_control == NULL) {
+        return;
+    }
+    int index = FindSector(MEVector2(p_control->m_matrix.m_unk0x00[3], p_control->m_matrix.m_unk0x00[11])); // name guessed
+    MEContainerControl* sector = index >= 0 ? (MEContainerControl*) m_unk0xa4[index] : NULL; // name guessed
+    if (sector == NULL) {
+        MEDebugPrint(
+            "Failed to assign control at %.1f,%.1f,%.1f to a sector!\n",
+            p_control->m_matrix.m_unk0x00[3],
+            p_control->m_matrix.m_unk0x00[7],
+            p_control->m_matrix.m_unk0x00[11]
+        );
+        return;
+    }
+    sector->AddChild(p_control);
 }
 
 // The children are containers: 0x0047d7a0 is MEContainerControl::RemoveChild,
