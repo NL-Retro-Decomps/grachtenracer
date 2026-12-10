@@ -3,6 +3,12 @@
 
 #include "engine/mecontrol.h"
 
+#include <string.h>
+
+// A block's cells next to a missing neighbour read as calm water; in
+// game/watercontrol.cpp. name guessed
+extern signed char g_calmCells[64];
+
 // The two generations of one block's 8x8 grid of water heights: the step at
 // 0x00453890 writes the current one from the other. names guessed
 struct CWaterCells {
@@ -20,6 +26,17 @@ struct CWaterCells {
 // owns one block of memory. Class name not known. name guessed
 class CWaterBuffer {
 public:
+    // The tree builder (0x00456740) inlines it. It also clears the calm
+    // cells. names guessed
+    CWaterBuffer() : m_data(NULL)
+    {
+        memset(m_unk0x14, 0, sizeof(m_unk0x14));
+        m_left = NULL;
+        m_unk0x08 = NULL;
+        m_up = NULL;
+        m_unk0x10 = NULL;
+        memset(g_calmCells, 0, sizeof(g_calmCells));
+    }
     ~CWaterBuffer();
     CWaterBuffer* FindBuffer(int* p_x, int* p_y); // 0x004537b0, name guessed
     void Update();                                // 0x00453890, name guessed
@@ -42,12 +59,21 @@ public:
 // child pointer when the first one is 0xffff. Class name not known. name guessed
 class CWaterNode {
 public:
+    // The tree builder (0x00456740) builds the records in place with it.
+    // names guessed
+    CWaterNode() : m_x(0), m_y(0), m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f)
+    {
+        memset(m_unk0x14, 0, sizeof(m_unk0x14));
+    }
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
 
-    unsigned char m_unk0x00[0x14];   // 0x00, name guessed
+    short m_x;                       // 0x00, name guessed: the first grid cell
+    short m_y;                       // 0x02, name guessed
+    MEVector3 m_center;              // 0x04, name guessed: of the bounding sphere
+    float m_radius;                  // 0x10, name guessed
     unsigned short m_unk0x14[4];     // 0x14, name guessed: the record links
 };
 
@@ -83,6 +109,11 @@ public:
     // Sets the texture and the transforms from the two corners. name guessed
     void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
     void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
+    // Builds the records for the p_size by p_size cells from p_x, p_y, down to
+    // blocks of 8 by 8, and returns the number of the record, or 0 when there
+    // is no water there. names guessed
+    int BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size); // 0x00456740
+    unsigned char RowAt(unsigned char* p_bits, int p_x, int p_y); // name guessed
 
     int m_unk0xa0; // 0xa0, the grid's cells along each side
     // The quality settings 0x00455750 writes, four per level. names guessed

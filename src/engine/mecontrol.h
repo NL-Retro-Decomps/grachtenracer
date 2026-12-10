@@ -473,8 +473,8 @@ public:
 
     MEFace m_face;                     // 0xa0, name guessed
     std::list<MEParticle> m_particles; // 0xd0, name guessed
-    int m_unk0xdc;                     // 0xdc, 1 at first
-    int m_unk0xe0;                     // 0xe0, 1 at first
+    long m_unk0xdc;                    // 0xdc, 1 at first; the TEXF chunk
+    long m_unk0xe0;                    // 0xe0, 1 at first; the TEXF chunk
     bool m_unk0xe4;                    // 0xe4
     float m_unk0xe8;                   // 0xe8, -1 at first
     undefined4 m_unk0xec;              // 0xec
@@ -493,11 +493,16 @@ public:
     undefined m_unk0x12d[0x03];        // 0x12d
     float m_unk0x130;                  // 0x130
     bool m_unk0x134;                   // 0x134
-    undefined m_unk0x135[0x0b];        // 0x135
+    undefined m_unk0x135[0x03];        // 0x135
+    float m_unk0x138;                  // 0x138, the RSPD chunk
+    float m_unk0x13c;                  // 0x13c, the RSPD chunk
     bool m_unk0x140;                   // 0x140
-    undefined m_unk0x141[0x0b];        // 0x141
-    undefined4 m_unk0x14c;             // 0x14c
-    undefined4 m_unk0x150;             // 0x150
+    bool m_unk0x141;                   // 0x141, the ANIT chunk
+    undefined m_unk0x142[0x02];        // 0x142
+    float m_unk0x144;                  // 0x144, the ANIT chunk
+    float m_unk0x148;                  // 0x148, the ANIT chunk
+    float m_unk0x14c;                  // 0x14c, the SSZE chunk
+    float m_unk0x150;                  // 0x150, the SSZE chunk
     float m_unk0x154;                  // 0x154
     float m_unk0x158;                  // 0x158
     float m_unk0x15c;                  // 0x15c
@@ -521,6 +526,21 @@ public:
 // Makes a particle system at p_matrix and reads its settings from p_file, a PTCL
 // chunk; the explosions and splashes come from here. name guessed
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file); // 0x0048a500
+
+class CGameInfoParams;
+class CGameInfoFile;
+class MEIffID;
+
+// Reads the settings of a particle system from the chunks of p_file, a PTCL
+// chunk; in engine/iffids/ids_00488990.cpp. name guessed
+void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system); // 0x0048a5d0
+// The readers of its ECOL and MCOL chunks, in engine/meparticlesystem.cpp.
+void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+    MEColor* p_color, MEColor* p_color2);
+void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+    bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2);
+// A colour as four bytes, in engine/iffids/ids_004751f0.cpp. name guessed
+void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
 
 
 // VTABLE: GRACHTEN 0x004ee968
