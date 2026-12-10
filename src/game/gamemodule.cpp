@@ -27,6 +27,9 @@ static MEColor g_textColorLight = MEColor(0xb1, 0xcd, 0xff);
 // GLOBAL: GRACHTEN 0x004ece08
 static const float g_border = 0.009375f; // name guessed
 
+// GLOBAL: GRACHTEN 0x004ece04
+static const float g_lineSpace = -0.003f; // name guessed
+
 // STUB: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
 {
@@ -84,6 +87,79 @@ void CGameModule::FUN_00420920()
             FUN_00421300(false);
         }
     }
+}
+
+// Builds two text boxes: an empty one at 0x28 for the caller to fill, opened
+// at once when p_unk is set, and one with a single line of text at 0x2c.
+// names guessed
+// 45.96%: as in TogglePause, the std::string temporary inlines its assign and
+// the registers shift with it (zero in ebx, this in ebp). The exe stores
+// m_unk0x124 through the FPU, which an inline float setter reproduces, and
+// copies g_border into a MEVector2 local as a dword; both forms realign the
+// diff and score lower (35.6%, 35.2%), so they are not used here.
+// FUNCTION: GRACHTEN 0x00420b90
+void CGameModule::FUN_00420b90(bool p_unk)
+{
+    if (m_unk0x28) {
+        m_unk0x28->VTable0x04();
+        ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
+    }
+    if (m_unk0x2c) {
+        m_unk0x2c->VTable0x04();
+        ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
+    }
+    CTextBoxControl* box = new CTextBoxControl( // name guessed
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+        g_textSizeLarge
+    );
+#pragma inline_depth(0)
+    if (m_unk0x28 != box) {
+        ((MERefPtr<MEReferencable>*) &m_unk0x28)->Clear();
+        m_unk0x28 = box;
+        ((CRefHolder*) &m_unk0x28)->AddRefHolder();
+    }
+#pragma inline_depth()
+    m_unk0x28->m_unk0x139 = g_textColorLight;
+    m_unk0x28->m_unk0x13d = g_textColorLight;
+    m_unk0x28->m_unk0x124 = g_lineSpace;
+    m_unk0x28->m_unk0xcc = MEVector2(
+        g_border,
+        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+    );
+    if (p_unk) {
+        m_unk0x28->FUN_00450070();
+    }
+    g_world->AddChild(m_unk0x28);
+
+    box = new CTextBoxControl(
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+        g_textSizeSmall
+    );
+    if (m_unk0x2c != box) {
+#pragma inline_depth(0)
+        ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
+#pragma inline_depth()
+        m_unk0x2c = box;
+        if (m_unk0x2c) {
+            m_unk0x2c->AddRef();
+        }
+    }
+    m_unk0x2c->m_unk0xcc = MEVector2(
+        g_border,
+        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+    );
+    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+    m_unk0x2c->AddColumn(0.1f, 2, true);
+    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+    m_unk0x2c->AddRow(g_textColor, g_textColor, true);
+    m_unk0x2c->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
+    m_unk0x2c->SetHighlight(0);
+    m_unk0x2c->SetPosition(
+        MEVector2((1.0f - m_unk0x2c->GetSize().m_x) * 0.5f, 1.0f - m_unk0x2c->GetSize().m_y - g_textSizeSmall.m_y)
+    );
+    g_world->AddChild(m_unk0x2c);
 }
 
 // Pauses the game and shows a box with the pause text, or takes it away
@@ -203,10 +279,65 @@ void CGameModule::ShowHelp(bool p_show)
     m_unk0x1a = false;
 }
 
-#pragma auto_inline(off) // a stub: FUN_00420920's call must stay out of line
-// STUB: GRACHTEN 0x00421300
-void CGameModule::FUN_00421300(bool p_unk) // name guessed
+// Shows a box with a question (string 0x2716) and two answers (strings 2 and
+// 3) that FUN_00420920 moves between; or takes it away again. The sound is
+// muted while it is shown. names guessed
+// 33.57%: the three std::string temporaries inline their assign (the game's
+// STL calls it), and the registers shift with that.
+// FUNCTION: GRACHTEN 0x00421300
+void CGameModule::FUN_00421300(bool p_show)
 {
-    // TODO
+    if (p_show) {
+        CTextBoxControl* box = new CTextBoxControl( // name guessed
+            "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+            g_textSizeLarge
+        );
+#pragma inline_depth(0)
+        if (m_unk0x30 != box) {
+            ((MERefPtr<MEReferencable>*) &m_unk0x30)->Clear();
+            m_unk0x30 = box;
+            ((CRefHolder*) &m_unk0x30)->AddRefHolder();
+        }
+#pragma inline_depth()
+        m_unk0x30->m_unk0x139 = g_textColorLight;
+        m_unk0x30->m_unk0x13d = g_textColorLight;
+        m_unk0x30->m_unk0x160 = true;
+        m_unk0x30->m_unk0x161 = g_textColorLight;
+        m_unk0x30->m_unk0x124 = g_lineSpace;
+        m_unk0x30->m_unk0xcc = MEVector2(
+            g_border,
+            g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                        (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+        );
+        m_unk0x30->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
+        m_unk0x30->AddColumn(0.3f, 2, true);
+        m_unk0x30->AddRow(g_textColor, g_textColor, true);
+        m_unk0x30->AddRow(g_textColor, g_textColor, true);
+        m_unk0x30->SetCell(0, 0, std::string(g_stringTable.GetString(2)));
+        m_unk0x30->SetCell(0, 1, std::string(g_stringTable.GetString(3)));
+        m_unk0x30->SetHighlight(1);
+        m_unk0x30->SetPosition(
+            MEVector2((1.0f - m_unk0x30->GetSize().m_x) * 0.5f, (1.0f - m_unk0x30->GetSize().m_y) * 0.5f)
+        );
+        m_unk0x30->SetRealTime(true);
+        g_world->AddChild(m_unk0x30);
+        if (g_audioManager) {
+            g_audioManager->SetMute(true);
+        }
+        m_unk0x18 = true;
+        m_unk0x1b = true;
+        return;
+    }
+    if (m_unk0x30) {
+        m_unk0x30->VTable0x04();
+        if (m_unk0x30) {
+            m_unk0x30->Release();
+            m_unk0x30 = NULL;
+        }
+    }
+    if (g_audioManager) {
+        g_audioManager->SetMute(false);
+    }
+    m_unk0x18 = false;
+    m_unk0x1b = false;
 }
-#pragma auto_inline(on)
