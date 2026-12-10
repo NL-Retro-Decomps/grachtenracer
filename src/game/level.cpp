@@ -73,6 +73,51 @@ bool CLevel::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& 
     return found;
 }
 
+// Asks the sector the ray starts in, and through it the sectors next to it.
+// m_unk0xc8 keeps the sectors already asked. name guessed
+// FUNCTION: GRACHTEN 0x0044a4c0
+bool CLevel::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+{
+    int sector = FindSector(MEVector2(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z)); // name guessed
+    if (sector == -1) {
+        return false;
+    }
+    m_unk0xc8.clear();
+    if (FUN_0044a600(sector, p_ray, p_hit, p_skip)) {
+        return true;
+    }
+    return false;
+}
+
+// Asks sector p_sector, unless it was asked before, and then the sectors
+// behind its open walls that the ray's sphere comes within 10 of.
+// The set's insert (0x0044b270) is a call in the exe. 69.9%: the exe keeps
+// the wall index in memory and its byte offset in a register, ours the other
+// way round; the insert is not claimed either (see level.h). name guessed
+// FUNCTION: GRACHTEN 0x0044a600
+bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+{
+#pragma inline_depth(0)
+    std::pair<std::set<int>::iterator, bool> result = m_unk0xc8.insert(p_sector); // name guessed
+#pragma inline_depth()
+    if (!result.second) {
+        return false;
+    }
+    CSector* sector = (CSector*) m_unk0xa4[p_sector]; // name guessed
+    if (sector->VTable0x30(p_ray, p_hit, p_skip)) {
+        return true;
+    }
+    for (unsigned int i = 0; i < sector->m_walls.size(); i++) {
+        CSectorWall& wall = sector->m_walls[i]; // name guessed
+        if (wall.m_unk0x10 && wall.m_unk0x14 != -1
+            && MEPlaneDistance(wall.m_plane, p_ray->m_sphere.m_center) < p_ray->m_sphere.m_radius + 10.0f
+            && FUN_0044a600(wall.m_unk0x14, p_ray, p_hit, p_skip)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: GRACHTEN 0x0044a710
 void CLevel::VTable0x34(MEControlCallback p_callback)
 {
