@@ -467,9 +467,9 @@ void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source) // name g
     WriteParamString(p_params, p_source->m_bridgeBoundsFile);
     bridge.End();
     CGameInfoChunk water(p_params, g_idWFN, false); // name guessed
-    WriteParamString(p_params, p_source->m_waterFiles[0]);
-    WriteParamString(p_params, p_source->m_waterFiles[1]);
-    WriteParamString(p_params, p_source->m_waterFiles[2]);
+    WriteParamString(p_params, p_source->m_waterFile0);
+    WriteParamString(p_params, p_source->m_waterFile1);
+    WriteParamString(p_params, p_source->m_waterFile2);
     water.End();
     for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
         if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00(it->m_unk0x40.m_ptr)) {
