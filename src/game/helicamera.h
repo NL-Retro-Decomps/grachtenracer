@@ -12,6 +12,7 @@ public:
     // CHeliCamera::`scalar deleting destructor'
     virtual ~CHeliCamera();
     CString GetName(); // vtable+0x24
+    void VTable0x44(MEControl* p_target); // vtable+0x44, name guessed: follows the target and flies above it
 
     MEVector3 m_unk0xac; // 0xac
     bool m_unk0xb8;      // 0xb8
