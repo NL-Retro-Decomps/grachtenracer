@@ -1,5 +1,18 @@
 #include "engine/me3dapi.h"
 
+// The exe keeps MEColor's default constructor out of line (0x0043ad70) and
+// VC6 inlines it at every direct call site; nothing decompiled constructs a
+// default MEColor yet. This unused call under the pragma keeps the
+// out-of-line copy in the build (the docs/COMPILER.md note on the
+// CGameInfoRecord constructor). Delete it once a decompiled function
+// constructs a default MEColor. name guessed
+#pragma inline_depth(0)
+void FUN_color_ctor_holder() // name guessed
+{
+    MEColor color; // name guessed
+}
+#pragma inline_depth()
+
 // GLOBAL: GRACHTEN 0x00523318
 MEColor g_colorBlack(0, 0, 0);
 
