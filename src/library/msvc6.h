@@ -549,6 +549,11 @@
 // TEMPLATE: GRACHTEN 0x00409980
 // ??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ
 
+// The basic_ios scalar deleting destructor: calls the destructor above, then
+// operator delete when the deleting flag is set.
+// FUNCTION: GRACHTEN 0x00409990
+// std::basic_ios<char,std::char_traits<char> >::`scalar deleting destructor'
+
 // The vtable the basic_ios destructor at 0x00409980 stores.
 // VTABLE: GRACHTEN 0x004ec758
 // class std::basic_ios<char, struct std::char_traits<char>>
@@ -1041,6 +1046,19 @@
 
 // FUNCTION: GRACHTEN 0x0043a030
 // std::numpunct<char>::`scalar deleting destructor'
+
+// The codecvt<char,char,int> vtable's do_* methods. do_max_length and
+// do_encoding (both "return 1") and do_in and do_out (both return noconv)
+// were folded by the linker into one body each.
+
+// TEMPLATE: GRACHTEN 0x0043aaa0
+// ?do_max_length@codecvt_base@std@@MBEHXZ
+
+// TEMPLATE: GRACHTEN 0x0043a1a0
+// ?do_in@?$codecvt@DDH@std@@MBEHAAHPBD1AAPBDPAD3AAPAD@Z
+
+// TEMPLATE: GRACHTEN 0x0043a1c0
+// ?do_length@?$codecvt@DDH@std@@MBEHAAHPBD1I@Z
 
 // TEMPLATE: GRACHTEN 0x0043ac20
 // ?do_tolower@?$ctype@D@std@@MBEPBDPADPBD@Z
