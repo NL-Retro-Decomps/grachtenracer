@@ -279,10 +279,65 @@ void CGameModule::ShowHelp(bool p_show)
     m_unk0x1a = false;
 }
 
-#pragma auto_inline(off) // a stub: FUN_00420920's call must stay out of line
-// STUB: GRACHTEN 0x00421300
-void CGameModule::FUN_00421300(bool p_unk) // name guessed
+// Shows a box with a question (string 0x2716) and two answers (strings 2 and
+// 3) that FUN_00420920 moves between; or takes it away again. The sound is
+// muted while it is shown. names guessed
+// 33.57%: the three std::string temporaries inline their assign (the game's
+// STL calls it), and the registers shift with that.
+// FUNCTION: GRACHTEN 0x00421300
+void CGameModule::FUN_00421300(bool p_show)
 {
-    // TODO
+    if (p_show) {
+        CTextBoxControl* box = new CTextBoxControl( // name guessed
+            "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+            g_textSizeLarge
+        );
+#pragma inline_depth(0)
+        if (m_unk0x30 != box) {
+            ((MERefPtr<MEReferencable>*) &m_unk0x30)->Clear();
+            m_unk0x30 = box;
+            ((CRefHolder*) &m_unk0x30)->AddRefHolder();
+        }
+#pragma inline_depth()
+        m_unk0x30->m_unk0x139 = g_textColorLight;
+        m_unk0x30->m_unk0x13d = g_textColorLight;
+        m_unk0x30->m_unk0x160 = true;
+        m_unk0x30->m_unk0x161 = g_textColorLight;
+        m_unk0x30->m_unk0x124 = g_lineSpace;
+        m_unk0x30->m_unk0xcc = MEVector2(
+            g_border,
+            g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                        (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+        );
+        m_unk0x30->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
+        m_unk0x30->AddColumn(0.3f, 2, true);
+        m_unk0x30->AddRow(g_textColor, g_textColor, true);
+        m_unk0x30->AddRow(g_textColor, g_textColor, true);
+        m_unk0x30->SetCell(0, 0, std::string(g_stringTable.GetString(2)));
+        m_unk0x30->SetCell(0, 1, std::string(g_stringTable.GetString(3)));
+        m_unk0x30->SetHighlight(1);
+        m_unk0x30->SetPosition(
+            MEVector2((1.0f - m_unk0x30->GetSize().m_x) * 0.5f, (1.0f - m_unk0x30->GetSize().m_y) * 0.5f)
+        );
+        m_unk0x30->SetRealTime(true);
+        g_world->AddChild(m_unk0x30);
+        if (g_audioManager) {
+            g_audioManager->SetMute(true);
+        }
+        m_unk0x18 = true;
+        m_unk0x1b = true;
+        return;
+    }
+    if (m_unk0x30) {
+        m_unk0x30->VTable0x04();
+        if (m_unk0x30) {
+            m_unk0x30->Release();
+            m_unk0x30 = NULL;
+        }
+    }
+    if (g_audioManager) {
+        g_audioManager->SetMute(false);
+    }
+    m_unk0x18 = false;
+    m_unk0x1b = false;
 }
-#pragma auto_inline(on)
