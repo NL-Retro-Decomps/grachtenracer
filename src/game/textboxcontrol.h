@@ -11,6 +11,8 @@ struct MESize2;
 // One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
 // reference and three dwords. Its destructor is the compiler's. name guessed
 struct CTextBoxLine {
+    CTextBoxLine() : m_unk0x14(0.0f, 0.0f, 0.0f) {}
+
     std::string m_text;            // 0x00, name guessed
     MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
     MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
@@ -67,8 +69,8 @@ public:
         m_unk0xa8 = p_position.m_x;
         m_unk0xac = p_position.m_y;
     }
-    void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, not decompiled yet, names guessed
-    void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, not decompiled yet, names guessed
+    void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, names guessed
+    void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
     void SetCell(int p_column, int p_row, const std::string& p_text); // name guessed
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
@@ -132,8 +134,8 @@ public:
 // TEMPLATE: GRACHTEN 0x0042bc50
 // ??A?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAEAAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@1@I@Z
 
-// The inserts of the box's lists and the element copies they call; see the
-// holder at the end of textboxcontrol.cpp. names guessed
+// The inserts of the box's lists and the element copies they call; AddColumn
+// and AddRow call them out of line. names guessed
 // TEMPLATE: GRACHTEN 0x00451d50
 // ?insert@?$vector@UCTextBoxUnk0x168@@V?$allocator@UCTextBoxUnk0x168@@@std@@@std@@QAEXPAUCTextBoxUnk0x168@@IABU3@@Z
 
