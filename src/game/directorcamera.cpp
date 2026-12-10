@@ -2,7 +2,16 @@
 
 #include "engine/memath.h"
 #include "game.h"
+#include "objectlist.h"
 #include "unknowns.h"
+
+// The chase camera distances this file picks between. names guessed
+
+// GLOBAL: GRACHTEN 0x004ed3fc
+static const float g_minDistance = 0.0f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ed400
+static const float g_maxDistance = 15.0f; // name guessed
 
 // Effective match: the original loads g_game's time through eax twice, ours
 // through ecx and edx.
@@ -15,7 +24,7 @@ CDirectorCamera::CDirectorCamera() :
     m_unk0xac->m_unk0xc8 = false;
     m_unk0xb0 = new CFixedCamera();
     m_unk0xb4 = new CHeliCamera();
-    FUN_0043f700();
+    ChangeCamera();
     VTable0x08();
 }
 
@@ -63,7 +72,7 @@ void CDirectorCamera::VTable0x44(MEControl* p_target) // name guessed
 void CDirectorCamera::VTable0x08()
 {
     if (g_game->m_time - m_unk0xbc > m_unk0xc0 || (m_unk0xb8 == 1 && !m_unk0xb0->m_unk0xad)) {
-        FUN_0043f700();
+        ChangeCamera();
     }
     switch (m_unk0xb8) {
     case 0:
@@ -79,4 +88,42 @@ void CDirectorCamera::VTable0x08()
         m_matrix = m_unk0xb4->m_matrix;
         break;
     }
+}
+
+// Picks a new target and camera: keeps the target while it is fresh and picks
+// a random one from the object list's entries otherwise, then picks which
+// camera is in use and how long it stays. names guessed
+// FUNCTION: GRACHTEN 0x0043f700
+void CDirectorCamera::ChangeCamera()
+{
+    if (m_unk0xa0 == NULL || g_game->m_time - m_unk0xc4 > m_unk0xc8) {
+        CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
+        int count;
+        if (pFirst == NULL) {
+            count = 0;
+        }
+        else {
+            count = g_objectList.m_block.m_last - pFirst;
+        }
+        MEControl* pControl = (MEControl*) pFirst[MERandom(count)].m_unk0x08; // name guessed
+        VTable0x44(pControl);
+    }
+    else {
+        VTable0x44(m_unk0xa0);
+    }
+    int chance = MERandom(100);
+    if (chance < 20 && m_unk0xb8 != 0) {
+        m_unk0xb8 = 0;
+        m_unk0xac->FUN_0043e630(MERandomFloat(g_maxDistance - g_minDistance) + g_minDistance);
+        m_unk0xbc = g_game->m_time;
+    }
+    else if (chance < 40 && m_unk0xb8 != 2) {
+        m_unk0xb8 = 2;
+        m_unk0xbc = g_game->m_time;
+    }
+    else {
+        m_unk0xb8 = 1;
+        m_unk0xbc = g_game->m_time;
+    }
+    m_unk0xc0 = MERandom(6000) + 3000;
 }

@@ -120,9 +120,9 @@ public:
     int m_unk0xa4;  // 0xa4
     int m_unk0xa8;  // 0xa8
     float m_unk0xac; // 0xac
-    int m_unk0xb0;  // 0xb0
-    int m_unk0xb4;  // 0xb4
-    int m_unk0xb8;  // 0xb8
+    float m_unk0xb0; // 0xb0, name guessed
+    float m_unk0xb4; // 0xb4, name guessed
+    int m_unk0xb8;   // 0xb8
     float m_unk0xbc;           // 0xbc, name guessed: the damping factor of the table
     int m_unk0xc0;             // 0xc0, name guessed: where the table stops being linear
     MEFace m_face;             // 0xc4, name guessed
@@ -135,6 +135,10 @@ public:
     std::vector<CWaterNode*> m_unk0x14c; // 0x14c
     float m_unk0x15c;          // 0x15c, name guessed
     float m_unk0x160;          // 0x160, name guessed
+
+    // Sets the water quality p_level: the grid size and three settings per
+    // level, then fills the damping table. name guessed
+    void SetQuality(int p_level); // 0x00455750
 
     void FUN_00455890(); // 0x00455890, name guessed: fills the damping table from the two above
 };

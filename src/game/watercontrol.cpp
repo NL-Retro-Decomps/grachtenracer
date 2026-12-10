@@ -324,6 +324,57 @@ CWaterNode* CWaterNode::FreeNode(int p_flag)
     return this;
 }
 
+// Sets the water quality: the grid size and three settings per level, then
+// the same damping table FUN_00455890 fills. name guessed
+// FUNCTION: GRACHTEN 0x00455750
+void CWaterControl::SetQuality(int p_level)
+{
+    switch (p_level) {
+    case 0:
+        m_unk0xa0 = 512;
+        m_unk0xa4 = 50;
+        m_unk0xa8 = 20;
+        m_unk0xac = 0.05f;
+        break;
+    case 1:
+        m_unk0xa0 = 1024;
+        m_unk0xa4 = 100;
+        m_unk0xa8 = 30;
+        m_unk0xac = 0.03f;
+        break;
+    case 2:
+        m_unk0xa0 = 2048;
+        m_unk0xa4 = 200;
+        m_unk0xa8 = 60;
+        m_unk0xac = 0.02f;
+        break;
+    }
+    m_unk0xb0 = 3.5f;
+    m_unk0xb4 = 9.0f;
+    m_unk0xb8 = 8;
+    m_unk0xbc = 0.95f;
+    m_unk0xc0 = 32;
+    int value; // name guessed
+    for (int i = -128; i <= 0; i++) {
+        if (i > -m_unk0xc0) {
+            value = i;
+        }
+        else {
+            value = (signed char)(i * m_unk0xbc - 0.5f);
+        }
+        g_waterDamping[i + 128] = value;
+    }
+    for (i = 0; i <= 127; i++) {
+        if (i < m_unk0xc0) {
+            value = i;
+        }
+        else {
+            value = (signed char)(i * m_unk0xbc + 0.5f);
+        }
+        g_waterDamping[i + 128] = value;
+    }
+}
+
 // Fills the damping table from the two quality settings: below -m_unk0xc0 and
 // above it the value is the height times m_unk0xbc rounded, in between the
 // height itself. Nothing in the exe calls it; 0x00455750 keeps the same two
