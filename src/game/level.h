@@ -96,9 +96,13 @@ public:
 // TEMPLATE: GRACHTEN 0x0045f860
 // ?_Inc@const_iterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAEXXZ
 
+// The set's insert, so that its calls pair; its body has another shape in the
+// exe (the game's newer <xtree> inlines one _Insert), so it stays below 100%.
+// TEMPLATE: GRACHTEN 0x0044b270
+// std::set<int,std::less<int>,std::allocator<int> >::insert
+
 // Two members the set's insert (0x0044b270) calls; see the holder at the end
-// of level.cpp. The insert itself is not claimed: the exe's inlines one
-// _Insert and has another shape (the game's newer <xtree>). names guessed
+// of level.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x0044b5f0
 // ?_Insert@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABH@Z
 
