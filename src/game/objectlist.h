@@ -194,6 +194,11 @@ public:
 // TEMPLATE: GRACHTEN 0x0042bcd0
 // std::vector<CString,std::allocator<CString> >::back
 
+// The same vector's operator[], four-byte elements like back(). The level
+// editor and 0x0044f360 call it out of line. name guessed
+// TEMPLATE: GRACHTEN 0x0042bcc0
+// ??A?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEAAVCString@@I@Z
+
 // What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
 // reads the pointer at 0x48 and hands it to the boat's constructor; what the
 // rest holds is not known. name guessed
