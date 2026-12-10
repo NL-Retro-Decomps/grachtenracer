@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 DECOMP_SIZE_ASSERT(CWaterBuffer, 0x1c)
+DECOMP_SIZE_ASSERT(CWaterControl, 0x164)
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -253,6 +254,14 @@ void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
     *p_indices += (height + rightHeight - 1) * 3;
     *p_vertices += lowerWidth;
     *p_indices += (lowerWidth + width - 1) * 3;
+}
+
+// FUNCTION: GRACHTEN 0x004553e0
+CWaterControl::CWaterControl() :
+    m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0), m_unk0xac(0.0f), m_unk0xb0(0), m_unk0xb4(0),
+    m_unk0xb8(0), m_unk0xbc(0.0f), m_unk0xc0(0), m_unk0x124(NULL), m_unk0x128(0),
+    m_unk0x15c(0.0f), m_unk0x160(0.0f)
+{
 }
 
 // FUNCTION: GRACHTEN 0x004554f0

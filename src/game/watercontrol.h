@@ -52,8 +52,9 @@ public:
 };
 
 // VTABLE: GRACHTEN 0x004eda04
-class CWaterControl : public MEControl {
+class CWaterControl : public MEControl { // SIZE 0x164
 public:
+    CWaterControl(); // 0x004553e0, name guessed
     // FUNCTION: GRACHTEN 0x00455530
     // CWaterControl::`scalar deleting destructor'
     virtual ~CWaterControl();
@@ -84,9 +85,25 @@ public:
     void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
 
     int m_unk0xa0; // 0xa0, the grid's cells along each side
-    undefined m_unk0xa4[0x18]; // 0xa4, name guessed: the quality settings 0x00455750 writes
+    // The quality settings 0x00455750 writes, four per level. names guessed
+    int m_unk0xa4;  // 0xa4
+    int m_unk0xa8;  // 0xa8
+    float m_unk0xac; // 0xac
+    int m_unk0xb0;  // 0xb0
+    int m_unk0xb4;  // 0xb4
+    int m_unk0xb8;  // 0xb8
     float m_unk0xbc;           // 0xbc, name guessed: the damping factor of the table
     int m_unk0xc0;             // 0xc0, name guessed: where the table stops being linear
+    MEFace m_face;             // 0xc4, name guessed
+    METransform m_unk0xf4;     // 0xf4, name guessed
+    CWaterNode* m_unk0x124;    // 0x124, name guessed: the first block; 0x00456360 fills the array and 0x00455550 walks it
+    int m_unk0x128;            // 0x128, name guessed: how many blocks there are
+    // Three lists of blocks. names guessed
+    std::vector<CWaterNode*> m_unk0x12c; // 0x12c
+    std::vector<CWaterNode*> m_unk0x13c; // 0x13c
+    std::vector<CWaterNode*> m_unk0x14c; // 0x14c
+    float m_unk0x15c;          // 0x15c, name guessed
+    float m_unk0x160;          // 0x160, name guessed
 
     void FUN_00455890(); // 0x00455890, name guessed: fills the damping table from the two above
 };

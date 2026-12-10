@@ -30,6 +30,7 @@ public:
     void VTable0x08(); // vtable+0x08, blinks a cursor behind the text
     void VTable0x0c(); // vtable+0x0c, draws like METextControl does
     CString GetName(); // vtable+0x24
+    void OnKeyDown(UINT p_key, int p_unk1, int p_unk2); // 0x0043fa80, name guessed: CMainWindow::OnKeyDown hands the key to it
 
     bool IsClosed() const { return m_unk0x114 || m_unk0x115; } // name guessed: accepted or cancelled
 
