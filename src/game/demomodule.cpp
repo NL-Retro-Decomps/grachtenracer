@@ -1,5 +1,6 @@
 #include "demomodule.h"
 #include "directorcamera.h"
+#include "ingameinfocontrol.h"
 #include "shuttercontrol.h"
 #include "game.h"
 #include "gameinfo.h"

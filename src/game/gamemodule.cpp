@@ -5,6 +5,9 @@
 #include "helptextcontrol.h"
 #include "textboxcontrol.h"
 #include "shuttercontrol.h"
+#include "ingameinfocontrol.h"
+#include "sound.h"
+#include "engine/me3dapi.h"
 #include "engine/meinput.h"
 
 // This file's copies of the text sizes and colours. names guessed
@@ -20,6 +23,9 @@ static MEColor g_textColor = MEColor(0x7d, 0xad, 0xff);
 
 // GLOBAL: GRACHTEN 0x00520a10
 static MEColor g_textColorLight = MEColor(0xb1, 0xcd, 0xff);
+
+// GLOBAL: GRACHTEN 0x004ece08
+static const float g_border = 0.009375f; // name guessed
 
 // STUB: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
@@ -77,6 +83,73 @@ void CGameModule::FUN_00420920()
             }
             FUN_00421300(false);
         }
+    }
+}
+
+// Pauses the game and shows a box with the pause text, or takes it away
+// again. The sound is muted while the game is paused. The box goes in and
+// out through the out-of-line MERefPtr::Clear (0x0041b700) and
+// CRefHolder::AddRefHolder (0x00403f20), as in helicamera.cpp. names guessed
+// FUNCTION: GRACHTEN 0x00420eb0
+void CGameModule::TogglePause()
+{
+    m_unk0x18 = !m_unk0x18;
+    if (m_unk0x18) {
+        if (g_audioManager) {
+            g_audioManager->SetMute(true);
+        }
+        if (m_unk0x34) {
+            m_unk0x34->m_unk0x198 = true;
+        }
+#pragma inline_depth(0)
+        if (m_unk0x2c) {
+            m_unk0x2c->VTable0x04();
+            if (m_unk0x2c) {
+                ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
+                m_unk0x2c = NULL;
+            }
+        }
+#pragma inline_depth()
+        CTextBoxControl* box = new CTextBoxControl( // name guessed
+            "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
+            g_textSizeSmall
+        );
+#pragma inline_depth(0)
+        if (m_unk0x2c != box) {
+            ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
+            m_unk0x2c = box;
+            ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
+        }
+#pragma inline_depth()
+        m_unk0x2c->m_unk0xcc = MEVector2(
+            g_border,
+            g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
+                        (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
+        );
+        m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+        m_unk0x2c->AddColumn(0.5f, 2, true);
+        m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
+        m_unk0x2c->AddRow(g_textColor, g_textColor, true);
+        m_unk0x2c->SetCell(1, 0, std::string(g_stringTable.GetString(0x2717)));
+        m_unk0x2c->SetHighlight(0);
+        m_unk0x2c->SetPosition(
+            MEVector2((1.0f - m_unk0x2c->GetSize().m_x) * 0.5f, 1.0f - m_unk0x2c->GetSize().m_y - g_textSizeSmall.m_y)
+        );
+        g_world->AddChild(m_unk0x2c);
+        return;
+    }
+    if (m_unk0x2c) {
+        m_unk0x2c->VTable0x04();
+        if (m_unk0x2c) {
+            m_unk0x2c->ReleaseCount();
+            m_unk0x2c = NULL;
+        }
+    }
+    if (g_audioManager) {
+        g_audioManager->SetMute(false);
+    }
+    if (m_unk0x34) {
+        m_unk0x34->m_unk0x198 = false;
     }
 }
 

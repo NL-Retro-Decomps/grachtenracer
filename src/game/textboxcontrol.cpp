@@ -42,7 +42,7 @@ static MEVector2 g_unk0x521bf8[4] = {
 };
 
 // STUB: GRACHTEN 0x0044f9e0
-CTextBoxControl::CTextBoxControl(undefined4 p_a, undefined4 p_b, undefined4 p_c, undefined4 p_d, undefined4 p_e)
+CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize)
 {
     // TODO
 }
