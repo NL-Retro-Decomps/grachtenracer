@@ -88,9 +88,9 @@ bool CLevel::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 
 // Asks sector p_sector, unless it was asked before, and then the sectors
 // behind its open walls that the ray's sphere comes within 10 of.
-// The set's insert (0x0044b270) is a call in the exe. 69.9%: the exe keeps
-// the wall index in memory and its byte offset in a register, ours the other
-// way round; the insert is not claimed either (see level.h). name guessed
+// The set's insert (0x0044b270) is a call in the exe. The walls go through a
+// reference to the vector: indexing sector->m_walls each time, or a reference
+// to the wall, gives other registers (67.4%, 69.9%). name guessed
 // FUNCTION: GRACHTEN 0x0044a600
 bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
@@ -104,11 +104,11 @@ bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p
     if (sector->VTable0x30(p_ray, p_hit, p_skip)) {
         return true;
     }
-    for (unsigned int i = 0; i < sector->m_walls.size(); i++) {
-        CSectorWall& wall = sector->m_walls[i]; // name guessed
-        if (wall.m_unk0x10 && wall.m_unk0x14 != -1
-            && MEPlaneDistance(wall.m_plane, p_ray->m_sphere.m_center) < p_ray->m_sphere.m_radius + 10.0f
-            && FUN_0044a600(wall.m_unk0x14, p_ray, p_hit, p_skip)) {
+    std::vector<CSectorWall>& walls = sector->m_walls; // name guessed
+    for (unsigned int i = 0; i < walls.size(); i++) {
+        if (walls[i].m_unk0x10 && walls[i].m_unk0x14 != -1
+            && MEPlaneDistance(walls[i].m_plane, p_ray->m_sphere.m_center) < p_ray->m_sphere.m_radius + 10.0f
+            && FUN_0044a600(walls[i].m_unk0x14, p_ray, p_hit, p_skip)) {
             return true;
         }
     }
