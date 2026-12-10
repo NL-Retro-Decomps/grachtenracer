@@ -101,6 +101,13 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
 // TEMPLATE: GRACHTEN 0x00435fa0
 // ?_Construct@std@@YAXPAUCBridgeSpan@@ABU2@@Z
 
+// The quad list's operator=, which the span list's insert (0x004359f0, not
+// decompiled yet) and the span swap (0x0043a7a0, not decompiled yet) call per
+// element; the assignment in CBridgeQuadVectorHolder::Keep in
+// bridgebounds.cpp keeps VC6 from inlining it. name guessed
+// TEMPLATE: GRACHTEN 0x00436380
+// ??4?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@QAEAAV01@ABV01@@Z
+
 // VTABLE: GRACHTEN 0x004ed200
 // SIZE 0xb0
 class CBridgeBounds : public MEControl {
