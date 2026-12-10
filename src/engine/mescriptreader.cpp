@@ -3,9 +3,12 @@
 #include <string.h>
 
 #include "engine/mescriptreader.h"
+#include "engine/meutil.h" // MENormalizeName, MEDebugPrint
+
+extern char g_unk0x520028[]; // an empty text (module.cpp)
 
 DECOMP_SIZE_ASSERT(MEScriptLine, 0x1774)
-DECOMP_SIZE_ASSERT(MEScriptReader, 0x1b68)
+DECOMP_SIZE_ASSERT(MEScriptReader, 0x1b6c)
 
 // Parses one script line into words. Text between double quotes stays one
 // word; a backslash before a quote inside quotes keeps the quote.
@@ -89,6 +92,36 @@ MEScriptLine::MEScriptLine(const char* p_line)
                 m_words[m_wordCount - 1][j] = 0;
             }
         } while (i < len);
+    }
+}
+
+// Opens the script p_file; p_write of 1 opens it for writing, anything else
+// for reading. The third argument is not used. Names guessed.
+// FUNCTION: GRACHTEN 0x00488500
+MEScriptReader::MEScriptReader(
+    const char* p_file,
+    int p_write,
+    int p_unk
+    )
+    : m_unk0x00(1),
+      m_file(NULL),
+      m_line(g_unk0x520028),
+      m_unk0x1b64(g_unk0x520028),
+      m_unk0x1b68(p_write)
+{
+    CString name = MENormalizeName(p_file);
+    if (m_unk0x1b68 == 1) {
+        m_file = fopen(name, "w");
+    }
+    else {
+        m_file = fopen(name, "r");
+    }
+    if (m_file == NULL) {
+        m_unk0x00 = 0;
+        CString error("Can't open the file \"");
+        error += name;
+        error += "\".";
+        MEDebugPrint(error);
     }
 }
 
