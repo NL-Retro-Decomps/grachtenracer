@@ -27,16 +27,6 @@ struct DdModeData { // SIZE 0xa8
     DdModeData* m_next;    // 0xa4
 };
 
-// D3DDEVICEDESC7 of DirectX 7; only the fields used here. names guessed
-struct MED3DDeviceDesc7 { // SIZE 0xec
-    DWORD dwDevCaps;              // 0x00
-    undefined m_unk0x04[0x70];    // 0x04
-    DWORD dwDeviceRenderBitDepth; // 0x74, the DDBD_* depths it can draw to
-    undefined m_unk0x78[0x4c];    // 0x78
-    GUID deviceGUID;              // 0xc4
-    undefined m_unk0xd4[0x18];    // 0xd4
-};
-
 // One Direct3D device of a driver; only the fields this file's enumeration
 // touches are named. names guessed
 struct DdDeviceData { // SIZE 0x12c
@@ -86,10 +76,15 @@ extern "C" const GUID IID_IDirectDraw7;
 // GLOBAL: GRACHTEN 0x004ef590
 extern "C" const GUID IID_IDirect3D7 = {0xf5049e77, 0x4861, 0x11d2, {0xa4, 0x07, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
 
+// GLOBAL: GRACHTEN 0x004ef5b0
+extern "C" const GUID IID_IDirect3DRGBDevice = {0xa4665c60, 0x2673, 0x11cf, {0xa3, 0x1a, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56}};
+
 // GLOBAL: GRACHTEN 0x004ef5e0
 extern "C" const GUID IID_IDirect3DRefDevice = {0x50936643, 0x13e9, 0x11d1, {0x89, 0xaa, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 // GLOBAL: GRACHTEN 0x004ef5f0
 extern "C" const GUID IID_IDirect3DNullDevice = {0x8767df22, 0xbacc, 0x11d1, {0x89, 0x69, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
+// GLOBAL: GRACHTEN 0x004ef600
+extern "C" const GUID IID_IDirect3DTnLHalDevice = {0xf5049e78, 0x4861, 0x11d2, {0xa4, 0x07, 0x00, 0xa0, 0xc9, 0x06, 0x29, 0xa8}};
 
 HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDeviceDesc7* p_desc, void* p_context);
 HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context);
