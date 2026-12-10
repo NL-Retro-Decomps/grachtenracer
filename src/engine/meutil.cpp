@@ -1,5 +1,6 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 #include "game/menu.h" // CMenuControlHolder
 #include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
 
@@ -177,6 +178,26 @@ bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
 // 0x00477510; the material code at 0x00475fc0 reads it. Name not known.
 // GLOBAL: GRACHTEN 0x00522d50
 MEColor g_unk0x522d50(0x7a, 0xa1, 0xb3);
+
+// A coloured line from p_a to p_b: a two-vertex face with zero normals,
+// drawn once. CPathNode::DrawEdge (0x0045e7a0) calls it. name guessed
+// FUNCTION: GRACHTEN 0x0048dc40
+void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name guessed
+{
+    MEFace face;
+    face.m_unk0x00 = true;
+    g_unk0x522e6c->FUN_0047a9d0(&face, 2, 2, 0);
+    face.m_vertices->m_vertices[face.m_vertexStart].m_position = *p_a;
+    face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = *p_b;
+    face.m_vertices->SetColor(*p_color, face.m_vertexStart,
+        face.m_vertexCount > 0 ? face.m_vertexCount : face.m_vertices->m_count - face.m_vertexStart);
+    MEVector3 normal(0.0f, 0.0f, 0.0f);
+    face.m_vertices->SetNormal(normal, face.m_vertexStart,
+        face.m_vertexCount > 0 ? face.m_vertexCount : face.m_vertices->m_count - face.m_vertexStart);
+    face.m_indices->m_indices[face.m_start] = 0;
+    face.m_indices->m_indices[face.m_start + 1] = 1;
+    g_unk0x522e6c->DrawFaceOnce(&face);
+}
 
 // STUB: GRACHTEN 0x0048e640
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)

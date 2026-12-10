@@ -699,6 +699,10 @@ public:
     void FUN_00479870(); // 0x00479870
     void DrawFace(MEFace* p_face); // name guessed
     void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
+    // Gives the face a vertex buffer room for p_vertexCount vertices and an
+    // index buffer room for p_indexCount indices, and points the face at the
+    // space it took. name guessed
+    void FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk); // 0x0047a9d0, name guessed
 
     // The out-of-line destroys of the queued entries and of the reference
     // entries: the original's newer STL keeps those loops out of line, where

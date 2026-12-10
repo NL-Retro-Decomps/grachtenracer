@@ -416,6 +416,14 @@ void ME3DAPI::FUN_0047a7d0()
     // TODO
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0047a9d0
+void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
 // FUNCTION: GRACHTEN 0x0047ad60
 void ME3DAPI::DrawFaceOnce(MEFace* p_face)
 {
