@@ -140,6 +140,14 @@ public:
         }
     }
 
+    void Clear() // name guessed
+    {
+        if (m_unk0x00) {
+            m_unk0x00->Release();
+            m_unk0x00 = NULL;
+        }
+    }
+
     void* Get();            // 0x0042bc20, name guessed
     MEPivotFocusCam* m_unk0x00;  // 0x00, name guessed: the menu's camera
 };
