@@ -48,6 +48,8 @@ public:
     void VTable0x0c();                 // vtable+0x0c, the same for slot 0x0c, after FUN_0044a750
     CString GetName();                 // vtable+0x24
     bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the sectors' pick nearest to p_from
+    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, starts at the sector the ray is in
+    bool FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // 0x0044a600, name guessed: one sector, then its neighbours
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
