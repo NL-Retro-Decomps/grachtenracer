@@ -298,7 +298,9 @@ public:
     virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed
     virtual void VTable0x5c(float p_unk);  // vtable+0x5c
 
-    void FUN_0041eae0(); // 0x0041eae0, not decompiled yet
+    // Sets the angles at 0xd8 to turn to, from the point at 0xb8, the focus
+    // and the distance at 0xc8.
+    void FUN_0041eae0(); // 0x0041eae0
 
     // True when either angle of 0xcc is more than half a degree away from the
     // one of 0xd8 it turns to. name guessed

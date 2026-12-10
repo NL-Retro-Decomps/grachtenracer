@@ -77,6 +77,38 @@ void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, bool p_now)
     }
 }
 
+// Brings the angle into 0 to 2 pi, in place. name guessed
+static inline float WrapAngle(float& p_angle)
+{
+    while (p_angle < 0.0f) {
+        p_angle += 6.2831855f;
+    }
+    while (p_angle > 6.2831855f) {
+        p_angle -= 6.2831855f;
+    }
+    return p_angle;
+}
+
+// The angles at 0xd8 that the camera turns to: the yaw from the point at 0xb8
+// towards the focus, and the pitch from where the camera would be at the
+// distance at 0xc8.
+// FUNCTION: GRACHTEN 0x0041eae0
+void MEPivotFocusCam::FUN_0041eae0()
+{
+    MEVector3 direction = (const MEVector3&) m_unk0xb8 - (const MEVector3&) m_focus; // name guessed
+    (MEVector3&) m_unk0xd8 = direction.GetAngles();
+    m_unk0xd8.m_unk0x00 = WrapAngle(m_unk0xd8.m_unk0x00);
+
+    METransform matrix; // name guessed
+    matrix.SetPosition((const MEVector3&) m_focus);
+    matrix.FUN_0046a4d0(MEVector3(m_unk0xd8.m_unk0x00, 0.0f, 0.0f));
+    float distance = m_unk0xc8; // name guessed
+    matrix.Translate(matrix.GetAxisZ() * distance);
+    MEVector3 offset = (const MEVector3&) m_unk0xb8 - matrix.GetPosition(); // name guessed
+    m_unk0xd8.m_unk0x04 = offset.GetAngles().m_y;
+    m_unk0xd8.m_unk0x08 = 0.0f;
+}
+
 // FUNCTION: GRACHTEN 0x0041ec70
 void MEPivotFocusCam::VTable0x5c(float p_unk)
 {
