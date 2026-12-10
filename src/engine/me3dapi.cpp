@@ -9,6 +9,20 @@ DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
 
 
+// The level editor's picking converts 90 degrees with this helper (the call
+// at 0x00427cc6 sits in the stubbed CLevelEditor::VTable0x14, too big to
+// inline it); the literal is the constant the inline sites load at
+// 0x004ecfe0. name guessed
+// FUNCTION: GRACHTEN 0x0042c860
+float FUN_degToRad(float p_degrees) // name guessed
+{
+    return p_degrees * 0.017453292f;
+}
+
+// Nothing decompiled calls the helper yet; taking its address keeps the
+// build emitting it. name guessed
+static float (*const g_degToRadFunc)(float) = &FUN_degToRad;
+
 // The centre of the viewport, written to p_out and returned; the level
 // editor's picking (0x0042ad20, a stub so far) unprojects around it.
 // name guessed
