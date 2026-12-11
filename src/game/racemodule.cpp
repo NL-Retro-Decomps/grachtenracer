@@ -6,6 +6,8 @@
 #include "textboxcontrol.h"
 #include "objectlist.h"
 #include "gameinfo.h"
+#include "directorcamera.h"
+#include "sound.h"
 #include <string>
 
 // This file's copies of constants that several files define the same way.
@@ -104,6 +106,52 @@ void CRaceModule::SetText(const CString& p_text, undefined4 p_value) // name gue
         ((METextControl*) ((CMenuControlHolder&) m_unk0x80).Get())->SetText(p_text);
         m_unk0x84 = p_value;
     }
+}
+
+// At the end of a race: a director camera that keeps the old camera's
+// target, a text box with seven columns and one row per boat, filled by
+// ShowResults. The camera goes in and out through the out-of-line
+// ReleaseCount (0x00404530) and AddRefHolder (0x00403f20). names guessed
+// 42.82%: the original keeps the target in ebp, `this' in esi and 0 in ebx,
+// and calls basic_string's _Tidy (0x00409a80) and assign (0x004172e0) for
+// the title where our build inlines them.
+// FUNCTION: GRACHTEN 0x00422790
+void CRaceModule::ShowResultsBox()
+{
+    MEControl* target = m_unk0x3c->m_unk0xa0; // name guessed
+    if (m_unk0x3c) {
+        m_unk0x3c->VTable0x04();
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+            ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
+        }
+    }
+    MECameraControl* camera = new CDirectorCamera(); // name guessed
+    if (m_unk0x3c != camera) {
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+        }
+        m_unk0x3c = camera;
+        ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
+    }
+    g_world->AddChild(m_unk0x3c);
+    m_unk0x3c->VTable0x44(target);
+
+    FUN_00420b90(true);
+    m_unk0x28->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);
+    m_unk0x28->AddColumn(0.05f, 0, false);
+    m_unk0x28->AddColumn(0.3f, 0, false);
+    m_unk0x28->AddColumn(0.05f, 0, false);
+    m_unk0x28->AddColumn(0.04f, 1, false);
+    m_unk0x28->AddColumn(0.04f, 1, false);
+    m_unk0x28->AddColumn(0.035f, 1, false);
+    m_unk0x28->AddColumn(0.05f, 0, false);
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+        m_unk0x28->AddRow(g_colorGreen, g_colorCyan, true);
+    }
+    ShowResults();
 }
 
 // Splits a time in seconds into minutes, seconds and hundredths; it sits
