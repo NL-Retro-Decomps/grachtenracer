@@ -4,7 +4,6 @@
 #include <fstream>
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
-DECOMP_SIZE_ASSERT(CPairArray, 0x0c)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
@@ -259,20 +258,6 @@ CRefHolder* CRefHolder::SetRef(MEReferencable* p_ptr) // name guessed
         }
     }
     return this;
-}
-
-// name guessed
-// FUNCTION: GRACHTEN 0x00449050
-void CPairArray::CopyPairs(unsigned long* p_dst, unsigned long* p_src) // name guessed
-{
-    unsigned long* end = m_unk0x08;
-    while (p_src != end) {
-        p_dst[0] = p_src[0];
-        p_dst[1] = p_src[1];
-        p_dst += 2;
-        p_src += 2;
-    }
-    m_unk0x08 = p_dst;
 }
 
 // The two array cleanups that call it (0x00411620 and 0x0044d010) pass 0:

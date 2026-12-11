@@ -18,6 +18,18 @@ struct MEVertex { // SIZE 0x24
         m_texCoord[1] = 0.0f;
     }
 
+    // The in-game map's quad is built with it; the exe keeps one out-of-line
+    // copy (0x00449110). The texture coordinate is copied through an
+    // out-of-line copy constructor of an 8-byte vector (0x0043ad50) where the
+    // map inlines this constructor. names guessed
+    // FUNCTION: GRACHTEN 0x00449110
+    MEVertex(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_normal(0.0f, 0.0f, 0.0f), m_color(p_color)
+    {
+        m_texCoord[0] = p_texCoord.m_x;
+        m_texCoord[1] = p_texCoord.m_y;
+    }
+
     MEVector3 m_position; // 0x00, name guessed
     MEVector3 m_normal;   // 0x0c, name guessed
     MEColor m_color;      // 0x18, name guessed
