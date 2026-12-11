@@ -77,7 +77,27 @@ public:
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
-    CWaterNode* Find(int p_size, int p_x, int p_y);     // 0x00453ed0, name guessed: the block of the tree at cell p_x, p_y
+    // FindRecord's body: Find (0x00453ed0) inlines it. name guessed
+    CWaterNode* Record(int p_index)
+    {
+        if (m_unk0x14[0] != 0xffff) {
+            unsigned short index = m_unk0x14[p_index];
+            if (index != 0) {
+                return (CWaterNode*) ((unsigned char*) this + index * 28);
+            }
+        }
+        return NULL;
+    }
+    CWaterNode* Find(int p_size, int p_x, int p_y);
+    // Find in record p_index, NULL when there is none. name guessed
+    CWaterNode* FindBelow(int p_index, int p_size, int p_x, int p_y)
+    {
+        CWaterNode* record = Record(p_index); // name guessed
+        if (record != NULL) {
+            return record->Find(p_size, p_x, p_y);
+        }
+        return NULL;
+    }     // 0x00453ed0, name guessed: the block of the tree at cell p_x, p_y
 
     short m_x;                       // 0x00, name guessed: the first grid cell
     short m_y;                       // 0x02, name guessed

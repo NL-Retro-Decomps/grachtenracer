@@ -235,14 +235,32 @@ void CWaterNode::FreeTree()
     }
 }
 
-#pragma auto_inline(off) // a stub: SetCells must call it
-// STUB: GRACHTEN 0x00453ed0
+// The block at cell p_x, p_y below this one, which covers p_size cells
+// along each side, or NULL when the tree has none there. The records go
+// as BuildTree (0x00456740) makes them: right, this corner, below, and
+// right below. names guessed
+// FUNCTION: GRACHTEN 0x00453ed0
 CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
 {
-    // TODO
-    return NULL;
+    if (m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x14[1] != NULL) {
+        if (m_x == p_x && m_y == p_y) {
+            return this;
+        }
+        return NULL;
+    }
+
+    int half = p_size / 2; // name guessed
+    if (p_x >= m_x + half) {
+        if (p_y >= m_y + half) {
+            return FindBelow(3, half, p_x, p_y);
+        }
+        return FindBelow(0, half, p_x, p_y);
+    }
+    if (p_y >= m_y + half) {
+        return FindBelow(2, half, p_x, p_y);
+    }
+    return FindBelow(1, half, p_x, p_y);
 }
-#pragma auto_inline(on)
 
 // Adds the vertices and indices the block's water surface needs to the two
 // counters: its own grid and the seams to the right and lower blocks. The
@@ -299,13 +317,7 @@ CWaterControl::~CWaterControl()
 // FUNCTION: GRACHTEN 0x004556a0
 CWaterNode* CWaterNode::FindRecord(int p_index)
 {
-    if (m_unk0x14[0] != 0xffff) {
-        unsigned short index = m_unk0x14[p_index];
-        if (index != 0) {
-            return (CWaterNode*)((unsigned char*)this + index * 28);
-        }
-    }
-    return NULL;
+    return Record(p_index);
 }
 
 // Frees the node's records and, when the first link is 0xffff, the water
