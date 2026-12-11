@@ -14,6 +14,8 @@
 #include "objectlist.h"
 #include "waterarea.h" // the waypoints FindWater picks through
 #include "ingameinfocontrol.h"
+#include "aicontroller.h" // CUserController
+#include "boatcontrol.h"
 #include "gameconfig.h"
 
 extern char g_unk0x520028[]; // game/module.cpp
@@ -467,6 +469,72 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
         return true;
     }
     return false;
+}
+
+void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
+
+// Lets the user choose a boat file and puts that boat at p_point, facing
+// along p_direction, with the user's controller; the cameras follow it. The
+// boat is saved next to its file, as .bin. The exe checks the file's stream
+// state through its virtual base, which CAppFile does not model yet; m_unk0x7c
+// stands in for it. names guessed
+// 78.5%. Still different: that check (the exe also destroys the file inline
+// when it fails), and stack slots.
+// FUNCTION: GRACHTEN 0x0042b0b0
+void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction)
+{
+    m_unk0x60->VTable0x44(NULL);
+    m_unk0x5c->SetUnk0xa4(true);
+    m_unk0x60->SetUnk0xa4(false);
+    m_unk0x64->SetUnk0x19(true);
+    if (m_unk0x6c) {
+        m_unk0x6c->SetTarget(m_unk0x5c);
+    }
+    if (m_unk0x68) {
+        m_unk0x68->VTable0x04();
+        m_unk0x68 = NULL;
+    }
+
+    METransform transform; // name guessed
+    float length = sqrt(p_direction->LengthSquared()); // name guessed
+    MEVector2 direction = *p_direction / length;       // name guessed
+    MEVector3 axis(direction.m_y, 0.0f, -direction.m_x); // name guessed
+    transform.m_unk0x00[0] = axis.m_x;
+    transform.m_unk0x00[4] = axis.m_y;
+    transform.m_unk0x00[8] = axis.m_z;
+    transform.m_unk0x00[1] = 0.0f;
+    transform.m_unk0x00[5] = 1.0f;
+    transform.m_unk0x00[9] = 0.0f;
+    axis = MEVector3(direction.m_x, 0.0f, direction.m_y);
+    transform.m_unk0x00[2] = axis.m_x;
+    transform.m_unk0x00[6] = axis.m_y;
+    transform.m_unk0x00[10] = axis.m_z;
+    transform.SetPosition(MEVector3(p_point->m_x, 0.0f, p_point->m_y));
+
+    Suspend();
+    CFileDialog dialog(TRUE, ".bct", NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_boatFilter, theApp.m_pMainWnd); // name guessed
+    CString folder = GetModulePath() + g_mediaBoats; // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        m_unk0x68 = new CBoatControl((undefined4) (const char*) dialog.GetPathName(), new CUserController);
+        m_unk0x68->m_matrix = transform;
+        g_world->AddChild(m_unk0x68);
+        {
+            CString path = dialog.GetPathName(); // name guessed
+            CString name = path + ".bin";        // name guessed
+            CBoatControl* boat = (CBoatControl*) m_unk0x68; // name guessed
+            CAppFile file(name, 1, 1);           // name guessed
+            if (!file.m_unk0x7c) {
+                WriteBoatControl(*(CGameInfoParams*) &file, boat);
+            }
+        }
+        m_unk0x5c->SetUnk0xa4(false);
+        m_unk0x60->SetUnk0xa4(true);
+        m_unk0x60->VTable0x44(m_unk0x68);
+        m_unk0x6c->SetTarget(m_unk0x68);
+        m_unk0x64->SetUnk0x19(false);
+    }
+    Resume();
 }
 
 // The same question as VTable0x08 asks, for any text. name guessed
