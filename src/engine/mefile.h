@@ -11,6 +11,7 @@
 // SIZE 0x0c
 class MEFile {
 public:
+    MEFile(const char* p_name, int p_unk, int p_unk2); // 0x004887d0, names guessed
     ~MEFile();
 
     bool Read(void* p_buffer, UINT p_count); // name guessed
