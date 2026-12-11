@@ -6,6 +6,7 @@
 #include <string.h>
 
 class CCanalBounds;
+class CWaterControl;
 
 // A block's cells next to a missing neighbour read as calm water; in
 // game/watercontrol.cpp. name guessed
@@ -76,6 +77,9 @@ public:
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
+    // Writes the block's vertices and indices into the face's buffers from
+    // *p_vertex and *p_index on. names guessed
+    void BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase); // 0x004540f0
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
     // FindRecord's body: Find (0x00453ed0) inlines it. name guessed
     CWaterNode* Record(int p_index)
@@ -131,6 +135,15 @@ public:
     // must be m_unk0xa0, the two corners and one bit per grid cell.
     // names guessed
     bool Load(const char* p_name); // 0x00455fe0, name guessed
+
+    // Draws the water: steps the ripples, sorts the blocks in view by
+    // distance, gives the nearest ones grids of heights and builds their
+    // mesh. names guessed
+    void VTable0x0c(); // vtable+0x0c
+
+    // Adds the blocks below p_node that p_planes can see to m_unk0x13c.
+    // names guessed
+    void CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node); // 0x00457460, not decompiled yet
 
     // Sets the area from the two corners and clears the cells. name guessed
     void FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max); // 0x004561a0, name guessed

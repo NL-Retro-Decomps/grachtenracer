@@ -4,6 +4,13 @@
 #include <new.h>
 #include "decomp.h"
 #include "engine/mevector3.h"
+#include "engine/me3dapi.h"
+#include "game.h"
+#include "objectlist.h"
+#include "level.h"
+
+#include <algorithm>
+#include <math.h>
 
 #include <stdlib.h>
 
@@ -285,6 +292,14 @@ void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
     *p_vertices += lowerWidth;
     *p_indices += (lowerWidth + width - 1) * 3;
 }
+
+#pragma auto_inline(off) // a stub: CWaterControl::VTable0x0c must call it
+// STUB: GRACHTEN 0x004540f0
+void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x004553e0
 CWaterControl::CWaterControl() :
@@ -579,12 +594,198 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     return index;
 }
 
-// What the water control sorts by distance at 0x00456d9a. Type not known
-// yet. name guessed
-struct CWaterSortEntry {
-    undefined4 m_unk0x00;  // 0x00
-    MEVector3 m_position;  // 0x04, name guessed
-};
+bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b);
+bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
+
+// The water buffer behind a block's links. name guessed
+static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
+{
+    return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
+}
+
+// name guessed
+static inline float Distance(float p_x, float p_y)
+{
+    return sqrt(p_x * p_x + p_y * p_y);
+}
+
+// 52.8%. Still different: the exe calls IsNearer in both passes of the
+// first sort and inlines FUN_00457370 only in the forward pass of the
+// second (its inline budget), where our build inlines all four; the
+// lengths of the two edges, which the exe works out with y kept on the FPU
+// stack; and registers.
+// FUNCTION: GRACHTEN 0x00456b30
+void CWaterControl::VTable0x0c()
+{
+    if (g_objectList.m_unk0x00->m_unk0x08) {
+        g_objectList.m_unk0x00->m_unk0x08->FUN_0044a750();
+    }
+
+    // The sun: the stage's directional light, or white from above.
+    if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_directionalLight) {
+        g_unk0x521cc0 = ((MEDirectionalLightControl*) (MELightControl*) g_objectList.m_unk0x04->m_directionalLight)->GetDirection();
+        MELight* light = g_objectList.m_unk0x04->m_directionalLight->m_light; // name guessed
+        g_unk0x521cb8 = light ? light->m_color : g_colorWhite;
+    }
+    else {
+        g_unk0x521cc0 = MEVector3(0.57735002f, 0.57735002f, 0.57735002f);
+        g_unk0x521cb8 = g_colorWhite;
+    }
+
+    // The ripples run in steps of m_unk0x160 seconds, at most three a frame.
+    float now = g_game->m_time * 0.001f; // name guessed
+    if (m_unk0x15c == 0.0f) {
+        m_unk0x15c = now;
+    }
+    int steps = (now - m_unk0x15c) / m_unk0x160; // name guessed
+    m_unk0x15c += steps * m_unk0x160;
+    if (steps > 3) {
+        steps = 3;
+    }
+    int phase = (now - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
+
+    MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    METransform view = g_unk0x522e6c->m_unk0x2d0 * m_matrix;    // name guessed
+    float cellSize = (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) * m_unk0xac; // name guessed
+    CollectVisible(eye, g_unk0x522e6c->m_unk0x18c, m_unk0x124);
+    if (m_unk0x13c.size() == 0) {
+        return;
+    }
+
+    std::vector<CWaterNode*>::iterator it; // name guessed
+    for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+        BufferOf(*it)->m_data->m_unk0x04 = 1;
+        BufferOf(*it)->m_data->m_unk0x08 = 1;
+    }
+
+    // Nearest first, back and forth.
+    if (m_unk0x13c.end() - m_unk0x13c.begin() > 1) {
+        CWaterNode** last = m_unk0x13c.end() - 1; // name guessed
+        CWaterNode** low = m_unk0x13c.begin();    // name guessed
+        CWaterNode** high = last;                 // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (IsNearer(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (IsNearer(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    // The blocks with grids by when they got them.
+    if (m_unk0x14c.end() - m_unk0x14c.begin() > 1) {
+        CWaterNode** last = m_unk0x14c.end() - 1; // name guessed
+        CWaterNode** low = m_unk0x14c.begin();    // name guessed
+        CWaterNode** high = last;                 // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (FUN_00457370(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (FUN_00457370(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
+    // grid of the oldest block that is not among them.
+    it = m_unk0x14c.begin();
+    for (unsigned int i = 0; i < m_unk0x13c.size() && (int) i < m_unk0xa8; i++) {
+        CWaterNode* node = m_unk0x13c[i];    // name guessed
+        CWaterBuffer* buffer = BufferOf(node); // name guessed
+        MEVector3 corner(node->m_x, 0.0f, node->m_y);     // name guessed
+        MEVector3 right(node->m_x + 8, 0.0f, node->m_y);  // name guessed
+        MEVector3 below(node->m_x, 0.0f, node->m_y + 8);  // name guessed
+        MEVector2 origin = g_unk0x522e6c->Project(view.TransformPoint(corner));         // name guessed
+        MEVector2 across = g_unk0x522e6c->Project(view.TransformPoint(right)) - origin; // name guessed
+        MEVector2 down = g_unk0x522e6c->Project(view.TransformPoint(below)) - origin;   // name guessed
+        if (buffer->m_data == NULL) {
+            std::vector<CWaterNode*>::iterator end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
+            while (std::find(m_unk0x13c.begin(), end, *it) != end) {
+                it++;
+            }
+            buffer->m_data = BufferOf(*it)->m_data;
+            BufferOf(*it)->m_data = NULL;
+            *it = node;
+            it++;
+            buffer->Stir(m_unk0xb8);
+        }
+
+        // As fine as the block is large on the screen, up to 8 by 8.
+        int width = Distance(across.m_x, across.m_y) / cellSize; // name guessed
+        int height = Distance(down.m_x, down.m_y) / cellSize;    // name guessed
+        int columns;                             // name guessed
+        for (columns = 1; columns < 8 && columns + columns / 2 < width; columns <<= 1) {
+        }
+        int rows; // name guessed
+        for (rows = 1; rows < 8 && rows + rows / 2 < height; rows <<= 1) {
+        }
+        buffer->m_data->m_unk0x04 = columns;
+        buffer->m_data->m_unk0x08 = rows;
+        buffer->m_data->m_unk0x00 = g_game->m_frameCount;
+    }
+
+    for (int step = steps; step > 0; step--) {
+        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+            CWaterCells* cells = BufferOf(*it)->m_data; // name guessed
+            cells->m_current = 1 - cells->m_current;
+        }
+        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+            BufferOf(*it)->Update();
+        }
+    }
+
+    if (m_unk0x13c.size() == 0) {
+        return;
+    }
+    int vertices = 0; // name guessed
+    int indices = 0;  // name guessed
+    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+        (*it)->CountVertices(&vertices, &indices);
+    }
+    g_unk0x522e6c->FUN_00479850();
+    g_unk0x522e6c->VTable0x18(METransform());
+    g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, 0);
+    int vertex = m_face.m_vertexStart; // name guessed
+    int index = m_face.m_start;        // name guessed
+    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+        (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
+    }
+    g_unk0x522e6c->DrawFaceOnce(&m_face);
+    g_unk0x522e6c->FUN_00479870();
+    m_unk0x13c.clear();
+}
 
 // The second sort of the water mesh (the loop at 0x00456e9d) compares two
 // neighbours with this; it reads the same buffer a block keeps behind its
@@ -597,15 +798,23 @@ bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b) // name guessed
     return a->m_data->m_unk0x00 < b->m_data->m_unk0x00;
 }
 
-// True when p_a lies nearer to the camera than p_b. The sort at 0x00456d9a
-// swaps two neighbours when the second one is nearer. name guessed
+// True when p_a's centre lies nearer to the camera than p_b's. The sort at
+// 0x00456d9a swaps two neighbours when the second one is nearer. name guessed
 // FUNCTION: GRACHTEN 0x004573b0
-bool IsNearer(CWaterSortEntry* p_a, CWaterSortEntry* p_b)
+bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
 {
-    MEVector3 a = p_a->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
-    MEVector3 b = p_b->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 a = p_a->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 b = p_b->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
     return a.LengthSquared() < b.LengthSquared();
 }
+
+#pragma auto_inline(off) // a stub: VTable0x0c must call it
+// STUB: GRACHTEN 0x00457460
+void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node)
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // STUB: GRACHTEN 0x004576c0
 void CWaterControl::FUN_004576c0(const MEVector3& p_position)
