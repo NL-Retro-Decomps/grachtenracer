@@ -3,9 +3,9 @@
 
 #include "engine/mecontrol.h"
 
-class CCanalBounds;
-
 #include <string.h>
+
+class CCanalBounds;
 
 // A block's cells next to a missing neighbour read as calm water; in
 // game/watercontrol.cpp. name guessed
@@ -14,6 +14,12 @@ extern signed char g_calmCells[64];
 // The two generations of one block's 8x8 grid of water heights: the step at
 // 0x00453890 writes the current one from the other. names guessed
 struct CWaterCells {
+    // SetCells (0x00456360) inlines it. names guessed
+    CWaterCells() : m_unk0x00(0), m_unk0x04(1), m_unk0x08(1), m_current(0)
+    {
+        memset(m_cells, 0, sizeof(m_cells));
+    }
+
     signed char* Current() { return m_cells[m_current]; }
     signed char* Previous() { return m_cells[1 - m_current]; }
 
@@ -71,6 +77,7 @@ public:
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
+    CWaterNode* Find(int p_size, int p_x, int p_y);     // 0x00453ed0, name guessed: the block of the tree at cell p_x, p_y
 
     short m_x;                       // 0x00, name guessed: the first grid cell
     short m_y;                       // 0x02, name guessed
@@ -110,7 +117,7 @@ public:
 
     // Sets the texture and the transforms from the two corners. name guessed
     void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
-    void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
+    void SetCells(unsigned char* p_bits);                         // 0x00456360
     // Builds the records for the p_size by p_size cells from p_x, p_y, down to
     // blocks of 8 by 8, and returns the number of the record, or 0 when there
     // is no water there. names guessed

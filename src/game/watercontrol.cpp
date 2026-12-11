@@ -235,6 +235,15 @@ void CWaterNode::FreeTree()
     }
 }
 
+#pragma auto_inline(off) // a stub: SetCells must call it
+// STUB: GRACHTEN 0x00453ed0
+CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
+{
+    // TODO
+    return NULL;
+}
+#pragma auto_inline(on)
+
 // Adds the vertices and indices the block's water surface needs to the two
 // counters: its own grid and the seams to the right and lower blocks. The
 // block's buffer hangs at 0x16 when the first link is 0xffff. names guessed
@@ -418,10 +427,51 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00456360
+// Builds the tree of blocks from the cells' bits, then links each block's
+// buffer to its four neighbours and gives the first m_unk0xa4 blocks their
+// grids of heights. names guessed
+// 66.9%. Still different: the second push_back, where the exe calls
+// _Ucopy and _Ufill but our build inlines the first _Ucopy (the STL inline
+// budget, docs/COMPILER.md), and the registers of the neighbour loop.
+// FUNCTION: GRACHTEN 0x00456360
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
-    // TODO
+    int blocks = m_unk0xa0 / 8; // name guessed
+    m_unk0x124 = (CWaterNode*) operator new((int) (blocks * blocks * 1.4f) * sizeof(CWaterNode));
+    BuildTree(p_bits, 0, 0, m_unk0xa0);
+
+    // Down to the blocks the tree has. name guessed
+    CWaterNode* nodes = (CWaterNode*) operator new(m_unk0x128 * sizeof(CWaterNode));
+    memcpy(nodes, m_unk0x124, m_unk0x128 * sizeof(CWaterNode));
+    operator delete(m_unk0x124);
+    m_unk0x124 = nodes;
+
+    int i; // name guessed
+    for (i = 0; i < m_unk0x128; i++) {
+        if (m_unk0x124[i].m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x124[i].m_unk0x14[1] != NULL) {
+            m_unk0x12c.push_back(&m_unk0x124[i]);
+        }
+    }
+
+    // Left, right, up and down, in the order of the buffer's neighbours.
+    int steps[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // name guessed
+    for (i = 0; i < m_unk0x12c.size(); i++) {
+        CWaterNode* node = m_unk0x12c[i]; // name guessed
+        for (int k = 0; k < 4; k++) {
+            CWaterNode* found = m_unk0x124->Find(m_unk0xa0, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
+            CWaterBuffer* neighbour = found && found->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &found->m_unk0x14[1] : NULL; // name guessed
+            CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
+            (&buffer->m_left)[k] = neighbour;
+        }
+    }
+
+    for (i = 0; i < m_unk0xa4 && i < m_unk0x12c.size(); i++) {
+        CWaterCells* cells = new CWaterCells; // name guessed
+        CWaterNode* node = m_unk0x12c[i]; // name guessed
+        CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
+        buffer->m_data = cells;
+        m_unk0x14c.push_back(m_unk0x12c[i]);
+    }
 }
 #pragma auto_inline(on)
 
