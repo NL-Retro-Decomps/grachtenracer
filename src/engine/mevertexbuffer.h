@@ -133,4 +133,12 @@ MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk);
 // A new buffer with the same vertices. names guessed
 MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk);
 
+// Inline here, where the buffer is complete. VC6 inlines it in
+// engine/meface.cpp; the wire box (0x0048dd80) calls this copy.
+// FUNCTION: GRACHTEN 0x00484680
+inline int MEFace::GetVertexCount() const
+{
+    return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
+}
+
 #endif // MEVERTEXBUFFER_H
