@@ -142,11 +142,16 @@ public:
     // and 0x20. 0x004a9b80, name guessed
     void Reset();
 
-    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte
-    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float
-    unsigned long m_unk0x08; // 0x08, name guessed
-    unsigned long m_unk0x0c; // 0x0c, name guessed
-    unsigned long m_unk0x10; // 0x10, name guessed
+    // The values of the key are floats (MESpline::Evaluate). The vector keeps
+    // a four-byte pointer type: the exe folded std::_Construct for both into
+    // the MEAudioSource* one (0x0044b920), which SwapEntries calls. name guessed
+    float& GetValue(int p_index) { return *(float*) &m_unk0x14[p_index]; }
+
+    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte; a straight line to this key when set (MESpline::Evaluate)
+    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float; the key's time
+    float m_tension;         // 0x08, name guessed: as MESpline::Evaluate uses it
+    float m_continuity;      // 0x0c, name guessed
+    float m_bias;            // 0x10, name guessed
     // name guessed: the entry copy at 0x004aab00 copies the buffer inline, but the
     // temporary copy in the swap at 0x004aaf20 copies it element by element with
     // std::_Construct(MEAudioSource**), so the elements are MEAudioSource pointers.
@@ -175,7 +180,7 @@ class CEntryBuffer { // SIZE 0x10, name guessed
 public:
     // The number of entries in use: (last - first) / 0x24, or 0 when there
     // is no storage. 0x00480740, name guessed
-    int GetCount();
+    unsigned int GetCount();
 
     // The number of entries the storage holds: (storage_end - first) / 0x24.
     // 0x004aa270, name guessed
@@ -197,6 +202,19 @@ public:
 // A block of six 4-byte values the AI path code copies around; the code
 // around the copy reads the first two as pointers. Its class is not known.
 // name guessed
+// A spline through keys with tension, continuity and bias: Evaluate writes
+// the values at a time to m_values. The spline navigator (0x00480370) keeps
+// one at 0x10. The members are worked out from Evaluate; names guessed
+class MESpline { // SIZE 0x24, name guessed
+public:
+    void Evaluate(float p_time); // 0x004a92d0, name guessed
+
+    bool m_unk0x00;              // 0x00, name guessed: set when the keys must be sorted again
+    undefined m_unk0x01[0x03];   // 0x01
+    CEntryBuffer m_keys;         // 0x04, name guessed
+    std::vector<float> m_values; // 0x14, name guessed: one per value of a key
+};
+
 class CUnknownPathBlock { // SIZE 0x18, name guessed
 public:
     CUnknownPathBlock(const CUnknownPathBlock& p_other); // 0x0045b8b0, copy constructor, name guessed
