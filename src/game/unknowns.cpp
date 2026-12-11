@@ -11,6 +11,7 @@ DECOMP_SIZE_ASSERT(CStreampos, 0x18)
 DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBufferEntry, 0x24)
 DECOMP_SIZE_ASSERT(CEntryBuffer, 0x10)
+DECOMP_SIZE_ASSERT(MESpline, 0x24)
 
 // FUNCTION: GRACHTEN 0x00403f20
 void CRefHolder::AddRefHolder() // name guessed
@@ -292,8 +293,10 @@ CUnknownPathBlock::CUnknownPathBlock(const CUnknownPathBlock& p_other) : // name
 // The number of 0x24-sized entries in the block, 0 when it has no storage.
 // The spline navigator's VTable0x04 (0x00480370) and the loaders around
 // 0x004a9040 call it on their blocks. name guessed
+// MESpline::Evaluate inlines it but for one call, where VC6's inline budget
+// ran out.
 // FUNCTION: GRACHTEN 0x00480740
-int CEntryBuffer::GetCount()
+inline unsigned int CEntryBuffer::GetCount()
 {
     if (m_unk0x04 == 0) {
         return 0;
@@ -306,6 +309,128 @@ int CEntryBuffer::GetCount()
 // FUNCTION: GRACHTEN 0x0049a150
 void FUN_0049a150() // name guessed
 {
+}
+
+void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last); // 0x004aa520, below
+
+// The values of the spline at p_time, which is kept between the first and
+// the last key: a Kochanek-Bartels curve between the two keys around it, or
+// a straight line when the later key asks for one. names guessed
+// FUNCTION: GRACHTEN 0x004a92d0
+void MESpline::Evaluate(float p_time)
+{
+    if (m_unk0x00) {
+        SortEntries(m_keys.m_unk0x04, m_keys.m_unk0x08);
+        m_unk0x00 = false;
+    }
+    int i; // name guessed
+    if (m_keys.GetCount() < 1) {
+        for (i = 0; i < (int) m_values.size(); i++) {
+            m_values[i] = 0.0f;
+        }
+        return;
+    }
+    if (m_keys.GetCount() < 2) {
+        for (i = 0; i < (int) m_values.size(); i++) {
+            m_values[i] = m_keys.m_unk0x04[0].GetValue(i);
+        }
+        return;
+    }
+
+    float end; // name guessed
+    if (m_keys.GetCount() != 0) {
+#pragma inline_depth(0)
+        end = m_keys.m_unk0x04[m_keys.GetCount() - 1].m_unk0x04;
+#pragma inline_depth()
+    }
+    else {
+        end = 0.0f;
+    }
+    float start = m_keys.GetCount() != 0 ? m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
+    if (p_time < start) {
+        p_time = start;
+    }
+    else if (p_time > end) {
+        p_time = end;
+    }
+
+    CEntryBufferEntry* from; // name guessed
+    for (i = 0; i < m_keys.GetCount(); i++) {
+        from = &m_keys.m_unk0x04[i];
+        if (i < m_keys.GetCount() - 1 && from[1].m_unk0x04 > p_time) {
+            break;
+        }
+    }
+    if (i >= m_keys.GetCount()) {
+        i = m_keys.GetCount() - 1;
+    }
+    CEntryBufferEntry* to = &m_keys.m_unk0x04[min((int) m_keys.GetCount() - 1, i + 1)]; // name guessed
+    CEntryBufferEntry* before = i > 0 ? &m_keys.m_unk0x04[i - 1] : NULL; // name guessed
+    CEntryBufferEntry* after = i < m_keys.GetCount() - 2 ? &m_keys.m_unk0x04[i + 2] : NULL; // name guessed
+
+    float span = to->m_unk0x04 - from->m_unk0x04; // name guessed
+    if (span == 0.0f) {
+        for (i = 0; i < (int) m_values.size(); i++) {
+            m_values[i] = from->GetValue(i);
+        }
+        return;
+    }
+    float t = (p_time - from->m_unk0x04) / span; // name guessed
+
+    float fromIn, fromOut, toIn, toOut; // names guessed
+    float beforeScale, afterScale; // names guessed
+    float h1, h2, h3, h4; // names guessed
+    if (!to->m_unk0x00) {
+        fromOut = (1.0 - from->m_tension) * (1.0 + from->m_continuity) * (1.0 + from->m_bias);
+        fromIn = (1.0 - from->m_tension) * (1.0 - from->m_continuity) * (1.0 - from->m_bias);
+        toIn = (1.0 - to->m_tension) * (1.0 - to->m_continuity) * (1.0 + to->m_bias);
+        toOut = (1.0 - to->m_tension) * (1.0 + to->m_continuity) * (1.0 - to->m_bias);
+        if (before) {
+            float range = to->m_unk0x04 - before->m_unk0x04; // name guessed
+            beforeScale = span / (range == 0.0f ? 1.0 : range);
+        }
+        if (after) {
+            float range = after->m_unk0x04 - from->m_unk0x04; // name guessed
+            afterScale = span / (range == 0.0f ? 1.0 : range);
+        }
+        float t2 = t * t; // name guessed
+        float t3 = t2 * t; // name guessed
+        h2 = 3.0 * t2 - t3 - t3;
+        h1 = 1.0 - h2;
+        h4 = t3 - t2;
+        h3 = h4 - t2 + t;
+    }
+    if (to->m_unk0x00) {
+        for (i = 0; i < (int) m_values.size(); i++) {
+            m_values[i] = (to->GetValue(i) - from->GetValue(i)) * t + from->GetValue(i);
+        }
+    }
+    else {
+        for (i = 0; i < (int) m_values.size(); i++) {
+            float& p0 = from->GetValue(i); // name guessed
+            float& p1 = to->GetValue(i); // name guessed
+            float delta = p1 - p0; // name guessed
+            if (delta == 0.0f) {
+                m_values[i] = p0;
+                continue;
+            }
+            float out; // name guessed
+            if (before) {
+                out = ((p0 - before->GetValue(i)) * fromOut + delta * fromIn) * beforeScale;
+            }
+            else {
+                out = (fromIn + fromOut) * delta * 0.5;
+            }
+            float in; // name guessed
+            if (after) {
+                in = ((after->GetValue(i) - p1) * toOut + delta * toIn) * afterScale;
+            }
+            else {
+                in = (toOut + toIn) * delta * 0.5;
+            }
+            m_values[i] = h1 * p0 + h2 * p1 + h3 * out + h4 * in;
+        }
+    }
 }
 
 // Resets the entry: the vector's destructor frees its buffer and zeroes the
