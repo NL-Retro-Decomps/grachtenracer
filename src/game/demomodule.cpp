@@ -14,8 +14,9 @@
 // GLOBAL: GRACHTEN 0x00520ca4
 static MEColor g_unk0x520ca4 = MEColor(0xb1, 0xcd, 0xff);
 
+// The high-score module's rows use it too.
 // GLOBAL: GRACHTEN 0x00520ca0
-static MEColor g_unk0x520ca0 = MEColor(0x7d, 0xad, 0xff);
+MEColor g_unk0x520ca0 = MEColor(0x7d, 0xad, 0xff);
 
 // FUNCTION: GRACHTEN 0x0042ccc0
 CDemoModule::CDemoModule() : m_unk0x60(1), m_unk0x64(0), m_unk0x68(0)
