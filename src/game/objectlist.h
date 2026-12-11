@@ -268,7 +268,7 @@ public:
     CString m_canalBoundsFile;     // 0x14, name guessed
     MEControl* m_unk0x18;          // 0x18, name guessed: a control 0x0040eae0 adds to the world
     CString m_bridgeBoundsFile;    // 0x1c, name guessed
-    CWaterControl* m_unk0x20;      // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it
+    MERefPtr<CWaterControl> m_unk0x20; // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it; the character menu (0x004161f0) assigns it with reference counting
     CString m_waterFile0;          // 0x24, name guessed: the three water files; the constructors (0x0040e470, 0x0040e620) leave them empty one by one, which is why they are not an array
     CString m_waterFile1;          // 0x28, name guessed
     CString m_waterFile2;          // 0x2c, name guessed

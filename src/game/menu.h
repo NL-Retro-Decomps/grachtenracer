@@ -41,6 +41,9 @@ public:
     // One page of the menu: its items. name guessed
     class Page {
     public:
+        // The vtable+0x0c functions of CChampionshipMenu, CCharacterMenu and
+        // CTrackMenu new one per page. names guessed
+        Page(const CString& p_title, Item* p_parent); // 0x00414d70
         ~Page(); // deletes its items, and through them the pages they open
         void AddItem(Item* p_item); // name guessed
         int Count() { return m_items.size(); } // name guessed
@@ -88,22 +91,6 @@ public:
     bool m_unk0x2c;            // 0x2c, when set the angle does not change that value
     undefined m_unk0x2d[0x03]; // 0x2d
     Item* m_unk0x30;           // 0x30
-};
-
-// One entry of the list the menus build while they fill the 3D menu. name
-// guessed
-// SIZE 0x18
-class CMenuEntry { // name guessed
-public:
-    CMenuEntry(const CString& p_text, int p_value); // 0x00414d70, name guessed
-
-    int m_unk0x00;             // 0x00, name guessed
-    CString m_unk0x04;         // 0x04, name guessed: the text
-    char m_unk0x08;      // 0x08, name guessed: the low byte of m_unk0x00
-    undefined m_unk0x09[0x03]; // 0x09
-    int m_unk0x0c;       // 0x0c, name guessed: empty at first, three zero dwords
-    int m_unk0x10;       // 0x10, name guessed
-    int m_unk0x14;       // 0x14, name guessed
 };
 
 // One 16-byte entry of the table CSimpleMenu keeps at 0x90. The destructor
@@ -347,12 +334,14 @@ public:
     void VTable0x2c();       // vtable+0x2c, bobs the camera up and down
     CGameInfoStrings* GetSelectedEntry(); // 0x004160a0, name guessed
 
+    void VTable0x0c();       // vtable+0x0c, builds the quay with the boats to choose from
     void VTable0x10();       // vtable+0x10, hands the chosen item source and character to g_objectList
 
+    void FUN_00416820(); // 0x00416820
     void FUN_00416c00(); // 0x00416c00
     CString GetText(int p_index); // name guessed: texts 10072 to 10074
 
-    MERefPtr<MEReferencable> m_unk0x8c; // 0x8c
+    MERefPtr<CTextBoxControl> m_unk0x8c; // 0x8c, name guessed: the box with the boat's three values (0x00416820)
     CItemSource* m_unk0x90;             // 0x90, becomes g_objectList's item source
     MERefPtr<MELightControl> m_unk0x94; // 0x94, becomes the stage's directional light (0x00416790)
 };
