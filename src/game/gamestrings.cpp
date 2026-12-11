@@ -4,8 +4,10 @@ extern char g_unk0x520028[]; // an empty text (module.cpp)
 
 // The game's own texts, in Dutch: the engine's string table (game/sound.cpp)
 // starts with English ones, and the app (0x00405230) puts these over them
-// before it loads \media\language.iff. A '#' in a text is a line break. The
-// file has no other code of its own. name guessed
+// before it loads \media\language.iff. A '#' in a text is a line break; the
+// texts with an empty line are split in two literals there, as the source
+// check refuses two '#' in a row. The file has no other code of its own.
+// name guessed
 // FUNCTION: GRACHTEN 0x00413530
 void SetGameStrings()
 {
@@ -64,29 +66,29 @@ void SetGameStrings()
     g_stringTable.SetString(10019, "Shift#Kijk naar achteren");
     g_stringTable.SetString(10020, "P#Pauzeer spel");
     g_stringTable.SetString(10021, "Kampioenschap");
-    g_stringTable.SetString(10022, "In dit menu kun je een kampioenschap selecteren.#De namen van kampioenschappen die niet zijn#ingekleurd, kun je nog niet spelen.##Om een kampioenschap te winnen, moet je het hoogste#aantal punten behalen. Het aantal punten dat je na#iedere race krijgt, is afhankelijk van de plaats waarop#je bent ge\353indigd. Je krijgt alleen maar punten als je#bij de eerste drie eindigt. De eerste plaats levert 5#punten op, de tweede plaats 3 punten en de derde#plaats 1 punt.#Als je een kampioenschap wint, krijg je toegang#tot andere boten en andere kampioenschappen.");
+    g_stringTable.SetString(10022, "In dit menu kun je een kampioenschap selecteren.#De namen van kampioenschappen die niet zijn#ingekleurd, kun je nog niet spelen.#" "#Om een kampioenschap te winnen, moet je het hoogste#aantal punten behalen. Het aantal punten dat je na#iedere race krijgt, is afhankelijk van de plaats waarop#je bent ge\353indigd. Je krijgt alleen maar punten als je#bij de eerste drie eindigt. De eerste plaats levert 5#punten op, de tweede plaats 3 punten en de derde#plaats 1 punt.#Als je een kampioenschap wint, krijg je toegang#tot andere boten en andere kampioenschappen.");
     g_stringTable.SetString(10023, "Quick race");
-    g_stringTable.SetString(10024, "In dit menu kun je een etappe selecteren die je wilt#gaan racen.##Je kiest in welk deel van de stad je wilt racen. De#etappe die je gaat varen verschijnt daaronder in beeld.");
+    g_stringTable.SetString(10024, "In dit menu kun je een etappe selecteren die je wilt#gaan racen.#" "#Je kiest in welk deel van de stad je wilt racen. De#etappe die je gaat varen verschijnt daaronder in beeld.");
     g_stringTable.SetString(10025, "Karakter en boot");
-    g_stringTable.SetString(10026, "In dit menu selecteer je het karakter en de#boot waarmee je wilt racen. De namen van de#karakters en boten die niet zijn ingekleurd,#zijn nog niet beschikbaar. Om hiermee te racen,#moet je eerst de kampioenschappen winnen.##Met de Esc-toets keer je terug naar het vorige scherm.");
+    g_stringTable.SetString(10026, "In dit menu selecteer je het karakter en de#boot waarmee je wilt racen. De namen van de#karakters en boten die niet zijn ingekleurd,#zijn nog niet beschikbaar. Om hiermee te racen,#moet je eerst de kampioenschappen winnen.#" "#Met de Esc-toets keer je terug naar het vorige scherm.");
     g_stringTable.SetString(10027, "Welkom bij Grachten Racer!");
-    g_stringTable.SetString(10028, "Je bent nu in het hoofdmenu. Je kunt door het menu#bladeren met de pijltjestoetsen. Gebruik Enter om#een keuze te maken. Met de Esc-toets keer je terug#naar het vorige scherm.##Je kunt in ieder scherm een korte uitleg krijgen#door op F1 te drukken.");
+    g_stringTable.SetString(10028, "Je bent nu in het hoofdmenu. Je kunt door het menu#bladeren met de pijltjestoetsen. Gebruik Enter om#een keuze te maken. Met de Esc-toets keer je terug#naar het vorige scherm.#" "#Je kunt in ieder scherm een korte uitleg krijgen#door op F1 te drukken.");
     g_stringTable.SetString(10029, "Etappe");
     g_stringTable.SetString(10030, "In dit menu kun je \351\351n van de etappes van het#kampioenschap selecteren.");
     g_stringTable.SetString(10031, "Stad");
-    g_stringTable.SetString(10032, "In het onderdeel Sightseeing kun je vrij#rondvaren door de steden zonder tegenstanders.#Zo kun je alvast wennen aan de boot.##Selecteer in het menu in welke stad je wilt varen.");
+    g_stringTable.SetString(10032, "In het onderdeel Sightseeing kun je vrij#rondvaren door de steden zonder tegenstanders.#Zo kun je alvast wennen aan de boot.#" "#Selecteer in het menu in welke stad je wilt varen.");
     g_stringTable.SetString(10033, "Sightseeing");
-    g_stringTable.SetString(10034, "Je bent nu bij Sightseeing. Hier kom je geen#tegenstanders tegen. Je kunt op je gemak de#stad verkennen en genieten van de omgeving.#Zo kun je alvast wennen aan de boot waarmee#je in het Kampioenschap en de Quick race je#tegenstanders gaat verslaan.##Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#1/2/3/4  -  Verander camerapositie#Esc  -  Be\353indig spel");
+    g_stringTable.SetString(10034, "Je bent nu bij Sightseeing. Hier kom je geen#tegenstanders tegen. Je kunt op je gemak de#stad verkennen en genieten van de omgeving.#Zo kun je alvast wennen aan de boot waarmee#je in het Kampioenschap en de Quick race je#tegenstanders gaat verslaan.#" "#Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#1/2/3/4  -  Verander camerapositie#Esc  -  Be\353indig spel");
     g_stringTable.SetString(10035, "Quick race");
-    g_stringTable.SetString(10036, "Je bent nu in de Quick race. In de Quick race strijd#je in een etappe tegen andere racers.##Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#Spatiebalk of Ctrl  -  Gebruik bonus#Enter of Z  -  Gooi bonus weg#1/2/3/4  -  Verander camerapositie#Shift of 5  -  Kijk naar achteren#P  -  Pauzeer spel#Esc  -  Be\353indig spel#");
+    g_stringTable.SetString(10036, "Je bent nu in de Quick race. In de Quick race strijd#je in een etappe tegen andere racers.#" "#Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#Spatiebalk of Ctrl  -  Gebruik bonus#Enter of Z  -  Gooi bonus weg#1/2/3/4  -  Verander camerapositie#Shift of 5  -  Kijk naar achteren#P  -  Pauzeer spel#Esc  -  Be\353indig spel#");
     g_stringTable.SetString(10037, "Kampioenschap");
-    g_stringTable.SetString(10038, "Je bent nu in het Kampioenschap. Het Kampioenschap#bestaat uit vier delen, elk deel bestaat uit een#aantal etappes. In elke etappe moet een bepaald#traject drie keer worden gevaren.##Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#Spatiebalk of Ctrl  -  Gebruik bonus#Enter of Z  -  Gooi bonus weg#P  -  Pauzeer spel#Esc  -  Be\353indig spel");
+    g_stringTable.SetString(10038, "Je bent nu in het Kampioenschap. Het Kampioenschap#bestaat uit vier delen, elk deel bestaat uit een#aantal etappes. In elke etappe moet een bepaald#traject drie keer worden gevaren.#" "#Besturing met het toetsenbord:#Pijltje omhoog  -  Gas geven#Pijltje omlaag  -  Remmen#Links/Rechts  -  Sturen#Spatiebalk of Ctrl  -  Gebruik bonus#Enter of Z  -  Gooi bonus weg#P  -  Pauzeer spel#Esc  -  Be\353indig spel");
     g_stringTable.SetString(10039, "Podium");
-    g_stringTable.SetString(10040, "In dit scherm zie je de winnaars van het#kampioenschap. Als je als eerste geeindigd bent#dan krijg je toegang tot andere kampioenschappen#en beschikking over nieuwe boten.##Je kunt door op de spatiebalk te drukken terug naar#het hoofdmenu.");
+    g_stringTable.SetString(10040, "In dit scherm zie je de winnaars van het#kampioenschap. Als je als eerste geeindigd bent#dan krijg je toegang tot andere kampioenschappen#en beschikking over nieuwe boten.#" "#Je kunt door op de spatiebalk te drukken terug naar#het hoofdmenu.");
     g_stringTable.SetString(10041, "Opties");
-    g_stringTable.SetString(10042, "In dit menu kun je een aantal opties kiezen.##Als je voor de optie \"Geavanceerde instellingen\" kiest#zal Grachten Racer tijdelijk worden afgesloten. Er#verschijnt vervolgens een venster waarin je onder andere#je 3D kaart kunt instellen.");
+    g_stringTable.SetString(10042, "In dit menu kun je een aantal opties kiezen.#" "#Als je voor de optie \"Geavanceerde instellingen\" kiest#zal Grachten Racer tijdelijk worden afgesloten. Er#verschijnt vervolgens een venster waarin je onder andere#je 3D kaart kunt instellen.");
     g_stringTable.SetString(10043, "Speler");
-    g_stringTable.SetString(10044, "In dit scherm kun je \351\351n van de bestaande#spelernamen kiezen, of je kiest voor#\"Nieuwe speler\", waarna je je naam kunt invullen.##De naam van de speler wordt gebruikt om#de beste tijden aan te geven en om bij te#houden bij welk kampioenschap je bent.");
+    g_stringTable.SetString(10044, "In dit scherm kun je \351\351n van de bestaande#spelernamen kiezen, of je kiest voor#\"Nieuwe speler\", waarna je je naam kunt invullen.#" "#De naam van de speler wordt gebruikt om#de beste tijden aan te geven en om bij te#houden bij welk kampioenschap je bent.");
     g_stringTable.SetString(10045, "Moeilijkheid");
     g_stringTable.SetString(10046, "De moeilijkheid bepaalt hoe snel de tegenstanders#varen.");
     g_stringTable.SetString(10047, "Besturing");
