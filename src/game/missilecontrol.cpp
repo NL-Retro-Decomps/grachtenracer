@@ -49,9 +49,9 @@ CMissileControl::~CMissileControl()
 }
 
 // FUNCTION: GRACHTEN 0x004631e0
-void CMissileControl::CreateExplosion(const METransform& p_matrix)
+MEParticleSystem* CMissileControl::CreateExplosion(const METransform& p_matrix)
 {
-    MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff");
+    return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff");
 }
 
 // Effective match: the original clears m_unk0x60 before it loads m_unk0xbc.

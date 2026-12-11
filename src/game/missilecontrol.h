@@ -18,7 +18,7 @@ public:
     void VTable0x04(); // vtable+0x04, also lets go of the two objects below
     void VTable0x08(); // vtable+0x08, flies: steers, speeds up, leaves the trail, explodes
     void FUN_004639a0(); // 0x004639a0, not decompiled yet; the explosion
-    static void CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
+    static MEParticleSystem* CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
     static CBoat* FindTarget(CBoat* p_boat); // 0x00463270, not decompiled yet, name guessed
 
     unsigned int m_unk0xb8;             // 0xb8, name guessed: g_game's time when it was fired

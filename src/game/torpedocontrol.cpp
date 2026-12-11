@@ -38,9 +38,9 @@ MEVector3 CTorpedoControl::GetLaunchVelocity(MEControl* p_owner)
 }
 
 // FUNCTION: GRACHTEN 0x00464760
-void CTorpedoControl::CreateExplosion(const METransform& p_matrix)
+MEParticleSystem* CTorpedoControl::CreateExplosion(const METransform& p_matrix)
 {
-    MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff");
+    return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff");
 }
 
 // GLOBAL: GRACHTEN 0x004ee318

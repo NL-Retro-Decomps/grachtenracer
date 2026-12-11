@@ -32,7 +32,7 @@ public:
     // name guessed: forwards along the owner's heading, flat, at 20 plus how
     // fast the owner moves backwards
     static MEVector3 GetLaunchVelocity(MEControl* p_owner);
-    static void CreateExplosion(const METransform& p_matrix); // name guessed, like the mine's and the missile's
+    static MEParticleSystem* CreateExplosion(const METransform& p_matrix); // name guessed, like the mine's and the missile's
     void Explode(); // name guessed, like the mine's
 
     undefined m_unk0xb8[0x14];          // 0xb8

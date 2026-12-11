@@ -12,6 +12,7 @@ class CBoatControl;
 // VTABLE: GRACHTEN 0x004ed74c
 class CInGameInfoControl : public MEControl {
 public:
+    CInGameInfoControl(); // 0x00443c40, not decompiled yet
     // FUNCTION: GRACHTEN 0x00443f40
     // CInGameInfoControl::`scalar deleting destructor'
     virtual ~CInGameInfoControl();

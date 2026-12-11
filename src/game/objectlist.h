@@ -184,6 +184,10 @@ public:
     std::vector<MEControl*> m_unk0x64; // 0x64
     // CAvoidBoatsBehaviour (0x0045a560) walks it; AISC chunks. names guessed
     std::vector<CItemListSourceUnk0x78> m_unk0x74; // 0x74
+
+    // The game module's set-up calls it right after CItemSource's
+    // FUN_0040eae0; 789 bytes, not decompiled yet. name guessed
+    void FUN_004119e0(); // 0x004119e0
 };
 
 
