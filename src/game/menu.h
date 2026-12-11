@@ -247,6 +247,7 @@ public:
     // FUNCTION: GRACHTEN 0x00415b40
     // CChampionshipMenu::`scalar deleting destructor'
     virtual ~CChampionshipMenu();
+    void VTable0x0c();       // vtable+0x0c, builds the menu's world
     CString VTable0x18();    // vtable+0x18
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
@@ -257,12 +258,20 @@ public:
     CGameInfoStrings* GetSelected(); // name guessed: the championship the menu points at
 };
 
-class CTrackListEntry; // name guessed: a name at 0x00 and a METransform at 0x04
+// One track of the track menu: its model's file, its transform and a text.
+// name guessed
+struct CTrackListEntry {
+    CString m_unk0x00;         // 0x00, name guessed: the model's file
+    METransform m_unk0x04;     // 0x04, name guessed
+    undefined m_unk0x08[0x30]; // 0x08, name guessed
+    CString m_unk0x38;         // 0x38, name guessed
+};
 
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
     CTrackMenu();
+    void VTable0x0c();       // vtable+0x0c, builds the menu's world
     CString VTable0x18();    // vtable+0x18
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c

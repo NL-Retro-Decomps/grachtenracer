@@ -1,6 +1,14 @@
 #include "menu.h"
 
 #include "gameinfo.h"
+#include "sound.h"
+
+extern undefined4 g_unk0x522d4c;
+
+struct MEColorCallbackData;
+void FUN_0041a040(MEColorCallbackData* p_data); // game/menumodule.cpp
+
+// The item value the championship menu gives every championship. name guessed
 
 // FUNCTION: GRACHTEN 0x00415a70
 CChampionshipMenu::CChampionshipMenu()
@@ -28,6 +36,49 @@ int CChampionshipMenu::VTable0x24()
 // FUNCTION: GRACHTEN 0x00415b60
 CChampionshipMenu::~CChampionshipMenu()
 {
+}
+
+// Builds the menu's world: the camera's angle, one page with a model per
+// championship and the menu control that shows it. The championships the
+// profile does not have yet are drawn dark. name guessed
+// FUNCTION: GRACHTEN 0x00415b70
+void CChampionshipMenu::VTable0x0c()
+{
+    CMenuModule::VTable0x0c();
+    m_unk0x44 = 0.7853982f; // pi / 4
+    undefined4 saved = g_unk0x522d4c; // name guessed
+    g_unk0x522d4c = 0;
+    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsUnk0x51ff70(6, 7, 8, 9) ? 10066 : 10065), NULL); // name guessed
+    CGameInfo* info = GetGameInfo(); // name guessed
+    if (info) {
+        std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &info->m_unk0x00; // name guessed
+        for (unsigned int i = 0; i < entries.size(); i++) {
+            CGameInfoStrings* entry = entries[i]; // name guessed
+            if (entry) {
+                bool owned = theApp.FUN_00405ee0((unsigned long) entry); // name guessed
+                MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                m_unk0x3c->AddChild(model);
+                if (!owned) {
+                    model->VTable0x34((MEControlCallback) FUN_0041a040);
+                }
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                item->m_active = owned;
+                page->AddItem(item);
+            }
+        }
+    }
+    g_unk0x522d4c = saved;
+
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control->VTable0x50(CThreeDwords(0.0f, 1.5f, 0.0f), 1);
+        p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control->VTable0x58(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+    }
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, page); // name guessed
+    FUN_0041b400();
 }
 
 // The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.

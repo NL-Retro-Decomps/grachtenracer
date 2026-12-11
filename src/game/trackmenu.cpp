@@ -1,6 +1,11 @@
 #include "menu.h"
 
 #include "gameinfo.h"
+#include "sound.h"
+
+extern undefined4 g_unk0x522d4c;
+
+// The item value the track menu gives every track. name guessed
 
 // FUNCTION: GRACHTEN 0x0041e290
 CTrackMenu::CTrackMenu() : m_unk0x8c(0)
@@ -30,6 +35,45 @@ void CTrackMenu::VTable0x10()
 int CTrackMenu::VTable0x24()
 {
     return 13;
+}
+
+// Builds the menu's world: the camera's angle, one page with a model per
+// track and the menu control that shows it. name guessed
+// FUNCTION: GRACHTEN 0x0041e3a0
+void CTrackMenu::VTable0x0c()
+{
+    CMenuModule::VTable0x0c();
+    m_unk0x44 = 0.7853982f; // pi / 4
+    undefined4 saved = g_unk0x522d4c; // name guessed
+    g_unk0x522d4c = 0;
+    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsUnk0x51ff70(6, 7, 8, 9) ? 10075 : 10067), NULL); // name guessed
+    CGameInfo* info = GetGameInfo(); // name guessed
+    CTrackList* trackList = theApp.m_unk0xc4; // name guessed
+    if (info && page && trackList) {
+        unsigned int i;
+        int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
+        for (i = 0, id = 1; i < trackList->m_entries.size(); i++, id += 20) {
+            CTrackListEntry* entry = trackList->m_entries[i]; // name guessed
+            if (entry) {
+                MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                m_unk0x3c->AddChild(model);
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                page->AddItem(item);
+            }
+        }
+    }
+    g_unk0x522d4c = saved;
+
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control->VTable0x50(CThreeDwords(0.0f, 10.0f, 0.0f), 1);
+        p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control->VTable0x58(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+    }
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, page); // name guessed
+    FUN_0041b400();
 }
 
 // FUNCTION: GRACHTEN 0x0041e6a0
