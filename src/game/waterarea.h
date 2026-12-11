@@ -18,6 +18,7 @@ public:
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
     void SetUnk0x10(float p_unk0x10);              // 0x00427f10, name guessed
     ~CWaterArea(); // 0x00411910
+    void CreateBuoys(bool p_finish); // 0x00458c50, name guessed: the finish line gets two finish buoys
     void Destroy(); // 0x00459180, name guessed: the destructor at 0x00411910 runs it first
     void FUN_004591f0();                           // name guessed: puts the controls and the springs at the two sides
     bool Crosses(const MEVector2& p_from, const MEVector2& p_to); // name guessed: the line through the area, within its width

@@ -3,6 +3,10 @@
 #include "menu.h"
 #include "unknowns.h"
 #include "helptextcontrol.h"
+#include "textboxcontrol.h"
+#include "objectlist.h"
+#include "gameinfo.h"
+#include <string>
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -100,4 +104,49 @@ void CRaceModule::SetText(const CString& p_text, undefined4 p_value) // name gue
         ((METextControl*) ((CMenuControlHolder&) m_unk0x80).Get())->SetText(p_text);
         m_unk0x84 = p_value;
     }
+}
+
+// Splits a time in seconds into minutes, seconds and hundredths; it sits
+// with the pick-ups' code. names guessed
+void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths); // 0x00464e20
+
+// One line per boat in the object list: the place and the name in column 1
+// (the player's own profile name, in white), the time in columns 3 to 5.
+// Then the box goes in the middle of the screen. names guessed
+// 55.47%: the original calls basic_string::assign (0x004172e0) for the first
+// cell's text and inlines it for the other three; our build does the
+// reverse, and the frame differs from there on.
+// FUNCTION: GRACHTEN 0x00422980
+void CRaceModule::ShowResults()
+{
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+        CString name; // name guessed
+        if (g_objectList.m_block.m_first[i].m_unk0x00 == 1) {
+            if (theApp.FUN_00405cc0()) {
+                name.Format("%d. %s", i + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
+            }
+            m_unk0x28->SetRowColors(i, g_colorWhite, g_colorWhite);
+        }
+        else {
+            name.Format("%d. %s", i + 1, (const char*) ((CGameInfoRecord*) g_objectList.m_block.m_first[i].m_unk0x04)->m_unk0x38);
+            m_unk0x28->SetRowColors(i, g_unk0x520a30, g_unk0x520a30);
+        }
+        CString minutesText;    // name guessed
+        CString secondsText;    // name guessed
+        CString hundredthsText; // name guessed
+        int minutes, seconds, hundredths; // name guessed
+        SplitTime(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6], minutes, seconds, hundredths);
+        minutesText.Format("%d:", minutes);
+        secondsText.Format("%02d:", seconds);
+        hundredthsText.Format("%02d", hundredths);
+        m_unk0x28->SetCell(1, i, std::string(name));
+        m_unk0x28->SetCell(3, i, std::string(minutesText));
+        m_unk0x28->SetCell(4, i, std::string(secondsText));
+        m_unk0x28->SetCell(5, i, std::string(hundredthsText));
+    }
+    // Both halves take the width; the original does too. names guessed
+    CTextBoxControl* box = m_unk0x28;
+    float left = 1.0f - box->GetSize().m_x;
+    float top = 1.0f - box->GetSize().m_x;
+    m_unk0x28->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
 }

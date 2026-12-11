@@ -113,7 +113,9 @@ public:
     ~CAppFile(); // 0x0040a770, name guessed
 
     unsigned long m_unk0x00;       // 0x00, name guessed
-    unsigned char m_unk0x04[0x74]; // 0x04, name guessed: not decompiled yet
+    unsigned char m_unk0x04[0x50]; // 0x04, name guessed: not decompiled yet
+    unsigned long m_unk0x54;       // 0x54, name guessed: the water grid's writer (0x00455920) writes only when it is set
+    unsigned char m_unk0x58[0x20]; // 0x58, name guessed: not decompiled yet
     unsigned long m_unk0x78;       // 0x78, name guessed
     unsigned long m_unk0x7c;       // 0x7c, name guessed: read by 0x004059e0
     unsigned char m_unk0x80[0x1c]; // 0x80, name guessed: not decompiled yet

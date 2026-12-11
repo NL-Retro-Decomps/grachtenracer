@@ -452,7 +452,7 @@ struct MEFace { // SIZE 0x30
     int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
 
     MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
-    int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, in engine/meface.cpp
+    int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, defined after MEVertexBuffer
     void FlipWinding();           // name guessed: swaps the first and last index of each triangle
     const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
     // Gives every vertex of the face a texture coordinate worked out from
