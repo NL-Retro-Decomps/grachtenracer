@@ -811,9 +811,8 @@ bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
 // The block's corners are where the level asks: a block with water counts
 // when one of them lies in a sector the level draws. A record without
 // links counts too. names guessed
-// 48.1%. Still different: the exe puts the leaf code right after the test of
-// the links and the children after it; ours the other way round. Inverting
-// the test or the order gave 27%.
+// 84.5%. Still different: eax and edx swap in the corner tests, and the
+// push_back's insert folds into another vector's in the exe.
 // FUNCTION: GRACHTEN 0x00457460
 void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node)
 {
@@ -822,18 +821,19 @@ void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_
         return;
     }
 
-    if (p_node->m_unk0x14[0] == 0xffff
+    bool leaf = p_node->m_unk0x14[0] == 0xffff
         || (p_node->m_unk0x14[0] == 0 && p_node->m_unk0x14[1] == 0 && p_node->m_unk0x14[2] == 0
-            && p_node->m_unk0x14[3] == 0)) {
-        CLevel* level = g_objectList.m_unk0x00->m_unk0x08; // name guessed
-        if (level) {
+            && p_node->m_unk0x14[3] == 0); // name guessed
+    if (leaf) {
+        if (g_objectList.m_unk0x00->m_unk0x08) {
             float x = p_node->m_x * m_matrix.m_unk0x00[0] + m_matrix.m_unk0x00[3];   // name guessed
             float z = p_node->m_y * m_matrix.m_unk0x00[10] + m_matrix.m_unk0x00[11]; // name guessed
             float width = m_matrix.m_unk0x00[0] * 8.0f;                              // name guessed
             float depth = m_matrix.m_unk0x00[10] * 8.0f;                             // name guessed
-            if (!level->FUN_0044aed0(MEVector2(x, z)) && !level->FUN_0044aed0(MEVector2(x + width, z))
-                && !level->FUN_0044aed0(MEVector2(x, z + depth))
-                && !level->FUN_0044aed0(MEVector2(x + width, z + depth))) {
+            if (!g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z + depth))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z + depth))) {
                 return;
             }
         }
