@@ -6,8 +6,9 @@
 // game.cpp, so it is probably that file's copy. The names are guesses, and
 // `static` keeps the copies apart.
 
+// Not static: MEModel::Load (engine/memodel.cpp) compares with it.
 // GLOBAL: GRACHTEN 0x005231e0
-static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
+MEIffID g_modelIdMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
 
 // GLOBAL: GRACHTEN 0x005231dc
 static MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
@@ -105,8 +106,9 @@ static MEIffID g_idZWR = mmioFOURCC('Z', 'W', 'R', ' '); // name guessed
 // GLOBAL: GRACHTEN 0x00523160
 static MEIffID g_idSPHR = mmioFOURCC('S', 'P', 'H', 'R'); // name guessed
 
+// Not static: MEModel::Load (engine/memodel.cpp) compares with it.
 // GLOBAL: GRACHTEN 0x0052315c
-static MEIffID g_idSPHT = mmioFOURCC('S', 'P', 'H', 'T'); // name guessed
+MEIffID g_modelIdSPHT = mmioFOURCC('S', 'P', 'H', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00523158
 static MEIffID g_idDIM = mmioFOURCC('D', 'I', 'M', ' '); // name guessed

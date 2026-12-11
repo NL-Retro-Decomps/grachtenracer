@@ -692,3 +692,14 @@ void CMaterialVectorHolder::Keep() // name guessed
     list._Destroy(list.begin(), list.end());
 }
 #pragma inline_depth()
+
+// The loader of the models that start with FILE; the holders above keep the
+// templates it calls out of line. MEModel::Load calls it. name guessed
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x004ab070
+bool MEModel::LoadFILE(const CString& p_file)
+{
+    // TODO
+    return false;
+}
+#pragma auto_inline(on)
