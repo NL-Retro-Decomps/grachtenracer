@@ -85,8 +85,6 @@ void MEPhysicsNavigator::FUN_004940e0(const MEVector3& p_unk)
     m_control->m_unk0x94 = MEVector3(scale * p_unk.m_x, scale * p_unk.m_y, scale * p_unk.m_z) + m_control->m_unk0x94;
 }
 
-// Bounce (0x00494250) calls it out of line.
-#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x00494150
 void MEPhysicsNavigator::ApplyImpulseAt(const MEVector3& p_impulse, const MEVector3& p_point)
 {
@@ -97,7 +95,6 @@ void MEPhysicsNavigator::ApplyImpulseAt(const MEVector3& p_impulse, const MEVect
     m_unk0x90 += cross;
     m_spin = m_unk0x9c.TransformPoint(m_unk0x90);
 }
-#pragma auto_inline(on)
 
 // The cross product the exe calls out of line, in game/fixedcamera.cpp.
 MEVector3 Cross(const MEVector3& p_a, const MEVector3& p_b); // 0x00440aa0, name guessed
@@ -150,11 +147,6 @@ static inline const MEVector3& AsVector(const CThreeDwords& p_vector)
 // speed along it by m_unk0x38 and their turn by m_unk0x3c, and get the impulse
 // of a bounce with restitution m_unk0x1c. A body without a physics navigator
 // does not move. Returns whether it bounced. names guessed
-// 40.9%. Still different: the exe calls MEVector3::Dot (0x00433310) out of
-// line five times, and in the second half MEVector3's operators. Calling
-// those out of line here (50.9%) moves their COMDATs into this object, and
-// reccmp then loses three locale initializers (0x0041f050, 0x00440a50,
-// 0x00492d50), so the second half uses the inline CThreeDwords sums.
 // FUNCTION: GRACHTEN 0x00494250
 bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
 {
@@ -201,19 +193,18 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
         }
     }
 
-    CThreeDwords arm = Arm(m_control, p_hit.m_unk0x00); // name guessed
-    p_velocity = AsVector(AsDwords(m_control->m_unk0x94) + AsDwords(Cross(m_spin, AsVector(arm))));
+    MEVector3 position = m_control->m_matrix.GetTranslation(); // name guessed
+    MEVector3 arm = p_hit.m_unk0x00 - position;               // name guessed
+    p_velocity = m_control->m_unk0x94 + Cross(m_spin, arm);
     if (!(normal.Dot(p_velocity) < 0.0f)) {
         return false;
     }
 
     float along = normal.Dot(m_control->m_unk0x94); // name guessed
-    CThreeDwords slide = AsDwords(m_control->m_unk0x94) - AsDwords(normal) * along; // name guessed
-    m_control->m_unk0x94 = AsVector(AsDwords(m_control->m_unk0x94) - slide * m_unk0x38);
-    m_unk0x90.Subtract(AsVector(AsDwords(m_unk0x90) * m_unk0x3c));
+    m_control->m_unk0x94 = m_control->m_unk0x94 - (m_control->m_unk0x94 - normal * along) * m_unk0x38;
+    m_unk0x90.Subtract(m_unk0x90 * m_unk0x3c);
     float strength = -(m_unk0x1c + 1.0f) * p_velocity.Dot(normal); // name guessed
-    CThreeDwords axis = AsDwords(Cross(AsVector(arm), normal)); // name guessed
-    strength /= AsVector(AsDwords(Cross(m_unk0x9c.TransformPoint(AsVector(axis)), AsVector(arm)))).Dot(normal) + m_unk0x40;
-    ApplyImpulseAt(AsVector(AsDwords(normal) * strength), p_hit.m_unk0x00);
+    strength /= Cross(m_unk0x9c.TransformPoint(Cross(arm, normal)), arm).Dot(normal) + m_unk0x40;
+    ApplyImpulseAt(normal * strength, p_hit.m_unk0x00);
     return true;
 }
