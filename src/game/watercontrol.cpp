@@ -808,13 +808,56 @@ bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
     return a.LengthSquared() < b.LengthSquared();
 }
 
-#pragma auto_inline(off) // a stub: VTable0x0c must call it
-// STUB: GRACHTEN 0x00457460
+// The block's corners are where the level asks: a block with water counts
+// when one of them lies in a sector the level draws. A record without
+// links counts too. names guessed
+// 48.1%. Still different: the exe puts the leaf code right after the test of
+// the links and the children after it; ours the other way round. Inverting
+// the test or the order gave 27%.
+// FUNCTION: GRACHTEN 0x00457460
 void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node)
 {
-    // TODO
+    // The centre and the radius make a sphere.
+    if (!((const MESphere*) &p_node->m_center)->IsInside(p_planes)) {
+        return;
+    }
+
+    if (p_node->m_unk0x14[0] == 0xffff
+        || (p_node->m_unk0x14[0] == 0 && p_node->m_unk0x14[1] == 0 && p_node->m_unk0x14[2] == 0
+            && p_node->m_unk0x14[3] == 0)) {
+        CLevel* level = g_objectList.m_unk0x00->m_unk0x08; // name guessed
+        if (level) {
+            float x = p_node->m_x * m_matrix.m_unk0x00[0] + m_matrix.m_unk0x00[3];   // name guessed
+            float z = p_node->m_y * m_matrix.m_unk0x00[10] + m_matrix.m_unk0x00[11]; // name guessed
+            float width = m_matrix.m_unk0x00[0] * 8.0f;                              // name guessed
+            float depth = m_matrix.m_unk0x00[10] * 8.0f;                             // name guessed
+            if (!level->FUN_0044aed0(MEVector2(x, z)) && !level->FUN_0044aed0(MEVector2(x + width, z))
+                && !level->FUN_0044aed0(MEVector2(x, z + depth))
+                && !level->FUN_0044aed0(MEVector2(x + width, z + depth))) {
+                return;
+            }
+        }
+        m_unk0x13c.push_back(p_node);
+        return;
+    }
+
+    CWaterNode* record = p_node->Record(0); // name guessed
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(1);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(2);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(3);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
 }
-#pragma auto_inline(on)
 
 // STUB: GRACHTEN 0x004576c0
 void CWaterControl::FUN_004576c0(const MEVector3& p_position)
