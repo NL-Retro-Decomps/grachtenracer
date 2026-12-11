@@ -342,6 +342,7 @@ public:
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, asks the children in turn
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);         // vtable+0x3c
+    virtual void VTable0x44() {}               // vtable+0x44, MEContainerControl's own slot; empty, folded into 0x00403030
 
     void AddChild(MEControl* p_child); // name guessed
     void RemoveChild(MEControl* p_child); // 0x0047d7a0, name guessed
@@ -367,7 +368,7 @@ public:
     void VTable0x08();                       // vtable+0x08, updates the navigators, the children and the lights
     void VTable0x0c();                       // vtable+0x0c
     CString GetName();                      // vtable+0x24
-    void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48
+    virtual void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48, MEWorld's own slot: the game module calls it through the vtable
 
     MEWorldUnk0xb0 GetUnk0xb0() { return m_unk0xb0; } // name guessed
 

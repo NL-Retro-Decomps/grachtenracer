@@ -29,7 +29,7 @@ public:
         }
     }
 
-    void VTable0x0c();               // vtable+0x0c, 0x0041fbf0, not decompiled yet
+    void VTable0x0c();               // vtable+0x0c, sets up the world for a race
     void VTable0x10();               // vtable+0x10, 0x0041faf0, not decompiled yet
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
@@ -40,13 +40,16 @@ public:
     void FUN_00420b90(bool p_unk); // 0x00420b90, name guessed
     void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
     void FUN_00421300(bool p_show); // 0x00421300, name guessed: shows or removes a question with two answers
+    void FUN_0041ff40();        // 0x0041ff40, name guessed: loads the effects and power-up models ahead
+    void FUN_00420130();        // 0x00420130, name guessed: loads the power-ups' sounds ahead
 
     bool m_unk0x18;             // 0x18, set while the help text is shown
     bool m_unk0x19;             // 0x19, CDemoModule clears it
     bool m_unk0x1a;             // 0x1a, set while the help text is shown
     bool m_unk0x1b;             // 0x1b, set while FUN_00421300's question is shown
     bool m_unk0x1c;             // 0x1c, CDemoModule clears it
-    undefined m_unk0x1d[0x07];  // 0x1d
+    undefined m_unk0x1d[0x03];  // 0x1d
+    MEControl* m_unk0x20;       // 0x20, name guessed: a small red text in the corner, reference counted
     MEControl* m_unk0x24;       // 0x24, name guessed: the help text, reference counted
     CTextBoxControl* m_unk0x28; // 0x28, name guessed: a second text box, reference counted
     CTextBoxControl* m_unk0x2c; // 0x2c, name guessed: the pause box, reference counted
@@ -58,7 +61,7 @@ public:
     int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
     undefined4 m_unk0x48;       // 0x48
     CShutterControl* m_unk0x4c; // 0x4c, name guessed
-    undefined m_unk0x50[0x10];  // 0x50
+    std::vector<MEAudioSource*> m_unk0x50; // 0x50, name guessed: the power-ups' sounds, loaded ahead
 };
 
 // VTABLE: GRACHTEN 0x004ece6c

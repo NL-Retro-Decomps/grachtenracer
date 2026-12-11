@@ -9,6 +9,13 @@
 #include "sound.h"
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
+#include "chasecamera.h"
+#include "objectlist.h"
+#include "missiletrail.h"
+#include "missilecontrol.h"
+#include "torpedocontrol.h"
+#include "minecontrol.h"
+#include "boatcontrol.h"
 
 // This file's copies of the text sizes and colours. names guessed
 
@@ -60,10 +67,144 @@ void CGameModule::VTable0x10()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0041fbf0
+// Pauses the game, makes a new world and puts the level, the boats, the
+// shutter, the chase camera, the info display and a red text in it, sets the
+// level's fog (or a default without fog) and starts the clock again.
+// names guessed
+// FUNCTION: GRACHTEN 0x0041fbf0
 void CGameModule::VTable0x0c()
 {
-    // TODO
+    g_game->SetPaused(true);
+    m_unk0x44 = 0;
+    m_unk0x38 = 0;
+
+    MEWorld* world = new MEWorld(); // name guessed
+    if (g_world != world) {
+        if (g_world) {
+            g_world->ReleaseCount();
+        }
+        g_world = world;
+        ((CRefHolder*) &g_world)->AddRefHolder();
+    }
+    g_objectList.m_unk0x00->FUN_0040eae0();
+    g_objectList.m_unk0x04->FUN_004119e0();
+    g_objectList.MakeBoats();
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+        g_world->AddChild((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08);
+    }
+
+    CShutterControl* shutter = new CShutterControl(); // name guessed
+    if (m_unk0x4c != shutter) {
+        if (m_unk0x4c) {
+            m_unk0x4c->ReleaseCount();
+            m_unk0x4c = NULL;
+        }
+        m_unk0x4c = shutter;
+        ((CRefHolder*) &m_unk0x4c)->AddRefHolder();
+    }
+    g_world->AddChild(m_unk0x4c);
+    m_unk0x4c->FUN_0044f330(true);
+
+    MECameraControl* camera = new CChaseCamera(); // name guessed
+    if (m_unk0x3c != camera) {
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+        }
+        m_unk0x3c = camera;
+        ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
+    }
+    g_world->AddChild(m_unk0x3c);
+
+    CInGameInfoControl* info = new CInGameInfoControl(); // name guessed
+    if (m_unk0x34 != info) {
+        if (m_unk0x34) {
+            m_unk0x34->ReleaseCount();
+            m_unk0x34 = NULL;
+        }
+        m_unk0x34 = info;
+        if (info) {
+            info->AddRef();
+        }
+    }
+    g_world->AddChild(m_unk0x34);
+
+    FUN_00420130();
+    FUN_0041ff40();
+
+    MEControl* text = new METextControl(
+        0.001f,
+        0.001f,
+        0.03f,
+        0.03f,
+        0.005f,
+        g_unk0x520028,
+        g_colorRed,
+        "Media\\Textures\\Font_Normal.bmp",
+        true,
+        true,
+        0
+    ); // name guessed
+    if (m_unk0x20 != text) {
+        if (m_unk0x20) {
+            m_unk0x20->ReleaseCount();
+            m_unk0x20 = NULL;
+        }
+        m_unk0x20 = text;
+        if (text) {
+            text->AddRef();
+        }
+    }
+    m_unk0x20->m_unk0x19 = false;
+
+    g_unk0x522e6c->VTable0x08(NULL);
+    g_world->VTable0x48(!g_objectList.m_unk0x04 ? MEWorldUnk0xb0(0) : g_objectList.m_unk0x04->m_fog);
+    MEReadInput();
+    g_game->SetPaused(false);
+    g_game->Update();
+    g_game->Update();
+}
+
+// Makes and deletes again the effects and the power-up models of a race, so
+// that their files are loaded before the race starts. names guessed
+// 96.95%: the original builds the splash's zero offset inline, where our
+// CThreeDwords calls its constructor (engine/methreedwords.h).
+// FUNCTION: GRACHTEN 0x0041ff40
+void CGameModule::FUN_0041ff40()
+{
+    LoadMissileTrailTexture();
+    delete CMissileControl::CreateExplosion(METransform());
+    delete CTorpedoControl::CreateExplosion(METransform());
+    delete CMineControl::CreateExplosion(METransform());
+    delete CFloatingControl::CreateSplash(METransform(), CThreeDwords(0.0f, 0.0f, 0.0f));
+    delete new MEModelControl(METransform(), "Media\\Powerups\\w_mine.meo");
+    delete new MEModelControl(METransform(), "Media\\Powerups\\w_missile.meo");
+    delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");
+}
+
+// Loads the power-ups' sounds and keeps them, so that their files are loaded
+// before the race starts. 49.4%: the original calls insert(it, x) for the
+// first four push_backs, insert(it, n, x) for the next seven and inlines the
+// last one whole; our build calls insert(it, x) for all twelve, and
+// inline_depth around the statements changed nothing. names guessed
+// FUNCTION: GRACHTEN 0x00420130
+void CGameModule::FUN_00420130()
+{
+    if (!g_audioManager) {
+        return;
+    }
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\Jump.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\MineExplo.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoMineBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(g_audioManager->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
 }
 
 // Moves the text box's highlight with the arrow keys and takes the selection
