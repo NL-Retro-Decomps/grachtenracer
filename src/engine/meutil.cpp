@@ -252,6 +252,76 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
     g_unk0x522e6c->DrawFaceOnce(&face);
 }
 
+// A circle of 32 edges around p_center, at right angles to p_axis, and the
+// two diameters through it, drawn once. 52.2%: the original inlines the
+// vector operators but calls their constructor (0x00413490) every time;
+// written out under inline_depth(0) the products keep the angle's sine on the
+// FPU the other way round and every temporary gets its own slot. Defining
+// Cross under inline_depth(0) in the header broke seven matched functions.
+// names guessed
+// FUNCTION: GRACHTEN 0x0048e1d0
+void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color) // name guessed
+{
+    MEVector3 u = p_axis->Perpendicular(); // name guessed
+    // The original calls the vector constructor (0x00413490) everywhere in
+    // this function; the pragmas keep it a call.
+#pragma inline_depth(0)
+    MEVector3 v(
+        u.m_z * p_axis->m_y - u.m_y * p_axis->m_z,
+        u.m_x * p_axis->m_z - u.m_z * p_axis->m_x,
+        u.m_y * p_axis->m_x - u.m_x * p_axis->m_y
+    ); // name guessed
+#pragma inline_depth()
+    u.m_x *= p_radius;
+    u.m_y *= p_radius;
+    u.m_z *= p_radius;
+    v.m_x *= p_radius;
+    v.m_y *= p_radius;
+    v.m_z *= p_radius;
+    MEFace face;
+    face.m_unk0x00 = true;
+    g_unk0x522e6c->FUN_0047a9d0(&face, 36, 68, 0);
+    int i;
+    for (i = 0; i < 32; i++) {
+        float angle = i * (2.0f * 3.1415927f / 32.0f); // name guessed
+        float s = (float) sin(angle);
+#pragma inline_depth(0)
+        MEVector3 side(s * v.m_x, s * v.m_y, s * v.m_z); // name guessed
+#pragma inline_depth()
+        float c = (float) cos(angle);
+#pragma inline_depth(0)
+        MEVector3 out(c * u.m_x, c * u.m_y, c * u.m_z); // name guessed
+        MEVector3 point(out.m_x + p_center->m_x, out.m_y + p_center->m_y, out.m_z + p_center->m_z); // name guessed
+        MEVector3 position(side.m_x + point.m_x, side.m_y + point.m_y, side.m_z + point.m_z); // name guessed
+#pragma inline_depth()
+        face.m_vertices->m_vertices[face.m_vertexStart + i].m_position = position;
+    }
+#pragma inline_depth(0)
+    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 32].m_position =
+        MEVector3(p_center->m_x - u.m_x, p_center->m_y - u.m_y, p_center->m_z - u.m_z);
+    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 33].m_position =
+        MEVector3(u.m_x + p_center->m_x, u.m_y + p_center->m_y, u.m_z + p_center->m_z);
+    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 34].m_position =
+        MEVector3(p_center->m_x - v.m_x, p_center->m_y - v.m_y, p_center->m_z - v.m_z);
+    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 35].m_position =
+        MEVector3(v.m_x + p_center->m_x, v.m_y + p_center->m_y, v.m_z + p_center->m_z);
+    face.m_vertices.m_ptr->SetColor(*p_color, face.m_vertexStart, face.GetVertexCount());
+#pragma inline_depth()
+    MEVector3 normal(0.0f, 0.0f, 0.0f); // name guessed
+#pragma inline_depth(0)
+    face.m_vertices.m_ptr->SetNormal(normal, face.m_vertexStart, face.GetVertexCount());
+#pragma inline_depth()
+    for (i = 0; i < 32; i++) {
+        face.m_indices->m_indices[face.m_start + i * 2] = i;
+        face.m_indices->m_indices[face.m_start + i * 2 + 1] = (i + 1) % 32;
+    }
+    face.m_indices->m_indices[face.m_start + 64] = 32;
+    face.m_indices->m_indices[face.m_start + 65] = 33;
+    face.m_indices->m_indices[face.m_start + 66] = 34;
+    face.m_indices->m_indices[face.m_start + 67] = 35;
+    g_unk0x522e6c->DrawFaceOnce(&face);
+}
+
 // STUB: GRACHTEN 0x0048e640
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
 {
