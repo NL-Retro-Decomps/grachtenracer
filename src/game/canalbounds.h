@@ -88,6 +88,7 @@ public:
     // CCanalBounds::`scalar deleting destructor'
     virtual ~CCanalBounds();
     CString GetName();                                        // vtable+0x24
+    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*); // vtable+0x2c, the wall the segment meets
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
 
     // Whether the sphere tree touches the canal's walls; p_node is where to
