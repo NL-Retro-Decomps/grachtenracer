@@ -1,6 +1,7 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
 #include "engine/mevertexbuffer.h"
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include "game/menu.h" // CMenuControlHolder
 #include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
 
@@ -356,6 +357,49 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
                   MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
     // TODO
+}
+
+// A square of p_width by p_height facing the camera at p_position, with the
+// whole texture on it in p_color: the light controls draw their glow with it.
+// The four vertices copy their members through out-of-line constructors
+// (0x00419e20, 0x00404520, 0x0043ad50), the CThreeDwords question of
+// engine/methreedwords.h. names guessed
+// FUNCTION: GRACHTEN 0x00498640
+void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
+{
+    g_unk0x522e6c->FUN_00479850();
+    METransform transform = g_unk0x522e6c->m_unk0x300; // name guessed
+    transform.SetPosition(p_position);
+    g_unk0x522e6c->VTable0x18(transform);
+
+    MEFace face; // name guessed
+#pragma inline_depth(0)
+    if (face.m_unk0x04.m_ptr != p_texture->m_ptr) {
+        ((MERefPtr<MEReferencable>*) &face.m_unk0x04)->Clear();
+        ((CRefHolder*) &face.m_unk0x04)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
+    }
+#pragma inline_depth()
+    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, 0);
+
+    p_width *= 0.5f;
+    p_height *= 0.5f;
+    face.m_vertices->m_vertices[face.m_vertexStart] =
+        MEVertex(MEVector3(-p_width, p_height, 0.0f), *p_color, MEVector2(0.0f, 0.0f));
+    face.m_vertices->m_vertices[face.m_vertexStart + 1] =
+        MEVertex(MEVector3(p_width, p_height, 0.0f), *p_color, MEVector2(1.0f, 0.0f));
+    face.m_vertices->m_vertices[face.m_vertexStart + 2] =
+        MEVertex(MEVector3(p_width, -p_height, 0.0f), *p_color, MEVector2(1.0f, 1.0f));
+    face.m_vertices->m_vertices[face.m_vertexStart + 3] =
+        MEVertex(MEVector3(-p_width, -p_height, 0.0f), *p_color, MEVector2(0.0f, 1.0f));
+    face.m_indices->m_indices[face.m_start] = 0;
+    face.m_indices->m_indices[face.m_start + 1] = 1;
+    face.m_indices->m_indices[face.m_start + 2] = 3;
+    face.m_indices->m_indices[face.m_start + 3] = 1;
+    face.m_indices->m_indices[face.m_start + 4] = 2;
+    face.m_indices->m_indices[face.m_start + 5] = 3;
+    g_unk0x522e6c->DrawFace(&face);
+    g_unk0x522e6c->FUN_00479870();
 }
 
 // STUB: GRACHTEN 0x004af0f0
