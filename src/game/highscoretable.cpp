@@ -71,6 +71,12 @@ bool CHighScoreTable::FUN_0040bd70(void* p_key, float p_time) // name guessed
     return true;
 }
 
+// STUB: GRACHTEN 0x0040bdd0
+void CHighScoreTable::FUN_0040bdd0(void* p_key, float p_time, const CString& p_name)
+{
+    // TODO
+}
+
 // One high score read from a high-score file: the player's name and the
 // time. The callers (0x0040bdd0 and 0x0040bfe0, not decompiled yet) allocate
 // eight bytes and build the entry with a copy of the name and the time.
@@ -88,6 +94,12 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
 // entry it removes. Not decompiled yet: it walks the two lists at +0x04 and
 // +0x14, deletes every entry, then frees the lists and the name.
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0040bfe0
+void CHighScoreTable::FUN_0040bfe0(void* p_key, float p_time, const CString& p_name)
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x0040c440
 CTrackHighScores::~CTrackHighScores()
 {

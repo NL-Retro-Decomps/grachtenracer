@@ -80,6 +80,11 @@ public:
     // p_time. 0x0040bd70, name guessed
     bool FUN_0040bd70(void* p_key, float p_time); // name guessed
 
+    // Add a lap time and a race time with the player's name; not
+    // decompiled yet. names guessed
+    void FUN_0040bdd0(void* p_key, float p_time, const CString& p_name); // 0x0040bdd0
+    void FUN_0040bfe0(void* p_key, float p_time, const CString& p_name); // 0x0040bfe0
+
     std::vector<CTrackHighScores*> m_items; // 0x00, name guessed
 };
 

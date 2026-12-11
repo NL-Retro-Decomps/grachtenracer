@@ -75,17 +75,29 @@ public:
     void VTable0x10(); // vtable+0x10
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
-    void SetText(const CString& p_text, undefined4 p_value); // 0x00421ce0, name guessed
+    void VTable0x20(); // vtable+0x20, the countdown, the race and the results
+    // In the exe this fills slot 0x24, and CGameModule's slot 0x24 holds the
+    // shared `ret' 0x004b58e0, which it calls at the end. Any tenth vtable
+    // entry moves the .rdata of the files linked after it and costs
+    // 0x00416170 its match (link-order vtable padding), so the slot is left
+    // out until the tools handle that.
+    void VTable0x24(); // vtable+0x24, the laps, the waypoints and the order of the boats
+    void FUN_00422da0(MEControl* p_boat); // 0x00422da0, not decompiled yet
+    void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
     void ShowResultsBox(); // 0x00422790, name guessed: the director camera and the box ShowResults fills
     void ShowResults(); // 0x00422980, name guessed: fills the second text box with the boats' places and times
 
-    undefined m_unk0x60[0x10];      // 0x60
+    undefined m_unk0x60[0x04];      // 0x60
+    bool m_unk0x64;                 // 0x64, name guessed: a key was down while the results were shown
+    undefined m_unk0x65[0x03];      // 0x65
+    float m_unk0x68;                // 0x68, name guessed: seconds to the next countdown beep
+    int m_unk0x6c;                  // 0x6c, name guessed: the countdown, from 4
     MEStereoAudioSource* m_unk0x70; // 0x70, name guessed: Media\Countdown.wav
     MEStereoAudioSource* m_unk0x74; // 0x74, name guessed: Media\Go!.wav
     MEStereoAudioSource* m_unk0x78; // 0x78, name guessed: Media\Waypoint.wav
     MEStereoAudioSource* m_unk0x7c; // 0x7c, name guessed: Media\Lap.wav
     MERefPtr<METextControl> m_unk0x80; // 0x80, name guessed: a text in the middle of the screen
-    undefined4 m_unk0x84;           // 0x84
+    float m_unk0x84;                // 0x84, name guessed: seconds the middle text stays
     bool m_unk0x88;                 // 0x88, true when the profile has the "PickUp" setting off
     bool m_unk0x89;                 // 0x89
     int m_unk0x8c;                  // 0x8c
