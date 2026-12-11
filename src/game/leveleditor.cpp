@@ -332,11 +332,46 @@ void CLevelEditor::LoadStage()
     Resume();
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042a040
+void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/iffids/ids_00410810.cpp
+
+// Lets the user choose where to save the stage that is open, and writes it
+// there and once more next to it as .bin, with the file's second number set.
+// The exe checks each file's stream state through its virtual base, which
+// CAppFile does not model yet; m_unk0x7c stands in for it. names guessed
+// 54.9%. Still different: that check, and the exe inlines CAppFile's
+// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
 {
-    // TODO
+    if (g_objectList.m_unk0x04 && m_unk0x38 != g_unk0x520028) {
+        Suspend();
+        CFileDialog dialog(FALSE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+        CString folder(m_unk0x40); // name guessed
+        dialog.m_ofn.lpstrInitialDir = folder;
+        if (dialog.DoModal() == IDOK) {
+            m_unk0x44 = MEGetFileName(dialog.GetPathName());
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
+                CAppFile file(path, 0, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemListSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CString name = path + ".bin";        // name guessed
+                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
+                CAppFile file(name, 1, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemListSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            m_unk0x35 = false;
+        }
+        Resume();
+    }
 }
 #pragma auto_inline(on)
 
