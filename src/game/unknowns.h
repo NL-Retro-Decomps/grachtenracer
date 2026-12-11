@@ -215,16 +215,4 @@ public:
     std::vector<float> m_values; // 0x14, name guessed: one per value of a key
 };
 
-class CUnknownPathBlock { // SIZE 0x18, name guessed
-public:
-    CUnknownPathBlock(const CUnknownPathBlock& p_other); // 0x0045b8b0, copy constructor, name guessed
-
-    unsigned long m_unk0x00; // 0x00, name guessed
-    unsigned long m_unk0x04; // 0x04, name guessed
-    unsigned long m_unk0x08; // 0x08, name guessed
-    unsigned long m_unk0x0c; // 0x0c, name guessed
-    unsigned long m_unk0x10; // 0x10, name guessed
-    unsigned long m_unk0x14; // 0x14, name guessed
-};
-
 #endif // UNKNOWNS_H

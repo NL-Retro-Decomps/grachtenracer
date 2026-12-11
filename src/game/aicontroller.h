@@ -69,6 +69,7 @@ struct CPathNode { // SIZE 0x20
 // along it. CPathGraph::FindNearest fills it in. Names guessed.
 struct CPathHit { // SIZE 0x18
     CPathHit() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f) {}
+    CPathHit(const CPathHit& p_other); // 0x0045b8b0, out of line in unknowns.cpp
     float GetWidth() const;        // 0x0045dd40
     MEVector2 GetDirection() const; // 0x0045dd60
 
