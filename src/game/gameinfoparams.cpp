@@ -531,6 +531,16 @@ void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value)
     }
 }
 
+// Raw bytes go only into a binary file; a text file gets nothing.
+// name guessed
+// FUNCTION: GRACHTEN 0x00466af0
+void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size)
+{
+    if (*(unsigned char*) ((undefined*) &p_params + 0x58) != 0) {
+        ((CGameInfoStream*) &p_params)->write((const char*) p_data, p_size);
+    }
+}
+
 // The iostream inserter for text and the check it starts with, instantiated
 // from VC6's <ostream> by the writers above.
 // TEMPLATE: GRACHTEN 0x00467fd0

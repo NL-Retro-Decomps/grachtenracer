@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+class CCanalBounds;
+
 #include <string.h>
 
 // A block's cells next to a missing neighbour read as calm water; in
@@ -114,6 +116,36 @@ public:
     // is no water there. names guessed
     int BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size); // 0x00456740
     unsigned char RowAt(unsigned char* p_bits, int p_x, int p_y); // name guessed
+
+    // One cell of a grid of bits, m_unk0xa0 by m_unk0xa0: water without
+    // bits, none outside the grid. names guessed
+    bool CellAt(unsigned char* p_bits, int p_x, int p_y)
+    {
+        if (!p_bits) {
+            return true;
+        }
+        if (p_x >= 0 && p_x < m_unk0xa0 && p_y >= 0 && p_y < m_unk0xa0) {
+            return (p_bits[(p_y * m_unk0xa0 + p_x) / 8] & (1 << (p_x % 8))) != 0;
+        }
+        return false;
+    }
+
+    // name guessed
+    void SetCellAt(unsigned char* p_bits, int p_x, int p_y, bool p_water)
+    {
+        if (p_bits && p_x >= 0 && p_x < m_unk0xa0 && p_y >= 0 && p_y < m_unk0xa0) {
+            if (p_water) {
+                p_bits[(p_y * m_unk0xa0 + p_x) / 8] |= 1 << (p_x % 8);
+            }
+            else {
+                p_bits[(p_y * m_unk0xa0 + p_x) / 8] &= ~(1 << (p_x % 8));
+            }
+        }
+    }
+
+    // Works out the grid from the canal's bounds and writes it to p_name in
+    // the format Load reads. name guessed
+    void SaveCells(CCanalBounds* p_bounds, const char* p_name); // 0x00455920
 
     int m_unk0xa0; // 0xa0, the grid's cells along each side
     // The quality settings 0x00455750 writes, four per level. names guessed
