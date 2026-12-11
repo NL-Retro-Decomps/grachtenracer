@@ -8,6 +8,9 @@
 #include "gameinfo.h"
 #include "directorcamera.h"
 #include "sound.h"
+#include "shuttercontrol.h"
+#include "ingameinfocontrol.h"
+#include "engine/meinput.h"
 #include <string>
 
 // This file's copies of constants that several files define the same way.
@@ -98,9 +101,111 @@ void CRaceModule::VTable0x0c()
     m_unk0x8c = 5;
 }
 
+// Set while the pause keys are down, so holding them pauses only once.
+// name guessed
+// GLOBAL: GRACHTEN 0x00520a38
+static bool g_pauseKeyHeld;
+
+// The race's state: 1 waits for the shutter to close and shows the track
+// name, 6 counts down from 3 with a beep a second and starts the boats, 7
+// shows the results until a key is pressed, 8 waits for the shutter to open.
+// The rest are the game module's. The middle text then counts down its
+// own time. The code matches; only the jump table after the function
+// differs (docs/COMPILER.md). names guessed
+// FUNCTION: GRACHTEN 0x00421a40
+void CRaceModule::VTable0x20()
+{
+    float time = min(0.5f, g_game->m_frameTime * 0.001f); // name guessed
+    switch (m_unk0x44) {
+    case 1:
+        if (m_unk0x18) {
+            TogglePause();
+        }
+        if (m_unk0x4c->m_mode == 1) {
+            m_unk0x4c->FUN_0044f330(false);
+            if (theApp.m_unk0xc8[0]) {
+                SetText(((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38, 3.5f);
+            }
+            m_unk0x68 = 1.0f;
+            m_unk0x6c = 4;
+            m_unk0x44 = 6;
+        }
+        break;
+    case 6:
+        if ((g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_PAUSE) || g_keyboard->IsKeyDown(VK_TAB))
+            && !g_pauseKeyHeld) {
+            TogglePause();
+            g_pauseKeyHeld = true;
+        }
+        else {
+            g_pauseKeyHeld =
+                g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_PAUSE) || g_keyboard->IsKeyDown(VK_TAB);
+        }
+        m_unk0x68 -= time;
+        if (m_unk0x68 <= 0.0f) {
+            m_unk0x68 += 1.0f;
+            if (--m_unk0x6c == 0) {
+                m_unk0x74->VTable0x24();
+                m_unk0x74->VTable0x2c();
+                m_unk0x74->VTable0x1c(false);
+            }
+            else {
+                m_unk0x70->VTable0x24();
+                m_unk0x70->VTable0x2c();
+                m_unk0x70->VTable0x1c(false);
+            }
+            if (m_unk0x34) {
+                m_unk0x34->SetCountdown(m_unk0x6c);
+            }
+        }
+        if (m_unk0x6c == 0) {
+            if (m_unk0x34) {
+                m_unk0x34->m_unk0x190 = true;
+            }
+            g_objectList.SwitchOnBoats();
+            m_unk0x44 = 2;
+        }
+        break;
+    case 7:
+        if (m_unk0x34) {
+            m_unk0x34->m_unk0x190 = false;
+        }
+        if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
+            if (!m_unk0x64) {
+                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x4c->FUN_0044f330(false);
+                m_unk0x44 = 8;
+            }
+            m_unk0x64 = true;
+        }
+        else {
+            m_unk0x64 = false;
+        }
+        ShowResults();
+        VTable0x24();
+        break;
+    case 8:
+        if (m_unk0x4c->m_mode == 3) {
+            m_unk0x38 = 0x10;
+            m_unk0x44 = 5;
+        }
+        break;
+    default:
+        CGameModule::VTable0x20();
+        break;
+    }
+    if (m_unk0x84 >= 0.0f && !m_unk0x18) {
+        m_unk0x84 -= time;
+        m_unk0x80->m_unk0x19 = true;
+    }
+    else {
+        m_unk0x80->m_unk0x19 = false;
+    }
+}
+
 // Sets the middle text and the value that goes with it. name guessed
 // FUNCTION: GRACHTEN 0x00421ce0
-void CRaceModule::SetText(const CString& p_text, undefined4 p_value) // name guessed
+void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
 {
     if (m_unk0x80) {
         ((METextControl*) ((CMenuControlHolder&) m_unk0x80).Get())->SetText(p_text);

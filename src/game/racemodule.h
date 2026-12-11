@@ -34,6 +34,7 @@ public:
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
+    virtual void VTable0x24() = 0; // vtable+0x24, _purecall here; CRaceModule's is 0x00421d50
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
@@ -75,17 +76,23 @@ public:
     void VTable0x10(); // vtable+0x10
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
-    void SetText(const CString& p_text, undefined4 p_value); // 0x00421ce0, name guessed
+    void VTable0x20(); // vtable+0x20, the countdown, the race and the results
+    void VTable0x24(); // vtable+0x24, 0x00421d50, not decompiled yet
+    void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
     void ShowResultsBox(); // 0x00422790, name guessed: the director camera and the box ShowResults fills
     void ShowResults(); // 0x00422980, name guessed: fills the second text box with the boats' places and times
 
-    undefined m_unk0x60[0x10];      // 0x60
+    undefined m_unk0x60[0x04];      // 0x60
+    bool m_unk0x64;                 // 0x64, name guessed: a key was down while the results were shown
+    undefined m_unk0x65[0x03];      // 0x65
+    float m_unk0x68;                // 0x68, name guessed: seconds to the next countdown beep
+    int m_unk0x6c;                  // 0x6c, name guessed: the countdown, from 4
     MEStereoAudioSource* m_unk0x70; // 0x70, name guessed: Media\Countdown.wav
     MEStereoAudioSource* m_unk0x74; // 0x74, name guessed: Media\Go!.wav
     MEStereoAudioSource* m_unk0x78; // 0x78, name guessed: Media\Waypoint.wav
     MEStereoAudioSource* m_unk0x7c; // 0x7c, name guessed: Media\Lap.wav
     MERefPtr<METextControl> m_unk0x80; // 0x80, name guessed: a text in the middle of the screen
-    undefined4 m_unk0x84;           // 0x84
+    float m_unk0x84;                // 0x84, name guessed: seconds the middle text stays
     bool m_unk0x88;                 // 0x88, true when the profile has the "PickUp" setting off
     bool m_unk0x89;                 // 0x89
     int m_unk0x8c;                  // 0x8c
