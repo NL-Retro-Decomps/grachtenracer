@@ -34,7 +34,7 @@ public:
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
-    virtual void VTable0x24() = 0; // vtable+0x24, _purecall here; CRaceModule's is 0x00421d50
+    virtual void VTable0x24() {}   // vtable+0x24, empty: folded into the shared `ret' 0x004b58e0
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
@@ -77,7 +77,8 @@ public:
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     void VTable0x20(); // vtable+0x20, the countdown, the race and the results
-    void VTable0x24(); // vtable+0x24, 0x00421d50, not decompiled yet
+    void VTable0x24(); // vtable+0x24, the laps, the waypoints and the order of the boats
+    void FUN_00422da0(MEControl* p_boat); // 0x00422da0, not decompiled yet
     void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
     void ShowResultsBox(); // 0x00422790, name guessed: the director camera and the box ShowResults fills
     void ShowResults(); // 0x00422980, name guessed: fills the second text box with the boats' places and times

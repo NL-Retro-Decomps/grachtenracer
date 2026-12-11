@@ -67,7 +67,11 @@ public:
     bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::VTable0x20)
     undefined m_unk0x191[0x07];  // 0x191
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
-    undefined m_unk0x199[0x1b];  // 0x199
+    undefined m_unk0x199[0x0b];  // 0x199
+    bool m_unk0x1a4;             // 0x1a4, name guessed: the last lap was a record
+    undefined m_unk0x1a5[0x03];  // 0x1a5
+    float m_unk0x1a8;            // 0x1a8, name guessed: how long the record note stays
+    undefined m_unk0x1ac[0x08];  // 0x1ac
     int m_unk0x1b4;              // 0x1b4
     float m_unk0x1b8;            // 0x1b8, name guessed: the countdown sets 2 when it reaches 0
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
