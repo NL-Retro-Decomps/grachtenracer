@@ -6,6 +6,7 @@
 #include "engine/memath.h"
 #include "engine/meinput.h"
 #include "engine/meutil.h"
+#include "engine/methreedwords.h"
 #include "game.h"
 #include "gameinfo.h" // GetModulePath
 #include "grachtenapp.h"
@@ -207,6 +208,72 @@ void CLevelEditor::VTable0x10()
 // FUNCTION: GRACHTEN 0x00427fb0
 CEditorPick::~CEditorPick() // name guessed
 {
+}
+
+// Draws the editor's helpers: in mode 1 the box around the selected object,
+// red when it is close to another object and green when it is far enough
+// away; in mode 2 the stage's start points and the selected waypoint. names
+// guessed
+// FUNCTION: GRACHTEN 0x00428080
+void CLevelEditor::Draw()
+{
+    g_unk0x522e6c->FUN_00479850();
+    if (m_unk0x18 == 1 && m_unk0x50) {
+        MEBoundingBox box = m_unk0x50->VTable0x14(); // name guessed
+        box.Update();
+        MEColor color = g_colorRed; // name guessed
+        float amount = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_sphere.m_radius) - 1.5f); // name guessed
+        amount = min(1.0f, max(0.0f, amount));
+        color.Lerp(g_colorGreen, amount);
+        METransform& matrix = m_unk0x50->m_matrix; // name guessed
+        MEVector3 position = matrix.GetTranslation(); // name guessed
+        g_unk0x522e6c->VTable0x18(matrix * METransform((const MEVector3&) CThreeDwords(-position.m_x, -position.m_y, -position.m_z)));
+        FUN_0048dd80(
+            (MEVector3*) &CThreeDwords(box.m_minX, box.m_minY, box.m_minZ),
+            (MEVector3*) &CThreeDwords(box.m_maxX, box.m_maxY, box.m_maxZ),
+            &color
+        );
+    }
+    if (m_unk0x18 == 2 && g_objectList.m_unk0x04) {
+        for (int i = 0; i < g_objectList.m_unk0x04->m_unk0x08.size(); i++) {
+            METransform transform; // name guessed
+            const MEVector2& direction = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x08; // name guessed
+            MEVector2 axis = direction / sqrt(direction.LengthSquared()); // name guessed
+            transform.m_unk0x00[0] = -axis.m_y;
+            transform.m_unk0x00[1] = 0.0f;
+            transform.m_unk0x00[2] = axis.m_x;
+            transform.m_unk0x00[4] = 0.0f;
+            transform.m_unk0x00[5] = 1.0f;
+            transform.m_unk0x00[6] = 0.0f;
+            transform.m_unk0x00[8] = axis.m_x;
+            transform.m_unk0x00[9] = 0.0f;
+            transform.m_unk0x00[10] = axis.m_y;
+            const MEVector2& point = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x00; // name guessed
+            transform = METransform(MEVector3(point.m_x, 0.0f, point.m_y)) * transform;
+            g_unk0x522e6c->VTable0x18(transform);
+            ((MEModel*) m_unk0x74[i < 5 ? i : 5].m_ptr)->FUN_00482420();
+        }
+        if (m_unk0x28 != -1 && m_unk0x70) {
+            METransform transform; // name guessed
+            CWaterArea* water = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]; // name guessed
+            const MEVector2& size = water->m_size; // name guessed
+            transform.m_unk0x00[0] = size.m_y;
+            transform.m_unk0x00[1] = 0.0f;
+            transform.m_unk0x00[2] = size.m_x;
+            transform.m_unk0x00[4] = 0.0f;
+            transform.m_unk0x00[5] = 1.0f;
+            transform.m_unk0x00[6] = 0.0f;
+            transform.m_unk0x00[8] = -size.m_x;
+            transform.m_unk0x00[9] = 0.0f;
+            transform.m_unk0x00[10] = size.m_y;
+            g_unk0x522e6c->VTable0x18(
+                METransform(MEVector3(water->m_position.m_x, 0.0f, water->m_position.m_y)) * transform *
+                METransform(water->m_unk0x10 + 6.0f * 2.0f, 1.0f, 1.0f)
+            );
+            ((MEModel*) m_unk0x70.m_ptr)->FUN_00482420();
+        }
+    }
+    g_unk0x522e6c->FUN_00479870();
 }
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
