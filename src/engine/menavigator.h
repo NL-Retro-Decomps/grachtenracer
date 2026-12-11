@@ -56,6 +56,7 @@ public:
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
     void FUN_004940e0(const MEVector3& p_unk); // adds it, scaled by 0x40, to the control's 0x94
     void ApplyImpulseAt(const MEVector3& p_impulse, const MEVector3& p_point); // name guessed
+    bool Bounce(const struct MEHit& p_hit, MEVector3& p_velocity); // name guessed
     void SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b); // name guessed
 
     // The inverse of a box's moment of inertia about one axis, from the two
