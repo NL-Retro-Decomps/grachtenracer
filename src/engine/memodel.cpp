@@ -1,6 +1,21 @@
 #include "engine/mecontrol.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
+#include "engine/mefile.h"
+#include "game/gameinfo.h"
+
+#include <string.h>
+
+// The copies of the two chunk IDs in this file's part of the exe
+// (engine/iffids/ids_004816c0.cpp). names guessed
+extern MEIffID g_modelIdMDL;
+extern MEIffID g_modelIdSPHT;
+// The folder MELoadTexture looks in (engine/mematerial.cpp). name guessed
+extern CString g_unk0x522d48;
+
+// In engine/iffids/ids_0048e740.cpp. name guessed
+void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node); // 0x0048f270
+void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model); // 0x00482ad0
 
 // FUNCTION: GRACHTEN 0x00481b20
 MEModelChoice* MEModelChoiceList::Pick()
@@ -26,7 +41,7 @@ MEModelChoice* MEModelChoiceList::Pick()
 // 99%: the original's linker folded the vector<MERefPtr<...> >::insert copies
 // into one (0x0044d570), so the call goes to the MEControl copy there.
 // FUNCTION: GRACHTEN 0x00481c00
-MEModel::MEModel() : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
+MEModel::MEModel()
 {
     m_unk0x08 = true;
     m_name = "Empty";
@@ -39,7 +54,7 @@ MEModel::MEModel() : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
 // The name is made lower case before it is searched for ".MEO" in capitals.
 // 99%: the same folded insert as the constructor above.
 // FUNCTION: GRACHTEN 0x00481d50
-MEModel::MEModel(const CString& p_file) : m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_unk0x70(0)
+MEModel::MEModel(const CString& p_file)
 {
     m_unk0x08 = true;
     m_name = "Empty";
@@ -136,11 +151,87 @@ void MEModel::FUN_00482680(undefined4 p_unk)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004826b0
+// Loads a model file. The first four bytes say which loader reads it: ME00
+// and FILE have loaders of their own, anything else is an IFF file with an
+// MDL chunk. Before that the sphere tree is read from the file of the same
+// name that ends in _ST.IFF instead of .MEO, when there is one. names guessed
+// FUNCTION: GRACHTEN 0x004826b0
 bool MEModel::Load(const CString& p_file)
 {
+    CString name = MENormalizeName(p_file); // name guessed
+    char magic[5] = "1234"; // name guessed
+    {
+        MEFile file(name, 0, 1); // name guessed
+        if (!file.m_ok || !file.Read(magic, 4)) {
+            return false;
+        }
+        _strupr(magic);
+    }
+
+    CString sphereFile(p_file); // name guessed
+    sphereFile.MakeUpper();
+    sphereFile.Replace(".MEO", "_ST.IFF");
+    {
+        CGameInfoParams params((const char*) sphereFile);
+        if (params.m_unk0x00) {
+            params.SetRange(0, 0.1f);
+            CGameInfoFile file(params);
+            if (file.m_unk0x04.m_id != g_modelIdSPHT.m_id) {
+                CString strExpected = g_modelIdSPHT.GetIdString();
+                CString strGot = file.m_unk0x04.GetIdString();
+                MEDebugPrint(
+                    "ERROR: %s, unexpected chunk %s, expected %s.\n",
+                    (const char*) sphereFile,
+                    (const char*) strGot,
+                    (const char*) strExpected
+                );
+            }
+            else {
+                ReadSphereTree(params, file, &m_sphereTree);
+                file.Close();
+            }
+        }
+    }
+
+    bool loaded; // name guessed
+    if (strcmp(magic, "ME00") == 0) {
+        loaded = LoadME00(name);
+    }
+    else if (strcmp(magic, "FILE") == 0) {
+        loaded = LoadFILE(name);
+    }
+    else {
+        loaded = false;
+        g_unk0x522d48 = (const char*) MEGetFolder(name);
+        CGameInfoParams params((const char*) name);
+        if (params.m_unk0x00) {
+            params.SetRange(0, 0.1f);
+            CGameInfoFile file(params);
+            if (file.m_unk0x04.m_id != g_modelIdMDL.m_id) {
+                CString strExpected = g_modelIdMDL.GetIdString();
+                CString strGot = file.m_unk0x04.GetIdString();
+                MEDebugPrint(
+                    "ERROR: %s, unexpected chunk %s, expected %s.\n",
+                    (const char*) name,
+                    (const char*) strGot,
+                    (const char*) strExpected
+                );
+            }
+            else {
+                ReadModel(params, file, this);
+                file.Close();
+                loaded = true;
+            }
+        }
+    }
+    return loaded;
+}
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// Reads the MDL chunk of a model file. name guessed
+// STUB: GRACHTEN 0x00482ad0
+void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model)
+{
     // TODO
-    return false;
 }
 #pragma auto_inline(on)

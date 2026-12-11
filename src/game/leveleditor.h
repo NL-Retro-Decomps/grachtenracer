@@ -34,7 +34,9 @@ public:
 
     bool VTable0x08(); // vtable+0x08, asks whether to quit
     void VTable0x10(); // vtable+0x10, offers to save and lets go of everything
+    void Draw();        // 0x00428080, name guessed
     void SaveScenery(); // 0x00429930, name guessed
+    void LoadStage();   // 0x00429cd0, name guessed
     void SaveStage();   // 0x0042a040, name guessed
     void UpdateNearestDistance(); // 0x0042a390, name guessed
     bool FindPoint(int* p_index); // 0x0042a450, name guessed
@@ -43,6 +45,7 @@ public:
     bool FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2); // not decompiled yet; picks a point under the mouse?
     bool PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2); // 0x0042af80, name guessed
     bool PickTransform(METransform* p_transform, bool p_unk);             // 0x0042aff0, name guessed
+    void PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction); // 0x0042b0b0, name guessed
     bool Ask(const CString& p_question);
     bool PickColor(MEColor* p_color); // 0x0042b540, name guessed
     bool BrowseFile(CString* p_path, const CString* p_filter); // 0x0042b650, name guessed // 0x0042b4b0, name guessed: a yes/no message box

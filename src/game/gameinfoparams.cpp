@@ -21,10 +21,14 @@ CGameInfoParams::CGameInfoParams(const char* p_name)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00465160
+// Closes the parameter file if one is open; the m_links map is destroyed by
+// its own member destructor. names guessed
+// FUNCTION: GRACHTEN 0x00465160
 CGameInfoParams::~CGameInfoParams()
 {
-    // TODO
+    if (m_unk0x04) {
+        fclose((FILE*) m_unk0x04);
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00465230

@@ -9,6 +9,18 @@
 
 class CBoatControl;
 
+// The members of the map's vector of corners the exe has out of line
+// (UpdateMapQuad's resize calls them).
+
+// TEMPLATE: GRACHTEN 0x00448dc0
+// ?size@?$vector@UMESize2@@V?$allocator@UMESize2@@@std@@@std@@QBEIXZ
+
+// TEMPLATE: GRACHTEN 0x00448de0
+// ?insert@?$vector@UMESize2@@V?$allocator@UMESize2@@@std@@@std@@QAEXPAUMESize2@@IABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00449050
+// ?erase@?$vector@UMESize2@@V?$allocator@UMESize2@@@std@@@std@@QAEPAUMESize2@@PAU3@0@Z
+
 // VTABLE: GRACHTEN 0x004ed74c
 class CInGameInfoControl : public MEControl {
 public:
@@ -35,6 +47,9 @@ public:
     // half as bright behind. name guessed
     void SetModelColor(const MEColor& p_color);
     void ToView(MESize2& p_point); // name guessed: in place
+    // Shows the part of the map around the view's centre on the map quad.
+    // name guessed
+    void UpdateMapQuad(); // 0x00445c70
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat

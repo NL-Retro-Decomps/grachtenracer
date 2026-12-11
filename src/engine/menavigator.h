@@ -32,16 +32,6 @@ public:
     MEWorld* m_world;     // 0x08, name guessed
 };
 
-// VTABLE: GRACHTEN 0x004ee6f4
-class MESplineNavigator : public MENavigator {
-public:
-    MESplineNavigator(MEControl* p_control, undefined4 p_unk);
-    // FUNCTION: GRACHTEN 0x004801d0
-    // MESplineNavigator::`scalar deleting destructor'
-    virtual ~MESplineNavigator();
-    void VTable0x04(); // vtable+0x04
-};
-
 // GLOBAL: GRACHTEN 0x00509f80
 // ??_R0?AVMEPhysicsNavigator@@@8
 
@@ -66,6 +56,7 @@ public:
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
     void FUN_004940e0(const MEVector3& p_unk); // adds it, scaled by 0x40, to the control's 0x94
     void ApplyImpulseAt(const MEVector3& p_impulse, const MEVector3& p_point); // name guessed
+    bool Bounce(const struct MEHit& p_hit, MEVector3& p_velocity); // name guessed
     void SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b); // name guessed
 
     // The inverse of a box's moment of inertia about one axis, from the two

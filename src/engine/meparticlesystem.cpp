@@ -1,5 +1,9 @@
 #include "engine/mecontrol.h"
+#include "engine/memath.h"
 #include "game/gameinfo.h" // the IFF reader the effect functions use
+#include "game/game.h"
+
+#include <math.h>
 
 DECOMP_SIZE_ASSERT(MEParticle, 0x54)
 
@@ -101,6 +105,112 @@ void MEParticleSystem::FUN_00489260()
     m_unk0x190 = 0.6f;
 }
 
+// GLOBAL: GRACHTEN 0x004ee918
+static const float g_unk0x4ee918 = 0.5f; // name guessed: the longest step, in seconds
+
+// Moves the particles on and drops the dead ones, then lets m_unk0xf0 new ones
+// out a second, each with a random life, place, direction, speed, turn, size
+// and colour between the system's limits. Once m_unk0xe8 runs out it stops
+// letting particles out, and removes itself when the last one has died.
+// The loop that moves them steps over the particle after each dead one, and
+// the loop that lets them out takes two off its count each time; both are in
+// the exe. names guessed
+// FUNCTION: GRACHTEN 0x00489440
+void MEParticleSystem::VTable0x08()
+{
+    float time = min(g_unk0x4ee918, g_game->m_frameTime * 0.001f); // name guessed
+
+    if (m_unk0xe4) {
+        if (m_unk0xe8 > 0.0f) {
+            m_unk0xe8 -= time;
+        }
+        else {
+            m_unk0xf0 = 0.0f;
+            if ((int) m_particles.size() <= 0) {
+                VTable0x04();
+            }
+        }
+    }
+
+    for (std::list<MEParticle>::iterator it = m_particles.begin(); it != m_particles.end(); it++) {
+        if (!it->Update(time, m_gravity)) {
+            m_particles.erase(it++);
+        }
+    }
+
+    float count = time * m_unk0xf0 + m_unk0xec; // name guessed
+    m_unk0xec = count - floor(count);
+
+    MEVector3 position = m_matrix.GetPosition(); // name guessed
+    METransform rotation = m_matrix;             // name guessed
+    rotation.SetPosition(MEVector3(0.0f, 0.0f, 0.0f));
+
+    while (count >= 1.0f) {
+#pragma inline_depth(1)
+        MEParticle particle; // name guessed
+#pragma inline_depth()
+        particle.m_life = MERandomFloat(1.0f) * (m_unk0x108 - m_unk0x104) + m_unk0x104;
+
+        MEVector3 spread(MERandomFloat(1.0f) * m_unk0xfc, 0.0f, MERandomFloat(1.0f) * m_unk0x100); // name guessed
+        MEVector3 offset = spread - MEVector3(m_unk0xfc * 0.5f, 0.0f, m_unk0x100 * 0.5f);         // name guessed
+        particle.m_position = position + rotation.TransformPoint(offset);
+
+        float angle = MERandomFloat(2.0f) * 3.1415927f;                          // name guessed
+        float angle2 = MERandomFloat(1.0f) * (m_unk0xf8 - m_unk0xf4) + m_unk0xf4; // name guessed
+        float sine = sin(angle2);                                                // name guessed
+        MEVector3 direction;                                                     // name guessed
+        direction.m_x = cos(angle) * sine;
+        direction.m_y = cos(angle2);
+        direction.m_z = sin(angle) * sine;
+        float speed = MERandomFloat(1.0f) * (m_unk0x110 - m_unk0x10c) + m_unk0x10c; // name guessed
+        particle.m_velocity = rotation.TransformPoint(direction) * speed;
+        particle.m_velocity += m_unk0x94;
+        particle.m_velocity += m_unk0x114;
+
+        particle.m_unk0x1c = MERandomFloat(2.0f) * 3.1415927f;
+        particle.m_unk0x20 = MERandomFloat(1.0f) * (m_unk0x13c - m_unk0x138) + m_unk0x138;
+        particle.m_unk0x24 = 0.0f;
+        if (m_unk0x141) {
+            particle.m_unk0x28 = MERandomFloat(1.0f) * (m_unk0x148 - m_unk0x144) + m_unk0x144;
+        }
+        else {
+            particle.m_unk0x28 = (m_unk0xe0 * m_unk0xdc) / particle.m_life;
+        }
+
+        particle.m_sizes[0] = MERandomFloat(1.0f) * (m_unk0x150 - m_unk0x14c) + m_unk0x14c;
+        particle.m_sizes[2] = MERandomFloat(1.0f) * (m_unk0x160 - m_unk0x15c) + m_unk0x15c;
+        if (m_unk0x164) {
+            particle.m_sizes[1] = MERandomFloat(1.0f) * (m_unk0x158 - m_unk0x154) + m_unk0x154;
+            particle.m_unk0x30 = 1.0f / ((MERandomFloat(1.0f) * (m_unk0x16c - m_unk0x168) + m_unk0x168) * particle.m_life);
+        }
+        else {
+            particle.m_sizes[1] = (particle.m_sizes[2] - particle.m_sizes[0]) * 0.5f + particle.m_sizes[0];
+            particle.m_unk0x30 = 2.0f / particle.m_life;
+        }
+        particle.m_unk0x2c = 0.0f;
+
+        particle.m_colors[0] = m_unk0x170;
+        particle.m_colors[0].Lerp(m_unk0x174, MERandomFloat(1.0f));
+        particle.m_colors[2] = m_unk0x180;
+        particle.m_colors[2].Lerp(m_unk0x184, MERandomFloat(1.0f));
+        if (m_unk0x188) {
+            particle.m_colors[1] = m_unk0x178;
+            particle.m_colors[1].Lerp(m_unk0x17c, MERandomFloat(1.0f));
+            particle.m_unk0x44 = 1.0f / ((MERandomFloat(1.0f) * (m_unk0x190 - m_unk0x18c) + m_unk0x18c) * particle.m_life);
+        }
+        else {
+            particle.m_colors[1] = particle.m_colors[0];
+            particle.m_colors[1].Lerp(particle.m_colors[2], 0.5f);
+            particle.m_unk0x44 = 2.0f / particle.m_life;
+        }
+        particle.m_unk0x40 = 0.0f;
+
+        m_particles.push_back(particle);
+        count -= 1.0f;
+        count -= 1.0f;
+    }
+}
+
 // STUB: GRACHTEN 0x0048a500
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
 {
@@ -150,15 +260,3 @@ void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffI
         ReadParamValue(p_params, p_value2);
     }
 }
-
-
-
-// The emitter (0x00489440, not decompiled yet) adds particles with an inlined
-// push_back that calls _Construct out of line; this unused function keeps it
-// in the build. name guessed
-#pragma inline_depth(0)
-void FUN_particle_list_holder(MEParticleSystem* p_system, const MEParticle& p_particle) // name guessed
-{
-    p_system->m_particles.push_back(p_particle);
-}
-#pragma inline_depth()

@@ -6,6 +6,7 @@
 #include "engine/memath.h"
 #include "engine/meinput.h"
 #include "engine/meutil.h"
+#include "engine/methreedwords.h"
 #include "game.h"
 #include "gameinfo.h" // GetModulePath
 #include "grachtenapp.h"
@@ -13,7 +14,11 @@
 #include "objectlist.h"
 #include "waterarea.h" // the waypoints FindWater picks through
 #include "ingameinfocontrol.h"
+#include "aicontroller.h" // CUserController
+#include "boatcontrol.h"
 #include "gameconfig.h"
+
+extern char g_unk0x520028[]; // game/module.cpp
 
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
@@ -207,19 +212,206 @@ CEditorPick::~CEditorPick() // name guessed
 {
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00429930
+// Draws the editor's helpers: in mode 1 the box around the selected object,
+// red when it is close to another object and green when it is far enough
+// away; in mode 2 the stage's start points and the selected waypoint. names
+// guessed
+// FUNCTION: GRACHTEN 0x00428080
+void CLevelEditor::Draw()
+{
+    g_unk0x522e6c->FUN_00479850();
+    if (m_unk0x18 == 1 && m_unk0x50) {
+        MEBoundingBox box = m_unk0x50->VTable0x14(); // name guessed
+        box.Update();
+        MEColor color = g_colorRed; // name guessed
+        float amount = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_sphere.m_radius) - 1.5f); // name guessed
+        amount = min(1.0f, max(0.0f, amount));
+        color.Lerp(g_colorGreen, amount);
+        METransform& matrix = m_unk0x50->m_matrix; // name guessed
+        MEVector3 position = matrix.GetTranslation(); // name guessed
+        g_unk0x522e6c->VTable0x18(matrix * METransform((const MEVector3&) CThreeDwords(-position.m_x, -position.m_y, -position.m_z)));
+        FUN_0048dd80(
+            (MEVector3*) &CThreeDwords(box.m_minX, box.m_minY, box.m_minZ),
+            (MEVector3*) &CThreeDwords(box.m_maxX, box.m_maxY, box.m_maxZ),
+            &color
+        );
+    }
+    if (m_unk0x18 == 2 && g_objectList.m_unk0x04) {
+        for (int i = 0; i < g_objectList.m_unk0x04->m_unk0x08.size(); i++) {
+            METransform transform; // name guessed
+            const MEVector2& direction = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x08; // name guessed
+            MEVector2 axis = direction / sqrt(direction.LengthSquared()); // name guessed
+            transform.m_unk0x00[0] = -axis.m_y;
+            transform.m_unk0x00[1] = 0.0f;
+            transform.m_unk0x00[2] = axis.m_x;
+            transform.m_unk0x00[4] = 0.0f;
+            transform.m_unk0x00[5] = 1.0f;
+            transform.m_unk0x00[6] = 0.0f;
+            transform.m_unk0x00[8] = axis.m_x;
+            transform.m_unk0x00[9] = 0.0f;
+            transform.m_unk0x00[10] = axis.m_y;
+            const MEVector2& point = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x00; // name guessed
+            transform = METransform(MEVector3(point.m_x, 0.0f, point.m_y)) * transform;
+            g_unk0x522e6c->VTable0x18(transform);
+            ((MEModel*) m_unk0x74[i < 5 ? i : 5].m_ptr)->FUN_00482420();
+        }
+        if (m_unk0x28 != -1 && m_unk0x70) {
+            METransform transform; // name guessed
+            CWaterArea* water = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]; // name guessed
+            const MEVector2& size = water->m_size; // name guessed
+            transform.m_unk0x00[0] = size.m_y;
+            transform.m_unk0x00[1] = 0.0f;
+            transform.m_unk0x00[2] = size.m_x;
+            transform.m_unk0x00[4] = 0.0f;
+            transform.m_unk0x00[5] = 1.0f;
+            transform.m_unk0x00[6] = 0.0f;
+            transform.m_unk0x00[8] = -size.m_x;
+            transform.m_unk0x00[9] = 0.0f;
+            transform.m_unk0x00[10] = size.m_y;
+            g_unk0x522e6c->VTable0x18(
+                METransform(MEVector3(water->m_position.m_x, 0.0f, water->m_position.m_y)) * transform *
+                METransform(water->m_unk0x10 + 6.0f * 2.0f, 1.0f, 1.0f)
+            );
+            ((MEModel*) m_unk0x70.m_ptr)->FUN_00482420();
+        }
+    }
+    g_unk0x522e6c->FUN_00479870();
+}
+
+void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
+
+// Lets the user choose where to save the scenery, with its ambient sounds
+// off, and writes it there and once more next to it as .bin, with the file's
+// second number set. The exe checks each file's stream state through its
+// virtual base, which CAppFile does not model yet; m_unk0x7c stands in for
+// it. names guessed
+// 54.4%. Still different: that check, and the exe inlines CAppFile's
+// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
 {
-    // TODO
+    if (g_objectList.m_unk0x00 && m_unk0x38 != g_unk0x520028) {
+        g_objectList.m_unk0x00->EnableAmbientSounds(false);
+        Suspend();
+        CFileDialog dialog(FALSE, ".iff", m_unk0x3c != g_unk0x520028 ? (const char*) m_unk0x3c : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_sceneryFilter, theApp.m_pMainWnd); // name guessed
+        CString folder(m_unk0x38); // name guessed
+        dialog.m_ofn.lpstrInitialDir = folder;
+        if (dialog.DoModal() == IDOK) {
+            m_unk0x38 = MEGetFolder(dialog.GetPathName());
+            m_unk0x3c = MEGetFileName(dialog.GetPathName());
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CItemSource* source = g_objectList.m_unk0x00; // name guessed
+                CAppFile file(path, 0, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CString name = path + ".bin";        // name guessed
+                CItemSource* source = g_objectList.m_unk0x00; // name guessed
+                CAppFile file(name, 1, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            m_unk0x34 = false;
+        }
+        Resume();
+    }
 }
 #pragma auto_inline(on)
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042a040
+// Lets the user pick a stage file, offers to save the stage that is open when
+// it changed, loads the new one and puts the camera above its first start
+// point. names guessed
+// FUNCTION: GRACHTEN 0x00429cd0
+void CLevelEditor::LoadStage()
+{
+    Suspend();
+    CFileDialog dialog(TRUE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+    CString folder(m_unk0x40); // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        m_unk0x40 = MEGetFolder(dialog.GetPathName());
+        m_unk0x44 = MEGetFileName(dialog.GetPathName());
+        if (g_objectList.m_unk0x04 && m_unk0x35) {
+            bool save; // name guessed
+            {
+                CString text("Save changes to stage?"); // name guessed
+#pragma inline_depth(0)
+                Suspend();
+#pragma inline_depth()
+                save = AskYesNo(theApp.m_pMainWnd, text);
+#pragma inline_depth(0)
+                Resume();
+#pragma inline_depth()
+            }
+            if (save) {
+                SaveStage();
+            }
+        }
+        m_unk0x35 = false;
+        m_unk0x30 = -1;
+        m_unk0x28 = -1;
+        m_unk0x2c = -1;
+#pragma inline_depth(0)
+        delete g_objectList.m_unk0x04;
+#pragma inline_depth()
+        g_objectList.m_unk0x04 = NULL;
+        g_objectList.m_unk0x04 = new CItemListSource(dialog.GetPathName());
+        m_unk0x35 = false;
+        g_objectList.m_unk0x04->FUN_004119e0();
+        g_objectList.m_unk0x00->FUN_0040f210();
+        if (g_objectList.m_unk0x04->m_unk0x08.size() != 0) {
+            m_unk0x5c->m_matrix = METransform(MEVector3(0.0f, 2.0f, 0.0f)) * g_objectList.m_unk0x04->m_unk0x08[0].GetTransform();
+        }
+    }
+    Resume();
+}
+
+void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/iffids/ids_00410810.cpp
+
+// Lets the user choose where to save the stage that is open, and writes it
+// there and once more next to it as .bin, with the file's second number set.
+// The exe checks each file's stream state through its virtual base, which
+// CAppFile does not model yet; m_unk0x7c stands in for it. names guessed
+// 54.9%. Still different: that check, and the exe inlines CAppFile's
+// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
 {
-    // TODO
+    if (g_objectList.m_unk0x04 && m_unk0x38 != g_unk0x520028) {
+        Suspend();
+        CFileDialog dialog(FALSE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+        CString folder(m_unk0x40); // name guessed
+        dialog.m_ofn.lpstrInitialDir = folder;
+        if (dialog.DoModal() == IDOK) {
+            m_unk0x44 = MEGetFileName(dialog.GetPathName());
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
+                CAppFile file(path, 0, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemListSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CString name = path + ".bin";        // name guessed
+                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
+                CAppFile file(name, 1, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemListSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            m_unk0x35 = false;
+        }
+        Resume();
+    }
 }
 #pragma auto_inline(on)
 
@@ -350,6 +542,72 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
         return true;
     }
     return false;
+}
+
+void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
+
+// Lets the user choose a boat file and puts that boat at p_point, facing
+// along p_direction, with the user's controller; the cameras follow it. The
+// boat is saved next to its file, as .bin. The exe checks the file's stream
+// state through its virtual base, which CAppFile does not model yet; m_unk0x7c
+// stands in for it. names guessed
+// 78.5%. Still different: that check (the exe also destroys the file inline
+// when it fails), and stack slots.
+// FUNCTION: GRACHTEN 0x0042b0b0
+void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction)
+{
+    m_unk0x60->VTable0x44(NULL);
+    m_unk0x5c->SetUnk0xa4(true);
+    m_unk0x60->SetUnk0xa4(false);
+    m_unk0x64->SetUnk0x19(true);
+    if (m_unk0x6c) {
+        m_unk0x6c->SetTarget(m_unk0x5c);
+    }
+    if (m_unk0x68) {
+        m_unk0x68->VTable0x04();
+        m_unk0x68 = NULL;
+    }
+
+    METransform transform; // name guessed
+    float length = sqrt(p_direction->LengthSquared()); // name guessed
+    MEVector2 direction = *p_direction / length;       // name guessed
+    MEVector3 axis(direction.m_y, 0.0f, -direction.m_x); // name guessed
+    transform.m_unk0x00[0] = axis.m_x;
+    transform.m_unk0x00[4] = axis.m_y;
+    transform.m_unk0x00[8] = axis.m_z;
+    transform.m_unk0x00[1] = 0.0f;
+    transform.m_unk0x00[5] = 1.0f;
+    transform.m_unk0x00[9] = 0.0f;
+    axis = MEVector3(direction.m_x, 0.0f, direction.m_y);
+    transform.m_unk0x00[2] = axis.m_x;
+    transform.m_unk0x00[6] = axis.m_y;
+    transform.m_unk0x00[10] = axis.m_z;
+    transform.SetPosition(MEVector3(p_point->m_x, 0.0f, p_point->m_y));
+
+    Suspend();
+    CFileDialog dialog(TRUE, ".bct", NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_boatFilter, theApp.m_pMainWnd); // name guessed
+    CString folder = GetModulePath() + g_mediaBoats; // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        m_unk0x68 = new CBoatControl((undefined4) (const char*) dialog.GetPathName(), new CUserController);
+        m_unk0x68->m_matrix = transform;
+        g_world->AddChild(m_unk0x68);
+        {
+            CString path = dialog.GetPathName(); // name guessed
+            CString name = path + ".bin";        // name guessed
+            CBoatControl* boat = (CBoatControl*) m_unk0x68; // name guessed
+            CAppFile file(name, 1, 1);           // name guessed
+            if (!file.m_unk0x7c) {
+                WriteBoatControl(*(CGameInfoParams*) &file, boat);
+            }
+        }
+        m_unk0x5c->SetUnk0xa4(false);
+        m_unk0x60->SetUnk0xa4(true);
+        m_unk0x60->VTable0x44(m_unk0x68);
+        m_unk0x6c->SetTarget(m_unk0x68);
+        m_unk0x64->SetUnk0x19(false);
+    }
+    Resume();
 }
 
 // The same question as VTable0x08 asks, for any text. name guessed

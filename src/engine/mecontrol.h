@@ -443,6 +443,9 @@ public:
 // One particle. Only the size is known, from the list nodes of 0x5c bytes.
 // name guessed
 struct MEParticle { // SIZE 0x54
+    // The emitter (MEParticleSystem::VTable0x08) zeroes the first seven values
+    // and builds the three colours with their out-of-line constructor.
+    MEParticle() : m_life(0.0f), m_position(0.0f, 0.0f, 0.0f), m_velocity(0.0f, 0.0f, 0.0f) {}
     bool Update(float p_time, const MEVector3& p_gravity); // 0x00488df0, name guessed: false once it has died
 
     float m_life;              // 0x00, name guessed: seconds left
@@ -454,10 +457,10 @@ struct MEParticle { // SIZE 0x54
     float m_unk0x28;           // 0x28, how fast 0x24 changes
     float m_unk0x2c;           // 0x2c
     float m_unk0x30;           // 0x30, how fast 0x2c changes
-    undefined m_unk0x34[0x0c]; // 0x34
+    float m_sizes[3];          // 0x34, name guessed: at the start, halfway and at the end; _Construct copies it as an array
     float m_unk0x40;           // 0x40
     float m_unk0x44;           // 0x44, how fast 0x40 changes
-    undefined m_unk0x48[0x0c]; // 0x48
+    MEColor m_colors[3];       // 0x48, name guessed: at the start, halfway and at the end
 };
 
 // VTABLE: GRACHTEN 0x004ee920
@@ -471,6 +474,7 @@ public:
     // FUNCTION: GRACHTEN 0x004891b0
     // MEParticleSystem::~MEParticleSystem
 
+    void VTable0x08();   // vtable+0x08, moves the particles and lets new ones out
     CString GetName(); // vtable+0x24
     float VTable0x1c();  // vtable+0x1c, a large negative number
 
@@ -482,7 +486,7 @@ public:
     long m_unk0xe0;                    // 0xe0, 1 at first; the TEXF chunk
     bool m_unk0xe4;                    // 0xe4
     float m_unk0xe8;                   // 0xe8, -1 at first
-    undefined4 m_unk0xec;              // 0xec
+    float m_unk0xec;                   // 0xec, name guessed: the part of a particle still to let out
     float m_unk0xf0;                   // 0xf0, 100 by default
     float m_unk0xf4;                   // 0xf4, pi / 16 by default
     float m_unk0xf8;                   // 0xf8, pi / 16 by default
@@ -846,7 +850,11 @@ public:
     virtual ~MEModel();
     int FUN_00482630();                 // 0x00482630, adds up the parts' triangles
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
-    bool Load(const CString& p_file);    // 0x004826b0, name guessed: not decompiled yet
+    bool Load(const CString& p_file);    // 0x004826b0, name guessed
+    // The two other formats Load knows, by the first four bytes of the file
+    // (ME00, FILE). Not decompiled yet. names guessed
+    bool LoadME00(const CString& p_file); // 0x004ad040
+    bool LoadFILE(const CString& p_file); // 0x004ab070
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
     bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
@@ -871,11 +879,7 @@ public:
     int m_frameCount;                  // 0x4c, name guessed
     int m_frame;                       // 0x50, name guessed
     std::vector<MEModelChoiceList> m_choiceLists; // 0x54, name guessed
-    undefined4 m_unk0x64;              // 0x64
-    undefined4 m_unk0x68;              // 0x68
-    undefined4 m_unk0x6c;              // 0x6c
-    undefined4 m_unk0x70;              // 0x70
-    std::vector<undefined4> m_unk0x74; // 0x74, element type not known yet
+    MEControlUnk0x50 m_sphereTree;     // 0x64, name guessed: Load reads it from the model's _ST.IFF file
 };
 
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
@@ -1021,7 +1025,7 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048a9c0
 // ??1?$list@UMEParticle@@V?$allocator@UMEParticle@@@std@@@std@@QAE@XZ
 
-// See the holder at the end of meparticlesystem.cpp.
+// MEParticleSystem::VTable0x08's push_back calls it out of line.
 // TEMPLATE: GRACHTEN 0x0048ab20
 // ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 

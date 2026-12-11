@@ -4,6 +4,13 @@
 #include <new.h>
 #include "decomp.h"
 #include "engine/mevector3.h"
+#include "engine/me3dapi.h"
+#include "game.h"
+#include "objectlist.h"
+#include "level.h"
+
+#include <algorithm>
+#include <math.h>
 
 #include <stdlib.h>
 
@@ -32,6 +39,7 @@ CWaterBuffer::~CWaterBuffer()
 // the tree with two grid coordinates: a coordinate above 7 belongs to a child
 // block, so the function lowers it by 8 and descends. The callers in
 // 0x00457c60 sample the water height around a position with this.
+#pragma auto_inline(off) // the height query (0x00457c60) calls it
 // FUNCTION: GRACHTEN 0x004537b0
 CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
 {
@@ -49,6 +57,7 @@ CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
     }
     return p_result;
 }
+#pragma auto_inline(on)
 
 // Gives every water cell of both generations a random height from
 // -p_strength to p_strength - 1, then lets the ripples run two steps.
@@ -235,6 +244,33 @@ void CWaterNode::FreeTree()
     }
 }
 
+// The block at cell p_x, p_y below this one, which covers p_size cells
+// along each side, or NULL when the tree has none there. The records go
+// as BuildTree (0x00456740) makes them: right, this corner, below, and
+// right below. names guessed
+// FUNCTION: GRACHTEN 0x00453ed0
+CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
+{
+    if (m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x14[1] != NULL) {
+        if (m_x == p_x && m_y == p_y) {
+            return this;
+        }
+        return NULL;
+    }
+
+    int half = p_size / 2; // name guessed
+    if (p_x >= m_x + half) {
+        if (p_y >= m_y + half) {
+            return FindBelow(3, half, p_x, p_y);
+        }
+        return FindBelow(0, half, p_x, p_y);
+    }
+    if (p_y >= m_y + half) {
+        return FindBelow(2, half, p_x, p_y);
+    }
+    return FindBelow(1, half, p_x, p_y);
+}
+
 // Adds the vertices and indices the block's water surface needs to the two
 // counters: its own grid and the seams to the right and lower blocks. The
 // block's buffer hangs at 0x16 when the first link is 0xffff. names guessed
@@ -258,6 +294,14 @@ void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
     *p_vertices += lowerWidth;
     *p_indices += (lowerWidth + width - 1) * 3;
 }
+
+#pragma auto_inline(off) // a stub: CWaterControl::VTable0x0c must call it
+// STUB: GRACHTEN 0x004540f0
+void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x004553e0
 CWaterControl::CWaterControl() :
@@ -290,13 +334,7 @@ CWaterControl::~CWaterControl()
 // FUNCTION: GRACHTEN 0x004556a0
 CWaterNode* CWaterNode::FindRecord(int p_index)
 {
-    if (m_unk0x14[0] != 0xffff) {
-        unsigned short index = m_unk0x14[p_index];
-        if (index != 0) {
-            return (CWaterNode*)((unsigned char*)this + index * 28);
-        }
-    }
-    return NULL;
+    return Record(p_index);
 }
 
 // Frees the node's records and, when the first link is 0xffff, the water
@@ -418,10 +456,51 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00456360
+// Builds the tree of blocks from the cells' bits, then links each block's
+// buffer to its four neighbours and gives the first m_unk0xa4 blocks their
+// grids of heights. names guessed
+// 66.9%. Still different: the second push_back, where the exe calls
+// _Ucopy and _Ufill but our build inlines the first _Ucopy (the STL inline
+// budget, docs/COMPILER.md), and the registers of the neighbour loop.
+// FUNCTION: GRACHTEN 0x00456360
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
-    // TODO
+    int blocks = m_unk0xa0 / 8; // name guessed
+    m_unk0x124 = (CWaterNode*) operator new((int) (blocks * blocks * 1.4f) * sizeof(CWaterNode));
+    BuildTree(p_bits, 0, 0, m_unk0xa0);
+
+    // Down to the blocks the tree has. name guessed
+    CWaterNode* nodes = (CWaterNode*) operator new(m_unk0x128 * sizeof(CWaterNode));
+    memcpy(nodes, m_unk0x124, m_unk0x128 * sizeof(CWaterNode));
+    operator delete(m_unk0x124);
+    m_unk0x124 = nodes;
+
+    int i; // name guessed
+    for (i = 0; i < m_unk0x128; i++) {
+        if (m_unk0x124[i].m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x124[i].m_unk0x14[1] != NULL) {
+            m_unk0x12c.push_back(&m_unk0x124[i]);
+        }
+    }
+
+    // Left, right, up and down, in the order of the buffer's neighbours.
+    int steps[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // name guessed
+    for (i = 0; i < m_unk0x12c.size(); i++) {
+        CWaterNode* node = m_unk0x12c[i]; // name guessed
+        for (int k = 0; k < 4; k++) {
+            CWaterNode* found = m_unk0x124->Find(m_unk0xa0, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
+            CWaterBuffer* neighbour = found && found->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &found->m_unk0x14[1] : NULL; // name guessed
+            CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
+            (&buffer->m_left)[k] = neighbour;
+        }
+    }
+
+    for (i = 0; i < m_unk0xa4 && i < m_unk0x12c.size(); i++) {
+        CWaterCells* cells = new CWaterCells; // name guessed
+        CWaterNode* node = m_unk0x12c[i]; // name guessed
+        CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
+        buffer->m_data = cells;
+        m_unk0x14c.push_back(m_unk0x12c[i]);
+    }
 }
 #pragma auto_inline(on)
 
@@ -517,12 +596,198 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     return index;
 }
 
-// What the water control sorts by distance at 0x00456d9a. Type not known
-// yet. name guessed
-struct CWaterSortEntry {
-    undefined4 m_unk0x00;  // 0x00
-    MEVector3 m_position;  // 0x04, name guessed
-};
+bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b);
+bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
+
+// The water buffer behind a block's links. name guessed
+static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
+{
+    return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
+}
+
+// name guessed
+static inline float Distance(float p_x, float p_y)
+{
+    return sqrt(p_x * p_x + p_y * p_y);
+}
+
+// 52.8%. Still different: the exe calls IsNearer in both passes of the
+// first sort and inlines FUN_00457370 only in the forward pass of the
+// second (its inline budget), where our build inlines all four; the
+// lengths of the two edges, which the exe works out with y kept on the FPU
+// stack; and registers.
+// FUNCTION: GRACHTEN 0x00456b30
+void CWaterControl::VTable0x0c()
+{
+    if (g_objectList.m_unk0x00->m_unk0x08) {
+        g_objectList.m_unk0x00->m_unk0x08->FUN_0044a750();
+    }
+
+    // The sun: the stage's directional light, or white from above.
+    if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_directionalLight) {
+        g_unk0x521cc0 = ((MEDirectionalLightControl*) (MELightControl*) g_objectList.m_unk0x04->m_directionalLight)->GetDirection();
+        MELight* light = g_objectList.m_unk0x04->m_directionalLight->m_light; // name guessed
+        g_unk0x521cb8 = light ? light->m_color : g_colorWhite;
+    }
+    else {
+        g_unk0x521cc0 = MEVector3(0.57735002f, 0.57735002f, 0.57735002f);
+        g_unk0x521cb8 = g_colorWhite;
+    }
+
+    // The ripples run in steps of m_unk0x160 seconds, at most three a frame.
+    float now = g_game->m_time * 0.001f; // name guessed
+    if (m_unk0x15c == 0.0f) {
+        m_unk0x15c = now;
+    }
+    int steps = (now - m_unk0x15c) / m_unk0x160; // name guessed
+    m_unk0x15c += steps * m_unk0x160;
+    if (steps > 3) {
+        steps = 3;
+    }
+    int phase = (now - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
+
+    MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    METransform view = g_unk0x522e6c->m_unk0x2d0 * m_matrix;    // name guessed
+    float cellSize = (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) * m_unk0xac; // name guessed
+    CollectVisible(eye, g_unk0x522e6c->m_unk0x18c, m_unk0x124);
+    if (m_unk0x13c.size() == 0) {
+        return;
+    }
+
+    std::vector<CWaterNode*>::iterator it; // name guessed
+    for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+        BufferOf(*it)->m_data->m_unk0x04 = 1;
+        BufferOf(*it)->m_data->m_unk0x08 = 1;
+    }
+
+    // Nearest first, back and forth.
+    if (m_unk0x13c.end() - m_unk0x13c.begin() > 1) {
+        CWaterNode** last = m_unk0x13c.end() - 1; // name guessed
+        CWaterNode** low = m_unk0x13c.begin();    // name guessed
+        CWaterNode** high = last;                 // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (IsNearer(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (IsNearer(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    // The blocks with grids by when they got them.
+    if (m_unk0x14c.end() - m_unk0x14c.begin() > 1) {
+        CWaterNode** last = m_unk0x14c.end() - 1; // name guessed
+        CWaterNode** low = m_unk0x14c.begin();    // name guessed
+        CWaterNode** high = last;                 // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (FUN_00457370(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (FUN_00457370(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
+    // grid of the oldest block that is not among them.
+    it = m_unk0x14c.begin();
+    for (unsigned int i = 0; i < m_unk0x13c.size() && (int) i < m_unk0xa8; i++) {
+        CWaterNode* node = m_unk0x13c[i];    // name guessed
+        CWaterBuffer* buffer = BufferOf(node); // name guessed
+        MEVector3 corner(node->m_x, 0.0f, node->m_y);     // name guessed
+        MEVector3 right(node->m_x + 8, 0.0f, node->m_y);  // name guessed
+        MEVector3 below(node->m_x, 0.0f, node->m_y + 8);  // name guessed
+        MEVector2 origin = g_unk0x522e6c->Project(view.TransformPoint(corner));         // name guessed
+        MEVector2 across = g_unk0x522e6c->Project(view.TransformPoint(right)) - origin; // name guessed
+        MEVector2 down = g_unk0x522e6c->Project(view.TransformPoint(below)) - origin;   // name guessed
+        if (buffer->m_data == NULL) {
+            std::vector<CWaterNode*>::iterator end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
+            while (std::find(m_unk0x13c.begin(), end, *it) != end) {
+                it++;
+            }
+            buffer->m_data = BufferOf(*it)->m_data;
+            BufferOf(*it)->m_data = NULL;
+            *it = node;
+            it++;
+            buffer->Stir(m_unk0xb8);
+        }
+
+        // As fine as the block is large on the screen, up to 8 by 8.
+        int width = Distance(across.m_x, across.m_y) / cellSize; // name guessed
+        int height = Distance(down.m_x, down.m_y) / cellSize;    // name guessed
+        int columns;                             // name guessed
+        for (columns = 1; columns < 8 && columns + columns / 2 < width; columns <<= 1) {
+        }
+        int rows; // name guessed
+        for (rows = 1; rows < 8 && rows + rows / 2 < height; rows <<= 1) {
+        }
+        buffer->m_data->m_unk0x04 = columns;
+        buffer->m_data->m_unk0x08 = rows;
+        buffer->m_data->m_unk0x00 = g_game->m_frameCount;
+    }
+
+    for (int step = steps; step > 0; step--) {
+        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+            CWaterCells* cells = BufferOf(*it)->m_data; // name guessed
+            cells->m_current = 1 - cells->m_current;
+        }
+        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+            BufferOf(*it)->Update();
+        }
+    }
+
+    if (m_unk0x13c.size() == 0) {
+        return;
+    }
+    int vertices = 0; // name guessed
+    int indices = 0;  // name guessed
+    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+        (*it)->CountVertices(&vertices, &indices);
+    }
+    g_unk0x522e6c->FUN_00479850();
+    g_unk0x522e6c->VTable0x18(METransform());
+    g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, 0);
+    int vertex = m_face.m_vertexStart; // name guessed
+    int index = m_face.m_start;        // name guessed
+    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+        (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
+    }
+    g_unk0x522e6c->DrawFaceOnce(&m_face);
+    g_unk0x522e6c->FUN_00479870();
+    m_unk0x13c.clear();
+}
 
 // The second sort of the water mesh (the loop at 0x00456e9d) compares two
 // neighbours with this; it reads the same buffer a block keeps behind its
@@ -535,20 +800,162 @@ bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b) // name guessed
     return a->m_data->m_unk0x00 < b->m_data->m_unk0x00;
 }
 
-// True when p_a lies nearer to the camera than p_b. The sort at 0x00456d9a
-// swaps two neighbours when the second one is nearer. name guessed
+// True when p_a's centre lies nearer to the camera than p_b's. The sort at
+// 0x00456d9a swaps two neighbours when the second one is nearer. name guessed
 // FUNCTION: GRACHTEN 0x004573b0
-bool IsNearer(CWaterSortEntry* p_a, CWaterSortEntry* p_b)
+bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
 {
-    MEVector3 a = p_a->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
-    MEVector3 b = p_b->m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 a = p_a->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 b = p_b->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
     return a.LengthSquared() < b.LengthSquared();
 }
 
-// STUB: GRACHTEN 0x004576c0
+// The block's corners are where the level asks: a block with water counts
+// when one of them lies in a sector the level draws. A record without
+// links counts too. names guessed
+// 84.5%. Still different: eax and edx swap in the corner tests, and the
+// push_back's insert folds into another vector's in the exe.
+// FUNCTION: GRACHTEN 0x00457460
+void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node)
+{
+    // The centre and the radius make a sphere.
+    if (!((const MESphere*) &p_node->m_center)->IsInside(p_planes)) {
+        return;
+    }
+
+    bool leaf = p_node->m_unk0x14[0] == 0xffff
+        || (p_node->m_unk0x14[0] == 0 && p_node->m_unk0x14[1] == 0 && p_node->m_unk0x14[2] == 0
+            && p_node->m_unk0x14[3] == 0); // name guessed
+    if (leaf) {
+        if (g_objectList.m_unk0x00->m_unk0x08) {
+            float x = p_node->m_x * m_matrix.m_unk0x00[0] + m_matrix.m_unk0x00[3];   // name guessed
+            float z = p_node->m_y * m_matrix.m_unk0x00[10] + m_matrix.m_unk0x00[11]; // name guessed
+            float width = m_matrix.m_unk0x00[0] * 8.0f;                              // name guessed
+            float depth = m_matrix.m_unk0x00[10] * 8.0f;                             // name guessed
+            if (!g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z + depth))
+                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z + depth))) {
+                return;
+            }
+        }
+        m_unk0x13c.push_back(p_node);
+        return;
+    }
+
+    CWaterNode* record = p_node->Record(0); // name guessed
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(1);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(2);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+    record = p_node->Record(3);
+    if (record != NULL) {
+        CollectVisible(p_eye, p_planes, record);
+    }
+}
+
+// FindBuffer's steps, which the splash inlines where the height query calls
+// FindBuffer. name guessed
+static inline CWaterBuffer* StepTo(CWaterBuffer* p_buffer, int* p_x, int* p_y)
+{
+    if (*p_x >= 8) {
+        *p_x -= 8;
+        p_buffer = p_buffer->m_unk0x08;
+        if (p_buffer == NULL) {
+            return NULL;
+        }
+    }
+    if (*p_y >= 8) {
+        *p_y -= 8;
+        p_buffer = p_buffer->m_unk0x10;
+    }
+    return p_buffer;
+}
+
+// Whether the cell is water. The exe tests the bit row of the buffer it
+// started from, not of the one it stepped to. The if form makes the bool
+// first (and al, 1) as the exe does; && tests the bit directly. name guessed
+static inline bool IsWater(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    if (StepTo(p_buffer, &p_x, &p_y)) {
+        return (p_buffer->m_unk0x14[p_y] >> p_x) & 1;
+    }
+    return false;
+}
+
+// A cell of generation 0 (the current one) or 1. name guessed
+static inline signed char* CellOf(CWaterBuffer* p_buffer, int p_x, int p_y, int p_generation)
+{
+    p_buffer = StepTo(p_buffer, &p_x, &p_y);
+    if (p_buffer == NULL || p_buffer->m_data == NULL) {
+        return NULL;
+    }
+    CWaterCells* cells = p_buffer->m_data; // name guessed
+    return &cells->m_cells[p_generation == 0 ? cells->m_current : 1 - cells->m_current][p_y * 8 + p_x];
+}
+
+// Makes a splash at p_position: its height (y, clamped to a signed byte)
+// is spread over the four water cells around it in both generations, each
+// cell moving towards it by how near the point is. names guessed
+// FUNCTION: GRACHTEN 0x004576c0
 void CWaterControl::FUN_004576c0(const MEVector3& p_position)
 {
-    // TODO
+    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    int x = local.m_x; // name guessed
+    int y = local.m_z; // name guessed
+    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+        float fx = local.m_x - x; // name guessed
+        float fy = local.m_z - y; // name guessed
+        int strength = local.m_y; // name guessed
+        if (strength < -128) {
+            strength = -128;
+        }
+        else if (strength > 127) {
+            strength = 127;
+        }
+        int left = x / 8 * 8; // name guessed
+        int top = y / 8 * 8;  // name guessed
+        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        if (node) {
+            x -= left;
+            y -= top;
+            CWaterBuffer* buffer = BufferOf(node); // name guessed
+            for (int generation = 0; generation < 2; generation++) { // name guessed
+                CWaterCells* cells = buffer->m_data; // name guessed
+                if (cells && ((buffer->m_unk0x14[y] >> x) & 1)) {
+                    signed char* cell = &cells->m_cells[generation == 0 ? cells->m_current : 1 - cells->m_current][y * 8 + x]; // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * strength + *cell * fx) * (1.0f - fy);
+                    }
+                }
+                if (IsWater(buffer, x + 1, y)) {
+                    signed char* cell = CellOf(buffer, x + 1, y, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * *cell + strength * fx) * (1.0f - fy);
+                    }
+                }
+                if (IsWater(buffer, x, y + 1)) {
+                    signed char* cell = CellOf(buffer, x, y + 1, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * strength + *cell * fx) * fy;
+                    }
+                }
+                if (IsWater(buffer, x + 1, y + 1)) {
+                    signed char* cell = CellOf(buffer, x + 1, y + 1, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * *cell + strength * fx) * fy;
+                    }
+                }
+            }
+        }
+    }
 }
 
 // STUB: GRACHTEN 0x00457aa0
@@ -557,10 +964,90 @@ void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00457c60
+// A cell of the ripples in either generation, found from a buffer with
+// FindBuffer; NULL where there is no buffer or it has no cells. names guessed
+static inline signed char* CurrentCell(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    p_buffer = p_buffer->FindBuffer(&p_x, &p_y);
+    if (p_buffer == NULL || p_buffer->m_data == NULL) {
+        return NULL;
+    }
+    return &p_buffer->m_data->Current()[p_y * 8 + p_x];
+}
+
+static inline signed char* PreviousCell(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    p_buffer = p_buffer->FindBuffer(&p_x, &p_y);
+    if (p_buffer == NULL || p_buffer->m_data == NULL) {
+        return NULL;
+    }
+    return &p_buffer->m_data->Previous()[p_y * 8 + p_x];
+}
+
+// The two generations blended by p_phase, out of 256. name guessed
+static inline int Blend(int p_previous, int p_current, int p_phase)
+{
+    return (signed char) ((p_previous * (256 - p_phase) + p_current * p_phase) >> 8);
+}
+
+// The height of the water under p_position: the ripples of the four cells
+// around it, each blended between its two generations by how far the current
+// step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
+// 0 outside the grid. names guessed
+// 49.2%. Still different: the exe gives each FindBuffer lookup its own stack
+// slots and keeps the phase in the parameter's slot; ours shares them.
+// FUNCTION: GRACHTEN 0x00457c60
 float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 {
-    // TODO
+    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    int x = local.m_x; // name guessed
+    int y = local.m_z; // name guessed
+    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+        float fx = local.m_x - x; // name guessed
+        float fy = local.m_z - y; // name guessed
+        int left = x / 8 * 8;     // name guessed
+        int top = y / 8 * 8;      // name guessed
+        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        if (node) {
+            x -= left;
+            y -= top;
+            CWaterBuffer* buffer = BufferOf(node); // name guessed
+
+            int phase = (g_game->m_time * 0.001f - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
+            if (phase < 0) {
+                phase = 0;
+            }
+            else if (phase > 256) {
+                phase = 256;
+            }
+
+            int h00; // name guessed
+            if (buffer->m_data) {
+                h00 = Blend(buffer->m_data->Previous()[y * 8 + x], buffer->m_data->Current()[y * 8 + x], phase);
+            }
+            else {
+                h00 = 0;
+            }
+
+            signed char* cell = CurrentCell(buffer, x + 1, y); // name guessed
+            int current10 = cell ? *cell : 0;                  // name guessed
+            cell = PreviousCell(buffer, x + 1, y);
+            int previous10 = cell ? *cell : 0; // name guessed
+            cell = CurrentCell(buffer, x, y + 1);
+            int current01 = cell ? *cell : 0; // name guessed
+            cell = PreviousCell(buffer, x, y + 1);
+            int previous01 = cell ? *cell : 0; // name guessed
+            cell = CurrentCell(buffer, x + 1, y + 1);
+            int current11 = cell ? *cell : 0; // name guessed
+            cell = PreviousCell(buffer, x + 1, y + 1);
+            int previous11 = cell ? *cell : 0; // name guessed
+
+            int h10 = Blend(previous10, current10, phase); // name guessed
+            int h01 = Blend(previous01, current01, phase); // name guessed
+            int h11 = Blend(previous11, current11, phase); // name guessed
+            return ((h00 * (1.0f - fx) + h10 * fx) * (1.0f - fy) + (h01 * (1.0f - fx) + h11 * fx) * fy) * m_unk0xb0 * (1.0f / 127.0f);
+        }
+    }
     return 0.0f;
 }
 

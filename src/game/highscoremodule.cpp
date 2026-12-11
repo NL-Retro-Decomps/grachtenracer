@@ -5,6 +5,7 @@
 #include "gameinfo.h"
 #include "grachtenapp.h"
 #include "sound.h"
+#include "textboxcontrol.h"
 #include "engine/meinput.h"
 
 // FUNCTION: GRACHTEN 0x0042cf50
@@ -66,10 +67,95 @@ void CHighScoreModule::FUN_0042cff0()
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042d090
+// Splits a time in seconds into minutes, seconds and hundredths. names guessed
+void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths); // 0x00464e20
+
+// The row colour, defined in demomodule.cpp. name guessed
+extern MEColor g_unk0x520ca0;
+
+// theApp's member at 0xe4 is the high-score table (0x51ff94). name guessed
+static inline CHighScoreTable& GetHighScoreTable()
+{
+    return (CHighScoreTable&) theApp.m_unk0xe4;
+}
+
+// Shows the ten best times of a track in the text box: p_page 0 shows the
+// list at 0x14, 1 the list at 0x04, each under its own title. Rows without
+// an entry show dashes. names guessed
+// 48.9%. Still different: our build keeps 0 in ebx from the start and spills
+// this, where the exe keeps this in ebp and i in ebx; and our build inlines
+// basic_string::assign (0x004172e0) for the title, which the exe calls. The
+// exe also repeats the three Format calls in both pages' branches; writing
+// them twice scored lower (43%).
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x0042d090
 void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
 {
-    // TODO
+    FUN_00420b90(false);
+    if (m_unk0x2c) {
+        m_unk0x2c->SetUnk0x19(false);
+    }
+    CTrackHighScores* scores = GetHighScoreTable().FUN_0040ba30((void*) p_unk); // name guessed
+    if (scores) {
+        CString title; // name guessed
+        title.Format(" %s / %s ", (const char*) ((CGameInfoRecord*) p_unk)->m_unk0x38, p_page == 0 ? g_stringTable.GetString(0x2774) : g_stringTable.GetString(0x2775));
+        m_unk0x28->SetTitle(std::string(title), true);
+        m_unk0x28->AddColumn(0.05f, 0, false);
+        m_unk0x28->AddColumn(0.05f, 1, false);
+        m_unk0x28->AddColumn(0.05f, 0, false);
+        m_unk0x28->AddColumn(0.25f, 0, false);
+        m_unk0x28->AddColumn(0.05f, 0, false);
+        m_unk0x28->AddColumn(0.04f, 1, false);
+        m_unk0x28->AddColumn(0.04f, 1, false);
+        m_unk0x28->AddColumn(0.035f, 1, false);
+        m_unk0x28->AddColumn(0.05f, 0, false);
+
+        int count; // name guessed
+        if (p_page == 0) {
+            count = scores->m_unk0x14.size();
+        }
+        else {
+            count = scores->m_unk0x04.size();
+        }
+        for (int i = 0; i < 10; i++) {
+            CString name;           // name guessed
+            CString minutesText;    // name guessed
+            CString secondsText;    // name guessed
+            CString hundredthsText; // name guessed
+            CString place;          // name guessed
+            place.Format("%d.", i + 1);
+            if (i < count) {
+                int minutes, seconds, hundredths; // name guessed
+                if (p_page == 0) {
+                    name.Format("%s", (const char*) scores->m_unk0x14[i]->m_name);
+                    SplitTime(scores->m_unk0x14[i]->m_time, minutes, seconds, hundredths);
+                }
+                else {
+                    name.Format("%s", (const char*) scores->m_unk0x04[i]->m_name);
+                    SplitTime(scores->m_unk0x04[i]->m_time, minutes, seconds, hundredths);
+                }
+                minutesText.Format("%d:", minutes);
+                secondsText.Format("%02d:", seconds);
+                hundredthsText.Format("%02d", hundredths);
+            }
+            else {
+                name = "---";
+                minutesText = "--:";
+                secondsText = "--:";
+                hundredthsText = "--";
+            }
+            m_unk0x28->AddRow(g_unk0x520ca0, g_unk0x520ca0, true);
+            m_unk0x28->SetCell(1, i, std::string(place));
+            m_unk0x28->SetCell(3, i, std::string(name));
+            m_unk0x28->SetCell(5, i, std::string(minutesText));
+            m_unk0x28->SetCell(6, i, std::string(secondsText));
+            m_unk0x28->SetCell(7, i, std::string(hundredthsText));
+        }
+        // Both halves take the width, as in CRaceModule::ShowResults. names guessed
+        CTextBoxControl* box = m_unk0x28;
+        float left = 1.0f - box->GetSize().m_x;
+        float top = 1.0f - box->GetSize().m_x;
+        m_unk0x28->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
+    }
 }
 #pragma auto_inline(on)

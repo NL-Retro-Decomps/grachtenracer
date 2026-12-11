@@ -11,6 +11,8 @@
 #include <ostream> // std::basic_ios, for CIos below
 #include <vector>
 
+#include "engine/mespline.h" // CEntryBuffer, MESpline
+
 class MEAudioSource; // forward declaration only, the class lives in engine/audio/meaudio.h
 
 // Holds a pointer to a reference counted object at 0x00. name guessed
@@ -28,19 +30,6 @@ public:
     CRefHolder* ClearRef(int p_flag);
 
     MEReferencable* m_unk0x00; // 0x00, name guessed
-};
-
-// A range of 8-byte items with the end of the range at 0x08; some code copies
-// a range of them elsewhere and moves the end along. name guessed
-class CPairArray { // SIZE 0x0c, name guessed
-public:
-    // Copies the items from p_src up to the member's end into p_dst and sets
-    // the member's end to one past the last copied item. 0x00449050, name guessed
-    void CopyPairs(unsigned long* p_dst, unsigned long* p_src);
-
-    unsigned long* m_unk0x00; // 0x00, name guessed
-    unsigned long* m_unk0x04; // 0x04, name guessed
-    unsigned long* m_unk0x08; // 0x08, name guessed: the end of the items
 };
 
 // Copy-outs the first dword behind the pointer at 0x04 into the argument.
@@ -144,82 +133,6 @@ public:
     unsigned long m_unk0x28; // 0x28
     int* m_unk0x2c;          // 0x2c, name guessed: a count uflow steps back
     int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
-};
-
-// A 0x24-sized entry of CEntryBuffer below. The only member known is the
-// vector at 0x14: the reset at 0x004a9b80 destroys it, which frees its
-// buffer and zeroes 0x18, 0x1c and 0x20. The rest is a placeholder. name guessed
-class CEntryBufferEntry { // SIZE 0x24, name guessed
-public:
-    // Destroys the vector at 0x14: frees its buffer and zeroes 0x18, 0x1c
-    // and 0x20. 0x004a9b80, name guessed
-    void Reset();
-
-    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte
-    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float
-    unsigned long m_unk0x08; // 0x08, name guessed
-    unsigned long m_unk0x0c; // 0x0c, name guessed
-    unsigned long m_unk0x10; // 0x10, name guessed
-    // name guessed: the entry copy at 0x004aab00 copies the buffer inline, but the
-    // temporary copy in the swap at 0x004aaf20 copies it element by element with
-    // std::_Construct(MEAudioSource**), so the elements are MEAudioSource pointers.
-    std::vector<MEAudioSource*> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
-};
-
-// The copy of one entry the loaders call per entry (0x004aab00), the std
-// element construct of the entry list; the holder in unknowns.cpp keeps it
-// out of line. names guessed
-// TEMPLATE: GRACHTEN 0x004aab00
-// ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
-
-// The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
-// out of line. The elements are MEAudioSource pointers (the copy construct in
-// the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
-// is the MEAudioSource* instantiation. names guessed
-// TEMPLATE: GRACHTEN 0x004aad90
-// ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
-
-// A hand-written array of CEntryBufferEntry's, like CEntryArray above but
-// with 0x24-sized entries: the first entry at 0x04, one past the last entry
-// at 0x08 and one past the storage at 0x0c. The spline navigator (0x00480370)
-// and the loaders around 0x004a9040 keep their parsed entries in one.
-// name guessed
-class CEntryBuffer { // SIZE 0x10, name guessed
-public:
-    // The number of entries in use: (last - first) / 0x24, or 0 when there
-    // is no storage. 0x00480740, name guessed
-    int GetCount();
-
-    // The number of entries the storage holds: (storage_end - first) / 0x24.
-    // 0x004aa270, name guessed
-    int GetCapacity();
-
-    // Resets the entries from p_first up to, but not including, p_last.
-    // 0x004aa480, name guessed
-    void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
-
-    // Resets every entry and frees the storage. 0x004a9da0, name guessed
-    void Free();
-
-    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
-    CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
-    CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
-    CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
-};
-
-// A block of six 4-byte values the AI path code copies around; the code
-// around the copy reads the first two as pointers. Its class is not known.
-// name guessed
-class CUnknownPathBlock { // SIZE 0x18, name guessed
-public:
-    CUnknownPathBlock(const CUnknownPathBlock& p_other); // 0x0045b8b0, copy constructor, name guessed
-
-    unsigned long m_unk0x00; // 0x00, name guessed
-    unsigned long m_unk0x04; // 0x04, name guessed
-    unsigned long m_unk0x08; // 0x08, name guessed
-    unsigned long m_unk0x0c; // 0x0c, name guessed
-    unsigned long m_unk0x10; // 0x10, name guessed
-    unsigned long m_unk0x14; // 0x14, name guessed
 };
 
 #endif // UNKNOWNS_H

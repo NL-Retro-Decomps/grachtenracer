@@ -37,10 +37,36 @@ static const float g_border = 0.009375f; // name guessed
 // GLOBAL: GRACHTEN 0x004ece04
 static const float g_lineSpace = -0.003f; // name guessed
 
-// STUB: GRACHTEN 0x0041f860
+// GLOBAL: GRACHTEN 0x004ece14
+static const float g_unk0x4ece14 = 100.0f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ece10
+static const float g_unk0x4ece10 = 150.0f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ece0c
+static const float g_unk0x4ece0c = 200.0f; // name guessed
+
+// 76.9%: the members at 0x20 to 0x4c hold references, and in the original
+// each is a member with a destructor of its own (the exception states 0 to 8),
+// which these plain pointers do not reproduce yet. The destructor (0x0041f9a0)
+// waits for the same change. names guessed
+// FUNCTION: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
+    : m_unk0x18(false), m_unk0x19(true), m_unk0x1a(false), m_unk0x1b(false), m_unk0x1c(true), m_unk0x20(NULL),
+      m_unk0x24(NULL), m_unk0x28(NULL), m_unk0x2c(NULL), m_unk0x30(NULL), m_unk0x34(NULL), m_unk0x38(0),
+      m_unk0x3c(NULL), m_unk0x44(5), m_unk0x4c(NULL)
 {
-    // TODO
+    switch (g_gameConfig.GetUnk0x44()) {
+    case 1:
+        m_unk0x40 = g_unk0x4ece10;
+        break;
+    case 2:
+        m_unk0x40 = g_unk0x4ece0c;
+        break;
+    default:
+        m_unk0x40 = g_unk0x4ece14;
+        break;
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0041f940
@@ -61,10 +87,48 @@ CGameModule::~CGameModule()
     // TODO
 }
 
-// STUB: GRACHTEN 0x0041faf0
+// Takes the race down again: deletes the power-ups' sounds, switches the
+// level's ambient sounds off, takes the corner text, the info display, the
+// camera and the shutter out of the world, drops the boats and the world.
+// names guessed
+// FUNCTION: GRACHTEN 0x0041faf0
 void CGameModule::VTable0x10()
 {
-    // TODO
+    for (unsigned long i = 0; i < m_unk0x50.size(); i++) {
+        delete m_unk0x50[i];
+        m_unk0x50[i] = NULL;
+    }
+    if (g_objectList.m_unk0x00) {
+        g_objectList.m_unk0x00->EnableAmbientSounds(false);
+    }
+    if (m_unk0x20) {
+        m_unk0x20->VTable0x04();
+        if (m_unk0x20) {
+            m_unk0x20->ReleaseCount();
+            m_unk0x20 = NULL;
+            ((CRefHolder*) &m_unk0x20)->AddRefHolder();
+        }
+    }
+    if (m_unk0x34) {
+        m_unk0x34->VTable0x04();
+        if (m_unk0x34) {
+            m_unk0x34->ReleaseCount();
+            m_unk0x34 = NULL;
+        }
+    }
+    if (m_unk0x3c) {
+        m_unk0x3c->VTable0x04();
+        if (m_unk0x3c) {
+            m_unk0x3c->ReleaseCount();
+            m_unk0x3c = NULL;
+        }
+    }
+    if (m_unk0x4c) {
+        m_unk0x4c->VTable0x04();
+        MERelease(m_unk0x4c);
+    }
+    g_objectList.ReleaseEntries();
+    MERelease(g_world);
 }
 
 // Pauses the game, makes a new world and puts the level, the boats, the

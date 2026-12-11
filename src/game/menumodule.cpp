@@ -131,8 +131,9 @@ void CMenuModule::FUN_0041a6c0()
 }
 #pragma auto_inline(on)
 
-// 89.34%: the original releases the old help text through the out-of-line
-// release (0x00404530) when it assigns the new one; ours inlines it there.
+// Leaves one state and enters another: state 2 puts the shutter away and shows
+// the help text, state 3 hides the help text and shows the menu page again,
+// state 5 records the time. names guessed
 // FUNCTION: GRACHTEN 0x0041a9e0
 void CMenuModule::SetState(int p_state) // name guessed
 {
@@ -149,7 +150,17 @@ void CMenuModule::SetState(int p_state) // name guessed
             }
         }
         if (!VTable0x18().IsEmpty() && m_unk0x24 == NULL) {
-            m_unk0x24 = new CHelpTextControl(VTable0x1c());
+            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+            if (m_unk0x24 != help) {
+                if (m_unk0x24) {
+                    m_unk0x24->ReleaseCount();
+                    m_unk0x24.m_ptr = NULL;
+                }
+                m_unk0x24.m_ptr = help;
+                if (help) {
+                    help->AddRef();
+                }
+            }
             g_world->AddChild(m_unk0x24);
         }
         break;

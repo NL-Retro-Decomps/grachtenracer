@@ -17,6 +17,15 @@ struct CModelLoadListsHolder : std::vector<MEModelLoadList> {
     static void Keep(const MEModelLoadList& p_list); // name guessed
 };
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x004ad040
+bool MEModel::LoadME00(const CString& p_file)
+{
+    // TODO
+    return false;
+}
+#pragma auto_inline(on)
+
 #pragma inline_depth(0)
 void CModelLoadListHolder::Keep(const MEModelLoadUnk0x18& p_record) // name guessed
 {

@@ -4,6 +4,7 @@
 #include <float.h>
 
 #include "engine/memath.h"
+#include "engine/methreedwords.h"
 
 // The game's clear of m_unk0xa0 is the newer STL's out-of-line erase at
 // 0x0043de00; this unused call keeps the build emitting that copy, the way
@@ -345,4 +346,87 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
         }
     }
     return found;
+}
+
+// VTable0x2c below runs out of VC6's inline budget: it inlines the vector
+// difference and Length but calls what is inside them, the constructor
+// 0x00413490 (see engine/methreedwords.h) and LengthSquared (0x00423230).
+// These two stand in for them there. names guessed
+static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+}
+
+#pragma inline_depth(0)
+static inline float LengthOf(const CThreeDwords& p_vector)
+{
+    return sqrt(((const MEVector3&) p_vector).LengthSquared());
+}
+#pragma inline_depth()
+
+// The segment from p_from to p_to, seen from above: from the node the start
+// lies in, through the edges it crosses, to the nodes behind them. It is free
+// when its end lies in a node it reaches; an edge without a node behind it is
+// a wall, and p_hit gets the point where the segment meets it. names guessed
+// FUNCTION: GRACHTEN 0x0043cf30
+bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*)
+{
+    MEVector2 from(p_from.m_x, p_from.m_z); // name guessed
+    MEVector2 to(p_to.m_x, p_to.m_z);       // name guessed
+    MEVector2 delta = to - from;            // name guessed
+    // The exe calls the search here, where FindNode(const MEVector2&) inlines
+    // its first level.
+    CCanalBoundsNode* node; // name guessed
+#pragma inline_depth(0)
+    node = FindNode(m_unk0xb0, from);
+#pragma inline_depth()
+    if (!node) {
+        if (p_hit) {
+            p_hit->m_unk0x00 = p_from;
+            p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
+            p_hit->m_unk0x18 = LengthOf(Difference(p_to, p_from));
+            p_hit->m_control = this;
+        }
+        return true;
+    }
+    float t; // name guessed: how far along the segment it crosses the edge
+    std::vector<CCanalBoundsPoint>::iterator it;
+    if (MEExponent(delta.m_x * delta.m_x + delta.m_y * delta.m_y) > -15) {
+        while (!node->IsInside(to)) {
+            for (it = node->m_points.begin();; it++) {
+                if (it == node->m_points.end()) {
+                    return false;
+                }
+                float facing = delta.Dot(it->m_normal); // name guessed
+                // The exe compares with a float constant (0x004ed350). A new float
+            // constant puts the link order's vtables 4 bytes off the
+            // original's and costs CCharacterMenu::VTable0x2c (0x00416170) its
+            // float label (see charactermenu.cpp), so the double stands in.
+            if (facing > -1e-08) {
+                    continue;
+                }
+                t = -(from.Dot(it->m_normal) + it->m_distance) / facing;
+                if (t < 0.0f || t > 1.0f) {
+                    continue;
+                }
+                MEVector2 scaled(delta.m_x * t, delta.m_y * t);                // name guessed
+                MEVector2 point(from.m_x + scaled.m_x, from.m_y + scaled.m_y); // name guessed
+                float along = (point - it->m_position).Dot(it->m_direction);   // name guessed
+                if (along >= 0.0f && along <= it->m_length) {
+                    break;
+                }
+            }
+            node = it->m_neighbour;
+            if (!node) {
+                if (p_hit) {
+                    p_hit->m_unk0x00 = t * (const MEVector3&) Difference(p_to, p_from) + p_from;
+                    p_hit->m_unk0x0c = (const MEVector3&) CThreeDwords(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
+                    p_hit->m_unk0x18 = LengthOf(Difference(p_to, p_hit->m_unk0x00));
+                    p_hit->m_control = this;
+                }
+                return true;
+            }
+        }
+    }
+    return false;
 }

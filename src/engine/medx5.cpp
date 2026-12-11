@@ -79,8 +79,6 @@ void MEDX5::FUN_004a6c30()
 // GLOBAL: GRACHTEN 0x004ef1c0
 extern "C" const GUID IID_IDirectDraw = {0x6c14db80, 0xa733, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}};
 
-// 89.22%: only the registers of the cooperative-level flags differ (the
-// original computes them in al and keeps the vtable in ebx).
 // FUNCTION: GRACHTEN 0x004a6d10
 bool MEDX5::CreateDirectDraw(GUID* p_driver)
 {
@@ -92,10 +90,9 @@ bool MEDX5::CreateDirectDraw(GUID* p_driver)
         MEDebugPrint("DX5: Unable to initialize IDirectDraw interface\n");
         return false;
     }
-    if (MEDX5Failed(
-            m_ddraw->SetCooperativeLevel(m_hwnd, (m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE) | DDSCL_ALLOWREBOOT),
-            "SetCooperativeLevel"
-        )) {
+    HWND hwnd = m_hwnd; // name guessed
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
+    if (MEDX5Failed(m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
         return false;
     }
     if (!m_unk0x18) {

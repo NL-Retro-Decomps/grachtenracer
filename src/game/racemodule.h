@@ -30,7 +30,7 @@ public:
     }
 
     void VTable0x0c();               // vtable+0x0c, sets up the world for a race
-    void VTable0x10();               // vtable+0x10, 0x0041faf0, not decompiled yet
+    void VTable0x10();               // vtable+0x10, takes the race down again
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
@@ -58,7 +58,7 @@ public:
     CInGameInfoControl* m_unk0x34; // 0x34, reference counted
     int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
     MECameraControl* m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
-    undefined m_unk0x40[0x04];  // 0x40
+    float m_unk0x40;            // 0x40, name guessed: 100, 150 or 200 by the game setting at 0x44
     int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
     undefined4 m_unk0x48;       // 0x48
     CShutterControl* m_unk0x4c; // 0x4c, name guessed

@@ -1,5 +1,9 @@
 #include "waterarea.h"
 #include "engine/memath.h"
+#include "engine/menavigator.h"
+#include "engine/methreedwords.h"
+#include "objectlist.h"
+#include "watercontrol.h"
 
 DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
 
@@ -126,4 +130,136 @@ bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_
         return true;
     }
     return false;
+}
+
+// The exe builds each vector of the water's physics through CThreeDwords'
+// out-of-line constructor 0x00413490, so the sums here use it. names guessed
+static inline CThreeDwords operator+(const CThreeDwords& p_a, const CThreeDwords& p_b)
+{
+    return CThreeDwords(p_a.m_unk0x00 + p_b.m_unk0x00, p_a.m_unk0x04 + p_b.m_unk0x04, p_a.m_unk0x08 + p_b.m_unk0x08);
+}
+
+static inline CThreeDwords operator-(const CThreeDwords& p_a, const CThreeDwords& p_b)
+{
+    return CThreeDwords(p_a.m_unk0x00 - p_b.m_unk0x00, p_a.m_unk0x04 - p_b.m_unk0x04, p_a.m_unk0x08 - p_b.m_unk0x08);
+}
+
+static inline CThreeDwords operator-(const CThreeDwords& p_a)
+{
+    return CThreeDwords(-p_a.m_unk0x00, -p_a.m_unk0x04, -p_a.m_unk0x08);
+}
+
+static inline CThreeDwords operator*(const CThreeDwords& p_a, float p_scale)
+{
+    return CThreeDwords(p_a.m_unk0x00 * p_scale, p_a.m_unk0x04 * p_scale, p_a.m_unk0x08 * p_scale);
+}
+
+// The part of a vector along an axis, scaled by p_scale. The exe copies the
+// part once more through the constructor before it scales it. name guessed
+static inline CThreeDwords Along(const CThreeDwords& p_axis, float p_dot, float p_scale)
+{
+    CThreeDwords along = p_axis * p_dot; // name guessed
+    return CThreeDwords(along.m_unk0x00, along.m_unk0x04, along.m_unk0x08) * p_scale;
+}
+
+static inline float Dot(const CThreeDwords& p_a, const CThreeDwords& p_b)
+{
+    return ((const MEVector3&) p_a).Dot((const MEVector3&) p_b);
+}
+
+// The four ends of the boat's box ask the water for its height there. An end
+// below the water's level (half way between the height there and the average)
+// gets a lift, less the end's vertical speed. If any end is in the water, the
+// boat's speed and spin along each of its axes are damped by m_unk0x20 and
+// m_unk0x2c; the spin through two opposite forces at the ends of a second
+// axis. names guessed
+// 35.1%. Still different: the exe calls MEVector3::Dot (0x00433310) out of
+// line and builds the lift before it asks for the corner's speed; the stack
+// layout follows from that.
+// FUNCTION: GRACHTEN 0x00459420
+void CWaterActuator::Apply(MEPhysicsNavigator* p_navigator)
+{
+    if (!g_objectList.m_unk0x00->m_unk0x20) {
+        return;
+    }
+
+    float volume = p_navigator->m_size.m_y * (p_navigator->m_size.m_z * p_navigator->m_size.m_x) * 2.0f; // name guessed
+    MEControl* control = p_navigator->m_control; // name guessed
+
+    CThreeDwords corners[4]; // name guessed
+    corners[0].m_unk0x00 = p_navigator->m_size.m_x * 0.5f;
+    corners[1].m_unk0x00 = p_navigator->m_size.m_x * -0.5f;
+    corners[2].m_unk0x08 = p_navigator->m_size.m_z * 0.5f;
+    corners[3].m_unk0x08 = p_navigator->m_size.m_z * -0.5f;
+    int i;
+    for (i = 0; i < 4; i++) {
+        (MEVector3&) corners[i] = control->m_matrix.TransformPoint((const MEVector3&) corners[i]);
+    }
+
+    float heights[4];   // name guessed
+    float total = 0.0f; // name guessed
+    for (i = 0; i < 4; i++) {
+        heights[i] = g_objectList.m_unk0x00->m_unk0x20->FUN_00457c60((const MEVector3&) corners[i]);
+        total += heights[i];
+    }
+    float average = total * 0.25f; // name guessed
+
+    bool inWater = false; // name guessed
+    for (i = 0; i < 4; i++) {
+        const MEVector3& corner = (const MEVector3&) corners[i]; // name guessed
+        float bottom = corner.m_y - p_navigator->m_size.m_y;     // name guessed
+        float level = (heights[i] - average) * 0.5f + average;   // name guessed
+        if (bottom < level) {
+            float depth = (level - bottom) / (p_navigator->m_size.m_y * 2.0f); // name guessed
+            inWater = true;
+            if (1.0f < depth) {
+                depth = 1.0f;
+            }
+            MEVector3 lift(0.0f, depth * 1600.0f * volume, 0.0f); // name guessed
+            MEVector3 velocity = p_navigator->GetVelocityAt(corner); // name guessed
+            p_navigator->AddForceAt(MEVector3(lift.m_x, lift.m_y - velocity.m_y * 400.0f * volume, lift.m_z), corner);
+        }
+    }
+
+    if (!inWater) {
+        return;
+    }
+
+    MEVector3 force(0.0f, 0.0f, 0.0f); // name guessed
+    CThreeDwords& drag = (CThreeDwords&) force; // name guessed
+    MEVector3 translation = control->m_matrix.GetTranslation(); // name guessed
+    const CThreeDwords& position = (const CThreeDwords&) translation; // name guessed
+    METransform& matrix = control->m_matrix; // name guessed
+    CThreeDwords axisX(matrix.m_unk0x00[0], matrix.m_unk0x00[4], matrix.m_unk0x00[8]);  // name guessed
+    CThreeDwords axisY(matrix.m_unk0x00[1], matrix.m_unk0x00[5], matrix.m_unk0x00[9]);  // name guessed
+    CThreeDwords axisZ(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
+
+    // The speed along each axis.
+    MEVector3 speed = control->m_unk0x94; // name guessed
+    const CThreeDwords& velocity = (const CThreeDwords&) speed; // name guessed
+    CThreeDwords part = Along(axisX, Dot(axisX, velocity), p_navigator->m_unk0x20.m_x); // name guessed
+    drag.m_unk0x00 -= part.m_unk0x00;
+    drag.m_unk0x04 -= part.m_unk0x04;
+    drag.m_unk0x08 -= part.m_unk0x08;
+    part = Along(axisY, Dot(axisY, velocity), p_navigator->m_unk0x20.m_y);
+    drag.m_unk0x00 -= part.m_unk0x00;
+    drag.m_unk0x04 -= part.m_unk0x04;
+    drag.m_unk0x08 -= part.m_unk0x08;
+    part = Along(axisZ, Dot(axisZ, velocity), p_navigator->m_unk0x20.m_z);
+    drag.m_unk0x00 -= part.m_unk0x00;
+    drag.m_unk0x04 -= part.m_unk0x04;
+    drag.m_unk0x08 -= part.m_unk0x08;
+    p_navigator->AddForce((const MEVector3&) drag);
+
+    // The spin about each axis, as two opposite forces at the ends of another.
+    CThreeDwords spin((const CThreeDwords&) p_navigator->m_spin); // name guessed
+    CThreeDwords turn = Along(axisX, Dot(axisY, spin), p_navigator->m_unk0x2c.m_x); // name guessed
+    p_navigator->AddForceAt((const MEVector3&) -turn, (const MEVector3&) (position + axisZ * p_navigator->m_size.m_z));
+    p_navigator->AddForceAt((const MEVector3&) turn, (const MEVector3&) (position - axisZ * p_navigator->m_size.m_z));
+    turn = Along(axisZ, Dot(axisX, spin), p_navigator->m_unk0x2c.m_y);
+    p_navigator->AddForceAt((const MEVector3&) -turn, (const MEVector3&) (position + axisY * p_navigator->m_size.m_y));
+    p_navigator->AddForceAt((const MEVector3&) turn, (const MEVector3&) (position - axisY * p_navigator->m_size.m_y));
+    turn = Along(axisY, Dot(axisZ, spin), p_navigator->m_unk0x2c.m_z);
+    p_navigator->AddForceAt((const MEVector3&) -turn, (const MEVector3&) (position + axisX * p_navigator->m_size.m_x));
+    p_navigator->AddForceAt((const MEVector3&) turn, (const MEVector3&) (position - axisX * p_navigator->m_size.m_x));
 }

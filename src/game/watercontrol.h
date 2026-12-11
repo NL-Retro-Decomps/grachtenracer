@@ -3,9 +3,10 @@
 
 #include "engine/mecontrol.h"
 
-class CCanalBounds;
-
 #include <string.h>
+
+class CCanalBounds;
+class CWaterControl;
 
 // A block's cells next to a missing neighbour read as calm water; in
 // game/watercontrol.cpp. name guessed
@@ -14,6 +15,12 @@ extern signed char g_calmCells[64];
 // The two generations of one block's 8x8 grid of water heights: the step at
 // 0x00453890 writes the current one from the other. names guessed
 struct CWaterCells {
+    // SetCells (0x00456360) inlines it. names guessed
+    CWaterCells() : m_unk0x00(0), m_unk0x04(1), m_unk0x08(1), m_current(0)
+    {
+        memset(m_cells, 0, sizeof(m_cells));
+    }
+
     signed char* Current() { return m_cells[m_current]; }
     signed char* Previous() { return m_cells[1 - m_current]; }
 
@@ -70,7 +77,31 @@ public:
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
     CWaterNode* FreeNode(int p_flag);     // 0x004556d0, name guessed: FreeTree, deletes the node itself when p_flag has bit 0, returns this
     void FreeTree();                      // 0x00453e60, name guessed: frees the records and the buffer behind them
+    // Writes the block's vertices and indices into the face's buffers from
+    // *p_vertex and *p_index on. names guessed
+    void BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase); // 0x004540f0
     void CountVertices(int* p_vertices, int* p_indices); // 0x00454000, name guessed
+    // FindRecord's body: Find (0x00453ed0) inlines it. name guessed
+    CWaterNode* Record(int p_index)
+    {
+        if (m_unk0x14[0] != 0xffff) {
+            unsigned short index = m_unk0x14[p_index];
+            if (index != 0) {
+                return (CWaterNode*) ((unsigned char*) this + index * 28);
+            }
+        }
+        return NULL;
+    }
+    CWaterNode* Find(int p_size, int p_x, int p_y);
+    // Find in record p_index, NULL when there is none. name guessed
+    CWaterNode* FindBelow(int p_index, int p_size, int p_x, int p_y)
+    {
+        CWaterNode* record = Record(p_index); // name guessed
+        if (record != NULL) {
+            return record->Find(p_size, p_x, p_y);
+        }
+        return NULL;
+    }     // 0x00453ed0, name guessed: the block of the tree at cell p_x, p_y
 
     short m_x;                       // 0x00, name guessed: the first grid cell
     short m_y;                       // 0x02, name guessed
@@ -97,20 +128,29 @@ public:
     // CFloatingControl::VTable0x08 calls these with its position: the first
     // when a boat drops into the water fast, with the height set 3 below the
     // water; the second gives the water's height there. names guessed
-    void FUN_004576c0(const MEVector3& p_position);  // not decompiled yet
-    float FUN_00457c60(const MEVector3& p_position); // not decompiled yet
+    void FUN_004576c0(const MEVector3& p_position);  // a splash there, name guessed
+    float FUN_00457c60(const MEVector3& p_position); // the water's height there
 
     // Loads the water grid's file: the WTCL chunk with the grid size, which
     // must be m_unk0xa0, the two corners and one bit per grid cell.
     // names guessed
     bool Load(const char* p_name); // 0x00455fe0, name guessed
 
+    // Draws the water: steps the ripples, sorts the blocks in view by
+    // distance, gives the nearest ones grids of heights and builds their
+    // mesh. names guessed
+    void VTable0x0c(); // vtable+0x0c
+
+    // Adds the blocks below p_node that p_planes can see to m_unk0x13c.
+    // names guessed
+    void CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node); // 0x00457460, not decompiled yet
+
     // Sets the area from the two corners and clears the cells. name guessed
     void FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max); // 0x004561a0, name guessed
 
     // Sets the texture and the transforms from the two corners. name guessed
     void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
-    void SetCells(unsigned char* p_bits);                         // 0x00456360, not decompiled yet
+    void SetCells(unsigned char* p_bits);                         // 0x00456360
     // Builds the records for the p_size by p_size cells from p_x, p_y, down to
     // blocks of 8 by 8, and returns the number of the record, or 0 when there
     // is no water there. names guessed
