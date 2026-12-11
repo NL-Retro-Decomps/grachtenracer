@@ -15,6 +15,8 @@
 #include "ingameinfocontrol.h"
 #include "gameconfig.h"
 
+extern char g_unk0x520028[]; // game/module.cpp
+
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
 // (thunks 0x00423ae0 up to 0x00423de0). Every name here is a guess.
@@ -214,6 +216,54 @@ void CLevelEditor::SaveScenery()
     // TODO
 }
 #pragma auto_inline(on)
+
+// Lets the user pick a stage file, offers to save the stage that is open when
+// it changed, loads the new one and puts the camera above its first start
+// point. names guessed
+// FUNCTION: GRACHTEN 0x00429cd0
+void CLevelEditor::LoadStage()
+{
+    Suspend();
+    CFileDialog dialog(TRUE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+    CString folder(m_unk0x40); // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        m_unk0x40 = MEGetFolder(dialog.GetPathName());
+        m_unk0x44 = MEGetFileName(dialog.GetPathName());
+        if (g_objectList.m_unk0x04 && m_unk0x35) {
+            bool save; // name guessed
+            {
+                CString text("Save changes to stage?"); // name guessed
+#pragma inline_depth(0)
+                Suspend();
+#pragma inline_depth()
+                save = AskYesNo(theApp.m_pMainWnd, text);
+#pragma inline_depth(0)
+                Resume();
+#pragma inline_depth()
+            }
+            if (save) {
+                SaveStage();
+            }
+        }
+        m_unk0x35 = false;
+        m_unk0x30 = -1;
+        m_unk0x28 = -1;
+        m_unk0x2c = -1;
+#pragma inline_depth(0)
+        delete g_objectList.m_unk0x04;
+#pragma inline_depth()
+        g_objectList.m_unk0x04 = NULL;
+        g_objectList.m_unk0x04 = new CItemListSource(dialog.GetPathName());
+        m_unk0x35 = false;
+        g_objectList.m_unk0x04->FUN_004119e0();
+        g_objectList.m_unk0x00->FUN_0040f210();
+        if (g_objectList.m_unk0x04->m_unk0x08.size() != 0) {
+            m_unk0x5c->m_matrix = METransform(MEVector3(0.0f, 2.0f, 0.0f)) * g_objectList.m_unk0x04->m_unk0x08[0].GetTransform();
+        }
+    }
+    Resume();
+}
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0042a040
