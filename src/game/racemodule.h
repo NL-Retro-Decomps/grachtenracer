@@ -97,6 +97,8 @@ public:
     virtual ~CChampionshipRaceModule();
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
+
+    void ShowStandings(); // 0x0041f360, name guessed: the boats by their points, in the text box
 };
 
 #endif // RACEMODULE_H
