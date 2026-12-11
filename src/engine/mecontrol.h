@@ -443,6 +443,9 @@ public:
 // One particle. Only the size is known, from the list nodes of 0x5c bytes.
 // name guessed
 struct MEParticle { // SIZE 0x54
+    // The emitter (MEParticleSystem::VTable0x08) zeroes the first seven values
+    // and builds the three colours with their out-of-line constructor.
+    MEParticle() : m_life(0.0f), m_position(0.0f, 0.0f, 0.0f), m_velocity(0.0f, 0.0f, 0.0f) {}
     bool Update(float p_time, const MEVector3& p_gravity); // 0x00488df0, name guessed: false once it has died
 
     float m_life;              // 0x00, name guessed: seconds left
@@ -454,10 +457,10 @@ struct MEParticle { // SIZE 0x54
     float m_unk0x28;           // 0x28, how fast 0x24 changes
     float m_unk0x2c;           // 0x2c
     float m_unk0x30;           // 0x30, how fast 0x2c changes
-    undefined m_unk0x34[0x0c]; // 0x34
+    float m_sizes[3];          // 0x34, name guessed: at the start, halfway and at the end; _Construct copies it as an array
     float m_unk0x40;           // 0x40
     float m_unk0x44;           // 0x44, how fast 0x40 changes
-    undefined m_unk0x48[0x0c]; // 0x48
+    MEColor m_colors[3];       // 0x48, name guessed: at the start, halfway and at the end
 };
 
 // VTABLE: GRACHTEN 0x004ee920
@@ -471,6 +474,7 @@ public:
     // FUNCTION: GRACHTEN 0x004891b0
     // MEParticleSystem::~MEParticleSystem
 
+    void VTable0x08();   // vtable+0x08, moves the particles and lets new ones out
     CString GetName(); // vtable+0x24
     float VTable0x1c();  // vtable+0x1c, a large negative number
 
@@ -482,7 +486,7 @@ public:
     long m_unk0xe0;                    // 0xe0, 1 at first; the TEXF chunk
     bool m_unk0xe4;                    // 0xe4
     float m_unk0xe8;                   // 0xe8, -1 at first
-    undefined4 m_unk0xec;              // 0xec
+    float m_unk0xec;                   // 0xec, name guessed: the part of a particle still to let out
     float m_unk0xf0;                   // 0xf0, 100 by default
     float m_unk0xf4;                   // 0xf4, pi / 16 by default
     float m_unk0xf8;                   // 0xf8, pi / 16 by default
@@ -1021,7 +1025,7 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048a9c0
 // ??1?$list@UMEParticle@@V?$allocator@UMEParticle@@@std@@@std@@QAE@XZ
 
-// See the holder at the end of meparticlesystem.cpp.
+// MEParticleSystem::VTable0x08's push_back calls it out of line.
 // TEMPLATE: GRACHTEN 0x0048ab20
 // ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 

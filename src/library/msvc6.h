@@ -210,6 +210,10 @@
 // LIBRARY: GRACHTEN 0x004b8198
 // __CxxThrowException@8
 
+// MEParticleSystem::VTable0x08 calls it.
+// LIBRARY: GRACHTEN 0x004b81d2
+// _floor
+
 // CWinApp::~CWinApp; the MFC build inlines the CObject part, so the
 // original copy at 0x004e052f does not match our nafxcw.lib one.
 // LIBRARY: GRACHTEN 0x004e052f
