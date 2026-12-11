@@ -1,5 +1,6 @@
 #include "unknowns.h"
 #include "menu.h" // CMenuControlHolder
+#include "aicontroller.h" // CPathHit
 
 #include <fstream>
 
@@ -8,7 +9,6 @@ DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
 DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
 DECOMP_SIZE_ASSERT(CStreampos, 0x18)
-DECOMP_SIZE_ASSERT(CUnknownPathBlock, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBufferEntry, 0x24)
 DECOMP_SIZE_ASSERT(CEntryBuffer, 0x10)
 DECOMP_SIZE_ASSERT(MESpline, 0x24)
@@ -276,17 +276,17 @@ CRefHolder* CRefHolder::ClearRef(int p_flag) // name guessed
     return this;
 }
 
-// The copy the two AI path behaviours make of their block of six values;
-// the zeroing helper next to it in the exe (0x0045b890) clears the same
-// block. name guessed
+// The copy the two AI path behaviours make of a point on the route, when
+// they copy a CPathPosition; CPathHit's constructor (0x0045b890, next to it
+// in the exe) clears the same members. It sits here, among the shared helpers,
+// and not in path.cpp. name guessed
 // FUNCTION: GRACHTEN 0x0045b8b0
-CUnknownPathBlock::CUnknownPathBlock(const CUnknownPathBlock& p_other) : // name guessed
-    m_unk0x00(p_other.m_unk0x00),
-    m_unk0x04(p_other.m_unk0x04),
-    m_unk0x08(p_other.m_unk0x08),
-    m_unk0x0c(p_other.m_unk0x0c),
-    m_unk0x10(p_other.m_unk0x10),
-    m_unk0x14(p_other.m_unk0x14)
+CPathHit::CPathHit(const CPathHit& p_other) :
+    m_from(p_other.m_from),
+    m_to(p_other.m_to),
+    m_t(p_other.m_t),
+    m_point(p_other.m_point),
+    m_distance(p_other.m_distance)
 {
 }
 
