@@ -32,16 +32,6 @@ public:
     MEWorld* m_world;     // 0x08, name guessed
 };
 
-// VTABLE: GRACHTEN 0x004ee6f4
-class MESplineNavigator : public MENavigator {
-public:
-    MESplineNavigator(MEControl* p_control, undefined4 p_unk);
-    // FUNCTION: GRACHTEN 0x004801d0
-    // MESplineNavigator::`scalar deleting destructor'
-    virtual ~MESplineNavigator();
-    void VTable0x04(); // vtable+0x04
-};
-
 // GLOBAL: GRACHTEN 0x00509f80
 // ??_R0?AVMEPhysicsNavigator@@@8
 

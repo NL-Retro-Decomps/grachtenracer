@@ -11,6 +11,8 @@
 #include <ostream> // std::basic_ios, for CIos below
 #include <vector>
 
+#include "engine/mespline.h" // CEntryBuffer, MESpline
+
 class MEAudioSource; // forward declaration only, the class lives in engine/audio/meaudio.h
 
 // Holds a pointer to a reference counted object at 0x00. name guessed
@@ -131,88 +133,6 @@ public:
     unsigned long m_unk0x28; // 0x28
     int* m_unk0x2c;          // 0x2c, name guessed: a count uflow steps back
     int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
-};
-
-// A 0x24-sized entry of CEntryBuffer below. The only member known is the
-// vector at 0x14: the reset at 0x004a9b80 destroys it, which frees its
-// buffer and zeroes 0x18, 0x1c and 0x20. The rest is a placeholder. name guessed
-class CEntryBufferEntry { // SIZE 0x24, name guessed
-public:
-    // Destroys the vector at 0x14: frees its buffer and zeroes 0x18, 0x1c
-    // and 0x20. 0x004a9b80, name guessed
-    void Reset();
-
-    // The values of the key are floats (MESpline::Evaluate). The vector keeps
-    // a four-byte pointer type: the exe folded std::_Construct for both into
-    // the MEAudioSource* one (0x0044b920), which SwapEntries calls. name guessed
-    float& GetValue(int p_index) { return *(float*) &m_unk0x14[p_index]; }
-
-    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte; a straight line to this key when set (MESpline::Evaluate)
-    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float; the key's time
-    float m_tension;         // 0x08, name guessed: as MESpline::Evaluate uses it
-    float m_continuity;      // 0x0c, name guessed
-    float m_bias;            // 0x10, name guessed
-    // name guessed: the entry copy at 0x004aab00 copies the buffer inline, but the
-    // temporary copy in the swap at 0x004aaf20 copies it element by element with
-    // std::_Construct(MEAudioSource**), so the elements are MEAudioSource pointers.
-    std::vector<MEAudioSource*> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
-};
-
-// The copy of one entry the loaders call per entry (0x004aab00), the std
-// element construct of the entry list; the holder in unknowns.cpp keeps it
-// out of line. names guessed
-// TEMPLATE: GRACHTEN 0x004aab00
-// ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
-
-// The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
-// out of line. The elements are MEAudioSource pointers (the copy construct in
-// the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
-// is the MEAudioSource* instantiation. names guessed
-// TEMPLATE: GRACHTEN 0x004aad90
-// ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
-
-// A hand-written array of CEntryBufferEntry's, like CEntryArray above but
-// with 0x24-sized entries: the first entry at 0x04, one past the last entry
-// at 0x08 and one past the storage at 0x0c. The spline navigator (0x00480370)
-// and the loaders around 0x004a9040 keep their parsed entries in one.
-// name guessed
-class CEntryBuffer { // SIZE 0x10, name guessed
-public:
-    // The number of entries in use: (last - first) / 0x24, or 0 when there
-    // is no storage. 0x00480740, name guessed
-    unsigned int GetCount();
-
-    // The number of entries the storage holds: (storage_end - first) / 0x24.
-    // 0x004aa270, name guessed
-    int GetCapacity();
-
-    // Resets the entries from p_first up to, but not including, p_last.
-    // 0x004aa480, name guessed
-    void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
-
-    // Resets every entry and frees the storage. 0x004a9da0, name guessed
-    void Free();
-
-    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
-    CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
-    CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
-    CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
-};
-
-// A block of six 4-byte values the AI path code copies around; the code
-// around the copy reads the first two as pointers. Its class is not known.
-// name guessed
-// A spline through keys with tension, continuity and bias: Evaluate writes
-// the values at a time to m_values. The spline navigator (0x00480370) keeps
-// one at 0x10. The members are worked out from Evaluate; names guessed
-class MESpline { // SIZE 0x24, name guessed
-public:
-    void Evaluate(float p_time); // 0x004a92d0, name guessed
-
-    bool m_unk0x00;              // 0x00, name guessed: set when the keys must be sorted again
-    undefined m_unk0x01[0x03];   // 0x01
-    CEntryBuffer m_keys;         // 0x04, name guessed
-    std::vector<float> m_values; // 0x14, name guessed: one per value of a key
 };
 
 #endif // UNKNOWNS_H
