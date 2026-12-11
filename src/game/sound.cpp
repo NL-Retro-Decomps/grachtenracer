@@ -287,6 +287,13 @@ bool CStringTable::Load(const char* p_name)
     return false;
 }
 
+// FUNCTION: GRACHTEN 0x0046d190
+void CStringTable::SetString(int p_id, const char* p_text) // name guessed
+{
+    m_strings.erase(p_id);
+    m_strings.insert(std::pair<int, std::string>(p_id, p_text));
+}
+
 // The text that belongs to a string table number, or "UNTRANSLATED!" when the
 // number is not in the table. name guessed
 // FUNCTION: GRACHTEN 0x0046d3a0
