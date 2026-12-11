@@ -768,6 +768,7 @@ public:
     void VTable0x14(const METransform& p_view);       // vtable+0x14
     void VTable0x18(const METransform& p_transform);  // vtable+0x18
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x8c, does nothing here
+    void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
     virtual void DrawPolygon(MEPolygon* p_polygon) = 0;   // vtable+0x94, name guessed: fills it
     virtual void DrawLine(MEVertex* p_vertices) = 0;      // vtable+0x98, name guessed: from the first vertex to the second
 
@@ -781,8 +782,8 @@ public:
     float m_centerY;            // 0x468, name guessed
     float m_depthScale;         // 0x46c, name guessed: the far plane lands at g_maxDepth
     float m_depthOffset;        // 0x470, name guessed
-    undefined4 m_unk0x474;      // 0x474
-    undefined* m_unk0x478;      // 0x478, deleted by the destructor
+    int m_unk0x474;             // 0x474, name guessed: how many m_unk0x478 has room for
+    MEVector3* m_unk0x478;      // 0x478, name guessed: the vertices DrawTriangles has moved by m_unk0x42c; deleted by the destructor
 };
 
 // VTABLE: GRACHTEN 0x004eea5c
