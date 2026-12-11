@@ -345,7 +345,8 @@ void CRaceModule::VTable0x24()
             low = swapped;
         }
     }
-    CGameModule::VTable0x24();
+    // The original ends with a call to CGameModule's empty slot 0x24; see
+    // racemodule.h for why our CGameModule has none.
 }
 
 // At the end of a race: a director camera that keeps the old camera's

@@ -34,7 +34,6 @@ public:
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
-    virtual void VTable0x24() {}   // vtable+0x24, empty: folded into the shared `ret' 0x004b58e0
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
@@ -77,6 +76,11 @@ public:
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     void VTable0x20(); // vtable+0x20, the countdown, the race and the results
+    // In the exe this fills slot 0x24, and CGameModule's slot 0x24 holds the
+    // shared `ret' 0x004b58e0, which it calls at the end. Any tenth vtable
+    // entry moves the .rdata of the files linked after it and costs
+    // 0x00416170 its match (link-order vtable padding), so the slot is left
+    // out until the tools handle that.
     void VTable0x24(); // vtable+0x24, the laps, the waypoints and the order of the boats
     void FUN_00422da0(MEControl* p_boat); // 0x00422da0, not decompiled yet
     void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
