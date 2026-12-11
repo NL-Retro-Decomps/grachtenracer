@@ -278,11 +278,49 @@ void CLevelEditor::Draw()
     g_unk0x522e6c->FUN_00479870();
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00429930
+void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
+
+// Lets the user choose where to save the scenery, with its ambient sounds
+// off, and writes it there and once more next to it as .bin, with the file's
+// second number set. The exe checks each file's stream state through its
+// virtual base, which CAppFile does not model yet; m_unk0x7c stands in for
+// it. names guessed
+// 54.4%. Still different: that check, and the exe inlines CAppFile's
+// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
 {
-    // TODO
+    if (g_objectList.m_unk0x00 && m_unk0x38 != g_unk0x520028) {
+        g_objectList.m_unk0x00->EnableAmbientSounds(false);
+        Suspend();
+        CFileDialog dialog(FALSE, ".iff", m_unk0x3c != g_unk0x520028 ? (const char*) m_unk0x3c : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_sceneryFilter, theApp.m_pMainWnd); // name guessed
+        CString folder(m_unk0x38); // name guessed
+        dialog.m_ofn.lpstrInitialDir = folder;
+        if (dialog.DoModal() == IDOK) {
+            m_unk0x38 = MEGetFolder(dialog.GetPathName());
+            m_unk0x3c = MEGetFileName(dialog.GetPathName());
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CItemSource* source = g_objectList.m_unk0x00; // name guessed
+                CAppFile file(path, 0, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            {
+                CString path = dialog.GetPathName(); // name guessed
+                CString name = path + ".bin";        // name guessed
+                CItemSource* source = g_objectList.m_unk0x00; // name guessed
+                CAppFile file(name, 1, 1); // name guessed
+                if (!file.m_unk0x7c) {
+                    WriteItemSource(*(CGameInfoParams*) &file, source);
+                }
+            }
+            m_unk0x34 = false;
+        }
+        Resume();
+    }
 }
 #pragma auto_inline(on)
 
