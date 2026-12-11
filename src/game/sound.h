@@ -18,18 +18,17 @@ public:
     bool Load(const char* p_name);   // 0x0046ce80, name guessed
     const char* GetString(int p_id); // 0x0046d3a0, name guessed
 
-    // Replaces the text of p_id. VC6 inlines it in the first nine calls of the
-    // constructor and calls it for the rest. name guessed
-    // FUNCTION: GRACHTEN 0x0046d190
-    void SetString(int p_id, const char* p_text)
-    {
-        m_strings.erase(p_id);
-        m_strings.insert(std::pair<int, std::string>(p_id, p_text));
-    }
+    // Replaces the text of p_id. Its body is in game/sound.cpp, so only the
+    // constructor inlines it (its first nine calls); the game's own texts
+    // (0x00413530) call it every time. name guessed
+    void SetString(int p_id, const char* p_text); // 0x0046d190
 
 private:
     std::map<int, std::string> m_strings; // 0x00, name guessed
 };
+
+// Puts the game's own texts into g_stringTable. name guessed
+void SetGameStrings(); // 0x00413530
 
 // The members of the table's std::map the exe has out of line. names guessed
 
