@@ -128,7 +128,7 @@ public:
     // CFloatingControl::VTable0x08 calls these with its position: the first
     // when a boat drops into the water fast, with the height set 3 below the
     // water; the second gives the water's height there. names guessed
-    void FUN_004576c0(const MEVector3& p_position);  // not decompiled yet
+    void FUN_004576c0(const MEVector3& p_position);  // a splash there, name guessed
     float FUN_00457c60(const MEVector3& p_position); // the water's height there
 
     // Loads the water grid's file: the WTCL chunk with the grid size, which

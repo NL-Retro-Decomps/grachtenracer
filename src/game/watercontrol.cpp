@@ -861,10 +861,101 @@ void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_
     }
 }
 
-// STUB: GRACHTEN 0x004576c0
+// FindBuffer's steps, which the splash inlines where the height query calls
+// FindBuffer. name guessed
+static inline CWaterBuffer* StepTo(CWaterBuffer* p_buffer, int* p_x, int* p_y)
+{
+    if (*p_x >= 8) {
+        *p_x -= 8;
+        p_buffer = p_buffer->m_unk0x08;
+        if (p_buffer == NULL) {
+            return NULL;
+        }
+    }
+    if (*p_y >= 8) {
+        *p_y -= 8;
+        p_buffer = p_buffer->m_unk0x10;
+    }
+    return p_buffer;
+}
+
+// Whether the cell is water. The exe tests the bit row of the buffer it
+// started from, not of the one it stepped to. The if form makes the bool
+// first (and al, 1) as the exe does; && tests the bit directly. name guessed
+static inline bool IsWater(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    if (StepTo(p_buffer, &p_x, &p_y)) {
+        return (p_buffer->m_unk0x14[p_y] >> p_x) & 1;
+    }
+    return false;
+}
+
+// A cell of generation 0 (the current one) or 1. name guessed
+static inline signed char* CellOf(CWaterBuffer* p_buffer, int p_x, int p_y, int p_generation)
+{
+    p_buffer = StepTo(p_buffer, &p_x, &p_y);
+    if (p_buffer == NULL || p_buffer->m_data == NULL) {
+        return NULL;
+    }
+    CWaterCells* cells = p_buffer->m_data; // name guessed
+    return &cells->m_cells[p_generation == 0 ? cells->m_current : 1 - cells->m_current][p_y * 8 + p_x];
+}
+
+// Makes a splash at p_position: its height (y, clamped to a signed byte)
+// is spread over the four water cells around it in both generations, each
+// cell moving towards it by how near the point is. names guessed
+// FUNCTION: GRACHTEN 0x004576c0
 void CWaterControl::FUN_004576c0(const MEVector3& p_position)
 {
-    // TODO
+    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    int x = local.m_x; // name guessed
+    int y = local.m_z; // name guessed
+    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+        float fx = local.m_x - x; // name guessed
+        float fy = local.m_z - y; // name guessed
+        int strength = local.m_y; // name guessed
+        if (strength < -128) {
+            strength = -128;
+        }
+        else if (strength > 127) {
+            strength = 127;
+        }
+        int left = x / 8 * 8; // name guessed
+        int top = y / 8 * 8;  // name guessed
+        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        if (node) {
+            x -= left;
+            y -= top;
+            CWaterBuffer* buffer = BufferOf(node); // name guessed
+            for (int generation = 0; generation < 2; generation++) { // name guessed
+                CWaterCells* cells = buffer->m_data; // name guessed
+                if (cells && ((buffer->m_unk0x14[y] >> x) & 1)) {
+                    signed char* cell = &cells->m_cells[generation == 0 ? cells->m_current : 1 - cells->m_current][y * 8 + x]; // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * strength + *cell * fx) * (1.0f - fy);
+                    }
+                }
+                if (IsWater(buffer, x + 1, y)) {
+                    signed char* cell = CellOf(buffer, x + 1, y, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * *cell + strength * fx) * (1.0f - fy);
+                    }
+                }
+                if (IsWater(buffer, x, y + 1)) {
+                    signed char* cell = CellOf(buffer, x, y + 1, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * strength + *cell * fx) * fy;
+                    }
+                }
+                if (IsWater(buffer, x + 1, y + 1)) {
+                    signed char* cell = CellOf(buffer, x + 1, y + 1, generation); // name guessed
+                    if (cell) {
+                        *cell = ((1.0f - fx) * *cell + strength * fx) * fy;
+                    }
+                }
+            }
+        }
+    }
 }
 
 // STUB: GRACHTEN 0x00457aa0
