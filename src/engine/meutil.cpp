@@ -199,6 +199,59 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name gues
     g_unk0x522e6c->DrawFaceOnce(&face);
 }
 
+// The twelve edges of the box from p_min to p_max as lines of one colour, with
+// zero normals, drawn once: the four corners at p_min's height, the four at
+// p_max's, and the four uprights. name guessed
+// 69.55%: the original calls the count copy with the zero normal built
+// inline; under the pragma our MEVector3 constructor is a call too. It also
+// keeps 0 in ebp for the indices where ours uses esi.
+// FUNCTION: GRACHTEN 0x0048dd80
+void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name guessed
+{
+    MEFace face;
+    face.m_unk0x00 = true;
+    g_unk0x522e6c->FUN_0047a9d0(&face, 8, 24, 0);
+    face.m_vertices->m_vertices[face.m_vertexStart].m_position = MEVector3(p_min->m_x, p_min->m_y, p_min->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = MEVector3(p_max->m_x, p_min->m_y, p_min->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 2].m_position = MEVector3(p_max->m_x, p_min->m_y, p_max->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 3].m_position = MEVector3(p_min->m_x, p_min->m_y, p_max->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 4].m_position = MEVector3(p_min->m_x, p_max->m_y, p_min->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 5].m_position = MEVector3(p_max->m_x, p_max->m_y, p_min->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 6].m_position = MEVector3(p_max->m_x, p_max->m_y, p_max->m_z);
+    face.m_vertices->m_vertices[face.m_vertexStart + 7].m_position = MEVector3(p_min->m_x, p_max->m_y, p_max->m_z);
+    // The counts are calls to the copy at 0x00484680; m_ptr keeps
+    // MERefPtr's operator-> out of the pragma.
+#pragma inline_depth(0)
+    face.m_vertices.m_ptr->SetColor(*p_color, face.m_vertexStart, face.GetVertexCount());
+    face.m_vertices.m_ptr->SetNormal(MEVector3(0.0f, 0.0f, 0.0f), face.m_vertexStart, face.GetVertexCount());
+#pragma inline_depth()
+    face.m_indices->m_indices[face.m_start] = 0;
+    face.m_indices->m_indices[face.m_start + 1] = 1;
+    face.m_indices->m_indices[face.m_start + 2] = 1;
+    face.m_indices->m_indices[face.m_start + 3] = 2;
+    face.m_indices->m_indices[face.m_start + 4] = 2;
+    face.m_indices->m_indices[face.m_start + 5] = 3;
+    face.m_indices->m_indices[face.m_start + 6] = 3;
+    face.m_indices->m_indices[face.m_start + 7] = 0;
+    face.m_indices->m_indices[face.m_start + 8] = 4;
+    face.m_indices->m_indices[face.m_start + 9] = 5;
+    face.m_indices->m_indices[face.m_start + 10] = 5;
+    face.m_indices->m_indices[face.m_start + 11] = 6;
+    face.m_indices->m_indices[face.m_start + 12] = 6;
+    face.m_indices->m_indices[face.m_start + 13] = 7;
+    face.m_indices->m_indices[face.m_start + 14] = 7;
+    face.m_indices->m_indices[face.m_start + 15] = 4;
+    face.m_indices->m_indices[face.m_start + 16] = 0;
+    face.m_indices->m_indices[face.m_start + 17] = 4;
+    face.m_indices->m_indices[face.m_start + 18] = 1;
+    face.m_indices->m_indices[face.m_start + 19] = 5;
+    face.m_indices->m_indices[face.m_start + 20] = 2;
+    face.m_indices->m_indices[face.m_start + 21] = 6;
+    face.m_indices->m_indices[face.m_start + 22] = 3;
+    face.m_indices->m_indices[face.m_start + 23] = 7;
+    g_unk0x522e6c->DrawFaceOnce(&face);
+}
+
 // STUB: GRACHTEN 0x0048e640
 void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
 {

@@ -29,11 +29,6 @@ MEFace::~MEFace()
     GetAllFaces().erase(this);
 }
 
-inline int MEFace::GetVertexCount() const
-{
-    return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
-}
-
 // The index of the last vertex it draws. name guessed
 inline int LastVertex(const MEFace& p_face)
 {
