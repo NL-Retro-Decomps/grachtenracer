@@ -9,6 +9,8 @@
 #include "music.h"
 #include "shuttercontrol.h"
 
+class CTextBoxControl;
+
 extern char g_unk0x520028[4]; // an empty text
 
 // VTABLE: GRACHTEN 0x004ecc04
@@ -47,7 +49,9 @@ public:
     // FUNCTION: GRACHTEN 0x0041c590
     // CNewProfileMenu::~CNewProfileMenu
 
-    MERefPtr<MEReferencable> m_unk0x18; // 0x18
+    void VTable0x0c(); // vtable+0x0c, builds the menu's world
+
+    MERefPtr<CTextBoxControl> m_unk0x18; // 0x18, name guessed: the box with the title above the name
     MERefPtr<CEditControl> m_unk0x1c;   // 0x1c, name guessed: where the name is typed
     MERefPtr<CShutterControl> m_unk0x20; // 0x20
     bool m_unk0x24;            // 0x24
