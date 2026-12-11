@@ -5,6 +5,7 @@
 extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
+#include "engine/methreedwords.h"
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
 #include "engine/mevertexbuffer.h"
@@ -410,6 +411,42 @@ void CInGameInfoControl::SetUpInfo2()
             m_unk0x138.m_indices->m_indices[index + 5] = first + 12;
         }
     }
+}
+
+// The texture coordinates are the corners of the view, turned back into the
+// map and scaled by the range around its centre; on the screen the quad
+// covers the view's rectangle. names guessed
+// FUNCTION: GRACHTEN 0x00445c70
+void CInGameInfoControl::UpdateMapQuad()
+{
+    std::vector<MESize2> corners; // name guessed
+    corners.resize(4);
+    // The rows of the turn: corner (x, y) of the view is x * row 0 + y * row 1.
+    const MESize2& row0 = (const MESize2&) m_viewTurn[0]; // name guessed
+    const MESize2& row1 = (const MESize2&) m_viewTurn[2]; // name guessed
+    corners[0] = (-row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
+    corners[1] = (row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
+    corners[2] = (row0 + row1) * m_viewRange * 0.5f + m_viewCenter;
+    corners[3] = (-row0 + row1) * m_viewRange * 0.5f + m_viewCenter;
+
+    m_unk0xa8.m_vertices->VTable0x0c(6);
+    m_unk0xa8.m_vertices->m_vertices[0] = MEVertex(
+        MEVector3(m_viewPosition.m_x, m_viewPosition.m_y, 0.0f), g_colorWhite, (const MEVector2&) corners[0]
+    );
+    m_unk0xa8.m_vertices->m_vertices[1] = MEVertex(
+        MEVector3(m_viewPosition.m_x + m_viewSize.m_x, m_viewPosition.m_y, 0.0f), g_colorWhite, (const MEVector2&) corners[1]
+    );
+    // The last two corners go through the out-of-line constructor 0x00413490
+    // (engine/methreedwords.h).
+    m_unk0xa8.m_vertices->m_vertices[2] = MEVertex(
+        (const MEVector3&) CThreeDwords(m_viewPosition.m_x + m_viewSize.m_x, m_viewSize.m_y + m_viewPosition.m_y, 0.0f),
+        g_colorWhite, (const MEVector2&) corners[2]
+    );
+    m_unk0xa8.m_vertices->m_vertices[3] = MEVertex(
+        (const MEVector3&) CThreeDwords(m_viewPosition.m_x, m_viewSize.m_y + m_viewPosition.m_y, 0.0f), g_colorWhite,
+        (const MEVector2&) corners[3]
+    );
+    m_unk0xa8.m_vertices->VTable0x10();
 }
 
 // FUNCTION: GRACHTEN 0x00448880
