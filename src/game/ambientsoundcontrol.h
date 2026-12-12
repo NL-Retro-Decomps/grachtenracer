@@ -7,6 +7,7 @@
 // GLOBAL: GRACHTEN 0x0050a718
 // ??_R0?AVCAmbientSoundControl@@@8
 
+// VTABLE: GRACHTEN 0x004ec9a4
 // The class chain comes from the RTTI. Only the destructors are declared so
 // far.
 class CAmbientSoundControl : public MEModelControl {
