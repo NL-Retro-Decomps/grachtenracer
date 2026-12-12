@@ -220,9 +220,8 @@ public:
     CGameInfoParams* GetParams() { return m_unk0x00; } // name guessed
 };
 
-// The two readers of the engine's parameter parser (engine/, no header yet).
-// ReadParamValue takes the address of one dword, ReadParamToken appends the
-// next token to p_out. Names guessed.
+// The parameter readers. ReadParamToken replaces p_out with the next
+// quoted string or length-prefixed binary string. Names guessed.
 void ReadParamBool(CGameInfoParams& p_params, bool* p_out); // 0x00465f70, name guessed
 void ReadParamByte(CGameInfoParams& p_params, unsigned char* p_out); // 0x00465fc0, name guessed
 void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out); // 0x00466010, name guessed

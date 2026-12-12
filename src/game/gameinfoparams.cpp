@@ -361,13 +361,46 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00466160
+// A backslash escapes a quote in a quoted text string.
+// Binary strings start with a two-byte length. VC6 uses
+// different registers for the length and the stream. names guessed
+// FUNCTION: GRACHTEN 0x00466160
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
-    // TODO
+    if (!p_params.m_unk0x0c) {
+        while (CanRead(p_params)) {
+            char c = p_params.GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            p_params.UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        char c = p_params.GetChar(); // name guessed
+        p_out = g_unk0x520028;
+        while (CanRead(p_params)) {
+            char previous = c; // name guessed
+            c = p_params.GetChar();
+            if (c == '"') {
+                if (previous != '\\') {
+                    break;
+                }
+                p_out.Delete(p_out.GetLength() - 1, 1);
+            }
+            p_out += c;
+        }
+    }
+    else {
+        unsigned short length; // name guessed
+        ReadParamShort(p_params, &length);
+        CString text(' ', length); // name guessed
+        ReadParamBytes(p_params, text.LockBuffer(), length);
+        text.UnlockBuffer();
+        p_out = text;
+    }
 }
-#pragma auto_inline(on)
 
 // name guessed
 static inline void ClampInPlace(float& p_value, float p_min, float p_max)
@@ -436,8 +469,6 @@ static const char* g_guidFormat = "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%
 
 // A GUID: its 16 raw bytes for a binary file, otherwise a token in the usual
 // text form. name guessed
-// 43.98%: the original has an exception frame for the CString; ours drops it,
-// probably because VC6 sees that the ReadParamToken stub cannot throw.
 // FUNCTION: GRACHTEN 0x00466540
 void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out)
 {
