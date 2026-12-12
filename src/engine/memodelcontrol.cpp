@@ -56,11 +56,38 @@ MEModelControl::MEModelControl(METransform p_matrix, const MERefPtr<MEModel>& p_
     SetModel(p_model);
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047f530
+// The model holds one choice list per point light. Names guessed.
+static inline MEModelChoiceList* GetChoiceList(MEModel* p_model, int p_index)
+{
+    if (p_index >= 0 && p_index < p_model->m_choiceLists.size()) {
+        return &p_model->m_choiceLists[p_index];
+    }
+    return NULL;
+}
+
+static inline MEPointLightControl* GetPointLight(MEModelControl* p_control, int p_index)
+{
+    return (MEPointLightControl*) (MEReferencable*) p_control->m_unk0xa4[p_index];
+}
+
+static inline void SetLightColor(MELightControl* p_control, MEColor p_color)
+{
+    if (p_control->m_light) {
+        p_control->m_light->m_color = p_color;
+    }
+}
+
+#pragma auto_inline(off) // VTable0x08 jumps to the update in the original.
+// FUNCTION: GRACHTEN 0x0047f530
 void MEModelControl::FUN_0047f530()
 {
-    // TODO
+    for (int i = 0; i < m_unk0xa4.size(); i++) {
+        MEModelChoice* choice = GetChoiceList(m_model, i)->Pick(); // name guessed
+        METransform matrix = GetPointLight(this, i)->m_matrix; // name guessed
+        matrix.SetPosition(m_matrix.TransformPoint(choice->m_position));
+        GetPointLight(this, i)->m_matrix = matrix;
+        SetLightColor(GetPointLight(this, i), choice->m_color);
+    }
 }
 #pragma auto_inline(on)
 
@@ -76,6 +103,19 @@ void MEModelControl::VTable0x3c(undefined4 p_unk)
 void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
 {
     // TODO
+}
+
+// FUNCTION: GRACHTEN 0x0047f760
+void MEModelControl::SetModel(const char* p_model)
+{
+    MERefPtr<MEModel> model; // name guessed
+    if (p_model) {
+        model = MEFindModel(p_model);
+        if (!model) {
+            model = new MEModel(p_model);
+        }
+    }
+    SetModel(model);
 }
 
 // FUNCTION: GRACHTEN 0x0047f8a0

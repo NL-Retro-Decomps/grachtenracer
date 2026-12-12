@@ -455,3 +455,9 @@ void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control
     }
     group.End();
 }
+
+// FUNCTION: GRACHTEN 0x004423c0
+CString MEModel::GetFile()
+{
+    return m_unk0x10;
+}
