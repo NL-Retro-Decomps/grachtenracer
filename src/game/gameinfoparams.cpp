@@ -369,11 +369,20 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 }
 #pragma auto_inline(on)
 
+// name guessed
+static inline void ClampInPlace(float& p_value, float p_min, float p_max)
+{
+    if (p_value < p_min) {
+        p_value = p_min;
+    }
+    else if (p_value > p_max) {
+        p_value = p_max;
+    }
+}
+
 // Reports the progress first. In a text file the ID is up to four characters
 // after any whitespace, padded with spaces; whitespace or '{' ends it early and
 // is put back. names guessed
-// 89.74%: the original stores the progress and loads it again before the
-// clamp, and its whitespace loop is not rotated (no test at the bottom).
 // FUNCTION: GRACHTEN 0x00466360
 void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
 {
@@ -382,29 +391,24 @@ void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
         float progress = (float) (int) ftell((FILE*) p_params.m_unk0x04) / (int) p_params.m_unk0x08; // name guessed
         if (progress > p_params.m_progressStep + p_params.m_progress) {
             p_params.m_progress = progress;
-            if (p_params.m_progress < 0.0f) {
-                p_params.m_progress = 0.0f;
-            }
-            else if (p_params.m_progress > 1.0f) {
-                p_params.m_progress = 1.0f;
-            }
+            ClampInPlace(p_params.m_progress, 0.0f, 1.0f);
             p_params.m_progressFunc(p_params.m_progress);
         }
     }
 
     if (p_params.m_unk0x0c == 0) {
-// The original calls GetChar and UngetChar here but inlines them in the
-// loop below; /Ob2 inlines both unless told not to.
+        // The whitespace loop calls GetChar and UngetChar out of line.
+        // Both inline in the ID loop below.
+        while (CanRead(p_params)) {
 #pragma inline_depth(0)
-        while (p_params.m_unk0x00 != 0 && !(((FILE*) p_params.m_unk0x04)->_flag & _IOEOF)) {
             char c = p_params.GetChar(); // name guessed
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
                 continue;
             }
             p_params.UngetChar(c);
+#pragma inline_depth()
             break;
         }
-#pragma inline_depth()
 
         char id[4]; // name guessed
         id[0] = ' ';
