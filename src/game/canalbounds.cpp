@@ -82,16 +82,31 @@ CString CCanalBounds::GetName()
     return "CCanalBounds";
 }
 
-// STUB: GRACHTEN 0x0043b950
+// The root's children go through the node's Delete; the root's own point
+// list and memory are freed here, and m_unk0xa0 by its member destructor.
+// names guessed
+// FUNCTION: GRACHTEN 0x0043b950
 CCanalBounds::~CCanalBounds()
 {
-    // TODO
+    CCanalBoundsNode* node = m_unk0xb0; // name guessed
+    if (node) {
+        if (node->m_unk0x10) {
+            node->m_unk0x10->Delete(1); // name guessed
+        }
+        if (node->m_unk0x14) {
+            node->m_unk0x14->Delete(1);
+        }
+        node->m_points.~vector();
+        operator delete(node);
+    }
 }
 
 // Looks like the compiler's `scalar deleting destructor', but the destructor
 // it calls stores no vtable pointer, so the class is not polymorphic. The
 // shape is reproduced with an explicit helper and operator delete.
+// The original calls this from ~CCanalBounds without inlining it; /Ob2 would.
 // name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0043ba20
 void* CCanalBoundsNode::Delete(int p_flags) // name guessed
 {
@@ -101,6 +116,7 @@ void* CCanalBoundsNode::Delete(int p_flags) // name guessed
     }
     return this;
 }
+#pragma auto_inline(on)
 
 // Orders two points for the tree inside CCanalBounds: p_a is not before p_b
 // when its x (the float at +0x00) is larger; points within about 2^-14 of
