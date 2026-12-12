@@ -15,10 +15,35 @@
 // name guessed
 typedef std::basic_ostream<char, std::char_traits<char> > CGameInfoStream;
 
-// STUB: GRACHTEN 0x00464f20
+// FUNCTION: GRACHTEN 0x00464f20
 CGameInfoParams::CGameInfoParams(const char* p_name)
+    : m_unk0x00(0), m_unk0x0c(1), m_unk0x10(0), m_unk0x14(0)
 {
-    // TODO
+    m_progressFunc = NULL;
+    m_progressStep = 0.0f;
+    m_progress = -1.0f;
+
+    CString name = MENormalizeName(p_name);
+    FILE* file = fopen(name, "rb"); // name guessed
+    m_unk0x04 = (unsigned long) file;
+    if (file == NULL) {
+        MEDebugPrint("IFF: %s, unable to open stream.\n", name);
+    }
+    else {
+        fseek(file, 0, SEEK_END);
+        m_unk0x08 = ftell(file);
+        fseek(file, 0, SEEK_SET);
+        if (m_unk0x08 < 4) {
+            fclose(file);
+            MEDebugPrint("IFF: %s, file is too small to be IFF.\n", name);
+        }
+        else {
+            CGameInfoFile gameInfoFile(*this); // name guessed
+            m_unk0x0c = gameInfoFile.m_unk0x08 + 8 == m_unk0x08;
+            fseek(file, 0, SEEK_SET);
+            m_unk0x00 = 1;
+        }
+    }
 }
 
 // Closes the parameter file if one is open; the m_links map is destroyed by
