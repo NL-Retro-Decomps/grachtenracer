@@ -11,6 +11,7 @@ public:
     // FUNCTION: GRACHTEN 0x0044cf20
     // CRipplingTextControl::`scalar deleting destructor'
     virtual ~CRipplingTextControl();
+    void VTable0x08(); // vtable+0x08, name guessed: ripples the children
     void VTable0x0c(); // vtable+0x0c, draws the text and its children
     CString GetName(); // vtable+0x24
 
