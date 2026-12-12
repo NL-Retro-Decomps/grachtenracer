@@ -6,6 +6,10 @@
 #include "engine/memath.h"
 #include "engine/audio/meaudio.h"
 #include "engine/mevector3.h"
+#include "engine/methreedwords.h"
+#include "engine/me3dapi.h"
+#include "objectlist.h"
+#include "watercontrol.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -119,6 +123,169 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
             m_scrape->VTable0x10(min(1.0f, (length - g_scrapeSpeed) / g_loudestScrapeSpeed));
             m_scrape->VTable0x1c(true);
             m_unk0xfc = g_scrapeTime;
+        }
+    }
+}
+
+// How hard the boat is turned back upright, times its mass. name guessed
+// GLOBAL: GRACHTEN 0x004ed184
+static const float g_uprightForce = 5.0f;
+
+// name guessed: as in floatingcontrol.cpp
+static inline CWaterControl* GetWater()
+{
+    return g_objectList.m_unk0x00->m_unk0x20;
+}
+
+// The step below runs out of VC6's inline budget, as the fixed camera does
+// (fixedcamera.cpp): it inlines these but calls the vector constructor
+// (0x00413490, engine/methreedwords.h) inside them. names guessed
+static inline CThreeDwords AxisZOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+}
+
+static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+}
+
+static inline CThreeDwords Negated(const CThreeDwords& p_vector)
+{
+    return CThreeDwords(-p_vector.m_unk0x00, -p_vector.m_unk0x04, -p_vector.m_unk0x08);
+}
+
+static inline CThreeDwords Scaled(const CThreeDwords& p_vector, float p_scale)
+{
+    return CThreeDwords(p_vector.m_unk0x00 * p_scale, p_vector.m_unk0x04 * p_scale, p_vector.m_unk0x08 * p_scale);
+}
+
+// The length seen from above. The parentheses square x first
+// (docs/COMPILER.md). name guessed
+static inline float FlatLength(const MEVector2& p_vector)
+{
+    return sqrt((p_vector.m_x * p_vector.m_x) + p_vector.m_y * p_vector.m_y);
+}
+
+static inline int ExponentOf(float p_value)
+{
+    return MEExponent(p_value);
+}
+
+// These inline, but MEVector3::LengthSquared and MEVector3::Dot inside them
+// stay calls. names guessed
+#pragma inline_depth(0)
+static inline MEVector3 Normalized(const MEVector3& p_vector)
+{
+    float length = sqrt(p_vector.LengthSquared()); // name guessed
+    return p_vector / length;
+}
+
+static inline float DotOf(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return p_a.Dot(p_b);
+}
+#pragma inline_depth()
+
+// One physics step of the boat: the controller's input, the engine's push
+// and the turbo while the bow is in the water, and turning the boat back
+// upright. names guessed
+// 95.66%. Still different: where one add of the heading's length is
+// scheduled, the order of the operands of the turbo push and of the drift's
+// squares, and the up axis, which the original stores whole and keeps its y
+// in a slot of its own.
+// FUNCTION: GRACHTEN 0x00432400
+void CBoatControl::VTable0x40(undefined4 p_unk)
+{
+    MEControl::VTable0x40(p_unk);
+    MEPhysicsNavigator* physics = (MEPhysicsNavigator*) p_unk; // name guessed
+
+    if (++m_controlDelay > (m_userControlled ? 2 : 5)) {
+        float throttle = m_throttle; // name guessed: the one before
+        m_throttle = 0.0f;
+        m_steering = 0.0f;
+        m_unk0x175 = false;
+        if (m_controller) {
+            m_controller->VTable0x04(&m_throttle, &m_steering, &m_unk0x175, &m_unk0x174);
+            // Full throttle within a quarter second of the start gives a
+            // turbo. name guessed
+            if (m_unk0x158 && g_game->m_time - m_unk0x158 < 250 && m_userControlled && m_throttle >= 0.5f &&
+                throttle < 0.5f) {
+                m_unk0x158 = 0;
+                m_turboTime = 0.35f;
+            }
+        }
+        m_controlDelay = 0;
+    }
+
+    MEVector3 bow = m_matrix.TransformPoint(m_unk0x104); // name guessed
+    float water = GetWater()->FUN_00457c60(bow); // name guessed: the water's height there
+    m_inWater = bow.m_y < water;
+
+    if (m_unk0x170 <= 0.0f && m_unk0x154 && m_inWater) {
+        CThreeDwords heading = AxisZOf(m_matrix); // name guessed
+        MEVector3 push = Normalized(MEVector3(-(m_steering * m_unk0x11c), 0.0f, 1.0f)); // name guessed
+        if (m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_unk0x94) < 0.0f) {
+            push.m_x = -push.m_x;
+        }
+        if ((m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_unk0x94) > 0.0f &&
+             MEVector2(m_unk0x94.m_x, m_unk0x94.m_z).Length() >= m_unk0x124 * 0.5f) ||
+            MEVector2(m_unk0x94.m_x, m_unk0x94.m_z).Length() >= m_unk0x124) {
+            push.m_z = 0.0f;
+        }
+
+        float level = FlatLength(MEVector2(heading.m_unk0x00, heading.m_unk0x08)); // name guessed
+        MEVector3 engine = m_matrix.TransformPoint(m_unk0x110); // name guessed
+        {
+            MEVector3 position = m_matrix.GetTranslation(); // name guessed
+            physics->AddForceAt((m_matrix.TransformPoint(push) - position) * -m_unk0x120 * m_throttle * level, engine);
+        }
+
+        if (m_turboTime > 0.0f && m_throttle > 0.0f && ExponentOf(m_throttle) > -15 && m_unk0x94.Length() < m_unk0x128) {
+            physics->AddForceAt(
+                (const MEVector3&) heading * -(physics->GetMass() * m_unk0x128 * level),
+                m_matrix.TransformPoint(MEVector3(m_unk0x110.m_x, 0.0f, m_unk0x110.m_z))
+            );
+        }
+    }
+
+    if (m_unk0x170 > 0.0f) {
+        const float* m = m_matrix.m_unk0x00; // name guessed
+        MEVector3 side(m[0], m[4], m[8]); // name guessed
+        MEVector3 top; // name guessed
+        {
+            MEVector3 up(m[1], m[5], m[9]); // name guessed
+            MEVector3 position = m_matrix.GetTranslation(); // name guessed
+            top.m_x = up.m_x + position.m_x;
+            top.m_y = up.m_y + position.m_y;
+            top.m_z = up.m_z + position.m_z;
+        }
+        MEVector3 bottom; // name guessed
+        {
+            MEVector3 up(m[1], m[5], m[9]); // name guessed
+            MEVector3 position = m_matrix.GetTranslation(); // name guessed
+            bottom.m_x = position.m_x - up.m_x;
+            bottom.m_y = position.m_y - up.m_y;
+            bottom.m_z = position.m_z - up.m_z;
+        }
+        float force = physics->GetMass() * g_uprightForce; // name guessed
+        MEVector3 up(m[1], m[5], m[9]); // name guessed
+        if (up.m_y < 0.0f) {
+            // Upside down: roll it over. name guessed
+            physics->AddForceAt(side * force, top);
+            physics->AddForceAt(-side * force, bottom);
+        }
+        else {
+            CThreeDwords drift = Difference(physics->GetVelocityAt(top), m_unk0x94); // name guessed
+            if (up.m_y > g_unk0x520cc4 && ((const MEVector3&) drift).Length() < 1.0f) {
+                m_unk0x170 = -1.0f;
+            }
+            // The original calls MEVector3::operator* out of line here, after
+            // pushing top. name guessed
+            CThreeDwords pull = Scaled(Negated(drift), force); // name guessed
+#pragma inline_depth(0)
+            physics->AddForceAt((const MEVector3&) pull * up.m_y, top);
+#pragma inline_depth()
         }
     }
 }
