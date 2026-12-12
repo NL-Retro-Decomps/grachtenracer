@@ -114,8 +114,9 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         return false;
     }
 
-    m_unk0x10 = m_unk0x08 * m_unk0x0c * (desc.ddpfPixelFormat.dwRGBBitCount >> 3);
-    image->Resize(m_unk0x08, m_unk0x0c);
+    int width = m_unk0x08; // name guessed
+    m_unk0x10 = width * m_unk0x0c * (desc.ddpfPixelFormat.dwRGBBitCount >> 3);
+    image->Resize(width, m_unk0x0c);
     for (int y = 0; y < m_unk0x0c; y++) {
         switch (desc.ddpfPixelFormat.dwRGBBitCount) {
         case 8:
