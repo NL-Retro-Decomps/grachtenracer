@@ -1120,6 +1120,11 @@
 // FUNCTION: GRACHTEN 0x00409a00
 // std::basic_filebuf<char,std::char_traits<char> >::`scalar deleting destructor'
 
+// The inlined basic_filebuf destructor in 0x00408ad0 and 0x00462020
+// deletes its conversion buffer (_Str) through this string destructor.
+// TEMPLATE: GRACHTEN 0x00409a20
+// ??_G?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPAXI@Z
+
 // TEMPLATE: GRACHTEN 0x004091b0
 // std::basic_filebuf<char,std::char_traits<char> >::overflow
 
