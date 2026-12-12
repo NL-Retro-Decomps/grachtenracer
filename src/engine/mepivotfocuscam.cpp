@@ -1,14 +1,6 @@
 #include "engine/mecontrol.h"
 #include "engine/audio/meaudio.h"
 #include "engine/memath.h"
-class CGame;
-extern CGame* g_game;
-
-// CGame's frame time, the only part of it this file reads. name guessed
-struct CGameFrameTime {
-    undefined m_unk0x00[0x08]; // 0x00
-    int m_frameTime;          // 0x08, name guessed
-};
 
 #include <math.h>
 
@@ -85,13 +77,6 @@ void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, bool p_now)
     }
 }
 
-// The float's bits without the sign, by value. name guessed
-static inline float AbsOf(float p_value)
-{
-    unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
-    return *(float*) &bits;
-}
-
 // Brings the angle into 0 to 2 pi, in place. name guessed
 static inline float WrapAngle(float& p_angle)
 {
@@ -144,60 +129,4 @@ bool MEPivotFocusCam::FUN_0041ec80() // name guessed
 bool MEPivotFocusCam::FUN_0041ecc0() // name guessed
 {
     return fabs(m_unk0xc4 - m_unk0xc8) > 0.01f;
-}
-
-// Turns the camera a step towards the angles at 0xd8 and the distance at 0xc8,
-// at the speed at 0xe8; once all three have arrived it stops and keeps the
-// matrix built from the focus and those angles. name guessed
-// FUNCTION: GRACHTEN 0x0041ecf0
-void MEPivotFocusCam::VTable0x08()
-{
-    if (m_unk0xf0) {
-        return;
-    }
-
-    int frameTime = ((CGameFrameTime*) g_game)->m_frameTime; // name guessed: milliseconds
-    if (m_unk0xc4 != m_unk0xc8) {
-        m_unk0xc4 += (m_unk0xc8 - m_unk0xc4) * min(1.0f, frameTime * m_unk0xe8);
-    }
-
-    float angle = m_unk0xd8.m_unk0x00 - WrapAngle(m_unk0xcc.m_unk0x00); // name guessed
-    if (angle > 3.1415927f) {
-        angle -= 6.2831855f;
-    }
-    if (angle < -3.1415927f) {
-        angle += 6.2831855f;
-    }
-    m_unk0xcc.m_unk0x00 += angle * min(1.0f, frameTime * m_unk0xe8);
-    m_unk0xe4 = AbsOf(angle * m_unk0xe8 * 1000.0f);
-
-    angle = m_unk0xd8.m_unk0x04 - WrapAngle(m_unk0xcc.m_unk0x04);
-    if (angle > 3.1415927f) {
-        angle -= 6.2831855f;
-    }
-    if (angle < -3.1415927f) {
-        angle += 6.2831855f;
-    }
-    m_unk0xcc.m_unk0x04 += angle * min(1.0f, frameTime * m_unk0xe8);
-    m_unk0xcc.m_unk0x08 = 0.0f;
-
-    METransform matrix; // name guessed
-    matrix.SetPosition((const MEVector3&) m_focus);
-    matrix.FUN_0046a4d0(MEVector3(m_unk0xcc.m_unk0x00, 0.0f, m_unk0xcc.m_unk0x08));
-    matrix.Translate(m_unk0xc4 * matrix.GetAxisZ());
-    if (m_unk0xc4 > 0.0f) {
-        matrix.FUN_0046a4d0(MEVector3(m_unk0xcc.m_unk0x00 - 3.1415927f, m_unk0xcc.m_unk0x04, m_unk0xcc.m_unk0x08));
-    }
-    else {
-        matrix.FUN_0046a4d0((const MEVector3&) m_unk0xcc);
-    }
-
-    if (fabs(m_unk0xcc.m_unk0x00 - m_unk0xd8.m_unk0x00) <= MEDegToRad(0.5f) &&
-        fabs(m_unk0xcc.m_unk0x04 - m_unk0xd8.m_unk0x04) <= MEDegToRad(0.5f) &&
-        fabs(m_unk0xc4 - m_unk0xc8) <= 0.01f) {
-        m_unk0xc8 = m_unk0xc4;
-        m_unk0xd8.m_unk0x00 = m_unk0xcc.m_unk0x00;
-        m_unk0xf0 = true;
-    }
-    m_matrix = matrix;
 }
