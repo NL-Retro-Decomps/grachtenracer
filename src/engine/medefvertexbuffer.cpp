@@ -49,12 +49,6 @@ void MEVertexBuffer::SetColor(const MEColor& p_color, int p_start, int p_count)
     }
 }
 
-// FUNCTION: GRACHTEN 0x004978a0
-MEDefVertexBuffer::MEDefVertexBuffer(int p_count) : MEVertexBuffer(p_count)
-{
-    VTable0x04(p_count);
-}
-
 // FUNCTION: GRACHTEN 0x00497900
 void MEDefVertexBuffer::VTable0x0c(undefined4 p_unk)
 {

@@ -255,10 +255,10 @@ MELine ME3DAPI::Unproject(int p_x, int p_y)
     return line;
 }
 
-// STUB: GRACHTEN 0x00479850
+// FUNCTION: GRACHTEN 0x00479850
 void ME3DAPI::FUN_00479850()
 {
-    // TODO
+    m_matrixSet.FUN_0047aee0(m_unk0x330);
 }
 
 // Draws with the transform of the next entry: it counts m_unk0x0c and
@@ -446,6 +446,19 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     p_face->m_vertices = NULL;
     p_face->m_indices = NULL;
 }
+
+// Not decompiled yet: the 530-byte original counts m_unk0x10 up, works out
+// the array and the entry of p_transform, gives the array room for 85
+// transforms when it has none, and copies the transform in. The pragma keeps
+// this empty stub a call, as the exe has it, so FUN_00479850 can claim its
+// call target. name guessed
+#pragma auto_inline(off)
+// STUB: GRACHTEN 0x0047aee0
+void ME3DMatrixSet::FUN_0047aee0(METransform& p_transform) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // The draw list's out-of-line element destroy: the original exe's newer STL
 // keeps this loop out of line (its callers pass the list in ecx), where VC6

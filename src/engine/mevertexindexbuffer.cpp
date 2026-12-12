@@ -7,14 +7,22 @@
 // exception frame, as in the original.
 #include <new>
 
+// Defined here, not in medefvertexbuffer.cpp: the original inlines the
+// constructor into MECreateVertexBuffer below, and /Ob2 only inlines the
+// plain functions of the same file. The out-of-line copy at 0x004978a0 stays
+// for the other files that construct one.
+// FUNCTION: GRACHTEN 0x004978a0
+MEDefVertexBuffer::MEDefVertexBuffer(int p_count) : MEVertexBuffer(p_count)
+{
+    VTable0x04(p_count);
+}
+
 // FUNCTION: GRACHTEN 0x00497a50
 MEVertexIndexBuffer::~MEVertexIndexBuffer()
 {
     delete m_indices;
 }
 
-// The original inlines MEDefVertexBuffer's constructor here, while ours
-// calls the copy at 0x004978a0.
 // FUNCTION: GRACHTEN 0x00497c10
 MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
 {

@@ -41,8 +41,13 @@ void CAmbientSoundControl::VTable0x08()
     MEModelControl::VTable0x08();
 }
 
-// STUB: GRACHTEN 0x0040ef50
+// The inlined ~MEModelControl releases the vector's elements through an
+// out-of-line MEReferencable::Release. The original linker folded that copy
+// into the identical 0x00404530; ours (/DEBUG, no /OPT:ICF) keeps it apart, so
+// that one call differs.
+// FUNCTION: GRACHTEN 0x0040ef50
 CAmbientSoundControl::~CAmbientSoundControl()
 {
-    // TODO
+    delete m_sound;
+    m_sound = NULL;
 }

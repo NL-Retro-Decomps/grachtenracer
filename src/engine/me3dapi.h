@@ -546,6 +546,12 @@ struct ME3DMatrixSet {
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
 
+    // Adds p_transform to the set: counts m_unk0x10 up, works out the array
+    // and the entry, gives the array a room of 85 transforms when it has
+    // none and copies the transform in. Not decompiled yet; the stub keeps
+    // MEModelControl::VTable0x0c's call to FUN_00479850 a call. name guessed
+    void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
+
     undefined4 m_unk0x00;                  // 0x00
     METransform** m_arrays;                 // 0x04, name guessed: each array holds 85 transforms; ~ME3DAPI deletes them, so not const
     unsigned int m_count;                  // 0x08, name guessed
