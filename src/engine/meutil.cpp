@@ -138,11 +138,26 @@ CString GetModulePath()
     return path;
 }
 
-// STUB: GRACHTEN 0x00469bc0
+// FUNCTION: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
 {
-    // TODO
-    return p_name;
+    CString path; // name guessed
+    if (p_name.GetLength() > 2 && p_name[1] == ':') {
+        path = p_name;
+    }
+    else if (p_name.GetLength() > 2 && p_name[0] == '\\' && p_name[1] == '\\') {
+        path = p_name;
+    }
+    else if (p_name.GetLength() > 2 && p_name[0] == '.' && (p_name[1] == '/' || p_name[1] == '\\')) {
+        path = GetModulePath() + p_name.Right(p_name.GetLength() - 1);
+    }
+    else if (p_name.GetLength() > 1 && (p_name[0] == '/' || p_name[0] == '\\')) {
+        path = GetModulePath() + p_name;
+    }
+    else {
+        path = GetModulePath() + "\\" + p_name;
+    }
+    return NormalizePath(path);
 }
 
 // FUNCTION: GRACHTEN 0x00469df0
