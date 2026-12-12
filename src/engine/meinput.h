@@ -110,6 +110,8 @@ extern MEInputDevice* g_unk0x5226d4;
 // In engine/meinputsystem.cpp. name guessed
 bool MEReadInput();
 
+bool MEInitialize(); // name guessed
+
 // In engine/meinputsystem.cpp: drops the world, the devices, the audio
 // manager and the game. name guessed
 void MEShutdown();
