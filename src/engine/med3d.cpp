@@ -1134,7 +1134,7 @@ bool MED3DCheckResult(HRESULT p_result, const char* p_function)
 void MED3D::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
-        m_device->VTable0x8c(0, p_texture->m_handle);
+        m_device->VTable0x8c(0, static_cast<MED3DTexture*>(p_texture)->m_handle);
     }
     else {
         m_device->VTable0x8c(0, 0);

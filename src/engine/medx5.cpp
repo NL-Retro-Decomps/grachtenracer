@@ -936,7 +936,7 @@ void MEDX5::VTable0x78(int p_mode)
 void MEDX5::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
-        m_device->VTable0x5c(1, p_texture->m_handle);
+        m_device->VTable0x5c(1, static_cast<MEDX5Texture*>(p_texture)->m_handle);
     }
     else {
         m_device->VTable0x5c(1, 0);

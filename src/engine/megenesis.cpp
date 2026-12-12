@@ -84,7 +84,7 @@ void MEGenesis::VTable0x78(BOOL p_on)
 void MEGenesis::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
-        m_texture = p_texture->m_handle;
+        m_texture = static_cast<MEGenesisTexture*>(p_texture)->m_handle;
     }
     else {
         m_texture = 0;

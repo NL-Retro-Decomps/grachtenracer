@@ -330,7 +330,7 @@ void MEOpenGL::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
         g_glEnable(GL_TEXTURE_2D);
-        g_glBindTexture(GL_TEXTURE_2D, p_texture->m_handle);
+        g_glBindTexture(GL_TEXTURE_2D, static_cast<MEOpenGLTexture*>(p_texture)->m_handle);
     }
     else {
         g_glDisable(GL_TEXTURE_2D);

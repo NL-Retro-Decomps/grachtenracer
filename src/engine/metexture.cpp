@@ -10,7 +10,7 @@ extern MEColor g_unk0x522d50;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
-DECOMP_SIZE_ASSERT(METexture, 0x18)
+DECOMP_SIZE_ASSERT(METexture, 0x14)
 DECOMP_SIZE_ASSERT(MED3DTexture, 0x1c)
 DECOMP_SIZE_ASSERT(MEGenesisTexture, 0x20)
 DECOMP_SIZE_ASSERT(MEOpenGLTexture, 0x18)
