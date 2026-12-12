@@ -209,20 +209,15 @@ public:
     // chunks. name guessed
     bool NextChunk(); // 0x00465a50, name guessed
 
-    // 0x00: the parse helper this reads through (its own first field holds a
-    // pointer of the same kind). 0x04: the chunk ID that was read - the loader
-    // always compares the ID at 0x04. 0x10: a byte: set while the file is
-    // read, cleared by Close. All names guessed.
-    MEIffID m_unk0x00; // 0x00
-    MEIffID m_unk0x04; // 0x04
-    unsigned long m_unk0x08; // 0x08
-    unsigned long m_unk0x0c; // 0x0c
-    unsigned char m_unk0x10; // 0x10
-    int m_unk0x14;           // 0x14, the brace depth Close() reads up to, name guessed
+    // Member names guessed.
+    CGameInfoParams* m_unk0x00; // 0x00, the parser
+    MEIffID m_unk0x04;          // 0x04, the chunk ID or the ID following FORM
+    long m_unk0x08;             // 0x08, binary chunk size
+    long m_unk0x0c;             // 0x0c, file position of the size field
+    unsigned char m_unk0x10;    // 0x10, set for a FORM group
+    int m_unk0x14;              // 0x14, brace depth before opening the chunk
 
-    // The parse helper this reads through: the loader keeps its address in the
-    // dword at 0x00. name guessed
-    CGameInfoParams* GetParams() { return (CGameInfoParams*) m_unk0x00.m_id; }
+    CGameInfoParams* GetParams() { return m_unk0x00; } // name guessed
 };
 
 // The two readers of the engine's parameter parser (engine/, no header yet).

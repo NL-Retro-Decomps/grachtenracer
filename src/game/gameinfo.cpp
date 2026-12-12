@@ -102,7 +102,7 @@ CGameInfo::CGameInfo() :
         params.SetRange(0, 0.1f);
 
         CGameInfoFile file(params);
-        if (file.m_unk0x00.m_id != g_idGINF.m_id) {
+        if (file.m_unk0x04.m_id != g_idGINF.m_id) {
             CString strExpected = g_idGINF.GetIdString();
             CString strGot = file.m_unk0x04.GetIdString();
             MEDebugPrint(

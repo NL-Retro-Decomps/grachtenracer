@@ -15,32 +15,35 @@
 // name guessed
 typedef std::basic_ostream<char, std::char_traits<char> > CGameInfoStream;
 
+static inline void RewindFile(CGameInfoParams& p_params) // name guessed
+{
+    fseek((FILE*) p_params.m_unk0x04, 0, SEEK_SET);
+}
+
 // FUNCTION: GRACHTEN 0x00464f20
 CGameInfoParams::CGameInfoParams(const char* p_name)
     : m_unk0x00(0), m_unk0x0c(1), m_unk0x10(0), m_unk0x14(0)
 {
-    m_progressFunc = NULL;
-    m_progressStep = 0.0f;
+    SetRange(NULL, 0.0f);
     m_progress = -1.0f;
 
     CString name = MENormalizeName(p_name);
-    FILE* file = fopen(name, "rb"); // name guessed
-    m_unk0x04 = (unsigned long) file;
-    if (file == NULL) {
+    m_unk0x04 = (unsigned long) fopen(name, "rb");
+    if (m_unk0x04 == 0) {
         MEDebugPrint("IFF: %s, unable to open stream.\n", name);
     }
     else {
-        fseek(file, 0, SEEK_END);
-        m_unk0x08 = ftell(file);
-        fseek(file, 0, SEEK_SET);
-        if (m_unk0x08 < 4) {
-            fclose(file);
+        fseek((FILE*) m_unk0x04, 0, SEEK_END);
+        m_unk0x08 = ftell((FILE*) m_unk0x04);
+        RewindFile(*this);
+        if ((long) m_unk0x08 < 4) {
+            fclose((FILE*) m_unk0x04);
             MEDebugPrint("IFF: %s, file is too small to be IFF.\n", name);
         }
         else {
             CGameInfoFile gameInfoFile(*this); // name guessed
             m_unk0x0c = gameInfoFile.m_unk0x08 + 8 == m_unk0x08;
-            fseek(file, 0, SEEK_SET);
+            RewindFile(*this);
             m_unk0x00 = 1;
         }
     }
@@ -154,17 +157,84 @@ unsigned long CGameInfoParams::GetLinkId(void* p_object)
     return 0;
 }
 
-// STUB: GRACHTEN 0x004658a0
-CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
+// Keep the two checks together so VC6 tests the parser at the top of
+// each whitespace loop.
+static inline bool CanRead(const CGameInfoParams& p_params) // name guessed
 {
-    // TODO
+    return p_params.m_unk0x00 && !feof((FILE*) p_params.m_unk0x04);
 }
 
-// STUB: GRACHTEN 0x00465a50
+extern MEIffID g_idFORM; // name guessed
+
+// FORM is followed by the group ID. Binary chunk sizes are big-endian.
+// Our byte swaps use separate byte loads where the original loads a word.
+// FUNCTION: GRACHTEN 0x004658a0
+CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
+    : m_unk0x00(&p_params), m_unk0x04(0x20202020), // four spaces
+      m_unk0x08(0), m_unk0x10(0), m_unk0x14(p_params.m_unk0x10)
+{
+    if (!GetParams()->m_unk0x0c) {
+        ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        if (m_unk0x04.m_id == g_idFORM.m_id) {
+            m_unk0x10 = 1;
+            ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        }
+        CGameInfoParams* params = GetParams(); // name guessed
+        while (CanRead(*params)) {
+            char c = params->GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            params->UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        GetParams()->GetChar();
+    }
+    else {
+        ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        m_unk0x0c = ftell((FILE*) GetParams()->m_unk0x04);
+        ReadParamSignedLong(*GetParams(), &m_unk0x08);
+        long size = m_unk0x08; // name guessed
+        unsigned char* bytes = (unsigned char*) &size; // name guessed
+        unsigned char temp = bytes[0]; // name guessed
+        bytes[0] = bytes[3];
+        bytes[3] = temp;
+        temp = bytes[1];
+        bytes[1] = bytes[2];
+        bytes[2] = temp;
+        m_unk0x08 = size;
+        if (m_unk0x04.m_id == g_idFORM.m_id) {
+            m_unk0x10 = 1;
+            ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00465a50
 bool CGameInfoFile::NextChunk()
 {
-    // TODO
-    return false;
+    if (!GetParams()->m_unk0x0c) {
+        CGameInfoParams* params = GetParams(); // name guessed
+        while (CanRead(*params)) {
+            char c = params->GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            params->UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        char c = GetParams()->GetChar(); // name guessed
+        if (c != '}') {
+            GetParams()->UngetChar(c);
+        }
+        return GetParams()->m_unk0x10 > m_unk0x14;
+    }
+    long position = ftell((FILE*) GetParams()->m_unk0x04); // name guessed
+    return position >= m_unk0x0c + 4 && position < m_unk0x0c + m_unk0x08 + 4;
 }
 
 // The end of a chunk: while the file has more to read and is not at its end,
@@ -175,34 +245,8 @@ bool CGameInfoFile::NextChunk()
 void CGameInfoFile::Close()
 {
     if (GetParams()->m_unk0x0c == 0) {
-        for (;;) {
-            CGameInfoParams* params = GetParams(); // name guessed
-            if (params->m_unk0x00 == 0) {
-                break;
-            }
-            if (((FILE*) params->m_unk0x04)->_flag & _IOEOF) {
-                break;
-            }
-            if (params->m_unk0x10 <= m_unk0x14) {
-                break;
-            }
-            char c = fgetc((FILE*) params->m_unk0x04);
-            if (params->m_unk0x14 != 0) {
-                if (c == '"') {
-                    params->m_unk0x14 = 0;
-                }
-            }
-            else {
-                if (c == '{') {
-                    params->m_unk0x10++;
-                }
-                else if (c == '}') {
-                    params->m_unk0x10--;
-                }
-                else if (c == '"') {
-                    params->m_unk0x14 = 1;
-                }
-            }
+        while (CanRead(*GetParams()) && GetParams()->m_unk0x10 > m_unk0x14) {
+            GetParams()->GetChar();
         }
     }
     else {
