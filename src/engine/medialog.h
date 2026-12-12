@@ -94,6 +94,9 @@ public:
 // TEMPLATE: GRACHTEN 0x004b1390
 // ?_Inc@const_iterator@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAEXXZ
 
+// TEMPLATE: GRACHTEN 0x004b13e0
+// ?_Construct@std@@YAXPAU?$pair@QAUHWND__@@PAVMEDialog@@@1@ABU21@@Z
+
 // The lists the video dialog chooses from, three levels deep. Probably
 // drivers, their screen modes and the depths of a mode; all names guessed.
 struct MEVideoListItem { // SIZE 0x0c
