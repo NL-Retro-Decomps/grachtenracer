@@ -6,6 +6,34 @@
 #include "engine/meutil.h"
 #include "game/game.h"
 
+#include <stdlib.h>
+#include <time.h>
+
+// FUNCTION: GRACHTEN 0x004723f0
+bool MEInitialize() // name guessed
+{
+    if (FAILED(CoInitialize(NULL))) {
+        MEDebugPrint("Failed to initialize the COM libraries\n");
+    }
+    MESetWorkingDirectory();
+    srand((unsigned int) time(NULL));
+
+    new CGame(); // The constructor sets g_game.
+    g_game->m_unk0x15 = false;
+
+    MEWorld* world = new MEWorld(); // name guessed
+    if (g_world != world) {
+        if (g_world) {
+            g_world->Release();
+        }
+        g_world = world;
+        if (world) {
+            world->AddRef();
+        }
+    }
+    return true;
+}
+
 // Shuts the engine down: drops the world, empties the lists of materials and
 // textures, and deletes the 3D API, the input devices, the audio manager and
 // the game. name guessed

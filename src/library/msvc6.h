@@ -3,6 +3,15 @@
 // LIBRARY: GRACHTEN 0x004b747f
 // __purecall
 
+// LIBRARY: GRACHTEN 0x004b85e5
+// _srand
+
+// LIBRARY: GRACHTEN 0x004b929e
+// __chdir
+
+// LIBRARY: GRACHTEN 0x004b942b
+// _time
+
 // LIBRARY: GRACHTEN 0x004b85f2
 // _rand
 

@@ -14,6 +14,8 @@ struct MEVector3;
 CString MENormalizeName(CString p_name);
 void MEDeleteLog(); // name guessed: deletes .\log.txt
 
+void MESetWorkingDirectory(); // name guessed
+
 // Name guessed. Whether the file can be opened for reading.
 bool MEFileExists(const char* p_path); // 0x004695d0
 

@@ -5,6 +5,19 @@
 #include "game/menu.h" // CMenuControlHolder
 #include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
 
+#include <direct.h>
+
+static inline void ChangeToParentDirectory(LPCTSTR p_path) // name guessed
+{
+    _chdir(MEGetFolder(p_path));
+}
+
+// FUNCTION: GRACHTEN 0x00469550
+void MESetWorkingDirectory() // name guessed
+{
+    ChangeToParentDirectory(GetModulePath());
+}
+
 // As in MEDebugPrint, the conversion of the normalized name is a call to
 // the shared one-instruction getter (0x0042bc20). name guessed
 // FUNCTION: GRACHTEN 0x004695d0

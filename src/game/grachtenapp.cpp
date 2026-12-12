@@ -17,9 +17,10 @@
 extern ME3DAPI* g_unk0x522e6c;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
 extern undefined4 g_unk0x522d4c;
-// Read by FUN_00405890 just before it sets it to 1. The value is not placed
-// yet, so its type and name are guesses.
-extern undefined4 g_unk0x509fa4; // name guessed
+
+// FUN_00405890 passes this to FUN_004060b0, then sets it to 1.
+// GLOBAL: GRACHTEN 0x00509fa4
+undefined4 g_unk0x509fa4 = 21; // name guessed
 
 // CGrachtenApp's member at 0xc4 the way 0x00406000 reads it: the key slot at
 // 0x4c is a list of dwords. Same layout as CGameInfoBlock's slots. name guessed
