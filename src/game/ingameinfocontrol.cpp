@@ -2,6 +2,8 @@
 #include "boatcontrol.h"
 #include "level.h"
 
+#include <math.h>
+
 extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
@@ -533,4 +535,18 @@ void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
         MESize2 point(scale.m_x * it->m_x, scale.m_y * it->m_y); // name guessed
         *it = point + offset;
     }
+}
+
+// A time in seconds as minutes, seconds and hundredths. names guessed
+// 39.02%: the original keeps an ebp frame and converts each floor to int with
+// frndint/fistp; ours uses esp and __ftol.
+// FUNCTION: GRACHTEN 0x00448cd0
+CString CInGameInfoControl::FormatTime(float p_seconds)
+{
+    int minutes = (int) (float) floor(p_seconds / 60.0);              // name guessed
+    int seconds = (int) (float) floor(fmod(p_seconds, 60.0));         // name guessed
+    int hundredths = (int) (float) (fmod(p_seconds, 0.99) * 100.0); // name guessed
+    CString text; // name guessed
+    text.Format("%.2d:%.2d.%.2d", minutes, seconds, hundredths);
+    return text;
 }

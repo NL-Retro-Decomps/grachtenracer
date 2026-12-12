@@ -42,6 +42,7 @@ public:
     // One point of the map texture on the screen; without p_place only scaled
     // to the map's size. names guessed
     MEVector3 ToScreen(const MESize2& p_point, bool p_place);
+    CString FormatTime(float p_seconds); // name guessed: minutes, seconds and hundredths
     MESize2 MapHeading(const METransform& p_matrix); // name guessed: does not use the control
     // Colours the model at 0x174: p_color where the vertex lies in front,
     // half as bright behind. name guessed
