@@ -95,6 +95,10 @@ public:
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
     void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
+    // One physics step: asks the controller every few steps, then pushes the
+    // boat along and turns it upright. p_unk is the boat's
+    // MEPhysicsNavigator. name guessed
+    void VTable0x40(undefined4 p_unk); // vtable+0x40
 
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
@@ -115,9 +119,9 @@ public:
     MEAudioSource* m_scrape;          // 0xf8, name guessed
     float m_unk0xfc;                  // 0xfc, set to 0.1 while the boat scrapes
     undefined m_unk0x100[0x04];       // 0x100
-    MEVector3 m_unk0x104;             // 0x104
-    MEVector3 m_unk0x110;             // 0x110
-    float m_unk0x11c;                 // 0x11c
+    MEVector3 m_unk0x104;             // 0x104, the boat's point tested against the water (VTable0x40)
+    MEVector3 m_unk0x110;             // 0x110, the boat's point the engine pushes at (VTable0x40)
+    float m_unk0x11c;                 // 0x11c, how far the steering turns the push
     float m_unk0x120;                 // 0x120
     float m_unk0x124;                 // 0x124, order key (0x00403b80), name guessed
     float m_unk0x128;                 // 0x128
@@ -128,9 +132,17 @@ public:
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
-    undefined m_unk0x15c[0x0c];       // 0x15c
+    float m_throttle;                 // 0x15c, name guessed: from the controller, -1 to 1
+    float m_steering;                 // 0x160, name guessed: from the controller
+    bool m_inWater;                   // 0x164, name guessed: the bow is below the water
+    undefined m_unk0x165[0x03];       // 0x165
     float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
-    undefined m_unk0x16c[0x14];       // 0x16c
+    undefined m_unk0x16c[0x04];       // 0x16c
+    float m_unk0x170;                 // 0x170, above 0 the boat is turned upright; -1 once it is
+    bool m_unk0x174;                  // 0x174, the controller's fourth output
+    bool m_unk0x175;                  // 0x175, the controller's third output
+    undefined m_unk0x176[0x06];       // 0x176
+    int m_controlDelay;               // 0x17c, name guessed: steps since the controller was last asked
     std::list<CBoatControlAnim> m_anims; // 0x180, name guessed: one ANIM chunk each. The object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
 
