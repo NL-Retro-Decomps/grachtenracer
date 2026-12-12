@@ -2,6 +2,12 @@
 #include "grachtenapp.h"
 #include "sound.h"
 
+// 0x004060b0 builds this menu inline. Until it is decompiled, this
+// constructor keeps the vtable and the compiler's destructor in the build.
+CProfileMenu::CProfileMenu()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00406a90
 CString CProfileMenu::VTable0x18()
 {
@@ -18,12 +24,6 @@ undefined4 CProfileMenu::VTable0x1c()
 int CProfileMenu::VTable0x24()
 {
     return 0x8a;
-}
-
-// STUB: GRACHTEN 0x00406d90
-CProfileMenu::~CProfileMenu()
-{
-    // TODO
 }
 
 // The first entry makes a new profile while there is room for one; the

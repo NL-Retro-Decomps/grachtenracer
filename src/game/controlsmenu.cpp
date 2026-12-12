@@ -2,6 +2,12 @@
 #include "grachtenapp.h"
 #include "sound.h"
 
+// 0x004060b0 builds this menu inline. Until it is decompiled, this
+// constructor keeps the vtable and the compiler's destructor in the build.
+CControlsMenu::CControlsMenu()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00406b30
 CString CControlsMenu::VTable0x18()
 {
@@ -18,12 +24,6 @@ undefined4 CControlsMenu::VTable0x1c()
 int CControlsMenu::VTable0x24()
 {
     return 0x8d;
-}
-
-// STUB: GRACHTEN 0x00406eb0
-CControlsMenu::~CControlsMenu()
-{
-    // TODO
 }
 
 // The joystick entry can only be picked when there is a joystick.
