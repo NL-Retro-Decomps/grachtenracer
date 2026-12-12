@@ -90,9 +90,6 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
 // A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
 // cleared and an empty string list. The order of the four numbers follows
 // the order the original's initializer list wrote them in. name guessed
-// The destructor of one track's high scores; 0x0040b980 calls it for every
-// entry it removes. Not decompiled yet: it walks the two lists at +0x04 and
-// +0x14, deletes every entry, then frees the lists and the name.
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x0040bfe0
 void CHighScoreTable::FUN_0040bfe0(void* p_key, float p_time, const CString& p_name)
@@ -100,9 +97,29 @@ void CHighScoreTable::FUN_0040bfe0(void* p_key, float p_time, const CString& p_n
     // TODO
 }
 
-// STUB: GRACHTEN 0x0040c440
+// The destructor of one track's high scores; 0x0040b980 calls it for every
+// entry it removes. It walks the two lists at +0x04 and +0x14 from the back,
+// deleting every entry and clearing its slot before the list shrinks, as
+// 0x0040b980 does; the compiler then frees the two lists and the name.
+// names guessed
+// FUNCTION: GRACHTEN 0x0040c440
 CTrackHighScores::~CTrackHighScores()
 {
-    // TODO
+    while (m_unk0x14.size() != 0)
+    {
+        CHighScoreEntry* p = m_unk0x14.back(); // name guessed
+        if (p != NULL)
+            delete p;
+        m_unk0x14.back() = NULL;
+        m_unk0x14.pop_back();
+    }
+    while (m_unk0x04.size() != 0)
+    {
+        CHighScoreEntry* p = m_unk0x04.back(); // name guessed
+        if (p != NULL)
+            delete p;
+        m_unk0x04.back() = NULL;
+        m_unk0x04.pop_back();
+    }
 }
 #pragma auto_inline(on)
