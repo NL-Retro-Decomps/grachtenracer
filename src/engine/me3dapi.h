@@ -484,6 +484,10 @@ struct MEFace { // SIZE 0x30
 // GLOBAL: GRACHTEN 0x00527839
 // ??_B?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@51
 
+// GetAllFaces registers this cleanup with atexit to destroy s_faces.
+// SYNTHETIC: GRACHTEN 0x00495850
+// ?s_faces@?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@$AV12@A
+
 // _Init, shared with set<int>
 // TEMPLATE: GRACHTEN 0x0044b590
 // ?_Init@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@IAEXXZ
