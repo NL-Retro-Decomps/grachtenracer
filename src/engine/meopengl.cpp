@@ -210,23 +210,26 @@ void MEOpenGL::VTable0x14(const METransform& p_view)
     VTable0x18(m_unk0x330);
 }
 
-// 99%: the original reads the product through the pointer operator* returns.
+// Convert the three rows to a column-major OpenGL matrix. names guessed
+static inline void ToGLMatrix(const METransform& p_transform, float* p_matrix)
+{
+    for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 4; column++) {
+            p_matrix[column * 4 + row] = p_transform.Get(row, column);
+        }
+    }
+    p_matrix[3] = 0.0f;
+    p_matrix[7] = 0.0f;
+    p_matrix[11] = 0.0f;
+    p_matrix[15] = 1.0f;
+}
 
 // FUNCTION: GRACHTEN 0x004a61b0
 void MEOpenGL::VTable0x18(const METransform& p_transform)
 {
     ME3DAPI::VTable0x18(p_transform);
-    METransform transform = m_unk0x2d0 * p_transform;
     float matrix[16];
-    for (int row = 0; row < 3; row++) {
-        for (int column = 0; column < 4; column++) {
-            matrix[column * 4 + row] = transform.Get(row, column);
-        }
-    }
-    matrix[3] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[11] = 0.0f;
-    matrix[15] = 1.0f;
+    ToGLMatrix(m_unk0x2d0 * p_transform, matrix);
     g_glMatrixMode(GL_MODELVIEW);
     g_glLoadMatrixf(matrix);
 }
