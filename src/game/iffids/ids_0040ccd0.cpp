@@ -6,9 +6,9 @@
 // globals at 0x00520460 down to 0x00520248. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0040ccd0-0x0040d530.
 // The initializers end right before CAppEntry's constructor (0x0040d540),
-// so this copy is the one of the profile entry's source file: its writer
-// (0x0040d920) is below, the rest is still in game/grachtenapp.cpp. The names are guesses, and
-// `static` keeps the copies apart.
+// so this copy belongs to the profile entry's source file. Its reader and
+// writer are below. The rest is still in game/grachtenapp.cpp. The names
+// are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00520460
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -414,6 +414,60 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520248
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Names guessed.
+static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+                                    CString& p_value)
+{
+    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamToken(p_params, p_value);
+    }
+}
+
+// Names guessed.
+static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+                                    unsigned long& p_value)
+{
+    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamULong(p_params, &p_value);
+    }
+}
+
+// Names guessed.
+static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+                                    bool& p_value)
+{
+    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamBool(p_params, &p_value);
+    }
+}
+
+// Reads a PLYR profile and appends the names of help texts already seen.
+// Names guessed.
+// FUNCTION: GRACHTEN 0x0040d650
+void ReadProfileEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppEntry& p_entry)
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPLYR.m_id) {
+        while (p_file.NextChunk()) {
+            CGameInfoFile chunk(p_params); // name guessed
+            ReadProfileField(p_params, chunk, g_idNAME, p_entry.m_unk0x04);
+            ReadProfileField(p_params, chunk, g_idCHAM, p_entry.m_unk0x00);
+            ReadProfileField(p_params, chunk, g_idDIFF, p_entry.m_unk0x08);
+            ReadProfileField(p_params, chunk, g_idUJOY, p_entry.m_unk0x0c);
+            ReadProfileField(p_params, chunk, g_idMAPR, p_entry.m_unk0x0d);
+            ReadProfileField(p_params, chunk, g_idEHLP, p_entry.m_unk0x0e);
+            if (chunk.m_unk0x04.m_id == g_idHELP.m_id) {
+                while (chunk.NextChunk()) {
+                    CString name; // name guessed
+                    ReadParamToken(p_params, name);
+                    p_entry.m_list.push_back(name);
+                }
+            }
+            chunk.Close();
+        }
+    }
+    p_file.Close();
+}
 
 // Writes one profile entry: a PLYR group with its name, championship,
 // difficulty, the joystick and map flags, the help flag and the names of the
