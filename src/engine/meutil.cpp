@@ -138,11 +138,26 @@ CString GetModulePath()
     return path;
 }
 
-// STUB: GRACHTEN 0x00469bc0
+// FUNCTION: GRACHTEN 0x00469bc0
 CString MENormalizeName(CString p_name)
 {
-    // TODO
-    return p_name;
+    CString path; // name guessed
+    if (p_name.GetLength() > 2 && p_name[1] == ':') {
+        path = p_name;
+    }
+    else if (p_name.GetLength() > 2 && p_name[0] == '\\' && p_name[1] == '\\') {
+        path = p_name;
+    }
+    else if (p_name.GetLength() > 2 && p_name[0] == '.' && (p_name[1] == '/' || p_name[1] == '\\')) {
+        path = GetModulePath() + p_name.Right(p_name.GetLength() - 1);
+    }
+    else if (p_name.GetLength() > 1 && (p_name[0] == '/' || p_name[0] == '\\')) {
+        path = GetModulePath() + p_name;
+    }
+    else {
+        path = GetModulePath() + "\\" + p_name;
+    }
+    return NormalizePath(path);
 }
 
 // FUNCTION: GRACHTEN 0x00469df0
@@ -185,13 +200,24 @@ void MEPrintLastError() // name guessed
     LocalFree(message);
 }
 
-// STUB: GRACHTEN 0x00469f20
+// FUNCTION: GRACHTEN 0x00469f20
 bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
 {
-    // TODO: walks the fixed drives (GetLogicalDrives / GetDriveTypeA),
-    // builds "<drive>:\" + p_path and tries to open the result; on the
-    // first hit copies the full path into p_out and returns true, else
-    // sets p_out to "" and returns false. Called by FUN_00408400.
+    DWORD drives = GetLogicalDrives(); // name guessed
+    for (int i = 0; i < 26; i++) {
+        if ((drives >> i) & 1) {
+            char root[] = "X:\\"; // name guessed
+            root[0] = 'A' + i;
+            if (GetDriveType(root) == DRIVE_CDROM) {
+                CString path = root + p_path; // name guessed
+                if (MEFileExists(path)) {
+                    p_out = path;
+                    return true;
+                }
+            }
+        }
+    }
+    p_out = g_unk0x520028;
     return false;
 }
 
