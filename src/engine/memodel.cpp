@@ -72,10 +72,14 @@ MEModel::MEModel(const CString& p_file)
     }
 }
 
-// STUB: GRACHTEN 0x00481ef0
+// FUNCTION: GRACHTEN 0x00481ef0
 MEModel::~MEModel()
 {
-    // TODO
+    while (m_parts.size() != 0) {
+        delete m_parts.back();
+        m_parts.back() = NULL;
+        m_parts.pop_back();
+    }
 }
 
 // 0x004822a0 here is the folded copy of MEModelPart::GetName, which reccmp
