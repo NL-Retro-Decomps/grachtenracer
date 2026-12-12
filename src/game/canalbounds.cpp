@@ -313,6 +313,11 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
     return found;
 }
 
+static inline float Square(float p_value) // name guessed
+{
+    return p_value * p_value;
+}
+
 // FUNCTION: GRACHTEN 0x0043ccd0
 bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit)
 {
@@ -320,8 +325,8 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
     m_unk0xa0.push_back(p_node);
     for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
         MEVector2 offset = p_center - it->m_position;     // name guessed
-        float along = offset.Dot(it->m_direction);        // name guessed
-        float distance = offset.Dot(offset) - along * along; // name guessed: squared
+        float along = offset.m_y * it->m_direction.m_y + offset.m_x * it->m_direction.m_x; // name guessed
+        float distance = offset.Dot(offset) - Square(along); // name guessed: squared
         if (distance > p_radiusSquared) {
             continue;
         }
