@@ -95,10 +95,20 @@ CString MEGetExtension(const CString& p_path)
     return extension;
 }
 
-// STUB: GRACHTEN 0x00469940
+// Normalizes the path and strips the base folder only at the start. Names guessed.
+// FUNCTION: GRACHTEN 0x00469940
 void MakeRelativePath(CString& p_path, const CString& p_base)
 {
-    // TODO
+    CString base = p_base; // name guessed
+    base = NormalizePath(base);
+    if (!base.IsEmpty() && base[base.GetLength() - 1] != '\\') {
+        base += '\\';
+    }
+    p_path = NormalizePath(p_path);
+    int pos = p_path.Find(base); // name guessed
+    if (pos == 0) {
+        p_path = p_path.Right(p_path.GetLength() - base.GetLength());
+    }
 }
 
 // Upper-cases the path and turns '/' into '\\'. name guessed
@@ -111,11 +121,21 @@ CString NormalizePath(const CString& p_path)
     return path;
 }
 
-// STUB: GRACHTEN 0x00469ae0
+// The folder containing the executable, without the last separator. Name guessed.
+// FUNCTION: GRACHTEN 0x00469ae0
 CString GetModulePath()
 {
-    // TODO
-    return CString();
+    CString path; // name guessed
+    GetModuleFileName(NULL, path.GetBufferSetLength(MAX_PATH), MAX_PATH);
+    path.ReleaseBuffer();
+    for (int i = path.GetLength() - 1; i >= 0; i--) {
+        char c = path[i]; // name guessed
+        if (c == '\\' || c == '/' || c == ':') {
+            path = path.Left(i);
+            break;
+        }
+    }
+    return path;
 }
 
 // STUB: GRACHTEN 0x00469bc0

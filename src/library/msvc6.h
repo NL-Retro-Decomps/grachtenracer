@@ -171,6 +171,9 @@
 // LIBRARY: GRACHTEN 0x004d74a1
 // ?ReleaseBuffer@CString@@QAEXH@Z
 
+// LIBRARY: GRACHTEN 0x004d74c9
+// ?GetBufferSetLength@CString@@QAEPADH@Z
+
 // LIBRARY: GRACHTEN 0x004ba2c8
 // __mbsinc
 
