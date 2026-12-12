@@ -160,7 +160,9 @@ bool MED3D::CreateDirectDraw(GUID* p_driver)
     MEDebugPrint("DIRECTX: Revision: %d.\n", identifier.dwRevision);
     MEDebugPrint("DIRECTX: WHQL Level: %d.\n", identifier.dwWHQLLevel);
 
-    if (MEDXFailed(m_ddraw->SetCooperativeLevel(m_hwnd, (m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE) | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
+    HWND hwnd = m_hwnd; // name guessed
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
+    if (MEDXFailed(m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
         return false;
     }
     if (!m_unk0x18) {
@@ -495,6 +497,45 @@ bool MED3D::CreateDevice(GUID* p_device)
     ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_MIRROR);
     ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_WRAP);
     MEDebugPrint(".\n");
+    return true;
+}
+
+HRESULT CALLBACK MEFindZBufferFormat(DDPIXELFORMAT* p_format, void* p_context);
+
+// 91.28%: the original loads the height before clearing the descriptor.
+// Our build loads the video memory flag first.
+// FUNCTION: GRACHTEN 0x00491560
+bool MED3D::CreateZBuffer()
+{
+    MEDDSurfaceDesc2 desc; // name guessed
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    desc.dwHeight = m_height;
+    desc.dwWidth = m_width;
+    desc.ddsCaps.dwCaps = (m_videoTextures ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY) | DDSCAPS_ZBUFFER;
+    desc.ddpfPixelFormat.dwZBufferBitDepth = m_unk0x14;
+    if (m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat) < 0 ||
+        desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
+        desc.ddpfPixelFormat.dwZBufferBitDepth = 16;
+        if (MEDXFailed(m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat), "EnumZBufferFormats")) {
+            return false;
+        }
+        if (desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
+            MEDebugPrint("DIRECTX: Z-Buffer enumeration failed.\n");
+            return false;
+        }
+    }
+
+    if (MEDXFailed(m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, &m_zbuffer, NULL), "Creating Z-Buffer Surface")) {
+        return false;
+    }
+    if (MEDXFailed(m_surface->AddAttachedSurface(m_zbuffer), "Attaching Z-Buffer")) {
+        return false;
+    }
+    if (MEDXFailed(m_device->SetRenderTarget(m_surface, 0), "SetRenderTarget")) {
+        return false;
+    }
     return true;
 }
 
