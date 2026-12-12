@@ -15,32 +15,35 @@
 // name guessed
 typedef std::basic_ostream<char, std::char_traits<char> > CGameInfoStream;
 
+static inline void RewindFile(CGameInfoParams& p_params) // name guessed
+{
+    fseek((FILE*) p_params.m_unk0x04, 0, SEEK_SET);
+}
+
 // FUNCTION: GRACHTEN 0x00464f20
 CGameInfoParams::CGameInfoParams(const char* p_name)
     : m_unk0x00(0), m_unk0x0c(1), m_unk0x10(0), m_unk0x14(0)
 {
-    m_progressFunc = NULL;
-    m_progressStep = 0.0f;
+    SetRange(NULL, 0.0f);
     m_progress = -1.0f;
 
     CString name = MENormalizeName(p_name);
-    FILE* file = fopen(name, "rb"); // name guessed
-    m_unk0x04 = (unsigned long) file;
-    if (file == NULL) {
+    m_unk0x04 = (unsigned long) fopen(name, "rb");
+    if (m_unk0x04 == 0) {
         MEDebugPrint("IFF: %s, unable to open stream.\n", name);
     }
     else {
-        fseek(file, 0, SEEK_END);
-        m_unk0x08 = ftell(file);
-        fseek(file, 0, SEEK_SET);
-        if (m_unk0x08 < 4) {
-            fclose(file);
+        fseek((FILE*) m_unk0x04, 0, SEEK_END);
+        m_unk0x08 = ftell((FILE*) m_unk0x04);
+        RewindFile(*this);
+        if ((long) m_unk0x08 < 4) {
+            fclose((FILE*) m_unk0x04);
             MEDebugPrint("IFF: %s, file is too small to be IFF.\n", name);
         }
         else {
             CGameInfoFile gameInfoFile(*this); // name guessed
             m_unk0x0c = gameInfoFile.m_unk0x08 + 8 == m_unk0x08;
-            fseek(file, 0, SEEK_SET);
+            RewindFile(*this);
             m_unk0x00 = 1;
         }
     }
@@ -154,17 +157,84 @@ unsigned long CGameInfoParams::GetLinkId(void* p_object)
     return 0;
 }
 
-// STUB: GRACHTEN 0x004658a0
-CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
+// Keep the two checks together so VC6 tests the parser at the top of
+// each whitespace loop.
+static inline bool CanRead(const CGameInfoParams& p_params) // name guessed
 {
-    // TODO
+    return p_params.m_unk0x00 && !feof((FILE*) p_params.m_unk0x04);
 }
 
-// STUB: GRACHTEN 0x00465a50
+extern MEIffID g_idFORM; // name guessed
+
+// FORM is followed by the group ID. Binary chunk sizes are big-endian.
+// Our byte swaps use separate byte loads where the original loads a word.
+// FUNCTION: GRACHTEN 0x004658a0
+CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
+    : m_unk0x00(&p_params), m_unk0x04(0x20202020), // four spaces
+      m_unk0x08(0), m_unk0x10(0), m_unk0x14(p_params.m_unk0x10)
+{
+    if (!GetParams()->m_unk0x0c) {
+        ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        if (m_unk0x04.m_id == g_idFORM.m_id) {
+            m_unk0x10 = 1;
+            ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        }
+        CGameInfoParams* params = GetParams(); // name guessed
+        while (CanRead(*params)) {
+            char c = params->GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            params->UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        GetParams()->GetChar();
+    }
+    else {
+        ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        m_unk0x0c = ftell((FILE*) GetParams()->m_unk0x04);
+        ReadParamSignedLong(*GetParams(), &m_unk0x08);
+        long size = m_unk0x08; // name guessed
+        unsigned char* bytes = (unsigned char*) &size; // name guessed
+        unsigned char temp = bytes[0]; // name guessed
+        bytes[0] = bytes[3];
+        bytes[3] = temp;
+        temp = bytes[1];
+        bytes[1] = bytes[2];
+        bytes[2] = temp;
+        m_unk0x08 = size;
+        if (m_unk0x04.m_id == g_idFORM.m_id) {
+            m_unk0x10 = 1;
+            ReadParamId(*GetParams(), &m_unk0x04.m_id);
+        }
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00465a50
 bool CGameInfoFile::NextChunk()
 {
-    // TODO
-    return false;
+    if (!GetParams()->m_unk0x0c) {
+        CGameInfoParams* params = GetParams(); // name guessed
+        while (CanRead(*params)) {
+            char c = params->GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            params->UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        char c = GetParams()->GetChar(); // name guessed
+        if (c != '}') {
+            GetParams()->UngetChar(c);
+        }
+        return GetParams()->m_unk0x10 > m_unk0x14;
+    }
+    long position = ftell((FILE*) GetParams()->m_unk0x04); // name guessed
+    return position >= m_unk0x0c + 4 && position < m_unk0x0c + m_unk0x08 + 4;
 }
 
 // The end of a chunk: while the file has more to read and is not at its end,
@@ -175,34 +245,8 @@ bool CGameInfoFile::NextChunk()
 void CGameInfoFile::Close()
 {
     if (GetParams()->m_unk0x0c == 0) {
-        for (;;) {
-            CGameInfoParams* params = GetParams(); // name guessed
-            if (params->m_unk0x00 == 0) {
-                break;
-            }
-            if (((FILE*) params->m_unk0x04)->_flag & _IOEOF) {
-                break;
-            }
-            if (params->m_unk0x10 <= m_unk0x14) {
-                break;
-            }
-            char c = fgetc((FILE*) params->m_unk0x04);
-            if (params->m_unk0x14 != 0) {
-                if (c == '"') {
-                    params->m_unk0x14 = 0;
-                }
-            }
-            else {
-                if (c == '{') {
-                    params->m_unk0x10++;
-                }
-                else if (c == '}') {
-                    params->m_unk0x10--;
-                }
-                else if (c == '"') {
-                    params->m_unk0x14 = 1;
-                }
-            }
+        while (CanRead(*GetParams()) && GetParams()->m_unk0x10 > m_unk0x14) {
+            GetParams()->GetChar();
         }
     }
     else {
@@ -317,19 +361,61 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00466160
+// A backslash escapes a quote in a quoted text string.
+// Binary strings start with a two-byte length. VC6 uses
+// different registers for the length and the stream. names guessed
+// FUNCTION: GRACHTEN 0x00466160
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
-    // TODO
+    if (!p_params.m_unk0x0c) {
+        while (CanRead(p_params)) {
+            char c = p_params.GetChar(); // name guessed
+            if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
+                continue;
+            }
+#pragma inline_depth(0) // The whitespace loop calls UngetChar out of line.
+            p_params.UngetChar(c);
+#pragma inline_depth()
+            break;
+        }
+        char c = p_params.GetChar(); // name guessed
+        p_out = g_unk0x520028;
+        while (CanRead(p_params)) {
+            char previous = c; // name guessed
+            c = p_params.GetChar();
+            if (c == '"') {
+                if (previous != '\\') {
+                    break;
+                }
+                p_out.Delete(p_out.GetLength() - 1, 1);
+            }
+            p_out += c;
+        }
+    }
+    else {
+        unsigned short length; // name guessed
+        ReadParamShort(p_params, &length);
+        CString text(' ', length); // name guessed
+        ReadParamBytes(p_params, text.LockBuffer(), length);
+        text.UnlockBuffer();
+        p_out = text;
+    }
 }
-#pragma auto_inline(on)
+
+// name guessed
+static inline void ClampInPlace(float& p_value, float p_min, float p_max)
+{
+    if (p_value < p_min) {
+        p_value = p_min;
+    }
+    else if (p_value > p_max) {
+        p_value = p_max;
+    }
+}
 
 // Reports the progress first. In a text file the ID is up to four characters
 // after any whitespace, padded with spaces; whitespace or '{' ends it early and
 // is put back. names guessed
-// 89.74%: the original stores the progress and loads it again before the
-// clamp, and its whitespace loop is not rotated (no test at the bottom).
 // FUNCTION: GRACHTEN 0x00466360
 void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
 {
@@ -338,29 +424,24 @@ void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out)
         float progress = (float) (int) ftell((FILE*) p_params.m_unk0x04) / (int) p_params.m_unk0x08; // name guessed
         if (progress > p_params.m_progressStep + p_params.m_progress) {
             p_params.m_progress = progress;
-            if (p_params.m_progress < 0.0f) {
-                p_params.m_progress = 0.0f;
-            }
-            else if (p_params.m_progress > 1.0f) {
-                p_params.m_progress = 1.0f;
-            }
+            ClampInPlace(p_params.m_progress, 0.0f, 1.0f);
             p_params.m_progressFunc(p_params.m_progress);
         }
     }
 
     if (p_params.m_unk0x0c == 0) {
-// The original calls GetChar and UngetChar here but inlines them in the
-// loop below; /Ob2 inlines both unless told not to.
+        // The whitespace loop calls GetChar and UngetChar out of line.
+        // Both inline in the ID loop below.
+        while (CanRead(p_params)) {
 #pragma inline_depth(0)
-        while (p_params.m_unk0x00 != 0 && !(((FILE*) p_params.m_unk0x04)->_flag & _IOEOF)) {
             char c = p_params.GetChar(); // name guessed
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
                 continue;
             }
             p_params.UngetChar(c);
+#pragma inline_depth()
             break;
         }
-#pragma inline_depth()
 
         char id[4]; // name guessed
         id[0] = ' ';
@@ -388,8 +469,6 @@ static const char* g_guidFormat = "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%
 
 // A GUID: its 16 raw bytes for a binary file, otherwise a token in the usual
 // text form. name guessed
-// 43.98%: the original has an exception frame for the CString; ours drops it,
-// probably because VC6 sees that the ReadParamToken stub cannot throw.
 // FUNCTION: GRACHTEN 0x00466540
 void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out)
 {

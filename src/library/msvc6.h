@@ -174,6 +174,20 @@
 // LIBRARY: GRACHTEN 0x004d74c9
 // ?GetBufferSetLength@CString@@QAEPADH@Z
 
+// ReadParamToken removes the escape before a quote. For binary strings it
+// fills a CString with spaces and locks its buffer while reading the bytes.
+// LIBRARY: GRACHTEN 0x004d5a82
+// ??0CString@@QAE@DH@Z
+
+// LIBRARY: GRACHTEN 0x004d5ab6
+// ?Delete@CString@@QAEHHH@Z
+
+// LIBRARY: GRACHTEN 0x004d74e9
+// ?LockBuffer@CString@@QAEPADXZ
+
+// LIBRARY: GRACHTEN 0x004d74fb
+// ?UnlockBuffer@CString@@QAEXXZ
+
 // LIBRARY: GRACHTEN 0x004ba2c8
 // __mbsinc
 
@@ -303,6 +317,10 @@
 
 // GLOBAL: GRACHTEN 0x0051b1cc
 // _afxPchNil
+
+// CString::UnlockBuffer checks for the shared empty string's data header.
+// GLOBAL: GRACHTEN 0x0051b1d0
+// _afxDataNil
 
 // The empty string basic_string::c_str returns for an empty string. The
 // linker folded it with every other "" of the game.

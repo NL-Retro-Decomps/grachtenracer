@@ -11,4 +11,4 @@ static MEIffID g_idLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed
 static MEIffID g_idLKID = mmioFOURCC('L', 'K', 'I', 'D'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005225b0
-static MEIffID g_idFORM = mmioFOURCC('F', 'O', 'R', 'M'); // name guessed
+MEIffID g_idFORM = mmioFOURCC('F', 'O', 'R', 'M'); // name guessed
