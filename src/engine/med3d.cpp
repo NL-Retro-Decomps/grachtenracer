@@ -8,11 +8,37 @@
 #include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
 
-// STUB: GRACHTEN 0x0048fc90
-MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2)
-    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth)
+// FUNCTION: GRACHTEN 0x0048fc90
+MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth),
+      m_unk0x42c(p_driver == NULL), m_videoTextures(false), m_hardware(false),
+      m_ddraw(NULL), m_primary(NULL), m_surface(NULL), m_zbuffer(NULL), m_d3d(NULL), m_device(NULL)
 {
-    // TODO
+    memset(&m_deviceGuid, 0, sizeof(m_deviceGuid));
+    memset(&m_rgb8, 0, sizeof(m_rgb8));
+    memset(&m_rgb16, 0, sizeof(m_rgb16));
+    memset(&m_rgba16, 0, sizeof(m_rgba16));
+    memset(&m_rgb32, 0, sizeof(m_rgb32));
+    memset(&m_rgba32, 0, sizeof(m_rgba32));
+    memset(&m_caps, 0, sizeof(m_caps));
+
+    MEDebugPrint("DIRECTX: Create width = %d, height = %d, bpp = %d, windowed = %d\n",
+                 p_width, p_height, p_depth, p_unk0x18);
+    if (!IsDirectDraw7Available()) {
+        MEDebugPrint("DIRECTX: DirectX 7.0 is not installed\n");
+        FUN_0048ff90();
+        return;
+    }
+
+    if (CreateDirectDraw(p_driver) && CreateSurfaces() && CreateDevice(p_device) &&
+        CreateZBuffer() && FindTextureFormats()) {
+        SetDefaultStates();
+        FUN_00478f30();
+    }
+    else {
+        FUN_0048ff90();
+        MEDebugPrint("DIRECTX: Initialization failed.\n");
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0048fe90

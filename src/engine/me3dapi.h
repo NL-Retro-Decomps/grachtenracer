@@ -808,9 +808,7 @@ public:
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
-    // Arguments after the size guessed from CMovieModule::VTable0x0c, which
-    // passes the old API's m_unk0x18, 16, 0 and 0.
-    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2); // 0x0048fc90, not decompiled yet
+    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device); // names guessed
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
