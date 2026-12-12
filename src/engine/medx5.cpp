@@ -1,6 +1,69 @@
+// The D3DMATRIX constructor of DirectX 5 needs this.
+#define D3D_OVERLOADS
+#include <math.h>
+
 #include "engine/medx5.h"
 #include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
+
+inline bool MEDX5::CreateZBuffer()
+{
+    DDSURFACEDESC desc; // name guessed
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_ZBUFFERBITDEPTH;
+    desc.dwWidth = m_width;
+    desc.dwHeight = m_height;
+    desc.ddsCaps.dwCaps = DDSCAPS_ZBUFFER | DDSCAPS_VIDEOMEMORY;
+    desc.dwZBufferBitDepth = 16;
+    if (MEDX5Failed(m_ddraw->CreateSurface(&desc, &m_zbuffer, NULL), "CreateSurface Z buffer")) {
+        return false;
+    }
+    if (MEDX5Failed(m_surface->AddAttachedSurface(m_zbuffer), "AddAttachedSurface Z buffer")) {
+        return false;
+    }
+    return true;
+}
+
+inline void MEDX5::ResetTransforms()
+{
+    D3DMATRIX identity( // name guessed
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f
+    );
+    m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &identity);
+    m_device->SetTransform(D3DTRANSFORMSTATE_WORLD, &identity);
+    m_device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &identity);
+}
+
+// FUNCTION: GRACHTEN 0x004a6840
+MEDX5::MEDX5(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver)
+    : ME3DSWAPI(p_hwnd, p_width, p_height, p_windowed, p_depth),
+      m_ddraw(NULL), m_primary(NULL), m_surface(NULL), m_zbuffer(NULL),
+      m_d3d(NULL), m_device(NULL), m_d3dViewport(NULL)
+{
+    memset(&m_rgb8, 0, sizeof(m_rgb8));
+    memset(&m_rgb16, 0, sizeof(m_rgb16));
+    memset(&m_rgba16, 0, sizeof(m_rgba16));
+    memset(&m_rgb32, 0, sizeof(m_rgb32));
+    memset(&m_rgba32, 0, sizeof(m_rgba32));
+    memset(&m_deviceDesc, 0, sizeof(m_deviceDesc));
+
+    MEDebugPrint("DX5: Create width = %d, height = %d, bpp = %d, windowed = %d\n", p_width, p_height, p_depth, p_windowed);
+    if (!CreateDirectDraw(p_driver) || !CreateSurfaces() || !CreateZBuffer() ||
+        !CreateDevice() || !CreateViewport() || !FindTextureFormats()) {
+        FUN_004a6c30();
+        MEDebugPrint("DX5: Initialization failed.\n");
+        return;
+    }
+
+    ResetTransforms();
+    SetRenderStates();
+    FUN_00478f30();
+    m_unk0x04 = true;
+}
 
 // FUNCTION: GRACHTEN 0x004a6b30
 CString MEDX5::GetName()
@@ -120,9 +183,9 @@ bool MEDX5::CreateDevice()
         return false;
     }
 
-    m_deviceDesc.dwSize = sizeof(m_deviceDesc);
     D3DDEVICEDESC software; // name guessed
     memset(&software, 0, sizeof(software));
+    m_deviceDesc.dwSize = sizeof(m_deviceDesc);
     software.dwSize = sizeof(software);
     m_device->GetCaps(&m_deviceDesc, &software);
 

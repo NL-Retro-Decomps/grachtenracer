@@ -8,11 +8,37 @@
 #include "engine/memath.h"
 #include "engine/mevertexbuffer.h"
 
-// STUB: GRACHTEN 0x0048fc90
-MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2)
-    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth)
+// FUNCTION: GRACHTEN 0x0048fc90
+MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth),
+      m_unk0x42c(p_driver == NULL), m_videoTextures(false), m_hardware(false),
+      m_ddraw(NULL), m_primary(NULL), m_surface(NULL), m_zbuffer(NULL), m_d3d(NULL), m_device(NULL)
 {
-    // TODO
+    memset(&m_deviceGuid, 0, sizeof(m_deviceGuid));
+    memset(&m_rgb8, 0, sizeof(m_rgb8));
+    memset(&m_rgb16, 0, sizeof(m_rgb16));
+    memset(&m_rgba16, 0, sizeof(m_rgba16));
+    memset(&m_rgb32, 0, sizeof(m_rgb32));
+    memset(&m_rgba32, 0, sizeof(m_rgba32));
+    memset(&m_caps, 0, sizeof(m_caps));
+
+    MEDebugPrint("DIRECTX: Create width = %d, height = %d, bpp = %d, windowed = %d\n",
+                 p_width, p_height, p_depth, p_unk0x18);
+    if (!IsDirectDraw7Available()) {
+        MEDebugPrint("DIRECTX: DirectX 7.0 is not installed\n");
+        FUN_0048ff90();
+        return;
+    }
+
+    if (CreateDirectDraw(p_driver) && CreateSurfaces() && CreateDevice(p_device) &&
+        CreateZBuffer() && FindTextureFormats()) {
+        SetDefaultStates();
+        FUN_00478f30();
+    }
+    else {
+        FUN_0048ff90();
+        MEDebugPrint("DIRECTX: Initialization failed.\n");
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0048fe90
@@ -160,7 +186,9 @@ bool MED3D::CreateDirectDraw(GUID* p_driver)
     MEDebugPrint("DIRECTX: Revision: %d.\n", identifier.dwRevision);
     MEDebugPrint("DIRECTX: WHQL Level: %d.\n", identifier.dwWHQLLevel);
 
-    if (MEDXFailed(m_ddraw->SetCooperativeLevel(m_hwnd, (m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE) | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
+    HWND hwnd = m_hwnd; // name guessed
+    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
+    if (MEDXFailed(m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
         return false;
     }
     if (!m_unk0x18) {
@@ -495,6 +523,45 @@ bool MED3D::CreateDevice(GUID* p_device)
     ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_MIRROR);
     ME_PRINT_CAP(m_caps.dpcTriCaps.dwTextureAddressCaps, D3DPTADDRESSCAPS_WRAP);
     MEDebugPrint(".\n");
+    return true;
+}
+
+HRESULT CALLBACK MEFindZBufferFormat(DDPIXELFORMAT* p_format, void* p_context);
+
+// 91.28%: the original loads the height before clearing the descriptor.
+// Our build loads the video memory flag first.
+// FUNCTION: GRACHTEN 0x00491560
+bool MED3D::CreateZBuffer()
+{
+    MEDDSurfaceDesc2 desc; // name guessed
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    desc.dwHeight = m_height;
+    desc.dwWidth = m_width;
+    desc.ddsCaps.dwCaps = (m_videoTextures ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY) | DDSCAPS_ZBUFFER;
+    desc.ddpfPixelFormat.dwZBufferBitDepth = m_unk0x14;
+    if (m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat) < 0 ||
+        desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
+        desc.ddpfPixelFormat.dwZBufferBitDepth = 16;
+        if (MEDXFailed(m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat), "EnumZBufferFormats")) {
+            return false;
+        }
+        if (desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
+            MEDebugPrint("DIRECTX: Z-Buffer enumeration failed.\n");
+            return false;
+        }
+    }
+
+    if (MEDXFailed(m_ddraw->CreateSurface((LPDDSURFACEDESC) &desc, &m_zbuffer, NULL), "Creating Z-Buffer Surface")) {
+        return false;
+    }
+    if (MEDXFailed(m_surface->AddAttachedSurface(m_zbuffer), "Attaching Z-Buffer")) {
+        return false;
+    }
+    if (MEDXFailed(m_device->SetRenderTarget(m_surface, 0), "SetRenderTarget")) {
+        return false;
+    }
     return true;
 }
 

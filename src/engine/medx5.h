@@ -50,7 +50,7 @@ struct IMEDX5Device : public IUnknown {
     virtual HRESULT __stdcall VTable0x5c(undefined4 p_state, undefined4 p_value) = 0; // vtable+0x5c, sets a render state
     virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
     virtual HRESULT __stdcall VTable0x64() = 0; // vtable+0x64
-    virtual HRESULT __stdcall VTable0x68() = 0; // vtable+0x68
+    virtual HRESULT __stdcall SetTransform(D3DTRANSFORMSTATETYPE p_state, D3DMATRIX* p_matrix) = 0; // vtable+0x68
     virtual HRESULT __stdcall VTable0x6c() = 0; // vtable+0x6c
     virtual HRESULT __stdcall VTable0x70() = 0; // vtable+0x70
     virtual HRESULT __stdcall DrawPrimitive(DWORD p_type, DWORD p_vertexType, void* p_vertices, DWORD p_count, DWORD p_flags) = 0; // vtable+0x74
@@ -88,6 +88,9 @@ struct IMEDX5Direct3D : public IUnknown {
 // VTABLE: GRACHTEN 0x004ef0f4
 class MEDX5 : public ME3DSWAPI {
 public:
+    MEDX5(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver); // names guessed
+    bool CreateZBuffer(); // name guessed
+    void ResetTransforms(); // name guessed
     // FUNCTION: GRACHTEN 0x004a6bb0
     // MEDX5::`scalar deleting destructor'
     virtual ~MEDX5();

@@ -261,6 +261,7 @@ struct IMED3D7 : public IUnknown {
     virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
     virtual HRESULT __stdcall CreateDevice(REFCLSID p_device, LPDIRECTDRAWSURFACE p_surface, IMED3DDevice** p_out) = 0; // vtable+0x10
     virtual HRESULT __stdcall CreateVertexBuffer(MED3DVertexBufferDesc* p_desc, IMED3DVertexBuffer** p_buffer, DWORD p_flags) = 0; // vtable+0x14
+    virtual HRESULT __stdcall EnumZBufferFormats(REFCLSID p_device, MEEnumPixelFormatsCallback p_callback, void* p_context) = 0; // vtable+0x18
 };
 
 // The Direct3D device behind MED3D, called through its vtable. Only the called
@@ -271,7 +272,7 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
     virtual HRESULT __stdcall VTable0x18() = 0; // vtable+0x18
     virtual HRESULT __stdcall VTable0x1c() = 0; // vtable+0x1c
-    virtual HRESULT __stdcall VTable0x20() = 0; // vtable+0x20
+    virtual HRESULT __stdcall SetRenderTarget(LPDIRECTDRAWSURFACE p_surface, DWORD p_flags) = 0; // vtable+0x20
     virtual HRESULT __stdcall VTable0x24() = 0; // vtable+0x24
     virtual HRESULT __stdcall VTable0x28( // vtable+0x28, clears the rectangles
         DWORD p_count,
@@ -807,9 +808,7 @@ public:
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
-    // Arguments after the size guessed from CMovieModule::VTable0x0c, which
-    // passes the old API's m_unk0x18, 16, 0 and 0.
-    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, undefined4 p_unk, undefined4 p_unk2); // 0x0048fc90, not decompiled yet
+    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device); // names guessed
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
@@ -818,6 +817,7 @@ public:
     bool CreateDirectDraw(GUID* p_driver); // name guessed: also sets the window's cooperative level and the display mode
     bool CreateSurfaces();                // name guessed: the primary surface and the one drawn to
     bool CreateDevice(GUID* p_device);   // name guessed: also prints the device caps
+    bool CreateZBuffer();                // name guessed
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, undefined4 p_c); // vtable+0x0c, also sets the projection
