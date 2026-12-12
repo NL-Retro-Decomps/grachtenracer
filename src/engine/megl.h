@@ -4,9 +4,8 @@
 #include <afx.h>
 #include <gl/gl.h>
 
-// The engine loads opengl32.dll itself and calls OpenGL through pointers that
-// it fills with GetProcAddress (the loader sits around 0x004b5700). Only the
-// pointers used by decompiled code are declared. The g_ names are guessed.
+// MELoadOpenGL looks up the entry points in meglfunctions.h. These are the
+// pointers used by the rest of the engine. The g_ names are guessed.
 
 extern void(APIENTRY* g_glAlphaFunc)(GLenum, GLclampf);
 extern void(APIENTRY* g_glBegin)(GLenum);
@@ -60,8 +59,8 @@ extern BOOL(WINAPI* g_wglMakeCurrent)(HDC, HGLRC);
 extern int(WINAPI* g_ChoosePixelFormat)(HDC, const PIXELFORMATDESCRIPTOR*);
 extern BOOL(WINAPI* g_SetPixelFormat)(HDC, int, const PIXELFORMATDESCRIPTOR*);
 
-// Loads the OpenGL DLL and looks up all the pointers above; false when one is
-// missing. name guessed
+// Returns false if loading the DLL fails. Missing exports are logged.
+// name guessed
 bool MELoadOpenGL(const char* p_library);
 
 // Empty in the exe. It follows the loader, so probably its counterpart that

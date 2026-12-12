@@ -50,9 +50,10 @@ struct METextureOptions {
 };
 
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
-// RTTI.
+// RTTI. Each renderer binds the texture type returned by its CreateTexture.
+// The split at 0x14 is inferred from the OpenGL and Direct3D constructors.
 // VTABLE: GRACHTEN 0x004ef8d8
-class METexture : public MEReferencable { // SIZE 0x18
+class METexture : public MEReferencable { // SIZE 0x14
 public:
     // FUNCTION: GRACHTEN 0x004b62d0
     // METexture::`scalar deleting destructor'
@@ -65,7 +66,6 @@ public:
     int m_unk0x08;        // 0x08, the width
     int m_unk0x0c;        // 0x0c, the height
     undefined4 m_unk0x10; // 0x10, the memory used
-    undefined4 m_handle;  // 0x14, name guessed: passed on to the device
 };
 
 // VTABLE: GRACHTEN 0x004ef7b8
@@ -76,6 +76,8 @@ public:
     // FUNCTION: GRACHTEN 0x004af8a0
     // MED3DTexture::`scalar deleting destructor'
     virtual ~MED3DTexture();
+
+    undefined4 m_handle; // 0x14, name guessed
 
     // Copies one image into one level of the surface. p_level is not used. name guessed
     bool CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* p_surface);
@@ -92,6 +94,8 @@ public:
     // MEGenesisTexture::`scalar deleting destructor'
     virtual ~MEGenesisTexture();
 
+    undefined4 m_handle; // 0x14, name guessed
+
     undefined4 m_unk0x18; // 0x18
     MEGenesis* m_api;     // 0x1c, name guessed
 };
@@ -104,6 +108,8 @@ public:
     // FUNCTION: GRACHTEN 0x004b5930
     // MEOpenGLTexture::`scalar deleting destructor'
     virtual ~MEOpenGLTexture();
+
+    undefined4 m_handle; // 0x14, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ef8cc
@@ -114,6 +120,8 @@ public:
     // FUNCTION: GRACHTEN 0x004b5cb0
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();
+
+    undefined4 m_handle; // 0x14, name guessed
 
     IDirectDrawSurface* m_unk0x18; // 0x18, released by the destructor
     MEDX5* m_api;         // 0x1c, name guessed

@@ -11,9 +11,8 @@ bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
 // FUNCTION: GRACHTEN 0x004b5910
-MEOpenGLTexture::MEOpenGLTexture()
+MEOpenGLTexture::MEOpenGLTexture() : m_handle(0)
 {
-    m_handle = 0;
 }
 
 // FUNCTION: GRACHTEN 0x004b5950
