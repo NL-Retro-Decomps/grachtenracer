@@ -73,11 +73,26 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
+// Prefer the requested bit depth, then 16, then the first entry. Names guessed.
+static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
+{
+    unsigned int i;
+    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
+        if (p_mode->m_unk0x1c[i].m_bits == p_bits) {
+            return i;
+        }
+    }
+    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
+        if (p_mode->m_unk0x1c[i].m_bits == 16) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 // A list changed: fills the lists below it, keeping the depth and the screen
 // size of the old choice where it can (else 16 bits and 640 by 480), and
 // moves the slider. names guessed
-// 72.21%: the two searches for the depth keep the index and the element
-// offset in other registers and stack slots than the original.
 // FUNCTION: GRACHTEN 0x0049c7f0
 void MEVideoDialog::VTable0x08(int p_id)
 {
@@ -96,21 +111,8 @@ void MEVideoDialog::VTable0x08(int p_id)
         m_unk0x54 = GetComboSelection(0x3eb);
         mode = &entry->m_unk0x08[m_unk0x54];
         FillNames(0x3ee, mode->m_unk0x1c);
-        unsigned int i;
-        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
-            if (mode->m_unk0x1c[i].m_bits == depth->m_bits) {
-                goto found;
-            }
-        }
-        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
-            if (mode->m_unk0x1c[i].m_bits == 16) {
-                goto found;
-            }
-        }
-        i = 0;
-    found:
-        SetComboSelection(0x3ee, i);
-        SetCheck(0x3f2, mode->m_unk0x04);
+        SetComboSelection(0x3ee, FindDepth(mode, depth->m_bits));
+        EnableItem(0x3f2, mode->m_unk0x04);
         VTable0x0c(0x3f2);
     }
         // fall through
@@ -156,23 +158,6 @@ void MEVideoDialog::VTable0x04(int p_id)
         End(0);
         break;
     }
-}
-
-// Prefer the configured bit depth, then 16, then the first entry. Names guessed.
-static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
-{
-    unsigned int i;
-    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
-        if (p_mode->m_unk0x1c[i].m_bits == p_bits) {
-            return i;
-        }
-    }
-    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
-        if (p_mode->m_unk0x1c[i].m_bits == 16) {
-            return i;
-        }
-    }
-    return 0;
 }
 
 // Restore each combo selection before filling the one below it. The wait
