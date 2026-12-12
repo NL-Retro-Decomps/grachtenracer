@@ -358,9 +358,12 @@ public:
 // VTABLE: GRACHTEN 0x004ec6f0
 class CProfileMenu : public CSimpleMenu {
 public:
+    CProfileMenu(); // name guessed
     // FUNCTION: GRACHTEN 0x00406ca0
     // CProfileMenu::`scalar deleting destructor'
-    virtual ~CProfileMenu();   // vtable+0x?? name guessed
+
+    // FUNCTION: GRACHTEN 0x00406d90
+    // CProfileMenu::~CProfileMenu
     void VTable0x0c();         // vtable+0x0c, "new profile" and the saved profiles
     CString VTable0x18();      // vtable+0x18
     undefined4 VTable0x1c();   // vtable+0x1c
@@ -388,9 +391,12 @@ public:
 // VTABLE: GRACHTEN 0x004ec6bc
 class CDifficultyMenu : public CSimpleMenu {
 public:
+    CDifficultyMenu(); // name guessed
     // FUNCTION: GRACHTEN 0x00406cc0
     // CDifficultyMenu::`scalar deleting destructor'
-    virtual ~CDifficultyMenu(); // vtable+0x?? name guessed
+
+    // FUNCTION: GRACHTEN 0x00406e20
+    // CDifficultyMenu::~CDifficultyMenu
     void VTable0x0c();          // vtable+0x0c, the three difficulties
     CString VTable0x18();       // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
@@ -400,9 +406,12 @@ public:
 // VTABLE: GRACHTEN 0x004ec688
 class CControlsMenu : public CSimpleMenu {
 public:
+    CControlsMenu(); // name guessed
     // FUNCTION: GRACHTEN 0x00406ce0
     // CControlsMenu::`scalar deleting destructor'
-    virtual ~CControlsMenu(); // vtable+0x?? name guessed
+
+    // FUNCTION: GRACHTEN 0x00406eb0
+    // CControlsMenu::~CControlsMenu
     void VTable0x0c();            // vtable+0x0c, keyboard and joystick
     CString VTable0x18();     // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
@@ -412,9 +421,12 @@ public:
 // VTABLE: GRACHTEN 0x004ec654
 class CSoundVolumeMenu : public CSimpleMenu {
 public:
+    CSoundVolumeMenu(bool p_cdMusic); // name guessed
     // FUNCTION: GRACHTEN 0x00406bd0
     // CSoundVolumeMenu::`scalar deleting destructor'
-    virtual ~CSoundVolumeMenu(); // vtable+0x?? name guessed
+
+    // FUNCTION: GRACHTEN 0x00406bf0
+    // CSoundVolumeMenu::~CSoundVolumeMenu
     void VTable0x0c();           // vtable+0x0c, five volumes, the current one chosen
     CString VTable0x18();        // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c

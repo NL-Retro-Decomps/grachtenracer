@@ -1,6 +1,12 @@
 #include "menu.h"
 #include "sound.h"
 
+// 0x004060b0 builds this menu inline. Until it is decompiled, this
+// constructor keeps the vtable and the compiler's destructor in the build.
+CDifficultyMenu::CDifficultyMenu()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00406ae0
 CString CDifficultyMenu::VTable0x18()
 {
@@ -17,12 +23,6 @@ undefined4 CDifficultyMenu::VTable0x1c()
 int CDifficultyMenu::VTable0x24()
 {
     return 0x99;
-}
-
-// STUB: GRACHTEN 0x00406e20
-CDifficultyMenu::~CDifficultyMenu()
-{
-    // TODO
 }
 
 // FUNCTION: GRACHTEN 0x004178b0
