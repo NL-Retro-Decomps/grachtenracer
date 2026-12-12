@@ -84,6 +84,9 @@ struct CBoatControlAnim { // SIZE 0x20
 // TEMPLATE: GRACHTEN 0x004331c0
 // ?_Buynode@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z
 
+// TEMPLATE: GRACHTEN 0x00433240
+// ?_Construct@std@@YAXPAUCBoatControlAnim@@ABU2@@Z
+
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
 public:
