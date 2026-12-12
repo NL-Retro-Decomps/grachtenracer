@@ -19,10 +19,10 @@ CAppEntry::CAppEntry() : m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
 // What a fresh profile entry holds: an empty first string, the name in the
 // second, 1 at +8 and the bytes +0xd and +0xe, and an empty string list.
 // The name is cut to 15 characters by the caller. name guessed
-// STUB: GRACHTEN 0x0040d580
+// FUNCTION: GRACHTEN 0x0040d580
 CAppEntry::CAppEntry(const char* p_name) // name guessed
+    : m_unk0x04(p_name), m_unk0x08(1), m_unk0x0d(1), m_unk0x0e(1), m_unk0x0c(0)
 {
-    // TODO
 }
 
 // True when p_name is in the entry's list, or when the current profile has
