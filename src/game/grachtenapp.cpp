@@ -488,8 +488,8 @@ void CGrachtenApp::FUN_00408300() // name guessed
     FUN_00405d00(g_stringTable.GetString(0x27a4));
 }
 
-// The two Blaze manager files have to be on a fixed drive before the game
-// starts; the caller shows a message when this returns false. name guessed
+// The game looks for both Blaze manager files on CD-ROM drives at startup.
+// The caller shows a message when this returns false. name guessed
 // FUNCTION: GRACHTEN 0x00408400
 bool CGrachtenApp::FUN_00408400() // name guessed
 {

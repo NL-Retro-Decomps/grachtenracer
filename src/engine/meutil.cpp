@@ -200,13 +200,24 @@ void MEPrintLastError() // name guessed
     LocalFree(message);
 }
 
-// STUB: GRACHTEN 0x00469f20
+// FUNCTION: GRACHTEN 0x00469f20
 bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
 {
-    // TODO: walks the fixed drives (GetLogicalDrives / GetDriveTypeA),
-    // builds "<drive>:\" + p_path and tries to open the result; on the
-    // first hit copies the full path into p_out and returns true, else
-    // sets p_out to "" and returns false. Called by FUN_00408400.
+    DWORD drives = GetLogicalDrives(); // name guessed
+    for (int i = 0; i < 26; i++) {
+        if ((drives >> i) & 1) {
+            char root[] = "X:\\"; // name guessed
+            root[0] = 'A' + i;
+            if (GetDriveType(root) == DRIVE_CDROM) {
+                CString path = root + p_path; // name guessed
+                if (MEFileExists(path)) {
+                    p_out = path;
+                    return true;
+                }
+            }
+        }
+    }
+    p_out = g_unk0x520028;
     return false;
 }
 
