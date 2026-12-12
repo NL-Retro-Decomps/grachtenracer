@@ -893,8 +893,8 @@ struct MEModelLoadUnk0x18 { // SIZE 0x18
 
 // The members of the two record lists the loader calls out of line; see the
 // holders in memodelloader.cpp.
-// TEMPLATE: GRACHTEN 0x004aea20
-// ?size@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@QBEIXZ
+// LoadME00 shares size() at 0x004aea20 with the video lists (medialog.h).
+// Keep the loader's own specialization for when LoadME00 is decompiled.
 
 // TEMPLATE: GRACHTEN 0x004aea50
 // ?_Ucopy@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEPAUMEModelLoadUnk0x18@@PBU3@0PAU3@@Z
