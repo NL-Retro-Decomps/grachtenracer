@@ -178,6 +178,12 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049e040
 // std::vector<MEVideoListUnk0x2c,std::allocator<MEVideoListUnk0x2c> >::size
 
+// The original shares size() across vectors of 0x18-byte records, including
+// the model loader's (mecontrol.h). The mode list's insert and the device
+// list's fill and copy_backward all call this specialization.
+// TEMPLATE: GRACHTEN 0x004aea20
+// ?size@?$vector@UMEVideoListUnk0x18@@V?$allocator@UMEVideoListUnk0x18@@@std@@@std@@QBEIXZ
+
 // BEGIN video list claims
 // The video list builders resize the lists of the dialog; the exe keeps the
 // resizes and the helpers they call out of line. See the holder at the end of
