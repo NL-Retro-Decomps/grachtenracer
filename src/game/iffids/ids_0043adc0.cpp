@@ -1,4 +1,5 @@
 #include "game/gameinfo.h"
+#include "game/grachtenapp.h" // CAppFile
 #include "game/canalbounds.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
@@ -625,7 +626,7 @@ void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds
 inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
 {
     CGameInfoChunk link(p_params, g_idLINK, true); // name guessed
-    bool written = p_params.IsLinked(p_node); // name guessed
+    bool written = ((CAppFile&) p_params).IsLinked(p_node); // name guessed
     unsigned long id = p_params.GetLinkId(p_node); // name guessed
     CGameInfoChunk lkid(p_params, g_idLKID, false); // name guessed
     WriteParamLong(p_params, id);

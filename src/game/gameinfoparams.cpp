@@ -129,11 +129,22 @@ CAppFile::CAppFile(const char* p_path, int p_unk, int p_flag)
     // TODO
 }
 
-// STUB: GRACHTEN 0x00465700
-bool CGameInfoParams::IsLinked(void* p_object)
+// The exe shares _Lbound (0x00467fa0) and erase (called at 0x0040aa72)
+// with the dialog map. Use that specialization only to compare pointer
+// keys. The values are link IDs and IsLinked never reads them.
+class MEDialog;
+typedef std::map<HWND, MEDialog*> PointerMap; // name guessed
+DECOMP_SIZE_ASSERT(PointerMap, 0x14)
+
+static inline const PointerMap& GetLinks(const CAppFile& p_file) // name guessed
 {
-    // TODO
-    return false;
+    return *(const PointerMap*) p_file.m_unk0x60;
+}
+
+// FUNCTION: GRACHTEN 0x00465700
+bool CAppFile::IsLinked(void* p_object)
+{
+    return GetLinks(*this).find((const HWND&) p_object) != GetLinks(*this).end();
 }
 
 // STUB: GRACHTEN 0x00465760
