@@ -818,8 +818,10 @@ struct MEModelPart {
 // One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
 // picks one per part). name guessed
 struct MEModelChoice { // SIZE 0x18
-    int m_weight;              // 0x00, name guessed: the running total of the weights up to this entry
-    undefined m_unk0x04[0x14]; // 0x04
+    int m_weight;         // 0x00, name guessed: the running total of the weights up to this entry
+    MEVector3 m_position; // 0x04, name guessed
+    MEColor m_color;      // 0x10, name guessed
+    float m_intensity;    // 0x14, name guessed
 };
 
 // A list of weighted entries. name guessed
@@ -864,8 +866,7 @@ public:
 
     // Returns a CString, so VC6 does not inline it: the floating control's
     // save function has its own copy. name guessed
-    // FUNCTION: GRACHTEN 0x004423c0
-    CString GetFile() { return m_unk0x10; }
+    CString GetFile();
 
     bool m_unk0x08;                    // 0x08, FUN_00482420 draws only when set
     undefined m_unk0x09[0x03];         // 0x09
@@ -880,6 +881,7 @@ public:
 };
 
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
+MEModel* MEFindModel(const CString& p_file); // name guessed
 
 // MEModel::Load's loader (0x004ad040, not decompiled yet) keeps lists of
 // lists of these 0x18-byte records; the exe has the template members for
@@ -944,8 +946,8 @@ public:
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 
-    void FUN_0047f530(); // 0x0047f530, not decompiled yet
-    void SetModel(const char* p_model); // 0x0047f760, not decompiled yet; name guessed
+    void FUN_0047f530(); // updates the point lights
+    void SetModel(const char* p_model); // 0x0047f760, name guessed
     void SetModel(MERefPtr<MEModel> p_model); // name guessed
 
     // Returns an MERefPtr, so VC6 does not inline it: the floating control's
