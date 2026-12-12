@@ -186,31 +186,6 @@ void MEVideoDialog::FUN_0049cd90()
     m_config.m_glLibrary = mode->m_unk0x18;
 }
 
-// Looks like the compiler's `scalar deleting destructor', but the class has
-// no vtable and the exe keeps the function out of every vtable, so the
-// dialog code calls this helper instead; every caller in the exe passes 0.
-// The shape is the one MEAudioSetting::Delete (0x0041c420) has. name guessed
-// FUNCTION: GRACHTEN 0x004a0d40
-void* MEVideoListUnk0x18::Delete(int p_flags) // name guessed
-{
-    this->MEVideoListUnk0x18::~MEVideoListUnk0x18();
-    if (p_flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// The same helper for the mode entries. name guessed
-// FUNCTION: GRACHTEN 0x004a0d60
-void* MEVideoListUnk0x2c::Delete(int p_flags) // name guessed
-{
-    this->MEVideoListUnk0x2c::~MEVideoListUnk0x2c();
-    if (p_flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // The holders below are not in the exe, names guessed. The exe keeps two of
 // the video dialog's lists out of line: the mode items' capacity at
 // 0x0049d980 and the device entries' size at 0x0049e040, called by the list

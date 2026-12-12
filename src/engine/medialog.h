@@ -121,10 +121,8 @@ struct MEVideoListUnk0x18 { // SIZE 0x18
     // The index of the item of that size, else of 640 by 480, else 0. name guessed
     int FindItem(int p_width, int p_height);
 
-    // Destroys the entry and frees it when p_flags says so; the dialog code
-    // calls it with 0. Same shape as MEAudioSetting::Delete (0x0041c420).
-    // name guessed
-    void* Delete(int p_flags); // 0x004a0d40, name guessed
+    // FUNCTION: GRACHTEN 0x004a0d40
+    // MEVideoListUnk0x18::`scalar deleting destructor'
 
     CString m_unk0x00;                  // 0x00
     int m_bits;                         // 0x04, name guessed: the dialog prefers 16
@@ -137,10 +135,8 @@ struct MEVideoListUnk0x2c { // SIZE 0x2c
     // FUNCTION: GRACHTEN 0x0049b630
     // MEVideoListUnk0x2c::~MEVideoListUnk0x2c
 
-    // Destroys the entry and frees it when p_flags says so; the dialog code
-    // calls it with 0. Same shape as MEAudioSetting::Delete (0x0041c420).
-    // name guessed
-    void* Delete(int p_flags); // 0x004a0d60, name guessed
+    // FUNCTION: GRACHTEN 0x004a0d60
+    // MEVideoListUnk0x2c::`scalar deleting destructor'
 
     CString m_unk0x00;                          // 0x00
     bool m_unk0x04;                             // 0x04, the dialog puts it in check box 0x3f2
