@@ -527,6 +527,9 @@
 // TEMPLATE: GRACHTEN 0x00467920
 // ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
 
+// TEMPLATE: GRACHTEN 0x00467980
+// ?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z
+
 // basic_ostream's sentry destructor: if (!uncaught_exception()) the stream's
 // osfx(), whose unitbuf test and flush's body the compiler inlines into it.
 // TEMPLATE: GRACHTEN 0x004679d0
@@ -1093,6 +1096,23 @@
 
 // LIBRARY: GRACHTEN 0x004cae62
 // __Toupper
+
+// The default streambuf seek functions return streampos(_BADOFF).
+// Both call the same position constructor as basic_filebuf::seekoff.
+// TEMPLATE: GRACHTEN 0x00408ee0
+// ?seekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z
+
+// TEMPLATE: GRACHTEN 0x00408f00
+// ?seekpos@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@V32@H@Z
+
+// TEMPLATE: GRACHTEN 0x00409ad0
+// ??0?$fpos@H@std@@QAE@J@Z
+
+// GLOBAL: GRACHTEN 0x004f22e8
+// std::_Fpz
+
+// GLOBAL: GRACHTEN 0x00527830
+// std::fpos<int>::_Stz
 
 // The file stream the number reader opens: basic_filebuf's virtuals and
 // the deleting destructors of the two stream classes.
