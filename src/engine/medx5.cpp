@@ -120,9 +120,9 @@ bool MEDX5::CreateDevice()
         return false;
     }
 
-    m_deviceDesc.dwSize = sizeof(m_deviceDesc);
     D3DDEVICEDESC software; // name guessed
     memset(&software, 0, sizeof(software));
+    m_deviceDesc.dwSize = sizeof(m_deviceDesc);
     software.dwSize = sizeof(software);
     m_device->GetCaps(&m_deviceDesc, &software);
 
