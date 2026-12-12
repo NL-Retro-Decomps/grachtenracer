@@ -5,8 +5,6 @@
 #include "engine/audio/meaudio.h"
 #include "game/sound.h"
 
-// 96.80%: the original keeps &m_entries in a register from its constructor
-// on and walks the names loop through it; ours reloads it from this.
 // FUNCTION: GRACHTEN 0x004a1160
 MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent, int p_devices) :
     MEDialog(p_parent, 300, 335, g_stringTable.GetString(200)), m_unk0x48(NULL)
@@ -14,17 +12,18 @@ MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent
     CWaitCursor wait; // name guessed
     m_unk0x34 = p_track;
     m_unk0x38 = p_testSound;
+    std::vector<MEAudioDialogEntry>* entries = &m_entries; // name guessed
     if (p_devices & 1) {
-        m_entries.push_back(MEAudioDialogEntry(g_stringTable.GetString(205), 0));
+        entries->push_back(MEAudioDialogEntry(g_stringTable.GetString(205), 0));
     }
     if (p_devices & 2) {
-        m_entries.push_back(MEAudioDialogEntry(g_stringTable.GetString(206), 1));
+        entries->push_back(MEAudioDialogEntry(g_stringTable.GetString(206), 1));
     }
     CreateLabel(0x3e8, 15, 15, 270, 18, false, g_stringTable.GetString(201));
     CreateComboBox(0x3e9, 15, 33, 270, 100);
     {
         std::vector<const char*> names; // name guessed
-        for (std::vector<MEAudioDialogEntry>::iterator it = m_entries.begin(); it != m_entries.end(); it++) {
+        for (std::vector<MEAudioDialogEntry>::iterator it = entries->begin(); it != entries->end(); it++) {
             names.push_back(it->m_unk0x00);
         }
         FillComboBox(0x3e9, names);
@@ -75,14 +74,12 @@ void MEAudioDialog::VTable0x08(int p_id)
 
 // A slider moved: shows its value under it, sets the CD volume for slider
 // 0x3ee, and plays the test sound at the volume of slider 0x3f1. names guessed
-// Effective match: the original keeps the entries in ebx and &m_config in edi,
-// ours the other way round. NULL comparisons, an if chain (64%) and an inline
-// helper for the four config lines did not change it.
 // FUNCTION: GRACHTEN 0x004a1710
 void MEAudioDialog::VTable0x10(int p_id)
 {
     CString text; // name guessed
-    m_config.m_unk0x00 = m_entries[GetComboSelection(0x3e9)].m_unk0x04;
+    const MEAudioDialogEntry* entries = m_entries.begin(); // name guessed
+    m_config.m_unk0x00 = entries[GetComboSelection(0x3e9)].m_unk0x04;
     m_config.m_unk0x04 = GetSliderPos(0x3eb);
     m_config.m_unk0x08 = GetSliderPos(0x3ee) * 0.01f;
     m_config.m_unk0x0c = GetSliderPos(0x3f1) * 0.01f;
@@ -100,7 +97,8 @@ void MEAudioDialog::VTable0x10(int p_id)
         text.Format(g_stringTable.GetString(207), GetSliderPos(0x3f1));
         SetItemText(0x3f2, text);
         if (!g_audioManager) {
-            m_config.CreateManager(m_hwnd, NULL);
+            HWND hwnd = m_hwnd; // name guessed
+            m_config.CreateManager(hwnd, NULL);
         }
         if (!m_unk0x48 || !m_unk0x48->IsPlaying()) {
             delete m_unk0x48;

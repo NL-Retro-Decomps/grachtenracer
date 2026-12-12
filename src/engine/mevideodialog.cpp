@@ -1,3 +1,6 @@
+#include <afxwin.h>
+#include <objbase.h>
+
 #include "engine/medialog.h"
 
 // Control IDs of the dialog. names guessed
@@ -70,11 +73,26 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
+// Prefer the requested bit depth, then 16, then the first entry. Names guessed.
+static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
+{
+    unsigned int i;
+    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
+        if (p_mode->m_unk0x1c[i].m_bits == p_bits) {
+            return i;
+        }
+    }
+    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
+        if (p_mode->m_unk0x1c[i].m_bits == 16) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 // A list changed: fills the lists below it, keeping the depth and the screen
 // size of the old choice where it can (else 16 bits and 640 by 480), and
 // moves the slider. names guessed
-// 72.21%: the two searches for the depth keep the index and the element
-// offset in other registers and stack slots than the original.
 // FUNCTION: GRACHTEN 0x0049c7f0
 void MEVideoDialog::VTable0x08(int p_id)
 {
@@ -93,21 +111,8 @@ void MEVideoDialog::VTable0x08(int p_id)
         m_unk0x54 = GetComboSelection(0x3eb);
         mode = &entry->m_unk0x08[m_unk0x54];
         FillNames(0x3ee, mode->m_unk0x1c);
-        unsigned int i;
-        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
-            if (mode->m_unk0x1c[i].m_bits == depth->m_bits) {
-                goto found;
-            }
-        }
-        for (i = 0; i < mode->m_unk0x1c.size(); i++) {
-            if (mode->m_unk0x1c[i].m_bits == 16) {
-                goto found;
-            }
-        }
-        i = 0;
-    found:
-        SetComboSelection(0x3ee, i);
-        SetCheck(0x3f2, mode->m_unk0x04);
+        SetComboSelection(0x3ee, FindDepth(mode, depth->m_bits));
+        EnableItem(0x3f2, mode->m_unk0x04);
         VTable0x0c(0x3f2);
     }
         // fall through
@@ -155,11 +160,45 @@ void MEVideoDialog::VTable0x04(int p_id)
     }
 }
 
-// STUB: GRACHTEN 0x0049cae0
+// Restore each combo selection before filling the one below it. The wait
+// cursor ends before the dialog's message loop starts. Local names guessed.
+// FUNCTION: GRACHTEN 0x0049cae0
 int MEVideoDialog::Run()
 {
-    // TODO
-    return 0;
+    {
+        CWaitCursor wait;
+        SetComboSelection(0x3e9, 0);
+        unsigned int i;
+        for (i = 0; i < m_list.size(); i++) {
+            if (m_list[i].m_unk0x04 == m_config.m_api) {
+                SetComboSelection(0x3e9, i);
+                break;
+            }
+        }
+        VTable0x08(0x3e9);
+
+        MEVideoListEntry* entry = &m_list[GetComboSelection(0x3e9)];
+        SetComboSelection(0x3eb, 0);
+        for (i = 0; i < entry->m_unk0x08.size(); i++) {
+            if (entry->m_unk0x08[i].m_device == m_config.m_device &&
+                entry->m_unk0x08[i].m_unk0x18 == m_config.m_glLibrary) {
+                SetComboSelection(0x3eb, i);
+                break;
+            }
+        }
+        VTable0x08(0x3eb);
+
+        MEVideoListUnk0x2c* mode = &entry->m_unk0x08[GetComboSelection(0x3eb)];
+        SetComboSelection(0x3ee, FindDepth(mode, m_config.m_bitDepth));
+        VTable0x08(0x3ee);
+
+        MEVideoListUnk0x18* depth = &mode->m_unk0x1c[GetComboSelection(0x3ee)];
+        SetSliderPos(0x3f0, depth->FindItem(m_config.m_width, m_config.m_height));
+        VTable0x10(0x3f0);
+        SetCheck(0x3f2, m_config.m_unk0x10);
+        VTable0x0c(0x3f2);
+    }
+    return MEDialog::Run();
 }
 
 // Copies the mode the sliders point at into the dialog's display config; the
