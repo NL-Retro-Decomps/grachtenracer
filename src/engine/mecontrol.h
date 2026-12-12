@@ -134,9 +134,6 @@ struct MEControlUnk0x50 { // SIZE 0x20
 // FUNCTION: GRACHTEN 0x0047fd30
 // MEControlUnk0x50::operator=
 
-// TEMPLATE: GRACHTEN 0x00452ae0
-// std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::operator=
-
 class MEControlObserver : public MEReferencable {
 public:
     virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04

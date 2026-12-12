@@ -16,7 +16,6 @@ struct CTextBoxLine {
     std::string m_text;            // 0x00, name guessed
     MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
     MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
-    void* Delete(int p_flags);     // 0x00452ac0, name guessed
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
@@ -38,6 +37,15 @@ struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its siz
 
 // FUNCTION: GRACHTEN 0x00450620
 // CTextBoxLine::~CTextBoxLine
+
+// SYNTHETIC: GRACHTEN 0x00452ac0
+// CTextBoxLine::`scalar deleting destructor'
+
+// SYNTHETIC: GRACHTEN 0x00452cc0
+// CTextBoxLine::operator=
+
+// TEMPLATE: GRACHTEN 0x00452ae0
+// std::vector<CTextBoxLine,std::allocator<CTextBoxLine> >::operator=
 
 // TEMPLATE: GRACHTEN 0x00451d00
 // std::vector<CTextBoxLine,std::allocator<CTextBoxLine> >::~vector<CTextBoxLine,std::allocator<CTextBoxLine> >
