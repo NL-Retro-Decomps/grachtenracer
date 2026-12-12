@@ -111,16 +111,20 @@ public:
 // The file CGrachtenApp saves the high scores and the profiles to. Its
 // constructor 0x00465440 takes the name and two numbers (always 0 and 1 in
 // the places that use it) and puts a table pointer at +0x00 and at +0x78.
-// Only +0x7c is read by decompiled code. Everything here is a guess.
+// The writer's link map starts at +0x60. Its cleanup is part of 0x0040a9e0,
+// so keep the storage here until that destructor is modelled.
 class CAppFile { // SIZE 0xac, name guessed
 public:
     CAppFile(const char* p_path, int p_unk, int p_flag); // 0x00465440, name guessed
     ~CAppFile(); // 0x0040a770, name guessed
+    bool IsLinked(void* p_object); // 0x00465700, name guessed
 
     unsigned long m_unk0x00;       // 0x00, name guessed
     unsigned char m_unk0x04[0x50]; // 0x04, name guessed: not decompiled yet
     unsigned long m_unk0x54;       // 0x54, name guessed: the water grid's writer (0x00455920) writes only when it is set
-    unsigned char m_unk0x58[0x20]; // 0x58, name guessed: not decompiled yet
+    unsigned char m_unk0x58[0x08]; // 0x58
+    unsigned char m_unk0x60[0x14]; // 0x60, map from objects to link IDs
+    unsigned long m_nextLinkId;    // 0x74, name guessed
     unsigned long m_unk0x78;       // 0x78, name guessed
     unsigned long m_unk0x7c;       // 0x7c, name guessed: read by 0x004059e0
     unsigned char m_unk0x80[0x1c]; // 0x80, name guessed: not decompiled yet
