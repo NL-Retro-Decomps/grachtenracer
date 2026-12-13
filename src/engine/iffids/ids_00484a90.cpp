@@ -1,6 +1,7 @@
 #include "game/gameinfo.h"
 #include "engine/mecontrol.h"
 #include "engine/mematerial.h"
+#include "engine/me3dapi.h" // ReadMaterial
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x00523430 down to
@@ -220,6 +221,55 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052331c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// Reads a LENS group: its materials replace the flare's textures and each of
+// its FLAR chunks adds a part, in the order WriteLensFlare saves them.
+// names guessed
+// 83.2%: the exe sets up each part inline (0, 0, white, 0) where ours calls
+// the part's constructor; an inline default constructor gives 90.2%, but any
+// new member of MELensFlarePart moves the registers of two menu functions
+// (0x00415b70, 0x0041e3a0). The rest are folded names and the parts'
+// push_back, which inlines the first size() the exe calls.
+// FUNCTION: GRACHTEN 0x00485100
+void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idLENS.m_id) {
+        std::vector<MERefPtr<MEReferencable> >& textures = p_flare->m_textures; // name guessed
+        MERefPtr<MEReferencable>* lastTexture = textures.end(); // name guessed
+        MERefPtr<MEReferencable>* firstTexture = textures.begin(); // name guessed
+#pragma inline_depth(0)
+        textures.erase(firstTexture, lastTexture);
+#pragma inline_depth()
+        MELensFlarePart* lastPart = p_flare->m_parts.end(); // name guessed
+        MELensFlarePart* firstPart = p_flare->m_parts.begin(); // name guessed
+        std::vector<MELensFlarePart>& parts = p_flare->m_parts; // name guessed
+#pragma inline_depth(0)
+        parts.erase(firstPart, lastPart);
+#pragma inline_depth()
+        while (p_file.NextChunk()) {
+            CGameInfoFile chunk(p_params); // name guessed
+            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
+                MERefPtr<MEReferencable> material = new MEMaterial(); // name guessed
+                ReadMaterial(p_params, chunk, (MERefPtr<MEModelPartUnk0x10>*) &material);
+                ((MEMaterial*) material.m_ptr)->m_unk0x40 = true;
+                textures.push_back(material);
+            }
+            else if (chunk.m_unk0x04.m_id == g_idFLAR.m_id) {
+                MELensFlarePart part(0.0f, 0.0f, g_colorWhite, 0); // name guessed
+                ReadParamValue(p_params, &part.m_position);
+                ReadParamValue(p_params, &part.m_size);
+                ReadParamByte(p_params, &part.m_color.m_red);
+                ReadParamByte(p_params, &part.m_color.m_green);
+                ReadParamByte(p_params, &part.m_color.m_blue);
+                ReadParamByte(p_params, &part.m_color.m_alpha);
+                ReadParamLong(p_params, &part.m_unk0x0c);
+                parts.push_back(part);
+            }
+            chunk.Close();
+        }
+    }
+    p_file.Close();
+}
 
 // Saves a lens flare: a LENS group with its materials and one FLAR chunk per
 // part (the position, the size, the colour as red, green, blue and alpha, and
