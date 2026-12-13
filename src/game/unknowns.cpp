@@ -494,6 +494,18 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
 static void (*const g_constructEntry)(CEntryBufferEntry*, const CEntryBufferEntry&) =
     &std::_Construct<CEntryBufferEntry, CEntryBufferEntry>;
 
+// The compiler's assignment of one entry (0x004aabb0), which the loaders at
+// 0x004a90a0 and 0x004a9de0 (not decompiled yet) call. Called through a member
+// pointer so VC6 generates it at the normal inline depth, with the vector's
+// operator= inlined as in the exe (docs/COMPILER.md). Delete it once the
+// loaders are decompiled. names guessed
+static CEntryBufferEntry& (CEntryBufferEntry::*g_assignEntry)(const CEntryBufferEntry&) = &CEntryBufferEntry::operator=;
+
+void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p_from) // name guessed
+{
+    (p_to.*g_assignEntry)(p_from);
+}
+
 // Swaps two entries by copying them through a temporary: the copy ctor and
 // the copy assignment the compiler generates for the entry. name guessed
 #pragma auto_inline(off) // the exe keeps the call; do not inline it into the sort
