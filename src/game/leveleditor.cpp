@@ -769,16 +769,17 @@ void FUN_editor_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_list) // 
 }
 #pragma inline_depth()
 
-// EditorMax and MESize2's constructor stay out of line among this file's
-// copies: the editor's slot 0x14 (0x004247f0, not decompiled yet) calls
-// both. This holder makes VC6 emit them here until it is decompiled.
-// names guessed
+// EditorMax, MESize2's constructor and MERefPtr's constructor from a
+// pointer stay out of line among this file's copies: the editor's slot 0x14
+// (0x004247f0, not decompiled yet) calls them. This holder makes VC6 emit
+// them here until it is decompiled. names guessed
 static float (*g_editorMax)(float, float) = &EditorMax;
 
 #pragma inline_depth(0)
-void FUN_editor_helpers_holder(MESize2* p_size) // name guessed
+void FUN_editor_helpers_holder(MESize2* p_size, MERefPtr<MEReferencable>* p_ref, MEReferencable* p_object) // name guessed
 {
     g_editorMax(0.0f, 1.0f);
     new (p_size) MESize2();
+    new (p_ref) MERefPtr<MEReferencable>(p_object);
 }
 #pragma inline_depth()
