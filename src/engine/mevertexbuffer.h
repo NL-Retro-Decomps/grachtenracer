@@ -30,6 +30,13 @@ struct MEVertex { // SIZE 0x24
         m_texCoord[1] = p_texCoord.m_y;
     }
 
+    // CMissileTrail::VTable0x0c copies both through a temporary. name guessed
+    void SetTexCoord(const MEVector2& p_texCoord)
+    {
+        m_texCoord[0] = p_texCoord.m_x;
+        m_texCoord[1] = p_texCoord.m_y;
+    }
+
     MEVector3 m_position; // 0x00, name guessed
     MEVector3 m_normal;   // 0x0c, name guessed
     MEColor m_color;      // 0x18, name guessed
