@@ -84,6 +84,11 @@ struct CBoatControlAnim { // SIZE 0x20
 // TEMPLATE: GRACHTEN 0x004331c0
 // ?_Buynode@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z
 
+// The iterator's post-increment, which the boat's destructor (0x004311c0)
+// calls; see the clear holder in boatcontrol.cpp. name guessed
+// TEMPLATE: GRACHTEN 0x00433230
+// ??Eiterator@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AV012@H@Z
+
 // TEMPLATE: GRACHTEN 0x00433240
 // ?_Construct@std@@YAXPAUCBoatControlAnim@@ABU2@@Z
 
