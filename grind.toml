@@ -9,11 +9,16 @@ annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*GRACHTEN\s+0x
 command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--minutes", "{minutes}", "--jobs", "{jobs}"]
 results = "build/permute/{addr:08x}"
 base = 'start: (\d+) differing lines'
+score_command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--score"]   # re-scores volunteers' finds
 
 [compiler]
 id = "msvc-6.0sp4"
 path = "toolchain/vs6sp4"
 env = "MSVC6_ROOT"
+
+[volunteers]
+allow = true
+name = "grachten-racer-re"
 
 [grind]
 work = "build/grind"
