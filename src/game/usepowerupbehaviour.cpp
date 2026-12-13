@@ -1,8 +1,10 @@
 #include "behaviour.h"
 
 #include "aicontroller.h"
+#include "boat.h"
 #include "boatcontrol.h"
 #include "game.h"
+#include "missilecontrol.h"
 #include "objectlist.h"
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
@@ -221,14 +223,42 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
     return false;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0045ca60
+// Power-up 2, name guessed: fires when a target boat exists, its m_unk0x94
+// points within 45 degrees of this boat's, it is within 100 units and the
+// line to it is not blocked. name guessed
+// FUNCTION: GRACHTEN 0x0045ca60
 bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
-    // TODO
-    return false;
+    CBoat* target = CMissileControl::FindTarget(p_boat); // name guessed
+    if (target == NULL) {
+        return false;
+    }
+
+    {
+        // The original calls LengthSquared and operator* here; /Ob2 would inline them.
+#pragma inline_depth(0)
+        float ownScale = 1.0f / (float) sqrt(p_boat->m_unk0x94.LengthSquared()); // name guessed
+        MEVector3 ownAxis = p_boat->m_unk0x94 * ownScale; // name guessed
+        float targetScale = 1.0f / (float) sqrt(target->m_unk0x94.LengthSquared()); // name guessed
+        MEVector3 targetAxis = target->m_unk0x94 * targetScale; // name guessed
+#pragma inline_depth()
+        if (ownAxis.Dot(targetAxis) < cos(DEGREES(45.0))) {
+            return false;
+        }
+    }
+
+    if ((target->m_matrix.GetPosition() - p_boat->m_matrix.GetPosition()).Length() > 100.0f) {
+        return false;
+    }
+
+    if (g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(p_boat->m_matrix.GetPosition(), target->m_matrix.GetPosition(), 0, NULL)) {
+        return false;
+    }
+
+    p_result.m_unk0x20.m_value = 1.0f;
+    p_result.m_unk0x20.m_weight = 1.0f;
+    return true;
 }
-#pragma auto_inline(on)
 
 // Power-up 3, dropped behind the boat: only when it goes forward at more
 // than 30 km/h, is on a narrow part of its route and heads along it.

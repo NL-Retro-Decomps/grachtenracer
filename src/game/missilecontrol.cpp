@@ -67,7 +67,7 @@ void CMissileControl::VTable0x04()
 // off the shooter's heading, the one where the distance times the cube of
 // how far it is off is smallest. NULL when there is none.
 // FUNCTION: GRACHTEN 0x00463270
-CBoat* CMissileControl::FindTarget(CBoat* p_boat) // name guessed
+CBoat* CMissileControl::FindTarget(MEModelControl* p_boat) // name guessed
 {
     CBoat* target = NULL; // name guessed
     float best = 1e10f;  // name guessed
