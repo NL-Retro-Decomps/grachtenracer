@@ -1,6 +1,7 @@
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
+#include "engine/mematerial.h"
 #include "engine/methreedwords.h"
 
 DECOMP_SIZE_ASSERT(MELensFlareControl, 0xd4)
@@ -23,6 +24,43 @@ float MELensFlareControl::VTable0x1c()
 }
 
 DECOMP_SIZE_ASSERT(MELensFlarePart, 0x10)
+
+// The default flare: three textures and thirteen parts, blue, grey and white,
+// along the line through the centre of the screen. names guessed
+// 94.79%: the exe builds the last part through the out-of-line constructors
+// (0x0042c840, 0x00485a30), where VC6's inline budget seems to run out; ours
+// inlines them, and an inline_depth around that statement or its argument
+// changes nothing. The texture list's insert (0x00412ce0) carries the name
+// of the MERefPtr<MEControl> copy the linker folded it with.
+// FUNCTION: GRACHTEN 0x00485580
+void MELensFlareControl::FUN_00485580()
+{
+    MEMaterial material; // name guessed
+    material.m_unk0x2c = 2;
+    material.SetColor(g_colorWhite);
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x20 = "Flare1.bmp";
+    m_textures.push_back(MELoadTexture(material));
+    material.m_unk0x20 = "Flare2.bmp";
+    m_textures.push_back(MELoadTexture(material));
+    material.m_unk0x20 = "Flare3.bmp";
+    m_textures.push_back(MELoadTexture(material));
+    m_parts.push_back(MELensFlarePart(1.2f, 0.2f, MEColor(0, 0, 0xfa), 1));
+    m_parts.push_back(MELensFlarePart(0.82f, 0.15f, MEColor(0xc8, 0xc8, 0xc8), 1));
+    m_parts.push_back(MELensFlarePart(0.65f, 0.1f, MEColor(0, 0, 0xfa), 2));
+    m_parts.push_back(MELensFlarePart(0.6f, 0.15f, MEColor(0, 0, 0xfa), 1));
+    m_parts.push_back(MELensFlarePart(0.5f, 0.1f, MEColor(0xc8, 0xc8, 0xc8), 2));
+    m_parts.push_back(MELensFlarePart(0.2f, 0.03f, MEColor(0xfa, 0xfa, 0xfa), 2));
+    m_parts.push_back(MELensFlarePart(-0.2f, 0.03f, MEColor(0xfa, 0xfa, 0xfa), 2));
+    m_parts.push_back(MELensFlarePart(-0.4f, 0.2f, MEColor(0xc8, 0xc8, 0xc8), 2));
+    m_parts.push_back(MELensFlarePart(-0.45f, 0.15f, MEColor(0xc8, 0xc8, 0xc8), 2));
+    m_parts.push_back(MELensFlarePart(-0.5f, 0.1f, MEColor(0xc8, 0xc8, 0xc8), 1));
+    m_parts.push_back(MELensFlarePart(-0.65f, 0.1f, MEColor(0, 0, 0xfa), 2));
+    m_parts.push_back(MELensFlarePart(-0.75f, 0.3f, MEColor(0xc8, 0xc8, 0xc8), 2));
+    m_parts.push_back(MELensFlarePart(-0.95f, 0.5f, MEColor(0xc8, 0xc8, 0xc8), 0));
+    m_unk0xcc = 0.1f;
+}
 
 // FUNCTION: GRACHTEN 0x00485a30
 MELensFlarePart::MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c)
@@ -129,7 +167,7 @@ void FUN_parts_erase_holder(std::vector<MELensFlarePart>& p_parts) // name guess
 
 // The part list's insert (0x00486020, called from FUN_00485580) copies its
 // elements through std::_Construct at 0x00486320; this unused call keeps the
-// build emitting that copy until the insert is decompiled. name guessed
+// build emitting that copy. name guessed
 #pragma inline_depth(0)
 void FUN_parts_construct_holder(MELensFlarePart* p_dest, const MELensFlarePart& p_part) // name guessed
 {
