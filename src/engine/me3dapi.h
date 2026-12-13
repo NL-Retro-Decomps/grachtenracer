@@ -724,6 +724,7 @@ public:
     MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
     MELine Unproject(int p_x, int p_y);          // name guessed: a point on the screen to a line in camera space
     void FUN_00479870(); // 0x00479870
+    void UpdateClipPlanes(); // 0x004798f0, name guessed
     void DrawFace(MEFace* p_face); // name guessed
     void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
     // Gives the face a vertex buffer room for p_vertexCount vertices and an

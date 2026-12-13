@@ -30,6 +30,13 @@ struct MEVertex { // SIZE 0x24
         m_texCoord[1] = p_texCoord.m_y;
     }
 
+    // A corner of the view volume (ME3DAPI::UpdateClipPlanes). name guessed
+    MEVertex(const MEVector3& p_position) : m_position(p_position), m_normal(0.0f, 0.0f, 0.0f)
+    {
+        m_texCoord[0] = 0.0f;
+        m_texCoord[1] = 0.0f;
+    }
+
     MEVector3 m_position; // 0x00, name guessed
     MEVector3 m_normal;   // 0x0c, name guessed
     MEColor m_color;      // 0x18, name guessed

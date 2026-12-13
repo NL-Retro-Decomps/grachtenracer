@@ -1,3 +1,4 @@
+#include <math.h>
 #include <afxwin.h>
 #include <algorithm>
 
@@ -285,6 +286,45 @@ void ME3DAPI::FUN_00479870()
         }
     }
 }
+
+// The planes of the view volume: the sides through the corners of the
+// viewport, seen from the eye in a perspective projection and straight on in
+// an orthographic one, then the near and the far plane. m_unk0x18c gets them
+// turned by the camera. names guessed
+// The exe inlines only one level deep here: MEVertex's constructor goes
+// through the `vector constructor iterator' and the vectors' and colour's
+// constructors stay calls.
+#pragma inline_depth(1)
+// FUNCTION: GRACHTEN 0x004798f0
+void ME3DAPI::UpdateClipPlanes()
+{
+    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;   // name guessed
+    float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;  // name guessed
+    float distance = halfWidth / tan(m_fovX * 0.5f);                 // name guessed
+    if (m_projection == 1) {
+        MEPolygon corners; // name guessed
+        corners.m_count = 0;
+        corners.AddVertex(MEVertex(MEVector3(-halfWidth, -halfHeight, distance)));
+        corners.AddVertex(MEVertex(MEVector3(-halfWidth, halfHeight, distance)));
+        corners.AddVertex(MEVertex(MEVector3(halfWidth, halfHeight, distance)));
+        corners.AddVertex(MEVertex(MEVector3(halfWidth, -halfHeight, distance)));
+        m_unk0x48 = MEPlaneList(corners, true);
+    }
+    else {
+        MEPolygon corners; // name guessed
+        corners.m_count = 0;
+        corners.AddVertex(MEVertex(MEVector3(-m_unk0x40, -m_unk0x44, 0.0f)));
+        corners.AddVertex(MEVertex(MEVector3(-m_unk0x40, m_unk0x44, 0.0f)));
+        corners.AddVertex(MEVertex(MEVector3(m_unk0x40, m_unk0x44, 0.0f)));
+        corners.AddVertex(MEVertex(MEVector3(m_unk0x40, -m_unk0x44, 0.0f)));
+        m_unk0x48 = MEPlaneList(corners, false);
+    }
+    m_unk0x48.Add(MEPlane(MEVector3(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
+    m_unk0x48.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), MEVector3(0.0f, 0.0f, -1.0f)));
+    m_unk0x18c = m_unk0x48;
+    m_unk0x18c.Transform(m_unk0x300);
+}
+#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x00479d40
 bool ME3DAPI::VTable0x38()
