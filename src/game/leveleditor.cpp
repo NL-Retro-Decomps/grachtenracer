@@ -760,3 +760,25 @@ void FUN_editor_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_list) // 
     p_list.erase(p_list.begin());
 }
 #pragma inline_depth()
+
+// Two small helpers the exe keeps out of line among this file's copies; the
+// editor's slot 0x14 (0x004247f0, not decompiled yet) calls both. The
+// holder below makes VC6 emit the copies here until it is decompiled.
+// names guessed
+
+// The larger of two floats, by value. name guessed
+// FUNCTION: GRACHTEN 0x0042c5b0
+inline float EditorMax(float p_a, float p_b)
+{
+    return p_a > p_b ? p_a : p_b;
+}
+
+static float (*g_editorMax)(float, float) = &EditorMax;
+
+#pragma inline_depth(0)
+void FUN_editor_helpers_holder(MESize2* p_size) // name guessed
+{
+    g_editorMax(0.0f, 1.0f);
+    new (p_size) MESize2();
+}
+#pragma inline_depth()

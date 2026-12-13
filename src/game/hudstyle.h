@@ -7,7 +7,11 @@
 // size. Each file that draws text has its own static copies of the size and
 // colour constants, so they come from a header like this one. name guessed
 struct MESize2 { // SIZE 0x08, name guessed
-    // The map's vector of corners starts with four of these. name guessed
+    // The map's vector of corners starts with four of these. The level editor
+    // keeps an out-of-line copy (see the end of game/leveleditor.cpp).
+    // name guessed
+    // FUNCTION: GRACHTEN 0x0042c740
+    // ??0MESize2@@QAE@XZ
     MESize2()
     {
         m_x = 0.0f;
