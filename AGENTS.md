@@ -59,6 +59,7 @@ tools/baseline.sh                           # after check.sh: regressions agains
 tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
 python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
+python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, and what differs
 ```
 
 ### Habits that save time
