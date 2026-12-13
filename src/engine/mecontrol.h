@@ -738,7 +738,7 @@ public:
     // it out of line at 0x00413180. name guessed
     MELensFlarePart* CopyParts(MELensFlarePart* p_src, MELensFlarePart* p_src_end, MELensFlarePart* p_dest);
 
-    void FUN_00485580(); // 0x00485580, not decompiled yet; the constructor ends with it
+    void FUN_00485580(); // 0x00485580, the default textures and parts; the constructor ends with it
 
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial
     std::vector<MELensFlarePart> m_parts;              // 0xb0, name guessed
@@ -1042,9 +1042,12 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x004862e0
 // ?_Ufill@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEXPAUMELensFlarePart@@IABU3@@Z
 
-// The element copy of the part list's insert (0x00486020), which FUN_00485580
-// calls thirteen times; the insert itself is not decompiled yet. See the
-// holder at the end of melensflarecontrol.cpp.
+// The part list's insert, which FUN_00485580's push_back calls thirteen times.
+// TEMPLATE: GRACHTEN 0x00486020
+// ?insert@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@QAEPAUMELensFlarePart@@PAU3@ABU3@@Z
+
+// The element copy of the part list's insert (0x00486020). See the holder at
+// the end of melensflarecontrol.cpp.
 // TEMPLATE: GRACHTEN 0x00486320
 // ?_Construct@std@@YAXPAUMELensFlarePart@@ABU2@@Z
 
