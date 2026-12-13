@@ -429,6 +429,10 @@ void CBoatControl::UpdateWake()
 void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 {
     p_list.clear();
+    // The boat's destructor (0x004311c0, a stub here) walks the list with the
+    // iterator's out-of-line post-increment (0x00433230). name guessed
+    std::list<CBoatControlAnim>::iterator it = p_list.begin();
+    it++;
 }
 #pragma inline_depth()
 
