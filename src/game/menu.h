@@ -325,12 +325,13 @@ public:
     int VTable0x24();        // vtable+0x24
     int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
     int VTable0x28();        // vtable+0x28, picks the next module from the chosen item
+    void VTable0x2c();       // vtable+0x2c, moves the items' models
     int GetItemId(const CString& p_name); // 0x00418ee0, name guessed
 
     float m_unk0x8c;           // 0x8c, starts at 3.5
     float m_unk0x90;           // 0x90, starts at 0.5
-    undefined4 m_unk0x94;      // 0x94
-    float m_unk0x98;           // 0x98, starts at pi / 5
+    float m_unk0x94;           // 0x94, name guessed: the credits part's turning speed
+    float m_unk0x98;           // 0x98, starts at pi / 5; the credits part's angle
     MEParticleSystem* m_unk0x9c; // 0x9c, name guessed: the champagne at the high scores; none without a 3D API
     float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };

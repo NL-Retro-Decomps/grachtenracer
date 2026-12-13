@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "gameconfig.h"
 #include "sound.h"
+#include "game.h"
 #include "engine/methreedwords.h"
 #include "engine/mevector3.h"
 #include "library/queue.h"
@@ -32,6 +33,10 @@ static const float g_unk0x4ecae8 = 0.5f;
 
 // GLOBAL: GRACHTEN 0x004ecaec
 static const float g_unk0x4ecaec = 0.628318548f;
+
+// The credits' part falls back at this rate. name guessed
+// GLOBAL: GRACHTEN 0x004ecaf0
+static const float g_unk0x4ecaf0 = -7.5f;
 
 DECOMP_SIZE_ASSERT(CMainMenuItem, 0x20)
 
@@ -123,6 +128,177 @@ int CMainMenu::VTable0x28()
         }
     }
     return 0;
+}
+
+// The same through the other insert, which takes a count. name guessed
+static inline void SetPartTransforms(MEModelPart* p_part, const METransform& p_matrix)
+{
+    MEModelPartUnk0x3c* first = p_part->m_unk0x3c.begin(); // name guessed
+    MEModelPartUnk0x3c* last = p_part->m_unk0x3c.end();   // name guessed
+#pragma inline_depth(0)
+    p_part->m_unk0x3c.erase(first, last);
+#pragma inline_depth()
+    MEModelPartUnk0x3c entry(0.0f, p_matrix); // name guessed
+    last = p_part->m_unk0x3c.end();
+#pragma inline_depth(0)
+    p_part->m_unk0x3c.insert(last, 1, entry);
+#pragma inline_depth()
+}
+
+// The first items run out of VC6's inline budget: their position is built
+// through the vector constructor (0x00413490, engine/methreedwords.h). name guessed
+static inline CThreeDwords PositionOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+
+// Sets a model part's list of transforms to the one transform given. The
+// exe calls the vector's erase and insert here. name guessed
+static inline void SetPartTransform(MEModelPart* p_part, const METransform& p_matrix)
+{
+    MEModelPartUnk0x3c* first = p_part->m_unk0x3c.begin(); // name guessed
+    MEModelPartUnk0x3c* last = p_part->m_unk0x3c.end();   // name guessed
+#pragma inline_depth(0)
+    p_part->m_unk0x3c.erase(first, last);
+#pragma inline_depth()
+    MEModelPartUnk0x3c entry(0.0f, p_matrix); // name guessed
+    last = p_part->m_unk0x3c.end();
+#pragma inline_depth(0)
+    p_part->m_unk0x3c.insert(last, entry);
+#pragma inline_depth()
+}
+
+// Moves the items' models every frame: the cup turns, the others rock on the
+// water, the stopwatch's hand and the options' cogs turn, and the credits'
+// part jumps and falls back. Also counts the seconds without input for the
+// demo. names guessed
+// 45%: held, not merged. Its constants make reccmp pair 3.0 and the like
+// differently (CMissileControl::FindTarget drops from 100%), and the header
+// declarations it needs move VC6's code in CTrackMenu and CChampionshipMenu
+// VTable0x0c. Left in this function: the stack layout (the original spills
+// the control to the lowest slot) and operand orders.
+// FUNCTION: GRACHTEN 0x00417f20
+void CMainMenu::VTable0x2c()
+{
+    float time = fmod(g_game->m_time * 0.001f, 3600.0); // name guessed: in seconds
+    float frame = g_game->m_frameTime * 0.001f;                           // name guessed
+    float dt = 0.5f < frame ? 0.5f : frame;              // name guessed
+
+    if (m_unk0x18 && m_unk0x18->m_unk0x0c) {
+        if (!m_unk0x18->m_unk0x0c->FUN_0041ecc0() && !m_unk0x18->m_unk0x0c->FUN_0041ec80()) {
+            m_unk0xa0 += dt;
+        }
+        else {
+            m_unk0xa0 = 0.0f;
+        }
+    }
+
+    double wave = sin(time * 3.0f);   // name guessed
+    float rock = wave * 0.6283185307; // name guessed
+
+    MEControl* control = m_unk0x3c->FindByName("Model \"champion.meo\""); // name guessed
+    if (control) {
+        MEVector3 position = control->m_matrix.GetTranslation(); // name guessed
+        control->m_matrix = METransform(MEVector3(time * 2.3561945f, 0.0f, 0.0f), position);
+    }
+
+    control = m_unk0x3c->FindByName("Model \"timetrial.meo\"");
+    if (control) {
+        MEModelPart* part = ((MEModelControl*) control)->GetModel()->FindPart("Layer 1.0"); // name guessed
+        if (part) {
+            SetPartTransform(
+                part,
+                METransform(MEVector3(0.0f, 0.0f, time * -6.2831855f), MEVector3(0.0f, -0.55f, 0.0f)) *
+                    METransform(MEVector3(0.0f, 0.6f, -0.7f))
+            );
+        }
+        MEVector3& rotation = g_mainMenuItems[1].m_rotation; // name guessed
+        control->m_matrix = METransform(
+            MEVector3(rock + rotation.m_x, rotation.m_y, rotation.m_z), (const MEVector3&) PositionOf(control->m_matrix)
+        );
+    }
+
+    control = m_unk0x3c->FindByName("Model \"sights.meo\"");
+    if (control) {
+        float pitch = sin(time * 2.0f) * 0.31415926535 - 0.5; // name guessed
+        float roll = wave * 0.15707963267;                       // name guessed
+        MEVector3& rotation = g_mainMenuItems[2].m_rotation;
+        control->m_matrix = METransform(
+            MEVector3(pitch + rotation.m_x, rotation.m_y + roll, rotation.m_z), (const MEVector3&) PositionOf(control->m_matrix)
+        );
+    }
+
+    control = m_unk0x3c->FindByName("Model \"hiscore.meo\"");
+    if (control) {
+        float roll = wave * 0.31415926535; // name guessed
+        MEVector3& rotation = g_mainMenuItems[3].m_rotation;
+        control->m_matrix = METransform(
+            MEVector3(roll + rotation.m_x, rotation.m_y, rotation.m_z), (const MEVector3&) PositionOf(control->m_matrix)
+        );
+        if (m_unk0x9c) {
+            m_unk0x9c->m_matrix = control->m_matrix * METransform(g_unk0x5208b0);
+            m_unk0x9c->m_unk0x114 = MEVector3(0.0f, sin(time * 4.0f) * 2 + 1.0, 0.0f);
+        }
+    }
+
+    control = m_unk0x3c->FindByName("Model \"credits.meo\"");
+    if (control) {
+        MEModelPart* part = ((MEModelControl*) control)->GetModel()->FindPart("Layer 1.0");
+        if (part) {
+            if (m_unk0x90 > 0.0f) {
+                m_unk0x90 -= dt;
+            }
+            else {
+                m_unk0x8c -= dt;
+                m_unk0x98 += (g_unk0x4ecaf0 * dt * 0.5f + m_unk0x94) * dt;
+                m_unk0x94 += g_unk0x4ecaf0 * dt;
+                if (m_unk0x98 <= 0.0f) {
+                    m_unk0x94 *= -0.5f;
+                    m_unk0x98 = 0.0f;
+                }
+                if (m_unk0x8c <= 0.0f) {
+                    m_unk0x8c = g_unk0x4ecae4;
+                    m_unk0x90 = g_unk0x4ecae8;
+                    m_unk0x98 = g_unk0x4ecaec;
+                    m_unk0x94 = 0.0f;
+                }
+            }
+            SetPartTransform(part, METransform(MEVector3(0.0f, 0.0f, m_unk0x98), MEVector3(-2.28f, 0.626f, 0.0f)));
+        }
+        MEVector3& rotation = g_mainMenuItems[4].m_rotation;
+        control->m_matrix = METransform(
+            MEVector3(rock + rotation.m_x, rotation.m_y, rotation.m_z), (const MEVector3&) PositionOf(control->m_matrix)
+        );
+    }
+
+    control = m_unk0x3c->FindByName("Model \"options.meo\"");
+    if (control) {
+        MEModelPart* part = ((MEModelControl*) control)->GetModel()->FindPart("Layer 1.0");
+        if (part) {
+            SetPartTransform(part, METransform(MEVector3(0.0f, 0.0f, time * 1.5707964f), MEVector3(-0.45f, 0.8f, 0.55f)));
+        }
+        part = ((MEModelControl*) control)->GetModel()->FindPart("Layer 2.0");
+        if (part) {
+            SetPartTransforms(part, METransform(MEVector3(0.0f, 0.0f, time * 3.1415927f), MEVector3(-1.75f, -0.05f, 0.15f)));
+        }
+        MEVector3& rotation = g_mainMenuItems[5].m_rotation;
+        control->m_matrix = METransform(
+            MEVector3(rock + rotation.m_x, rotation.m_y - 0.3f, rotation.m_z), control->m_matrix.GetPosition()
+        );
+    }
+
+    control = m_unk0x3c->FindByName("Model \"exit.meo\"");
+    if (control) {
+        MEVector3& rotation = g_mainMenuItems[6].m_rotation;
+        control->m_matrix = METransform(
+            MEVector3(rock + rotation.m_x, rotation.m_y, rotation.m_z), control->m_matrix.GetPosition()
+        );
+    }
+
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    }
+    CMenuModule::VTable0x2c();
 }
 
 // Builds the main menu's world: the model of every item, the champagne at the

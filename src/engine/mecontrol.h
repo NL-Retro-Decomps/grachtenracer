@@ -760,6 +760,9 @@ struct MEModelPartUnk0x10 : public MEReferencable {
 // be the same, but nothing in our source uses it yet.
 // One entry of the list at 0x3c of MEModelPart. name guessed
 struct MEModelPartUnk0x3c { // SIZE 0x34
+    // CMainMenu::VTable0x2c builds one in place: the frame, then the copy. name guessed
+    MEModelPartUnk0x3c(float p_unk0x00, const METransform& p_transform) : m_unk0x00(p_unk0x00), m_transform(p_transform) {}
+
     float m_unk0x00;         // 0x00, name guessed: the frame this transform holds from
     METransform m_transform; // 0x04, name guessed
 };
