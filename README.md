@@ -28,6 +28,14 @@ Requirements: Wine (32-bit), Python 3.10+, 7-Zip.
    .venv/bin/pip install -r requirements.txt
    .venv/bin/reccmp-project detect --search-path orig
    ```
+   `requirements.txt` pins reccmp to a commit of our fork, and the pin moves when the fork
+   gets a fix (for example #557, calls to folded copies). After a `git pull` that changes
+   `requirements.txt`, reinstall it, or your scores differ from CI's: a plain
+   `pip install -r requirements.txt` keeps the old commit, because the version number stays
+   the same.
+   ```sh
+   .venv/bin/pip install --force-reinstall --no-deps -r requirements.txt
+   ```
 
 ## Docker
 

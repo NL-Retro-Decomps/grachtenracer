@@ -39,7 +39,9 @@ matches left out), fewest differing lines first, with what the diff consists of:
   stack      as order, but stack offsets differ too: the frame layout
   fpu        x87 instructions differ: float expression shape, parentheses
   padding    only nop/int3 after the function in the original: a size in
-             data/functions.csv that includes alignment padding
+             data/functions.csv that includes alignment padding. The inventory
+             cuts padding since #556, so this means a size to fix in
+             tools/analysis/functions.py, not in src/
   code       anything else
   jumptable  the original has a switch table; see above, it caps below 100%
 
