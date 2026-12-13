@@ -220,6 +220,22 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00523548
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+// Makes a particle system at p_matrix and reads its settings from p_file, a PTCL
+// chunk; the explosions and splashes come from here. names guessed
+// FUNCTION: GRACHTEN 0x0048a500
+MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
+{
+    MEParticleSystem* p_system = new MEParticleSystem(p_matrix, (const MEVector3&) p_offset);
+    CGameInfoParams params(p_file);
+    if (params.m_unk0x00) {
+        CGameInfoFile file(params);
+        if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idPTCL.m_id) {
+            ReadParticleSystem(params, file, p_system);
+        }
+    }
+    return p_system;
+}
+
 // FUNCTION: GRACHTEN 0x0048a5d0
 void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system) // name guessed
 {
