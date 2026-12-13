@@ -236,6 +236,19 @@ static void (*const g_constructQuad)(CBridgeQuad*, const CBridgeQuad&) =
 static void (*const g_constructSpan)(CBridgeSpan*, const CBridgeSpan&) =
     &std::_Construct<CBridgeSpan, CBridgeSpan>;
 
+// The compiler's assignment of one span (0x00436080), which the bridge loader
+// (0x00433b70, not decompiled yet) calls twice. Calling it through a member
+// pointer keeps it out of line until the loader is decompiled; an assignment
+// under inline_depth(0) would generate it at that depth, with the quad list's
+// operator= as a call instead of inlined as in the exe. Delete this with the
+// other holders. names guessed
+static CBridgeSpan& (CBridgeSpan::*g_assignSpan)(const CBridgeSpan&) = &CBridgeSpan::operator=;
+
+void FUN_span_assign_holder(CBridgeSpan& p_to, const CBridgeSpan& p_from) // name guessed
+{
+    (p_to.*g_assignSpan)(p_from);
+}
+
 // The quad list's operator= (0x00436380), which the span list's insert
 // (0x004359f0, not decompiled yet) calls per element. The assignment in
 // CBridgeQuadVectorHolder::Keep above keeps VC6 from inlining it, as the exe

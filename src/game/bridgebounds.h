@@ -40,6 +40,10 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // SYNTHETIC: GRACHTEN 0x00434180
     // CBridgeSpan::~CBridgeSpan
 
+    // The compiler's assignment; the holder in bridgebounds.cpp keeps it.
+    // SYNTHETIC: GRACHTEN 0x00436080
+    // CBridgeSpan::operator=
+
     // Whether the sphere reaches up through the span's height inside all its
     // quad edges; with p_hit, the shallowest push out. name guessed
     bool FUN_00433420(const MESphere* p_sphere, MEHit* p_hit);
