@@ -9,6 +9,12 @@
 // An entry of the list the level loader (0x00449ec0, not decompiled yet)
 // builds while it reads the sectors. names guessed
 struct CLevelUnk0x0c { // SIZE 0x0c
+    // The level loader (0x00449ec0) calls an out-of-line copy; see the
+    // holder at the end of level.cpp.
+    // FUNCTION: GRACHTEN 0x0044a200
+    // ??0CLevelUnk0x0c@@QAE@XZ
+    CLevelUnk0x0c() : m_unk0x04(0.0f, 0.0f) {}
+
     CString m_unk0x00;   // 0x00, name guessed: a name
     MEVector2 m_unk0x04; // 0x04, copied as one member, name guessed: a point
 };

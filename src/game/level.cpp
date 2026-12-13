@@ -229,3 +229,13 @@ void FUN_level_set_holder(CLevel* p_level, int p_index) // name guessed
     p_level->m_unk0xb4.insert(p_index);
 }
 #pragma inline_depth()
+
+// The loader (0x00449ec0) builds its entries through the out-of-line default
+// constructor (0x0044a200); this unused call keeps the build emitting that
+// copy until the loader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_level_entry_holder(CLevelUnk0x0c* p_entry) // name guessed
+{
+    new (p_entry) CLevelUnk0x0c();
+}
+#pragma inline_depth()
