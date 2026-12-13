@@ -47,6 +47,7 @@ public:
         ~Page(); // deletes its items, and through them the pages they open
         void AddItem(Item* p_item); // name guessed
         int Count() { return m_items.size(); } // name guessed
+        void SetTitle(const CString& p_title) { m_unk0x04 = p_title; } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
             if (p_index >= 0 && p_index < m_items.size()) {
@@ -62,6 +63,8 @@ public:
 
     // Shows the menu at once when it has all three. names guessed
     CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page);
+    // The main menu's: reads the pages from a .mnu file. name guessed
+    CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, const char* p_file); // 0x004146c0
     ~CMenuModuleUnk0x18();
     void FUN_00414ce0();   // CMenuModule::UpdateMusic runs it every frame; tilts the camera's zoom with its angle
     void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
@@ -78,6 +81,7 @@ public:
     virtual void VTable0x08(Item*) {} // vtable+0x08, the argument type is a guess
     virtual void VTable0x0c(Item*) {} // vtable+0x0c
     void SetUnk0x10(MEVector3 p_value); // 0x00416760, name guessed
+    Page* GetUnk0x1c() const { return m_unk0x1c; } // name guessed
 
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
     undefined m_unk0x05[0x03]; // 0x05
@@ -310,6 +314,7 @@ class CMainMenu : public CMenuModule {
 public:
     CMainMenu();
     CString VTable0x18();    // vtable+0x18
+    void VTable0x0c();       // vtable+0x0c, builds the menu's world and names its pages
     void VTable0x10();       // vtable+0x10
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
@@ -321,7 +326,7 @@ public:
     float m_unk0x90;           // 0x90, starts at 0.5
     undefined4 m_unk0x94;      // 0x94
     float m_unk0x98;           // 0x98, starts at pi / 5
-    undefined4 m_unk0x9c;      // 0x9c
+    MEParticleSystem* m_unk0x9c; // 0x9c, name guessed: the champagne at the high scores; none without a 3D API
     float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };
 
