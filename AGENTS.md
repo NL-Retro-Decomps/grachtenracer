@@ -60,6 +60,7 @@ tools/worktree.sh <branch>                  # a separate checkout for one task, 
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
 python3 -I tools/permute.py 0x004a33f0      # try small source rewrites of one function, keep the closer ones
 python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
+python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, and what differs
 ```
 
 ### Habits that save time
