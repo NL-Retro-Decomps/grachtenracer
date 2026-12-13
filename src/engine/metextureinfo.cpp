@@ -135,6 +135,20 @@ void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METexture
 }
 #pragma inline_depth()
 
+// The map's node allocator (0x004716a0) is out of line in the exe too: the
+// insert at 0x004704f0 (not decompiled yet) calls it. The derived class is
+// only there so the protected member can be named. names guessed
+struct CTextureTreeHolder : std::map<CString, METextureInfo>::_Imp { // name guessed
+    static void Keep(CTextureTreeHolder* p_tree); // name guessed
+};
+
+#pragma inline_depth(0)
+void CTextureTreeHolder::Keep(CTextureTreeHolder* p_tree) // name guessed
+{
+    p_tree->_Buynode(NULL, _Red);
+}
+#pragma inline_depth()
+
 // The exe also keeps the map iterator's decrement out of line (0x004716c0,
 // called by the insert at 0x004704f0, not decompiled yet); this unused call
 // keeps our build emitting that copy. name guessed
@@ -163,5 +177,16 @@ void FUN_texture_info_map_holder(std::map<CString, METextureInfo>::value_type* p
 void FUN_texture_info_dtor_holder(std::vector<METextureInfo>* p_list) // name guessed
 {
     p_list->~vector();
+}
+#pragma inline_depth()
+
+// The cache adds a texture to its map through insert (0x004704f0, not
+// claimed: the game's tree insert differs from ours), which calls _Insert
+// (0x00471000); the loader is not decompiled yet, so this unused call keeps
+// _Insert in the build. name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
+{
+    p_map.insert(p_value);
 }
 #pragma inline_depth()

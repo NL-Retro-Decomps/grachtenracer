@@ -47,12 +47,35 @@ public:
 // TEMPLATE: GRACHTEN 0x004aabb0
 // ??4CEntryBufferEntry@@QAEAAV0@ABV0@@Z
 
+// The entry moves of the grow code at 0x004aa2a0 (and of 0x004a90a0 for the
+// copy), each with the entry's assignment inlined; the pointers in
+// unknowns.cpp keep them. names guessed
+// TEMPLATE: GRACHTEN 0x004aa5c0
+// ?copy@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aa790
+// ?fill@std@@YAXPAVCEntryBufferEntry@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x004aa940
+// ?copy_backward@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
+
 // The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
 // out of line. The elements are MEAudioSource pointers (the copy construct in
 // the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
 // is the MEAudioSource* instantiation. names guessed
 // TEMPLATE: GRACHTEN 0x004aad90
 // ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// The key vectors' deallocate, which the spline navigator's constructor
+// (0x00480020) and destructor (0x004802a0) call out of line; see the holder in
+// mesplinenavigator.cpp. name guessed
+// TEMPLATE: GRACHTEN 0x00480770
+// ?deallocate@?$allocator@PAVMEAudioSource@@@std@@QAEXPAXI@Z
+
+// The values' resize, which the key loader (0x004a9820) calls; the holder in
+// unknowns.cpp keeps it. name guessed
+// TEMPLATE: GRACHTEN 0x004a9bb0
+// ?resize@?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEXIABQAVMEAudioSource@@@Z
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
 // with 0x24-sized entries: the first entry at 0x04, one past the last entry

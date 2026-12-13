@@ -506,6 +506,18 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
     (p_to.*g_assignEntry)(p_from);
 }
 
+// The grow code at 0x004aa2a0 (not decompiled yet) moves entries with
+// std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
+// (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
+// inlined. These pointers keep the three in the build until those callers
+// are decompiled. names guessed
+static CEntryBufferEntry* (*const g_copyEntries)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
+    &std::copy<CEntryBufferEntry*, CEntryBufferEntry*>;
+static CEntryBufferEntry* (*const g_copyEntriesBackward)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
+    &std::copy_backward<CEntryBufferEntry*, CEntryBufferEntry*>;
+static void (*const g_fillEntries)(CEntryBufferEntry*, CEntryBufferEntry*, const CEntryBufferEntry&) =
+    &std::fill<CEntryBufferEntry*, CEntryBufferEntry>;
+
 // Swaps two entries by copying them through a temporary: the copy ctor and
 // the copy assignment the compiler generates for the entry. name guessed
 #pragma auto_inline(off) // the exe keeps the call; do not inline it into the sort
@@ -552,5 +564,15 @@ int FUN_num_get_holder(const char* p_name) // name guessed
 std::istream* FUN_stream_ctor_holder() // name guessed
 {
     return new std::istream(new std::filebuf); // name guessed
+}
+#pragma inline_depth()
+
+// The key loader (0x004a9820, not decompiled yet) sizes the values of a key
+// through the vector's resize (0x004a9bb0); this unused call keeps the build
+// emitting it until the loader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_entry_values_resize_holder(CEntryBufferEntry& p_entry, unsigned int p_count) // name guessed
+{
+    p_entry.m_unk0x14.resize(p_count, NULL);
 }
 #pragma inline_depth()

@@ -10,13 +10,32 @@ MEModelPart::~MEModelPart()
 {
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00498f30
-void MEModelPart::FUN_00498f30()
+// Works out the box of the part's vertices through every transform of the
+// list at 0x3c; the box of the vertices as they are stays in m_unk0x74.
+// name guessed
+// FUNCTION: GRACHTEN 0x00498f30
+void MEModelPart::UpdateBounds() // name guessed
 {
-    // TODO
+    MEBoundingBox box = m_face.GetBox();
+    m_unk0x4c = box;
+    m_unk0x74 = box;
+    MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+    if (m_unk0x3c.size() == 0) {
+        return;
+    }
+    m_face.m_vertices->VTable0x0c(1);
+    for (int i = 0; i < m_unk0x3c.size(); i++) {
+        for (int v = m_face.m_vertexStart; v < m_face.GetVertexCount(); v++) {
+            point = m_unk0x3c[i].m_transform.TransformPoint(m_face.m_vertices->m_vertices[v].m_position);
+            if (i == 0 && v == m_face.m_vertexStart) {
+                m_unk0x4c = MEBoundingBox(point);
+            } else {
+                m_unk0x4c.AddPoint(point);
+            }
+        }
+    }
+    m_face.m_vertices->VTable0x10();
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x004990a0
 void MEModelPart::Transform(METransform p_matrix)
@@ -62,11 +81,11 @@ void MEModelPart::FUN_004992f0()
     // TODO
 }
 
-// Draws the part through FUN_00498f30 and always reports success. name guessed
+// Draws the part through UpdateBounds and always reports success. name guessed
 // FUNCTION: GRACHTEN 0x00499450
 bool MEModelPart::FUN_00499450() // name guessed
 {
-    FUN_00498f30();
+    UpdateBounds();
     return true;
 }
 

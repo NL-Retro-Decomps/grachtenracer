@@ -19,6 +19,18 @@ MESplineNavigator::~MESplineNavigator()
     // TODO
 }
 
+// The constructor and destructor above free each key's vector of
+// MEAudioSource pointers through the allocator's deallocate, out of line at
+// 0x00480770. This unused call keeps the build emitting it until they are
+// decompiled. name guessed
+static void (std::allocator<MEAudioSource*>::*g_deallocateSources)(void*, unsigned int) =
+    &std::allocator<MEAudioSource*>::deallocate;
+
+void FUN_spline_deallocate_holder(std::allocator<MEAudioSource*>* p_allocator, void* p_storage) // name guessed
+{
+    (p_allocator->*g_deallocateSources)(p_storage, 0);
+}
+
 // Moves the time on by the frame time times the speed, wraps it around the
 // keys when the spline loops (or stops at either end when it does not), and
 // puts the control where the spline is then: the position from values 0 to

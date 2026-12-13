@@ -1030,4 +1030,9 @@ public:
 // The 3D API in use. name guessed
 extern ME3DAPI* g_unk0x522e6c;
 
+// std::fill_n over dwords; see the pointer next to CopyInts in me3dapi.cpp.
+// The element type is a guess. name guessed
+// TEMPLATE: GRACHTEN 0x0047bd50
+// ?fill_n@std@@YAXPAHIABH@Z
+
 #endif // ME3DAPI_H

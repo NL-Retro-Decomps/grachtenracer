@@ -1,10 +1,17 @@
-#include "engine/iffids/meiffid.h"
+#include "engine/mematerial.h" // g_unk0x522d48
+#include "engine/meutil.h"
+#include "game/gameinfo.h"
+#include "game/level.h"
+#include "game/sector.h"
+#include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x005219d0 down to 0x005217b8. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00449150-0x004499b0.
-// Which file this copy belongs to is not known. The names are guesses, and
-// `static` keeps the copies apart.
+// VC6 puts a global's initializer where the global is defined, so this is the
+// copy of CLevel's file, whose code follows (0x004499c0 on); its loader
+// (0x00449c70) and the LVL reader (0x0044b0f0) use it and are written at the
+// end. The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x005219d0
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -410,3 +417,65 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005217b8
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Reads the level file into p_level; false when it can't be read or holds
+// no LVL form. LoadLevel inlines it. name guessed
+static bool ReadLevelFile(CLevel* p_level, const char* p_path, CGameInfoProgressFunc p_callback, float p_step)
+{
+    CGameInfoParams params(p_path); // name guessed
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    params.SetRange(p_callback, p_step);
+    CGameInfoFile file(params); // name guessed
+    if (file.m_unk0x04.m_id != g_idLVL.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), g_idLVL.GetIdString());
+        return false;
+    }
+    ReadLevel(params, file, p_level);
+    file.Close();
+    return true;
+}
+
+// Loads a level file: textures come from its folder from now on, and the
+// file must hold an LVL form. NULL when it can't be read. names guessed
+// The exe inlines CLevel's constructor here but stops one level short in the
+// set constructors' helpers and in the destructor the compiler makes for
+// CLevel in this file (0x00449ad0), which calls MERefPtr's Release out of
+// line. The pragma stands in for the inline budget the original ran out of.
+// It stays on to the end of the file: VC6 makes the destructor there, and
+// with the default depth it inlines Release too (92.5% instead of 97.7%).
+// ReadLevel below is the same either way.
+// FUNCTION: GRACHTEN 0x00449c70
+#pragma inline_depth(7)
+CLevel* LoadLevel(const char* p_path, CGameInfoProgressFunc p_callback, float p_step)
+{
+    g_unk0x522d48 = (const char*) MEGetFolder(p_path);
+    CLevel* level = new CLevel(); // name guessed
+    if (!ReadLevelFile(level, p_path, p_callback, p_step)) {
+        delete level;
+        return NULL;
+    }
+    return level;
+}
+
+// Reads the sectors of an LVL form: one CSector for each SECT chunk, added to
+// the level's list. Then the level gets its slot 0x3c call. names guessed
+// FUNCTION: GRACHTEN 0x0044b0f0
+void ReadLevel(CGameInfoParams& p_params, CGameInfoFile& p_file, CLevel* p_level)
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idLVL.m_id) {
+        while (p_file.NextChunk()) {
+            CGameInfoFile chunk(p_params); // name guessed
+            if (chunk.m_unk0x04.m_id == g_idSECT.m_id) {
+                CSector* sector = new CSector(); // name guessed
+                ReadSector(p_params, chunk, sector);
+                p_level->m_unk0xa4.push_back(MERefPtr<MEControl>(sector));
+            }
+            chunk.Close();
+        }
+        p_level->VTable0x3c(1);
+    }
+    p_file.Close();
+}

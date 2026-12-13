@@ -32,6 +32,11 @@ public:
     int m_refCount; // 0x04, name guessed
 };
 
+// The compiler's copy constructor, which MELoadTexture (0x00476e60) calls out
+// of line; see the holder in mematerial.cpp. name guessed
+// SYNTHETIC: GRACHTEN 0x00477140
+// ??0MEReferencable@@QAE@ABV0@@Z
+
 // Drops one reference and clears the pointer; the last reference deletes the
 // object. Name guessed; the shape comes from the copies inlined in 0x4646a0
 // and 0x48b1e0.

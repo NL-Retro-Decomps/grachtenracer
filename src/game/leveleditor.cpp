@@ -743,6 +743,14 @@ const char* GetEditorTitle() // name guessed
     return titles[MERandom(count)];
 }
 
+// The larger of two floats, by value. The exe keeps it out of line among
+// this file's copies; see the holder at the end. name guessed
+// FUNCTION: GRACHTEN 0x0042c5b0
+inline float EditorMax(float p_a, float p_b)
+{
+    return p_a > p_b ? p_a : p_b;
+}
+
 // The exe keeps one out-of-line copy of this getter of the audio manager
 // global; this file's camera code calls it three times. name guessed
 // FUNCTION: GRACHTEN 0x0042c9b0
@@ -758,5 +766,21 @@ MEAudioManager* GetAudioManager() // name guessed
 void FUN_editor_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_list) // name guessed
 {
     p_list.erase(p_list.begin());
+}
+#pragma inline_depth()
+
+// EditorMax, MESize2's and CItemListPoint's constructors and MERefPtr's
+// constructor from a pointer stay out of line among this file's copies: the editor's slot 0x14
+// (0x004247f0, not decompiled yet) calls them. This holder makes VC6 emit
+// them here until it is decompiled. names guessed
+static float (*g_editorMax)(float, float) = &EditorMax;
+
+#pragma inline_depth(0)
+void FUN_editor_helpers_holder(MESize2* p_size, MERefPtr<MEReferencable>* p_ref, MEReferencable* p_object, CItemListPoint* p_point) // name guessed
+{
+    g_editorMax(0.0f, 1.0f);
+    new (p_size) MESize2();
+    new (p_point) CItemListPoint();
+    new (p_ref) MERefPtr<MEReferencable>(p_object);
 }
 #pragma inline_depth()

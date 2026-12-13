@@ -774,14 +774,15 @@ struct MEModelPart {
     CString m_unk0x08;              // 0x08, name guessed: the part's name?
     MEFace m_face;                  // 0x0c, name guessed
     std::vector<MEModelPartUnk0x3c> m_unk0x3c; // 0x3c
-    undefined m_unk0x4c[0x50];      // 0x4c
+    MEBoundingBox m_unk0x4c;        // 0x4c, name guessed: the part's box over every transform of the list at 0x3c
+    MEBoundingBox m_unk0x74;        // 0x74, name guessed: the box of the vertices as they are
     bool m_unk0x9c;                 // 0x9c, MEModel::FUN_00482680 clears it
 
     // Returns a CString, so VC6 keeps it out of line; the linker folded it into
     // MEAudioSource::GetName (0x004822a0), which has the same body. name guessed
     CString GetName() { return m_unk0x08; }
 
-    void FUN_00498f30(); // 0x00498f30, not decompiled yet; fills the blocks at 0x4c and 0x74
+    void UpdateBounds(); // 0x00498f30, name guessed: fills the boxes at 0x4c and 0x74
     void FUN_004992f0(); // not decompiled yet; draws the part?
     bool FUN_00499450(); // 0x00499450, name guessed
     METransform GetTransform() const; // name guessed: the list at 0x3c's transform for the model's frame
@@ -1028,13 +1029,12 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048ab20
 // ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 
-// The lens flare reader (0x00485100) calls the erase of the part list out of
-// line; see the holder at the end of melensflarecontrol.cpp.
+// The lens flare reader (ReadLensFlare, 0x00485100, in
+// engine/iffids/ids_00484a90.cpp) calls the erase of the part list out of line.
 // TEMPLATE: GRACHTEN 0x00486210
 // ?erase@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@QAEPAUMELensFlarePart@@PAU3@0@Z
 
-// The lens flare reader (0x00485100) calls this out of line; see the holder at
-// the end of melensflarecontrol.cpp.
+// The lens flare reader calls this out of line.
 // TEMPLATE: GRACHTEN 0x00486290
 // ?_Ucopy@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEPAUMELensFlarePart@@PBU3@0PAU3@@Z
 

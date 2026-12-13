@@ -19,7 +19,7 @@ public:
     void VTable0x08(); // vtable+0x08, flies: steers, speeds up, leaves the trail, explodes
     void FUN_004639a0(); // 0x004639a0, not decompiled yet; the explosion
     static MEParticleSystem* CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
-    static CBoat* FindTarget(CBoat* p_boat); // 0x00463270, not decompiled yet, name guessed
+    static CBoat* FindTarget(MEModelControl* p_boat); // 0x00463270, name guessed; the base lets CBoatControl callers pass too
 
     unsigned int m_unk0xb8;             // 0xb8, name guessed: g_game's time when it was fired
     MERefPtr<MEReferencable> m_unk0xbc; // 0xbc, name guessed: the target

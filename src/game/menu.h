@@ -232,6 +232,11 @@ public:
 // TEMPLATE: GRACHTEN 0x0041d400
 // ?_Destroy@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@IAEXPAUCSimpleMenuEntry@@0@Z
 
+// The capacity, which SetEntries (0x0041d8b0) calls; see the holder in
+// simplemenu.cpp.
+// TEMPLATE: GRACHTEN 0x0041dd30
+// ?capacity@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QBEIXZ
+
 // TEMPLATE: GRACHTEN 0x00485f60
 // ?size@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QBEIXZ
 

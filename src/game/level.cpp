@@ -9,12 +9,6 @@ CString CLevel::GetName()
     return "CLevel";
 }
 
-// STUB: GRACHTEN 0x00449ad0
-CLevel::~CLevel()
-{
-    // TODO
-}
-
 // A free function between CLevel's functions: the point (x, y) as (x, 0, y).
 // It returns the vector by value: FUN_0044af70's copy of FindSector calls it
 // and passes the returned pointer on. name guessed
@@ -100,7 +94,7 @@ bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p
     if (!result.second) {
         return false;
     }
-    CSector* sector = (CSector*) m_unk0xa4[p_sector]; // name guessed
+    CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
     if (sector->VTable0x30(p_ray, p_hit, p_skip)) {
         return true;
     }
@@ -127,7 +121,7 @@ void CLevel::VTable0x34(MEControlCallback p_callback)
 int CLevel::FindSector(const MEVector2& p_point)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        CSector* sector = (CSector*) m_unk0xa4[i];
+        CSector* sector = (CSector*) (MEControl*) m_unk0xa4[i];
         if (sector->Contains(FUN_0044a1e0(p_point))) {
             return i;
         }
@@ -140,7 +134,7 @@ int CLevel::FindSector(const MEVector2& p_point)
 bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
 {
     for (std::set<int>::const_iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        CSector* sector = (CSector*) m_unk0xa4[*it];
+        CSector* sector = (CSector*) (MEControl*) m_unk0xa4[*it];
         if (sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
             return true;
         }
@@ -159,7 +153,9 @@ void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
         return;
     }
     int index = FindSector(MEVector2(p_control->m_matrix.m_unk0x00[3], p_control->m_matrix.m_unk0x00[11])); // name guessed
-    MEContainerControl* sector = index >= 0 ? (MEContainerControl*) m_unk0xa4[index] : NULL; // name guessed
+    // Reading m_ptr keeps the register use of the plain-pointer version
+    // (39.5%); through MERefPtr's conversion it scores 32.4%.
+    MEContainerControl* sector = index >= 0 ? (MEContainerControl*) m_unk0xa4[index].m_ptr : NULL; // name guessed
     if (sector == NULL) {
         MEDebugPrint(
             "Failed to assign control at %.1f,%.1f,%.1f to a sector!\n",
@@ -178,7 +174,7 @@ void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
 void CLevel::FUN_0044b070(undefined4 p_unk) // name guessed
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        ((MEContainerControl*)m_unk0xa4[i])->RemoveChild((MEControl*) p_unk);
+        ((MEContainerControl*) (MEControl*) m_unk0xa4[i])->RemoveChild((MEControl*) p_unk);
     }
 }
 
@@ -227,5 +223,15 @@ static CLevelUnk0x0c& (std::vector<CLevelUnk0x0c>::*const g_levelListIndex)(size
 void FUN_level_set_holder(CLevel* p_level, int p_index) // name guessed
 {
     p_level->m_unk0xb4.insert(p_index);
+}
+#pragma inline_depth()
+
+// The loader (0x00449ec0) builds its entries through the out-of-line default
+// constructor (0x0044a200); this unused call keeps the build emitting that
+// copy until the loader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_level_entry_holder(CLevelUnk0x0c* p_entry) // name guessed
+{
+    new (p_entry) CLevelUnk0x0c();
 }
 #pragma inline_depth()
