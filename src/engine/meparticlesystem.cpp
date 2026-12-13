@@ -211,13 +211,6 @@ void MEParticleSystem::VTable0x08()
     }
 }
 
-// STUB: GRACHTEN 0x0048a500
-MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
-{
-    // TODO: needs this file's copy of the PTCL chunk ID (0x00523620)
-    return NULL;
-}
-
 // When the chunk the file is on is the one p_id names, reads two more colours
 // into p_color and p_color2, byte by byte: red, green, blue, alpha. The effect
 // reader (ReadParticleSystem, 0x0048a5d0) calls it for the ECOL chunk with the

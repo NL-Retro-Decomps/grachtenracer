@@ -174,12 +174,23 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
     return MEVector2(width, size.m_y);
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00450200
+#pragma auto_inline(off) // the original calls it out of line
+// The position of the cell at p_column and p_row: the box's position plus the
+// border, the widths of the columns before it, the heights of the rows before
+// it, and the space around the title. names guessed
+// FUNCTION: GRACHTEN 0x00450200
 MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
 {
-    // TODO
-    return MEVector2(0.0f, 0.0f);
+    float x = m_unk0xcc.m_x + m_unk0xa8; // name guessed: the box's position plus the border
+    float y = m_unk0xcc.m_y + m_unk0xac;
+    for (int i = 0; i < p_column; i++) {
+        x += m_unk0x168[i].m_unk0x08;
+    }
+    for (i = 0; i < p_row; i++) {
+        y += m_unk0x124 + m_unk0x118;
+    }
+    y += m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120;
+    return MEVector2(x, y);
 }
 #pragma auto_inline(on)
 
