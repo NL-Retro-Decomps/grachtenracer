@@ -693,6 +693,16 @@ void CMaterialVectorHolder::Keep() // name guessed
 }
 #pragma inline_depth()
 
+// MELoadTexture (0x00476e60, a stub here) copies an MEReferencable through
+// the compiler's copy constructor, out of line at 0x00477140. This unused
+// call keeps the build emitting that copy until it is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_referencable_copy_holder(MEReferencable* p_to, const MEReferencable& p_from) // name guessed
+{
+    new (p_to) MEReferencable(p_from);
+}
+#pragma inline_depth()
+
 // The loader of the models that start with FILE; the holders above keep the
 // templates it calls out of line. MEModel::Load calls it. name guessed
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
