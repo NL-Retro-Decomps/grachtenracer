@@ -114,6 +114,12 @@ public:
 // ground (x and z) first; the level editor picks the entry within 1 of the
 // mouse (CLevelEditor::FindPoint, 0x0042a450). names guessed
 struct CItemListPoint { // SIZE 0x10
+    // The level editor's slot 0x14 (0x004247f0) calls it out of line; see
+    // the holder at the end of leveleditor.cpp.
+    // FUNCTION: GRACHTEN 0x00428050
+    // ??0CItemListPoint@@QAE@XZ
+    CItemListPoint() : m_unk0x00(0.0f, 0.0f), m_unk0x08(0.0f, 0.0f) {}
+
     MEVector2 m_unk0x00; // 0x00, name guessed: x and z
     MEVector2 m_unk0x08; // 0x08, the stage save writes it as a second point; GetTransform faces along it
 
