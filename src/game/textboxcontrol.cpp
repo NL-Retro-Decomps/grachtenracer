@@ -2,6 +2,11 @@
 
 #include <math.h>
 #include "game.h"
+#include "hudstyle.h"
+#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+#include "engine/mematerial.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
 
 // The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
 // of a frame. The last row divides where the others multiply.
@@ -41,10 +46,73 @@ static MEVector2 g_unk0x521bf8[4] = {
     MEVector2(0.9609375f, 0.109375f)
 };
 
-// STUB: GRACHTEN 0x0044f9e0
-CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize)
+// Takes p_object into p_ref through the out-of-line MERefPtr::Clear
+// (0x0041b700) and CRefHolder::AddRefHolder (0x00403f20). name guessed
+template <class T>
+inline void SetBuffer(MERefPtr<T>& p_ref, T* p_object)
 {
-    // TODO
+    if (p_ref.m_ptr != p_object) {
+#pragma inline_depth(0)
+        ((MERefPtr<MEReferencable>*) &p_ref)->Clear();
+        p_ref.m_ptr = p_object;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+#pragma inline_depth()
+    }
+}
+
+// Opens straight away, with no texts yet. The frame is a 4 x 4 grid of
+// vertices: eight quads around the empty middle, and two more for the
+// highlight bar. names guessed
+// 28.24%: the exe calls basic_string::assign (0x004172e0) for m_unk0x104 and
+// the out-of-line MERefPtr::Clear (0x0041b700) for the texture, where our
+// build inlines them (no inline_depth gives it), so `this' ends up in
+// another register and the frame is 4 bytes larger.
+// FUNCTION: GRACHTEN 0x0044f9e0
+CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize)
+    : m_unk0xa0(1), m_unk0xa4(0.0f), m_unk0xa8(0.0f), m_unk0xac(0.0f), m_unk0xb0(false), m_unk0xb1(false),
+      m_unk0xb8(1.0f, 1.0f), m_unk0xc0(0.0f, 0.0f, 0.0f), m_unk0xcc(0.01f, 0.01f), m_unk0x104(p_font),
+      m_unk0x114(p_textSize.m_x), m_unk0x118(p_textSize.m_y), m_unk0x11c(p_titleSize.m_x), m_unk0x120(p_titleSize.m_y),
+      m_unk0x124(0.0f), m_unk0x138(false), m_unk0x148(false), m_unk0x14c(-1), m_unk0x150(-1), m_unk0x160(false)
+{
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = p_texture;
+    material.m_unk0x24 = p_alpha;
+    material.m_unk0x28 = 7;
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+    m_unk0xd4.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    SetBuffer(m_unk0xd4.m_vertices, MECreateVertexBuffer(24, true));
+    SetBuffer(m_unk0xd4.m_indices, MECreateIndexBuffer(60));
+
+    int count = 0; // name guessed
+    for (int row = 0; row < 3; row++) {         // name guessed
+        for (int column = 0; column < 3; column++) { // name guessed
+            if (row == 1 && column == 1) {
+                continue;
+            }
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4;
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 1;
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 5;
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4;
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 5;
+            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 4;
+        }
+    }
+    m_unk0xd4.m_indices->m_indices[count++] = 16;
+    m_unk0xd4.m_indices->m_indices[count++] = 17;
+    m_unk0xd4.m_indices->m_indices[count++] = 19;
+    m_unk0xd4.m_indices->m_indices[count++] = 16;
+    m_unk0xd4.m_indices->m_indices[count++] = 19;
+    m_unk0xd4.m_indices->m_indices[count++] = 18;
+    m_unk0xd4.m_indices->m_indices[count++] = 20;
+    m_unk0xd4.m_indices->m_indices[count++] = 21;
+    m_unk0xd4.m_indices->m_indices[count++] = 23;
+    m_unk0xd4.m_indices->m_indices[count++] = 20;
+    m_unk0xd4.m_indices->m_indices[count++] = 23;
+    m_unk0xd4.m_indices->m_indices[count++] = 22;
+    m_unk0xb0 = true;
 }
 
 // FUNCTION: GRACHTEN 0x0044fea0
