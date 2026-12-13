@@ -54,6 +54,11 @@ public:
 // TEMPLATE: GRACHTEN 0x004aad90
 // ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
 
+// The values' resize, which the key loader (0x004a9820) calls; the holder in
+// unknowns.cpp keeps it. name guessed
+// TEMPLATE: GRACHTEN 0x004a9bb0
+// ?resize@?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEXIABQAVMEAudioSource@@@Z
+
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
 // with 0x24-sized entries: the first entry at 0x04, one past the last entry
 // at 0x08 and one past the storage at 0x0c. The spline navigator (0x00480370)
