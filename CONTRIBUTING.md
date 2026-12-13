@@ -66,6 +66,8 @@ Looking for a function that is almost done? `python3 -I tools/analysis/screen.py
 
 No Wine or Visual C++ yet? You can try a function in the browser on decomp.me, which has the same compiler: [docs/DECOMPME.md](docs/DECOMPME.md) explains the settings. Only our own comparison counts: run `tools/reccmp.sh` if you can, and CI runs the same comparison on your pull request.
 
+A diff of a few lines that won't close (statement order, parentheses, a float expression)? `python3 -I tools/permute.py <address>` tries those rewrites for some minutes and writes what came closer to `build/permute/`. Read each suggestion before you use it: a rewrite can change what the code does, and the code must still look like something a 2000 developer wrote.
+
 Conventions:
 
 - Unknown members are named after their offset (`m_unk0x38`), unknown virtual functions after their vtable slot (`VTable0x14`), parameters start with `p_`.
