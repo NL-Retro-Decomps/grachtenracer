@@ -53,7 +53,7 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
 void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
 void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
 struct MEVector2;
-void FUN_00498300(float p_x, float p_y, float p_width, float p_height, MEVector2* p_uvOffset, MEVector2* p_uvScale, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // not decompiled yet
+void FUN_00498300(float p_x, float p_y, float p_width, float p_height, MEVector2* p_uvOffset, MEVector2* p_uvScale, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // names guessed: draws a rectangle flat on the screen
 
 // Arguments not known yet. ME3DAPI::FUN_00478f30 calls both after setting up
 // the API; the first walks a vector at 0x522d3c.
