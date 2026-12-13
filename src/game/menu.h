@@ -393,6 +393,7 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406d00
     // COptionsMenu::~COptionsMenu
+    void VTable0x0c();       // vtable+0x0c, the nine options with their current settings
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24
