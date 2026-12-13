@@ -52,6 +52,16 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
     // TODO
 }
 
+// SetEntries (0x0041d8b0, a stub here) reads the entry list's capacity
+// through an out-of-line copy (0x0041dd30); this unused call keeps the build
+// emitting it until SetEntries is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_menu_entries_capacity_holder(const std::vector<CSimpleMenuEntry>& p_entries) // name guessed
+{
+    p_entries.capacity();
+}
+#pragma inline_depth()
+
 // Copies a range of entries into an existing table, string by string. name guessed
 // FUNCTION: GRACHTEN 0x0041dd50
 CSimpleMenuEntry* CopyMenuEntries(CSimpleMenuEntry* p_first, CSimpleMenuEntry* p_last, CSimpleMenuEntry* p_dest) // name guessed
