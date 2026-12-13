@@ -1,6 +1,9 @@
 #include "missiletrail.h"
 
 #include "game.h"
+#include "engine/memath.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
 #include "engine/mematerial.h"
 
 DECOMP_SIZE_ASSERT(CMissileTrail, 0x118)
@@ -52,6 +55,133 @@ void CMissileTrail::Start()
 {
     m_unk0x100 = true;
     m_unk0x108 = g_game->m_time;
+}
+
+// Draws the trail as a ribbon: two vertices per point, pushed apart at right
+// angles to the trail and to the line to the camera. Points older than
+// m_unk0xe0 + m_unk0xe4 milliseconds go first, the rest drift with
+// m_unk0x94, and the ribbon narrows and fades with age; once Start has run,
+// it also shrinks over m_unk0x104 milliseconds and the trail removes itself
+// at the end. names guessed
+// 60%: the exe keeps the centre and the radius in memory (its sphere copies
+// the centre through the out-of-line 0x00419e20) and allocates registers and
+// x87 operands differently through the vertex loop; its erase calls a
+// _Destroy that the linker folded under another vector's name.
+// FUNCTION: GRACHTEN 0x0044c2e0
+void CMissileTrail::VTable0x0c()
+{
+    int now = g_game->m_time; // name guessed
+    if (m_unk0x100 && now - m_unk0x108 > m_unk0x104) {
+        VTable0x04();
+        return;
+    }
+
+    int i; // name guessed
+    for (i = m_points.size() - 1; i >= 0; i--) {
+        if (now - m_points[i].m_time > m_unk0xe0 + m_unk0xe4) {
+            m_points.erase(m_points.begin(), m_points.begin() + i);
+            break;
+        }
+    }
+    if (m_points.size() < 2) {
+        if (m_unk0x100) {
+            VTable0x04();
+        }
+        return;
+    }
+
+#pragma inline_depth(0)
+    float drift = m_unk0x94.LengthSquared(); // name guessed
+#pragma inline_depth()
+    if (MEExponent(drift) > -15) {
+        for (unsigned int j = 0; j < m_points.size(); j++) { // name guessed
+            float seconds = (now - m_points[j].m_unk0x10) * 0.001f; // name guessed
+            m_points[j].m_position += m_unk0x94 * seconds;
+            m_points[j].m_unk0x10 = now;
+        }
+    }
+
+    MEVector3 center(0.0f, 0.0f, 0.0f); // name guessed
+    unsigned int k; // name guessed
+    for (k = 0; k < m_points.size(); k++) {
+        center += m_points[k].m_position;
+    }
+    float radius = 0.0f; // name guessed
+    for (k = 0; k < m_points.size(); k++) {
+        MEVector3 offset = center - m_points[k].m_position; // name guessed
+        float distance = offset.LengthSquared(); // name guessed
+        if (distance > radius) {
+            radius = distance;
+        }
+    }
+    MESphere sphere; // name guessed
+    sphere.m_center = center;
+    sphere.m_radius = sqrt(radius);
+    if (!sphere.IsInside(g_unk0x522e6c->m_unk0x18c)) {
+        return;
+    }
+
+    g_unk0x522e6c->FUN_00479850();
+    g_unk0x522e6c->VTable0x18(METransform());
+    MEFace* face = &m_unk0xb0; // name guessed
+    g_unk0x522e6c->FUN_0047a9d0(face, m_points.size() * 2, (m_points.size() - 1) * 6, 0);
+    for (unsigned int n = 0; n < m_points.size(); n++) { // name guessed
+        CMissileTrailPoint& point = m_points[n]; // name guessed
+        int age = now - point.m_time; // name guessed
+        if (age > m_unk0xe0 + m_unk0xe4) {
+            age = m_unk0xe0 + m_unk0xe4;
+        }
+        MEVector3 side; // name guessed
+        BYTE shade;     // name guessed
+        if (n != m_points.size() - 1) {
+            MEVector3 toEye = g_unk0x522e6c->m_unk0x300.GetTranslation() - point.m_position; // name guessed
+            MEVector3 along = m_points[n + 1].m_position - point.m_position;              // name guessed
+            side = toEye.Cross(along);
+            float length = side.Length(); // name guessed
+            if (MEExponent(length) > -15) {
+                float width; // name guessed
+                if (age < m_unk0xe0) {
+                    width = (m_unk0xec - m_unk0xe8) * age / m_unk0xe0 + m_unk0xe8;
+                }
+                else {
+                    width = (m_unk0xf0 - m_unk0xec) * (age - m_unk0xe0) / m_unk0xe4 + m_unk0xec;
+                }
+                if (m_unk0x100) {
+                    width *= 1.0f - (float) (now - m_unk0x108) / m_unk0x104;
+                }
+                side.Scale(width / length);
+            }
+            if (age < m_unk0xe0) {
+                shade = (m_unk0xf8 - m_unk0xf4) * age / m_unk0xe0 + m_unk0xf4;
+            }
+            else {
+                shade = (m_unk0xfc - m_unk0xf8) * (age - m_unk0xe0) / m_unk0xe4 + m_unk0xf8;
+            }
+        }
+        else {
+            side = MEVector3(0.0f, 0.0f, 0.0f);
+            shade = 0;
+        }
+        int first = n * 2; // name guessed
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_position = point.m_position + side;
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_color = MEColor(shade, shade, shade);
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].SetTexCoord(MEVector2(0.0f, 0.0f));
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_position = point.m_position - side;
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_color = MEColor(shade, shade, shade);
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].SetTexCoord(MEVector2(0.0f, 1.0f));
+    }
+    int index = 0; // name guessed
+    for (unsigned int m = 0; m < m_points.size() - 1; m++) { // name guessed
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start] = m * 2;
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 1] = m * 2 + 1;
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 2] = m * 2 + 3;
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 3] = m * 2;
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 4] = m * 2 + 3;
+        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 5] = m * 2 + 2;
+        index += 6;
+    }
+    g_unk0x522e6c->DrawFaceOnce(face);
+    g_unk0x522e6c->FUN_00479870();
 }
 
 // The same number as MEParticleSystem::VTable0x1c; the linker folds the two
