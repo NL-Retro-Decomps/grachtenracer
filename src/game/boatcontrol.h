@@ -103,6 +103,7 @@ public:
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
     void SetUnk0xd0(CBoatControlUnk0xd0* p_unk);    // name guessed
+    void UpdateWake();                              // name guessed: 0x00432d40, VTable0x08 runs it
 
     // The float at 0x124, read through an inline getter: the comparator at
     // 0x00403b80 pushes both values on the FPU stack (fld / fld / fcompp),
@@ -128,7 +129,8 @@ public:
     undefined m_unk0x12c[0x08];       // 0x12c
     MEVector3 m_unk0x134;             // 0x134
     MEVector3 m_unk0x140;             // 0x140
-    undefined m_unk0x14c[0x08];       // 0x14c
+    MERefPtr<MEControl> m_unk0x14c;   // 0x14c, name guessed: the CMissileTrail of the wake's one side
+    MERefPtr<MEControl> m_unk0x150;   // 0x150, name guessed: and of the other
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on

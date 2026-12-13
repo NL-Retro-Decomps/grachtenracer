@@ -77,6 +77,9 @@ public:
         m_unk0xa8 = p_position.m_x;
         m_unk0xac = p_position.m_y;
     }
+    // FUN_00451880 reads the box's x through it: with the member itself the
+    // sum loads the border first. name guessed
+    float GetX() const { return m_unk0xa8; }
     void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, names guessed
     void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
