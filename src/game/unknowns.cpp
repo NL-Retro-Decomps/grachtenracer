@@ -542,3 +542,13 @@ std::istream* FUN_stream_ctor_holder() // name guessed
     return new std::istream(new std::filebuf); // name guessed
 }
 #pragma inline_depth()
+
+// The key loader (0x004a9820, not decompiled yet) sizes the values of a key
+// through the vector's resize (0x004a9bb0); this unused call keeps the build
+// emitting it until the loader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_entry_values_resize_holder(CEntryBufferEntry& p_entry, unsigned int p_count) // name guessed
+{
+    p_entry.m_unk0x14.resize(p_count, NULL);
+}
+#pragma inline_depth()
