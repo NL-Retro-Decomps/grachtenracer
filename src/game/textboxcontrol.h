@@ -53,7 +53,7 @@ struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its siz
 // VTABLE: GRACHTEN 0x004ed9bc
 class CTextBoxControl : public MEControl {
 public:
-    // not decompiled yet; names guessed
+    // names guessed
     CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize);
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0044fed0
