@@ -580,6 +580,12 @@ int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
     return p_dest;
 }
 
+// std::fill_n over dwords, out of line after CopyInts: the matrix set's
+// code (0x0047aee0, 0x0047b100) and the deque's map growth call it. This
+// pointer makes VC6 emit the copy here until they are decompiled. The
+// element type is a guess, as for CopyInts. name guessed
+static void (*g_fillInts)(int*, unsigned int, const int&) = &std::fill_n<int*, unsigned int, int>;
+
 // Gives every entry in [p_first, p_last) the reference and number of
 // p_value; the reference's count drops or rises by one. The caller
 // (0x0047b330, not decompiled yet) uses it to fill a vector of entries.
