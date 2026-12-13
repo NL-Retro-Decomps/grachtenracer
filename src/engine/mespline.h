@@ -47,6 +47,18 @@ public:
 // TEMPLATE: GRACHTEN 0x004aabb0
 // ??4CEntryBufferEntry@@QAEAAV0@ABV0@@Z
 
+// The entry moves of the grow code at 0x004aa2a0 (and of 0x004a90a0 for the
+// copy), each with the entry's assignment inlined; the pointers in
+// unknowns.cpp keep them. names guessed
+// TEMPLATE: GRACHTEN 0x004aa5c0
+// ?copy@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
+
+// TEMPLATE: GRACHTEN 0x004aa790
+// ?fill@std@@YAXPAVCEntryBufferEntry@@0ABV2@@Z
+
+// TEMPLATE: GRACHTEN 0x004aa940
+// ?copy_backward@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
+
 // The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
 // out of line. The elements are MEAudioSource pointers (the copy construct in
 // the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this

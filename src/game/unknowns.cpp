@@ -506,6 +506,18 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
     (p_to.*g_assignEntry)(p_from);
 }
 
+// The grow code at 0x004aa2a0 (not decompiled yet) moves entries with
+// std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
+// (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
+// inlined. These pointers keep the three in the build until those callers
+// are decompiled. names guessed
+static CEntryBufferEntry* (*const g_copyEntries)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
+    &std::copy<CEntryBufferEntry*, CEntryBufferEntry*>;
+static CEntryBufferEntry* (*const g_copyEntriesBackward)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
+    &std::copy_backward<CEntryBufferEntry*, CEntryBufferEntry*>;
+static void (*const g_fillEntries)(CEntryBufferEntry*, CEntryBufferEntry*, const CEntryBufferEntry&) =
+    &std::fill<CEntryBufferEntry*, CEntryBufferEntry>;
+
 // Swaps two entries by copying them through a temporary: the copy ctor and
 // the copy assignment the compiler generates for the entry. name guessed
 #pragma auto_inline(off) // the exe keeps the call; do not inline it into the sort
