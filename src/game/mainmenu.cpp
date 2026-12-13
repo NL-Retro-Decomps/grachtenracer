@@ -1,6 +1,11 @@
 #include "menu.h"
+#include "gameconfig.h"
+#include "sound.h"
 #include "engine/methreedwords.h"
 #include "engine/mevector3.h"
+#include "library/queue.h"
+
+extern undefined4 g_unk0x522d4c; // engine/mematerial.cpp
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -118,6 +123,65 @@ int CMainMenu::VTable0x28()
         }
     }
     return 0;
+}
+
+// Builds the main menu's world: the model of every item, the champagne at the
+// high scores when there is a 3D API, the camera and the menu from main.mnu.
+// Then it walks the menu's pages and gives every page and item whose name
+// GetItemId knows the text of that string. names guessed
+// FUNCTION: GRACHTEN 0x004189b0
+void CMainMenu::VTable0x0c()
+{
+    CMenuModule::VTable0x0c();
+    m_unk0x44 = 0.7853982f; // pi / 4
+    undefined4 saved = g_unk0x522d4c; // name guessed
+    g_unk0x522d4c = 0;
+    for (int n = 0; n < sizeof(g_mainMenuItems) / sizeof(g_mainMenuItems[0]); n++) {
+        CMainMenuItem& item = g_mainMenuItems[n]; // name guessed
+        m_unk0x3c->AddChild(new MEModelControl(METransform(item.m_rotation, item.m_position), item.m_file));
+    }
+    if (!g_gameConfig.m_display.HasNoAPI()) {
+        m_unk0x9c = MECreateEffect(
+            METransform(g_mainMenuItems[3].m_rotation, g_mainMenuItems[3].m_position), (const CThreeDwords&) g_unk0x5208a0,
+            "Media\\Menu\\Main\\Champagne.iff"
+        );
+        m_unk0x3c->AddChild(m_unk0x9c);
+    }
+    g_unk0x522d4c = saved;
+
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+        p_control->VTable0x50(CThreeDwords(0.0f, 0.0f, 0.0f), 1);
+        p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+        p_control->VTable0x58(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+    }
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, "Media\\Menu\\Main\\main.mnu");
+    if (m_unk0x18) {
+        FUN_0041b400();
+        m_unk0x18->SetUnk0x10(MEVector3(0.0f, 0.0f, 0.0f));
+        std::queue<CMenuModuleUnk0x18::Page*> pages; // name guessed: the pages still to visit
+        if (m_unk0x18->GetUnk0x1c()) {
+            pages.push(m_unk0x18->GetUnk0x1c());
+            while (!pages.empty()) {
+                int id = GetItemId(pages.front()->m_unk0x04); // name guessed
+                if (id != 1) {
+                    pages.front()->SetTitle(g_stringTable.GetString(id));
+                }
+                for (int i = 0; i < pages.front()->Count(); i++) {
+                    id = GetItemId(pages.front()->Get(i)->m_unk0x08);
+                    if (id != 1) {
+                        pages.front()->Get(i)->m_unk0x08 = g_stringTable.GetString(id);
+                    }
+                    if (pages.front()->Get(i)->m_unk0x18) {
+                        pages.push(pages.front()->Get(i)->m_unk0x18);
+                    }
+                }
+                pages.pop();
+            }
+        }
+    }
 }
 
 // The text or item number of an object of the menu's scene, by its name.

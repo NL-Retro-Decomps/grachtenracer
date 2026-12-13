@@ -48,17 +48,19 @@ void CTrackMenu::VTable0x0c()
     g_unk0x522d4c = 0;
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsUnk0x51ff70(6, 7, 8, 9) ? 10075 : 10067), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
-    CTrackList* trackList = theApp.m_unk0xc4; // name guessed
-    if (info && page && trackList) {
-        unsigned int i;
-        int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-        for (i = 0, id = 1; i < trackList->m_entries.size(); i++, id += 20) {
-            CTrackListEntry* entry = trackList->m_entries[i]; // name guessed
-            if (entry) {
-                MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
-                m_unk0x3c->AddChild(model);
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
-                page->AddItem(item);
+    if (info && page) {
+        CTrackList* trackList = theApp.m_unk0xc4; // name guessed
+        if (trackList) {
+            unsigned int i;
+            int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
+            for (i = 0, id = 1; i < trackList->m_entries.size(); i++, id += 20) {
+                CTrackListEntry* entry = trackList->m_entries[i]; // name guessed
+                if (entry) {
+                    MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                    m_unk0x3c->AddChild(model);
+                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                    page->AddItem(item);
+                }
             }
         }
     }
