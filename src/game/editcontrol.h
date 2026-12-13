@@ -40,4 +40,8 @@ public:
     bool m_unk0x115;            // 0x115, name guessed
 };
 
+// The last CEditControl that was made; its destructor clears it. CMainWindow::OnKeyDown
+// hands the key to it. name guessed
+extern CEditControl* g_unk0x521178;
+
 #endif // EDITCONTROL_H

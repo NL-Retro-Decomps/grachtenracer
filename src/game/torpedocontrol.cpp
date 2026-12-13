@@ -4,10 +4,25 @@
 #include "objectlist.h"
 #include "watercontrol.h"
 
-// STUB: GRACHTEN 0x00464340
-CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner) : CFakeFloatingControl(METransform(), NULL)
+// The torpedo leaves its boat along the boat's heading, flat, faster than the
+// boat moves backwards. It gets the two sounds and a trail like the missile's.
+// name guessed
+// FUNCTION: GRACHTEN 0x00464340
+CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner) :
+    CFakeFloatingControl(p_matrix, "Media\\Powerups\\w_torpedo.meo"), m_owner(p_owner), m_unk0xbc(g_game->m_time), m_unk0xd4(NULL)
 {
-    // TODO
+    m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
+    m_unk0xcc = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
+    m_unk0xcc->VTable0x1c(true);
+    float speed = -p_owner->m_matrix.GetAxisZ().Dot(p_owner->m_unk0x94); // name guessed
+    if (0.0f > speed) {
+        speed = 0.0f;
+    }
+    m_velocity = -p_owner->m_matrix.GetAxisZ() * (speed + 20.0f); // name guessed
+    m_unk0xd4 = new CMissileTrail();
+    MEVector3 position(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]); // name guessed
+    m_unk0xd4->FUN_0044c040(position);
+    g_world->AddChild(m_unk0xd4);
 }
 
 // FUNCTION: GRACHTEN 0x00464580
