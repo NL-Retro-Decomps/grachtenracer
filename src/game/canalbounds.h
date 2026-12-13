@@ -25,6 +25,12 @@ struct CCanalBoundsPoint { // SIZE 0x2c
     float m_distance;              // 0x28, name guessed: minus the normal dotted with the position
 };
 
+// The single insert of a position list, which the bridge and canal loaders
+// (0x00433b70, 0x0043ba40) call; the holder at the end of canalbounds.cpp
+// keeps it. name guessed
+// TEMPLATE: GRACHTEN 0x00435550
+// ?insert@?$vector@UMEVector3@@V?$allocator@UMEVector3@@@std@@@std@@QAEPAUMEVector3@@PAU3@ABU3@@Z
+
 // The insert that push_back expands to, in the node loader (0x0043d350).
 // TEMPLATE: GRACHTEN 0x0043de40
 // std::vector<CCanalBoundsPoint,std::allocator<CCanalBoundsPoint> >::insert
