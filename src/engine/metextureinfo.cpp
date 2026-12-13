@@ -165,3 +165,14 @@ void FUN_texture_info_dtor_holder(std::vector<METextureInfo>* p_list) // name gu
     p_list->~vector();
 }
 #pragma inline_depth()
+
+// The cache adds a texture to its map through insert (0x004704f0, not
+// claimed: the game's tree insert differs from ours), which calls _Insert
+// (0x00471000); the loader is not decompiled yet, so this unused call keeps
+// _Insert in the build. name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
+{
+    p_map.insert(p_value);
+}
+#pragma inline_depth()
