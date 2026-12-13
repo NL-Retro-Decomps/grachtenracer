@@ -34,6 +34,16 @@ bool CSector::Contains(const MEVector3& p_point)
     return true;
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// Reads a SECT chunk into the sector; the level reader (0x0044b0f0) calls it
+// for each one. name guessed
+// STUB: GRACHTEN 0x0044e3c0
+void ReadSector(CGameInfoParams& p_params, CGameInfoFile& p_file, CSector* p_sector)
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
 // The exe keeps the insert of the wall list (0x0044e680) and the element copy
 // it calls (0x0044e950): the function that fills the list (0x0044e3c0) is not
 // decompiled yet. This unused function inserts into the list, so that the
