@@ -3,6 +3,9 @@
 #include "aicontroller.h"
 #include "game.h"
 #include "gameinfo.h"
+#include "gameconfig.h"
+#include "missiletrail.h"
+#include "unknowns.h" // CRefHolder (0x00403f20)
 #include "engine/memath.h"
 #include "engine/audio/meaudio.h"
 #include "engine/mevector3.h"
@@ -143,6 +146,16 @@ static inline CWaterControl* GetWater()
 static inline CThreeDwords AxisZOf(const METransform& p_matrix)
 {
     return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+}
+
+static inline CThreeDwords AxisXOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+}
+
+static inline CThreeDwords TranslationOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
 }
 
 static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
@@ -315,6 +328,94 @@ void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
 {
     delete m_unk0xd0;
     m_unk0xd0 = p_unk;
+}
+
+// Two trails behind the boat while it goes forward fast enough, upright,
+// with its stern low in the water; otherwise the trails are let go. Each
+// trail point drifts away sideways. The references change through the
+// out-of-line MERefPtr::Clear (0x0041b700), CRefHolder::AddRefHolder
+// (0x00403f20) and MEReferencable::ReleaseCount (0x00404530), as in
+// gamemodule.cpp. names guessed
+// FUNCTION: GRACHTEN 0x00432d40
+void CBoatControl::UpdateWake()
+{
+    if (g_gameConfig.GetUnk0x48()) {
+        if (DotOf((const MEVector3&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_unk0x124 < 0.2 ||
+            m_matrix.m_unk0x00[5] <= 0.0f) {
+#pragma inline_depth(0)
+            if (m_unk0x14c.m_ptr) {
+                ((CMissileTrail*) m_unk0x14c.m_ptr)->Start();
+                if (m_unk0x14c.m_ptr != NULL) {
+                    ((MERefPtr<MEReferencable>*) &m_unk0x14c)->Clear();
+                    m_unk0x14c.m_ptr = NULL;
+                    ((CRefHolder*) &m_unk0x14c)->AddRefHolder();
+                }
+            }
+            if (m_unk0x150.m_ptr) {
+                ((CMissileTrail*) m_unk0x150.m_ptr)->Start();
+                if (m_unk0x150.m_ptr != NULL) {
+                    ((MERefPtr<MEReferencable>*) &m_unk0x150)->Clear();
+                    m_unk0x150.m_ptr = NULL;
+                    ((CRefHolder*) &m_unk0x150)->AddRefHolder();
+                }
+            }
+#pragma inline_depth()
+            return;
+        }
+        CThreeDwords stern = // name guessed
+            TranslationOf(m_matrix * METransform((const MEVector3&) CThreeDwords(m_unk0x134.m_x, m_unk0x134.m_y + 0.5f, m_unk0x134.m_z)));
+        if (stern.m_unk0x04 < 1.0f) {
+            CThreeDwords side = AxisXOf(m_matrix); // name guessed
+            CThreeDwords drift = AxisXOf(m_matrix); // name guessed
+            float x = drift.m_unk0x00 * 10.0f; // name guessed
+            float z = side.m_unk0x08 * 10.0f;  // name guessed
+            drift.m_unk0x00 = x;
+            drift.m_unk0x04 = 0.0f;
+            drift.m_unk0x08 = z;
+#pragma inline_depth(0)
+            if (m_unk0x14c.m_ptr == NULL) {
+                MEControl* trail = new CMissileTrail(); // name guessed
+                if (m_unk0x14c.m_ptr != trail) {
+                    ((MERefPtr<MEReferencable>*) &m_unk0x14c)->Clear();
+                    m_unk0x14c.m_ptr = trail;
+                    ((CRefHolder*) &m_unk0x14c)->AddRefHolder();
+                }
+                g_world->AddChild(m_unk0x14c.m_ptr);
+            }
+            ((CMissileTrail*) m_unk0x14c.m_ptr)->FUN_0044c040((const MEVector3&) stern);
+            m_unk0x14c.m_ptr->m_unk0x94 = (const MEVector3&) drift;
+            if (m_unk0x150.m_ptr == NULL) {
+                MEControl* trail = new CMissileTrail(); // name guessed
+                if (m_unk0x150.m_ptr != trail) {
+                    if (m_unk0x150.m_ptr) {
+                        m_unk0x150.m_ptr->ReleaseCount();
+                        m_unk0x150.m_ptr = NULL;
+                    }
+                    m_unk0x150.m_ptr = trail;
+                    ((CRefHolder*) &m_unk0x150)->AddRefHolder();
+                }
+                g_world->AddChild(m_unk0x150.m_ptr);
+            }
+            ((CMissileTrail*) m_unk0x150.m_ptr)->FUN_0044c040((const MEVector3&) stern);
+#pragma inline_depth()
+            m_unk0x150.m_ptr->m_unk0x94 = MEVector3(-x, 0.0f, -z);
+        }
+        else {
+#pragma inline_depth(0)
+            if (m_unk0x14c.m_ptr) {
+                ((CMissileTrail*) m_unk0x14c.m_ptr)->Start();
+                if (m_unk0x14c.m_ptr) {
+                    m_unk0x14c.m_ptr->ReleaseCount();
+                    m_unk0x14c.m_ptr = NULL;
+                }
+            }
+            if (m_unk0x150.m_ptr) {
+                ((CMissileTrail*) m_unk0x150.m_ptr)->Start();
+#pragma inline_depth()
+                m_unk0x150.Clear();
+            }
+        }
+    }
 }
 
 // The exe keeps std::list<CBoatControlAnim>::clear (0x00433100) out of line,
