@@ -451,3 +451,14 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
     }
     return false;
 }
+
+// The bridge loader (0x00433b70) and the canal loader (0x0043ba40), not
+// decompiled yet, add positions one at a time through vector<MEVector3>'s
+// single insert (0x00435550); this unused call keeps the build emitting it
+// until they are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_positions_insert_holder(std::vector<MEVector3>& p_positions, const MEVector3& p_position) // name guessed
+{
+    p_positions.insert(p_positions.end(), p_position);
+}
+#pragma inline_depth()
