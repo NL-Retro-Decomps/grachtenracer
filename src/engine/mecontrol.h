@@ -1029,13 +1029,12 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048ab20
 // ?_Construct@std@@YAXPAUMEParticle@@ABU2@@Z
 
-// The lens flare reader (0x00485100) calls the erase of the part list out of
-// line; see the holder at the end of melensflarecontrol.cpp.
+// The lens flare reader (ReadLensFlare, 0x00485100, in
+// engine/iffids/ids_00484a90.cpp) calls the erase of the part list out of line.
 // TEMPLATE: GRACHTEN 0x00486210
 // ?erase@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@QAEPAUMELensFlarePart@@PAU3@0@Z
 
-// The lens flare reader (0x00485100) calls this out of line; see the holder at
-// the end of melensflarecontrol.cpp.
+// The lens flare reader calls this out of line.
 // TEMPLATE: GRACHTEN 0x00486290
 // ?_Ucopy@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@IAEPAUMELensFlarePart@@PBU3@0PAU3@@Z
 
