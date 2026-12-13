@@ -206,6 +206,9 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x004a0570
 // ??4MEVideoListUnk0x18@@QAEAAU0@ABU0@@Z
 
+// TEMPLATE: GRACHTEN 0x004a0aa0
+// ??4MEVideoListEntry@@QAEAAU0@ABU0@@Z
+
 // TEMPLATE: GRACHTEN 0x0049ffe0
 // ?copy_backward@std@@YAPAUMEVideoListEntry@@PAU2@00@Z
 

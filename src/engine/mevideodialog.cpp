@@ -283,3 +283,15 @@ void FUN_video_list_holder(MEVideoDialog* p_dialog, const MEVideoListEntry& p_en
     std::swap(device.m_unk0x1c[0].m_items[0], device.m_unk0x1c[0].m_items[1]);
 }
 #pragma inline_depth()
+
+// The compiler's assignment of one entry (0x004a0aa0), which the list builder
+// at 0x0049a820 (not decompiled yet) calls. Called through a member pointer so
+// VC6 generates it at the normal inline depth, with the device list's
+// operator= inlined as in the exe (docs/COMPILER.md). Delete it with the
+// holders above. names guessed
+static MEVideoListEntry& (MEVideoListEntry::*g_assignEntry)(const MEVideoListEntry&) = &MEVideoListEntry::operator=;
+
+void FUN_video_entry_assign_holder(MEVideoListEntry& p_to, const MEVideoListEntry& p_from) // name guessed
+{
+    (p_to.*g_assignEntry)(p_from);
+}
