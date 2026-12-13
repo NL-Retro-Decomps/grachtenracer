@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "gameconfig.h"
 
+#include "editcontrol.h"
 #include "engine/me3dapi.h"
 #include "game/grachtenapp.h"
 
@@ -95,8 +96,13 @@ void CMainWindow::OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hMenu) // name g
     theApp.FUN_00405c20(nItemID != 0 && (UINT) hMenu != 1 && !::IsIconic(m_hWnd));
 }
 
-// STUB: GRACHTEN 0x0040cc80
+// A key goes to the edit control that is being typed into, if any, and then
+// on to the base class. name guessed
+// FUNCTION: GRACHTEN 0x0040cc80
 void CMainWindow::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) // name guessed
 {
-    // TODO
+    if (g_unk0x521178 != NULL) {
+        g_unk0x521178->OnKeyDown(nChar, nRepCnt, nFlags);
+    }
+    CFrameWnd::OnKeyDown(nChar, nRepCnt, nFlags);
 }
