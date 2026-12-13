@@ -42,6 +42,11 @@ public:
 // TEMPLATE: GRACHTEN 0x004aab00
 // ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
 
+// The compiler's assignment of one entry, which the loaders at 0x004a90a0 and
+// 0x004a9de0 call; the holder in unknowns.cpp keeps it. name guessed
+// TEMPLATE: GRACHTEN 0x004aabb0
+// ??4CEntryBufferEntry@@QAEAAV0@ABV0@@Z
+
 // The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
 // out of line. The elements are MEAudioSource pointers (the copy construct in
 // the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
