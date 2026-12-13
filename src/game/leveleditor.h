@@ -92,4 +92,10 @@ const char* GetEditorTitle(); // 0x0042b8d0, name guessed
 // TEMPLATE: GRACHTEN 0x0042be80
 // ?erase@?$vector@V?$MERefPtr@VMEReferencable@@@@V?$allocator@V?$MERefPtr@VMEReferencable@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEReferencable@@@@PAV3@@Z
 
+// MERefPtr's constructor from a pointer, out of line among this file's
+// copies; slot 0x14 calls it (see the holder at the end of leveleditor.cpp).
+// The exe's ME3DAPI::FUN_0047a9d0 calls the same copy. name guessed
+// TEMPLATE: GRACHTEN 0x0042bf30
+// ??0?$MERefPtr@VMEReferencable@@@@QAE@PAVMEReferencable@@@Z
+
 #endif // LEVELEDITOR_H
