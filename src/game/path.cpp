@@ -65,6 +65,23 @@ CPathNode::~CPathNode()
     }
 }
 
+// The leg scaled by p_scale, inline here where the exe has an out-of-line
+// MEVector2::operator* (0x00423210) for the other callers. The parentheses
+// around y and around the first product keep VC6 from reordering the float
+// operands, as in LegLength above. names guessed
+static inline MEVector2 Scaled(float p_scale, const MEVector2& p_vector)
+{
+    MEVector2 result;
+    result.m_x = p_vector.m_x * p_scale;
+    result.m_y = (p_vector.m_y) * p_scale;
+    return result;
+}
+
+static inline float DotProduct(const MEVector2& p_a, const MEVector2& p_b) // name guessed
+{
+    return (p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y;
+}
+
 // FUNCTION: GRACHTEN 0x0045e290
 float CPathNode::GetTurnAngle(int p_edge, int p_next)
 {
@@ -73,8 +90,8 @@ float CPathNode::GetTurnAngle(int p_edge, int p_next)
     MEVector2 out = next->m_position - node->m_position;
     out = (1.0f / LegLength(out)) * out;
     MEVector2 in = node->m_position - m_position;
-    in = (1.0f / in.Length()) * in;
-    return acos(in.Dot(out));
+    in = Scaled(1.0f / in.Length(), in);
+    return acos(DotProduct(in, out));
 }
 
 // FUNCTION: GRACHTEN 0x0045e410
