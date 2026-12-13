@@ -397,7 +397,7 @@ void CTextBoxControl::FUN_00451880()
         MEVector2 size = GetTextSize(true) + MEVector2(m_unk0xcc.m_x * 2.0f, m_unk0xcc.m_y * 2.0f); // name guessed
         if (m_unk0x144) {
             MEVector2 offset(GetTextSize(true).m_x * 0.5f, m_unk0x124); // name guessed
-            MEVector2 pos = Sum(MEVector2(m_unk0xa8 + m_unk0xcc.m_x, m_unk0xcc.m_y + m_unk0xac), offset); // name guessed
+            MEVector2 pos = Sum(MEVector2(GetX() + m_unk0xcc.m_x, m_unk0xcc.m_y + m_unk0xac), offset); // name guessed
             m_unk0x144->SetPosition(pos.m_x - m_unk0xa8 - size.m_x * 0.5f, pos.m_y - m_unk0xac - size.m_y * 0.5f);
         }
         float indent = 0.0f; // name guessed: centres the texts under a wider title
