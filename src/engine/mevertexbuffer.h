@@ -52,6 +52,9 @@ struct MEPolygon { // SIZE 0x2d4
 class MEFaceBuilder { // SIZE 0x10
 public:
     MEFaceBuilder(MEFace* p_face); // gives the face new buffers of 16
+    // Empty and out of line: the linker folded it into the shared empty
+    // function 0x004b58e0 (engine/audio/menullaudio.h), which the sky box calls.
+    ~MEFaceBuilder();
     void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // name guessed: gives the corners the face's normal
     void AddVertex(const MEVertex& p_vertex); // name guessed: not decompiled yet; looks for an equal vertex first
     void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more

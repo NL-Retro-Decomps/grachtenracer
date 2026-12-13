@@ -421,7 +421,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee824
 class MESkyBoxControl : public MEControl {
 public:
-    MESkyBoxControl(const char* p_texture, bool p_unk); // names guessed
+    MESkyBoxControl(const char* p_texture, bool p_withBottom); // names guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00486a40
     // MESkyBoxControl::`scalar deleting destructor'

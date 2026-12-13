@@ -12,6 +12,10 @@ MEFaceBuilder::MEFaceBuilder(MEFace* p_face)
     m_face->m_indices = MECreateIndexBuffer(16);
 }
 
+MEFaceBuilder::~MEFaceBuilder()
+{
+}
+
 // FUNCTION: GRACHTEN 0x00499970
 void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
 {
