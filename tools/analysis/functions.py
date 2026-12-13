@@ -1,7 +1,8 @@
 """Discover every function in the .text section of a PE32 image (MSVC 6 code).
 
 Seeds: the entry point, vtable entries, direct call targets, and pointers from data into .text.
-From each seed the code is followed (jumps, jump tables) to find the function's extent.
+From each seed the code is followed (jumps, jump tables) to find the function's extent;
+trailing alignment padding (nop, int3) is not part of a function.
 
 Usage: python3 -I functions.py IMAGE [--csv out.csv]
 """
@@ -157,7 +158,29 @@ class Analyzer:
                     funcs[g] = end
                     changed = True
         self.clamp(funcs)
+        self.trim_padding(funcs)
         return funcs
+
+    def trim_padding(self, funcs):
+        """Leave the alignment padding after a function out of its size.
+
+        A trace can run over the nops that follow a call that does not return (a throw) or
+        reach its neighbour and be clamped there; either way the size then ends in padding.
+        The PDB sizes of our build never include padding, so reccmp would list every one of
+        those nops as a difference. Only whole padding instructions are cut: the function's
+        code, decoded from its start, must end exactly where the padding begins."""
+        for a, e in funcs.items():
+            k = e
+            while k > a and self.code[k - 1 - self.tva] in PAD:
+                k -= 1
+            if k == e or k == a:
+                continue
+            off = a - self.tva
+            end = a
+            for ins in self.md.disasm(self.code[off:k - self.tva], a):
+                end = ins.address + ins.size
+            if end == k:
+                funcs[a] = k
 
     @staticmethod
     def clamp(funcs):
