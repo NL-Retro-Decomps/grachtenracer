@@ -550,3 +550,19 @@ CString CInGameInfoControl::FormatTime(float p_seconds)
     text.Format("%.2d:%.2d.%.2d", minutes, seconds, hundredths);
     return text;
 }
+
+// The exe keeps MESize2's negation out of line after this file's code
+// (0x004490b0); the map code (0x00444770, 0x004460a0, 0x00447100, not
+// decompiled yet) calls it. Calling it through a member pointer makes VC6
+// emit that copy here until those callers are decompiled. names guessed
+static MESize2 (MESize2::*g_negateSize)() const = &MESize2::operator-;
+
+static float (MESize2::*g_dotSize)(const MESize2&) const = &MESize2::Dot;
+static MESize2 (MESize2::*g_perpendicularSize)() const = &MESize2::Perpendicular;
+
+MESize2 FUN_size_negate_holder(const MESize2& p_size) // name guessed
+{
+    (p_size.*g_dotSize)(p_size);
+    (p_size.*g_perpendicularSize)();
+    return (p_size.*g_negateSize)();
+}
