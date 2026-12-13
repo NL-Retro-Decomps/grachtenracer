@@ -52,9 +52,17 @@ struct CLevelUnk0x0c { // SIZE 0x0c
 // SIZE 0xdc
 class CLevel : public MEControl {
 public:
+    // The level loader (0x00449c70) inlines it; the vtable store comes after
+    // the members.
+    CLevel() : m_unk0xa0(0) {}
+
+    // The destructor is the compiler's: it stores no vtable pointer.
     // FUNCTION: GRACHTEN 0x004499f0
     // CLevel::`scalar deleting destructor'
-    virtual ~CLevel();
+
+    // FUNCTION: GRACHTEN 0x00449ad0
+    // CLevel::~CLevel
+
     void VTable0x08();                 // vtable+0x08, passes slot 0x08 on to the children in m_unk0xb4
     void VTable0x0c();                 // vtable+0x0c, the same for slot 0x0c, after FUN_0044a750
     CString GetName();                 // vtable+0x24
@@ -71,8 +79,10 @@ public:
     void FUN_0044af70(MEControl* p_control); // 0x0044af70, name guessed: puts the control in the sector it is in
     void FUN_0044a750();               // 0x0044a750, name guessed
 
-    undefined m_unk0xa0[0x04];         // 0xa0, gap before the child list
-    std::vector<MEControl*> m_unk0xa4; // 0xa8 in our build; the CString at
+    int m_unk0xa0;                     // 0xa0, set to 0 by the constructor
+    // MERefPtr: the destructor releases each child, and ReadLevel adds them
+    // with the MERefPtr<MEControl> insert (0x0044d570).
+    std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa8 in our build; the CString at
                                        // 0xb0 overlaps the vector's third
                                        // pointer, which nothing matched yet
                                        // reads. The original layout differs.
@@ -82,6 +92,12 @@ public:
                                        // name guessed
     std::set<int> m_unk0xc8;           // 0xc8, name guessed
 };
+
+class CGameInfoParams;
+class CGameInfoFile;
+typedef void (*CGameInfoProgressFunc)(float p_progress);
+void ReadLevel(CGameInfoParams& p_params, CGameInfoFile& p_file, CLevel* p_level); // 0x0044b0f0, name guessed
+CLevel* LoadLevel(const char* p_path, CGameInfoProgressFunc p_callback, float p_step); // 0x00449c70, name guessed
 
 // TEMPLATE: GRACHTEN 0x00449a10
 // std::set<int,std::less<int>,std::allocator<int> >::~set<int,std::less<int>,std::allocator<int> >
