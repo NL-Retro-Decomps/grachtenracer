@@ -66,6 +66,12 @@ public:
 // TEMPLATE: GRACHTEN 0x004aad90
 // ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
 
+// The key vectors' deallocate, which the spline navigator's constructor
+// (0x00480020) and destructor (0x004802a0) call out of line; see the holder in
+// mesplinenavigator.cpp. name guessed
+// TEMPLATE: GRACHTEN 0x00480770
+// ?deallocate@?$allocator@PAVMEAudioSource@@@std@@QAEXPAXI@Z
+
 // The values' resize, which the key loader (0x004a9820) calls; the holder in
 // unknowns.cpp keeps it. name guessed
 // TEMPLATE: GRACHTEN 0x004a9bb0
