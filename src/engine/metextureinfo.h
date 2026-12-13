@@ -60,6 +60,11 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x004716c0
 // ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAEXXZ
 
+// The map's node allocator, which the insert at 0x004704f0 calls; see the
+// tree holder in metextureinfo.cpp. name guessed
+// TEMPLATE: GRACHTEN 0x004716a0
+// ?_Buynode@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEPAU_Node@12@PAU312@D@Z
+
 // _Insert, which the map's insert (0x004704f0) calls; the holder at the end
 // of metextureinfo.cpp keeps it. The name is the PDB's: past 255 characters
 // it ends in a hash.
