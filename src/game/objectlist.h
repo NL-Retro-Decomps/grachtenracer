@@ -261,6 +261,9 @@ public:
     // source has none. name guessed
     CItemSourceEntry* FindControl(MEControl* p_control); // 0x0040f030, name guessed
 
+    // Takes the control out of the level's sectors and puts it back in the
+    // one it is in now, while the last entry has no second name. name guessed
+    void UpdateSector(MEControl* p_control); // 0x0040f050, name guessed
     void RemoveControl(MEControl* p_control); // 0x0040f100, name guessed
     void FUN_0040f210(); // 0x0040f210, calls the level's slot 0x3c with 1
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed
