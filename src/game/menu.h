@@ -298,6 +298,12 @@ public:
     undefined4 m_unk0x8c; // 0x8c
 };
 
+// The compiler's destructor for CMainMenu: it only runs the base's, so it is
+// a jump to CMenuModule::~CMenuModule. CTrackMenu's is the same code and the
+// linker kept this copy for both.
+// SYNTHETIC: GRACHTEN 0x00417e20
+// CMainMenu::~CMainMenu
+
 // The compiler's `scalar deleting destructor' for CTrackMenu, the copy
 // CMainMenu's vtable shares: both classes' destructor is the base's, the
 // calls go through the thunk at 0x00417e20 and the linker kept this one
