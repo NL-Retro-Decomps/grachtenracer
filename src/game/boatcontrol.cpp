@@ -129,10 +129,54 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
     m_unk0x18 = ReadBoatFile(this, p_path);
 }
 
-// STUB: GRACHTEN 0x004311c0
+// Takes a control out of the world and drops the reference; the destructor
+// does this for the two wake trails. As an inline function it counts against
+// the destructor's inline budget, which leaves the list's post-increment
+// (in m_anims' destructor) a call, as in the original. name guessed
+template <class T>
+inline void RemoveControl(MERefPtr<T>& p_control)
+{
+    if (p_control.m_ptr) {
+        p_control.m_ptr->VTable0x04();
+        if (p_control.m_ptr) {
+            p_control.m_ptr->ReleaseCount();
+            p_control.m_ptr = NULL;
+        }
+    }
+}
+
+// Deletes the controller and the sounds, and takes the jet and the two wake
+// trails out of the world before it lets them go. names guessed
+// FUNCTION: GRACHTEN 0x004311c0
 CBoatControl::~CBoatControl()
 {
-    // TODO
+    delete m_unk0xd0;
+    m_unk0xd0 = NULL;
+    delete m_sound;
+    m_sound = NULL;
+    for (unsigned int i = 0; i < m_hardBumps.size(); i++) {
+        delete m_hardBumps[i];
+        m_hardBumps[i] = NULL;
+    }
+    for (unsigned int j = 0; j < m_softBumps.size(); j++) {
+        delete m_softBumps[j];
+        m_softBumps[j] = NULL;
+    }
+    delete m_scrape;
+    m_scrape = NULL;
+    delete m_turbo;
+    m_turbo = NULL;
+    delete m_controller;
+    m_controller = NULL;
+    if (m_unk0x12c.m_ptr) {
+        m_unk0x12c.m_ptr->VTable0x04();
+        if (m_unk0x12c.m_ptr) {
+            m_unk0x12c.m_ptr->ReleaseCount();
+            m_unk0x12c.m_ptr = NULL;
+        }
+    }
+    RemoveControl(m_wake[0]);
+    RemoveControl(m_wake[1]);
 }
 
 // The speeds of a bump, in km/h. names guessed
@@ -517,7 +561,7 @@ void CBoatControl::UpdateWake()
 void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 {
     p_list.clear();
-    // The boat's destructor (0x004311c0, a stub here) walks the list with the
+    // The boat's destructor (0x004311c0) walks the list with the
     // iterator's out-of-line post-increment (0x00433230). name guessed
     std::list<CBoatControlAnim>::iterator it = p_list.begin();
     it++;
