@@ -465,7 +465,7 @@ CLevel* LoadLevel(const char* p_path, CGameInfoProgressFunc p_callback, float p_
 // FUNCTION: GRACHTEN 0x0044b0f0
 void ReadLevel(CGameInfoParams& p_params, CGameInfoFile& p_file, CLevel* p_level)
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idLVL.m_id) {
+    if (p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idLVL.m_id) {
         while (p_file.NextChunk()) {
             CGameInfoFile chunk(p_params); // name guessed
             if (chunk.m_unk0x04.m_id == g_idSECT.m_id) {
