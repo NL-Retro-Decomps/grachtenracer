@@ -10,6 +10,7 @@ extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "engine/methreedwords.h"
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
+#include "grachtenapp.h" // theApp
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 #include "objectlist.h"
@@ -155,6 +156,54 @@ static MESize2 g_unk0x5215e0 = MESize2(0.0f, 0.1171875f);
 // names guessed
 // GLOBAL: GRACHTEN 0x005215d8
 static MEColor g_unk0x5215d8[2] = { MEColor(0xff, 0x00, 0x00), MEColor(0xff, 0xff, 0x00) };
+
+// Points p_ref at p_object like MERefPtr's assignment, but drops the old
+// object through the out-of-line MEReferencable::ReleaseCount. The
+// constructor's temporaries live until it is done. name guessed
+template <class T>
+inline void SetRefCounted(MERefPtr<T>& p_ref, T* p_object)
+{
+    if (p_ref.m_ptr != p_object) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_object;
+        if (p_object) {
+            p_object->AddRef();
+        }
+    }
+}
+
+// The display's faces and texts, and the pointer model, whose materials get
+// no light and (names guessed) neither of the flags at 0x39 and 0x3a.
+// 93.88%: the original copies the 0.8 for m_unk0x1b8 from a constant at
+// 0x004ed744, which an annotated `static const float` reproduces (an effective
+// match); but that constant moves how reccmp labels the 5.0 at 0x004ed790, and
+// CRipplingTextControl::VTable0x08 and CMissileControl::VTable0x08 drop.
+// FUNCTION: GRACHTEN 0x00443c40
+CInGameInfoControl::CInGameInfoControl()
+    : m_unk0xa0(NULL), m_unk0x178(0), m_unk0x17c(0), m_mapX(0.0f), m_mapY(0.0f), m_mapWidth(0.0f),
+      m_mapHeight(0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
+      m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
+      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(0.8f), m_unk0x1bc(1),
+      m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_unk0x1c8(0), m_unk0x1cc(0)
+{
+    SetUpMap();
+    SetUpInfo();
+    SetUpInfo3();
+    SetUpInfo2();
+    SetUpTexts();
+
+    SetRefCounted(m_unk0x174, (MEReferencable*) new MEModel("Media\\InGameInfo\\way_pointer.meo"));
+    MEModel* model = (MEModel*) m_unk0x174.m_ptr; // name guessed
+    model->Transform(METransform(0.5f, 0.75f, 0.75f));
+    for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x1c = false;
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x39 = false;
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x3a = false;
+    }
+}
 
 // FUNCTION: GRACHTEN 0x00443f10
 CString CInGameInfoControl::GetName()
@@ -343,6 +392,70 @@ void CInGameInfoControl::SetUpInfo()
     m_unk0xd8.m_indices->m_indices[index + 5] = vertex + 3;
 }
 
+// The constructor's third face: in_game_info.bmp on two quads and one
+// triangle. names guessed
+// FUNCTION: GRACHTEN 0x004455c0
+void CInGameInfoControl::SetUpInfo3()
+{
+    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
+    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
+    material.m_unk0x39 = false;
+    material.m_unk0x3a = false;
+    material.m_unk0x28 = 7;
+    material.m_unk0x34 = 0;
+    material.m_unk0x40 = true;
+
+    // As in SetUpInfo: the out-of-line MERefPtr::Clear and
+    // CRefHolder::AddRefHolder. The original lets the texture go after the
+    // swap, ours before it (97.97%, the same in SetUpInfo and SetUpInfo2).
+    // names guessed
+#pragma inline_depth(0)
+    MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    if (m_unk0x108.m_unk0x04.m_ptr != texture.m_ptr) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x108.m_unk0x04)->Clear();
+        ((CRefHolder*)&m_unk0x108.m_unk0x04)->m_unk0x00 = texture.m_ptr;
+        ((CRefHolder*)&m_unk0x108.m_unk0x04)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    MEVertexBuffer* pVertices = MECreateVertexBuffer(0xb, true); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0x108.m_vertices.m_ptr != pVertices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x108.m_vertices)->Clear();
+        ((CRefHolder*)&m_unk0x108.m_vertices)->m_unk0x00 = pVertices;
+        ((CRefHolder*)&m_unk0x108.m_vertices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(0xf); // name guessed
+#pragma inline_depth(0)
+    if (m_unk0x108.m_indices.m_ptr != pIndices) {
+        ((MERefPtr<MEReferencable>*)&m_unk0x108.m_indices)->Clear();
+        ((CRefHolder*)&m_unk0x108.m_indices)->m_unk0x00 = pIndices;
+        ((CRefHolder*)&m_unk0x108.m_indices)->AddRefHolder();
+    }
+#pragma inline_depth()
+
+    m_unk0x108.m_indices->m_indices[0] = 0;
+    m_unk0x108.m_indices->m_indices[1] = 1;
+    m_unk0x108.m_indices->m_indices[2] = 2;
+    m_unk0x108.m_indices->m_indices[3] = 0;
+    m_unk0x108.m_indices->m_indices[4] = 2;
+    m_unk0x108.m_indices->m_indices[5] = 3;
+    m_unk0x108.m_indices->m_indices[6] = 4;
+    m_unk0x108.m_indices->m_indices[7] = 5;
+    m_unk0x108.m_indices->m_indices[8] = 6;
+    m_unk0x108.m_indices->m_indices[9] = 4;
+    m_unk0x108.m_indices->m_indices[10] = 6;
+    m_unk0x108.m_indices->m_indices[11] = 7;
+    m_unk0x108.m_indices->m_indices[12] = 8;
+    m_unk0x108.m_indices->m_indices[13] = 9;
+    m_unk0x108.m_indices->m_indices[14] = 10;
+}
+
 // The constructor's fourth face: in_game_info.bmp on two quads and on a 3 x 3
 // grid of quads. names guessed
 // FUNCTION: GRACHTEN 0x004457d0
@@ -415,6 +528,22 @@ void CInGameInfoControl::SetUpInfo2()
     }
 }
 
+// The three texts the display draws with: two in the normal font, one in the
+// shadow font. names guessed
+// FUNCTION: GRACHTEN 0x00445a70
+void CInGameInfoControl::SetUpTexts()
+{
+    m_unk0x168 = new METextControl(
+        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, g_unk0x520028, g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
+    );
+    m_unk0x16c = new METextControl(
+        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, g_unk0x520028, g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
+    );
+    m_unk0x170 = new METextControl(
+        0.0f, 0.0f, 1.0f, 1.0f, 0.1f, g_unk0x520028, g_colorWhite, "media\\textures\\Font_Shadow.bmp", true, false, 4
+    );
+}
+
 // The texture coordinates are the corners of the view, turned back into the
 // map and scaled by the range around its centre; on the screen the quad
 // covers the view's rectangle. names guessed
@@ -424,8 +553,8 @@ void CInGameInfoControl::UpdateMapQuad()
     std::vector<MESize2> corners; // name guessed
     corners.resize(4);
     // The rows of the turn: corner (x, y) of the view is x * row 0 + y * row 1.
-    const MESize2& row0 = (const MESize2&) m_viewTurn[0]; // name guessed
-    const MESize2& row1 = (const MESize2&) m_viewTurn[2]; // name guessed
+    const MESize2& row0 = m_viewTurn0; // name guessed
+    const MESize2& row1 = m_viewTurn1; // name guessed
     corners[0] = (-row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
     corners[1] = (row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
     corners[2] = (row0 + row1) * m_viewRange * 0.5f + m_viewCenter;
@@ -506,8 +635,8 @@ void CInGameInfoControl::ToView(MESize2& p_point)
     p_point.m_x -= m_viewCenter.m_x;
     p_point.m_y -= m_viewCenter.m_y;
     MESize2 turned( // name guessed
-        (m_viewTurn[0] * p_point.m_x + (m_viewTurn[1] * p_point.m_y)) * m_viewSize.m_x,
-        (m_viewTurn[2] * p_point.m_x + (m_viewTurn[3] * p_point.m_y)) * m_viewSize.m_y
+        (m_viewTurn0.m_x * p_point.m_x + (m_viewTurn0.m_y * p_point.m_y)) * m_viewSize.m_x,
+        (m_viewTurn1.m_x * p_point.m_x + (m_viewTurn1.m_y * p_point.m_y)) * m_viewSize.m_y
     );
     turned = turned / m_viewRange;
     p_point = m_viewSize * 0.5f + m_viewPosition + turned;
