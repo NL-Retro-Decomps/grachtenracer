@@ -686,5 +686,18 @@ void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size)
 // TEMPLATE: GRACHTEN 0x00467410
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
 
+// The same ostream's put, which the chunk constructor (0x00465c10, a stub so
+// far) calls; the holder below keeps it until that is decompiled.
+// TEMPLATE: GRACHTEN 0x00467650
+// ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
+
 // TEMPLATE: GRACHTEN 0x004677c0
 // ?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBDH@Z
+
+// Keeps the ostream's put (0x00467650, claimed above) in the build. name guessed
+#pragma inline_depth(0)
+void FUN_game_info_put_holder(CGameInfoStream& p_stream, char p_char) // name guessed
+{
+    p_stream.put(p_char);
+}
+#pragma inline_depth()
