@@ -82,6 +82,17 @@
 // LIBRARY: GRACHTEN 0x004d6e24
 // ??0CString@@QAE@ABV0@@Z
 
+// MFC's TRY/CATCH and CFile, which MEFile's constructor uses.
+
+// LIBRARY: GRACHTEN 0x004dbbcc
+// ??0AFX_EXCEPTION_LINK@@QAE@XZ
+
+// LIBRARY: GRACHTEN 0x004dbc0a
+// ?AfxTryCleanup@@YGXXZ
+
+// LIBRARY: GRACHTEN 0x004dbc63
+// ??0CFile@@QAE@PBDI@Z
+
 // LIBRARY: GRACHTEN 0x004d72b7
 // ??H@YG?AVCString@@ABV0@PBD@Z
 

@@ -1,14 +1,34 @@
 #include "engine/mefile.h"
+#include "engine/meutil.h"
 
 DECOMP_SIZE_ASSERT(MEFile, 0x0c)
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004887d0
-MEFile::MEFile(const char* p_name, int p_unk, int p_unk2)
+// Opens the file for writing when p_mode is 1, else for reading. When it
+// can't be opened, MFC's CFile throws: the file is then not ok and the log
+// gets a line. p_unk2 is not used. names guessed
+// FUNCTION: GRACHTEN 0x004887d0
+MEFile::MEFile(const char* p_name, int p_mode, int p_unk2) : m_ok(true), m_file(NULL), m_mode(p_mode)
 {
-    // TODO
+    CString name = MENormalizeName(p_name); // name guessed
+    TRY
+    {
+        if (m_mode == 1) {
+            m_file = new CFile(name, CFile::modeCreate | CFile::modeWrite);
+        }
+        else {
+            m_file = new CFile(name, CFile::modeRead);
+        }
+    }
+    CATCH(CFileException, e)
+    {
+        m_ok = false;
+        CString message = "Can't open the file \""; // name guessed
+        message += name;
+        message += "\".";
+        MEDebugPrint(message);
+    }
+    END_CATCH
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00488930
 MEFile::~MEFile()
