@@ -506,6 +506,22 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
     (p_to.*g_assignEntry)(p_from);
 }
 
+// The compiler's `scalar deleting destructor', which the loaders' `delete'
+// calls with 0 (0x004a90a0 and 0x004a9de0, not decompiled yet). The shape is
+// the one MEAudioSetting::Delete (0x0041c420) and MERefEntry::Delete
+// (0x0047c030) have. name guessed
+// FUNCTION: GRACHTEN 0x004aad70
+void* CEntryBufferEntry::Delete(int p_flags) // name guessed
+{
+#pragma inline_depth(0)
+    Reset();
+#pragma inline_depth()
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}
+
 // The grow code at 0x004aa2a0 (not decompiled yet) moves entries with
 // std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
 // (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
