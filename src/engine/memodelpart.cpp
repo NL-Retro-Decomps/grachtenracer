@@ -16,9 +16,8 @@ MEModelPart::~MEModelPart()
 // FUNCTION: GRACHTEN 0x00498f30
 void MEModelPart::UpdateBounds() // name guessed
 {
-    MEBoundingBox box = m_face.GetBox();
-    m_unk0x4c = box;
-    m_unk0x74 = box;
+    m_unk0x4c = m_face.GetBox();
+    m_unk0x74 = m_unk0x4c;
     MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
     if (m_unk0x3c.size() == 0) {
         return;
