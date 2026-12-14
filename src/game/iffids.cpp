@@ -1,5 +1,6 @@
 #include "gameinfo.h"
 #include "grachtenapp.h"
+#include "highscoresort.h"
 
 #include <mmsystem.h>
 
@@ -458,42 +459,6 @@ void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
         WriteTrackHighScores(params, (CTrackHighScores*) p_list->m_items[i]);
     }
     high.End();
-}
-
-// Sorts a high-score list by time, fastest first: a shaker sort that runs
-// up and down between the last swaps. names guessed
-inline void SortByTime(CHighScoreEntry** p_first, CHighScoreEntry** p_end) // name guessed
-{
-    if (p_end - p_first > 1) {
-        CHighScoreEntry** last = p_end - 1; // name guessed
-        CHighScoreEntry** bottom = p_first; // name guessed
-        CHighScoreEntry** top = last;       // name guessed
-        while (bottom < top) {
-            CHighScoreEntry** swapped = NULL; // name guessed
-            CHighScoreEntry** p;
-            for (p = bottom; p < top; p++) {
-                CHighScoreEntry* next = p[1]; // name guessed
-                CHighScoreEntry* entry = p[0]; // name guessed
-                if (next->m_time < entry->m_time) {
-                    p[0] = next;
-                    p[1] = entry;
-                    swapped = p;
-                }
-            }
-            top = swapped;
-            swapped = last;
-            for (p = top; p > bottom; p--) {
-                CHighScoreEntry* entry = p[0]; // name guessed
-                CHighScoreEntry* previous = p[-1]; // name guessed
-                if (entry->m_time < previous->m_time) {
-                    p[-1] = entry;
-                    p[0] = previous;
-                    swapped = p;
-                }
-            }
-            bottom = swapped;
-        }
-    }
 }
 
 // Reads one BTIM chunk: the name and the time. name guessed

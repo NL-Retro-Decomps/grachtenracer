@@ -1,4 +1,5 @@
 #include "grachtenapp.h"
+#include "highscoresort.h"
 
 #include <algorithm>
 #include "advanceddlg.h"
@@ -44,10 +45,16 @@ CTrackHighScores* CHighScoreTable::FUN_0040ba30(void* p_key) // name guessed
 }
 #pragma auto_inline(on)
 
-// STUB: GRACHTEN 0x0040bc30
+// Sorts both lists of every track by time. name guessed
+// FUNCTION: GRACHTEN 0x0040bc30
 void CAppRecord::FUN_0040bc30()
 {
-    // TODO
+    std::vector<void*>::iterator it = m_items.begin(); // name guessed
+    while (it != m_items.end()) {
+        SortByTime(((CTrackHighScores*) *it)->m_unk0x14.begin(), ((CTrackHighScores*) *it)->m_unk0x14.end());
+        SortByTime(((CTrackHighScores*) *it)->m_unk0x04.begin(), ((CTrackHighScores*) *it)->m_unk0x04.end());
+        it++;
+    }
 }
 
 // The high-score check of the race module: the key's list must hold at
