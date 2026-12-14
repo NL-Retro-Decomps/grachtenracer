@@ -24,7 +24,7 @@ class CBoatControl;
 // VTABLE: GRACHTEN 0x004ed74c
 class CInGameInfoControl : public MEControl {
 public:
-    CInGameInfoControl(); // 0x00443c40, not decompiled yet
+    CInGameInfoControl();
     // FUNCTION: GRACHTEN 0x00443f40
     // CInGameInfoControl::`scalar deleting destructor'
     virtual ~CInGameInfoControl();
@@ -36,7 +36,9 @@ public:
     // The constructor (0x00443c40) sets up the four faces with these.
     void SetUpMap(); // 0x004450b0, name guessed: m_unk0xa8, the level's map
     void SetUpInfo();  // 0x00445310, name guessed: m_unk0xd8, in_game_info.bmp
+    void SetUpInfo3(); // 0x004455c0, name guessed: m_unk0x108, in_game_info.bmp
     void SetUpInfo2(); // 0x004457d0, name guessed: m_unk0x138, in_game_info.bmp
+    void SetUpTexts(); // 0x00445a70, name guessed: m_unk0x168 to m_unk0x170
     // Moves points of the map texture to where the map is drawn. name guessed
     void ToScreen(std::vector<MESize2>& p_points);
     // One point of the map texture on the screen; without p_place only scaled
@@ -62,7 +64,8 @@ public:
     MERefPtr<MEReferencable> m_unk0x16c; // 0x16c
     MERefPtr<MEReferencable> m_unk0x170; // 0x170
     MERefPtr<MEReferencable> m_unk0x174; // 0x174
-    undefined m_unk0x178[0x08];  // 0x178
+    undefined4 m_unk0x178;       // 0x178
+    undefined4 m_unk0x17c;       // 0x17c
     float m_mapX;                // 0x180, name guessed: where the map is drawn
     float m_mapY;                // 0x184, name guessed
     float m_mapWidth;            // 0x188, name guessed
@@ -81,23 +84,33 @@ public:
     }
 
     bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::VTable0x20)
-    undefined m_unk0x191[0x07];  // 0x191
+    undefined m_unk0x191[0x03];  // 0x191
+    undefined4 m_unk0x194;       // 0x194
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
-    undefined m_unk0x199[0x0b];  // 0x199
+    bool m_unk0x199;             // 0x199, from the app's entry (0x0d) when the control is made
+    undefined m_unk0x19a[0x02];  // 0x19a
+    undefined4 m_unk0x19c;       // 0x19c
+    undefined4 m_unk0x1a0;       // 0x1a0
     bool m_unk0x1a4;             // 0x1a4, name guessed: the last lap was a record
     undefined m_unk0x1a5[0x03];  // 0x1a5
     float m_unk0x1a8;            // 0x1a8, name guessed: how long the record note stays
-    undefined m_unk0x1ac[0x08];  // 0x1ac
+    undefined4 m_unk0x1ac;       // 0x1ac
+    undefined4 m_unk0x1b0;       // 0x1b0
     int m_unk0x1b4;              // 0x1b4
     float m_unk0x1b8;            // 0x1b8, name guessed: the countdown sets 2 when it reaches 0
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
-    undefined m_unk0x1c0[0x10];  // 0x1c0
+    int m_unk0x1c0;              // 0x1c0, -1 at first
+    float m_unk0x1c4;            // 0x1c4, 1 at first
+    undefined4 m_unk0x1c8;       // 0x1c8
+    undefined4 m_unk0x1cc;       // 0x1cc
     // The view that ToView maps into. names guessed
     MESize2 m_viewPosition;      // 0x1d0, name guessed
     MESize2 m_viewSize;          // 0x1d8, name guessed
     float m_viewRange;           // 0x1e0, name guessed: ToView divides by it
     MESize2 m_viewCenter;        // 0x1e4, name guessed
-    float m_viewTurn[4];         // 0x1ec, name guessed: a 2x2 rotation, row by row
+    // A 2x2 rotation, row by row. names guessed
+    MESize2 m_viewTurn0;         // 0x1ec
+    MESize2 m_viewTurn1;         // 0x1f4
 };
 
 #endif // INGAMEINFOCONTROL_H
