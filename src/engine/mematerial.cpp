@@ -570,10 +570,55 @@ std::vector<MERefPtr<MEMaterial> > g_materials;
 std::vector<METextureCacheEntry> g_textures;
 
 // The state byte of the two caches, next to the texture list: bit 0 goes with
-// the material cleanup (0x00476d50, not decompiled yet), bit 1 with this one.
+// the material cleanup below, bit 1 with the texture one.
 // Its type and both names are guesses.
 // GLOBAL: GRACHTEN 0x00522c18
 char g_unk0x522c18; // name guessed
+
+// Drops every cached material and frees the list's buffer; bit 0 of the
+// state byte keeps it from running twice. The original manually
+// iterates and inlines Release() on each element's pointer, including
+// the scalar deleting destructor's inlined null check. Registers:
+// esi = iterator (first), edi = last, cl = flag byte. name guessed
+// FUNCTION: GRACHTEN 0x00476d50
+void FUN_00476d50() // name guessed
+{
+    char al = g_unk0x522c18;
+    if ((al & 1) != 0) {
+        return;
+    }
+    MERefPtr<MEMaterial>* first = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 4); // _First
+    MERefPtr<MEMaterial>* last  = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 8); // _Last
+    MERefPtr<MEMaterial>* end   = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 12); // _End
+    char cl = al;
+    cl |= 1;
+    g_unk0x522c18 = cl;
+    if (first == last) {
+        goto cleanup;
+    }
+    do {
+        MEMaterial* p = first->m_ptr; // name guessed
+        if (p) {
+            if (--p->m_refCount == 0) { // inlined Release()
+                // scalar deleting destructor's inlined null check:
+                // test p, p / je skip
+                if (!p) {}
+                else {
+                    delete p; // calls scalar deleting dtor with flag 1
+                }
+            }
+        }
+        first->m_ptr = 0; // zero the element
+        ++first;
+    } while (first != last);
+cleanup:
+    operator delete(*(void**) ((char*) &g_materials + 4));
+    *(void**) ((char*) &g_materials + 4) = 0;
+    *(void**) ((char*) &g_materials + 8) = 0;
+    *(void**) ((char*) &g_materials + 12) = 0;
+}
+
+
 
 // Drops every cached texture and frees the list's buffer; the _atexit thunk
 // at 0x00476dd0 registers it, and the state byte keeps it from running twice.
