@@ -296,7 +296,7 @@ void CObjectList::MakeBoats() // name guessed
         }
 
         CBoatControl* pBoat = new CBoatControl(
-                ((CEntrySource*) m_block.m_first[i].m_unk0x04)->m_unk0x48,
+                (const char*) ((CEntrySource*) m_block.m_first[i].m_unk0x04)->m_unk0x48,
                 pController);
 
         *((MERefPtr<MEReferencable>*) &m_block.m_first[i].m_unk0x08) =

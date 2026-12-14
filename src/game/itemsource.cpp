@@ -90,6 +90,32 @@ CItemSourceEntry* CItemSource::FindControl(MEControl* p_control) // name guessed
     return NULL;
 }
 
+// FindControl inlined: the entry whose control is p_control, or NULL.
+// name guessed
+static inline CItemSourceEntry* FindEntry(CItemSourceEntry* p_first, CItemSourceEntry* p_last, MEControl* p_control)
+{
+    for (CItemSourceEntry* entry = p_first; entry != p_last; entry++) {
+        if (entry->m_unk0x40 == p_control) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+// The test reads the list's last entry, not the one found. name guessed
+// FUNCTION: GRACHTEN 0x0040f050
+void CItemSource::UpdateSector(MEControl* p_control) // name guessed
+{
+    CItemSourceEntry* first = m_unk0x38.begin(); // name guessed
+    CItemSourceEntry* last = m_unk0x38.end();    // name guessed
+    CItemSourceEntry* entry = FindEntry(first, last, p_control); // name guessed
+    if (entry != NULL && last[-1].m_unk0x04.IsEmpty()) {
+        MERefPtr<MEControl> control = p_control; // name guessed
+        m_unk0x08->FUN_0044b070((undefined4) (MEControl*) control);
+        m_unk0x08->FUN_0044af70(control);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0040f100
 void CItemSource::RemoveControl(MEControl* p_control) // name guessed
 {

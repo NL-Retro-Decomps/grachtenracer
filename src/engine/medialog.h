@@ -166,6 +166,42 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049e540
 // std::allocator<MEVideoListUnk0x2c>::destroy
 
+// The big dialog function (0x0049afc0) keeps its lists in a map from an int
+// to mode items: operator[] builds the pair (0x0049e450) and calls insert,
+// and the map is destroyed at the end. Kept out of line by the holders at
+// the end of mevideodialog.cpp. names guessed
+// TEMPLATE: GRACHTEN 0x0049e450
+// ??0?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAE@ABHABV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@1@@Z
+
+// TEMPLATE: GRACHTEN 0x0049e2f0
+// ?insert@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@HU?$pair@$$CBHV?$vector@Ue5e92066
+
+// TEMPLATE: GRACHTEN 0x0049ea70
+// ?_Insert@?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?5d6c1969
+
+// TEMPLATE: GRACHTEN 0x004a0460
+// ?_Construct@std@@YAXPAU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@1@ABU21@@Z
+
+// 97.3%: the code is the same, but it also calls the _Inc of the map from an
+// int to a string (0x0046da40), which our build keeps separate.
+// TEMPLATE: GRACHTEN 0x0049d880
+// ??1?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$alloca76ac8e0
+
+// TEMPLATE: GRACHTEN 0x0049e550
+// ?erase@?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$aa7b25268
+
+// The erase the map's destructor and clear call out of line.
+// TEMPLATE: GRACHTEN 0x0049e930
+// ?_Erase@?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$40de30e9
+
+// TEMPLATE: GRACHTEN 0x0049d940
+// ??1?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAE@XZ
+
+// The pair's deleting destructor, which the map's destructor (0x0049d880)
+// calls for each node it frees.
+// TEMPLATE: GRACHTEN 0x004a0d80
+// ??_G?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAEPAXI@Z
+
 // The capacity of the mode items' list and the size of the device entries'
 // list. The exe keeps them out of line (0x0049d980 and 0x0049e040, called
 // by the list builders around 0x0049b260 and the insert at 0x0049de40); the

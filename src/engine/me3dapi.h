@@ -594,6 +594,9 @@ struct MEDrawEntry { // SIZE 0x6c
     ~MEDrawEntry();                                     // 0x0047a310
     MEDrawEntry& operator=(const MEDrawEntry& p_other); // 0x0047bf00, member by member
 
+    // FUNCTION: GRACHTEN 0x0047c010
+    // MEDrawEntry::`scalar deleting destructor'
+
     MEFace m_face;           // 0x00, name guessed
     METransform m_transform; // 0x30, name guessed
     MEVector3 m_position;    // 0x60, name guessed
@@ -626,6 +629,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
     int m_unk0x04;                      // 0x04, name guessed
 };
 
+// std::swap of two entries, which the draw sort (0x0047a9d0) calls; kept out
+// of line by the holder at the end of me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047c380
+// ?swap@std@@YAXAAUMERefEntry@@0@Z
+
 // The out-of-line destructor of the vector of these entries, kept out of line
 // by the holder at the end of me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047aea0
@@ -646,6 +654,15 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // out of line by the holder at the end of me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047b950
 // ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEXPAUMERefEntry@@IABU3@@Z
+
+// The list's _Destroy, which the inserts call on the old entries.
+// TEMPLATE: GRACHTEN 0x0047b4c0
+// ?_Destroy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEXPAUMERefEntry@@0@Z
+
+// The single-entry insert, which 0x00478ce0 (a stub so far) calls; the same
+// holder keeps it out of line.
+// TEMPLATE: GRACHTEN 0x0047b330
+// ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEPAUMERefEntry@@PAU3@ABU3@@Z
 
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
@@ -735,7 +752,6 @@ public:
     // entries: the original's newer STL keeps those loops out of line, where
     // VC6 SP4's inlines them into clear() and ~vector(). names guessed
     void DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last); // 0x0047b300, name guessed
-    void DestroyRefEntries(MERefEntry* p_first, MERefEntry* p_last);    // 0x0047b4c0, name guessed
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05

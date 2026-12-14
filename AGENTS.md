@@ -58,7 +58,9 @@ tools/ghidra_import.sh                      # optional: our names and types in a
 tools/baseline.sh                           # after check.sh: regressions against main's CI report
 tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
+python3 -I tools/permute.py 0x004a33f0      # try small source rewrites of one function, keep the closer ones
 python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
+python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, and what differs
 ```
 
 ### Habits that save time
@@ -143,6 +145,12 @@ Things that often fix a diff:
 
 Matching can take many attempts. If several honest tries don't close the diff:
 
+- For a diff of a few lines (order, registers, a float expression), run
+  `python3 -I tools/permute.py <address>`. It tries statement order, parentheses
+  and operand order for some minutes and writes what came closer to
+  `build/permute/`. Treat its output as a hint: read it, keep only code a 2000
+  developer would write, check that it still does the same thing, and confirm
+  with reccmp.
 - Stop and tell the person what still differs and what you tried.
 - An effective match is worth half the points and is a fine pull request. Say
   that it is effective, not matching.

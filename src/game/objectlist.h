@@ -132,13 +132,23 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
     CString m_unk0x04;             // 0x04, a file, the same
     int m_unk0x08;                 // 0x08
     MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
+
+    // The compiler's destructor, written out of line in game/iffids/
+    // ids_00410810.cpp so that the holders there do not each emit their own
+    // copy under `#pragma inline_depth(0)`. name guessed
+    ~CItemListSourceUnk0x78(); // 0x00412680
 };
 
-// The compiler's destructor, and the insert of CItemListSource's AI list
-// with the element copy it calls; see the holder at the end of
+// The compiler's `scalar deleting destructor' for this class without a vtable:
+// the item source's destructor (0x00411620) calls it with 0 for every element,
+// and VC6 makes one for a destructor call it does not inline; the holder at the
+// end of game/iffids/ids_00410810.cpp keeps the copy in the build. name guessed
+// SYNTHETIC: GRACHTEN 0x00413350
+// CItemListSourceUnk0x78::`scalar deleting destructor'
+
+// The insert of CItemListSource's AI list with the element copy it calls and
+// the list's out-of-line destructor; see the holder at the end of
 // game/iffids/ids_00410810.cpp. names guessed
-// FUNCTION: GRACHTEN 0x00412680
-// CItemListSourceUnk0x78::~CItemListSourceUnk0x78
 
 // TEMPLATE: GRACHTEN 0x00412e70
 // ?insert@?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAEXPAUCItemListSourceUnk0x78@@IABU3@@Z
@@ -261,6 +271,9 @@ public:
     // source has none. name guessed
     CItemSourceEntry* FindControl(MEControl* p_control); // 0x0040f030, name guessed
 
+    // Takes the control out of the level's sectors and puts it back in the
+    // one it is in now, while the last entry has no second name. name guessed
+    void UpdateSector(MEControl* p_control); // 0x0040f050, name guessed
     void RemoveControl(MEControl* p_control); // 0x0040f100, name guessed
     void FUN_0040f210(); // 0x0040f210, calls the level's slot 0x3c with 1
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed

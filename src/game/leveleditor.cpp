@@ -458,12 +458,15 @@ bool CLevelEditor::FindPoint(int* p_index)
 
 // The index of the water area the line through the viewport's centre hits,
 // when there is one: the camera's forward ray. names guessed
+// x goes to an int in a statement of its own: the original converts it before
+// it works out y, where passing both floats converts y first.
 // FUNCTION: GRACHTEN 0x0042a730
 bool CLevelEditor::FindWater(int* p_index) // name guessed
 {
     float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+    int screenX = x; // name guessed
     float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
-    MELine line = g_unk0x522e6c->Unproject(x, y);
+    MELine line = g_unk0x522e6c->Unproject(screenX, y);
     line.Transform(g_unk0x522e6c->m_unk0x300);
     MEVector3 to = line.m_origin + line.m_direction * 1000.0f;
     MEVector3 from = line.m_origin;
@@ -476,6 +479,47 @@ bool CLevelEditor::FindWater(int* p_index) // name guessed
             return true;
         }
         (*p_index)++;
+    }
+    return false;
+}
+
+// The item whose control the line through the viewport's centre hits, like
+// FindWater: p_item points at its control, or at nothing. The reference
+// changes through the out-of-line MEReferencable::ReleaseCount. names guessed
+// 83.85%: the original builds the pick's second vector through the
+// out-of-line CThreeDwords::CThreeDwords (0x00404520), which MEPick's
+// constructor inlines here (see engine/methreedwords.h); the registers follow.
+// FUNCTION: GRACHTEN 0x0042a910
+bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
+{
+    float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+    int screenX = x; // name guessed
+    float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
+    MELine line = g_unk0x522e6c->Unproject(screenX, y);
+    line.Transform(g_unk0x522e6c->m_unk0x300);
+    MEVector3 to = line.m_origin + line.m_direction * 1000.0f;
+    MEVector3 from = line.m_origin;
+    for (std::vector<CItemSourceEntry>::iterator it = g_objectList.m_unk0x00->m_unk0x38.begin();
+         it != g_objectList.m_unk0x00->m_unk0x38.end();
+         it++) {
+        MEPick pick;
+        if (it->m_unk0x40.m_ptr && it->m_unk0x40->VTable0x28(from, to, pick)) {
+            if (p_item->m_ptr != it->m_unk0x40.m_ptr) {
+                if (p_item->m_ptr) {
+                    p_item->m_ptr->ReleaseCount();
+                    p_item->m_ptr = NULL;
+                }
+                p_item->m_ptr = it->m_unk0x40.m_ptr;
+                if (p_item->m_ptr) {
+                    p_item->m_ptr->AddRef();
+                }
+            }
+            return true;
+        }
+    }
+    if (p_item->m_ptr) {
+        p_item->m_ptr->ReleaseCount();
+        p_item->m_ptr = NULL;
     }
     return false;
 }
@@ -589,7 +633,7 @@ void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direct
     CString folder = GetModulePath() + g_mediaBoats; // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
-        m_unk0x68 = new CBoatControl((undefined4) (const char*) dialog.GetPathName(), new CUserController);
+        m_unk0x68 = new CBoatControl((const char*) dialog.GetPathName(), new CUserController);
         m_unk0x68->m_matrix = transform;
         g_world->AddChild(m_unk0x68);
         {

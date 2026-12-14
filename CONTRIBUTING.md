@@ -62,7 +62,11 @@ git switch -c <branch-name>         # a short name for your change, for example 
 4. Compare: `tools/reccmp.sh --verbose 0x004a33f0` shows the difference with the original, instruction by instruction.
 5. Change the code and compare again until it says `OK!`.
 
+Looking for a function that is almost done? `python3 -I tools/analysis/screen.py --partials` lists the claimed functions below 100%, fewest differing lines first, and says what still differs (run `tools/check.sh` first).
+
 No Wine or Visual C++ yet? You can try a function in the browser on decomp.me, which has the same compiler: [docs/DECOMPME.md](docs/DECOMPME.md) explains the settings. Only our own comparison counts: run `tools/reccmp.sh` if you can, and CI runs the same comparison on your pull request.
+
+A diff of a few lines that won't close (statement order, parentheses, a float expression)? `python3 -I tools/permute.py <address>` tries those rewrites for some minutes and writes what came closer to `build/permute/`. Read each suggestion before you use it: a rewrite can change what the code does, and the code must still look like something a 2000 developer wrote.
 
 Conventions:
 

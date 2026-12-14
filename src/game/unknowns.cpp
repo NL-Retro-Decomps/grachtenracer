@@ -264,7 +264,7 @@ CPathHit::CPathHit(const CPathHit& p_other) :
 // MESpline::Evaluate inlines it but for one call, where VC6's inline budget
 // ran out.
 // FUNCTION: GRACHTEN 0x00480740
-inline unsigned int CEntryBuffer::GetCount()
+inline unsigned int CEntryBuffer::GetCount() const
 {
     if (m_unk0x04 == 0) {
         return 0;
@@ -430,6 +430,84 @@ void CEntryBuffer::Free()
     m_unk0x0c = 0;
 }
 
+// The copy assignment the loader at 0x004a90a0 and the grow code at
+// 0x004aa2a0 call on their blocks: while the target has room the entries are
+// assigned into its storage and the surplus is reset; a source with more
+// entries than the storage holds gets a storage of exactly its size. name
+// guessed
+// FUNCTION: GRACHTEN 0x004a9de0
+CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guessed
+{
+    if (this == &p_other) {
+        return *this;
+    }
+    if (p_other.GetCount() <= GetCount()) {
+        CEntryBufferEntry* it = m_unk0x04;        // name guessed
+        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+#pragma inline_depth(0)
+        while (o != o_last) {
+            *it = *o;
+            it++;
+            o++;
+        }
+#pragma inline_depth()
+        CEntryBufferEntry* last = m_unk0x08; // name guessed
+#pragma inline_depth(0)
+        while (it != last) {
+            it->Delete(0);
+            it++;
+        }
+#pragma inline_depth()
+        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        return *this;
+    }
+    if (p_other.GetCount() <= GetCapacity()) {
+        CEntryBufferEntry* it = m_unk0x04;        // name guessed
+        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+        CEntryBufferEntry* bound = o + GetCount(); // name guessed
+#pragma inline_depth(0)
+        while (o != bound) {
+            *it = *o;
+            it++;
+            o++;
+        }
+#pragma inline_depth()
+        CEntryBufferEntry* dest = m_unk0x08; // name guessed
+        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+        while (o != o_last) {
+            std::_Construct(dest, *o);
+            dest++;
+            o++;
+        }
+        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        return *this;
+    }
+    CEntryBufferEntry* it = m_unk0x04; // name guessed
+    CEntryBufferEntry* last = m_unk0x08; // name guessed
+    while (it != last) {
+        it->Reset();
+        it++;
+    }
+    operator delete(m_unk0x04);
+    int count = (int) p_other.GetCount(); // name guessed
+    if (count < 0) {
+        count = 0;
+    }
+    CEntryBufferEntry* storage = (CEntryBufferEntry*) operator new(count * 0x24); // name guessed
+    m_unk0x04 = storage;
+    CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+    CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+    while (o != o_last) {
+        std::_Construct(storage, *o);
+        storage++;
+        o++;
+    }
+    m_unk0x08 = storage;
+    m_unk0x0c = storage;
+    return *this;
+}
+
 // The number of 0x24-sized entries the block's storage holds, 0 when it has
 // no storage. name guessed
 // FUNCTION: GRACHTEN 0x004aa270
@@ -506,6 +584,22 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
     (p_to.*g_assignEntry)(p_from);
 }
 
+// The compiler's `scalar deleting destructor', which the loaders' `delete'
+// calls with 0 (0x004a90a0 and 0x004a9de0, not decompiled yet). The shape is
+// the one MEAudioSetting::Delete (0x0041c420) and MERefEntry::Delete
+// (0x0047c030) have. name guessed
+// FUNCTION: GRACHTEN 0x004aad70
+void* CEntryBufferEntry::Delete(int p_flags) // name guessed
+{
+#pragma inline_depth(0)
+    Reset();
+#pragma inline_depth()
+    if (p_flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}
+
 // The grow code at 0x004aa2a0 (not decompiled yet) moves entries with
 // std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
 // (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
@@ -566,6 +660,24 @@ std::istream* FUN_stream_ctor_holder() // name guessed
     return new std::istream(new std::filebuf); // name guessed
 }
 #pragma inline_depth()
+
+// The save functions (the level editor's at 0x00429930 and 0x0042a040, and
+// the save file's link writer) destroy their ofstream through the
+// out-of-line destructor (0x00408f50, claimed in library/msvc6.h). This
+// unused function opens one and closes it the same way, so that the build
+// emits the destructor and the stream's deleting destructors; remove it once
+// those callers are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_ofstream_dtor_holder(std::ofstream* p_file) // name guessed
+{
+    p_file->~basic_ofstream();
+}
+#pragma inline_depth()
+
+std::ofstream* FUN_ofstream_ctor_holder(const char* p_name) // name guessed
+{
+    return new std::ofstream(p_name);
+}
 
 // The key loader (0x004a9820, not decompiled yet) sizes the values of a key
 // through the vector's resize (0x004a9bb0); this unused call keeps the build

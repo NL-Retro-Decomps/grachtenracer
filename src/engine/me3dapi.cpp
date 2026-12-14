@@ -472,20 +472,6 @@ void ME3DAPI::DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last) // n
     }
 }
 
-// The same out-of-line element destroy for the vector of MERefEntry: each
-// entry drops its reference through MERefPtr::Clear (0x0041b700). Unused
-// here; depth 0 keeps the Clear call out of line, as in CObjectList::
-// DropEntries. name guessed
-// FUNCTION: GRACHTEN 0x0047b4c0
-void ME3DAPI::DestroyRefEntries(MERefEntry* p_first, MERefEntry* p_last) // name guessed
-{
-#pragma inline_depth(0)
-    for (; p_first != p_last; p_first++) {
-        p_first->m_unk0x00.Clear();
-    }
-#pragma inline_depth()
-}
-
 // Frees every transform array and the pointer array itself. ~ME3DAPI
 // (0x00478980, a stub so far) calls it for each of its three sets; the
 // holder at the end of this file keeps it out of line until then.
@@ -739,5 +725,15 @@ void CMERefEntryVectorHolder::Keep(const MERefEntry& p_entry) // name guessed
     if (v.size() == 0) {
         v._Ucopy(v.begin(), v.end(), v.begin());
     }
+}
+#pragma inline_depth()
+
+// std::swap for MERefEntry (0x0047c380, claimed in the header), which the
+// draw sort (0x0047a9d0, a stub) calls out of line; depth 0 keeps the call.
+// name guessed
+#pragma inline_depth(0)
+void FUN_ref_entry_swap_holder(MERefEntry& p_a, MERefEntry& p_b) // name guessed
+{
+    std::swap(p_a, p_b);
 }
 #pragma inline_depth()

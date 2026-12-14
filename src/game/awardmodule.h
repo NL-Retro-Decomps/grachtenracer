@@ -5,6 +5,7 @@
 #include "engine/metransform.h"
 #include "module.h"
 #include "objectlist.h"
+#include "textboxcontrol.h"
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
@@ -23,6 +24,8 @@ public:
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
 
+    void ShowResults(); // name guessed: the result of the race and a line under it
+
     MERefPtr<MEReferencable> m_unk0x18; // 0x18
     MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
     float m_unk0x20;                    // 0x20, 150.0 at the start
@@ -35,8 +38,8 @@ public:
     undefined4 m_unk0x68;               // 0x68
     MERefPtr<MEReferencable> m_unk0x6c; // 0x6c
     bool m_unk0x70;                     // 0x70
-    MERefPtr<MEControl> m_unk0x74;      // 0x74
-    MERefPtr<MEControl> m_unk0x78;      // 0x78
+    MERefPtr<CTextBoxControl> m_unk0x74; // 0x74, name guessed: the result box
+    MERefPtr<CTextBoxControl> m_unk0x78; // 0x78, name guessed: the line under it
 };
 
 #endif // AWARDMODULE_H

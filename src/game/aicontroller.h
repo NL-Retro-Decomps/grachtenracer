@@ -182,8 +182,10 @@ public:
     // Puts the boat back on the route graph. Nothing in the exe calls it.
     void FUN_0045a2c0(); // name guessed
 
-    undefined4 m_unk0x08; // 0x08, name guessed
-    undefined4 m_unk0x0c; // 0x0c, name guessed
+    // How long, in milliseconds and in frames, the boat's bow has been out of
+    // the water; VTable0x04 puts the boat back on the route after a while.
+    int m_unk0x08; // 0x08
+    int m_unk0x0c; // 0x0c
 };
 
 // GLOBAL: GRACHTEN 0x00509f38

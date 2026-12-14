@@ -35,16 +35,148 @@ static float g_unk0x520cc4 = sin(MEDegToRad(45.0f));
 // GLOBAL: GRACHTEN 0x00520cc0
 static float g_unk0x520cc0 = sin(3.1415927f * 0.2f);
 
-// STUB: GRACHTEN 0x00430be0
-CBoatControl::CBoatControl(undefined4 p_a, CController* p_b)
+// The boat's limits, copied into the members by the constructor.
+// names guessed
+
+// GLOBAL: GRACHTEN 0x004ed140
+static const float g_defaultSteering = 0.2f;
+
+// GLOBAL: GRACHTEN 0x004ed144
+static const float g_defaultUnk0x120 = 1500.0f;
+
+// GLOBAL: GRACHTEN 0x004ed148
+static const float g_defaultUnk0x124 = 100.0f / 3.6f;
+
+// GLOBAL: GRACHTEN 0x004ed14c
+static const float g_defaultUnk0x128 = 150.0f / 3.6f;
+
+// In game/iffids/ids_004302d0.cpp, this file's copy of the ID list.
+extern MEIffID g_boatIdBTCL;
+
+// Reads the boat's file; false when it can't be read or holds no BTCL group.
+// The constructor inlines it. names guessed
+static bool ReadBoatFile(CBoatControl* p_boat, const char* p_path)
 {
-    // TODO
+    CGameInfoParams params(p_path); // name guessed
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params); // name guessed
+    if (file.m_unk0x04.m_id != g_boatIdBTCL.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), g_boatIdBTCL.GetIdString());
+        return false;
+    }
+    ReadBoatControl(params, file, p_boat);
+    file.Close();
+    return true;
 }
 
-// STUB: GRACHTEN 0x004311c0
+// Sets up the boat: the sounds (as many numbered bump sounds as there are
+// files), the engine's jet in the world, the controller, and the rest from
+// the boat's file p_path. names guessed
+// FUNCTION: GRACHTEN 0x00430be0
+CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
+    : m_controller(NULL), m_userControlled(false), m_unk0xd0(NULL), m_sound(NULL), m_scrape(NULL),
+      m_unk0xfc(0.0f), m_turbo(NULL), m_unk0x104(g_unk0x520cf8), m_unk0x110(g_unk0x520ce8),
+      m_unk0x11c(g_defaultSteering), m_unk0x120(g_defaultUnk0x120), m_unk0x124(g_defaultUnk0x124),
+      m_unk0x128(g_defaultUnk0x128), m_unk0x134(g_unk0x520cd8), m_unk0x140(g_unk0x520cc8), m_unk0x154(true),
+      m_unk0x158(0), m_throttle(0.0f), m_steering(0.0f), m_inWater(false), m_turboTime(0.0f),
+      m_unk0x16c(0), m_unk0x170(0.0f), m_unk0x174(false), m_unk0x175(false), m_unk0x178(g_game->m_time),
+      m_controlDelay(rand() % 6)
+{
+    SetController(p_controller);
+
+    for (int i = 0;; i++) {
+        CString name; // name guessed
+        name.Format("Media/Boats/SmallCollision%d.wav", i);
+        if (!MEFileExists(name)) {
+            break;
+        }
+        m_softBumps.push_back(g_audioManager->Get3DSource(name, (MEObject*) this));
+    }
+    for (int j = 0;; j++) {
+        CString name; // name guessed
+        name.Format("Media/Boats/Collision%d.wav", j);
+        if (!MEFileExists(name)) {
+            break;
+        }
+        m_hardBumps.push_back(g_audioManager->Get3DSource(name, (MEObject*) this));
+    }
+    delete m_scrape;
+    m_scrape = g_audioManager->Get3DSource("Media/Boats/Scrape.wav", (MEObject*) this);
+    delete m_turbo;
+    m_turbo = g_audioManager->Get3DSource("Media/Boats/Turboloop.wav", (MEObject*) this);
+
+    // The two getters are MEControl's, claimed in engine/mecameracontrol.cpp
+    // as MECameraControl's; the cast reaches them.
+    MECameraControl* control = (MECameraControl*) this; // name guessed
+    MEParticleSystem* jet = MECreateEffect(*control->GetMatrixPtr() * METransform(m_unk0x104), *(CThreeDwords*) control->GetUnk0x94Ptr(), "Media\\Boats\\EngineJet.iff"); // name guessed
+    if (m_unk0x12c.m_ptr != jet) {
+        if (m_unk0x12c.m_ptr) {
+            m_unk0x12c.m_ptr->ReleaseCount();
+            m_unk0x12c.m_ptr = NULL;
+        }
+        m_unk0x12c.m_ptr = jet;
+        if (jet) {
+            jet->AddRef();
+        }
+    }
+    m_unk0x130 = m_unk0x12c.m_ptr->m_unk0xf0;
+    g_world->AddChild(m_unk0x12c.m_ptr);
+
+    m_unk0x18 = ReadBoatFile(this, p_path);
+}
+
+// Takes a control out of the world and drops the reference; the destructor
+// does this for the two wake trails. As an inline function it counts against
+// the destructor's inline budget, which leaves the list's post-increment
+// (in m_anims' destructor) a call, as in the original. name guessed
+template <class T>
+inline void RemoveControl(MERefPtr<T>& p_control)
+{
+    if (p_control.m_ptr) {
+        p_control.m_ptr->VTable0x04();
+        if (p_control.m_ptr) {
+            p_control.m_ptr->ReleaseCount();
+            p_control.m_ptr = NULL;
+        }
+    }
+}
+
+// Deletes the controller and the sounds, and takes the jet and the two wake
+// trails out of the world before it lets them go. names guessed
+// FUNCTION: GRACHTEN 0x004311c0
 CBoatControl::~CBoatControl()
 {
-    // TODO
+    delete m_unk0xd0;
+    m_unk0xd0 = NULL;
+    delete m_sound;
+    m_sound = NULL;
+    for (unsigned int i = 0; i < m_hardBumps.size(); i++) {
+        delete m_hardBumps[i];
+        m_hardBumps[i] = NULL;
+    }
+    for (unsigned int j = 0; j < m_softBumps.size(); j++) {
+        delete m_softBumps[j];
+        m_softBumps[j] = NULL;
+    }
+    delete m_scrape;
+    m_scrape = NULL;
+    delete m_turbo;
+    m_turbo = NULL;
+    delete m_controller;
+    m_controller = NULL;
+    if (m_unk0x12c.m_ptr) {
+        m_unk0x12c.m_ptr->VTable0x04();
+        if (m_unk0x12c.m_ptr) {
+            m_unk0x12c.m_ptr->ReleaseCount();
+            m_unk0x12c.m_ptr = NULL;
+        }
+    }
+    RemoveControl(m_wake[0]);
+    RemoveControl(m_wake[1]);
 }
 
 // The speeds of a bump, in km/h. names guessed
@@ -343,20 +475,20 @@ void CBoatControl::UpdateWake()
         if (DotOf((const MEVector3&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_unk0x124 < 0.2 ||
             m_matrix.m_unk0x00[5] <= 0.0f) {
 #pragma inline_depth(0)
-            if (m_unk0x14c.m_ptr) {
-                ((CMissileTrail*) m_unk0x14c.m_ptr)->Start();
-                if (m_unk0x14c.m_ptr != NULL) {
-                    ((MERefPtr<MEReferencable>*) &m_unk0x14c)->Clear();
-                    m_unk0x14c.m_ptr = NULL;
-                    ((CRefHolder*) &m_unk0x14c)->AddRefHolder();
+            if (m_wake[0].m_ptr) {
+                ((CMissileTrail*) m_wake[0].m_ptr)->Start();
+                if (m_wake[0].m_ptr != NULL) {
+                    ((MERefPtr<MEReferencable>*) &m_wake[0])->Clear();
+                    m_wake[0].m_ptr = NULL;
+                    ((CRefHolder*) &m_wake[0])->AddRefHolder();
                 }
             }
-            if (m_unk0x150.m_ptr) {
-                ((CMissileTrail*) m_unk0x150.m_ptr)->Start();
-                if (m_unk0x150.m_ptr != NULL) {
-                    ((MERefPtr<MEReferencable>*) &m_unk0x150)->Clear();
-                    m_unk0x150.m_ptr = NULL;
-                    ((CRefHolder*) &m_unk0x150)->AddRefHolder();
+            if (m_wake[1].m_ptr) {
+                ((CMissileTrail*) m_wake[1].m_ptr)->Start();
+                if (m_wake[1].m_ptr != NULL) {
+                    ((MERefPtr<MEReferencable>*) &m_wake[1])->Clear();
+                    m_wake[1].m_ptr = NULL;
+                    ((CRefHolder*) &m_wake[1])->AddRefHolder();
                 }
             }
 #pragma inline_depth()
@@ -373,46 +505,46 @@ void CBoatControl::UpdateWake()
             drift.m_unk0x04 = 0.0f;
             drift.m_unk0x08 = z;
 #pragma inline_depth(0)
-            if (m_unk0x14c.m_ptr == NULL) {
+            if (m_wake[0].m_ptr == NULL) {
                 MEControl* trail = new CMissileTrail(); // name guessed
-                if (m_unk0x14c.m_ptr != trail) {
-                    ((MERefPtr<MEReferencable>*) &m_unk0x14c)->Clear();
-                    m_unk0x14c.m_ptr = trail;
-                    ((CRefHolder*) &m_unk0x14c)->AddRefHolder();
+                if (m_wake[0].m_ptr != trail) {
+                    ((MERefPtr<MEReferencable>*) &m_wake[0])->Clear();
+                    m_wake[0].m_ptr = trail;
+                    ((CRefHolder*) &m_wake[0])->AddRefHolder();
                 }
-                g_world->AddChild(m_unk0x14c.m_ptr);
+                g_world->AddChild(m_wake[0].m_ptr);
             }
-            ((CMissileTrail*) m_unk0x14c.m_ptr)->FUN_0044c040((const MEVector3&) stern);
-            m_unk0x14c.m_ptr->m_unk0x94 = (const MEVector3&) drift;
-            if (m_unk0x150.m_ptr == NULL) {
+            ((CMissileTrail*) m_wake[0].m_ptr)->FUN_0044c040((const MEVector3&) stern);
+            m_wake[0].m_ptr->m_unk0x94 = (const MEVector3&) drift;
+            if (m_wake[1].m_ptr == NULL) {
                 MEControl* trail = new CMissileTrail(); // name guessed
-                if (m_unk0x150.m_ptr != trail) {
-                    if (m_unk0x150.m_ptr) {
-                        m_unk0x150.m_ptr->ReleaseCount();
-                        m_unk0x150.m_ptr = NULL;
+                if (m_wake[1].m_ptr != trail) {
+                    if (m_wake[1].m_ptr) {
+                        m_wake[1].m_ptr->ReleaseCount();
+                        m_wake[1].m_ptr = NULL;
                     }
-                    m_unk0x150.m_ptr = trail;
-                    ((CRefHolder*) &m_unk0x150)->AddRefHolder();
+                    m_wake[1].m_ptr = trail;
+                    ((CRefHolder*) &m_wake[1])->AddRefHolder();
                 }
-                g_world->AddChild(m_unk0x150.m_ptr);
+                g_world->AddChild(m_wake[1].m_ptr);
             }
-            ((CMissileTrail*) m_unk0x150.m_ptr)->FUN_0044c040((const MEVector3&) stern);
+            ((CMissileTrail*) m_wake[1].m_ptr)->FUN_0044c040((const MEVector3&) stern);
 #pragma inline_depth()
-            m_unk0x150.m_ptr->m_unk0x94 = MEVector3(-x, 0.0f, -z);
+            m_wake[1].m_ptr->m_unk0x94 = MEVector3(-x, 0.0f, -z);
         }
         else {
 #pragma inline_depth(0)
-            if (m_unk0x14c.m_ptr) {
-                ((CMissileTrail*) m_unk0x14c.m_ptr)->Start();
-                if (m_unk0x14c.m_ptr) {
-                    m_unk0x14c.m_ptr->ReleaseCount();
-                    m_unk0x14c.m_ptr = NULL;
+            if (m_wake[0].m_ptr) {
+                ((CMissileTrail*) m_wake[0].m_ptr)->Start();
+                if (m_wake[0].m_ptr) {
+                    m_wake[0].m_ptr->ReleaseCount();
+                    m_wake[0].m_ptr = NULL;
                 }
             }
-            if (m_unk0x150.m_ptr) {
-                ((CMissileTrail*) m_unk0x150.m_ptr)->Start();
+            if (m_wake[1].m_ptr) {
+                ((CMissileTrail*) m_wake[1].m_ptr)->Start();
 #pragma inline_depth()
-                m_unk0x150.Clear();
+                m_wake[1].Clear();
             }
         }
     }
@@ -429,7 +561,7 @@ void CBoatControl::UpdateWake()
 void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 {
     p_list.clear();
-    // The boat's destructor (0x004311c0, a stub here) walks the list with the
+    // The boat's destructor (0x004311c0) walks the list with the
     // iterator's out-of-line post-increment (0x00433230). name guessed
     std::list<CBoatControlAnim>::iterator it = p_list.begin();
     it++;

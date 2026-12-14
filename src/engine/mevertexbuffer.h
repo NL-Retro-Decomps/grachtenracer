@@ -30,6 +30,13 @@ struct MEVertex { // SIZE 0x24
         m_texCoord[1] = p_texCoord.m_y;
     }
 
+    // CMissileTrail::VTable0x0c copies both through a temporary. name guessed
+    void SetTexCoord(const MEVector2& p_texCoord)
+    {
+        m_texCoord[0] = p_texCoord.m_x;
+        m_texCoord[1] = p_texCoord.m_y;
+    }
+
     MEVector3 m_position; // 0x00, name guessed
     MEVector3 m_normal;   // 0x0c, name guessed
     MEColor m_color;      // 0x18, name guessed
@@ -154,6 +161,18 @@ MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk);
 inline int MEFace::GetVertexCount() const
 {
     return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
+}
+
+// The index of the last vertex the face draws. MEFace::Light and
+// MEAmbientLight's slot 0x08 walk the vertices up to it. name guessed
+inline int LastVertex(const MEFace& p_face)
+{
+    int start = p_face.m_vertexStart;
+    int count = p_face.m_vertexCount; // name guessed
+    if (count <= 0) {
+        count = p_face.m_vertices->m_count - start;
+    }
+    return count + start - 1;
 }
 
 #endif // MEVERTEXBUFFER_H

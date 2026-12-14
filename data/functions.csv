@@ -163,7 +163,7 @@ address|size|region|hint
 00403040|167|game|
 004030f0|11|game|
 00403100|22|game|
-00403120|16|game|
+00403120|10|game|
 00403130|251|game|
 00403230|28|game|
 00403250|168|game|
@@ -941,7 +941,7 @@ address|size|region|hint
 00410600|5|game|MEControl::vtable+0x04
 00410610|62|game|MEControl::vtable+0x20
 00410650|30|game|MEActuator::`scalar deleting destructor'
-00410670|16|game|MEModelControl::vtable+0x18
+00410670|11|game|MEModelControl::vtable+0x18
 00410680|150|game|MEModelControl::vtable+0x24
 00410720|32|game|
 00410740|198|game|
@@ -1199,11 +1199,11 @@ address|size|region|hint
 00419930|32|game|
 00419950|344|game|
 00419ab0|13|game|logic_error::std::vtable+0x04
-00419ac0|32|game|logic_error::std::vtable+0x08
+00419ac0|28|game|logic_error::std::vtable+0x08
 00419ae0|75|game|
 00419b30|30|game|logic_error::std::`scalar deleting destructor'
 00419b50|339|game|
-00419cb0|32|game|length_error::std::vtable+0x08
+00419cb0|28|game|length_error::std::vtable+0x08
 00419cd0|329|game|
 00419e20|25|game|
 00419e40|24|game|
@@ -1874,7 +1874,7 @@ address|size|region|hint
 004347a0|175|game|
 00434850|15|game|
 00434860|519|game|
-00434a70|480|game|
+00434a70|479|game|
 00434c50|269|game|
 00434d60|47|game|.?AV?$basic_istream@DU?$char_traits@D@std@@@std@@::`scalar deleting destructor'
 00434d90|45|game|.?AV?$basic_ifstream@DU?$char_traits@D@std@@@std@@::`scalar deleting destructor'
@@ -1888,7 +1888,7 @@ address|size|region|hint
 00435550|533|game|
 00435770|32|game|
 00435790|28|game|
-004357b0|576|game|
+004357b0|568|game|
 004359f0|871|game|
 00435d60|58|game|
 00435da0|45|game|
@@ -1914,7 +1914,7 @@ address|size|region|hint
 00438ee0|50|game|
 00438f20|7|game|
 00438f30|199|game|
-00439000|1440|game|
+00439000|1426|game|
 004395a0|79|game|
 004395f0|27|game|
 00439610|27|game|
@@ -1924,8 +1924,8 @@ address|size|region|hint
 00439800|69|game|
 00439850|27|game|
 00439870|228|game|
-00439960|544|game|
-00439b80|544|game|
+00439960|541|game|
+00439b80|530|game|
 00439da0|4|game|.?AV?$numpunct@D@std@@::vtable+0x04
 00439db0|4|game|.?AV?$numpunct@D@std@@::vtable+0x08
 00439dc0|201|game|.?AV?$numpunct@D@std@@::vtable+0x0c
@@ -1952,7 +1952,7 @@ address|size|region|hint
 0043a8f0|121|game|
 0043a970|25|game|
 0043a990|11|game|
-0043a9a0|32|game|bad_cast::std::vtable+0x08
+0043a9a0|28|game|bad_cast::std::vtable+0x08
 0043a9c0|30|game|bad_cast::std::`scalar deleting destructor'
 0043a9e0|25|game|
 0043aa00|47|game|
@@ -3745,11 +3745,11 @@ address|size|region|hint
 004668f0|154|game|
 00466990|350|game|
 00466af0|27|game|
-00466b10|576|game|
-00466d50|576|game|
-00466f90|576|game|
-004671d0|576|game|
-00467410|576|game|
+00466b10|566|game|
+00466d50|575|game|
+00466f90|566|game|
+004671d0|566|game|
+00467410|571|game|
 00467650|363|game|
 004677c0|341|game|
 00467920|81|game|
@@ -3762,7 +3762,7 @@ address|size|region|hint
 00467fa0|42|game|
 00467fd0|644|game|
 00468260|95|game|
-004682c0|736|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x18
+004682c0|722|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x18
 004685a0|72|game|
 004685f0|156|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x14
 00468690|156|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x10
@@ -3770,7 +3770,7 @@ address|size|region|hint
 00468810|216|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x08
 004688f0|440|game|.?AV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@::vtable+0x04
 00468ab0|1021|game|
-00468eb0|1056|game|
+00468eb0|1046|game|
 004692d0|118|game|
 00469350|90|game|
 004693b0|128|game|
@@ -4011,7 +4011,7 @@ address|size|region|hint
 0046e560|22|game|
 0046e580|10|game|
 0046e590|22|game|
-0046e5b0|16|game|
+0046e5b0|10|game|
 0046e5c0|11|game|
 0046e5d0|11|game|
 0046e5e0|11|game|
@@ -5013,7 +5013,7 @@ address|size|region|hint
 00483a60|32|game|
 00483a80|37|game|
 00483ab0|30|game|shared:MEAmbientLight,MEDirectionalLight,MEPointLight
-00483ad0|16|game|
+00483ad0|5|game|
 00483ae0|1302|game|MEDirectionalLight::vtable+0x08
 00484000|44|game|
 00484030|1612|game|MEPointLight::vtable+0x08
@@ -6610,7 +6610,7 @@ address|size|region|hint
 004b89d0|6|library|
 004b89d6|182|library|
 004b8a90|20|library|
-004b8aad|179|library|
+004b8aad|174|library|
 004b8b60|25|library|
 004b8b82|467|library|
 004b8d55|40|library|

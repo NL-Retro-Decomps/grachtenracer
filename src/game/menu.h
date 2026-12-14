@@ -28,6 +28,12 @@ public:
         Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
+        // The menu file reader's out-of-line copy, with ~Page inlined; see
+        // the holder in 3dmenucontrol.cpp.
+        // FUNCTION: GRACHTEN 0x00415560
+        // CMenuModuleUnk0x18::Item::~Item
+
+
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
         undefined m_unk0x05[0x03]; // 0x05
@@ -292,6 +298,13 @@ public:
     undefined4 m_unk0x8c; // 0x8c
 };
 
+// The compiler's `scalar deleting destructor' for CTrackMenu, the copy
+// CMainMenu's vtable shares: both classes' destructor is the base's, the
+// calls go through the thunk at 0x00417e20 and the linker kept this one
+// copy. name guessed
+// SYNTHETIC: GRACHTEN 0x0041e380
+// CTrackMenu::`scalar deleting destructor'
+
 // The object the track menu reads its tracks from. Only the list is known.
 // name guessed
 struct CTrackList {
@@ -393,6 +406,7 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406d00
     // COptionsMenu::~COptionsMenu
+    void VTable0x0c();       // vtable+0x0c, the nine options with their current settings
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     int VTable0x24();        // vtable+0x24

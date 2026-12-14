@@ -430,6 +430,17 @@ inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
     WriteParamValue(p_params, p_vector.m_y);
 }
 
+// The compiler's destructor of one element: the vector's out-of-line
+// destructor (0x00412ab0) calls it once per element, and the item source's
+// destructor (0x00411620) calls the element's scalar deleting destructor
+// (0x00413350), which calls this. It is written out of line so that the
+// holders at the end of this file do not make the build emit a copy of their
+// own under `#pragma inline_depth(0)`. names guessed
+// FUNCTION: GRACHTEN 0x00412680
+CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
+{
+}
+
 // Saves the stage as a STAG group: the laps, the start points, the
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
 // objects the item source knows and the AI files. names guessed
@@ -509,6 +520,15 @@ void FUN_ai_list_holder(CItemListSource* p_source, const CItemListSourceUnk0x78&
 void FUN_ai_list_dtor_holder(std::vector<CItemListSourceUnk0x78>* p_list) // name guessed
 {
     p_list->~vector();
+}
+
+// The exe also keeps the elements' scalar deleting destructor (0x00413350):
+// the item source's destructor (0x00411620) calls it with 0 for every element
+// of the list. This unused destructor call keeps the copy in the build; remove
+// it once that destructor is decompiled. name guessed
+void FUN_ai_list_entry_holder(CItemListSourceUnk0x78* p_entry) // name guessed
+{
+    p_entry->~CItemListSourceUnk0x78();
 }
 #pragma inline_depth()
 

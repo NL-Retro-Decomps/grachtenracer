@@ -132,6 +132,17 @@ bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_
     return false;
 }
 
+// The exe also keeps the areas' scalar deleting destructor (0x00428060): the
+// item source's destructor deletes the areas with it. Nothing decompiled
+// deletes an area yet, so this unused destructor call keeps the copy in the
+// build; remove it once that destructor is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_water_area_holder(CWaterArea* p_area) // name guessed
+{
+    p_area->~CWaterArea();
+}
+#pragma inline_depth()
+
 // The exe builds each vector of the water's physics through CThreeDwords'
 // out-of-line constructor 0x00413490, so the sums here use it. names guessed
 static inline CThreeDwords operator+(const CThreeDwords& p_a, const CThreeDwords& p_b)

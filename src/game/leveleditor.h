@@ -41,6 +41,7 @@ public:
     void UpdateNearestDistance(); // 0x0042a390, name guessed
     bool FindPoint(int* p_index); // 0x0042a450, name guessed
     bool FindWater(int* p_index); // 0x0042a730, name guessed: the index of the water area the camera's forward ray hits
+    bool FindItem(MERefPtr<MEControl>* p_item); // 0x0042a910, name guessed: the item the camera's forward ray hits
     bool FUN_0042ab20(CEditorPick* p_pick); // not decompiled yet
     bool FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2); // not decompiled yet; picks a point under the mouse?
     bool PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2); // 0x0042af80, name guessed

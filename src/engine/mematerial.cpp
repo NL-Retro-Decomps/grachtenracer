@@ -4,6 +4,8 @@
 #include "engine/mematerial.h"
 #include "engine/memath.h"
 #include "engine/meutil.h"
+#include "engine/meimage.h"
+#include "engine/metextureinfo.h" // g_textureCache
 #include "game/menu.h" // CMenuControlHolder
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
@@ -306,6 +308,60 @@ void MEMaterial::SetColor(MEColor p_color)
     m_unk0x10 = MEColor(0xff, 0xff, 0xff);
 }
 
+// The game's texture folder, where a texture is looked for when the folder
+// in g_unk0x522d48 doesn't have it. name guessed
+// GLOBAL: GRACHTEN 0x0050f344
+const char* g_texturePath = "Media\\Textures\\";
+
+// The path of the texture p_name: in g_unk0x522d48's folder when the file is
+// there or the texture cache knows it, else in the game's texture folder on
+// the same terms, else p_name itself. names guessed
+// FUNCTION: GRACHTEN 0x00475a80
+CString MEFindTexturePath(CString p_name)
+{
+    CString path; // name guessed
+    if (strcmp(p_name, g_unk0x520028) == 0) {
+        path = g_unk0x520028;
+    }
+    else if (MEFileExists(MENormalizeName(g_unk0x522d48 + p_name))
+             || g_textureCache.Find(MENormalizeName(g_unk0x522d48 + p_name))) {
+        path = MENormalizeName(g_unk0x522d48 + p_name);
+    }
+    else if (MEFileExists(MENormalizeName(g_texturePath + p_name))
+             || g_textureCache.Find(MENormalizeName(g_texturePath + p_name))) {
+        path = MENormalizeName(g_texturePath + p_name);
+    }
+    else {
+        path = MENormalizeName(p_name);
+    }
+    return path;
+}
+
+// Loads the material's image (with the alpha file for format 7), sized up to
+// powers of two, and adds it to p_images; false when it can't be read.
+// name guessed
+// 99.55%: push_back's call to vector<MEImage*>::_Destroy (a bare `ret 8`)
+// goes to the exe's folded copy 0x0040ca20, but two matched functions have
+// that code (0x0040ca20 and 0x004a3790), so reccmp can't pair our copy.
+// FUNCTION: GRACHTEN 0x00475d40
+bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
+{
+    MEImage* image; // name guessed
+    if (m_unk0x28 == 7) {
+        image = new MEImage(m_unk0x20, m_unk0x24);
+    }
+    else {
+        image = new MEImage(m_unk0x20);
+    }
+    if (!image || !image->m_ok) {
+        delete image;
+        return false;
+    }
+    image->ResizeToPowerOfTwo();
+    p_images.push_back(image);
+    return true;
+}
+
 // The code is the same as the original's, but the original's size in
 // data/functions.csv (39 bytes) stops before the jump table, so reccmp
 // compares our table against nothing and reports 76%.
@@ -539,13 +595,47 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
     return MERefPtr<MEReferencable>();
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00477160
+// Adds the material's texture to g_textures unless an entry for the same
+// files, format and m_unk0x34 is there already. name guessed
+// 98.17%: the two temporaries' references go through the out-of-line
+// MEReferencable::ReleaseCount (0x00404530); ours calls an out-of-line copy of
+// Release, whose code differs (see docs/COMPILER.md on ~MEModelControl).
+// FUNCTION: GRACHTEN 0x00477160
 void FUN_00477160(MEMaterial* p_material)
 {
-    // TODO
+    if (p_material && !p_material->m_unk0x20.IsEmpty() && p_material->m_unk0x50.m_ptr) {
+        MEReferencable* texture = MEFindLoadedTexture(p_material->m_unk0x20, p_material->m_unk0x24, p_material->m_unk0x28, p_material->m_unk0x34); // name guessed
+        if (texture == NULL) {
+            g_textures.push_back(METextureCacheEntry());
+            g_textures.back().m_name = p_material->m_unk0x20;
+            g_textures.back().m_unk0x04 = p_material->m_unk0x24;
+            g_textures.back().m_unk0x08 = p_material->m_unk0x28;
+            g_textures.back().m_unk0x0c = p_material->m_unk0x34;
+            g_textures.back().m_texture = p_material->m_unk0x50;
+        }
+    }
 }
-#pragma auto_inline(on)
+
+// The texture already loaded from the files p_name and p_alpha (looked for
+// as MEFindTexturePath does) for the format p_format and p_unk, or NULL. The
+// alpha file counts only for the formats 4 to 6. names guessed
+// FUNCTION: GRACHTEN 0x00477350
+MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_format, int p_unk)
+{
+    if (p_name.IsEmpty()) {
+        return NULL;
+    }
+    CString name = MEFindTexturePath(MEGetFileName(p_name));    // name guessed
+    CString alpha = MEFindTexturePath(MEGetFileName(p_alpha)); // name guessed
+    for (METextureCacheEntry* entry = g_textures.begin(); entry != g_textures.end(); entry++) { // name guessed
+        bool formatCounts = p_format == 4 || p_format == 5 || p_format == 6; // name guessed
+        if (p_unk == entry->m_unk0x0c && (!formatCounts || p_format == entry->m_unk0x08)
+            && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_unk0x04) == 0) {
+            return entry->m_texture;
+        }
+    }
+    return NULL;
+}
 
 // FUNCTION: GRACHTEN 0x00477510
 void FUN_00477510()

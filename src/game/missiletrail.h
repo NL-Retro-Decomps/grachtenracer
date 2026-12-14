@@ -10,8 +10,8 @@
 // one each time. names guessed
 struct CMissileTrailPoint { // SIZE 0x14
     MEVector3 m_position; // 0x00
-    float m_time;         // 0x0c, the game's time then
-    float m_unk0x10;      // 0x10, the same time again
+    int m_time;           // 0x0c, the game's time then
+    int m_unk0x10;        // 0x10, the same time again; the drift moves it on to now
 };
 
 // The class chain comes from the RTTI. Only the destructors are declared so
@@ -25,6 +25,7 @@ public:
     // CMissileTrail::`scalar deleting destructor'
     virtual ~CMissileTrail(); // frees the buffer at 0xa4, member names guessed
 
+    void VTable0x0c();  // vtable+0x0c, draws the trail as a ribbon facing the camera
     float VTable0x1c(); // vtable+0x1c, the same number as MEParticleSystem's
     void FUN_0044c040(const MEVector3& p_position); // 0x0044c040, not decompiled yet; CMissileControl starts it with its position
     void Start();            // name guessed: 0x0044c2c0, sets the flag and the start time
@@ -35,7 +36,7 @@ public:
     MEFace m_unk0xb0;   // 0xb0, name guessed
     int m_unk0xe0;      // 0xe0, 100 at first
     int m_unk0xe4;      // 0xe4, 1000 at first
-    int m_unk0xe8;      // 0xe8
+    float m_unk0xe8;    // 0xe8, name guessed: the width of a new point
     float m_unk0xec;    // 0xec, 0.2 at first
     float m_unk0xf0;    // 0xf0, 2.0 at first
     int m_unk0xf4;      // 0xf4
@@ -44,7 +45,7 @@ public:
     bool m_unk0x100;    // 0x100
     undefined m_unk0x101[0x03]; // 0x101
     int m_unk0x104;     // 0x104, 300 at first
-    undefined4 m_unk0x108; // 0x108, not set by the constructor
+    int m_unk0x108;     // 0x108, name guessed: when Start ran; not set by the constructor
     float m_unk0x10c;   // 0x10c, 0.05 at first
     float m_unk0x110;   // 0x110, 10.0 at first
     float m_unk0x114;   // 0x114, 1.0 at first
