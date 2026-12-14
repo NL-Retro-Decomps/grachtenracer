@@ -218,15 +218,49 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00523678
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
-// The node's sphere grown around each child's: the out-of-line vector
-// constructor at 0x00413490 (CThreeDwords, see methreedwords.h) builds the
-// differences, so it waits for that question.
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0048eba0
+// The node's sphere grown around each child's sphere: for every child whose
+// sphere reaches past this one, the two are merged into the smallest sphere
+// that holds both, or this one is replaced when the child holds it. The three
+// distances go through the out-of-line vector constructor at 0x00413490
+// (CThreeDwords, see methreedwords.h). names guessed
+// FUNCTION: GRACHTEN 0x0048eba0
 void MEControlUnk0x50::Grow()
 {
+    if (m_children.size() == 0) {
+        return;
+    }
+    MEControlUnk0x50& first = m_children[0]; // name guessed
+    m_center = first.m_center;
+    m_radius = first.m_radius;
+    for (int i = 1; i < m_children.size(); i++) {
+        MEControlUnk0x50& child = m_children[i]; // name guessed
+        CThreeDwords delta(child.m_center.m_x - m_center.m_x, child.m_center.m_y - m_center.m_y,
+                           child.m_center.m_z - m_center.m_z); // name guessed
+        // the three squares are written in the order the VC6 per-term float
+        // pattern evaluates them (right to left); see docs/COMPILER.md
+        float dist = sqrt(delta.m_unk0x04 * delta.m_unk0x04 + delta.m_unk0x00 * delta.m_unk0x00 +
+                          delta.m_unk0x08 * delta.m_unk0x08); // name guessed
+        if (m_radius < dist + child.m_radius) {
+            CThreeDwords back(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
+                              m_center.m_z - child.m_center.m_z); // name guessed
+            float backDist = sqrt(back.m_unk0x00 * back.m_unk0x00 + back.m_unk0x04 * back.m_unk0x04 +
+                                  back.m_unk0x08 * back.m_unk0x08); // name guessed
+            if (child.m_radius < backDist + m_radius) {
+                CThreeDwords back2(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
+                                   m_center.m_z - child.m_center.m_z); // name guessed
+                float dist2 = sqrt(back2.m_unk0x00 * back2.m_unk0x00 + back2.m_unk0x04 * back2.m_unk0x04 +
+                                   back2.m_unk0x08 * back2.m_unk0x08); // name guessed
+                float t = (child.m_radius - m_radius) / (dist2 + dist2) + 0.5f; // name guessed
+                m_radius = (child.m_radius + m_radius + dist2) * 0.5f; // name guessed
+                m_center = m_center + (child.m_center - m_center) * t; // name guessed
+            }
+            else {
+                m_center = child.m_center;
+                m_radius = child.m_radius;
+            }
+        }
+    }
 }
-#pragma auto_inline(on)
 
 // Transforms this node's center and every child's center by p_transform.
 // name guessed
