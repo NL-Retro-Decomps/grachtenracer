@@ -537,10 +537,10 @@ bool MED3D::CreateZBuffer()
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-    desc.dwHeight = m_height;
-    desc.dwWidth = m_width;
-    desc.ddsCaps.dwCaps = (m_videoTextures ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY) | DDSCAPS_ZBUFFER;
     desc.ddpfPixelFormat.dwZBufferBitDepth = m_unk0x14;
+    desc.dwWidth = m_width;
+    desc.dwHeight = m_height;
+    desc.ddsCaps.dwCaps = (DDSCAPS_ZBUFFER | (m_videoTextures ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY));
     if (m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat) < 0 ||
         desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
         desc.ddpfPixelFormat.dwZBufferBitDepth = 16;

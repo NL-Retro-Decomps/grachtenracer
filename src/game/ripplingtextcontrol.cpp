@@ -77,13 +77,13 @@ static const float g_rippleMaxStretch = 1.0f;
 void CRipplingTextControl::VTable0x08()
 {
     int now = g_game->m_time;                    // name guessed: milliseconds of game time
-    int elapsed = (now - (int) m_unk0xa0) % 7000; // name guessed: milliseconds into the seven seconds
+    int elapsed = ((now - (int) m_unk0xa0) % 7000); // name guessed: milliseconds into the seven seconds
     int index = 0;                               // name guessed
     for (std::vector<MERefPtr<MEControl> >::iterator it = m_unk0xa4.begin(); it != m_unk0xa4.end(); it++, index++) {
         METransform matrix; // name guessed
         float phase = (index * 0.3f + now * 0.001f) * 5.0f; // name guessed
         float fade;                                  // name guessed
-        if (elapsed < 1000) {
+        if (1000 > elapsed) {
             fade = (1000 - elapsed) * 0.001f;
         }
         else if (elapsed < 6000) {
@@ -95,16 +95,16 @@ void CRipplingTextControl::VTable0x08()
         float scale = g_rippleMinWidth + (g_rippleMaxWidth - g_rippleMinWidth) * fade; // name guessed: the width of the wave
         float scale2 = g_rippleMinStretch + (g_rippleMaxStretch - g_rippleMinStretch) * fade; // name guessed
 
-        float a = phase * 1.1f;                  // name guessed
+        float a = (1.1f * phase);                  // name guessed
         MEVector3 position; // name guessed
+        position.m_x = g_rippleOffsetY + scale * (0.5 * cos(a) + sin(phase));
         position.m_z = 0.0f;
-        position.m_x = g_rippleOffsetY + (0.5 * cos(a) + sin(phase)) * scale;
         float c = phase * 1.3f;                  // name guessed
         float b = phase * 1.2f;                  // name guessed
         position.m_y = g_rippleOffsetX + (0.5 * sin(c) + sin(b)) * scale + index * g_rippleSpread;
         matrix.SetPosition(position);
         matrix.m_unk0x00[0] = 1.0f + (float) (cos(phase) - 0.5 * sin(a)) * scale2 * 0.2f;
-        matrix.m_unk0x00[5] = 1.0f + (float) (0.5 * cos(c) + cos(b)) * scale2 * 0.3f;
+        matrix.m_unk0x00[5] = 1.0f + (float) ((0.5 * cos(c)) + cos(b)) * scale2 * 0.3f;
 
         (*it)->m_matrix = matrix;
         (*it)->VTable0x08();
