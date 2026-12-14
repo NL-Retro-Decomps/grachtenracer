@@ -277,8 +277,9 @@ static MEIffID g_idFLCL = mmioFOURCC('F', 'L', 'C', 'L'); // name guessed
 // GLOBAL: GRACHTEN 0x00520dc0
 static MEIffID g_idFAKF = mmioFOURCC('F', 'A', 'K', 'F'); // name guessed
 
+// The boat's constructor (game/boatcontrol.cpp) reads it too. name guessed
 // GLOBAL: GRACHTEN 0x00520dbc
-static MEIffID g_idBTCL = mmioFOURCC('B', 'T', 'C', 'L'); // name guessed
+MEIffID g_boatIdBTCL = mmioFOURCC('B', 'T', 'C', 'L');
 
 // GLOBAL: GRACHTEN 0x00520db8
 static MEIffID g_idWPCL = mmioFOURCC('W', 'P', 'C', 'L'); // name guessed
@@ -429,7 +430,7 @@ void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloa
 // FUNCTION: GRACHTEN 0x00431440
 void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatControl* p_boat) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idBTCL.m_id) {
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_boatIdBTCL.m_id) {
         CString sound; // name guessed
         if (p_file.NextChunk()) {
             do {
@@ -506,7 +507,7 @@ inline void WriteStringChunk(CGameInfoParams& p_params, const MEIffID& p_id, con
 // FUNCTION: GRACHTEN 0x00431740
 void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idBTCL, true); // name guessed
+    CGameInfoChunk group(p_params, g_boatIdBTCL, true); // name guessed
     {
         CGameInfoChunk chunk(p_params, g_idMPOS, false); // name guessed
         WriteVector(p_params, &p_boat->m_unk0x104);

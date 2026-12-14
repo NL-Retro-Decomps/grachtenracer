@@ -49,6 +49,9 @@ struct MEVector3;
 void ReadVector(CGameInfoParams& p_params, MEVector3* p_out); // 0x00433330
 void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector); // 0x00433360, name guessed
 void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control); // 0x004421f0, name guessed
+class CGameInfoFile;
+class CBoatControl;
+void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatControl* p_boat); // 0x00431440, name guessed
 
 class MEAudioSource;
 
@@ -95,7 +98,7 @@ struct CBoatControlAnim { // SIZE 0x20
 // VTABLE: GRACHTEN 0x004ed19c
 class CBoatControl : public CFloatingControl {
 public:
-    CBoatControl(undefined4 p_a, CController* p_b); // not decompiled yet, the second is the controller (0x00403520)
+    CBoatControl(const char* p_path, CController* p_controller); // 0x00430be0, names guessed
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
@@ -124,18 +127,20 @@ public:
     std::vector<MEAudioSource*> m_softBumps; // 0xe8, name guessed
     MEAudioSource* m_scrape;          // 0xf8, name guessed
     float m_unk0xfc;                  // 0xfc, set to 0.1 while the boat scrapes
-    undefined m_unk0x100[0x04];       // 0x100
+    MEAudioSource* m_turbo;           // 0x100, name guessed: Turboloop.wav
     MEVector3 m_unk0x104;             // 0x104, the boat's point tested against the water (VTable0x40)
     MEVector3 m_unk0x110;             // 0x110, the boat's point the engine pushes at (VTable0x40)
     float m_unk0x11c;                 // 0x11c, how far the steering turns the push
     float m_unk0x120;                 // 0x120
     float m_unk0x124;                 // 0x124, order key (0x00403b80), name guessed
     float m_unk0x128;                 // 0x128
-    undefined m_unk0x12c[0x08];       // 0x12c
+    MERefPtr<MEParticleSystem> m_unk0x12c; // 0x12c, the engine's jet, in the world
+    float m_unk0x130;                 // 0x130, the jet's 0xf0 when it was made
     MEVector3 m_unk0x134;             // 0x134
     MEVector3 m_unk0x140;             // 0x140
-    MERefPtr<MEControl> m_unk0x14c;   // 0x14c, name guessed: the CMissileTrail of the wake's one side
-    MERefPtr<MEControl> m_unk0x150;   // 0x150, name guessed: and of the other
+    // The CMissileTrail of the wake's two sides; the constructor builds the
+    // pair as an array (`vector constructor iterator'). name guessed
+    MERefPtr<MEControl> m_wake[2];    // 0x14c
     bool m_unk0x154;                  // 0x154, set by FUN_00432b30
     undefined m_unk0x155[0x03];       // 0x155
     unsigned int m_unk0x158;          // 0x158, the game time when m_unk0x154 went on
@@ -144,11 +149,12 @@ public:
     bool m_inWater;                   // 0x164, name guessed: the bow is below the water
     undefined m_unk0x165[0x03];       // 0x165
     float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
-    undefined m_unk0x16c[0x04];       // 0x16c
+    undefined4 m_unk0x16c;            // 0x16c
     float m_unk0x170;                 // 0x170, above 0 the boat is turned upright; -1 once it is
     bool m_unk0x174;                  // 0x174, the controller's fourth output
     bool m_unk0x175;                  // 0x175, the controller's third output
-    undefined m_unk0x176[0x06];       // 0x176
+    undefined m_unk0x176[0x02];       // 0x176
+    unsigned int m_unk0x178;          // 0x178, the game time when the boat was made
     int m_controlDelay;               // 0x17c, name guessed: steps since the controller was last asked
     std::list<CBoatControlAnim> m_anims; // 0x180, name guessed: one ANIM chunk each. The object is 0x18c: `new CBoatControl' at 0x00403621 pushes 0x18c
 };
