@@ -145,7 +145,7 @@ void MEOpenGL::VTable0x08(const RECT* p_viewport)
 }
 
 // FUNCTION: GRACHTEN 0x004a5ef0
-void MEOpenGL::VTable0x0c(float p_near, float p_far, undefined4 p_c)
+void MEOpenGL::VTable0x0c(float p_near, float p_far, float p_c)
 {
     ME3DAPI::VTable0x0c(p_near, p_far, p_c);
     GLfloat width = tan(m_fovX * 0.5f) * p_near;

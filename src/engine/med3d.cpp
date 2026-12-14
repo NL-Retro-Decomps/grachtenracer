@@ -964,7 +964,7 @@ void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
 }
 
 // FUNCTION: GRACHTEN 0x00492280
-void MED3D::VTable0x0c(float p_near, float p_far, undefined4 p_c)
+void MED3D::VTable0x0c(float p_near, float p_far, float p_c)
 {
     ME3DAPI::VTable0x0c(p_near, p_far, p_c);
     float q = p_far / (p_far - p_near);

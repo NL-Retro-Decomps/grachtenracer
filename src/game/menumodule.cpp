@@ -1,4 +1,5 @@
 #include "engine/meinput.h"
+#include "engine/audio/meaudio.h"
 #include "menu.h"
 #include "hudstyle.h"
 #include "game.h"
@@ -303,10 +304,42 @@ int CMenuModule::VTable0x28()
     return 0;
 }
 
-// STUB: GRACHTEN 0x0041b200
+// Draws the menu's 3D frame: updates the game and the world, clears the
+// screen and sets the projection, points the menu's light away from the
+// camera, and moves the audio listener with the camera. names guessed
+// FUNCTION: GRACHTEN 0x0041b200
 void CMenuModule::VTable0x2c()
 {
-    // TODO
+    g_game->Update();
+    g_world->VTable0x08();
+    g_unk0x522e6c->VTable0x20(g_colorBlack);
+    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x40, m_unk0x44);
+    g_world->VTable0x48(MEWorldUnk0xb0(1));
+    g_unk0x522e6c->VTable0x08(NULL);
+    METransform view = m_unk0x4c;
+    view.FUN_0046a9b0();
+    g_unk0x522e6c->VTable0x14(view);
+    if (m_unk0x38) {
+        // The exe builds the direction with the out-of-line three-float
+        // constructor (0x00413490, CThreeDwords) and normalises it with
+        // MEVector3::GetNormalized (0x0041c460); the two classes are the same
+        // twelve bytes, so the cast is ours. SetDirection takes the point
+        // TransformPoint returns straight from its own stack slot.
+        ((MEDirectionalLightControl*) ((CMenuControlHolder&) m_unk0x38).Get())->SetDirection(
+            m_unk0x4c.TransformPoint(((MEVector3*) &CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
+    }
+    g_unk0x522e6c->VTable0x38();
+    g_world->VTable0x0c();
+    g_unk0x522e6c->VTable0x3c();
+    g_unk0x522e6c->VTable0x40();
+    MEVector3 position = m_unk0x4c.GetPosition();
+    MEVector3 axisZ = m_unk0x4c.GetAxisZ();
+    MEVector3 axisY(m_unk0x4c.m_unk0x00[1], m_unk0x4c.m_unk0x00[5], m_unk0x4c.m_unk0x00[9]);
+    MEListener* listener = g_audioManager->GetListener();
+    listener->SetPosition(position.m_x, position.m_y, position.m_z);
+    listener->VTable0x08(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
+    listener->SetVelocity(0.0f, 0.0f, 0.0f);
+    g_audioManager->Update();
 }
 
 // Puts the menu back on the item it was on last time, under the menu's
