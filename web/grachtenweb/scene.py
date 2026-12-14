@@ -8,8 +8,6 @@ Plain SVG paths, generated once at import; colors come from site.css.
 W, H = 1600, 104
 WATER = H  # houses and bridge stand on the bottom edge; the quay bar below is the water
 
-# The bridge spans this range, so phones (which show the left part) see it.
-BRIDGE_X0, BRIDGE_X1 = 170, 440
 BRIDGE_DECK = 72  # y of the deck top
 
 # Front row: (kind, width, height, facade). A fixed street, the same on every page.
@@ -26,6 +24,13 @@ FRONT = [
     ('spout', 34, 60, 1), ('neck', 44, 82, 2), ('step', 40, 70, 4), ('bell', 46, 74, 1),
 ]
 GAP = 1
+LEFT_OF_BRIDGE = 4  # houses before the bridge
+BRIDGE_SPAN = 270
+BRIDGE_MARGIN = 2  # the same gap between the bridge and the houses on either side
+
+# The bridge stands near the left, so phones (which show the left part) see it.
+BRIDGE_X0 = sum(w for _, w, _, _ in FRONT[:LEFT_OF_BRIDGE]) + GAP * (LEFT_OF_BRIDGE - 1) + BRIDGE_MARGIN
+BRIDGE_X1 = BRIDGE_X0 + BRIDGE_SPAN
 
 
 def _gable(kind, x, w, h, base=WATER):
@@ -125,8 +130,8 @@ def build():
     windows = []
     x = 0.0
     for i, (kind, w, h, facade) in enumerate(FRONT):
-        if i == 4:
-            x = BRIDGE_X1 + 2
+        if i == LEFT_OF_BRIDGE:
+            x = BRIDGE_X1 + BRIDGE_MARGIN
         if x + w > W + 60:
             break
         facades[facade].append(_gable(kind, x, w, h))
