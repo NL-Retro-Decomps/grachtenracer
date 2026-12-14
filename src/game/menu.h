@@ -298,6 +298,13 @@ public:
     undefined4 m_unk0x8c; // 0x8c
 };
 
+// The compiler's `scalar deleting destructor' for CTrackMenu, the copy
+// CMainMenu's vtable shares: both classes' destructor is the base's, the
+// calls go through the thunk at 0x00417e20 and the linker kept this one
+// copy. name guessed
+// SYNTHETIC: GRACHTEN 0x0041e380
+// CTrackMenu::`scalar deleting destructor'
+
 // The object the track menu reads its tracks from. Only the list is known.
 // name guessed
 struct CTrackList {
