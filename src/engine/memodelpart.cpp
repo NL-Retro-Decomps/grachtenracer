@@ -5,6 +5,12 @@
 // 0x00419870, which used to stand here as a row lookup, is the iterator of
 // the main menu's std::deque (library/deque.h, game/mainmenu.cpp).
 
+// The name stays "?" until the model's loader sets it. name guessed
+// FUNCTION: GRACHTEN 0x00498e40
+MEModelPart::MEModelPart(MEModel* p_model) : m_unk0x00(true), m_model(p_model), m_unk0x08("?")
+{
+}
+
 // FUNCTION: GRACHTEN 0x00498ec0
 MEModelPart::~MEModelPart()
 {
