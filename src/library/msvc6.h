@@ -12,6 +12,9 @@
 // LIBRARY: GRACHTEN 0x004b942b
 // _time
 
+// LIBRARY: GRACHTEN 0x004b9790
+// __strupr
+
 // LIBRARY: GRACHTEN 0x004b85f2
 // _rand
 
