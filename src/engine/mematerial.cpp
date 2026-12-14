@@ -577,6 +577,27 @@ void FUN_00477160(MEMaterial* p_material)
 }
 #pragma auto_inline(on)
 
+// The texture already loaded from the files p_name and p_alpha (looked for
+// as MEFindTexturePath does) for the format p_format and p_unk, or NULL. The
+// alpha file counts only for the formats 4 to 6. names guessed
+// FUNCTION: GRACHTEN 0x00477350
+MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_format, int p_unk)
+{
+    if (p_name.IsEmpty()) {
+        return NULL;
+    }
+    CString name = MEFindTexturePath(MEGetFileName(p_name));    // name guessed
+    CString alpha = MEFindTexturePath(MEGetFileName(p_alpha)); // name guessed
+    for (METextureCacheEntry* entry = g_textures.begin(); entry != g_textures.end(); entry++) { // name guessed
+        bool formatCounts = p_format == 4 || p_format == 5 || p_format == 6; // name guessed
+        if (p_unk == entry->m_unk0x0c && (!formatCounts || p_format == entry->m_unk0x08)
+            && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_unk0x04) == 0) {
+            return entry->m_texture;
+        }
+    }
+    return NULL;
+}
+
 // FUNCTION: GRACHTEN 0x00477510
 void FUN_00477510()
 {
