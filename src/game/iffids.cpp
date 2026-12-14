@@ -419,6 +419,33 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 void WriteTrackHighScores(CGameInfoParams& p_params, CTrackHighScores* p_track); // 0x0040c8e0, name guessed
 
+void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrackHighScores* p_track); // 0x0040c580, name guessed
+
+// Reads the high-score file that FUN_0040c3e0 writes: a HIGH group with one
+// TRHI chunk per track, each read into a new list that is appended to
+// p_list. names guessed
+// 99.49%: push_back's call to vector<void*>::_Destroy (a bare `ret 8`) goes
+// to the exe's folded copy 0x0040ca20, which reccmp can't pair (see
+// MEMaterial::ReadImage).
+// FUNCTION: GRACHTEN 0x0040c1b0
+void ReadHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppRecord* p_list) // name guessed
+{
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idHIGH.m_id) {
+        p_list->m_unk0x10 = true;
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (chunk.m_unk0x04.m_id == g_idTRHI.m_id) {
+                    void* track = new CTrackHighScores; // name guessed
+                    ReadTrackHighScores(p_params, chunk, (CTrackHighScores*) track);
+                    p_list->m_items.push_back(track);
+                }
+            } while (p_file.NextChunk());
+        }
+    }
+    p_file.Close();
+}
+
 // Writes the high-score file: a HIGH group with every track's scores. The
 // file is the CAppFile CGrachtenApp opens; the chunk writer takes it as the
 // same stream as CGameInfoParams. names guessed
