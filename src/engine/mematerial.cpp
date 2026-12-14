@@ -4,6 +4,7 @@
 #include "engine/mematerial.h"
 #include "engine/memath.h"
 #include "engine/meutil.h"
+#include "engine/meimage.h"
 #include "engine/metextureinfo.h" // g_textureCache
 #include "game/menu.h" // CMenuControlHolder
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
@@ -334,6 +335,31 @@ CString MEFindTexturePath(CString p_name)
         path = MENormalizeName(p_name);
     }
     return path;
+}
+
+// Loads the material's image (with the alpha file for format 7), sized up to
+// powers of two, and adds it to p_images; false when it can't be read.
+// name guessed
+// 99.55%: push_back's call to vector<MEImage*>::_Destroy (a bare `ret 8`)
+// goes to the exe's folded copy 0x0040ca20, but two matched functions have
+// that code (0x0040ca20 and 0x004a3790), so reccmp can't pair our copy.
+// FUNCTION: GRACHTEN 0x00475d40
+bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
+{
+    MEImage* image; // name guessed
+    if (m_unk0x28 == 7) {
+        image = new MEImage(m_unk0x20, m_unk0x24);
+    }
+    else {
+        image = new MEImage(m_unk0x20);
+    }
+    if (!image || !image->m_ok) {
+        delete image;
+        return false;
+    }
+    image->ResizeToPowerOfTwo();
+    p_images.push_back(image);
+    return true;
 }
 
 // The code is the same as the original's, but the original's size in
