@@ -99,10 +99,41 @@ void MEModelControl::VTable0x3c(undefined4 p_unk)
     }
 }
 
-// STUB: GRACHTEN 0x0047f630
+// Takes the model: the bounding sphere tree starts empty, the point lights
+// of the old model leave and new ones are made, and the model's tree and
+// draw flag are copied. Without a model the control does not draw. The
+// sphere at 0x40 and the children at 0x50 are one MEControlUnk0x50 here: the
+// exe clears it with Clear and assigns the model's tree to it. The release
+// of the old model is written out because the exe calls ReleaseCount there.
+// names guessed
+// FUNCTION: GRACHTEN 0x0047f630
 void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
 {
-    // TODO
+    ((MEControlUnk0x50&) m_unk0x40).Clear();
+    MEModel* model = p_model; // name guessed
+    if (m_model.m_ptr != model) {
+        if (m_model.m_ptr) {
+            m_model.m_ptr->ReleaseCount();
+            m_model.m_ptr = NULL;
+        }
+        m_model.m_ptr = model;
+        if (model) {
+            model->AddRef();
+        }
+    }
+    if (!m_model) {
+        m_unk0x18 = FALSE;
+        return;
+    }
+    for (int i = 0; i < m_unk0xa4.size(); i++) {
+        ((MEControl*) GetPointLight(this, i))->VTable0x04();
+    }
+#pragma inline_depth(0)
+    m_unk0xa4.erase(m_unk0xa4.begin(), m_unk0xa4.end());
+#pragma inline_depth()
+    FUN_0047f230();
+    (MEControlUnk0x50&) m_unk0x40 = m_model->m_sphereTree;
+    m_unk0x18 = m_model->m_unk0x08;
 }
 
 // FUNCTION: GRACHTEN 0x0047f760
