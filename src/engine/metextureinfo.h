@@ -33,6 +33,7 @@ struct METextureInfo { // SIZE 0x1c
 class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
+    METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
 
     CString m_unk0x00; // 0x00
     CString m_unk0x04; // 0x04
@@ -51,6 +52,10 @@ extern METextureCache g_textureCache; // name guessed
 // _Erase
 // TEMPLATE: GRACHTEN 0x00470fc0
 // ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEXPAU_Node@12@@Z
+
+// _Lbound, which the cache's Find (0x0046f870) calls
+// TEMPLATE: GRACHTEN 0x00471630
+// ?_Lbound@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IBEPAU_Node@12@ABVCS3b595f56
 
 // const_iterator::_Inc
 // TEMPLATE: GRACHTEN 0x00470960

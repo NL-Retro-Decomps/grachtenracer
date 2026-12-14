@@ -1,5 +1,6 @@
 #include "engine/metextureinfo.h"
 #include "engine/memath.h"
+#include "engine/meutil.h" // MENormalizeName
 #include "game/gameinfo.h" // the IFF reader and the chunk IDs
 
 #include <string.h>
@@ -100,6 +101,23 @@ METextureCache g_textureCache; // name guessed
 // FUNCTION: GRACHTEN 0x0046eb80
 METextureCache::METextureCache()
 {
+}
+
+// Looks the texture up by its name, relative to m_unk0x00's folder.
+// FUNCTION: GRACHTEN 0x0046f870
+METextureInfo* METextureCache::Find(const CString& p_name)
+{
+    CString name = MENormalizeName(p_name); // name guessed
+    MakeRelativePath(name, m_unk0x00);
+    std::map<CString, METextureInfo>::iterator it = m_textures.find(name); // name guessed
+    METextureInfo* info; // name guessed
+    if (it == m_textures.end()) {
+        info = NULL;
+    }
+    else {
+        info = &(*it).second;
+    }
+    return info;
 }
 
 
