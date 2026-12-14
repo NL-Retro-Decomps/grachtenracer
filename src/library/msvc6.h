@@ -1506,6 +1506,9 @@
 // LIBRARY: GRACHTEN 0x004d8da0
 // ?AttachControlSite@CWnd@@QAEXPAV1@@Z
 
+// LIBRARY: GRACHTEN 0x004d923b
+// ?Default@CWnd@@IAEJXZ
+
 // LIBRARY: GRACHTEN 0x004d92d4
 // ?FromHandle@CWnd@@SGPAV1@PAUHWND__@@@Z
 
