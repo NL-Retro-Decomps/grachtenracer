@@ -18,8 +18,10 @@ struct CEditorPick { // SIZE 0x24, name guessed
     int m_unk0x20;       // 0x20
 };
 
-// The class chain comes from the RTTI. Only the destructors are declared so
-// far.
+// The class chain comes from the RTTI. Only some of the virtual functions
+// are declared so far, so the vtable compares low; the annotation is what
+// the constructor's vtable store needs to pair.
+// VTABLE: GRACHTEN 0x004ece9c
 class CLevelEditor : public CModule {
 public:
     CLevelEditor();
