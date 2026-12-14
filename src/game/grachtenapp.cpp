@@ -589,3 +589,27 @@ CAppFile::~CAppFile()
 void CAppFileIos::FUN_0040a9e0()
 {
 }
+
+// The save file's link map (from an object to its link ID, at +0x60 of
+// CAppFile) is cleared by 0x0040a9e0 with the tree's erase(begin(), end()). Its erase
+// of one node and _Lbound are the dialog map's (the linker shares them), but
+// this tree keeps its own erase of a range and _Erase. The holder keeps them
+// until 0x0040a9e0 is decompiled. The key and value types are guesses.
+// names guessed
+// TEMPLATE: GRACHTEN 0x0040ae10
+// ?erase@?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@QAE?AViterator@12@V312@0@Z
+
+// TEMPLATE: GRACHTEN 0x0040af80
+// ?_Erase@?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@IAEXPAU_Node@12@@Z
+
+// The derived class is only there so the protected tree can be named.
+struct CAppLinksHolder : std::map<void*, unsigned long> {
+    void Keep(); // name guessed
+};
+
+#pragma inline_depth(0)
+void CAppLinksHolder::Keep() // name guessed
+{
+    _Tr.erase(_Tr.begin(), _Tr.end());
+}
+#pragma inline_depth()
