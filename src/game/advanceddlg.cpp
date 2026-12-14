@@ -1,4 +1,5 @@
 #include "advanceddlg.h"
+#include "grachtenapp.h" // theApp.m_config
 
 #include "detaildlg.h"
 #include "engine/medialog.h"
@@ -50,9 +51,9 @@ void CAdvancedDlg::OnCmd1013() // name guessed
 {
     EnableWindow(FALSE);
     MEVideoDialog dialog(m_hWnd, 0x17);
-    dialog.m_config = g_gameConfig.m_display;
+    dialog.m_config = theApp.m_config.m_display;
     if (dialog.Run()) {
-        g_gameConfig.m_display = dialog.m_config;
+        theApp.m_config.m_display = dialog.m_config;
     }
     EnableWindow(TRUE);
 }
@@ -62,9 +63,9 @@ void CAdvancedDlg::OnCmd1014() // name guessed
 {
     EnableWindow(FALSE);
     MEAudioDialog dialog(2, "Media\\AudioTest.wav", m_hWnd, 3);
-    dialog.m_config = g_gameConfig.m_audio;
+    dialog.m_config = theApp.m_config.m_audio;
     if (dialog.Run()) {
-        g_gameConfig.m_audio = dialog.m_config;
+        theApp.m_config.m_audio = dialog.m_config;
     }
     EnableWindow(TRUE);
 }

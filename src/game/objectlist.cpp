@@ -5,6 +5,7 @@
 #include "ambientsoundcontrol.h"
 #include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
+#include "grachtenapp.h" // theApp: the loading step and total
 #include "level.h"
 #include "waterarea.h" // the waypoints
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
@@ -20,16 +21,6 @@ DECOMP_SIZE_ASSERT(CItemSource, 0x58)
 DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
 DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
 DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
-
-// What the loader adds to the total at the next stage (0x3e99999a = 0.3 and
-// 0x3f19999a = 0.6 in the loader at 0x0040f290, 1.0 and 0.04 here) and the
-// total itself. The bytes the exe has at these two addresses are not floats;
-// whatever owns them at start-up has not been decompiled. names guessed
-// GLOBAL: GRACHTEN 0x00520014
-float g_loadStep;
-
-// GLOBAL: GRACHTEN 0x00520010
-float g_loadTotal;
 
 // The one instance; the exe builds it before main through the global
 // initializer at 0x00403100. name guessed
@@ -478,9 +469,9 @@ void CObjectList::SetListSource(const char* p_name) // name guessed
 // already had.
 // names guessed
 // What still differs (2026-12-03, best of five tries): the original picks the
-// step with the FPU - `je / fld [0.04] / jmp / fld [1.0] / fstp [g_loadStep]' -
-// where our build stores the two values as immediates (`mov [g_loadStep],
-// 0x3d23d70a; jne; mov [g_loadStep], 0x3f800000'). Named `static const float'
+// step with the FPU - `je / fld [0.04] / jmp / fld [1.0] / fstp [theApp + 0x164]' -
+// where our build stores the two values as immediates (`mov [theApp + 0x164],
+// 0x3d23d70a; jne; mov [theApp + 0x164], 0x3f800000'). Named `static const float'
 // constants instead of literals make it two `mov reg, [const]' copies (74.51%),
 // an if/else does the same, and a pointer, a reference, a template, a local
 // float, an array of the two floats and inlined float-returning helpers all
@@ -492,9 +483,9 @@ void CObjectList::SetListSource(const char* p_name) // name guessed
 void CObjectList::SetSources(unsigned long p_unk) // name guessed
 {
     if (p_unk) {
-        g_loadStep = SetItemSource(*(const char**) (p_unk + 0x3c)) ? 0.04f : 1.0f;
+        theApp.m_loadStep = SetItemSource(*(const char**) (p_unk + 0x3c)) ? 0.04f : 1.0f;
         SetListSource(*(const char**) (p_unk + 0x40));
-        g_loadTotal += g_loadStep;
+        theApp.m_loadTotal += theApp.m_loadStep;
     }
 }
 

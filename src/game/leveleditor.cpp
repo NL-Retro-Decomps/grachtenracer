@@ -203,7 +203,7 @@ void CLevelEditor::VTable0x10()
         m_unk0x60->VTable0x04();
         m_unk0x60 = NULL;
     }
-    g_gameConfig.SetUnk0x4c(m_unk0x20);
+    theApp.m_config.SetUnk0x4c(m_unk0x20);
 }
 
 // The pick's two CStrings (m_unk0x00, m_unk0x04) are destroyed here.

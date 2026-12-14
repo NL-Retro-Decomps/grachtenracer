@@ -1,4 +1,5 @@
 #include "detaildlg.h"
+#include "grachtenapp.h" // theApp.m_config
 
 #include "gameconfig.h"
 #include "sound.h"
@@ -67,7 +68,7 @@ BOOL CDetailDlg::OnInitDialog()
     m_unk0x188.SetWindowText(g_stringTable.GetString(0));
     m_unk0x1c4.SetWindowText(g_stringTable.GetString(1));
 
-    switch (g_gameConfig.GetUnk0x4c()) {
+    switch (theApp.m_config.GetUnk0x4c()) {
     case 3:
         m_unk0x23c.SetCurSel(0);
         break;
@@ -82,16 +83,16 @@ BOOL CDetailDlg::OnInitDialog()
         break;
     }
 
-    m_unk0x2b4.SetCurSel(g_gameConfig.GetUnk0x44());
-    m_unk0x2f0.SetCurSel(g_gameConfig.GetUnk0x50());
-    m_unk0x200.SetCurSel(g_gameConfig.GetUnk0x54());
+    m_unk0x2b4.SetCurSel(theApp.m_config.GetUnk0x44());
+    m_unk0x2f0.SetCurSel(theApp.m_config.GetUnk0x50());
+    m_unk0x200.SetCurSel(theApp.m_config.GetUnk0x54());
 
-    if (g_gameConfig.m_display.HasNoAPI()) {
+    if (theApp.m_config.m_display.HasNoAPI()) {
         m_unk0x278.SetCurSel(0);
         m_unk0x278.EnableWindow(FALSE);
     }
     else {
-        m_unk0x278.SetCurSel(g_gameConfig.GetUnk0x48());
+        m_unk0x278.SetCurSel(theApp.m_config.GetUnk0x48());
     }
     return TRUE;
 }
@@ -101,23 +102,23 @@ void CDetailDlg::OnOK()
 {
     switch (m_unk0x23c.GetCurSel()) {
     case 0:
-        g_gameConfig.SetUnk0x4c(3);
+        theApp.m_config.SetUnk0x4c(3);
         break;
     case 1:
-        g_gameConfig.SetUnk0x4c(0);
+        theApp.m_config.SetUnk0x4c(0);
         break;
     case 2:
-        g_gameConfig.SetUnk0x4c(1);
+        theApp.m_config.SetUnk0x4c(1);
         break;
     case 3:
-        g_gameConfig.SetUnk0x4c(2);
+        theApp.m_config.SetUnk0x4c(2);
         break;
     }
 
-    g_gameConfig.SetUnk0x48(m_unk0x278.GetCurSel());
-    g_gameConfig.SetUnk0x44(m_unk0x2b4.GetCurSel());
-    g_gameConfig.SetUnk0x50(m_unk0x2f0.GetCurSel());
-    g_gameConfig.SetUnk0x54(m_unk0x200.GetCurSel());
+    theApp.m_config.SetUnk0x48(m_unk0x278.GetCurSel());
+    theApp.m_config.SetUnk0x44(m_unk0x2b4.GetCurSel());
+    theApp.m_config.SetUnk0x50(m_unk0x2f0.GetCurSel());
+    theApp.m_config.SetUnk0x54(m_unk0x200.GetCurSel());
     CDialog::OnOK();
 }
 

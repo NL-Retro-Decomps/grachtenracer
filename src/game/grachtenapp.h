@@ -166,11 +166,15 @@ public:
     std::vector<CAppEntry> m_entries; // 0xd4, name guessed
     CAppRecord m_unk0xe4;             // 0xe4, name guessed
     CGameConfig m_config;             // 0xf8, name guessed: the game's settings
-    bool m_unk0x154;                  // 0x154, name guessed: 1 to start with
+    bool m_unk0x154;                  // 0x154, name guessed: 1 to start with; while set, the
+                                      // main window refuses the screen saver and monitor power-off
     unsigned long m_unk0x158;         // 0x158, name guessed: from GlobalMemoryStatus
     CAppObject* m_unk0x15c;           // 0x15c, name guessed: deleted by 0x00405750
-    unsigned long m_unk0x160;         // 0x160, name guessed
-    float m_unk0x164;                 // 0x164, name guessed: 1.0 to start with
+    // What the loader adds to the total at the next stage (0.3 and 0.6 in the
+    // loader at 0x0040f290, 1.0 and 0.04 in CObjectList::SetSources), and the
+    // total itself, which moves the shutter while a level loads (0x00408200).
+    float m_loadTotal;                // 0x160, name guessed
+    float m_loadStep;                 // 0x164, name guessed: 1.0 to start with
     MERefPtr<MEReferencable> m_unk0x168; // 0x168, name guessed
     float m_unk0x16c;                 // 0x16c, name guessed: the mixer volume
     bool m_unk0x170;                  // 0x170, name guessed: the mixer mute flag
@@ -190,6 +194,7 @@ public:
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
     void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
+    void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, name guessed: a new shutter, captioned with the names at 0xc4 and 0xc8
     void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
     bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick

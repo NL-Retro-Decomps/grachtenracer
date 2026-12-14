@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "grachtenapp.h" // theApp.m_config
 #include "gameconfig.h"
 #include "sound.h"
 
@@ -68,7 +69,7 @@ void CSoundVolumeMenu::VTable0x0c()
     ));
     SetEntries(m_unk0x9c ? 10158 : 10159, entries);
 
-    float volume = m_unk0x9c ? g_gameConfig.m_audio.m_unk0x08 : g_gameConfig.m_audio.m_unk0x0c; // name guessed
+    float volume = m_unk0x9c ? theApp.m_config.m_audio.m_unk0x08 : theApp.m_config.m_audio.m_unk0x0c; // name guessed
     int item; // name guessed
     if (volume < 0.3f) {
         item = 0;

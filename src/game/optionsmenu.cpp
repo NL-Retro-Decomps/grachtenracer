@@ -72,7 +72,7 @@ void COptionsMenu::VTable0x0c()
     CString cdVolume = g_stringTable.GetString(10143); // name guessed
     CString cdModel;                                    // name guessed
     {
-        float volume = g_gameConfig.m_audio.m_unk0x08; // name guessed
+        float volume = theApp.m_config.m_audio.m_unk0x08; // name guessed
         if (volume < 0.3f) {
             cdVolume += g_stringTable.GetString(10160);
             cdModel = "Media/Menu/Options/Sound_CD_Softest.meo";
@@ -98,7 +98,7 @@ void COptionsMenu::VTable0x0c()
     CString sfxVolume = g_stringTable.GetString(10144); // name guessed
     CString sfxModel;                                    // name guessed
     {
-        float volume = g_gameConfig.m_audio.m_unk0x0c; // name guessed
+        float volume = theApp.m_config.m_audio.m_unk0x0c; // name guessed
         if (volume < 0.3f) {
             sfxVolume += g_stringTable.GetString(10160);
             sfxModel = "Media/Menu/Options/Sound_SFX_Softest.meo";

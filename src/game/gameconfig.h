@@ -43,7 +43,7 @@ public:
     bool m_unk0x58;            // 0x58
 };
 
-// The one settings object, made before WinMain.
-extern CGameConfig g_gameConfig; // name guessed
+// The one settings object is CGrachtenApp's member at 0xf8 (theApp.m_config):
+// only the application's constructor calls CGameConfig's (0x00461da0).
 
 #endif // GAMECONFIG_H

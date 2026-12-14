@@ -29,9 +29,6 @@ protected:
 // CMainWindow::GetMessageMap
 
 
-// While set, the window refuses the screen saver and monitor power-off.
-// name guessed
-extern bool g_unk0x520004;
 
 // GLOBAL: GRACHTEN 0x004ec7e0
 // CMainWindow::messageMap
