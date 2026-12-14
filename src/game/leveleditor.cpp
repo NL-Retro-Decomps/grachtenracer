@@ -589,7 +589,7 @@ void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direct
     CString folder = GetModulePath() + g_mediaBoats; // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
-        m_unk0x68 = new CBoatControl((undefined4) (const char*) dialog.GetPathName(), new CUserController);
+        m_unk0x68 = new CBoatControl((const char*) dialog.GetPathName(), new CUserController);
         m_unk0x68->m_matrix = transform;
         g_world->AddChild(m_unk0x68);
         {
