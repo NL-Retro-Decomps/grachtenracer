@@ -1,9 +1,25 @@
 #include "sector.h"
+#include "gameinfo.h"
+#include "level.h"
 
 #include <float.h>
 
 DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 DECOMP_SIZE_ASSERT(CSector, 0x10c)
+
+// Reads a NAME chunk of the level file into one entry of the level loader's
+// list (0x00449ec0, not decompiled yet): the name and a point. Other chunks
+// are left alone. names guessed
+// FUNCTION: GRACHTEN 0x0044e120
+void ReadLevelName(CGameInfoParams& p_params, CGameInfoFile& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
+{
+    float* value = &p_entry.m_unk0x04.m_x; // name guessed
+    if (p_chunk.m_unk0x04.m_id == g_idNAME.m_id) {
+        ReadParamToken(p_params, p_entry.m_unk0x00);
+        ReadParamValue(p_params, value++);
+        ReadParamValue(p_params, value);
+    }
+}
 
 // FUNCTION: GRACHTEN 0x0044e160
 CSector::CSector()

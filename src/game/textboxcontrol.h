@@ -168,6 +168,11 @@ public:
 // TEMPLATE: GRACHTEN 0x00451d40
 // ??A?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@QAEAAUCTextBoxLine@@I@Z
 
+// The line lists' destructor; the constructor's unwind code calls it. Kept
+// out of line by the holder at the end of textboxcontrol.cpp.
+// TEMPLATE: GRACHTEN 0x00451c80
+// ??1?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAE@XZ
+
 // The original keeps c_str out of line; SetTitle calls it twice.
 // TEMPLATE: GRACHTEN 0x00451c70
 // ?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ

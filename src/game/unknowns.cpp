@@ -567,6 +567,24 @@ std::istream* FUN_stream_ctor_holder() // name guessed
 }
 #pragma inline_depth()
 
+// The save functions (the level editor's at 0x00429930 and 0x0042a040, and
+// the save file's link writer) destroy their ofstream through the
+// out-of-line destructor (0x00408f50, claimed in library/msvc6.h). This
+// unused function opens one and closes it the same way, so that the build
+// emits the destructor and the stream's deleting destructors; remove it once
+// those callers are decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_ofstream_dtor_holder(std::ofstream* p_file) // name guessed
+{
+    p_file->~basic_ofstream();
+}
+#pragma inline_depth()
+
+std::ofstream* FUN_ofstream_ctor_holder(const char* p_name) // name guessed
+{
+    return new std::ofstream(p_name);
+}
+
 // The key loader (0x004a9820, not decompiled yet) sizes the values of a key
 // through the vector's resize (0x004a9bb0); this unused call keeps the build
 // emitting it until the loader is decompiled. name guessed
