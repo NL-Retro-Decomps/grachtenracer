@@ -172,13 +172,81 @@ void METransform::FUN_0046a4a0(float p_scale)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0046a4d0
+// Builds the rotation from three angles; a rotation about one axis takes a
+// shortcut. The shortcuts are not an else-chain: after the first three the
+// z test runs again. The position is left as it is.
+// FUNCTION: GRACHTEN 0x0046a4d0
 void METransform::FUN_0046a4d0(const MEVector3& p_rotation)
 {
-    // TODO
+    if (p_rotation.m_x == 0.0f && p_rotation.m_y == 0.0f && p_rotation.m_z == 0.0f) {
+        m_unk0x00[0] = 1.0f;
+        m_unk0x00[1] = 0.0f;
+        m_unk0x00[2] = 0.0f;
+        m_unk0x00[4] = 0.0f;
+        m_unk0x00[5] = 1.0f;
+        m_unk0x00[6] = 0.0f;
+        m_unk0x00[8] = 0.0f;
+        m_unk0x00[9] = 0.0f;
+        m_unk0x00[10] = 1.0f;
+    }
+    else if (p_rotation.m_y == 0.0f && p_rotation.m_z == 0.0f) {
+        float sine = sin(p_rotation.m_x);   // name guessed
+        float cosine = cos(p_rotation.m_x); // name guessed
+        m_unk0x00[0] = cosine;
+        m_unk0x00[1] = 0.0f;
+        m_unk0x00[2] = -sine;
+        m_unk0x00[4] = 0.0f;
+        m_unk0x00[5] = 1.0f;
+        m_unk0x00[6] = 0.0f;
+        m_unk0x00[8] = sine;
+        m_unk0x00[9] = 0.0f;
+        m_unk0x00[10] = cosine;
+    }
+    else if (p_rotation.m_x == 0.0f && p_rotation.m_z == 0.0f) {
+        float sine = sin(p_rotation.m_y);   // name guessed
+        float cosine = cos(p_rotation.m_y); // name guessed
+        m_unk0x00[0] = 1.0f;
+        m_unk0x00[1] = 0.0f;
+        m_unk0x00[2] = 0.0f;
+        m_unk0x00[4] = 0.0f;
+        m_unk0x00[5] = cosine;
+        m_unk0x00[6] = sine;
+        m_unk0x00[8] = 0.0f;
+        m_unk0x00[9] = -sine;
+        m_unk0x00[10] = cosine;
+    }
+    if (p_rotation.m_x == 0.0f && p_rotation.m_y == 0.0f) {
+        float sine = sin(p_rotation.m_z);   // name guessed
+        float cosine = cos(p_rotation.m_z); // name guessed
+        m_unk0x00[0] = cosine;
+        m_unk0x00[1] = sine;
+        m_unk0x00[2] = 0.0f;
+        m_unk0x00[4] = -sine;
+        m_unk0x00[5] = cosine;
+        m_unk0x00[6] = 0.0f;
+        m_unk0x00[8] = 0.0f;
+        m_unk0x00[9] = 0.0f;
+        m_unk0x00[10] = 1.0f;
+    }
+    else {
+        float sinX = sin(p_rotation.m_x); // name guessed
+        float cosX = cos(p_rotation.m_x); // name guessed
+        float sinY = sin(p_rotation.m_y); // name guessed
+        float cosY = cos(p_rotation.m_y); // name guessed
+        float sinZ = sin(p_rotation.m_z); // name guessed
+        float cosZ = cos(p_rotation.m_z); // name guessed
+        m_unk0x00[0] = cosZ * cosX + sinZ * sinY * sinX;
+        m_unk0x00[1] = sinZ * cosY;
+        m_unk0x00[2] = sinZ * sinY * cosX - cosZ * sinX;
+        m_unk0x00[4] = cosZ * sinY * sinX - sinZ * cosX;
+        m_unk0x00[5] = cosZ * cosY;
+        m_unk0x00[6] = sinZ * sinX + cosZ * sinY * cosX;
+        m_unk0x00[8] = cosY * sinX;
+        m_unk0x00[9] = -sinY;
+        m_unk0x00[10] = cosY * cosX;
+    }
+    Transpose();
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0046a6f0
 void METransform::GetAngles(MEVector3* p_angles) const
@@ -263,13 +331,48 @@ bool METransform::Transpose()
     return true;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0046a9b0
-void METransform::FUN_0046a9b0()
+// Inverts the transform: the 3x3 part through its adjugate, and the
+// position turned back by the new rotation. Returns false, and leaves the
+// transform as it is, when the 3x3 part has no inverse. names guessed
+// FUNCTION: GRACHTEN 0x0046a9b0
+bool METransform::FUN_0046a9b0()
 {
-    // TODO
+    METransform result; // name guessed
+    float m4m9 = m_unk0x00[9] * m_unk0x00[4];   // name guessed
+    float m6m8 = m_unk0x00[6] * m_unk0x00[8];   // name guessed
+    float m5m10 = m_unk0x00[10] * m_unk0x00[5]; // name guessed
+    float m5m8 = (m_unk0x00[8] * m_unk0x00[5]);   // name guessed
+    float m4m10 = (m_unk0x00[4] * m_unk0x00[10]); // name guessed
+    float m9m6 = m_unk0x00[6] * m_unk0x00[9];   // name guessed
+    float det = (m4m9 * m_unk0x00[2]) + m5m10 * m_unk0x00[0] + m_unk0x00[1] * m6m8 - m5m8 * m_unk0x00[2]
+              - m4m10 * m_unk0x00[1] - m9m6 * m_unk0x00[0]; // name guessed
+    if (det == 0.0f) {
+        return false;
+    }
+    float inv = 1.0 / det; // name guessed
+    result.m_unk0x00[0] = (m5m10 - m9m6) * inv;
+    result.m_unk0x00[1] = inv * -(m_unk0x00[10] * m_unk0x00[1] - m_unk0x00[2] * m_unk0x00[9]);
+    result.m_unk0x00[2] = (m_unk0x00[6] * m_unk0x00[1] - m_unk0x00[5] * m_unk0x00[2]) * inv;
+    result.m_unk0x00[4] = -inv * (m4m10 - m6m8);
+    result.m_unk0x00[5] = (m_unk0x00[10] * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[8]) * inv;
+    result.m_unk0x00[6] = -inv * (m_unk0x00[6] * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[4]);
+    result.m_unk0x00[8] = (m4m9 - m5m8) * inv;
+    result.m_unk0x00[9] = -(m_unk0x00[0] * m_unk0x00[9] - m_unk0x00[8] * m_unk0x00[1]) * inv;
+    result.m_unk0x00[10] = (m_unk0x00[5] * m_unk0x00[0] - m_unk0x00[4] * m_unk0x00[1]) * inv;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            m_unk0x00[i * 4 + j] = result.m_unk0x00[i * 4 + j];
+        }
+    }
+
+    float x = -m_unk0x00[3];  // name guessed
+    float y = -m_unk0x00[7];  // name guessed
+    float z = -m_unk0x00[11]; // name guessed
+    m_unk0x00[3] = z * result.m_unk0x00[2] + y * result.m_unk0x00[1] + x * result.m_unk0x00[0];
+    m_unk0x00[7] = z * result.m_unk0x00[6] + y * result.m_unk0x00[5] + x * result.m_unk0x00[4];
+    m_unk0x00[11] = z * result.m_unk0x00[10] + y * result.m_unk0x00[9] + x * result.m_unk0x00[8];
+    return true;
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0046abd0
 float METransform::Determinant() const
