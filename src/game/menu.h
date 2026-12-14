@@ -28,6 +28,12 @@ public:
         Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
+        // The menu file reader's out-of-line copy, with ~Page inlined; see
+        // the holder in 3dmenucontrol.cpp.
+        // FUNCTION: GRACHTEN 0x00415560
+        // CMenuModuleUnk0x18::Item::~Item
+
+
         int m_index;           // 0x00, into CSimpleMenu's table at 0x90
         bool m_active;         // 0x04
         undefined m_unk0x05[0x03]; // 0x05

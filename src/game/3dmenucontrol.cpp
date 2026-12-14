@@ -172,6 +172,16 @@ CMenuModuleUnk0x18::Page::~Page()
     }
 }
 
+// The menu file reader (0x00415660, not decompiled yet) calls ~Item out of
+// line (0x00415560), with ~Page inlined in that copy. This unused call keeps
+// the build emitting it until the reader is decompiled. name guessed
+#pragma inline_depth(0)
+void FUN_menu_item_dtor_holder(CMenuModuleUnk0x18::Item* p_item) // name guessed
+{
+    p_item->~Item();
+}
+#pragma inline_depth()
+
 // Adds an item to the page and tells the item which page it is on; the menu
 // builders call it for every entry. name guessed
 // FUNCTION: GRACHTEN 0x00414eb0
