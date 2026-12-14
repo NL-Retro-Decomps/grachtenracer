@@ -626,6 +626,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
     int m_unk0x04;                      // 0x04, name guessed
 };
 
+// std::swap of two entries, which the draw sort (0x0047a9d0) calls; kept out
+// of line by the holder at the end of me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047c380
+// ?swap@std@@YAXAAUMERefEntry@@0@Z
+
 // The out-of-line destructor of the vector of these entries, kept out of line
 // by the holder at the end of me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047aea0
