@@ -594,6 +594,9 @@ struct MEDrawEntry { // SIZE 0x6c
     ~MEDrawEntry();                                     // 0x0047a310
     MEDrawEntry& operator=(const MEDrawEntry& p_other); // 0x0047bf00, member by member
 
+    // FUNCTION: GRACHTEN 0x0047c010
+    // MEDrawEntry::`scalar deleting destructor'
+
     MEFace m_face;           // 0x00, name guessed
     METransform m_transform; // 0x30, name guessed
     MEVector3 m_position;    // 0x60, name guessed

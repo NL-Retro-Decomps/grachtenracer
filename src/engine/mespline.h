@@ -20,6 +20,11 @@ public:
     // and 0x20. 0x004a9b80, name guessed
     void Reset();
 
+    // The compiler's `scalar deleting destructor', which the loaders' `delete'
+    // calls with 0; the shape is the one MEAudioSetting::Delete (0x0041c420)
+    // has. 0x004aad70, name guessed
+    void* Delete(int p_flags);
+
     // The values of the key are floats (MESpline::Evaluate). The vector keeps
     // a four-byte pointer type: the exe folded std::_Construct for both into
     // the MEAudioSource* one (0x0044b920), which SwapEntries calls. name guessed

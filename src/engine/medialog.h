@@ -182,8 +182,8 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x004a0460
 // ?_Construct@std@@YAXPAU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@1@ABU21@@Z
 
-// 97.30%: the code is the same, but its _Erase (0x0049e930) and the pair's
-// deleting destructor (0x004a0d80) are not claimed yet.
+// 97.3%: the code is the same, but its _Erase (0x0049e930) is not claimed
+// yet.
 // TEMPLATE: GRACHTEN 0x0049d880
 // ??1?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$alloca76ac8e0
 
@@ -192,6 +192,11 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // TEMPLATE: GRACHTEN 0x0049d940
 // ??1?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAE@XZ
+
+// The pair's deleting destructor, which the map's destructor (0x0049d880)
+// calls for each node it frees.
+// TEMPLATE: GRACHTEN 0x004a0d80
+// ??_G?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAEPAXI@Z
 
 // The capacity of the mode items' list and the size of the device entries'
 // list. The exe keeps them out of line (0x0049d980 and 0x0049e040, called
