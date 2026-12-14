@@ -163,4 +163,16 @@ inline int MEFace::GetVertexCount() const
     return m_vertexCount > 0 ? m_vertexCount : m_vertices->m_count - m_vertexStart;
 }
 
+// The index of the last vertex the face draws. MEFace::Light and
+// MEAmbientLight's slot 0x08 walk the vertices up to it. name guessed
+inline int LastVertex(const MEFace& p_face)
+{
+    int start = p_face.m_vertexStart;
+    int count = p_face.m_vertexCount; // name guessed
+    if (count <= 0) {
+        count = p_face.m_vertices->m_count - start;
+    }
+    return count + start - 1;
+}
+
 #endif // MEVERTEXBUFFER_H

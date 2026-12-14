@@ -29,17 +29,6 @@ MEFace::~MEFace()
     GetAllFaces().erase(this);
 }
 
-// The index of the last vertex it draws. name guessed
-inline int LastVertex(const MEFace& p_face)
-{
-    int start = p_face.m_vertexStart;
-    int count = p_face.m_vertexCount; // name guessed
-    if (count <= 0) {
-        count = p_face.m_vertices->m_count - start;
-    }
-    return count + start - 1;
-}
-
 // White without lights; else black, and every light of the world adds its
 // part. names guessed
 // FUNCTION: GRACHTEN 0x00495a70
