@@ -4,7 +4,7 @@
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a4b60
-void ME3DSWAPI::VTable0x0c(float p_near, float p_far, undefined4 p_c)
+void ME3DSWAPI::VTable0x0c(float p_near, float p_far, float p_c)
 {
     ME3DAPI::VTable0x0c(p_near, p_far, p_c);
     SetProjection();
