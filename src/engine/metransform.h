@@ -27,7 +27,7 @@ public:
 
     void Translate(const MEVector3& p_offset); // name guessed
     void FUN_0046a4a0(float p_scale);          // scales all twelve values
-    void FUN_0046a4d0(const MEVector3& p_rotation); // not decompiled yet: the rotation from three angles
+    void FUN_0046a4d0(const MEVector3& p_rotation); // the rotation from three angles, the position kept
     void GetAngles(MEVector3* p_angles) const; // name guessed: the three rotation angles, each from 0 to 2 pi
     bool Transpose();                          // name guessed: transposes the 3x3 part
 
@@ -45,7 +45,7 @@ public:
     MEVector3 GetAxisY() const; // name guessed: the second column, in engine/mevector3.cpp
     MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column
     float Get(int p_row, int p_column) const { return m_unk0x00[p_row * 4 + p_column]; } // name guessed
-    void FUN_0046a9b0(); // inverts the matrix?
+    bool FUN_0046a9b0(); // inverts the transform; false when it has no inverse
     METransform operator*(const METransform& p_other) const; // not decompiled yet
     METransform operator+(const METransform& p_other) const; // name guessed: value by value
 
