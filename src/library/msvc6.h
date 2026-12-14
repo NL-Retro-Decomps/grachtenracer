@@ -1188,6 +1188,22 @@
 // TEMPLATE: GRACHTEN 0x00434c50
 // std::basic_ifstream<char,std::char_traits<char> >::~basic_ifstream<char,std::char_traits<char> >
 
+// The output side, kept by the ofstream holders in game/unknowns.cpp.
+// FUNCTION: GRACHTEN 0x00409950
+// std::basic_ostream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// FUNCTION: GRACHTEN 0x004099d0
+// std::basic_ofstream<char,std::char_traits<char> >::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x00408f50
+// std::basic_ofstream<char,std::char_traits<char> >::~basic_ofstream<char,std::char_traits<char> >
+
+// VTABLE: GRACHTEN 0x004ec760
+// class std::basic_ostream<char, struct std::char_traits<char>>
+
+// VTABLE: GRACHTEN 0x004ec7a0
+// class std::basic_ofstream<char, struct std::char_traits<char>>
+
 // LIBRARY: GRACHTEN 0x004b7625
 // _fwrite
 
