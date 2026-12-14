@@ -218,6 +218,7 @@ public:
     int m_unk0x14;              // 0x14, brace depth before opening the chunk
 
     CGameInfoParams* GetParams() { return m_unk0x00; } // name guessed
+    unsigned char IsGroup() { return m_unk0x10; } // name guessed
 };
 
 // The parameter readers. ReadParamToken replaces p_out with the next

@@ -13,7 +13,8 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="hud">
-    <div class="hud-row">
+    {# One grid for the title, the readout, the menu and the account; site.css places them per screen size. #}
+    <div class="hud-grid">
       <div class="id">
         <img class="cover" src="/static/cover-small.jpg" srcset="/static/cover-small.jpg 288w, /static/cover.jpg 600w"
              sizes="(max-width: 40rem) 64px, (max-width: 64rem) 104px, 136px" width="136" height="136" alt="Box cover of the game">
@@ -38,8 +39,6 @@
         <p class="ro-wait">No build of main has reported yet</p>
       </div>
       {% endif %}
-    </div>
-    <div class="tabs-row">
       {# Numbered like a CD menu; menu.js makes the number keys follow the links. #}
       <nav class="tabs" aria-label="Main">
         <a href="/" data-key="1" {% if path == '/' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">1</span>Progress</a>
