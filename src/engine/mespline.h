@@ -91,7 +91,7 @@ class CEntryBuffer { // SIZE 0x10, name guessed
 public:
     // The number of entries in use: (last - first) / 0x24, or 0 when there
     // is no storage. 0x00480740, name guessed
-    unsigned int GetCount();
+    unsigned int GetCount() const;
 
     // The number of entries the storage holds: (storage_end - first) / 0x24.
     // 0x004aa270, name guessed
@@ -103,6 +103,10 @@ public:
 
     // Resets every entry and frees the storage. 0x004a9da0, name guessed
     void Free();
+
+    // The copy assignment the loaders call on their blocks. 0x004a9de0,
+    // name guessed
+    CEntryBuffer& operator=(const CEntryBuffer& p_other); // 0x004a9de0, name guessed
 
     unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
     CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry

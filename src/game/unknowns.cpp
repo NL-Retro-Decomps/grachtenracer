@@ -264,7 +264,7 @@ CPathHit::CPathHit(const CPathHit& p_other) :
 // MESpline::Evaluate inlines it but for one call, where VC6's inline budget
 // ran out.
 // FUNCTION: GRACHTEN 0x00480740
-inline unsigned int CEntryBuffer::GetCount()
+inline unsigned int CEntryBuffer::GetCount() const
 {
     if (m_unk0x04 == 0) {
         return 0;
@@ -428,6 +428,84 @@ void CEntryBuffer::Free()
     m_unk0x04 = 0;
     m_unk0x08 = 0;
     m_unk0x0c = 0;
+}
+
+// The copy assignment the loader at 0x004a90a0 and the grow code at
+// 0x004aa2a0 call on their blocks: while the target has room the entries are
+// assigned into its storage and the surplus is reset; a source with more
+// entries than the storage holds gets a storage of exactly its size. name
+// guessed
+// FUNCTION: GRACHTEN 0x004a9de0
+CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guessed
+{
+    if (this == &p_other) {
+        return *this;
+    }
+    if (p_other.GetCount() <= GetCount()) {
+        CEntryBufferEntry* it = m_unk0x04;        // name guessed
+        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+#pragma inline_depth(0)
+        while (o != o_last) {
+            *it = *o;
+            it++;
+            o++;
+        }
+#pragma inline_depth()
+        CEntryBufferEntry* last = m_unk0x08; // name guessed
+#pragma inline_depth(0)
+        while (it != last) {
+            it->Delete(0);
+            it++;
+        }
+#pragma inline_depth()
+        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        return *this;
+    }
+    if (p_other.GetCount() <= GetCapacity()) {
+        CEntryBufferEntry* it = m_unk0x04;        // name guessed
+        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+        CEntryBufferEntry* bound = o + GetCount(); // name guessed
+#pragma inline_depth(0)
+        while (o != bound) {
+            *it = *o;
+            it++;
+            o++;
+        }
+#pragma inline_depth()
+        CEntryBufferEntry* dest = m_unk0x08; // name guessed
+        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+        while (o != o_last) {
+            std::_Construct(dest, *o);
+            dest++;
+            o++;
+        }
+        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        return *this;
+    }
+    CEntryBufferEntry* it = m_unk0x04; // name guessed
+    CEntryBufferEntry* last = m_unk0x08; // name guessed
+    while (it != last) {
+        it->Reset();
+        it++;
+    }
+    operator delete(m_unk0x04);
+    int count = (int) p_other.GetCount(); // name guessed
+    if (count < 0) {
+        count = 0;
+    }
+    CEntryBufferEntry* storage = (CEntryBufferEntry*) operator new(count * 0x24); // name guessed
+    m_unk0x04 = storage;
+    CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
+    CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
+    while (o != o_last) {
+        std::_Construct(storage, *o);
+        storage++;
+        o++;
+    }
+    m_unk0x08 = storage;
+    m_unk0x0c = storage;
+    return *this;
 }
 
 // The number of 0x24-sized entries the block's storage holds, 0 when it has
