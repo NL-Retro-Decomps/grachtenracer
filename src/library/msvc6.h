@@ -76,12 +76,6 @@
 // LIBRARY: GRACHTEN 0x004da11a
 // ?WindowProc@CWnd@@MAEJIIJ@Z
 
-// The default handling of the message being processed: the window's
-// DefWindowProc with the thread's last message. CMainWindow::OnKeyDown
-// reaches it through CFrameWnd::OnKeyDown.
-// LIBRARY: GRACHTEN 0x004d923b
-// ?Default@CWnd@@IAEJXZ
-
 // LIBRARY: GRACHTEN 0x004d711d
 // ??0CString@@QAE@PBD@Z
 
