@@ -655,6 +655,9 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047b950
 // ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEXPAUMERefEntry@@IABU3@@Z
 
+// TEMPLATE: GRACHTEN 0x0047bc40
+// ?_Ufill@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEXPAUMERefEntry@@IABU3@@Z
+
 // The list's _Destroy, which the inserts call on the old entries.
 // TEMPLATE: GRACHTEN 0x0047b4c0
 // ?_Destroy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEXPAUMERefEntry@@0@Z
