@@ -16,6 +16,10 @@ extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "objectlist.h"
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
+// The first value of CInGameInfoControl::m_unk0x1b8. name guessed
+// GLOBAL: GRACHTEN 0x004ed744
+static const float g_unk0x4ed744 = 0.8f;
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 
@@ -177,16 +181,12 @@ inline void SetRefCounted(MERefPtr<T>& p_ref, T* p_object)
 
 // The display's faces and texts, and the pointer model, whose materials get
 // no light and (names guessed) neither of the flags at 0x39 and 0x3a.
-// 93.88%: the original copies the 0.8 for m_unk0x1b8 from a constant at
-// 0x004ed744, which an annotated `static const float` reproduces (an effective
-// match); but that constant moves how reccmp labels the 5.0 at 0x004ed790, and
-// CRipplingTextControl::VTable0x08 and CMissileControl::VTable0x08 drop.
 // FUNCTION: GRACHTEN 0x00443c40
 CInGameInfoControl::CInGameInfoControl()
     : m_unk0xa0(NULL), m_unk0x178(0), m_unk0x17c(0), m_mapX(0.0f), m_mapY(0.0f), m_mapWidth(0.0f),
       m_mapHeight(0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
       m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
-      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(0.8f), m_unk0x1bc(1),
+      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_unk0x4ed744), m_unk0x1bc(1),
       m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_unk0x1c8(0), m_unk0x1cc(0)
 {
     SetUpMap();
