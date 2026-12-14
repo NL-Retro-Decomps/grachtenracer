@@ -3,6 +3,8 @@
 
 #include "engine/medialog.h"
 
+#include <map>
+
 // Control IDs of the dialog. names guessed
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
@@ -295,3 +297,32 @@ void FUN_video_entry_assign_holder(MEVideoListEntry& p_to, const MEVideoListEntr
 {
     (p_to.*g_assignEntry)(p_from);
 }
+
+// Destroys one map value at the normal depth before the holders below turn
+// the depth off, so the pair's destructor gets the vector's destructor
+// inlined. name guessed
+void FUN_video_mode_pair_dtor_holder(std::pair<const int, std::vector<MEVideoListItem> >* p_value) // name guessed
+{
+    p_value->~pair();
+}
+
+// The big dialog function (0x0049afc0, not decompiled yet) looks lists up in
+// a map from an int to mode items with operator[] and destroys the map at the
+// end. The holders keep the map's out-of-line members (claimed in
+// medialog.h) until that function is decompiled. names guessed
+#pragma inline_depth(0)
+void FUN_video_mode_pair_holder(const int& p_key, const std::vector<MEVideoListItem>& p_items) // name guessed
+{
+    std::pair<const int, std::vector<MEVideoListItem> > value(p_key, p_items); // name guessed
+}
+
+void FUN_video_mode_map_holder(std::map<int, std::vector<MEVideoListItem> >& p_map, const std::pair<const int, std::vector<MEVideoListItem> >& p_value) // name guessed
+{
+    p_map.insert(p_value);
+}
+
+void FUN_video_mode_map_dtor_holder(std::map<int, std::vector<MEVideoListItem> >* p_map) // name guessed
+{
+    p_map->~map();
+}
+#pragma inline_depth()
