@@ -18,11 +18,16 @@ public:
 
     void AddRef() { m_refCount++; } // name guessed
 
-    void Release() // name guessed
+    // Returns the new count, like the out-of-line copy below: where the inline
+    // budget leaves Release a call, our copy then has the same code as the
+    // exe's 0x00404530, which the linker folded them into. name guessed
+    int Release()
     {
-        if (--m_refCount == 0) {
+        int count = --m_refCount; // name guessed
+        if (m_refCount == 0) {
             delete this;
         }
+        return count;
     }
 
     // The exe also keeps one out-of-line copy (0x00404530) that hands back the
