@@ -6,6 +6,8 @@
 #include "engine/me3dapi.h"
 #include "engine/mereferencable.h"
 
+class MEImage;
+
 // The class chain comes from the RTTI. Members are known from the constructor,
 // the destructor and Reset; their names are guesses.
 // VTABLE: GRACHTEN 0x004ee4c4
@@ -21,6 +23,7 @@ public:
     BOOL IsSame(const MEMaterial& p_other) const; // name guessed
     void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
     int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
+    bool ReadImage(std::vector<MEImage*>& p_images); // 0x00475d40, name guessed
     void FUN_00475fc0();           // not decompiled yet
 
     MEColor m_unk0x08;                    // 0x08

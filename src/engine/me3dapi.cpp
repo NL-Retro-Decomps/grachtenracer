@@ -741,3 +741,13 @@ void CMERefEntryVectorHolder::Keep(const MERefEntry& p_entry) // name guessed
     }
 }
 #pragma inline_depth()
+
+// std::swap for MERefEntry (0x0047c380, claimed in the header), which the
+// draw sort (0x0047a9d0, a stub) calls out of line; depth 0 keeps the call.
+// name guessed
+#pragma inline_depth(0)
+void FUN_ref_entry_swap_holder(MERefEntry& p_a, MERefEntry& p_b) // name guessed
+{
+    std::swap(p_a, p_b);
+}
+#pragma inline_depth()
