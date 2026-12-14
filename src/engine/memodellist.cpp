@@ -10,6 +10,52 @@
 // GLOBAL: GRACHTEN 0x00522f90
 std::vector<MERefPtr<MEModel> > g_models;
 
+// GLOBAL: GRACHTEN 0x00522f88
+char g_unk0x522f88; // name guessed
+
+// Drops every model in the list and frees the list's buffer; the state
+// byte keeps it from running twice. The original manually iterates and
+// inlines Release() on each element's pointer, including the scalar
+// deleting destructor's inlined null check. Registers: esi = iterator,
+// edi = last, cl = flag byte. name guessed
+// FUNCTION: GRACHTEN 0x0047cf20
+void FUN_0047cf20() // name guessed
+{
+    char al = g_unk0x522f88;
+    if ((al & 1) != 0) {
+        return;
+    }
+    MERefPtr<MEModel>* first = *(MERefPtr<MEModel>**) ((char*) &g_models + 4); // _First
+    MERefPtr<MEModel>* last  = *(MERefPtr<MEModel>**) ((char*) &g_models + 8); // _Last
+    MERefPtr<MEModel>* end   = *(MERefPtr<MEModel>**) ((char*) &g_models + 12); // _End
+    char cl = al;
+    cl |= 1;
+    g_unk0x522f88 = cl;
+    if (first == last) {
+        goto cleanup;
+    }
+    do {
+        MEModel* p = first->m_ptr; // name guessed
+        if (p) {
+            if (--p->m_refCount == 0) { // inlined Release()
+                // scalar deleting destructor's inlined null check:
+                // test p, p / je skip
+                if (!p) {}
+                else {
+                    delete p; // calls scalar deleting dtor with flag 1
+                }
+            }
+        }
+        first->m_ptr = 0; // zero the element
+        ++first;
+    } while (first != last);
+cleanup:
+    operator delete(*(void**) ((char*) &g_models + 4));
+    *(void**) ((char*) &g_models + 4) = 0;
+    *(void**) ((char*) &g_models + 8) = 0;
+    *(void**) ((char*) &g_models + 12) = 0;
+}
+
 // Empties the model list. name guessed
 // FUNCTION: GRACHTEN 0x0047cfa0
 void FUN_0047cfa0()

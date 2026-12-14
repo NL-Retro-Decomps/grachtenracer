@@ -89,6 +89,8 @@ public:
 // name guessed
 class CEntryBuffer { // SIZE 0x10, name guessed
 public:
+    ~CEntryBuffer(); // name guessed
+
     // The number of entries in use: (last - first) / 0x24, or 0 when there
     // is no storage. 0x00480740, name guessed
     unsigned int GetCount() const;
@@ -119,6 +121,7 @@ public:
 // one at 0x10. The members are worked out from Evaluate; names guessed
 class MESpline { // SIZE 0x24, name guessed
 public:
+    ~MESpline(); // name guessed
     void Evaluate(float p_time); // 0x004a92d0, name guessed
     // Value p_index of the last Evaluate, 0 when the keys have fewer.
     // name guessed

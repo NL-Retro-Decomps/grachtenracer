@@ -430,6 +430,26 @@ void CEntryBuffer::Free()
     m_unk0x0c = 0;
 }
 
+CEntryBuffer::~CEntryBuffer() // name guessed
+{
+    Free();
+}
+
+// Member destructors only: m_values first, then the entries and storage
+// of m_keys. The original manually destroys m_values vector (at 0x14),
+// then calls CEntryBuffer::Free() on m_keys (at 0x04). name guessed
+// FUNCTION: GRACHTEN 0x004801f0
+MESpline::~MESpline()
+{
+    // m_values is at offset 0x14, its _First at 0x18, _Last at 0x1c, _End at 0x20
+    float* first = *(float**) ((char*) this + 0x18);
+    operator delete(first);
+    *(float**) ((char*) this + 0x18) = 0;
+    *(float**) ((char*) this + 0x1c) = 0;
+    *(float**) ((char*) this + 0x20) = 0;
+    m_keys.Free();
+}
+
 // The copy assignment the loader at 0x004a90a0 and the grow code at
 // 0x004aa2a0 call on their blocks: while the target has room the entries are
 // assigned into its storage and the surplus is reset; a source with more
