@@ -4,6 +4,7 @@
 #include "engine/mematerial.h"
 #include "engine/memath.h"
 #include "engine/meutil.h"
+#include "engine/metextureinfo.h" // g_textureCache
 #include "game/menu.h" // CMenuControlHolder
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
@@ -304,6 +305,35 @@ void MEMaterial::SetColor(MEColor p_color)
     m_unk0x0c = p_color;
     m_unk0x14 = 1.0f;
     m_unk0x10 = MEColor(0xff, 0xff, 0xff);
+}
+
+// The game's texture folder, where a texture is looked for when the folder
+// in g_unk0x522d48 doesn't have it. name guessed
+// GLOBAL: GRACHTEN 0x0050f344
+const char* g_texturePath = "Media\\Textures\\";
+
+// The path of the texture p_name: in g_unk0x522d48's folder when the file is
+// there or the texture cache knows it, else in the game's texture folder on
+// the same terms, else p_name itself. names guessed
+// FUNCTION: GRACHTEN 0x00475a80
+CString MEFindTexturePath(CString p_name)
+{
+    CString path; // name guessed
+    if (strcmp(p_name, g_unk0x520028) == 0) {
+        path = g_unk0x520028;
+    }
+    else if (MEFileExists(MENormalizeName(g_unk0x522d48 + p_name))
+             || g_textureCache.Find(MENormalizeName(g_unk0x522d48 + p_name))) {
+        path = MENormalizeName(g_unk0x522d48 + p_name);
+    }
+    else if (MEFileExists(MENormalizeName(g_texturePath + p_name))
+             || g_textureCache.Find(MENormalizeName(g_texturePath + p_name))) {
+        path = MENormalizeName(g_texturePath + p_name);
+    }
+    else {
+        path = MENormalizeName(p_name);
+    }
+    return path;
 }
 
 // The code is the same as the original's, but the original's size in
