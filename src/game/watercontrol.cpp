@@ -958,10 +958,54 @@ void CWaterControl::FUN_004576c0(const MEVector3& p_position)
     }
 }
 
-// STUB: GRACHTEN 0x00457aa0
-void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_unk)
+// name guessed
+static inline float Larger(float p_a, float p_b)
 {
-    // TODO
+    return p_a > p_b ? p_a : p_b;
+}
+
+// Sets the ripples of every water cell within p_radius of p_position, in
+// the block the position is in, to the height of the position: the blast of
+// a mine. The radius is in world units, scaled to cells with the larger of
+// the two grid scales. names guessed
+// FUNCTION: GRACHTEN 0x00457aa0
+void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
+{
+    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    float scale = Larger(m_unk0xf4.m_unk0x00[0], m_unk0xf4.m_unk0x00[10]); // name guessed
+    float radius = scale * p_radius;    // name guessed
+    int radiusSq = radius * radius + 0.5f; // name guessed
+    int x = local.m_x; // name guessed
+    int y = local.m_z; // name guessed
+    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+        int strength = local.m_y; // name guessed
+        if (strength < -128) {
+            strength = -128;
+        }
+        else if (strength > 127) {
+            strength = 127;
+        }
+        int left = x / 8 * 8; // name guessed
+        int top = y / 8 * 8;  // name guessed
+        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        if (node) {
+            x -= left;
+            y -= top;
+            CWaterBuffer* buffer = BufferOf(node); // name guessed
+            if (buffer && buffer->m_data) {
+                for (int i = 0; i < 8; i++) {
+                    for (int j = 0; j < 8; j++) {
+                        int dx = x - i; // name guessed
+                        int dy = y - j; // name guessed
+                        if (dy * dy + dx * dx <= radiusSq && ((buffer->m_unk0x14[j] >> i) & 1)) {
+                            buffer->m_data->Current()[j * 8 + i] = strength;
+                            buffer->m_data->Previous()[j * 8 + i] = strength;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // A cell of the ripples in either generation, found from a buffer with

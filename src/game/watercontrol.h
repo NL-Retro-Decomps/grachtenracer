@@ -123,7 +123,7 @@ public:
     // The mine's explosion calls it with the mine's position and 10.0.
     // That the object is a CWaterControl is a guess from where the function
     // lies in the exe.
-    void FUN_00457aa0(const MEVector3& p_position, float p_unk); // not decompiled yet
+    void FUN_00457aa0(const MEVector3& p_position, float p_radius); // name guessed
 
     // CFloatingControl::VTable0x08 calls these with its position: the first
     // when a boat drops into the water fast, with the height set 3 below the
