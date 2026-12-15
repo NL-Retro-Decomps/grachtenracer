@@ -150,11 +150,21 @@ bool CAppFile::IsLinked(void* p_object)
     return GetLinks(*this).find((const HWND&) p_object) != GetLinks(*this).end();
 }
 
-// STUB: GRACHTEN 0x00465760
-unsigned long CGameInfoParams::GetLinkId(void* p_object)
+// FUNCTION: GRACHTEN 0x00465760
+unsigned long CAppFile::GetLinkId(void* p_object) // name guessed
 {
-    // TODO
-    return 0;
+    if (p_object == NULL) {
+        return 0;
+    }
+    PointerMap& links = *(PointerMap*) m_unk0x60; // name guessed
+    std::pair<PointerMap::iterator, bool> result =
+        links.insert(std::make_pair((const HWND&) p_object, (MEDialog*) m_nextLinkId));
+    if (result.second) {
+        unsigned long id = m_nextLinkId; // name guessed
+        m_nextLinkId = id + 1;
+        return id;
+    }
+    return (unsigned long) result.first->second; // name guessed
 }
 
 // Keep the two checks together so VC6 tests the parser at the top of

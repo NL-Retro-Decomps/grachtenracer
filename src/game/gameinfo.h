@@ -303,9 +303,6 @@ public:
     char GetChar();            // 0x00465250, name guessed
     void UngetChar(char p_c);  // 0x004652a0, name guessed
 
-    // For writing: the link ID (a new one the first time, 0 for NULL).
-    unsigned long GetLinkId(void* p_object);  // 0x00465760, name guessed
-
     // For reading: remembers which object a link ID stands for, and finds it
     // again (NULL for 0). names guessed
     void AddLink(long p_id, void* p_object); // 0x00465300, name guessed

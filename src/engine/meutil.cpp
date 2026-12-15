@@ -389,6 +389,12 @@ void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
     // TODO
 }
 
+// STUB: GRACHTEN 0x004967c0
+void FUN_004967c0()
+{
+    // TODO
+}
+
 // STUB: GRACHTEN 0x004968b0
 void FUN_004968b0()
 {

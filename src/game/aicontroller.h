@@ -88,8 +88,9 @@ struct CPathPosition : public CPathHit { // SIZE 0x1c
 };
 
 // The waypoint graph of a level; the item list source holds it at 0x28 and
-// gives it to the AI controllers. name guessed
-class CPathGraph {
+// gives it to the AI controllers. The graph is itself a waypoint: its
+// FindNearest upcasts this to CPathNode* for the walk. name guessed
+class CPathGraph : public CPathNode {
 public:
     // The leg of the graph nearest to p_point. name guessed
     void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e340

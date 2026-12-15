@@ -63,5 +63,6 @@ void FUN_004775e0(); // 0x004775e0, empties the material and texture lists
 void FUN_0047cfa0(); // empties the model list
 void FUN_0047d020(); // drops the models only the list holds
 void FUN_004968b0();
+void FUN_004967c0(); // 0x004967c0, name guessed: ME3DAPI::FUN_00478f60 calls it
 
 #endif // MEUTIL_H

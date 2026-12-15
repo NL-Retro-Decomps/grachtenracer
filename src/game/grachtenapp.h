@@ -118,6 +118,9 @@ public:
     CAppFile(const char* p_path, int p_unk, int p_flag); // 0x00465440, name guessed
     ~CAppFile(); // 0x0040a770, name guessed
     bool IsLinked(void* p_object); // 0x00465700, name guessed
+    // The link ID of an object: a new one the first time, 0 for NULL.
+    // name guessed
+    unsigned long GetLinkId(void* p_object); // 0x00465760, name guessed
 
     unsigned long m_unk0x00;       // 0x00, name guessed
     unsigned char m_unk0x04[0x50]; // 0x04, name guessed: not decompiled yet
