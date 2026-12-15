@@ -551,6 +551,33 @@ void CEntryBuffer::ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p
     }
 }
 
+// The grow and merge code at 0x004aa2a0 and 0x004a90a0 moves a range of
+// entries into storage that holds no entries yet, constructing each one with
+// the entry copy at 0x004aab00, and keeps where the new entries end. name
+// guessed
+// FUNCTION: GRACHTEN 0x004aa4b0
+CEntryBufferEntry* CEntryBuffer::CopyEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last, CEntryBufferEntry* p_dest) // name guessed
+{
+    while (p_first != p_last) {
+        std::_Construct(p_dest, *p_first);
+        p_first++;
+        p_dest++;
+    }
+    return p_dest;
+}
+
+// The grow code at 0x004aa2a0 fills new entry slots with copies of one entry,
+// constructing each with the entry copy at 0x004aab00. name guessed
+// FUNCTION: GRACHTEN 0x004aa4f0
+void CEntryBuffer::FillEntries(CEntryBufferEntry* p_dst, unsigned int p_count, const CEntryBufferEntry& p_src) // name guessed
+{
+    while (p_count > 0) {
+        std::_Construct(p_dst, p_src);
+        p_dst++;
+        p_count--;
+    }
+}
+
 void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second); // name guessed
 
 // The sort the loader at 0x004a92d0 calls when its flag byte is set: bubble
