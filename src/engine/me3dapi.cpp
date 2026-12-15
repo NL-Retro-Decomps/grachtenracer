@@ -180,10 +180,13 @@ void ME3DAPI::FUN_00478f30()
     FUN_004968b0();
 }
 
-// STUB: GRACHTEN 0x00478f60
+// FUNCTION: GRACHTEN 0x00478f60
 void ME3DAPI::FUN_00478f60()
 {
-    // TODO
+    m_unk0x40c.clear();
+    m_unk0x41c.clear();
+    FUN_004967c0();
+    FUN_00477550();
 }
 
 // STUB: GRACHTEN 0x00479240

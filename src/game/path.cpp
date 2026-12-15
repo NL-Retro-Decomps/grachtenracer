@@ -119,10 +119,13 @@ void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
     }
 }
 
-// STUB: GRACHTEN 0x0045e340
+// FUNCTION: GRACHTEN 0x0045e340
 void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {
-    // TODO
+    g_visitedNodes.clear();
+    p_hit.m_distance = FLT_MAX;
+    CPathNode::FindNearest(p_point, p_hit);
+    p_hit.m_distance = sqrt(p_hit.m_distance);
 }
 
 void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed

@@ -791,6 +791,12 @@ public:
     ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
     undefined m_unk0x3d0[0x2c]; // 0x3d0
     std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
+
+    // The two entry lists FUN_00478f60 empties; ~ME3DAPI (0x00478980, a stub
+    // so far) frees them. A VC6 vector is 16 bytes, so the first entry of the
+    // list at 0x40c sits at 0x410 and the one at 0x41c at 0x420. Names guessed.
+    std::vector<MERefEntry> m_unk0x40c; // 0x40c, name guessed
+    std::vector<MERefEntry> m_unk0x41c; // 0x41c, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -812,7 +818,6 @@ public:
 
     void SetProjection(); // name guessed: fills m_scaleX to m_depthOffset from the projection
 
-    undefined m_unk0x40c[0x20]; // 0x40c
     METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
     float m_scaleX;             // 0x45c, name guessed
     float m_centerX;            // 0x460, name guessed
@@ -869,7 +874,6 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x40c[0x20];    // 0x40c
     bool m_unk0x42c;               // 0x42c, CMovieModule keeps the API only when set
     undefined m_unk0x42d[0x03];    // 0x42d
     GUID m_deviceGuid;             // 0x430, name guessed: the Direct3D device CreateDevice made
@@ -1042,7 +1046,6 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
-    undefined m_unk0x40c[0x20]; // 0x40c
     HGLRC m_context;            // 0x42c, name guessed: the destructor deletes it
 };
 
