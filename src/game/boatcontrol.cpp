@@ -568,6 +568,16 @@ void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 }
 #pragma inline_depth()
 
+// The exe keeps std::list<CBoatControlAnim>::insert (0x00433160) out of line;
+// the boat's loader (ReadBoatControl, call at 0x004316a5) calls it. This
+// unused call keeps the build emitting that copy. name guessed
+#pragma inline_depth(0)
+void FUN_anims_insert_holder(std::list<CBoatControlAnim>& p_list, CBoatControlAnim& p_value) // name guessed
+{
+    p_list.insert(p_list.end(), p_value);
+}
+#pragma inline_depth()
+
 // FUNCTION: GRACHTEN 0x00433330
 void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
 {
