@@ -6,7 +6,6 @@
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
-DECOMP_SIZE_ASSERT(CPtrSource, 0x08)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
 DECOMP_SIZE_ASSERT(std::streampos, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBufferEntry, 0x24)
@@ -128,12 +127,6 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
 
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
 // insert at 0x00408590 calls it. It is claimed in grachtenapp.h.
-
-// FUNCTION: GRACHTEN 0x0040ae00
-void CPtrSource::GetPtr(void*& p_out) // name guessed
-{
-    p_out = *m_unk0x04;
-}
 
 // The menus build their camera vectors through this shared constructor.
 // FUNCTION: GRACHTEN 0x00413490

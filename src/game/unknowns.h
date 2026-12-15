@@ -32,16 +32,6 @@ public:
     MEReferencable* m_unk0x00; // 0x00, name guessed
 };
 
-// Copy-outs the first dword behind the pointer at 0x04 into the argument.
-// name guessed
-class CPtrSource { // SIZE 0x08, name guessed
-public:
-    void GetPtr(void*& p_out); // 0x0040ae00, name guessed
-
-    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
-    void** m_unk0x04; // 0x04, name guessed
-};
-
 // A hand-written array of 0x20-sized entries, like std::vector but with
 // out-of-line members: the first entry is at 0x04, the end of the entries
 // at 0x08 and the end of the storage at 0x0c. Used by the high-score /

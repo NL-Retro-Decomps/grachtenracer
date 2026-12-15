@@ -64,6 +64,9 @@ public:
 
 // The members of g_dialogs (medialog.cpp) the exe has out of line. Several
 // are copies the linker shares with other maps of pointers. names guessed
+// TEMPLATE: GRACHTEN 0x0040ae00
+// ?begin@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAE?AViterator@12@XZ
+
 // TEMPLATE: GRACHTEN 0x0040ab60
 // ??1?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@XZ
 
