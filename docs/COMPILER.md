@@ -51,6 +51,7 @@ The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f5857161
 
 ## Matching notes found so far
 
+- **An effective match is not proof of semantic equivalence.** [PR #126](https://github.com/NL-Retro-Decomps/grachtenracer/pull/126) reported `CMissileControl::FindTarget` as effective. [PR #144](https://github.com/NL-Retro-Decomps/grachtenracer/pull/144) showed that the original and the recompilation passed the base and exponent to `pow` in opposite order, producing different results. Correcting the order yielded a 100% match. Check operand roles, x87 stack order, calling conventions, and observable behavior before treating an effective match as equivalent.
 - A float constant that is written as a literal (`x = 4.0f`) compiles to `mov [mem], imm32`. The original's `fld [const]; fstp [mem]` comes from a **named constant** (`static const float kX = 4.0f;`).
 - When a derived class does not declare a destructor, its deleting destructor calls an implicit `~Derived` that only stores the base vptr (e.g. 0x464b80).
 - `0x4d75d5` is `operator delete`, `0x4b747f` is `_purecall`, `0x4b85f2` is `rand`, `0x4d711d` is `CString::CString(LPCTSTR)` and `0x4d6e24` is `CString::CString(const CString&)`.
