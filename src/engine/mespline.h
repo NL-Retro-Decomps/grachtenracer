@@ -103,6 +103,15 @@ public:
     // 0x004aa480, name guessed
     void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
 
+    // Constructs each entry of [p_first, p_last) into the storage at p_dest,
+    // which holds no entries yet, and returns where the new entries end. The
+    // grow and merge code calls it. 0x004aa4b0, name guessed
+    CEntryBufferEntry* CopyEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last, CEntryBufferEntry* p_dest);
+
+    // Constructs p_count copies of p_src at p_dst, which holds no entries
+    // yet. The grow code calls it. 0x004aa4f0, name guessed
+    void FillEntries(CEntryBufferEntry* p_dst, unsigned int p_count, const CEntryBufferEntry& p_src);
+
     // Resets every entry and frees the storage. 0x004a9da0, name guessed
     void Free();
 
