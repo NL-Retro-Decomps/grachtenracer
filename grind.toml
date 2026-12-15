@@ -1,4 +1,4 @@
-# grind (github.com/... grind-machine app): runs tools/permute.py as a queued job, here (`grind run ADDR`)
+# grind (the grind-machine repository's app): runs tools/permute.py as a queued job, here (`grind run ADDR`)
 # or on the grind machine (`grind submit ADDR`, `status`, `pull`, `cancel`). Each run copies src/, tools/
 # and data/ (the tracked files) and orig/GrachtenRacer.exe into build/grind/NAME/repo/ and runs there.
 [engine]
@@ -24,4 +24,4 @@ name = "grachten-racer-re"
 work = "build/grind"
 
 [remote]
-host = "grind@grindmachine.retrodecomps.nl"
+hub = "https://grindmachine.retrodecomps.nl"   # over HTTPS; token in ~/.config/grind/token
