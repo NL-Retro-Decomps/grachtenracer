@@ -396,4 +396,38 @@ void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, na
 // The path in one case with backslashes only. name guessed
 CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 
+// The iostream inserter for text and the check it starts with, instantiated
+// from VC6's <ostream> by the writers above.
+// TEMPLATE: GRACHTEN 0x00467fd0
+// ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z
+
+// TEMPLATE: GRACHTEN 0x00467a40
+// ?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ
+
+// The number inserters and write() of the same ostream, instantiated from
+// VC6's <ostream> by the writers above. int and long, and unsigned int and
+// unsigned long, give the same code; the writers' types pick these.
+// TEMPLATE: GRACHTEN 0x00466b10
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@_N@Z
+
+// TEMPLATE: GRACHTEN 0x00466d50
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+
+// TEMPLATE: GRACHTEN 0x00466f90
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@I@Z
+
+// TEMPLATE: GRACHTEN 0x004671d0
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@K@Z
+
+// TEMPLATE: GRACHTEN 0x00467410
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
+
+// The same ostream's put, which the chunk constructor (0x00465c10, a stub so
+// far) calls; the holder below keeps it until that is decompiled.
+// TEMPLATE: GRACHTEN 0x00467650
+// ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
+
+// TEMPLATE: GRACHTEN 0x004677c0
+// ?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBDH@Z
+
 #endif // GAMEINFO_H
