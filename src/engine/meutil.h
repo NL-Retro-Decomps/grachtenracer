@@ -42,9 +42,10 @@ void MEPrintLastError();
 // the first full path into p_out, or an empty string if none was found.
 bool FUN_00469f20(CString& p_path, CString& p_out);
 
-// Name and arguments not known yet. MEControl::VTable0x0c calls it between
-// pushing and popping the 3D API's transform.
-void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c);
+// Name guessed. MEControl::VTable0x0c calls it between pushing and popping
+// the 3D API's transform: draws the sphere tree at p_node, see the function.
+struct MEControlUnk0x50;
+void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c);
 // Name guessed. The twelve edges of the box from p_min to p_max, drawn once.
 void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color); // 0x0048dd80
 // Name guessed. A circle of radius p_radius around p_center, at right angles

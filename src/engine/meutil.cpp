@@ -1,5 +1,6 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
+#include "engine/mecontrol.h" // MEControlUnk0x50, the sphere tree node
 #include "engine/mevertexbuffer.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include "game/menu.h" // CMenuControlHolder
@@ -383,10 +384,20 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
     g_unk0x522e6c->DrawFaceOnce(&face);
 }
 
-// STUB: GRACHTEN 0x0048e640
-void FUN_0048e640(void* p_a, MEColor* p_color, bool p_c)
+// Draws the node's sphere as three circles at right angles to each other
+// when it is a leaf or when p_c is false, then recurses into every child.
+// names guessed
+// FUNCTION: GRACHTEN 0x0048e640
+void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c)
 {
-    // TODO
+    if (p_node->m_children.size() == 0 || !p_c) {
+        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, &MEVector3(1.0f, 0.0f, 0.0f), p_color);
+        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, &MEVector3(0.0f, 1.0f, 0.0f), p_color);
+        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, (MEVector3*) &CThreeDwords(0.0f, 0.0f, 1.0f), p_color);
+    }
+    for (int i = 0; i < p_node->m_children.size(); i++) {
+        FUN_0048e640(&p_node->m_children[i], p_color, p_c);
+    }
 }
 
 // STUB: GRACHTEN 0x004967c0
@@ -395,11 +406,6 @@ void FUN_004967c0()
     // TODO
 }
 
-// STUB: GRACHTEN 0x004968b0
-void FUN_004968b0()
-{
-    // TODO
-}
 
 // A textured rectangle at p_x, p_y of p_width by p_height: it works out how much
 // of the texture to use (a little less than the whole thing, so the texel

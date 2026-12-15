@@ -166,3 +166,15 @@ MEFace::MEFace(const MEFace& p_other)
       m_start(p_other.m_start), m_count(p_other.m_count), m_unk0x20(p_other.m_unk0x20), m_unk0x24(p_other.m_unk0x24)
 {
 }
+
+// Copies every face's vertex buffer through MECopyVertexBuffer with p_copy true
+// (the 3D API's own buffer). names guessed
+// FUNCTION: GRACHTEN 0x004968b0
+void FUN_004968b0()
+{
+    for (std::set<MEFace*>::iterator it = GetAllFaces().begin(); it != GetAllFaces().end(); it++) {
+        if ((*it)->m_vertices) {
+            (*it)->m_vertices = MECopyVertexBuffer((*it)->m_vertices, true);
+        }
+    }
+}

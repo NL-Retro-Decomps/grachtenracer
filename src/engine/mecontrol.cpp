@@ -189,7 +189,7 @@ void MEControl::VTable0x0c()
     if (g_unk0x522fa0) {
         g_unk0x522e6c->FUN_00479850();
         g_unk0x522e6c->VTable0x18(m_matrix);
-        FUN_0048e640(&m_unk0x40, &g_colorWhite, g_unk0x522fa1);
+        FUN_0048e640((MEControlUnk0x50*) &m_unk0x40, &g_colorWhite, g_unk0x522fa1);
         g_unk0x522e6c->FUN_00479870();
     }
 }
