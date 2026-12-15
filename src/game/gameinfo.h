@@ -397,7 +397,7 @@ void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, na
 CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 
 // The iostream inserter for text and the check it starts with, instantiated
-// from VC6's <ostream> by the writers above.
+// from VC6's <ostream> by the writers in gameinfoparams.cpp.
 // TEMPLATE: GRACHTEN 0x00467fd0
 // ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z
 
@@ -405,7 +405,7 @@ CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 // ?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ
 
 // The number inserters and write() of the same ostream, instantiated from
-// VC6's <ostream> by the writers above. int and long, and unsigned int and
+// VC6's <ostream> by the parameter writers. int and long, and unsigned int and
 // unsigned long, give the same code; the writers' types pick these.
 // TEMPLATE: GRACHTEN 0x00466b10
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@_N@Z
@@ -422,8 +422,8 @@ CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 // TEMPLATE: GRACHTEN 0x00467410
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
 
-// The same ostream's put, which the chunk constructor (0x00465c10, a stub so
-// far) calls; the holder below keeps it until that is decompiled.
+// The same ostream's put, called by the original chunk constructor
+// (0x00465c10). The holder in gameinfoparams.cpp keeps it in the build.
 // TEMPLATE: GRACHTEN 0x00467650
 // ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
 
