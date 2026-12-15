@@ -68,6 +68,8 @@ No Wine or Visual C++ yet? You can try a function in the browser on decomp.me, w
 
 A diff of a few lines that won't close (statement order, parentheses, a float expression)? `python3 -I tools/permute.py <address>` tries those rewrites for some minutes and writes what came closer to `build/permute/`. Read each suggestion before you use it: a rewrite can change what the code does, and the code must still look like something a 2000 developer wrote.
 
+Need a longer run than your machine can spare? `grind submit <address>` sends the same permuter to the shared grind machine for hours (queue and results on https://grindmachine.retrodecomps.nl). It needs the `grind` package and a token from a maintainer; the [README](README.md#helper-scripts) says how. `grind run <address> --hours 2` does the same on your own machine.
+
 Conventions:
 
 - Unknown members are named after their offset (`m_unk0x38`), unknown virtual functions after their vtable slot (`VTable0x14`), parameters start with `p_`.

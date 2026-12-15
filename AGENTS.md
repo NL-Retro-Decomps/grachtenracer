@@ -59,6 +59,7 @@ tools/baseline.sh                           # after check.sh: regressions agains
 tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
 python3 -I tools/permute.py 0x004a33f0      # try small source rewrites of one function, keep the closer ones
+grind submit 0x004a33f0                     # optional: the same permuter for hours on the grind machine
 python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
 python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, and what differs
 ```
@@ -151,6 +152,10 @@ Matching can take many attempts. If several honest tries don't close the diff:
   `build/permute/`. Treat its output as a hint: read it, keep only code a 2000
   developer would write, check that it still does the same thing, and confirm
   with reccmp.
+- If permute.py comes close but runs out of time, ask the person whether to
+  send it to the grind machine: `grind submit <address>` (needs `grind` and a
+  token, see the README), then `grind status` and `grind pull`. The same rules
+  apply to what it finds.
 - Stop and tell the person what still differs and what you tried.
 - An effective match is worth half the points and is a fine pull request. Say
   that it is effective, not matching.

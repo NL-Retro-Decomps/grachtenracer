@@ -69,6 +69,7 @@ tools/probe.sh test.cpp Walk               # compile a test file with the build'
 python3 -I tools/analysis/screen.py --clean  # unclaimed functions without known blockers, largest first
 python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, with what still differs
 python3 -I tools/permute.py 0x0045e290      # try small rewrites of one function's source for 10 minutes
+grind submit 0x0045e290                     # the same permuter for hours on the shared grind machine (grind.toml)
 python3 -I tools/regressions.py OLD.json NEW.json  # what CI's regression check runs
 ```
 
