@@ -408,8 +408,13 @@ void CTextBoxControl::VTable0x08()
     }
 }
 
-// 98.92%: the original holds the line's control in edi and adds 0x64 to it,
-// our build uses esi and a lea; a local and a cast did not help.
+// Passing the control as the last argument keeps it in EDI while VC6
+// constructs and multiplies the transforms.
+static inline void SetCellMatrix(const METransform& p_matrix, MEControl* p_control) // name guessed
+{
+    p_control->m_matrix = p_matrix;
+}
+
 // FUNCTION: GRACHTEN 0x00450db0
 void CTextBoxControl::VTable0x0c()
 {
@@ -433,7 +438,7 @@ void CTextBoxControl::VTable0x0c()
     for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
         for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
             if (m_unk0x188[j][i].m_unk0x10) {
-                m_unk0x188[j][i].m_unk0x10->m_matrix = matrix * METransform(m_unk0x188[j][i].m_unk0x14);
+                SetCellMatrix(matrix * METransform(m_unk0x188[j][i].m_unk0x14), m_unk0x188[j][i].m_unk0x10);
                 m_unk0x188[j][i].m_unk0x10->VTable0x0c();
             }
         }
