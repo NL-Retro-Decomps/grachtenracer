@@ -1,0 +1,27 @@
+# grind (the grind-machine repository's app): runs tools/permute.py as a queued job, here (`grind run ADDR`)
+# or on the grind machine (`grind submit ADDR`, `status`, `pull`, `cancel`). Each run copies src/, tools/
+# and data/ (the tracked files) and orig/GrachtenRacer.exe into build/grind/NAME/repo/ and runs there.
+[engine]
+kind = "command"
+files = ["src", "tools", "data"]
+extra = ["orig/GrachtenRacer.exe"]
+annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*GRACHTEN\s+0x0*{addr:x}\b'
+command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--minutes", "{minutes}", "--jobs", "{jobs}"]
+results = "build/permute/{addr:08x}"
+base = 'start: (\d+) differing lines'
+score_command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--score"]   # re-scores volunteers' finds
+
+[compiler]
+id = "msvc-6.0sp4"
+path = "toolchain/vs6sp4"
+env = "MSVC6_ROOT"
+
+[volunteers]
+allow = true
+name = "grachten-racer-re"
+
+[grind]
+work = "build/grind"
+
+[remote]
+hub = "https://grindmachine.retrodecomps.nl"   # over HTTPS; token in ~/.config/grind/token
