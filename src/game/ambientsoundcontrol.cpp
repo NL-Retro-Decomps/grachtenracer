@@ -3,12 +3,6 @@
 #include "engine/memath.h"
 #include "game/game.h"
 
-// STUB: GRACHTEN 0x0040ebb0
-CAmbientSoundControl::CAmbientSoundControl(undefined4 p_unk) : MEModelControl(METransform(), NULL)
-{
-    // TODO
-}
-
 // FUNCTION: GRACHTEN 0x0040ee30
 void CAmbientSoundControl::EnableWithWaits() // name guessed
 {
