@@ -29,10 +29,9 @@ extern undefined4 g_unk0x522d4c;
 bool MEInputVTable0x10(); // 0x004725d0, name guessed
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
-// list is not empty, and the last thing it calls. The second is a stub; its
-// arguments come from the pushes at the call sites. name guessed
+// list is not empty, and the last thing it calls. names guessed
 bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list);
-void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
+bool FUN_00409fa0(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_list); // in meiffid.cpp
 
 // FUN_00405890 passes this to FUN_004060b0, then sets it to 1.
 // GLOBAL: GRACHTEN 0x00509fa4
@@ -109,7 +108,7 @@ int CGrachtenApp::ExitInstance()
     }
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
     if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
-        FUN_00409fa0("\\profile.iff", 0, pProfiles);
+        FUN_00409fa0("\\profile.iff", false, pProfiles);
     }
 
     MESetVolume(2, m_unk0x16c);
@@ -217,7 +216,7 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
 #pragma inline_depth(0)
     if (pProfiles->size() != 0) {
-        FUN_00409fa0("\\profile.iff", 0, pProfiles);
+        FUN_00409fa0("\\profile.iff", false, pProfiles);
     }
 #pragma inline_depth()
 
@@ -847,7 +846,7 @@ bool CGrachtenApp::FUN_00408400() // name guessed
     return ok;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
+#pragma auto_inline(off) // the original's body is too big to inline
 // Saves the high scores. name guessed
 // FUNCTION: GRACHTEN 0x00408ad0
 bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
@@ -858,12 +857,6 @@ bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
     }
     FUN_0040c3e0(&file, p_list);
     return true;
-}
-
-// STUB: GRACHTEN 0x00409fa0
-void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list)
-{
-    // TODO
 }
 #pragma auto_inline(on)
 
