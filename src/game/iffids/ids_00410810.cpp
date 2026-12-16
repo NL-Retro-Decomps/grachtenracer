@@ -444,7 +444,10 @@ CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
 // Saves the stage as a STAG group: the laps, the start points, the
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
 // objects the item source knows and the AI files. names guessed
-// 81.71%: the rest are register choices in the pickup and sky loops.
+// 96.81%: the original keeps a pointer to the second point of a start, as
+// WriteVector2 does for the first, but calling that for both turns every
+// register after the loop around (81.71%). The other three lines are register
+// choices.
 // FUNCTION: GRACHTEN 0x00412700
 void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) // name guessed
 {
@@ -455,7 +458,8 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     for (int i = 0; i < p_source->m_unk0x08.size(); i++) {
         CGameInfoChunk chunk(p_params, g_idSTRT, false); // name guessed
         WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x00);
-        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x08);
+        WriteParamValue(p_params, p_source->m_unk0x08[i].m_unk0x08.m_x);
+        WriteParamValue(p_params, p_source->m_unk0x08[i].m_unk0x08.m_y);
         chunk.End();
     }
     for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
