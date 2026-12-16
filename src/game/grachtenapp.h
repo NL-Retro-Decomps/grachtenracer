@@ -189,21 +189,16 @@ public:
     bool FUN_00405ee0(unsigned long p_value); // 0x00405ee0, name guessed
     bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
     void FUN_00406000(bool p_flag); // 0x00406000, name guessed
-    void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
+    void FUN_004060b0(int p_unk); // 0x004060b0, name guessed: closes the module at 0xd0 and opens another
+    void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, not decompiled yet, name guessed
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
     void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
-    void DropWordList();       // not in the exe, name guessed
     bool HasJoystick();        // 0x00408260, name guessed
     bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
     bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
 };
 
-// The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
-// list is not empty, and the last thing it calls. Not decompiled yet; the
-// arguments come from the pushes at the call sites. name guessed
-void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list);
-void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
 // The other way the scores are written: 0x004059e0 uses an open CAppFile
 // instead of a file name. Not decompiled yet; name guessed
 void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);

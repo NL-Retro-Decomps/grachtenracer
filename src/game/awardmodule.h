@@ -20,6 +20,7 @@ public:
     // FUNCTION: GRACHTEN 0x0042dcd0
     // CAwardModule::~CAwardModule
 
+    void VTable0x0c();       // vtable+0x0c, not decompiled yet
     void VTable0x10();       // vtable+0x10, releases the world and hands its item source to g_objectList
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c

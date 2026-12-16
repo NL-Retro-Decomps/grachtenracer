@@ -404,9 +404,8 @@ public:
 // VTABLE: GRACHTEN 0x004ec724
 class COptionsMenu : public CSimpleMenu {
 public:
-    // The original has no separate constructor: 0x004060b0 inlines the base
-    // constructor and the vtable store. This copy keeps the vtable and the
-    // compiler's destructor in the build until that code is decompiled.
+    // The original has no separate constructor: 0x004060b0 (grachtenapp.cpp)
+    // inlines the base constructor and the vtable store.
     COptionsMenu(); // name guessed
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00406c80
