@@ -120,11 +120,27 @@ CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
     return m_unk0x20;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00414c80
+#pragma auto_inline(off) // the exe's constructor (0x00414860) calls this out of line at 0x004148ca;
+// MSVC would otherwise inline the body into it and regress that function
+// The item becomes current: its zoom becomes the camera's, and the light it
+// names in the menu's container moves the camera's point of interest.
+// name guessed
+// FUNCTION: GRACHTEN 0x00414c80
 void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 {
-    // TODO
+    if (p_item) {
+        m_unk0x28 = p_item->m_unk0x10;
+        m_unk0x2c = p_unk;
+        MEControl* control = ((MEControl*) m_unk0x08)->FindByName(p_item->m_unk0x0c); // name guessed
+        if (control) {
+            MELightControl* light = (MELightControl*) control; // name guessed
+#pragma inline_depth(0) // the exe calls MEVector3's operator+ out of line (0x00415a20)
+            // Qualified call: the exe calls MELightControl::VTable0x44 directly, so the
+            // directional light's override is not used here (see overnight notes).
+            m_unk0x0c->VTable0x58((const CThreeDwords&) (light->MELightControl::VTable0x44() + m_unk0x10), p_unk);
+#pragma inline_depth()
+        }
+    }
 }
 #pragma auto_inline(on)
 
