@@ -350,8 +350,7 @@ address|size|region|hint
 00405ee0|128|game|
 00405f60|146|game|
 00406000|172|game|
-004060b0|2303|game|
-004069b0|128|game|
+004060b0|2424|game|
 00406a30|3|game|shared:.?AV?$codecvt@DDH@std@@,CModule,ME3DAPI,MECameraControl
 00406a40|33|game|COptionsMenu::vtable+0x18
 00406a70|6|game|COptionsMenu::vtable+0x1c
@@ -378,16 +377,15 @@ address|size|region|hint
 00406d90|135|game|
 00406e20|135|game|
 00406eb0|135|game|
-00406f40|735|game|
-00407220|144|game|
-004072b0|220|game|
-004073b0|682|game|
-00407690|171|game|
-00407760|171|game|
-00407830|226|game|
-00407940|600|game|
-00407bc0|112|game|
-00407c50|117|game|
+00406f40|868|game|
+004072b0|256|game|
+004073b0|727|game|
+00407690|204|game|
+00407760|204|game|
+00407830|268|game|
+00407940|636|game|
+00407bc0|136|game|
+00407c50|144|game|
 00407ce0|478|game|
 00407ec0|821|game|
 00408200|87|game|
@@ -1228,7 +1226,7 @@ address|size|region|hint
 0041a9e0|355|game|
 0041ab50|163|game|CMenuModule::vtable+0x14
 0041ac00|536|game|CMenuModule::vtable+0x20
-0041ae20|791|game|
+0041ae20|816|game|
 0041b150|172|game|CMenuModule::vtable+0x28
 0041b200|498|game|CMenuModule::vtable+0x2c
 0041b400|187|game|
@@ -1335,7 +1333,7 @@ address|size|region|hint
 0041ff40|487|game|
 00420130|832|game|
 00420470|759|game|CGameModule::vtable+0x14
-00420770|402|game|CGameModule::vtable+0x20
+00420770|424|game|CGameModule::vtable+0x20
 00420920|140|game|
 004209b0|469|game|
 00420b90|799|game|
@@ -1352,9 +1350,9 @@ address|size|region|hint
 00421770|113|game|
 004217f0|130|game|CRaceModule::vtable+0x10
 00421880|440|game|CRaceModule::vtable+0x0c
-00421a40|629|game|CRaceModule::vtable+0x20
+00421a40|664|game|CRaceModule::vtable+0x20
 00421ce0|110|game|
-00421d50|2603|game|CRaceModule::vtable+0x24
+00421d50|2624|game|CRaceModule::vtable+0x24
 00422790|485|game|
 00422980|1053|game|
 00422da0|632|game|
@@ -1668,7 +1666,7 @@ address|size|region|hint
 0042dcd0|243|game|
 0042ddd0|2669|game|CAwardModule::vtable+0x0c
 0042e840|152|game|CAwardModule::vtable+0x10
-0042e8e0|733|game|
+0042e8e0|760|game|
 0042ebe0|535|game|CAwardModule::vtable+0x14
 0042ee00|2325|game|
 0042f720|32|game|
@@ -2539,7 +2537,7 @@ address|size|region|hint
 00445c70|1063|game|
 004460a0|4191|game|
 00447100|3052|game|
-00447cf0|2357|game|
+00447cf0|2392|game|
 00448650|555|game|
 00448880|278|game|
 004489a0|177|game|
@@ -2921,7 +2919,7 @@ address|size|region|hint
 0044f360|205|game|
 0044f430|397|game|CShutterControl::vtable+0x0c
 0044f5c0|7|game|CShutterControl::vtable+0x1c
-0044f5d0|217|game|CShutterControl::vtable+0x08
+0044f5d0|236|game|CShutterControl::vtable+0x08
 0044f6c0|32|game|
 0044f6e0|567|game|
 0044f920|81|game|
@@ -2946,7 +2944,7 @@ address|size|region|hint
 00450b10|33|game|
 00450b40|611|game|CTextBoxControl::vtable+0x08
 00450db0|664|game|CTextBoxControl::vtable+0x0c
-00451050|2052|game|
+00451050|2084|game|
 00451880|996|game|
 00451c70|13|game|
 00451c80|119|game|
@@ -3327,7 +3325,7 @@ address|size|region|hint
 0045c450|32|game|
 0045c470|40|game|
 0045c4a0|7|game|
-0045c4b0|297|game|CUsePowerupBehaviour::vtable+0x04
+0045c4b0|320|game|CUsePowerupBehaviour::vtable+0x04
 0045c5f0|561|game|
 0045c830|560|game|
 0045ca60|405|game|
@@ -3547,8 +3545,8 @@ address|size|region|hint
 004611a0|357|game|
 00461310|30|game|CDetailDlg::vtable+0x04
 00461330|220|game|CDetailDlg::vtable+0x84
-00461410|981|game|CDetailDlg::vtable+0xbc
-00461800|190|game|CDetailDlg::vtable+0xc4
+00461410|1000|game|CDetailDlg::vtable+0xbc
+00461800|208|game|CDetailDlg::vtable+0xc4
 004618d0|5|game|CDetailDlg::vtable+0xc8
 004618e0|32|game|
 00461900|30|game|CStatic::vtable+0x04
@@ -3626,7 +3624,7 @@ address|size|region|hint
 00461da0|103|game|
 00461e10|524|game|
 00462020|679|game|
-004622d0|263|game|
+004622d0|288|game|
 004623f0|32|game|
 00462410|4|game|
 00462420|10|game|
@@ -3677,11 +3675,12 @@ address|size|region|hint
 00463cf0|32|game|
 00463d10|25|game|
 00463d30|32|game|
-00463d50|219|game|
+00463d50|244|game|
 00463e50|30|game|CPickUpControl::`scalar deleting destructor'
 00463e70|217|game|
 00463f50|534|game|CPickUpControl::vtable+0x08
-00464170|409|game|
+00464170|432|game|
+00464320|32|game|
 00464340|532|game|
 00464560|30|game|CTorpedoControl::`scalar deleting destructor'
 00464580|276|game|
@@ -4149,7 +4148,7 @@ address|size|region|hint
 00472f40|87|game|
 00472f97|6|game|
 00472f9d|29|game|
-00472fc0|424|game|
+00472fc0|484|game|
 004731b0|32|game|
 004731d0|123|game|
 00473250|30|game|MEKeyboard::`scalar deleting destructor'
@@ -4411,7 +4410,7 @@ address|size|region|hint
 00475a80|689|game|
 00475d40|626|game|
 00475fc0|1386|game|
-00476530|39|game|
+00476530|64|game|
 00476570|893|game|
 004768f0|1071|game|
 00476d20|41|game|
@@ -4661,7 +4660,7 @@ address|size|region|hint
 0047c970|94|game|
 0047c9d0|153|game|
 0047ca70|140|game|
-0047cb00|912|game|
+0047cb00|932|game|
 0047ceb0|17|game|
 0047ced0|32|game|
 0047cef0|41|game|
@@ -5120,7 +5119,7 @@ address|size|region|hint
 004862e0|63|game|
 00486320|35|game|
 00486350|32|game|
-00486370|1652|game|
+00486370|1676|game|
 00486a00|7|game|MESkyBoxControl::vtable+0x1c
 00486a10|33|game|MESkyBoxControl::vtable+0x24
 00486a40|30|game|MESkyBoxControl::`scalar deleting destructor'
@@ -5317,7 +5316,7 @@ address|size|region|hint
 0048c420|30|game|METextControl::`scalar deleting destructor'
 0048c440|101|game|
 0048c4b0|93|game|METextControl::vtable+0x0c
-0048c510|2633|game|
+0048c510|2656|game|
 0048cf70|157|game|
 0048d010|24|game|
 0048d030|157|game|
@@ -5865,7 +5864,7 @@ address|size|region|hint
 0049a530|32|game|
 0049a550|47|game|
 0049a580|39|game|
-0049a5b0|192|game|
+0049a5b0|241|game|
 0049a6b0|161|game|
 0049a760|132|game|
 0049a7f0|44|game|
@@ -6128,7 +6127,7 @@ address|size|region|hint
 004a6580|8|game|MEOpenGL::vtable+0x3c
 004a6590|49|game|MEOpenGL::vtable+0x84
 004a65d0|38|game|MEOpenGL::vtable+0x74
-004a6600|77|game|MEOpenGL::vtable+0x78
+004a6600|96|game|MEOpenGL::vtable+0x78
 004a6660|104|game|MEOpenGL::vtable+0x7c
 004a66d0|79|game|MEOpenGL::vtable+0x80
 004a6720|250|game|MEOpenGL::vtable+0x88
@@ -6369,7 +6368,7 @@ address|size|region|hint
 004aefc0|47|game|
 004aeff0|210|game|
 004af0d0|32|game|
-004af0f0|944|game|
+004af0f0|1875|game|
 004af850|32|game|
 004af870|34|game|
 004af8a0|30|game|MED3DTexture::`scalar deleting destructor'
@@ -6852,7 +6851,7 @@ address|size|region|hint
 004c319e|26|library|
 004c31b8|23|library|
 004c31cf|36|library|
-004c31f3|1825|library|
+004c31f3|1857|library|
 004c3934|53|library|
 004c3969|49|library|
 004c399a|56|library|
@@ -6956,7 +6955,7 @@ address|size|region|hint
 004c7370|31|library|
 004c738f|89|library|
 004c73e8|105|library|
-004c7451|1185|library|
+004c7451|1233|library|
 004c7922|37|library|
 004c7947|104|library|
 004c79af|41|library|
@@ -7645,7 +7644,7 @@ address|size|region|hint
 004da0d4|6|library|CWnd::vtable+0x28
 004da0da|64|library|
 004da11a|68|library|CWnd::vtable+0x98
-004da15e|1198|library|CWnd::vtable+0x9c
+004da15e|1394|library|CWnd::vtable+0x9c
 004da6d0|25|library|
 004da6e9|17|library|CTestCmdUI::`scalar deleting destructor'
 004da6fa|3|library|shared:CDialog,CMenu,CTestCmdUI
@@ -7763,7 +7762,7 @@ address|size|region|hint
 004dce71|33|library|
 004dce92|160|library|CFileException::vtable+0x0c
 004dcf32|107|library|
-004dcf9d|502|library|
+004dcf9d|638|library|
 004dd21b|118|library|
 004dd291|19|library|
 004dd2a4|20|library|

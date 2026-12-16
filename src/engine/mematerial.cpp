@@ -362,9 +362,6 @@ bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
     return true;
 }
 
-// The code is the same as the original's, but the original's size in
-// data/functions.csv (39 bytes) stops before the jump table, so reccmp
-// compares our table against nothing and reports 76%.
 // FUNCTION: GRACHTEN 0x00476530
 int MEMaterial::GetUnk0x28Kind() const
 {

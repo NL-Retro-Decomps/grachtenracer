@@ -2,7 +2,8 @@
 
 Seeds: the entry point, vtable entries, direct call targets, and pointers from data into .text.
 From each seed the code is followed (jumps, jump tables) to find the function's extent;
-trailing alignment padding (nop, int3) is not part of a function.
+trailing alignment padding (nop, int3) is not part of a function. The tables of a switch that
+VC6 puts behind the code (the jump table, and the byte table that picks an entry of it) are.
 
 Usage: python3 -I functions.py IMAGE [--csv out.csv]
 """
@@ -139,6 +140,7 @@ class Analyzer:
         for a in sorted(funcs):
             _, _, funcs[a] = self.trace(a, starts)
         self.clamp(funcs)
+        tabled = self.add_switch_tables(funcs, starts)
         if not self.fill_gaps:
             return funcs
         # Fill gaps: code after padding that nothing references (e.g. unreferenced virtuals).
@@ -152,7 +154,9 @@ class Analyzer:
                 g = e
                 while g < nxt and self.code[g - self.tva] in PAD:
                     g += 1
-                if g < nxt and g not in funcs and g % 16 == 0 and g > e and self.insn(g) is not None:
+                # A switch table can end right where the next function starts, without padding.
+                after_code = g > e or a in tabled
+                if g < nxt and g not in funcs and g % 16 == 0 and after_code and self.insn(g) is not None:
                     starts.add(g)
                     _, calls, end = self.trace(g, starts)
                     funcs[g] = end
@@ -160,6 +164,50 @@ class Analyzer:
         self.clamp(funcs)
         self.trim_padding(funcs)
         return funcs
+
+    def add_switch_tables(self, funcs, starts):
+        """Count the switch tables that VC6 puts right behind a function's code.
+
+        The PDB sizes of our build include them, so without this a function with such a switch
+        could never compare equal. A jump table runs while its entries point into the function;
+        a byte table while its values are entries of the jump table. Returns the functions that
+        have tables."""
+        order = sorted(funcs)
+        tabled = set()
+        for i, a in enumerate(order):
+            code_end = funcs[a]
+            limit = order[i + 1] if i + 1 < len(order) else self.tend
+            if code_end >= limit:
+                continue
+            seen, _, _ = self.trace(a, starts)
+            jump, byte = {}, set()
+            for x in seen:
+                ins = self.insn(x)
+                for op in ins.operands:
+                    if op.type != x86.X86_OP_MEM or not code_end <= op.mem.disp < limit:
+                        continue
+                    if ins.mnemonic == 'jmp' and op.mem.scale == 4:
+                        jump[op.mem.disp] = 0
+                    elif op.size == 1 and ins.mnemonic in ('mov', 'movzx'):
+                        byte.add(op.mem.disp)
+            tables = sorted([*jump, *byte])
+            end = code_end
+            for k, t in enumerate(tables):
+                stop = tables[k + 1] if k + 1 < len(tables) else limit
+                p = t
+                if t in jump:
+                    while p + 4 <= stop and a <= self.pe.u32(p) < code_end:
+                        p += 4
+                    jump[t] = (p - t) // 4
+                else:
+                    entries = max((jump[j] for j in jump if j < t), default=0)
+                    while p < stop and self.code[p - self.tva] < entries:
+                        p += 1
+                end = max(end, p)
+            if end > code_end:
+                funcs[a] = end
+                tabled.add(a)
+        return tabled
 
     def trim_padding(self, funcs):
         """Leave the alignment padding after a function out of its size.

@@ -21,11 +21,11 @@ for it. Tags:
              is how vector growth (_Ucopy, _Ufill) usually shows up.
   iostream   calls a claimed iostream function. Not a blocker: the game's
              iostream is VC6 SP4's own (<ostream>), see gameinfo.cpp's writers.
-  jumptable  has a `jmp [reg*4 + table]` switch; functions.csv sizes stop at
-             the ret, so the table bytes are not compared.
+  jumptable  has a `jmp [reg*4 + table]` switch; not a blocker, the
+             sizes in functions.csv include the table.
   todo:N     calls N functions that nobody has claimed yet.
 
---clean keeps only functions without stl, tree or jumptable tags (and their ? forms).
+--clean keeps only functions without stl or tree tags (and their ? forms).
 --calls ADDR keeps only functions that call ADDR (for example a reader's Close).
 
 --partials lists claimed game functions below 100% (stubs and effective
@@ -43,7 +43,8 @@ matches left out), fewest differing lines first, with what the diff consists of:
              cuts padding since #556, so this means a size to fix in
              tools/analysis/functions.py, not in src/
   code       anything else
-  jumptable  the original has a switch table; see above, it caps below 100%
+  jumptable  the original has a switch table; its entries differ as long as the
+             code in front of them has another length
 
 --max-lines N (default 20) hides functions with more differing lines.
 The "left" column is the bytes still to win: size * (1 - score).
@@ -210,7 +211,7 @@ def main():
             tags.append('iostream')
         if jumptable:
             tags.append('jumptable')
-        if a.clean and any(t != 'iostream' for t in tags):
+        if a.clean and any(t not in ('iostream', 'jumptable') for t in tags):
             continue
         todo = sum(1 for c in callees if c not in claimed and funcs.get(c, (0, 'game'))[1] == 'game')
         tags.append(f'todo:{todo}')

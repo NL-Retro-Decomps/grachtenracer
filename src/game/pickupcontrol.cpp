@@ -1,8 +1,5 @@
 #include "pickupcontrol.h"
 
-// The code is the same as the original's, but the original's size in
-// data/functions.csv stops before the switch's jump table (at 0x00463e2c), so
-// reccmp compares our table against nothing and reports 93.75%.
 // FUNCTION: GRACHTEN 0x00463d50
 CPickUpControl::CPickUpControl(const METransform& p_matrix, int p_type) :
     MEModelControl(METransform(), NULL), m_type(p_type), m_unk0xc4(0)
