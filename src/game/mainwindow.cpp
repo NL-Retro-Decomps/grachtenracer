@@ -5,9 +5,6 @@
 #include "engine/me3dapi.h"
 #include "game/grachtenapp.h"
 
-// GLOBAL: GRACHTEN 0x00520004
-bool g_unk0x520004;
-
 // Makes a small window first, then centres it at the configured size, or at
 // the screen's size when that is smaller.
 // 93%: the original keeps the screen's height in ecx and tests the width and
@@ -30,8 +27,8 @@ CMainWindow::CMainWindow()
 
     int screenWidth = GetSystemMetrics(SM_CXSCREEN);  // name guessed
     int screenHeight = GetSystemMetrics(SM_CYSCREEN); // name guessed
-    int width = screenWidth >= g_gameConfig.m_display.m_width ? g_gameConfig.m_display.m_width : screenWidth;     // name guessed
-    int height = screenHeight >= g_gameConfig.m_display.m_height ? g_gameConfig.m_display.m_height : screenHeight; // name guessed
+    int width = screenWidth >= theApp.m_config.m_display.m_width ? theApp.m_config.m_display.m_width : screenWidth;     // name guessed
+    int height = screenHeight >= theApp.m_config.m_display.m_height ? theApp.m_config.m_display.m_height : screenHeight; // name guessed
     int x = (screenWidth - width) / 2;   // name guessed
     int y = (screenHeight - height) / 2; // name guessed
     CRect windowRect(x, y, x + width, y + height); // name guessed
@@ -48,7 +45,7 @@ LRESULT CMainWindow::WindowProc(UINT p_message, WPARAM p_wParam, LPARAM p_lParam
 {
     if (p_message == WM_SYSCOMMAND) {
         UINT command = p_wParam & 0xfff0;
-        if ((command == SC_SCREENSAVE || command == SC_MONITORPOWER) && g_unk0x520004) {
+        if ((command == SC_SCREENSAVE || command == SC_MONITORPOWER) && theApp.m_unk0x154) {
             return 0;
         }
     }

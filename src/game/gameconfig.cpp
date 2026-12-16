@@ -3,9 +3,6 @@
 
 DECOMP_SIZE_ASSERT(CGameConfig, 0x5c)
 
-// GLOBAL: GRACHTEN 0x0051ffa8
-CGameConfig g_gameConfig;
-
 // FUNCTION: GRACHTEN 0x00461da0
 CGameConfig::CGameConfig()
 {

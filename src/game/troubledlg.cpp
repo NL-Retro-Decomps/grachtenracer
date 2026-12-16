@@ -1,4 +1,5 @@
 #include "troubledlg.h"
+#include "grachtenapp.h" // theApp.m_config
 
 #include "gameconfig.h"
 #include "sound.h"
@@ -37,10 +38,10 @@ BOOL CTroubleDlg::OnInitDialog()
     m_unk0x14c.SetWindowText(g_stringTable.GetString(10193));
     m_unk0x110.SetWindowText(g_stringTable.GetString(10194));
 
-    m_unk0x188.SetCheck(!g_gameConfig.GetUnk0x58Byte());
-    m_unk0x1c4.SetCheck(!g_gameConfig.m_display.m_unk0x28);
-    m_unk0x14c.SetCheck(!g_gameConfig.m_display.m_unk0x29);
-    m_unk0x110.SetCheck(!g_gameConfig.m_unk0x40);
+    m_unk0x188.SetCheck(!theApp.m_config.GetUnk0x58Byte());
+    m_unk0x1c4.SetCheck(!theApp.m_config.m_display.m_unk0x28);
+    m_unk0x14c.SetCheck(!theApp.m_config.m_display.m_unk0x29);
+    m_unk0x110.SetCheck(!theApp.m_config.m_unk0x40);
 
     m_unk0x5c.SetWindowText(g_stringTable.GetString(0));
     m_unk0x98.SetWindowText(g_stringTable.GetString(1));
@@ -50,9 +51,9 @@ BOOL CTroubleDlg::OnInitDialog()
 // FUNCTION: GRACHTEN 0x00462820
 void CTroubleDlg::OnOK()
 {
-    g_gameConfig.SetUnk0x58(m_unk0x188.GetCheck() == 0);
-    g_gameConfig.m_display.m_unk0x28 = m_unk0x1c4.GetCheck() == 0;
-    g_gameConfig.m_display.m_unk0x29 = m_unk0x14c.GetCheck() == 0;
-    g_gameConfig.m_unk0x40 = m_unk0x110.GetCheck() == 0;
+    theApp.m_config.SetUnk0x58(m_unk0x188.GetCheck() == 0);
+    theApp.m_config.m_display.m_unk0x28 = m_unk0x1c4.GetCheck() == 0;
+    theApp.m_config.m_display.m_unk0x29 = m_unk0x14c.GetCheck() == 0;
+    theApp.m_config.m_unk0x40 = m_unk0x110.GetCheck() == 0;
     CDialog::OnOK();
 }

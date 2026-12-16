@@ -27,7 +27,7 @@ CMovieModule::~CMovieModule()
 // FUNCTION: GRACHTEN 0x0042d910
 void CMovieModule::VTable0x0c()
 {
-    if (g_gameConfig.GetUnk0x58Byte()) {
+    if (theApp.m_config.GetUnk0x58Byte()) {
         return;
     }
     MED3D* api = dynamic_cast<MED3D*>(g_unk0x522e6c); // name guessed
@@ -61,12 +61,12 @@ void CMovieModule::VTable0x0c()
 // FUNCTION: GRACHTEN 0x0042da90
 void CMovieModule::VTable0x10()
 {
-    if (!g_gameConfig.GetUnk0x58Byte()) {
+    if (!theApp.m_config.GetUnk0x58Byte()) {
         m_movie.Close();
         if (m_unk0x50) {
             delete g_unk0x522e6c;
             g_unk0x522e6c = NULL;
-            g_gameConfig.FUN_0047cb00((int) theApp.m_pMainWnd->m_hWnd);
+            theApp.m_config.FUN_0047cb00((int) theApp.m_pMainWnd->m_hWnd);
         }
     }
 }
@@ -74,7 +74,7 @@ void CMovieModule::VTable0x10()
 // FUNCTION: GRACHTEN 0x0042dae0
 int CMovieModule::VTable0x14()
 {
-    if (g_gameConfig.GetUnk0x58Byte()) {
+    if (theApp.m_config.GetUnk0x58Byte()) {
         return 0x19;
     }
     m_movie.Update();
