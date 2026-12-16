@@ -264,16 +264,79 @@ void CGameInfoFile::Close()
     }
 }
 
-// STUB: GRACHTEN 0x00465c10
+DECOMP_SIZE_ASSERT(CGameInfoChunk, 0x28)
+
+// The existing writer interface takes a mutable ID but only reads it.
+// FUNCTION: GRACHTEN 0x00465c10
 CGameInfoChunk::CGameInfoChunk(CGameInfoParams& p_params, const MEIffID& p_id, bool p_group)
+    : m_unk0x00(&p_params), m_unk0x04(p_id), m_sizePosition(0), m_unk0x20(p_group)
 {
-    // TODO
+    MEIffID& id = const_cast<MEIffID&>(p_id); // name guessed
+    if (*(unsigned char*) ((undefined*) m_unk0x00 + 0x58) == 0) {
+        CGameInfoParams* params = m_unk0x00; // name guessed
+        for (int i = 0; i < *(int*) ((undefined*) params + 0x5c); i++) {
+            ((CGameInfoStream*) params)->put('\t');
+        }
+        if (m_unk0x20) {
+            WriteParamId(*m_unk0x00, g_idFORM);
+        }
+        WriteParamId(*m_unk0x00, id);
+        *(CGameInfoStream*) m_unk0x00 << "{\n";
+        ++*(int*) ((undefined*) m_unk0x00 + 0x5c);
+        if (!m_unk0x20) {
+            params = m_unk0x00;
+            for (int j = 0; j < *(int*) ((undefined*) params + 0x5c); j++) {
+                ((CGameInfoStream*) params)->put('\t');
+            }
+        }
+    }
+    else {
+        if (m_unk0x20) {
+            WriteParamId(*m_unk0x00, g_idFORM);
+        }
+        else {
+            WriteParamId(*m_unk0x00, id);
+        }
+        m_sizePosition = ((CGameInfoStream*) m_unk0x00)->tellp();
+        WriteParamInt(*m_unk0x00, (unsigned long) -1);
+        if (m_unk0x20) {
+            WriteParamId(*m_unk0x00, id);
+        }
+    }
 }
 
-// STUB: GRACHTEN 0x00465d80
+// FUNCTION: GRACHTEN 0x00465d80
 void CGameInfoChunk::End()
 {
-    // TODO
+    if (*(unsigned char*) ((undefined*) m_unk0x00 + 0x58) == 0) {
+        --*(int*) ((undefined*) m_unk0x00 + 0x5c);
+        *(CGameInfoStream*) m_unk0x00 << "\n";
+        CGameInfoParams* params = m_unk0x00; // name guessed
+        for (int i = 0; i < *(int*) ((undefined*) params + 0x5c); i++) {
+            ((CGameInfoStream*) params)->put('\t');
+        }
+        *(CGameInfoStream*) m_unk0x00 << "}\n";
+    }
+    else {
+        std::streampos end = ((CGameInfoStream*) m_unk0x00)->tellp(); // name guessed
+        unsigned long length = end - m_sizePosition - 4; // name guessed
+        if (length & 1) {
+            WriteParamUByte(*m_unk0x00, 0);
+            ++length;
+            end = ((CGameInfoStream*) m_unk0x00)->tellp();
+        }
+        ((CGameInfoStream*) m_unk0x00)->seekp(m_sizePosition);
+
+        unsigned long encoded; // name guessed
+        const unsigned char* from = (const unsigned char*) &length; // name guessed
+        unsigned char* to = (unsigned char*) &encoded; // name guessed
+        to[0] = from[3];
+        to[1] = from[2];
+        to[2] = from[1];
+        to[3] = from[0];
+        WriteParamInt(*m_unk0x00, encoded);
+        ((CGameInfoStream*) m_unk0x00)->seekp(end);
+    }
 }
 
 // A flag: one raw byte for a binary file, otherwise a number read with "%d"
