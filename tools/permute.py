@@ -18,8 +18,9 @@ A better candidate is written to build/permute/<addr>/ as the whole file plus a 
 body, and printed. Nothing in src/ changes. The rewrites keep the code valid C++, but not
 always the same meaning (two statements that depend on each other can swap): read every
 suggestion, keep only what a 2000 developer could have written, and confirm with
-tools/check.sh. A candidate with 0 differing lines compiled to the original's
-instructions, so it does what the original does.
+tools/check.sh. Zero differing lines means the normalized instruction sequences agree.
+Check call targets, relocated data and behavior, then confirm the linked result with
+tools/reccmp.sh and tools/check.sh.
 
 Stops after --minutes (default 10), or at 0 differing lines. --jobs sets the parallel
 compiles (default: the number of CPUs). --score only scores the source as it is. --symbol picks the function in the object when its
