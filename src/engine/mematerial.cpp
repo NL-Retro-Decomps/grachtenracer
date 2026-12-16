@@ -369,13 +369,28 @@ inline void DeleteLastImage(std::vector<MEImage*>& p_images)
     p_images.pop_back();
 }
 
+// Points a reference to another object. The lines written out in the loader below
+// give other registers. name guessed
+inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
+{
+    if (p_ref.m_ptr != p_ptr) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_ptr;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
 // Loads the material's texture unless one for the same files is loaded
 // already: its images come from the texture cache or else from the BMP. Large
 // images are dropped (m_unk0x34 levels, what the 3D API can't hold, and all
 // but one without mipmaps), then the colour key or alpha goes in and the 3D API
 // makes the texture. names guessed
-// The calls are the same, in the same order, but for std::copy in the erases,
-// which the exe calls (0x0047bd20) and our build inlines. The exe also sets a
+// The calls are the same, in the same order, but for MERefPtr's Clear, which
+// the exe calls for the loaded texture, and std::copy in the erases
+// (0x0047bd20); our build inlines both. The exe also sets a
 // stack slot to 0 at the start and to the texture at the end and never reads
 // it; that moves `this' to another register.
 // FUNCTION: GRACHTEN 0x00475fc0
@@ -392,16 +407,11 @@ void MEMaterial::FUN_00475fc0()
     {
         const MERefPtr<MEReferencable>& found = MEFindLoadedTexture(m_unk0x20, m_unk0x24, m_unk0x28, m_unk0x34); // name guessed
         if (texture.m_ptr != found.m_ptr) {
-// the original calls Clear and the destructor here
-#pragma inline_depth(0)
             texture.Clear();
-#pragma inline_depth()
             texture.m_ptr = found.m_ptr;
             ((CRefHolder*) &texture)->AddRefHolder();
         }
-#pragma inline_depth(0)
     }
-#pragma inline_depth()
     if (texture.m_ptr == NULL) {
         std::vector<MEImage*> images;                             // name guessed
         METextureInfo* info = g_textureCache.Find(m_unk0x20);     // name guessed
@@ -458,15 +468,7 @@ void MEMaterial::FUN_00475fc0()
                     images[m]->ApplyAlphaThreshold((int) (m_unk0x3c * 255.0f), g_unk0x522d50);
                 }
             }
-            MEReferencable* created = g_unk0x522e6c->CreateTexture(); // name guessed
-            if (texture.m_ptr != created) {
-                if (texture.m_ptr) {
-                    texture.m_ptr->ReleaseCount();
-                    texture.m_ptr = NULL;
-                }
-                texture.m_ptr = created;
-                ((CRefHolder*) &texture)->AddRefHolder();
-            }
+            SetRef(texture, g_unk0x522e6c->CreateTexture());
             if (texture.m_ptr == NULL) {
                 while (!images.empty()) {
                     DeleteLastImage(images);
