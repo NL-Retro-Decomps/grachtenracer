@@ -176,9 +176,10 @@
 // ?Left@CString@@QBE?AV1@H@Z
 
 // The case insensitive compare CGrachtenApp's profile picker uses for the
-// names. _mbsicmp below falls back to it without a multibyte code page.
+// names: _stricmp, which the library also has as _strcmpi. _mbsicmp falls back
+// to it without a multibyte code page.
 // LIBRARY: GRACHTEN 0x004b96c0
-// __stricmp
+// __strcmpi
 
 // The multibyte one that CString::CompareNoCase (AFX.INL) calls; it takes the
 // multibyte lock first.
