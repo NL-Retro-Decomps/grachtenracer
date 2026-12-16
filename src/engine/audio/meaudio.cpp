@@ -220,8 +220,9 @@ void MEAudioSource::VTable0x2c()
 MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
     : m_object(p_object), m_name(p_source->GetName()), m_released(false)
 {
-    if (g_audioManager != NULL) {
-        g_audioManager->m_sources.push_back(this);
+    MEAudioManager* manager = g_audioManager; // name guessed
+    if (manager != NULL) {
+        manager->m_sources.push_back(this);
     }
 }
 
