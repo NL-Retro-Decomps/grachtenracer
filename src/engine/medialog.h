@@ -365,6 +365,10 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x004a0f40
 // ?swap@std@@YAXAAUMEVideoListItem@@0@Z
 
+// The sort of the depth entries (0x0049ee70) swaps them with it.
+// TEMPLATE: GRACHTEN 0x004a0fe0
+// ?swap@std@@YAXAAUMEVideoListUnk0x18@@0@Z
+
 // The video settings dialog.
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
