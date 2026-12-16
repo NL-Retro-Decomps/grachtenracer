@@ -767,9 +767,10 @@ struct MEModelPartUnk0x3c { // SIZE 0x34
 class MEModel;
 
 struct MEModelPart {
+    MEModelPart(MEModel* p_model); // name guessed
     ~MEModelPart();
 
-    undefined m_unk0x00[0x04];      // 0x00
+    undefined m_unk0x00;            // 0x00, name guessed: FUN_004992f0 draws the part only when it is set
     MEModel* m_model;               // 0x04, name guessed: the model it is part of
     CString m_unk0x08;              // 0x08, name guessed: the part's name?
     MEFace m_face;                  // 0x0c, name guessed
