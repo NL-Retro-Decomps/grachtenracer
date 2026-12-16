@@ -2,12 +2,6 @@
 #include "gameconfig.h"
 #include "sound.h"
 
-// 0x004060b0 builds this menu inline. Until it is decompiled, this
-// constructor keeps the vtable and the compiler's destructor in the build.
-CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_unk0x9c(p_cdMusic) // name guessed
-{
-}
-
 // FUNCTION: GRACHTEN 0x00406b80
 CString CSoundVolumeMenu::VTable0x18()
 {

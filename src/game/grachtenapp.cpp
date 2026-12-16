@@ -2,6 +2,13 @@
 
 #include <algorithm>
 #include "advanceddlg.h"
+#include "awardmodule.h"
+#include "demomodule.h"
+#include "leveleditor.h"
+#include "menu.h"
+#include "moviemodule.h"
+#include "racemodule.h"
+#include "engine/mematerial.h" // FUN_004776c0
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "engine/memixer.h"
@@ -17,6 +24,13 @@
 extern ME3DAPI* g_unk0x522e6c;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
 extern undefined4 g_unk0x522d4c;
+bool MEInputVTable0x10(); // 0x004725d0, name guessed
+
+// The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
+// list is not empty, and the last thing it calls. Not decompiled yet; the
+// arguments come from the pushes at the call sites. name guessed
+void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list);
+void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
 
 // FUN_00405890 passes this to FUN_004060b0, then sets it to 1.
 // GLOBAL: GRACHTEN 0x00509fa4
@@ -376,13 +390,298 @@ void CGrachtenApp::FUN_00406000(bool p_flag) // name guessed
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004060b0
+// The five menus that are only made here; the exe has these inlined.
+inline COptionsMenu::COptionsMenu() {}
+inline CProfileMenu::CProfileMenu() {}
+inline CDifficultyMenu::CDifficultyMenu() {}
+inline CControlsMenu::CControlsMenu() {}
+inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_unk0x9c(p_cdMusic) {} // name guessed
+
+// Closes the module that is on screen and opens another: a menu, a race, the
+// award, a movie or the level editor. The menus start the music, the modules
+// with a world of their own stop it and load their track. names guessed
+// FUNCTION: GRACHTEN 0x004060b0
 void CGrachtenApp::FUN_004060b0(int p_unk)
 {
-    // TODO
+    if (m_unk0xd0) {
+        m_unk0xd0->VTable0x10();
+    }
+    delete m_unk0xd0;
+    m_unk0xd0 = NULL;
+    FUN_0047d020();
+    FUN_004776c0();
+    m_unk0xc0 = p_unk;
+    switch (p_unk) {
+    case 0:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        break;
+    case 1:
+        m_unk0xd0 = new CMainMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 2:
+        m_unk0xd0 = new CChampionshipMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 3:
+        m_unk0xd0 = new CCharacterMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 4:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(true, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+#pragma inline_depth(0)
+            m_unk0x168.Clear();
+#pragma inline_depth()
+            m_unk0x168.m_ptr = NULL;
+        }
+        {
+            CModule* module = new CChampionshipRaceModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 5:
+        m_unk0xd0 = new CAwardModule;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 6:
+        m_unk0xd0 = new CChampionshipMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 7:
+        m_unk0xd0 = new CTrackMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 8:
+        m_unk0xd0 = new CCharacterMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 9:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(true, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+            ((CRefHolder*) &m_unk0x168)->AddRefHolder();
+        }
+        {
+            CModule* module = new CRaceModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 10:
+        m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x20;
+        m_unk0xd0 = new CTrackMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 11:
+        m_unk0xd0 = new CCharacterMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 12:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(true, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+            ((CRefHolder*) &m_unk0x168)->AddRefHolder();
+        }
+        {
+            CModule* module = new CGameModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 13:
+        m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x8c;
+        m_unk0xd0 = new CTrackMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 14:
+        m_unk0xd0 = new CCharacterMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 15:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(false, true);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+            ((CRefHolder*) &m_unk0x168)->AddRefHolder();
+        }
+        {
+            CModule* module = new CRaceModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 16:
+        m_unk0xd0 = new CLevelEditor;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        break;
+    case 17:
+        m_unk0xd0 = new CStaticCreditsModule;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 18:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(false, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+        }
+        {
+            CModule* module = new CCreditsModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 19:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(false, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+        }
+        {
+            CModule* module = new CHighScoreModule; // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 20:
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        FUN_00407ec0(false, false);
+        g_objectList.SetSources(m_unk0xc8[0]);
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+        }
+        {
+            CDemoModule* demo = new CDemoModule; // name guessed
+            if (demo) {
+                demo->m_unk0x64 = 300000;
+            }
+            m_unk0xd0 = demo;
+        }
+        break;
+    case 21:
+        {
+            CModule* module = new CMovieModule("Media/Movies/Intro.mpg"); // name guessed
+            m_unk0xd0 = module;
+        }
+        break;
+    case 22:
+        m_unk0xd0 = new CMovieModule("Media/Movies/Winner.mpg");
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
+            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+        }
+        break;
+    case 23:
+        m_unk0xd0 = new COptionsMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 24:
+        m_unk0xd0 = new CProfileMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 25:
+        m_unk0xd0 = new CNewProfileMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 26:
+        m_unk0xd0 = new CDifficultyMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 27:
+        m_unk0xd0 = new CControlsMenu;
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 28:
+        m_unk0xd0 = new CSoundVolumeMenu(true);
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    case 29:
+        m_unk0xd0 = new CSoundVolumeMenu(false);
+        if (m_unk0x15c) {
+            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+        }
+        break;
+    default:
+        break;
+    }
+    MEInputVTable0x10();
+    if (m_unk0xd0) {
+        m_unk0xd0->VTable0x0c();
+    }
 }
-#pragma auto_inline(on)
 
 // The choice the menu hands over: 1 to 4 open a menu of their own, 5, 7 and 8
 // reload the track and open one, and 9 closes the main window. The numbers
@@ -428,6 +727,14 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
         break;
     }
 }
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x00407ec0
+void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
@@ -546,7 +853,7 @@ static std::vector<CAppEntry> g_entryList; // name guessed
 // method that uses the word list is decompiled.
 // not in the exe, name guessed
 #pragma inline_depth(0)
-void CGrachtenApp::DropWordList()
+void FUN_drop_word_list_holder() // name guessed
 {
     g_wordList.~vector();
 }
