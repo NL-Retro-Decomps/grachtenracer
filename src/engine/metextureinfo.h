@@ -3,8 +3,11 @@
 
 #include <afx.h>
 #include <map>
+#include <vector>
 
 #include "decomp.h"
+
+class MEImage;
 
 // What the texture cache (around 0x0046ea20) knows about one texture.
 // 0x0046eca0 reads it from a stream. The struct name and all member names are
@@ -34,6 +37,7 @@ class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
     METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
+    bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, not decompiled yet, name guessed: the texture's images from the cache file
 
     CString m_unk0x00; // 0x00
     CString m_unk0x04; // 0x04
