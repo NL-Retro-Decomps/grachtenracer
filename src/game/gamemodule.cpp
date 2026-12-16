@@ -56,7 +56,7 @@ CGameModule::CGameModule()
       m_unk0x24(NULL), m_unk0x28(NULL), m_unk0x2c(NULL), m_unk0x30(NULL), m_unk0x34(NULL), m_unk0x38(0),
       m_unk0x3c(NULL), m_unk0x44(5), m_unk0x4c(NULL)
 {
-    switch (g_gameConfig.GetUnk0x44()) {
+    switch (theApp.m_config.GetUnk0x44()) {
     case 1:
         m_unk0x40 = g_unk0x4ece10;
         break;

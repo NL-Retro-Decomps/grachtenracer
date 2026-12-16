@@ -21,6 +21,18 @@ int COptionsMenu::VTable0x24()
     return 0x23;
 }
 
+// The two volumes. Without these inline functions VC6 has budget left to
+// inline one more vector size() in the last push_back below. names guessed
+inline float GetMusicVolume()
+{
+    return theApp.m_config.m_audio.m_unk0x08;
+}
+
+inline float GetEffectsVolume()
+{
+    return theApp.m_config.m_audio.m_unk0x0c;
+}
+
 // The options, each with its current setting after the text: the profile's
 // name, its difficulty, the controls, two switches of the profile, the CD
 // and effects volumes in five steps, and the two entries that lead on.
@@ -66,7 +78,7 @@ void COptionsMenu::VTable0x0c()
     CString cdVolume = g_stringTable.GetString(10143); // name guessed
     CString cdModel;                                    // name guessed
     {
-        float volume = g_gameConfig.m_audio.m_unk0x08; // name guessed
+        float volume = GetMusicVolume(); // name guessed
         if (volume < 0.3f) {
             cdVolume += g_stringTable.GetString(10160);
             cdModel = "Media/Menu/Options/Sound_CD_Softest.meo";
@@ -92,7 +104,7 @@ void COptionsMenu::VTable0x0c()
     CString sfxVolume = g_stringTable.GetString(10144); // name guessed
     CString sfxModel;                                    // name guessed
     {
-        float volume = g_gameConfig.m_audio.m_unk0x0c; // name guessed
+        float volume = GetEffectsVolume(); // name guessed
         if (volume < 0.3f) {
             sfxVolume += g_stringTable.GetString(10160);
             sfxModel = "Media/Menu/Options/Sound_SFX_Softest.meo";

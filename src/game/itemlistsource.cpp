@@ -1,4 +1,5 @@
 #include "objectlist.h"
+#include "grachtenapp.h" // theApp.m_config
 
 #include "engine/melight.h"
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
@@ -689,7 +690,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                 else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
                     CItemSourceEntry entry; // name guessed
                     ReadItemSourceEntry(p_params, &entry);
-                    if ((int) entry.m_unk0x3c <= (int) g_gameConfig.GetUnk0x4c() && g_objectList.m_unk0x00) {
+                    if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetUnk0x4c() && g_objectList.m_unk0x00) {
                         p_source->m_unk0x64.push_back(g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                     }
                 }

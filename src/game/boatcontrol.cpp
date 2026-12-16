@@ -1,4 +1,5 @@
 #include "boatcontrol.h"
+#include "grachtenapp.h" // theApp.m_config
 
 #include "aicontroller.h"
 #include "game.h"
@@ -471,7 +472,7 @@ void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
 // FUNCTION: GRACHTEN 0x00432d40
 void CBoatControl::UpdateWake()
 {
-    if (g_gameConfig.GetUnk0x48()) {
+    if (theApp.m_config.GetUnk0x48()) {
         if (DotOf((const MEVector3&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_unk0x124 < 0.2 ||
             m_matrix.m_unk0x00[5] <= 0.0f) {
 #pragma inline_depth(0)

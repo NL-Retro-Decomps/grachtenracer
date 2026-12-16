@@ -47,7 +47,7 @@ struct CAppTrackBlock { // SIZE 0x5c, name guessed
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
     : m_unk0xc0(0), m_unk0xd0(NULL), m_unk0xe4(), m_config(), m_unk0x154(true), m_unk0x15c(NULL),
-      m_unk0x160(0), m_unk0x164(1.0f), m_unk0x16c(1.0f), m_unk0x170(false), m_unk0x174(NULL)
+      m_loadTotal(0), m_loadStep(1.0f), m_unk0x16c(1.0f), m_unk0x170(false), m_unk0x174(NULL)
 {
     // GlobalMemoryStatus wants a MEMORYSTATUS; the original keeps 0x20 bytes
     // on the stack and reads the fourth dword, so it cannot have used the
@@ -760,8 +760,8 @@ void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
     ((CShutterControl*) m_unk0x168.m_ptr)->FUN_0044f360(p_unk2);
     SetShutterUnk0xa8(((CShutterControl*) m_unk0x168.m_ptr), true);
     SetShutterUnk0xac(((CShutterControl*) m_unk0x168.m_ptr), 0.0f);
-    m_unk0x160 = 0;
-    m_unk0x164 = 1.0f;
+    m_loadTotal = 0.0f;
+    m_loadStep = 1.0f;
     CString caption; // name guessed
     CString first = theApp.m_unk0xc4 ? ((CGameInfoRecord*) theApp.m_unk0xc4)->m_unk0x38 : CString(g_unk0x520028); // name guessed
     CString second = theApp.m_unk0xc8[0]
@@ -770,6 +770,21 @@ void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
     caption.Format("%s%s", first, second);
     ((CShutterControl*) theApp.m_unk0x168.m_ptr)->SetText(caption);
 }
+// The progress callback while a level loads: moves the shutter's second
+// sprite to the next step and draws one frame. names guessed
+// FUNCTION: GRACHTEN 0x00408200
+void FUN_00408200(float p_progress) // name guessed
+{
+    if (theApp.m_unk0x168.m_ptr) {
+        ((CShutterControl*) theApp.m_unk0x168.m_ptr)->m_unk0xac = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
+        ((CShutterControl*) theApp.m_unk0x168.m_ptr)->VTable0x08();
+        g_unk0x522e6c->VTable0x38();
+        ((CShutterControl*) theApp.m_unk0x168.m_ptr)->VTable0x0c();
+        g_unk0x522e6c->VTable0x3c();
+        g_unk0x522e6c->VTable0x40();
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
 {
