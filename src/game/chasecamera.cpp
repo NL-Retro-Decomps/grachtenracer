@@ -421,14 +421,13 @@ inline float MEQuaternion::LengthSquared() const
     return m_x * m_x + m_y * m_y + m_z * m_z + m_w * m_w;
 }
 
-// name guessed: multiplies the four values by p_scale. The original keeps
-// this in eax (mov eax, ecx); five source shapes all compile to [ecx] here,
-// so it stays at 37.04% (2026-12-05).
+// name guessed: scales all four components in place and returns the quaternion.
 // FUNCTION: GRACHTEN 0x0043f2a0
-inline void MEQuaternion::Scale(float p_scale)
+inline MEQuaternion& MEQuaternion::Scale(float p_scale)
 {
     m_x *= p_scale;
     m_y *= p_scale;
     m_z *= p_scale;
     m_w *= p_scale;
+    return *this;
 }
