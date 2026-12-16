@@ -1,8 +1,10 @@
 #include "engine/metextureinfo.h"
+#include "engine/meimage.h"
 #include "engine/memath.h"
 #include "engine/meutil.h" // MENormalizeName
 #include "game/gameinfo.h" // the IFF reader and the chunk IDs
 
+#include <stdio.h>
 #include <string.h>
 #include <vector>
 
@@ -209,11 +211,77 @@ void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, con
 }
 #pragma inline_depth()
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00470020
-bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images) // name guessed
+// The size of one level in the cache file: a byte per pixel with a palette,
+// else four. name guessed
+inline int GetLevelSize(const METextureInfo* p_info, int p_level)
 {
-    // TODO
-    return false;
+    if (p_info->m_unk0x04 == 2) {
+        return p_info->GetMipWidth(p_level) * p_info->GetMipHeight(p_level);
+    }
+    return p_info->GetMipWidth(p_level) * p_info->GetMipHeight(p_level) * 4;
 }
-#pragma auto_inline(on)
+
+// Reads the texture's levels from the cache file, and for a texture with a
+// palette also that, and makes an image of each. names guessed
+// Still different: the exe calls std::copy (0x0047bd20) in the two erases,
+// where our build inlines it.
+// FUNCTION: GRACHTEN 0x00470020
+bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images)
+{
+    if (!p_info) {
+        return false;
+    }
+    FILE* file = fopen(m_unk0x08, "rb"); // name guessed
+    if (!file) {
+        MEDebugPrint("TexDB: Unable to open database.\n");
+        return false;
+    }
+    if (fseek(file, p_info->m_unk0x18, SEEK_SET) != 0) {
+        fclose(file);
+        MEDebugPrint("TexDB: Unable to seek to %s.\n", (const char*) p_info->m_name);
+        return false;
+    }
+    std::vector<BYTE*> levels; // name guessed
+    int i;
+    for (i = 0; i < p_info->GetMipCount(); i++) {
+        int size = GetLevelSize(p_info, i); // name guessed
+        BYTE* level = new BYTE[size];       // name guessed
+        levels.push_back(level);
+        if (fread(levels.back(), size, 1, file) != 1) {
+            while (!levels.empty()) {
+                delete[] levels.back();
+                levels.back() = NULL;
+                levels.erase(levels.end() - 1);
+            }
+            fclose(file);
+            MEDebugPrint("TexDB: Unable to read %s.\n", (const char*) p_info->m_name);
+            return false;
+        }
+    }
+    if (p_info->m_unk0x04 == 2) {
+        MEColor* palette = new MEColor[256]; // name guessed
+        if (fread(palette, 256 * sizeof(MEColor), 1, file) != 1) {
+            while (!levels.empty()) {
+                delete[] levels.back();
+                levels.back() = NULL;
+                levels.erase(levels.end() - 1);
+            }
+            fclose(file);
+            MEDebugPrint("TexDB: Unable to read %s.\n", (const char*) p_info->m_name);
+            return false;
+        }
+        for (i = 0; i < p_info->GetMipCount(); i++) {
+            MEColor* copy = new MEColor[256]; // name guessed
+            memcpy(copy, palette, 256 * sizeof(MEColor));
+            p_images->push_back(new MEImage(p_info->GetMipWidth(i), p_info->GetMipHeight(i), levels[i], copy));
+        }
+        delete[] palette;
+    }
+    else {
+        for (i = 0; i < p_info->GetMipCount(); i++) {
+            p_images->push_back(new MEImage(p_info->GetMipWidth(i), p_info->GetMipHeight(i), (MEColor*) levels[i], p_info->m_unk0x04 == 1));
+        }
+    }
+    fclose(file);
+    return true;
+}
