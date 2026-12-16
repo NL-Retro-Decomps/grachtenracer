@@ -1,1 +1,1 @@
-reccmp @ git+https://github.com/NL-Retro-Decomps/reccmp@d5dc9f8d06887ddb167cb47b56960a9930560cbd
+reccmp @ git+https://github.com/NL-Retro-Decomps/reccmp@7fa02ce843af1ce64183aec48a2f415cad947fa0
