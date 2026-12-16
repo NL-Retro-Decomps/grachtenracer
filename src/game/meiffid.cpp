@@ -1,11 +1,13 @@
 #include "gameinfo.h"
+#include "grachtenapp.h"
+#include "appfile.h"
 
 #include <mmsystem.h>
 
 // The game project compiled its own copy of the chunk ID list of
 // engine/meiffid.cpp: the exe holds the same 135 IDs twice, the second copy at
-// 0x0051fea8 down to 0x0051fc90. Game code never reads this copy, so it needs
-// no header and no extern names. They are `static` here because our one project
+// 0x0051fea8 down to 0x0051fc90. Only the profile save at the end of this file
+// reads this copy, so it needs no header and no extern names. They are `static` here because our one project
 // links both copies and the engine already uses these names; that is our
 // choice, not something the exe shows. names guessed
 
@@ -413,3 +415,22 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fc90
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+void WriteProfileEntry(CGameInfoParams& p_params, CAppEntry& p_entry); // 0x0040d920, name guessed
+
+// Saves the profiles: a LIST group with every entry. name guessed
+// FUNCTION: GRACHTEN 0x00409fa0
+bool FUN_00409fa0(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_list)
+{
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    CGameInfoParams& params = (CGameInfoParams&) file; // name guessed
+    CGameInfoChunk list(params, g_idLIST, true); // name guessed
+    for (std::vector<CAppEntry>::iterator it = p_list->begin(); it != p_list->end(); it++) {
+        WriteProfileEntry(params, *it);
+    }
+    list.End();
+    return true;
+}
