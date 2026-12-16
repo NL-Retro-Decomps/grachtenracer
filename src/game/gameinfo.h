@@ -308,8 +308,6 @@ public:
     // again (NULL for 0). names guessed
     void AddLink(long p_id, void* p_object); // 0x00465300, name guessed
     void* FindLink(long p_id);               // 0x004653d0, name guessed
-    void ReadGameInfo(CGameInfoFile& p_file, class CGameInfo* p_info); // 0x00401f20, name guessed
-
 
     unsigned char m_unk0x00; // 0x00
     unsigned long m_unk0x04; // 0x04
