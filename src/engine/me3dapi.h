@@ -788,7 +788,7 @@ public:
     HDC m_hdc;                  // 0x39c, name guessed
     undefined4 m_unk0x3a0;      // 0x3a0
     MEWorldUnk0xb0 m_unk0x3a4;  // 0x3a4, set by slot 0x30
-    undefined4 m_unk0x3b8;      // 0x3b8
+    bool m_unk0x3b8;            // 0x3b8, when set a texture gets its first image only
 
     // What FUN_00479870 picks a transform from: m_arrays points at m_count
     // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say

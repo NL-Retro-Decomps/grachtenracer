@@ -14,6 +14,7 @@ DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
 extern char g_unk0x520028[];
+extern MEColor g_unk0x522d50; // meutil.cpp
 
 // The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
 // the level's folder. name guessed
@@ -358,6 +359,137 @@ bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
     image->ResizeToPowerOfTwo();
     p_images.push_back(image);
     return true;
+}
+
+// Deletes the last image of the list and takes it out. name guessed
+inline void DeleteLastImage(std::vector<MEImage*>& p_images)
+{
+    delete p_images.back();
+    p_images.back() = NULL;
+    p_images.pop_back();
+}
+
+// Loads the material's texture unless one for the same files is loaded
+// already: its images come from the texture cache or else from the BMP. Large
+// images are dropped (m_unk0x34 levels, what the 3D API can't hold, and all
+// but one without mipmaps), then the colour key or alpha goes in and the 3D API
+// makes the texture. names guessed
+// The calls are the same, in the same order, but for std::copy in the erases,
+// which the exe calls (0x0047bd20) and our build inlines. The exe also sets a
+// stack slot to 0 at the start and to the texture at the end and never reads
+// it; that moves `this' to another register.
+// FUNCTION: GRACHTEN 0x00475fc0
+void MEMaterial::FUN_00475fc0()
+{
+    if (!g_unk0x522e6c) {
+        return;
+    }
+    if (strcmp(m_unk0x20, g_unk0x520028) == 0) {
+        m_unk0x4c = true;
+        return;
+    }
+    MERefPtr<MEReferencable>& texture = m_unk0x50; // name guessed
+    {
+        const MERefPtr<MEReferencable>& found = MEFindLoadedTexture(m_unk0x20, m_unk0x24, m_unk0x28, m_unk0x34); // name guessed
+        if (texture.m_ptr != found.m_ptr) {
+// the original calls Clear and the destructor here
+#pragma inline_depth(0)
+            texture.Clear();
+#pragma inline_depth()
+            texture.m_ptr = found.m_ptr;
+            ((CRefHolder*) &texture)->AddRefHolder();
+        }
+#pragma inline_depth(0)
+    }
+#pragma inline_depth()
+    if (texture.m_ptr == NULL) {
+        std::vector<MEImage*> images;                             // name guessed
+        METextureInfo* info = g_textureCache.Find(m_unk0x20);     // name guessed
+        bool loaded = info && g_textureCache.Load(info, &images); // name guessed
+        if (!loaded) {
+            loaded = ReadImage(images);
+            if (loaded) {
+                MEDebugPrint("Loaded texture %s as a BMP\n", (const char*) m_unk0x20);
+            }
+        }
+        if (loaded) {
+            for (int i = 0; i < (int) m_unk0x34; i++) {
+                if (images.size() <= 1) {
+                    break;
+                }
+                MEImage* first = images[0]; // name guessed
+                if (first->m_width <= 8 || first->m_height <= 8) {
+                    break;
+                }
+                delete first;
+                images.erase(images.begin());
+            }
+            while (images.size() > 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
+                delete images[0];
+                images.erase(images.begin());
+            }
+            if (g_unk0x522e6c->m_unk0x3b8 && images.size() > 1) {
+                for (unsigned int j = 1; j < images.size(); j++) {
+                    delete images[j];
+                }
+                images.erase(images.begin() + 1, images.end());
+            }
+            if (images.size() == 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
+                images[0]->Resize(g_unk0x522e6c->m_unk0x390, g_unk0x522e6c->m_unk0x394);
+            }
+            for (unsigned int n = 0; n < images.size(); n++) {
+                switch (m_unk0x28) {
+                case 6:
+                    images[n]->ToRGBA();
+                    images[n]->SetAlpha((BYTE) m_unk0x2c);
+                    break;
+                case 5:
+                    images[n]->ToRGBA();
+                    images[n]->SetColorKey(g_colorWhite);
+                    break;
+                case 4:
+                    images[n]->ToRGBA();
+                    images[n]->SetColorKey(g_colorBlack);
+                    break;
+                }
+            }
+            if (m_unk0x3b && !g_unk0x522e6c->VTable0x60()) {
+                for (unsigned int m = 0; m < images.size(); m++) {
+                    images[m]->ApplyAlphaThreshold((int) (m_unk0x3c * 255.0f), g_unk0x522d50);
+                }
+            }
+            MEReferencable* created = g_unk0x522e6c->CreateTexture(); // name guessed
+            if (texture.m_ptr != created) {
+                if (texture.m_ptr) {
+                    texture.m_ptr->ReleaseCount();
+                    texture.m_ptr = NULL;
+                }
+                texture.m_ptr = created;
+                ((CRefHolder*) &texture)->AddRefHolder();
+            }
+            if (texture.m_ptr == NULL) {
+                while (!images.empty()) {
+                    DeleteLastImage(images);
+                }
+                return;
+            }
+            // The options are the material itself.
+            if (!((METexture*) texture.m_ptr)->VTable0x04(images, (const METextureOptions&) *this)) {
+                delete texture.m_ptr;
+                if (texture.m_ptr) {
+                    texture.m_ptr->ReleaseCount();
+                    texture.m_ptr = NULL;
+                }
+            }
+            while (!images.empty()) {
+                DeleteLastImage(images);
+            }
+        }
+        else {
+            MEDebugPrint("%s could not load %s.\n", (const char*) g_unk0x522e6c->GetName(), (const char*) m_unk0x20);
+            m_unk0x4c = false;
+        }
+    }
 }
 
 // FUNCTION: GRACHTEN 0x00476530

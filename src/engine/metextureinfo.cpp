@@ -208,3 +208,12 @@ void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, con
     p_map.insert(p_value);
 }
 #pragma inline_depth()
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x00470020
+bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images) // name guessed
+{
+    // TODO
+    return false;
+}
+#pragma auto_inline(on)

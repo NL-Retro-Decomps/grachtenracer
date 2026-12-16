@@ -24,7 +24,7 @@ public:
     void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
     int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
     bool ReadImage(std::vector<MEImage*>& p_images); // 0x00475d40, name guessed
-    void FUN_00475fc0();           // not decompiled yet
+    void FUN_00475fc0();           // 0x00475fc0, loads the texture
 
     MEColor m_unk0x08;                    // 0x08
     MEColor m_unk0x0c;                    // 0x0c
