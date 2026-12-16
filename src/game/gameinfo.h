@@ -5,6 +5,7 @@
 #define GAMEINFO_H
 
 #include <afx.h>
+#include <iosfwd>
 #include <map>
 #include <vector>
 
@@ -253,8 +254,8 @@ void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x004669
 void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size); // 0x00466af0, name guessed: only to a binary file
 
 // One chunk of a file being written, the counterpart of CGameInfoFile: the
-// constructor writes the chunk's ID (and an opening brace for a group) and
-// End() closes it. The save functions build one as a local per chunk and
+// constructor opens the chunk and writes its ID. End() closes the text
+// block or fills in the reserved binary length. The save functions build one as a local per chunk and
 // call End() themselves; no destructor runs. names guessed
 class CGameInfoChunk { // SIZE 0x28, name guessed
 public:
@@ -263,7 +264,7 @@ public:
 
     CGameInfoParams* m_unk0x00; // 0x00
     MEIffID m_unk0x04;          // 0x04, the chunk ID
-    undefined m_unk0x08[0x18];  // 0x08
+    std::streampos m_sizePosition; // 0x08, name guessed: reserved binary length
     bool m_unk0x20;             // 0x20, p_group
     undefined m_unk0x21[0x07];  // 0x21
 };
