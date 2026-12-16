@@ -131,7 +131,7 @@ void CChampionshipRaceModule::ShowStandings()
     if (entries.end() - entries.begin() > 1) {
         CObjectEntry** low = entries.begin();   // name guessed
         CObjectEntry** last = entries.end() - 1; // name guessed
-        CObjectEntry** high = last;              // name guessed
+        CObjectEntry** high = entries.end() - 1; // name guessed
         while (low < high) {
             CObjectEntry** swapped = NULL; // name guessed
             CObjectEntry** p;

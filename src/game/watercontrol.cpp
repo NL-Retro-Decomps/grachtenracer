@@ -664,7 +664,7 @@ void CWaterControl::VTable0x0c()
     if (m_unk0x13c.end() - m_unk0x13c.begin() > 1) {
         CWaterNode** last = m_unk0x13c.end() - 1; // name guessed
         CWaterNode** low = m_unk0x13c.begin();    // name guessed
-        CWaterNode** high = last;                 // name guessed
+        CWaterNode** high = m_unk0x13c.end() - 1; // name guessed
         while (low < high) {
             CWaterNode** swapped = NULL; // name guessed
             CWaterNode** p;              // name guessed
@@ -694,7 +694,7 @@ void CWaterControl::VTable0x0c()
     if (m_unk0x14c.end() - m_unk0x14c.begin() > 1) {
         CWaterNode** last = m_unk0x14c.end() - 1; // name guessed
         CWaterNode** low = m_unk0x14c.begin();    // name guessed
-        CWaterNode** high = last;                 // name guessed
+        CWaterNode** high = m_unk0x14c.end() - 1; // name guessed
         while (low < high) {
             CWaterNode** swapped = NULL; // name guessed
             CWaterNode** p;              // name guessed

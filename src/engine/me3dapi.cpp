@@ -545,7 +545,7 @@ void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, bool (*p_compare
         return;
     }
     MEDrawEntry* last = p_last - 1; // name guessed
-    MEDrawEntry* high = last;       // name guessed
+    MEDrawEntry* high = p_last - 1; // name guessed
     while (p_first < high) {
         MEDrawEntry* swap = NULL; // name guessed
         MEDrawEntry* it;          // name guessed

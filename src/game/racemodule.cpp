@@ -326,7 +326,7 @@ void CRaceModule::VTable0x24()
     if (g_objectList.m_unk0x04 && g_objectList.m_block.m_last - g_objectList.m_block.m_first > 1) {
         CObjectEntry* low = g_objectList.m_block.m_first;       // name guessed
         CObjectEntry* last = g_objectList.m_block.m_last - 1;   // name guessed
-        CObjectEntry* high = last;                              // name guessed
+        CObjectEntry* high = g_objectList.m_block.m_last - 1;   // name guessed
         while (low < high) {
             CObjectEntry* swapped = NULL; // name guessed
             CObjectEntry* p;
