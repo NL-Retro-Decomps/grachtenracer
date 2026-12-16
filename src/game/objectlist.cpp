@@ -188,10 +188,8 @@ CObjectEntry::~CObjectEntry()
 // original: the vector object of this toolchain is 0x10 bytes with its three
 // data pointers at +0x04, +0x08 and +0x0c (docs/COMPILER.md), so it starts at
 // 0x08 of CObjectList and the call adjusts `this' by 8. The insert itself
-// (one entry, at the end) sits at 0x00403f30; the exe keeps it out of line,
-// which this file reaches with the inline depth turned off, the same way as
-// DropEntries above. names guessed
-#pragma inline_depth(0)
+// (one entry, at the end) sits at 0x00403f30; push_back keeps it a call here,
+// because the entry has a destructor (docs/COMPILER.md). names guessed
 // FUNCTION: GRACHTEN 0x004033e0
 void CObjectList::AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) // name guessed
 {
@@ -199,12 +197,8 @@ void CObjectList::AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) // 
         return;
     }
 
-    CObjectEntry entry(p_unk0x00, p_unk0x04);
-
-    ((std::vector<CObjectEntry>&) m_unk0x08).insert(
-            ((std::vector<CObjectEntry>&) m_unk0x08).end(), 1, entry);
+    ((std::vector<CObjectEntry>&) m_unk0x08).push_back(CObjectEntry(p_unk0x00, p_unk0x04));
 }
-#pragma inline_depth()
 
 // Walks the entries of the block and returns the first one whose dword at
 // 0x00 is 1; NULL when the block is empty or none of them is. The entry size
@@ -542,7 +536,7 @@ CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
 // (0x00410090) with the copies it calls; the functions that call them are
 // not decompiled yet. The Keep functions below call the members with the inline
 // depth turned off, which keeps the calls as calls and VC6 emits what it
-// calls (the way AddEntry keeps the block's insert); the derived classes are
+// calls; the derived classes are
 // only there so the protected _Destroy/_Ucopy/_Ufill can be named. The two
 // std::_Construct pointers take the address of the instantiation, which VC6
 // does not inline either (docs/COMPILER.md). Delete all of it once the
