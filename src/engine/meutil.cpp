@@ -391,9 +391,10 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
 void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c)
 {
     if (p_node->m_children.size() == 0 || !p_c) {
-        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, &MEVector3(1.0f, 0.0f, 0.0f), p_color);
-        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, &MEVector3(0.0f, 1.0f, 0.0f), p_color);
-        FUN_0048e1d0(&p_node->m_center, p_node->m_radius, (MEVector3*) &CThreeDwords(0.0f, 0.0f, 1.0f), p_color);
+        float radius = p_node->m_radius;
+        FUN_0048e1d0(&p_node->m_center, radius, &MEVector3(1.0f, 0.0f, 0.0f), p_color);
+        FUN_0048e1d0(&p_node->m_center, radius, &MEVector3(0.0f, 1.0f, 0.0f), p_color);
+        FUN_0048e1d0(&p_node->m_center, radius, (MEVector3*) &CThreeDwords(0.0f, 0.0f, 1.0f), p_color);
     }
     for (int i = 0; i < p_node->m_children.size(); i++) {
         FUN_0048e640(&p_node->m_children[i], p_color, p_c);
