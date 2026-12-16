@@ -169,6 +169,14 @@ void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
     }
 }
 
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0044f360
+void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
 // Where the second sprite goes and how big it is.
 // GLOBAL: GRACHTEN 0x004ed910
 static const float g_unk0x4ed910 = 0.1171875f;
