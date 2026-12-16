@@ -749,20 +749,48 @@
 // TEMPLATE: GRACHTEN 0x0043a9e0
 // ??0bad_cast@std@@QAE@ABV01@@Z
 
-// std::logic_error::what. Its other members in our build come from the
-// library, compiled with other options, and are not claimed.
+// The exception members of the game's deque throw. The game's mainmenu.obj
+// holds them at 0x00419ab0-0x00419e1f, after the menu code; game/excthrow.cpp
+// throws a length_error so our build emits the same members from the headers
+// and the linker folds the library's copies (frame pointer and EH cleanup)
+// away.
+// std::logic_error::what.
 // TEMPLATE: GRACHTEN 0x00419ab0
 // ?what@logic_error@std@@UBEPBDXZ
 
-// The _Doraise slots of the two exception vtables. Our build's copies come
-// from the library: they have a frame pointer and, for logic_error, an EH
-// cleanup the game's own compilation does not have, so they pair but do not
-// match.
+// The _Doraise slots of the two exception vtables.
 // TEMPLATE: GRACHTEN 0x00419ac0
 // ?_Doraise@logic_error@std@@MBEXXZ
 
 // TEMPLATE: GRACHTEN 0x00419cb0
 // ?_Doraise@length_error@std@@MBEXXZ
+
+// The copy constructors the two _Doraise slots call, and the destructor and
+// deleting destructor of logic_error's vtable.
+// TEMPLATE: GRACHTEN 0x00419950
+// ??0logic_error@std@@QAE@ABV01@@Z
+
+// TEMPLATE: GRACHTEN 0x00419ae0
+// ??1logic_error@std@@UAE@XZ
+
+// TEMPLATE: GRACHTEN 0x00419b30
+// std::logic_error::`scalar deleting destructor'
+
+// TEMPLATE: GRACHTEN 0x00419cd0
+// ??0length_error@std@@QAE@ABV01@@Z
+
+// The throw information and the vtable the exception code pushes and stores.
+// GLOBAL: GRACHTEN 0x004f93b0
+// _TI3?AVlength_error@std@@
+
+// GLOBAL: GRACHTEN 0x004f9430
+// _TI2?AVlogic_error@std@@
+
+// VTABLE: GRACHTEN 0x004ecbac
+// class std::length_error
+
+// VTABLE: GRACHTEN 0x004ecb98
+// class std::logic_error
 
 // std::num_get<char> and the helpers its do_get overloads call, instantiated
 // by a text reader that reads numbers with operator>> (not decompiled yet;
