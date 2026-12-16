@@ -8,6 +8,7 @@
 #include "menu.h"
 #include "moviemodule.h"
 #include "racemodule.h"
+#include "appfile.h"
 #include "shuttercontrol.h"
 #include "engine/mematerial.h" // FUN_004776c0
 #include "engine/me3dapi.h"
@@ -28,9 +29,9 @@ extern undefined4 g_unk0x522d4c;
 bool MEInputVTable0x10(); // 0x004725d0, name guessed
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
-// list is not empty, and the last thing it calls. Not decompiled yet; the
+// list is not empty, and the last thing it calls. The second is a stub; its
 // arguments come from the pushes at the call sites. name guessed
-void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list);
+bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list);
 void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list);
 
 // FUN_00405890 passes this to FUN_004060b0, then sets it to 1.
@@ -60,7 +61,6 @@ CGrachtenApp::CGrachtenApp()
 DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
 DECOMP_SIZE_ASSERT(CHighScoreEntry, 0x08)
 DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
-DECOMP_SIZE_ASSERT(CAppFile, 0xac)
 
 // The original owner of this one-line function is unknown. It frees its
 // argument through operator delete. The `ret 4` (the callee pops the
@@ -105,7 +105,7 @@ int CGrachtenApp::ExitInstance()
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         pRec->FUN_0040bc30();
-        FUN_00408ad0("\\highscore.iff", 0, pRec);
+        FUN_00408ad0("\\highscore.iff", false, pRec);
     }
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
     if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
@@ -203,14 +203,14 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     m_config.FUN_00462020("\\GrachtenRacer.cfg");
 
     CAppRecord* pRec = &m_unk0xe4; // name guessed
-    if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
-        m_unk0xe4.FUN_0040bc30();
-        // The original calls CAppFile::~CAppFile here; /Ob2 would inline it.
-#pragma inline_depth(0)
-        CAppFile aFile("\\highscore.iff", 0, 1); // name guessed
-        if (aFile.m_unk0x7c == 0) {
+    if (!pRec->m_items.empty()) {
+        pRec->FUN_0040bc30();
+        CAppFile aFile("\\highscore.iff", false); // name guessed
+        if (aFile.rdstate() == std::ios::goodbit) {
             FUN_0040c3e0(&aFile, pRec);
         }
+// The original calls CAppFile's destructor here; /Ob2 would inline it.
+#pragma inline_depth(0)
     }
 #pragma inline_depth()
 
@@ -848,14 +848,18 @@ bool CGrachtenApp::FUN_00408400() // name guessed
 }
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00408ad0
-void FUN_00408ad0(const char* p_path, int p_unk, CAppRecord* p_list)
+// Saves the high scores. name guessed
+// FUNCTION: GRACHTEN 0x00408ad0
+bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
 {
-    // TODO
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    FUN_0040c3e0(&file, p_list);
+    return true;
 }
-#pragma auto_inline(on)
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x00409fa0
 void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list)
 {
@@ -903,35 +907,7 @@ void FUN_word_list_holder(const CString& p_word) // name guessed
 }
 #pragma inline_depth()
 
-// The object at +0x78 is destroyed by two calls: the FUN_0040a9e0 placeholder
-// below and the basic_ios destructor. The qualified destructor call keeps
-// the second call direct, as the exe has it; the depth-0 pragma keeps the
-// first call out of line.
-// FUNCTION: GRACHTEN 0x0040a770
-#pragma inline_depth(0)
-CAppFile::~CAppFile()
-{
-    ((CAppFileIos*)&m_unk0x78)->FUN_0040a9e0();
-    typedef std::basic_ios<char, std::char_traits<char> > Ios; // name guessed
-    ((Ios*)&m_unk0x78)->Ios::~Ios();
-}
-#pragma inline_depth()
-
-// Not decompiled yet. The exe's CAppFile destructor calls it on the object
-// at +0x78 before the basic_ios destructor 0x00409980; it frees a list and
-// closes a file-like member (it stores the basic_ofstream vtable 0x4ec7a0
-// and the basic_filebuf vtable 0x4ec768 and calls _fclose 0x004b75a8).
-// name guessed
-// STUB: GRACHTEN 0x0040a9e0
-void CAppFileIos::FUN_0040a9e0()
-{
-}
-
-// The derived class is only there so the protected tree can be named.
-struct CAppLinksHolder : std::map<void*, unsigned long> {
-    void Keep(); // name guessed
-};
-
+// See CAppLinksHolder in grachtenapp.h.
 #pragma inline_depth(0)
 void CAppLinksHolder::Keep() // name guessed
 {

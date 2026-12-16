@@ -1,5 +1,6 @@
 #include "gameinfo.h"
-#include "grachtenapp.h" // CAppFile
+#include "appfile.h"
+#include "grachtenapp.h"
 
 #include "../engine/memath.h"
 #include "../engine/meutil.h"
@@ -126,10 +127,18 @@ void* CGameInfoParams::FindLink(long p_id)
     return (*it).second;
 }
 
-// STUB: GRACHTEN 0x00465440
-CAppFile::CAppFile(const char* p_path, int p_unk, int p_flag)
+DECOMP_SIZE_ASSERT(CAppFile, 0xac)
+
+// The original inlines the map's and basic_ostream's constructors and calls
+// basic_filebuf's; our build does the opposite. names guessed
+// FUNCTION: GRACHTEN 0x00465440
+CAppFile::CAppFile(const char* p_path, bool p_binary)
+    : std::basic_ofstream<char, std::char_traits<char> >(MENormalizeName(p_path), (p_binary ? std::ios::binary : 0) | std::ios::out),
+      m_binary(p_binary), m_unk0x5c(0), m_nextLinkId(1)
 {
-    // TODO
+    if (!good()) {
+        MEDebugPrint("IFF: %s, unable to open stream.\n", (const char*) MENormalizeName(p_path));
+    }
 }
 
 // The exe shares _Lbound (0x00467fa0) and erase (called at 0x0040aa72)
@@ -141,7 +150,7 @@ DECOMP_SIZE_ASSERT(PointerMap, 0x14)
 
 static inline const PointerMap& GetLinks(const CAppFile& p_file) // name guessed
 {
-    return *(const PointerMap*) p_file.m_unk0x60;
+    return *(const PointerMap*) &p_file.m_links;
 }
 
 // FUNCTION: GRACHTEN 0x00465700
@@ -156,7 +165,7 @@ unsigned long CAppFile::GetLinkId(void* p_object) // name guessed
     if (p_object == NULL) {
         return 0;
     }
-    PointerMap& links = *(PointerMap*) m_unk0x60; // name guessed
+    PointerMap& links = *(PointerMap*) &m_links; // name guessed
     std::pair<PointerMap::iterator, bool> result =
         links.insert(std::make_pair((const HWND&) p_object, (MEDialog*) m_nextLinkId));
     if (result.second) {

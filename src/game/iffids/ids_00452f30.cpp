@@ -1,4 +1,5 @@
 #include "game/gameinfo.h"
+#include "game/appfile.h"
 #include "game/watercontrol.h"
 #include "game/canalbounds.h"
 #include "game/grachtenapp.h"
@@ -455,8 +456,8 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
         }
     }
 
-    CAppFile file(p_name, 1, 1); // name guessed
-    if (file.m_unk0x54) {
+    CAppFile file(p_name, true); // name guessed
+    if (file.is_open()) {
         CGameInfoParams& params = *(CGameInfoParams*) &file; // name guessed
         CGameInfoChunk chunk(params, g_idWTCL, false); // name guessed
         WriteParamLong(params, m_unk0xa0);

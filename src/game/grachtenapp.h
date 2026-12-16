@@ -2,6 +2,7 @@
 #define GRACHTENAPP_H
 
 #include <afxwin.h>
+#include <map>
 #include <vector>
 
 #include "decomp.h"
@@ -98,42 +99,6 @@ public:
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
-// The object embedded at CAppFile+0x78: the exe destroys it with two calls,
-// the one below and the basic_ios destructor 0x00409980. Its constructor
-// stores the basic_ios vtable 0x4ec758 at +0x78 and later 0x4ee388. What the
-// class is has not been worked out. name guessed
-class CAppFileIos { // name guessed
-public:
-    void FUN_0040a9e0(); // name guessed, STUB at its address
-};
-
-// The file CGrachtenApp saves the high scores and the profiles to. Its
-// constructor 0x00465440 takes the name and two numbers (always 0 and 1 in
-// the places that use it) and puts a table pointer at +0x00 and at +0x78.
-// The writer's link map starts at +0x60. Its cleanup is part of 0x0040a9e0,
-// so keep the storage here until that destructor is modelled.
-class CAppFile { // SIZE 0xac, name guessed
-public:
-    CAppFile(const char* p_path, int p_unk, int p_flag); // 0x00465440, name guessed
-    ~CAppFile(); // 0x0040a770, name guessed
-    bool IsLinked(void* p_object); // 0x00465700, name guessed
-    // The link ID of an object: a new one the first time, 0 for NULL.
-    // name guessed
-    unsigned long GetLinkId(void* p_object); // 0x00465760, name guessed
-
-    unsigned long m_unk0x00;       // 0x00, name guessed
-    unsigned char m_unk0x04[0x50]; // 0x04, name guessed: not decompiled yet
-    unsigned long m_unk0x54;       // 0x54, name guessed: the water grid's writer (0x00455920) writes only when it is set
-    unsigned char m_unk0x58[0x08]; // 0x58
-    unsigned char m_unk0x60[0x14]; // 0x60, map from objects to link IDs
-    unsigned long m_nextLinkId;    // 0x74, name guessed
-    unsigned long m_unk0x78;       // 0x78, name guessed
-    unsigned long m_unk0x7c;       // 0x7c, name guessed: read by 0x004059e0
-    unsigned char m_unk0x80[0x1c]; // 0x80, name guessed: not decompiled yet
-    unsigned long m_unk0x9c;       // 0x9c, name guessed
-    unsigned char m_unk0xa0[0xc];  // 0xa0, name guessed: not decompiled yet
-};
-
 // What CGrachtenApp+0x15c points at. All that is known is that ExitInstance
 // (0x00405750) deletes it and that its scalar deleting destructor sits at
 // vtable+0x00, so the class does not derive from CObject. name guessed
@@ -198,10 +163,6 @@ public:
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
     bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
 };
-
-// The other way the scores are written: 0x004059e0 uses an open CAppFile
-// instead of a file name. Not decompiled yet; name guessed
-void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);
 void FUN_0041b560();
 
 // The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
@@ -296,14 +257,19 @@ void FUN_0041b560();
 // TEMPLATE: GRACHTEN 0x0040dae0
 // ?copy_backward@std@@YAPAVCString@@PAV2@00@Z
 
+// The derived class is only there so the protected tree can be named.
+struct CAppLinksHolder : std::map<void*, unsigned long> {
+    void Keep(); // name guessed
+};
+
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed
 
-// The save file's link map (from an object to its link ID, at +0x60 of
-// CAppFile) is cleared by 0x0040a9e0 with the tree's erase(begin(), end()). Its erase
+// The save file's link map (CAppFile::m_links) is cleared by its destructor
+// 0x0040a9e0 with the tree's erase(begin(), end()). Its erase
 // of one node and _Lbound are the dialog map's (the linker shares them), but
-// this tree keeps its own erase of a range and _Erase. The holder keeps them
-// until 0x0040a9e0 is decompiled. The key and value types are guesses.
+// this tree keeps its own erase of a range and _Erase. CAppLinksHolder
+// keeps them in the build. The key and value types are guesses.
 // names guessed
 // TEMPLATE: GRACHTEN 0x0040ae10
 // ?erase@?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@QAE?AViterator@12@V312@0@Z

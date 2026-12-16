@@ -1,5 +1,6 @@
 #include "gameinfo.h"
 #include "gameconfig.h"
+#include "appfile.h"
 
 #include <mmsystem.h>
 
@@ -268,5 +269,33 @@ bool CGameConfig::Load(const char* p_path)
             m_display.m_api = 0;
         }
     }
+    return true;
+}
+
+// Names guessed.
+void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config); // 0x0047ca70
+void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config);     // 0x00475080
+
+// Writes what Load reads. CGrachtenApp passes "\GrachtenRacer.cfg". names guessed
+// FUNCTION: GRACHTEN 0x00462020
+bool CGameConfig::FUN_00462020(const char* p_path)
+{
+    CAppFile file(p_path, false); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    CGameInfoParams& params = (CGameInfoParams&) file; // name guessed
+    WriteDisplayConfig(params, &m_display);
+    WriteAudioConfig(params, &m_audio);
+    CGameInfoChunk props(params, g_idPROP, false); // name guessed
+    WriteParamLong(params, m_unk0x3c);
+    WriteParamInt(params, m_unk0x44);
+    WriteParamInt(params, m_unk0x48);
+    WriteParamInt(params, m_unk0x4c);
+    WriteParamInt(params, m_unk0x50);
+    WriteParamInt(params, m_unk0x54);
+    WriteParamByte(params, m_unk0x58);
+    WriteParamByte(params, m_unk0x40);
+    props.End();
     return true;
 }

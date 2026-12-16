@@ -1,4 +1,5 @@
 #include "gameinfo.h"
+#include "appfile.h"
 #include "grachtenapp.h"
 #include "highscoresort.h"
 

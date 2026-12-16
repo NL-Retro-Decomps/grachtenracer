@@ -1,5 +1,6 @@
 #include "game/gameinfo.h"
-#include "game/grachtenapp.h" // CAppFile
+#include "game/appfile.h"
+#include "game/grachtenapp.h"
 #include "game/canalbounds.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
