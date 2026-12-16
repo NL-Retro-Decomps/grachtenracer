@@ -8,12 +8,10 @@
 DECOMP_SIZE_ASSERT(MEFace, 0x30)
 
 // Every face there is: each one adds itself and takes itself out again. The
-// set is a static of an inline function both call. names guessed
-inline std::set<MEFace*>& GetAllFaces()
-{
-    static std::set<MEFace*> s_faces;
-    return s_faces;
-}
+// set is a static of the function both call. The definition sits further
+// down, where the exe's function order puts its 0x004963f0 copy.
+// names guessed
+inline std::set<MEFace*>& GetAllFaces(); // name guessed
 
 // FUNCTION: GRACHTEN 0x00495660
 MEFace::MEFace()
@@ -158,6 +156,20 @@ void MEFace::FUN_00495f00(const MEVector3& p_position) // name guessed
     }
     m_vertices->VTable0x10();
 }
+
+// The exe keeps one out-of-line copy of GetAllFaces (0x004963f0) that the
+// code around 0x00496070, not decompiled yet, calls; taking the address
+// here keeps VC6 emitting that copy while the call sites still inline it.
+// name guessed
+// FUNCTION: GRACHTEN 0x004963f0
+inline std::set<MEFace*>& GetAllFaces()
+{
+    static std::set<MEFace*> s_faces;
+    return s_faces;
+}
+
+typedef std::set<MEFace*>& (*TFNGetAllFaces)(); // name guessed
+static TFNGetAllFaces pGetAllFaces = GetAllFaces; // name guessed
 
 // FUNCTION: GRACHTEN 0x00496750
 MEFace::MEFace(const MEFace& p_other)
