@@ -32,10 +32,7 @@ public:
 
     // The entry the function at 0x004033e0 makes on the stack: the two
     // arguments at the front, and the reference counted pointer and the three
-    // dwords at 0x28 empty. What those three hold is not known. It is kept
-    // __forceinline although that function is written under
-    // `#pragma inline_depth(0)' and the call to this constructor stays a call
-    // there (docs/COMPILER.md).
+    // dwords at 0x28 empty. What those three hold is not known.
     // names guessed
     __forceinline CObjectEntry(unsigned long p_unk0x00, unsigned long p_unk0x04)
     {

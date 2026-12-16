@@ -286,12 +286,7 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
         }
     }
 
-    {
-        CAppEntry entry(name); // name guessed
-#pragma inline_depth(0)
-        m_entries.insert(m_entries.end(), 1, entry);
-#pragma inline_depth()
-    }
+    m_entries.push_back(CAppEntry(name));
     m_config.m_unk0x3c = m_entries.size() - 1;
 }
 
