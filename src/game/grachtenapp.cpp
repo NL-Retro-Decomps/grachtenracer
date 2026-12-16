@@ -280,7 +280,7 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
 {
     CString name = CString(p_name).Left(15); // name guessed
     for (int i = 0; i < m_entries.size(); i++) {
-        if (m_entries[i].m_unk0x04.CompareNoCase(name) == 0) { // name guessed
+        if (_stricmp(m_entries[i].m_unk0x04, name) == 0) { // name guessed
             m_config.m_unk0x3c = i;
             return;
         }
