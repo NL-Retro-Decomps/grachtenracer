@@ -1,5 +1,9 @@
 #include "menu.h"
 
+#include "engine/mescriptreader.h"
+
+#include <tchar.h>
+
 // Most of the menu control's own code (0x004146a0 to 0x004159ff) is not decompiled
 // yet. Its navigation functions inline GetCurrentItem, while other files
 // call the out-of-line copy below; see docs/COMPILER.md on /Ob1 and /Ob2.
@@ -188,9 +192,9 @@ CMenuModuleUnk0x18::Page::~Page()
     }
 }
 
-// The menu file reader (0x00415660, not decompiled yet) calls ~Item out of
-// line (0x00415560), with ~Page inlined in that copy. This unused call keeps
-// the build emitting it until the reader is decompiled. name guessed
+// The menu file reader (Item::Read, 0x00415660) calls ~Item out of line
+// (0x00415560), with ~Page inlined in that copy. This unused call keeps that
+// shape in the build. name guessed
 #pragma inline_depth(0)
 void FUN_menu_item_dtor_holder(CMenuModuleUnk0x18::Item* p_item) // name guessed
 {
@@ -207,6 +211,63 @@ void CMenuModuleUnk0x18::Page::AddItem(Item* p_item) // name guessed
     p_item->m_unk0x14 = this;
 }
 
+// Reads a page from a .mnu file: its title, then every ITEM between the
+// braces. names guessed
+// FUNCTION: GRACHTEN 0x00415070
+bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
+{
+    CString word; // name guessed
+    if (!p_reader.NextLine()) {
+        return false;
+    }
+    word = p_reader.GetWord(0);
+    if (word != "MENU") {
+        return false;
+    }
+    word = p_reader.GetWord(1);
+    if (word != "{") {
+        return false;
+    }
+    m_unk0x04 = p_reader.GetWord(2);
+    if (!p_reader.NextLine()) {
+        return false;
+    }
+    word = p_reader.GetWord(0);
+    if (word != "ITEMS") {
+        return false;
+    }
+    word = p_reader.GetWord(1);
+    if (word != "{") {
+        return false;
+    }
+    if (!p_reader.NextLine()) {
+        return false;
+    }
+    while (p_reader.GetWord(0) == "ITEM") {
+        Item* item = new Item(0, "no label", "no focus", 1.0f, true, NULL, NULL); // name guessed
+        if (item) {
+            item->m_unk0x14 = this;
+            if (!item->Read(p_reader)) {
+                return false;
+            }
+            AddItem(item);
+            if (!p_reader.NextLine()) {
+                return false;
+            }
+        }
+    }
+    if (p_reader.GetWord(0) != "}") {
+        return false;
+    }
+    if (!p_reader.NextLine()) {
+        return false;
+    }
+    if (p_reader.GetWord(0) != "}") {
+        return false;
+    }
+    return true;
+}
+
 // One item of a menu page: its number, its two texts, a value, whether it is
 // active, and the page it sits on and the page it opens. The menu builders
 // news one per entry while they fill the 3D menu. name guessed
@@ -216,4 +277,57 @@ CMenuModuleUnk0x18::Item::Item(int p_index, const CString& p_unk0x08, const CStr
     m_index(p_index), m_active(p_active), m_unk0x08(p_unk0x08), m_unk0x0c(p_unk0x0c),
     m_unk0x10(p_unk0x10), m_unk0x14(p_unk0x14), m_unk0x18(p_unk0x18)
 {
+}
+
+// Makes p_page the page p_item opens. name guessed
+inline void SetOpener(CMenuModuleUnk0x18::Page* p_page, CMenuModuleUnk0x18::Item* p_item)
+{
+    p_page->m_unk0x00 = p_item;
+    if (p_item) {
+        p_item->m_unk0x18 = p_page;
+    }
+}
+
+// Reads one ITEM of a page: its number, its two texts and its zoom. Without a
+// seventh word on the line a page follows, the one this item opens.
+// names guessed
+// 94.91%: the exe calls the vector's size() (0x0044b240) in the inlined ~Page,
+// our build inlines it; the inline budget runs out a little later here.
+// FUNCTION: GRACHTEN 0x00415660
+bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
+{
+    CString word; // name guessed
+    word = p_reader.GetWord(0);
+    if (word != "ITEM") {
+        return false;
+    }
+    word = p_reader.GetWord(1);
+    if (word != "{") {
+        return false;
+    }
+    m_index = p_reader.GetInt(2);
+    m_unk0x08 = p_reader.GetWord(3);
+    m_unk0x0c = p_reader.GetWord(4);
+    m_unk0x10 = p_reader.GetFloat(5);
+    word = p_reader.GetWord(6);
+    if (word == "") {
+        m_unk0x18 = new Page("submenu", this);
+        if (!m_unk0x18) {
+            return false;
+        }
+        SetOpener(m_unk0x18, this);
+        if (!m_unk0x18->Read(p_reader)) {
+            delete m_unk0x18;
+            m_unk0x18 = NULL;
+            return false;
+        }
+        if (!p_reader.NextLine()) {
+            return false;
+        }
+        word = p_reader.GetWord(0);
+    }
+    if (word != "}") {
+        return false;
+    }
+    return true;
 }

@@ -26,6 +26,7 @@ public:
 
     struct Item {              // name guessed
         Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
+        bool Read(class MEScriptReader& p_reader); // 0x00415660, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
         // The menu file reader's out-of-line copy, with ~Page inlined; see
@@ -52,6 +53,7 @@ public:
         Page(const CString& p_title, Item* p_parent); // 0x00414d70
         ~Page(); // deletes its items, and through them the pages they open
         void AddItem(Item* p_item); // name guessed
+        bool Read(class MEScriptReader& p_reader); // 0x00415070, name guessed
         int Count() { return m_items.size(); } // name guessed
         void SetTitle(const CString& p_title) { m_unk0x04 = p_title; } // name guessed
         Item* Get(int p_index)                 // name guessed

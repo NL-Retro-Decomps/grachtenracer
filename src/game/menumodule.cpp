@@ -269,13 +269,73 @@ int CMenuModule::VTable0x20()
     return 0;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0041ae20
+// Puts a text in the entry's list when it is not in there. name guessed
+inline void AddToList(CAppEntry* p_entry, const CString& p_name)
+{
+    if (!p_entry->FUN_0040d5f0(p_name)) {
+        p_entry->m_list.push_back(p_name);
+    }
+}
+
+// Runs the menu's state: waits for the shutter to open or close and goes on
+// to the next state. The help text comes up only in the main menu, and only
+// until the profile has seen it. names guessed
+// FUNCTION: GRACHTEN 0x0041ae20
 void CMenuModule::FUN_0041ae20()
 {
-    // TODO
+    switch (m_unk0x7c) {
+    case 1:
+        g_game->Update();
+        g_game->Update();
+        if (VTable0x18().CompareNoCase("MainMenu") == 0 && theApp.FUN_00405cc0()
+            && !theApp.FUN_00405cc0()->FUN_0040d5f0(VTable0x18())) {
+            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+            if (m_unk0x24 != help) {
+                if (m_unk0x24) {
+                    m_unk0x24->ReleaseCount();
+                    m_unk0x24.m_ptr = NULL;
+                }
+                m_unk0x24.m_ptr = help;
+                ((CRefHolder*) &m_unk0x24)->AddRefHolder();
+            }
+            g_world->AddChild(m_unk0x24);
+        }
+        SetState(4);
+        break;
+    case 4:
+        if (m_unk0x2c->m_mode == 1) {
+            if (VTable0x18().CompareNoCase("MainMenu") == 0 && theApp.FUN_00405cc0()
+            && !theApp.FUN_00405cc0()->FUN_0040d5f0(VTable0x18())) {
+                AddToList(theApp.FUN_00405cc0(), VTable0x18());
+                SetState(2);
+            }
+            else {
+                SetState(3);
+            }
+        }
+        else if (m_unk0x2c->m_mode == 3) {
+            if (m_unk0x2c) {
+                m_unk0x2c->FUN_0044f290();
+            }
+        }
+        break;
+    case 5:
+        if (g_game->m_time > m_unk0x80) {
+            SetState(6);
+        }
+        break;
+    case 6:
+        if (m_unk0x2c->m_mode == 3) {
+            SetState(7);
+        }
+        else if (m_unk0x2c->m_mode == 1) {
+            if (m_unk0x2c) {
+                m_unk0x2c->FUN_0044f2b0();
+            }
+        }
+        break;
+    }
 }
-#pragma auto_inline(on)
 
 // Shows which item of the page is the current one in the text box.
 // FUNCTION: GRACHTEN 0x0041b150
