@@ -113,8 +113,8 @@ static bool g_pauseKeyHeld;
 // name, 6 counts down from 3 with a beep a second and starts the boats, 7
 // shows the results until a key is pressed, 8 waits for the shutter to open.
 // The rest are the game module's. The middle text then counts down its
-// own time. The code matches; only the jump table after the function
-// differs (docs/COMPILER.md). names guessed
+// own time. 94.8%: the original calls VTable0x24 through the vtable, our
+// build directly (see racemodule.h). names guessed
 // FUNCTION: GRACHTEN 0x00421a40
 void CRaceModule::VTable0x20()
 {
@@ -222,7 +222,7 @@ void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
 // the last lap, and then sorts the entries into the race order. The entries'
 // dwords at 0x0c: the lap, the lap time, the last lap's, the best lap's,
 // the next waypoint, two running times, the points and where the boat was.
-// 50.2%: the original calls the vector constructor (0x00413490) for the
+// 50.6%: the original calls the vector constructor (0x00413490) for the
 // boat's position, the vector's insert(it, x) for the setting, and copies
 // the entries in its two swaps partly through MERefPtr's operator= and
 // CObjectEntry::operator=, where our build inlines or calls them the other
@@ -233,7 +233,8 @@ void CRaceModule::VTable0x24()
     if (g_objectList.m_unk0x04->m_waypoints.size() < 2) {
         return;
     }
-    float time = g_game->m_frameTime * 0.001f; // name guessed
+    long frameTime = g_game->m_frameTime; // name guessed
+    float time = frameTime * 0.001f; // name guessed
     CObjectEntry* player = g_objectList.FindActive(); // name guessed
     if (player && player->m_unk0x08 && m_unk0x88) {
         CBoatControl* boat = (CBoatControl*) player->m_unk0x08; // name guessed

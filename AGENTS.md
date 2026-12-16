@@ -78,7 +78,8 @@ python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100
 - **Pick big functions with `tools/analysis/screen.py`.** `stl` (vector, list, sort) usually
   caps below 100% because our build inlines helpers the game calls. `tree` (set, map) works with
   the game's `<xtree>` that the build generates, but still caps a little below 100% because of
-  one out-of-line helper. `iostream` is no blocker. `jumptable` caps below 100%.
+  one out-of-line helper. `iostream` and `jumptable` are
+  no blockers.
   docs/COMPILER.md has the details of each.
 
 If the person set up Ghidra (README, "Ghidra (optional)"), its pseudo-code shows which members

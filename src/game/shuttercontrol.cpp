@@ -221,9 +221,6 @@ float CShutterControl::VTable0x1c()
     return -11000.0f;
 }
 
-// The code is the same as the original's apart from what the comparison
-// says about the switch's jump table: the original's size in
-// data/functions.csv stops before it (at 0x0044f6ac).
 // FUNCTION: GRACHTEN 0x0044f5d0
 void CShutterControl::VTable0x08()
 {

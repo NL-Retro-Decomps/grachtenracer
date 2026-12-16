@@ -1,7 +1,8 @@
 """Disassemble functions from a PE32 image.
 
 Usage: python3 -I disasm.py IMAGE ADDR [ADDR ...]
-The function end is found by following branches: it stops at a ret/jmp past the furthest local branch target.
+The function end is found by following branches and switch tables: it stops at a ret/jmp past the
+furthest local target. The tables behind the code are not printed.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,11 @@ def function(pe, va, limit=0x4000):
             t = ins.operands[0].imm
             if va <= t < va + limit:
                 far = max(far, t)
+        if ins.mnemonic == 'jmp' and ins.operands[0].type == capstone.x86.X86_OP_MEM and ins.operands[0].mem.scale == 4:
+            table = ins.operands[0].mem.disp
+            while va < table < va + limit and va <= (pe.u32(table) or 0) < va + limit:
+                far = max(far, pe.u32(table))
+                table += 4
         end = ins.address + ins.size
         if ins.mnemonic in ('ret', 'retn') or (ins.mnemonic == 'jmp' and ins.id and end > far):
             if end > far:
