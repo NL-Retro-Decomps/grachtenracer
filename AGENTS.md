@@ -59,7 +59,7 @@ tools/baseline.sh                           # after check.sh: regressions agains
 tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
 python3 -I tools/permute.py 0x004a33f0      # try small source rewrites of one function, keep the closer ones
-python3 -I tools/analysis/screen.py --clean # unclaimed functions without known blockers
+python3 -I tools/analysis/screen.py --clean # unwritten functions and stubs with good odds
 python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100%, and what differs
 ```
 
@@ -75,12 +75,11 @@ python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100
   `no regressions`. A drop from 100% to an effective match counts as a regression.
 - **Test compiler guesses with `tools/probe.sh`** on a small file instead of editing `src/` and
   rebuilding everything. Then put what you learned in docs/COMPILER.md.
-- **Pick big functions with `tools/analysis/screen.py`.** `stl` (vector, list, sort) usually
-  caps below 100% because our build inlines helpers the game calls. `tree` (set, map) works with
-  the game's `<xtree>` that the build generates, but still caps a little below 100% because of
-  one out-of-line helper. `iostream` and `jumptable` are
-  no blockers.
-  docs/COMPILER.md has the details of each.
+- **Pick big functions with `tools/analysis/screen.py`.** It lists what nobody has written yet,
+  stubs included, with the odds: how many of the written functions that call the same C++
+  library helpers match. `std::string` helpers (`_Tidy`, `assign`) are the hard ones;
+  `vector::insert` in a function with an exception frame is not (use `push_back`).
+  docs/COMPILER.md has the details.
 
 If the person set up Ghidra (README, "Ghidra (optional)"), its pseudo-code shows which members
 and functions a function uses. Use it to understand the function, never as code to copy: its
