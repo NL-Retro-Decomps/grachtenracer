@@ -50,6 +50,12 @@ undefined4 CAwardModule::VTable0x1c()
     return 0x2737;
 }
 
+// STUB: GRACHTEN 0x0042ddd0
+void CAwardModule::VTable0x0c()
+{
+    // TODO
+}
+
 // FUNCTION: GRACHTEN 0x0042e840
 void CAwardModule::VTable0x10()
 {

@@ -35,6 +35,7 @@ public:
     // CLevelEditor::~CLevelEditor
 
     bool VTable0x08(); // vtable+0x08, asks whether to quit
+    void VTable0x0c(); // vtable+0x0c, not decompiled yet
     void VTable0x10(); // vtable+0x10, offers to save and lets go of everything
     void Draw();        // 0x00428080, name guessed
     void SaveScenery(); // 0x00429930, name guessed

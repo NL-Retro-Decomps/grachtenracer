@@ -4,6 +4,8 @@
 #include "objectlist.h"
 #include "game.h"
 #include "missiletrail.h"
+#include "torpedocontrol.h" // FUN_00459d60
+#include "watercontrol.h"
 #include "bridgebounds.h"
 #include "canalbounds.h"
 #include "engine/metransform.h"
@@ -232,4 +234,28 @@ void CMissileControl::VTable0x08()
         }
     }
     m_matrix = matrix;
+}
+
+// GLOBAL: GRACHTEN 0x004ee25c
+static const float g_missileBlast = 15.0f; // name guessed
+
+// The explosion, as the mine's (CMineControl::Explode): it pushes the boats
+// near it away, makes waves when it is close enough to the water, and shows
+// the effect. The trail ends, the sounds stop and the missile goes away.
+// names guessed
+// FUNCTION: GRACHTEN 0x004639a0
+void CMissileControl::FUN_004639a0()
+{
+    FUN_00459d60(m_matrix.GetPosition() + MEVector3(0.0f, g_missileBlast * -0.5f, 0.0f), g_missileBlast, 3000.0f, 500.0f);
+    if (m_matrix.GetPosition().m_y < g_missileBlast * 0.5f) {
+        MEVector3 position = m_matrix.GetPosition(); // name guessed
+        g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
+    }
+    g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff"));
+    ((CMissileTrail*) m_unk0xd8.m_ptr)->Start();
+    m_unk0xd0->VTable0x24();
+    m_unk0xd4->VTable0x1c(false);
+    m_unk0xd4->Release(false);
+    m_unk0xd4 = NULL;
+    VTable0x04();
 }

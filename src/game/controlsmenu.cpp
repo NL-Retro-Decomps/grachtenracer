@@ -2,12 +2,6 @@
 #include "grachtenapp.h"
 #include "sound.h"
 
-// 0x004060b0 builds this menu inline. Until it is decompiled, this
-// constructor keeps the vtable and the compiler's destructor in the build.
-CControlsMenu::CControlsMenu()
-{
-}
-
 // FUNCTION: GRACHTEN 0x00406b30
 CString CControlsMenu::VTable0x18()
 {

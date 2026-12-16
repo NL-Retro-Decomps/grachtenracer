@@ -110,6 +110,12 @@ bool CLevelEditor::VTable0x08()
     return quit;
 }
 
+// STUB: GRACHTEN 0x00424160
+void CLevelEditor::VTable0x0c()
+{
+    // TODO
+}
+
 // Leaving the editor: puts the cameras back, offers to save the stage and
 // the scenery when they changed, and lets go of everything it made. names
 // guessed
@@ -372,7 +378,7 @@ void CLevelEditor::LoadStage()
     Resume();
 }
 
-void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/iffids/ids_00410810.cpp
+void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/itemlistsource.cpp
 
 // Lets the user choose where to save the stage that is open, and writes it
 // there and once more next to it as .bin, with the file's second number set.
