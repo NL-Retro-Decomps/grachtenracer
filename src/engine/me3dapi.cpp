@@ -295,10 +295,26 @@ bool ME3DAPI::VTable0x38()
     return true;
 }
 
-// STUB: GRACHTEN 0x00479d50
+// The far-to-near draw of slot 0x08 (0x00478b70) without the viewport: it
+// empties the draw list, zeroes the 0x04 field of every entry in the two
+// lists at 0x40c and 0x41c, and returns true. The three-argument sort and the
+// out-of-line element destroy come from the newer STL the original was built
+// with, the mismatch that caps VTable0x08 too.
+// FUNCTION: GRACHTEN 0x00479d50
 bool ME3DAPI::VTable0x3c()
 {
-    // TODO
+    std::sort(m_drawList.begin(), m_drawList.end(), MEIsFarther);
+    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) {
+        VTable0x18(entry->m_transform);
+        FUN_0047a410(&entry->m_face);
+    }
+    m_drawList.clear();
+    for (MERefEntry* ref = m_unk0x40c.begin(); ref != m_unk0x40c.end(); ref++) {
+        ref->m_unk0x04 = 0;
+    }
+    for (MERefEntry* ref2 = m_unk0x41c.begin(); ref2 != m_unk0x41c.end(); ref2++) {
+        ref2->m_unk0x04 = 0;
+    }
     return true;
 }
 
