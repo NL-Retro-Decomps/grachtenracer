@@ -78,15 +78,67 @@ bool CHighScoreTable::FUN_0040bd70(void* p_key, float p_time) // name guessed
     return true;
 }
 
-// STUB: GRACHTEN 0x0040bdd0
+// The same sort on the pointers themselves: FUN_0040bdd0 orders its list by
+// the addresses of the entries, not by their times. names guessed
+inline void SortByAddress(CHighScoreEntry** p_first, CHighScoreEntry** p_end) // name guessed
+{
+    if (p_end - p_first > 1) {
+        CHighScoreEntry** last = p_end - 1; // name guessed
+        CHighScoreEntry** bottom = p_first; // name guessed
+        CHighScoreEntry** top = p_end - 1; // name guessed
+        while (bottom < top) {
+            CHighScoreEntry** swapped = NULL; // name guessed
+            CHighScoreEntry** p;
+            for (p = bottom; p < top; p++) {
+                CHighScoreEntry* next = p[1]; // name guessed
+                CHighScoreEntry* entry = p[0]; // name guessed
+                if (next < entry) {
+                    p[0] = next;
+                    p[1] = entry;
+                    swapped = p;
+                }
+            }
+            top = swapped;
+            swapped = last;
+            for (p = top; p > bottom; p--) {
+                CHighScoreEntry* entry = p[0]; // name guessed
+                CHighScoreEntry* previous = p[-1]; // name guessed
+                if (entry < previous) {
+                    p[-1] = entry;
+                    p[0] = previous;
+                    swapped = p;
+                }
+            }
+            bottom = swapped;
+        }
+    }
+}
+
+// Adds a lap time, the same way as FUN_0040bfe0 below does a race time; only
+// the sort differs. name guessed
+// FUNCTION: GRACHTEN 0x0040bdd0
 void CHighScoreTable::FUN_0040bdd0(void* p_key, float p_time, const CString& p_name)
 {
-    // TODO
+    CTrackHighScores* p = FUN_0040ba30(p_key); // name guessed
+    if (p != NULL && p->m_unk0x14.size() > 0 && p->m_unk0x14.size() >= 10
+        && (int) p->m_unk0x14.back()->m_time < p_time)
+        return;
+    CTrackHighScores* p_track = FUN_0040ba30(p_key); // name guessed
+    if (p_track != NULL)
+    {
+        CHighScoreEntry* p_entry = new CHighScoreEntry(p_name, p_time); // name guessed
+        if (p_entry != NULL)
+        {
+            p_track->m_unk0x14.push_back(p_entry);
+            SortByAddress(p_track->m_unk0x14.begin(), p_track->m_unk0x14.end());
+            if (p_track->m_unk0x14.size() > 10)
+                p_track->m_unk0x14.pop_back();
+        }
+    }
 }
 
 // One high score read from a high-score file: the player's name and the
-// time. The callers (0x0040bdd0 and 0x0040bfe0, not decompiled yet) allocate
-// eight bytes and build the entry with a copy of the name and the time.
+// time. FUN_0040bdd0 and FUN_0040bfe0 make them.
 // name guessed
 // FUNCTION: GRACHTEN 0x0040bf80
 CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
@@ -94,14 +146,28 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time) // name guessed
 {
 }
 
-// A blank entry: both strings empty, 1 at +8, +0x0d and +0x0e set, +0x0c
-// cleared and an empty string list. The order of the four numbers follows
-// the order the original's initializer list wrote them in. name guessed
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0040bfe0
+// Adds a race time to the key's list when it has fewer than ten entries or
+// the time is not slower than the last one's, sorts the list and keeps ten.
+// name guessed
+// FUNCTION: GRACHTEN 0x0040bfe0
 void CHighScoreTable::FUN_0040bfe0(void* p_key, float p_time, const CString& p_name)
 {
-    // TODO
+    CTrackHighScores* p = FUN_0040ba30(p_key); // name guessed
+    if (p != NULL && p->m_unk0x04.size() > 0 && p->m_unk0x04.size() >= 10
+        && (int) p->m_unk0x04.back()->m_time < p_time)
+        return;
+    CTrackHighScores* p_track = FUN_0040ba30(p_key); // name guessed
+    if (p_track != NULL)
+    {
+        CHighScoreEntry* p_entry = new CHighScoreEntry(p_name, p_time); // name guessed
+        if (p_entry != NULL)
+        {
+            p_track->m_unk0x04.push_back(p_entry);
+            SortByTime(p_track->m_unk0x04.begin(), p_track->m_unk0x04.end());
+            if (p_track->m_unk0x04.size() > 10)
+                p_track->m_unk0x04.pop_back();
+        }
+    }
 }
 
 // The destructor of one track's high scores; 0x0040b980 calls it for every
@@ -129,4 +195,3 @@ CTrackHighScores::~CTrackHighScores()
         m_unk0x04.pop_back();
     }
 }
-#pragma auto_inline(on)

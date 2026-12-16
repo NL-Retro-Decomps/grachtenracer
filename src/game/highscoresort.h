@@ -15,7 +15,7 @@ inline void SortByTime(CHighScoreEntry** p_first, CHighScoreEntry** p_end) // na
     if (p_end - p_first > 1) {
         CHighScoreEntry** last = p_end - 1; // name guessed
         CHighScoreEntry** bottom = p_first; // name guessed
-        CHighScoreEntry** top = last;       // name guessed
+        CHighScoreEntry** top = p_end - 1; // name guessed
         while (bottom < top) {
             CHighScoreEntry** swapped = NULL; // name guessed
             CHighScoreEntry** p;

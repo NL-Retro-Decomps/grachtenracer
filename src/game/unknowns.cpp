@@ -584,7 +584,7 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
         return;
     }
     CEntryBufferEntry* last = p_last - 1; // name guessed
-    CEntryBufferEntry* bound = last;      // name guessed
+    CEntryBufferEntry* bound = p_last - 1; // name guessed
     while (p_first < bound) {
         CEntryBufferEntry* mark = NULL; // name guessed: the last swap of a pass
         CEntryBufferEntry* it;          // name guessed
