@@ -8,6 +8,7 @@
 #include "menu.h"
 #include "moviemodule.h"
 #include "racemodule.h"
+#include "shuttercontrol.h"
 #include "engine/mematerial.h" // FUN_004776c0
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
@@ -728,14 +729,48 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00407ec0
+// Setters of the shutter, inlined below. names guessed
+inline void SetShutterUnk0xa8(CShutterControl* p_shutter, bool p_value)
+{
+    p_shutter->m_unk0xa8 = p_value;
+}
+
+inline void SetShutterUnk0xac(CShutterControl* p_shutter, float p_value)
+{
+    p_shutter->m_unk0xac = p_value;
+}
+
+// Puts a new shutter in place and sets its caption: the name of the track
+// block at 0xc4, then ", ", string 10008, ": " and the name of the one at 0xc8
+// when there is one. names guessed
+// 91.55%: the original keeps the block at 0xc8 in esi; with a local for it
+// ours does too, but then `this' and the shutter swap edi and ebp.
+// FUNCTION: GRACHTEN 0x00407ec0
 void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
 {
-    // TODO
+    CShutterControl* shutter = new CShutterControl(); // name guessed
+    if (m_unk0x168.m_ptr != shutter) {
+        if (m_unk0x168.m_ptr) {
+            m_unk0x168.m_ptr->ReleaseCount();
+            m_unk0x168.m_ptr = NULL;
+        }
+        m_unk0x168.m_ptr = shutter;
+        ((CRefHolder*) &m_unk0x168)->AddRefHolder();
+    }
+    ((CShutterControl*) m_unk0x168.m_ptr)->FUN_0044f330(p_unk1);
+    ((CShutterControl*) m_unk0x168.m_ptr)->FUN_0044f360(p_unk2);
+    SetShutterUnk0xa8(((CShutterControl*) m_unk0x168.m_ptr), true);
+    SetShutterUnk0xac(((CShutterControl*) m_unk0x168.m_ptr), 0.0f);
+    m_unk0x160 = 0;
+    m_unk0x164 = 1.0f;
+    CString caption; // name guessed
+    CString first = theApp.m_unk0xc4 ? ((CGameInfoRecord*) theApp.m_unk0xc4)->m_unk0x38 : CString(g_unk0x520028); // name guessed
+    CString second = theApp.m_unk0xc8[0]
+                         ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") + ((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38
+                         : CString(g_unk0x520028); // name guessed
+    caption.Format("%s%s", first, second);
+    ((CShutterControl*) theApp.m_unk0x168.m_ptr)->SetText(caption);
 }
-#pragma auto_inline(on)
-
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
 {
