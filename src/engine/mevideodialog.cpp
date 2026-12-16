@@ -227,6 +227,38 @@ void MEVideoDialog::FUN_0049cd90()
     m_config.m_glLibrary = mode->m_unk0x18;
 }
 
+// Sorts the depth entries by their bit count: bubble passes forward and back,
+// each only as far as the last swap of the pass before. The big dialog
+// function at 0x0049afc0 calls it. names guessed
+// FUNCTION: GRACHTEN 0x0049ee70
+void SortVideoDepths(MEVideoListUnk0x18* p_first, MEVideoListUnk0x18* p_last) // name guessed
+{
+    if (p_last - p_first <= 1) {
+        return;
+    }
+    MEVideoListUnk0x18* last = p_last - 1; // name guessed
+    MEVideoListUnk0x18* high = p_last - 1; // name guessed
+    while (p_first < high) {
+        MEVideoListUnk0x18* swap = NULL; // name guessed
+        MEVideoListUnk0x18* it;          // name guessed
+        for (it = p_first; it < high; it++) {
+            if (it[1].m_bits < it[0].m_bits) {
+                std::swap(it[0], it[1]);
+                swap = it;
+            }
+        }
+        high = swap;
+        swap = last;
+        for (it = high; it > p_first; it--) {
+            if (it[0].m_bits < it[-1].m_bits) {
+                std::swap(it[-1], it[0]);
+                swap = it;
+            }
+        }
+        p_first = swap;
+    }
+}
+
 // The holders below are not in the exe, names guessed. The exe keeps two of
 // the video dialog's lists out of line: the mode items' capacity at
 // 0x0049d980 and the device entries' size at 0x0049e040, called by the list
