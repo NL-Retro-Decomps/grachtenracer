@@ -12,7 +12,17 @@
 // far.
 class CAmbientSoundControl : public MEModelControl {
 public:
-    CAmbientSoundControl(undefined4 p_unk); // not decompiled yet
+    // Inlined into CItemSource::AddEntry (0x0040ebb0). name guessed
+    CAmbientSoundControl(METransform p_matrix, const char* p_file) :
+        MEModelControl(p_matrix, NULL), m_unk0xb8(true), m_sound(NULL)
+    {
+        EnableWithWaits();
+        m_sound = g_audioManager->Get3DSource(p_file, (MEObject*) this);
+        if (m_sound) {
+            m_sound->VTable0x1c(false);
+        }
+        m_unk0x19 = false;
+    }
     // FUNCTION: GRACHTEN 0x0040ef30
     // CAmbientSoundControl::`scalar deleting destructor'
     virtual ~CAmbientSoundControl();

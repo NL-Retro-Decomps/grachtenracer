@@ -130,8 +130,8 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
     int m_unk0x08;                 // 0x08
     MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
 
-    // The compiler's destructor, written out of line in game/iffids/
-    // ids_00410810.cpp so that the holders there do not each emit their own
+    // The compiler's destructor, written out of line in game/
+    // itemlistsource.cpp so that the holders there do not each emit their own
     // copy under `#pragma inline_depth(0)`. name guessed
     ~CItemListSourceUnk0x78(); // 0x00412680
 };
@@ -139,13 +139,17 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // The compiler's `scalar deleting destructor' for this class without a vtable:
 // the item source's destructor (0x00411620) calls it with 0 for every element,
 // and VC6 makes one for a destructor call it does not inline; the holder at the
-// end of game/iffids/ids_00410810.cpp keeps the copy in the build. name guessed
+// end of game/itemlistsource.cpp keeps the copy in the build. name guessed
 // SYNTHETIC: GRACHTEN 0x00413350
 // CItemListSourceUnk0x78::`scalar deleting destructor'
 
+// The insert of the start points, called by the loader (0x00411d30).
+// TEMPLATE: GRACHTEN 0x00412af0
+// ?insert@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@QAEPAUCItemListPoint@@PAU3@ABU3@@Z
+
 // The insert of CItemListSource's AI list with the element copy it calls and
 // the list's out-of-line destructor; see the holder at the end of
-// game/iffids/ids_00410810.cpp. names guessed
+// game/itemlistsource.cpp. names guessed
 
 // TEMPLATE: GRACHTEN 0x00412e70
 // ?insert@?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAEXPAUCItemListSourceUnk0x78@@IABU3@@Z
@@ -155,7 +159,7 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 
 // The AI list vector's out-of-line destructor. Nothing calls it: the item
 // source's destructor (0x00411620) inlines the same loop. The holder at the
-// end of game/iffids/ids_00410810.cpp keeps the copy in the build.
+// end of game/itemlistsource.cpp keeps the copy in the build.
 // TEMPLATE: GRACHTEN 0x00412ab0
 // ??1?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAE@XZ
 
@@ -228,6 +232,9 @@ public:
 // One 0x44-byte entry of the list CItemSource keeps at 0x38: a placed
 // control and what it was made from. name guessed
 struct CItemSourceEntry { // SIZE 0x44
+    // Inlined into the item list loader (0x00411d30). name guessed
+    CItemSourceEntry() : m_unk0x38(false), m_unk0x3c(2) {}
+
     CString m_unk0x00;             // 0x00
     CString m_unk0x04;             // 0x04
     METransform m_unk0x08;         // 0x08, name guessed: where the control is placed
@@ -272,6 +279,9 @@ public:
     // one it is in now, while the last entry has no second name. name guessed
     void UpdateSector(MEControl* p_control); // 0x0040f050, name guessed
     void RemoveControl(MEControl* p_control); // 0x0040f100, name guessed
+    // Adds a copy of p_entry, makes its control and returns the copy.
+    // name guessed
+    CItemSourceEntry* AddEntry(const CItemSourceEntry& p_entry); // 0x0040ebb0
     void FUN_0040f210(); // 0x0040f210, calls the level's slot 0x3c with 1
     void EnableAmbientSounds(bool p_enable); // 0x0040f220, name guessed
 
