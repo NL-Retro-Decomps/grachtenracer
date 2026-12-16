@@ -1,31 +1,31 @@
-"""List unclaimed game functions with tags that hint how hard they are to match,
-or (--partials) the claimed ones that are close to 100%.
+"""List game functions that nobody has written yet, with how often functions like them match,
+or (--partials) the written ones that are close to 100%.
 
 Usage: python3 -I tools/analysis/screen.py [--min-size N] [--max-size N] [--clean] [--calls ADDR]
        python3 -I tools/analysis/screen.py --partials [--max-lines N] [--min-size N] [--max-size N]
 
 Reads data/functions.csv, build/report.json (run tools/check.sh first) and
-orig/GrachtenRacer.exe. A function is unclaimed when the report has no entry
-for it. Tags:
+orig/GrachtenRacer.exe. Unwritten means no entry in the report, or a STUB.
 
-  stl        calls a claimed std:: vector, list, deque or algorithm (sort,
-             _Destroy, _Ucopy, ...). Our build inlines helpers the game calls
-             out of line (vector insert, _Destroy, sort), so these usually cap
-             below 100% (docs/COMPILER.md).
-  tree       uses a std::set/std::map: calls a claimed _Tree function or the
-             game's out-of-line _Min/_Max (found by shape), or has the inlined
-             iterator increment (mov a, [b + 4]; cmp b, [a + 8]). Write them
-             with the game's <xtree> (tools/build/stl_patch.py); they still cap
-             a little below 100%, as the game calls _Min out of line.
-  stl?/tree? calls an unclaimed function that itself calls one of those, which
-             is how vector growth (_Ucopy, _Ufill) usually shows up.
-  iostream   calls a claimed iostream function. Not a blocker: the game's
-             iostream is VC6 SP4's own (<ostream>), see gameinfo.cpp's writers.
-  jumptable  has a `jmp [reg*4 + table]` switch; not a blocker, the
-             sizes in functions.csv include the table.
-  todo:N     calls N functions that nobody has claimed yet.
+The "odds" column is measured, not a guess: of the written functions that call
+the same C++ library helper, how many match (effective matches included). A
+function that calls several helpers gets the lowest of their numbers, and the
+helper is named behind it. A helper counts from 5 written functions on. Large
+functions match less often, so the odds are never higher than the share of
+written functions of about the same size (half to double) that match. Low odds mean that our build tends to inline what the game calls, or the
+other way round (docs/COMPILER.md). Tags:
 
---clean keeps only functions without stl or tree tags (and their ? forms).
+  stub       claimed in src/ as a STUB: the class and the signature are there
+  asm        has cpuid, rdtsc or an frndint in an ebp frame: inline assembly in
+             the original, which this project does not allow. Skip it.
+  jumptable  has a `jmp [reg*4 + table]` switch; not a blocker, the sizes in
+             functions.csv include the table.
+  todo:N     calls N functions that nobody has written yet
+
+vector::insert has two entries: "(EH)" when the caller has an exception frame,
+where push_back gives the original's call, and "(no EH)" when it has none.
+
+--clean keeps only functions with odds of 30% or more and without the asm tag.
 --calls ADDR keeps only functions that call ADDR (for example a reader's Close).
 
 --partials lists claimed game functions below 100% (stubs and effective
@@ -57,10 +57,9 @@ from disasm import function
 import capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-STL_RE = re.compile(r'std::(vector|list|deque|sort|_Sort|_Insertion|_Unguarded|_Median|_Destroy'
-                    r'|_Ucopy|_Ufill|uninitialized|copy|fill)|vector<|list<|deque<')
-TREE_RE = re.compile(r'std::(_Tree|set|map|multiset|multimap)\b|_Tree<|set<|map<')
-IO_RE = re.compile(r'basic_(ostream|istream|ios|streambuf|filebuf|ofstream|ifstream)|ios_base|operator<<|operator>>')
+MIN_WRITTEN = 5    # written functions a helper needs before its number counts
+MIN_SAMPLE = 100   # smaller functions match too easily to say much
+CLEAN_ODDS = 0.3
 
 
 def load_functions():
@@ -74,7 +73,22 @@ def load_functions():
 
 def load_report():
     d = json.load(open(os.path.join(ROOT, 'build', 'report.json')))
-    return {int(e['address'], 16): e.get('name', '') for e in d['data']}
+    return {int(e['address'], 16): e for e in d['data']}
+
+
+def helper_name(name):
+    """`vector::insert` for `std::vector<A,std::allocator<A> >::insert(...)`, None outside std."""
+    name = re.sub(r'\boperator(<<|>>|<|>|->)', 'operator', name)
+    depth, plain = 0, ''
+    for c in name:
+        if c in '<(':
+            depth += 1
+        elif c in '>)':
+            depth -= 1
+        elif depth == 0:
+            plain += c
+    m = re.match(r'(?:class |struct )?std::(.+)', plain)
+    return m.group(1).strip() if m else None
 
 
 REG_RE = re.compile(r'\b(e?[abcd]x|e?[sd]i|e?[sb]p|[abcd][lh])\b')
@@ -152,73 +166,69 @@ def main():
     pe = PE(os.path.join(ROOT, 'orig', 'GrachtenRacer.exe'))
     if a.partials:
         return partials(a, funcs, pe)
-    claimed = load_report()
+    report = load_report()
+    written = {va: e for va, e in report.items() if not e.get('stub')}
+    names = {va: helper_name(e.get('name') or '') for va, e in report.items()}
 
     def scan(va, size):
-        callees, jumptable, tree_inc = set(), False, False
-        prev = None
-        for ins in function(pe, va, size + 16):
-            if ins.address >= va + size:
-                break
-            # The iterator increment of VC6's <xtree>: _P = _Parent(_Ptr); _Ptr == _Right(_P).
-            m = re.match(r'(\w+), dword ptr \[(\w+) \+ 4\]$', prev.op_str) if prev and prev.mnemonic == 'mov' else None
-            if m and ins.mnemonic == 'cmp' and ins.op_str == f'{m.group(2)}, dword ptr [{m.group(1)} + 8]':
-                tree_inc = True
-            prev = ins
+        """The direct callees, the std:: helpers among them, and whether there is a jump table or assembly."""
+        callees, jumptable, asm = set(), False, False
+        code = [i for i in function(pe, va, size + 16) if i.address < va + size]
+        eh_frame = any('fs:[0]' in i.op_str for i in code[:12])
+        ebp_frame = [i.mnemonic + ' ' + i.op_str for i in code[:2]] == ['push ebp', 'mov ebp, esp']
+        for ins in code:
             if ins.mnemonic == 'call' and ins.operands[0].type == capstone.x86.X86_OP_IMM:
                 callees.add(ins.operands[0].imm)
             elif ins.mnemonic == 'jmp' and ins.operands[0].type == capstone.x86.X86_OP_MEM \
                     and ins.operands[0].mem.scale == 4 and ins.operands[0].mem.disp:
                 jumptable = True
-        return callees, jumptable, tree_inc
+            elif ins.mnemonic in ('cpuid', 'rdtsc') or (ins.mnemonic == 'frndint' and ebp_frame):
+                asm = True
+        helpers = {names[c] for c in callees if names.get(c)}
+        if 'vector::insert' in helpers:
+            helpers.remove('vector::insert')
+            helpers.add('vector::insert (EH)' if eh_frame else 'vector::insert (no EH)')
+        return callees, helpers, jumptable, asm
 
-    def is_min_max(va, size):
-        # _Min/_Max: load the child, test its _Isnil byte, loop while it is clear.
-        if size > 40:
-            return False
-        ops = [i.mnemonic for i in function(pe, va, size)]
-        return ops[:10] == ['mov', 'mov', 'mov', 'test', 'jne', 'mov', 'mov', 'mov', 'test', 'je']
+    # How often the written functions match, by the helpers they call.
+    count, sizes = {}, []
+    for va, e in written.items():
+        size, region, _ = funcs.get(va, (0, '', ''))
+        if region != 'game' or size < MIN_SAMPLE or e.get('type') != 1 or names[va]:
+            continue
+        matched = bool(e.get('effective') or e['matching'] >= 1.0)
+        sizes.append((size, matched))
+        for h in scan(va, size)[1]:
+            c = count.setdefault(h, [0, 0])
+            c[0] += matched
+            c[1] += 1
 
-    min_max = {va for va, (size, region, hint) in funcs.items() if region == 'game' and is_min_max(va, size)}
-
-    def calls_named(callees, regex):
-        return any(regex.search(claimed[c]) for c in callees if c in claimed)
-
-    # One level of propagation: an unclaimed helper that calls named STL code.
-    helpers = {'stl': set(), 'tree': set()}
-    for va, (size, region, hint) in funcs.items():
-        if region == 'game' and va not in claimed:
-            callees, _, tree_inc = scan(va, size)
-            if calls_named(callees, STL_RE):
-                helpers['stl'].add(va)
-            if calls_named(callees, TREE_RE) or callees & min_max or tree_inc:
-                helpers['tree'].add(va)
+    def size_odds(size):
+        near = [m for s, m in sizes if size / 2 <= s <= size * 2]
+        if len(near) < MIN_WRITTEN:
+            near = [m for _, m in sorted(sizes)[-MIN_WRITTEN:]]
+        return sum(near) / len(near) if near else 0
 
     rows = []
     for va, (size, region, hint) in sorted(funcs.items()):
-        if region != 'game' or va in claimed or not a.min_size <= size <= a.max_size:
+        if region != 'game' or va in written or not a.min_size <= size <= a.max_size:
             continue
-        callees, jumptable, tree_inc = scan(va, size)
+        callees, helpers, jumptable, asm = scan(va, size)
         if a.calls is not None and a.calls not in callees:
             continue
-        tags = []
-        for tag, regex in (('stl', STL_RE), ('tree', TREE_RE)):
-            if calls_named(callees, regex) or (tag == 'tree' and (callees & min_max or tree_inc)):
-                tags.append(tag)
-            elif callees & helpers[tag]:
-                tags.append(tag + '?')
-        if calls_named(callees, IO_RE):
-            tags.append('iostream')
-        if jumptable:
-            tags.append('jumptable')
-        if a.clean and any(t not in ('iostream', 'jumptable') for t in tags):
+        known = [(count[h][0] / count[h][1], h) for h in helpers if count.get(h, [0, 0])[1] >= MIN_WRITTEN]
+        odds, hardest = min([*known, (size_odds(size), '')])
+        if a.clean and (asm or odds < CLEAN_ODDS):
             continue
-        todo = sum(1 for c in callees if c not in claimed and funcs.get(c, (0, 'game'))[1] == 'game')
+        tags = [t for t, on in (('stub', va in report), ('asm', asm), ('jumptable', jumptable)) if on]
+        todo = sum(1 for c in callees if c not in written and funcs.get(c, (0, 'library'))[1] == 'game')
         tags.append(f'todo:{todo}')
-        rows.append((size, va, hint, tags))
-    for size, va, hint, tags in sorted(rows, reverse=True):
-        print(f'0x{va:08x} {size:6d}  {" ".join(tags):28s} {hint}')
-    print(f'{len(rows)} functions', file=sys.stderr)
+        why = f'{hardest} {count[hardest][0]}/{count[hardest][1]}' if hardest else ''
+        rows.append((size, va, 0 if asm else odds, why, tags, (report.get(va) or {}).get('name') or hint))
+    print(f'{"address":10s} {"size":>6s} {"odds":>5s}  {"hardest helper":34s} {"tags":20s} name or hint')
+    for size, va, odds, why, tags, name in sorted(rows, reverse=True):
+        print(f'0x{va:08x} {size:6d} {100 * odds:4.0f}%  {why[:34]:34s} {" ".join(tags):20s} {name[:80]}')
+    print(f'{len(rows)} functions, {sum(r[0] for r in rows)} bytes', file=sys.stderr)
 
 
 if __name__ == '__main__':
