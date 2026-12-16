@@ -5,6 +5,16 @@
 // 0x00419870, which used to stand here as a row lookup, is the iterator of
 // the main menu's std::deque (library/deque.h, game/mainmenu.cpp).
 
+// The name starts as "?"; ReadModelPart (0x004997d0) replaces it from the file.
+// name guessed
+// FUNCTION: GRACHTEN 0x00498e40
+MEModelPart::MEModelPart(MEModel* p_model) :
+    m_unk0x00(1),
+    m_model(p_model),
+    m_unk0x08("?")
+{
+}
+
 // FUNCTION: GRACHTEN 0x00498ec0
 MEModelPart::~MEModelPart()
 {
@@ -82,7 +92,7 @@ bool g_unk0x523bf8; // name guessed: gates MEFace::Light in FUN_004992f0
 // FUNCTION: GRACHTEN 0x004992f0
 void MEModelPart::FUN_004992f0()
 {
-    if (!m_unk0x00[0]) {
+    if (!m_unk0x00) {
         return;
     }
     METransform transform = GetTransform();
