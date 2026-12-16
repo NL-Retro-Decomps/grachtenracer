@@ -33,7 +33,7 @@ public:
 };
 
 // The compiler's copy constructor, which MELoadTexture (0x00476e60) calls out
-// of line; see the holder in mematerial.cpp. name guessed
+// of line. name guessed
 // SYNTHETIC: GRACHTEN 0x00477140
 // ??0MEReferencable@@QAE@ABV0@@Z
 
@@ -126,7 +126,12 @@ public:
 // The default constructor, passed to the array constructor helper (??_M)
 // when CLevelEditor builds its six MERefPtr members.
 // TEMPLATE: GRACHTEN 0x0042bc10
-// MERefPtr<MEReferencable>::MERefPtr<MEReferencable>
+// ??0?$MERefPtr@VMEReferencable@@@@QAE@XZ
+
+// The copy constructor, called by MEMaterial's (inlined into MELoadTexture,
+// 0x00476e60).
+// TEMPLATE: GRACHTEN 0x0047c280
+// ??0?$MERefPtr@VMEReferencable@@@@QAE@ABV0@@Z
 
 // TEMPLATE: GRACHTEN 0x00477870
 // MERefPtr<MEControl>::operator=

@@ -7,6 +7,7 @@
 #include "engine/meimage.h"
 #include "engine/metextureinfo.h" // g_textureCache
 #include "game/menu.h" // CMenuControlHolder
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
@@ -282,9 +283,9 @@ void MEMaterial::Reset()
 // Whether the two materials look the same; the two floats near 0x3c and 0x48
 // only need to be close. name guessed
 // FUNCTION: GRACHTEN 0x00475880
-BOOL MEMaterial::IsSame(const MEMaterial& p_other) const
+bool MEMaterial::IsSame(const MEMaterial& p_other) const
 {
-    if (m_unk0x08 == p_other.m_unk0x08 && m_unk0x0c == p_other.m_unk0x0c && m_unk0x10 == p_other.m_unk0x10
+    return m_unk0x08 == p_other.m_unk0x08 && m_unk0x0c == p_other.m_unk0x0c && m_unk0x10 == p_other.m_unk0x10
         && m_unk0x14 == p_other.m_unk0x14 && m_unk0x18 == p_other.m_unk0x18 && m_unk0x1c == p_other.m_unk0x1c
         && m_unk0x1d == p_other.m_unk0x1d && m_unk0x1e == p_other.m_unk0x1e
         && strcmp(m_unk0x20, p_other.m_unk0x20) == 0 && strcmp(m_unk0x24, p_other.m_unk0x24) == 0
@@ -292,10 +293,7 @@ BOOL MEMaterial::IsSame(const MEMaterial& p_other) const
         && m_unk0x30 == p_other.m_unk0x30 && m_unk0x34 == p_other.m_unk0x34 && m_unk0x39 == p_other.m_unk0x39
         && m_unk0x3a == p_other.m_unk0x3a && m_unk0x3b == p_other.m_unk0x3b
         && MEExponent(m_unk0x3c - p_other.m_unk0x3c) <= -15 && m_unk0x44 == p_other.m_unk0x44
-        && MEExponent(m_unk0x48 - p_other.m_unk0x48) <= -15 && m_unk0x40 == p_other.m_unk0x40) {
-        return TRUE;
-    }
-    return FALSE;
+        && MEExponent(m_unk0x48 - p_other.m_unk0x48) <= -15 && m_unk0x40 == p_other.m_unk0x40;
 }
 
 // FUNCTION: GRACHTEN 0x00475a40
@@ -630,11 +628,60 @@ void FUN_00476e00() // name guessed
     g_textures.~vector();
 }
 
-// STUB: GRACHTEN 0x00476e60
+// A MERefPtr whose parts the loader below calls out of line: the AddRef of its
+// constructor (CRefHolder::AddRefHolder, 0x00403f20). Its operator-> is the
+// folded 0x0042bc20, which CMenuControlHolder::Get has. name guessed
+class CMaterialHolder { // SIZE 0x04
+public:
+    CMaterialHolder(MEMaterial* p_material) : m_ptr(p_material) { ((CRefHolder*) this)->AddRefHolder(); }
+    ~CMaterialHolder() { Clear(); }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEMaterial* GetMaterial() const { return m_ptr; }
+
+    MEMaterial* m_ptr; // 0x00, name guessed
+};
+
+// Small helpers of the loader; the exe has them inlined. names guessed
+inline MEMaterial* GetLoadedMaterial(int p_index)
+{
+    return g_materials[p_index];
+}
+
+inline void AddLoadedMaterial(const MERefPtr<MEMaterial>& p_material)
+{
+    g_materials.push_back(p_material);
+}
+
+// Finds the material in the list of loaded ones, or adds a copy of it with the
+// full paths of its two files and loads its texture. names guessed
+// 99.11%: the linker folded the vector's insert with the one for MEControl,
+// and one return drops the copy through MEReferencable::ReleaseCount
+// (0x00404530) where ours calls an out-of-line copy of Release.
+// FUNCTION: GRACHTEN 0x00476e60
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
 {
-    // TODO
-    return MERefPtr<MEReferencable>();
+    CMaterialHolder copy(new MEMaterial(p_material)); // name guessed
+    copy.m_ptr->m_unk0x20 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x20));
+    copy.m_ptr->m_unk0x24 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x24));
+#pragma inline_depth(0) // the exe calls size()
+    for (int i = 0; i < (int) g_materials.size(); i++) {
+#pragma inline_depth()
+        if (GetLoadedMaterial(i) != NULL && GetLoadedMaterial(i)->IsSame(*copy.GetMaterial())) {
+            return (MEReferencable*) GetLoadedMaterial(i);
+        }
+    }
+    copy.GetMaterial()->FUN_00475fc0();
+    AddLoadedMaterial((MERefPtr<MEMaterial>&) copy);
+    FUN_00477160(copy.GetMaterial());
+    return (MEReferencable*) copy.GetMaterial();
 }
 
 // Adds the material's texture to g_textures unless an entry for the same
@@ -822,16 +869,6 @@ void CMaterialVectorHolder::Keep() // name guessed
 {
     CMaterialVectorHolder list; // name guessed
     list._Destroy(list.begin(), list.end());
-}
-#pragma inline_depth()
-
-// MELoadTexture (0x00476e60, a stub here) copies an MEReferencable through
-// the compiler's copy constructor, out of line at 0x00477140. This unused
-// call keeps the build emitting that copy until it is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_referencable_copy_holder(MEReferencable* p_to, const MEReferencable& p_from) // name guessed
-{
-    new (p_to) MEReferencable(p_from);
 }
 #pragma inline_depth()
 
