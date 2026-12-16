@@ -271,3 +271,17 @@ The script needs `orig/GrachtenRacer.exe` (SHA-1 `47095d93715433ebafb8e2f5857161
   - Where the budget runs out shows how much the original inlined. `ReadGameInfoChampionship` (0x00402960) also calls the base constructor of an inlined constructor; it needed helpers for reading a vector, a link number and a linked character, and then matched (31.40% to 100%).
   - A helper's parameters leave traces. A list passed by reference gave `lea edi, [ebp + 0x4c]` before the loop body, where the exe computes the address at the push; a helper that fills a `T*&` local and leaves the push to its caller gave the exe's code.
   - `VC6` gives each inlined copy of a helper its own stack slots, while the same locals written out in sibling blocks share them. Two blocks that do the same with different slots were one inline helper.
+
+### The same cleanup at two places means an inlined helper with an early return
+
+When the original destroys a local object twice, once inline for the failed check and once at the
+end, the source was probably a small function of its own: open the file, `return false` if that
+failed, write, `return true`. Written as one `inline bool` helper, the level editor's three saves
+got this shape (`SaveScenery` went from 54.4% to 75.5%); `if (file.good()) { ... }` in the caller
+does not give it.
+
+### A `default: break;` can merge the ends of switch cases
+
+In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares
+the end of the cases. Ours did too once each case had a typed local
+(`CModule* module = new X; m_unk0xd0 = module;`) and the switch ended in `default: break;`.

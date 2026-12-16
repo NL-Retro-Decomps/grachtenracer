@@ -7,6 +7,7 @@
 #include "engine/meinput.h"
 #include "engine/meutil.h"
 #include "engine/methreedwords.h"
+#include "appfile.h"
 #include "game.h"
 #include "gameinfo.h" // GetModulePath
 #include "grachtenapp.h"
@@ -286,13 +287,21 @@ void CLevelEditor::Draw()
 
 void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
 
+// Writes the scenery to a file. name guessed
+inline bool SaveItemSource(const char* p_path, bool p_binary, CItemSource* p_object)
+{
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    WriteItemSource((CGameInfoParams&) file, p_object);
+    return true;
+}
+
 // Lets the user choose where to save the scenery, with its ambient sounds
-// off, and writes it there and once more next to it as .bin, with the file's
-// second number set. The exe checks each file's stream state through its
-// virtual base, which CAppFile does not model yet; m_unk0x7c stands in for
-// it. names guessed
-// 54.4%. Still different: that check, and the exe inlines CAppFile's
-// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+// off, and writes it there and once more next to it as .bin, with the file
+// in binary. names guessed
+// Still different: registers and stack slots in the dialog's part.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
@@ -309,19 +318,13 @@ void CLevelEditor::SaveScenery()
             {
                 CString path = dialog.GetPathName(); // name guessed
                 CItemSource* source = g_objectList.m_unk0x00; // name guessed
-                CAppFile file(path, 0, 1); // name guessed
-                if (!file.m_unk0x7c) {
-                    WriteItemSource(*(CGameInfoParams*) &file, source);
-                }
+                SaveItemSource(path, false, source);
             }
             {
                 CString path = dialog.GetPathName(); // name guessed
                 CString name = path + ".bin";        // name guessed
                 CItemSource* source = g_objectList.m_unk0x00; // name guessed
-                CAppFile file(name, 1, 1); // name guessed
-                if (!file.m_unk0x7c) {
-                    WriteItemSource(*(CGameInfoParams*) &file, source);
-                }
+                SaveItemSource(name, true, source);
             }
             m_unk0x34 = false;
         }
@@ -380,12 +383,21 @@ void CLevelEditor::LoadStage()
 
 void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/itemlistsource.cpp
 
+// Writes the stage to a file. name guessed
+inline bool SaveItemListSource(const char* p_path, bool p_binary, CItemListSource* p_object)
+{
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    WriteItemListSource((CGameInfoParams&) file, p_object);
+    return true;
+}
+
 // Lets the user choose where to save the stage that is open, and writes it
-// there and once more next to it as .bin, with the file's second number set.
-// The exe checks each file's stream state through its virtual base, which
-// CAppFile does not model yet; m_unk0x7c stands in for it. names guessed
-// 54.9%. Still different: that check, and the exe inlines CAppFile's
-// destructor (its members at +0x58, +0x60 and +0x78) where ours calls it.
+// there and once more next to it as .bin, with the file in binary.
+// names guessed
+// Still different: registers and stack slots in the dialog's part.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
@@ -400,19 +412,13 @@ void CLevelEditor::SaveStage()
             {
                 CString path = dialog.GetPathName(); // name guessed
                 CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-                CAppFile file(path, 0, 1); // name guessed
-                if (!file.m_unk0x7c) {
-                    WriteItemListSource(*(CGameInfoParams*) &file, source);
-                }
+                SaveItemListSource(path, false, source);
             }
             {
                 CString path = dialog.GetPathName(); // name guessed
                 CString name = path + ".bin";        // name guessed
                 CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-                CAppFile file(name, 1, 1); // name guessed
-                if (!file.m_unk0x7c) {
-                    WriteItemListSource(*(CGameInfoParams*) &file, source);
-                }
+                SaveItemListSource(name, true, source);
             }
             m_unk0x35 = false;
         }
@@ -596,13 +602,21 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
 
 void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
 
+// Writes the boat to a file. name guessed
+inline bool SaveBoatControl(const char* p_path, bool p_binary, CBoatControl* p_object)
+{
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    WriteBoatControl((CGameInfoParams&) file, p_object);
+    return true;
+}
+
 // Lets the user choose a boat file and puts that boat at p_point, facing
 // along p_direction, with the user's controller; the cameras follow it. The
-// boat is saved next to its file, as .bin. The exe checks the file's stream
-// state through its virtual base, which CAppFile does not model yet; m_unk0x7c
-// stands in for it. names guessed
-// 78.5%. Still different: that check (the exe also destroys the file inline
-// when it fails), and stack slots.
+// boat is saved next to its file, as .bin. names guessed
+// Still different: registers and stack slots.
 // FUNCTION: GRACHTEN 0x0042b0b0
 void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction)
 {
@@ -646,10 +660,7 @@ void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direct
             CString path = dialog.GetPathName(); // name guessed
             CString name = path + ".bin";        // name guessed
             CBoatControl* boat = (CBoatControl*) m_unk0x68; // name guessed
-            CAppFile file(name, 1, 1);           // name guessed
-            if (!file.m_unk0x7c) {
-                WriteBoatControl(*(CGameInfoParams*) &file, boat);
-            }
+            SaveBoatControl(name, true, boat);
         }
         m_unk0x5c->SetUnk0xa4(false);
         m_unk0x60->SetUnk0xa4(true);
