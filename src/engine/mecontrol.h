@@ -983,7 +983,7 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 
 // The insert and push_back of lists of control references and the helpers
 // they call;
-// see the holder at the end of game/iffids/ids_00410810.cpp. names guessed
+// see the holder at the end of game/itemlistsource.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x00412ce0
 // ?insert@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEControl@@@@PAV3@ABV3@@Z
 

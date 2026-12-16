@@ -13,6 +13,7 @@
 // 0x1c and 0x20. Everything here is a guess.
 class CWaterArea { // name guessed, SIZE 0x24
 public:
+    CWaterArea() : m_position(0.0f, 0.0f), m_size(0.0f, 0.0f) {} // inlined into the item list loader (0x00411d30)
     CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_unk0x10); // 0x00458990, name guessed
     void SetPosition(const MEVector2& p_position); // 0x00427ec0, name guessed
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
