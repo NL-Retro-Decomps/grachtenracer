@@ -3,7 +3,10 @@
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "aicontroller.h" // CUserController, CRacerAIController
 #include "ambientsoundcontrol.h"
+#include "engine/mesplinenavigator.h"
+#include "engine/meutil.h" // MEGetExtension
 #include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
+#include "torpedocontrol.h"
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
 #include "level.h"
 #include "waterarea.h" // the waypoints
@@ -75,6 +78,67 @@ void CItemSource::FUN_0040eae0() // name guessed
     if (m_unk0x08) {
         m_unk0x08->VTable0x3c(1);
     }
+}
+
+// Makes the control of a new entry: a sound for a .wav file, a floating model
+// when the byte at 0x38 is set, else a plain model. With a second name it
+// follows that spline; else it goes into the sector it is in. The old control
+// is dropped through the out-of-line MERefPtr::Clear (0x0041b700), as in
+// gamemodule.cpp. names guessed
+// FUNCTION: GRACHTEN 0x0040ebb0
+CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name guessed
+{
+    m_unk0x38.push_back(p_entry);
+    bool sound = MEGetExtension(m_unk0x38.back().m_unk0x00).CompareNoCase("wav") == 0; // name guessed
+    if (!sound && m_unk0x38.back().m_unk0x38) {
+        MEControl* control = new CFakeFloatingControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
+        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        if (ref.m_ptr != control) {
+#pragma inline_depth(0)
+            ((MERefPtr<MEReferencable>&) ref).Clear();
+#pragma inline_depth()
+            ref.m_ptr = control;
+            ((CRefHolder*) &ref)->AddRefHolder();
+        }
+    }
+    else if (sound) {
+        MEControl* control = new CAmbientSoundControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
+        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        if (ref.m_ptr != control) {
+#pragma inline_depth(0)
+            ((MERefPtr<MEReferencable>&) ref).Clear();
+#pragma inline_depth()
+            ref.m_ptr = control;
+            ((CRefHolder*) &ref)->AddRefHolder();
+        }
+    }
+    else {
+        MEControl* control = new MEModelControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
+        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        if (ref.m_ptr != control) {
+#pragma inline_depth(0)
+            ((MERefPtr<MEReferencable>&) ref).Clear();
+#pragma inline_depth()
+            ref.m_ptr = control;
+            if (control) {
+                control->AddRef();
+            }
+        }
+    }
+    if (!m_unk0x38.back().m_unk0x04.IsEmpty()) {
+        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (undefined4) (const char*) m_unk0x38.back().m_unk0x04); // name guessed
+        m_unk0x38.back().m_unk0x40->VTable0x38(navigator);
+        navigator->m_loop = true;
+        navigator->m_active = true;
+        m_unk0x04->AddChild(m_unk0x38.back().m_unk0x40);
+    }
+    else if (sound) {
+        m_unk0x04->AddChild(m_unk0x38.back().m_unk0x40);
+    }
+    else {
+        m_unk0x08->FUN_0044af70(m_unk0x38.back().m_unk0x40);
+    }
+    return &m_unk0x38.back();
 }
 
 // The entry of the control made from this source, or NULL when the source has
