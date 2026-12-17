@@ -2,6 +2,7 @@
 #include <objbase.h>
 
 #include "engine/medialog.h"
+#include "game/sound.h"
 
 #include <map>
 
@@ -35,6 +36,32 @@ static bool (MEVideoListItem::*const g_itemLess)(const MEVideoListItem&) const =
     &MEVideoListItem::operator<;
 static bool (MEVideoListItem::*const g_itemSame)(const MEVideoListItem&) const =
     &MEVideoListItem::operator==;
+
+// The name of one bit depth, as the dialog's list of depths shows it. name guessed
+// FUNCTION: GRACHTEN 0x0049a5b0
+MEVideoListUnk0x18::MEVideoListUnk0x18(int p_bits) // name guessed
+    : m_bits(p_bits)
+{
+    switch (p_bits) {
+    case 8:
+        m_unk0x00 = g_stringTable.GetString(113);
+        break;
+    case 15:
+        m_unk0x00 = g_stringTable.GetString(114);
+        break;
+    case 16:
+        m_unk0x00 = g_stringTable.GetString(115);
+        break;
+    case 24:
+        m_unk0x00 = g_stringTable.GetString(116);
+        break;
+    case 32:
+        m_unk0x00 = g_stringTable.GetString(117);
+        break;
+    default:
+        m_unk0x00.Format(g_stringTable.GetString(118), p_bits);
+    }
+}
 
 // FUNCTION: GRACHTEN 0x0049a6b0
 int MEVideoListUnk0x18::FindItem(int p_width, int p_height)

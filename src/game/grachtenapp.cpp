@@ -728,6 +728,39 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
     }
 }
 
+// Records what the menu points at -- the championship, the track or the
+// character -- and then opens the next module. names guessed
+// FUNCTION: GRACHTEN 0x00407830
+void CGrachtenApp::FUN_00407830(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 10:
+        m_unk0xc4 = (CTrackList*) dynamic_cast<CChampionshipMenu*>(m_unk0xd0)->GetSelected();
+        FUN_004060b0(7);
+        break;
+    case 12:
+        m_unk0xc8[0] = (unsigned long) dynamic_cast<CTrackMenu*>(m_unk0xd0)->GetSelected();
+        FUN_004060b0(8);
+        break;
+    case 13:
+        FUN_004060b0(6);
+        break;
+    case 14:
+        m_unk0xc8[1] = (unsigned long) dynamic_cast<CCharacterMenu*>(m_unk0xd0)->GetSelectedEntry();
+        FUN_00406000(true);
+        FUN_004060b0(9);
+        break;
+    case 15:
+    case 16:
+        FUN_004060b0(7);
+        break;
+    case 11:
+    case 19:
+        FUN_004060b0(1);
+        break;
+    }
+}
+
 // Setters of the shutter, inlined below. names guessed
 inline void SetShutterUnk0xa8(CShutterControl* p_shutter, bool p_value)
 {

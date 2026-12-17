@@ -257,6 +257,8 @@ public:
 // TEMPLATE: GRACHTEN 0x0041d4e0
 // ?copy_backward@std@@YAPAUCSimpleMenuEntry@@PAU2@00@Z
 
+// GLOBAL: GRACHTEN 0x0050a3a8
+// ??_R0?AVCChampionshipMenu@@@8
 // VTABLE: GRACHTEN 0x004eca60
 class CChampionshipMenu : public CMenuModule {
 public:
@@ -284,6 +286,8 @@ struct CTrackListEntry {
     CString m_unk0x38;         // 0x38, name guessed
 };
 
+// GLOBAL: GRACHTEN 0x0050a3c8
+// ??_R0?AVCTrackMenu@@@8
 // VTABLE: GRACHTEN 0x004ecce0
 class CTrackMenu : public CMenuModule {
 public:
@@ -356,6 +360,8 @@ public:
     float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };
 
+// GLOBAL: GRACHTEN 0x0050a388
+// ??_R0?AVCCharacterMenu@@@8
 // VTABLE: GRACHTEN 0x004eca98
 class CCharacterMenu : public CMenuModule {
 public:
