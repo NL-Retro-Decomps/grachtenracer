@@ -271,9 +271,9 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 
 // The map in the corner: a square face with the level's in_game_kaart.bmp.
 // Textures then come from the level's folder. names guessed
-// 90.76%: the original destroys MELoadTexture's temporary through the
-// out-of-line ReleaseCount too, where ours inlines MERefPtr::Clear, and it
-// stores the exception state before the index writes.
+// Initialize the two material flags before setting m_unk0x28.
+// VC6 keeps these stores in that order while setting up the
+// MELoadTexture call.
 // FUNCTION: GRACHTEN 0x004450b0
 void CInGameInfoControl::SetUpMap()
 {
@@ -291,9 +291,9 @@ void CInGameInfoControl::SetUpMap()
 
     MEMaterial material; // name guessed
     material.m_unk0x20 = "in_game_kaart.bmp";
-    material.m_unk0x28 = 1;
     material.m_unk0x39 = false;
     material.m_unk0x3a = false;
+    material.m_unk0x28 = 1;
     material.m_unk0x34 = 0;
     material.m_unk0x40 = true;
     SetRef(m_unk0xa8.m_unk0x04, (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material));
