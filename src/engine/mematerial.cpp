@@ -241,6 +241,25 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00522c1c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+// The guard byte of the folder-textures cleanup below: bit 0 keeps
+// g_unk0x522d48's destructor from running twice. The initializer at
+// 0x00475650 registers the cleanup with atexit. Its type and name are guesses.
+// GLOBAL: GRACHTEN 0x00522c19
+char g_unk0x522c19; // name guessed
+
+// Runs at exit: frees the folder-textures CString g_unk0x522d48, unless the
+// guard byte's bit 0 already ran it. The initializer at 0x00475650 registers
+// this with atexit; the destructor is the tail call the exe keeps. name guessed
+// FUNCTION: GRACHTEN 0x00475670
+void FUN_00475670() // name guessed
+{
+    if ((g_unk0x522c19 & 1) != 0) {
+        return;
+    }
+    g_unk0x522c19 |= 1;
+    g_unk0x522d48.~CString();
+}
+
 // FUNCTION: GRACHTEN 0x00475690
 MEMaterial::MEMaterial() : m_unk0x08(0, 0, 0), m_unk0x0c(0, 0, 0), m_unk0x10(0, 0, 0)
 {
@@ -880,15 +899,19 @@ void FUN_00477550()
     }
 }
 
-// STUB: GRACHTEN 0x004775e0
+// Empties the material and texture lists: each erase copies the empty tail
+// over the head (dead), destroys the elements and moves _Last to _First.
+// name guessed
+// FUNCTION: GRACHTEN 0x004775e0
 void FUN_004775e0()
 {
-    // TODO
+    g_materials.clear();
+    g_textures.clear();
 }
 
 // Drops the materials and textures nothing but the caches holds any more.
 // name guessed
-// 49.80%: the original calls the material list's _Destroy (0x004778b0) and
+// 50.60%: the original calls the material list's _Destroy (0x004778b0) and
 // the texture entry's assignment (0x00477e10) out of line where ours inlines
 // them; the rest follows from that.
 // FUNCTION: GRACHTEN 0x004776c0
