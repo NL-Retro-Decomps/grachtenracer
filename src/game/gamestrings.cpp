@@ -8,6 +8,8 @@ extern char g_unk0x520028[]; // an empty text (module.cpp)
 // texts with an empty line are split in two literals there, as the source
 // check refuses two '#' in a row. The file has no other code of its own.
 // name guessed
+// No other file calls it yet, so sound.h does not declare it: a new name
+// there costs the track and championship menus (docs/COMPILER.md).
 // FUNCTION: GRACHTEN 0x00413530
 void SetGameStrings()
 {

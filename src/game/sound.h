@@ -27,9 +27,6 @@ private:
     std::map<int, std::string> m_strings; // 0x00, name guessed
 };
 
-// Puts the game's own texts into g_stringTable. name guessed
-void SetGameStrings(); // 0x00413530
-
 // The members of the table's std::map the exe has out of line. names guessed
 
 // its constructor
