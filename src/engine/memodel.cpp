@@ -2,6 +2,7 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 #include "engine/mefile.h"
+#include "engine/mepickray.h"
 #include "game/gameinfo.h"
 
 #include <string.h>
@@ -126,14 +127,14 @@ void MEModel::FUN_00482420()
 }
 
 // FUNCTION: GRACHTEN 0x004824a0
-bool MEModel::Pick(const MEVector3& p_point, MEPick& p_pick)
+bool MEModel::Pick(const MEPickRay& p_ray, MEPick& p_pick)
 {
     bool found = false; // name guessed
     float best = 0.0f;  // name guessed
     MEPick pick; // name guessed
     for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
-        if ((*it)->Pick(p_point, pick)) {
-            float distance = (pick.m_position - p_point).Length(); // name guessed
+        if ((*it)->Pick(p_ray, pick)) {
+            float distance = (pick.m_position - p_ray.m_from).Length(); // name guessed
             if (!found || distance < best) {
                 best = distance;
                 found = true;
