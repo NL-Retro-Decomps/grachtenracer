@@ -38,6 +38,7 @@ struct METextureInfo { // SIZE 0x1c
 class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
+    void FUN_0046f1a0(); // not decompiled yet; the level editor calls it on entering
     METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
     bool Add(const CString& p_name, METextureInfo* p_info); // 0x0046f960, name guessed: puts a bitmap in the cache file
     bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, name guessed: the texture's images from the cache file

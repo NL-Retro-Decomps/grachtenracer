@@ -170,6 +170,7 @@ class CItemListSource { // SIZE 0x84
 public:
     // The constructor at 0x00411340 starts by building the string at 0x00 from
     // its argument with CString::CString(LPCTSTR). name guessed
+    CItemListSource(); // 0x00411130, not decompiled yet: an empty stage for the editor
     CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
     ~CItemListSource(); // 0x00411620, body not decompiled yet
 

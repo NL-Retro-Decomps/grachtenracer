@@ -273,6 +273,7 @@ public:
 // down instead of forward and back, Shift: slower).
 class MEStrafingCamera : public MECameraControl {
 public:
+    MEStrafingCamera(); // inline in game/leveleditor.cpp
     void VTable0x08(); // vtable+0x08, moves it with the keyboard and mouse
     CString GetName(); // vtable+0x24
 
