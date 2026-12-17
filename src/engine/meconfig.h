@@ -8,9 +8,20 @@
 // The display choices the video dialog and the game's settings keep: which 3D
 // API, the screen mode, the device and the OpenGL library. The functions are in
 // engine/medisplayconfig.cpp. All names guessed.
+// The 3D APIs m_api chooses from, in the order of CreateAPI's switch. names
+// guessed
+enum MEAPIType {
+    ME_API_D3D,     // MED3D
+    ME_API_DX5,     // MEDX5
+    ME_API_OPENGL,  // MEOpenGL
+    ME_API_GENESIS, // MEGenesis
+    ME_API_GDI      // MEGDI
+};
+
 struct MEDisplayConfig { // SIZE 0x2c
     MEDisplayConfig();
     bool HasNoAPI() const; // name guessed: true when m_api is not one of the three APIs
+    void CreateAPI(HWND p_hwnd); // name guessed: makes the chosen 3D API, falling back to others
 
     int m_api;           // 0x00, name guessed
     int m_width;         // 0x04, name guessed

@@ -86,6 +86,7 @@ struct IMEDX5Direct3D : public IUnknown {
 };
 
 // VTABLE: GRACHTEN 0x004ef0f4
+// SIZE 0x634
 class MEDX5 : public ME3DSWAPI {
 public:
     MEDX5(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver); // names guessed
@@ -102,7 +103,10 @@ public:
     bool CreateViewport();  // name guessed
     bool CreateSurfaces();  // name guessed: the primary surface and the one drawn to
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
+    void VTable0x80(int p_mode);              // vtable+0x80, not decompiled yet
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
     void DrawPolygon(MEPolygon* p_polygon);   // vtable+0x94
+    void DrawLine(MEVertex* p_vertices);      // vtable+0x98, not decompiled yet
     bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones
     bool VTable0x38();           // vtable+0x38, begins the scene
     bool VTable0x3c();           // vtable+0x3c, ends the scene
@@ -136,6 +140,7 @@ public:
     DDPIXELFORMAT m_rgba16;          // 0x5a4
     DDPIXELFORMAT m_rgb32;           // 0x5c4, 24 or 32 bits
     DDPIXELFORMAT m_rgba32;          // 0x5e4
+    undefined m_unk0x604[0x30];      // 0x604, not known yet: MEDisplayConfig::CreateAPI news 0x634 bytes
 };
 
 #endif // MEDX5_H

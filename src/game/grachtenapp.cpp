@@ -146,7 +146,7 @@ bool CGrachtenApp::FUN_00405890() // name guessed
         g_keyboard->VTable0x0c(true);
     }
 
-    m_config.FUN_0047cb00((int) m_pMainWnd->m_hWnd);
+    m_config.m_display.CreateAPI(m_pMainWnd->m_hWnd);
     if (!g_unk0x522e6c->m_unk0x04) {
         return false;
     }
