@@ -861,6 +861,7 @@ public:
     void Transform(METransform p_matrix); // name guessed: moves every part
     void FUN_00482420();                 // draws the parts when the bounds are in view
     bool Pick(const MEVector3& p_point, MEPick& p_pick); // name guessed: the parts' pick nearest to p_point
+    MEModelPart* AddPart(); // 0x00482030, name guessed: a new empty part at the end of the list
     MEModelPart* FindPart(const char* p_name); // 0x00482220, name guessed: NULL when no part has that name
 
     int GetPartCount() { return m_parts.size(); }          // name guessed

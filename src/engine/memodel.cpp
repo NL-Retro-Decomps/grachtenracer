@@ -82,6 +82,14 @@ MEModel::~MEModel()
     }
 }
 
+// FUNCTION: GRACHTEN 0x00482030
+MEModelPart* MEModel::AddPart() // name guessed
+{
+    MEModelPart* part = new MEModelPart(this); // name guessed
+    m_parts.push_back(part);
+    return part;
+}
+
 // 0x004822a0 here is the folded copy of MEModelPart::GetName, which reccmp
 // knows as MEAudioSource::GetName; our build keeps the two apart.
 // FUNCTION: GRACHTEN 0x00482220
