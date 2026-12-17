@@ -502,6 +502,12 @@ struct MEFace { // SIZE 0x30
 // TEMPLATE: GRACHTEN 0x00496a50
 // ??0?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE@ABU?$less@PAUMEFace@@@1@ABV?$allocator@PAUMEFace@@@1@@Z
 
+// The set's insert, which the code around 0x00496070 and 0x00496430 calls;
+// MEFace's constructor inlines it. The holder in engine/meface.cpp keeps the
+// build emitting it; the name is cut in the PDB, so the hash ends it.
+// TEMPLATE: GRACHTEN 0x00496ac0
+// ?insert@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@P854453a2
+
 // _Init, shared with set<int>
 // TEMPLATE: GRACHTEN 0x0044b590
 // ?_Init@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@IAEXXZ
