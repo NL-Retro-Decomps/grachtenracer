@@ -225,11 +225,9 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // Reads a LENS group: its materials replace the flare's textures and each of
 // its FLAR chunks adds a part, in the order WriteLensFlare saves them.
 // names guessed
-// 83.2%: the exe sets up each part inline (0, 0, white, 0) where ours calls
-// the part's constructor; an inline default constructor gives 90.2%, but any
-// new member of MELensFlarePart moves the registers of two menu functions
-// (0x00415b70, 0x0041e3a0). The rest are folded names and the parts'
-// push_back, which inlines the first size() the exe calls.
+// The part's constructor is inline in mecontrol.h, so it is set up in place
+// (0, 0, white, 0) as in the exe. Left: folded names, and the parts'
+// push_back, which inlines the two size() calls the exe makes.
 // FUNCTION: GRACHTEN 0x00485100
 void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare) // name guessed
 {
