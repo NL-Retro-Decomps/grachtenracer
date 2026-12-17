@@ -62,12 +62,6 @@ void MELensFlareControl::FUN_00485580()
     m_unk0xcc = 0.1f;
 }
 
-// FUNCTION: GRACHTEN 0x00485a30
-MELensFlarePart::MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c)
-    : m_position(p_position), m_size(p_size), m_color(p_color), m_unk0x0c(p_unk0x0c)
-{
-}
-
 // FUNCTION: GRACHTEN 0x00485a60
 void MELensFlareControl::VTable0x0c()
 {

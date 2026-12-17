@@ -590,10 +590,6 @@ struct MEFont { // SIZE 0x1011c, name guessed
     unsigned char m_unk0x11c[0x10000]; // 0x11c
 };
 
-// The font of the bitmap p_name; METextControl's constructor gets its font
-// here. name guessed
-MEFont* MEGetFont(const char* p_name);
-
 // The members of MEGetFont's std::map<CString, MEFont> that the exe has out
 // of line. The pair's constructor (0x0048d230) and _Construct (0x0048db50)
 // stay low: the exe calls the string's assign (0x0042c020) where ours
@@ -705,7 +701,13 @@ public:
 // One ring or spot of a lens flare, placed along the line from the light
 // through the centre of the screen. Struct and member names guessed.
 struct MELensFlarePart { // SIZE 0x10
-    MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c);
+    // Inline: ReadLensFlare sets a part up in place, while 0x00485580
+    // calls this out-of-line copy once.
+    // FUNCTION: GRACHTEN 0x00485a30
+    MELensFlarePart(float p_position, float p_size, const MEColor& p_color, undefined4 p_unk0x0c)
+        : m_position(p_position), m_size(p_size), m_color(p_color), m_unk0x0c(p_unk0x0c)
+    {
+    }
 
     float m_position;     // 0x00, name guessed: the game passes -0.95
     float m_size;         // 0x04, name guessed
