@@ -48,9 +48,6 @@ struct MEControlUnk0x50;
 void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c);
 // Name guessed. The twelve edges of the box from p_min to p_max, drawn once.
 void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color); // 0x0048dd80
-// Name guessed. A circle of radius p_radius around p_center, at right angles
-// to p_axis, with two diameters, drawn once.
-void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color); // 0x0048e1d0
 void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
 void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
 struct MEVector2;
