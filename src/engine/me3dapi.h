@@ -451,7 +451,6 @@ struct MEModelPartUnk0x10;
 class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
-    MEFace(const MEFace& p_other); // member by member
     ~MEFace();
     // The original's is the compiler's: member by member (0x0047a320).
     MEFace& operator=(const MEFace& p_other);
@@ -469,9 +468,9 @@ struct MEFace { // SIZE 0x30
     void FUN_00495f00(const MEVector3& p_position); // name guessed
     void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
     MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
+    MEFace GetNormalLines() const;           // name guessed: lines from each vertex along its normal
 
     bool m_unk0x00;                            // 0x00
-    undefined m_unk0x01[0x03];                 // 0x01
     MERefPtr<MEModelPartUnk0x10> m_unk0x04;    // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
     MERefPtr<MEVertexBuffer> m_vertices;       // 0x08, name guessed
     int m_vertexStart;                         // 0x0c, name guessed
@@ -480,7 +479,6 @@ struct MEFace { // SIZE 0x30
     int m_start;                               // 0x18, name guessed
     int m_count;                               // 0x1c, name guessed
     bool m_unk0x20;                            // 0x20, set once GetCenter has filled m_unk0x24
-    undefined m_unk0x21[0x03];                 // 0x21
     MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
 };
 
@@ -492,6 +490,11 @@ struct MEFace { // SIZE 0x30
 
 // GLOBAL: GRACHTEN 0x00527839
 // ??_B?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@51
+
+// The compiler's copy constructor, member by member: MEFace::GetNormalLines
+// (engine/meface.cpp) inlines it, so the original declared none.
+// SYNTHETIC: GRACHTEN 0x00496750
+// ??0MEFace@@QAE@ABU0@@Z
 
 // GetAllFaces registers this cleanup with atexit to destroy s_faces.
 // SYNTHETIC: GRACHTEN 0x00495850
