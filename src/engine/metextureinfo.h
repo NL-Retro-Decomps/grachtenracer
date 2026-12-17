@@ -20,13 +20,15 @@ struct METextureInfo { // SIZE 0x1c
     int GetMipCount() const;               // name guessed
     int GetMipWidth(int p_level) const;    // name guessed
     int GetMipHeight(int p_level) const;   // name guessed
+    int GetLevelSize(int p_level) const;   // name guessed: in bytes, in the cache file
+    int GetLevelOffset(int p_level) const; // name guessed: from the texture's first level
+    int GetDataSize() const;               // name guessed: all levels, and the palette
 
     CString m_name;       // 0x00, name guessed
     undefined4 m_unk0x04; // 0x04, 2 for a palette texture, 1 for one with alpha
     int m_width;          // 0x08, name guessed
     int m_height;         // 0x0c, name guessed
-    undefined4 m_unk0x10; // 0x10
-    undefined4 m_unk0x14; // 0x14
+    FILETIME m_time;      // 0x10, name guessed: when the bitmap was last written
     undefined4 m_unk0x18; // 0x18, where its levels start in the cache file
 };
 
@@ -37,6 +39,7 @@ class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
     METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
+    bool Add(const CString& p_name, METextureInfo* p_info); // 0x0046f960, name guessed: puts a bitmap in the cache file
     bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, name guessed: the texture's images from the cache file
 
     CString m_unk0x00; // 0x00

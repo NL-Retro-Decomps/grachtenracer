@@ -52,8 +52,8 @@ void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureIn
         ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x04);
         ReadParamLong(p_params, (long*) &p_info->m_width);
         ReadParamLong(p_params, (long*) &p_info->m_height);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x10);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x14);
+        ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwLowDateTime);
+        ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwHighDateTime);
         ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x18);
     }
 }
@@ -66,7 +66,7 @@ METextureInfo::METextureInfo()
     m_width = 0;
     m_height = 0;
     m_unk0x18 = 0;
-    memset(&m_unk0x10, 0, 8);
+    memset(&m_time, 0, 8);
 }
 
 // The loader (0x0046ed10) copies the infos it read out of line; the STL
@@ -74,7 +74,7 @@ METextureInfo::METextureInfo()
 // FUNCTION: GRACHTEN 0x004704b0
 METextureInfo::METextureInfo(const METextureInfo& p_info)
     : m_name(p_info.m_name), m_unk0x04(p_info.m_unk0x04), m_width(p_info.m_width),
-      m_height(p_info.m_height), m_unk0x10(p_info.m_unk0x10), m_unk0x14(p_info.m_unk0x14),
+      m_height(p_info.m_height), m_time(p_info.m_time),
       m_unk0x18(p_info.m_unk0x18)
 {
 }
@@ -88,8 +88,7 @@ METextureInfo& METextureInfo::operator=(const METextureInfo& p_info)
     m_unk0x04 = p_info.m_unk0x04;
     m_width = p_info.m_width;
     m_height = p_info.m_height;
-    m_unk0x10 = p_info.m_unk0x10;
-    m_unk0x14 = p_info.m_unk0x14;
+    m_time = p_info.m_time;
     m_unk0x18 = p_info.m_unk0x18;
     return *this;
 }
@@ -211,14 +210,178 @@ void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, con
 }
 #pragma inline_depth()
 
-// The size of one level in the cache file: a byte per pixel with a palette,
-// else four. name guessed
-inline int GetLevelSize(const METextureInfo* p_info, int p_level)
+// A byte per pixel with a palette, else four. name guessed
+inline int METextureInfo::GetLevelSize(int p_level) const
 {
-    if (p_info->m_unk0x04 == 2) {
-        return p_info->GetMipWidth(p_level) * p_info->GetMipHeight(p_level);
+    if (m_unk0x04 == 2) {
+        return GetMipWidth(p_level) * GetMipHeight(p_level);
     }
-    return p_info->GetMipWidth(p_level) * p_info->GetMipHeight(p_level) * 4;
+    return GetMipWidth(p_level) * GetMipHeight(p_level) * 4;
+}
+
+// name guessed
+inline int METextureInfo::GetLevelOffset(int p_level) const
+{
+    int offset = 0; // name guessed
+    for (int i = 0; i < p_level; i++) {
+        offset += GetLevelSize(i);
+    }
+    return offset;
+}
+
+// The palette comes after the levels. name guessed
+inline int METextureInfo::GetDataSize() const
+{
+    int size = 0; // name guessed
+    int i;
+    if (m_unk0x04 == 2) {
+        for (i = 0; i < GetMipCount(); i++) {
+            size += GetMipWidth(i) * GetMipHeight(i);
+        }
+        size += 256 * sizeof(MEColor);
+    }
+    else {
+        for (i = 0; i < GetMipCount(); i++) {
+            size += GetMipWidth(i) * GetMipHeight(i) * 4;
+        }
+    }
+    return size;
+}
+
+// name guessed
+inline BYTE GetImageIndex(const MEImage* p_image, int p_x, int p_y)
+{
+    return p_image->m_indices[p_y * p_image->m_width + p_x];
+}
+
+// name guessed
+inline MEColor GetImagePixel(const MEImage* p_image, int p_x, int p_y)
+{
+    return p_image->m_pixels[p_y * p_image->m_width + p_x];
+}
+
+// Puts the bitmap p_name, with its alpha bitmap if it has one, in the cache
+// file and describes it in p_info; false when the cache already has it as new
+// as this or the bitmap can't be read. names guessed
+// Still different: the choice of registers from the "TexDB: %s %s" message on.
+// FUNCTION: GRACHTEN 0x0046f960
+bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
+{
+    CString path = MENormalizeName(p_name); // name guessed
+    p_info->m_name = p_name;
+    bool hasAlpha = false; // name guessed
+    CString alphaPath = path; // name guessed
+    alphaPath.Replace(".BMP", "_ALPHA.BMP");
+    if (MEFileExists(alphaPath)) {
+        hasAlpha = true;
+    }
+    else {
+        alphaPath = path;
+        alphaPath.Replace(".BMP", "ALPHA.BMP");
+        if (MEFileExists(alphaPath)) {
+            hasAlpha = true;
+        }
+    }
+    FILETIME time = MEGetFileTime(path); // name guessed
+    FILETIME alphaTime = MEGetFileTime(alphaPath); // name guessed
+    const FILETIME& newest = CompareFileTime(&time, &alphaTime) < 0 ? alphaTime : time; // name guessed
+    p_info->m_time = newest;
+
+    METextureInfo* old = Find(path); // name guessed
+    const char* action; // name guessed
+    if (old) {
+        if (CompareFileTime(&p_info->m_time, &old->m_time) <= 0) {
+            MEDebugPrint("TexDB: No update required for %s\n", (const char*) p_name);
+            return false;
+        }
+        action = "Replacing";
+    }
+    else {
+        action = "Adding";
+    }
+    MEDebugPrint("TexDB: %s %s\n", action, (const char*) p_name);
+
+    MEImage* image; // name guessed
+    if (hasAlpha) {
+        image = new MEImage(path, alphaPath);
+    }
+    else {
+        image = new MEImage(path);
+    }
+    if (!image || !image->m_ok) {
+        MEDebugPrint("TexDB: Unable to load %s\n", (const char*) p_name);
+        delete image;
+        return false;
+    }
+    if (hasAlpha) {
+        MEDebugPrint("TexDB: Alpha file found: %s\n", (const char*) alphaPath);
+    }
+    image->ResizeToPowerOfTwo();
+    p_info->m_width = image->GetWidth();
+    p_info->m_height = image->GetHeight();
+    if (hasAlpha) {
+        p_info->m_unk0x04 = 1;
+    }
+    else if (image->m_indices) {
+        p_info->m_unk0x04 = 2;
+    }
+    else {
+        p_info->m_unk0x04 = 0;
+    }
+
+    FILE* file = fopen(m_unk0x08, "ab"); // name guessed
+    if (!file) {
+        delete image;
+        return false;
+    }
+    fseek(file, 0, SEEK_END);
+    p_info->m_unk0x18 = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    int size = p_info->GetDataSize(); // name guessed
+    BYTE* data = new BYTE[size];      // name guessed
+    for (int i = 0; i < p_info->GetMipCount(); i++) {
+        int width = p_info->GetMipWidth(i);   // name guessed
+        int height = p_info->GetMipHeight(i); // name guessed
+        image->Resize(width, height);
+        if (p_info->m_unk0x04 == 2) {
+            BYTE* dest = data + p_info->GetLevelOffset(i); // name guessed
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    dest[y * width + x] = GetImageIndex(image, x, y);
+                }
+            }
+        }
+        else {
+            MEColor* dest = (MEColor*) (data + p_info->GetLevelOffset(i)); // name guessed
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    dest[y * width + x] = GetImagePixel(image, x, y);
+                }
+            }
+        }
+    }
+    if (p_info->m_unk0x04 == 2) {
+        MEColor* palette = (MEColor*) (data + p_info->GetDataSize() - 256 * sizeof(MEColor)); // name guessed
+        for (int j = 0; j < 256; j++) {
+            palette[j] = image->m_palette[(BYTE) j];
+        }
+    }
+    fwrite(data, size, 1, file);
+    fclose(file);
+    delete[] data;
+    delete image;
+    switch (p_info->m_unk0x04) {
+    case 0:
+        MEDebugPrint("TexDB: Converting %s to 32-bit RGB\n", (const char*) p_name);
+        break;
+    case 1:
+        MEDebugPrint("TexDB: Converting %s to 32-bit RGBA\n", (const char*) p_name);
+        break;
+    case 2:
+        MEDebugPrint("TexDB: Converting %s to 8-bit palettized\n", (const char*) p_name);
+        break;
+    }
+    return true;
 }
 
 // Reads the texture's levels from the cache file, and for a texture with a
@@ -244,7 +407,7 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
     std::vector<BYTE*> levels; // name guessed
     int i;
     for (i = 0; i < p_info->GetMipCount(); i++) {
-        int size = GetLevelSize(p_info, i); // name guessed
+        int size = p_info->GetLevelSize(i); // name guessed
         BYTE* level = new BYTE[size];       // name guessed
         levels.push_back(level);
         if (fread(levels.back(), size, 1, file) != 1) {
