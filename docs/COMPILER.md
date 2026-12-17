@@ -288,3 +288,19 @@ does not give it.
 In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares
 the end of the cases. Ours did too once each case had a typed local
 (`CModule* module = new X; m_unk0xd0 = module;`) and the switch ended in `default: break;`.
+
+### /Ob2 does not inline a constructor that unwinds members unless it is `inline`
+
+`MEFace()` has members with destructors, so it carries exception states. Defined earlier in
+engine/meface.cpp without `inline`, `/Ob2` never offered it for inlining (msvc6t `inline plan` shows
+no site for it), while `~MEFace()` was inlined. The exe inlines both in `GetNormalLines`. Defining
+the constructor `inline` gives that, but then the file emits no out-of-line copy for the other
+files, and the link (`/FORCE:UNRESOLVED`) leaves their calls empty: a holder that calls it under
+`inline_depth(0)` keeps the copy.
+
+### A copy inlined at `return` means the compiler's copy constructor
+
+`GetNormalLines` returns a local `MEFace`, and the exe copies it member by member inline, skipping
+the padding bytes. A user copy constructor defined later in the file stays a call. Leaving the
+copy constructor to the compiler, and the padding as padding instead of `undefined` arrays, made
+it inline (25% to 61%) and brought `std::_Construct` for `MEDrawEntry` to 100%.

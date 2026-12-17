@@ -13,13 +13,25 @@ DECOMP_SIZE_ASSERT(MEFace, 0x30)
 // names guessed
 inline std::set<MEFace*>& GetAllFaces(); // name guessed
 
+// Inline, so that GetNormalLines below expands it as the exe does; the
+// other files call this copy.
 // FUNCTION: GRACHTEN 0x00495660
-MEFace::MEFace()
+inline MEFace::MEFace()
     : m_unk0x00(false), m_vertexStart(0), m_vertexCount(0), m_start(0), m_count(0), m_unk0x20(false),
       m_unk0x24(0.0f, 0.0f, 0.0f)
 {
     GetAllFaces().insert(this);
 }
+
+// The other files call the constructor out of line. Declared inline, it gets
+// no out-of-line copy unless a call here stays a call: this unused one keeps
+// it. name guessed
+#pragma inline_depth(0)
+MEFace* FUN_face_ctor_holder() // name guessed
+{
+    return new MEFace;
+}
+#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x00495920
 MEFace::~MEFace()
@@ -157,6 +169,37 @@ void MEFace::FUN_00495f00(const MEVector3& p_position) // name guessed
     m_vertices->VTable0x10();
 }
 
+// A face of lines that shows the normals: each vertex becomes two, a green
+// one where it is and a magenta one at the end of its normal. The indices go
+// in order over the face's own index range. names guessed
+// FUNCTION: GRACHTEN 0x00496070
+MEFace MEFace::GetNormalLines() const
+{
+    MEFace lines; // name guessed
+    lines.m_unk0x00 = true;
+    lines.m_vertices = MECreateVertexBuffer(GetVertexCount() * 2, true);
+    lines.m_indices = MECreateIndexBuffer(GetIndexCount() * 2);
+    m_vertices->VTable0x0c(1);
+    lines.m_vertices->VTable0x0c(6);
+    for (int i = m_vertexStart; i <= m_vertexStart + GetVertexCount() - 1; i++) {
+        MEVertex vertex = m_vertices->m_vertices[i]; // name guessed
+        vertex.m_color = MEColor(0, 255, 0);
+        lines.m_vertices->m_vertices[i * 2] = vertex;
+        vertex.m_position.m_x += vertex.m_normal.m_x;
+        vertex.m_position.m_y += vertex.m_normal.m_y;
+        vertex.m_position.m_z += vertex.m_normal.m_z;
+        vertex.m_color = MEColor(255, 0, 255);
+        lines.m_vertices->m_vertices[i * 2 + 1] = vertex;
+    }
+    m_vertices->VTable0x10();
+    lines.m_vertices->VTable0x10();
+    int index = m_vertexStart; // name guessed
+    for (int j = m_start; j <= m_start + GetIndexCount() - 1; j++) {
+        lines.m_indices->m_indices[j] = index++;
+    }
+    return lines;
+}
+
 // The exe keeps one out-of-line copy of GetAllFaces (0x004963f0) that the
 // code around 0x00496070, not decompiled yet, calls; taking the address
 // here keeps VC6 emitting that copy while the call sites still inline it.
@@ -180,14 +223,6 @@ void FUN_faces_insert_holder(std::set<MEFace*>& p_set, MEFace* p_face) // name g
     p_set.insert(p_face);
 }
 #pragma inline_depth()
-
-// FUNCTION: GRACHTEN 0x00496750
-MEFace::MEFace(const MEFace& p_other)
-    : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_vertices(p_other.m_vertices),
-      m_vertexStart(p_other.m_vertexStart), m_vertexCount(p_other.m_vertexCount), m_indices(p_other.m_indices),
-      m_start(p_other.m_start), m_count(p_other.m_count), m_unk0x20(p_other.m_unk0x20), m_unk0x24(p_other.m_unk0x24)
-{
-}
 
 // Copies every face's vertex buffer through MECopyVertexBuffer with p_copy true
 // (the 3D API's own buffer). names guessed
