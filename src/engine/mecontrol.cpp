@@ -25,13 +25,15 @@ void MEControl::VTable0x04()
     m_unk0x60 = false;
 }
 
-// The compare is _mbscmp, case sensitive. 89%: the original reads the name
-// through the pointer GetName hands back, ours from the local.
+// name guessed
+static inline int CompareControlName(const CString& p_name, const CString& p_controlName)
+{
+    return _mbscmp((const unsigned char*) (LPCTSTR) p_controlName, (const unsigned char*) (LPCTSTR) p_name);
+}
 // FUNCTION: GRACHTEN 0x00410610
 MEControl* MEControl::FindByName(const CString& p_name)
 {
-    CString name = GetName();
-    return _mbscmp((const unsigned char*) (LPCTSTR) name, (const unsigned char*) (LPCTSTR) p_name) == 0 ? this : NULL;
+    return CompareControlName(p_name, GetName()) == 0 ? this : NULL;
 }
 
 // Copies the parts from p_src up to p_src_end to p_dest and returns p_dest;
