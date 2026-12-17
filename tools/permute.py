@@ -1030,6 +1030,29 @@ class Compiler:
         self.lock = threading.Lock()
         self.head = self.tail = ''
         self.pre = None                 # (before, after) the body in the preprocessed file
+        self.env = {}                   # slot -> environment with its own Wine prefix
+        self.keepers = []
+
+    def own_prefixes(self):
+        """give each slot its own Wine prefix, so its own wineserver: one wineserver serves every
+        Wine process of a prefix, one at a time, and with several compiles it was the bottleneck
+        (58% of a core for four on the grind machine). The copies are hard links but for the
+        registry, which Wine rewrites; a Wine process kept open in each keeps its wineserver up.
+        False when there is no prefix to copy yet."""
+        src = Path(os.environ.get('WINEPREFIX') or Path.home() / '.local/share/grachten-racer-re/wineprefix')
+        if not (src / 'system.reg').is_file():
+            return False
+        for i, d in enumerate(self.slots):
+            dst = self.tmp / f'wine{i}'
+            shutil.copytree(src, dst, symlinks=True, copy_function=os.link)
+            for f in dst.glob('*.reg'):
+                f.unlink()
+                shutil.copy2(src / f.name, f)
+            env = dict(os.environ, WINEPREFIX=str(dst), WINEDEBUG='-all', WINEARCH='win32')
+            self.env[d] = env
+            self.keepers.append(subprocess.Popen(['wine', 'cmd.exe'], env=env, stdin=subprocess.PIPE,
+                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        return True
 
     def cl(self, d, cpp, args):
         # The file's own folder first, so its "..." includes resolve as in the build.
@@ -1088,15 +1111,15 @@ class Compiler:
             cpp.write_text(self.head + body + self.tail, encoding=ENCODING)
         if obj.exists():
             obj.unlink()
-        code, out, err = self.run(self.cl(d, cpp, ['/c', '/Fo' + build.winpath(obj)]), d / 'cl.log')
+        code, out, err = self.run(self.cl(d, cpp, ['/c', '/Fo' + build.winpath(obj)]), d / 'cl.log', self.env.get(d))
         return d, (obj if code == 0 and obj.exists() else None), out + err
 
     @staticmethod
-    def run(cmd, out):
+    def run(cmd, out, env=None):
         """(exit code, standard output, error output) of CMD, through files OUT and OUT.err: Wine's
         helper processes inherit a pipe and hold it open until Wine shuts down, 1.6 s a compile"""
         with open(out, 'w+b') as f, open(str(out) + '.err', 'w+b') as e:
-            code = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=e).returncode
+            code = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=e, env=env).returncode
             f.seek(0)
             e.seek(0)
             return code, f.read().decode(ENCODING), e.read().decode(ENCODING, 'replace')
@@ -1106,6 +1129,11 @@ class Compiler:
             self.free.append(d)
 
     def cleanup(self):
+        for k in self.keepers:
+            try:
+                k.communicate(b'exit\r\n', timeout=10)
+            except (subprocess.TimeoutExpired, OSError, ValueError):
+                k.kill()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
@@ -1121,6 +1149,7 @@ def main():
     ap.add_argument('--symbol', help='substring of the decorated name (default: the function name)')
     ap.add_argument('--keep-failed', action='store_true', help='save the first candidates that do not compile')
     ap.add_argument('--no-cleanup', action='store_true', help='keep the best version as found, unneeded changes and all')
+    ap.add_argument('--shared-wine', action='store_true', help='compile every job in the one Wine prefix')
     ap.add_argument('--slow', action='store_true', help='compile the whole file for each try, not the preprocessed one')
     ap.add_argument('--score', action='store_true', help='print the differing lines of the source as it is, and stop')
     a = ap.parse_args()
@@ -1159,6 +1188,8 @@ def main():
         def code_of(obj):
             return [(bytes(c), sorted(m)) for n, c, m in COFF(obj).functions() if n == sym]
 
+        if not a.shared_wine and comp.own_prefixes():
+            print(f'a Wine prefix for each of the {a.jobs} jobs')
         if a.slow:
             print('compiling the whole file for each try (--slow)')
         else:
