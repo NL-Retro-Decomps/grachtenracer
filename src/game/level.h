@@ -5,6 +5,7 @@
 #include <set>
 
 #include "engine/mecontrol.h"
+#include "hudstyle.h"
 
 // An entry of the list the level loader (0x00449ec0, not decompiled yet)
 // builds while it reads the sectors. names guessed
@@ -48,6 +49,15 @@ struct CLevelUnk0x0c { // SIZE 0x0c
 // TEMPLATE: GRACHTEN 0x0044b260
 // ??A?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEAAUCLevelUnk0x0c@@I@Z
 
+// What the camera sees, flat: the wedge from m_origin between the directions
+// m_left and m_right, as far as m_range. names guessed
+struct CLevelView { // SIZE 0x1c
+    MESize2 m_origin; // 0x00
+    MESize2 m_left;   // 0x08
+    MESize2 m_right;  // 0x10
+    float m_range;    // 0x18, name guessed: compared with squared distances
+};
+
 // VTABLE: GRACHTEN 0x004ed7b0
 // SIZE 0xdc
 class CLevel : public MEControl {
@@ -73,11 +83,14 @@ public:
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
+    int FindSectorAt(const MESize2& p_point); // name guessed: the same, inline, for the camera
     bool FUN_0044aed0(const MEVector2& p_point); // 0x0044aed0, name guessed: true when a slot in m_unk0xb4 holds it
     CString GetSectorName(const MEVector3& p_position); // 0x00444680, defined in game/ingameinfocontrol.cpp, name guessed
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
     void FUN_0044af70(MEControl* p_control); // 0x0044af70, name guessed: puts the control in the sector it is in
     void FUN_0044a750();               // 0x0044a750, name guessed
+    void FUN_0044a970(const CLevelView& p_view); // 0x0044a970, name guessed: finds the camera's sector, then the ones it sees
+    void FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth); // 0x0044aac0, name guessed: marks the sector, then the ones seen through its walls
 
     int m_unk0xa0;                     // 0xa0, set to 0 by the constructor
     // MERefPtr: the destructor releases each child, and ReadLevel adds them

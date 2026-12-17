@@ -2,6 +2,7 @@
 #define SECTOR_H
 
 #include "engine/mecontrol.h"
+#include "hudstyle.h"
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
@@ -40,7 +41,7 @@ public:
     CString m_name;                    // 0xb0, name guessed
     MEBoundingBox m_unk0xb4;           // 0xb4
     std::vector<undefined4> m_unk0xdc; // 0xdc, element type not known yet
-    std::vector<undefined4> m_unk0xec; // 0xec, element type not known yet
+    std::vector<MESize2> m_points;     // 0xec, name guessed: the outline, wall i from point i to i + 1
     std::vector<CSectorWall> m_walls;  // 0xfc, name guessed
 };
 
