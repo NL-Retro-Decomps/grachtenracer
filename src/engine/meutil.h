@@ -12,7 +12,6 @@ struct MEVector3;
 
 // Name guessed. Turns a resource name into the form sources are stored under.
 CString MENormalizeName(CString p_name);
-void MEDeleteLog(); // name guessed: deletes .\log.txt
 
 void MESetWorkingDirectory(); // name guessed
 

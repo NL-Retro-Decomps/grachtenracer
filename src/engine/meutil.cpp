@@ -175,6 +175,9 @@ CString MENormalizeName(CString p_name)
     return NormalizePath(path);
 }
 
+// Deletes .\log.txt. No other file calls it yet, so it has no declaration
+// in meutil.h: there it would cost the track and championship menus
+// (docs/COMPILER.md). name guessed
 // FUNCTION: GRACHTEN 0x00469df0
 void MEDeleteLog() // name guessed
 {
