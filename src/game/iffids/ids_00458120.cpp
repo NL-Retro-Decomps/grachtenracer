@@ -1,3 +1,4 @@
+#include "engine/methreedwords.h"
 #include "game/gameinfo.h"
 #include "game/waterarea.h"
 #include "game/boatcontrol.h"
@@ -476,15 +477,35 @@ static const float g_buoySpring = 200.0f; // name guessed
 // GLOBAL: GRACHTEN 0x004edac0
 static const float g_buoyDamping = 1.0f; // name guessed
 
+// An end of a spring, as MESpringEnd, that copies its point with the
+// out-of-line copy constructor 0x00419e20 (see engine/methreedwords.h).
+// names guessed
+struct CBuoySpringEnd {
+    CBuoySpringEnd(const CThreeDwords& p_point) : m_control(NULL), m_point(p_point) {}
+    CBuoySpringEnd(MEControl* p_control, const CThreeDwords& p_point) : m_control(p_control), m_point(p_point) {}
+
+    MEControl* m_control; // 0x00
+    CThreeDwords m_point; // 0x04
+};
+
+// The spring that ties p_buoy to its place. name guessed
+inline MESpringActuator* CreateBuoySpring(MEControl* p_buoy)
+{
+    return new MESpringActuator(
+        (const MESpringEnd&) CBuoySpringEnd((const CThreeDwords&) MEVector3(0.0f, 0.0f, 0.0f)),
+        (const MESpringEnd&) CBuoySpringEnd(p_buoy, (const CThreeDwords&) MEVector3(0.0f, -1.0f, 0.0f)),
+        1.0f,
+        g_buoySpring,
+        g_buoyDamping
+    );
+}
+
 // Loads the two buoys of the area, one at each side, and ties each to its
 // place with a spring; a finish line gets the finish buoy twice.
 // names guessed
-// 50.92%: the original builds each spring end with the out-of-line copy
-// constructor 0x00419e20 (CThreeDwords, see engine/methreedwords.h) where
-// ours inlines MEVector3's, and the second anchor with the out-of-line
-// MESpringEnd constructor; the frame and the registers follow from that.
-// Its inline budget also left MERefPtr's Clear and AddRef as calls, which
-// the inline_depth(0) blocks copy.
+// Still different: registers, and some places on the stack. The inline budget
+// of the original left MERefPtr's Clear and AddRef as calls, which the
+// inline_depth(0) blocks copy.
 // FUNCTION: GRACHTEN 0x00458c50
 void CWaterArea::CreateBuoys(bool p_finish)
 {
@@ -507,9 +528,8 @@ void CWaterArea::CreateBuoys(bool p_finish)
             params.SetRange(0, 0.1f);
             CGameInfoFile file(params); // name guessed
             if (file.m_unk0x04.m_id != g_idFLCL.m_id) {
-                CString expected = g_idFLCL.GetIdString(); // name guessed
-                CString got = file.m_unk0x04.GetIdString(); // name guessed
-                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, (const char*) got, (const char*) expected);
+                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, file.m_unk0x04.GetIdString(),
+                             g_idFLCL.GetIdString());
             }
             else {
                 ReadFloatingControl(params, file, buoy);
@@ -526,13 +546,7 @@ void CWaterArea::CreateBuoys(bool p_finish)
         ((CRefHolder*) &m_unk0x1c)->AddRefHolder();
     }
 #pragma inline_depth()
-    MESpringActuator* spring = new MESpringActuator(
-        MESpringEnd(NULL, MEVector3(0.0f, 0.0f, 0.0f)),
-        MESpringEnd(m_unk0x1c, MEVector3(0.0f, -1.0f, 0.0f)),
-        1.0f,
-        g_buoySpring,
-        g_buoyDamping
-    ); // name guessed
+    MESpringActuator* spring = CreateBuoySpring(m_unk0x1c); // name guessed
 #pragma inline_depth(0)
     if (m_unk0x14.m_ptr != spring) {
         ((MERefPtr<MEReferencable>*) &m_unk0x14)->Clear();
@@ -551,9 +565,8 @@ void CWaterArea::CreateBuoys(bool p_finish)
             params.SetRange(0, 0.1f);
             CGameInfoFile file(params); // name guessed
             if (file.m_unk0x04.m_id != g_idFLCL.m_id) {
-                CString expected = g_idFLCL.GetIdString(); // name guessed
-                CString got = file.m_unk0x04.GetIdString(); // name guessed
-                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, (const char*) got, (const char*) expected);
+                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, file.m_unk0x04.GetIdString(),
+                             g_idFLCL.GetIdString());
             }
             else {
                 ReadFloatingControl(params, file, buoy);
@@ -571,8 +584,8 @@ void CWaterArea::CreateBuoys(bool p_finish)
     }
 #pragma inline_depth()
     ((CRefHolder*) &m_unk0x18)->SetRef(new MESpringActuator(
-        MESpringEnd(MEVector3(0.0f, 0.0f, 0.0f)),
-        MESpringEnd(m_unk0x20, MEVector3(0.0f, -1.0f, 0.0f)),
+        MEVector3(0.0f, 0.0f, 0.0f),
+        (const MESpringEnd&) CBuoySpringEnd(m_unk0x20, (const CThreeDwords&) MEVector3(0.0f, -1.0f, 0.0f)),
         1.0f,
         g_buoySpring,
         g_buoyDamping
