@@ -49,6 +49,8 @@ public:
         }
         return best;
     }
+    int GetWidth() const { return m_width; }   // name guessed
+    int GetHeight() const { return m_height; } // name guessed
     void ApplyAlphaThreshold(int p_threshold, const MEColor& p_color); // name guessed
 
     bool m_ok;          // 0x00
