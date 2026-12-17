@@ -885,6 +885,10 @@ static CAppEntry* (std::vector<CAppEntry>::*const g_insertOne)(CAppEntry*, const
     &std::vector<CAppEntry>::insert;
 static void (std::vector<CAppEntry>::*const g_insertMany)(CAppEntry*, unsigned int, const CAppEntry&) =
     &std::vector<CAppEntry>::insert;
+// The range erase of the entry list (0x0040aec0); the method at 0x00405030,
+// which calls it with the list's own begin() and end(), is still to do.
+static CAppEntry* (std::vector<CAppEntry>::*const g_eraseRange)(CAppEntry*, CAppEntry*) =
+    &std::vector<CAppEntry>::erase;
 
 // VC6 cannot take the address of a destructor, so the two ~vector copies
 // are kept by static objects: their CRT start-up stubs register the

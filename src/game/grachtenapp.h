@@ -212,6 +212,12 @@ void FUN_0041b560();
 // TEMPLATE: GRACHTEN 0x0040a430
 // ?copy_backward@std@@YAPAUCAppEntry@@PAU2@00@Z
 
+// The range erase of m_entries: copies [last, end) down to first, destroys
+// the tail and returns first. The method at 0x00405030 calls it with the
+// list's own begin() and end(); the holder in grachtenapp.cpp keeps it.
+// TEMPLATE: GRACHTEN 0x0040aec0
+// ?erase@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEPAUCAppEntry@@PAU3@0@Z
+
 // CAppEntry's implicit assignment operator, used by fill and insert.
 // SYNTHETIC: GRACHTEN 0x0040a7b0
 // CAppEntry::operator=
