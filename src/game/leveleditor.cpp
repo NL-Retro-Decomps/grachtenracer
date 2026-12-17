@@ -7,6 +7,7 @@
 #include "engine/meinput.h"
 #include "engine/meutil.h"
 #include "engine/methreedwords.h"
+#include "engine/metextureinfo.h"
 #include "appfile.h"
 #include "game.h"
 #include "gameinfo.h" // GetModulePath
@@ -16,6 +17,7 @@
 #include "waterarea.h" // the waypoints FindWater picks through
 #include "ingameinfocontrol.h"
 #include "aicontroller.h" // CUserController
+#include "boatcamera.h"
 #include "boatcontrol.h"
 #include "gameconfig.h"
 
@@ -111,10 +113,57 @@ bool CLevelEditor::VTable0x08()
     return quit;
 }
 
-// STUB: GRACHTEN 0x00424160
+// Only the editor makes the free camera, and it inlines the constructor.
+inline MEStrafingCamera::MEStrafingCamera() : MECameraControl(NULL), m_yaw(0.0f), m_pitch(0.0f), m_unk0xb4(0.0f)
+{
+}
+
+// Entering the editor: a new world with the free camera, the boat camera
+// and the pointer, the waypoint and start markers' models, and an empty stage.
+// names guessed
+// FUNCTION: GRACHTEN 0x00424160
 void CLevelEditor::VTable0x0c()
 {
-    // TODO
+    g_textureCache.FUN_0046f1a0();
+    g_game->SetPaused(true);
+    g_objectList.Reset();
+    m_unk0x20 = theApp.m_config.GetUnk0x4c();
+    theApp.m_config.SetUnk0x4c(2);
+
+    MEWorld* world = new MEWorld(); // name guessed
+    if (g_world != world) {
+        if (g_world) {
+            g_world->ReleaseCount();
+        }
+        g_world = world;
+        if (world) {
+            world->AddRef();
+        }
+    }
+
+    m_unk0x5c = new MEStrafingCamera();
+    g_world->AddChild(m_unk0x5c);
+    m_unk0x60 = new CBoatCamera();
+    g_world->AddChild(m_unk0x60);
+    m_unk0x64 = new MEModelControl(METransform(), "Media/Editor/pointer.meo");
+    g_world->AddChild(m_unk0x64);
+
+    m_unk0x70 = MEFindModel("Media/Editor/waypoint.meo");
+    if (!m_unk0x70) {
+        m_unk0x70 = new MEModel("Media/Editor/waypoint.meo");
+    }
+    for (int i = 0; i < 6; i++) {
+        CString name; // name guessed
+        name.Format("Media/Editor/start%i.meo", i + 1);
+        m_unk0x74[i] = new MEModel(name);
+    }
+
+    FUN_00429040();
+    delete g_objectList.m_unk0x04;
+    g_objectList.m_unk0x04 = NULL;
+    g_objectList.m_unk0x04 = new CItemListSource();
+    g_game->SetPaused(false);
+    MEReadInput();
 }
 
 // Leaving the editor: puts the cameras back, offers to save the stage and
