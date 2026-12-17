@@ -21,6 +21,8 @@ the original body the same code; a new best is confirmed in the whole file. --sl
 The search stacks a few rewrites per try, wanders among versions as good as the current one,
 sometimes takes a step back (a change can take two steps), and when everything near the
 current version has been tried, stacks more and starts again from one of the best found.
+At the end, the changes in the best version that the score does not need are taken back one
+by one (for at most a minute; --no-cleanup does not), and the result written as one more file.
 
 A better candidate is written to build/permute/<addr>/ as the whole file plus a diff of the
 body, and printed. Nothing in src/ changes. The rewrites keep the code valid C++, but not
@@ -655,6 +657,17 @@ def rw_negate(src, rng):
             text = f'({text})'
         s, e = body.span(j, m)
         cands.append((s, e, text))
+    # !(!(x)) is x
+    for j in range(len(body.code) - 4):
+        if body.t(j) == '!' and body.t(j + 1) == '(' and body.t(j + 2) == '!' and body.t(j + 3) == '(' \
+                and not body.is_operand_end(j - 1):
+            m1, m2 = body.match(j + 1), body.match(j + 3)
+            if m1 is not None and m2 is not None and m2 + 1 == m1:
+                text = body.text(j + 4, m2 - 1)
+                if body.t(j - 1) not in LOOSE or body.t(m1 + 1) not in (')', ';', ',', '&&', '||', '?', ':'):
+                    text = f'({text})'
+                s, e = body.span(j, m1)
+                cands.append((s, e, text))
     if not cands:
         return None
     s, e, text = rng.choice(cands)
@@ -717,10 +730,8 @@ def rw_bool_cond(src, rng):
     body = Body(src)
     names = {body.t(x) for x in range(len(body.code)) if body.k(x) == 'id'}
     name = next((n for n in ('cond', 'cond2', 'cond3', 'test', 'ok') if n not in names), None)
-    if name is None:
-        return None
     cands = []
-    for j in range(len(body.code)):
+    for j in range(len(body.code) if name else 0):
         # not a while: its condition would be computed once
         if body.t(j) != 'if' or body.t(j + 1) != '(' or j > 0 and body.t(j - 1) not in ('{', '}', ';'):
             continue
@@ -733,9 +744,26 @@ def rw_bool_cond(src, rng):
         s = body.span(j, j)[0]
         ind = indent_at(src, s)
         cands.append((s, body.span(j + 2, c1 - 1), cond, ind))
+    # the other way: `bool x = c; if (x)` with x used nowhere else
+    sts = statements(body)
+    for s0, s1, _ in sts:
+        if body.t(s0) != 'bool' or body.k(s0 + 1) != 'id' or body.t(s0 + 2) != '=':
+            continue
+        v = body.t(s0 + 1)
+        if body.t(s1 + 1) == 'if' and body.t(s1 + 2) == '(' and body.t(s1 + 3) == v and body.t(s1 + 4) == ')' and \
+                sum(body.t(x) == v for x in range(len(body.code))) == 2:
+            cond = body.text(s0 + 3, s1 - 1)
+            cands.append(('inline', body.line_span(s0, s1) or body.span(s0, s1), body.span(s1 + 3, s1 + 3), cond))
     if not cands:
         return None
-    s, (cs, ce), cond, ind = rng.choice(cands)
+    pick = rng.choice(cands)
+    if pick[0] == 'inline':
+        _, (ds, de), (vs, ve), cond = pick
+        if '?' in cond or '=' in cond.replace('==', '').replace('!=', '').replace('<=', '').replace('>=', ''):
+            cond = f'({cond})'
+        de = de + 1 if src[de:de + 1] == '\n' else de
+        return src[:ds] + src[de:vs] + cond + src[ve:]
+    s, (cs, ce), cond, ind = pick
     return src[:s] + f'bool {name} = {cond};\n{ind}' + src[s:cs] + name + src[ce:]
 
 
@@ -785,7 +813,11 @@ def rw_block(src, rng):
         return None
     kind, a, b = rng.choice(cands)
     if kind == 'unwrap':
-        (s1, e1), (s2, e2) = body.span(a, a), body.span(b, b)
+        (s1, e1), (s2, e2) = body.line_span(a, a) or body.span(a, a), body.line_span(b, b) or body.span(b, b)
+        if src[e2:e2 + 1] == '\n' and body.line_span(b, b):
+            e2 += 1                 # the brace's own line goes, not only the brace
+        if src[e1:e1 + 1] == '\n' and body.line_span(a, a):
+            e1 += 1
         return src[:s1] + src[e1:s2] + src[e2:]
     span = body.line_span(a, b)
     if span:
@@ -1087,6 +1119,7 @@ def main():
     ap.add_argument('--seed', type=int)
     ap.add_argument('--symbol', help='substring of the decorated name (default: the function name)')
     ap.add_argument('--keep-failed', action='store_true', help='save the first candidates that do not compile')
+    ap.add_argument('--no-cleanup', action='store_true', help='keep the best version as found, unneeded changes and all')
     ap.add_argument('--slow', action='store_true', help='compile the whole file for each try, not the preprocessed one')
     ap.add_argument('--score', action='store_true', help='print the differing lines of the source as it is, and stop')
     a = ap.parse_args()
@@ -1140,6 +1173,114 @@ def main():
 
 POOL = 64           # the best versions found, where a stuck search starts again
 TEMPERATURE = 0.5   # a try n lines worse than the current version becomes it with chance exp(-n / T)
+
+
+CLEANUP_SECONDS = 60    # grind stops a job two minutes after its hours
+
+
+def changes(base, new):
+    """the parts where NEW's lines differ from BASE's, one line apiece where lines were replaced
+    one for one: [(i1, i2, j1, j2)] into base's and new's lines"""
+    a, b = base.splitlines(True), new.splitlines(True)
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == 'equal':
+            continue
+        if op == 'replace' and i2 - i1 == j2 - j1:
+            out += [(i1 + k, i1 + k + 1, j1 + k, j1 + k + 1) for k in range(i2 - i1)]
+        else:
+            out.append((i1, i2, j1, j2))
+    return a, b, out
+
+
+def undo(a, b, parts, undone):
+    """NEW with the parts in UNDONE put back as they are in BASE"""
+    text, j = [], 0
+    for k, (i1, i2, j1, j2) in enumerate(parts):
+        text += b[j:j1]
+        text += a[i1:i2] if k in undone else b[j1:j2]
+        j = j2
+    return ''.join(text + b[j:])
+
+
+def cleanup(a, comp, target, sym, body0, best, best_score):
+    """BEST with every change the score does not need taken back, or None when none can be; the
+    search wanders, so a winner also carries changes that do nothing"""
+    base_lines, new_lines, parts = changes(body0, best)
+    deadline = time.time() + CLEANUP_SECONDS
+    scores = {}
+
+    def score(undone):
+        key = frozenset(undone)
+        if key not in scores:
+            d, obj, _ = comp.compile(undo(base_lines, new_lines, parts, key))
+            try:
+                res = target.score_obj(obj, sym) if obj else None
+            finally:
+                comp.release(d)
+            scores[key] = res[0] if res else None
+        return scores[key]
+
+    def keeps(x):
+        return x is not None and x <= best_score
+
+    undone = set()
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool_x:
+        while time.time() < deadline:
+            rest = [k for k in range(len(parts)) if k not in undone]
+            tries = list(pool_x.map(lambda k: (k, score(undone | {k})), rest))
+            ok = [k for k, x in tries if keeps(x)]
+            if not ok:
+                break
+            if len(ok) > 1 and keeps(score(undone | set(ok))):
+                undone |= set(ok)
+            else:
+                undone.add(ok[0])
+    clean = undo(base_lines, new_lines, parts, undone)
+    # then single rewrites that bring it closer to the original (taking a !(!x) or a { } away, say)
+    toks = lambda t: [x for k, x, _ in tokenize(t) if k not in ('ws', 'comment')]
+    goal = toks(body0)
+    dist = lambda t: diff_lines(goal, toks(t))
+    rng = random.Random(0)
+    tested = set()
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool_x:
+        while time.time() < deadline:
+            now = dist(clean)
+            closer = {}
+            for _ in range(300):
+                new = mutate(clean, rng, 1)
+                if new not in tested and new not in closer and dist(new) < now:
+                    closer[new] = dist(new)
+            if not closer:
+                break
+            tested.update(closer)
+            ranked = sorted(closer, key=closer.get)[:4 * a.jobs]
+
+            def try_one(t):
+                d, obj, _ = comp.compile(t)
+                try:
+                    res = target.score_obj(obj, sym) if obj else None
+                finally:
+                    comp.release(d)
+                return t, res[0] if res else None
+
+            ok = [t for t, x in pool_x.map(try_one, ranked) if keeps(x)]
+            if not ok:
+                break
+            clean = min(ok, key=closer.get)
+    if clean == best:
+        return None
+    if comp.pre:            # confirmed in the whole file, as a new best is
+        d, obj, _ = comp.compile(clean, fast=False)
+        try:
+            res = target.score_obj(obj, sym) if obj else None
+        finally:
+            comp.release(d)
+        if not res or res[0] > best_score:
+            return None
+    print(f'cleanup: {diff_lines(base_lines, new_lines)} changed lines down to '
+          f'{diff_lines(base_lines, clean.splitlines(True))}', flush=True)
+    return clean
 
 
 def search(a, comp, target, sym, body0, best_score, head, tail, rel, out):
@@ -1238,6 +1379,16 @@ def search(a, comp, target, sym, body0, best_score, head, tail, rel, out):
                         current, cur_score = from_pool()
         for f in running:
             f.cancel()
+    if best != body0 and not a.no_cleanup:
+        clean = cleanup(a, comp, target, sym, body0, best, best_score)
+        if clean is not None:
+            n = len(list(out.glob('*.cpp')))
+            (out / f'{n:03d}-{best_score}.cpp').write_text(head + clean + tail, encoding=ENCODING)
+            patch = ''.join(difflib.unified_diff(
+                body0.splitlines(True), clean.splitlines(True), f'a/{rel}', f'b/{rel}'))
+            (out / f'{n:03d}-{best_score}.diff').write_text(patch, encoding=ENCODING)
+            print(f'\n== {best_score} differing lines, cleaned up: only the changes the score needs '
+                  f'({out.relative_to(ROOT)}/{n:03d}-{best_score}.diff)\n{patch}', flush=True)
     print(f'\ndone: {tried} tried ({failed} did not compile), best {best_score} differing lines'
           + (f'; files in {out.relative_to(ROOT)}' if best != body0 else ''))
     if best_score == 0:
