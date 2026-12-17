@@ -769,6 +769,7 @@ def main():
         seen = {hashlib.sha1(body0.encode()).digest()}
         tried = failed = 0
         deadline = time.time() + a.minutes * 60
+        next_status = 0
         lock = threading.Lock()
 
         def candidate():
@@ -803,6 +804,10 @@ def main():
                     print('no more rewrites to try')
                     break
                 done, running = wait(running, timeout=5, return_when=FIRST_COMPLETED)
+                if time.time() >= next_status:
+                    # decomp-permuter's status line: grind's web page counts iterations from it
+                    print(f'iteration {tried}, {failed} errors, score = {best_score}', flush=True)
+                    next_status = time.time() + 10
                 for f in done:
                     new, res = f.result()
                     tried += 1
