@@ -32,15 +32,19 @@ MEControl* MECameraControl::GetUnk0xa0() // name guessed
 {
     return m_unk0xa0;
 }
-// FUNCTION: GRACHTEN 0x0048b100
-MECameraControl::MECameraControl(MEControl* p_target)
+// Retains the target while enabling the camera. name guessed
+inline bool RetainCameraTarget(MEControl* p_target)
 {
-    m_unk0xa0 = p_target;
     if (p_target) {
         p_target->AddRef();
     }
-    m_unk0xa4 = true;
-    m_unk0xa8 = 1.5707964f;
+    return true;
+}
+
+// FUNCTION: GRACHTEN 0x0048b100
+MECameraControl::MECameraControl(MEControl* p_target)
+    : m_unk0xa0(p_target), m_unk0xa4(RetainCameraTarget(p_target)), m_unk0xa8(1.5707964f)
+{
 }
 
 // FUNCTION: GRACHTEN 0x0048b160
