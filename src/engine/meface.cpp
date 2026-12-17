@@ -171,6 +171,16 @@ inline std::set<MEFace*>& GetAllFaces()
 typedef std::set<MEFace*>& (*TFNGetAllFaces)(); // name guessed
 static TFNGetAllFaces pGetAllFaces = GetAllFaces; // name guessed
 
+// The set's insert, out of line in the exe (0x00496ac0), which the code
+// around 0x00496070 and 0x00496430 calls; MEFace's constructor inlines it.
+// This unused call keeps the build emitting that copy. name guessed
+#pragma inline_depth(0)
+void FUN_faces_insert_holder(std::set<MEFace*>& p_set, MEFace* p_face) // name guessed
+{
+    p_set.insert(p_face);
+}
+#pragma inline_depth()
+
 // FUNCTION: GRACHTEN 0x00496750
 MEFace::MEFace(const MEFace& p_other)
     : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_vertices(p_other.m_vertices),
