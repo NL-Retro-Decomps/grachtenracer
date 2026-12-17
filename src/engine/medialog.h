@@ -114,6 +114,7 @@ struct MEVideoListItem { // SIZE 0x0c
 };
 
 struct MEVideoListUnk0x18 { // SIZE 0x18
+    MEVideoListUnk0x18(int p_bits); // name guessed: the bit depth, sets m_unk0x00 to its name
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0049b7e0
     // MEVideoListUnk0x18::~MEVideoListUnk0x18
