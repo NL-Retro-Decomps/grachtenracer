@@ -953,7 +953,8 @@ public:
 
     void FUN_0047f530(); // updates the point lights
     void SetModel(const char* p_model); // 0x0047f760, name guessed
-    void SetModel(MERefPtr<MEModel> p_model); // name guessed
+    void SetModel(MERefPtr<MEModel> p_model); // 0x0047f630, name guessed
+    void FUN_0047f230(); // not decompiled yet: makes the point lights of the model's choice lists
 
     // Returns an MERefPtr, so VC6 does not inline it: the floating control's
     // save function has its own copy. name guessed
