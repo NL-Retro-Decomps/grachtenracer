@@ -202,7 +202,8 @@ class Body:
     def __init__(self, text):
         self.src = text
         self.items = merge_templates(text, tokenize(text))
-        self.code = [i for i, (k, _, _) in enumerate(self.items) if k not in ('ws', 'comment')]
+        # a #pragma line inside the body is not code: its text stays where it is
+        self.code = [i for i, (k, _, _) in enumerate(self.items) if k not in ('ws', 'comment', 'pp')]
 
     def t(self, j):
         """Text of the j-th code token, or '' outside."""
@@ -788,11 +789,11 @@ def rw_block(src, rng):
     sts = statements(body)
     cands = []
     for i, (a0, _, dep) in enumerate(sts):
-        if body.t(a0 - 1) not in ('{', '}', ';') or body.t(a0) == 'return' or body.k(a0) == 'pp':
+        if body.t(a0 - 1) not in ('{', '}', ';') or body.t(a0) == 'return':
             continue
         run = [sts[i]]
         for nxt in sts[i + 1:i + 3]:
-            if nxt[2] != dep or nxt[0] != run[-1][1] + 1 or body.t(nxt[0]) == 'return' or body.k(nxt[0]) == 'pp':
+            if nxt[2] != dep or nxt[0] != run[-1][1] + 1 or body.t(nxt[0]) == 'return':
                 break
             run.append(nxt)
         run = run[:rng.randint(1, len(run))]
