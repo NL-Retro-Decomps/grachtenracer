@@ -839,9 +839,6 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
 
 // Adds the material's texture to g_textures unless an entry for the same
 // files, format and m_unk0x34 is there already. name guessed
-// 98.17%: the two temporaries' references go through the out-of-line
-// MEReferencable::ReleaseCount (0x00404530); ours calls an out-of-line copy of
-// Release, whose code differs (see docs/COMPILER.md on ~MEModelControl).
 // FUNCTION: GRACHTEN 0x00477160
 void FUN_00477160(MEMaterial* p_material)
 {

@@ -324,6 +324,8 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 // FPU the other way round and every temporary gets its own slot. Defining
 // Cross under inline_depth(0) in the header broke seven matched functions.
 // names guessed
+// Only this file calls it, so meutil.h does not declare it: a new name
+// there costs two menus (docs/COMPILER.md).
 // FUNCTION: GRACHTEN 0x0048e1d0
 void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color) // name guessed
 {
