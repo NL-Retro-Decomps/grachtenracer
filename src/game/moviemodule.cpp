@@ -66,7 +66,7 @@ void CMovieModule::VTable0x10()
         if (m_unk0x50) {
             delete g_unk0x522e6c;
             g_unk0x522e6c = NULL;
-            theApp.m_config.FUN_0047cb00((int) theApp.m_pMainWnd->m_hWnd);
+            theApp.m_config.m_display.CreateAPI(theApp.m_pMainWnd->m_hWnd);
         }
     }
 }

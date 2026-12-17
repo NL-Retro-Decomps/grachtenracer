@@ -22,6 +22,14 @@ class MEDX5;
 // The depth MEDX5 and ME3DSWAPI scale the vertices into. name guessed
 extern const float g_maxDepth;
 
+// Direct3D's device GUIDs, which MED3D, its device list and
+// MEDisplayConfig::CreateAPI compare with (engine/med3denum.cpp and dxguid).
+extern "C" const GUID IID_IDirect3DRGBDevice;
+extern "C" const GUID IID_IDirect3DHALDevice;
+extern "C" const GUID IID_IDirect3DTnLHalDevice;
+extern "C" const GUID IID_IDirect3DRefDevice;
+extern "C" const GUID IID_IDirect3DNullDevice;
+
 // Name guessed. The text of a DirectX error code.
 const char* FUN_004af0f0(HRESULT p_result);
 
@@ -442,6 +450,8 @@ extern MEColor g_colorBlue;
 extern MEColor g_colorYellow;
 extern MEColor g_colorMagenta;
 extern MEColor g_colorCyan;
+// The colour the texture loaders read (engine/meutil.cpp). Name not known.
+extern MEColor g_unk0x522d50;
 
 // Up to 20 planes; ME3DAPI keeps two of them, probably the view frustum before
 // and after the camera transform. Name guessed.
@@ -921,6 +931,13 @@ public:
     void VTable0x24(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
     void VTable0x40(); // vtable+0x40, copies the back buffer to the window
     void VTable0x5c(); // vtable+0x5c, also makes a new back buffer of the window's size
+    void VTable0x28(); // vtable+0x28, not decompiled yet
+    void VTable0x74(bool p_a, bool p_b); // vtable+0x74, not decompiled yet
+    void VTable0x78(int p_mode); // vtable+0x78, not decompiled yet
+    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, not decompiled yet
+    void VTable0x80(int p_mode); // vtable+0x80, not decompiled yet
+    void SetTexture(METexture* p_texture); // vtable+0x84, not decompiled yet
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
     void DrawLine(MEVertex* p_vertices);   // vtable+0x98
     HDC GetDC();       // vtable+0x6c, name guessed
@@ -1005,6 +1022,7 @@ struct MEGenesisState { // SIZE 0xb0
 // VTABLE: GRACHTEN 0x004eefb0
 class MEGenesis : public ME3DSWAPI {
 public:
+    MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed); // 0x004a52a0, not decompiled yet; names guessed
     // FUNCTION: GRACHTEN 0x004a55a0
     // MEGenesis::`scalar deleting destructor'
     virtual ~MEGenesis();
@@ -1014,8 +1032,16 @@ public:
     void VTable0x40();                     // vtable+0x40
     void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
+    void VTable0x20(const MEColor& p_color); // vtable+0x20, not decompiled yet
+    void VTable0x24(const MEColor& p_color); // vtable+0x24, not decompiled yet
+    void VTable0x28();                     // vtable+0x28, not decompiled yet
+    HDC GetDC();                           // vtable+0x6c, not decompiled yet
+    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, not decompiled yet
+    void VTable0x80(int p_mode);           // vtable+0x80, not decompiled yet
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
+    void DrawLine(MEVertex* p_vertices);   // vtable+0x98, not decompiled yet
 
     HMODULE m_library;           // 0x47c, name guessed: freed by the destructor
     MEGenesisDriver* m_driver;   // 0x480, name guessed

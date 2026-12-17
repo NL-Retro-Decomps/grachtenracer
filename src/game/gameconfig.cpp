@@ -108,9 +108,3 @@ int CGameConfig::GetUnk0x58() const
     }
     return 1;
 }
-
-// STUB: GRACHTEN 0x0047cb00
-void CGameConfig::FUN_0047cb00(int p_unk)
-{
-    // TODO
-}

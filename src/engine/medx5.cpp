@@ -1047,6 +1047,7 @@ struct MEDX5Vertex {
     float m_texCoord[2]; // 0x18
 };
 
+DECOMP_SIZE_ASSERT(MEDX5, 0x634)
 DECOMP_SIZE_ASSERT(MEDX5Vertex, 0x20)
 
 // GLOBAL: GRACHTEN 0x004ef7f4
