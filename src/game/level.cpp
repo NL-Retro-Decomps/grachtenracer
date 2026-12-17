@@ -1,5 +1,6 @@
 #include "level.h"
 #include "sector.h"
+#include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(CLevel, 0xdc)
 
@@ -114,6 +115,131 @@ void CLevel::VTable0x34(MEControlCallback p_callback)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
         m_unk0xa4[i]->VTable0x34(p_callback);
+    }
+}
+
+// FindSector for a flat point, inline: the camera's sector search uses it.
+// name guessed
+inline int CLevel::FindSectorAt(const MESize2& p_point)
+{
+    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
+        if (((CSector*) (MEControl*) m_unk0xa4[i])->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Clears the set of sectors to draw, finds the sector the camera is in (the
+// last one, a neighbour of it, or any), and walks what it sees from there.
+// FUNCTION: GRACHTEN 0x0044a970
+void CLevel::FUN_0044a970(const CLevelView& p_view)
+{
+    m_unk0xb4.clear();
+    if (m_unk0xa0 < 0
+        || !((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0])->Contains(MEVector3(p_view.m_origin.m_x, 0.0f, p_view.m_origin.m_y))) {
+        bool found = false; // name guessed
+        if (m_unk0xa0 >= 0) {
+            std::vector<CSectorWall>& walls = ((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0])->m_walls; // name guessed
+            for (std::vector<CSectorWall>::iterator it = walls.begin(); it != walls.end(); it++) {
+                if (it->m_unk0x14 != -1
+                    && ((CSector*) (MEControl*) m_unk0xa4[it->m_unk0x14])->Contains(MEVector3(p_view.m_origin.m_x, 0.0f, p_view.m_origin.m_y))) {
+                    m_unk0xa0 = it->m_unk0x14;
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            m_unk0xa0 = FindSectorAt(p_view.m_origin);
+        }
+    }
+    if (m_unk0xa0 >= 0) {
+        FUN_0044aac0(m_unk0xa0, p_view, 10);
+    }
+}
+
+// Marks p_sector to be drawn, then follows each open wall within range that
+// the wedge sees, with the wedge narrowed to the wall, p_depth sectors deep.
+// The two edges meet the wall where s (along the wall) and u (along the
+// edge) say. names guessed
+// FUNCTION: GRACHTEN 0x0044aac0
+void CLevel::FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth)
+{
+    if (p_depth-- <= 0) {
+        return;
+    }
+#pragma inline_depth(0)
+    m_unk0xb4.insert(p_sector);
+#pragma inline_depth()
+    CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
+    int count = sector->m_points.size(); // name guessed
+    for (int i = 0; i < count; i++) {
+        if (!sector->m_walls[i].m_unk0x10 || sector->m_walls[i].m_unk0x14 == -1) {
+            continue;
+        }
+        MESize2 to = sector->m_points[(i + 1) % count] - p_view.m_origin; // name guessed
+        MESize2 from = sector->m_points[i] - p_view.m_origin;              // name guessed
+        MESize2 edge = from - to;                                          // name guessed
+        float along = to.Dot(edge);                                        // name guessed
+        if (to.Dot(to) - along * along / edge.Dot(edge) > p_view.m_range) {
+            continue;
+        }
+
+        float leftS;  // name guessed
+        float leftU;  // name guessed
+        float denom = edge.m_y * p_view.m_left.m_x - edge.m_x * p_view.m_left.m_y; // name guessed
+        if (MEExponent(denom) > -15) {
+            leftS = (to.m_x * p_view.m_left.m_y - to.m_y * p_view.m_left.m_x) / denom;
+            if (MEExponent(p_view.m_left.m_x) > -15) {
+                leftU = (edge.m_x * leftS + to.m_x) / p_view.m_left.m_x;
+            } else {
+                leftU = (edge.m_y * leftS + to.m_y) / p_view.m_left.m_y;
+            }
+            if (leftU < 0.0f) {
+                leftS = 0.0f;
+            } else if (leftS > 1.0f) {
+                continue;
+            }
+        } else {
+            leftU = 0.0f;
+            leftS = 0.0f;
+        }
+
+        float rightS; // name guessed
+        float rightU; // name guessed
+        denom = edge.m_y * p_view.m_right.m_x - edge.m_x * p_view.m_right.m_y;
+        if (MEExponent(denom) > -15) {
+            rightS = (to.m_x * p_view.m_right.m_y - to.m_y * p_view.m_right.m_x) / denom;
+            if (MEExponent(p_view.m_right.m_x) > -15) {
+                rightU = (edge.m_x * rightS + to.m_x) / p_view.m_right.m_x;
+            } else {
+                rightU = (edge.m_y * rightS + to.m_y) / p_view.m_right.m_y;
+            }
+            if (rightU < 0.0f) {
+                rightS = 1.0f;
+            } else if (rightS < 0.0f) {
+                continue;
+            }
+        } else {
+            rightU = 0.0f;
+            rightS = 1.0f;
+        }
+
+        if (rightS - leftS < 0.0f) {
+            continue;
+        }
+        if (leftU < 0.0f && rightU < 0.0f) {
+            continue;
+        }
+        CLevelView view = p_view; // name guessed
+        if (leftS <= 0.0f) {
+            view.m_left = to;
+        }
+        if (rightS >= 1.0f) {
+            view.m_right = from;
+        }
+        FUN_0044aac0(sector->m_walls[i].m_unk0x14, view, p_depth);
     }
 }
 
