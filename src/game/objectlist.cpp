@@ -353,10 +353,6 @@ void CObjectList::SwitchOnBoats() // name guessed
 // and that pragma also turns the two deletes into a call to the scalar
 // deleting destructor, which the original does not have: it calls the
 // destructor and operator delete separately. They are written out here.
-// What still differs (2026-12-02, best of five tries): the original loads
-// pDst->m_unk0x08 (`mov ecx, [edi]') after the store to 0x04, ours one
-// instruction earlier, and stores m_unk0x04 last instead of third; both are
-// VC6 scheduling, the same two spots DropEntries (0x00403300) has.
 #pragma inline_depth(0)
 
 // FUNCTION: GRACHTEN 0x00403c10
@@ -370,21 +366,23 @@ void CObjectList::Reset() // name guessed
         pSource->CItemSource::~CItemSource();
         operator delete(pSource);
     }
+    CItemListSource*& listSource = m_unk0x04; // name guessed
+    CItemListSource* pListSource = listSource;
     m_unk0x00 = NULL;
 
-    CItemListSource* pListSource = m_unk0x04;
     if (pListSource) {
         pListSource->CItemListSource::~CItemListSource();
         operator delete(pListSource);
     }
-    m_unk0x04 = NULL;
+    listSource = NULL;
 
     CObjectEntry* pDst = m_block.m_first;
     CObjectEntry* pEnd = m_block.m_last;
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
         pDst->m_unk0x00 = pSrc->m_unk0x00;
         pDst->m_unk0x04 = pSrc->m_unk0x04;
-        if (pDst->m_unk0x08 != pSrc->m_unk0x08) {
+        unsigned long& destination = pDst->m_unk0x08; // name guessed
+        if (destination != pSrc->m_unk0x08) {
             ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
             ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
                 ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
