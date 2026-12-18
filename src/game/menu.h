@@ -279,10 +279,10 @@ public:
 
 // One track of the track menu: its model's file, its transform and a text.
 // name guessed
-struct CTrackListEntry {
+struct CTrackListEntry { // SIZE 0x3c
     CString m_unk0x00;         // 0x00, name guessed: the model's file
     METransform m_unk0x04;     // 0x04, name guessed
-    undefined m_unk0x08[0x30]; // 0x08, name guessed
+    undefined4 m_unk0x34;      // 0x34
     CString m_unk0x38;         // 0x38, name guessed
 };
 

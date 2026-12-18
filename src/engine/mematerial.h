@@ -52,6 +52,76 @@ public:
     MERefPtr<MEReferencable> m_unk0x50;   // 0x50
 };
 
+template <>
+class MERefPtr<MEMaterial> { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(MEMaterial* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<MEMaterial>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~MERefPtr() { Clear(); }
+
+    MERefPtr<MEMaterial>& operator=(const MERefPtr<MEMaterial>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder(); // name guessed
+        }
+        return *this;
+    }
+
+    MERefPtr<MEMaterial>& operator=(MEMaterial* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder(); // name guessed
+
+    MEMaterial* operator->() const { return m_ptr; }
+    operator MEMaterial*() const { return m_ptr; }
+
+    bool operator==(MEMaterial* p_ptr) const { return m_ptr == p_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEMaterial* m_ptr; // 0x00, name guessed
+};
+
+template <>
+inline void MERefPtr<MEMaterial>::AddRefHolder()
+{
+    if (m_ptr) {
+        m_ptr->AddRef();
+    }
+}
+
+
 // std::vector<MEMaterial>'s insert and what it calls; see the holder at the
 // end of mematerial.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x004ac1e0

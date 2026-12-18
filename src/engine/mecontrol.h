@@ -141,6 +141,76 @@ public:
     virtual void VTable0x0c(MEControl* p_control) = 0; // vtable+0x0c, RemoveObserver calls it before it drops the observer
 };
 
+template <>
+class MERefPtr<MEControlObserver> { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(MEControlObserver* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<MEControlObserver>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~MERefPtr() { Clear(); }
+
+    MERefPtr<MEControlObserver>& operator=(const MERefPtr<MEControlObserver>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder(); // name guessed
+        }
+        return *this;
+    }
+
+    MERefPtr<MEControlObserver>& operator=(MEControlObserver* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder(); // name guessed
+
+    MEControlObserver* operator->() const { return m_ptr; }
+    operator MEControlObserver*() const { return m_ptr; }
+
+    bool operator==(MEControlObserver* p_ptr) const { return m_ptr == p_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEControlObserver* m_ptr; // 0x00, name guessed
+};
+
+template <>
+inline void MERefPtr<MEControlObserver>::AddRefHolder()
+{
+    if (m_ptr) {
+        m_ptr->AddRef();
+    }
+}
+
+
 // The callback slot 0x34 passes on to the children. name guessed
 struct MEModelPartUnk0x10;
 typedef void (*MEControlCallback)(MEModelPartUnk0x10* p_unk);
@@ -206,6 +276,79 @@ public:
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
     MEVector3 m_unk0x94;         // 0x94
 };
+
+// The lists the engine keeps of these pointers assign their elements through
+// CRefHolder::AddRefHolder (0x00403f20): vector<MERefPtr<MEControl> >::insert
+// (0x0044d570) and MEControl::AddObserver (0x0047e1c0) keep it a call, while
+// the game's own MERefPtr assignments inline the AddRef. name guessed
+template <>
+class MERefPtr<MEControl> { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(MEControl* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<MEControl>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~MERefPtr() { Clear(); }
+
+    MERefPtr<MEControl>& operator=(const MERefPtr<MEControl>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder(); // name guessed
+        }
+        return *this;
+    }
+
+    MERefPtr<MEControl>& operator=(MEControl* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder(); // name guessed
+
+    MEControl* operator->() const { return m_ptr; }
+    operator MEControl*() const { return m_ptr; }
+
+    bool operator==(MEControl* p_ptr) const { return m_ptr == p_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEControl* m_ptr; // 0x00, name guessed
+};
+
+template <>
+inline void MERefPtr<MEControl>::AddRefHolder()
+{
+    if (m_ptr) {
+        m_ptr->AddRef();
+    }
+}
 
 // VTABLE: GRACHTEN 0x004ee9b4
 class MECameraControl : public MEControl {
@@ -886,6 +1029,75 @@ public:
     std::vector<MEModelChoiceList> m_choiceLists; // 0x54, name guessed
     MEControlUnk0x50 m_sphereTree;     // 0x64, name guessed: Load reads it from the model's _ST.IFF file
 };
+
+template <>
+class MERefPtr<MEModel> { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(MEModel* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<MEModel>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~MERefPtr() { Clear(); }
+
+    MERefPtr<MEModel>& operator=(const MERefPtr<MEModel>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder(); // name guessed
+        }
+        return *this;
+    }
+
+    MERefPtr<MEModel>& operator=(MEModel* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder(); // name guessed
+
+    MEModel* operator->() const { return m_ptr; }
+    operator MEModel*() const { return m_ptr; }
+
+    bool operator==(MEModel* p_ptr) const { return m_ptr == p_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEModel* m_ptr; // 0x00, name guessed
+};
+
+template <>
+inline void MERefPtr<MEModel>::AddRefHolder()
+{
+    if (m_ptr) {
+        m_ptr->AddRef();
+    }
+}
 
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 MEModel* MEFindModel(const CString& p_file); // name guessed
