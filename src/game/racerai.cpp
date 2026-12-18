@@ -105,9 +105,14 @@ void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_u
     }
 }
 
+// A point or direction on the route in the XZ plane. Names guessed.
+static inline MEVector3 RouteVector(const MEVector2& p_vector, float p_height)
+{
+    return MEVector3(p_vector.m_x, p_height, p_vector.m_y);
+}
+
 // Puts the boat back on the route graph: at the nearest point of it, two
-// units up, facing along the leg, and tells the physics navigator so. No
-// function in the exe calls it; the name is a guess.
+// units up, facing along the leg, and tells the physics navigator so.
 // names guessed
 // FUNCTION: GRACHTEN 0x0045a2c0
 void CUserController::FUN_0045a2c0() // name guessed
@@ -116,21 +121,20 @@ void CUserController::FUN_0045a2c0() // name guessed
         MEVector3 origin = m_control->m_matrix.GetPosition(); // name guessed
         MEVector2 position(origin.m_x, origin.m_z);           // name guessed
 
-        CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-        if (source && source->m_unk0x28) {
-            CPathGraph* graph = source->m_unk0x28; // name guessed
-            CPathHit hit;                          // name guessed
-            graph->FindNearest(position, hit);
-            MEVector2 nearest = hit.m_point;                         // name guessed
-            MEVector2 direction = hit.GetDirection(); // name guessed
-            MEVector3 place(nearest.m_x, 2.0f, nearest.m_y);         // name guessed
-            METransform transform;                                   // name guessed
-            MEVector3 axis(-direction.m_x, 0.0f, -direction.m_y);    // name guessed
-            MEVector3 up(0.0f, 1.0f, 0.0f);                          // name guessed
+        if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_unk0x28) {
+            CPathHit hit; // name guessed
+            g_objectList.m_unk0x04->m_unk0x28->FindNearest(position, hit);
+            MEVector2 nearest = hit.m_point;                 // name guessed
+            MEVector2 direction = hit.GetDirection();        // name guessed
+            MEVector3 place = RouteVector(nearest, 2.0f);    // name guessed
+            METransform transform;                           // name guessed
+            MEVector3 up(0.0f, 1.0f, 0.0f);                  // name guessed
+            MEVector3 axis = RouteVector(-direction, 0.0f);  // name guessed
             transform.FUN_0046ac10(place, axis, up);
             m_control->m_matrix = transform;
 
-            MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(m_control->m_navigator); // name guessed
+            MENavigator* base = m_control->m_navigator; // name guessed
+            MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base); // name guessed
             if (navigator) {
                 navigator->m_unk0x110 = true; // name guessed
             }
