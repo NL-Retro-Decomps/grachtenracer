@@ -6,6 +6,8 @@
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CThreeDwords, 0x0c)
+DECOMP_SIZE_ASSERT(CEntryArrayEntry, 0x10)
+DECOMP_SIZE_ASSERT(CEntryArrayStorage, 0x10)
 DECOMP_SIZE_ASSERT(CEntryArray, 0x10)
 DECOMP_SIZE_ASSERT(std::streampos, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBufferEntry, 0x24)
@@ -161,32 +163,22 @@ void* CMenuControlHolder::Get() // name guessed
 
 // The two pointer getters of CEntryArray. names guessed
 // FUNCTION: GRACHTEN 0x0042bc30
-unsigned char* CEntryArray::GetFirstEntry() // name guessed
+CEntryArrayEntry* CEntryArray::GetFirstEntry() // name guessed
 {
-    return m_unk0x04;
+    return begin();
 }
 
 // FUNCTION: GRACHTEN 0x0042bc40
-unsigned char* CEntryArray::GetLastEntry() // name guessed
+CEntryArrayEntry* CEntryArray::GetLastEntry() // name guessed
 {
-    return m_unk0x08;
+    return end();
 }
 
-// Drops the 0x10-sized entry at p_entry by sliding the later entries one
-// place down and shrinking the end. name guessed
+// Drops one record and returns the position of the following record. Name guessed.
 // FUNCTION: GRACHTEN 0x0042bc60
-unsigned char* CEntryArray::Erase(unsigned char* p_entry) // name guessed
+CEntryArrayEntry* CEntryArray::Erase(CEntryArrayEntry* p_entry) // name guessed
 {
-    unsigned char* end = m_unk0x08;
-    unsigned char* src = p_entry + 0x10;
-    unsigned char* dst = p_entry;
-    while (src != end) {
-        memcpy(dst, src, 0x10);
-        src += 0x10;
-        dst += 0x10;
-    }
-    m_unk0x08 -= 0x10;
-    return p_entry;
+    return CEntryArrayStorage::erase(p_entry);
 }
 
 // The two char-returning virtuals of the numpunct<char> layout; everything
