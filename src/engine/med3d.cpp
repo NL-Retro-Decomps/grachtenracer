@@ -528,8 +528,6 @@ bool MED3D::CreateDevice(GUID* p_device)
 
 HRESULT CALLBACK MEFindZBufferFormat(DDPIXELFORMAT* p_format, void* p_context);
 
-// 91.28%: the original loads the height before clearing the descriptor.
-// Our build loads the video memory flag first.
 // FUNCTION: GRACHTEN 0x00491560
 bool MED3D::CreateZBuffer()
 {
@@ -537,10 +535,16 @@ bool MED3D::CreateZBuffer()
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+    if (m_videoTextures) {
+        desc.ddsCaps.dwCaps = DDSCAPS_VIDEOMEMORY;
+    }
+    else {
+        desc.ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY;
+    }
+    desc.ddsCaps.dwCaps |= DDSCAPS_ZBUFFER;
     desc.ddpfPixelFormat.dwZBufferBitDepth = m_unk0x14;
     desc.dwWidth = m_width;
     desc.dwHeight = m_height;
-    desc.ddsCaps.dwCaps = (DDSCAPS_ZBUFFER | (m_videoTextures ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY));
     if (m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat) < 0 ||
         desc.ddpfPixelFormat.dwSize != sizeof(DDPIXELFORMAT)) {
         desc.ddpfPixelFormat.dwZBufferBitDepth = 16;
