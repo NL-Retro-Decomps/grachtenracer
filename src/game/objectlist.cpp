@@ -129,7 +129,8 @@ void CObjectList::DropEntries() // name guessed
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
         pDst->m_unk0x00 = pSrc->m_unk0x00;
         pDst->m_unk0x04 = pSrc->m_unk0x04;
-        if (pDst->m_unk0x08 != pSrc->m_unk0x08) {
+        unsigned long& destination = pDst->m_unk0x08; // name guessed
+        if (destination != pSrc->m_unk0x08) {
             ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
             ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
                 ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
