@@ -36,11 +36,12 @@ DECOMP_SIZE_ASSERT(MELensFlarePart, 0x10)
 void MELensFlareControl::FUN_00485580()
 {
     MEMaterial material; // name guessed
-    material.m_unk0x2c = 2;
+    material.m_unk0x28 = 2;
     material.SetColor(g_colorWhite);
     material.m_unk0x39 = false;
     material.m_unk0x3a = false;
     material.m_unk0x20 = "Flare1.bmp";
+    material.m_unk0x40 = true;
     m_textures.push_back(MELoadTexture(material));
     material.m_unk0x20 = "Flare2.bmp";
     m_textures.push_back(MELoadTexture(material));

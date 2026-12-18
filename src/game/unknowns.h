@@ -32,20 +32,23 @@ public:
     MEReferencable* m_unk0x00; // 0x00, name guessed
 };
 
-// A hand-written array of 0x20-sized entries, like std::vector but with
-// out-of-line members: the first entry is at 0x04, the end of the entries
-// at 0x08 and the end of the storage at 0x0c. Used by the high-score /
-// profile code; the entries hold CStrings. name guessed
-class CEntryArray { // SIZE 0x10, name guessed
-public:
-    unsigned char* GetFirstEntry(); // 0x0042bc30, name guessed
-    unsigned char* GetLastEntry(); // 0x0042bc40, name guessed
-    unsigned char* Erase(unsigned char* p_entry); // 0x0042bc60, name guessed
+// The unidentified array's entries are four trivially copied dwords.
+// Names and record fields guessed.
+struct CEntryArrayEntry { // SIZE 0x10, name guessed
+    unsigned long m_unk0x00; // 0x00, name guessed
+    unsigned long m_unk0x04; // 0x04, name guessed
+    unsigned long m_unk0x08; // 0x08, name guessed
+    unsigned long m_unk0x0c; // 0x0c, name guessed
+};
 
-    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
-    unsigned char* m_unk0x04; // 0x04, first entry
-    unsigned char* m_unk0x08; // 0x08, one past the last entry
-    unsigned char* m_unk0x0c; // 0x0c, one past the storage
+typedef std::vector<CEntryArrayEntry> CEntryArrayStorage; // name guessed
+
+// The allocator and three pointers occupy 0x10 bytes. Name guessed.
+class CEntryArray : public CEntryArrayStorage { // SIZE 0x10, name guessed
+public:
+    CEntryArrayEntry* GetFirstEntry(); // 0x0042bc30, name guessed
+    CEntryArrayEntry* GetLastEntry(); // 0x0042bc40, name guessed
+    CEntryArrayEntry* Erase(CEntryArrayEntry* p_entry); // 0x0042bc60, name guessed
 };
 
 // The std::numpunct<char> layout, only the fields the two 4-byte virtuals

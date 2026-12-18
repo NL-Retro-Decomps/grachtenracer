@@ -305,3 +305,14 @@ files, and the link (`/FORCE:UNRESOLVED`) leaves their calls empty: a holder tha
 the padding bytes. A user copy constructor defined later in the file stays a call. Leaving the
 copy constructor to the compiler, and the padding as padding instead of `undefined` arrays, made
 it inline (25% to 61%) and brought `std::_Construct` for `MEDrawEntry` to 100%.
+
+
+### Trivial vector erasure still has iterator bookkeeping
+
+A handwritten loop copying four dwords per record matched the copy loop at
+`0x0042bc60`, but missed a stack slot, an iterator store and the shared epilogue.
+Using VC6 `vector::erase`, including its trivial `_Destroy` path, produced
+`100% match` and `OK!` instead of 78.38%. A vector-backed adapter for guessed
+16-byte records kept the pointer getters at `0x0042bc30` and `0x0042bc40` exact;
+the adapter and its vector base both remain 0x10 bytes. The record's field names
+and types remain guesses.
