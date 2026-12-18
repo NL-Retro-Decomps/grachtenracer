@@ -13,7 +13,7 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
         return false;
     }
     if (p_hit) {
-        p_hit->m_unk0x00 = MEVector3(p_sphere->m_center.m_x, p_sphere->m_center.m_y + (p_sphere->m_radius - depth), p_sphere->m_center.m_z);
+        p_hit->m_unk0x00 = p_sphere->m_center + MEVector3(0.0f, p_sphere->m_radius - depth, 0.0f);
         p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
         p_hit->m_unk0x18 = depth;
     }
@@ -25,7 +25,7 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
         if (p_hit && inside < p_hit->m_unk0x18) {
             float distance = p_sphere->m_radius - inside; // name guessed
             MEVector2 push = distance * it->m_normal; // name guessed
-            p_hit->m_unk0x00 = MEVector3(push.m_x + p_sphere->m_center.m_x, p_sphere->m_center.m_y, push.m_y + p_sphere->m_center.m_z);
+            p_hit->m_unk0x00 = p_sphere->m_center + MEVector3(push.m_x, 0.0f, push.m_y);
             MEVector2 normal = -it->m_normal; // name guessed
             p_hit->m_unk0x0c = MEVector3(normal.m_x, 0.0f, normal.m_y);
             p_hit->m_unk0x18 = inside;
