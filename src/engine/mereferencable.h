@@ -78,15 +78,15 @@ public:
 
     ~MERefPtr() { Clear(); }
 
-    // The shape comes from the swap 0x0047dba0 and MEBackground's constructor;
-    // vector::insert (0x0044d570) keeps AddRefHolder a call: its copy at
-    // 0x00403f20 (named CRefHolder::AddRefHolder there) reads the member.
+    // The shape comes from the swap 0x0047dba0 and MEBackground's constructor.
     MERefPtr<T>& operator=(const MERefPtr<T>& p_other)
     {
         if (m_ptr != p_other.m_ptr) {
             Clear();
             m_ptr = p_other.m_ptr;
-            AddRefHolder(); // name guessed
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
         }
         return *this;
     }
@@ -131,6 +131,80 @@ public:
 
     T* m_ptr; // 0x00, name guessed
 };
+
+// The engine's shared smart pointers assign through CRefHolder::AddRefHolder
+// (0x00403f20): the texture loader, the draw list and its inserts and swaps
+// keep it a call. The game's own MERefPtr assignments inline the AddRef, so
+// only these types get this shape. name guessed
+template <>
+class MERefPtr<MEReferencable> { // SIZE 0x04
+public:
+    MERefPtr() : m_ptr(NULL) {}
+
+    MERefPtr(MEReferencable* p_ptr) : m_ptr(p_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MERefPtr(const MERefPtr<MEReferencable>& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~MERefPtr() { Clear(); }
+
+    MERefPtr<MEReferencable>& operator=(const MERefPtr<MEReferencable>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder(); // name guessed
+        }
+        return *this;
+    }
+
+    MERefPtr<MEReferencable>& operator=(MEReferencable* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder(); // name guessed
+
+    MEReferencable* operator->() const { return m_ptr; }
+    operator MEReferencable*() const { return m_ptr; }
+
+    bool operator==(MEReferencable* p_ptr) const { return m_ptr == p_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEReferencable* m_ptr; // 0x00, name guessed
+};
+
+template <>
+inline void MERefPtr<MEReferencable>::AddRefHolder()
+{
+    if (m_ptr) {
+        m_ptr->AddRef();
+    }
+}
+
 
 // The linker keeps one copy of Clear for all element types; the destructors
 // of vectors of these pointers call it.

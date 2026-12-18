@@ -92,6 +92,11 @@ int CCharacterMenu::VTable0x28()
     return 0;
 }
 
+// The double the boat rocks by, kept in this file's constant pool by the
+// exe's linker.
+// GLOBAL: GRACHTEN 0x004ecac8
+static const double g_unk0x4ecac8 = 0.05;
+
 // FUNCTION: GRACHTEN 0x00416170
 void CCharacterMenu::VTable0x2c()
 {
@@ -99,7 +104,7 @@ void CCharacterMenu::VTable0x2c()
     if (m_unk0x30.m_unk0x00) {
         m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
-    m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * 0.05, 0.0f));
+    m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * g_unk0x4ecac8, 0.0f));
     CMenuModule::VTable0x2c();
 }
 
