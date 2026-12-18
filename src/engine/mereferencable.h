@@ -78,15 +78,15 @@ public:
 
     ~MERefPtr() { Clear(); }
 
-    // The shape comes from the swap 0x0047dba0 and MEBackground's constructor.
+    // The shape comes from the swap 0x0047dba0 and MEBackground's constructor;
+    // vector::insert (0x0044d570) keeps AddRefHolder a call: its copy at
+    // 0x00403f20 (named CRefHolder::AddRefHolder there) reads the member.
     MERefPtr<T>& operator=(const MERefPtr<T>& p_other)
     {
         if (m_ptr != p_other.m_ptr) {
             Clear();
             m_ptr = p_other.m_ptr;
-            if (m_ptr) {
-                m_ptr->AddRef();
-            }
+            AddRefHolder(); // name guessed
         }
         return *this;
     }
@@ -102,6 +102,15 @@ public:
             }
         }
         return *this;
+    }
+
+    // Takes a reference on the held pointer, if there is one; same shape as
+    // CRefHolder::AddRefHolder (0x00403f20). name guessed
+    void AddRefHolder()
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
     }
 
     T* operator->() const { return m_ptr; }
