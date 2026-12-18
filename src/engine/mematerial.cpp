@@ -738,25 +738,14 @@ void FUN_00476d50() // name guessed
     MERefPtr<MEMaterial>* first = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 4); // _First
     MERefPtr<MEMaterial>* last  = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 8); // _Last
     MERefPtr<MEMaterial>* end   = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 12); // _End
-    char cl = al;
+    char cl = g_unk0x522c18;
     cl |= 1;
     g_unk0x522c18 = cl;
     if (first == last) {
         goto cleanup;
     }
     do {
-        MEMaterial* p = first->m_ptr; // name guessed
-        if (p) {
-            if (--p->m_refCount == 0) { // inlined Release()
-                // scalar deleting destructor's inlined null check:
-                // test p, p / je skip
-                if (!p) {}
-                else {
-                    delete p; // calls scalar deleting dtor with flag 1
-                }
-            }
-        }
-        first->m_ptr = 0; // zero the element
+        MERelease(first->m_ptr);
         ++first;
     } while (first != last);
 cleanup:
