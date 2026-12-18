@@ -518,10 +518,7 @@ CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guess
 // FUNCTION: GRACHTEN 0x004aa270
 int CEntryBuffer::GetCapacity()
 {
-    if (m_unk0x04 == 0) {
-        return 0;
-    }
-    return m_unk0x0c - m_unk0x04; // the pointer difference is the count: the entries are 0x24 bytes
+    return m_unk0x04 == 0 ? 0 : m_unk0x0c - m_unk0x04;
 }
 
 // Resets the entries from p_first up to, but not including, p_last. The
