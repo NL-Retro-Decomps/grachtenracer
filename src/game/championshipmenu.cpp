@@ -9,6 +9,8 @@ struct MEColorCallbackData;
 void FUN_0041a040(MEColorCallbackData* p_data); // game/menumodule.cpp
 
 // The item value the championship menu gives every championship. name guessed
+// GLOBAL: GRACHTEN 0x004eca58
+static const float g_unk0x4eca58 = 0.0f;
 
 // FUNCTION: GRACHTEN 0x00415a70
 CChampionshipMenu::CChampionshipMenu()
@@ -61,7 +63,7 @@ void CChampionshipMenu::VTable0x0c()
                 if (!owned) {
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, model->GetName(), g_unk0x4eca58, true, NULL, NULL); // name guessed
                 item->m_active = owned;
                 page->AddItem(item);
             }

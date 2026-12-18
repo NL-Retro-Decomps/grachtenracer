@@ -5,6 +5,13 @@
 
 extern undefined4 g_unk0x522d4c;
 
+// This file's copy of the float every Item is made with; the exe reads it
+// back as a load instead of pushing the literal.
+// GLOBAL: GRACHTEN 0x004eccd8
+static const float g_unk0x4eccd8 = 0.0f;
+
+DECOMP_SIZE_ASSERT(CTrackListEntry, 0x3c)
+
 // The item value the track menu gives every track. name guessed
 
 // FUNCTION: GRACHTEN 0x0041e290
@@ -58,7 +65,7 @@ void CTrackMenu::VTable0x0c()
                 if (entry) {
                     MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
                     m_unk0x3c->AddChild(model);
-                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), g_unk0x4eccd8, true, NULL, NULL); // name guessed
                     page->AddItem(item);
                 }
             }
