@@ -214,7 +214,6 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
     float speed = -p_hit.m_unk0x0c.Dot(p_velocity); // name guessed
     if (speed > g_softBumpSpeed) {
         MEAudioSource* sound; // name guessed
-        float volume;         // name guessed
         if (speed < g_hardBumpSpeed) {
 #pragma inline_depth(0)
             if (m_softBumps.size() == 0) {
@@ -229,7 +228,7 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
             if (sound == NULL) {
                 return;
             }
-            volume = min(1.0f, ((speed - g_softBumpSpeed) / (g_hardBumpSpeed - g_softBumpSpeed) + 1.0f) * 0.5f);
+            sound->VTable0x10(min(1.0f, ((speed - g_softBumpSpeed) / (g_hardBumpSpeed - g_softBumpSpeed) + 1.0f) * 0.5f));
         }
         else {
 #pragma inline_depth(0)
@@ -245,9 +244,8 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
             if (sound == NULL) {
                 return;
             }
-            volume = min(1.0f, ((speed - g_hardBumpSpeed) / (g_loudestBumpSpeed - g_hardBumpSpeed) + 1.0f) * 0.5f);
+            sound->VTable0x10(min(1.0f, ((speed - g_hardBumpSpeed) / (g_loudestBumpSpeed - g_hardBumpSpeed) + 1.0f) * 0.5f));
         }
-        sound->VTable0x10(volume);
         sound->VTable0x24();
         sound->VTable0x2c();
         sound->VTable0x1c(false);
