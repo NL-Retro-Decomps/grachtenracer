@@ -82,23 +82,13 @@ CString CCanalBounds::GetName()
     return "CCanalBounds";
 }
 
-// The root's children go through the node's Delete; the root's own point
-// list and memory are freed here, and m_unk0xa0 by its member destructor.
+// Deletes the root and its children; m_unk0xa0 is freed by its member
+// destructor.
 // names guessed
 // FUNCTION: GRACHTEN 0x0043b950
 CCanalBounds::~CCanalBounds()
 {
-    CCanalBoundsNode* node = m_unk0xb0; // name guessed
-    if (node) {
-        if (node->m_unk0x10) {
-            node->m_unk0x10->Delete(1); // name guessed
-        }
-        if (node->m_unk0x14) {
-            node->m_unk0x14->Delete(1);
-        }
-        node->m_points.~vector();
-        operator delete(node);
-    }
+    delete m_unk0xb0;
 }
 
 // Looks like the compiler's `scalar deleting destructor', but the destructor
