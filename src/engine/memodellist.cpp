@@ -26,25 +26,14 @@ void FUN_0047cf20() // name guessed
     MERefPtr<MEModel>* first = *(MERefPtr<MEModel>**) ((char*) &g_models + 4); // _First
     MERefPtr<MEModel>* last  = *(MERefPtr<MEModel>**) ((char*) &g_models + 8); // _Last
     MERefPtr<MEModel>* end   = *(MERefPtr<MEModel>**) ((char*) &g_models + 12); // _End
-    char cl = al;
+    char cl = g_unk0x522f88;
     cl |= 1;
     g_unk0x522f88 = cl;
     if (first == last) {
         goto cleanup;
     }
     do {
-        MEModel* p = first->m_ptr; // name guessed
-        if (p) {
-            if (--p->m_refCount == 0) { // inlined Release()
-                // scalar deleting destructor's inlined null check:
-                // test p, p / je skip
-                if (!p) {}
-                else {
-                    delete p; // calls scalar deleting dtor with flag 1
-                }
-            }
-        }
-        first->m_ptr = 0; // zero the element
+        MERelease(first->m_ptr);
         ++first;
     } while (first != last);
 cleanup:
