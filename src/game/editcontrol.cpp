@@ -76,9 +76,8 @@ void CEditControl::OnKeyDown(UINT p_key, int p_unk1, int p_unk2)
         return;
     }
     if (p_key == VK_BACK) {
-        int length = m_unk0x10c.GetLength();
-        if (length != 0) {
-            m_unk0x10c = m_unk0x10c.Left(length - 1);
+        if (m_unk0x10c.GetLength() != 0) {
+            m_unk0x10c = m_unk0x10c.Left(m_unk0x10c.GetLength() - 1);
         }
     }
     else if (p_key == VK_RETURN) {
@@ -89,10 +88,10 @@ void CEditControl::OnKeyDown(UINT p_key, int p_unk1, int p_unk2)
     }
     else if (m_unk0x10c.GetLength() < (int)m_unk0x110) {
         BYTE keys[256]; // name guessed: the state of every key
-        WORD ch;        // name guessed: the character the key stands for
+        char ch[16];    // name guessed: converted character storage; size inferred
         GetKeyboardState(keys);
-        if (ToAscii(p_key, 0, keys, &ch, 0) > 0) {
-            m_unk0x10c += (LPCSTR)&ch;
+        if (ToAscii(p_key, 0, keys, (LPWORD) ch, 0) > 0) {
+            m_unk0x10c += ch;
         }
     }
 }
