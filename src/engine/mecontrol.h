@@ -435,6 +435,7 @@ public:
     MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2);
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
+    void VTable0x08();                  // vtable+0x08, name guessed: turns towards the target angles
     virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
