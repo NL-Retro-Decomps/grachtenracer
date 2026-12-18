@@ -1,11 +1,5 @@
 #include "engine/mecontrol.h"
 
-// FUNCTION: GRACHTEN 0x0041f0f0
-float MECameraControl::VTable0x48()
-{
-    return m_unk0xa8;
-}
-
 
 // MEControl's, between the 2D helpers and the camera getters below. The level
 // editor calls it. name guessed

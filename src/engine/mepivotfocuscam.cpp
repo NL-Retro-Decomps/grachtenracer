@@ -1,6 +1,7 @@
 #include "engine/mecontrol.h"
 #include "engine/audio/meaudio.h"
 #include "engine/memath.h"
+#include "game/game.h"
 
 #include <math.h>
 
@@ -129,4 +130,65 @@ bool MEPivotFocusCam::FUN_0041ec80() // name guessed
 bool MEPivotFocusCam::FUN_0041ecc0() // name guessed
 {
     return fabs(m_unk0xc4 - m_unk0xc8) > 0.01f;
+}
+
+// The float's bits without the sign. name guessed
+static inline float AbsOf(float p_value)
+{
+    unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
+    return *(float*) &bits;
+}
+
+// The same turn the shorter way round, -pi to pi. name guessed
+static inline float ShorterWay(float p_angle)
+{
+    if (p_angle > 3.1415927f) {
+        p_angle -= 6.2831855f;
+    }
+    if (p_angle < -3.1415927f) {
+        p_angle += 6.2831855f;
+    }
+    return p_angle;
+}
+
+// Moves the distance at 0xc4 towards the one at 0xc8 and turns the angles at
+// 0xcc towards the ones at 0xd8, the shorter way round, then places the camera
+// behind the focus. Once all are close it stops until something new is set.
+// FUNCTION: GRACHTEN 0x0041ecf0
+void MEPivotFocusCam::VTable0x08()
+{
+    if (m_unk0xf0) {
+        return;
+    }
+
+    int frameTime = g_game->m_frameTime; // name guessed
+    if (m_unk0xc4 != m_unk0xc8) {
+        m_unk0xc4 += (m_unk0xc8 - m_unk0xc4) * min(1.0f, frameTime * m_unk0xe8);
+    }
+
+    float turn = ShorterWay(m_unk0xd8.m_unk0x00 - WrapAngle(m_unk0xcc.m_unk0x00)); // name guessed
+    m_unk0xcc.m_unk0x00 += min(1.0f, frameTime * m_unk0xe8) * turn;
+    m_unk0xe4 = AbsOf(turn * m_unk0xe8 * 1000.0f);
+
+    turn = ShorterWay(m_unk0xd8.m_unk0x04 - WrapAngle(m_unk0xcc.m_unk0x04));
+    m_unk0xcc.m_unk0x04 += min(1.0f, frameTime * m_unk0xe8) * turn;
+    m_unk0xcc.m_unk0x08 = 0.0f;
+
+    METransform matrix; // name guessed
+    matrix.SetPosition((const MEVector3&) m_focus);
+    matrix.FUN_0046a4d0(MEVector3(m_unk0xcc.m_unk0x00, 0.0f, m_unk0xcc.m_unk0x08));
+    matrix.Translate(m_unk0xc4 * matrix.GetAxisZ());
+    if (m_unk0xc4 > 0.0f) {
+        matrix.FUN_0046a4d0(MEVector3(m_unk0xcc.m_unk0x00 - 3.1415927f, m_unk0xcc.m_unk0x04, m_unk0xcc.m_unk0x08));
+    }
+    else {
+        matrix.FUN_0046a4d0((const MEVector3&) m_unk0xcc);
+    }
+
+    if (!FUN_0041ec80() && !FUN_0041ecc0()) {
+        m_unk0xc8 = m_unk0xc4;
+        m_unk0xd8.m_unk0x00 = m_unk0xcc.m_unk0x00;
+        m_unk0xf0 = true;
+    }
+    m_matrix = matrix;
 }
