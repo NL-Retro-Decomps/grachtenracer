@@ -5,6 +5,8 @@
 #include "decomp.h"
 #include "engine/mevector3.h"
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
 #include "game.h"
 #include "objectlist.h"
 #include "level.h"
@@ -295,13 +297,223 @@ void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
     *p_indices += (lowerWidth + width - 1) * 3;
 }
 
-#pragma auto_inline(off) // a stub: CWaterControl::VTable0x0c must call it
-// STUB: GRACHTEN 0x004540f0
+// A cell's height between its two generations, p_phase out of 256 of the
+// way to the current one. name guessed
+static inline signed char BlendCell(CWaterCells* p_cells, int p_index, int p_phase)
+{
+    return (p_cells->Current()[p_index] * p_phase + p_cells->Previous()[p_index] * (256 - p_phase)) >> 8;
+}
+
+// One vertex of the water at grid point p_x, p_z with height p_height: the
+// normal comes from the heights to the right and below, the texture
+// coordinates from the eye reflected on it (an environment map), and the
+// colour from how much of the sun it reflects towards the eye. names guessed
+static inline void SetWaterVertex(CWaterControl* p_control, int p_x, int p_z, int p_height, int p_right, int p_below, MEVertex* p_vertex)
+{
+    float scaleX = p_control->m_matrix.m_unk0x00[0]; // name guessed
+    float scaleY = p_control->m_matrix.m_unk0x00[5]; // name guessed
+    float scaleZ = p_control->m_matrix.m_unk0x00[10]; // name guessed
+    p_vertex->m_position = MEVector3(p_x * scaleX, p_height * scaleY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
+
+    MEVector3 toEye = g_unk0x522e6c->GetCameraPosition() - p_vertex->m_position; // name guessed
+    float length = sqrt(toEye.LengthSquared()); // name guessed
+    toEye.Scale(1.0f / length);
+
+    MEVector3 normal( // name guessed
+        -((p_height - p_right) * scaleZ * scaleY),
+        scaleZ * scaleX,
+        -((p_height - p_below) * scaleX * scaleY)
+    );
+    length = sqrt(normal.LengthSquared());
+    normal.Scale(1.0f / length);
+
+    float dot = normal.Dot(toEye) * 2; // name guessed
+    MEVector3 reflected = dot * normal - toEye; // name guessed
+    p_vertex->m_texCoord[0] = reflected.m_x;
+    p_vertex->m_texCoord[1] = reflected.m_z;
+
+    float sun = normal.Dot(g_unk0x521cc0); // name guessed
+    float fade = sun < 0.5f ? 1.0f : (1.0f - sun) * 2; // name guessed
+    float shine = ((sun * 2) * normal - g_unk0x521cc0).Dot(toEye) * fade; // name guessed
+    if (shine > 0.0f) {
+        p_vertex->m_color = g_unk0x521cb8.Scaled((shine + 1.0f) * 0.5f);
+    }
+    else {
+        p_vertex->m_color = g_unk0x521cb8.Scaled(0.5f);
+    }
+}
+
+// name guessed
+static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_value)
+{
+    p_indices->m_indices[p_at] = p_value;
+}
+
+// Blends the block's heights and those along the right and lower edges into
+// one grid, then writes the block's vertices and triangles and the seams to
+// the right and lower blocks, which may use a coarser step. names guessed
+// The exe expands SetWaterVertex four times but calls every vector function
+// inside it except the position's constructor and GetPosition (whose own
+// constructor is a call): VC6's inline budget. SetIndex and the bool chains
+// in the seams keep the share of all four sites in that window; the msvc6t
+// plan of this file shows it.
+// 40.7%. Still different: the register allocation and the stack slots, and
+// the blend loops: the exe indexes the cells as [2][8][8] and computes the
+// current cell's address in each step.
+// FUNCTION: GRACHTEN 0x004540f0
 void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
 {
-    // TODO
+    CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
+    CWaterBuffer* rightBuffer = buffer->m_unk0x08; // name guessed
+    CWaterBuffer* lowerBuffer = buffer->m_unk0x10; // name guessed
+    CWaterBuffer* cornerBuffer = rightBuffer ? rightBuffer->m_unk0x10 : NULL; // name guessed
+    if (!cornerBuffer && lowerBuffer) {
+        cornerBuffer = lowerBuffer->m_unk0x08;
+    }
+    CWaterCells* cells = buffer->m_data;                                 // name guessed
+    CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL;       // name guessed
+    CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL;       // name guessed
+    CWaterCells* corner = cornerBuffer ? cornerBuffer->m_data : NULL;    // name guessed
+    int width = cells ? cells->m_unk0x04 : 1;           // name guessed
+    int stepX = 8 / width;                              // name guessed
+    int height = cells ? cells->m_unk0x08 : 1;          // name guessed
+    int stepY = 8 / height;                             // name guessed
+    int rightHeight = right ? right->m_unk0x08 : 1;     // name guessed
+    int rightStep = 8 / rightHeight;                    // name guessed
+    int lowerWidth = lower ? lower->m_unk0x04 : 1;      // name guessed
+    int lowerStep = 8 / lowerWidth;                     // name guessed
+
+    // The heights of this block and one row and column of its neighbours.
+    signed char heights[16][16]; // name guessed
+    memset(heights, 0, sizeof(heights));
+    int x; // name guessed
+    int y; // name guessed
+    if (cells) {
+        for (y = 0; y < 8; y++) {
+            for (x = 0; x < 8; x++) {
+                heights[y][x] = BlendCell(cells, y * 8 + x, p_phase);
+            }
+        }
+    }
+    if (right) {
+        for (y = 0; y < 8; y++) {
+            heights[y][8] = BlendCell(right, y * 8, p_phase);
+        }
+        for (y = 0; y < 8; y += rightStep) {
+            heights[y][9] = BlendCell(right, y * 8 + 1, p_phase);
+        }
+    }
+    if (lower) {
+        for (x = 0; x < 8; x++) {
+            heights[8][x] = BlendCell(lower, x, p_phase);
+        }
+        for (x = 0; x < 8; x += lowerStep) {
+            heights[9][x] = BlendCell(lower, x + 8, p_phase);
+        }
+    }
+    if (corner) {
+        heights[8][8] = BlendCell(corner, 0, p_phase);
+        heights[8][9] = BlendCell(corner, 1, p_phase);
+        heights[9][8] = BlendCell(corner, 8, p_phase);
+    }
+
+    // The block's own grid.
+    int first = *p_vertex - p_firstVertex; // name guessed
+    for (y = 0; y < 8; y += stepY) {
+        for (x = 0; x < 8; x += stepX) {
+            SetWaterVertex(p_control, m_x + x, m_y + y, heights[y][x], heights[y][x + 1], heights[y + 1][x], &p_vertices->m_vertices[(*p_vertex)++]);
+        }
+    }
+    for (y = 0; y < height - 1; y++) {
+        for (x = 0; x < width - 1; x++) {
+            SetIndex(p_indices, (*p_index)++, y * width + first + x);
+            SetIndex(p_indices, (*p_index)++, (y + 1) * width + first + x);
+            SetIndex(p_indices, (*p_index)++, (y + 1) * width + first + x + 1);
+            SetIndex(p_indices, (*p_index)++, y * width + first + x);
+            SetIndex(p_indices, (*p_index)++, (y + 1) * width + first + x + 1);
+            SetIndex(p_indices, (*p_index)++, y * width + first + x + 1);
+        }
+    }
+
+    // The corner the right and lower seams share.
+    int cornerVertex = *p_vertex - p_firstVertex; // name guessed
+    SetWaterVertex(p_control, m_x + 8, m_y + 8, heights[8][8], heights[8][9], heights[9][8], &p_vertices->m_vertices[(*p_vertex)++]);
+
+    // The seam to the right block: its left column at the right neighbour's
+    // step, stitched to this block's right column.
+    int rightFirst = *p_vertex - p_firstVertex; // name guessed
+    for (y = 0; y < 8; y += rightStep) {
+        SetWaterVertex(p_control, m_x + 8, m_y + y, heights[y][8], heights[y][9], heights[y + 1][8], &p_vertices->m_vertices[(*p_vertex)++]);
+    }
+    int own = 0;             // name guessed
+    int other = 0;           // name guessed
+    int ownNext = stepY;     // name guessed
+    int otherNext = rightStep; // name guessed
+    int i; // name guessed
+    for (i = 0; i < height + rightHeight - 1; i++) {
+        bool ownSide; // name guessed: step along this block's column
+        if (own == height - 1) {
+            ownSide = false;
+        }
+        else if (other == rightHeight) {
+            ownSide = true;
+        }
+        else {
+            ownSide = ownNext < otherNext;
+        }
+        if (ownSide) {
+            SetIndex(p_indices, (*p_index)++, (own + 1) * width + first - 1);
+            SetIndex(p_indices, (*p_index)++, (own + 2) * width + first - 1);
+            SetIndex(p_indices, (*p_index)++, other == rightHeight ? cornerVertex : rightFirst + other);
+            own++;
+            ownNext += stepY * 2;
+        }
+        else {
+            SetIndex(p_indices, (*p_index)++, (own + 1) * width + first - 1);
+            SetIndex(p_indices, (*p_index)++, other + 1 == rightHeight ? cornerVertex : rightFirst + other + 1);
+            SetIndex(p_indices, (*p_index)++, rightFirst + other);
+            other++;
+            otherNext += rightStep * 2;
+        }
+    }
+
+    // The seam to the lower block, the same way along the bottom row.
+    int lowerFirst = *p_vertex - p_firstVertex; // name guessed
+    for (x = 0; x < 8; x += lowerStep) {
+        SetWaterVertex(p_control, m_x + x, m_y + 8, heights[8][x], heights[8][x + 1], heights[9][x], &p_vertices->m_vertices[(*p_vertex)++]);
+    }
+    own = 0;
+    other = 0;
+    ownNext = stepX;
+    otherNext = lowerStep;
+    for (i = 0; i < lowerWidth + width - 1; i++) {
+        bool ownSide; // name guessed
+        if (own == width - 1) {
+            ownSide = false;
+        }
+        else if (other == lowerWidth) {
+            ownSide = true;
+        }
+        else {
+            ownSide = ownNext < otherNext;
+        }
+        if (ownSide) {
+            SetIndex(p_indices, (*p_index)++, other == lowerWidth ? cornerVertex : lowerFirst + other);
+            SetIndex(p_indices, (*p_index)++, (height - 1) * width + first + own + 1);
+            SetIndex(p_indices, (*p_index)++, (height - 1) * width + first + own);
+            own++;
+            ownNext += stepX * 2;
+        }
+        else {
+            SetIndex(p_indices, (*p_index)++, lowerFirst + other);
+            SetIndex(p_indices, (*p_index)++, other + 1 == lowerWidth ? cornerVertex : lowerFirst + other + 1);
+            SetIndex(p_indices, (*p_index)++, (height - 1) * width + own + first);
+            other++;
+            otherNext += lowerStep * 2;
+        }
+    }
 }
-#pragma auto_inline(on)
+
 
 // FUNCTION: GRACHTEN 0x004553e0
 CWaterControl::CWaterControl() :
