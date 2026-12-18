@@ -316,3 +316,5 @@ Using VC6 `vector::erase`, including its trivial `_Destroy` path, produced
 16-byte records kept the pointer getters at `0x0042bc30` and `0x0042bc40` exact;
 the adapter and its vector base both remain 0x10 bytes. The record's field names
 and types remain guesses.
+
+- A null-safe pointer count written as the VC6 vector expression `return first == 0 ? 0 : last - first;` can keep signed constant division in EDX until the final return copy. An early `if (!first) return 0;` followed by the same subtraction moves the quotient to EAX before the arithmetic shift. Demonstrated for `CEntryBuffer::GetCapacity` (0x004aa270), with 0x24-byte entries: 71.43% to 100%. Applying the same form to inline `GetCount` also matched that accessor but regressed its assignment caller; retain the caller's existing form unless the full comparison supports changing it (2026-12-19).
