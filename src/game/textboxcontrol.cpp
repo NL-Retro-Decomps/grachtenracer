@@ -276,6 +276,24 @@ void CTextBoxControl::AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk)
     m_unk0xb0 = true;
 }
 
+// Assigns the text control through the out-of-line reference operations. name guessed
+static inline void AssignTextReference(CRefHolder* p_holder, MEReferencable* p_reference)
+{
+    if (p_holder->m_unk0x00 != p_reference) {
+        if (p_holder->m_unk0x00) {
+            p_holder->m_unk0x00->ReleaseCount();
+        }
+        p_holder->m_unk0x00 = p_reference;
+        p_holder->AddRefHolder();
+    }
+}
+
+// The current width of a text control. name guessed
+static inline float GetTextWidth(const METextControl* p_text)
+{
+    return p_text->m_unk0x104;
+}
+
 // 90.00%: besides npos, the original calls folded copies (0x0041b700 for
 // Clear, 0x0042bc20 for the pointer) and drops the old text with
 // ReleaseCount followed by 0x00403f20.
@@ -307,14 +325,17 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
     }
     else if (m_unk0x188[p_column][p_row].m_unk0x10) {
         m_unk0x188[p_column][p_row].m_unk0x10->VTable0x04();
-        m_unk0x188[p_column][p_row].m_unk0x10 = NULL;
+        AssignTextReference((CRefHolder*) &m_unk0x188[p_column][p_row].m_unk0x10, NULL);
     }
     if (m_unk0x168[p_column].m_unk0x04) {
         m_unk0x168[p_column].m_unk0x08 = m_unk0x168[p_column].m_unk0x0c;
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
             METextControl* text = (METextControl*) (MEControl*) m_unk0x188[p_column][i].m_unk0x10; // name guessed
-            if (text && text->m_unk0x104 > m_unk0x168[p_column].m_unk0x08) {
-                m_unk0x168[p_column].m_unk0x08 = text->m_unk0x104;
+            if (text) {
+                float& width = m_unk0x168[p_column].m_unk0x08; // name guessed
+                if (GetTextWidth(text) > width) {
+                    width = GetTextWidth(text);
+                }
             }
         }
     }
