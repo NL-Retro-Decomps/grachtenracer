@@ -92,16 +92,92 @@ MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_n
 {
 }
 
-// STUB: GRACHTEN 0x0049a820
-MEVideoDialog::MEVideoDialog(HWND p_parent, undefined4 p_b) : MEDialog(NULL, 0, 0, NULL)
+// Collects the devices and modes the bits of p_apis ask for, drops the
+// lists that came out empty, and builds the controls. names guessed
+// 99.06%: the original has budget left to inline the names vector's _Destroy
+// in the third FillNames; ours runs about 20 short and calls it. Writing
+// devices[j].m_unk0x1c in place of the depths reference gives the budget but
+// changes the frame (50%).
+// FUNCTION: GRACHTEN 0x0049a820
+MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
+    : MEDialog(p_parent, 300, 330, g_stringTable.GetString(100)), m_unk0x50(0), m_unk0x54(0), m_unk0x58(0), m_unk0x5c(0)
 {
-    // TODO
+    CWaitCursor wait; // name guessed
+    if ((p_apis & 1) && MED3D::IsDirectDraw7Available()) {
+        FUN_0049afc0();
+    }
+    if (p_apis & 2) {
+        FUN_0049b860();
+    }
+    if (p_apis & 4) {
+        FUN_0049be40();
+    }
+    if (p_apis & 8) {
+        AddSoftwareEntry();
+    }
+
+    for (unsigned int i = 0; i < m_list.size(); i++) {
+        std::vector<MEVideoListUnk0x2c>& devices = m_list[i].m_unk0x08; // name guessed
+        for (unsigned int j = 0; j < devices.size(); j++) {
+            std::vector<MEVideoListUnk0x18>& depths = devices[j].m_unk0x1c; // name guessed
+            for (unsigned int k = 0; k < depths.size(); k++) {
+                if (depths[k].m_items.size() == 0) {
+                    depths.erase(depths.begin() + k);
+                    k--;
+                }
+            }
+            if (depths.size() == 0) {
+                devices.erase(devices.begin() + j);
+                j--;
+            }
+        }
+        if (devices.size() == 0) {
+            m_list.erase(m_list.begin() + i);
+            i--;
+        }
+    }
+
+    CreateLabel(0x3e8, 15, 15, 270, 18, false, g_stringTable.GetString(101));
+    CreateComboBox(0x3e9, 15, 33, 270, 100);
+    FillNames(0x3e9, m_list);
+    CreateLabel(0x3ea, 15, 63, 270, 18, false, g_stringTable.GetString(102));
+    CreateComboBox(0x3eb, 15, 81, 270, 100);
+    FillNames(0x3eb, m_list[0].m_unk0x08);
+    CreateLabel(0x3ed, 15, 111, 270, 18, false, g_stringTable.GetString(103));
+    CreateComboBox(0x3ee, 15, 129, 270, 100);
+    FillNames(0x3ee, m_list[0].m_unk0x08[0].m_unk0x1c);
+    CreateLabel(0x3ef, 15, 159, 270, 18, false, g_stringTable.GetString(104));
+    CreateSlider(0x3f0, 15, 177, 270, 30);
+    CreateLabel(0x3f1, 15, 207, 270, 18, true, "x");
+    if (p_apis & 0x10) {
+        CreateCheckBox(0x3f2, 15, 240, 270, 18, g_stringTable.GetString(105));
+    }
+    CreateButton(0x3f3, 15, 273, 80, 20, g_stringTable.GetString(0));
+    CreateButton(0x3f4, 205, 273, 80, 20, g_stringTable.GetString(1));
 }
 
 // FUNCTION: GRACHTEN 0x0049aee0
 MEVideoDialog::~MEVideoDialog()
 {
 }
+
+#pragma auto_inline(off) // stubs: empty bodies would be inlined into the constructor
+// Bit 2 of the constructor's p_apis: another list of devices. not
+// decompiled yet
+// STUB: GRACHTEN 0x0049b860
+void MEVideoDialog::FUN_0049b860()
+{
+    // TODO
+}
+
+// Bit 4 of the constructor's p_apis: another list of devices. not
+// decompiled yet
+// STUB: GRACHTEN 0x0049be40
+void MEVideoDialog::FUN_0049be40()
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // Prefer the requested bit depth, then 16, then the first entry. Names guessed.
 static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
