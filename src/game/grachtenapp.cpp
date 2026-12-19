@@ -21,6 +21,8 @@
 #include "sound.h" // g_stringTable
 #include "unknowns.h"
 #include "engine/meutil.h" // MEDebugPrint
+#include "engine/memath.h" // MERandom (0x0046b720)
+#include <mbstring.h> // _mbscmp (0x004b6e4a)
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
@@ -759,6 +761,47 @@ void CGrachtenApp::FUN_00407830(int p_id) // name guessed
         FUN_004060b0(1);
         break;
     }
+}
+
+// Picks a random track block and object of its own whose name at 0x3c is the
+// name of the item source the list holds, and puts the two at 0xc4 and 0xc8.
+// When there is no match, a random block and a random value of it do. names guessed
+// FUNCTION: GRACHTEN 0x00407ce0
+void CGrachtenApp::FUN_00407ce0() // name guessed
+{
+    if (g_objectList.m_unk0x00 != NULL) {
+        std::vector<CGameInfoPair*> pairs; // name guessed
+        std::vector<CGameInfoBlock*> slots; // name guessed
+        unsigned long i; // name guessed
+        unsigned long j; // name guessed
+
+        for (i = 0; i < (*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00).size(); i++) {
+            for (j = 0;
+                    j < (*(std::vector<CGameInfoPair*>*)
+                            &(*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]->m_unk0x3c).size();
+                    j++) {
+                CGameInfoPair* pair =
+                    (*(std::vector<CGameInfoPair*>*)
+                        &(*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]->m_unk0x3c)[j];
+                if (pair != NULL && _mbscmp((const unsigned char*) (LPCTSTR) pair->m_unk0x3c,
+                        (const unsigned char*) (LPCTSTR) g_objectList.m_unk0x00->m_unk0x00) == 0) {
+                    pairs.push_back(pair);
+                    slots.push_back((*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]);
+                }
+            }
+        }
+
+        if (pairs.size() != 0) {
+            unsigned long pick = MERandom((int) pairs.size()); // name guessed
+            m_unk0xc8[0] = (unsigned long) pairs[pick];
+            m_unk0xc4 = (CTrackList*) slots[pick];
+            return;
+        }
+    }
+
+    unsigned long value = GetGameInfo()->GetRandomValue(); // name guessed
+    m_unk0xc4 = (CTrackList*) value;
+    m_unk0xc8[0] = ((CGameInfoBlock*) value)->GetRandomValue();
 }
 
 // Setters of the shutter, inlined below. names guessed

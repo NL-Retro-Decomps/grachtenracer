@@ -162,7 +162,7 @@ public:
     void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, not decompiled yet, name guessed
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
     void FUN_00407830(int p_id); // 0x00407830, name guessed: records the menu choice and opens the next module
-    void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
+    void FUN_00407ce0(); // 0x00407ce0, name guessed: reloads the track at 0xc4
     bool HasJoystick();        // 0x00408260, name guessed
     bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
