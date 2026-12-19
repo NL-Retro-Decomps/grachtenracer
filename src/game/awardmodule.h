@@ -7,6 +7,8 @@
 #include "objectlist.h"
 #include "textboxcontrol.h"
 
+class MESplineNavigator;
+
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
 // VTABLE: GRACHTEN 0x004ed0e0
@@ -20,7 +22,7 @@ public:
     // FUNCTION: GRACHTEN 0x0042dcd0
     // CAwardModule::~CAwardModule
 
-    void VTable0x0c();       // vtable+0x0c, not decompiled yet
+    void VTable0x0c();       // vtable+0x0c, builds the award scene
     void VTable0x10();       // vtable+0x10, releases the world and hands its item source to g_objectList
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
@@ -36,7 +38,7 @@ public:
     int m_unk0x5c;                      // 0x5c
     undefined4 m_unk0x60;               // 0x60
     CItemSource* m_unk0x64;             // 0x64, becomes g_objectList's item source
-    undefined4 m_unk0x68;               // 0x68
+    MESplineNavigator* m_unk0x68;       // 0x68, name guessed: moves the camera
     MERefPtr<MEReferencable> m_unk0x6c; // 0x6c
     bool m_unk0x70;                     // 0x70
     MERefPtr<CTextBoxControl> m_unk0x74; // 0x74, name guessed: the result box
