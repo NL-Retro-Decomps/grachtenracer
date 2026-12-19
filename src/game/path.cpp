@@ -1,10 +1,18 @@
 #include "aicontroller.h"
 #include "engine/memath.h"
+#include "engine/methreedwords.h"
+#include "engine/mevector3.h"
 #include "gameinfo.h"
 #include "hudstyle.h"
 
 #include <float.h>
 #include <set>
+
+// Name guessed. A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
+// draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
+// engine/meutil.h: adding it there changed the instruction scheduling of
+// CTrackMenu::VTable0x0c in other files (a regression), so it stays local.
+void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color); // 0x0048dc40
 
 DECOMP_SIZE_ASSERT(CPathPosition, 0x1c)
 DECOMP_SIZE_ASSERT(CPath, 0x1c)
@@ -210,13 +218,38 @@ void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPat
     p_file.Close();
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0045e7a0
-void CPathNode::DrawEdge(int p_edge)
+// Draws the edge to m_edges[p_edge].m_target as two parallel lines, one on
+// each side of the leg, offset by the two nodes' widths along the leg's
+// perpendicular; the 2D points become 3D with a zero y. names guessed
+// FUNCTION: GRACHTEN 0x0045e7a0
+void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
 {
-    // TODO
+    CPathNode* p_target = m_edges[p_edge].m_target; // name guessed
+    MEVector2 delta(this->m_position.m_x - p_target->m_position.m_x,
+                    this->m_position.m_y - p_target->m_position.m_y); // name guessed
+    float fLength = sqrt(delta.LengthSquared()); // name guessed
+    MEVector2 dir = delta * (1.0f / fLength); // name guessed
+    MEVector2 perp(-dir.m_y, dir.m_x); // name guessed: across the leg
+    float fPerpLength = sqrt(perp.LengthSquared()); // name guessed
+    MEVector2 normal = perp * (1.0f / fPerpLength); // name guessed
+    MEVector2 pA(this->m_position.m_x - this->m_width * normal.m_x,
+                 this->m_position.m_y - this->m_width * normal.m_y); // name guessed
+    MEVector2 pB(p_target->m_position.m_x - p_target->m_width * normal.m_x,
+                 p_target->m_position.m_y - p_target->m_width * normal.m_y); // name guessed
+    MEVector2 pC(this->m_position.m_x + this->m_width * normal.m_x,
+                 this->m_position.m_y + this->m_width * normal.m_y); // name guessed
+    MEVector2 pD(p_target->m_position.m_x + p_target->m_width * normal.m_x,
+                 p_target->m_position.m_y + p_target->m_width * normal.m_y); // name guessed
+    g_unk0x522e6c->FUN_00479850();
+    g_unk0x522e6c->VTable0x18(METransform());
+    MEVector3 vB(pB.m_x, 0.0f, pB.m_y); // name guessed
+    MEVector3 vA(pA.m_x, 0.0f, pA.m_y); // name guessed
+    FUN_0048dc40(&vA, &vB, &g_colorWhite);
+    CThreeDwords vD(pD.m_x, 0.0f, pD.m_y); // name guessed
+    CThreeDwords vC(pC.m_x, 0.0f, pC.m_y); // name guessed
+    FUN_0048dc40((MEVector3*) &vC, (MEVector3*) &vD, &g_colorWhite);
+    g_unk0x522e6c->FUN_00479870();
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0045e740
 inline void CPathNode::DrawLegs()
