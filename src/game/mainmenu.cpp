@@ -126,6 +126,12 @@ int CMainMenu::VTable0x28()
     return 0;
 }
 
+// name guessed
+static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
+{
+    return p_holder.m_unk0x00;
+}
+
 // Builds the main menu's world: the model of every item, the champagne at the
 // high scores when there is a 3D API, the camera and the menu from main.mnu.
 // Then it walks the menu's pages and gives every page and item whose name
@@ -158,7 +164,7 @@ void CMainMenu::VTable0x0c()
         p_control->VTable0x58(CThreeDwords(), 1);
         m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, "Media\\Menu\\Main\\main.mnu");
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), "Media\\Menu\\Main\\main.mnu");
     if (m_unk0x18) {
         FUN_0041b400();
         m_unk0x18->SetUnk0x10(MEVector3(0.0f, 0.0f, 0.0f));
