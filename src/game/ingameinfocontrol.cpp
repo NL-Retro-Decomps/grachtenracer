@@ -14,6 +14,7 @@ extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 #include "objectlist.h"
+#include "waterarea.h"
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 // This file's copies of constants that several files define the same way.
@@ -274,6 +275,174 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 // Initialize the two material flags before setting m_unk0x28.
 // VC6 keeps these stores in that order while setting up the
 // MELoadTexture call.
+// Lays out the map (full screen while paused, else in a corner that slides
+// in with m_unk0x194), draws the four faces, and while racing the texts and
+// an arrow that points the boat to the line through its next waypoint, green
+// when it points ahead and blue when it points back. names guessed
+// FUNCTION: GRACHTEN 0x00444770
+void CInGameInfoControl::VTable0x0c()
+{
+    CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL; // name guessed
+    if (m_unk0xa0) {
+        bool turn = m_unk0x198 ? false : m_unk0x199; // name guessed
+        const METransform& matrix = m_unk0xa0->m_matrix; // name guessed
+        m_viewCenter = ToMap(matrix.GetTranslation());
+#pragma inline_depth(0)
+        m_viewTurn1 = turn ? -MapHeading(matrix) : MESize2(0.0f, 1.0f);
+        m_viewTurn0 = -m_viewTurn1.Perpendicular();
+#pragma inline_depth()
+    }
+    else {
+        m_viewCenter = ToMap(METransform().GetTranslation());
+        m_viewTurn1 = MESize2(0.0f, 1.0f);
+#pragma inline_depth(0)
+        m_viewTurn0 = -m_viewTurn1.Perpendicular();
+#pragma inline_depth()
+    }
+    MESize2 mapSize(g_unk0x521780.m_x * 0.35f, g_unk0x521780.m_y * 0.35f); // name guessed
+    MESize2 margin(0.02f, 0.02f);                                           // name guessed
+    m_mapWidth = mapSize.m_x;
+    m_unk0x1c8 = margin.m_x;
+    m_unk0x1cc = margin.m_y;
+    m_mapHeight = mapSize.m_y;
+    if (m_unk0x198) {
+        MESize2 mapPosition(m_mapWidth * -2.0f, m_mapHeight * -2.0f); // name guessed
+        m_mapX = mapPosition.m_x;
+        m_mapY = mapPosition.m_y;
+        RECT* viewport = &g_unk0x522e6c->m_viewport; // name guessed
+        m_viewSize.m_x = (float) (viewport->bottom - viewport->top) / (viewport->right - viewport->left) - m_unk0x1c8 - 0.02f;
+        viewport = &g_unk0x522e6c->m_viewport;
+        m_viewSize.m_y = (float) (viewport->bottom - viewport->top) / (viewport->right - viewport->left) - m_unk0x1cc - 0.02f;
+        viewport = &g_unk0x522e6c->m_viewport;
+        m_viewPosition = MESize2(
+            (1.0f - m_viewSize.m_x) * 0.5f,
+            ((float) (viewport->bottom - viewport->top) / (viewport->right - viewport->left) - m_viewSize.m_y) * 0.5f
+        );
+        m_viewCenter = MESize2(0.5f, 0.5f);
+        m_viewRange = 1.0f;
+    }
+    else {
+        MESize2 mapPosition(0.0f, (m_mapHeight - 0.01f) * (1.0 - sin(m_unk0x194 * 1.5707964f))); // name guessed
+        m_mapX = mapPosition.m_x;
+        m_mapY = mapPosition.m_y;
+        MESize2 viewSize(0.17f, 0.17f); // name guessed
+        RECT* viewport = &g_unk0x522e6c->m_viewport; // name guessed
+        float shift = (float) (viewport->bottom - viewport->top) / (viewport->right - viewport->left) - m_mapHeight + 0.01f; // name guessed
+        m_mapX -= 0.01f;
+        m_mapY += shift;
+        m_viewSize = viewSize;
+        m_viewPosition = MESize2(0.0f, (-m_viewSize.m_y - m_unk0x1cc - 0.02f) * (1.0 - sin(m_unk0x194 * 1.5707964f)));
+        MESize2 offset(1.0f - m_viewSize.m_x - m_unk0x1c8 * 0.5f - 0.01f, m_unk0x1cc * 0.5f + 0.01f); // name guessed
+        m_viewPosition.m_x += offset.m_x;
+        m_viewPosition.m_y += offset.m_y;
+        m_viewRange = 0.35f;
+    }
+
+    g_unk0x522e6c->FUN_00478ce0(1, 0);
+    UpdateMapQuad();
+    g_unk0x522e6c->FUN_0047a410(&m_unk0xa8);
+    FUN_004460a0();
+    g_unk0x522e6c->FUN_0047a410(&m_unk0xd8);
+    FUN_00447100();
+    g_unk0x522e6c->FUN_0047a410(&m_unk0x108);
+    FUN_00447cf0();
+    g_unk0x522e6c->FUN_0047a410(&m_unk0x138);
+    g_unk0x522e6c->FUN_00478ce0(0, 1);
+    if (m_unk0x198) {
+        return;
+    }
+
+    FUN_00448650();
+    ((MEControl*) m_unk0x168.m_ptr)->VTable0x0c();
+    ((MEControl*) m_unk0x16c.m_ptr)->VTable0x0c();
+    if (m_unk0x170.m_ptr && m_unk0x190) {
+        ((MEControl*) m_unk0x170.m_ptr)->VTable0x0c();
+    }
+    if (m_unk0x198 || !entry || g_objectList.m_unk0x04->m_waypoints.size() < 2) {
+        return;
+    }
+
+    g_unk0x522e6c->FUN_00479850();
+    const METransform& boat = ((MEControl*) entry->m_unk0x08)->m_matrix; // name guessed
+    CThreeDwords position(boat.m_unk0x00[3], boat.m_unk0x00[7], boat.m_unk0x00[11]); // name guessed
+    CWaterArea* area = g_objectList.m_unk0x04->m_waypoints[entry->m_unk0x0c[4]]; // name guessed
+
+    // The nearest point of the line across the waypoint, within its width.
+    float x = position.m_unk0x00 - area->m_position.m_x; // name guessed
+    float z = position.m_unk0x08 - area->m_position.m_y; // name guessed
+    float side = area->m_size.m_x * z + -area->m_size.m_y * x; // name guessed
+    float right = area->m_unk0x10 * 0.5f; // name guessed
+    float left = area->m_unk0x10 * -0.5f; // name guessed
+    if (side < left) {
+        side = left;
+    }
+    else if (side > right) {
+        side = right;
+    }
+    MEVector2 across(-area->m_size.m_y, area->m_size.m_x); // name guessed
+    MESize2 target(across.m_x * side + area->m_position.m_x, side * across.m_y + area->m_position.m_y); // name guessed
+    MESize2 toTarget(target.m_x - position.m_unk0x00, target.m_y - position.m_unk0x08); // name guessed
+
+    const METransform& matrix = ((MEControl*) entry->m_unk0x08)->m_matrix; // name guessed
+    MEVector2 heading(matrix.m_unk0x00[2], matrix.m_unk0x00[10]); // name guessed
+    if (MEExponent(heading.LengthSquared()) <= -15) {
+        heading = MEVector2(matrix.m_unk0x00[1], matrix.m_unk0x00[9]);
+    }
+    float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
+    heading.m_x *= scale;
+    heading.m_y *= scale;
+    heading.m_x = -heading.m_x;
+    heading.m_y = -heading.m_y;
+
+    float distance = (float) sqrt(toTarget.m_x * toTarget.m_x + toTarget.m_y * toTarget.m_y); // name guessed
+    float size = distance * 0.05f; // name guessed
+    if (size > 1.0f) {
+        size = 1.0f;
+    }
+    float inverse = 1.0f / distance; // name guessed
+    toTarget.m_x *= inverse;
+    toTarget.m_y *= inverse;
+
+    METransform turn; // name guessed
+    turn.m_unk0x00[0] = heading.m_y;
+    turn.m_unk0x00[2] = heading.m_x;
+    turn.m_unk0x00[4] = 0.0f;
+    turn.m_unk0x00[8] = -heading.m_x;
+    turn.m_unk0x00[1] = 0.0f;
+    turn.m_unk0x00[5] = 1.0f;
+    turn.m_unk0x00[9] = 0.0f;
+    turn.m_unk0x00[6] = 0.0f;
+    turn.m_unk0x00[10] = heading.m_y;
+    turn.Transpose();
+    METransform aim; // name guessed
+    aim.m_unk0x00[0] = toTarget.m_y;
+    aim.m_unk0x00[2] = toTarget.m_x;
+    aim.m_unk0x00[4] = 0.0f;
+    aim.m_unk0x00[8] = -toTarget.m_x;
+    aim.m_unk0x00[1] = 0.0f;
+    aim.m_unk0x00[5] = 1.0f;
+    aim.m_unk0x00[9] = 0.0f;
+    aim.m_unk0x00[6] = 0.0f;
+    aim.m_unk0x00[10] = toTarget.m_y;
+    g_unk0x522e6c->VTable0x18(
+        g_unk0x522e6c->m_unk0x300 * METransform(MEVector3(0.0f, 2.0f, 4.0f)) * turn * aim * METransform(size * m_unk0x1c4)
+    );
+
+    float ahead = (float) cos(0.7853982f); // name guessed
+    float dot = toTarget.m_y * heading.m_y + toTarget.m_x * heading.m_x; // name guessed
+    if (ahead < dot) {
+        dot = ahead;
+    }
+    MEColor color(0, 255, 0); // name guessed
+    color.Lerp(MEColor(0, 0, 255), (dot - ahead) / (-1.0f - ahead));
+    SetModelColor(color);
+    g_unk0x522e6c->FUN_00479030();
+    g_unk0x522e6c->VTable0x0c(1.0f, 100.0f, 1.5707964f);
+    ((MEModel*) m_unk0x174.m_ptr)->FUN_00482420();
+    g_unk0x522e6c->FUN_00479090();
+    g_unk0x522e6c->FUN_00479870();
+}
+
 // FUNCTION: GRACHTEN 0x004450b0
 void CInGameInfoControl::SetUpMap()
 {
@@ -601,6 +770,8 @@ void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 // The way a transform faces, seen from above as on the map, length 1: the
 // third axis, or the second when the third points straight up or down.
 // name guessed
+// VTable0x0c calls this and ToMap. name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x004489a0
 MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
 {
@@ -623,6 +794,7 @@ MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
         (g_unk0x5217a8.m_y - p_position.m_z) / (g_unk0x5217a8.m_y - g_unk0x5217b0.m_y)
     );
 }
+#pragma auto_inline(on)
 
 // Moves p_point from around the view's centre into the view: turned,
 // scaled to the view's size over the range and placed from its middle.

@@ -29,6 +29,7 @@ public:
     // CInGameInfoControl::`scalar deleting destructor'
     virtual ~CInGameInfoControl();
     CString GetName(); // vtable+0x24
+    void VTable0x0c(); // vtable+0x0c, draws the map, the faces, the texts and the arrow
 
     void SetTarget(MEControl* p_target); // name guessed: the boat the display follows
     MESize2 ToMap(const MEVector3& p_position); // name guessed: where a point of the level lies on the map, 0 to 1
@@ -53,6 +54,11 @@ public:
     // Shows the part of the map around the view's centre on the map quad.
     // name guessed
     void UpdateMapQuad(); // 0x00445c70
+    // VTable0x0c draws each face after one of these; not decompiled yet.
+    void FUN_004460a0();
+    void FUN_00447100();
+    void FUN_00447cf0();
+    void FUN_00448650();
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat
@@ -85,7 +91,7 @@ public:
 
     bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::VTable0x20)
     undefined m_unk0x191[0x03];  // 0x191
-    undefined4 m_unk0x194;       // 0x194
+    float m_unk0x194;            // 0x194, name guessed: 0 to 1, slides the map in
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
     bool m_unk0x199;             // 0x199, from the app's entry (0x0d) when the control is made
     undefined m_unk0x19a[0x02];  // 0x19a
@@ -101,8 +107,8 @@ public:
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
     int m_unk0x1c0;              // 0x1c0, -1 at first
     float m_unk0x1c4;            // 0x1c4, 1 at first
-    undefined4 m_unk0x1c8;       // 0x1c8
-    undefined4 m_unk0x1cc;       // 0x1cc
+    float m_unk0x1c8;            // 0x1c8, the view's margin
+    float m_unk0x1cc;            // 0x1cc
     // The view that ToView maps into. names guessed
     MESize2 m_viewPosition;      // 0x1d0, name guessed
     MESize2 m_viewSize;          // 0x1d8, name guessed
