@@ -116,6 +116,7 @@ public:
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
     void SetUnk0xd0(CBoatControlUnk0xd0* p_unk);    // name guessed
+    void UpdateJet();                               // name guessed: 0x00432b90, VTable0x08 runs it
     void UpdateWake();                              // name guessed: 0x00432d40, VTable0x08 runs it
 
     // The float at 0x124, read through an inline getter: the comparator at
