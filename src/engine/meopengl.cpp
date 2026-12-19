@@ -176,7 +176,7 @@ void MEOpenGL::VTable0x0c(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x004a6030
-void MEOpenGL::VTable0x10(float p_near, float p_far, undefined4 p_c)
+void MEOpenGL::VTable0x10(float p_near, float p_far, float p_c)
 {
     ME3DAPI::VTable0x10(p_near, p_far, p_c);
     g_glMatrixMode(GL_PROJECTION);

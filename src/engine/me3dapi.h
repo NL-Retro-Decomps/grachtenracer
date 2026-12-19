@@ -701,7 +701,7 @@ public:
     virtual CString GetName() = 0;                        // vtable+0x04, name guessed
     virtual void VTable0x08(const RECT* p_viewport);      // vtable+0x08, draws the queued entries and sets the viewport; p_viewport name guessed
     virtual void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c
-    virtual void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, p_near and p_far names guessed
+    virtual void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, p_near and p_far names guessed
     virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
     // The subclasses' overrides inline this one.
     // FUNCTION: GRACHTEN 0x00478910
@@ -763,6 +763,7 @@ public:
     }
     void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
     void FUN_0047a410(void* p_unk);      // not decompiled yet
+    void UpdateClipPlanes();              // 0x004798f0, name guessed: the frustum planes from the projection
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
     MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
@@ -831,7 +832,7 @@ public:
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
     void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c
-    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10
+    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     void VTable0x14(const METransform& p_view);       // vtable+0x14
     void VTable0x18(const METransform& p_transform);  // vtable+0x18
@@ -869,7 +870,7 @@ public:
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c, also sets the projection
-    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets the projection
+    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, also sets the projection
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
     void VTable0x40(); // vtable+0x40, shows the back buffer
     void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, sets the fog
@@ -1060,7 +1061,7 @@ public:
     CString GetName();                                     // vtable+0x04
     void VTable0x08(const RECT* p_viewport);               // vtable+0x08, also sets the viewport
     void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c, also sets a perspective projection
-    void VTable0x10(float p_near, float p_far, undefined4 p_c); // vtable+0x10, also sets an orthographic projection
+    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, also sets an orthographic projection
     void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88
     void VTable0x14(const METransform& p_view);            // vtable+0x14
     void VTable0x18(const METransform& p_transform);       // vtable+0x18, also loads the model-view matrix
