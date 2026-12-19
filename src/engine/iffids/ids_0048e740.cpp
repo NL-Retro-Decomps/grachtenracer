@@ -285,9 +285,6 @@ void MEControlUnk0x50::Clear() // name guessed
 // Whether two sphere trees touch: the spheres must overlap, then two
 // leaves touch; otherwise each child of either tree is tried. Without p_hit
 // the first touch is enough. names guessed
-// 99.32%: where the original scales the offset's x as `fld st(0); fmul x`
-// ours loads x first (`fld x; fmul st(1)`). `scale * x`, a `*=` helper and
-// `offset * (1 / length)` (81.09%) did not change it.
 // FUNCTION: GRACHTEN 0x0048eed0
 bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_hit)
 {
@@ -306,10 +303,7 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
             float length = sqrt(distance); // name guessed
             float size = length;            // name guessed
             if (MEExponent(size) > -15) {
-                float scale = 1.0f / length; // name guessed
-                offset.m_x *= scale;
-                offset.m_y *= scale;
-                offset.m_z *= scale;
+                offset.Scale(1.0f / length); // name guessed
             }
             else {
                 offset = MEVector3(0.0f, 0.0f, 0.0f);
