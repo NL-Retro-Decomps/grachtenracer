@@ -24,10 +24,12 @@ public:
 
     void VTable0x0c();       // vtable+0x0c, builds the award scene
     void VTable0x10();       // vtable+0x10, releases the world and hands its item source to g_objectList
+    int UpdateMusic();       // vtable+0x14, draws a frame of the award scene
     CString VTable0x18();    // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
 
     void ShowResults(); // name guessed: the result of the race and a line under it
+    void FUN_0042e8e0(); // 0x0042e8e0, not decompiled yet; UpdateMusic runs it each frame
 
     MERefPtr<MEReferencable> m_unk0x18; // 0x18
     MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
