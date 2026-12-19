@@ -722,6 +722,7 @@ struct MEFont { // SIZE 0x1011c, name guessed
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
     int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
+    int FUN_0048bc50(unsigned char p_first, unsigned char p_second); // 0x0048bc50, name guessed: works out the kerning of a pair
 
     std::string m_unk0x00;        // 0x00
     MEImage* m_image;             // 0x10, name guessed: deleted with the font
@@ -800,7 +801,7 @@ public:
     float VTable0x1c();  // vtable+0x1c, a large negative number
     CString GetName(); // vtable+0x24
 
-    void FUN_0048c510(); // not decompiled yet; rebuilds the text?
+    void FUN_0048c510(); // lays the text out into the face's buffers
     // Inlined into CTextBoxControl::FUN_00451880. name guessed
     void SetColors(MEColor p_a, MEColor p_b)
     {
@@ -836,7 +837,7 @@ public:
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
     undefined m_unk0x102[0x02]; // 0x102
     float m_unk0x104;           // 0x104, name guessed: the width of the text; CTextBoxControl reads it
-    undefined4 m_unk0x108;      // 0x108, the constructor clears it
+    float m_unk0x108;           // 0x108, name guessed: the height of the text; the constructor clears it
 };
 
 // One ring or spot of a lens flare, placed along the line from the light
