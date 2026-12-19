@@ -385,6 +385,9 @@ void CGameModule::FUN_00420b90(bool p_unk)
 // again. The sound is muted while the game is paused. The box goes in and
 // out through the out-of-line MERefPtr::Clear (0x0041b700) and
 // CRefHolder::AddRefHolder (0x00403f20), as in helicamera.cpp. names guessed
+// 72.96%. As in FUN_00420b90, SetCellText and PauseBoxOf make the string
+// call _Tidy and assign. Still different: the exe saves one register fewer
+// and orders the border's loads differently.
 // FUNCTION: GRACHTEN 0x00420eb0
 void CGameModule::TogglePause()
 {
@@ -416,21 +419,21 @@ void CGameModule::TogglePause()
             ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
         }
 #pragma inline_depth()
-        m_unk0x2c->m_unk0xcc = MEVector2(
+        PauseBoxOf(this)->m_unk0xcc = MEVector2(
             g_border,
             g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
                         (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
         );
-        m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
-        m_unk0x2c->AddColumn(0.5f, 2, true);
-        m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
-        m_unk0x2c->AddRow(g_textColor, g_textColor, true);
-        m_unk0x2c->SetCell(1, 0, std::string(g_stringTable.GetString(0x2717)));
-        m_unk0x2c->SetHighlight(0);
-        m_unk0x2c->SetPosition(
-            MEVector2((1.0f - m_unk0x2c->GetSize().m_x) * 0.5f, 1.0f - m_unk0x2c->GetSize().m_y - g_textSizeSmall.m_y)
+        PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
+        PauseBoxOf(this)->AddColumn(0.5f, 2, true);
+        PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
+        PauseBoxOf(this)->AddRow(g_textColor, g_textColor, true);
+        SetCellText(PauseBoxOf(this), 1, 0, 0x2717);
+        PauseBoxOf(this)->SetHighlight(0);
+        PauseBoxOf(this)->SetPosition(
+            MEVector2((1.0f - PauseBoxOf(this)->GetSize().m_x) * 0.5f, 1.0f - PauseBoxOf(this)->GetSize().m_y - g_textSizeSmall.m_y)
         );
-        g_world->AddChild(m_unk0x2c);
+        g_world->AddChild(PauseBoxOf(this));
         return;
     }
     if (m_unk0x2c) {
