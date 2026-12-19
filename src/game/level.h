@@ -82,6 +82,7 @@ public:
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
     void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
+    void FUN_00449ec0(const char* p_path); // 0x00449ec0, name guessed: the item source loader hands it the level's NAMES.IFF
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
     int FindSectorAt(const MESize2& p_point); // name guessed: the same, inline, for the camera
     bool FUN_0044aed0(const MEVector2& p_point); // 0x0044aed0, name guessed: true when a slot in m_unk0xb4 holds it

@@ -1,5 +1,13 @@
 #include "game/gameinfo.h"
 #include "game/objectlist.h"
+#include "game/bridgebounds.h"
+#include "game/canalbounds.h"
+#include "game/gameconfig.h"
+#include "game/grachtenapp.h" // theApp's load progress and settings
+#include "game/level.h"
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+#include "game/watercontrol.h"
+#include "engine/meutil.h" // MEGetFolder
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
@@ -442,6 +450,215 @@ void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
     WriteParamString(p_params, p_entry->m_unk0x04);
     WriteParamByte(p_params, p_entry->m_unk0x38);
     WriteParamLong(p_params, p_entry->m_unk0x3c);
+}
+
+void ReadCanalBounds(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
+void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
+
+// MERefPtr's assignments as the exe has them here, the same helpers as in
+// game/itemlistsource.cpp: the count drops through the out-of-line
+// ReleaseCount (0x00404530), and goes up through CRefHolder::AddRefHolder
+// (0x00403f20) or inline. names guessed
+template <class T>
+inline void DropRef(MERefPtr<T>& p_ref)
+{
+    if (p_ref.m_ptr) {
+        p_ref.m_ptr->ReleaseCount();
+        p_ref.m_ptr = NULL;
+    }
+}
+
+template <class T>
+inline void ClearRef(MERefPtr<T>& p_ref)
+{
+    if (p_ref.m_ptr) {
+        p_ref.m_ptr->ReleaseCount();
+        p_ref.m_ptr = NULL;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+template <class T>
+inline void AssignRef(MERefPtr<T>& p_ref, T* p_ptr)
+{
+    if (p_ref.m_ptr != p_ptr) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_ptr;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+template <class T>
+inline void AssignRefInline(MERefPtr<T>& p_ref, T* p_ptr)
+{
+    if (p_ref.m_ptr != p_ptr) {
+        DropRef(p_ref);
+        p_ref.m_ptr = p_ptr;
+        if (p_ptr) {
+            p_ptr->AddRef();
+        }
+    }
+}
+
+inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
+{
+    return p_a.m_id == p_b.m_id;
+}
+
+// Reads a canal bounds file; false when it can't be read or holds no CBND
+// group. The item source's reader inlines it. names guessed
+static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
+{
+    CGameInfoParams params(p_path); // name guessed
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    params.SetRange(FUN_00408200, 0.1f);
+    CGameInfoFile file(params); // name guessed
+    if (file.m_unk0x04.m_id != g_idCBND.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), g_idCBND.GetIdString());
+        return false;
+    }
+    ReadCanalBounds(params, file, p_bounds);
+    file.Close();
+    return true;
+}
+
+// Loads the water from the file of the detail setting. name guessed
+inline void ReadWater(CGameInfoParams& p_params, CItemSource* p_source, const CString& p_folder)
+{
+    if (p_source->m_unk0x20) {
+        p_source->m_unk0x20->VTable0x04();
+        ClearRef(p_source->m_unk0x20);
+    }
+    ReadParamToken(p_params, p_source->m_waterFile0);
+    ReadParamToken(p_params, p_source->m_waterFile1);
+    ReadParamToken(p_params, p_source->m_waterFile2);
+    int quality = theApp.m_config.GetUnk0x50(); // name guessed
+    DWORD start = GetTickCount(); // name guessed
+    AssignRefInline(p_source->m_unk0x20, new CWaterControl());
+    p_source->m_unk0x20->SetQuality(quality);
+    bool loaded; // name guessed
+    switch (quality) {
+    case 0:
+        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile0);
+        break;
+    case 1:
+        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile1);
+        break;
+    case 2:
+        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile2);
+        break;
+    }
+    if (!loaded) {
+        if (p_source->m_unk0x20) {
+            p_source->m_unk0x20->VTable0x04();
+            DropRef(p_source->m_unk0x20);
+        }
+    }
+    MEDebugPrint("Loading of water took: %d ms\n", GetTickCount() - start);
+}
+
+// Reads what WriteItemSource writes: loads the level, the canal and bridge
+// bounds and the water from the files the chunks name, adds the placed
+// objects the detail setting allows, and the BOOK points. It moves the
+// shutter on as it goes and prints how long each part took. names guessed
+// 85.09%: the inline budget. With the water in a helper of its own the frame
+// and the vector insert of the BOOK points come out as in the exe, but the
+// exe also calls ReleaseCount in the inlined ReadItemSourceEntry and inlines
+// DropRef in the water, which needs a smaller budget at the entry and a
+// bigger one in the water than any split into helpers gave; msvc6t's plan of
+// 32 splits found none. The folder and the detail setting swap stack slots.
+// FUNCTION: GRACHTEN 0x0040f290
+void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source) // name guessed
+{
+    theApp.m_loadStep = 0.3f;
+    if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_idSCEN)) {
+        CString folder = GetModulePath() + CString("\\"); // name guessed
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (IsSameId(chunk.m_unk0x04, g_idLVFN)) {
+                    MERefPtr<CLevel>& level = (MERefPtr<CLevel>&) p_source->m_unk0x08; // name guessed
+                    if (level) {
+                        level->VTable0x04();
+                        ClearRef(level);
+                    }
+                    ReadParamToken(p_params, p_source->m_levelFile);
+                    DWORD start = GetTickCount(); // name guessed
+                    theApp.m_loadStep = 0.6f;
+                    AssignRef(level, LoadLevel(folder + p_source->m_levelFile, FUN_00408200, 0.01f));
+                    level->FUN_00449ec0(MEGetFolder(p_source->m_levelFile) + "\\NAMES.IFF");
+                    theApp.m_loadTotal += theApp.m_loadStep;
+                    theApp.m_loadStep = 0.3f;
+                    MEDebugPrint("Loading of level took: %d ms\n", GetTickCount() - start);
+                }
+                else if (IsSameId(chunk.m_unk0x04, g_idCBFN)) {
+                    MERefPtr<CCanalBounds>& canal = (MERefPtr<CCanalBounds>&) p_source->m_unk0x10; // name guessed
+                    if (canal) {
+                        canal->VTable0x04();
+                        ClearRef(canal);
+                    }
+                    ReadParamToken(p_params, p_source->m_canalBoundsFile);
+                    DWORD start = GetTickCount(); // name guessed
+                    theApp.m_loadStep = 0.06f;
+                    AssignRef(canal, new CCanalBounds());
+                    if (!LoadCanalBounds(canal, folder + p_source->m_canalBoundsFile)) {
+                        if (canal) {
+                            canal->VTable0x04();
+                            ClearRef(canal);
+                        }
+                    }
+                    theApp.m_loadTotal += theApp.m_loadStep;
+                    theApp.m_loadStep = 0.3f;
+                    MEDebugPrint("Loading of canal bounds took: %d ms\n", GetTickCount() - start);
+                }
+                else if (IsSameId(chunk.m_unk0x04, g_idBBFN)) {
+                    MERefPtr<CBridgeBounds>& bridge = (MERefPtr<CBridgeBounds>&) p_source->m_unk0x18; // name guessed
+                    if (bridge) {
+                        bridge->VTable0x04();
+                        ClearRef(bridge);
+                    }
+                    ReadParamToken(p_params, p_source->m_bridgeBoundsFile);
+                    DWORD start = GetTickCount(); // name guessed
+                    AssignRef(bridge, new CBridgeBounds());
+                    if (!bridge->Load(folder + p_source->m_bridgeBoundsFile)) {
+                        if (bridge) {
+                            bridge->VTable0x04();
+                            ClearRef(bridge);
+                        }
+                    }
+                    MEDebugPrint("Loading of bridge bounds took: %d ms\n", GetTickCount() - start);
+                }
+                else if (IsSameId(chunk.m_unk0x04, g_idWFN)) {
+                    ReadWater(p_params, p_source, folder);
+                }
+                else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
+                    if (theApp.m_config.GetUnk0x4c() != 3) {
+                        CItemSourceEntry entry; // name guessed
+                        ReadItemSourceEntry(p_params, &entry);
+                        if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetUnk0x4c()) {
+                            p_source->AddEntry(entry);
+                        }
+                    }
+                }
+                else if (IsSameId(chunk.m_unk0x04, g_idBOOK)) {
+                    MEVector3 point; // name guessed
+                    ReadParamValue(p_params, &point.m_x);
+                    ReadParamValue(p_params, &point.m_y);
+                    ReadParamValue(p_params, &point.m_z);
+                    p_source->m_unk0x48.push_back(point);
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+    }
+    theApp.m_loadTotal += theApp.m_loadStep;
+    p_file.Close();
 }
 
 // Saves an item source as a SCEN group: the level, canal bounds and bridge
