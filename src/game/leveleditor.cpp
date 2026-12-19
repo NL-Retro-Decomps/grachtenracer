@@ -19,6 +19,7 @@
 #include "aicontroller.h" // CUserController
 #include "boatcamera.h"
 #include "boatcontrol.h"
+#include "canalbounds.h" // CCanalBounds, for the FindNode FUN_0042ab20 uses
 #include "gameconfig.h"
 
 extern char g_unk0x520028[]; // game/module.cpp
@@ -585,9 +586,39 @@ bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
     return false;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042ab20
+// The point where the line through the viewport's centre meets the y=0 plane,
+// and the canal bounds node there: fills p_pick's two strings and the point.
+// names guessed
+// FUNCTION: GRACHTEN 0x0042ab20
 bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
+{
+    if (g_objectList.m_unk0x00 != NULL && g_objectList.m_unk0x00->m_unk0x10 != NULL) {
+        float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+        int screenX = x; // name guessed
+        float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
+        MELine line = g_unk0x522e6c->Unproject(screenX, y);
+        line.Transform(g_unk0x522e6c->m_unk0x300);
+        MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+        MEPlane plane(MEVector3(0.0f, 1.0f, 0.0f), 0.0f);
+        if (MEIntersectPlane(plane, line, &point)) {
+            MEVector2 nodePoint(point.m_x, point.m_z); // name guessed
+            CCanalBounds* bounds = (CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10; // name guessed
+            if (bounds->FindNode(nodePoint) != NULL) {
+                p_pick->m_unk0x00 = g_objectList.m_unk0x00->m_unk0x10->GetName();
+                p_pick->m_unk0x04 = g_unk0x520028;
+                p_pick->m_unk0x08 = MEVector3(point.m_x, 0.0f, point.m_z);
+                p_pick->m_unk0x14 = MEVector3(0.0f, 0.0f, 0.0f);
+                p_pick->m_unk0x20 = 0;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0042ad20
+bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
 {
     // The exe has one call of the out-of-line copy of MEWorldUnk0xb0's
     // constructor (0x0042c870), at 0x00427d1f in a level editor function that
@@ -597,15 +628,6 @@ bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
     MEWorldUnk0xb0 fog;
     fog.m_mode = 0; // keep it "used"
 #pragma inline_depth()
-    // TODO
-    return false;
-}
-#pragma auto_inline(on)
-
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042ad20
-bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
-{
     // TODO
     return false;
 }
