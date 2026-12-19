@@ -1,4 +1,6 @@
 #include "objectlist.h"
+#include "bridgebounds.h"
+#include "canalbounds.h"
 
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "aicontroller.h" // CUserController, CRacerAIController
@@ -20,7 +22,7 @@
 // the source works with; the initializer list empties the four plain pointer
 // members the compiler would otherwise leave alone. name guessed
 // FUNCTION: GRACHTEN 0x0040e470
-CItemSource::CItemSource() : m_unk0x08(NULL), m_unk0x10(NULL), m_unk0x18(NULL), m_unk0x20(NULL)
+CItemSource::CItemSource()
 {
     m_unk0x30 = new MEGravityActuator();
     m_unk0x34 = new CWaterActuator();
@@ -46,12 +48,57 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
     // TODO
 }
 
-// The destructor of the object at 0x00; its body is not decompiled yet, only
-// the call ~CObjectList makes.
-// STUB: GRACHTEN 0x0040e880
+// MERefPtr's release as the exe has it here, the same helper as in
+// game/iffids/ids_0040db40.cpp: the count drops through the out-of-line
+// ReleaseCount (0x00404530) and the holder calls CRefHolder::AddRefHolder
+// (0x00403f20). name guessed
+template <class T>
+inline void ClearRef(MERefPtr<T>& p_ref)
+{
+    if (p_ref.m_ptr) {
+        p_ref.m_ptr->ReleaseCount();
+        p_ref.m_ptr = NULL;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+// Lets the level, the bounds, the water and the container go, and takes the
+// two actuators out of the world. names guessed
+// 69.95%: the inline budget differs. The exe keeps MERefPtr::Clear a call in
+// all five releases (ours inlines it from the third on) and the first one
+// also calls AddRefHolder; at the end it inlines the MEVector3 list's
+// _Destroy, which ours calls.
+// FUNCTION: GRACHTEN 0x0040e880
 CItemSource::~CItemSource()
 {
-    // TODO
+    if (m_unk0x08) {
+        m_unk0x08->VTable0x04();
+        m_unk0x08 = NULL;
+    }
+    if (m_unk0x10) {
+        m_unk0x10->VTable0x04();
+        m_unk0x10 = NULL;
+    }
+    if (m_unk0x18) {
+        m_unk0x18->VTable0x04();
+        m_unk0x18 = NULL;
+    }
+    if (m_unk0x20) {
+        m_unk0x20->VTable0x04();
+        m_unk0x20 = NULL;
+    }
+    if (m_unk0x04) {
+        m_unk0x04->VTable0x04();
+        m_unk0x04 = NULL;
+    }
+    if (g_world) {
+        g_world->RemoveObserver((MEControlObserver*) m_unk0x30.m_ptr);
+    }
+    ClearRef(m_unk0x30);
+    if (g_world) {
+        g_world->RemoveObserver((MEControlObserver*) m_unk0x34.m_ptr);
+    }
+    ClearRef(m_unk0x34);
 }
 
 // Adds the source's controls and its two observers to the world, switches the

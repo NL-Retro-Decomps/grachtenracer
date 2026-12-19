@@ -4,6 +4,8 @@
 
 #include "aicontroller.h"
 #include "objectlist.h"
+#include "bridgebounds.h"
+#include "canalbounds.h"
 #include "engine/mecontrol.h"
 #include "engine/menavigator.h"
 #include "engine/methreedwords.h"

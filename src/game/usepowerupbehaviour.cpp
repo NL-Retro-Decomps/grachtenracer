@@ -6,6 +6,8 @@
 #include "game.h"
 #include "missilecontrol.h"
 #include "objectlist.h"
+#include "bridgebounds.h"
+#include "canalbounds.h"
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
 #include "engine/memath.h"
