@@ -3,6 +3,13 @@
 #include "engine/me3dapi.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
+// Reads the settings of a particle system from the chunks of p_file, a PTCL
+// chunk; defined below. name guessed
+void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system); // 0x0048a5d0
+// The reader of the particle system's ECOL chunks (engine/meparticlesystem.cpp).
+void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+    MEColor* p_color, MEColor* p_color2);
+
 // One more copy of the chunk-ID list, for the globals at 0x0052365c down to
 // 0x00523548. Each source file that included the ID list got its own copy; the
 // initializers here are at 0x00488990-0x00488de0, right before the particle
