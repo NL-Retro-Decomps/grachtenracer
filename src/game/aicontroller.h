@@ -213,6 +213,7 @@ public:
     void FUN_004601d0();
     void FUN_004604b0();
     void FUN_004605e0();
+    void FUN_00460730(); // name guessed: puts the boat back at the start of its route
 
     CBehaviour* m_unk0x08;                    // 0x08, name guessed: the behaviour in use, one of 0x38, 0x3c and 0x40
     CPathGraph* m_unk0x0c;                    // 0x0c, name guessed: the level's waypoint graph
@@ -223,9 +224,9 @@ public:
     CBehaviourSet* m_unk0x38;                 // 0x38, deleted by the destructor
     CBehaviourSet* m_unk0x3c;                 // 0x3c, deleted by the destructor
     CBehaviourSet* m_unk0x40;                 // 0x40, deleted by the destructor
-    undefined4 m_unk0x44;                     // 0x44
-    undefined4 m_unk0x48;                     // 0x48
-    undefined4 m_unk0x4c;                     // 0x4c
+    int m_unk0x44;                            // 0x44, how long (ms?) racing went off the route
+    int m_unk0x48;                            // 0x48, how long the boat has been on the first leg
+    CPathNode* m_unk0x4c;                     // 0x4c, name guessed: the route's start when m_unk0x48 started
     int m_unk0x50;                            // 0x50, 30000 at first: milliseconds?
     int m_unk0x54;                            // 0x54, a quarter of the boat's float at 0x124, rounded down
     // The object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58

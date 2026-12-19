@@ -21,7 +21,7 @@ struct MEVector3 {
         return MEVector3(m_x - p_other.m_x, m_y - p_other.m_y, m_z - p_other.m_z);
     }
 
-    float Length() const { return sqrt(m_x * m_x + m_y * m_y + m_z * m_z); } // name guessed
+    float Length() const { return sqrt(LengthSquared()); } // name guessed
     // The out-of-line copy is the chase camera's (game/chasecamera.cpp).
     // FUNCTION: GRACHTEN 0x00423230
     float LengthSquared() const { return m_x * m_x + m_y * m_y + m_z * m_z; } // name guessed

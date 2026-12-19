@@ -1,6 +1,7 @@
 #include "engine/mecontrol.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
+#include "engine/mepickray.h"
 
 // Nothing decompiled calls operator[] on MEModelChoiceList::m_choices yet;
 // 0x0047f230 does it out of line (0x0047ff50). Taking the member's address
@@ -177,6 +178,27 @@ void MEModelControl::VTable0x0c()
         m_model->FUN_00482420();
         g_unk0x522e6c->FUN_00479870();
     }
+}
+
+// 46.9%: the exe lays out the stack differently (the inverse at 0x48, the
+// results of TransformPoint around it). Tests the line from p_from to p_to
+// against the model, in the model's own
+// space; a hit gives the point back in the world, and this control.
+// FUNCTION: GRACHTEN 0x0047f920
+bool MEModelControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+{
+    if (m_unk0x18) {
+        METransform matrix = m_matrix;  // name guessed
+        METransform inverse = m_matrix; // name guessed
+        inverse.FUN_0046a9b0();
+        MEPickRay ray(inverse.TransformPoint(p_from), inverse.TransformPoint(p_to)); // name guessed
+        if (m_model->Pick(ray, p_pick)) {
+            p_pick.m_position = matrix.TransformPoint(MEVector3(p_pick.m_unk0x14));
+            p_pick.m_unk0x20 = (undefined4) this;
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: GRACHTEN 0x0047faf0

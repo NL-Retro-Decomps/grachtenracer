@@ -382,10 +382,43 @@ float METransform::Determinant() const
          - m_unk0x00[10] * m_unk0x00[1] * m_unk0x00[4] - m_unk0x00[0] * m_unk0x00[9] * m_unk0x00[6];
 }
 
-// STUB: GRACHTEN 0x0046ac10
+// p_vector at unit length, or p_default when it is too short to tell.
+// name guessed
+static inline MEVector3 UnitOr(const MEVector3& p_vector, const MEVector3& p_default)
+{
+    if (MEExponent(p_vector.LengthSquared()) <= -15) {
+        return p_default;
+    }
+    float scale = 1.0f / p_vector.Length(); // name guessed
+#pragma inline_depth(0)
+    return p_vector * scale;
+#pragma inline_depth(255)
+}
+
+// 44.9%: the original copies each unit vector out of a temporary, as a
+// ?: would, sums p_axis's squares as y, z, x, and keeps the second
+// LengthSquared a call; the helper gives neither.
+// Places the transform at p_position looking along p_axis with p_up as the
+// rough up direction: the axes are made unit length (straight ahead or
+// straight up when one is too short to tell) and at right angles.
+// names guessed
+// FUNCTION: GRACHTEN 0x0046ac10
 void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up)
 {
-    // TODO
+    m_unk0x00[3] = p_position.m_x;
+    m_unk0x00[7] = p_position.m_y;
+    m_unk0x00[11] = p_position.m_z;
+    MEVector3 axis = UnitOr(p_axis, MEVector3(0.0f, 0.0f, 1.0f)); // name guessed
+    MEVector3 up = UnitOr(p_up, MEVector3(0.0f, 1.0f, 0.0f));       // name guessed
+    MEVector3 right = up.Cross(axis); // name guessed
+    up = axis.Cross(right);
+    m_unk0x00[0] = right.m_x;
+    m_unk0x00[4] = right.m_y;
+    m_unk0x00[8] = right.m_z;
+    m_unk0x00[1] = up.m_x;
+    m_unk0x00[5] = up.m_y;
+    m_unk0x00[9] = up.m_z;
+    SetAxisZ(axis);
 }
 
 // FUNCTION: GRACHTEN 0x0046ae10

@@ -1156,6 +1156,7 @@ public:
     int VTable0x18();                              // vtable+0x18
     float VTable0x1c();                            // vtable+0x1c, the distance from the camera
     CString GetName();                             // vtable+0x24
+    bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, picks the model
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 
@@ -1183,6 +1184,10 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // The insert that push_back expands to, in ReadSphereTree.
 // TEMPLATE: GRACHTEN 0x0048f3f0
 // std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::insert
+
+// The node's operator= assigns its children with it.
+// TEMPLATE: GRACHTEN 0x0047fb40
+// std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::operator=
 
 // Copies one node into the vector, children and all; the insert above calls
 // it. The decorated name, because other element types have one too.

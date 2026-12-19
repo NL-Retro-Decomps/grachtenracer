@@ -37,6 +37,29 @@ inline CMenuModuleUnk0x18::Item* CMenuModuleUnk0x18::CurrentItem()
     return NULL;
 }
 
+// FUNCTION: GRACHTEN 0x004146c0
+CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, const char* p_file) :
+    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(NULL),
+    m_unk0x24(0), m_unk0x30(NULL)
+{
+    if (p_unk0x08 && p_camera) {
+        m_unk0x1c = new Page("no name", NULL);
+        m_unk0x20 = m_unk0x1c;
+        if (m_unk0x20 != NULL) {
+            {
+                MEScriptReader reader(p_file, 0, 1); // name guessed
+                if (!reader.m_unk0x00) {
+                    return;
+                }
+                if (m_unk0x1c->Read(reader)) {
+                    m_unk0x04 = true;
+                }
+            }
+            VTable0x00(CurrentItem(), true);
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00414920
 void CMenuModuleUnk0x18::Previous()
 {
