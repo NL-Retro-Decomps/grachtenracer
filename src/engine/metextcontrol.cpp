@@ -19,10 +19,17 @@ float METextControl::VTable0x1c()
 
 // Fonts are kept by their bitmap's name, in capitals and with backslashes;
 // the first request loads one. name guessed
+// MEGetFont's font map and the guard byte of its first-use construction,
+// by their mangled names: reccmp pairs a function's static only by name.
+// GLOBAL: GRACHTEN 0x00523660
+// ?s_fonts@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@4V?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@A
+
+// GLOBAL: GRACHTEN 0x00523674
+// ?$S41@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@4EA
+
 // FUNCTION: GRACHTEN 0x0048b800
 MEFont* MEGetFont(const char* p_name) // name guessed
 {
-    // GLOBAL: GRACHTEN 0x00523660
     static std::map<CString, MEFont> s_fonts; // name guessed
     CString name(p_name);                     // name guessed
     name.MakeUpper();
