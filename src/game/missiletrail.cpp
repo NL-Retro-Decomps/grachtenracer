@@ -42,10 +42,41 @@ CMissileTrail::~CMissileTrail()
 {
 }
 
-// STUB: GRACHTEN 0x0044c040
+// Adds the missile's position as the newest point, then thins the trail out:
+// the middle one of three points goes when the outer two are closer than
+// m_unk0x114, or when they are within m_unk0x110 and the middle one lies
+// within m_unk0x10c of the line between them. names guessed
+// FUNCTION: GRACHTEN 0x0044c040
 void CMissileTrail::FUN_0044c040(const MEVector3& p_position)
 {
-    // TODO
+    CMissileTrailPoint point; // name guessed
+    point.m_position = p_position;
+    point.m_time = g_game->m_time;
+    point.m_unk0x10 = g_game->m_time;
+    m_points.push_back(point);
+
+    for (int i = 0; i < (int) m_points.size() - 2; i += 2) {
+        MEVector3 span; // name guessed
+        span = m_points[i + 2].m_position - m_points[i].m_position;
+        float lengthSquared = span.LengthSquared(); // name guessed
+        if (lengthSquared <= m_unk0x110 * m_unk0x110) {
+            if (lengthSquared < m_unk0x114 * m_unk0x114) {
+                m_points.erase(m_points.begin() + i + 1);
+                i--;
+            }
+            else {
+                float t = MEProjectOnSegment(m_points[i].m_position, m_points[i + 2].m_position, m_points[i + 1].m_position); // name guessed
+#pragma inline_depth(0) // the exe calls the vector's constructor here
+                MEVector3 offset(span.m_x * t, span.m_y * t, span.m_z * t); // name guessed
+#pragma inline_depth()
+                MEVector3 closest = m_points[i].m_position + offset; // name guessed
+                if ((m_points[i + 1].m_position - closest).Length() < m_unk0x10c) {
+                    m_points.erase(m_points.begin() + i + 1);
+                    i--;
+                }
+            }
+        }
+    }
 }
 
 // Sets the active flag and notes the time it started; the missile control
