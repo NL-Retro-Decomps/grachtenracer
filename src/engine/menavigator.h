@@ -51,7 +51,7 @@ public:
 
     METransform GetRotation(); // name guessed: the control's
     void FUN_00493df0(); // clears two vectors; inline, in engine/iffids/ids_00492d70.cpp
-    void FUN_00494ad0(); // not decompiled yet: the step after the collision test
+    void FUN_00494ad0(); // the step after the collision test: moves and turns the body
     MEVector3 GetVelocityAt(const MEVector3& p_point); // name guessed
     void AddForce(const MEVector3& p_force); // name guessed
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
