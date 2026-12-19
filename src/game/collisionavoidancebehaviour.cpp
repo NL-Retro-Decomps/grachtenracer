@@ -1,8 +1,10 @@
 #include "behaviour.h"
 
+#include "aicontroller.h"
 #include "objectlist.h"
 #include "canalbounds.h"
 #include "engine/mecontrol.h"
+#include "engine/menavigator.h"
 #include "engine/metransform.h"
 #include "engine/methreedwords.h"
 
@@ -12,10 +14,78 @@ CCollisionAvoidanceBehaviour::CCollisionAvoidanceBehaviour(undefined4 p_unk, und
     m_unk0x08 = p_unk2;
 }
 
-// STUB: GRACHTEN 0x0045ae80
+// The boat's wall-avoidance step. It turns the boat's forward axis to a
+// horizontal direction, casts five rays against the canal's walls and writes
+// a steering value for the left, the middle and the right. When the boat is
+// on its route (within the route's width) it writes nothing. Names guessed.
+// FUNCTION: GRACHTEN 0x0045ae80
 void CCollisionAvoidanceBehaviour::VTable0x04(CBehaviourResult& p_result)
 {
-    // TODO
+    CRacerAIController* controller = (CRacerAIController*)m_unk0x04; // cast guessed
+    MEControl* boat = controller->m_control;
+
+    dynamic_cast<MEPhysicsNavigator*>(boat->m_navigator); // name guessed: the result is not used
+
+    MEVector3 position = boat->m_matrix.GetPosition();
+
+    if (m_unk0x08 != 0) {
+        CPathPosition pathPosition;
+        MEVector2 point(position.m_x, position.m_z);
+        ((CPath*)m_unk0x08)->FindNearest(point, pathPosition);
+        if (pathPosition.m_distance < pathPosition.GetWidth()) {
+            return;
+        }
+    }
+
+    MEVector3 direction = -boat->m_matrix.GetAxisZ(); // name guessed
+    direction.m_y = 0.0f;
+    direction.Normalize();
+
+    float farLeft = FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.61086524f); // name guessed
+    float nearLeft = FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.30543262f); // name guessed
+    float left = nearLeft * 0.5 + farLeft; // name guessed
+    float center = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.0f); // name guessed
+    float nearRight = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.30543262f); // name guessed
+    float farRight = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.61086524f); // name guessed
+    float right = farRight * 0.5 + nearRight; // name guessed
+
+    if (center > 0.0f) {
+        if (left < 0.1) {
+            p_result.m_unk0x10.m_value = 1.0f - left;
+            p_result.m_unk0x10.m_weight = 1.0f;
+        }
+        if (right < 0.1) {
+            p_result.m_unk0x18.m_value = 1.0f - right;
+            p_result.m_unk0x18.m_weight = 1.0f;
+        }
+        p_result.m_unk0x08.m_value = 1.0f - center;
+        p_result.m_unk0x08.m_weight = 1.0f;
+    } else {
+        if (left > 0.1) {
+            p_result.m_unk0x10.m_value = -left;
+            p_result.m_unk0x10.m_weight = 1.0f;
+        }
+        if (right > 0.1) {
+            p_result.m_unk0x18.m_value = -right;
+            p_result.m_unk0x18.m_weight = 1.0f;
+        }
+    }
+
+    if (p_result.m_unk0x10.m_value < 0.0f) {
+        p_result.m_unk0x10.m_value = 0.0f;
+    } else if (p_result.m_unk0x10.m_value > 1.0f) {
+        p_result.m_unk0x10.m_value = 1.0f;
+    }
+    if (p_result.m_unk0x18.m_value < 0.0f) {
+        p_result.m_unk0x18.m_value = 0.0f;
+    } else if (p_result.m_unk0x18.m_value > 1.0f) {
+        p_result.m_unk0x18.m_value = 1.0f;
+    }
+    if (p_result.m_unk0x08.m_value < 0.0f) {
+        p_result.m_unk0x08.m_value = 0.0f;
+    } else if (p_result.m_unk0x08.m_value > 1.0f) {
+        p_result.m_unk0x08.m_value = 1.0f;
+    }
 }
 
 // The distance between two points; the exe builds the difference through
