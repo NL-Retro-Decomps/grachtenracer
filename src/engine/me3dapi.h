@@ -479,6 +479,7 @@ struct MEFace { // SIZE 0x30
     void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
     MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
     MEFace GetNormalLines() const;           // name guessed: lines from each vertex along its normal
+    MEFace GetWireLines() const;             // 0x00496430, name guessed: the edges of its triangles as lines
 
     bool m_unk0x00;                            // 0x00
     MERefPtr<MEModelPartUnk0x10> m_unk0x04;    // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
@@ -762,7 +763,7 @@ public:
         m_unk0x18c.Transform(m_unk0x300);
     }
     void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
-    void FUN_0047a410(void* p_unk);      // not decompiled yet
+    void FUN_0047a410(MEFace* p_face);   // name guessed: DrawFace, sets the material state and draws the face
     void UpdateClipPlanes();              // 0x004798f0, name guessed: the frustum planes from the projection
     void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
     void FUN_00479850(); // 0x00479850
@@ -814,7 +815,9 @@ public:
     // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say
     // which of them is next. All names guessed.
     ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
-    undefined m_unk0x3d0[0x2c]; // 0x3d0
+    undefined m_unk0x3d0[0x28]; // 0x3d0
+    bool m_unk0x3f8;            // 0x3f8, name guessed: slot FUN_0047a410 also draws the normals when set
+    undefined m_unk0x3f9[0x03]; // 0x3f9
     std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
 
     // The two entry lists FUN_00478f60 empties; ~ME3DAPI (0x00478980, a stub

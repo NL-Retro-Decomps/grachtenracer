@@ -4,6 +4,8 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
+#include "engine/mematerial.h"
+#include "engine/mevertexindexbuffer.h"
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
@@ -493,13 +495,54 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     return *this;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047a410
-void ME3DAPI::FUN_0047a410(void* p_unk)
+// MEFace keeps its material at 0x04 under the part type; ours casts it.
+// name guessed
+inline MEMaterial* FaceMaterial(MEFace* p_face)
 {
-    // TODO
+    return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
 }
-#pragma auto_inline(on)
+
+// Sets the render state from the face's material, or the defaults without
+// one, and draws the face: its normals too when 0x3f8 is set, as lines in
+// wire mode (0x3a0 is 0), else as lines or triangles. names guessed
+// FUNCTION: GRACHTEN 0x0047a410
+void ME3DAPI::FUN_0047a410(MEFace* p_face)
+{
+    if (p_face->m_vertices == NULL || p_face->m_vertices->m_count <= 0 || p_face->m_indices == NULL || p_face->m_indices->m_count <= 0) {
+        return;
+    }
+    if (FaceMaterial(p_face) != NULL) {
+        VTable0x80(FaceMaterial(p_face)->m_unk0x44);
+        SetTexture(m_unk0x3a0 == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_unk0x50 : NULL);
+        VTable0x74(FaceMaterial(p_face)->m_unk0x39, FaceMaterial(p_face)->m_unk0x3a);
+        VTable0x78(FaceMaterial(p_face)->GetUnk0x28Kind());
+        VTable0x7c(FaceMaterial(p_face)->m_unk0x3b && FaceMaterial(p_face)->GetUnk0x28Kind() == 3, FaceMaterial(p_face)->m_unk0x3c);
+        VTable0x88(FaceMaterial(p_face)->m_unk0x40 ? MEWorldUnk0xb0(0) : m_unk0x3a4);
+    }
+    else {
+        VTable0x80(1);
+        SetTexture(NULL);
+        VTable0x74(true, true);
+        VTable0x78(0);
+        VTable0x7c(false, 0);
+        VTable0x88(m_unk0x3a4);
+    }
+
+    if (m_unk0x3f8 && !p_face->m_unk0x00) {
+        MEFace normals = p_face->GetNormalLines(); // name guessed
+        DrawLines(normals.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) normals.m_indices, normals.m_vertexStart, normals.GetVertexCount(), normals.m_start, normals.GetIndexCount());
+    }
+    if (m_unk0x3a0 == 0 && !p_face->m_unk0x00) {
+        MEFace wire = p_face->GetWireLines(); // name guessed
+        DrawLines(wire.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) wire.m_indices, wire.m_vertexStart, wire.GetVertexCount(), wire.m_start, wire.GetIndexCount());
+    }
+    else if (p_face->m_unk0x00) {
+        DrawLines(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+    }
+    else {
+        DrawTriangles(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+    }
+}
 
 // The order of slot 0x08's std::sort: the entry farther from the camera comes
 // first. Slot 0x0c's bubble sort calls it out of line. name guessed
