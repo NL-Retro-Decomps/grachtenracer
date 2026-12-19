@@ -106,32 +106,13 @@ void CChampionshipRaceModule::VTable0x20()
     }
 }
 
-// The boats sorted by their points (0x28 of the entry), most first, with a
-// sort that runs up and down the list, shown in the text box with the
-// player's row in white. 49.2%: the original calls basic_string's assign
-// (0x004172e0) for the title and the vector's insert(it, x) for each
-// push_back; our build inlines the first and calls insert(it, n, x).
-// names guessed
-// FUNCTION: GRACHTEN 0x0041f360
-void CChampionshipRaceModule::ShowStandings()
+// Most points first, with a sort that runs up and down the list. name guessed
+static inline void SortByPoints(std::vector<CObjectEntry*>& p_entries)
 {
-    FUN_00420b90(true);
-    m_unk0x28->SetTitle(std::string(g_stringTable.GetString(0x275d)), true);
-    m_unk0x28->AddColumn(0.05f, 0, false);
-    m_unk0x28->AddColumn(0.3f, 0, false);
-    m_unk0x28->AddColumn(0.05f, 0, false);
-    m_unk0x28->AddColumn(0.2f, 1, false);
-    m_unk0x28->AddColumn(0.05f, 0, false);
-
-    std::vector<CObjectEntry*> entries; // name guessed
-    unsigned long i;
-    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        entries.push_back(&g_objectList.m_block.m_first[i]);
-    }
-    if (entries.end() - entries.begin() > 1) {
-        CObjectEntry** low = entries.begin();   // name guessed
-        CObjectEntry** last = entries.end() - 1; // name guessed
-        CObjectEntry** high = entries.end() - 1; // name guessed
+    if (p_entries.end() - p_entries.begin() > 1) {
+        CObjectEntry** low = p_entries.begin();   // name guessed
+        CObjectEntry** last = p_entries.end() - 1; // name guessed
+        CObjectEntry** high = p_entries.end() - 1; // name guessed
         while (low < high) {
             CObjectEntry** swapped = NULL; // name guessed
             CObjectEntry** p;
@@ -156,28 +137,65 @@ void CChampionshipRaceModule::ShowStandings()
             low = swapped;
         }
     }
+}
+
+// The room the screen leaves beside a box. name guessed
+static inline float RoomBeside(CTextBoxControl* p_box)
+{
+    return 1.0f - p_box->GetSize().m_x;
+}
+
+// The standings box. name guessed
+static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x28;
+}
+
+// The boats sorted by their points (0x28 of the entry), most first, shown in
+// the text box with the player's row in white. names guessed
+// 71.51%. As in CRaceModule::ShowResults, the TextBoxOf, RoomBeside and
+// SortByPoints sites share VC6's inline budget out so that every call is the
+// exe's. Still different: the frame is 4 bytes smaller in our build.
+// FUNCTION: GRACHTEN 0x0041f360
+void CChampionshipRaceModule::ShowStandings()
+{
+    FUN_00420b90(true);
+    TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275d)), true);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
+    TextBoxOf(this)->AddColumn(0.3f, 0, false);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
+    TextBoxOf(this)->AddColumn(0.2f, 1, false);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
+
+    std::vector<CObjectEntry*> entries; // name guessed
+    unsigned long i;
+    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+        entries.push_back(&g_objectList.m_block.m_first[i]);
+    }
+    SortByPoints(entries);
 
     for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        m_unk0x28->AddRow(g_unk0x520a00, g_unk0x520a00, true);
+        TextBoxOf(this)->AddRow(g_unk0x520a00, g_unk0x520a00, true);
         CString name; // name guessed
         if (entries[i]->m_unk0x00 == 1) {
             if (theApp.FUN_00405cc0()) {
                 name.Format("%d. %s", i + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
             }
-            m_unk0x28->SetRowColors(i, g_colorWhite, g_colorWhite);
+            TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }
         else {
             name.Format("%d. %s", i + 1, (const char*) ((CGameInfoRecord*) entries[i]->m_unk0x04)->m_unk0x38);
-            m_unk0x28->SetRowColors(i, g_unk0x520a00, g_unk0x520a00);
+            TextBoxOf(this)->SetRowColors(i, g_unk0x520a00, g_unk0x520a00);
         }
         CString points; // name guessed
         points.Format("%d", entries[i]->m_unk0x0c[7]);
-        m_unk0x28->SetCell(1, i, std::string(name));
-        m_unk0x28->SetCell(3, i, std::string(points));
+        TextBoxOf(this)->SetCell(1, i, std::string(name));
+        TextBoxOf(this)->SetCell(3, i, std::string(points));
     }
     // Both halves take the width, as in CRaceModule::ShowResults. names guessed
-    CTextBoxControl* box = m_unk0x28;
-    float left = 1.0f - box->GetSize().m_x;
-    float top = 1.0f - box->GetSize().m_x;
-    m_unk0x28->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
+    CTextBoxControl* box = TextBoxOf(this);
+    float left = RoomBeside(box);
+    float top = RoomBeside(box);
+    MEVector2 position(left * 0.5f, top * 0.5f); // name guessed
+    TextBoxOf(this)->SetPosition(position);
 }
