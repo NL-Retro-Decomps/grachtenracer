@@ -102,7 +102,7 @@ public:
     // Puts a copy of p_entry in front of p_pos and returns where it is now:
     // the vector insert of one element. 0x004aa2a0, name guessed
     CEntryBufferEntry* Insert(CEntryBufferEntry* p_pos, const CEntryBufferEntry& p_entry);
-    CEntryBufferEntry* Begin(); // name guessed
+    CEntryBufferEntry* Begin() const; // name guessed
     void InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_count, const CEntryBufferEntry& p_entry); // name guessed
 
     // Resets the entries from p_first up to, but not including, p_last.
@@ -137,6 +137,7 @@ public:
 class MESpline { // SIZE 0x24, name guessed
 public:
     ~MESpline(); // name guessed
+    MESpline& operator=(const MESpline& p_other); // 0x004a90a0, name guessed
     void Evaluate(float p_time); // 0x004a92d0, name guessed
     // Value p_index of the last Evaluate, 0 when the keys have fewer.
     // name guessed
