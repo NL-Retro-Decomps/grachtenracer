@@ -16,14 +16,10 @@ struct MEVector3 {
     // call site inlines them.
     MEVector3 operator-() const { return MEVector3(-m_x, -m_y, -m_z); }
     // FUNCTION: GRACHTEN 0x00440a70
-#ifndef MEVECTOR3_DECLARE_OPERATOR_MINUS
     MEVector3 operator-(const MEVector3& p_other) const
     {
         return MEVector3(m_x - p_other.m_x, m_y - p_other.m_y, m_z - p_other.m_z);
     }
-#else
-    MEVector3 operator-(const MEVector3& p_other) const;
-#endif
 
     float Length() const { return sqrt(LengthSquared()); } // name guessed
     // The out-of-line copy is the chase camera's (game/chasecamera.cpp).

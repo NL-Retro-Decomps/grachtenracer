@@ -1,6 +1,3 @@
-// The out-of-line operator- belongs to fixedcamera.obj in the original link;
-// avoid emitting another copy here so the linker keeps that one.
-#define MEVECTOR3_DECLARE_OPERATOR_MINUS
 #include "behaviour.h"
 
 #include "aicontroller.h"
@@ -8,14 +5,14 @@
 #include "objectlist.h"
 #include "engine/methreedwords.h"
 
-// GLOBAL: GRACHTEN 0x004edb08
-static const float g_unk0x4edb08 = 2.0f;
-
 // GLOBAL: GRACHTEN 0x004edb10
 static const double g_unk0x4edb10 = 1.0471975511965976; // pi / 3, name guessed
 
 // GLOBAL: GRACHTEN 0x004edb18
 static const double g_unk0x4edb18 = 55.55555555555556; // 200 km/h in m/s, name guessed
+
+// GLOBAL: GRACHTEN 0x004edb08
+static const float g_unk0x4edb08 = 2.0f;
 
 // The out-of-line vector constructor at 0x00413490, as in the camera files.
 // name guessed
@@ -29,6 +26,16 @@ static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b
 {
     return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
 }
+
+// A local copy of the subtraction member. The original's call is a folded
+// copy of MEVector3::operator-; keeping this one out of line avoids emitting
+// another COMDAT definition that would take over 0x00440a70's module. name guessed
+struct CAvoidBoatsVector : public MEVector3 { // name guessed
+    MEVector3 operator-(const MEVector3& p_other) const
+    {
+        return MEVector3(m_x - p_other.m_x, m_y - p_other.m_y, m_z - p_other.m_z);
+    }
+};
 
 // Declared in game/sweptcollision.cpp. name guessed
 char IntersectSweptCircles(
@@ -91,7 +98,7 @@ float CAvoidBoatsBehaviour::FUN_0045a660(CBoatControl* p_boat, MEControl* p_othe
     CThreeDwords otherPosition = PositionOf(p_other->m_matrix);
 
 #pragma inline_depth(0)
-    if ((float) sqrt(((const MEVector3&) otherPosition - boatPosition).LengthSquared())
+    if ((float) sqrt(((const CAvoidBoatsVector&) otherPosition - boatPosition).LengthSquared())
         >= g_unk0x4edb08 * g_unk0x4edb18) {
         return nearest;
     }
