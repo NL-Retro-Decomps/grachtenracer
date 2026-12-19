@@ -539,6 +539,63 @@ int CEntryBuffer::GetCapacity()
     return m_unk0x04 == 0 ? 0 : m_unk0x0c - m_unk0x04;
 }
 
+// The allocator's allocate: no storage for a negative count. name guessed
+static inline CEntryBufferEntry* Allocate(int p_count)
+{
+    if (p_count < 0) {
+        p_count = 0;
+    }
+    return (CEntryBufferEntry*) operator new(p_count * sizeof(CEntryBufferEntry));
+}
+
+// p_count copies of p_entry in front of p_pos, as the STL's insert writes
+// it. names guessed
+inline void CEntryBuffer::InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_count, const CEntryBufferEntry& p_entry)
+{
+    if ((unsigned int) (m_unk0x0c - m_unk0x08) < p_count) {
+        unsigned int count = GetCount() + (p_count < GetCount() ? GetCount() : p_count); // name guessed
+        CEntryBufferEntry* storage = Allocate(count); // name guessed
+        CEntryBufferEntry* dest = CopyEntries(m_unk0x04, p_pos, storage); // name guessed
+        FillEntries(dest, p_count, p_entry);
+        CopyEntries(p_pos, m_unk0x08, dest + p_count);
+        ClearEntries(m_unk0x04, m_unk0x08);
+        operator delete(m_unk0x04);
+        m_unk0x0c = storage + count;
+        m_unk0x08 = storage + GetCount() + p_count;
+        m_unk0x04 = storage;
+    }
+    else if ((unsigned int) (m_unk0x08 - p_pos) < p_count) {
+        CopyEntries(p_pos, m_unk0x08, p_pos + p_count);
+        FillEntries(m_unk0x08, p_count - (m_unk0x08 - p_pos), p_entry);
+        std::fill(p_pos, m_unk0x08, p_entry);
+        m_unk0x08 += p_count;
+    }
+    else if (0 < p_count) {
+        CopyEntries(m_unk0x08 - p_count, m_unk0x08, m_unk0x08);
+        std::copy_backward(p_pos, m_unk0x08 - p_count, m_unk0x08);
+        std::fill(p_pos, p_pos + p_count, p_entry);
+        m_unk0x08 += p_count;
+    }
+}
+
+// The first entry, the vector's begin(). name guessed
+inline CEntryBufferEntry* CEntryBuffer::Begin()
+{
+    return m_unk0x04;
+}
+
+// The vector insert of one element, as the STL writes it: storage for twice
+// the entries when it is full, else a shift of the entries behind p_pos by
+// one. VC6's inline budget expands the first two helper calls of the grow
+// branch and calls the rest, as in the exe. names guessed
+// FUNCTION: GRACHTEN 0x004aa2a0
+CEntryBufferEntry* CEntryBuffer::Insert(CEntryBufferEntry* p_pos, const CEntryBufferEntry& p_entry)
+{
+    unsigned int offset = p_pos - Begin(); // name guessed
+    InsertCopies(p_pos, 1, p_entry);
+    return Begin() + offset;
+}
+
 // Resets the entries from p_first up to, but not including, p_last. The
 // merge and grow code around 0x004a9140 and 0x004aa2a0 calls it on the
 // ranges they drop. name guessed
@@ -647,7 +704,7 @@ void* CEntryBufferEntry::Delete(int p_flags) // name guessed
     return this;
 }
 
-// The grow code at 0x004aa2a0 (not decompiled yet) moves entries with
+// The grow code at 0x004aa2a0 (Insert) moves entries with
 // std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
 // (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
 // inlined. These pointers keep the three in the build until those callers
