@@ -5,7 +5,12 @@
 #include "sound.h"
 #include "textboxcontrol.h"
 #include "unknowns.h"
+#include "torpedocontrol.h"
+#include "watercontrol.h"
 #include "engine/me3dapi.h"
+#include "engine/mematerial.h"
+#include "engine/mesplinenavigator.h"
+#include "engine/meutil.h"
 #include <string>
 #include <vector>
 
@@ -50,10 +55,143 @@ undefined4 CAwardModule::VTable0x1c()
     return 0x2737;
 }
 
-// STUB: GRACHTEN 0x0042ddd0
+// The award scene: the victory stand in front of a sky box, water around it,
+// a camera on a spline, and the first three boats with their drivers on the
+// stand, sorted by their points the way ShowResults sorts them. names guessed
+// 97.50%: registers only. The original keeps the water slot's address in esi
+// for the assignment, as a reference does, but a reference here changes the
+// registers of the block after it; the permuter found only empty { } blocks.
+// FUNCTION: GRACHTEN 0x0042ddd0
 void CAwardModule::VTable0x0c()
 {
-    // TODO
+    m_unk0x5c = 1;
+    MEWorld* world = new MEWorld(); // name guessed
+    if (g_world != world) {
+        if (g_world) {
+            g_world->ReleaseCount();
+        }
+        g_world = world;
+        ((CRefHolder*) &g_world)->AddRefHolder();
+    }
+    m_unk0x24 = 1.0471976f;
+    CShutterControl* shutter = new CShutterControl(); // name guessed
+    if (m_unk0x18.m_ptr != shutter) {
+        if (m_unk0x18.m_ptr) {
+            m_unk0x18.m_ptr->ReleaseCount();
+            m_unk0x18.m_ptr = NULL;
+        }
+        m_unk0x18.m_ptr = shutter;
+        ((CRefHolder*) &m_unk0x18)->AddRefHolder();
+    }
+    g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x18);
+
+    CString sky("MEDIA\\AWARDSCREEN\\FRONT.BMP"); // name guessed
+    sky = MENormalizeName(sky);
+    g_unk0x522d48 = (const char*) MEGetFolder(sky);
+    g_world->AddChild(new MESkyBoxControl(MEGetFileName(sky), false));
+    g_world->AddChild(new MEAmbientLightControl(g_colorWhite, 0.8f, NULL));
+    g_world->AddChild(new MEDirectionalLightControl(g_colorWhite, 0.5f, MEVector3(0.510305f, 0.518743f, -0.685926f), NULL));
+    g_world->AddChild(new MEModelControl(METransform(MEVector3(0.0f, 0.0f, 0.0f)), "Media/AwardScreen/victorystand.meo"));
+
+    MECameraControl* camera = new MECameraControl(NULL); // name guessed
+    if (m_unk0x1c.m_ptr != camera) {
+        if (m_unk0x1c.m_ptr) {
+            m_unk0x1c.m_ptr->ReleaseCount();
+            m_unk0x1c.m_ptr = NULL;
+        }
+        m_unk0x1c.m_ptr = camera;
+        ((CRefHolder*) &m_unk0x1c)->AddRefHolder();
+    }
+    CString motion("Media/AwardScreen/Camvictorymotion.mes"); // name guessed
+    motion = MENormalizeName(motion);
+    m_unk0x68 = new MESplineNavigator((MEControl*) m_unk0x1c.m_ptr, (undefined4) (const char*) motion);
+    m_unk0x68->m_loop = false;
+    m_unk0x68->m_active = true;
+    g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x1c);
+
+    m_unk0x64 = g_objectList.m_unk0x00;
+    g_objectList.m_unk0x00 = new CItemSource();
+    CWaterControl* water = new CWaterControl(); // name guessed
+    if (g_objectList.m_unk0x00->m_unk0x20.m_ptr != water) {
+        if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+            g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
+            g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
+        }
+        g_objectList.m_unk0x00->m_unk0x20.m_ptr = water;
+        ((CRefHolder*) &g_objectList.m_unk0x00->m_unk0x20)->AddRefHolder();
+    }
+    if (g_objectList.m_unk0x00->m_unk0x20) {
+        g_objectList.m_unk0x00->m_unk0x20->SetQuality(1);
+        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa0 = 256;
+        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa8 = 40;
+        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa4 = 40;
+        g_objectList.m_unk0x00->m_unk0x20->FUN_00455890();
+        MEVector2 corner(m_unk0x20, m_unk0x20); // name guessed
+        g_objectList.m_unk0x00->m_unk0x20->FUN_004561a0(MEVector2(-m_unk0x20, -m_unk0x20), corner);
+        g_world->AddChild(g_objectList.m_unk0x00->m_unk0x20);
+    }
+
+    if (((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size() != 0) {
+        std::vector<CObjectEntry*> entries; // name guessed
+        unsigned long i;
+        for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+            entries.push_back(&g_objectList.m_block.m_first[i]);
+        }
+        if (entries.end() - entries.begin() > 1) {
+            CObjectEntry** low = entries.begin();   // name guessed
+            CObjectEntry** last = entries.end() - 1; // name guessed
+            CObjectEntry** high = entries.end() - 1; // name guessed
+            while (low < high) {
+                CObjectEntry** swapped = NULL; // name guessed
+                CObjectEntry** p;
+                for (p = low; p < high; p++) {
+                    CObjectEntry* next = p[1]; // name guessed
+                    CObjectEntry* entry = p[0]; // name guessed
+                    if ((long) next->m_unk0x0c[7] > (long) entry->m_unk0x0c[7]) {
+                        p[0] = next;
+                        p[1] = entry;
+                        swapped = p;
+                    }
+                }
+                high = swapped;
+                swapped = last;
+                for (p = high; p > low; p--) {
+                    CObjectEntry* previous = p[-1]; // name guessed
+                    CObjectEntry* entry = p[0]; // name guessed
+                    if ((long) entry->m_unk0x0c[7] > (long) previous->m_unk0x0c[7]) {
+                        p[-1] = entry;
+                        p[0] = previous;
+                        swapped = p;
+                    }
+                }
+                low = swapped;
+            }
+        }
+
+        // The winner in the middle, the second on the left, the third on the
+        // right, each a driver over a boat. names guessed
+        g_world->AddChild(new MEModelControl(
+            METransform(MEVector3(0.0f, 2.68f, 2.8f)), ((CGameInfoWide*) entries[0]->m_unk0x04)->m_unk0x4c
+        ));
+        g_world->AddChild(new CFakeFloatingControl(
+            METransform(MEVector3(0.0f, 0.0f, -2.0f)), ((CGameInfoWide*) entries[0]->m_unk0x04)->m_unk0x00
+        ));
+        g_world->AddChild(new MEModelControl(
+            METransform(MEVector3(-1.07f, 2.187f, 2.8f)), ((CGameInfoWide*) entries[1]->m_unk0x04)->m_unk0x4c
+        ));
+        g_world->AddChild(new CFakeFloatingControl(
+            METransform(MEVector3(0.43633232f, 0.0f, 0.0f), MEVector3(-3.0f, 0.0f, -2.0f)),
+            ((CGameInfoWide*) entries[1]->m_unk0x04)->m_unk0x00
+        ));
+        g_world->AddChild(new MEModelControl(
+            METransform(MEVector3(0.99f, 2.19f, 2.81f)), ((CGameInfoWide*) entries[2]->m_unk0x04)->m_unk0x4c
+        ));
+        g_world->AddChild(new CFakeFloatingControl(
+            METransform(MEVector3(-0.43633232f, 0.0f, 0.0f), MEVector3(3.0f, 0.0f, -2.0f)),
+            ((CGameInfoWide*) entries[2]->m_unk0x04)->m_unk0x00
+        ));
+    }
+    ShowResults();
 }
 
 // FUNCTION: GRACHTEN 0x0042e840
