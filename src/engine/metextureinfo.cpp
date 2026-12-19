@@ -104,6 +104,64 @@ METextureCache::METextureCache()
 {
 }
 
+// Adds the bitmaps of a folder and of the folders below it. name guessed
+inline void METextureCache::AddFolder(const CString& p_folder)
+{
+    FUN_0046f3f0(p_folder);
+    FUN_0046f680(p_folder);
+}
+
+// Puts the bitmaps of every folder below p_folder in the cache, all the way
+// down. names guessed
+// The definition order is a choice: VC6 compiles the out-of-line
+// CString::operator LPCTSTR after the first function here that calls it, and
+// from then on drops the exception state of the temporary that FindFirstFile
+// gets (the exe keeps it in both). This one first is 100%, FUN_0046f3f0 90%;
+// the other way round they score 86.6% and 100%.
+// FUNCTION: GRACHTEN 0x0046f680
+void METextureCache::FUN_0046f680(const CString& p_folder)
+{
+    WIN32_FIND_DATA data; // name guessed
+    memset(&data, 0, sizeof(data));
+    HANDLE find = FindFirstFile(MENormalizeName(p_folder + "*.*"), &data); // name guessed
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                CString name(data.cFileName); // name guessed
+                name.MakeUpper();
+                if (strcmp(name, ".") != 0 && strcmp(name, "..") != 0) {
+                    AddFolder(p_folder + name + "\\");
+                }
+            }
+        } while (FindNextFile(find, &data));
+        FindClose(find);
+    }
+}
+
+// Puts every bitmap in p_folder in the cache, all but the alpha masks; the
+// cache file (Add) learns the ones it didn't know. p_folder ends in a
+// backslash. names guessed
+// FUNCTION: GRACHTEN 0x0046f3f0
+void METextureCache::FUN_0046f3f0(const CString& p_folder)
+{
+    WIN32_FIND_DATA data; // name guessed
+    memset(&data, 0, sizeof(data));
+    HANDLE find = FindFirstFile(MENormalizeName(p_folder + "*.BMP"), &data); // name guessed
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            CString name(data.cFileName); // name guessed
+            name.MakeUpper();
+            if (name.Find("ALPHA.BMP") < 0) {
+                METextureInfo info; // name guessed
+                if (Add(p_folder + name, &info)) {
+                    m_textures[info.m_name] = info;
+                }
+            }
+        } while (FindNextFile(find, &data));
+        FindClose(find);
+    }
+}
+
 // Looks the texture up by its name, relative to m_unk0x00's folder.
 // FUNCTION: GRACHTEN 0x0046f870
 METextureInfo* METextureCache::Find(const CString& p_name)
