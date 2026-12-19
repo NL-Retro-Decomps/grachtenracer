@@ -57,26 +57,18 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
 {
     return m_unk0x300.GetPosition();
 }
-// Not decompiled yet: the lists from 0x3b8 on are not known well enough. The
-// original builds the planes of its two plane lists with the out-of-line copy
-// of MEPlane's constructor (0x0047c480); inline_depth(0) keeps that copy in
-// the build until then.
-// STUB: GRACHTEN 0x004784a0
+// 96.6%: the original also copies an empty allocator byte into each matrix
+// set (see ME3DMatrixSet); a std::allocator member gives 100% but its
+// template names shift the menus' code (docs/COMPILER.md).
+// Keeps the window, its size and settings, takes the window's device
+// context and becomes the current 3D API. With p_unk0x18 the size comes from
+// the window itself. names guessed
+// FUNCTION: GRACHTEN 0x004784a0
 ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth)
+    : m_unk0x04(true), m_hwnd(p_hwnd), m_width(p_width), m_height(p_height), m_unk0x14(p_depth),
+      m_unk0x18(p_unk0x18), m_unk0x390(256), m_unk0x394(256), m_unk0x398(NULL), m_unk0x3a0(2),
+      m_unk0x3a4(0), m_unk0x3b8(false), m_unk0x3f8(false)
 {
-#pragma inline_depth(0)
-    MEPlane plane;
-    plane.m_distance = 0;
-#pragma inline_depth()
-    m_unk0x04 = true;
-    m_hwnd = p_hwnd;
-    m_width = p_width;
-    m_height = p_height;
-    m_unk0x14 = p_depth;
-    m_unk0x18 = p_unk0x18;
-    m_unk0x390 = 256;
-    m_unk0x394 = 256;
-    m_unk0x398 = NULL;
     m_hdc = ::GetDC(m_hwnd);
     if (m_unk0x18) {
         RECT rect; // name guessed
@@ -93,10 +85,13 @@ void ME3DAPI::VTable0x2c(HDC p_dc)
     m_unk0x398 = p_dc;
 }
 
-// STUB: GRACHTEN 0x00478980
+// Gives the device context back; the members free the draw list, the two
+// entry lists and the three matrix sets.
+// FUNCTION: GRACHTEN 0x00478980
 ME3DAPI::~ME3DAPI()
 {
-    // TODO
+    ::ReleaseDC(m_hwnd, m_hdc);
+    g_unk0x522e6c = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00478b30
@@ -605,9 +600,8 @@ void ME3DAPI::DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last) // n
 }
 
 // Frees every transform array and the pointer array itself. ~ME3DAPI
-// (0x00478980, a stub so far) calls it for each of its three sets; the
-// holder at the end of this file keeps it out of line until then.
-// name guessed
+// calls it out of line for each of its three sets. name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047b4f0
 void ME3DMatrixSet::FreeArrays() // name guessed
 {
@@ -620,6 +614,7 @@ void ME3DMatrixSet::FreeArrays() // name guessed
     m_count = 0;
     m_arrays = NULL;
 }
+#pragma auto_inline(on)
 
 // The transform of m_index in the set, wrapping the array number by the
 // set's count once. The holder at the end of this file keeps it out of
@@ -802,15 +797,6 @@ void FUN_draw_list_dtor_holder(std::vector<MEDrawEntry>* p_list) // name guessed
 }
 #pragma inline_depth()
 
-// The freeing of one of ME3DAPI's three matrix sets; ~ME3DAPI (0x00478980, a
-// stub so far) calls it for each. Remove it once ~ME3DAPI is decompiled.
-// name guessed
-#pragma inline_depth(0)
-void FUN_matrix_set_holder(ME3DMatrixSet* p_set) // name guessed
-{
-    p_set->FreeArrays();
-}
-#pragma inline_depth()
 
 // The query FUN_00478ce0 (a stub so far) builds on the stack. Remove it once
 // FUN_00478ce0 is decompiled. name guessed

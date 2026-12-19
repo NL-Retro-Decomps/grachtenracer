@@ -580,6 +580,22 @@ struct MEPlaneList { // SIZE 0x144
 // The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
 // names guessed
 struct ME3DMatrixSet {
+    // Starts empty. The original also copies one byte into m_unk0x00, the
+    // way a std::vector copies its allocator. name guessed
+    ME3DMatrixSet() : m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0) {}
+
+    // Counts the transforms in use down to none, then frees the arrays.
+    ~ME3DMatrixSet()
+    {
+        while (m_unk0x10 != 0) {
+            m_unk0x10--;
+            if (m_unk0x10 == 0) {
+                m_unk0x0c = 0;
+            }
+        }
+        FreeArrays();
+    }
+
     // Frees every transform array and the pointer array itself, and resets
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
@@ -815,7 +831,8 @@ public:
     // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say
     // which of them is next. All names guessed.
     ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
-    undefined m_unk0x3d0[0x28]; // 0x3d0
+    ME3DMatrixSet m_unk0x3d0;   // 0x3d0, name guessed: two more sets like 0x3bc; ~ME3DAPI frees them
+    ME3DMatrixSet m_unk0x3e4;   // 0x3e4
     bool m_unk0x3f8;            // 0x3f8, name guessed: slot FUN_0047a410 also draws the normals when set
     undefined m_unk0x3f9[0x03]; // 0x3f9
     std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
