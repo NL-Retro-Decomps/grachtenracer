@@ -7,6 +7,7 @@
 #include "engine/me3dapi.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
+#include "engine/mematerial.h"
 #include "game.h"
 #include "objectlist.h"
 #include "level.h"
@@ -682,11 +683,49 @@ void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)
     SetCells(NULL);
 }
 
-#pragma auto_inline(off) // a stub: FUN_004561a0's calls must stay out of line
-// STUB: GRACHTEN 0x004561d0
+// Puts p_texture on the face; the old reference goes through the
+// out-of-line MEReferencable::ReleaseCount (0x00404530). name guessed
+static inline void SetFaceTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_texture)
+{
+    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
+    if (texture.m_ptr != (MEModelPartUnk0x10*) p_texture.m_ptr) {
+        if (texture.m_ptr) {
+            texture.m_ptr->ReleaseCount();
+            texture.m_ptr = NULL;
+        }
+        texture.m_ptr = (MEModelPartUnk0x10*) p_texture.m_ptr;
+        if (texture.m_ptr) {
+            texture.m_ptr->AddRef();
+        }
+    }
+}
+
+#pragma auto_inline(off) // FUN_004561a0 calls it out of line
+// Puts the water over the rectangle p_min to p_max: the cloud texture for
+// the face, the ripple step from the grid size and the shorter side, and a
+// matrix that maps the grid's cells onto the rectangle (its inverse at
+// 0xf4). names guessed
+// FUNCTION: GRACHTEN 0x004561d0
 void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 {
-    // TODO
+    MEMaterial material; // name guessed
+    material.m_unk0x20 = "cloud2.bmp";
+    SetFaceTexture(m_face, MELoadTexture(material));
+
+    float width = p_max.m_x - p_min.m_x;  // name guessed
+    float height = p_max.m_y - p_min.m_y; // name guessed
+    float side = width < height ? width : height; // name guessed
+    m_unk0x160 = 1.0f / (m_unk0xa0 * m_unk0xb4 / side);
+
+    METransform transform; // name guessed
+    transform.m_unk0x00[0] = (p_max.m_x - p_min.m_x) / (m_unk0xa0 - 1);
+    transform.m_unk0x00[3] = p_min.m_x;
+    transform.m_unk0x00[5] = m_unk0xb0 * (1.0f / 127.0f);
+    transform.m_unk0x00[10] = (p_max.m_y - p_min.m_y) / (m_unk0xa0 - 1);
+    transform.m_unk0x00[11] = p_min.m_y;
+    m_matrix = transform;
+    transform.FUN_0046a9b0();
+    m_unk0xf4 = transform;
 }
 
 // The buffer of the block at p_x, p_y, if there is one. names guessed
