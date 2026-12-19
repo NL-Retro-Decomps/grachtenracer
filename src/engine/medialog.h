@@ -374,7 +374,9 @@ struct MEVideoListEntry { // SIZE 0x18
 // VTABLE: GRACHTEN 0x004eeb6c
 class MEVideoDialog : public MEDialog {
 public:
-    MEVideoDialog(HWND p_parent, undefined4 p_b); // not decompiled yet; p_parent name guessed
+    // Bits of p_apis: 1 the Direct3D 7 devices (when DirectDraw 7 is there),
+    // 2 and 4 two more lists, 8 the software entry, 0x10 check box 0x3f2.
+    MEVideoDialog(HWND p_parent, int p_apis); // names guessed
     // FUNCTION: GRACHTEN 0x0049aec0
     // MEVideoDialog::`scalar deleting destructor'
     virtual ~MEVideoDialog();
@@ -385,6 +387,9 @@ public:
     int Run();                 // vtable+0x14
 
     void FUN_0049cd90(); // applies the settings?
+    void FUN_0049afc0();     // not decompiled yet: adds the Direct3D 7 devices and their modes
+    void FUN_0049b860();     // not decompiled yet: bit 2 of the constructor
+    void FUN_0049be40();     // not decompiled yet: bit 4 of the constructor
     void AddSoftwareEntry(); // 0x0049c380, name guessed
 
     // Puts the names of a list in combo box p_id. name guessed
