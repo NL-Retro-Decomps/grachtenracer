@@ -79,14 +79,22 @@ static inline CHighScoreTable& GetHighScoreTable()
     return (CHighScoreTable&) theApp.m_unk0xe4;
 }
 
+// A time as minutes, seconds and hundredths, each in its own text. name guessed
+static inline void FormatTime(float p_time, CString& p_minutes, CString& p_seconds, CString& p_hundredths)
+{
+    int minutes, seconds, hundredths; // name guessed
+    SplitTime(p_time, minutes, seconds, hundredths);
+    p_minutes.Format("%d:", minutes);
+    p_seconds.Format("%02d:", seconds);
+    p_hundredths.Format("%02d", hundredths);
+}
+
 // Shows the ten best times of a track in the text box: p_page 0 shows the
 // list at 0x14, 1 the list at 0x04, each under its own title. Rows without
 // an entry show dashes. names guessed
-// 48.9%. Still different: our build keeps 0 in ebx from the start and spills
+// 59.40%. Still different: our build keeps 0 in ebx from the start and spills
 // this, where the exe keeps this in ebp and i in ebx; and our build inlines
-// basic_string::assign (0x004172e0) for the title, which the exe calls. The
-// exe also repeats the three Format calls in both pages' branches; writing
-// them twice scored lower (43%).
+// basic_string::assign (0x004172e0) for the title, which the exe calls.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042d090
 void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
@@ -125,18 +133,14 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
             CString place;          // name guessed
             place.Format("%d.", i + 1);
             if (i < count) {
-                int minutes, seconds, hundredths; // name guessed
                 if (p_page == 0) {
                     name.Format("%s", (const char*) scores->m_unk0x14[i]->m_name);
-                    SplitTime(scores->m_unk0x14[i]->m_time, minutes, seconds, hundredths);
+                    FormatTime(scores->m_unk0x14[i]->m_time, minutesText, secondsText, hundredthsText);
                 }
                 else {
                     name.Format("%s", (const char*) scores->m_unk0x04[i]->m_name);
-                    SplitTime(scores->m_unk0x04[i]->m_time, minutes, seconds, hundredths);
+                    FormatTime(scores->m_unk0x04[i]->m_time, minutesText, secondsText, hundredthsText);
                 }
-                minutesText.Format("%d:", minutes);
-                secondsText.Format("%02d:", seconds);
-                hundredthsText.Format("%02d", hundredths);
             }
             else {
                 name = "---";
