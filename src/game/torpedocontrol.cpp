@@ -58,6 +58,43 @@ MEParticleSystem* CTorpedoControl::CreateExplosion(const METransform& p_matrix)
     return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff");
 }
 
+// The torpedo keeps swimming: it leaves a trail, makes a splash while it is
+// under the water, and explodes when it is 20 seconds old or when something
+// that is not its owner comes near. Its proximity sphere grows to twice its
+// size during the first two seconds. names guessed
+// FUNCTION: GRACHTEN 0x00464790
+void CTorpedoControl::VTable0x08()
+{
+    CFakeFloatingControl::VTable0x08();
+    unsigned int age = g_game->m_time - m_unk0xbc; // name guessed
+    if (age > 20000) {
+        Explode();
+        return;
+    }
+    METransform matrix = m_matrix; // name guessed
+    float time = g_game->m_frameTime * 0.001f; // name guessed
+    matrix.SetPosition(matrix.GetPosition() + m_velocity * time);
+    m_matrix = matrix;
+    m_unk0xd4->FUN_0044c040(matrix.GetPosition());
+    if (matrix.m_unk0x00[7] < 0.0f) {
+        CThreeDwords position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
+        g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0((const MEVector3&) position);
+    }
+
+    // The proximity test: the owner is skipped and no hit is filled in. The
+    // children list of the ray stays empty. names guessed
+    MERay ray; // name guessed
+    ray.m_sphere.m_center = matrix.GetPosition(); // name guessed
+    float reach = (float) age * 0.0005f; // name guessed
+    if (reach >= 1.0f) {
+        reach = 1.0f;
+    }
+    ray.m_sphere.m_radius = reach * 2.0f; // name guessed
+    if (g_world->VTable0x30(&ray, NULL, m_owner)) {
+        Explode();
+    }
+}
+
 // GLOBAL: GRACHTEN 0x004ee318
 static const float g_torpedoBlast = 15.0f; // name guessed
 
