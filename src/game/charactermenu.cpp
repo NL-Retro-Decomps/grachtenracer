@@ -283,10 +283,21 @@ void CCharacterMenu::FUN_00416820()
     g_world->AddChild(box);
 }
 
+// The number of entries. name guessed
+static inline unsigned int EntryCount(CGameInfo* p_info)
+{
+    return GetEntries(p_info).size();
+}
+
 // Fills the box of 0x00416820 for the boat the menu is on: three texts
 // chosen by the entry's numbers at 0x80 to 0x88 in column 3 and the entry's
 // strings at 0x3c to 0x44 in column 5, or "---" in all six when the boat
 // cannot be chosen. names guessed
+// 84.00%. EntryCount puts the vector's size under an inline function, whose
+// small share of VC6's inline budget makes it a call, as in the exe. Still
+// different: in the "---" branch the exe calls assign for the first two
+// strings and _Eos for the fifth, which needs sites between the fifth and
+// the sixth call that we have not found.
 // FUNCTION: GRACHTEN 0x00416c00
 void CCharacterMenu::FUN_00416c00()
 {
@@ -294,7 +305,7 @@ void CCharacterMenu::FUN_00416c00()
     CGameInfoStrings* entry = NULL; // name guessed
     CGameInfo* info; // name guessed
     if (m_unk0x18 && (info = GetGameInfo()) != NULL && item) {
-        for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
+        for (unsigned int i = 0; i < EntryCount(info); i++) {
             CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
             if (candidate && item->m_index == (int) i) {
                 entry = candidate;
