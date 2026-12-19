@@ -286,6 +286,12 @@ void FUN_span_assign_holder(CBridgeSpan& p_to, const CBridgeSpan& p_from) // nam
 // callers are decompiled. name guessed
 static std::vector<CBridgeSpan> g_spanList; // name guessed
 
+// The span list's insert of p_count copies (0x004359f0), which the bridge
+// loader (0x00433b70, not decompiled yet) calls; taking its address keeps it out
+// of line. Delete this with the other holders. name guessed
+static void (std::vector<CBridgeSpan>::*g_insertSpans)(CBridgeSpan*, unsigned int, const CBridgeSpan&) =
+    &std::vector<CBridgeSpan>::insert;
+
 // The quad list's insert fills its new entries through this, one element at
 // a time; the caller (0x00435345, not decompiled yet) passes the quad list as
 // this, which the body never reads. The pragma keeps the call a call.
