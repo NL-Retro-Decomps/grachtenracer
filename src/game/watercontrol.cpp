@@ -817,17 +817,84 @@ static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
     return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
 }
 
+// Nearest first, back and forth (a cocktail sort). name guessed
+static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)
+{
+    if (p_nodes.end() - p_nodes.begin() > 1) {
+        CWaterNode** last = p_nodes.end() - 1; // name guessed
+        CWaterNode** low = p_nodes.begin();    // name guessed
+        CWaterNode** high = p_nodes.end() - 1; // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (IsNearer(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (IsNearer(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+}
+
+// The blocks with grids by when they got them, the same way. name guessed
+static inline void SortOldestFirst(std::vector<CWaterNode*>& p_nodes)
+{
+    if (p_nodes.end() - p_nodes.begin() > 1) {
+        CWaterNode** last = p_nodes.end() - 1; // name guessed
+        CWaterNode** low = p_nodes.begin();    // name guessed
+        CWaterNode** high = p_nodes.end() - 1; // name guessed
+        while (low < high) {
+            CWaterNode** swapped = NULL; // name guessed
+            CWaterNode** p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (FUN_00457370(p[1], p[0])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[1];
+                    p[1] = node;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (FUN_00457370(p[0], p[-1])) {
+                    CWaterNode* node = p[0]; // name guessed
+                    p[0] = p[-1];
+                    p[-1] = node;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+}
+
 // name guessed
 static inline float Distance(float p_x, float p_y)
 {
     return sqrt(p_x * p_x + p_y * p_y);
 }
 
-// 52.8%. Still different: the exe calls IsNearer in both passes of the
-// first sort and inlines FUN_00457370 only in the forward pass of the
-// second (its inline budget), where our build inlines all four; the
-// lengths of the two edges, which the exe works out with y kept on the FPU
-// stack; and registers.
+// 62.54%. The two sorts are inline helpers: the share of VC6's inline
+// budget each gets makes the first call IsNearer in both passes, as in the
+// exe. Still different: the exe inlines FUN_00457370 in the second sort's
+// forward pass (a share of at least 80, where ours gets 67); the lengths of
+// the two edges, which the exe works out with y kept on the FPU stack; and
+// registers.
 // FUNCTION: GRACHTEN 0x00456b30
 void CWaterControl::VTable0x0c()
 {
@@ -872,65 +939,9 @@ void CWaterControl::VTable0x0c()
         BufferOf(*it)->m_data->m_unk0x08 = 1;
     }
 
-    // Nearest first, back and forth.
-    if (m_unk0x13c.end() - m_unk0x13c.begin() > 1) {
-        CWaterNode** last = m_unk0x13c.end() - 1; // name guessed
-        CWaterNode** low = m_unk0x13c.begin();    // name guessed
-        CWaterNode** high = m_unk0x13c.end() - 1; // name guessed
-        while (low < high) {
-            CWaterNode** swapped = NULL; // name guessed
-            CWaterNode** p;              // name guessed
-            for (p = low; p < high; p++) {
-                if (IsNearer(p[1], p[0])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[1];
-                    p[1] = node;
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if (IsNearer(p[0], p[-1])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[-1];
-                    p[-1] = node;
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
+    SortNearestFirst(m_unk0x13c);
 
-    // The blocks with grids by when they got them.
-    if (m_unk0x14c.end() - m_unk0x14c.begin() > 1) {
-        CWaterNode** last = m_unk0x14c.end() - 1; // name guessed
-        CWaterNode** low = m_unk0x14c.begin();    // name guessed
-        CWaterNode** high = m_unk0x14c.end() - 1; // name guessed
-        while (low < high) {
-            CWaterNode** swapped = NULL; // name guessed
-            CWaterNode** p;              // name guessed
-            for (p = low; p < high; p++) {
-                if (FUN_00457370(p[1], p[0])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[1];
-                    p[1] = node;
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if (FUN_00457370(p[0], p[-1])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[-1];
-                    p[-1] = node;
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
+    SortOldestFirst(m_unk0x14c);
 
     // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
     // grid of the oldest block that is not among them.
