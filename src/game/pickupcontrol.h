@@ -4,8 +4,10 @@
 #include "engine/audio/meaudio.h"
 #include "engine/mecontrol.h"
 
-// The class chain comes from the RTTI. Only the destructors are declared so
-// far.
+class CBoatControl;
+
+// The class chain comes from the RTTI. Only what decompiled code uses is
+// declared.
 // VTABLE: GRACHTEN 0x004ee2c4
 class CPickUpControl : public MEModelControl {
 public:
@@ -13,11 +15,13 @@ public:
     // FUNCTION: GRACHTEN 0x00463e50
     // CPickUpControl::`scalar deleting destructor'
     virtual ~CPickUpControl();
+    void VTable0x08(); // vtable+0x08, spins, bobs and waits for a boat to take it
+    void Collect(CBoatControl* p_boat); // 0x00464170, name guessed
 
     int m_type;                       // 0xb8, name guessed: 0 turbo, 1 torpedo, 2 missile, 3 mines, 4 spring, 5 random
-    undefined m_unk0xbc[0x04];        // 0xbc
+    unsigned int m_takenTime;         // 0xbc, name guessed: the game time it was taken; it comes back 5 seconds later
     MEStereoAudioSource* m_unk0xc0;   // 0xc0, the pick-up sound; deleted by the destructor
-    undefined4 m_unk0xc4;             // 0xc4
+    float m_unk0xc4;                  // 0xc4, counts down from 0.5 seconds while it grows back
 };
 
 #endif // PICKUPCONTROL_H
