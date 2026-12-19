@@ -169,13 +169,28 @@ void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0044f360
+extern char g_unk0x520028[]; // the empty string, in game/module.cpp
+
+// Shows the secret level text on the panel's second text control and empties
+// the others; the second one is also switched to p_unk. Does nothing when
+// p_unk is false. names guessed
+// FUNCTION: GRACHTEN 0x0044f360
 void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
 {
-    // TODO
+    if (p_unk) {
+        for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
+            switch (i) {
+            case 1:
+                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[1]).Get())->SetText("You've found the secret level...");
+                m_unk0xb4[1]->m_unk0x19 = p_unk;
+                break;
+            default:
+                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[i]).Get())->SetText(g_unk0x520028);
+                break;
+            }
+        }
+    }
 }
-#pragma auto_inline(on)
 
 // Where the second sprite goes and how big it is.
 // GLOBAL: GRACHTEN 0x004ed910
