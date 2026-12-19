@@ -144,6 +144,24 @@ CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
 {
 }
 
+// Two dwords, copied through the out-of-line copy constructor 0x0043ad50: by
+// its place next to MEColor's (0x0043ad70) most likely MEVector2's own copy
+// constructor, cut by the inline budget where MEVertex's constructor is
+// inlined (CTextBoxControl::UpdateFrame). Defined here, not in a header: only
+// this constructor uses it. Class and member names guessed.
+class CTwoDwords { // SIZE 0x08, name guessed
+public:
+    CTwoDwords(const CTwoDwords& p_other);
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+};
+
+// FUNCTION: GRACHTEN 0x0043ad50
+CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04)
+{
+}
+
 // GetPosition's body, but called rather than inlined: the menus and the
 // shutter use it.
 // FUNCTION: GRACHTEN 0x00419e40

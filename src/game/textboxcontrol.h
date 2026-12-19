@@ -86,7 +86,7 @@ public:
     void SetCell(int p_column, int p_row, const std::string& p_text); // name guessed
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
-    void FUN_00451050(); // 0x00451050, not decompiled yet
+    void UpdateFrame(); // name guessed: fills the frame's vertices
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
     MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet
 
