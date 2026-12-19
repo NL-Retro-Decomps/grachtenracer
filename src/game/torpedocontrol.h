@@ -29,6 +29,7 @@ public:
     // CTorpedoControl::`scalar deleting destructor'
     virtual ~CTorpedoControl();
     void VTable0x04(); // vtable+0x04
+    void VTable0x08(); // vtable+0x08: swims on, splashes, tests for a hit
     // name guessed: forwards along the owner's heading, flat, at 20 plus how
     // fast the owner moves backwards
     static MEVector3 GetLaunchVelocity(MEControl* p_owner);
