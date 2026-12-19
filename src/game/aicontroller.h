@@ -213,6 +213,7 @@ public:
     void FUN_004601d0();
     void FUN_004604b0();
     void FUN_004605e0();
+    void FUN_00460730(); // name guessed: puts the boat back at the start of its route
 
     CBehaviour* m_unk0x08;                    // 0x08, name guessed: the behaviour in use, one of 0x38, 0x3c and 0x40
     CPathGraph* m_unk0x0c;                    // 0x0c, name guessed: the level's waypoint graph

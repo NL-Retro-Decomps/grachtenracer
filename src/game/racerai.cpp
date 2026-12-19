@@ -342,3 +342,32 @@ void CRacerAIController::FUN_004605e0()
         m_unk0x10.Append(choice);
     }
 }
+
+// 61.2%: the exe builds the direction and offset without the inline
+// operators' temporaries and packs its stack tighter.
+// Puts the boat back at the start of its route, two units up and facing
+// along the first leg; within 5 units of the start it is placed two of
+// them along that leg instead. names guessed
+// FUNCTION: GRACHTEN 0x00460730
+void CRacerAIController::FUN_00460730()
+{
+    MEVector3 origin = m_control->m_matrix.GetPosition(); // name guessed
+    MEVector2 position(origin.m_x, origin.m_z);           // name guessed
+    CPathNode* start = m_unk0x10.m_start;                 // name guessed
+    MEVector2 direction = -m_unk0x10.GetNode(1)->m_position - start->m_position; // name guessed
+    MEVector2 offset = position - m_unk0x10.m_start->m_position;                // name guessed
+    if (sqrt(offset.LengthSquared()) < 5.0f) {
+        offset = direction * (1.0f / sqrt(direction.LengthSquared()));
+    }
+    const MEVector2& from = m_unk0x10.m_start->m_position; // name guessed
+    MEVector2 target(offset.m_x * 2.0f + from.m_x, offset.m_y * 2.0f + from.m_y); // name guessed
+    MEVector3 place = RouteVector(target, 2.0f); // name guessed
+    METransform transform;                       // name guessed
+    transform.FUN_0046ac10(place, RouteVector(direction, 0.0f), MEVector3(0.0f, 1.0f, 0.0f));
+    m_control->m_matrix = transform;
+
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(m_control->m_navigator); // name guessed
+    if (navigator) {
+        navigator->m_unk0x110 = true;
+    }
+}
