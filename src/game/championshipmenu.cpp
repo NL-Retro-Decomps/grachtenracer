@@ -40,6 +40,12 @@ CChampionshipMenu::~CChampionshipMenu()
 {
 }
 
+// name guessed
+static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
+{
+    return p_holder.m_unk0x00;
+}
+
 // Builds the menu's world: the camera's angle, one page with a model per
 // championship and the menu control that shows it. The championships the
 // profile does not have yet are drawn dark. name guessed
@@ -79,7 +85,7 @@ void CChampionshipMenu::VTable0x0c()
         p_control->VTable0x58(CThreeDwords(), 1);
         m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, page); // name guessed
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page); // name guessed
     FUN_0041b400();
 }
 
