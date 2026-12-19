@@ -122,8 +122,8 @@ inline void MERefPtr<MEMaterial>::AddRefHolder()
 }
 
 
-// std::vector<MEMaterial>'s insert and what it calls; see the holder at the
-// end of mematerial.cpp. names guessed
+// std::vector<MEMaterial>'s insert and what it calls, out of line for
+// MEModel::LoadFILE (engine/memodelfile.cpp). names guessed
 // TEMPLATE: GRACHTEN 0x004ac1e0
 // ??1?$vector@VMEMaterial@@V?$allocator@VMEMaterial@@@std@@@std@@QAE@XZ
 
