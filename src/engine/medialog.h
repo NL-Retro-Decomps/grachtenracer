@@ -108,6 +108,9 @@ struct MEVideoListItem { // SIZE 0x0c
     // What the dialog's search compares for the same list. name guessed
     bool operator==(const MEVideoListItem& p_other) const; // 0x0049a580, name guessed
 
+    // The name is the size as text 0x77 shows it. name guessed
+    MEVideoListItem(int p_width, int p_height); // inline in mevideodialog.cpp
+
     CString m_name; // 0x00, the text of item 0x3f1
     int m_width;    // 0x04, name guessed: FindItem looks for 640 here
     int m_height;   // 0x08, name guessed: and for 480 here
@@ -382,6 +385,7 @@ public:
     int Run();                 // vtable+0x14
 
     void FUN_0049cd90(); // applies the settings?
+    void AddSoftwareEntry(); // 0x0049c380, name guessed
 
     // Puts the names of a list in combo box p_id. name guessed
     template <class T>
