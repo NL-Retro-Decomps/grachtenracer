@@ -57,6 +57,10 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x00470be0
 // ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAE?AViterator@12@V312@@Z
 
+// erase(first, last)
+// TEMPLATE: GRACHTEN 0x004707d0
+// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAE?AViterator@12@V312@0@Z
+
 // _Erase
 // TEMPLATE: GRACHTEN 0x00470fc0
 // ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEXPAU_Node@12@@Z
