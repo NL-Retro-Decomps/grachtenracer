@@ -12,6 +12,8 @@
 
 class CWaterControl;
 class CLevel;
+class CCanalBounds;
+class CBridgeBounds;
 class MEControl;
 class CPathGraph;
 class CWaterArea;
@@ -291,13 +293,13 @@ public:
     // `new 0xb0` and MEContainerControl's constructor; 0x0040f100 calls
     // RemoveChild on it. name guessed
     MERefPtr<MEContainerControl> m_unk0x04;
-    CLevel* m_unk0x08;             // 0x08, the type is a guess: 0x0040f100 calls CLevel's 0x0044b070 on it
+    MERefPtr<CLevel> m_unk0x08;    // 0x08, the destructor releases it; 0x0040f100 calls CLevel's 0x0044b070 on it
     // The file names come from the save function (0x0040fe80), which writes
     // them as LVFN, CBFN, BBFN and WFN. names guessed
     CString m_levelFile;           // 0x0c, name guessed
-    MEControl* m_unk0x10;          // 0x10, the type is a guess: CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
+    MERefPtr<CCanalBounds> m_unk0x10; // 0x10, the reader loads it; CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
     CString m_canalBoundsFile;     // 0x14, name guessed
-    MEControl* m_unk0x18;          // 0x18, name guessed: a control 0x0040eae0 adds to the world
+    MERefPtr<CBridgeBounds> m_unk0x18; // 0x18, the reader loads it; 0x0040eae0 adds it to the world
     CString m_bridgeBoundsFile;    // 0x1c, name guessed
     MERefPtr<CWaterControl> m_unk0x20; // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it; the character menu (0x004161f0) assigns it with reference counting
     CString m_waterFile0;          // 0x24, name guessed: the three water files; the constructors (0x0040e470, 0x0040e620) leave them empty one by one, which is why they are not an array

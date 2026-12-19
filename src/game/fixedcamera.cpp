@@ -4,6 +4,8 @@
 #include "engine/methreedwords.h"
 #include "game.h"
 #include "objectlist.h"
+#include "bridgebounds.h"
+#include "canalbounds.h"
 #include "unknowns.h"
 
 // This file's angle constants. What they are for is not known yet.
