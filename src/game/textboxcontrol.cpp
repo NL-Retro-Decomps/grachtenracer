@@ -443,7 +443,7 @@ void CTextBoxControl::VTable0x0c()
     METransform matrix = METransform(m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
     matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
     if (m_unk0xb0 || m_unk0x148) {
-        FUN_00451050();
+        UpdateFrame();
     }
     g_unk0x522e6c->FUN_00478ce0(1, 1);
     g_unk0x522e6c->VTable0x18(matrix);
@@ -467,13 +467,129 @@ void CTextBoxControl::VTable0x0c()
     m_unk0xb0 = false;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00451050
-void CTextBoxControl::FUN_00451050()
+// MEVertex's twin for the frame. The exe builds every vertex here as a
+// temporary whose members are copied through the out-of-line constructors
+// 0x00419e20, 0x00404520 (engine/methreedwords.h) and 0x0043ad50
+// (game/unknowns.cpp): MEVertex's own
+// inline constructor as VC6 cut it by the inline budget (MEVertex in
+// engine/mevertexbuffer.h). name guessed
+// The zeroing default constructor of the original's MEVector3; where the
+// budget cuts it, the linker folds it with CThreeDwords' (0x00404520).
+struct CFrameNormal { // SIZE 0x0c, name guessed
+    CFrameNormal() : m_unk0x00(0), m_unk0x04(0), m_unk0x08(0) {}
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+    float m_unk0x08; // 0x08
+};
+
+// The texture coordinate's copy constructor, out of line where the budget
+// cuts it (0x0043ad50).
+struct CFrameTexCoord { // SIZE 0x08, name guessed
+    CFrameTexCoord(const CFrameTexCoord& p_other) : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04) {}
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+};
+
+struct CFrameVertex { // SIZE 0x24, name guessed
+    CFrameVertex(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_color(p_color), m_texCoord((const CFrameTexCoord&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;      // 0x00
+    CFrameNormal m_normal;     // 0x0c
+    MEColor m_color;           // 0x18
+    CFrameTexCoord m_texCoord; // 0x1c
+};
+
+// Vertex p_index of p_buffer, as the frame's vertex. name guessed
+static inline CFrameVertex& FrameVertex(MEVertexBuffer* p_buffer, int p_index)
 {
-    // TODO
+    return ((CFrameVertex*) p_buffer->m_vertices)[p_index];
 }
-#pragma auto_inline(on)
+
+// name guessed
+static inline bool HighlightShown(CTextBoxControl* p_box)
+{
+    return p_box->m_unk0x148;
+}
+
+// Fills the frame's vertices: the 4 x 4 grid around the text, the text's
+// own rectangle, and the highlight bar under the highlighted line (a sliver
+// at the left when nothing is highlighted). names guessed
+// FUNCTION: GRACHTEN 0x00451050
+void CTextBoxControl::UpdateFrame()
+{
+    if (m_unk0xd4.m_vertices.m_ptr && m_unk0xd4.m_unk0x04.m_ptr
+        && ((MEMaterial*) m_unk0xd4.m_unk0x04.m_ptr)->m_unk0x50.m_ptr) {
+
+        MEVector2 text = GetTextSize(true);                    // name guessed
+        MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
+        m_unk0xd4.m_vertices->VTable0x0c(6);
+        int n = 0;     // name guessed
+        MEVector3 pos; // name guessed
+        pos.m_z = 0.0f;
+        for (int row = 0; row < 4; row++) {
+            pos.m_y = size.m_y * -0.5f;
+            switch (row) {
+            case 0:
+                pos.m_y += 0.0f;
+                break;
+            case 1:
+                pos.m_y += m_unk0xcc.m_y;
+                break;
+            case 2:
+                pos.m_y += text.m_y + m_unk0xcc.m_y;
+                break;
+            case 3:
+                pos.m_y += m_unk0xcc.m_y * 2.0f + text.m_y;
+                break;
+            }
+            for (int column = 0; column < 4; column++) {
+                pos.m_x = size.m_x * -0.5f;
+                switch (column) {
+                case 0:
+                    pos.m_x += 0.0f;
+                    break;
+                case 1:
+                    pos.m_x += m_unk0xcc.m_x;
+                    break;
+                case 2:
+                    pos.m_x = text.m_x + pos.m_x + m_unk0xcc.m_x;
+                    break;
+                case 3:
+                    pos.m_x += m_unk0xcc.m_x * 2.0f + text.m_x;
+                    break;
+                }
+                FrameVertex(m_unk0xd4.m_vertices, n++) =
+                    CFrameVertex(pos, g_colorWhite, g_unk0x521c38[row * 4 + column]);
+            }
+        }
+
+        pos = MEVector3(size.m_x * -0.5f, size.m_y * -0.5f, 0.0f);
+        FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[0]);
+        FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[1]);
+        FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, text.m_y + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[2]);
+        FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, text.m_y + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[3]);
+
+        pos = MEVector3(size.m_x * -0.5f, m_unk0x154 - size.m_y * 0.5f - m_unk0x15c * 0.5f, 0.0f);
+        if (HighlightShown(this)) {
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[0]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[1]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, m_unk0x15c + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[2]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, m_unk0x15c + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[3]);
+        }
+        else {
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(0.0f, 0.0f, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[0]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(pos - MEVector3(0.1f, 0.0f, 0.0f), g_colorWhite, g_unk0x521bf8[1]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(0.0f, 0.0f, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[2]);
+            FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(pos - MEVector3(0.1f, 0.0f, 0.0f), g_colorWhite, g_unk0x521bf8[3]);
+        }
+        m_unk0xd4.m_vertices->VTable0x10();
+    }
+}
 
 // FUNCTION: GRACHTEN 0x00451880
 void CTextBoxControl::FUN_00451880()
