@@ -351,48 +351,56 @@ void CRaceModule::VTable0x24()
     // racemodule.h for why our CGameModule has none.
 }
 
+// The results box. name guessed
+static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x28;
+}
+
+// Takes p_camera into p_ref through the out-of-line ReleaseCount (0x00404530)
+// and AddRefHolder (0x00403f20). names guessed
+static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
+{
+    if (p_ref != p_camera) {
+        if (p_ref) {
+            p_ref->ReleaseCount();
+            p_ref = NULL;
+        }
+        p_ref = p_camera;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
 // At the end of a race: a director camera that keeps the old camera's
 // target, a text box with seven columns and one row per boat, filled by
-// ShowResults. The camera goes in and out through the out-of-line
-// ReleaseCount (0x00404530) and AddRefHolder (0x00403f20). names guessed
-// 42.82%: the original keeps the target in ebp, `this' in esi and 0 in ebx,
-// and calls basic_string's _Tidy (0x00409a80) and assign (0x004172e0) for
-// the title where our build inlines them.
+// ShowResults. names guessed
+// 98.69%: the two SetCamera expansions and the TextBoxOf sites leave the
+// title the share of VC6's inline budget that makes it call _Tidy and assign,
+// as the exe does. Still different: the exe loads the camera for AddChild into
+// eax, ours into ecx.
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
     MEControl* target = m_unk0x3c->m_unk0xa0; // name guessed
     if (m_unk0x3c) {
         m_unk0x3c->VTable0x04();
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
-            ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
-        }
+        SetCamera(m_unk0x3c, NULL);
     }
-    MECameraControl* camera = new CDirectorCamera(); // name guessed
-    if (m_unk0x3c != camera) {
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
-        }
-        m_unk0x3c = camera;
-        ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
-    }
+    SetCamera(m_unk0x3c, new CDirectorCamera());
     g_world->AddChild(m_unk0x3c);
     m_unk0x3c->VTable0x44(target);
 
     FUN_00420b90(true);
-    m_unk0x28->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);
-    m_unk0x28->AddColumn(0.05f, 0, false);
-    m_unk0x28->AddColumn(0.3f, 0, false);
-    m_unk0x28->AddColumn(0.05f, 0, false);
-    m_unk0x28->AddColumn(0.04f, 1, false);
-    m_unk0x28->AddColumn(0.04f, 1, false);
-    m_unk0x28->AddColumn(0.035f, 1, false);
-    m_unk0x28->AddColumn(0.05f, 0, false);
+    TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
+    TextBoxOf(this)->AddColumn(0.3f, 0, false);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
+    TextBoxOf(this)->AddColumn(0.04f, 1, false);
+    TextBoxOf(this)->AddColumn(0.04f, 1, false);
+    TextBoxOf(this)->AddColumn(0.035f, 1, false);
+    TextBoxOf(this)->AddColumn(0.05f, 0, false);
     for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        m_unk0x28->AddRow(g_colorGreen, g_colorCyan, true);
+        TextBoxOf(this)->AddRow(g_colorGreen, g_colorCyan, true);
     }
     ShowResults();
 }
@@ -405,12 +413,6 @@ void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths);
 static inline float RoomBeside(CTextBoxControl* p_box)
 {
     return 1.0f - p_box->GetSize().m_x;
-}
-
-// The results box. name guessed
-static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
-{
-    return p_module->m_unk0x28;
 }
 
 // One line per boat in the object list: the place and the name in column 1
