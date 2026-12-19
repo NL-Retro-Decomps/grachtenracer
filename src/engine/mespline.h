@@ -99,6 +99,12 @@ public:
     // 0x004aa270, name guessed
     int GetCapacity();
 
+    // Puts a copy of p_entry in front of p_pos and returns where it is now:
+    // the vector insert of one element. 0x004aa2a0, name guessed
+    CEntryBufferEntry* Insert(CEntryBufferEntry* p_pos, const CEntryBufferEntry& p_entry);
+    CEntryBufferEntry* Begin(); // name guessed
+    void InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_count, const CEntryBufferEntry& p_entry); // name guessed
+
     // Resets the entries from p_first up to, but not including, p_last.
     // 0x004aa480, name guessed
     void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
