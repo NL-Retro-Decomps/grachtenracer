@@ -2,6 +2,7 @@
 #include <objbase.h>
 
 #include "engine/medialog.h"
+#include "game/module.h" // g_unk0x520028, the empty text
 #include "game/sound.h"
 
 #include <map>
@@ -117,6 +118,32 @@ static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
         }
     }
     return 0;
+}
+
+inline MEVideoListItem::MEVideoListItem(int p_width, int p_height) : m_width(p_width), m_height(p_height)
+{
+    m_name.Format(g_stringTable.GetString(0x77), p_width, p_height);
+}
+
+// Adds entry 4 to the list: one device without a GUID, named by text 0x6e,
+// that draws in 16 bits at 320 by 240, 640 by 480 and 800 by 600. The
+// constructor calls it. names guessed
+// FUNCTION: GRACHTEN 0x0049c380
+void MEVideoDialog::AddSoftwareEntry()
+{
+    std::vector<MEVideoListItem> items; // name guessed
+    items.push_back(MEVideoListItem(320, 240));
+    items.push_back(MEVideoListItem(640, 480));
+    items.push_back(MEVideoListItem(800, 600));
+    std::vector<MEVideoListUnk0x18> depths; // name guessed
+    depths.push_back(MEVideoListUnk0x18(16));
+    depths.back().m_items = items;
+    std::vector<MEVideoListUnk0x2c> devices; // name guessed
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), true, GUID_NULL, g_unk0x520028));
+    devices.back().m_unk0x1c = depths;
+    MEVideoListEntry entry(4, g_stringTable.GetString(0x6d)); // name guessed
+    entry.m_unk0x08 = devices;
+    m_list.push_back(entry);
 }
 
 // A list changed: fills the lists below it, keeping the depth and the screen
