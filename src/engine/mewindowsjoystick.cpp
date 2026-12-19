@@ -28,8 +28,6 @@ MEWindowsJoystick::~MEWindowsJoystick()
 {
 }
 
-// Effective match: the original subtracts the y minimum a few instructions
-// later.
 // FUNCTION: GRACHTEN 0x00486de0
 bool MEWindowsJoystick::VTable0x08()
 {
@@ -44,7 +42,7 @@ bool MEWindowsJoystick::VTable0x08()
         MEDebugPrint("Joystick Error %i in Function %s in class \"MEWindowsJoystick\" \n", m_result, "joyGetPosEx");
         return false;
     }
-    m_x = (info.dwXpos - m_caps.wXmin) * 2.0f / (m_caps.wXmax - m_caps.wXmin) - 1.0f;
+    m_x = ((info.dwXpos - m_caps.wXmin) * 2.0f) / (m_caps.wXmax - m_caps.wXmin) - 1.0f;
     m_y = (info.dwYpos - m_caps.wYmin) * 2.0f / (m_caps.wYmax - m_caps.wYmin) - 1.0f;
     m_x *= g_axisScale;
     m_y *= g_axisScale;
