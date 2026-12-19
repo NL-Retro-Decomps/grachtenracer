@@ -78,8 +78,10 @@ MEIffID g_idTDBE_tex = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 // GLOBAL: GRACHTEN 0x00522900
 static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
 
+// The texture cache writes its list with this one (engine/metextureinfo.cpp),
+// so it is not `static` either. name guessed
 // GLOBAL: GRACHTEN 0x005228fc
-static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
+MEIffID g_idLIST_tex = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005228f8
 static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed

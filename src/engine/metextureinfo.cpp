@@ -3,6 +3,7 @@
 #include "engine/memath.h"
 #include "engine/meutil.h" // MENormalizeName
 #include "game/gameinfo.h" // the IFF reader and the chunk IDs
+#include "game/appfile.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +12,13 @@
 // The texture file's own copy of the TDBE chunk ID (0x00522904, defined in
 // iffids/ids_0046e5c0.cpp). name guessed
 extern MEIffID g_idTDBE_tex;
+
+// The file's LIST chunk ID (0x005228fc, also there). name guessed
+extern MEIffID g_idLIST_tex;
+
+// The folder the textures are under (0x00520028, in game/module.cpp).
+// name guessed
+extern char g_unk0x520028[];
 
 // FUNCTION: GRACHTEN 0x0046ec40
 int METextureInfo::GetMipCount() const
@@ -102,6 +110,105 @@ METextureCache g_textureCache; // name guessed
 // FUNCTION: GRACHTEN 0x0046eb80
 METextureCache::METextureCache()
 {
+}
+
+// Adds the bitmaps of a folder and of the folders below it. name guessed
+inline void METextureCache::AddFolder(const CString& p_folder)
+{
+    FUN_0046f3f0(p_folder);
+    FUN_0046f680(p_folder);
+}
+
+// Writes one texture's info as a TDBE chunk: what ReadTdbeChunk reads.
+// names guessed
+inline void WriteTdbeChunk(CGameInfoParams& p_params, METextureInfo* p_info)
+{
+    CGameInfoChunk chunk(p_params, g_idTDBE_tex, false); // name guessed
+    WriteParamString(p_params, p_info->m_name);
+    WriteParamInt(p_params, p_info->m_unk0x04);
+    WriteParamLong(p_params, p_info->m_width);
+    WriteParamLong(p_params, p_info->m_height);
+    WriteParamInt(p_params, p_info->m_time.dwLowDateTime);
+    WriteParamInt(p_params, p_info->m_time.dwHighDateTime);
+    WriteParamInt(p_params, p_info->m_unk0x18);
+    chunk.End();
+}
+
+// Writes the infos to a file as a LIST group of TDBE chunks. names guessed
+inline bool SaveTextureList(const char* p_path, std::vector<METextureInfo>& p_infos)
+{
+    CAppFile file(p_path, false); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    CGameInfoParams& params = (CGameInfoParams&) file; // name guessed
+    CGameInfoChunk list(params, g_idLIST_tex, true); // name guessed
+    for (std::vector<METextureInfo>::iterator info = p_infos.begin(); info != p_infos.end(); info++) {
+        WriteTdbeChunk(params, info);
+    }
+    list.End();
+    return true;
+}
+
+// Looks for new bitmaps under the texture folder and writes the list of all
+// the cache knows to the list file (m_unk0x04). names guessed
+// FUNCTION: GRACHTEN 0x0046f1a0
+void METextureCache::FUN_0046f1a0()
+{
+    AddFolder(g_unk0x520028);
+
+    std::vector<METextureInfo> infos; // name guessed
+    for (std::map<CString, METextureInfo>::iterator it = m_textures.begin(); it != m_textures.end(); it++) {
+        infos.push_back((*it).second);
+    }
+
+    SaveTextureList(m_unk0x04, infos);
+}
+
+// Puts the bitmaps of every folder below p_folder in the cache, all the way
+// down. names guessed
+// FUNCTION: GRACHTEN 0x0046f680
+void METextureCache::FUN_0046f680(const CString& p_folder)
+{
+    WIN32_FIND_DATA data; // name guessed
+    memset(&data, 0, sizeof(data));
+    HANDLE find = FindFirstFile(MENormalizeName(p_folder + "*.*"), &data); // name guessed
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                CString name(data.cFileName); // name guessed
+                name.MakeUpper();
+                if (strcmp(name, ".") != 0 && strcmp(name, "..") != 0) {
+                    AddFolder(p_folder + name + "\\");
+                }
+            }
+        } while (FindNextFile(find, &data));
+        FindClose(find);
+    }
+}
+
+// Puts every bitmap in p_folder in the cache, all but the alpha masks; the
+// cache file (Add) learns the ones it didn't know. p_folder ends in a
+// backslash. names guessed
+// FUNCTION: GRACHTEN 0x0046f3f0
+void METextureCache::FUN_0046f3f0(const CString& p_folder)
+{
+    WIN32_FIND_DATA data; // name guessed
+    memset(&data, 0, sizeof(data));
+    HANDLE find = FindFirstFile(MENormalizeName(p_folder + "*.BMP"), &data); // name guessed
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            CString name(data.cFileName); // name guessed
+            name.MakeUpper();
+            if (name.Find("ALPHA.BMP") < 0) {
+                METextureInfo info; // name guessed
+                if (Add(p_folder + name, &info)) {
+                    m_textures[info.m_name] = info;
+                }
+            }
+        } while (FindNextFile(find, &data));
+        FindClose(find);
+    }
 }
 
 // Looks the texture up by its name, relative to m_unk0x00's folder.
