@@ -57,26 +57,18 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
 {
     return m_unk0x300.GetPosition();
 }
-// Not decompiled yet: the lists from 0x3b8 on are not known well enough. The
-// original builds the planes of its two plane lists with the out-of-line copy
-// of MEPlane's constructor (0x0047c480); inline_depth(0) keeps that copy in
-// the build until then.
-// STUB: GRACHTEN 0x004784a0
+// 96.6%: the original also copies an empty allocator byte into each matrix
+// set (see ME3DMatrixSet); a std::allocator member gives 100% but its
+// template names shift the menus' code (docs/COMPILER.md).
+// Keeps the window, its size and settings, takes the window's device
+// context and becomes the current 3D API. With p_unk0x18 the size comes from
+// the window itself. names guessed
+// FUNCTION: GRACHTEN 0x004784a0
 ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth)
+    : m_unk0x04(true), m_hwnd(p_hwnd), m_width(p_width), m_height(p_height), m_unk0x14(p_depth),
+      m_unk0x18(p_unk0x18), m_unk0x390(256), m_unk0x394(256), m_unk0x398(NULL), m_unk0x3a0(2),
+      m_unk0x3a4(0), m_unk0x3b8(false), m_unk0x3f8(false)
 {
-#pragma inline_depth(0)
-    MEPlane plane;
-    plane.m_distance = 0;
-#pragma inline_depth()
-    m_unk0x04 = true;
-    m_hwnd = p_hwnd;
-    m_width = p_width;
-    m_height = p_height;
-    m_unk0x14 = p_depth;
-    m_unk0x18 = p_unk0x18;
-    m_unk0x390 = 256;
-    m_unk0x394 = 256;
-    m_unk0x398 = NULL;
     m_hdc = ::GetDC(m_hwnd);
     if (m_unk0x18) {
         RECT rect; // name guessed
