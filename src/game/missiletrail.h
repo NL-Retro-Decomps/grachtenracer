@@ -27,7 +27,7 @@ public:
 
     void VTable0x0c();  // vtable+0x0c, draws the trail as a ribbon facing the camera
     float VTable0x1c(); // vtable+0x1c, the same number as MEParticleSystem's
-    void FUN_0044c040(const MEVector3& p_position); // 0x0044c040, not decompiled yet; CMissileControl starts it with its position
+    void FUN_0044c040(const MEVector3& p_position); // 0x0044c040, name guessed: adds a point and thins the trail out
     void Start();            // name guessed: 0x0044c2c0, sets the flag and the start time
 
     // The VC6 vector object starts four bytes before its first pointer, so
