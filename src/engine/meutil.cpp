@@ -1,5 +1,6 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
+#include "engine/mematerial.h" // MEMaterial::m_unk0x50, the texture 0x00498250 reads
 #include "engine/mecontrol.h" // MEControlUnk0x50, the sphere tree node
 #include "engine/mevertexbuffer.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
@@ -413,6 +414,11 @@ void FUN_004967c0()
 }
 
 
+// 0x00498300 draws the rectangle; it is defined below this function.
+void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
+                  MEVector2* p_uvOffset, MEVector2* p_uvScale,
+                  MERefPtr<MEReferencable>* p_texture, MEColor* p_color);
+
 // A textured rectangle at p_x, p_y of p_width by p_height: it works out how much
 // of the texture to use (a little less than the whole thing, so the texel
 // centres fall inside the rectangle) and hands that to 0x00498300 together with
@@ -420,11 +426,28 @@ void FUN_004967c0()
 // values are built from the texture's width and height at 0x08 and 0x0c, and
 // stay partly on the FPU stack when there is no texture (1.0 and 0.0). Best try:
 // 41.79% (2026-12-04). All names guessed.
-// STUB: GRACHTEN 0x00498250
+// FUNCTION: GRACHTEN 0x00498250
 void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
                   MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
-    // TODO
+    MEVector2 uvOffset; // name guessed
+    MEVector2 uvScale;  // name guessed
+    float fNearU = 0.0f; // name guessed
+    float fFarU = 1.0f;  // name guessed
+    float fNearV = 0.0f; // name guessed
+    float fFarV = 1.0f;  // name guessed
+    if (p_texture->m_ptr != NULL && ((MEMaterial*) p_texture->m_ptr)->m_unk0x50.m_ptr != NULL) {
+        METexture* p_tex = (METexture*) ((MEMaterial*) p_texture->m_ptr)->m_unk0x50.m_ptr;
+        fNearU = 0.5f / (float) p_tex->m_unk0x08;
+        fFarU = ((float) p_tex->m_unk0x08 - 0.5f) / (float) p_tex->m_unk0x08;
+        fNearV = 0.5f / (float) p_tex->m_unk0x0c;
+        fFarV = ((float) p_tex->m_unk0x0c - 0.5f) / (float) p_tex->m_unk0x0c;
+    }
+    uvOffset.m_x = fNearU;
+    uvOffset.m_y = fNearV;
+    uvScale.m_x = fFarU;
+    uvScale.m_y = fFarV;
+    FUN_00498300(p_x, p_y, p_width, p_height, &uvOffset, &uvScale, p_texture, p_color);
 }
 
 // Draws the rectangle of FUN_00498250 flat on the screen: p_x, p_y to
