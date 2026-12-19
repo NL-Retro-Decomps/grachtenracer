@@ -29,9 +29,12 @@ void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float
     // TODO
 }
 
-// The controller starts without the boat it steers.
+// The controller starts without the boat it steers. The racer's constructor
+// below calls it, so it is kept out of line.
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0045a020
 CController::CController() : m_control(NULL) {}
+#pragma auto_inline(on)
 
 // The player's input: the joystick when the profile allows it, else the
 // arrow keys. A boat whose bow has been out of the water for more than five
@@ -142,15 +145,46 @@ void CUserController::FUN_0045a2c0() // name guessed
     }
 }
 
-// STUB: GRACHTEN 0x0045f8f0
+// Builds the three sets of behaviours VTable0x04 picks from: the first only
+// varies the throttle, the second races along the route, the third gets the
+// boat back onto it. names guessed
+// FUNCTION: GRACHTEN 0x0045f8f0
 CRacerAIController::CRacerAIController()
+    : m_unk0x08(NULL), m_unk0x0c(NULL), m_unk0x2c(416.66666f), m_unk0x34(0), m_unk0x38(NULL),
+      m_unk0x3c(NULL), m_unk0x40(NULL), m_unk0x44(0), m_unk0x48(0), m_unk0x4c(0), m_unk0x50(30000), m_unk0x54(10)
 {
-    // TODO
-    // The original builds its behaviours here. Until that is written out, this
-    // keeps CMachoBehaviour's vtable and its implicit destructor (0x0045ff10)
-    // in the build.
-    new CMachoBehaviour(NULL);
+    m_unk0x30 = 100.0f;
+    m_unk0x38 = new CBehaviourSet((undefined4) this);
+    m_unk0x3c = new CBehaviourSet((undefined4) this);
+    m_unk0x40 = new CBehaviourSet((undefined4) this);
+
+    m_unk0x38->m_behaviours.push_back(new CMachoBehaviour((undefined4) this));
+
+    m_unk0x3c->m_behaviours.push_back(new CAntiBackFlipBehaviour((undefined4) this));
+    m_unk0x3c->m_behaviours.push_back(new CAvoidBoatsBehaviour((undefined4) this));
+    m_unk0x3c->m_behaviours.push_back(new CSpeedLimitBehaviour((undefined4) this, (undefined4) &m_unk0x10));
+    m_unk0x3c->m_behaviours.push_back(new CStayOnPathBehaviour((undefined4) this, (undefined4) &m_unk0x10));
+    m_unk0x3c->m_behaviours.push_back(new CPathFollowingBehaviour((undefined4) this, (undefined4) &m_unk0x10));
+    m_unk0x3c->m_behaviours.push_back(new CUsePowerupBehaviour((undefined4) this, &m_unk0x10));
+
+    m_unk0x40->m_behaviours.push_back(new CCollisionAvoidanceBehaviour((undefined4) this, 0));
+    m_unk0x40->m_behaviours.push_back(new CStayOnPathBehaviour((undefined4) this, (undefined4) &m_unk0x10));
+    m_unk0x40->m_behaviours.push_back(new CPedalToTheMetalBehaviour((undefined4) this));
+
+    m_unk0x34 = 0;
 }
+
+// The racer's constructor calls this one out of line (auto_inline off, or
+// VC6 inlines it even after the caller). In the exe it sits
+// before CAntiBackFlipBehaviour::VTable0x04 (antibackflipbehaviour.cpp), but
+// defined there it emits the behaviours' vtables in that .obj, and the vtable
+// padding then covers the double that VTable0x04 reads (0x004edb00).
+#pragma auto_inline(off)
+// FUNCTION: GRACHTEN 0x0045a440
+CAntiBackFlipBehaviour::CAntiBackFlipBehaviour(undefined4 p_unk) : CBehaviour(p_unk)
+{
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0045fe50
 void CRacerAIController::VTable0x0c(CPathGraph* p_graph)

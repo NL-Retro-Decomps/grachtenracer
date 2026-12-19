@@ -6,6 +6,7 @@
 #include "decomp.h"
 
 class CBehaviour;
+class CBehaviourSet;
 class MEControl;
 
 #include "engine/me3dapi.h" // MEVector2
@@ -158,6 +159,7 @@ public:
     MEControl* m_control; // 0x04, name guessed: the boat it steers, set by the boat
 };
 
+// VTABLE: GRACHTEN 0x004edc48
 class CAIController : public CController {
 };
 
@@ -199,7 +201,7 @@ public:
 // VTABLE: GRACHTEN 0x004edc34
 class CRacerAIController : public CAIController {
 public:
-    CRacerAIController(); // not decompiled yet
+    CRacerAIController();
     // FUNCTION: GRACHTEN 0x0045ff20
     // CRacerAIController::`scalar deleting destructor'
     virtual ~CRacerAIController();
@@ -216,10 +218,13 @@ public:
     float m_unk0x2c;                          // 0x2c, ten times the boat's float at 0x124: how far ahead the route reaches
     float m_unk0x30;                          // 0x30, in degrees: the sharpest turn the route may take
     int m_unk0x34;                            // 0x34, which behaviour is in use: 0, 1 or 2
-    CBehaviour* m_unk0x38;                    // 0x38, type guessed; deleted by the destructor
-    CBehaviour* m_unk0x3c;                    // 0x3c, type guessed; deleted by the destructor
-    CBehaviour* m_unk0x40;                    // 0x40, type guessed; deleted by the destructor
-    undefined m_unk0x44[0x10];                // 0x44
+    CBehaviourSet* m_unk0x38;                 // 0x38, deleted by the destructor
+    CBehaviourSet* m_unk0x3c;                 // 0x3c, deleted by the destructor
+    CBehaviourSet* m_unk0x40;                 // 0x40, deleted by the destructor
+    undefined4 m_unk0x44;                     // 0x44
+    undefined4 m_unk0x48;                     // 0x48
+    undefined4 m_unk0x4c;                     // 0x4c
+    int m_unk0x50;                            // 0x50, 30000 at first: milliseconds?
     int m_unk0x54;                            // 0x54, a quarter of the boat's float at 0x124, rounded down
     // The object is 0x58: `new CRacerAIController' at 0x004035c6 pushes 0x58
 };
