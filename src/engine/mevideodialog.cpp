@@ -2,9 +2,11 @@
 #include <objbase.h>
 
 #include "engine/medialog.h"
+#include "engine/med3denum.h"
 #include "game/module.h" // g_unk0x520028, the empty text
 #include "game/sound.h"
 
+#include <algorithm>
 #include <map>
 
 // Control IDs of the dialog. names guessed
@@ -28,15 +30,6 @@ bool MEVideoListItem::operator==(const MEVideoListItem& p_other) const // name g
 {
     return m_width == p_other.m_width && m_height == p_other.m_height;
 }
-
-// Nothing decompiled sorts a list of items yet; these take the addresses of
-// the two operators so the linker keeps the out-of-line copies the original
-// obj had (docs/COMPILER.md). Delete them once the function at 0x0049afc0 is
-// decompiled.
-static bool (MEVideoListItem::*const g_itemLess)(const MEVideoListItem&) const =
-    &MEVideoListItem::operator<;
-static bool (MEVideoListItem::*const g_itemSame)(const MEVideoListItem&) const =
-    &MEVideoListItem::operator==;
 
 // The name of one bit depth, as the dialog's list of depths shows it. name guessed
 // FUNCTION: GRACHTEN 0x0049a5b0
@@ -104,7 +97,7 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
 {
     CWaitCursor wait; // name guessed
     if ((p_apis & 1) && MED3D::IsDirectDraw7Available()) {
-        FUN_0049afc0();
+        AddDirect3DEntry();
     }
     if (p_apis & 2) {
         AddOpenGLEntry();
@@ -161,6 +154,78 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
+void SortVideoDepths(MEVideoListUnk0x18* p_first, MEVideoListUnk0x18* p_last); // below, name guessed
+
+// Sorts the sizes of one depth the way SortVideoDepths sorts the depths.
+// name guessed
+inline void SortVideoItems(MEVideoListItem* p_first, MEVideoListItem* p_last)
+{
+    if (p_last - p_first <= 1) {
+        return;
+    }
+    MEVideoListItem* first = p_first;   // name guessed
+    MEVideoListItem* last = p_last - 1; // name guessed
+    MEVideoListItem* high = p_last - 1; // name guessed
+    while (first < high) {
+        MEVideoListItem* swap = NULL; // name guessed
+        MEVideoListItem* it;          // name guessed
+        for (it = first; it < high; it++) {
+            if (it[1] < it[0]) {
+                std::swap(it[0], it[1]);
+                swap = it;
+            }
+        }
+        high = swap;
+        swap = last;
+        for (it = high; it > first; it--) {
+            if (it[0] < it[-1]) {
+                std::swap(it[-1], it[0]);
+                swap = it;
+            }
+        }
+        first = swap;
+    }
+}
+
+// Adds entry 0 to the list: one device per DirectDraw driver, with the sizes
+// of the modes its Direct3D 7 devices offer, by bit depth and sorted; the
+// device's check box is set when one of them is hardware. names guessed
+// FUNCTION: GRACHTEN 0x0049afc0
+void MEVideoDialog::AddDirect3DEntry()
+{
+    MEVideoListEntry entry(0, g_stringTable.GetString(0x6a)); // name guessed
+    EnumerateDevices();
+    for (DdDriverData* driver = GetFirstDriver(); driver; driver = driver->m_next) { // name guessed
+        const GUID* guid = driver->m_pGUID ? driver->m_pGUID : &GUID_NULL; // name guessed
+        MEVideoListUnk0x2c device(driver->m_description, false, *guid, g_unk0x520028); // name guessed
+        std::map<int, std::vector<MEVideoListItem> > modes; // name guessed
+        for (DdDeviceData* d3d = driver->m_firstDevice; d3d; d3d = d3d->m_next) { // name guessed
+            if (!d3d->m_unk0x114) {
+                continue;
+            }
+            if (d3d->m_unk0x118) {
+                device.m_unk0x04 = true;
+            }
+            for (DdModeData* mode = d3d->m_firstMode; mode; mode = mode->m_next) { // name guessed
+                std::vector<MEVideoListItem>& items = modes[mode->m_desc.ddpfPixelFormat.dwRGBBitCount]; // name guessed
+                MEVideoListItem item(mode->m_desc.dwWidth, mode->m_desc.dwHeight); // name guessed
+                if (std::find(items.begin(), items.end(), item) == items.end()) {
+                    items.push_back(item);
+                }
+            }
+        }
+        for (std::map<int, std::vector<MEVideoListItem> >::iterator it = modes.begin(); it != modes.end(); ++it) { // name guessed
+            MEVideoListUnk0x18 depth((*it).first); // name guessed
+            depth.m_items = (*it).second;
+            SortVideoItems(depth.m_items.begin(), depth.m_items.end());
+            device.m_unk0x1c.push_back(depth);
+        }
+        SortVideoDepths(device.m_unk0x1c.begin(), device.m_unk0x1c.end());
+        entry.m_unk0x08.push_back(device);
+    }
+    FreeDriverList();
+    m_list.push_back(entry);
+}
 
 // Adds entry 2 to the list: the system's OpenGL (opengl32.dll) in 16 and
 // 32 bits and the 3dfx one (3dfxogl.dll) in 16 bits, each from 320 by 240
@@ -410,31 +475,17 @@ void SortVideoDepths(MEVideoListUnk0x18* p_first, MEVideoListUnk0x18* p_last) //
     }
 }
 
-// The holders below are not in the exe, names guessed. The exe keeps two of
-// the video dialog's lists out of line: the mode items' capacity at
-// 0x0049d980 and the device entries' size at 0x0049e040, called by the list
-// builders around 0x0049b260 and the insert at 0x0049de40; those callers are
-// not decompiled yet. Keep turns the inline depth off for one statement,
-// which keeps the call as a call and makes VC6 emit the member; the derived
-// classes are only there so the protected _Destroy can be named. Delete all
-// of it once the callers are decompiled.
-struct CVideoItemVectorHolder : std::vector<MEVideoListItem> {
-    static void Keep(); // name guessed
-};
-
+// The holder below is not in the exe, names guessed. The exe keeps the
+// device entries' size out of line at 0x0049e040, called by the insert at
+// 0x0049de40 and a list builder that is not decompiled yet. Keep turns the
+// inline depth off for one statement, which keeps the call as a call and
+// makes VC6 emit the member; the derived class is only there so the
+// protected _Destroy can be named. Delete it once the caller is decompiled.
 struct CVideoDeviceVectorHolder : std::vector<MEVideoListUnk0x2c> {
     static void Keep(); // name guessed
 };
 
 #pragma inline_depth(0)
-void CVideoItemVectorHolder::Keep() // name guessed
-{
-    CVideoItemVectorHolder v;
-    if (v.capacity() == 0) {
-        v._Destroy(v.begin(), v.end());
-    }
-}
-
 void CVideoDeviceVectorHolder::Keep() // name guessed
 {
     CVideoDeviceVectorHolder v;
@@ -481,31 +532,3 @@ void FUN_video_entry_assign_holder(MEVideoListEntry& p_to, const MEVideoListEntr
     (p_to.*g_assignEntry)(p_from);
 }
 
-// Destroys one map value at the normal depth before the holders below turn
-// the depth off, so the pair's destructor gets the vector's destructor
-// inlined. name guessed
-void FUN_video_mode_pair_dtor_holder(std::pair<const int, std::vector<MEVideoListItem> >* p_value) // name guessed
-{
-    p_value->~pair();
-}
-
-// The big dialog function (0x0049afc0, not decompiled yet) looks lists up in
-// a map from an int to mode items with operator[] and destroys the map at the
-// end. The holders keep the map's out-of-line members (claimed in
-// medialog.h) until that function is decompiled. names guessed
-#pragma inline_depth(0)
-void FUN_video_mode_pair_holder(const int& p_key, const std::vector<MEVideoListItem>& p_items) // name guessed
-{
-    std::pair<const int, std::vector<MEVideoListItem> > value(p_key, p_items); // name guessed
-}
-
-void FUN_video_mode_map_holder(std::map<int, std::vector<MEVideoListItem> >& p_map, const std::pair<const int, std::vector<MEVideoListItem> >& p_value) // name guessed
-{
-    p_map.insert(p_value);
-}
-
-void FUN_video_mode_map_dtor_holder(std::map<int, std::vector<MEVideoListItem> >* p_map) // name guessed
-{
-    p_map->~map();
-}
-#pragma inline_depth()
