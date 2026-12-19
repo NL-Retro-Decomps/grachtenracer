@@ -294,11 +294,25 @@ void CGameModule::FUN_00420920()
     }
 }
 
+// The pause box. name guessed
+static inline CTextBoxControl* PauseBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x2c;
+}
+
+// Puts string p_id of the string table in a cell. names guessed
+static inline void SetCellText(CTextBoxControl* p_box, int p_column, int p_row, int p_id)
+{
+    p_box->SetCell(p_column, p_row, std::string(g_stringTable.GetString(p_id)));
+}
+
 // Builds two text boxes: an empty one at 0x28 for the caller to fill, opened
 // at once when p_unk is set, and one with a single line of text at 0x2c.
 // names guessed
-// 45.96%: as in TogglePause, the std::string temporary inlines its assign and
-// the registers shift with it (zero in ebx, this in ebp). The exe stores
+// 63.32%. SetCellText and PauseBoxOf give the string the share of VC6's
+// inline budget that makes it call _Tidy and assign, as the exe does. Still
+// different: the frame is 8 bytes larger and the registers shift with it
+// (zero in ebx, this in ebp). The exe stores
 // m_unk0x124 through the FPU, which an inline float setter reproduces, and
 // copies g_border into a MEVector2 local as a dword; both forms realign the
 // diff and score lower (35.6%, 35.2%), so they are not used here.
@@ -310,7 +324,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
         ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
     }
     if (m_unk0x2c) {
-        m_unk0x2c->VTable0x04();
+        PauseBoxOf(this)->VTable0x04();
         ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
     }
     CTextBoxControl* box = new CTextBoxControl( // name guessed
@@ -347,24 +361,24 @@ void CGameModule::FUN_00420b90(bool p_unk)
 #pragma inline_depth()
         m_unk0x2c = box;
         if (m_unk0x2c) {
-            m_unk0x2c->AddRef();
+            PauseBoxOf(this)->AddRef();
         }
     }
-    m_unk0x2c->m_unk0xcc = MEVector2(
+    PauseBoxOf(this)->m_unk0xcc = MEVector2(
         g_border,
         g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
                     (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
     );
-    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
-    m_unk0x2c->AddColumn(0.1f, 2, true);
-    m_unk0x2c->AddColumn(g_textSizeSmall.m_x, 0, false);
-    m_unk0x2c->AddRow(g_textColor, g_textColor, true);
-    m_unk0x2c->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
-    m_unk0x2c->SetHighlight(0);
-    m_unk0x2c->SetPosition(
-        MEVector2((1.0f - m_unk0x2c->GetSize().m_x) * 0.5f, 1.0f - m_unk0x2c->GetSize().m_y - g_textSizeSmall.m_y)
+    PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
+    PauseBoxOf(this)->AddColumn(0.1f, 2, true);
+    PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
+    PauseBoxOf(this)->AddRow(g_textColor, g_textColor, true);
+    SetCellText(PauseBoxOf(this), 1, 0, 0x2715);
+    PauseBoxOf(this)->SetHighlight(0);
+    PauseBoxOf(this)->SetPosition(
+        MEVector2((1.0f - PauseBoxOf(this)->GetSize().m_x) * 0.5f, 1.0f - PauseBoxOf(this)->GetSize().m_y - g_textSizeSmall.m_y)
     );
-    g_world->AddChild(m_unk0x2c);
+    g_world->AddChild(PauseBoxOf(this));
 }
 
 // Pauses the game and shows a box with the pause text, or takes it away
@@ -491,11 +505,19 @@ void CGameModule::ShowHelp(bool p_show)
     m_unk0x1a = false;
 }
 
+// The text box the keys work on. name guessed
+static inline CTextBoxControl* KeyBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x30;
+}
+
 // Shows a box with a question (string 0x2716) and two answers (strings 2 and
 // 3) that FUN_00420920 moves between; or takes it away again. The sound is
 // muted while it is shown. names guessed
-// 33.57%: the three std::string temporaries inline their assign (the game's
-// STL calls it), and the registers shift with that.
+// 72.73%. KeyBoxOf and SetCellText give the three std::string temporaries
+// the shares of VC6's inline budget that make them call _Tidy and assign, as
+// in the exe. Still different: the exe keeps 1 in ebx, copies g_lineSpace
+// through the FPU, and orders the border's loads differently.
 // FUNCTION: GRACHTEN 0x00421300
 void CGameModule::FUN_00421300(bool p_show)
 {
@@ -511,27 +533,27 @@ void CGameModule::FUN_00421300(bool p_show)
             ((CRefHolder*) &m_unk0x30)->AddRefHolder();
         }
 #pragma inline_depth()
-        m_unk0x30->m_unk0x139 = g_textColorLight;
-        m_unk0x30->m_unk0x13d = g_textColorLight;
-        m_unk0x30->m_unk0x160 = true;
-        m_unk0x30->m_unk0x161 = g_textColorLight;
-        m_unk0x30->m_unk0x124 = g_lineSpace;
-        m_unk0x30->m_unk0xcc = MEVector2(
+        KeyBoxOf(this)->m_unk0x139 = g_textColorLight;
+        KeyBoxOf(this)->m_unk0x13d = g_textColorLight;
+        KeyBoxOf(this)->m_unk0x160 = true;
+        KeyBoxOf(this)->m_unk0x161 = g_textColorLight;
+        KeyBoxOf(this)->m_unk0x124 = g_lineSpace;
+        KeyBoxOf(this)->m_unk0xcc = MEVector2(
             g_border,
             g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
                         (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
         );
-        m_unk0x30->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
-        m_unk0x30->AddColumn(0.3f, 2, true);
-        m_unk0x30->AddRow(g_textColor, g_textColor, true);
-        m_unk0x30->AddRow(g_textColor, g_textColor, true);
-        m_unk0x30->SetCell(0, 0, std::string(g_stringTable.GetString(2)));
-        m_unk0x30->SetCell(0, 1, std::string(g_stringTable.GetString(3)));
-        m_unk0x30->SetHighlight(1);
-        m_unk0x30->SetPosition(
-            MEVector2((1.0f - m_unk0x30->GetSize().m_x) * 0.5f, (1.0f - m_unk0x30->GetSize().m_y) * 0.5f)
+        KeyBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
+        KeyBoxOf(this)->AddColumn(0.3f, 2, true);
+        KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);
+        KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);
+        SetCellText(KeyBoxOf(this), 0, 0, 2);
+        SetCellText(KeyBoxOf(this), 0, 1, 3);
+        KeyBoxOf(this)->SetHighlight(1);
+        KeyBoxOf(this)->SetPosition(
+            MEVector2((1.0f - KeyBoxOf(this)->GetSize().m_x) * 0.5f, (1.0f - KeyBoxOf(this)->GetSize().m_y) * 0.5f)
         );
-        m_unk0x30->SetRealTime(true);
+        KeyBoxOf(this)->SetRealTime(true);
         g_world->AddChild(m_unk0x30);
         if (g_audioManager) {
             g_audioManager->SetMute(true);
@@ -541,9 +563,9 @@ void CGameModule::FUN_00421300(bool p_show)
         return;
     }
     if (m_unk0x30) {
-        m_unk0x30->VTable0x04();
+        KeyBoxOf(this)->VTable0x04();
         if (m_unk0x30) {
-            m_unk0x30->Release();
+            KeyBoxOf(this)->Release();
             m_unk0x30 = NULL;
         }
     }
