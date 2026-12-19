@@ -210,17 +210,72 @@ void CAwardModule::VTable0x10()
     g_objectList.m_unk0x00 = m_unk0x64;
 }
 
+// Most points first, with a sort that runs up and down the list. name guessed
+static inline void SortByPoints(std::vector<CObjectEntry*>& p_entries)
+{
+    if (p_entries.end() - p_entries.begin() > 1) {
+        CObjectEntry** low = p_entries.begin();   // name guessed
+        CObjectEntry** last = p_entries.end() - 1; // name guessed
+        CObjectEntry** high = p_entries.end() - 1; // name guessed
+        while (low < high) {
+            CObjectEntry** swapped = NULL; // name guessed
+            CObjectEntry** p;
+            for (p = low; p < high; p++) {
+                if ((long) p[1]->m_unk0x0c[7] > (long) p[0]->m_unk0x0c[7]) {
+                    CObjectEntry* swap = p[0];
+                    p[0] = p[1];
+                    p[1] = swap;
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if ((long) p[0]->m_unk0x0c[7] > (long) p[-1]->m_unk0x0c[7]) {
+                    CObjectEntry* swap = p[-1];
+                    p[-1] = p[0];
+                    p[0] = swap;
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+}
+
+// Whether the player has the most points, maybe shared. name guessed
+static inline bool PlayerWon(std::vector<CObjectEntry*>& p_entries)
+{
+    bool won = false; // name guessed
+    for (unsigned long i = 0; i < p_entries.size(); i++) {
+        if (p_entries[i]->m_unk0x00 == 1 && p_entries[i]->m_unk0x0c[7] == p_entries[0]->m_unk0x0c[7]) {
+            won = true;
+        }
+    }
+    return won;
+}
+
+// Whether the championship that was played is the last one. name guessed
+static inline bool IsLastChampionship()
+{
+    unsigned long championship = (unsigned long) theApp.m_unk0xc4; // name guessed
+    std::vector<CGameInfoStrings*>& championships = // name guessed
+        *(std::vector<CGameInfoStrings*>*) &GetGameInfo()->m_unk0x00;
+    return GetGameInfo()->FindValue(championship) == championships.size() - 1;
+}
+
 // The boats sorted by their points (0x28 of the entry), most first, with the
 // same sort as CChampionshipRaceModule::ShowStandings: the first three with
 // their name and points, and for each row a line of text that says whether
 // the player won, and whether that was the last championship. Under it a
 // box with one line. names guessed
-// 57.6%: the exe runs out of VC6's inline budget sooner. It calls
-// basic_string's _Tidy for every temporary and its assign (0x004172e0) for
-// the title, the names and the last line, and the second box's Release
-// (0x00404530); our build inlines those. Its g_lineSpace goes through the
-// FPU, as in CGameModule::FUN_00420b90. Its push_back insert is the one the
-// linker folded under CCanalBoundsNode*'s name.
+// 74.24%. SortByPoints, PlayerWon and IsLastChampionship spend VC6's inline
+// budget as the exe does, so each std::string temporary calls the exe's mix
+// of _Tidy, assign, _Grow and _Eos. (Only SortByPoints scored 74.87%, with
+// the names' strings inlined.) Still different: registers and stack slots
+// around the out-of-line insert, which the linker folded under
+// CCanalBoundsNode*'s name; g_lineSpace goes through the FPU in the exe, as
+// in CGameModule::FUN_00420b90.
 // FUNCTION: GRACHTEN 0x0042ee00
 void CAwardModule::ShowResults()
 {
@@ -267,47 +322,11 @@ void CAwardModule::ShowResults()
         entries.insert(end, &g_objectList.m_block.m_first[i]);
 #pragma inline_depth()
     }
-    if (entries.end() - entries.begin() > 1) {
-        CObjectEntry** low = entries.begin();   // name guessed
-        CObjectEntry** last = entries.end() - 1; // name guessed
-        CObjectEntry** high = entries.end() - 1; // name guessed
-        while (low < high) {
-            CObjectEntry** swapped = NULL; // name guessed
-            CObjectEntry** p;
-            for (p = low; p < high; p++) {
-                if ((long) p[1]->m_unk0x0c[7] > (long) p[0]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[0];
-                    p[0] = p[1];
-                    p[1] = swap;
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if ((long) p[0]->m_unk0x0c[7] > (long) p[-1]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[-1];
-                    p[-1] = p[0];
-                    p[0] = swap;
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
+    SortByPoints(entries);
 
-    bool won = false; // name guessed: the player has the most points, maybe shared
-    for (i = 0; i < entries.size(); i++) {
-        if (entries[i]->m_unk0x00 == 1 && entries[i]->m_unk0x0c[7] == entries[0]->m_unk0x0c[7]) {
-            won = true;
-        }
-    }
     int text; // name guessed: the first of the four lines
-    if (won) {
-        unsigned long championship = (unsigned long) theApp.m_unk0xc4; // name guessed
-        std::vector<CGameInfoStrings*>& championships = // name guessed
-            *(std::vector<CGameInfoStrings*>*) &GetGameInfo()->m_unk0x00;
-        text = GetGameInfo()->FindValue(championship) == championships.size() - 1 ? 0x278e : 0x2778;
+    if (PlayerWon(entries)) {
+        text = IsLastChampionship() ? 0x278e : 0x2778;
     }
     else {
         text = 0x2783;
