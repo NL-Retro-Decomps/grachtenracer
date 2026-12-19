@@ -1,3 +1,22 @@
+#include <set>
+
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels.
+// VC6 SP4's header writes _Size = 0 before them, so put the store back in
+// the newer order for the set<int> the level constructor builds inline.
+template<>
+inline void _Tree<int, int, set<int, less<int>, allocator<int> >::_Kfn,
+    less<int>, allocator<int> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 #include "engine/mematerial.h" // g_unk0x522d48
 #include "engine/meutil.h"
 #include "game/gameinfo.h"
