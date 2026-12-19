@@ -472,12 +472,18 @@ void CObjectList::SetListSource(const char* p_name) // name guessed
 // of a float literal makes VC6 load a constant pool entry (`fld [const]'), so
 // the original's step is most likely the value of a helper that returned it;
 // that helper is not known.
+// Sets the share of the loading bar the next step fills. name guessed
+static inline void SetLoadStep(float p_step)
+{
+    theApp.m_loadStep = p_step;
+}
+
 // FUNCTION: GRACHTEN 0x00403e90
 void CObjectList::SetSources(unsigned long p_unk) // name guessed
 {
     if (p_unk) {
-        theApp.m_loadStep = SetItemSource(*(const char**) (p_unk + 0x3c)) ? 0.04f : 1.0f;
-        SetListSource(*(const char**) (p_unk + 0x40));
+        SetLoadStep(SetItemSource(*(const CString*) (p_unk + 0x3c)) ? 0.04f : 1.0f);
+        SetListSource(*(const CString*) (p_unk + 0x40));
         theApp.m_loadTotal += theApp.m_loadStep;
     }
 }
