@@ -151,7 +151,7 @@ void CUserController::FUN_0045a2c0() // name guessed
 // FUNCTION: GRACHTEN 0x0045f8f0
 CRacerAIController::CRacerAIController()
     : m_unk0x08(NULL), m_unk0x0c(NULL), m_unk0x2c(416.66666f), m_unk0x34(0), m_unk0x38(NULL),
-      m_unk0x3c(NULL), m_unk0x40(NULL), m_unk0x44(0), m_unk0x48(0), m_unk0x4c(0), m_unk0x50(30000), m_unk0x54(10)
+      m_unk0x3c(NULL), m_unk0x40(NULL), m_unk0x44(0), m_unk0x48(0), m_unk0x4c(NULL), m_unk0x50(30000), m_unk0x54(10)
 {
     m_unk0x30 = 100.0f;
     m_unk0x38 = new CBehaviourSet((undefined4) this);
@@ -263,11 +263,87 @@ bool CRacerAIController::VTable0x08(int p_unk)
     return false;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004601d0
+// A point or direction in the XZ plane, and a direction at length 1.
+// names guessed
+static inline MEVector2 OnWater(const MEVector3& p_vector)
+{
+    return MEVector2(p_vector.m_x, p_vector.m_z);
+}
+
+static inline MEVector2 OnWater(const CThreeDwords& p_vector)
+{
+    return MEVector2(p_vector.m_unk0x00, p_vector.m_unk0x08);
+}
+
+static inline MEVector2 Unit(const MEVector2& p_vector)
+{
+    return p_vector * (1.0f / sqrt(p_vector.LengthSquared()));
+}
+
+#pragma auto_inline(off) // the original's body is too big to inline
+// 58.6%: the exe calls CPathHit's constructor (0x0045b890) for pos, and keeps
+// 0 in ebx.
+// Picks the behaviour: 0 until the boat races (m_unk0x154), 1 to race along
+// the route, 2 to get back onto it when the boat has been off it or facing
+// away for 2.5 s or is more than 15 units out. A boat stuck on the first leg
+// for longer than the leg should take is put back on the route. names guessed
+// FUNCTION: GRACHTEN 0x004601d0
 void CRacerAIController::FUN_004601d0()
 {
-    // TODO
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control); // name guessed
+    CPathPosition pos;                                           // name guessed
+    m_unk0x10.FindNearest(OnWater(boat->m_matrix.GetTranslation()), pos);
+
+    MEVector2 heading = Unit(OnWater(CThreeDwords(-boat->m_matrix.m_unk0x00[2], -boat->m_matrix.m_unk0x00[6], -boat->m_matrix.m_unk0x00[10]))); // name guessed
+    if (MEExponent(heading.m_y * heading.m_y + heading.m_x * heading.m_x) <= -15) {
+        heading = MEVector2(1.0f, 0.0f);
+    }
+    MEVector2 along = Unit(pos.GetDirection()); // name guessed
+    bool aligned = along.m_y * heading.m_y + along.m_x * heading.m_x > cos(90.0f * 0.017453292f); // name guessed
+    float outside = pos.m_distance - pos.GetWidth(); // name guessed
+    bool onRoute = outside <= 0.0f;                  // name guessed
+
+    if (m_unk0x34 != 0 && (!onRoute || !aligned)) {
+        m_unk0x44 += g_game->m_frameTime;
+    }
+    else {
+        m_unk0x44 = 0;
+    }
+    if (m_unk0x34 != 0 && m_unk0x10.m_start == m_unk0x4c) {
+        m_unk0x48 += g_game->m_frameTime;
+    }
+    else {
+        CPathNode* start = m_unk0x10.m_start; // name guessed
+        m_unk0x4c = start;
+        CPathNode* next = m_unk0x10.GetNode(1); // name guessed
+        MEVector2 first(next->m_position.m_x - start->m_position.m_x, next->m_position.m_y - start->m_position.m_y); // name guessed
+        m_unk0x50 = (sqrt(first.LengthSquared()) / m_unk0x54 + 15.0f) * 1000.0f;
+        m_unk0x48 = 0;
+    }
+
+    if (m_unk0x34 == 0) {
+        if (boat->m_unk0x154) {
+            m_unk0x34 = 1;
+        }
+        return;
+    }
+    if (m_unk0x34 != 0 && !boat->m_unk0x154) {
+        m_unk0x34 = 0;
+        m_unk0x10.Reset(NULL);
+        return;
+    }
+    if (m_unk0x34 == 1 && (m_unk0x44 > 2500 || outside > 15.0f)) {
+        m_unk0x34 = 2;
+        return;
+    }
+    if (m_unk0x34 == 2 && onRoute && aligned) {
+        m_unk0x34 = 1;
+        return;
+    }
+    if (m_unk0x48 > m_unk0x50) {
+        FUN_00460730();
+        m_unk0x48 = 0;
+    }
 }
 #pragma auto_inline(on)
 
