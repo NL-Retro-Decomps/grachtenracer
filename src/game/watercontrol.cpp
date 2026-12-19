@@ -535,10 +535,31 @@ float CWaterControl::VTable0x1c()
     return 10000.0f;
 }
 
-// STUB: GRACHTEN 0x00455550
+// 92.6%: frees the first block's records and buffer, then the blocks. The
+// original calls the buffer's destructor out of line (the inline budget ran
+// out there); here it is inlined. The record lookup reads like FreeNode's
+// (0x004556d0) with its second Record call cut by the budget, which the
+// linker folds with FindRecord. name guessed
+// FUNCTION: GRACHTEN 0x00455550
 CWaterControl::~CWaterControl()
 {
-    // TODO
+    CWaterNode* node = m_unk0x124; // name guessed
+    if (node != NULL) {
+        for (int i = 0; i < 4; i++) {
+            if (node->Record(i) != NULL) {
+#pragma inline_depth(0) // out of line in the original
+                node->FindRecord(i)->FreeNode(0);
+#pragma inline_depth()
+            }
+        }
+        if (node->m_unk0x14[0] == 0xffff) {
+            CWaterBuffer* buffer = *(CWaterBuffer**) &node->m_unk0x14[1]; // name guessed
+            if (buffer != NULL) {
+                delete buffer;
+            }
+        }
+    }
+    delete m_unk0x124;
 }
 
 // The record a link points to: the block's records sit behind the links at
