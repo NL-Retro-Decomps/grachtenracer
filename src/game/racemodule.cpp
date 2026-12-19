@@ -357,6 +357,12 @@ static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
     return p_module->m_unk0x28;
 }
 
+// name guessed
+static inline MEControl* CameraOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x3c;
+}
+
 // Takes p_camera into p_ref through the out-of-line ReleaseCount (0x00404530)
 // and AddRefHolder (0x00403f20). names guessed
 static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
@@ -374,10 +380,10 @@ static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
 // At the end of a race: a director camera that keeps the old camera's
 // target, a text box with seven columns and one row per boat, filled by
 // ShowResults. names guessed
-// 98.69%: the two SetCamera expansions and the TextBoxOf sites leave the
-// title the share of VC6's inline budget that makes it call _Tidy and assign,
-// as the exe does. Still different: the exe loads the camera for AddChild into
-// eax, ours into ecx.
+// The two SetCamera expansions and the TextBoxOf sites leave the title the
+// share of VC6's inline budget that makes it call _Tidy and assign, as the exe
+// does. CameraOf loads the camera for AddChild into eax, as the exe does; the
+// member written out loads it into ecx (98.69%).
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
@@ -387,7 +393,7 @@ void CRaceModule::ShowResultsBox()
         SetCamera(m_unk0x3c, NULL);
     }
     SetCamera(m_unk0x3c, new CDirectorCamera());
-    g_world->AddChild(m_unk0x3c);
+    g_world->AddChild(CameraOf(this));
     m_unk0x3c->VTable0x44(target);
 
     FUN_00420b90(true);
