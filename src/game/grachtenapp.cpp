@@ -24,6 +24,8 @@
 #include "engine/memath.h" // MERandom (0x0046b720)
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
 
+void FUN_0041b560(); // in menumodule.cpp
+
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
@@ -730,6 +732,56 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
     }
 }
 
+// The same as FUN_00407830 for another pair of menus: records the track and
+// the character and opens the next module. names guessed
+// FUNCTION: GRACHTEN 0x00407690
+void CGrachtenApp::FUN_00407690(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 12:
+        m_unk0xc8[0] = (unsigned long) dynamic_cast<CTrackMenu*>(m_unk0xd0)->GetSelected();
+        FUN_004060b0(11);
+        break;
+    case 14:
+        m_unk0xc8[1] = (unsigned long) dynamic_cast<CCharacterMenu*>(m_unk0xd0)->GetSelectedEntry();
+        FUN_00406000(false);
+        FUN_004060b0(12);
+        break;
+    case 15:
+        FUN_004060b0(10);
+        break;
+    case 13:
+    case 19:
+        FUN_004060b0(1);
+        break;
+    }
+}
+
+// And once more for a third pair. names guessed
+// FUNCTION: GRACHTEN 0x00407760
+void CGrachtenApp::FUN_00407760(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 12:
+        m_unk0xc8[0] = (unsigned long) dynamic_cast<CTrackMenu*>(m_unk0xd0)->GetSelected();
+        FUN_004060b0(14);
+        break;
+    case 13:
+        FUN_004060b0(1);
+        break;
+    case 14:
+        m_unk0xc8[1] = (unsigned long) dynamic_cast<CCharacterMenu*>(m_unk0xd0)->GetSelectedEntry();
+        FUN_00406000(true);
+        FUN_004060b0(15);
+        break;
+    case 15:
+    case 16:
+    case 19:
+        FUN_004060b0(13);
+        break;
+    }
+}
+
 // Records what the menu points at -- the championship, the track or the
 // character -- and then opens the next module. names guessed
 // FUNCTION: GRACHTEN 0x00407830
@@ -762,6 +814,74 @@ void CGrachtenApp::FUN_00407830(int p_id) // name guessed
         break;
     }
 }
+
+// The CD music volume menu (menu 28) hands over the choice: 0x90 to 0x94 are
+// the five volumes, 0x95 changes nothing. A known choice reopens the menu, an
+// unknown ID skips that; either way the CD line of the mixer gets the volume.
+// names guessed
+// FUNCTION: GRACHTEN 0x00407bc0
+void CGrachtenApp::FUN_00407bc0(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 0x90:
+        m_config.m_audio.m_unk0x08 = 0.2f;
+        break;
+    case 0x91:
+        m_config.m_audio.m_unk0x08 = 0.4f;
+        break;
+    case 0x92:
+        m_config.m_audio.m_unk0x08 = 0.6f;
+        break;
+    case 0x93:
+        m_config.m_audio.m_unk0x08 = 0.8f;
+        break;
+    case 0x94:
+        m_config.m_audio.m_unk0x08 = 1.0f;
+        break;
+    case 0x95:
+        break;
+    default:
+        goto apply_volume;
+    }
+    FUN_004060b0(0x17);
+apply_volume:
+    MESetVolume(2, m_config.m_audio.m_unk0x08);
+}
+
+// The sound volume menu (menu 29) hands over the choice the same way; a known
+// choice reopens the menu, an unknown ID skips that. Either way the audio
+// manager, not the mixer, gets the volume. names guessed
+// FUNCTION: GRACHTEN 0x00407c50
+void CGrachtenApp::FUN_00407c50(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 0x90:
+        m_config.m_audio.m_unk0x0c = 0.2f;
+        break;
+    case 0x91:
+        m_config.m_audio.m_unk0x0c = 0.4f;
+        break;
+    case 0x92:
+        m_config.m_audio.m_unk0x0c = 0.6f;
+        break;
+    case 0x93:
+        m_config.m_audio.m_unk0x0c = 0.8f;
+        break;
+    case 0x94:
+        m_config.m_audio.m_unk0x0c = 1.0f;
+        break;
+    case 0x95:
+        break;
+    default:
+        goto apply_volume;
+    }
+    FUN_004060b0(0x17);
+apply_volume:
+    if (g_audioManager != NULL) {
+        g_audioManager->SetVolume(m_config.m_audio.m_unk0x0c);
+    }
+}
+
 
 // Picks a random track block and object of its own whose name at 0x3c is the
 // name of the item source the list holds, and puts the two at 0xc4 and 0xc8.

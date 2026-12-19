@@ -161,14 +161,17 @@ public:
     void FUN_004060b0(int p_unk); // 0x004060b0, name guessed: closes the module at 0xd0 and opens another
     void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, not decompiled yet, name guessed
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
+    void FUN_00407690(int p_id); // 0x00407690, name guessed: as FUN_00407830 for other menus
+    void FUN_00407760(int p_id); // 0x00407760, name guessed: as FUN_00407830 for other menus
     void FUN_00407830(int p_id); // 0x00407830, name guessed: records the menu choice and opens the next module
+    void FUN_00407bc0(int p_id); // 0x00407bc0, name guessed: the CD music volume menu's choice
+    void FUN_00407c50(int p_id); // 0x00407c50, name guessed: the sound volume menu's choice
     void FUN_00407ce0(); // 0x00407ce0, name guessed: reloads the track at 0xc4
     bool HasJoystick();        // 0x00408260, name guessed
     bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
     bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
 };
-void FUN_0041b560();
 
 // The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
 // cleanup use it.
@@ -287,5 +290,14 @@ extern CGrachtenApp theApp; // name guessed
 
 // TEMPLATE: GRACHTEN 0x0040af80
 // ?_Erase@?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@IAEXPAU_Node@12@@Z
+
+// The map's destructor, out of line: a constructor's unwind code jumps to
+// it (0x004e70b9). name guessed
+// TEMPLATE: GRACHTEN 0x00465640
+// ??1?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@std@@QAE@XZ
+
+// The ostream destructor the app's file streams use, out of line.
+// TEMPLATE: GRACHTEN 0x00408cf0
+// ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UAE@XZ
 
 #endif // GRACHTENAPP_H

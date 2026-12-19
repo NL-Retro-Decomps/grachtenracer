@@ -993,7 +993,7 @@ void MED3D::VTable0x0c(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x00492360
-void MED3D::VTable0x10(float p_near, float p_far, undefined4 p_c)
+void MED3D::VTable0x10(float p_near, float p_far, float p_c)
 {
     ME3DAPI::VTable0x10(p_near, p_far, p_c);
     float matrix[4][4];

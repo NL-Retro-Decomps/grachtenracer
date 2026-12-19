@@ -179,6 +179,17 @@ void FUN_texture_info_dec_holder(std::map<CString, METextureInfo>& p_map) // nam
 }
 #pragma inline_depth()
 
+// The cache's destructor (0x0046ed10, not decompiled yet) calls the tree's
+// erase of a range out of line; this unused call keeps our build emitting
+// that copy. It goes to the tree itself: the map's own erase would wrap it
+// in one more copy of the first iterator. name guessed
+#pragma inline_depth(0)
+void FUN_texture_info_erase_holder(std::map<CString, METextureInfo>::_Imp& p_tree) // name guessed
+{
+    p_tree.erase(p_tree.begin(), p_tree.end());
+}
+#pragma inline_depth()
+
 // The exe also keeps the map value's construction out of line (0x00471870,
 // the _Insert at 0x00471000 calls it); this unused call keeps our build
 // emitting that copy. name guessed

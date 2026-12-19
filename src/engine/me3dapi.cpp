@@ -4,6 +4,8 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
+#include "engine/mematerial.h"
+#include "engine/mevertexindexbuffer.h"
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
@@ -189,16 +191,84 @@ void ME3DAPI::FUN_00478f60()
     FUN_00477550();
 }
 
-// STUB: GRACHTEN 0x00479240
-void ME3DAPI::VTable0x0c(float p_near, float p_far, float p_c)
+// Sorts the entries from far to near with a bubble sort that runs both
+// ways. name guessed
+inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last)
 {
-    // TODO
+    if (p_last - p_first > 1) {
+        MEDrawEntry* low = p_first;   // name guessed
+        MEDrawEntry* last = p_last - 1; // name guessed
+        MEDrawEntry* high = last;                 // name guessed
+        while (low < high) {
+            MEDrawEntry* swapped = NULL; // name guessed
+            MEDrawEntry* entry;          // name guessed
+            for (entry = low; entry < high; entry++) {
+                if (MEIsFarther(entry[1], entry[0])) {
+                    SwapDrawEntries(entry[0], entry[1]);
+                    swapped = entry;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (entry = high; entry > low; entry--) {
+                if (MEIsFarther(entry[0], entry[-1])) {
+                    SwapDrawEntries(entry[-1], entry[0]);
+                    swapped = entry;
+                }
+            }
+            low = swapped;
+        }
+    }
 }
 
-// STUB: GRACHTEN 0x004793f0
-void ME3DAPI::VTable0x10(float p_near, float p_far, undefined4 p_c)
+// 48.1%: in the original the inline budget runs out inside clear(), so it
+// calls the entries' assignment (0x0047bf00) and destructor (0x0047c010) out
+// of line; here both are inlined. Keeping the assignment out of line
+// everywhere costs the draw list's insert (0x0047b5c0), which inlines it. The
+// budget may close once FUN_0047a410 and the clip planes (0x004798f0) have
+// bodies here: they are inline candidates after clear() in the original.
+// Sets a perspective projection: draws the queued entries from far to near
+// (sorted here by a bubble sort that runs both ways), empties the queue,
+// keeps the distances and the horizontal angle p_fovX, works out the
+// vertical angle from the viewport, and updates the clip planes.
+// names guessed
+// FUNCTION: GRACHTEN 0x00479240
+void ME3DAPI::VTable0x0c(float p_near, float p_far, float p_fovX)
 {
-    // TODO
+    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end()); // name guessed
+    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
+        VTable0x18(entry->m_transform);
+        FUN_0047a410(&entry->m_face);
+    }
+    m_drawList.clear();
+
+    m_near = p_near;
+    m_far = p_far;
+    m_fovX = p_fovX;
+    m_projection = 1;
+    m_fovY = 2.0f * atan(tan(p_fovX * 0.5f) * ((float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left)));
+    UpdateClipPlanes();
+}
+
+// 47.7%: the same budget difference as slot 0x0c.
+// Sets an orthographic projection: draws the queue as slot 0x0c does, keeps
+// the distances and p_c, and the height of the view at 0x44. names guessed
+// FUNCTION: GRACHTEN 0x004793f0
+void ME3DAPI::VTable0x10(float p_near, float p_far, float p_c)
+{
+    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end()); // name guessed
+    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
+        VTable0x18(entry->m_transform);
+        FUN_0047a410(&entry->m_face);
+    }
+    m_drawList.clear();
+
+    m_near = p_near;
+    m_far = p_far;
+    m_projection = 0;
+    m_unk0x40 = p_c;
+    m_unk0x44 = (float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left) * p_c;
+    UpdateClipPlanes();
 }
 
 // 75%: the original works out x before y and keeps half the height (and in
@@ -425,16 +495,58 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     return *this;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047a410
-void ME3DAPI::FUN_0047a410(void* p_unk)
+// MEFace keeps its material at 0x04 under the part type; ours casts it.
+// name guessed
+inline MEMaterial* FaceMaterial(MEFace* p_face)
 {
-    // TODO
+    return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
 }
-#pragma auto_inline(on)
+
+// Sets the render state from the face's material, or the defaults without
+// one, and draws the face: its normals too when 0x3f8 is set, as lines in
+// wire mode (0x3a0 is 0), else as lines or triangles. names guessed
+// FUNCTION: GRACHTEN 0x0047a410
+void ME3DAPI::FUN_0047a410(MEFace* p_face)
+{
+    if (p_face->m_vertices == NULL || p_face->m_vertices->m_count <= 0 || p_face->m_indices == NULL || p_face->m_indices->m_count <= 0) {
+        return;
+    }
+    if (FaceMaterial(p_face) != NULL) {
+        VTable0x80(FaceMaterial(p_face)->m_unk0x44);
+        SetTexture(m_unk0x3a0 == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_unk0x50 : NULL);
+        VTable0x74(FaceMaterial(p_face)->m_unk0x39, FaceMaterial(p_face)->m_unk0x3a);
+        VTable0x78(FaceMaterial(p_face)->GetUnk0x28Kind());
+        VTable0x7c(FaceMaterial(p_face)->m_unk0x3b && FaceMaterial(p_face)->GetUnk0x28Kind() == 3, FaceMaterial(p_face)->m_unk0x3c);
+        VTable0x88(FaceMaterial(p_face)->m_unk0x40 ? MEWorldUnk0xb0(0) : m_unk0x3a4);
+    }
+    else {
+        VTable0x80(1);
+        SetTexture(NULL);
+        VTable0x74(true, true);
+        VTable0x78(0);
+        VTable0x7c(false, 0);
+        VTable0x88(m_unk0x3a4);
+    }
+
+    if (m_unk0x3f8 && !p_face->m_unk0x00) {
+        MEFace normals = p_face->GetNormalLines(); // name guessed
+        DrawLines(normals.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) normals.m_indices, normals.m_vertexStart, normals.GetVertexCount(), normals.m_start, normals.GetIndexCount());
+    }
+    if (m_unk0x3a0 == 0 && !p_face->m_unk0x00) {
+        MEFace wire = p_face->GetWireLines(); // name guessed
+        DrawLines(wire.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) wire.m_indices, wire.m_vertexStart, wire.GetVertexCount(), wire.m_start, wire.GetIndexCount());
+    }
+    else if (p_face->m_unk0x00) {
+        DrawLines(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+    }
+    else {
+        DrawTriangles(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+    }
+}
 
 // The order of slot 0x08's std::sort: the entry farther from the camera comes
-// first. name guessed
+// first. Slot 0x0c's bubble sort calls it out of line. name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047a720
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 {
@@ -442,6 +554,7 @@ bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
     MEVector3 b = p_b.m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
     return a.LengthSquared() > b.LengthSquared();
 }
+#pragma auto_inline(on)
 
 // STUB: GRACHTEN 0x0047a7d0
 void ME3DAPI::FUN_0047a7d0()
