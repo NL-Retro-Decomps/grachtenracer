@@ -447,8 +447,6 @@ extern MEColor g_colorWhite;
 extern MEColor g_colorRed;
 extern MEColor g_colorGreen;
 extern MEColor g_colorBlue;
-extern MEColor g_colorYellow;
-extern MEColor g_colorMagenta;
 extern MEColor g_colorCyan;
 // The colour the texture loaders read (engine/meutil.cpp). Name not known.
 extern MEColor g_unk0x522d50;
