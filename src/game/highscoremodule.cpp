@@ -79,6 +79,12 @@ static inline CHighScoreTable& GetHighScoreTable()
     return (CHighScoreTable&) theApp.m_unk0xe4;
 }
 
+// The module's text box. name guessed
+static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x28;
+}
+
 // A time as minutes, seconds and hundredths, each in its own text. name guessed
 static inline void FormatTime(float p_time, CString& p_minutes, CString& p_seconds, CString& p_hundredths)
 {
@@ -92,9 +98,10 @@ static inline void FormatTime(float p_time, CString& p_minutes, CString& p_secon
 // Shows the ten best times of a track in the text box: p_page 0 shows the
 // list at 0x14, 1 the list at 0x04, each under its own title. Rows without
 // an entry show dashes. names guessed
-// 59.40%. Still different: our build keeps 0 in ebx from the start and spills
-// this, where the exe keeps this in ebp and i in ebx; and our build inlines
-// basic_string::assign (0x004172e0) for the title, which the exe calls.
+// 71.63%. TextBoxOf gives the title the share of VC6's inline budget that
+// makes it call assign, as in the exe. Still different: the seconds' string
+// calls _Tidy and _Grow, where the exe inlines _Tidy and calls assign; and
+// registers (this in ebp and i in ebx in the exe).
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042d090
 void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
@@ -107,16 +114,16 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
     if (scores) {
         CString title; // name guessed
         title.Format(" %s / %s ", (const char*) ((CGameInfoRecord*) p_unk)->m_unk0x38, p_page == 0 ? g_stringTable.GetString(0x2774) : g_stringTable.GetString(0x2775));
-        m_unk0x28->SetTitle(std::string(title), true);
-        m_unk0x28->AddColumn(0.05f, 0, false);
-        m_unk0x28->AddColumn(0.05f, 1, false);
-        m_unk0x28->AddColumn(0.05f, 0, false);
-        m_unk0x28->AddColumn(0.25f, 0, false);
-        m_unk0x28->AddColumn(0.05f, 0, false);
-        m_unk0x28->AddColumn(0.04f, 1, false);
-        m_unk0x28->AddColumn(0.04f, 1, false);
-        m_unk0x28->AddColumn(0.035f, 1, false);
-        m_unk0x28->AddColumn(0.05f, 0, false);
+        TextBoxOf(this)->SetTitle(std::string(title), true);
+        TextBoxOf(this)->AddColumn(0.05f, 0, false);
+        TextBoxOf(this)->AddColumn(0.05f, 1, false);
+        TextBoxOf(this)->AddColumn(0.05f, 0, false);
+        TextBoxOf(this)->AddColumn(0.25f, 0, false);
+        TextBoxOf(this)->AddColumn(0.05f, 0, false);
+        TextBoxOf(this)->AddColumn(0.04f, 1, false);
+        TextBoxOf(this)->AddColumn(0.04f, 1, false);
+        TextBoxOf(this)->AddColumn(0.035f, 1, false);
+        TextBoxOf(this)->AddColumn(0.05f, 0, false);
 
         int count; // name guessed
         if (p_page == 0) {
@@ -148,18 +155,18 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
                 secondsText = "--:";
                 hundredthsText = "--";
             }
-            m_unk0x28->AddRow(g_unk0x520ca0, g_unk0x520ca0, true);
-            m_unk0x28->SetCell(1, i, std::string(place));
-            m_unk0x28->SetCell(3, i, std::string(name));
-            m_unk0x28->SetCell(5, i, std::string(minutesText));
-            m_unk0x28->SetCell(6, i, std::string(secondsText));
-            m_unk0x28->SetCell(7, i, std::string(hundredthsText));
+            TextBoxOf(this)->AddRow(g_unk0x520ca0, g_unk0x520ca0, true);
+            TextBoxOf(this)->SetCell(1, i, std::string(place));
+            TextBoxOf(this)->SetCell(3, i, std::string(name));
+            TextBoxOf(this)->SetCell(5, i, std::string(minutesText));
+            TextBoxOf(this)->SetCell(6, i, std::string(secondsText));
+            TextBoxOf(this)->SetCell(7, i, std::string(hundredthsText));
         }
         // Both halves take the width, as in CRaceModule::ShowResults. names guessed
-        CTextBoxControl* box = m_unk0x28;
+        CTextBoxControl* box = TextBoxOf(this);
         float left = 1.0f - box->GetSize().m_x;
         float top = 1.0f - box->GetSize().m_x;
-        m_unk0x28->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
+        TextBoxOf(this)->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
     }
 }
 #pragma auto_inline(on)
