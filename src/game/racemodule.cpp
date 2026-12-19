@@ -424,12 +424,11 @@ static inline float RoomBeside(CTextBoxControl* p_box)
 // One line per boat in the object list: the place and the name in column 1
 // (the player's own profile name, in white), the time in columns 3 to 5.
 // Then the box goes in the middle of the screen. names guessed
-// 94.82%. The original calls basic_string::assign (0x004172e0) for the
-// first cell's text and inlines it for the other three: VC6's inline budget,
-// which the TextBoxOf and RoomBeside sites share out as in the exe (with one
-// site more or less after the last cell, a string goes the other way). Still
-// different: where the frame keeps SplitTime's three ints and the GetSize
-// results, and the exe keeps `left' unscaled until both sizes are read.
+// 95.48%: the GetSize return slots line up when their results construct the
+// position vector directly. SplitTime register/EH scheduling and the final
+// float-to-member stores still differ. An extra vector scaling operator
+// changes the string assign inline split; a by-value position helper grows
+// the frame.
 // FUNCTION: GRACHTEN 0x00422980
 void CRaceModule::ShowResults()
 {
@@ -460,9 +459,9 @@ void CRaceModule::ShowResults()
     }
     // Both halves take the width; the original does too. names guessed
     CTextBoxControl* box = TextBoxOf(this);
-    float left = RoomBeside(box);
-    float top = RoomBeside(box);
-    MEVector2 position(left * 0.5f, top * 0.5f); // name guessed
+    MEVector2 position(RoomBeside(box), RoomBeside(box)); // name guessed
+    position.m_x *= 0.5f;
+    position.m_y *= 0.5f;
     TextBoxOf(this)->SetPosition(position);
 }
 
