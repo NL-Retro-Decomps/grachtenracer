@@ -24,7 +24,7 @@ float FUN_degToRad(float p_degrees) // name guessed
 static float (*const g_degToRadFunc)(float) = &FUN_degToRad;
 
 // The centre of the viewport, written to p_out and returned; the level
-// editor's picking (0x0042ad20, a stub so far) unprojects around it.
+// editor's picking (0x0042ad20) unprojects around it.
 // name guessed
 // FUNCTION: GRACHTEN 0x0042c8a0
 MEVector2* ME3DAPI::GetViewportCenter(MEVector2* p_out)
