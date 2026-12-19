@@ -732,6 +732,90 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
     }
 }
 
+// The number of entries in the object list's block. name guessed
+static inline unsigned int ObjectEntryCount()
+{
+    CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
+    return pFirst ? g_objectList.m_block.m_last - pFirst : 0;
+}
+
+// 73.3%: mostly register choice (this is in ebp, the exe has esi) and one
+// loop that indexes from a pointer instead of an offset.
+// The championship menus hand over their choice: 10 starts the chosen
+// championship at its first track, 14 records the character and clears the
+// scores, 16 goes on to the next track or to the end, and 24, after the last
+// race, moves the profile's reached championship on when the player won.
+// names guessed
+// FUNCTION: GRACHTEN 0x004073b0
+void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
+{
+    switch (p_id) {
+    case 10:
+        m_unk0xc4 = (CTrackList*) dynamic_cast<CChampionshipMenu*>(m_unk0xd0)->GetSelected();
+        m_unk0xc8[0] = (unsigned long) m_unk0xc4->m_entries[0];
+        FUN_004060b0(3);
+        break;
+    case 14: {
+        m_unk0xc8[1] = (unsigned long) dynamic_cast<CCharacterMenu*>(m_unk0xd0)->GetSelectedEntry();
+        FUN_00406000(true);
+        // The original clears the first entry's score every time round.
+        for (unsigned int i = 0; i < ObjectEntryCount(); i++) {
+            g_objectList.m_block.m_first->m_unk0x0c[7] = 0;
+        }
+        FUN_004060b0(4);
+        break;
+    }
+    case 15:
+        FUN_004060b0(2);
+        break;
+    case 16: {
+        if ((unsigned long) m_unk0xc4->m_entries[m_unk0xc4->m_entries.size() - 1] != m_unk0xc8[0]) {
+            for (unsigned int j = 0; j < m_unk0xc4->m_entries.size() - 1; j++) {
+                if ((unsigned long) m_unk0xc4->m_entries[j] == m_unk0xc8[0]) {
+                    m_unk0xc8[0] = (unsigned long) m_unk0xc4->m_entries[j + 1];
+                    break;
+                }
+            }
+            FUN_004060b0(4);
+        }
+        else {
+            FUN_004060b0(5);
+        }
+        break;
+    }
+    case 24: {
+        CObjectEntry* pActive = g_objectList.FindActive(); // name guessed
+        if (pActive != NULL) {
+            int score = (int) pActive->m_unk0x0c[7]; // name guessed
+            bool bWon = true;                        // name guessed
+            for (unsigned int k = 0; k < ObjectEntryCount(); k++) {
+                if ((int) g_objectList.m_block.m_first[k].m_unk0x0c[7] > score) {
+                    bWon = false;
+                }
+            }
+            if (bWon) {
+                CGameInfo* pInfo = GetGameInfo(); // name guessed
+                int reached = pInfo->FindIndexByName(FUN_00405cc0()->m_unk0x00); // name guessed
+                int index = pInfo->FindValue((unsigned long) m_unk0xc4);         // name guessed
+                if (index > reached) {
+                    FUN_00405cc0()->m_unk0x00 = ((CGameInfoBlock*) m_unk0xc4)->m_unk0x00.m_unk0x38;
+                }
+                if (index == ((std::vector<unsigned long>*) &pInfo->m_unk0x00)->size() - 1) {
+                    FUN_004060b0(22);
+                    break;
+                }
+            }
+        }
+        FUN_004060b0(1);
+        break;
+    }
+    case 11:
+    case 19:
+        FUN_004060b0(1);
+        break;
+    }
+}
+
 // The same as FUN_00407830 for another pair of menus: records the track and
 // the character and opens the next module. names guessed
 // FUNCTION: GRACHTEN 0x00407690
@@ -811,6 +895,79 @@ void CGrachtenApp::FUN_00407830(int p_id) // name guessed
     case 11:
     case 19:
         FUN_004060b0(1);
+        break;
+    }
+}
+
+// The options menus hand over their choice here. The settings, the high
+// scores and the profiles are saved first; then a choice opens another
+// menu, switches one of two settings of the current profile, or (34) takes
+// the 3D and audio down and brings the game up again with the advanced
+// settings dialog, quitting when that fails. names guessed
+// FUNCTION: GRACHTEN 0x00407940
+void CGrachtenApp::FUN_00407940(int p_id) // name guessed
+{
+    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+    CAppRecord* pRec = &m_unk0xe4; // name guessed
+    if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
+        pRec->FUN_0040bc30();
+        FUN_00408ad0("\\highscore.iff", false, pRec);
+    }
+    std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
+    if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
+        FUN_00409fa0("\\profile.iff", false, pProfiles);
+    }
+
+    switch (p_id) {
+    case 35:
+        FUN_004060b0(1);
+        break;
+    case 27:
+        FUN_004060b0(24);
+        break;
+    case 28:
+        FUN_004060b0(26);
+        break;
+    case 29:
+        FUN_004060b0(27);
+        break;
+    case 30:
+        FUN_00405cc0()->m_unk0x0d = !FUN_00405cc0()->m_unk0x0d;
+        FUN_004060b0(23);
+        break;
+    case 31:
+        FUN_00405cc0()->m_unk0x0e = !FUN_00405cc0()->m_unk0x0e;
+        FUN_004060b0(23);
+        break;
+    case 32:
+        FUN_004060b0(28);
+        break;
+    case 33:
+        FUN_004060b0(29);
+        break;
+    case 34:
+        FUN_004060b0(0);
+        g_objectList.Reset();
+        DeleteGameInfo();
+        if (m_unk0x15c != NULL) {
+            delete m_unk0x15c;
+        }
+        m_unk0x15c = NULL;
+        MEShutdown3D();
+        MEDeleteAudioManager();
+        if (g_mouse) {
+            g_mouse->VTable0x0c(false);
+        }
+        if (g_joystick) {
+            g_joystick->VTable0x0c(false);
+        }
+        if (g_keyboard) {
+            g_keyboard->VTable0x0c(false);
+        }
+        FUN_004059e0();
+        if (!FUN_00405890()) {
+            PostQuitMessage(0);
+        }
         break;
     }
 }
