@@ -312,11 +312,43 @@ void CLevel::VTable0x3c(undefined4 p_unk)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0044a750
+// The camera's view axis on the water plane. name guessed
+static MEVector2 GroundDirection(const METransform& p_transform)
+{
+#pragma inline_depth(0)
+    MEVector3 axis = p_transform.GetAxisZ(); // name guessed
+#pragma inline_depth(255)
+    return MEVector2(axis.m_x, axis.m_z);
+}
+
+// A point on the water plane: its x and z. name guessed
+static inline MESize2 OnGround(const MEVector3& p_point)
+{
+    return MESize2(p_point.m_x, p_point.m_z);
+}
+
+#pragma auto_inline(off) // the original's body is too big to inline
+// Builds the camera's view on the water plane: where it stands, the edges
+// of its view half the field of view to either side, and how far it sees;
+// then walks the sectors it sees. names guessed
+// FUNCTION: GRACHTEN 0x0044a750
 void CLevel::FUN_0044a750()
 {
-    // TODO
+    MEVector2 direction = GroundDirection(g_unk0x522e6c->m_unk0x300); // name guessed
+    float length = sqrt(direction.LengthSquared()); // name guessed
+    float scale = 1.0f / length;                    // name guessed
+    direction.m_x *= scale;
+    direction.m_y *= scale;
+    float range = g_unk0x522e6c->m_far; // name guessed
+    float fov = g_unk0x522e6c->m_fovX;  // name guessed
+    CLevelView view;                    // name guessed
+    CThreeDwords position(g_unk0x522e6c->m_unk0x300.m_unk0x00[3], g_unk0x522e6c->m_unk0x300.m_unk0x00[7], g_unk0x522e6c->m_unk0x300.m_unk0x00[11]); // name guessed
+    view.m_origin = MESize2(position.m_unk0x00, position.m_unk0x08);
+    MEVector3 forward(direction.m_x, 0.0f, direction.m_y); // name guessed
+    view.m_left = OnGround(METransform(MEVector3(fov * -0.5f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(forward));
+    view.m_right = OnGround(METransform(MEVector3(fov * 0.5f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(forward));
+    view.m_range = range * range;
+    FUN_0044a970(view);
 }
 #pragma auto_inline(on)
 
