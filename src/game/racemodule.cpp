@@ -401,12 +401,27 @@ void CRaceModule::ShowResultsBox()
 // with the pick-ups' code. names guessed
 void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths); // 0x00464e20
 
+// The room the screen leaves beside a box. name guessed
+static inline float RoomBeside(CTextBoxControl* p_box)
+{
+    return 1.0f - p_box->GetSize().m_x;
+}
+
+// The results box. name guessed
+static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
+{
+    return p_module->m_unk0x28;
+}
+
 // One line per boat in the object list: the place and the name in column 1
 // (the player's own profile name, in white), the time in columns 3 to 5.
 // Then the box goes in the middle of the screen. names guessed
-// 55.47%: the original calls basic_string::assign (0x004172e0) for the first
-// cell's text and inlines it for the other three; our build does the
-// reverse, and the frame differs from there on.
+// 94.82%. The original calls basic_string::assign (0x004172e0) for the
+// first cell's text and inlines it for the other three: VC6's inline budget,
+// which the TextBoxOf and RoomBeside sites share out as in the exe (with one
+// site more or less after the last cell, a string goes the other way). Still
+// different: where the frame keeps SplitTime's three ints and the GetSize
+// results, and the exe keeps `left' unscaled until both sizes are read.
 // FUNCTION: GRACHTEN 0x00422980
 void CRaceModule::ShowResults()
 {
@@ -416,11 +431,11 @@ void CRaceModule::ShowResults()
             if (theApp.FUN_00405cc0()) {
                 name.Format("%d. %s", i + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
             }
-            m_unk0x28->SetRowColors(i, g_colorWhite, g_colorWhite);
+            TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }
         else {
             name.Format("%d. %s", i + 1, (const char*) ((CGameInfoRecord*) g_objectList.m_block.m_first[i].m_unk0x04)->m_unk0x38);
-            m_unk0x28->SetRowColors(i, g_unk0x520a30, g_unk0x520a30);
+            TextBoxOf(this)->SetRowColors(i, g_unk0x520a30, g_unk0x520a30);
         }
         CString minutesText;    // name guessed
         CString secondsText;    // name guessed
@@ -430,16 +445,17 @@ void CRaceModule::ShowResults()
         minutesText.Format("%d:", minutes);
         secondsText.Format("%02d:", seconds);
         hundredthsText.Format("%02d", hundredths);
-        m_unk0x28->SetCell(1, i, std::string(name));
-        m_unk0x28->SetCell(3, i, std::string(minutesText));
-        m_unk0x28->SetCell(4, i, std::string(secondsText));
-        m_unk0x28->SetCell(5, i, std::string(hundredthsText));
+        TextBoxOf(this)->SetCell(1, i, std::string(name));
+        TextBoxOf(this)->SetCell(3, i, std::string(minutesText));
+        TextBoxOf(this)->SetCell(4, i, std::string(secondsText));
+        TextBoxOf(this)->SetCell(5, i, std::string(hundredthsText));
     }
     // Both halves take the width; the original does too. names guessed
-    CTextBoxControl* box = m_unk0x28;
-    float left = 1.0f - box->GetSize().m_x;
-    float top = 1.0f - box->GetSize().m_x;
-    m_unk0x28->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
+    CTextBoxControl* box = TextBoxOf(this);
+    float left = RoomBeside(box);
+    float top = RoomBeside(box);
+    MEVector2 position(left * 0.5f, top * 0.5f); // name guessed
+    TextBoxOf(this)->SetPosition(position);
 }
 
 // The exe inlines this but calls MEVector3::LengthSquared and operator*
