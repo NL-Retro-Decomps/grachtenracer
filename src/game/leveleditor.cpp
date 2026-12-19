@@ -120,9 +120,20 @@ inline MEStrafingCamera::MEStrafingCamera() : MECameraControl(NULL), m_yaw(0.0f)
 {
 }
 
+// The level the object list holds. name guessed
+static inline CItemListSource*& LevelSource()
+{
+    return g_objectList.m_unk0x04;
+}
+
 // Entering the editor: a new world with the free camera, the boat camera
 // and the pointer, the waypoint and start markers' models, and an empty stage.
 // names guessed
+// 99.29%: LevelSource is one more site for VC6's inline budget, so the
+// waypoint model's first assignment calls ReleaseCount as the exe does (once
+// per line it overspent the second). The two calls left differ only because
+// 0x00429040 and the CItemListSource constructor (0x00411130) are not written
+// yet.
 // FUNCTION: GRACHTEN 0x00424160
 void CLevelEditor::VTable0x0c()
 {
@@ -161,9 +172,10 @@ void CLevelEditor::VTable0x0c()
     }
 
     FUN_00429040();
-    delete g_objectList.m_unk0x04;
-    g_objectList.m_unk0x04 = NULL;
-    g_objectList.m_unk0x04 = new CItemListSource();
+    CItemListSource*& source = LevelSource(); // name guessed
+    delete source;
+    source = NULL;
+    source = new CItemListSource();
     g_game->SetPaused(false);
     MEReadInput();
 }
