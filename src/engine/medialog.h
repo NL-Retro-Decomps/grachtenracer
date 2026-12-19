@@ -387,7 +387,7 @@ public:
     int Run();                 // vtable+0x14
 
     void FUN_0049cd90(); // applies the settings?
-    void FUN_0049afc0();     // not decompiled yet: adds the Direct3D 7 devices and their modes
+    void AddDirect3DEntry(); // 0x0049afc0, name guessed: the Direct3D 7 devices and their modes
     void AddOpenGLEntry();   // 0x0049b860, name guessed
     void FUN_0049be40();     // not decompiled yet: bit 4 of the constructor
     void AddSoftwareEntry(); // 0x0049c380, name guessed
