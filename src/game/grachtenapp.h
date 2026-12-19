@@ -161,9 +161,11 @@ public:
     void FUN_004060b0(int p_unk); // 0x004060b0, name guessed: closes the module at 0xd0 and opens another
     void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, not decompiled yet, name guessed
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
+    void FUN_004073b0(int p_id); // 0x004073b0, name guessed: the championship menus' choice
     void FUN_00407690(int p_id); // 0x00407690, name guessed: as FUN_00407830 for other menus
     void FUN_00407760(int p_id); // 0x00407760, name guessed: as FUN_00407830 for other menus
     void FUN_00407830(int p_id); // 0x00407830, name guessed: records the menu choice and opens the next module
+    void FUN_00407940(int p_id); // 0x00407940, name guessed: the options menus' choice
     void FUN_00407bc0(int p_id); // 0x00407bc0, name guessed: the CD music volume menu's choice
     void FUN_00407c50(int p_id); // 0x00407c50, name guessed: the sound volume menu's choice
     void FUN_00407ce0(); // 0x00407ce0, name guessed: reloads the track at 0xc4
