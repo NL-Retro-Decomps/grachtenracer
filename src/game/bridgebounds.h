@@ -15,7 +15,7 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
         m_unk0x08[0] = p_other.m_unk0x08[0];
         m_unk0x08[1] = p_other.m_unk0x08[1];
         m_edge = p_other.m_edge;
-        m_unk0x18 = p_other.m_unk0x18;
+        m_length = p_other.m_length;
         m_normal = p_other.m_normal;
         m_distance = p_other.m_distance;
     }
@@ -23,7 +23,7 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
     MEVector2 m_corner;         // 0x00, x and z on the ground plane, name guessed
     undefined4 m_unk0x08[2];    // 0x08
     MEVector2 m_edge;           // 0x10, the edge's direction, name guessed
-    undefined4 m_unk0x18;       // 0x18
+    float m_length;             // 0x18, the edge's length, name guessed
     MEVector2 m_normal;         // 0x1c, the edge's inward normal, name guessed
     float m_distance;           // 0x24, the edge line's offset along m_normal, name guessed
 };
@@ -47,8 +47,8 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // Whether the sphere reaches up through the span's height inside all its
     // quad edges; with p_hit, the shallowest push out. name guessed
     bool FUN_00433420(const MESphere* p_sphere, MEHit* p_hit);
-    // The segment against the span's quads; with p_hit, where. not decompiled
-    // yet; name guessed
+    // The segment against the span's top and the sides of its quad edges;
+    // with p_hit, where. name guessed
     bool FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit);
 
     // Whether the segment from p_from to p_to comes down through the span's
