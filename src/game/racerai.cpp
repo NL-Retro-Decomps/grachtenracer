@@ -21,12 +21,32 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
     return false;
 }
 
-// The mine's explosion calls this with its position and three numbers. In
-// which source file it is is not known. name guessed
-// STUB: GRACHTEN 0x00459d60
+// 75.6%: the exe builds the sphere's centre and the hit's second vector
+// with the default CThreeDwords constructor (0x00404520).
+// The mine's and the torpedo's explosion: every physics object the blast
+// sphere of radius p_unk1 touches is pushed away from p_position, with
+// p_unk3 at the centre up to p_unk2 at the edge, at a point a little off
+// where it was hit. In which source file it is is not known. names guessed
+// FUNCTION: GRACHTEN 0x00459d60
 void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3)
 {
-    // TODO
+    MERay blast; // name guessed
+    blast.m_sphere.m_center = p_position;
+    blast.m_sphere.m_radius = p_unk1;
+    MEHit hit; // name guessed
+    for (int i = 0; i < g_world->m_navigators.size(); i++) {
+        MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(g_world->m_navigators[i]); // name guessed
+        if (navigator && navigator->m_control->VTable0x30(&blast, &hit, NULL)) {
+            MEVector3 direction = hit.m_unk0x00 - p_position; // name guessed
+            float distance = direction.Length();              // name guessed
+            direction.Scale(1.0f / distance);
+            if (distance >= 0.0001 && distance <= p_unk1) {
+                MEVector3 impulse = direction * ((p_unk2 - p_unk3) * (distance / p_unk1) + p_unk3); // name guessed
+                MEVector3 point(hit.m_unk0x00.m_x + (MERandomFloat(2.0f) - 1.0f), hit.m_unk0x00.m_y + (MERandomFloat(2.0f) - 1.0f), hit.m_unk0x00.m_z + (MERandomFloat(2.0f) - 1.0f)); // name guessed
+                navigator->ApplyImpulseAt(impulse, point);
+            }
+        }
+    }
 }
 
 // The controller starts without the boat it steers. The racer's constructor
