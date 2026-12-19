@@ -1185,6 +1185,10 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // TEMPLATE: GRACHTEN 0x0048f3f0
 // std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::insert
 
+// The node's operator= assigns its children with it.
+// TEMPLATE: GRACHTEN 0x0047fb40
+// std::vector<MEControlUnk0x50,std::allocator<MEControlUnk0x50> >::operator=
+
 // Copies one node into the vector, children and all; the insert above calls
 // it. The decorated name, because other element types have one too.
 // TEMPLATE: GRACHTEN 0x0042c5d0
