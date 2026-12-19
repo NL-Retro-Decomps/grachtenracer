@@ -13,6 +13,9 @@
 #include "engine/meutil.h"
 #include "engine/audio/meaudio.h"
 #include "game.h"
+#include "helptextcontrol.h"
+#include "shuttercontrol.h"
+#include "engine/meinput.h"
 #include <string>
 #include <vector>
 
@@ -212,13 +215,115 @@ void CAwardModule::VTable0x10()
     g_objectList.m_unk0x00 = m_unk0x64;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042e8e0
+// The shutter at 0x18. name guessed
+static inline CShutterControl* ShutterOf(CAwardModule* p_module)
+{
+    return (CShutterControl*) (MEReferencable*) p_module->m_unk0x18;
+}
+
+// Shows or hides the result box and the line under it. names guessed
+static inline void ShowResultBoxes(CAwardModule* p_module, bool p_show)
+{
+    p_module->m_unk0x78->m_unk0x19 = p_show;
+    p_module->m_unk0x74->m_unk0x19 = p_show;
+}
+
+// Goes to another state; state 7 ends the module (0x28 is what UpdateMusic
+// returns). names guessed
+inline void CAwardModule::SetState(int p_state)
+{
+    if (m_unk0x5c != p_state) {
+        m_unk0x5c = p_state;
+        if (p_state == 7) {
+            m_unk0x28 = 0x18;
+        }
+    }
+}
+
+// Runs the award scene's state, like the menu module's: 1 starts, 4 waits
+// for the shutter to open, 3 shows the results until a key is pressed
+// (escape, space or return; F1 brings up the help text, state 2, which
+// space or return closes again), 6 waits for the shutter to close and 7
+// leaves. names guessed
+// FUNCTION: GRACHTEN 0x0042e8e0
 void CAwardModule::FUN_0042e8e0()
 {
-    // TODO
+    if (g_unk0x5226d4 && g_keyboard) {
+        MEReadInput();
+    }
+    switch (m_unk0x5c) {
+    case 1:
+        g_game->Update();
+        g_game->Update();
+        SetState(4);
+        break;
+    case 4:
+        if (ShutterOf(this)->m_mode == 1) {
+            ShowResultBoxes(this, true);
+            SetState(3);
+        }
+        else if (ShutterOf(this)->m_mode == 3) {
+            if (ShutterOf(this)) {
+                ShutterOf(this)->FUN_0044f290();
+            }
+        }
+        break;
+    case 2:
+        if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
+            m_unk0x70 = true;
+            if (m_unk0x6c) {
+                ((MEControl*) (MEReferencable*) m_unk0x6c)->VTable0x04();
+                // The exe calls the pointer's helpers here.
+#pragma inline_depth(0)
+                if (m_unk0x6c.m_ptr != NULL) {
+                    m_unk0x6c.Clear();
+                    m_unk0x6c.m_ptr = NULL;
+                    ((CRefHolder*) &m_unk0x6c)->AddRefHolder();
+                }
+#pragma inline_depth()
+            }
+            ShowResultBoxes(this, true);
+            SetState(3);
+            m_unk0x68->m_active = true;
+        }
+        break;
+    case 3:
+        if (g_keyboard->IsKeyDown(VK_ESCAPE) || g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
+            if (!m_unk0x70) {
+                ShowResultBoxes(this, false);
+                SetState(6);
+            }
+        }
+        else {
+            m_unk0x70 = false;
+        }
+        if (g_keyboard->IsKeyDown(VK_F1) && !VTable0x18().IsEmpty()) {
+            ShowResultBoxes(this, false);
+            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+            if (m_unk0x6c.m_ptr != help) {
+                if (m_unk0x6c.m_ptr) {
+                    m_unk0x6c.m_ptr->ReleaseCount();
+                    m_unk0x6c.m_ptr = NULL;
+                }
+                m_unk0x6c.m_ptr = help;
+                ((CRefHolder*) &m_unk0x6c)->AddRefHolder();
+            }
+            g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x6c);
+            SetState(2);
+        }
+        break;
+    case 6:
+        if (ShutterOf(this)->m_mode == 3) {
+            SetState(7);
+        }
+        else if (ShutterOf(this)->m_mode == 1) {
+            if (ShutterOf(this)) {
+                ShutterOf(this)->FUN_0044f2b0();
+            }
+        }
+        break;
+    }
 }
-#pragma auto_inline(on)
 
 // In game/charactermenu.cpp: the double the boats rock by.
 extern const double g_unk0x4ecac8;

@@ -29,7 +29,8 @@ public:
     undefined4 VTable0x1c(); // vtable+0x1c
 
     void ShowResults(); // name guessed: the result of the race and a line under it
-    void FUN_0042e8e0(); // 0x0042e8e0, not decompiled yet; UpdateMusic runs it each frame
+    void FUN_0042e8e0(); // 0x0042e8e0, name guessed: runs the scene's state; UpdateMusic runs it each frame
+    void SetState(int p_state); // name guessed
 
     MERefPtr<MEReferencable> m_unk0x18; // 0x18
     MERefPtr<MEReferencable> m_unk0x1c; // 0x1c
