@@ -87,6 +87,14 @@ ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_d
     g_unk0x522e6c = this;
 }
 
+// 52.2%: the budget of FUN_0047a7d0 inlined into it. Takes the inverted
+// camera matrix; the overrides call SetView themselves.
+// FUNCTION: GRACHTEN 0x004786c0
+void ME3DAPI::VTable0x14(const METransform& p_view)
+{
+    SetView(p_view);
+}
+
 // FUNCTION: GRACHTEN 0x00478950
 void ME3DAPI::VTable0x2c(HDC p_dc)
 {
@@ -556,10 +564,20 @@ bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 }
 #pragma auto_inline(on)
 
-// STUB: GRACHTEN 0x0047a7d0
+// 49.0%: draws the queued entries from far to near and empties the queue; the
+// overrides of slot 0x14 start with it. The original inlines the first
+// MEIsFarther of the sort and calls the second, and calls the entries'
+// assignment and destructor in clear(): inline budget, as in slot 0x0c.
+// name guessed
+// FUNCTION: GRACHTEN 0x0047a7d0
 void ME3DAPI::FUN_0047a7d0()
 {
-    // TODO
+    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end());
+    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
+        VTable0x18(entry->m_transform);
+        FUN_0047a410(&entry->m_face);
+    }
+    m_drawList.clear();
 }
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
