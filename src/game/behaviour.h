@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "decomp.h"
+#include "engine/memath.h"
 
 class CBoatControl;
 struct CPath;
@@ -110,6 +111,7 @@ public:
 // VTABLE: GRACHTEN 0x004edc10
 class CPedalToTheMetalBehaviour : public CBehaviour {
 public:
+    CPedalToTheMetalBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 };
 
@@ -118,6 +120,7 @@ public:
 // VTABLE: GRACHTEN 0x004edaec
 class CAntiBackFlipBehaviour : public CBehaviour {
 public:
+    CAntiBackFlipBehaviour(undefined4 p_unk); // name guessed
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 };
 
@@ -127,6 +130,7 @@ public:
 // VTABLE: GRACHTEN 0x004edc1c
 class CAvoidBoatsBehaviour : public CBehaviour {
 public:
+    CAvoidBoatsBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     float FUN_0045a560(CBoatControl* p_boat); // name guessed
@@ -141,7 +145,8 @@ public:
 // VTABLE: GRACHTEN 0x004edc28
 class CMachoBehaviour : public CBehaviour {
 public:
-    CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
+    // Each boat gets its own phase of the wave. name guessed
+    CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) { m_unk0x08 = MERandomFloat(6.28f); }
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     float m_unk0x08; // 0x08, name guessed: added to a slow wave
