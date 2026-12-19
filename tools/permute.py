@@ -8,7 +8,14 @@ keeps finding: the order of two statements, parentheses around a sub-expression,
 operand order of + * == != & | ^, a < b against b > a, a < b against !(a >= b), `x += y`
 against `x = x + y`, x++ against ++x and x += 1, `if (c) {A} else {B}` against
 `if (!(c)) {B} else {A}`, `if (a && b)` against two ifs, a condition in a `bool` first,
-statements in their own { } block, and `int x = e;` against `int x; x = e;`.
+statements in their own { } block, and `int x = e;` against `int x; x = e;`. And from the
+levers in docs/COMPILER.md: `c ? a : b` against `!c ? b : a`, against an if/else (or an early
+return), and `c ? f(a) : f(b)` against `f(c ? a : b)`; an else after a `return` against none;
+a local used once put back into its use, and a sub-expression of a float or integer local put
+in a named local of its own; `T b = a;` against `T b = <a's value>;`; signed against unsigned
+locals and casts; `!p` against `p == 0`, `if (p)` against `if (p != 0)`, `.empty()` against
+`.size() == 0`; `it++` against `++it` in a for; `0.5f` against `0.5`; and a declaration without
+a value moved to the top of its block or down to its first use.
 
 Each candidate is compiled with the build's flags as part of its whole .cpp (so /Ob2 inlines
 the same functions as in the build) and scored against the original: the number of instruction
@@ -863,9 +870,693 @@ def rw_split_decl(src, rng):
     return src[:s] + new + src[e:]
 
 
+TERNARY_STOP = {'(', '[', ',', ';', '{', '}', 'return', '?', ':', ''} | ASSIGN
+TIGHT_END = {')', ';', ',', '&&', '||', '?', ':', ']'}  # after these a ?: or comparison needs no ()
+
+
+def ternaries(body):
+    """[(c, q, k, e)] of each `c ? a : b`: condition c..q-1, true part q+1..k-1, false part k+1..e."""
+    out = []
+    for q in range(len(body.code)):
+        if body.t(q) != '?':
+            continue
+        c = q - 1
+        while body.t(c) not in TERNARY_STOP:
+            if body.t(c) in CLOSE:
+                m = body.match(c)
+                if m is None:
+                    break
+                c = m
+            c -= 1
+        c += 1
+        k, depth, nested = None, 0, 0
+        for x in range(q + 1, len(body.code)):
+            t = body.t(x)
+            if t in ('(', '['):
+                depth += 1
+            elif t in (')', ']'):
+                depth -= 1
+                if depth < 0:
+                    break
+            elif depth == 0 and t == '?':
+                nested += 1
+            elif depth == 0 and t == ':':
+                if nested == 0:
+                    k = x
+                    break
+                nested -= 1
+            elif depth == 0 and t in (';', ',', '{', '}'):
+                break
+        if k is None or c >= q or k == q + 1:
+            continue
+        e, depth, nested = k + 1, 0, 0
+        while e < len(body.code):
+            t = body.t(e)
+            if t in ('(', '['):
+                depth += 1
+            elif t in (')', ']'):
+                if depth == 0:
+                    break
+                depth -= 1
+            elif depth == 0 and t == '?':
+                nested += 1
+            elif depth == 0 and t == ':':
+                if nested == 0:
+                    break
+                nested -= 1
+            elif depth == 0 and t in (';', ',', '{', '}'):
+                break
+            e += 1
+        if e - 1 > k:
+            out.append((c, q, k, e - 1))
+    return out
+
+
+def needs_parens(text):
+    """True when TEXT, put next to other operators, could read differently: it has a top-level
+    operator, ?: or assignment"""
+    inner = Body(text)
+    if not inner.code:
+        return False
+    return inner.operand_right(0) != len(inner.code) - 1
+
+
+def wrap(text):
+    return f'({text})' if needs_parens(text) else text
+
+
+def rw_ternary_swap(src, rng):
+    """c ? a : b against !(c) ? b : a: VC6 puts the true part first"""
+    body = Body(src)
+    cands = ternaries(body)
+    if not cands:
+        return None
+    c, q, k, e = rng.choice(cands)
+    cond = body.text(c, q - 1)
+    inner = Body(cond)
+    if inner.t(0) == '!' and inner.t(1) == '(' and inner.match(1) == len(inner.code) - 1:
+        new_cond = inner.text(2, len(inner.code) - 2)
+    elif inner.t(0) == '!' and inner.operand_right(1) == len(inner.code) - 1:
+        new_cond = inner.text(1, len(inner.code) - 1)
+    else:
+        new_cond = f'!{wrap(cond)}'
+    a, b = body.text(q + 1, k - 1), body.text(k + 1, e)
+    s, end = body.span(c, e)
+    return src[:s] + f'{new_cond} ? {b} : {a}' + src[end:]
+
+
+def stmt_start(body, j):
+    """code token index of the start of the statement that ends at the ; at j"""
+    x, depth = j - 1, 0
+    while x >= 0:
+        t = body.t(x)
+        if t in (')', ']'):
+            depth += 1
+        elif t in ('(', '['):
+            depth -= 1
+        elif depth == 0 and t in (';', '{', '}'):
+            break
+        x -= 1
+    return x + 1
+
+
+def branch(body, j):
+    """(first, last) code tokens of the one statement inside the branch starting at j (`{ s; }` or
+    `s;`), and the index of the branch's last token; None when it is not one simple statement"""
+    if body.t(j) == '{':
+        m = body.match(j)
+        if m is None or body.t(m - 1) != ';' or stmt_start(body, m - 1) != j + 1:
+            return None
+        return (j + 1, m - 2), m
+    x, depth = j, 0
+    while x < len(body.code):
+        t = body.t(x)
+        if t in ('(', '['):
+            depth += 1
+        elif t in (')', ']'):
+            depth -= 1
+        elif depth == 0 and t in ('{', '}'):
+            return None
+        elif depth == 0 and t == ';':
+            return (j, x - 1), x
+        x += 1
+    return None
+
+
+def lhs_assign(body, a, b):
+    """(lhs, rhs) texts of `lhs = rhs` in code tokens a..b, with the one = at the top level"""
+    eq = top_level(body, a, b, '=')
+    if len(eq) != 1 or any(top_level(body, a, b, op) for op in ASSIGN - {'='}):
+        return None
+    x = eq[0]
+    if x == a or x == b or body.operand_left(x - 1) != a:
+        return None
+    return body.text(a, x - 1), body.text(x + 1, b)
+
+
+def rw_ternary_if(src, rng):
+    """x = c ? a : b; and return c ? a : b; against if (c) {..} else {..}, both ways"""
+    body = Body(src)
+    cands = []
+    for c, q, k, e in ternaries(body):
+        if body.t(e + 1) != ';' or body.t(c - 1) not in ('=', 'return'):
+            continue
+        s0 = stmt_start(body, e + 1)
+        if body.t(s0 - 1) not in ('{', '}', ';'):
+            continue
+        ind = indent_at(src, body.span(s0, s0)[0])
+        cond, a, b = body.text(c, q - 1), body.text(q + 1, k - 1), body.text(k + 1, e)
+        if body.t(s0) == 'return' and s0 + 1 == c:
+            new = f'if ({cond}) {{\n{ind}    return {a};\n{ind}}}\n{ind}return {b};'
+        else:
+            lr = lhs_assign(body, s0, e)
+            if lr is None or body.declared(s0, e) or top_level(body, s0, c - 1, '=') != [c - 1]:
+                continue
+            lhs = lr[0]
+            new = (f'if ({cond}) {{\n{ind}    {lhs} = {a};\n{ind}}} else {{\n{ind}    {lhs} = {b};\n{ind}}}')
+        cands.append((body.span(s0, e + 1), new))
+    # the other way
+    for j in range(len(body.code)):
+        if body.t(j) != 'if' or body.t(j + 1) != '(' or body.t(j - 1) not in ('{', '}', ';'):
+            continue
+        c1 = body.match(j + 1)
+        if c1 is None:
+            continue
+        t = branch(body, c1 + 1)
+        if t is None:
+            continue
+        (t0, t1), tend = t
+        cond = body.text(j + 2, c1 - 1)
+        if body.t(tend + 1) == 'else':
+            f = branch(body, tend + 2)
+            if f is None:
+                continue
+            (f0, f1), fend = f
+            if body.t(t0) == 'return' and body.t(f0) == 'return' and t1 > t0 and f1 > f0:
+                new = f'return {wrap(cond)} ? {wrap(body.text(t0 + 1, t1))} : {wrap(body.text(f0 + 1, f1))};'
+            else:
+                l1, l2 = lhs_assign(body, t0, t1), lhs_assign(body, f0, f1)
+                if not l1 or not l2 or l1[0] != l2[0] or body.declared(t0, t1):
+                    continue
+                new = f'{l1[0]} = {wrap(cond)} ? {wrap(l1[1])} : {wrap(l2[1])};'
+            cands.append((body.span(j, fend), new))
+        elif body.t(t0) == 'return' and t1 > t0 and body.t(tend + 1) == 'return':
+            r1 = tend + 1
+            while r1 < len(body.code) and body.t(r1) != ';':
+                r1 += 1
+            if r1 > tend + 2 and body.t(r1) == ';':
+                new = (f'return {wrap(cond)} ? {wrap(body.text(t0 + 1, t1))} : '
+                       f'{wrap(body.text(tend + 2, r1 - 1))};')
+                cands.append((body.span(j, r1), new))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def call_parts(body, a, b):
+    """(callee, [args]) when code tokens a..b are one call `callee(args)`"""
+    if body.t(b) != ')':
+        return None
+    m = body.match(b)
+    if m is None or m <= a or body.operand_right(a) != b:
+        return None
+    if any(body.t(x) in ('(', '?') for x in range(a, m)):
+        return None
+    commas = top_level(body, m + 1, b - 1, ',')
+    bounds = [m] + commas + [b]
+    args = [(bounds[i] + 1, bounds[i + 1] - 1) for i in range(len(bounds) - 1)]
+    if any(x > y for x, y in args):
+        return None
+    return body.text(a, m - 1), [body.text(x, y) for x, y in args], args
+
+
+def rw_ternary_call(src, rng):
+    """c ? f(a) : f(b) against f(c ? a : b): the first branches, the second does not"""
+    body = Body(src)
+    cands = []
+    for c, q, k, e in ternaries(body):
+        p1, p2 = call_parts(body, q + 1, k - 1), call_parts(body, k + 1, e)
+        if not p1 or not p2 or p1[0] != p2[0] or len(p1[1]) != len(p2[1]):
+            continue
+        diff = [i for i, (x, y) in enumerate(zip(p1[1], p2[1])) if x != y]
+        if len(diff) != 1:
+            continue
+        i = diff[0]
+        args = list(p1[1])
+        args[i] = f'{wrap(body.text(c, q - 1))} ? {wrap(p1[1][i])} : {wrap(p2[1][i])}'
+        new = f'{p1[0]}({", ".join(args)})'
+        cands.append((body.span(c, e), new))
+    # the other way: an argument that is a whole ?:
+    tern = {(c, e): (q, k) for c, q, k, e in ternaries(body)}
+    for j in range(1, len(body.code)):
+        if body.t(j) != '(' or not (body.k(j - 1) == 'id' and body.t(j - 1) not in KEYWORDS):
+            continue
+        start = body.operand_left(j - 1)
+        m = body.match(j)
+        if start is None or m is None or body.k(start - 1) == 'id' and body.t(start - 1) not in KEYWORDS \
+                or body.t(start - 1) in ('*', '&') and body.is_declarator(start - 1):
+            continue
+        p = call_parts(body, start, m)
+        if not p:
+            continue
+        callee, args, ranges = p
+        for i, (x, y) in enumerate(ranges):
+            if (x, y) not in tern:
+                continue
+            q, k = tern[(x, y)]
+            a1, a2 = list(args), list(args)
+            a1[i], a2[i] = body.text(q + 1, k - 1), body.text(k + 1, y)
+            new = f'{wrap(body.text(x, q - 1))} ? {callee}({", ".join(a1)}) : {callee}({", ".join(a2)})'
+            if body.t(start - 1) not in LOOSE or body.t(m + 1) not in TIGHT_END:
+                new = f'({new})'
+            cands.append((body.span(start, m), new))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+JUMPS = ('return', 'break', 'continue')
+
+
+def rw_early_return(src, rng):
+    """if (c) {.. return;} else {B} against if (c) {.. return;} B: an early return against an else"""
+    body = Body(src)
+    cands = []
+    for j in range(len(body.code)):
+        if body.t(j) != 'if' or body.t(j + 1) != '(' or body.t(j - 1) not in ('{', '}', ';'):
+            continue
+        c1 = body.match(j + 1)
+        if c1 is None or body.t(c1 + 1) != '{':
+            continue
+        b1 = body.match(c1 + 1)
+        if b1 is None or body.t(b1 - 1) != ';' or body.t(stmt_start(body, b1 - 1)) not in JUMPS:
+            continue
+        ind = indent_at(src, body.span(j, j)[0])
+        if body.t(b1 + 1) == 'else':
+            es, ee = body.span(b1 + 1, b1 + 1)
+            if body.t(b1 + 2) == 'if':
+                cands.append((body.span(b1, b1)[1], body.span(b1 + 2, b1 + 2)[0], f'\n{ind}'))
+            elif body.t(b1 + 2) == '{':
+                b2 = body.match(b1 + 2)
+                if b2 is None:
+                    continue
+                inner = src[body.span(b1 + 2, b1 + 2)[1]:body.span(b2, b2)[0]]
+                inner = inner.replace('\n    ', '\n').rstrip()
+                if inner.strip():
+                    cands.append((body.span(b1, b1)[1], body.span(b2, b2)[1], inner))
+        else:
+            end = block_end(body, b1 + 1)
+            if end <= b1 + 1:
+                continue
+            rest = range(b1 + 1, end)
+            if any(body.t(x) in ('case', 'default') for x in rest) or (end < len(body.code) and
+                                                                       body.t(end) != '}'):
+                continue
+            s, e = body.span(b1, b1)[1], body.span(end - 1, end - 1)[1]
+            if '#' in src[s:e]:
+                continue        # a preprocessor line does not move into a block
+            text = re.sub(r'\n(?=[^\n])', '\n    ', src[s:e])
+            if '\n' not in src[s:e]:
+                text = ' ' + text.strip() + ' '
+                cands.append((s, e, f' else {{{text}}}'))
+            else:
+                cands.append((s, e, f' else {{{text}\n{ind}}}'))
+    if not cands:
+        return None
+    s, e, new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def used_at(body, name, a, b):
+    """code token indices of NAME between a and b, as a variable (not a member)"""
+    return [x for x in range(a, b + 1) if body.t(x) == name and body.t(x - 1) not in ('.', '->', '::')]
+
+
+def modified(body, name, a, b):
+    """True when NAME may be written between code tokens a and b"""
+    for x in used_at(body, name, a, b):
+        if body.t(x + 1) in ASSIGN or body.t(x + 1) in ('++', '--') or body.t(x - 1) in ('++', '--', '&'):
+            return True
+    return False
+
+
+def has_effects(body, a, b, calls=False):
+    """an assignment, ++, -- (or with CALLS a call) between code tokens a and b"""
+    for x in range(a, b + 1):
+        t = body.t(x)
+        if t in ASSIGN or t in ('++', '--', 'new', 'delete'):
+            return True
+        if calls and t == '(' and (body.k(x - 1) == 'id' and body.t(x - 1) not in KEYWORDS
+                                   or body.t(x - 1) == ')'):
+            return True
+    return False
+
+
+def simple_decl(body, s0, s1):
+    """(type end, name, = index or None) of a declaration of one built-in or pointer local `T x = e;`"""
+    names = body.declared(s0, s1 - 1)
+    if len(names) != 1 or top_level(body, s0, s1 - 1, ','):
+        return None
+    name = next(iter(names))
+    t = [body.t(x) for x in range(s0, s1)]
+    if name not in t or 'static' in t[:t.index(name)] or '[' in t:
+        return None
+    x = s0 + t.index(name)
+    if not (body.t(x - 1) == '*' or t[0] in TYPES or t[0] == 'const' and t[1] in TYPES):
+        return None
+    if body.t(x + 1) == '=':
+        return x - 1, name, x + 1
+    if x + 1 == s1:
+        return x - 1, name, None
+    return None
+
+
+TEMP_NAMES = ('t', 't2', 'tmp', 'tmp2', 'tmp3', 'value', 'temp')
+
+
+def rw_temp(src, rng):
+    """a local used once put back into its use, or a sub-expression of a float or integer
+    declaration in a named local of its own: a named local can make the frame"""
+    body = Body(src)
+    sts = statements(body)
+    cands = []
+    for i, (s0, s1, _) in enumerate(sts):
+        if body.t(s0 - 1) not in ('{', '}', ';'):
+            continue
+        d = simple_decl(body, s0, s1)
+        if not d or d[2] is None:
+            continue
+        tend, name, eq = d
+        end = block_end(body, s1 + 1)
+        uses = used_at(body, name, s1 + 1, end - 1)
+        if len(uses) != 1 or modified(body, name, s1 + 1, end - 1) or has_effects(body, eq + 1, s1 - 1):
+            continue
+        u = uses[0]
+        between = range(s1 + 1, u)
+        calls = has_effects(body, eq + 1, s1 - 1, calls=True)
+        if any(body.t(x) in ('for', 'while', 'do') for x in between):
+            continue
+        if calls and any(body.t(x) == ';' for x in between):
+            continue
+        ids = {body.t(x) for x in range(eq + 1, s1) if body.k(x) == 'id'}
+        if any(modified(body, n, s1 + 1, u) for n in ids):
+            continue
+        expr = body.text(eq + 1, s1 - 1)
+        if body.t(u + 1) in ('.', '->', '[', '(', '++', '--') and Body(expr).t(0) in UNARY | {'('}:
+            expr = f'({expr})'      # (T*) p->x is not ((T*) p)->x
+        elif body.t(u - 1) not in LOOSE or body.t(u + 1) not in TIGHT_END:
+            expr = wrap(expr)
+        us, ue = body.span(u, u)
+        ds, de = body.line_span(s0, s1) or body.span(s0, s1)
+        if src[de:de + 1] == '\n':
+            de += 1
+        cands.append((ds, de, us, ue, expr))
+    names = {body.t(x) for x in range(len(body.code)) if body.k(x) == 'id'}
+    tmp = next((n for n in TEMP_NAMES if n not in names), None)
+    types = {}
+    for s0, s1, _ in sts:
+        d = simple_decl(body, s0, s1)
+        if d and body.t(d[0]) != '*':
+            types[d[1]] = body.text(s0, d[0]).replace('const ', '')
+    for s0, s1, _ in sts if tmp else ():
+        if body.t(s0 - 1) not in ('{', '}', ';'):
+            continue
+        d = simple_decl(body, s0, s1)
+        if d and d[2] is not None and body.t(d[0]) != '*':
+            typ, a = body.text(s0, d[0]).replace('const ', ''), d[2] + 1
+        elif body.t(s0) in types and body.t(s0 + 1) == '=':
+            typ, a = types[body.t(s0)], s0 + 2
+        else:
+            continue
+        floaty = typ in ('float', 'double')
+        rhs = [body.t(x) for x in range(a, s1)]
+        if not floaty and any(re.search(r'[.eEfF]', t) and body.k(a + n) == 'num' for n, t in enumerate(rhs)):
+            continue
+        inner = Body(body.text(a, s1 - 1))
+        for j in inner.binary_ops():
+            if inner.t(j) not in ('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>'):
+                continue
+            tr = inner.triple(j)
+            if not tr or tr == (0, len(inner.code) - 1) or tr[1] - tr[0] < 2:
+                continue
+            if not floaty and inner.t(j) in ('/', '%') and has_effects(inner, tr[0], tr[1], calls=True):
+                continue
+            off = body.span(a, a)[0]
+            ss, se = inner.span(*tr)
+            if inner.t(tr[0] - 1) == '(' and inner.t(tr[1] + 1) == ')' and not inner.is_operand_end(tr[0] - 2):
+                ss, se = inner.span(tr[0] - 1, tr[1] + 1)
+            cands.append(('name', body.span(s0, s0)[0], off + ss, off + se, typ))
+    if not cands:
+        return None
+    pick = rng.choice(cands)
+    if pick[0] == 'name':
+        _, at, ss, se, typ = pick
+        ind = indent_at(src, at)
+        return (src[:at] + f'{typ} {tmp} = {src[ss:se]};\n{ind or " "}' + src[at:ss] + tmp + src[se:])
+    ds, de, us, ue, expr = pick
+    return src[:ds] + src[de:us] + expr + src[ue:]
+
+
+def rw_copy_init(src, rng):
+    """T b = a; (a set from e and not changed since) against T b = e;: VC6 gives the two
+    different registers or slots"""
+    body = Body(src)
+    sts = statements(body)
+    decls = []
+    for s0, s1, _ in sts:
+        d = simple_decl(body, s0, s1)
+        if d and d[2] is not None and not has_effects(body, d[2] + 1, s1 - 1, calls=True):
+            decls.append((s0, s1, d[1], d[2], body.text(s0, d[0])))
+    cands = []
+    for i, (s0, s1, name, eq, typ) in enumerate(decls):
+        init = body.text(eq + 1, s1 - 1)
+        for t0, t1, other, eq2, typ2 in decls[i + 1:]:
+            if typ2 != typ or block_end(body, s1 + 1) < t1 or modified(body, name, s1 + 1, t0):
+                continue
+            ids = {body.t(x) for x in range(eq + 1, s1) if body.k(x) == 'id'}
+            if any(modified(body, n, s1 + 1, t0) for n in ids):
+                continue
+            if eq2 + 2 == t1 and body.t(eq2 + 1) == name:
+                cands.append((body.span(eq2 + 1, eq2 + 1), init))
+            elif body.text(eq2 + 1, t1 - 1) == init:
+                cands.append((body.span(eq2 + 1, t1 - 1), name))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+SIGN = {'int': 'unsigned int', 'unsigned int': 'int', 'unsigned': 'int', 'char': 'unsigned char',
+        'unsigned char': 'char', 'short': 'unsigned short', 'unsigned short': 'short',
+        'long': 'unsigned long', 'unsigned long': 'long', 'signed char': 'unsigned char'}
+INTWORDS = {'int', 'unsigned', 'signed', 'char', 'short', 'long'}
+
+
+def rw_sign(src, rng):
+    """signed against unsigned in a local's declaration or a cast"""
+    body = Body(src)
+    cands = []
+    j = 0
+    while j < len(body.code):
+        if body.t(j) in INTWORDS and body.t(j - 1) not in INTWORDS:
+            x = j
+            while body.t(x + 1) in INTWORDS:
+                x += 1
+            words = ' '.join(body.t(y) for y in range(j, x + 1))
+            nxt, prev = body.t(x + 1), body.t(j - 1)
+            # values only: a pointer to unsigned would not take the same pointers
+            if words in SIGN and (nxt == ')' and prev == '(' or body.k(x + 1) == 'id' and body.t(x + 2) != '[') \
+                    and prev in ('{', '}', ';', '(', ')', 'else', 'static'):
+                cands.append((body.span(j, x), SIGN[words]))
+            j = x + 1
+        else:
+            j += 1
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def rw_zero_test(src, rng):
+    """!p against p == 0, if (p) against if (p != 0), and .empty() against .size() == 0"""
+    body = Body(src)
+    cands = []
+    for j in range(len(body.code) - 1):
+        t = body.t(j)
+        if t == '!' and not body.is_operand_end(j - 1):
+            m = body.operand_right(j + 1)
+            if m is None:
+                continue
+            # !x.empty() is x.size() != 0
+            if body.t(m) == ')' and body.t(m - 1) == '(' and body.t(m - 2) == 'empty' and body.t(m - 3) in ('.', '->'):
+                new = f'{body.text(j + 1, m - 4)}{body.t(m - 3)}size() != 0'
+            else:
+                new = f'{body.text(j + 1, m)} == 0'
+            if body.t(j - 1) not in LOOSE or body.t(m + 1) not in TIGHT_END:
+                new = f'({new})'
+            cands.append((body.span(j, m), new))
+        elif t in ('if', 'while') and body.t(j + 1) == '(':
+            c1 = body.match(j + 1)
+            if c1 is not None and c1 > j + 2 and body.operand_right(j + 2) == c1 - 1 and body.t(j + 2) != '!' \
+                    and not (body.t(c1 - 1) == ')' and body.t(c1 - 3) in ('empty',)):
+                cands.append((body.span(j + 2, c1 - 1), f'{body.text(j + 2, c1 - 1)} != 0'))
+        elif t == 'empty' and body.t(j - 1) in ('.', '->') and body.t(j + 1) == '(' and body.t(j + 2) == ')':
+            a = body.operand_left(j - 2)
+            if a is None or body.t(a - 1) == '!':
+                continue        # !x.empty() is the ! case above
+            new = f'{body.text(a, j - 1)}size() == 0'
+            if body.t(a - 1) not in LOOSE or body.t(j + 3) not in TIGHT_END:
+                new = f'({new})'
+            cands.append((body.span(a, j + 2), new))
+    for j in body.binary_ops():
+        if body.t(j) not in ('==', '!=') or body.t(j + 1) not in ('0', 'NULL') or body.t(j + 2) in ('.', '->', '['):
+            continue
+        a = body.operand_left(j - 1)
+        if a is None or body.t(a - 1) in PREC and body.is_operand_end(a - 2):
+            continue
+        lhs = body.text(a, j - 1)
+        inner = Body(lhs)
+        n = len(inner.code)
+        if n >= 5 and inner.t(n - 1) == ')' and inner.t(n - 2) == '(' and inner.t(n - 3) == 'size' \
+                and inner.t(n - 4) in ('.', '->'):
+            base = inner.text(0, n - 4)
+            new = f'{base}empty()' if body.t(j) == '==' else f'!{base}empty()'
+        elif body.t(j) == '==':
+            new = f'!{wrap(lhs)}'
+        elif body.t(a - 1) in LOOSE and body.t(j + 2) in TIGHT_END:
+            new = lhs
+        else:
+            new = wrap(lhs)
+        cands.append((body.span(a, j + 1), new))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def rw_for_step(src, rng):
+    """for (..; ..; i++) against ++i and i += 1: it++ on an iterator costs inline budget"""
+    body = Body(src)
+    cands = []
+    for j in range(len(body.code)):
+        if body.t(j) != 'for' or body.t(j + 1) != '(':
+            continue
+        c1 = body.match(j + 1)
+        semis = top_level(body, j + 2, c1 - 1, ';') if c1 else []
+        if len(semis) != 2 or semis[1] + 1 > c1 - 1:
+            continue
+        a, b = semis[1] + 1, c1 - 1
+        t = [body.t(x) for x in range(a, b + 1)]
+        lhs = None
+        if len(t) >= 2 and t[-1] in ('++', '--') and body.operand_left(b - 1) == a:
+            lhs, op = body.text(a, b - 1), t[-1][0]
+        elif len(t) >= 2 and t[0] in ('++', '--') and body.operand_right(a + 1) == b:
+            lhs, op = body.text(a + 1, b), t[0][0]
+        elif len(t) >= 3 and t[-2] in ('+=', '-=') and t[-1] == '1' and body.operand_left(b - 2) == a:
+            lhs, op = body.text(a, b - 2), t[-2][0]
+        if lhs is None:
+            continue
+        forms = {f'{lhs}{op}{op}', f'{op}{op}{lhs}'}
+        if body.t(j + 2) in TYPES or t[-1] == '1':
+            forms.add(f'{lhs} {op}= 1')     # not on an iterator: a list's has no +=
+        forms.discard(body.text(a, b))
+        cands.append((body.span(a, b), sorted(forms)))
+    if not cands:
+        return None
+    (s, e), forms = rng.choice(cands)
+    return src[:s] + rng.choice(forms) + src[e:]
+
+
+def rw_float_suffix(src, rng):
+    """0.5f against 0.5: a double constant makes the sum double"""
+    body = Body(src)
+    cands = []
+    for j in range(len(body.code)):
+        t = body.t(j)
+        if body.k(j) != 'num' or t.lower().startswith('0x') or not re.search(r'[.eE]', t):
+            continue
+        new = t[:-1] if t[-1] in 'fF' else t + 'f'
+        if new.endswith('.'):
+            new += '0'
+        cands.append((body.span(j, j), new))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def block_start(body, j):
+    """index of the { that opens the block holding code token j (-1 at the top level)"""
+    depth = 0
+    for x in range(j - 1, -1, -1):
+        t = body.t(x)
+        if t == '}':
+            depth += 1
+        elif t == '{':
+            if depth == 0:
+                return x
+            depth -= 1
+    return -1
+
+
+def rw_move_decl(src, rng):
+    """a declaration without a value moved to the top of its block, or down to just before the
+    statement that first uses it: the scope of a local picks its stack slot"""
+    body = Body(src)
+    sts = statements(body)
+    cands = []
+    for i, (s0, s1, dep) in enumerate(sts):
+        if body.t(s0 - 1) not in ('{', '}', ';'):
+            continue
+        d = simple_decl(body, s0, s1)
+        if not d or d[2] is not None:
+            continue
+        name = d[1]
+        top = block_start(body, s0)
+        end = block_end(body, s1 + 1)
+        here = body.line_span(s0, s1) or body.span(s0, s1)
+        # up: right after the {
+        if top + 1 < s0 and body.t(s0 - 1) != '{':
+            pos = top + 1
+            if body.t(pos) not in ('case', 'default') and not any(body.t(x) in ('case', 'default') for x in range(pos, s0)):
+                cands.append((here, pos))
+        # down: before the statement of this block that holds the first use
+        uses = used_at(body, name, s1 + 1, end - 1)
+        if uses:
+            later = [x for x, y, _ in sts if s1 < x <= uses[0] and block_start(body, x) == top and
+                     block_end(body, x) == end and body.t(x - 1) in (';', '}', '{')]
+            # the statement must hold the use itself: no compound statement in between
+            later = [x for x in later if not any(body.t(y) in ('{', 'if', 'for', 'while', 'do', 'switch', 'case')
+                                                 for y in range(x, uses[0]))]
+            if later and later[-1] != s1 + 1:
+                cands.append((here, later[-1]))
+    if not cands:
+        return None
+    (s, e), pos = rng.choice(cands)
+    decl = src[s:e].strip()
+    at = body.span(pos, pos)[0]
+    line_at = src.rfind('\n', 0, at) + 1
+    if src[s - 1:s] in ('\n', '') and src[line_at:at].strip() == '':
+        # whole lines: the declaration's line goes before POS's line, in POS's indent
+        if src[e:e + 1] == '\n':
+            e += 1
+        new_line = src[line_at:at] + decl + '\n'
+        if line_at < s:
+            return src[:line_at] + new_line + src[line_at:s] + src[e:]
+        return src[:s] + src[e:line_at] + new_line + src[line_at:]
+    if at < s:
+        return src[:at] + decl + ' ' + src[at:s] + src[e:]
+    return src[:s] + src[e:at] + decl + ' ' + src[at:]
+
+
 REWRITES = [(rw_swap_statements, 3), (rw_commute, 3), (rw_flip, 1), (rw_add_parens, 3),
             (rw_drop_parens, 2), (rw_compound, 1), (rw_swap_if_else, 1), (rw_incdec, 1), (rw_negate, 2),
-            (rw_split_and, 1), (rw_bool_cond, 1), (rw_block, 1), (rw_split_decl, 1)]
+            (rw_split_and, 1), (rw_bool_cond, 1), (rw_block, 1), (rw_split_decl, 1),
+            (rw_ternary_swap, 1), (rw_ternary_if, 1), (rw_ternary_call, 1), (rw_early_return, 1),
+            (rw_temp, 2), (rw_copy_init, 1), (rw_sign, 1), (rw_zero_test, 1), (rw_for_step, 1),
+            (rw_float_suffix, 1), (rw_move_decl, 1)]
 
 
 def mutate(src, rng, depth=3):
