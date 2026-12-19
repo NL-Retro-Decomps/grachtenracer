@@ -324,14 +324,17 @@ void CInGameInfoControl::SetUpInfo()
     material.m_unk0x40 = true;
 
     // The swap goes through the out-of-line MERefPtr::Clear (0x0041b700) and
-    // CRefHolder::AddRefHolder (0x00403f20), as objectlist.cpp writes it.
+    // CRefHolder::AddRefHolder (0x00403f20), as objectlist.cpp writes it; the
+    // loaded texture is let go after it, at the end of the block.
     // names guessed
 #pragma inline_depth(0)
-    MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
-    if (m_unk0xd8.m_unk0x04.m_ptr != texture.m_ptr) {
-        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_unk0x04)->Clear();
-        ((CRefHolder*)&m_unk0xd8.m_unk0x04)->m_unk0x00 = texture.m_ptr;
-        ((CRefHolder*)&m_unk0xd8.m_unk0x04)->AddRefHolder();
+    {
+        MERefPtr<MEReferencable> texture = MELoadTexture(material); // name guessed
+        if (m_unk0xd8.m_unk0x04.m_ptr != (MEModelPartUnk0x10*) texture.m_ptr) {
+            ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_unk0x04)->Clear();
+            ((CRefHolder*)&m_unk0xd8.m_unk0x04)->m_unk0x00 = texture.m_ptr;
+            ((CRefHolder*)&m_unk0xd8.m_unk0x04)->AddRefHolder();
+        }
     }
 #pragma inline_depth()
 
@@ -410,8 +413,8 @@ void CInGameInfoControl::SetUpInfo3()
 
     // As in SetUpInfo: the out-of-line MERefPtr::Clear and
     // CRefHolder::AddRefHolder. The original lets the texture go after the
-    // swap, ours before it (97.97%, the same in SetUpInfo and SetUpInfo2).
-    // names guessed
+    // swap, ours before it (97.97%); SetUpInfo's block form scored 64.65%
+    // here. names guessed
 #pragma inline_depth(0)
     MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
     if (m_unk0x108.m_unk0x04.m_ptr != texture.m_ptr) {
@@ -475,11 +478,13 @@ void CInGameInfoControl::SetUpInfo2()
     // As in SetUpInfo: the out-of-line MERefPtr::Clear and
     // CRefHolder::AddRefHolder. names guessed
 #pragma inline_depth(0)
-    MERefPtr<MEModelPartUnk0x10>& texture = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
-    if (m_unk0x138.m_unk0x04.m_ptr != texture.m_ptr) {
-        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_unk0x04)->Clear();
-        ((CRefHolder*)&m_unk0x138.m_unk0x04)->m_unk0x00 = texture.m_ptr;
-        ((CRefHolder*)&m_unk0x138.m_unk0x04)->AddRefHolder();
+    {
+        MERefPtr<MEReferencable> texture = MELoadTexture(material); // name guessed
+        if (m_unk0x138.m_unk0x04.m_ptr != (MEModelPartUnk0x10*) texture.m_ptr) {
+            ((MERefPtr<MEReferencable>*)&m_unk0x138.m_unk0x04)->Clear();
+            ((CRefHolder*)&m_unk0x138.m_unk0x04)->m_unk0x00 = texture.m_ptr;
+            ((CRefHolder*)&m_unk0x138.m_unk0x04)->AddRefHolder();
+        }
     }
 #pragma inline_depth()
 
