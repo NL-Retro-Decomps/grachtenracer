@@ -388,6 +388,10 @@ static inline bool IsTiny(const MEVector3& p_vector)
     return MEExponent(lengthSquared) <= -15;
 }
 
+// The length of one physics step in seconds, in engine/mephysicsnavigator.cpp.
+// name guessed
+extern const float g_physicsStep;
+
 // The longest time one frame may cover, in seconds. name guessed
 // GLOBAL: GRACHTEN 0x004eeaf4
 static const float c_maxStep = 0.5f;
@@ -416,11 +420,11 @@ void MEPhysicsNavigator::VTable0x04()
         m_unk0x74 = c_maxStep;
     }
 
-    if (m_unk0x74 >= 0.02f) {
+    if (m_unk0x74 >= g_physicsStep) {
         MEVector3 noTorque(0.0f, 0.0f, 0.0f); // name guessed
         MEVector3 noForce(0.0f, 0.0f, 0.0f);  // name guessed
         do {
-            m_unk0x74 -= 0.02f;
+            m_unk0x74 -= g_physicsStep;
             do {
                 m_unk0x110 = false;
                 m_force = noForce;
@@ -459,7 +463,7 @@ void MEPhysicsNavigator::VTable0x04()
                                 ? MEVector3(0.0f, 0.0f, 1.0f)
                                 : -Normalized(ControlOf(this)->m_unk0x94);
                             hit.m_unk0x00 = ControlOf(this)->m_matrix.GetTranslation();
-                            hit.m_unk0x18 = VelocityOf(ControlOf(this)).Length() * 0.02f;
+                            hit.m_unk0x18 = VelocityOf(ControlOf(this)).Length() * g_physicsStep;
                         }
                         MEVector3 velocity(0.0f, 0.0f, 0.0f); // name guessed
                         if (Bounce(hit, velocity)) {
@@ -487,6 +491,6 @@ void MEPhysicsNavigator::VTable0x04()
                 m_unk0x108 = g_game->GetTime();
             }
             FUN_00494ad0();
-        } while (m_unk0x74 >= 0.02f);
+        } while (m_unk0x74 >= g_physicsStep);
     }
 }
