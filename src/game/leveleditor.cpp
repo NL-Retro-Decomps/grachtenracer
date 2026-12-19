@@ -14,6 +14,7 @@
 #include "grachtenapp.h"
 #include "mainwindow.h"
 #include "objectlist.h"
+#include "level.h" // CLevel, for the VTable0x28 FUN_0042ad20 calls
 #include "waterarea.h" // the waypoints FindWater picks through
 #include "ingameinfocontrol.h"
 #include "aicontroller.h" // CUserController
@@ -601,9 +602,8 @@ bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
         MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
         MEPlane plane(MEVector3(0.0f, 1.0f, 0.0f), 0.0f);
         if (MEIntersectPlane(plane, line, &point)) {
-            MEVector2 nodePoint(point.m_x, point.m_z); // name guessed
             CCanalBounds* bounds = (CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10; // name guessed
-            if (bounds->FindNode(nodePoint) != NULL) {
+            if (bounds->FindNode(MEVector2(point.m_x, point.m_z)) != NULL) {
                 p_pick->m_unk0x00 = g_objectList.m_unk0x00->m_unk0x10->GetName();
                 p_pick->m_unk0x04 = g_unk0x520028;
                 p_pick->m_unk0x08 = MEVector3(point.m_x, 0.0f, point.m_z);
@@ -616,20 +616,61 @@ bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
     return false;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042ad20
-bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
-{
-    // The exe has one call of the out-of-line copy of MEWorldUnk0xb0's
-    // constructor (0x0042c870), at 0x00427d1f in a level editor function that
-    // is not decompiled yet. This keeps that copy in the build until it is;
-    // inline_depth(0) stops the call being inlined away here.
+// The exe has one call of the out-of-line copy of MEWorldUnk0xb0's
+// constructor (0x0042c870), at 0x00427d1f in a level editor function that
+// is not decompiled yet. This holder keeps that copy in the build until it
+// is; inline_depth(0) stops the call being inlined away here. name guessed
 #pragma inline_depth(0)
+void FUN_world_fog_holder()
+{
     MEWorldUnk0xb0 fog;
     fog.m_mode = 0; // keep it "used"
+}
 #pragma inline_depth()
-    // TODO
-    return false;
+
+// The point under the mouse and the direction it faces: the sectors' pick of
+// the line from the viewport centre when p_unk2 asks for it, the point FUN_
+// 0042ab20 picks otherwise. The direction is the camera's axis until its
+// square is too small, then the other axis; it is scaled to unit length.
+// names guessed
+#pragma auto_inline(off) // the original's body is too big to inline; keep the callers calling it
+// FUNCTION: GRACHTEN 0x0042ad20
+bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
+{
+    CEditorPick pick; // name guessed
+    bool found = false; // name guessed
+    if (p_unk2 && g_objectList.m_unk0x00->m_unk0x08 != NULL) {
+        MEVector2 center; // name guessed
+        int screenX = g_unk0x522e6c->GetViewportCenter(&center)->m_x; // name guessed
+        int screenY = g_unk0x522e6c->GetViewportCenter(&center)->m_y; // name guessed
+        MELine line = g_unk0x522e6c->Unproject(screenX, screenY);
+        line.Transform(g_unk0x522e6c->m_unk0x300);
+        // The exe builds these through the out-of-line copy constructor
+        // (0x00419e20) and the vector operators (0x0041f070, 0x00415a20);
+        // inline_depth(0) keeps VC6 from inlining them here. See also
+        // engine/methreedwords.h and the FUN_vector_op_holder in
+        // engine/mevector3.cpp that keeps those copies in the build.
+#pragma inline_depth(0)
+        MEVector3 from = line.m_origin; // name guessed
+        MEVector3 to = line.m_origin + line.m_direction * 1000.0f; // name guessed
+#pragma inline_depth()
+        // CEditorPick and MEPick have the same layout; the exe gets both from
+        // one type (see engine/methreedwords.h).
+        found = g_objectList.m_unk0x00->m_unk0x08->VTable0x28(from, to, (MEPick&) pick);
+    }
+    if (!found && !FUN_0042ab20(&pick)) {
+        return false;
+    }
+    *p_point = pick.m_unk0x08;
+    *p_unk = MEVector2(m_unk0x5c->m_matrix.m_unk0x00[2], m_unk0x5c->m_matrix.m_unk0x00[10]); // name guessed
+    if (MEExponent(p_unk->m_x * p_unk->m_x + p_unk->m_y * p_unk->m_y) <= -15) {
+        *p_unk = MEVector2(m_unk0x5c->m_matrix.m_unk0x00[1], m_unk0x5c->m_matrix.m_unk0x00[9]); // name guessed
+    }
+    float fLen = sqrt(p_unk->LengthSquared()); // name guessed
+    float fScale = 1.0f / fLen; // name guessed
+    p_unk->m_x *= fScale;
+    p_unk->m_y *= fScale;
+    return true;
 }
 #pragma auto_inline(on)
 
