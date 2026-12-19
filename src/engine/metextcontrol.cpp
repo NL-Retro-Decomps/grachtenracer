@@ -1,6 +1,9 @@
 #include "engine/mecontrol.h"
 #include "engine/mematerial.h"
 #include "engine/meimage.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 DECOMP_SIZE_ASSERT(METextControl, 0x10c)
 
@@ -50,19 +53,13 @@ MEFont::~MEFont()
 int MEFont::GetCharWidth(unsigned char p_char) // name guessed
 {
     if (p_char == ' ') {
-        p_char = 'x';
+        return GetCharWidth('x');
     }
-    else if (p_char == '\n') {
+    if (p_char == '\n') {
         return 0;
     }
     return m_widths[p_char];
 }
-
-// Nothing decompiled measures text yet; this keeps the out-of-line copy the
-// original obj had (docs/COMPILER.md). Delete it once the function at
-// 0x0048bc50 or FUN_0048c510 is decompiled.
-static int (MEFont::*const g_fontCharWidth)(unsigned char) =
-    &MEFont::GetCharWidth;
 
 // Loads the font's bitmap, a grid of 16 by 16 characters, and measures each
 // character: its width is the rightmost column of its cell that has an
@@ -175,13 +172,185 @@ void METextControl::VTable0x0c()
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0048c510
+// How far the second character of a pair moves back towards the first: the
+// table at 0x11c keeps what 0x0048bc50 worked out, 0xff while it is not
+// known yet. name guessed
+inline int GetKerning(MEFont* p_font, unsigned char p_first, unsigned char p_second)
+{
+    if (p_first == ' ' || p_first == '\n' || p_second == ' ' || p_second == '\n') {
+        return 0;
+    }
+    if (p_font->m_unk0x11c[p_first * 0x100 + p_second] != 0xff) {
+        return p_font->m_unk0x11c[p_first * 0x100 + p_second];
+    }
+    return p_font->FUN_0048bc50(p_first, p_second);
+}
+
+// Where p_char's cell starts in the font's 16 by 16 grid of characters; a
+// space and a newline use the first cell. name guessed
+inline MEVector2 GetCharCorner(unsigned char p_char)
+{
+    if (p_char != ' ' && p_char != '\n') {
+        return MEVector2(p_char % 16 * 0.0625f, (p_char >> 4) * 0.0625f);
+    }
+    return MEVector2(0.0f, 0.0f);
+}
+
+// Measures the lines, places them by the alignment in m_unk0xcc, and fills
+// the face's buffers with one quad per character: its corner in the font's
+// 16 by 16 grid of characters, the top colour at m_unk0xbc and the bottom
+// one at m_unk0xc0. names guessed
+// 49.92%. The original runs lower on VC6's inline budget: push_back keeps
+// vector::insert (folded at 0x004a0da0) as a call, and the vertex
+// constructors call 0x00404520 and 0x0043ad50 for the normal and the texture
+// coordinate (the CThreeDwords question of engine/methreedwords.h). Moving
+// the buffer setup, the advance or the quad into inline helpers did not get
+// there and scored lower.
+// FUNCTION: GRACHTEN 0x0048c510
 void METextControl::FUN_0048c510()
 {
-    // TODO
+    int length = m_text.GetLength(); // name guessed
+    m_unk0x100 = false;
+    if (!m_font->m_image || !m_font->m_image->m_ok || !length) {
+        return;
+    }
+    int count = 0; // name guessed: the characters that are drawn
+    int i;
+    for (i = 0; i < length; i++) {
+        if (m_text[i] != ' ' && m_text[i] != '\n') {
+            count++;
+        }
+    }
+    if (!count) {
+        return;
+    }
+
+    int cellWidth = m_font->m_image->m_width / 16; // name guessed
+    int vertexCount = count * 4;                   // name guessed
+    int indexCount = count * 6;                    // name guessed
+    if (!m_face.m_vertices || m_face.m_vertices->m_count < vertexCount) {
+        MEVertexBuffer* vertices = MECreateVertexBuffer(vertexCount, true); // name guessed
+        if (m_face.m_vertices.m_ptr != vertices) {
+            if (m_face.m_vertices.m_ptr) {
+                m_face.m_vertices.m_ptr->ReleaseCount();
+                m_face.m_vertices.m_ptr = NULL;
+            }
+            m_face.m_vertices.m_ptr = vertices;
+            ((CRefHolder*) &m_face.m_vertices)->AddRefHolder();
+        }
+    }
+    if (!m_face.m_indices || m_face.m_indices->m_count < indexCount) {
+        MEVertexIndexBuffer* indices = MECreateIndexBuffer(indexCount); // name guessed
+        if (m_face.m_indices.m_ptr != indices) {
+            if (m_face.m_indices.m_ptr) {
+                m_face.m_indices.m_ptr->ReleaseCount();
+                m_face.m_indices.m_ptr = NULL;
+            }
+            m_face.m_indices.m_ptr = indices;
+            ((CRefHolder*) &m_face.m_indices)->AddRefHolder();
+        }
+    }
+    m_face.m_vertexStart = 0;
+    m_face.m_vertexCount = vertexCount;
+    m_face.m_start = 0;
+    m_face.m_count = indexCount;
+
+    std::vector<float> widths; // name guessed: of each line
+    std::vector<float> starts; // name guessed: where each line starts
+    m_unk0x104 = 0.0f;
+    m_unk0x108 = m_unk0xb8;
+    float lineWidth = 0.0f; // name guessed
+    for (i = 0; i < length; i++) {
+        float advance = (m_unk0xa0 ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_unk0xb4; // name guessed
+        if (m_unk0xa1 && i != length - 1) {
+            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
+        }
+        if (m_text[i] == '\n') {
+            m_unk0x108 = m_unk0xc8 + m_unk0x108 + m_unk0xb8;
+            widths.push_back(lineWidth);
+            if (lineWidth > m_unk0x104) {
+                m_unk0x104 = lineWidth;
+            }
+            lineWidth = 0.0f;
+        }
+        else {
+            lineWidth += advance + m_unk0xc4;
+        }
+    }
+    widths.push_back(lineWidth);
+    if (lineWidth > m_unk0x104) {
+        m_unk0x104 = lineWidth;
+    }
+
+    float y = m_unk0xb0; // name guessed
+    unsigned int line;   // name guessed
+    switch (m_unk0xcc) {
+    case 0:
+        for (line = 0; line < widths.size(); line++) {
+            starts.push_back(m_unk0xac);
+        }
+        break;
+    case 1:
+        for (line = 0; line < widths.size(); line++) {
+            starts.push_back(m_unk0xac - widths[line] * 0.5f);
+        }
+        break;
+    case 2:
+        y = m_unk0xb0 - m_unk0x108 * 0.5f;
+        break;
+    case 3:
+        for (line = 0; line < widths.size(); line++) {
+            starts.push_back(m_unk0xac - widths[line] * 0.5f);
+        }
+        y = m_unk0xb0 - m_unk0x108 * 0.5f;
+        break;
+    case 4:
+        for (line = 0; line < widths.size(); line++) {
+            starts.push_back(m_unk0xac - widths[line]);
+        }
+        break;
+    }
+
+    float x = starts[0]; // name guessed
+    m_face.m_vertices->VTable0x0c(6);
+    int quad = 0;        // name guessed
+    int lineIndex = 0;   // name guessed
+    for (i = 0; i < length; i++) {
+        float advance = (m_unk0xa0 ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_unk0xb4; // name guessed
+        if (m_unk0xa1 && i != length - 1) {
+            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
+        }
+        char c = m_text[i];                               // name guessed
+        if (c == ' ') {
+            x += advance + m_unk0xc4;
+        }
+        else if (c == '\n') {
+            y = y + m_unk0xc8 + m_unk0xb8;
+            lineIndex++;
+            x = starts[lineIndex];
+        }
+        else {
+            MEVector2 uv = GetCharCorner(c); // name guessed: the character's corner in the font
+            MEVector2 uvEnd = MEVector2(uv.m_x + 0.0625f, uv.m_y + 0.0625f) - *(MEVector2*) &m_font->m_unk0x14; // name guessed
+            MEVertex* vertex = &m_face.m_vertices->m_vertices[quad * 4]; // name guessed
+            vertex[0] = MEVertex(MEVector3(x, y, 0.0f), m_unk0xbc, uv);
+            vertex[1] = MEVertex(MEVector3(x + m_unk0xb4, y, 0.0f), m_unk0xbc, MEVector2(uvEnd.m_x, uv.m_y));
+            vertex[2] = MEVertex(MEVector3(x + m_unk0xb4, y + m_unk0xb8, 0.0f), m_unk0xc0, uvEnd);
+            vertex[3] = MEVertex(MEVector3(x, y + m_unk0xb8, 0.0f), m_unk0xc0, MEVector2(uv.m_x, uvEnd.m_y));
+            WORD* index = &m_face.m_indices->m_indices[quad * 6]; // name guessed
+            index[0] = quad * 4;
+            index[1] = quad * 4 + 1;
+            index[2] = quad * 4 + 3;
+            index[3] = quad * 4 + 1;
+            index[4] = quad * 4 + 2;
+            index[5] = quad * 4 + 3;
+            quad++;
+            x += advance + m_unk0xc4;
+        }
+    }
+    m_face.m_vertices->VTable0x10();
+    m_unk0x100 = true;
 }
-#pragma auto_inline(on)
 
 
 
