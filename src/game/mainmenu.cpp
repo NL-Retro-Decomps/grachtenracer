@@ -191,6 +191,10 @@ void CMainMenu::VTable0x0c()
     }
 }
 
+// The page queue's destructor, out of line in the exe as in our build.
+// TEMPLATE: GRACHTEN 0x00418e80
+// ??1?$queue@PAVPage@CMenuModuleUnk0x18@@V?$deque@PAVPage@CMenuModuleUnk0x18@@V?$allocator@PAVPage@CMenuModuleUnk0x18@@@std@@@std@@@std@@QAE@XZ
+
 // The text or item number of an object of the menu's scene, by its name.
 // names guessed
 // FUNCTION: GRACHTEN 0x00418ee0

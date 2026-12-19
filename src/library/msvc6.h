@@ -295,6 +295,11 @@
 // LIBRARY: GRACHTEN 0x004d7ffd
 // ?EndWaitCursor@CCmdTarget@@QAEXXZ
 
+// CWaitCursor's destructor is inline in afxwin.h; the exe's copy sits among
+// the audio dialog's code (engine/meaudiodialog.cpp uses it).
+// LIBRARY: GRACHTEN 0x0049ecc0
+// ??1CWaitCursor@@QAE@XZ
+
 // CString::MakeUpper: its _mbsupr maps with LCMAP_UPPERCASE (0x004ba0aa).
 // The game has no MakeLower.
 // LIBRARY: GRACHTEN 0x004d754b

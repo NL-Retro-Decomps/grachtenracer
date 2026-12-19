@@ -45,4 +45,9 @@ public:
 // The one settings object is CGrachtenApp's member at 0xf8 (theApp.m_config):
 // only the application's constructor calls CGameConfig's (0x00461da0).
 
+// The destructor is the compiler's. The exe's copy has the same code as
+// MEDisplayConfig's, so the name is a guess between the two.
+// FUNCTION: GRACHTEN 0x00404f20
+// CGameConfig::~CGameConfig
+
 #endif // GAMECONFIG_H

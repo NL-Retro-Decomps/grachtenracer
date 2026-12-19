@@ -293,4 +293,8 @@ extern CGrachtenApp theApp; // name guessed
 // TEMPLATE: GRACHTEN 0x00465640
 // ??1?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@std@@QAE@XZ
 
+// The ostream destructor the app's file streams use, out of line.
+// TEMPLATE: GRACHTEN 0x00408cf0
+// ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 #endif // GRACHTENAPP_H

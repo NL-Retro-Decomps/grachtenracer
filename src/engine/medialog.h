@@ -180,6 +180,11 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x0049e2f0
 // ?insert@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@HU?$pair@$$CBHV?$vector@Ue5e92066
 
+// The video list's map destructor. The exe's copy has the same code as
+// several other maps' destructors; this one sits in the video dialog's code.
+// TEMPLATE: GRACHTEN 0x0049b710
+// ??1?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@2@@std@@QAE@XZ
+
 // TEMPLATE: GRACHTEN 0x0049ea70
 // ?_Insert@?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?5d6c1969
 
