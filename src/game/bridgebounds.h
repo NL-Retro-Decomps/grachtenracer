@@ -126,6 +126,7 @@ public:
 
     bool FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit); // tests one span's quads
     bool Contains(const MEVector3& p_point); // name guessed: on or under a span, inside its quads
+    bool Load(const char* p_path); // 0x00433b70, name guessed: false when the file can't be read
 
     std::vector<CBridgeSpan> m_unk0xa0; // 0xa0
 };
