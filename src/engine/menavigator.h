@@ -50,7 +50,8 @@ public:
     void VTable0x04(); // vtable+0x04
 
     METransform GetRotation(); // name guessed: the control's
-    void FUN_00493df0(); // clears two vectors
+    void FUN_00493df0(); // clears two vectors; inline, in engine/iffids/ids_00492d70.cpp
+    void FUN_00494ad0(); // not decompiled yet: the step after the collision test
     MEVector3 GetVelocityAt(const MEVector3& p_point); // name guessed
     void AddForce(const MEVector3& p_force); // name guessed
     void AddForceAt(const MEVector3& p_force, const MEVector3& p_point); // name guessed
@@ -97,10 +98,5 @@ public:
     bool m_unk0x111;           // 0x111
     bool m_unk0x112;           // 0x112
 };
-
-class CGameInfoParams;
-class CGameInfoFile;
-void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator); // 0x00493370, name guessed
-void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator); // 0x00493540, name guessed
 
 #endif // MENAVIGATOR_H
