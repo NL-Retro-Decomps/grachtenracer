@@ -668,12 +668,26 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
     // TODO
 }
 
+// The buffer of the block at p_x, p_y, if there is one. names guessed
+static inline CWaterBuffer* BufferAt(CWaterNode* p_nodes, int p_size, int p_x, int p_y)
+{
+    CWaterNode* found = p_nodes->Find(p_size, p_x, p_y); // name guessed
+    return found && found->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &found->m_unk0x14[1] : NULL;
+}
+
+// Gives the buffer of p_node its grid of heights. names guessed
+static inline void GiveCells(CWaterNode* p_node, CWaterCells* p_cells)
+{
+    CWaterBuffer* buffer = p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL; // name guessed
+    buffer->m_data = p_cells;
+}
+
 // Builds the tree of blocks from the cells' bits, then links each block's
 // buffer to its four neighbours and gives the first m_unk0xa4 blocks their
 // grids of heights. names guessed
-// 66.9%. Still different: the second push_back, where the exe calls
-// _Ucopy and _Ufill but our build inlines the first _Ucopy (the STL inline
-// budget, docs/COMPILER.md), and the registers of the neighbour loop.
+// 90.69%. BufferAt and GiveCells spend VC6's inline budget so that the
+// second push_back calls _Ucopy and _Ufill, as in the exe. Still different:
+// the registers of the neighbour loop.
 // FUNCTION: GRACHTEN 0x00456360
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
@@ -699,18 +713,14 @@ void CWaterControl::SetCells(unsigned char* p_bits)
     for (i = 0; i < m_unk0x12c.size(); i++) {
         CWaterNode* node = m_unk0x12c[i]; // name guessed
         for (int k = 0; k < 4; k++) {
-            CWaterNode* found = m_unk0x124->Find(m_unk0xa0, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
-            CWaterBuffer* neighbour = found && found->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &found->m_unk0x14[1] : NULL; // name guessed
+            CWaterBuffer* neighbour = BufferAt(m_unk0x124, m_unk0xa0, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
             CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
             (&buffer->m_left)[k] = neighbour;
         }
     }
 
     for (i = 0; i < m_unk0xa4 && i < m_unk0x12c.size(); i++) {
-        CWaterCells* cells = new CWaterCells; // name guessed
-        CWaterNode* node = m_unk0x12c[i]; // name guessed
-        CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
-        buffer->m_data = cells;
+        GiveCells(m_unk0x12c[i], new CWaterCells);
         m_unk0x14c.push_back(m_unk0x12c[i]);
     }
 }
