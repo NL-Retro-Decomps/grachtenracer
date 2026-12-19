@@ -1,10 +1,15 @@
+#include "game/game.h"
+#include "game/objectlist.h"
+#include "game/torpedocontrol.h"
+#include "game/watercontrol.h"
+
 #include "engine/iffids/meiffid.h"
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00521394 down to 0x0052117c. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0043fbc0-0x00440420.
-// Which file this copy belongs to is not known. The names are guesses, and
-// `static` keeps the copies apart.
+// The file is CFakeFloatingControl's: its functions follow the initializers.
+// The names are guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00521394
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -410,3 +415,106 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052117c
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+MEVector3 Cross(const MEVector3& p_a, const MEVector3& p_b); // 0x00440aa0, name guessed
+
+// FUNCTION: GRACHTEN 0x00440510
+CFakeFloatingControl::CFakeFloatingControl(METransform p_matrix, const char* p_model) : MEModelControl(p_matrix, p_model)
+{
+}
+
+// name guessed: as in floatingcontrol.cpp
+static inline CWaterControl* GetWater()
+{
+    return g_objectList.m_unk0x00->m_unk0x20;
+}
+
+// The function below runs out of VC6's inline budget, as the boat's step
+// does (boatcontrol.cpp): it inlines these but calls the vector constructor
+// (0x00413490, engine/methreedwords.h) inside them. names guessed
+static inline CThreeDwords AxisXOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+}
+
+static inline CThreeDwords AxisZOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+}
+
+static inline CThreeDwords TranslationOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+
+static inline CThreeDwords Difference(const CThreeDwords& p_a, const CThreeDwords& p_b)
+{
+    return CThreeDwords(p_a.m_unk0x00 - p_b.m_unk0x00, p_a.m_unk0x04 - p_b.m_unk0x04, p_a.m_unk0x08 - p_b.m_unk0x08);
+}
+
+// The offset first: the arguments are built right to left. name guessed
+static inline CThreeDwords Moved(const CThreeDwords& p_point, const CThreeDwords& p_offset)
+{
+    return CThreeDwords(
+        p_offset.m_unk0x00 + p_point.m_unk0x00, p_offset.m_unk0x04 + p_point.m_unk0x04, p_offset.m_unk0x08 + p_point.m_unk0x08
+    );
+}
+
+static inline CThreeDwords Scaled(const CThreeDwords& p_vector, float p_scale)
+{
+    return CThreeDwords(p_vector.m_unk0x00 * p_scale, p_vector.m_unk0x04 * p_scale, p_vector.m_unk0x08 * p_scale);
+}
+
+// These inline, but MEVector3::LengthSquared inside stays a call.
+#pragma inline_depth(0)
+static inline MEVector3 Normalized(const MEVector3& p_vector)
+{
+    float length = sqrt(p_vector.LengthSquared()); // name guessed
+    return p_vector / length;
+}
+#pragma inline_depth()
+
+// Floats the model on the water: measures the water's height under its
+// centre and under two points a radius along its x and z axes, eases the
+// centre to the water, and tilts the axes towards the water's slope.
+// names guessed
+// FUNCTION: GRACHTEN 0x00440540
+void CFakeFloatingControl::VTable0x08()
+{
+    MEModelControl::VTable0x08();
+    METransform matrix = m_matrix; // name guessed
+
+    CThreeDwords points[3]; // name guessed
+    points[0] = TranslationOf(matrix);
+    points[1] = Moved(TranslationOf(matrix), Scaled(AxisXOf(matrix), VTable0x14().m_sphere.m_radius));
+    points[2] = Moved(TranslationOf(matrix), Scaled(AxisZOf(matrix), VTable0x14().m_sphere.m_radius));
+
+    CThreeDwords water[3]; // name guessed: the points moved to the water's height
+    for (int i = 0; i < 3; i++) {
+        water[i] = points[i];
+        water[i].m_unk0x04 = GetWater()->FUN_00457c60((const MEVector3&) points[i]);
+    }
+
+    float time = g_game->m_frameTime * 0.001f; // name guessed
+    float ease = time * 3.0f;                  // name guessed
+    if (ease < 0.0f) {
+        ease = 0.0f;
+    }
+    else if (ease > 1.0f) {
+        ease = 1.0f;
+    }
+
+    matrix.m_unk0x00[7] += (water[0].m_unk0x04 - matrix.m_unk0x00[7]) * ease;
+    MEVector3 axisX = Normalized((const MEVector3&) Moved(
+        Scaled((const CThreeDwords&) Normalized((const MEVector3&) Difference(water[1], water[0])), ease), Scaled(AxisXOf(matrix), 1.0f - ease)
+    )); // name guessed
+    MEVector3 axisZ = (((const MEVector3&) water[2] - (const MEVector3&) water[0]).GetNormalized() * ease
+                       + (const MEVector3&) AxisZOf(matrix) * (1.0f - ease))
+                          .GetNormalized(); // name guessed
+    MEVector3 axisY = Cross(axisZ, axisX); // name guessed
+    axisX = Cross(axisY, axisZ);
+    matrix.SetAxisX(axisX);
+    matrix.SetAxisY(axisY);
+    matrix.SetAxisZ(axisZ);
+    m_matrix = matrix;
+}
