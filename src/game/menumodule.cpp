@@ -81,6 +81,12 @@ void CMenuModule::VTable0x10()
     m_unk0x30.Clear();
 }
 
+// name guessed
+static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
+{
+    return p_holder.m_unk0x00;
+}
+
 // FUNCTION: GRACHTEN 0x0041a360
 void CMenuModule::VTable0x0c()
 {
@@ -103,7 +109,7 @@ void CMenuModule::VTable0x0c()
         m_unk0x2c.m_ptr = shutter;
         ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x2c.m_ptr);
+    g_world->AddChild(m_unk0x2c);
     m_unk0x3c = new MEContainerControl(METransform(), MEVector3(0.0f, 0.0f, 0.0f));
     g_world->AddChild(m_unk0x3c);
     g_world->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
@@ -119,7 +125,7 @@ void CMenuModule::VTable0x0c()
     if (m_unk0x30.m_unk0x00) {
         m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
     }
-    g_world->AddChild(m_unk0x30.m_unk0x00);
+    g_world->AddChild(MenuCameraOf(m_unk0x30));
     m_unk0x34 = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
     m_unk0x38 = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
 }
