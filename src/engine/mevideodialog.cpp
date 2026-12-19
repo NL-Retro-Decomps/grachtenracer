@@ -107,7 +107,7 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
         FUN_0049afc0();
     }
     if (p_apis & 2) {
-        FUN_0049b860();
+        AddOpenGLEntry();
     }
     if (p_apis & 4) {
         FUN_0049be40();
@@ -161,15 +161,36 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
-#pragma auto_inline(off) // stubs: empty bodies would be inlined into the constructor
-// Bit 2 of the constructor's p_apis: another list of devices. not
-// decompiled yet
-// STUB: GRACHTEN 0x0049b860
-void MEVideoDialog::FUN_0049b860()
+
+// Adds entry 2 to the list: the system's OpenGL (opengl32.dll) in 16 and
+// 32 bits and the 3dfx one (3dfxogl.dll) in 16 bits, each from 320 by 240
+// to 1280 by 1024. names guessed
+// FUNCTION: GRACHTEN 0x0049b860
+void MEVideoDialog::AddOpenGLEntry()
 {
-    // TODO
+    std::vector<MEVideoListItem> items; // name guessed
+    items.push_back(MEVideoListItem(320, 240));
+    items.push_back(MEVideoListItem(640, 480));
+    items.push_back(MEVideoListItem(800, 600));
+    items.push_back(MEVideoListItem(1024, 768));
+    items.push_back(MEVideoListItem(1280, 1024));
+    std::vector<MEVideoListUnk0x18> depths; // name guessed
+    depths.push_back(MEVideoListUnk0x18(16));
+    depths.back().m_items = items;
+    depths.push_back(MEVideoListUnk0x18(32));
+    depths.back().m_items = items;
+    std::vector<MEVideoListUnk0x2c> devices; // name guessed
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6f), true, GUID_NULL, "opengl32.dll"));
+    devices.back().m_unk0x1c = depths;
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x70), false, GUID_NULL, "3dfxogl.dll"));
+    depths.pop_back();
+    devices.back().m_unk0x1c = depths;
+    MEVideoListEntry entry(2, g_stringTable.GetString(0x6b)); // name guessed
+    entry.m_unk0x08 = devices;
+    m_list.push_back(entry);
 }
 
+#pragma auto_inline(off) // a stub: an empty body would be inlined into the constructor
 // Bit 4 of the constructor's p_apis: another list of devices. not
 // decompiled yet
 // STUB: GRACHTEN 0x0049be40
