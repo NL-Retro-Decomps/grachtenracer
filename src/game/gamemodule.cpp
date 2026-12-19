@@ -135,6 +135,10 @@ void CGameModule::VTable0x10()
 // shutter, the chase camera, the info display and a red text in it, sets the
 // level's fog (or a default without fog) and starts the clock again.
 // names guessed
+// 97.17%: the camera's comparison in a bool keeps `this' in ebp and zero in
+// ebx, as the exe does (82.52% without; a hint from tools/permute.py). Still
+// different: the bool's setne/test, and the registers that load the shutter,
+// camera and info display for AddChild (getters did not change them).
 // FUNCTION: GRACHTEN 0x0041fbf0
 void CGameModule::VTable0x0c()
 {
@@ -170,7 +174,8 @@ void CGameModule::VTable0x0c()
     m_unk0x4c->FUN_0044f330(true);
 
     MECameraControl* camera = new CChaseCamera(); // name guessed
-    if (m_unk0x3c != camera) {
+    bool changed = m_unk0x3c != camera; // name guessed
+    if (changed) {
         if (m_unk0x3c) {
             m_unk0x3c->ReleaseCount();
             m_unk0x3c = NULL;
