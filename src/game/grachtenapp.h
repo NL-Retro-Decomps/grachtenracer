@@ -288,4 +288,9 @@ extern CGrachtenApp theApp; // name guessed
 // TEMPLATE: GRACHTEN 0x0040af80
 // ?_Erase@?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@IAEXPAU_Node@12@@Z
 
+// The map's destructor, out of line: a constructor's unwind code jumps to
+// it (0x004e70b9). name guessed
+// TEMPLATE: GRACHTEN 0x00465640
+// ??1?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@std@@QAE@XZ
+
 #endif // GRACHTENAPP_H

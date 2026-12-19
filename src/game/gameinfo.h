@@ -330,6 +330,11 @@ public:
 // TEMPLATE: GRACHTEN 0x00467ac0
 // ?_Erase@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAEXPAU_Node@12@@Z
 
+// The map's destructor, out of line: CGameInfoParams' constructor unwinds
+// m_links through it. name guessed
+// TEMPLATE: GRACHTEN 0x004650a0
+// ??1?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@std@@QAE@XZ
+
 // Reads Media\GameInfo.iff. name guessed
 class CGameInfo { // SIZE 0x10c
 public:
