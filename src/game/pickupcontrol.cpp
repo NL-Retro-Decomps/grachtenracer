@@ -1,11 +1,13 @@
 #include "pickupcontrol.h"
 
 #include <math.h>
+#include <stdlib.h>
 
 #include "aicontroller.h"
 #include "boatcontrol.h"
 #include "game.h"
 #include "objectlist.h"
+#include "pickup.h"
 
 // FUNCTION: GRACHTEN 0x00463d50
 CPickUpControl::CPickUpControl(const METransform& p_matrix, int p_type) :
@@ -90,5 +92,42 @@ void CPickUpControl::VTable0x08()
     }
     else {
         m_unk0xc4 = 0.0f;
+    }
+}
+
+// Gives p_boat a new power-up of this kind (a random one of the five for the
+// random pick-up), takes the pick-up away for five seconds and plays the
+// pick-up sound when the boat is the player's. names guessed
+// FUNCTION: GRACHTEN 0x00464170
+void CPickUpControl::Collect(CBoatControl* p_boat)
+{
+    CPickUp* pickUp = NULL; // name guessed
+    int type = m_type;      // name guessed
+    if (type == 5) {
+        type = rand() % 5;
+    }
+    switch (type) {
+    case 0:
+        pickUp = new CTurboPickUp();
+        break;
+    case 1:
+        pickUp = new CTorpedoPickUp();
+        break;
+    case 2:
+        pickUp = new CMissilePickUp();
+        break;
+    case 3:
+        pickUp = new CMinePickUp();
+        break;
+    case 4:
+        pickUp = new CJumpPickUp();
+        break;
+    }
+    p_boat->SetUnk0xd0((CBoatControlUnk0xd0*) pickUp);
+    m_takenTime = g_game->m_time;
+    m_unk0x19 = false;
+    CObjectEntry* player = g_objectList.FindActive(); // name guessed
+    if (player != NULL && (CBoatControl*) player->m_unk0x08 == p_boat) {
+        m_unk0xc0->VTable0x1c(false);
     }
 }
