@@ -22,6 +22,13 @@ static inline CThreeDwords AxisZOf(const METransform& p_matrix)
     return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
 }
 
+// Builds the scaled velocity through CThreeDwords' out-of-line constructor
+// (0x413490) as the inline budget cut it in the original. name guessed
+static inline CThreeDwords ScaledBy(float p_scale, const MEVector3& p_vector)
+{
+    return CThreeDwords(p_scale * p_vector.m_x, p_scale * p_vector.m_y, p_scale * p_vector.m_z);
+}
+
 // The power of two of a float; this caller copies the float first, so it
 // takes it by value, like canalbounds.cpp's. name guessed
 static inline int ExponentOf(float p_value)
@@ -29,9 +36,6 @@ static inline int ExponentOf(float p_value)
     return ((*(const unsigned int*) &p_value >> 23) & 0xff) - 0x7f;
 }
 
-// 98.51%: in the velocity's x the original multiplies without our
-// fxch (it keeps the difference on the FPU stack, we keep the scale); named
-// locals, operand order and an operator/-shaped helper changed nothing.
 // FUNCTION: GRACHTEN 0x0048b260
 void MEStrafingCamera::VTable0x08()
 {
@@ -79,8 +83,7 @@ void MEStrafingCamera::VTable0x08()
             m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
         }
         else {
-            float scale = 1.0f / time; // name guessed
-            CThreeDwords velocity(moved.m_x * scale, moved.m_y * scale, moved.m_z * scale); // name guessed
+            CThreeDwords velocity = ScaledBy(1.0f / time, moved); // name guessed
             m_unk0x94 = (const MEVector3&) velocity;
         }
         current = matrix;
