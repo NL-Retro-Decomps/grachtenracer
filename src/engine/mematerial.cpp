@@ -388,6 +388,18 @@ inline void DeleteLastImage(std::vector<MEImage*>& p_images)
     p_images.pop_back();
 }
 
+// Takes the first image out of the list. name guessed
+inline void RemoveFirstImage(std::vector<MEImage*>& p_images)
+{
+    p_images.erase(p_images.begin());
+}
+
+// Takes all but the first image out of the list. name guessed
+inline void RemoveMipmaps(std::vector<MEImage*>& p_images)
+{
+    p_images.erase(p_images.begin() + 1, p_images.end());
+}
+
 // Points a reference to another object. The lines written out in the loader below
 // give other registers. name guessed
 inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
@@ -407,11 +419,12 @@ inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 // images are dropped (m_unk0x34 levels, what the 3D API can't hold, and all
 // but one without mipmaps), then the colour key or alpha goes in and the 3D API
 // makes the texture. names guessed
-// The calls are the same, in the same order, but for MERefPtr's Clear, which
-// the exe calls for the loaded texture, and std::copy in the erases
-// (0x0047bd20); our build inlines both. The exe also sets a
-// stack slot to 0 at the start and to the texture at the end and never reads
-// it; that moves `this' to another register.
+// The erases go through helpers to spend the inline budget the way the exe
+// does: there the first two erases expand but call std::copy (0x0047bd20) and
+// the third inlines it. Ours still calls the first erase and the third copy,
+// and inlines MERefPtr's Clear, which the exe calls for the loaded texture.
+// The exe also sets a stack slot to 0 at the start and to the texture at the
+// end and never reads it; that moves `this' to another register.
 // FUNCTION: GRACHTEN 0x00475fc0
 void MEMaterial::FUN_00475fc0()
 {
@@ -451,17 +464,17 @@ void MEMaterial::FUN_00475fc0()
                     break;
                 }
                 delete first;
-                images.erase(images.begin());
+                RemoveFirstImage(images);
             }
             while (images.size() > 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
                 delete images[0];
-                images.erase(images.begin());
+                RemoveFirstImage(images);
             }
             if (g_unk0x522e6c->m_unk0x3b8 && images.size() > 1) {
                 for (unsigned int j = 1; j < images.size(); j++) {
                     delete images[j];
                 }
-                images.erase(images.begin() + 1, images.end());
+                RemoveMipmaps(images);
             }
             if (images.size() == 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
                 images[0]->Resize(g_unk0x522e6c->m_unk0x390, g_unk0x522e6c->m_unk0x394);
