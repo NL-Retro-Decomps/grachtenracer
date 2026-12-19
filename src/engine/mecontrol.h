@@ -682,9 +682,6 @@ class CGameInfoParams;
 class CGameInfoFile;
 class MEIffID;
 
-// Reads the settings of a particle system from the chunks of p_file, a PTCL
-// chunk; in engine/iffids/ids_00488990.cpp. name guessed
-void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system); // 0x0048a5d0
 // The reader of its MCOL chunks, in engine/meparticlesystem.cpp; the one of
 // its ECOL chunks (0x0048aa10) is only used in that file.
 void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
@@ -971,6 +968,9 @@ struct MEModelPart {
 // One entry of the lists MEModel keeps at 0x58 (MEModelControl::FUN_0047f530
 // picks one per part). name guessed
 struct MEModelChoice { // SIZE 0x18
+    // MEModel::LoadME00 shows the position starting at zero. name guessed
+    MEModelChoice() : m_position(0.0f, 0.0f, 0.0f) {}
+
     int m_weight;         // 0x00, name guessed: the running total of the weights up to this entry
     MEVector3 m_position; // 0x04, name guessed
     MEColor m_color;      // 0x10, name guessed
@@ -1107,47 +1107,35 @@ inline void MERefPtr<MEModel>::AddRefHolder()
 extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
 MEModel* MEFindModel(const CString& p_file); // name guessed
 
-// MEModel::Load's loader (0x004ad040, not decompiled yet) keeps lists of
-// lists of these 0x18-byte records; the exe has the template members for
-// both lists out of line. What the six dwords hold is not known. name guessed
-struct MEModelLoadUnk0x18 { // SIZE 0x18
-    float m_unk0x00;     // 0x00
-    MEVector3 m_unk0x04; // 0x04
-    float m_unk0x10;     // 0x10
-    float m_unk0x14;     // 0x14
-};
-
-// The members of the two record lists the loader calls out of line; see the
-// holders in memodelloader.cpp.
+// The members of the choice lists MEModel::LoadME00 calls out of line.
 // LoadME00 shares size() at 0x004aea20 with the video lists (medialog.h).
-// Keep the loader's own specialization for when LoadME00 is decompiled.
 
 // TEMPLATE: GRACHTEN 0x004aea50
-// ?_Ucopy@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEPAUMEModelLoadUnk0x18@@PBU3@0PAU3@@Z
+// ?_Ucopy@?$vector@UMEModelChoice@@V?$allocator@UMEModelChoice@@@std@@@std@@IAEPAUMEModelChoice@@PBU3@0PAU3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aea90
-// ?_Ufill@?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@IAEXPAUMEModelLoadUnk0x18@@IABU3@@Z
+// ?_Ufill@?$vector@UMEModelChoice@@V?$allocator@UMEModelChoice@@@std@@@std@@IAEXPAUMEModelChoice@@IABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeac0
-// ?_Destroy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UM35c63bf1
+// ?_Destroy@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEXPAVMEModelChoiceList@@0@Z
 
 // TEMPLATE: GRACHTEN 0x004aeaf0
-// ?_Ucopy@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEMo5f9336f4
+// ?_Ucopy@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEPAVMEModelChoiceList@@PBV3@0PAV3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeb30
-// ?_Ufill@?$vector@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@V?$allocator@V?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@std@@@2@@std@@IAEXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEM09d5d8ad
+// ?_Ufill@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEXPAVMEModelChoiceList@@IABV3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeb60
-// ?copy@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+// ?copy@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
 
 // TEMPLATE: GRACHTEN 0x004aed90
-// ?copy_backward@std@@YAPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@PAV21@00@Z
+// ?copy_backward@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
 
 // TEMPLATE: GRACHTEN 0x004aefc0
-// ?_Construct@std@@YAXPAUMEModelLoadUnk0x18@@ABU2@@Z
+// ?_Construct@std@@YAXPAUMEModelChoice@@ABU2@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeff0
-// ?_Construct@std@@YAXPAV?$vector@UMEModelLoadUnk0x18@@V?$allocator@UMEModelLoadUnk0x18@@@std@@@1@ABV21@@Z
+// ?_Construct@std@@YAXPAVMEModelChoiceList@@ABV2@@Z
 
 // VTABLE: GRACHTEN 0x004ee660
 class MEModelControl : public MEControl {
