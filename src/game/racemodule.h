@@ -38,6 +38,7 @@ public:
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
     void FUN_00420b90(bool p_unk); // 0x00420b90, name guessed
+    void HandleKeys();          // 0x004209b0, name guessed: pause, escape, help and the corner text
     void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
     void FUN_00421300(bool p_show); // 0x00421300, name guessed: shows or removes a question with two answers
     void FUN_0041ff40();        // 0x0041ff40, name guessed: loads the effects and power-up models ahead

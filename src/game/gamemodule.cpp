@@ -305,6 +305,80 @@ void CGameModule::FUN_00420920()
     }
 }
 
+// How long F1 and F11 wait before they repeat, in seconds. name guessed
+static inline float KeyDelay()
+{
+    return 0.3f;
+}
+
+// The race's keys: P, Tab or Pause pause the race, Escape leaves the help
+// text, asks the question or closes the shutter, F1 shows the help and F11
+// switches the corner text. A key acts once until it is let go; F1 and F11
+// repeat after 0.3 seconds. names guessed
+// FUNCTION: GRACHTEN 0x004209b0
+void CGameModule::HandleKeys()
+{
+    static unsigned int s_lastTime;   // name guessed
+    static unsigned char s_escapeHeld; // name guessed: the key's state byte
+    static bool s_pauseHeld;          // name guessed
+
+    unsigned int now = GetTickCount(); // name guessed
+    unsigned int last = s_lastTime;   // name guessed
+    if (now < last) {
+        last = now;
+    }
+    static float s_delay = KeyDelay(); // name guessed
+    float elapsed = (now - last) * 0.001f; // name guessed
+    if (0.3f < elapsed) {
+        elapsed = 0.3f;
+    }
+    s_lastTime = now;
+    if (s_delay > 0.0f) {
+        s_delay -= elapsed;
+        return;
+    }
+
+    s_delay = 0.3f;
+    if ((g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_TAB) || g_keyboard->IsKeyDown(VK_PAUSE)) && !s_pauseHeld) {
+        if (m_unk0x44 == 2 && m_unk0x19) {
+            TogglePause();
+            s_pauseHeld = true;
+        }
+    }
+    else {
+        s_pauseHeld = g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_PAUSE) || g_keyboard->IsKeyDown(VK_TAB);
+    }
+    if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x44 == 2 && !s_escapeHeld) {
+        if (!m_unk0x18) {
+            if (m_unk0x1c) {
+                FUN_00421300(true);
+            }
+            else {
+                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x4c->FUN_0044f330(false);
+                m_unk0x44 = 4;
+            }
+        }
+        else {
+            TogglePause();
+            s_escapeHeld = true;
+            s_pauseHeld = true;
+        }
+    }
+    else {
+        s_escapeHeld = g_keyboard->IsKeyDown(VK_ESCAPE);
+    }
+    if (g_keyboard->IsKeyDown(VK_F1)) {
+        ShowHelp(true);
+        return;
+    }
+    if (g_keyboard->IsKeyDown(VK_F11)) {
+        m_unk0x20->m_unk0x19 = !m_unk0x20->m_unk0x19;
+        return;
+    }
+    s_delay = 0.0f;
+}
+
 // The pause box. name guessed
 static inline CTextBoxControl* PauseBoxOf(CGameModule* p_module)
 {
