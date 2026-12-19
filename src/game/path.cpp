@@ -1,6 +1,7 @@
 #include "aicontroller.h"
 #include "engine/memath.h"
 #include "gameinfo.h"
+#include "hudstyle.h"
 
 #include <float.h>
 #include <set>
@@ -80,6 +81,48 @@ static inline MEVector2 Scaled(float p_scale, const MEVector2& p_vector)
 static inline float DotProduct(const MEVector2& p_a, const MEVector2& p_b) // name guessed
 {
     return (p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y;
+}
+
+// The turn value the walk gives to each node it reaches: at every target of
+// this node, the sharpest turn from the way in to a way out, scaled down the
+// more the graph turns. The two vector subtractions and the dot product go
+// out of line in the exe; the pragmas keep VC6 from inlining them. names guessed
+// FUNCTION: GRACHTEN 0x0045e120
+void CPathNode::FUN_0045e120() // name guessed
+{
+    if (!g_visitedNodes.insert(this).second) {
+        return;
+    }
+    for (unsigned int i = 0; i < m_edges.size(); i++) {
+        CPathNode* target = m_edges[i].m_target; // name guessed
+        float best = 0.0f; // name guessed
+        for (unsigned int j = 0; j < target->m_edges.size(); j++) {
+            CPathNode* next = target->m_edges[j].m_target; // name guessed
+            MEVector2 v; // name guessed
+            v.m_x = next->m_position.m_x - target->m_position.m_x; // name guessed
+            v.m_y = next->m_position.m_y - target->m_position.m_y;
+            float length = sqrt(v.LengthSquared()); // name guessed
+            MEVector2 unit = v / length; // name guessed
+            #pragma inline_depth(0)
+            MEVector2 diff = target->m_position - m_position; // name guessed
+            #pragma inline_depth()
+            MEVector2 ndiff = diff.Normalized(); // name guessed
+            #pragma inline_depth(0)
+            float angle = fabs(acos(((const MESize2&)ndiff).Dot((const MESize2&)unit))); // name guessed
+            #pragma inline_depth()
+            if (best <= angle) {
+                best = angle;
+            }
+        }
+        if (best < 0.2617994f) { // name guessed
+            m_edges[i].m_target->m_unk0x0c = 500.0f / 9.0f; // name guessed
+        } else {
+            // The parentheses keep VC6 from folding the two constants into one,
+            // as the exe has two multiplies here (probed).
+            m_edges[i].m_target->m_unk0x0c = (100.0f - (best * 0.63661975f) * 50.0f) * 0.27777778f; // name guessed
+        }
+        m_edges[i].m_target->FUN_0045e120();
+    }
 }
 
 // FUNCTION: GRACHTEN 0x0045e290

@@ -37,6 +37,10 @@ struct CPathNode { // SIZE 0x20
     void DrawGraph();         // 0x0045e630
     void DrawLegs();          // 0x0045e740
     void DrawEdge(int p_edge); // 0x0045e7a0
+    // Walks the graph and gives each node it reaches a turn value from the
+    // sharpest turn at the node's targets; the value lands in m_unk0x0c.
+    // name guessed
+    void FUN_0045e120(); // 0x0045e120, name guessed
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
