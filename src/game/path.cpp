@@ -66,6 +66,13 @@ CPathNode::~CPathNode()
     }
 }
 
+// FUNCTION: GRACHTEN 0x0045e060
+void CPathNode::UpdateTurns() // name guessed
+{
+    g_visitedNodes.clear();
+    FUN_0045e120();
+}
+
 // The leg scaled by p_scale, inline here where the exe has an out-of-line
 // MEVector2::operator* (0x00423210) for the other callers. The parentheses
 // around y and around the first product keep VC6 from reordering the float

@@ -42,6 +42,8 @@ struct CPathNode { // SIZE 0x20
     // sharpest turn at the node's targets; the value lands in m_unk0x0c.
     // name guessed
     void FUN_0045e120(); // 0x0045e120, name guessed
+    // Starts that walk from this node with no node seen yet. name guessed
+    void UpdateTurns(); // 0x0045e060, name guessed
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
