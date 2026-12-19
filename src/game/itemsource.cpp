@@ -64,10 +64,12 @@ inline void ClearRef(MERefPtr<T>& p_ref)
 
 // Lets the level, the bounds, the water and the container go, and takes the
 // two actuators out of the world. names guessed
-// 69.95%: the inline budget differs. The exe keeps MERefPtr::Clear a call in
-// all five releases (ours inlines it from the third on) and the first one
-// also calls AddRefHolder; at the end it inlines the MEVector3 list's
-// _Destroy, which ours calls.
+// 89.30%: the actuators go to RemoveObserver through MERefPtr's conversion,
+// whose inline calls lower the budget share of the releases before them, so
+// that the third keeps Clear a call as in the exe. The exe calls Clear in
+// all five and AddRefHolder in the first, which looks like an assignment
+// with an out-of-line AddRefHolder-style helper (not tried: it would change
+// MERefPtr for every file).
 // FUNCTION: GRACHTEN 0x0040e880
 CItemSource::~CItemSource()
 {
@@ -92,11 +94,11 @@ CItemSource::~CItemSource()
         m_unk0x04 = NULL;
     }
     if (g_world) {
-        g_world->RemoveObserver((MEControlObserver*) m_unk0x30.m_ptr);
+        g_world->RemoveObserver((MEControlObserver*) (MEGravityActuator*) m_unk0x30);
     }
     ClearRef(m_unk0x30);
     if (g_world) {
-        g_world->RemoveObserver((MEControlObserver*) m_unk0x34.m_ptr);
+        g_world->RemoveObserver((MEControlObserver*) (CWaterActuator*) m_unk0x34);
     }
     ClearRef(m_unk0x34);
 }
