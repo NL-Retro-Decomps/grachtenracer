@@ -76,6 +76,7 @@ class CCollisionAvoidanceBehaviour : public CBehaviour {
 public:
     CCollisionAvoidanceBehaviour(undefined4 p_unk, undefined4 p_unk2);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
+    float FUN_0045b1a0(const MEVector3& p_position, MEVector3 p_direction, float p_length, float p_margin, float p_angle); // name guessed: how near the canal's wall is along a turned ray
 
     undefined4 m_unk0x08; // 0x08
 };
