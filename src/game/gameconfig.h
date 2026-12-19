@@ -28,6 +28,7 @@ public:
     // name guessed
     char GetUnk0x58Byte() const { return (char)GetUnk0x58(); }
     bool Load(const char* p_path); // 0x00461e10, name guessed: the 3DST, AUST and PROP chunks
+    void SetDefaults(); // 0x004622d0, name guessed: CGrachtenApp calls it when Load fails
     bool FUN_00462020(const char* p_path); // 0x00462020, name guessed: saves the settings; CGrachtenApp passes "\GrachtenRacer.cfg"
 
     MEDisplayConfig m_display; // 0x00, name guessed
