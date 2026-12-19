@@ -4,6 +4,12 @@
 #include "engine/menavigator.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
+// The physics chunk's reader and writer, in engine/iffids/ids_00492d70.cpp.
+// Declared here, their one user: one declaration more in menavigator.h
+// shifts CTrackMenu::VTable0x0c (docs/COMPILER.md).
+void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator); // 0x00493370, name guessed
+void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator); // 0x00493540, name guessed
+
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x005215b8 down to 0x005213a0. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00441490-0x00441cf0.

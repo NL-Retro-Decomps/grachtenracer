@@ -17,24 +17,12 @@ MEPhysicsNavigator::MEPhysicsNavigator(MEControl* p_control) :
     m_unk0x3c = 0;
 }
 
-// STUB: GRACHTEN 0x004936b0
-void MEPhysicsNavigator::VTable0x04()
-{
-    // TODO
-}
-
 // FUNCTION: GRACHTEN 0x00493dd0
 METransform MEPhysicsNavigator::GetRotation() // name guessed
 {
     return m_control->m_matrix.GetRotation();
 }
 
-// FUNCTION: GRACHTEN 0x00493df0
-void MEPhysicsNavigator::FUN_00493df0()
-{
-    m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
-    m_spin = MEVector3(0.0f, 0.0f, 0.0f);
-}
 
 // Effective match: the original pops the registers before the last fdivr.
 // FUNCTION: GRACHTEN 0x00493e60

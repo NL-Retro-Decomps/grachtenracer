@@ -1,5 +1,9 @@
 #include "game/gameinfo.h"
 #include "engine/menavigator.h"
+#include "engine/mecontrol.h"
+#include "engine/memath.h"
+#include "engine/methreedwords.h"
+#include "game/game.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x005238ac down to
@@ -316,4 +320,173 @@ void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator) //
     WriteParamValue(p_params, p_navigator->m_unk0x3c);
     damping.End();
     physics.End();
+}
+
+// The helpers below are inline, as is FUN_00493df0, whose out-of-line copy
+// follows the physics step in the exe: the step expands some of them and
+// calls others, which fixes where VC6's inline budget runs out.
+// The navigator's control. The physics step reads it through a getter each
+// time: that adds to the inline call sites VC6 shares its budget over.
+// name guessed
+static inline MEControl* ControlOf(const MENavigator* p_navigator)
+{
+    return p_navigator->m_control;
+}
+
+// The physics step (0x004936b0) expands it in one place, and the copy the
+// other place calls follows that function.
+// FUNCTION: GRACHTEN 0x00493df0
+inline void MEPhysicsNavigator::FUN_00493df0()
+{
+    m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
+    m_spin = MEVector3(0.0f, 0.0f, 0.0f);
+}
+
+// name guessed
+static inline float Length(const MEVector3& p_vector)
+{
+    return sqrt(p_vector.LengthSquared());
+}
+
+// The vector scaled to length 1. name guessed
+static inline MEVector3 Normalized(const MEVector3& p_vector)
+{
+    return p_vector * (1.0f / Length(p_vector));
+}
+
+// The fourth column, built through CThreeDwords' out-of-line constructor
+// (0x00413490). name guessed
+static inline CThreeDwords PositionOf(const METransform& p_matrix)
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+
+static inline const MEVector3& AsVector(const CThreeDwords& p_vector)
+{
+    return (const MEVector3&) p_vector;
+}
+
+// The control's velocity, as a copy. name guessed
+static inline MEVector3 VelocityOf(MEControl* p_control)
+{
+    return p_control->m_unk0x94;
+}
+
+// Stops the body: no velocity, no turn, no time left over. The zero vector is
+// built through CThreeDwords' out-of-line constructor (0x00404520). name guessed
+static inline void Stop(MEPhysicsNavigator* p_navigator)
+{
+    *(CThreeDwords*) &p_navigator->m_control->m_unk0x94 = CThreeDwords();
+    p_navigator->FUN_00493df0();
+    p_navigator->m_unk0x74 = 0.0f;
+}
+
+// Whether a vector is too short to have a direction. name guessed
+static inline bool IsTiny(const MEVector3& p_vector)
+{
+    float lengthSquared = p_vector.LengthSquared();
+    return MEExponent(lengthSquared) <= -15;
+}
+
+// The longest time one frame may cover, in seconds. name guessed
+// GLOBAL: GRACHTEN 0x004eeaf4
+static const float c_maxStep = 0.5f;
+
+// One frame of the body: it moves in steps of 0.02 seconds. Each step the
+// control and the world add their forces (again while m_unk0x110 is set),
+// a body at rest falls asleep, and the body's sphere tree is tested against
+// the world. A hit bounces the body; a body stuck for five seconds and more
+// than 100 steps goes back to where it was last free. names guessed
+// 73.26%. Still different: MEHit's constructor builds its second vector
+// through CThreeDwords() (0x00404520) in the exe, through the float one here;
+// the exe calls the sphere copy (0x00493db0) and MEVector3::operator* where
+// this expands them, and its loop destroys the tree's children through the
+// scalar deleting destructor; and the stack slots of some locals.
+// FUNCTION: GRACHTEN 0x004936b0
+void MEPhysicsNavigator::VTable0x04()
+{
+    METransform rotation = GetRotation(); // name guessed
+    rotation.Transpose();
+    m_unk0x9c = GetRotation() * m_inverseInertia * rotation;
+    m_spin = m_unk0x9c.TransformPoint(m_unk0x90);
+
+    int frameTime = g_game->m_frameTime; // name guessed
+    m_unk0x74 += frameTime * 0.001f;
+    if (m_unk0x74 > c_maxStep) {
+        m_unk0x74 = c_maxStep;
+    }
+
+    if (m_unk0x74 >= 0.02f) {
+        MEVector3 noTorque(0.0f, 0.0f, 0.0f); // name guessed
+        MEVector3 noForce(0.0f, 0.0f, 0.0f);  // name guessed
+        do {
+            m_unk0x74 -= 0.02f;
+            do {
+                m_unk0x110 = false;
+                m_force = noForce;
+                m_torque = noTorque;
+                ControlOf(this)->VTable0x40((undefined4) this);
+                g_world->VTable0x40((undefined4) this);
+            } while (m_unk0x110);
+
+            if (m_unk0x112 && Length(m_force) * m_unk0x40 < 0.5f &&
+                ControlOf(this)->m_unk0x94.LengthSquared() < g_unk0x523794 &&
+                m_spin.LengthSquared() < g_unk0x523790) {
+                Stop(this);
+                return;
+            }
+
+            // MERay and MEControlUnk0x50 have one layout and may be one class.
+            MERay tree = *(const MERay*) &ControlOf(this)->m_unk0x40; // name guessed
+            ((MEControlUnk0x50&) tree).TransformTree(ControlOf(this)->m_matrix);
+            bool inView = !m_unk0x111 || tree.m_sphere.IsInside(g_unk0x522e6c->m_unk0x18c); // name guessed
+            MEHit hit;
+            if (inView) {
+                if (g_world->VTable0x30(&tree, &hit, ControlOf(this))) {
+                    if ((float) (g_game->GetTime() - m_unk0x108) > 5000.0f && (int) m_unk0x10c > 100) {
+                        ControlOf(this)->m_matrix = m_unk0xd8;
+                        // FUN_00493df0 expanded, with the zero vectors out of line.
+                        *(CThreeDwords*) &ControlOf(this)->m_unk0x94 = CThreeDwords();
+                        *(CThreeDwords*) &m_unk0x90 = CThreeDwords();
+                        *(CThreeDwords*) &m_spin = CThreeDwords();
+                        m_unk0x74 = 0.0f;
+                        m_unk0x10c = 0;
+                        m_unk0x108 = g_game->GetTime();
+                    }
+                    else {
+                        if (IsTiny(hit.m_unk0x0c)) {
+                            hit.m_unk0x0c = IsTiny(ControlOf(this)->m_unk0x94)
+                                ? MEVector3(0.0f, 0.0f, 1.0f)
+                                : -Normalized(ControlOf(this)->m_unk0x94);
+                            hit.m_unk0x00 = ControlOf(this)->m_matrix.GetTranslation();
+                            hit.m_unk0x18 = VelocityOf(ControlOf(this)).Length() * 0.02f;
+                        }
+                        MEVector3 velocity(0.0f, 0.0f, 0.0f); // name guessed
+                        if (Bounce(hit, velocity)) {
+                            ControlOf(this)->m_matrix.SetPosition(
+                                AsVector(PositionOf(ControlOf(this)->m_matrix)) + hit.m_unk0x0c * hit.m_unk0x18
+                            );
+                            ControlOf(this)->VTable0x10(hit, velocity);
+                            if (hit.m_control) {
+                                MEControl* other = hit.m_control; // name guessed
+                                hit.m_control = ControlOf(this);
+                                other->VTable0x10(hit, velocity);
+                            }
+                        }
+                        m_unk0x10c++;
+                    }
+                }
+                else {
+                    m_unk0xd8 = ControlOf(this)->m_matrix;
+                    m_unk0x10c = 0;
+                    m_unk0x108 = g_game->GetTime();
+                }
+            }
+            else {
+                m_unk0x10c = 0;
+                m_unk0x108 = g_game->GetTime();
+            }
+            FUN_00494ad0();
+        } while (m_unk0x74 >= 0.02f);
+    }
 }
