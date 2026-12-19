@@ -21,11 +21,43 @@ int CSoundVolumeMenu::VTable0x24()
     return 0x95;
 }
 
+// The two volumes, as in optionsmenu.cpp. names guessed
+inline float GetMusicVolume()
+{
+    return theApp.m_config.m_audio.m_unk0x08;
+}
+
+inline float GetEffectsVolume()
+{
+    return theApp.m_config.m_audio.m_unk0x0c;
+}
+
+// The entry of the five nearest to a volume. name guessed
+inline int GetVolumeItem(float p_volume)
+{
+    if (p_volume < 0.3f) {
+        return 0;
+    }
+    else if (p_volume < 0.5f) {
+        return 1;
+    }
+    else if (p_volume < 0.7f) {
+        return 2;
+    }
+    else if (p_volume < 0.9f) {
+        return 3;
+    }
+    else {
+        return 4;
+    }
+}
+
 // The five volumes, from softest to loudest, with the item nearest the
 // current volume chosen. names guessed
-// 96.77%: the original calls insert(P, x) (0x0041e0e0) for the first three
-// entries and inlines it for the last two; ours calls it for the first entry
-// only. Moving the function to simplemenu.cpp did not change that.
+// The original calls insert(P, x) (0x0041e0e0) for the first three entries
+// and inlines it for the last two: the inline budget. The volume getters and
+// GetVolumeItem add the inline calls after the entries that bring the share
+// of the second and third push_back below insert's size.
 // FUNCTION: GRACHTEN 0x0041ddc0
 void CSoundVolumeMenu::VTable0x0c()
 {
@@ -63,23 +95,8 @@ void CSoundVolumeMenu::VTable0x0c()
     ));
     SetEntries(m_unk0x9c ? 10158 : 10159, entries);
 
-    float volume = m_unk0x9c ? theApp.m_config.m_audio.m_unk0x08 : theApp.m_config.m_audio.m_unk0x0c; // name guessed
-    int item; // name guessed
-    if (volume < 0.3f) {
-        item = 0;
-    }
-    else if (volume < 0.5f) {
-        item = 1;
-    }
-    else if (volume < 0.7f) {
-        item = 2;
-    }
-    else if (volume < 0.9f) {
-        item = 3;
-    }
-    else {
-        item = 4;
-    }
+    float volume = m_unk0x9c ? GetMusicVolume() : GetEffectsVolume(); // name guessed
+    int item = GetVolumeItem(volume);        // name guessed
     CMenuModuleUnk0x18* control = m_unk0x18; // name guessed
     control->m_unk0x24 = item;
     control->VTable0x00(control->GetCurrentItem(), false);
