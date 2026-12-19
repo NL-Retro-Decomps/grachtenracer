@@ -93,9 +93,9 @@ int CCharacterMenu::VTable0x28()
 }
 
 // The double the boat rocks by, kept in this file's constant pool by the
-// exe's linker.
+// exe's linker. CAwardModule::UpdateMusic bobs its camera by it too.
 // GLOBAL: GRACHTEN 0x004ecac8
-static const double g_unk0x4ecac8 = 0.05;
+extern const double g_unk0x4ecac8 = 0.05;
 
 // FUNCTION: GRACHTEN 0x00416170
 void CCharacterMenu::VTable0x2c()

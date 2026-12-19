@@ -11,6 +11,8 @@
 #include "engine/mematerial.h"
 #include "engine/mesplinenavigator.h"
 #include "engine/meutil.h"
+#include "engine/audio/meaudio.h"
+#include "game.h"
 #include <string>
 #include <vector>
 
@@ -208,6 +210,57 @@ void CAwardModule::VTable0x10()
     delete g_objectList.m_unk0x00;
     g_objectList.m_unk0x00 = NULL;
     g_objectList.m_unk0x00 = m_unk0x64;
+}
+
+#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// STUB: GRACHTEN 0x0042e8e0
+void CAwardModule::FUN_0042e8e0()
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
+// In game/charactermenu.cpp: the double the boats rock by.
+extern const double g_unk0x4ecac8;
+
+// A frame of the award scene: the music, the camera bobbing gently on the
+// boat at 0x1c, the world drawn in the default fog, and the audio listener
+// moved with the camera. names guessed
+// FUNCTION: GRACHTEN 0x0042ebe0
+int CAwardModule::UpdateMusic()
+{
+    CModule::UpdateMusic();
+    m_unk0x28 = 0;
+    FUN_0042e8e0();
+    unsigned int time = g_game->m_time; // name guessed
+    if (m_unk0x1c) {
+        m_unk0x2c = ((MEControl*) m_unk0x1c.m_ptr)->m_matrix;
+        m_unk0x2c.Translate(MEVector3(0.0f, cos((time * 0.001f) * 0.25) * g_unk0x4ecac8, 0.0f));
+    }
+    g_game->Update();
+    g_world->VTable0x08();
+    g_unk0x522e6c->VTable0x20(g_unk0x522e6c->m_unk0x3a4.m_color);
+    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x20, m_unk0x24);
+    g_world->VTable0x48(MEWorldUnk0xb0(1));
+    g_unk0x522e6c->VTable0x08(NULL);
+    const METransform& camera = m_unk0x2c; // name guessed
+    METransform view = camera;             // name guessed
+    view.FUN_0046a9b0();
+    g_unk0x522e6c->VTable0x14(view);
+    if (g_unk0x522e6c->VTable0x38()) {
+        g_world->VTable0x0c();
+        g_unk0x522e6c->VTable0x3c();
+    }
+    g_unk0x522e6c->VTable0x40();
+    MEVector3 position = camera.GetPosition();
+    MEVector3 axisZ = camera.GetAxisZ();
+    MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);
+    MEListener* listener = g_audioManager->GetListener();
+    listener->SetPosition(position.m_x, position.m_y, position.m_z);
+    listener->VTable0x08(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
+    listener->SetVelocity(0.0f, 0.0f, 0.0f);
+    g_audioManager->Update();
+    return m_unk0x28;
 }
 
 // Most points first, with a sort that runs up and down the list. name guessed
