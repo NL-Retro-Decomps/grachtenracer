@@ -459,75 +459,59 @@ MESpline::~MESpline()
 // entries than the storage holds gets a storage of exactly its size. name
 // guessed
 // FUNCTION: GRACHTEN 0x004a9de0
-CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guessed
+inline CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guessed
 {
     if (this == &p_other) {
         return *this;
     }
     if (p_other.GetCount() <= GetCount()) {
-        CEntryBufferEntry* it = m_unk0x04;        // name guessed
-        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
-        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
-#pragma inline_depth(0)
-        while (o != o_last) {
-            *it = *o;
-            it++;
-            o++;
-        }
-#pragma inline_depth()
+        CEntryBufferEntry* it = std::copy(p_other.m_unk0x04, p_other.m_unk0x08, m_unk0x04); // name guessed
         CEntryBufferEntry* last = m_unk0x08; // name guessed
-#pragma inline_depth(0)
         while (it != last) {
             it->Delete(0);
             it++;
         }
-#pragma inline_depth()
         m_unk0x08 = m_unk0x04 + p_other.GetCount();
         return *this;
     }
-    if (p_other.GetCount() <= GetCapacity()) {
-        CEntryBufferEntry* it = m_unk0x04;        // name guessed
-        CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
-        CEntryBufferEntry* bound = o + GetCount(); // name guessed
-#pragma inline_depth(0)
-        while (o != bound) {
-            *it = *o;
-            it++;
-            o++;
-        }
-#pragma inline_depth()
-        CEntryBufferEntry* dest = m_unk0x08; // name guessed
-        CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
-        while (o != o_last) {
-            std::_Construct(dest, *o);
-            dest++;
-            o++;
-        }
+    if (p_other.GetCount() <= (unsigned int) GetCapacity()) {
+        CEntryBufferEntry* middle = p_other.Begin() + GetCount(); // name guessed
+        std::copy(p_other.Begin(), middle, Begin());
+        CopyEntries(middle, p_other.m_unk0x08, m_unk0x08);
         m_unk0x08 = m_unk0x04 + p_other.GetCount();
         return *this;
     }
-    CEntryBufferEntry* it = m_unk0x04; // name guessed
-    CEntryBufferEntry* last = m_unk0x08; // name guessed
-    while (it != last) {
-        it->Reset();
-        it++;
-    }
+    ClearEntries(m_unk0x04, m_unk0x08);
     operator delete(m_unk0x04);
     int count = (int) p_other.GetCount(); // name guessed
     if (count < 0) {
         count = 0;
     }
-    CEntryBufferEntry* storage = (CEntryBufferEntry*) operator new(count * 0x24); // name guessed
-    m_unk0x04 = storage;
-    CEntryBufferEntry* o = p_other.m_unk0x04; // name guessed
-    CEntryBufferEntry* o_last = p_other.m_unk0x08; // name guessed
-    while (o != o_last) {
-        std::_Construct(storage, *o);
-        storage++;
-        o++;
-    }
-    m_unk0x08 = storage;
-    m_unk0x0c = storage;
+    m_unk0x04 = (CEntryBufferEntry*) operator new(count * sizeof(CEntryBufferEntry));
+    m_unk0x08 = CopyEntries(p_other.m_unk0x04, p_other.m_unk0x08, m_unk0x04);
+    m_unk0x0c = m_unk0x08;
+    return *this;
+}
+
+// The vector's assignment of the newer STL, an inline template: the spline's
+// assignment below expands it, the loaders call it out of line. The pointer
+// and the holder keep that copy, like the entry's assignment's holder.
+// names guessed
+static CEntryBuffer& (CEntryBuffer::*g_assignBuffer)(const CEntryBuffer&) = &CEntryBuffer::operator=;
+
+void FUN_buffer_assign_holder(CEntryBuffer& p_to, const CEntryBuffer& p_from) // name guessed
+{
+    (p_to.*g_assignBuffer)(p_from);
+}
+
+// Takes the other spline's keys and as many values; the values themselves
+// are worked out again (the flag), so they are only sized. names guessed
+// FUNCTION: GRACHTEN 0x004a90a0
+MESpline& MESpline::operator=(const MESpline& p_other)
+{
+    m_unk0x00 = true;
+    m_values.resize(p_other.m_values.size());
+    m_keys = p_other.m_keys;
     return *this;
 }
 
@@ -579,7 +563,7 @@ inline void CEntryBuffer::InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_
 }
 
 // The first entry, the vector's begin(). name guessed
-inline CEntryBufferEntry* CEntryBuffer::Begin()
+inline CEntryBufferEntry* CEntryBuffer::Begin() const
 {
     return m_unk0x04;
 }
