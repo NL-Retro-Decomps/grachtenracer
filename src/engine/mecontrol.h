@@ -1156,6 +1156,7 @@ public:
     int VTable0x18();                              // vtable+0x18
     float VTable0x1c();                            // vtable+0x1c, the distance from the camera
     CString GetName();                             // vtable+0x24
+    bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, picks the model
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk);             // vtable+0x3c
 

@@ -441,14 +441,12 @@ struct MEWorldUnk0xb0 { // name guessed
     float m_density;      // 0x10, name guessed
 };
 
-// The colour constants of engine/mecolor.cpp. All names guessed.
+// The colour constants of engine/mecolor.cpp that other files use (blue,
+// yellow and magenta are only used there). All names guessed.
 extern MEColor g_colorBlack;
 extern MEColor g_colorWhite;
 extern MEColor g_colorRed;
 extern MEColor g_colorGreen;
-extern MEColor g_colorBlue;
-extern MEColor g_colorYellow;
-extern MEColor g_colorMagenta;
 extern MEColor g_colorCyan;
 // The colour the texture loaders read (engine/meutil.cpp). Name not known.
 extern MEColor g_unk0x522d50;
