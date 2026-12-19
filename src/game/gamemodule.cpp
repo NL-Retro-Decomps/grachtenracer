@@ -246,29 +246,35 @@ void CGameModule::FUN_0041ff40()
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");
 }
 
+// The game's audio manager. name guessed
+static inline MEAudioManager* AudioManager()
+{
+    return g_audioManager;
+}
+
 // Loads the power-ups' sounds and keeps them, so that their files are loaded
-// before the race starts. 49.4%: the original calls insert(it, x) for the
-// first four push_backs, insert(it, n, x) for the next seven and inlines the
-// last one whole; our build calls insert(it, x) for all twelve, and
-// inline_depth around the statements changed nothing. names guessed
+// before the race starts. The original calls insert(it, x) for the first
+// four push_backs, insert(it, n, x) for the next seven and inlines the last
+// one whole: VC6's inline budget, shared out over the AudioManager sites.
+// names guessed
 // FUNCTION: GRACHTEN 0x00420130
 void CGameModule::FUN_00420130()
 {
     if (!g_audioManager) {
         return;
     }
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\Jump.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\MineExplo.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoMineBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(g_audioManager->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\Jump.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\MineExplo.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoMineBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
+    m_unk0x50.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
 }
 
 // Moves the text box's highlight with the arrow keys and takes the selection
