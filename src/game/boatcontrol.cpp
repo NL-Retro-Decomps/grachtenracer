@@ -461,6 +461,39 @@ void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
     m_unk0xd0 = p_unk;
 }
 
+// The boat's transform with its tilt taken out (0x00464cd0, not decompiled
+// yet; it sits in a file of its own). name guessed
+METransform FUN_00464cd0(const METransform& p_transform);
+
+// How far the jet tilts up, in degrees. name guessed
+// GLOBAL: GRACHTEN 0x004ed188
+static const float g_jetTilt = 30.0f;
+
+// Points the engine's jet out behind the boat, tilted up 30 degrees, while
+// the boat races, upright and in the water with the throttle open; its
+// strength follows the throttle. Otherwise the jet is off. names guessed
+// FUNCTION: GRACHTEN 0x00432b90
+void CBoatControl::UpdateJet()
+{
+    if (m_unk0x12c.m_ptr) {
+        if (m_throttle > 0.0f && m_matrix.m_unk0x00[5] > 0.0f && m_unk0x154 && m_inWater) {
+            METransform jet = FUN_00464cd0(m_matrix * METransform(m_unk0x104)); // name guessed
+            MEVector3 position = jet.GetPosition(); // name guessed
+            jet.SetPosition(MEVector3(0.0f, 0.0f, 0.0f));
+            // The parentheses, as a degrees macro would leave them, change how VC6
+            // loads the product (docs/COMPILER.md, float parentheses).
+            jet = jet * METransform(MEVector3(0.0f, (g_jetTilt * 0.017453292f), 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
+            jet.SetPosition(position);
+            m_unk0x12c.m_ptr->m_matrix = jet;
+            m_unk0x12c.m_ptr->m_unk0x94 = m_unk0x94;
+            m_unk0x12c.m_ptr->m_unk0xf0 = m_unk0x130 * m_throttle;
+        }
+        else {
+            m_unk0x12c.m_ptr->m_unk0xf0 = 0.0f;
+        }
+    }
+}
+
 // Two trails behind the boat while it goes forward fast enough, upright,
 // with its stern low in the water; otherwise the trails are let go. Each
 // trail point drifts away sideways. The references change through the
