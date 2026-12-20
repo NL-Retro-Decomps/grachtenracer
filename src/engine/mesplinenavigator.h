@@ -13,9 +13,13 @@
 class MESplineNavigator : public MENavigator {
 public:
     MESplineNavigator(MEControl* p_control, undefined4 p_unk);
-    // FUNCTION: GRACHTEN 0x004801d0
+    // The compiler writes the destructor: the spline's values and keys, then
+    // MENavigator's. It sets no vtable of its own, as the exe's has it.
+    // SYNTHETIC: GRACHTEN 0x004802a0
+    // MESplineNavigator::~MESplineNavigator
+
+    // SYNTHETIC: GRACHTEN 0x004801d0
     // MESplineNavigator::`scalar deleting destructor'
-    virtual ~MESplineNavigator();
     void VTable0x04(); // vtable+0x04
 
     int m_speed;       // 0x0c, name guessed: starts at 1, times the frame time

@@ -104,7 +104,7 @@ static inline float Distance(const MEVector3& p_a, const MEVector3& p_b)
 float CCollisionAvoidanceBehaviour::FUN_0045b1a0(const MEVector3& p_position, MEVector3 p_direction, float p_length, float p_margin, float p_angle)
 {
     float result = 0.0f; // name guessed
-    MEVector3 end = p_position + METransform(MEVector3(0.0f, p_angle, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(p_direction) * p_length; // name guessed
+    MEVector3 end = p_position + METransform(MEVector3(p_angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(p_direction) * p_length; // name guessed
     MEHit hit; // name guessed
     if (g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(p_position, end, &hit, NULL)) {
         float distance = Distance(hit.m_unk0x00, p_position); // name guessed

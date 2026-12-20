@@ -453,7 +453,8 @@ void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_sp
     if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
         unsigned char count = 0; // name guessed
         ReadParamByte(p_params, &count);
-        *p_spline = MESpline(count);
+        MESpline spline(count); // name guessed
+        *p_spline = spline;
         unsigned char unknown;   // name guessed: read and not used
         ReadParamByte(p_params, &unknown);
         unsigned short keys = 0; // name guessed
@@ -479,54 +480,6 @@ void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_sp
     p_file.Close();
 }
 
-// Resets the entry: the vector's destructor frees its buffer and zeroes the
-// three pointers. The callers around 0x004a9040 and 0x004aa2a0 call it out
-// of line, so the pragma keeps the copy from being inlined away. name guessed
-#pragma auto_inline(off)
-// FUNCTION: GRACHTEN 0x004a9b80
-void CEntryBufferEntry::Reset()
-{
-    m_unk0x14.~vector();
-}
-#pragma auto_inline(on)
-
-// Resets every entry, frees the storage and zeroes the three pointers. The
-// loaders around 0x004a9040 call it out of line on the blocks they drop.
-// name guessed
-// FUNCTION: GRACHTEN 0x004a9da0
-void CEntryBuffer::Free()
-{
-    CEntryBufferEntry* last = m_unk0x08; // name guessed
-    CEntryBufferEntry* it = m_unk0x04;   // name guessed
-    while (it != last) {
-        it->Reset();
-        it++;
-    }
-    operator delete(m_unk0x04);
-    m_unk0x04 = 0;
-    m_unk0x08 = 0;
-    m_unk0x0c = 0;
-}
-
-CEntryBuffer::~CEntryBuffer() // name guessed
-{
-    Free();
-}
-
-// Member destructors only: m_values first, then the entries and storage
-// of m_keys. The original manually destroys m_values vector (at 0x14),
-// then calls CEntryBuffer::Free() on m_keys (at 0x04). name guessed
-// FUNCTION: GRACHTEN 0x004801f0
-MESpline::~MESpline()
-{
-    // m_values is at offset 0x14, its _First at 0x18, _Last at 0x1c, _End at 0x20
-    float* first = *(float**) ((char*) this + 0x18);
-    operator delete(first);
-    *(float**) ((char*) this + 0x18) = 0;
-    *(float**) ((char*) this + 0x1c) = 0;
-    *(float**) ((char*) this + 0x20) = 0;
-    m_keys.Free();
-}
 
 // The copy assignment the loader at 0x004a90a0 and the grow code at
 // 0x004aa2a0 call on their blocks: while the target has room the entries are
@@ -662,7 +615,7 @@ CEntryBufferEntry* CEntryBuffer::Insert(CEntryBufferEntry* p_pos, const CEntryBu
 void CEntryBuffer::ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last)
 {
     while (p_first != p_last) {
-        p_first->Reset();
+        p_first->~CEntryBufferEntry();
         p_first++;
     }
 }
@@ -755,7 +708,7 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
 void* CEntryBufferEntry::Delete(int p_flags) // name guessed
 {
 #pragma inline_depth(0)
-    Reset();
+    this->CEntryBufferEntry::~CEntryBufferEntry();
 #pragma inline_depth()
     if (p_flags & 1) {
         operator delete(this);

@@ -45,7 +45,6 @@ MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
     return copy;
 }
 
-// 98%: see SetCount.
 // FUNCTION: GRACHTEN 0x00497d30
 MEVertexIndexBuffer* MECreateIndexBuffer(int p_count)
 {
