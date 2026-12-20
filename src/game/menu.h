@@ -317,11 +317,14 @@ public:
 // SYNTHETIC: GRACHTEN 0x0041e380
 // CTrackMenu::`scalar deleting destructor'
 
-// The object the track menu reads its tracks from. Only the list is known.
-// name guessed
-struct CTrackList {
+class CGameInfoWide;
+
+// The first two slots of the selected game info block hold the tracks and
+// the character links read by the loader. Names guessed.
+struct CTrackList { // SIZE 0x5c, prefix only
     undefined m_unk0x00[0x3c];                 // 0x00
     std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
+    std::vector<CGameInfoWide*> m_characters; // 0x4c, name guessed
 };
 
 // One of the seven items of the main menu: its number, its turn and place on

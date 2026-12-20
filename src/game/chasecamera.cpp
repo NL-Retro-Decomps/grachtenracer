@@ -77,9 +77,6 @@ void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
 // without height), as a rotation: the matrix has that direction as its z axis,
 // straight up as its y axis and the side between them as its x axis. Without a
 // target, no rotation. names guessed
-// 96.26%: in Normalize the original multiplies x by the scale without keeping
-// a copy of the scale (fxch st(2); fmul st(2)); `back * scale`, `/ Length()`
-// and a new vector from the products are all further off.
 // FUNCTION: GRACHTEN 0x0043e680
 MEQuaternion CChaseCamera::FUN_0043e680()
 {
@@ -93,7 +90,10 @@ MEQuaternion CChaseCamera::FUN_0043e680()
         back = MEVector3(0.0f, 0.0f, 1.0f);
     }
     else {
-        back.Normalize();
+        float scale = 1.0f / back.Length(); // name guessed
+        back.m_x = scale * back.m_x;
+        back.m_y = scale * back.m_y;
+        back.m_z = scale * back.m_z;
     }
     MEVector3 up(0.0f, 1.0f, 0.0f);   // name guessed
     MEVector3 side = up.Cross(back); // name guessed

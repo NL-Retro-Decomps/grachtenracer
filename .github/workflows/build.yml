@@ -17,6 +17,20 @@ name: Build and compare
 # (the queue's base) and only src/ from the queue commit. GitHub does take this
 # workflow file from the queue commit; CODEOWNERS makes a maintainer review any
 # change to .github/ before a pull request can enter the queue.
+#
+# Two runners on the server: pull requests build on the one labelled `grachten`,
+# the merge queue and main on the one labelled `grachten-main`, so contributors'
+# pull requests never hold up the queue. Main has a single runner, so its builds
+# reach the website in order; the points depend on that.
+#
+# Work CI can leave out (tools/ci_changes.py says what a change can affect):
+#  - A pull request or queue entry that changes no build input (the website,
+#    docs) passes at once, without a build.
+#  - A build of main doesn't build again what the merge queue just built: the
+#    queue entry's commit is the commit main moves to, so its report is main's.
+#    It builds when the pull request changed the tools (the queue builds with
+#    main's tools) or when there is no such report; without build inputs changed
+#    since the previous build of main, it takes that build's report.
 
 on:
   push:
@@ -41,9 +55,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: [self-hosted, linux, grachten]
+    runs-on: ${{ github.event_name == 'pull_request_target' && fromJSON('["self-hosted", "linux", "grachten"]') || fromJSON('["self-hosted", "linux", "grachten-main"]') }}
     timeout-minutes: 30
     steps:
+      # Temporary files go to the runner's own temp folder (cleaned after every
+      # job), not /tmp: the runner services have a private /tmp, which can vanish
+      # under a running service (gh run download then fails to create its zip).
+      - name: Use the runner's temp folder
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       # main for a push; for a pull request or the merge queue, the commit it is
       # based on, so the scripts that run on the server are main's.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,10 +110,64 @@ jobs:
           fi
           rm -rf .pr
 
+      # The changed files' names come from the GitHub API, so the checkouts above
+      # can stay shallow. An answer cut off at 300 files (compare) means "build".
+      - name: What changed
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
+          HEAD: ${{ github.event.merge_group.head_sha || github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request_target ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > changed.txt || : > changed.txt
+          else
+            gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" \
+              --jq 'if (.files | length) >= 300 then empty else .files[].filename end' > changed.txt || : > changed.txt
+          fi
+          echo "build=$(python3 -I tools/ci_changes.py < changed.txt)" >> "$GITHUB_OUTPUT"
+          echo "tools=$(python3 -I tools/ci_changes.py --outside-src < changed.txt)" >> "$GITHUB_OUTPUT"
+          echo "$(wc -l < changed.txt) files changed; build inputs: $(python3 -I tools/ci_changes.py < changed.txt), outside src/: $(python3 -I tools/ci_changes.py --outside-src < changed.txt)"
+          rm changed.txt
+
+      - name: Nothing to build
+        if: github.event_name != 'push' && steps.changes.outputs.build == 'skip'
+        run: echo "This change touches no build input (website, docs), so it needs no build." >> "$GITHUB_STEP_SUMMARY"
+
+      # main: the merge queue built this very commit (with main's tools, which the
+      # pull request didn't change), or nothing that is built changed since the
+      # previous build of main. Either run's report is this commit's.
+      - name: Take the report of the build that already ran
+        id: reuse
+        if: github.event_name == 'push' && steps.changes.outputs.tools == 'skip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ steps.changes.outputs.build }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$BUILT" = build ]; then
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --event merge_group \
+                     --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          else
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main --event push \
+                     --commit "$BEFORE" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          if [ -n "$run_id" ] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name reccmp-report --dir build; then
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+            echo "Report taken from run $run_id (${{ github.server_url }}/$GITHUB_REPOSITORY/actions/runs/$run_id): it built this code already." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report to take over (run '${run_id}'): building."
+            rm -rf build
+          fi
+
       - name: Check sources
+        if: steps.changes.outputs.build == 'build' && steps.reuse.outputs.reused != 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true'
         run: python3 -I tools/lint_sources.py src
 
       - name: Build and compare
+        if: steps.changes.outputs.build == 'build' && steps.reuse.outputs.reused != 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true'
         env:
           TOOLCHAIN: ${{ vars.GRACHTEN_TOOLCHAIN }}
           ORIG: ${{ vars.GRACHTEN_ORIG }}
@@ -101,7 +175,7 @@ jobs:
         run: docker/run.sh tools/check.sh
 
       - name: Check for regressions against main
-        if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
+        if: (github.event_name == 'pull_request_target' || github.event_name == 'merge_group') && steps.changes.outputs.build == 'build'
         # bash (not the default shell) adds pipefail, so a regression fails the step through tee.
         shell: bash
         env:
@@ -116,6 +190,7 @@ jobs:
           python3 -I tools/regressions.py baseline/report.json build/report.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Summary
+        if: hashFiles('build/progress.json') != ''
         run: |
           python3 -I - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -128,6 +203,7 @@ jobs:
           PY
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('build/progress.json') != ''
         with:
           name: reccmp-report
           path: |

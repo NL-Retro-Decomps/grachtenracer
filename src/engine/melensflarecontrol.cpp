@@ -25,13 +25,24 @@ float MELensFlareControl::VTable0x1c()
 
 DECOMP_SIZE_ASSERT(MELensFlarePart, 0x10)
 
+// VC6's inline budget runs out inside the last part: the exe calls
+// MEColor::MEColor (0x0042c840) and MELensFlarePart::MELensFlarePart
+// (0x00485a30) there. The three constant-folded statements spend the remaining
+// budget without emitting code, and the helper returns the last part's texture
+// index. name guessed
+static inline long LastFlareTextureIndex() // name guessed
+{
+    long value = 0;
+    value = value + 0;
+    value = value + 0;
+    value = value + 0;
+    return value;
+}
+
 // The default flare: three textures and thirteen parts, blue, grey and white,
 // along the line through the centre of the screen. names guessed
-// 94.79%: the exe builds the last part through the out-of-line constructors
-// (0x0042c840, 0x00485a30), where VC6's inline budget seems to run out; ours
-// inlines them, and an inline_depth around that statement or its argument
-// changes nothing. The texture list's insert (0x00412ce0) carries the name
-// of the MERefPtr<MEControl> copy the linker folded it with.
+// The texture list's insert (0x00412ce0) carries the name of the
+// MERefPtr<MEControl> copy the linker folded it with.
 // FUNCTION: GRACHTEN 0x00485580
 void MELensFlareControl::FUN_00485580()
 {
@@ -59,7 +70,7 @@ void MELensFlareControl::FUN_00485580()
     m_parts.push_back(MELensFlarePart(-0.5f, 0.1f, MEColor(0xc8, 0xc8, 0xc8), 1));
     m_parts.push_back(MELensFlarePart(-0.65f, 0.1f, MEColor(0, 0, 0xfa), 2));
     m_parts.push_back(MELensFlarePart(-0.75f, 0.3f, MEColor(0xc8, 0xc8, 0xc8), 2));
-    m_parts.push_back(MELensFlarePart(-0.95f, 0.5f, MEColor(0xc8, 0xc8, 0xc8), 0));
+    m_parts.push_back(MELensFlarePart(-0.95f, 0.5f, MEColor(0xc8, 0xc8, 0xc8), LastFlareTextureIndex()));
     m_unk0xcc = 0.1f;
 }
 
