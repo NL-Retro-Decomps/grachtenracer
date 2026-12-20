@@ -156,8 +156,7 @@ MEVector2 CTextBoxControl::GetSize()
 }
 
 // The size of the lines and the space around the title; with p_withTitle
-// at least as wide as the title. 95.4%: the original copies the height into
-// the result with mov, ours with fld/fstp. names guessed
+// at least as wide as the title. names guessed
 // FUNCTION: GRACHTEN 0x004500f0
 MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 {
@@ -169,12 +168,13 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
     for (i = 0; i < m_unk0x178.size(); i++) {
         height += m_unk0x124 + m_unk0x118;
     }
-    MEVector2 size; // name guessed
+    MESize2 size; // name guessed
     size.m_y = height + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
     if (p_withTitle && m_unk0x138) {
         width = max(m_unk0x144 ? m_unk0x144->m_unk0x104 : 0.0f, width);
     }
-    return MEVector2(width, size.m_y);
+    size.m_x = width;
+    return MEVector2(size);
 }
 
 #pragma auto_inline(off) // the original calls it out of line
@@ -192,10 +192,10 @@ MEVector2 CTextBoxControl::GetCellPosition(int p_column, int p_row)
     for (i = 0; i < p_row; i++) {
         y += m_unk0x124 + m_unk0x118;
     }
-    MEVector2 position; // name guessed
+    MESize2 position; // name guessed
     position.m_y = y + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
     position.m_x = x;
-    return position;
+    return MEVector2(position);
 }
 #pragma auto_inline(on)
 
@@ -623,12 +623,13 @@ void CTextBoxControl::FUN_00451880()
         MEVector2 size = GetTextSize(true) + MEVector2(m_unk0xcc.m_x * 2.0f, m_unk0xcc.m_y * 2.0f); // name guessed
         if (m_unk0x144) {
             MEVector2 offset(GetTextSize(true).m_x * 0.5f, m_unk0x124); // name guessed
-            MEVector2 pos = Sum(MEVector2(GetX() + m_unk0xcc.m_x, m_unk0xcc.m_y + m_position.m_y), offset); // name guessed
+            MEVector2 pos = Sum(MEVector2((m_position.m_x) + m_unk0xcc.m_x, m_unk0xcc.m_y + m_position.m_y), offset); // name guessed
             m_unk0x144->SetPosition(pos.m_x - m_position.m_x - size.m_x * 0.5f, pos.m_y - m_position.m_y - size.m_y * 0.5f);
         }
         float indent = 0.0f; // name guessed: centres the texts under a wider title
         if (m_unk0x138) {
-            float spare = ((float) (m_unk0x144 ? m_unk0x144->m_unk0x104 : 0.0) - GetTextSize(false).m_x) * 0.5f; // name guessed
+            float titleWidth = m_unk0x144 ? (m_unk0x144->m_unk0x104) : 0.0f; // name guessed
+            float spare = (titleWidth - GetTextSize(false).m_x) * 0.5f; // name guessed
             indent = max(0.0f, spare);
         }
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {

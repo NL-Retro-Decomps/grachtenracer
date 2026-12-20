@@ -44,4 +44,7 @@ struct MESize2 { // SIZE 0x08, name guessed
     float m_y; // 0x04
 };
 
+// The text box returns its measurements as screen coordinates. name guessed
+inline MEVector2::MEVector2(const MESize2& p_size) : m_x(p_size.m_x), m_y(p_size.m_y) {}
+
 #endif // HUDSTYLE_H
