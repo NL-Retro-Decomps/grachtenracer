@@ -352,6 +352,10 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     def how(request: Request, conn=Depends(get_conn)):
         return render(request, 'how.html', conn=conn)
 
+    @app.get('/manual', response_class=HTMLResponse)
+    def manual(request: Request, conn=Depends(get_conn)):
+        return render(request, 'manual.html', conn=conn)
+
     @app.get('/contributors/{login}', response_class=HTMLResponse)
     def contributor(request: Request, login: str, conn=Depends(get_conn)):
         if not ingest.is_person(login):
