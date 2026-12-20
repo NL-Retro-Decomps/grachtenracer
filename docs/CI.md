@@ -21,6 +21,12 @@ An approved pull request is not merged straight into `main`: a maintainer adds i
 
 The queue build treats every pull request like one from a fork: the scripts come from `main`, and only `src/` is taken from the queued changes. If the queue build fails, the pull request leaves the queue and stays open, with the failed check to look at.
 
+
+### What CI leaves out
+
+- **Two runners.** Pull requests build on the runner labelled `grachten`; the merge queue and `main` build on the one labelled `grachten-main`. A busy day of pull requests doesn't hold up the queue, and `main` still has a single runner, so its builds reach the website in order.
+- **No build for changes that can't change it.** A pull request that only touches the website, the docs or Markdown files gets the `build` check at once, without a build (`tools/ci_changes.py` decides).
+- **No second build of `main`.** The queue entry's commit is the commit `main` moves to, so `main` takes the queue build's report and publishes it. It builds again only when the pull request changed the tools (the queue builds with `main`'s tools) or when there is no such report.
 ## What a pull request may change
 
 A second check, `guard` (`.github/workflows/pr-guard.yml`), reads the list of changed files. A contributor's pull request may change only files in `src/` and `docs/COMPILER.md`, and may not delete or rename files. If a change outside `src/`, a deleted file or a moved file is really needed, ask a maintainer in the pull request. Maintainers are listed in the repository variable `MAINTAINERS`.
