@@ -132,11 +132,11 @@ MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_cont
 // is within reach (m_unk0x14): like the directional light, with the colours
 // fading out towards the edge of the reach. p_part is the model part the face
 // belongs to. names guessed
-// 37.53%: the stack frame is larger (exe 0x74), so most offsets differ. The
-// budget is at VC6's floor of 1000. GetLastVertex keeps GetVertexCount a call,
-// as in the exe. Still to do: the exe calls Scale in Normalize (share 48 here,
-// needs 41 or less) and inlines the last ScaleColor of the loop (74 left here,
-// needs 85); four more free sites after Normalize would give both.
+// 40.76%: the stack frame is larger (exe 0x74), so most offsets differ.
+// GetLastVertex keeps GetVertexCount a call, as in the exe. The exe builds the
+// specular colour of the loop by hand (red, green, blue, then alpha: no
+// constructor), which also raises the inline budget to 1086. Still to do: the
+// exe calls Scale in Normalize (share 53 here, needs 41 or less).
 // FUNCTION: GRACHTEN 0x00484030
 void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
@@ -163,7 +163,12 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
                     vertex.m_color.Add(ScaleColor(diffuse, cosine));
                 }
                 if (cosine > GetMaterial(p_face)->m_unk0x18) {
-                    vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18)));
+                    float shine = (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18); // name guessed
+                    MEColor color; // name guessed
+                    color.m_red = specular.m_red * shine;
+                    color.m_green = specular.m_green * shine;
+                    color.m_blue = specular.m_blue * shine;
+                    vertex.m_color.Add(color);
                 }
             }
         }
