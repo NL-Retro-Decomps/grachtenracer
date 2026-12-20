@@ -582,22 +582,13 @@ struct MEPlaneList { // SIZE 0x144
 
 // The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
 // names guessed
-struct ME3DMatrixSet {
-    // Starts empty. The original also copies one byte into m_unk0x00, the
-    // way a std::vector copies its allocator. name guessed
-    ME3DMatrixSet() : m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0) {}
-
-    // Counts the transforms in use down to none, then frees the arrays.
-    ~ME3DMatrixSet()
+struct ME3DMatrixSet { // SIZE 0x14
+    ME3DMatrixSet()
+        : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0)
     {
-        while (m_unk0x10 != 0) {
-            m_unk0x10--;
-            if (m_unk0x10 == 0) {
-                m_unk0x0c = 0;
-            }
-        }
-        FreeArrays();
     }
+
+    ~ME3DMatrixSet();
 
     // Frees every transform array and the pointer array itself, and resets
     // the count. name guessed
@@ -609,7 +600,9 @@ struct ME3DMatrixSet {
     // MEModelControl::VTable0x0c's call to FUN_00479850 a call. name guessed
     void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
 
-    undefined4 m_unk0x00;                  // 0x00
+    // The three sets copy an empty allocator byte. The element type of
+    // the third set differs from the first two (see METransformQuery).
+    std::allocator<void> m_allocator;       // 0x00, name and type guessed
     METransform** m_arrays;                 // 0x04, name guessed: each array holds 85 transforms; ~ME3DAPI deletes them, so not const
     unsigned int m_count;                  // 0x08, name guessed
     unsigned int m_unk0x0c;                // 0x0c
@@ -656,8 +649,7 @@ struct MEDrawEntry { // SIZE 0x6c
 // TEMPLATE: GRACHTEN 0x0047be40
 // ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
 
-// The list's destructor, kept out of line by the holder at the end of
-// me3dapi.cpp.
+// The exception cleanup in ~ME3DAPI uses this out-of-line destructor.
 // TEMPLATE: GRACHTEN 0x0047ae60
 // ??1?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAE@XZ
 
@@ -694,8 +686,7 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047c380
 // ?swap@std@@YAXAAUMERefEntry@@0@Z
 
-// The out-of-line destructor of the vector of these entries, kept out of line
-// by the holder at the end of me3dapi.cpp.
+// The exception cleanup in ~ME3DAPI uses this out-of-line destructor.
 // TEMPLATE: GRACHTEN 0x0047aea0
 // ??1?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAE@XZ
 
@@ -730,7 +721,7 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
-    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // not decompiled yet
+    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // 0x004784a0, names guessed
     // FUNCTION: GRACHTEN 0x00478960
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
@@ -856,8 +847,8 @@ public:
     undefined m_unk0x3f9[0x03]; // 0x3f9
     std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
 
-    // The two entry lists FUN_00478f60 empties; ~ME3DAPI (0x00478980, a stub
-    // so far) frees them. A VC6 vector is 16 bytes, so the first entry of the
+    // FUN_00478f60 empties the two entry lists and ~ME3DAPI (0x00478980)
+    // frees them. A VC6 vector is 16 bytes, so the first entry of the
     // list at 0x40c sits at 0x410 and the one at 0x41c at 0x420. Names guessed.
     std::vector<MERefEntry> m_unk0x40c; // 0x40c, name guessed
     std::vector<MERefEntry2> m_unk0x41c; // 0x41c, name guessed

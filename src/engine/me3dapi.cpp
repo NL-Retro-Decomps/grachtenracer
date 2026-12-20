@@ -9,6 +9,7 @@
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(MERefEntry2, 0x08)
+DECOMP_SIZE_ASSERT(ME3DMatrixSet, 0x14)
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
 
 
@@ -58,9 +59,23 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
 {
     return m_unk0x300.GetPosition();
 }
-// 96.6%: the original also copies an empty allocator byte into each matrix
-// set (see ME3DMatrixSet); a std::allocator member gives 100% but its
-// template names shift the menus' code (docs/COMPILER.md).
+
+// Drop the last transform as in deque::pop_back. name guessed
+static inline void PopBack(ME3DMatrixSet& p_set)
+{
+    if (p_set.m_unk0x10 != 0 && --p_set.m_unk0x10 == 0) {
+        p_set.m_unk0x0c = 0;
+    }
+}
+
+ME3DMatrixSet::~ME3DMatrixSet()
+{
+    while (m_unk0x10 != 0) {
+        PopBack(*this);
+    }
+    FreeArrays();
+}
+
 // Keeps the window, its size and settings, takes the window's device
 // context and becomes the current 3D API. With p_unk0x18 the size comes from
 // the window itself. names guessed
@@ -821,17 +836,6 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
 }
 #pragma inline_depth()
 
-// The same list's out-of-line destructor (0x0047ae60, claimed in the header);
-// depth 0 keeps the explicit call out of line. Remove it once ~ME3DAPI
-// (0x00478980, a stub so far) is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_draw_list_dtor_holder(std::vector<MEDrawEntry>* p_list) // name guessed
-{
-    p_list->~vector();
-}
-#pragma inline_depth()
-
-
 // The query FUN_00478ce0 (a stub so far) builds on the stack. Remove it once
 // FUN_00478ce0 is decompiled. name guessed
 #pragma inline_depth(0)
@@ -842,16 +846,7 @@ void FUN_transform_query_holder(METransformQuery* p_query) // name guessed
 }
 #pragma inline_depth()
 
-// The vector of MERefEntry's out-of-line destructor (0x0047aea0, claimed in
-// the header); depth 0 keeps the explicit call out of line. name guessed
-#pragma inline_depth(0)
-void FUN_ref_entry_list_dtor_holder(std::vector<MERefEntry>* p_list) // name guessed
-{
-    p_list->~vector();
-}
-#pragma inline_depth()
-
-// The same list's inserts (0x0047b950 and its family), which call the element's
+// The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder at the
 // end keeps that out of line. name guessed
 #pragma inline_depth(0)
