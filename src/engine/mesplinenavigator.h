@@ -12,7 +12,7 @@
 // SIZE 0x3c
 class MESplineNavigator : public MENavigator {
 public:
-    MESplineNavigator(MEControl* p_control, undefined4 p_unk);
+    MESplineNavigator(MEControl* p_control, const char* p_name); // p_name: the spline file, may be NULL, name guessed
     // The compiler writes the destructor: the spline's values and keys, then
     // MENavigator's. It sets no vtable of its own, as the exe's has it.
     // SYNTHETIC: GRACHTEN 0x004802a0

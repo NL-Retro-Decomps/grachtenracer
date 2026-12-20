@@ -202,7 +202,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
         }
     }
     if (!m_unk0x38.back().m_unk0x04.IsEmpty()) {
-        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (undefined4) (const char*) m_unk0x38.back().m_unk0x04); // name guessed
+        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (const char*) m_unk0x38.back().m_unk0x04); // name guessed
         m_unk0x38.back().m_unk0x40->VTable0x38(navigator);
         navigator->m_loop = true;
         navigator->m_active = true;

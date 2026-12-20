@@ -165,9 +165,12 @@ public:
 // one at 0x10. The members are worked out from Evaluate; names guessed
 class MESpline { // SIZE 0x24, name guessed
 public:
+    // No keys and no values; the spline navigator's constructor
+    // (0x00480020) builds its member and its temporary with it. name guessed
+    MESpline(); // 0x004a9040, in game/unknowns.cpp
     // p_count values a key; the key loader (0x004a9820) assigns one built
     // with the count it reads. name guessed
-    MESpline(int p_count = 0) : m_unk0x00(false) { m_values.resize(p_count); }
+    MESpline(int p_count) : m_unk0x00(false) { m_values.resize(p_count); }
     // Member destructors only: m_values first, then the entries and storage
     // of m_keys. name guessed
     // FUNCTION: GRACHTEN 0x004801f0
@@ -183,5 +186,12 @@ public:
     CEntryBuffer m_keys;         // 0x04, name guessed
     std::vector<float> m_values; // 0x14, name guessed: one per value of a key
 };
+
+class CGameInfoParams;
+class CGameInfoFile;
+
+// Reads a spline chunk (SPLN): the value count, the keys and their values.
+// In game/unknowns.cpp. 0x004a9820, name guessed
+void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_spline);
 
 #endif // MESPLINE_H
