@@ -8,6 +8,8 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 
+DECOMP_SIZE_ASSERT(CTextBoxLine, 0x20)
+
 // The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
 // of a frame. The last row divides where the others multiply.
 // GLOBAL: GRACHTEN 0x00521c38
@@ -294,9 +296,8 @@ static inline float GetTextWidth(const METextControl* p_text)
     return p_text->m_unk0x104;
 }
 
-// 90.00%: besides npos, the original calls folded copies (0x0041b700 for
-// Clear, 0x0042bc20 for the pointer) and drops the old text with
-// ReleaseCount followed by 0x00403f20.
+// When clearing a cell the original keeps the address of the reference in
+// EBP. VC6 uses EBX here, which also changes the nearby jump distances.
 // FUNCTION: GRACHTEN 0x004507d0
 void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text)
 {
@@ -316,11 +317,10 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
                 0.0f, 0.0f, m_unk0x114, m_unk0x118, g_titleScale, p_text.c_str(), g_colorWhite, m_unk0x104.c_str(),
                 true, false, align
             );
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)
-                ->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+            m_unk0x188[p_column][p_row].m_unk0x10->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
         else {
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)->SetText(p_text.c_str());
+            m_unk0x188[p_column][p_row].m_unk0x10->SetText(p_text.c_str());
         }
     }
     else if (m_unk0x188[p_column][p_row].m_unk0x10) {
@@ -330,7 +330,7 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
     if (m_unk0x168[p_column].m_unk0x04) {
         m_unk0x168[p_column].m_unk0x08 = m_unk0x168[p_column].m_unk0x0c;
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
-            METextControl* text = (METextControl*) (MEControl*) m_unk0x188[p_column][i].m_unk0x10; // name guessed
+            METextControl* text = m_unk0x188[p_column][i].m_unk0x10; // name guessed
             if (text) {
                 float& width = m_unk0x168[p_column].m_unk0x08; // name guessed
                 if (GetTextWidth(text) > width) {
@@ -348,7 +348,7 @@ void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor&
     m_unk0x178[p_row].m_unk0x00 = p_a;
     m_unk0x178[p_row].m_unk0x04 = p_b;
     for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-        METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][p_row].m_unk0x10; // name guessed
+        METextControl* text = m_unk0x188[j][p_row].m_unk0x10; // name guessed
         if (text) {
             text->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
@@ -597,7 +597,7 @@ void CTextBoxControl::FUN_00451880()
     if (m_unk0x148 && m_unk0x160 && m_unk0x14c != m_unk0x150) {
         if (m_unk0x150 >= 0 && m_unk0x150 < m_unk0x178.size()) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x178[m_unk0x150].m_unk0x00, m_unk0x178[m_unk0x150].m_unk0x04);
                 }
@@ -606,7 +606,7 @@ void CTextBoxControl::FUN_00451880()
         m_unk0x150 = m_unk0x14c;
         if (m_unk0x14c >= 0 && m_unk0x14c < m_unk0x178.size() && m_unk0x178[m_unk0x14c].m_unk0x08) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x161, m_unk0x161);
                 }

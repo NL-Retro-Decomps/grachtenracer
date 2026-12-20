@@ -8,14 +8,14 @@
 
 struct MESize2;
 
-// One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
-// reference and three dwords. Its destructor is the compiler's. name guessed
+// One cell in the column lists at CTextBoxControl + 0x188. name guessed
+// SIZE 0x20
 struct CTextBoxLine {
     CTextBoxLine() : m_unk0x14(0.0f, 0.0f, 0.0f) {}
 
-    std::string m_text;            // 0x00, name guessed
-    MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
-    MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
+    std::string m_text;                // 0x00, name guessed
+    MERefPtr<METextControl> m_unk0x10; // 0x10, type guessed from SetCell
+    MEVector3 m_unk0x14;               // 0x14, name guessed: where, in the box
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
