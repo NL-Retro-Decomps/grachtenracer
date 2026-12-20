@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "engine/meutil.h"
+#include "engine/metextureinfo.h" // g_textureCache
 
 DECOMP_SIZE_ASSERT(MEImage, 0x1c)
 
@@ -45,14 +46,34 @@ MEImage::~MEImage()
     delete[] m_palette;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004a25f0
-MEImage* MEGetImage(const char* p_file, bool p_unk) // name guessed
+// 95.39%: the cache keeps the first image and deletes the remaining images.
+// FUNCTION: GRACHTEN 0x004a25f0
+MEImage* MEGetImage(const char* p_file, bool p_alpha) // name guessed
 {
-    // TODO
-    return NULL;
+    MEImage* image;               // name guessed
+    std::vector<MEImage*> images; // name guessed
+    if (g_textureCache.Load(g_textureCache.Find(p_file), &images)) {
+        image = images[0];
+        images.erase(images.begin(), images.begin() + 1);
+        while (images.size() != 0) {
+            delete images.back();
+            images.back() = NULL;
+            images.erase(images.end() - 1);
+        }
+    }
+    else {
+        if (p_alpha) {
+            CString alpha(p_file); // name guessed
+            alpha.MakeUpper();
+            alpha.Replace(".BMP", "_ALPHA.BMP");
+            image = new MEImage(p_file, alpha);
+        }
+        else {
+            image = new MEImage(p_file);
+        }
+    }
+    return image;
 }
-#pragma auto_inline(on)
 
 // 86.38%: the original puts the shared "return false" block right after the
 // header checks and keeps the buffer in ebp; nested ifs and if/else did not
