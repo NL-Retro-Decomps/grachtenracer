@@ -171,16 +171,16 @@ float CPathNode::GetTurnAngle(int p_edge, int p_next)
 }
 
 // FUNCTION: GRACHTEN 0x0045e340
-void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
+void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {
     g_visitedNodes.clear();
     p_hit.m_distance = FLT_MAX;
-    CPathNode::FindNearest(p_point, p_hit);
+    FindNearestRecursive(p_point, p_hit);
     p_hit.m_distance = sqrt(p_hit.m_distance);
 }
 
 // FUNCTION: GRACHTEN 0x0045e410
-void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
+void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
 {
     if (!g_visitedNodes.insert(this).second) {
         return;
@@ -200,7 +200,7 @@ void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
             p_hit.m_t = t;
             p_hit.m_point = point;
         }
-        m_edges[i].m_target->FindNearest(p_point, p_hit);
+        m_edges[i].m_target->FindNearestRecursive(p_point, p_hit);
     }
 }
 

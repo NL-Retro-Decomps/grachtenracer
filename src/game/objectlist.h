@@ -15,7 +15,7 @@ class CLevel;
 class CCanalBounds;
 class CBridgeBounds;
 class MEControl;
-class CPathGraph;
+struct CPathNode;
 class CWaterArea;
 class CPickUpControl;
 class MELensFlareControl;
@@ -145,7 +145,7 @@ inline void allocator<CItemListPoint>::construct(CItemListPoint* p_dest, const C
 struct CItemListSourceUnk0x78 { // SIZE 0x10
     CString m_unk0x00;             // 0x00, a file; the stage save writes it relative to the game's folder
     CString m_unk0x04;             // 0x04, a file, the same
-    int m_unk0x08;                 // 0x08
+    CPathNode* m_unk0x08;          // 0x08, name guessed: root of this boat's path
     MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
 
     // The compiler's destructor, written out of line in game/
@@ -215,7 +215,7 @@ public:
     long m_unk0x04; // 0x04, the value 0x00403130 compares against; the stage save writes it as LAPS
     std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed: one STRT chunk each
     std::vector<CWaterArea*> m_waypoints; // 0x18, name guessed: WAYP chunks; 0x00403130 reads one per value of m_unk0x04
-    CPathGraph* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
+    CPathNode* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     // CLevelEditor::VTable0x14 calls back() on it (0x00427815) and reads the
     // pointer through the shared getter 0x0042bc20. name guessed
     std::vector<MERefPtr<MEControl> > m_pickups; // 0x2c, one PKUP chunk each, CPickUpControls
@@ -231,8 +231,7 @@ public:
     // CAvoidBoatsBehaviour (0x0045a560) walks it; AISC chunks. names guessed
     std::vector<CItemListSourceUnk0x78> m_unk0x74; // 0x74
 
-    // The game module's set-up calls it right after CItemSource's
-    // FUN_0040eae0; 789 bytes, not decompiled yet. name guessed
+    // Adds the stage's pick-ups, buoys, AI boats and scenery to the world. name guessed
     void FUN_004119e0(); // 0x004119e0
 };
 
