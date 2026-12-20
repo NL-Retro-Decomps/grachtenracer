@@ -10,8 +10,6 @@
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(MERefEntry2, 0x08)
 DECOMP_SIZE_ASSERT(ME3DMatrixSet, 0x14)
-DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
-
 
 // The level editor's picking converts 90 degrees with this helper (the call
 // at 0x00427cc6 sits in the stubbed CLevelEditor::VTable0x14, too big to
@@ -60,7 +58,12 @@ MEVector3 ME3DAPI::GetCameraPosition() // name guessed
     return m_unk0x300.GetPosition();
 }
 
-// Drop the last transform as in deque::pop_back. name guessed
+inline ME3DMatrixSet::ME3DMatrixSet()
+    : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0)
+{
+}
+
+// Drop the last transform or projection as in deque::pop_back. name guessed
 static inline void PopBack(ME3DMatrixSet& p_set)
 {
     if (p_set.m_unk0x10 != 0 && --p_set.m_unk0x10 == 0) {
@@ -185,44 +188,47 @@ void ME3DAPI::VTable0x1c()
     }
 }
 
+// The position used to look up a matrix or a projection.
+struct METransformQuery { // SIZE 0x08, name guessed
+    const METransform* Get() const; // 0x0047b530, name guessed
+    const char* GetEntry() const;   // 0x0047b570, name guessed
+
+    unsigned int m_index; // 0x00, name guessed
+    ME3DMatrixSet* m_set; // 0x04, name guessed
+};
+
+DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
+
+// Keeping the iterator arithmetic in a derived class makes VC6 inline
+// just the last two subtractions in FUN_00479090, as in the original.
+struct ME3DStackIterator : public METransformQuery { // SIZE 0x08, name guessed
+    ME3DStackIterator(unsigned int p_index, ME3DMatrixSet* p_set) // names guessed
+    {
+        m_index = p_index;
+        m_set = p_set;
+    }
+
+    ME3DStackIterator operator-(int p_count) const; // 0x0047b5a0, parameter name guessed
+};
+
+DECOMP_SIZE_ASSERT(ME3DStackIterator, 0x08)
+
 // The last transform of the set, as the newer deque's back(): the end,
 // one step back. name guessed
-static inline METransformQuery End(ME3DMatrixSet& p_set) // name guessed
+static inline ME3DStackIterator End(ME3DMatrixSet& p_set) // name guessed
 {
-    METransformQuery it; // name guessed
-    it.m_index = p_set.m_unk0x0c + p_set.m_unk0x10;
-    it.m_set = &p_set;
-    return it;
+    return ME3DStackIterator(p_set.m_unk0x10 + p_set.m_unk0x0c, &p_set);
 }
 
 static inline const METransform& Back(ME3DMatrixSet& p_set) // name guessed
 {
-    METransformQuery it = End(p_set); // name guessed
-    it.m_index--;
-    return *it.Get();
+    return *(End(p_set) - 1).Get();
 }
 
-// A projection as FUN_00478ce0 keeps it: the mode of m_projection, the near
-// and far planes and the field of view (m_fovX in mode 1, m_unk0x40 in mode
-// 0). names guessed
-struct ME3DProjection { // SIZE 0x10, name guessed
-    int m_mode;   // 0x00, name guessed
-    float m_near; // 0x04, name guessed
-    float m_far;  // 0x08, name guessed
-    float m_fov;  // 0x0c, name guessed
-};
-
-DECOMP_SIZE_ASSERT(ME3DProjection, 0x10)
-
-// The third set, m_unk0x3e4, is a deque of projections: the same layout as
-// ME3DMatrixSet, 256 projections to a block (see METransformQuery::GetEntry).
-// Declared here, not in me3dapi.h, where any new name shifts the menus'
-// register choices (docs/COMPILER.md). name guessed
-struct ME3DProjectionSet : public ME3DMatrixSet { // SIZE 0x14, name guessed
-    // Adds p_projection at the end, as the newer deque's push_back. Not
-    // decompiled yet. name guessed
-    void FUN_0047b100(const ME3DProjection& p_projection); // 0x0047b100, name guessed
-};
+static inline ME3DMatrixSet& ProjectionSet(ME3DAPI* p_api) // name guessed
+{
+    return p_api->m_unk0x3e4;
+}
 
 // The projection's floats are read through these: the exe copies them on
 // the FPU. names guessed
@@ -241,11 +247,11 @@ static inline void KeepProjection(ME3DAPI* p_api) // name guessed
     projection.m_far = GetFar(p_api);
     if (projection.m_mode == 1) {
         projection.m_fov = GetFovX(p_api);
-        ((ME3DProjectionSet&) p_api->m_unk0x3e4).FUN_0047b100(projection);
+        ProjectionSet(p_api).FUN_0047b100(projection);
     }
     else if (projection.m_mode == 0) {
         projection.m_fov = GetUnk0x40(p_api);
-        ((ME3DProjectionSet&) p_api->m_unk0x3e4).FUN_0047b100(projection);
+        ProjectionSet(p_api).FUN_0047b100(projection);
     }
 }
 
@@ -286,80 +292,6 @@ void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
     }
 }
 
-// The newer deque's iterator over the projections in m_unk0x3e4. Declared
-// here for the same reason as ME3DProjectionSet. name guessed
-struct ME3DProjectionIterator : public METransformQuery { // SIZE 0x08, name guessed
-    ME3DProjectionIterator() {}
-    ME3DProjectionIterator(unsigned int p_index, ME3DMatrixSet* p_set) // name guessed
-    {
-        m_index = p_index;
-        m_set = p_set;
-    }
-    ME3DProjectionIterator operator-(int p_count) const;
-};
-
-DECOMP_SIZE_ASSERT(ME3DProjectionIterator, 0x08)
-
-#pragma auto_inline(off) // FUN_00479090 calls it
-// FUNCTION: GRACHTEN 0x0047b5a0
-ME3DProjectionIterator ME3DProjectionIterator::operator-(int p_count) const
-{
-    ME3DProjectionIterator it = *this; // name guessed
-    it.m_index -= p_count;
-    return it;
-}
-#pragma auto_inline(on)
-
-static inline ME3DProjectionIterator EndProjection(ME3DMatrixSet& p_set) // name guessed
-{
-    return ME3DProjectionIterator(p_set.m_unk0x0c + p_set.m_unk0x10, &p_set);
-}
-
-// The last projection kept, as the deque's back(). name guessed
-static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set) // name guessed
-{
-    return *(const ME3DProjection*) (EndProjection(p_set) - 1).GetEntry();
-}
-
-// The same, one step back from the end as Back does for the transforms.
-// name guessed
-static inline const ME3DProjection& BackProjection(ME3DMatrixSet& p_set) // name guessed
-{
-    ME3DProjectionIterator it = EndProjection(p_set); // name guessed
-    it.m_index--;
-    return *(const ME3DProjection*) it.GetEntry();
-}
-
-// Puts back the projection FUN_00478ce0 kept in m_unk0x3e4 and drops it.
-// 90.39%: in the mode 0 branch the exe reads the near and far planes with
-// operator- inlined (the end index stored, then one less); ours steps back
-// by hand and stores it once. An inline operator- gets inlined everywhere
-// here; the exe's mix looks like VC6's inline budget, but the shares do not
-// fit this function's sites. names guessed
-// FUNCTION: GRACHTEN 0x00479090
-void ME3DAPI::FUN_00479090()
-{
-    if (m_unk0x3e4.m_unk0x10 != 0) {
-        ME3DMatrixSet& projections = m_unk0x3e4; // name guessed
-        if (LastProjection(projections).m_mode == 1) {
-            VTable0x0c(LastProjection(projections).m_near, LastProjection(projections).m_far, LastProjection(projections).m_fov);
-        }
-        else if (LastProjection(projections).m_mode == 0) {
-            VTable0x10(BackProjection(projections).m_near, BackProjection(projections).m_far, LastProjection(projections).m_fov);
-        }
-        PopBack(projections);
-    }
-}
-
-#pragma auto_inline(off) // stubs: the originals are calls
-
-// STUB: GRACHTEN 0x0047b100
-void ME3DProjectionSet::FUN_0047b100(const ME3DProjection& p_projection) // name guessed
-{
-    // TODO
-}
-#pragma auto_inline(on)
-
 // FUNCTION: GRACHTEN 0x00478f30
 void ME3DAPI::FUN_00478f30()
 {
@@ -378,6 +310,33 @@ void ME3DAPI::FUN_00478f60()
     FUN_004967c0();
     FUN_00477550();
 }
+
+static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set) // name guessed
+{
+    return *(const ME3DProjection*) (End(p_set) - 1).GetEntry();
+}
+
+// Restore the projection saved by KeepProjection and remove it from the
+// stack. The original looks up the last entry for each field. Names guessed.
+#pragma auto_inline(off)
+// FUNCTION: GRACHTEN 0x00479090
+void ME3DAPI::FUN_00479090()
+{
+    if (m_unk0x3e4.m_unk0x10 != 0) {
+        if (LastProjection(ProjectionSet(this)).m_mode == 1) {
+            VTable0x0c(LastProjection(ProjectionSet(this)).m_near,
+                       LastProjection(ProjectionSet(this)).m_far,
+                       LastProjection(ProjectionSet(this)).m_fov);
+        }
+        else if (LastProjection(ProjectionSet(this)).m_mode == 0) {
+            VTable0x10(LastProjection(ProjectionSet(this)).m_near,
+                       LastProjection(ProjectionSet(this)).m_far,
+                       LastProjection(ProjectionSet(this)).m_fov);
+        }
+        PopBack(ProjectionSet(this));
+    }
+}
+#pragma auto_inline(on)
 
 // Sorts the entries from far to near with a bubble sort that runs both
 // ways. name guessed
@@ -785,85 +744,6 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     p_face->m_indices = NULL;
 }
 
-int* CopyInts(int* p_first, int* p_last, int* p_dest); // 0x0047bd20, name guessed
-
-// Moves the blocks to a map with p_count more entries, keeping them in place
-// around the first one. name guessed
-static inline void GrowMap(ME3DMatrixSet& p_set, unsigned int p_count) // name guessed
-{
-    if (0x101010 - p_set.m_count < p_count) {
-        // The game throws length_error("deque<T> too long") here; as in
-        // library/deque.h, the library's string _Xlen stands in.
-        std::_Xlen();
-    }
-    unsigned int inc = p_set.m_count / 2; // name guessed
-    if (inc < 8) {
-        inc = 8;
-    }
-    if (p_count < inc && p_set.m_count <= 0x101010 - inc) {
-        p_count = inc;
-    }
-    unsigned int first = p_set.m_unk0x0c / 85; // name guessed: the block of the first transform
-    METransform** map = std::_Allocate((ptrdiff_t) (p_set.m_count + p_count), (METransform**) NULL); // name guessed
-    int* it = CopyInts((int*) (p_set.m_arrays + first), (int*) (p_set.m_arrays + p_set.m_count), (int*) (map + first)); // name guessed
-    if (first <= p_count) {
-        it = CopyInts((int*) p_set.m_arrays, (int*) (p_set.m_arrays + first), it);
-        std::fill_n(it, p_count - first, 0);
-        std::fill_n((int*) map, first, 0);
-    }
-    else {
-        CopyInts((int*) p_set.m_arrays, (int*) (p_set.m_arrays + p_count), it);
-        it = CopyInts((int*) (p_set.m_arrays + p_count), (int*) (p_set.m_arrays + first), (int*) map);
-        std::fill_n(it, p_count, 0);
-    }
-    delete p_set.m_arrays;
-    p_set.m_arrays = map;
-    p_set.m_count += p_count;
-}
-
-// The array that holds transform number p_offset of the set, and its place
-// in that array: 85 transforms to an array, the array number wrapping once
-// by the set's count. names guessed
-static inline unsigned int ArrayOf(const ME3DMatrixSet& p_set, unsigned int p_offset) // name guessed
-{
-    unsigned int array = p_offset / 85; // name guessed
-    if (p_set.m_count <= array) {
-        array -= p_set.m_count;
-    }
-    return array;
-}
-
-static inline unsigned int EntryOf(unsigned int p_offset) // name guessed
-{
-    return p_offset % 85;
-}
-
-// Adds p_transform at the end, as the game's newer std::deque does it (see
-// library/deque.h): 85 transforms to a block. The map grows inside, by half
-// the map and at least 8 blocks, keeping the blocks in place around the
-// first one. The two small helpers above give GrowMap the share at which VC6
-// inlines the first copy and the first fill and calls the rest, as the exe
-// does. 62.5%: the _Xlen stand-in for the throw (the offset is then read
-// again after it) and the sign check of the map allocation, which the exe
-// makes on the byte count. The exe keeps the function out of line, so
-// FUN_00479850 calls it. names guessed
-#pragma auto_inline(off)
-// FUNCTION: GRACHTEN 0x0047aee0
-void ME3DMatrixSet::FUN_0047aee0(METransform& p_transform) // name guessed
-{
-    if ((m_unk0x0c + m_unk0x10) % 85 == 0 && m_count <= (m_unk0x10 + 85) / 85) {
-        GrowMap(*this, 1);
-    }
-    unsigned int offset = m_unk0x0c + m_unk0x10; // name guessed
-    unsigned int array = ArrayOf(*this, offset); // name guessed
-    if (m_arrays[array] == NULL) {
-        m_arrays[array] = std::_Allocate((ptrdiff_t) 85, (METransform*) NULL);
-    }
-    ++m_unk0x10;
-    std::_Construct(m_arrays[array] + EntryOf(offset), p_transform);
-}
-#pragma auto_inline(on)
-
 // The draw list's out-of-line element destroy: the original exe's newer STL
 // keeps this loop out of line (its callers pass the list in ecx), where VC6
 // SP4's inlines it into clear() and ~vector(). Unused here; the destructor's
@@ -885,9 +765,9 @@ void ME3DMatrixSet::FreeArrays() // name guessed
     unsigned int count = m_count; // name guessed
     while (count > 0) {
         --count;
-        delete m_arrays[count];
+        ::operator delete(m_arrays[count]);
     }
-    delete m_arrays;
+    ::operator delete(m_arrays);
     m_count = 0;
     m_arrays = NULL;
 }
@@ -907,12 +787,9 @@ const METransform* METransformQuery::Get() const
     }
     return m_set->m_arrays[array] + offset;
 }
-#pragma auto_inline(on)
 
-// The same query as Get for sets whose arrays hold 256 entries of 16 bytes
-// each: the newer deque iterator's operator* for the projections in
-// m_unk0x3e4 (FUN_00479090). name guessed
-#pragma auto_inline(off) // FUN_00479090 calls it
+// The same query as Get for sets whose arrays hold 256 projections
+// of 16 bytes each. Name guessed.
 // FUNCTION: GRACHTEN 0x0047b570
 const char* METransformQuery::GetEntry() const // name guessed
 {
@@ -921,9 +798,17 @@ const char* METransformQuery::GetEntry() const // name guessed
     if (m_set->m_count <= array) {
         array -= m_set->m_count;
     }
-    return (const char*)m_set->m_arrays[array] + entry * 16; // name guessed: 16 bytes per entry
+    return (const char*) m_set->m_arrays[array] + entry * sizeof(ME3DProjection);
 }
 #pragma auto_inline(on)
+
+// FUNCTION: GRACHTEN 0x0047b5a0
+ME3DStackIterator ME3DStackIterator::operator-(int p_count) const
+{
+    ME3DStackIterator it = *this; // name guessed
+    it.m_index -= p_count;
+    return it;
+}
 
 // Sorts the queued entries from far to near: bubble passes forward and back,
 // each only as far as the last swap of the pass before. names guessed
@@ -973,12 +858,6 @@ int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
     }
     return p_dest;
 }
-
-// std::fill_n over dwords, out of line after CopyInts: the matrix set's
-// code (0x0047aee0, 0x0047b100) and the deque's map growth call it. This
-// pointer makes VC6 emit the copy here until they are decompiled. The
-// element type is a guess, as for CopyInts. name guessed
-static void (*g_fillInts)(int*, unsigned int, const int&) = &std::fill_n<int*, unsigned int, int>;
 
 // Gives every entry in [p_first, p_last) the reference and number of
 // p_value; the reference's count drops or rises by one. The caller
@@ -1074,7 +953,6 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
     p_list.insert(p_list.end(), 2, p_entry);
 }
 #pragma inline_depth()
-
 
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder at the

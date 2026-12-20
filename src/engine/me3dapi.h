@@ -585,47 +585,36 @@ struct MEPlaneList { // SIZE 0x144
     MEPlane m_planes[20];  // 0x04
 };
 
+// The projection kept by FUN_00478ce0. m_fov holds m_fovX in mode 1
+// and m_unk0x40 in mode 0. Names guessed.
+struct ME3DProjection { // SIZE 0x10, name guessed
+    int m_mode;   // 0x00, name guessed
+    float m_near; // 0x04, name guessed
+    float m_far;  // 0x08, name guessed
+    float m_fov;  // 0x0c, name guessed
+};
+
 // The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
 // names guessed
 struct ME3DMatrixSet { // SIZE 0x14
-    ME3DMatrixSet()
-        : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0)
-    {
-    }
-
+    ME3DMatrixSet();
     ~ME3DMatrixSet();
 
     // Frees every transform array and the pointer array itself, and resets
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
 
-    // Adds p_transform at the end of the set, as the game's newer
-    // std::deque<METransform>::push_back: the set is that deque. name guessed
+    // Both forms of push_back in the game's newer std::deque.
     void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
+    void FUN_0047b100(const ME3DProjection& p_projection); // 0x0047b100, name guessed
 
     // The three sets copy an empty allocator byte. The element type of
     // the third set differs from the first two (see METransformQuery).
     std::allocator<void> m_allocator;       // 0x00, name and type guessed
-    METransform** m_arrays;                 // 0x04, name guessed: each array holds 85 transforms; ~ME3DAPI deletes them, so not const
+    METransform** m_arrays;                 // 0x04, name guessed: 85 transforms or 256 projections per block
     unsigned int m_count;                  // 0x08, name guessed
     unsigned int m_unk0x0c;                // 0x0c
     unsigned int m_unk0x10;                // 0x10
-};
-
-// A transform number together with the set it is picked from; FUN_00478ce0
-// builds one on the stack and calls Get through it. names guessed
-struct METransformQuery { // SIZE 0x08, name guessed
-    unsigned int m_index;             // 0x00, name guessed
-    ME3DMatrixSet* m_set;             // 0x04, name guessed
-
-    // The transform of m_index in the set, wrapping the array number by the
-    // set's count once. name guessed
-    const METransform* Get() const;   // 0x0047b530, name guessed
-
-    // The same query for sets whose arrays hold 256 entries of 16 bytes
-    // each: the array number is the index's high byte and the entry the low
-    // byte, wrapping the array number by the set's count once. name guessed
-    const char* GetEntry() const;     // 0x0047b570, name guessed
 };
 
 // One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
@@ -716,8 +705,7 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047b4c0
 // ?_Destroy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEXPAUMERefEntry@@0@Z
 
-// The single-entry insert, which 0x00478ce0 (a stub so far) calls; the same
-// holder keeps it out of line.
+// The same holder keeps the single-entry insert out of line.
 // TEMPLATE: GRACHTEN 0x0047b330
 // ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEPAUMERefEntry@@PAU3@ABU3@@Z
 
@@ -781,8 +769,7 @@ public:
     // Switches drawing to the screen's own space, flat and from 0 to 1, and
     // back: p_on keeps the projection and both matrices and sets the flat
     // ones; off puts them back. p_aspect keeps the window's aspect. names
-    // guessed. FUN_00479090 (not decompiled yet) puts the projection kept in
-    // m_unk0x3e4 back.
+    // guessed. FUN_00479090 puts the projection kept in m_unk0x3e4 back.
     void FUN_00478ce0(bool p_on, bool p_aspect);
     void FUN_00479090();
     void FUN_0047a7d0();
@@ -1131,7 +1118,7 @@ public:
 // The 3D API in use. name guessed
 extern ME3DAPI* g_unk0x522e6c;
 
-// std::fill_n over dwords; see the pointer next to CopyInts in me3dapi.cpp.
+// std::fill_n over dwords, called from GrowMap in me3dstack.cpp.
 // The element type is a guess. name guessed
 // TEMPLATE: GRACHTEN 0x0047bd50
 // ?fill_n@std@@YAXPAHIABH@Z
