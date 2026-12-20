@@ -110,25 +110,22 @@ void* CCanalBoundsNode::Delete(int p_flags) // name guessed
 }
 #pragma auto_inline(on)
 
-// Orders two points for the tree inside CCanalBounds: p_a is not before p_b
-// when its x (the float at +0x00) is larger; points within about 2^-14 of
-// each other count as equal and are ordered by the float at +0x08.
-// Free function, no class known. name guessed
 // The power of two of a float, read from its exponent bits. name guessed
 static inline int GetExponent(float p_value)
 {
     return (int)((*(unsigned long*)&p_value >> 23) & 0xff) - 0x7f;
 }
 
+// For close, nonnegative differences in minimum x, prefer the larger maximum x.
 // FUNCTION: GRACHTEN 0x0043bf30
-bool ComparePoints(const float* p_a, const float* p_b) // name guessed
+bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b) // name guessed
 {
-    float difference = p_a[0] - p_b[0];
+    float difference = p_a->m_unk0x00 - p_b->m_unk0x00;
     if (difference < 0.0f) {
         return true;
     }
     // Compare the size of the difference through its exponent.
-    return GetExponent(difference) <= -15 && p_a[2] > p_b[2];
+    return GetExponent(difference) <= -15 && p_a->m_unk0x08 > p_b->m_unk0x08;
 }
 
 // The loader repeats this pass until no more pairs can be joined. The
@@ -229,6 +226,29 @@ void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
             }
         }
     }
+}
+
+// The first node is the root. Split the remaining nodes according to
+// whether their x range fits inside the root's. Names guessed.
+// FUNCTION: GRACHTEN 0x0043c660
+CCanalBoundsNode* CCanalBounds::BuildTree(std::vector<CCanalBoundsNode*>& p_nodes)
+{
+    CCanalBoundsNode* root = p_nodes.front(); // name guessed
+    p_nodes.erase(p_nodes.begin());
+    std::vector<CCanalBoundsNode*> inside; // name guessed
+    std::vector<CCanalBoundsNode*> outside; // name guessed
+    while (!p_nodes.empty()) {
+        if (p_nodes.front()->m_unk0x00 >= root->m_unk0x00 && p_nodes.front()->m_unk0x08 <= root->m_unk0x08) {
+            inside.push_back(p_nodes.front());
+        }
+        else {
+            outside.push_back(p_nodes.front());
+        }
+        p_nodes.erase(p_nodes.begin());
+    }
+    root->m_unk0x10 = inside.empty() ? NULL : BuildTree(inside);
+    root->m_unk0x14 = outside.empty() ? NULL : BuildTree(outside);
+    return root;
 }
 
 // FUNCTION: GRACHTEN 0x0043c7f0
@@ -464,14 +484,3 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
     }
     return false;
 }
-
-// The bridge loader (0x00433b70) and the canal loader (0x0043ba40), not
-// decompiled yet, add positions one at a time through vector<MEVector3>'s
-// single insert (0x00435550); this unused call keeps the build emitting it
-// until they are decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_positions_insert_holder(std::vector<MEVector3>& p_positions, const MEVector3& p_position) // name guessed
-{
-    p_positions.insert(p_positions.end(), p_position);
-}
-#pragma inline_depth()
