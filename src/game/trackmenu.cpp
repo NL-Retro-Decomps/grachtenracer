@@ -50,6 +50,12 @@ static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder)
     return p_holder.m_unk0x00;
 }
 
+// name guessed
+static inline const CString& NameRef(const CString& p_name)
+{
+    return p_name;
+}
+
 // Builds the menu's world: the camera's angle, one page with a model per
 // track and the menu control that shows it. name guessed
 // FUNCTION: GRACHTEN 0x0041e3a0
@@ -71,7 +77,7 @@ void CTrackMenu::VTable0x0c()
                 if (entry) {
                     MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
                     m_unk0x3c->AddChild(model);
-                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, model->GetName(), g_unk0x4eccd8, true, NULL, NULL); // name guessed
+                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, NameRef(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
                     page->AddItem(item);
                 }
             }
