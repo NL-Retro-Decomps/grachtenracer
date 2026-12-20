@@ -667,48 +667,36 @@ footer.site p { max-width: 52rem; }
 .ms-also { color: var(--muted); }
 .ms-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 
-/* the dancers: a row along the bottom of the window, stick figures until GIPHY's GIFs have loaded */
+/* the dancers: the checkpoint's people, their avatars hopping along the bottom of the window, each on its own beat */
 .ms-dancers {
-  position: fixed; left: 0; right: 0; bottom: 2vh; z-index: 998; pointer-events: none;
-  display: flex; justify-content: space-evenly; align-items: flex-end; animation: ms-rise .6s ease-out;
+  position: fixed; left: 0; right: 0; bottom: 1.5vh; z-index: 998; pointer-events: none;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .4rem 1.2rem;
+  padding: 0 1rem; animation: ms-rise .6s ease-out;
 }
-@keyframes ms-rise { from { transform: translateY(120%); } }
-.ms-dancer { width: 72px; height: 120px; animation: ms-bounce .46s ease-in-out infinite alternate; }
-.ms-dancer * { stroke: var(--panel); stroke-width: 7; stroke-linecap: round; fill: none; }
-.ms-dancer circle { fill: var(--panel); }
-.ms-dancer:nth-child(3n) * { stroke: var(--accent); }
-.ms-dancer:nth-child(3n) circle { fill: var(--accent); }
-.ms-dancer .arm-l { transform-origin: 45px 52px; animation: ms-arm-l .46s ease-in-out infinite alternate; }
-.ms-dancer .arm-r { transform-origin: 45px 52px; animation: ms-arm-r .46s ease-in-out infinite alternate; }
-.ms-dancer .leg-l { transform-origin: 45px 95px; animation: ms-leg-l .46s ease-in-out infinite alternate; }
-.ms-dancer .leg-r { transform-origin: 45px 95px; animation: ms-leg-r .46s ease-in-out infinite alternate; }
-.ms-dancer:nth-child(even), .ms-dancer:nth-child(even) * { animation-delay: -.23s; }
-.ms-gif {
-  height: 150px; max-width: 15vw; object-fit: cover; border: 4px solid var(--panel);
-  box-shadow: 6px 6px 0 var(--drop); animation: ms-bounce .46s ease-in-out infinite alternate;
+@keyframes ms-rise { from { transform: translateY(140%); } }
+.ms-dancer {
+  display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  animation: ms-hop var(--beat, .46s) ease-in-out var(--delay, 0s) infinite alternate;
 }
-.ms-gif:nth-child(even) { animation-delay: -.23s; border-color: var(--accent); }
-.ms-credit {
-  position: absolute; left: .75rem; bottom: -1.5vh; margin: 0; padding: .1rem .4rem;
-  font-size: .75rem; background: var(--panel); color: var(--ink);
+.ms-dancer img, .ms-initial {
+  width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--panel); background: var(--panel-2);
+  box-shadow: 4px 4px 0 var(--drop); object-fit: cover;
 }
-@keyframes ms-bounce { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-18px) rotate(4deg); } }
-@keyframes ms-arm-l { from { transform: rotate(-40deg); } to { transform: rotate(60deg); } }
-@keyframes ms-arm-r { from { transform: rotate(50deg); } to { transform: rotate(-60deg); } }
-@keyframes ms-leg-l { from { transform: rotate(-18deg); } to { transform: rotate(10deg); } }
-@keyframes ms-leg-r { from { transform: rotate(14deg); } to { transform: rotate(-20deg); } }
-@media (max-width: 40rem) { .ms-gif { height: 90px; max-width: 30vw; } .ms-dancer { width: 48px; height: 80px; } }
-@media (prefers-reduced-motion: reduce) {
-  .ms-dancers, .ms-dancer, .ms-dancer *, .ms-gif { animation: none !important; }
+.ms-dancer:nth-child(3n) img, .ms-dancer:nth-child(3n) .ms-initial { border-color: var(--accent); }
+.ms-initial {
+  display: grid; place-items: center; font-family: "Bungee", sans-serif; font-size: 1.6rem; color: var(--ink);
 }
-.ms-panel {
-  position: fixed; z-index: 1000; right: 1rem; bottom: 1rem; max-width: 22rem; padding: .8rem 1rem;
-  background: var(--hud-bg); color: var(--hud-ink); border: 2px solid var(--hud-gold); font: .85rem var(--hudf);
+.ms-name {
+  padding: .05rem .4rem; font-size: .8rem; font-weight: 700; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--ink); white-space: nowrap;
 }
-.ms-panel h2 { font-size: 1rem; margin: 0 0 .4rem; color: var(--hud-gold); }
-.ms-panel p { margin: 0 0 .4rem; }
-.ms-row { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .5rem; }
-.ms-panel button { font: 600 .8rem var(--hudf); padding: .25rem .5rem; cursor: pointer; }
-.ms-panel button.done { background: var(--hud-gold); color: #1a1530; }
-.ms-switch:hover { background: none; text-decoration: none; }
+@keyframes ms-hop {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(calc(-1 * var(--hop, 30px))) rotate(6deg); }
+}
+@media (max-width: 40rem) {
+  .ms-dancer img, .ms-initial { width: 44px; height: 44px; border-width: 3px; }
+  .ms-name { font-size: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ms-dancers, .ms-dancer { animation-duration: 1.2s; } }
 .ms-controls { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }

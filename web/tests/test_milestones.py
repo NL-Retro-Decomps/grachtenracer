@@ -44,7 +44,7 @@ def test_home_page_shows_the_milestones(client):
     assert data(page)['milestones'] == [10, 20] and data(page)['sim'] is False
     assert 'id="milestone-20"' in page and 'id="milestone-10"' in page
     assert page.count('reached" style=') == 2
-    assert 'href="/contributors/alice"' in page
+    assert 'href="/contributors/alice" data-avatar="https://github.com/alice.png?size=128"' in page
     assert '/static/milestones.js' in page
 
 
@@ -69,41 +69,9 @@ def test_simulator(tmp_path, monkeypatch):
         assert data(page)['milestones'] == [] and data(page)['sim'] is True
 
 
-def test_home_page_lists_the_cheering_clips_and_allows_giphy(client):
+def test_home_page_lists_the_cheering_clips(client):
     build(client, 1, 2)
     r = client.get('/')
     sounds = data(r.text)['sounds']
     assert sounds and all(s.startswith('/static/sounds/solved/') for s in sounds)
     assert client.get(sounds[0]).status_code == 200
-    assert 'https://*.giphy.com' in r.headers['content-security-policy']
-
-
-def test_dancers_without_a_key_are_the_picks_only(client, monkeypatch, tmp_path):
-    from grachtenweb import fx
-    picks = tmp_path / 'dancers.txt'
-    picks.write_text('# a comment\nhttps://giphy.com/gifs/happy-dance-AbC123\nsearch: canal party\nnot a gif\n')
-    monkeypatch.setattr(fx, 'DANCERS_FILE', picks)
-    assert client.get('/api/dancers', params={'n': 3}).json() == ['https://media.giphy.com/media/AbC123/giphy.gif']
-
-
-def test_dancers_search_giphy_with_the_servers_key(tmp_path, monkeypatch):
-    import httpx
-    from grachtenweb import config, fx
-    from grachtenweb.app import create_app
-    monkeypatch.setattr(fx, 'DANCERS_FILE', tmp_path / 'none.txt')
-    monkeypatch.setattr(fx, '_giphy', {})
-    asked = []
-
-    def giphy(request):
-        asked.append(request.url)
-        return httpx.Response(200, json={'data': [
-            {'images': {'fixed_height': {'url': f'https://media1.giphy.com/media/g{i}/200.gif'}}} for i in range(5)]
-            + [{'images': {'fixed_height': {'url': 'http://insecure.example/x.gif'}}}]})
-    settings = config.from_env({'GRACHTENWEB_DATA': str(tmp_path), 'GRACHTENWEB_SECRET_KEY': 's',
-                                'GIPHY_API_KEY': 'k3y'})
-    with TestClient(create_app(settings, http_transport=httpx.MockTransport(giphy))) as c:
-        got = c.get('/api/dancers', params={'n': 3}).json()
-        assert len(got) == 3 and all(u.startswith('https://media1.giphy.com/') for u in got)
-        assert 'k3y' not in c.get('/').text
-        c.get('/api/dancers', params={'n': 6})
-    assert len(asked) == 1 and asked[0].params['q'] == 'dance' and asked[0].params['rating'] == 'g'

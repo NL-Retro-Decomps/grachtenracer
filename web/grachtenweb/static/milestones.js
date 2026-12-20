@@ -1,13 +1,13 @@
 // The milestone celebrations on the home page: when this browser sees a 10% checkpoint it has not seen before,
 // fireworks rise from the canal and burst over the houses, dancers come up from the bottom, and a banner names the
-// checkpoint and everyone who helped (copied from the Milestones list on the page). 100% gets a longer show and a
-// full row of dancers. The browser remembers the highest checkpoint it has seen; a first visit celebrates the
-// latest one, so every newcomer sees a show once.
-// Fireworks, sound and dancers are the grind machine's (grind/webui/fx/fx.js), in the site's colours: the bangs
-// are made here with Web Audio, with one of the cheering clips (/static/sounds/solved/) at random; the dancers are
-// GIFs from /api/dancers, else stick figures.
-// Two visitor switches: Fireworks (the animation; starts off when the system asks for reduced motion) and Sound
-// (starts off). Browsers only play sound after a click on the page, so the banner has a "Play with sound" button.
+// checkpoint and everyone who helped (copied from the Milestones list on the page), while their avatars bounce
+// along the bottom of the window. 100% gets a longer show. The browser remembers the highest checkpoint it has
+// seen; a first visit celebrates the latest one, so every newcomer sees a show once.
+// Fireworks and sound are the grind machine's (grind/webui/fx/fx.js), in the site's colours: the bangs are made
+// here with Web Audio, with one of the cheering clips (/static/sounds/solved/) at random.
+// Two visitor switches, both on until the visitor turns them off: Fireworks (fireworks and avatars) and Sound.
+// Browsers only play sound after a click on the page: until then the banner offers "Play with sound", and the
+// first click or key anywhere starts the sound of a show that is running.
 // Under `python -m grachtenweb sim` a dev panel adds buttons to reach each checkpoint, and the page reloads
 // when a template, style or script changes.
 (() => {
@@ -15,10 +15,9 @@
   const SEEN = 'gr-milestone-seen', FX = 'gr-effects', SOUND = 'gr-sound';
   const reached = data.milestones;
   const top = reached.length ? Math.max(...reached) : 0;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stored = localStorage.getItem(FX);
-  let effectsOn = stored ? stored === 'on' : !reduced;
-  let soundOn = localStorage.getItem(SOUND) === 'on';
+  let effectsOn = stored ? stored === 'on' : true;
+  let soundOn = localStorage.getItem(SOUND) !== 'off';
 
   // ---- fireworks: shells rise from the canal and burst over the houses
   let canvas, g, parts = [], shells = [], running = false, last = 0, stopShow = null;
@@ -291,32 +290,40 @@
     if (clip) { clip.pause(); clip.src = ''; clip = null; }
   }
 
-  // ---- the dancers: GIFs from /api/dancers in place of stick figures, when the server has some
-  function dancers(n) {
+  // ---- the dancers: the avatars of the checkpoint's people, bouncing along the bottom of the window, most points
+  // in the middle; a coloured disc with the first letter when an avatar does not load
+  function dancers(at) {
+    const entry = document.getElementById('milestone-' + at);
+    const people = entry ? [...entry.querySelectorAll('.ms-people a')] : [];
+    if (!people.length) return;
     const stage = document.createElement('div');
     stage.className = 'ms-dancers';
     stage.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < n; i++) {
-      stage.insertAdjacentHTML('beforeend', `<svg class="ms-dancer" viewBox="0 0 90 150">
-        <circle cx="45" cy="22" r="14"/><line x1="45" y1="36" x2="45" y2="95"/>
-        <line class="arm-l" x1="45" y1="52" x2="15" y2="75"/><line class="arm-r" x1="45" y1="52" x2="75" y2="75"/>
-        <line class="leg-l" x1="45" y1="95" x2="25" y2="140"/><line class="leg-r" x1="45" y1="95" x2="65" y2="140"/></svg>`);
-    }
+    const order = [];
+    people.slice(0, 16).forEach((a, i) => i % 2 ? order.push(a) : order.unshift(a));
+    order.forEach((a, i) => {
+      const d = document.createElement('div');
+      d.className = 'ms-dancer';
+      d.style.setProperty('--beat', rand(.38, .55).toFixed(2) + 's');
+      d.style.setProperty('--delay', (-rand(0, .5)).toFixed(2) + 's');
+      d.style.setProperty('--hop', Math.round(rand(18, 46)) + 'px');
+      const img = document.createElement('img');
+      img.alt = ''; img.width = 64; img.height = 64;
+      img.onerror = () => {
+        const f = document.createElement('span');
+        f.className = 'ms-initial';
+        f.textContent = a.textContent.trim().charAt(0).toUpperCase();
+        f.style.background = COLOURS[i % COLOURS.length];
+        img.replaceWith(f);
+      };
+      img.src = a.dataset.avatar || '';
+      const name = document.createElement('span');
+      name.className = 'ms-name';
+      name.textContent = a.textContent.trim();
+      d.append(img, name);
+      stage.append(d);
+    });
     document.body.append(stage);
-    fetch('/api/dancers?n=' + n).then(r => r.json()).then(urls => {
-      if (!Array.isArray(urls) || !urls.length || !stage.isConnected) return;
-      const sticks = [...stage.querySelectorAll('.ms-dancer')];
-      urls.forEach((u, i) => {
-        const img = document.createElement('img');
-        img.alt = ''; img.className = 'ms-gif';
-        img.onload = () => { if (sticks[i]) sticks[i].replaceWith(img); else stage.append(img); };
-        img.src = u;
-      });
-      const credit = document.createElement('p');
-      credit.className = 'ms-credit';
-      credit.textContent = 'Powered by GIPHY';
-      stage.append(credit);
-    }).catch(() => {});
   }
 
   // ---- the banner: the checkpoint's own entry of the Milestones list, with a title and a close button
@@ -331,7 +338,7 @@
     const title = at === 100 ? 'Finished! Every byte matches' : `${at}% matched!`;
     b.innerHTML = `<p class="ms-kicker">${at === 100 ? 'Checkered flag' : 'Checkpoint'}</p>
       <h2 id="ms-banner-title">${title}</h2><div class="ms-body"></div>
-      <div class="ms-actions"><button type="button" class="ms-loud">Play with sound</button>
+      <div class="ms-actions"><button type="button" class="ms-loud" hidden>Play with sound</button>
       <button type="button" class="ms-close">Close</button></div>`;
     if (entry) {
       const line = entry.querySelector('.ms-line .muted');
@@ -354,6 +361,7 @@
     const onKey = e => { if (e.key === 'Escape') close(); };
     b.querySelector('.ms-close').onclick = close;
     b.querySelector('.ms-loud').onclick = () => { audio(); setSound(true); play(at); };
+    b.dataset.at = at;
     addEventListener('keydown', onKey);
     document.body.append(b);
   }
@@ -364,16 +372,31 @@
     stopFireworks();
     const finale = at === 100;
     let secs = finale ? 20 : 7;
+    const loudBtn = document.querySelector('.ms-banner .ms-loud');
     if (soundOn) {
       audio();
       const allowed = ctx.state === 'running' || (navigator.userActivation && navigator.userActivation.isActive);
       if (allowed && cheer()) secs = Math.max(secs, 30);
+      else if (loudBtn) { loudBtn.hidden = false; waitForClick(); }
     }
-    if (effectsOn) { stopShow = show(secs, finale); dancers(finale ? 6 : 3); }
+    if (loudBtn && (!soundOn || clip)) loudBtn.hidden = !!clip;
+    if (effectsOn) { stopShow = show(secs, finale); dancers(at); }
     const myClip = clip;
     const done = () => { if (clip === myClip) { const d = document.querySelector('.ms-dancers'); if (d) d.remove(); } };
     if (myClip) myClip.addEventListener('ended', done);
     setTimeout(done, (secs + 3) * 1000);
+  }
+
+  // the browser held the sound back: the first click or key on the page lets it, and the show still running gets
+  // its sound from then on (the bangs at once, the cheer from the start)
+  function waitForClick() {
+    const go = e => {
+      removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true);
+      if (!soundOn || !document.querySelector('.ms-banner') || (e.target.closest && e.target.closest('.ms-loud, .ms-close, .ms-switch'))) return;
+      audio();
+      if (!clip && cheer()) { const b = document.querySelector('.ms-banner .ms-loud'); if (b) b.hidden = true; }
+    };
+    addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
   }
 
   function celebrate(at, alsoPassed) {

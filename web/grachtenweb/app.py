@@ -28,8 +28,7 @@ log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 MAX_INGEST_BYTES = 20 * 1024 * 1024
 
-CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://github.com "
-       "https://*.giphy.com; "
+CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://github.com; "
        "style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; form-action 'self' https://github.com; "
        "frame-ancestors 'none'; base-uri 'none'")
 
@@ -539,12 +538,6 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             raise HTTPException(422, str(e)) from None
         log.info('ingest %s', result)
         return JSONResponse(result, status_code=200 if result['status'] == 'duplicate' else 201)
-
-    @app.get('/api/dancers')
-    def api_dancers(n: int = 3):
-        """The milestone celebration's dancing GIFs (fx.dancers); [] means stick figures."""
-        return JSONResponse(fx.dancers(n, settings.giphy_api_key, http_transport),
-                            headers={'Cache-Control': 'no-store'})
 
     @app.get('/api/summary')
     def api_summary(conn=Depends(get_conn)):
