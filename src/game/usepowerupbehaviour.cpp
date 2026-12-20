@@ -12,7 +12,6 @@
 #include "engine/me3dapi.h"
 #include "engine/memath.h"
 #include "engine/menavigator.h"
-#include "engine/methreedwords.h"
 #include "torpedocontrol.h"
 
 DECOMP_SIZE_ASSERT(CUsePowerupBehaviour, 0x14)
@@ -80,8 +79,7 @@ CUsePowerupBehaviour::CUsePowerupBehaviour(undefined4 p_unk, CPath* p_path) :
 // FUNCTION: GRACHTEN 0x0045c4b0
 void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
 {
-    CRacerAIController* controller = (CRacerAIController*)m_unk0x04; // cast guessed
-    CBoatControl* boat = dynamic_cast<CBoatControl*>(controller->m_control);
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(((CRacerAIController*) m_unk0x04)->m_control); // cast guessed
 
     if (boat->m_unk0xd0 == NULL) {
         return;
@@ -129,10 +127,9 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
     }
 
     if (used) {
-        int wait = MERandom(700);
-        m_unk0x08 = wait;
+        m_unk0x08 = MERandom(700);
         if (boat->m_unk0xd0->m_unk0x08 == 3 && boat->m_unk0xd0->m_unk0x04 > 1) {
-            m_unk0x08 = wait * 2;
+            m_unk0x08 *= 2;
         }
     }
 }
@@ -199,6 +196,17 @@ bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& 
     return true;
 }
 
+// Project a torpedo three seconds ahead. Both vector constructors stay
+// out of line (0x00413490). Names guessed.
+#pragma inline_depth(0)
+static inline MEVector3 TorpedoEnd(const MEVector3& p_start, const MEVector3& p_velocity)
+{
+    MEVector3 offset(p_velocity.m_x * 3.0f, p_velocity.m_y * 3.0f, p_velocity.m_z * 3.0f);
+    float z = offset.m_z; // VC6 then loads the offset first for all three sums.
+    return MEVector3(offset.m_x + p_start.m_x, offset.m_y + p_start.m_y, z + p_start.m_z);
+}
+#pragma inline_depth()
+
 // Power-up 1, the torpedo: fired when a torpedo launched now would meet one
 // of the other boats between half and all of the next 3 seconds, both
 // sweeping flat on the water, and the level does not block the line to that
@@ -207,10 +215,8 @@ bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& 
 bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
     MEVector3 start = p_boat->m_matrix.GetPosition(); // name guessed
-    const MEVector3& velocity = CTorpedoControl::GetLaunchVelocity(p_boat); // name guessed
-    CThreeDwords launch(velocity.m_x * 3.0f, velocity.m_y * 3.0f, velocity.m_z * 3.0f); // name guessed
-    CThreeDwords end(launch.m_unk0x00 + start.m_x, launch.m_unk0x04 + start.m_y, launch.m_unk0x08 + start.m_z); // name guessed
-    end.m_unk0x04 = 0.0f;
+    MEVector3 end = TorpedoEnd(start, CTorpedoControl::GetLaunchVelocity(p_boat)); // name guessed
+    end.m_y = 0.0f;
     start.m_y = 0.0f;
 
     for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
@@ -220,15 +226,15 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
         }
 
         MEVector3 otherStart = other->m_matrix.GetPosition(); // name guessed
-        MEVector3 otherEnd(
-            other->m_unk0x94.m_x * 3.0f + otherStart.m_x, 0.0f, other->m_unk0x94.m_z * 3.0f + otherStart.m_z
-        ); // name guessed
+        MEVector3 otherEnd = other->m_unk0x94 * 3.0f + otherStart; // name guessed
+        otherEnd.m_y = 0.0f;
         otherStart.m_y = 0.0f;
 
+        float otherRadius = other->m_unk0x40.m_radius * 0.5f; // name guessed
         float enter; // name guessed
         float leave; // name guessed
         if (!IntersectSweptCircles(
-                &start, (MEVector3*) &end, g_unk0x4edba8, &otherStart, &otherEnd, other->m_unk0x40.m_radius * 0.5f, &enter, &leave
+                &start, &end, g_unk0x4edba8, &otherStart, &otherEnd, otherRadius, &enter, &leave
             )) {
             continue;
         }
@@ -236,7 +242,7 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
             continue;
         }
 
-        MEVector3 hit = (*(MEVector3*) &end - start) * enter + start; // name guessed
+        MEVector3 hit = (end - start) * enter + start; // name guessed
         if (!g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(start, hit, 0, NULL)) {
             p_result.m_unk0x20.m_value = 1.0f;
             p_result.m_unk0x20.m_weight = 1.0f;
@@ -265,7 +271,9 @@ bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& 
         float targetScale = 1.0f / (float) sqrt(target->m_unk0x94.LengthSquared()); // name guessed
         MEVector3 targetAxis = target->m_unk0x94 * targetScale; // name guessed
 #pragma inline_depth()
-        if (targetAxis.Dot(ownAxis) < cos(DEGREES(45.0))) {
+        // The inline Dot loads the y and z products in the other order.
+        if (targetAxis.m_x * ownAxis.m_x + targetAxis.m_y * ownAxis.m_y + targetAxis.m_z * ownAxis.m_z
+            < cos(DEGREES(45.0))) {
             return false;
         }
     }
