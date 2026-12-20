@@ -63,9 +63,6 @@ undefined4 CAwardModule::VTable0x1c()
 // The award scene: the victory stand in front of a sky box, water around it,
 // a camera on a spline, and the first three boats with their drivers on the
 // stand, sorted by their points the way ShowResults sorts them. names guessed
-// 97.50%: registers only. The original keeps the water slot's address in esi
-// for the assignment, as a reference does, but a reference here changes the
-// registers of the block after it; the permuter found only empty { } blocks.
 // FUNCTION: GRACHTEN 0x0042ddd0
 void CAwardModule::VTable0x0c()
 {
@@ -109,24 +106,26 @@ void CAwardModule::VTable0x0c()
     }
     CString motion("Media/AwardScreen/Camvictorymotion.mes"); // name guessed
     motion = MENormalizeName(motion);
-    m_unk0x68 = new MESplineNavigator((MEControl*) m_unk0x1c.m_ptr, (const char*) motion);
+    m_unk0x68 = new MESplineNavigator((MEControl*) (MEReferencable*) m_unk0x1c, (const char*) motion);
     m_unk0x68->m_loop = false;
-    m_unk0x68->m_active = true;
+    MESplineNavigator* navigator = m_unk0x68; // name guessed
+    navigator->m_active = true;
     g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x1c);
 
     m_unk0x64 = g_objectList.m_unk0x00;
     g_objectList.m_unk0x00 = new CItemSource();
     CWaterControl* water = new CWaterControl(); // name guessed
-    if (g_objectList.m_unk0x00->m_unk0x20.m_ptr != water) {
-        if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-            g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
-            g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
+    MERefPtr<CWaterControl>& slot = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+    if (slot.m_ptr != water) {
+        if (slot.m_ptr) {
+            slot.m_ptr->ReleaseCount();
+            slot.m_ptr = NULL;
         }
-        g_objectList.m_unk0x00->m_unk0x20.m_ptr = water;
-        ((CRefHolder*) &g_objectList.m_unk0x00->m_unk0x20)->AddRefHolder();
+        slot.m_ptr = water;
+        ((CRefHolder*) &slot)->AddRefHolder();
     }
-    if (g_objectList.m_unk0x00->m_unk0x20) {
-        g_objectList.m_unk0x00->m_unk0x20->SetQuality(1);
+    if (CWaterControl* current = g_objectList.m_unk0x00->m_unk0x20) { // name guessed
+        current->SetQuality(1);
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa0 = 256;
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa8 = 40;
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa4 = 40;

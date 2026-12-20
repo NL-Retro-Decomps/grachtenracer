@@ -46,15 +46,13 @@ static const float g_unk0x4ece10 = 150.0f; // name guessed
 // GLOBAL: GRACHTEN 0x004ece0c
 static const float g_unk0x4ece0c = 200.0f; // name guessed
 
-// 76.9%: the members at 0x20 to 0x4c hold references, and in the original
-// each is a member with a destructor of its own (the exception states 0 to 8),
-// which these plain pointers do not reproduce yet. The destructor (0x0041f9a0)
-// waits for the same change. names guessed
+// The members at 0x20 to 0x4c are MERefPtr members (the exception states 0
+// to 8). names guessed
 // FUNCTION: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
-    : m_unk0x18(false), m_unk0x19(true), m_unk0x1a(false), m_unk0x1b(false), m_unk0x1c(true), m_unk0x20(NULL),
-      m_unk0x24(NULL), m_unk0x28(NULL), m_unk0x2c(NULL), m_unk0x30(NULL), m_unk0x34(NULL), m_unk0x38(0),
-      m_unk0x3c(NULL), m_unk0x44(5), m_unk0x4c(NULL)
+    : m_unk0x18(false), m_unk0x19(true), m_unk0x1a(false), m_unk0x1b(false), m_unk0x1c(true), m_unk0x20(),
+      m_unk0x24(), m_unk0x28(), m_unk0x2c(), m_unk0x30(), m_unk0x34(), m_unk0x38(0),
+      m_unk0x3c(), m_unk0x44(5), m_unk0x4c()
 {
     switch (theApp.m_config.GetUnk0x44()) {
     case 1:
@@ -81,10 +79,14 @@ undefined4 CGameModule::VTable0x1c()
     return 0x2731;
 }
 
-// STUB: GRACHTEN 0x0041f9a0
+// The members' own destructors drop the references; nothing else is left
+// to do. names guessed
+// 87.7%: the exe inlines the release of 0x30 too. Our vector destructor
+// (0x50, this toolchain's STL) costs 7 more of the inline budget than the
+// exe's, so the share at 0x30 is 117 where Clear and Release need 119.
+// FUNCTION: GRACHTEN 0x0041f9a0
 CGameModule::~CGameModule()
 {
-    // TODO
 }
 
 // Takes the race down again: deletes the power-ups' sounds, switches the
@@ -101,31 +103,31 @@ void CGameModule::VTable0x10()
     if (g_objectList.m_unk0x00) {
         g_objectList.m_unk0x00->EnableAmbientSounds(false);
     }
-    if (m_unk0x20) {
-        m_unk0x20->VTable0x04();
-        if (m_unk0x20) {
-            m_unk0x20->ReleaseCount();
-            m_unk0x20 = NULL;
+    if (m_unk0x20.m_ptr) {
+        m_unk0x20.m_ptr->VTable0x04();
+        if (m_unk0x20.m_ptr) {
+            m_unk0x20.m_ptr->ReleaseCount();
+            m_unk0x20.m_ptr = NULL;
             ((CRefHolder*) &m_unk0x20)->AddRefHolder();
         }
     }
-    if (m_unk0x34) {
-        m_unk0x34->VTable0x04();
-        if (m_unk0x34) {
-            m_unk0x34->ReleaseCount();
-            m_unk0x34 = NULL;
+    if (m_unk0x34.m_ptr) {
+        m_unk0x34.m_ptr->VTable0x04();
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->ReleaseCount();
+            m_unk0x34.m_ptr = NULL;
         }
     }
-    if (m_unk0x3c) {
-        m_unk0x3c->VTable0x04();
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
+    if (m_unk0x3c.m_ptr) {
+        m_unk0x3c.m_ptr->VTable0x04();
+        if (m_unk0x3c.m_ptr) {
+            m_unk0x3c.m_ptr->ReleaseCount();
+            m_unk0x3c.m_ptr = NULL;
         }
     }
-    if (m_unk0x4c) {
-        m_unk0x4c->VTable0x04();
-        MERelease(m_unk0x4c);
+    if (m_unk0x4c.m_ptr) {
+        m_unk0x4c.m_ptr->VTable0x04();
+        MERelease(m_unk0x4c.m_ptr);
     }
     g_objectList.ReleaseEntries();
     MERelease(g_world);
@@ -162,41 +164,41 @@ void CGameModule::VTable0x0c()
     }
 
     CShutterControl* shutter = new CShutterControl(); // name guessed
-    if (m_unk0x4c != shutter) {
-        if (m_unk0x4c) {
-            m_unk0x4c->ReleaseCount();
-            m_unk0x4c = NULL;
+    if (m_unk0x4c.m_ptr != shutter) {
+        if (m_unk0x4c.m_ptr) {
+            m_unk0x4c.m_ptr->ReleaseCount();
+            m_unk0x4c.m_ptr = NULL;
         }
-        m_unk0x4c = shutter;
+        m_unk0x4c.m_ptr = shutter;
         ((CRefHolder*) &m_unk0x4c)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x4c);
-    m_unk0x4c->FUN_0044f330(true);
+    g_world->AddChild(m_unk0x4c.m_ptr);
+    m_unk0x4c.m_ptr->FUN_0044f330(true);
 
     MECameraControl* camera = new CChaseCamera(); // name guessed
-    bool changed = m_unk0x3c != camera; // name guessed
+    bool changed = m_unk0x3c.m_ptr != camera; // name guessed
     if (changed) {
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
+        if (m_unk0x3c.m_ptr) {
+            m_unk0x3c.m_ptr->ReleaseCount();
+            m_unk0x3c.m_ptr = NULL;
         }
-        m_unk0x3c = camera;
+        m_unk0x3c.m_ptr = camera;
         ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x3c);
+    g_world->AddChild(m_unk0x3c.m_ptr);
 
     CInGameInfoControl* info = new CInGameInfoControl(); // name guessed
-    if (m_unk0x34 != info) {
-        if (m_unk0x34) {
-            m_unk0x34->ReleaseCount();
-            m_unk0x34 = NULL;
+    if (m_unk0x34.m_ptr != info) {
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->ReleaseCount();
+            m_unk0x34.m_ptr = NULL;
         }
-        m_unk0x34 = info;
+        m_unk0x34.m_ptr = info;
         if (info) {
             info->AddRef();
         }
     }
-    g_world->AddChild(m_unk0x34);
+    g_world->AddChild(m_unk0x34.m_ptr);
 
     FUN_00420130();
     FUN_0041ff40();
@@ -214,17 +216,17 @@ void CGameModule::VTable0x0c()
         true,
         0
     ); // name guessed
-    if (m_unk0x20 != text) {
-        if (m_unk0x20) {
-            m_unk0x20->ReleaseCount();
-            m_unk0x20 = NULL;
+    if (m_unk0x20.m_ptr != text) {
+        if (m_unk0x20.m_ptr) {
+            m_unk0x20.m_ptr->ReleaseCount();
+            m_unk0x20.m_ptr = NULL;
         }
-        m_unk0x20 = text;
+        m_unk0x20.m_ptr = text;
         if (text) {
             text->AddRef();
         }
     }
-    m_unk0x20->m_unk0x19 = false;
+    m_unk0x20.m_ptr->m_unk0x19 = false;
 
     g_unk0x522e6c->VTable0x08(NULL);
     g_world->VTable0x48(!g_objectList.m_unk0x04 ? MEWorldUnk0xb0(0) : g_objectList.m_unk0x04->m_fog);
@@ -234,10 +236,17 @@ void CGameModule::VTable0x0c()
     g_game->Update();
 }
 
+// A zeroed CThreeDwords with an inline constructor: the original builds the
+// splash's zero offset inline instead of calling 0x00413490. names guessed
+struct CZeroThreeDwords { // SIZE 0x0c, name guessed
+    CZeroThreeDwords() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f) {}
+    float m_unk0x00;
+    float m_unk0x04;
+    float m_unk0x08;
+};
+
 // Makes and deletes again the effects and the power-up models of a race, so
 // that their files are loaded before the race starts. names guessed
-// 96.95%: the original builds the splash's zero offset inline, where our
-// CThreeDwords calls its constructor (engine/methreedwords.h).
 // FUNCTION: GRACHTEN 0x0041ff40
 void CGameModule::FUN_0041ff40()
 {
@@ -245,7 +254,7 @@ void CGameModule::FUN_0041ff40()
     delete CMissileControl::CreateExplosion(METransform());
     delete CTorpedoControl::CreateExplosion(METransform());
     delete CMineControl::CreateExplosion(METransform());
-    delete CFloatingControl::CreateSplash(METransform(), CThreeDwords(0.0f, 0.0f, 0.0f));
+    delete CFloatingControl::CreateSplash(METransform(), (const CThreeDwords&) CZeroThreeDwords());
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_mine.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_missile.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");
@@ -289,15 +298,15 @@ void CGameModule::FUN_00420920()
 {
     if (g_unk0x5226d4 && g_keyboard) {
         if (g_keyboard->IsKeyDown(VK_UP)) {
-            m_unk0x30->SetHighlight(0);
+            m_unk0x30.m_ptr->SetHighlight(0);
         }
         if (g_keyboard->IsKeyDown(VK_DOWN)) {
-            m_unk0x30->SetHighlight(1);
+            m_unk0x30.m_ptr->SetHighlight(1);
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            if (m_unk0x30->m_unk0x14c == 0) {
-                m_unk0x4c->FUN_0044f2b0();
-                m_unk0x4c->FUN_0044f330(false);
+            if (m_unk0x30.m_ptr->m_unk0x14c == 0) {
+                m_unk0x4c.m_ptr->FUN_0044f2b0();
+                m_unk0x4c.m_ptr->FUN_0044f330(false);
                 m_unk0x44 = 4;
             }
             FUN_00421300(false);
@@ -330,11 +339,11 @@ static inline void SetCellText(CTextBoxControl* p_box, int p_column, int p_row, 
 // FUNCTION: GRACHTEN 0x00420b90
 void CGameModule::FUN_00420b90(bool p_unk)
 {
-    if (m_unk0x28) {
-        m_unk0x28->VTable0x04();
+    if (m_unk0x28.m_ptr) {
+        m_unk0x28.m_ptr->VTable0x04();
         ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
     }
-    if (m_unk0x2c) {
+    if (m_unk0x2c.m_ptr) {
         PauseBoxOf(this)->VTable0x04();
         ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
     }
@@ -343,35 +352,35 @@ void CGameModule::FUN_00420b90(bool p_unk)
         g_textSizeLarge
     );
 #pragma inline_depth(0)
-    if (m_unk0x28 != box) {
+    if (m_unk0x28.m_ptr != box) {
         ((MERefPtr<MEReferencable>*) &m_unk0x28)->Clear();
-        m_unk0x28 = box;
+        m_unk0x28.m_ptr = box;
         ((CRefHolder*) &m_unk0x28)->AddRefHolder();
     }
 #pragma inline_depth()
-    m_unk0x28->m_unk0x139 = g_textColorLight;
-    m_unk0x28->m_unk0x13d = g_textColorLight;
-    m_unk0x28->m_unk0x124 = g_lineSpace;
-    m_unk0x28->m_unk0xcc = MEVector2(
+    m_unk0x28.m_ptr->m_unk0x139 = g_textColorLight;
+    m_unk0x28.m_ptr->m_unk0x13d = g_textColorLight;
+    m_unk0x28.m_ptr->m_unk0x124 = g_lineSpace;
+    m_unk0x28.m_ptr->m_unk0xcc = MEVector2(
         g_border,
         g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
                     (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
     );
     if (p_unk) {
-        m_unk0x28->FUN_00450070();
+        m_unk0x28.m_ptr->FUN_00450070();
     }
-    g_world->AddChild(m_unk0x28);
+    g_world->AddChild(m_unk0x28.m_ptr);
 
     box = new CTextBoxControl(
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
         g_textSizeSmall
     );
-    if (m_unk0x2c != box) {
+    if (m_unk0x2c.m_ptr != box) {
 #pragma inline_depth(0)
         ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
 #pragma inline_depth()
-        m_unk0x2c = box;
-        if (m_unk0x2c) {
+        m_unk0x2c.m_ptr = box;
+        if (m_unk0x2c.m_ptr) {
             PauseBoxOf(this)->AddRef();
         }
     }
@@ -407,15 +416,15 @@ void CGameModule::TogglePause()
         if (g_audioManager) {
             g_audioManager->SetMute(true);
         }
-        if (m_unk0x34) {
-            m_unk0x34->m_unk0x198 = true;
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->m_unk0x198 = true;
         }
 #pragma inline_depth(0)
-        if (m_unk0x2c) {
-            m_unk0x2c->VTable0x04();
-            if (m_unk0x2c) {
+        if (m_unk0x2c.m_ptr) {
+            m_unk0x2c.m_ptr->VTable0x04();
+            if (m_unk0x2c.m_ptr) {
                 ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
-                m_unk0x2c = NULL;
+                m_unk0x2c.m_ptr = NULL;
             }
         }
 #pragma inline_depth()
@@ -424,9 +433,9 @@ void CGameModule::TogglePause()
             g_textSizeSmall
         );
 #pragma inline_depth(0)
-        if (m_unk0x2c != box) {
+        if (m_unk0x2c.m_ptr != box) {
             ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
-            m_unk0x2c = box;
+            m_unk0x2c.m_ptr = box;
             ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
         }
 #pragma inline_depth()
@@ -447,18 +456,18 @@ void CGameModule::TogglePause()
         g_world->AddChild(PauseBoxOf(this));
         return;
     }
-    if (m_unk0x2c) {
-        m_unk0x2c->VTable0x04();
-        if (m_unk0x2c) {
-            m_unk0x2c->ReleaseCount();
-            m_unk0x2c = NULL;
+    if (m_unk0x2c.m_ptr) {
+        m_unk0x2c.m_ptr->VTable0x04();
+        if (m_unk0x2c.m_ptr) {
+            m_unk0x2c.m_ptr->ReleaseCount();
+            m_unk0x2c.m_ptr = NULL;
         }
     }
     if (g_audioManager) {
         g_audioManager->SetMute(false);
     }
-    if (m_unk0x34) {
-        m_unk0x34->m_unk0x198 = false;
+    if (m_unk0x34.m_ptr) {
+        m_unk0x34.m_ptr->m_unk0x198 = false;
     }
 }
 
@@ -488,15 +497,15 @@ void CGameModule::ShowHelp(bool p_show)
                 AddToList(theApp.FUN_00405cc0(), VTable0x18());
             }
             CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
-            if (m_unk0x24 != help) {
-                if (m_unk0x24) {
-                    m_unk0x24->ReleaseCount();
-                    m_unk0x24 = NULL;
+            if (m_unk0x24.m_ptr != help) {
+                if (m_unk0x24.m_ptr) {
+                    m_unk0x24.m_ptr->ReleaseCount();
+                    m_unk0x24.m_ptr = NULL;
                 }
-                m_unk0x24 = help;
+                m_unk0x24.m_ptr = help;
                 ((CRefHolder*) &m_unk0x24)->AddRefHolder();
             }
-            g_world->AddChild(m_unk0x24);
+            g_world->AddChild(m_unk0x24.m_ptr);
             if (g_audioManager) {
                 g_audioManager->SetMute(true);
             }
@@ -505,11 +514,11 @@ void CGameModule::ShowHelp(bool p_show)
             return;
         }
     }
-    if (m_unk0x24) {
-        m_unk0x24->VTable0x04();
-        if (m_unk0x24) {
-            m_unk0x24->Release();
-            m_unk0x24 = NULL;
+    if (m_unk0x24.m_ptr) {
+        m_unk0x24.m_ptr->VTable0x04();
+        if (m_unk0x24.m_ptr) {
+            m_unk0x24.m_ptr->Release();
+            m_unk0x24.m_ptr = NULL;
         }
     }
     if (g_audioManager) {
@@ -541,9 +550,9 @@ void CGameModule::FUN_00421300(bool p_show)
             g_textSizeLarge
         );
 #pragma inline_depth(0)
-        if (m_unk0x30 != box) {
+        if (m_unk0x30.m_ptr != box) {
             ((MERefPtr<MEReferencable>*) &m_unk0x30)->Clear();
-            m_unk0x30 = box;
+            m_unk0x30.m_ptr = box;
             ((CRefHolder*) &m_unk0x30)->AddRefHolder();
         }
 #pragma inline_depth()
@@ -568,7 +577,7 @@ void CGameModule::FUN_00421300(bool p_show)
             MEVector2((1.0f - KeyBoxOf(this)->GetSize().m_x) * 0.5f, (1.0f - KeyBoxOf(this)->GetSize().m_y) * 0.5f)
         );
         KeyBoxOf(this)->SetRealTime(true);
-        g_world->AddChild(m_unk0x30);
+        g_world->AddChild(m_unk0x30.m_ptr);
         if (g_audioManager) {
             g_audioManager->SetMute(true);
         }
@@ -576,11 +585,11 @@ void CGameModule::FUN_00421300(bool p_show)
         m_unk0x1b = true;
         return;
     }
-    if (m_unk0x30) {
+    if (m_unk0x30.m_ptr) {
         KeyBoxOf(this)->VTable0x04();
-        if (m_unk0x30) {
+        if (m_unk0x30.m_ptr) {
             KeyBoxOf(this)->Release();
-            m_unk0x30 = NULL;
+            m_unk0x30.m_ptr = NULL;
         }
     }
     if (g_audioManager) {

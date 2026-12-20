@@ -34,6 +34,34 @@ def history(conn) -> list:
         ' matched_functions, game_functions FROM ingests ORDER BY id')]
 
 
+def milestones(conn) -> list:
+    """Every 10% checkpoint the matched bytes have reached, oldest first, as the home page counts them.
+
+    A checkpoint is reached by the first build of main whose matched bytes are at least that share of the game
+    code; a later drop does not take it back. Its people are everyone with points in the builds since the previous
+    checkpoint (several checkpoints reached by one build share that stretch), most points first, without hidden
+    logins. at, received_at, pr_number, commit_sha, people: [{login, points, avatar_url}]."""
+    out, reached, start = [], 0, 0
+    for r in conn.execute('SELECT id, received_at, pr_number, commit_sha, matched_bytes, game_bytes'
+                          ' FROM ingests ORDER BY id'):
+        if not r['game_bytes']:
+            continue
+        top = min(100, r['matched_bytes'] * 10 // r['game_bytes'] * 10)
+        if top <= reached:
+            continue
+        people = [{'login': p['login'], 'points': round(p['points'], 1), 'avatar_url': p['avatar_url']}
+                  for p in conn.execute(
+            'SELECT a.login, SUM(a.points) points, u.avatar_url FROM awards a LEFT JOIN users u ON u.login = a.login'
+            ' WHERE a.ingest_id > ? AND a.ingest_id <= ? AND a.login NOT IN (SELECT login FROM hidden_logins)'
+            ' GROUP BY a.login ORDER BY points DESC, MIN(a.id)', (start, r['id']))]
+        while reached < top:
+            reached += 10
+            out.append({'at': reached, 'received_at': r['received_at'], 'pr_number': r['pr_number'],
+                        'commit_sha': r['commit_sha'], 'people': people})
+        start = r['id']
+    return out
+
+
 def recent_finishes(conn, limit=12) -> list:
     rows = conn.execute(
         "SELECT ch.address, ch.new_status, ch.old_status, i.id ingest_id, i.received_at, i.pr_number,"

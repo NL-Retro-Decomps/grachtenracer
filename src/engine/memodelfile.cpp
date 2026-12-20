@@ -4,6 +4,18 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 
+// The texture coordinates use the same eight-byte copy as the map
+// corners. The linker folds their vector inserts at 0x00448de0.
+namespace std {
+template<>
+inline void allocator<MEVector2>::construct(MEVector2* p_dest, const MEVector2& p_coord)
+{
+#pragma inline_depth(0)
+    _Construct(p_dest, p_coord);
+#pragma inline_depth()
+}
+}
+
 // The loader of the text models that start with FILE, in a file of its own
 // between two guard initializers (0x004ab050, 0x004acbc0). MEModel::Load
 // calls it. name guessed
@@ -18,10 +30,31 @@ int g_polygonVertices[20];
 
 extern char g_unk0x520028[]; // the empty string, in game/module.cpp
 
-// 96.7%. Still different: the corner array's constructor keeps the normal's
-// MEVector3 constructor out of line (the exe inlines both vectors: a larger
-// inline share there), the registers of the texture-coordinate copy, and the
-// calls to the folded MESize2 insert and the undecompiled 0x00482300.
+// name guessed
+static inline void SetShading(const CString& p_mode, bool& p_smooth, float& p_angle)
+{
+    if (p_mode == "None") {
+        p_smooth = false;
+        p_angle = 0.0f;
+    }
+    else if (p_mode == "Flat") {
+        p_smooth = true;
+        p_angle = 0.0f;
+    }
+    else if (p_mode == "Gouraud") {
+        p_smooth = true;
+        p_angle = 1.5697963f;
+    }
+}
+
+// name guessed
+static inline bool IsTextured(int p_type)
+{
+    return p_type == 2;
+}
+
+// Effective match. The texture index and coordinate base use ecx and ebx
+// in the opposite order at 0x004abd20.
 // FUNCTION: GRACHTEN 0x004ab070
 bool MEModel::LoadFILE(const CString& p_file)
 {
@@ -140,13 +173,13 @@ bool MEModel::LoadFILE(const CString& p_file)
                         g_polygonVertices[j] = reader.GetInt(j + 2);
                     }
                     int colour = reader.GetInt(corners + 2); // name guessed
-                    if (type == 2) {
+                    if (IsTextured(type)) {
                         for (j = 0; j < corners; j++) {
                             g_polygonTexCoords[j] = reader.GetInt(corners + 3 + j);
                         }
                     }
                     int texture = -1; // name guessed
-                    if (type == 2) {
+                    if (IsTextured(type)) {
                         texture = reader.GetInt(corners * 2 + 3);
                     }
                     if (i == 0) {
@@ -166,8 +199,10 @@ bool MEModel::LoadFILE(const CString& p_file)
                         vertex[j].m_position = vertices[g_polygonVertices[j]];
                         vertex[j].m_color = colours[colour];
                         if (texture >= 0) {
-                            vertex[j].m_texCoord[0] = texCoords[g_polygonTexCoords[j]].m_x;
-                            vertex[j].m_texCoord[1] = texCoords[g_polygonTexCoords[j]].m_y;
+                            int index = g_polygonTexCoords[j]; // name guessed
+                            const MEVector2& uv = texCoords[index]; // name guessed
+                            vertex[j].m_texCoord[0] = uv.m_x;
+                            vertex[j].m_texCoord[1] = uv.m_y;
                         }
                     }
                     for (j = 0; j < corners - 2; j++) {
@@ -199,18 +234,7 @@ bool MEModel::LoadFILE(const CString& p_file)
         else if (word == "Shading") {
             if (part != NULL && part->m_face.m_unk0x04 != NULL) {
                 CString mode = reader.GetWord(1); // name guessed
-                if (mode == "None") {
-                    smooth = false;
-                    smoothAngle = 0.0f;
-                }
-                else if (mode == "Flat") {
-                    smooth = true;
-                    smoothAngle = 0.0f;
-                }
-                else if (mode == "Gouraud") {
-                    smooth = true;
-                    smoothAngle = 1.5697963f;
-                }
+                SetShading(mode, smooth, smoothAngle);
             }
         }
     }

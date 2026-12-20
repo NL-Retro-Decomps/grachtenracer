@@ -124,8 +124,8 @@ void CRaceModule::VTable0x20()
         if (m_unk0x18) {
             TogglePause();
         }
-        if (m_unk0x4c->m_mode == 1) {
-            m_unk0x4c->FUN_0044f330(false);
+        if (m_unk0x4c.m_ptr->m_mode == 1) {
+            m_unk0x4c.m_ptr->FUN_0044f330(false);
             if (theApp.m_unk0xc8[0]) {
                 SetText(((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38, 3.5f);
             }
@@ -157,26 +157,26 @@ void CRaceModule::VTable0x20()
                 m_unk0x70->VTable0x2c();
                 m_unk0x70->VTable0x1c(false);
             }
-            if (m_unk0x34) {
-                m_unk0x34->SetCountdown(m_unk0x6c);
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->SetCountdown(m_unk0x6c);
             }
         }
         if (m_unk0x6c == 0) {
-            if (m_unk0x34) {
-                m_unk0x34->m_unk0x190 = true;
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->m_unk0x190 = true;
             }
             g_objectList.SwitchOnBoats();
             m_unk0x44 = 2;
         }
         break;
     case 7:
-        if (m_unk0x34) {
-            m_unk0x34->m_unk0x190 = false;
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->m_unk0x190 = false;
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
             if (!m_unk0x64) {
-                m_unk0x4c->FUN_0044f2b0();
-                m_unk0x4c->FUN_0044f330(false);
+                m_unk0x4c.m_ptr->FUN_0044f2b0();
+                m_unk0x4c.m_ptr->FUN_0044f330(false);
                 m_unk0x44 = 8;
             }
             m_unk0x64 = true;
@@ -188,7 +188,7 @@ void CRaceModule::VTable0x20()
         VTable0x24();
         break;
     case 8:
-        if (m_unk0x4c->m_mode == 3) {
+        if (m_unk0x4c.m_ptr->m_mode == 3) {
             m_unk0x38 = 0x10;
             m_unk0x44 = 5;
         }
@@ -300,7 +300,7 @@ void CRaceModule::VTable0x24()
                 text.Format("%s %d", g_stringTable.GetString(0x2719), player->m_unk0x0c[0] + 1);
                 SetText(text, 2.0f);
             }
-            CInGameInfoControl* info = m_unk0x34; // name guessed
+            CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
             if (info) {
                 info->m_unk0x1a4 = ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70((void*) theApp.m_unk0xc8[0], *(float*) &player->m_unk0x0c[2]);
                 info->m_unk0x1a8 = 5.0f;
@@ -387,14 +387,14 @@ static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
-    MEControl* target = m_unk0x3c->m_unk0xa0; // name guessed
-    if (m_unk0x3c) {
-        m_unk0x3c->VTable0x04();
-        SetCamera(m_unk0x3c, NULL);
+    MEControl* target = m_unk0x3c.m_ptr->m_unk0xa0; // name guessed
+    if (m_unk0x3c.m_ptr) {
+        m_unk0x3c.m_ptr->VTable0x04();
+        SetCamera(m_unk0x3c.m_ptr, NULL);
     }
-    SetCamera(m_unk0x3c, new CDirectorCamera());
+    SetCamera(m_unk0x3c.m_ptr, new CDirectorCamera());
     g_world->AddChild(CameraOf(this));
-    m_unk0x3c->VTable0x44(target);
+    m_unk0x3c.m_ptr->VTable0x44(target);
 
     FUN_00420b90(true);
     TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);

@@ -19,11 +19,13 @@ class CGameInfoStrings;
 // Held by CMenuModule at 0x18 and deleted with it. The RTTI next to its
 // functions (vtable 0x004eca3c) calls it C3DMenuControl; its slot 0x00 is not
 // a destructor. name guessed
+// SIZE 0x34
 // VTABLE: GRACHTEN 0x004eca3c
 class CMenuModuleUnk0x18 {
 public:
     class Page;
 
+    // SIZE 0x1c
     struct Item {              // name guessed
         Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
         bool Read(class MEScriptReader& p_reader); // 0x00415660, name guessed
@@ -46,6 +48,7 @@ public:
     };
 
     // One page of the menu: its items. name guessed
+    // SIZE 0x18
     class Page {
     public:
         // The vtable+0x0c functions of CChampionshipMenu, CCharacterMenu and
@@ -67,6 +70,9 @@ public:
         Item* m_unk0x00;            // 0x00, name guessed: the item that opened this page
         CString m_unk0x04;          // 0x04
         std::vector<Item*> m_items; // 0x08, name guessed
+
+    private:
+        std::vector<Item*>& Items() { return m_items; } // name guessed
     };
 
     // Shows the menu at once when it has all three. names guessed
@@ -317,11 +323,14 @@ public:
 // SYNTHETIC: GRACHTEN 0x0041e380
 // CTrackMenu::`scalar deleting destructor'
 
-// The object the track menu reads its tracks from. Only the list is known.
-// name guessed
-struct CTrackList {
+class CGameInfoWide;
+
+// The first two slots of the selected game info block hold the tracks and
+// the character links read by the loader. Names guessed.
+struct CTrackList { // SIZE 0x5c, prefix only
     undefined m_unk0x00[0x3c];                 // 0x00
     std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
+    std::vector<CGameInfoWide*> m_characters; // 0x4c, name guessed
 };
 
 // One of the seven items of the main menu: its number, its turn and place on

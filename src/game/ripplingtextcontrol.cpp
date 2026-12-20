@@ -38,8 +38,9 @@ void CRipplingTextControl::FUN_0044d010(const char* p_text)
     m_unk0xa4.clear();
     char* text = strdup(p_text); // name guessed
     char* line = text;           // name guessed
+    char* next;                  // name guessed
     do {
-        char* next = strchr(line, '\n'); // name guessed
+        next = strchr(line, '\n');
         if (next) {
             *next = '\0';
             next++;
@@ -50,8 +51,7 @@ void CRipplingTextControl::FUN_0044d010(const char* p_text)
         ); // name guessed
         MERefPtr<MEControl> ref(control); // name guessed
         m_unk0xa4.push_back(ref);
-        line = next;
-    } while (line);
+    } while (line = next);
     free(text);
     m_unk0xa0 = g_game->m_time;
 }

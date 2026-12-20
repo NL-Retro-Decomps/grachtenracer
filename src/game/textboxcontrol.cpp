@@ -8,6 +8,9 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 
+DECOMP_SIZE_ASSERT(CTextBoxLine, 0x20)
+DECOMP_SIZE_ASSERT(CTextBoxControl, 0x198)
+
 // The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
 // of a frame. The last row divides where the others multiply.
 // GLOBAL: GRACHTEN 0x00521c38
@@ -47,29 +50,31 @@ static MEVector2 g_unk0x521bf8[4] = {
 };
 
 // Takes p_object into p_ref through the out-of-line MERefPtr::Clear
-// (0x0041b700) and CRefHolder::AddRefHolder (0x00403f20). name guessed
+// (0x0041b700) and AddRefHolder (0x00403f20). name guessed
 template <class T>
 inline void SetBuffer(MERefPtr<T>& p_ref, T* p_object)
 {
     if (p_ref.m_ptr != p_object) {
 #pragma inline_depth(0)
-        ((MERefPtr<MEReferencable>*) &p_ref)->Clear();
+        p_ref.Clear();
         p_ref.m_ptr = p_object;
-        ((CRefHolder*) &p_ref)->AddRefHolder();
+        p_ref.AddRefHolder();
 #pragma inline_depth()
     }
+}
+
+// Like FrameVertex below, access one element of the frame's buffer. name guessed
+static inline WORD& FrameIndex(MEVertexIndexBuffer* p_buffer, int p_index)
+{
+    return p_buffer->m_indices[p_index];
 }
 
 // Opens straight away, with no texts yet. The frame is a 4 x 4 grid of
 // vertices: eight quads around the empty middle, and two more for the
 // highlight bar. names guessed
-// 28.24%: the exe calls basic_string::assign (0x004172e0) for m_unk0x104 and
-// the out-of-line MERefPtr::Clear (0x0041b700) for the texture, where our
-// build inlines them (no inline_depth gives it), so `this' ends up in
-// another register and the frame is 4 bytes larger.
 // FUNCTION: GRACHTEN 0x0044f9e0
 CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, const char* p_font, const MESize2& p_textSize, const MESize2& p_titleSize)
-    : m_unk0xa0(1), m_unk0xa4(0.0f), m_unk0xa8(0.0f), m_unk0xac(0.0f), m_unk0xb0(false), m_unk0xb1(false),
+    : m_unk0xa0(1), m_unk0xa4(0.0f), m_position(0.0f, 0.0f), m_unk0xb0(false), m_unk0xb1(false),
       m_unk0xb8(1.0f, 1.0f), m_unk0xc0(0.0f, 0.0f, 0.0f), m_unk0xcc(0.01f, 0.01f), m_unk0x104(p_font),
       m_unk0x114(p_textSize.m_x), m_unk0x118(p_textSize.m_y), m_unk0x11c(p_titleSize.m_x), m_unk0x120(p_titleSize.m_y),
       m_unk0x124(0.0f), m_unk0x138(false), m_unk0x148(false), m_unk0x14c(-1), m_unk0x150(-1), m_unk0x160(false)
@@ -77,9 +82,9 @@ CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, con
     MEMaterial material; // name guessed
     material.m_unk0x20 = p_texture;
     material.m_unk0x24 = p_alpha;
-    material.m_unk0x28 = 7;
     material.m_unk0x39 = false;
     material.m_unk0x3a = false;
+    material.m_unk0x28 = 7;
     material.m_unk0x34 = 0;
     material.m_unk0x40 = true;
     m_unk0xd4.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
@@ -92,26 +97,26 @@ CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, con
             if (row == 1 && column == 1) {
                 continue;
             }
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4;
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 1;
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 5;
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4;
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 5;
-            m_unk0xd4.m_indices->m_indices[count++] = column + row * 4 + 4;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4 + 1;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4 + 5;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4 + 5;
+            FrameIndex(m_unk0xd4.m_indices, count++) = column + row * 4 + 4;
         }
     }
-    m_unk0xd4.m_indices->m_indices[count++] = 16;
-    m_unk0xd4.m_indices->m_indices[count++] = 17;
-    m_unk0xd4.m_indices->m_indices[count++] = 19;
-    m_unk0xd4.m_indices->m_indices[count++] = 16;
-    m_unk0xd4.m_indices->m_indices[count++] = 19;
-    m_unk0xd4.m_indices->m_indices[count++] = 18;
-    m_unk0xd4.m_indices->m_indices[count++] = 20;
-    m_unk0xd4.m_indices->m_indices[count++] = 21;
-    m_unk0xd4.m_indices->m_indices[count++] = 23;
-    m_unk0xd4.m_indices->m_indices[count++] = 20;
-    m_unk0xd4.m_indices->m_indices[count++] = 23;
-    m_unk0xd4.m_indices->m_indices[count++] = 22;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 16;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 17;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 19;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 16;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 19;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 18;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 20;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 21;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 23;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 20;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 23;
+    FrameIndex(m_unk0xd4.m_indices, count++) = 22;
     m_unk0xb0 = true;
 }
 
@@ -150,8 +155,6 @@ MEVector2 CTextBoxControl::GetSize()
     return Sum(border, GetTextSize(true));
 }
 
-// Moves the highlight to line p_index, or hides it for -1. The first time it
-// shows, it starts at the line instead of sliding there. name guessed
 // The size of the lines and the space around the title; with p_withTitle
 // at least as wide as the title. 95.4%: the original copies the height into
 // the result with mov, ours with fld/fstp. names guessed
@@ -179,21 +182,25 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 // border, the widths of the columns before it, the heights of the rows before
 // it, and the space around the title. names guessed
 // FUNCTION: GRACHTEN 0x00450200
-MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
+MEVector2 CTextBoxControl::GetCellPosition(int p_column, int p_row)
 {
-    float x = m_unk0xcc.m_x + m_unk0xa8; // name guessed: the box's position plus the border
-    float y = m_unk0xcc.m_y + m_unk0xac;
+    float x = (m_unk0xcc.m_x + m_position.m_x); // name guessed
+    float y = (m_unk0xcc.m_y + m_position.m_y); // name guessed
     for (int i = 0; i < p_column; i++) {
         x += m_unk0x168[i].m_unk0x08;
     }
     for (i = 0; i < p_row; i++) {
         y += m_unk0x124 + m_unk0x118;
     }
-    y += m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120;
-    return MEVector2(x, y);
+    MEVector2 position; // name guessed
+    position.m_y = y + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
+    position.m_x = x;
+    return position;
 }
 #pragma auto_inline(on)
 
+// Moves the highlight to line p_index, or hides it for -1. The first time it
+// shows, it starts at the line instead of sliding there. name guessed
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -294,9 +301,8 @@ static inline float GetTextWidth(const METextControl* p_text)
     return p_text->m_unk0x104;
 }
 
-// 90.00%: besides npos, the original calls folded copies (0x0041b700 for
-// Clear, 0x0042bc20 for the pointer) and drops the old text with
-// ReleaseCount followed by 0x00403f20.
+// When clearing a cell the original keeps the address of the reference in
+// EBP. VC6 uses EBX here, which also changes the nearby jump distances.
 // FUNCTION: GRACHTEN 0x004507d0
 void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text)
 {
@@ -316,11 +322,10 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
                 0.0f, 0.0f, m_unk0x114, m_unk0x118, g_titleScale, p_text.c_str(), g_colorWhite, m_unk0x104.c_str(),
                 true, false, align
             );
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)
-                ->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+            m_unk0x188[p_column][p_row].m_unk0x10->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
         else {
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)->SetText(p_text.c_str());
+            m_unk0x188[p_column][p_row].m_unk0x10->SetText(p_text.c_str());
         }
     }
     else if (m_unk0x188[p_column][p_row].m_unk0x10) {
@@ -330,7 +335,7 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
     if (m_unk0x168[p_column].m_unk0x04) {
         m_unk0x168[p_column].m_unk0x08 = m_unk0x168[p_column].m_unk0x0c;
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
-            METextControl* text = (METextControl*) (MEControl*) m_unk0x188[p_column][i].m_unk0x10; // name guessed
+            METextControl* text = m_unk0x188[p_column][i].m_unk0x10; // name guessed
             if (text) {
                 float& width = m_unk0x168[p_column].m_unk0x08; // name guessed
                 if (GetTextWidth(text) > width) {
@@ -348,7 +353,7 @@ void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor&
     m_unk0x178[p_row].m_unk0x00 = p_a;
     m_unk0x178[p_row].m_unk0x04 = p_b;
     for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-        METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][p_row].m_unk0x10; // name guessed
+        METextControl* text = m_unk0x188[j][p_row].m_unk0x10; // name guessed
         if (text) {
             text->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
@@ -414,7 +419,7 @@ void CTextBoxControl::VTable0x08()
         float left = max(0.0f, g_closeTime - m_unk0xa4); // name guessed
         m_unk0xb8.m_x = m_unk0xb8.m_y = left / g_closeTime;
         m_unk0xc0.m_z += g_closeSpin * time;
-        m_unk0xac += g_closeGrow * time;
+        m_position.m_y += g_closeGrow * time;
         if (m_unk0xa4 >= g_closeTime) {
             VTable0x04();
         }
@@ -441,7 +446,7 @@ void CTextBoxControl::VTable0x0c()
 {
     MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
     METransform matrix = METransform(m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
-    matrix = METransform(MEVector3(size.m_x * 0.5f + m_unk0xa8, size.m_y * 0.5f + m_unk0xac, 0.0f)) * matrix;
+    matrix = METransform(MEVector3(size.m_x * 0.5f + m_position.m_x, size.m_y * 0.5f + m_position.m_y, 0.0f)) * matrix;
     if (m_unk0xb0 || m_unk0x148) {
         UpdateFrame();
     }
@@ -597,7 +602,7 @@ void CTextBoxControl::FUN_00451880()
     if (m_unk0x148 && m_unk0x160 && m_unk0x14c != m_unk0x150) {
         if (m_unk0x150 >= 0 && m_unk0x150 < m_unk0x178.size()) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x178[m_unk0x150].m_unk0x00, m_unk0x178[m_unk0x150].m_unk0x04);
                 }
@@ -606,7 +611,7 @@ void CTextBoxControl::FUN_00451880()
         m_unk0x150 = m_unk0x14c;
         if (m_unk0x14c >= 0 && m_unk0x14c < m_unk0x178.size() && m_unk0x178[m_unk0x14c].m_unk0x08) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x161, m_unk0x161);
                 }
@@ -618,8 +623,8 @@ void CTextBoxControl::FUN_00451880()
         MEVector2 size = GetTextSize(true) + MEVector2(m_unk0xcc.m_x * 2.0f, m_unk0xcc.m_y * 2.0f); // name guessed
         if (m_unk0x144) {
             MEVector2 offset(GetTextSize(true).m_x * 0.5f, m_unk0x124); // name guessed
-            MEVector2 pos = Sum(MEVector2(GetX() + m_unk0xcc.m_x, m_unk0xcc.m_y + m_unk0xac), offset); // name guessed
-            m_unk0x144->SetPosition(pos.m_x - m_unk0xa8 - size.m_x * 0.5f, pos.m_y - m_unk0xac - size.m_y * 0.5f);
+            MEVector2 pos = Sum(MEVector2(GetX() + m_unk0xcc.m_x, m_unk0xcc.m_y + m_position.m_y), offset); // name guessed
+            m_unk0x144->SetPosition(pos.m_x - m_position.m_x - size.m_x * 0.5f, pos.m_y - m_position.m_y - size.m_y * 0.5f);
         }
         float indent = 0.0f; // name guessed: centres the texts under a wider title
         if (m_unk0x138) {
@@ -629,7 +634,7 @@ void CTextBoxControl::FUN_00451880()
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
                 if (m_unk0x188[j][i].m_unk0x10) {
-                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), FUN_00450200(j, i)); // name guessed
+                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), GetCellPosition(j, i)); // name guessed
                     switch (m_unk0x168[j].m_unk0x00) {
                     case 1:
                         pos.m_x += m_unk0x168[j].m_unk0x08;
@@ -638,7 +643,7 @@ void CTextBoxControl::FUN_00451880()
                         pos.m_x += m_unk0x168[j].m_unk0x08 * 0.5f;
                         break;
                     }
-                    m_unk0x188[j][i].m_unk0x14 = MEVector3(pos.m_x - m_unk0xa8 - size.m_x * 0.5f, pos.m_y - m_unk0xac - size.m_y * 0.5f, 0.0f);
+                    m_unk0x188[j][i].m_unk0x14 = MEVector3(pos.m_x - m_position.m_x - size.m_x * 0.5f, pos.m_y - m_position.m_y - size.m_y * 0.5f, 0.0f);
                 }
             }
         }

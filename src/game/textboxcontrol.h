@@ -8,14 +8,14 @@
 
 struct MESize2;
 
-// One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
-// reference and three dwords. Its destructor is the compiler's. name guessed
+// One cell in the column lists at CTextBoxControl + 0x188. name guessed
+// SIZE 0x20
 struct CTextBoxLine {
     CTextBoxLine() : m_unk0x14(0.0f, 0.0f, 0.0f) {}
 
-    std::string m_text;            // 0x00, name guessed
-    MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
-    MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
+    std::string m_text;                // 0x00, name guessed
+    MERefPtr<METextControl> m_unk0x10; // 0x10, type guessed from SetCell
+    MEVector3 m_unk0x14;               // 0x14, name guessed: where, in the box
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
@@ -50,6 +50,7 @@ struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its siz
 // TEMPLATE: GRACHTEN 0x00451d00
 // std::vector<CTextBoxLine,std::allocator<CTextBoxLine> >::~vector<CTextBoxLine,std::allocator<CTextBoxLine> >
 
+// SIZE 0x198
 // VTABLE: GRACHTEN 0x004ed9bc
 class CTextBoxControl : public MEControl {
 public:
@@ -74,12 +75,12 @@ public:
     void SetPosition(const MEVector2& p_position)
     {
         m_unk0xb0 = true;
-        m_unk0xa8 = p_position.m_x;
-        m_unk0xac = p_position.m_y;
+        m_position.m_x = p_position.m_x;
+        m_position.m_y = p_position.m_y;
     }
     // FUN_00451880 reads the box's x through it: with the member itself the
     // sum loads the border first. name guessed
-    float GetX() const { return m_unk0xa8; }
+    float GetX() const { return m_position.m_x; }
     void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, names guessed
     void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
@@ -88,12 +89,11 @@ public:
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void UpdateFrame(); // name guessed: fills the frame's vertices
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
-    MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet
+    MEVector2 GetCellPosition(int p_column, int p_row); // 0x00450200, name guessed
 
     int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
-    float m_unk0xa8;                    // 0xa8, name guessed: where the box is, across
-    float m_unk0xac;                    // 0xac, grows while the box closes
+    MEVector2 m_position;               // 0xa8, name guessed: y grows while the box closes
     bool m_unk0xb0;                     // 0xb0, name guessed: draw everything once more; slot 0x0c clears it
     bool m_unk0xb1;                     // 0xb1, name guessed: time it with GetTickCount
     undefined m_unk0xb2[0x02];          // 0xb2

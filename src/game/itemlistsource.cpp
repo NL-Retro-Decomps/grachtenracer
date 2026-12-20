@@ -431,6 +431,8 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00520684
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
+DECOMP_SIZE_ASSERT(CItemListPoint, 0x10)
+
 // 69.14%: the original keeps -y on the FPU stack for both corners and passes
 // x through a float temporary.
 // FUNCTION: GRACHTEN 0x00411080
@@ -450,101 +452,71 @@ METransform CItemListPoint::GetTransform() const
     return result;
 }
 
-// Creates an empty stage for the editor. name guessed
-// STUB: GRACHTEN 0x00411130
+// Creates an empty stage for the editor: one lap, a lens flare, a white
+// ambient light and a white light from straight ahead, and the default fog.
+// name guessed
+// FUNCTION: GRACHTEN 0x00411130
 CItemListSource::CItemListSource()
+    : m_unk0x04(1), m_unk0x28(NULL),
+      m_lensFlare(new MELensFlareControl(MEVector3(0.0f, 0.0f, 1.0f))),
+      m_ambientLight(new MEAmbientLightControl(g_colorWhite, 1.0f, NULL)),
+      m_directionalLight(new MEDirectionalLightControl(g_colorWhite, 1.0f, MEVector3(0.0f, 0.0f, 1.0f), NULL)),
+      m_fog(1)
 {
-    // TODO
 }
 
-// The constructor of the object at 0x04; its body is not decompiled yet, only
-// the CString at 0x00 it starts with and the call SetListSource (0x00403e10)
-// and 0x00429cd0 make. name guessed
-// STUB: GRACHTEN 0x00411340
-CItemListSource::CItemListSource(const char* p_name) : m_unk0x00(p_name)
-{
-    // TODO
-}
+extern MEIffID g_pathIdLINK; // 0x00520680, in iffids/ids_00413480.cpp
+void FUN_00408200(float p_progress); // 0x00408200, in grachtenapp.cpp, name guessed
+void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemListSource* p_source); // 0x00411d30, below
+void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed
 
-// The destructor of the object at 0x04; its body is not decompiled yet.
-// STUB: GRACHTEN 0x00411620
-CItemListSource::~CItemListSource()
+// Reads the path graph of the AI boats from the LINK file p_name into
+// *p_out, which stays NULL when the file cannot be read. names guessed
+inline void ReadPathFile(const char* p_name, CPathNode** p_out)
 {
-    // TODO
-}
-
-// True when p_control is one of the controls of the vector at 0x64. name guessed
-// FUNCTION: GRACHTEN 0x00411d00
-bool CItemListSource::FUN_00411d00(MEControl* p_control)
-{
-    for (std::vector<MEControl*>::iterator p = m_unk0x64.begin(); p != m_unk0x64.end(); p++) {
-        if (*p == p_control) {
-            return true;
+    *p_out = NULL;
+    CGameInfoParams params(p_name); // name guessed
+    if (params.m_unk0x00) {
+        params.SetRange(NULL, 0.1f);
+        CGameInfoFile file(params); // name guessed
+        if (file.m_unk0x04.m_id != g_pathIdLINK.m_id) {
+            MEDebugPrint("ERROR: %s, unexpected chunk %s, expected link.\n", p_name,
+                         file.m_unk0x04.GetIdString());
+        }
+        else {
+            ReadPathNodeLink(params, file, p_out);
+            file.Close();
         }
     }
-    return false;
 }
 
-// Nothing decompiled calls back() of the vector<CString> at 0x2c of
-// CItemListSource yet; its only call sits in the stubbed
-// CLevelEditor::VTable0x14. Taking the member's address instantiates the
-// out-of-line copy the original obj kept (docs/COMPILER.md). Delete this
-// holder once that method is decompiled.
-static CString& (std::vector<CString>::*const g_listSourceBack)() =
-    &std::vector<CString>::back;
-
-// operator[] of the same vector (0x0042bcc0); the level editor and
-// 0x0044f360 call it out of line. Taking its address keeps the
-// instantiation in the build. name guessed
-static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
-    &std::vector<CString>::operator[];
-
-void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);              // 0x00458ad0
-void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog);                 // 0x00478420
-void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
-void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
-void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare);      // 0x004854a0
-
-// Two floats of a point. name guessed
-inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
+// Loads the stage p_name (a STAG file) and the path graph of the AI boats
+// from path.iff in the same folder, and works out the graph's turns.
+// SetListSource (0x00403e10) and 0x00429cd0 make one. names guessed
+// FUNCTION: GRACHTEN 0x00411340
+CItemListSource::CItemListSource(const char* p_name)
+    : m_unk0x00(p_name), m_unk0x04(1), m_unk0x28(NULL), m_fog(1)
 {
-    WriteParamValue(p_params, p_vector.m_x);
-    WriteParamValue(p_params, p_vector.m_y);
-}
+    {
+        CGameInfoParams params(p_name); // name guessed
+        if (params.m_unk0x00) {
+            params.SetRange(FUN_00408200, 0.1f);
+            CGameInfoFile file(params); // name guessed
+            if (file.m_unk0x04.m_id != g_idSTAG.m_id) {
+                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,
+                             file.m_unk0x04.GetIdString(), g_idSTAG.GetIdString());
+            }
+            else {
+                ReadItemListSource(params, file, this);
+                file.Close();
+            }
+        }
+    }
 
-void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area); // 0x004589d0
-void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
-void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
-void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
-void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare); // 0x00485100
-extern CString g_unk0x522d48;
-
-// Small helpers of the reader below. The exe has them all inlined; that there
-// were some shows in which vector insert the inline budget still reached (see
-// docs/COMPILER.md on push_back). names guessed
-inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
-{
-    return p_a.m_id == p_b.m_id;
-}
-
-inline void ReadVector2(CGameInfoParams& p_params, MEVector2& p_vector)
-{
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-}
-
-inline void ReadVector3(CGameInfoParams& p_params, MEVector3& p_vector)
-{
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-    ReadParamValue(p_params, &p_vector.m_z);
-}
-
-// A file name, in the form the game uses.
-inline void ReadPath(CGameInfoParams& p_params, CString& p_path)
-{
-    ReadParamToken(p_params, p_path);
-    p_path = MENormalizeName(p_path);
+    ReadPathFile(MEGetFolder(p_name) + "\\path.iff", (CPathNode**) &m_unk0x28);
+    if (m_unk0x28) {
+        ((CPathNode*) m_unk0x28)->UpdateTurns();
+    }
 }
 
 // MERefPtr's assignments as the exe has them here: the count drops through
@@ -592,6 +564,135 @@ inline void AssignRefInline(MERefPtr<T>& p_ref, T* p_ptr)
             p_ptr->AddRef();
         }
     }
+}
+
+// Takes everything the stage put in the world out again: the item source
+// forgets the stage's controls, the pick-ups, the AI boats and the lights,
+// the sky and the lens flare are taken out (slot 0x04) and dropped, the
+// waypoints deleted and the path graph freed. names guessed
+// 67%: the exe writes the NULLs as immediates and tests with `test'; ours
+// keeps 0 in ebx and the AI entry pointer in ebp. The body as an inline
+// helper was worse (31%), the permuter found nothing in 3900 tries.
+// FUNCTION: GRACHTEN 0x00411620
+CItemListSource::~CItemListSource()
+{
+    for (std::vector<MEControl*>::iterator control = m_unk0x64.begin(); control != m_unk0x64.end(); control++) {
+        if (g_objectList.m_unk0x00) {
+            g_objectList.m_unk0x00->RemoveControl(*control);
+        }
+    }
+    for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
+        if (*pickup) {
+            (*pickup)->VTable0x04();
+            *pickup = NULL;
+        }
+    }
+    for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {
+        delete *waypoint;
+    }
+    for (std::vector<CItemListSourceUnk0x78>::iterator ai = m_unk0x74.begin(); ai != m_unk0x74.end(); ai++) {
+        ((CPathGraph*) ai->m_unk0x08)->DeleteGraph();
+        ai->m_unk0x08 = 0;
+        if (ai->m_unk0x0c) {
+            ((CBoatControl*) ai->m_unk0x0c.m_ptr)->SetController(NULL);
+        }
+        if (ai->m_unk0x0c) {
+            ai->m_unk0x0c->VTable0x04();
+            ClearRef(ai->m_unk0x0c);
+        }
+    }
+    if (m_skyBox) {
+        m_skyBox->VTable0x04();
+        ClearRef(m_skyBox);
+    }
+    if (m_lensFlare) {
+        m_lensFlare->VTable0x04();
+        ClearRef(m_lensFlare);
+    }
+    if (m_ambientLight) {
+        m_ambientLight->VTable0x04();
+        ClearRef(m_ambientLight);
+    }
+    if (m_directionalLight) {
+        m_directionalLight->VTable0x04();
+        ClearRef(m_directionalLight);
+    }
+    if (m_unk0x28) {
+        ((CPathNode*) m_unk0x28)->DeleteGraph();
+        m_unk0x28 = NULL;
+    }
+}
+
+// True when p_control is one of the controls of the vector at 0x64. name guessed
+// FUNCTION: GRACHTEN 0x00411d00
+bool CItemListSource::FUN_00411d00(MEControl* p_control)
+{
+    for (std::vector<MEControl*>::iterator p = m_unk0x64.begin(); p != m_unk0x64.end(); p++) {
+        if (*p == p_control) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Nothing decompiled calls back() of the vector<CString> at 0x2c of
+// CItemListSource yet; its only call sits in the stubbed
+// CLevelEditor::VTable0x14. Taking the member's address instantiates the
+// out-of-line copy the original obj kept (docs/COMPILER.md). Delete this
+// holder once that method is decompiled.
+static CString& (std::vector<CString>::*const g_listSourceBack)() =
+    &std::vector<CString>::back;
+
+// operator[] of the same vector (0x0042bcc0); the level editor and
+// 0x0044f360 call it out of line. Taking its address keeps the
+// instantiation in the build. name guessed
+static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
+    &std::vector<CString>::operator[];
+
+void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);              // 0x00458ad0
+void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog);                 // 0x00478420
+void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
+void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
+
+// Two floats of a point. name guessed
+inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
+{
+    WriteParamValue(p_params, p_vector.m_x);
+    WriteParamValue(p_params, p_vector.m_y);
+}
+
+void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area); // 0x004589d0
+void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
+void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
+void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
+extern CString g_unk0x522d48;
+
+// Small helpers of the reader below. The exe has them all inlined; that there
+// were some shows in which vector insert the inline budget still reached (see
+// docs/COMPILER.md on push_back). names guessed
+inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
+{
+    return p_a.m_id == p_b.m_id;
+}
+
+inline void ReadVector2(CGameInfoParams& p_params, MEVector2& p_vector)
+{
+    ReadParamValue(p_params, &p_vector.m_x);
+    ReadParamValue(p_params, &p_vector.m_y);
+}
+
+inline void ReadVector3(CGameInfoParams& p_params, MEVector3& p_vector)
+{
+    ReadParamValue(p_params, &p_vector.m_x);
+    ReadParamValue(p_params, &p_vector.m_y);
+    ReadParamValue(p_params, &p_vector.m_z);
+}
+
+// A file name, in the form the game uses.
+inline void ReadPath(CGameInfoParams& p_params, CString& p_path)
+{
+    ReadParamToken(p_params, p_path);
+    p_path = MENormalizeName(p_path);
 }
 
 // A reference that is dropped through ReleaseCount. name guessed
@@ -652,13 +753,13 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                     ReadParamLong(p_params, &type);
                     ReadVector3(p_params, position);
                     CCountedRef pickup = new CPickUpControl(METransform(position), type); // name guessed
-                    ((std::vector<MERefPtr<MEControl> >&) p_source->m_pickups).push_back((MERefPtr<MEControl>&) pickup);
+                    p_source->m_pickups.push_back((MERefPtr<MEControl>&) pickup);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idFOG)) {
                     ReadFog(p_params, chunk, &p_source->m_fog);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idAMBL)) {
-                    MERefPtr<MELightControl>& ambient = (MERefPtr<MELightControl>&) p_source->m_ambientLight; // name guessed
+                    MERefPtr<MELightControl>& ambient = p_source->m_ambientLight; // name guessed
                     if (ambient) {
                         ambient->VTable0x04();
                         ClearRef(ambient);
@@ -676,7 +777,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                     ReadDirectionalLight(p_params, chunk, (MEDirectionalLightControl*) p_source->m_directionalLight.m_ptr);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idSKY)) {
-                    MERefPtr<MEControl>& sky = (MERefPtr<MEControl>&) p_source->m_unk0x3c; // name guessed
+                    MERefPtr<MEControl>& sky = p_source->m_skyBox; // name guessed
                     if (sky) {
                         sky->VTable0x04();
                         ClearRef(sky);
@@ -686,7 +787,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                     AssignRefInline(sky, (MEControl*) new MESkyBoxControl(MEGetFileName(p_source->m_sky), false));
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idLENS)) {
-                    MERefPtr<MELensFlareControl>& flare = (MERefPtr<MELensFlareControl>&) p_source->m_lensFlare; // name guessed
+                    MERefPtr<MELensFlareControl>& flare = p_source->m_lensFlare; // name guessed
                     if (flare) {
                         flare->VTable0x04();
                         DropRef(flare);
@@ -755,7 +856,7 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
         WriteWaterArea(p_params, *waypoint);
     }
-    for (std::vector<CPickUpControl*>::iterator pickup = p_source->m_pickups.begin(); pickup != p_source->m_pickups.end(); pickup++) {
+    for (std::vector<CPickUpControl*>::iterator pickup = ((std::vector<CPickUpControl*>&) p_source->m_pickups).begin(); pickup != ((std::vector<CPickUpControl*>&) p_source->m_pickups).end(); pickup++) {
         CGameInfoChunk chunk(p_params, g_idPKUP, false); // name guessed
         WriteParamLong(p_params, (*pickup)->m_type);
         MEVector3 position((*pickup)->m_matrix.m_unk0x00[3], (*pickup)->m_matrix.m_unk0x00[7], (*pickup)->m_matrix.m_unk0x00[11]); // name guessed
