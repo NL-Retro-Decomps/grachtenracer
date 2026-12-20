@@ -2,6 +2,25 @@
 
 #include <map>
 
+class MEDialog;
+
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The dialog map's
+// constructor (0x0041b690) builds its tree with it.
+template<>
+inline void _Tree<HWND, pair<HWND__* const, MEDialog*>, map<HWND, MEDialog*, less<HWND>, allocator<MEDialog*> >::_Kfn,
+    less<HWND>, allocator<MEDialog*> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // An empty window title. Declared in src/game/module.cpp.
 extern char g_unk0x520028[];
 
