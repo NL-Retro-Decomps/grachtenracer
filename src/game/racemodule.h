@@ -6,8 +6,7 @@
 #include "engine/mecontrol.h"
 #include "engine/audio/meaudio.h"
 
-// The game modules. The class chain comes from the RTTI; the methods and
-// members of CGameModule and CRaceModule are not known yet.
+// The game module hierarchy comes from RTTI. Member names are guessed.
 
 class CShutterControl;
 class CTextBoxControl;
@@ -18,7 +17,7 @@ class CGameModule : public CModule {
 public:
     // FUNCTION: GRACHTEN 0x0041f980
     // CGameModule::`scalar deleting destructor'
-    CGameModule(); // not decompiled yet
+    CGameModule(); // 0x0041f860
     virtual ~CGameModule();
 
     // FUNCTION: GRACHTEN 0x0041f160
@@ -34,6 +33,8 @@ public:
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20
+    // Shared empty method at 0x004b58e0, annotated in engine/audio/menullaudio.h.
+    virtual void VTable0x24() {}   // vtable+0x24, overridden by CRaceModule
 
     void ShowHelp(bool p_show); // 0x00421160, name guessed
     void TogglePause();         // 0x00420eb0, name guessed
@@ -76,11 +77,6 @@ public:
     CString VTable0x18(); // vtable+0x18
     undefined4 VTable0x1c(); // vtable+0x1c
     void VTable0x20(); // vtable+0x20, the countdown, the race and the results
-    // In the exe this fills slot 0x24, and CGameModule's slot 0x24 holds the
-    // shared `ret' 0x004b58e0, which it calls at the end. Any tenth vtable
-    // entry moves the .rdata of the files linked after it and costs
-    // 0x00416170 its match (link-order vtable padding), so the slot is left
-    // out until the tools handle that.
     void VTable0x24(); // vtable+0x24, the laps, the waypoints and the order of the boats
     void FUN_00422da0(MEControl* p_boat); // 0x00422da0: an AI controller takes the player's boat over at the finish
     void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
