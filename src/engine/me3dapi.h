@@ -327,10 +327,13 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x94(undefined4 p_stage, undefined4 p_state, undefined4 p_value) = 0; // vtable+0x94, sets a texture stage state
 };
 
+struct MESize2;
+
 // A screen position of the 2D drawing slots. name guessed
 struct MEVector2 { // SIZE 0x08
     MEVector2() {}
     MEVector2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+    explicit inline MEVector2(const MESize2& p_size); // see game/hudstyle.h, name guessed
 
     // Out of line in the exe (engine/mevector2.cpp), called from all over.
     MEVector2 operator+(const MEVector2& p_other) const;
