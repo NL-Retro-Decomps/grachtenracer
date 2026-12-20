@@ -41,6 +41,14 @@ static inline void Normalize(MEVector3& p_vector)
     p_vector.Scale(1.0f / p_vector.Length());
 }
 
+// Point-light normalization keeps LengthSquared and Scale as calls. name guessed
+#pragma inline_depth(0)
+static inline void NormalizePoint(MEVector3& p_vector)
+{
+    p_vector.Scale(1.0f / sqrt(p_vector.LengthSquared()));
+}
+#pragma inline_depth()
+
 // The box of the model part, over all its frames. name guessed
 static inline MEBoundingBox GetPartBox(undefined4 p_part)
 {
@@ -132,11 +140,8 @@ MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_cont
 // is within reach (m_unk0x14): like the directional light, with the colours
 // fading out towards the edge of the reach. p_part is the model part the face
 // belongs to. names guessed
-// 37.53%: the stack frame is larger (exe 0x74), so most offsets differ. The
-// budget is at VC6's floor of 1000. GetLastVertex keeps GetVertexCount a call,
-// as in the exe. Still to do: the exe calls Scale in Normalize (share 48 here,
-// needs 41 or less) and inlines the last ScaleColor of the loop (74 left here,
-// needs 85); four more free sites after Normalize would give both.
+// 42.00%: NormalizePoint keeps LengthSquared and Scale as calls. The stack
+// frame and the remaining colour inlining still differ from the exe.
 // FUNCTION: GRACHTEN 0x00484030
 void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
@@ -149,7 +154,7 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
         float distance = toLight.Length(); // name guessed
         if (distance <= m_unk0x14) {
             toLight = GetUnk0x360(g_unk0x522e6c).FUN_0046b030().TransformPoint(toLight);
-            Normalize(toLight);
+            NormalizePoint(toLight);
 
             float falloff = (m_unk0x14 - distance) / m_unk0x14; // name guessed
             MEColor diffuse = ScaleColor(Modulate(GetMaterial(p_face)->m_unk0x0c, ScaleColor(m_color, m_intensity)), falloff); // name guessed
