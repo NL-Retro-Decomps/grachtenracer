@@ -14,6 +14,9 @@ CCollisionAvoidanceBehaviour::CCollisionAvoidanceBehaviour(undefined4 p_unk, und
     m_unk0x08 = p_unk2;
 }
 
+// GLOBAL: GRACHTEN 0x004edb38
+static const double g_steeringThreshold = 0.1; // name guessed
+
 // The boat's wall-avoidance step. It turns the boat's forward axis to a
 // horizontal direction, casts five rays against the canal's walls and writes
 // a steering value for the left, the middle and the right. When the boat is
@@ -39,33 +42,36 @@ void CCollisionAvoidanceBehaviour::VTable0x04(CBehaviourResult& p_result)
 
     MEVector3 direction = -boat->m_matrix.GetAxisZ(); // name guessed
     direction.m_y = 0.0f;
-    direction.Normalize();
+    float length; // name guessed
+#pragma inline_depth(0)
+    length = (float) sqrt(direction.LengthSquared());
+#pragma inline_depth()
+    direction.Scale(1.0f / length);
 
-    float farLeft = FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.61086524f); // name guessed
-    float nearLeft = FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.30543262f); // name guessed
-    float left = nearLeft * 0.5 + farLeft; // name guessed
+    // The second ray on each side has half the weight.
+    float left = FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.61086524f); // name guessed
+    left += FUN_0045b1a0(position, direction, 25.0f, 10.0f, -0.30543262f) * 0.5;
     float center = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.0f); // name guessed
-    float nearRight = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.30543262f); // name guessed
-    float farRight = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.61086524f); // name guessed
-    float right = farRight * 0.5 + nearRight; // name guessed
+    float right = FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.30543262f); // name guessed
+    right += FUN_0045b1a0(position, direction, 25.0f, 10.0f, 0.61086524f) * 0.5;
 
     if (center > 0.0f) {
-        if (left < 0.1) {
+        if (left < g_steeringThreshold) {
             p_result.m_unk0x10.m_value = 1.0f - left;
             p_result.m_unk0x10.m_weight = 1.0f;
         }
-        if (right < 0.1) {
+        if (right < g_steeringThreshold) {
             p_result.m_unk0x18.m_value = 1.0f - right;
             p_result.m_unk0x18.m_weight = 1.0f;
         }
         p_result.m_unk0x08.m_value = 1.0f - center;
         p_result.m_unk0x08.m_weight = 1.0f;
     } else {
-        if (left > 0.1) {
+        if (left > g_steeringThreshold) {
             p_result.m_unk0x10.m_value = -left;
             p_result.m_unk0x10.m_weight = 1.0f;
         }
-        if (right > 0.1) {
+        if (right > g_steeringThreshold) {
             p_result.m_unk0x18.m_value = -right;
             p_result.m_unk0x18.m_weight = 1.0f;
         }
