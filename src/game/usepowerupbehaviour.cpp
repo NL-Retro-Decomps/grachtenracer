@@ -137,11 +137,16 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
     }
 }
 
+static inline MEVector2 NormalizedVector(const MEVector2& p_vector) // name guessed
+{
+    float fLen = sqrt(p_vector.Dot(p_vector));
+    float fScale = 1.0f / fLen;
+    return MEVector2(p_vector.m_x * fScale, (p_vector.m_y) * fScale);
+}
+
 // Power-up 0, fired straight ahead: only when the boat is on the route,
 // faces along it, does not spin, and the route 4 seconds ahead at 150 km/h
 // lies within 20 degrees of its heading. name guessed
-// 96.45%: the original passes the navigator in esi, keeps the last scale on
-// the FPU stack, and places two fchs a little differently.
 // FUNCTION: GRACHTEN 0x0045c5f0
 bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
@@ -160,11 +165,11 @@ bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& 
     MEVector2 position(origin.m_x, origin.m_z);        // name guessed
     MEVector3 axis = p_boat->m_matrix.GetAxisZ();       // name guessed
     MEVector2 heading(axis.m_x, axis.m_z);              // name guessed
-    float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
     {
+        float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
         MEVector2 forward = heading * scale; // name guessed
-        heading.m_x = -forward.m_x;
-        heading.m_y = -forward.m_y;
+        heading.m_x = (-forward.m_x);
+        heading.m_y = (-forward.m_y);
     }
 
     CPathPosition pos; // name guessed
@@ -177,15 +182,15 @@ bool CUsePowerupBehaviour::FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& 
     }
 
     m_unk0x10->Advance(reach, pos);
-    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_boat->m_navigator);
+    MENavigator* baseNavigator = p_boat->m_navigator; // name guessed
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(baseNavigator);
     const MEVector3& spin = navigator->m_spin;
     if (fabs(spin.m_y) > DEGREES(15.0)) {
         return false;
     }
 
     position = pos.m_point - position;
-    scale = 1.0f / (float) sqrt(position.Dot(position));
-    if (heading.Dot(MEVector2(position.m_x * scale, position.m_y * scale)) < toTarget) {
+    if (heading.Dot(NormalizedVector(position)) < toTarget) {
         return false;
     }
 
