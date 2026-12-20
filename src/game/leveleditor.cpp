@@ -847,9 +847,9 @@ bool CLevelEditor::PickColor(MEColor* p_color)
 
 // Lets the user choose a file to open, starting in the folder of p_path;
 // true when the dialog was closed with OK, and p_path is then the chosen
-// file. 96.15%: the original reads the dialog's arguments strictly right to
+// file. 96.92%: the original reads the dialog's arguments strictly right to
 // left (the filter pointer, the main window, then the two strings); ours
-// reads the path's string first. A local for the window changes nothing.
+// reads the path's string first. Locals for the arguments improve this.
 // names guessed
 // FUNCTION: GRACHTEN 0x0042b650
 bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
@@ -859,7 +859,9 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
     g_unk0x522e6c->VTable0x44(true);
     CString folder = MEGetFolder(*p_path); // name guessed
     *p_path = MEGetFileName(*p_path);
-    CFileDialog dialog(TRUE, NULL, *p_path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, *p_filter, theApp.m_pMainWnd); // name guessed
+    const char* path = *p_path; // name guessed
+    const char* filter = *p_filter; // name guessed
+    CFileDialog dialog(TRUE, NULL, path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, filter, theApp.m_pMainWnd); // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
         *p_path = dialog.GetPathName();

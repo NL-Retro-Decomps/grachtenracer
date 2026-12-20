@@ -106,10 +106,8 @@ MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_n
 
 // Collects the devices and modes the bits of p_apis ask for, drops the
 // lists that came out empty, and builds the controls. names guessed
-// 99.06%: the original has budget left to inline the names vector's _Destroy
-// in the third FillNames; ours runs about 20 short and calls it. Writing
-// devices[j].m_unk0x1c in place of the depths reference gives the budget but
-// changes the frame (50%).
+// 100%: the Boolean condition and block scopes give VC6 the original inline
+// budget and stack slots, including the third FillNames' vector cleanup.
 // FUNCTION: GRACHTEN 0x0049a820
 MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
     : MEDialog(p_parent, 300, 330, g_stringTable.GetString(100)), m_unk0x50(0), m_unk0x54(0), m_unk0x58(0), m_unk0x5c(0)
@@ -133,7 +131,8 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
         for (unsigned int j = 0; j < devices.size(); j++) {
             std::vector<MEVideoListUnk0x18>& depths = devices[j].m_unk0x1c; // name guessed
             for (unsigned int k = 0; k < depths.size(); k++) {
-                if (depths[k].m_items.size() == 0) {
+                bool cond2 = depths[k].m_items.size() == 0; // name guessed
+                if (cond2) {
                     depths.erase(depths.begin() + k);
                     k--;
                 }
@@ -145,7 +144,9 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
         }
         if (devices.size() == 0) {
             m_list.erase(m_list.begin() + i);
-            i--;
+            {
+                i--;
+            }
         }
     }
 
@@ -153,7 +154,9 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
     CreateComboBox(0x3e9, 15, 33, 270, 100);
     FillNames(0x3e9, m_list);
     CreateLabel(0x3ea, 15, 63, 270, 18, false, g_stringTable.GetString(102));
-    CreateComboBox(0x3eb, 15, 81, 270, 100);
+    {
+        CreateComboBox(0x3eb, 15, 81, 270, 100);
+    }
     FillNames(0x3eb, m_list[0].m_unk0x08);
     CreateLabel(0x3ed, 15, 111, 270, 18, false, g_stringTable.GetString(103));
     CreateComboBox(0x3ee, 15, 129, 270, 100);
@@ -164,7 +167,9 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
     if (p_apis & 0x10) {
         CreateCheckBox(0x3f2, 15, 240, 270, 18, g_stringTable.GetString(105));
     }
-    CreateButton(0x3f3, 15, 273, 80, 20, g_stringTable.GetString(0));
+    {
+        CreateButton(0x3f3, 15, 273, 80, 20, g_stringTable.GetString(0));
+    }
     CreateButton(0x3f4, 205, 273, 80, 20, g_stringTable.GetString(1));
 }
 
