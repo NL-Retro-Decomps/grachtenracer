@@ -1,4 +1,5 @@
 #include "boatcontrol.h"
+#include "camerautil.h"
 
 #include "engine/audio/meaudio.h"
 #include "game.h"
@@ -6,6 +7,19 @@
 #include "watercontrol.h"
 
 DECOMP_SIZE_ASSERT(CFloatingControl, 0xc8)
+
+// Folded with the three-float CThreeDwords constructor (0x00413490).
+CCameraVector::CCameraVector(float p_x, float p_y, float p_z) : MEVector3(p_x, p_y, p_z)
+{
+}
+
+// The out-of-line copy follows the guard at 0x00441450, before the
+// floating control's chunk IDs. name guessed
+// FUNCTION: GRACHTEN 0x00441470
+void CCameraVector::Scale(float p_scale)
+{
+    MEVector3::Scale(p_scale);
+}
 
 // FUNCTION: GRACHTEN 0x00441d00
 CFloatingControl::CFloatingControl() : MEModelControl(METransform(), NULL), m_splashDelay(0)
