@@ -431,6 +431,8 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00520684
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
+DECOMP_SIZE_ASSERT(CItemListPoint, 0x10)
+
 // 69.14%: the original keeps -y on the FPU stack for both corners and passes
 // x through a float temporary.
 // FUNCTION: GRACHTEN 0x00411080
@@ -651,7 +653,6 @@ void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);             
 void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog);                 // 0x00478420
 void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
 void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
-void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare);      // 0x004854a0
 
 // Two floats of a point. name guessed
 inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
@@ -664,7 +665,6 @@ void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea*
 void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
 void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
 void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
-void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare); // 0x00485100
 extern CString g_unk0x522d48;
 
 // Small helpers of the reader below. The exe has them all inlined; that there
