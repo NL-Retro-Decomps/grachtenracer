@@ -85,6 +85,10 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x004716a0
 // ?_Buynode@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEPAU_Node@12@PAU312@D@Z
 
+// The map's insert(value), kept by the holder in metextureinfo.cpp.
+// TEMPLATE: GRACHTEN 0x004704f0
+// ?insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAE?AU?$pair@Viteratoc22d5a34
+
 // _Insert, which the map's insert (0x004704f0) calls; the holder at the end
 // of metextureinfo.cpp keeps it. The name is the PDB's: past 255 characters
 // it ends in a hash.
@@ -111,10 +115,13 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x00470470
 // ??1?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAE@XZ
 
-// The cache's insert, its erase and the helpers they call; see the holder
-// at the end of metextureinfo.cpp. names guessed
+// The vector's insert overloads, erase and their helpers. See the holder
+// in metextureinfo.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x004709b0
 // ?insert@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004712a0
+// ?insert@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEXPAUMETextureInfo@@IABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x00471980
 // ?erase@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@0@Z
