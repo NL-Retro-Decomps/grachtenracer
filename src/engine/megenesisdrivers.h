@@ -77,4 +77,9 @@ public:
 // TEMPLATE: GRACHTEN 0x004b1880
 // ?erase@?$list@PAUMEGenesisMode@@V?$allocator@PAUMEGenesisMode@@@std@@@std@@QAE?AViterator@12@V312@@Z
 
+// The list's constructor, out of line in the video dialog (0x0049be40) and
+// in MEGenesis's constructor (0x004a52a0).
+// TEMPLATE: GRACHTEN 0x0049d850
+// ??0?$list@PAUMEGenesisDriverInfo@@V?$allocator@PAUMEGenesisDriverInfo@@@std@@@std@@QAE@ABV?$allocator@PAUMEGenesisDriverInfo@@@1@@Z
+
 #endif // MEGENESISDRIVERS_H

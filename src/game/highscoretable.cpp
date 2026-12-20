@@ -34,16 +34,31 @@ CAppRecord::~CAppRecord()
     }
 }
 
-// Not decompiled yet: walks m_items comparing the names with _mbscmp, and
-// when the key is not there makes a CTrackHighScores with the empty name,
-// appends it and returns it.
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0040ba30
+// The callers' key keeps the track's name at 0x38; its class is not known.
+// name guessed
+static inline const CString& KeyName(void* p_key)
+{
+    return *(const CString*) ((const char*) p_key + 0x38);
+}
+
+// The list of one track: the one named as the key, else a new one with that
+// name, appended. names guessed
+// FUNCTION: GRACHTEN 0x0040ba30
 CTrackHighScores* CHighScoreTable::FUN_0040ba30(void* p_key) // name guessed
 {
-    return NULL;
+    for (std::vector<CTrackHighScores*>::iterator it = m_items.begin(); it != m_items.end(); it++) {
+        if (_mbscmp((const unsigned char*) (const char*) KeyName(p_key), (const unsigned char*) (const char*) (*it)->m_name) == 0) {
+            return *it;
+        }
+    }
+    CTrackHighScores* scores = new CTrackHighScores; // name guessed
+    if (scores != NULL) {
+        scores->m_name = KeyName(p_key);
+        scores->m_unk0x24 = true;
+        m_items.push_back(scores);
+    }
+    return scores;
 }
-#pragma auto_inline(on)
 
 // Sorts both lists of every track by time. name guessed
 // FUNCTION: GRACHTEN 0x0040bc30
