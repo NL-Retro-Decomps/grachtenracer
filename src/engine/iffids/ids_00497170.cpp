@@ -279,12 +279,10 @@ void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr
 
 // Reads a VTIB chunk into p_buffer: the index count, then the indices as
 // text, or all of them as raw bytes from a binary file. names guessed
-// 30.77%: the original inlines the constructor but calls SetCount
-// (0x00497a70); ours inlines both, also with inline_depth(1).
 // FUNCTION: GRACHTEN 0x00497af0
 void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idVTIB.m_id) {
+    if (!p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idVTIB.m_id) {
         long count; // name guessed
         ReadParamLong(p_params, &count);
         MEVertexIndexBuffer* buffer = new MEVertexIndexBuffer(count); // name guessed
@@ -301,11 +299,11 @@ void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<
         if (count > 0) {
             if (!p_params.m_unk0x0c) {
                 for (int i = 0; i < count; i++) {
-                    ReadParamShort(p_params, &(*p_buffer)->m_indices[i]);
+                    ReadParamShort(p_params, &(*p_buffer)->IndexAt(i));
                 }
             }
             else {
-                ReadParamBytes(p_params, (*p_buffer)->m_indices, count * sizeof(WORD));
+                ReadParamBytes(p_params, (*p_buffer)->GetIndices(), count * sizeof(WORD));
             }
         }
     }
