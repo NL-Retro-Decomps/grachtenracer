@@ -58,24 +58,16 @@ MEScriptLine::MEScriptLine(const char* p_line)
             do {
                 prev = c;
                 c = m_text[i];
-                if (inQuote) {
-                    if (c == '"') {
-                        if (prev == '\\') {
-                            m_words[m_wordCount - 1][j - 1] = c;
-                        }
-                        else {
-                            i++;
-                            break;
-                        }
-                    }
-                    else {
-                        m_words[m_wordCount - 1][j] = c;
-                        j++;
-                    }
-                }
-                else if (c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
-                         || c == '=' || c == '(' || c == ')') {
+                if (inQuote && c == '"' && prev != '\\') {
+                    i++;
                     break;
+                }
+                if (!inQuote && (c == ' ' || c == ',' || c == '\t' || c == '\n' || c == '\r'
+                                 || c == '=' || c == '(' || c == ')')) {
+                    break;
+                }
+                if (inQuote && c == '"' && prev == '\\') {
+                    m_words[m_wordCount - 1][j - 1] = c;
                 }
                 else {
                     m_words[m_wordCount - 1][j] = c;
