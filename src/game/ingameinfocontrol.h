@@ -24,6 +24,7 @@ public:
     void SetUpInfo3(); // 0x004455c0, name guessed: m_unk0x108, in_game_info.bmp
     void SetUpInfo2(); // 0x004457d0, name guessed: m_unk0x138, in_game_info.bmp
     void SetUpTexts(); // 0x00445a70, name guessed: m_unk0x168 to m_unk0x170
+    void PlaceTexts(); // name guessed: m_unk0x168 to m_unk0x170 on the screen
     // Moves points of the map texture to where the map is drawn. name guessed
     void ToScreen(std::vector<MESize2>& p_points);
     // One point of the map texture on the screen; without p_place only scaled
@@ -86,8 +87,8 @@ public:
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
     int m_unk0x1c0;              // 0x1c0, -1 at first
     float m_unk0x1c4;            // 0x1c4, 1 at first
-    undefined4 m_unk0x1c8;       // 0x1c8
-    undefined4 m_unk0x1cc;       // 0x1cc
+    float m_unk0x1c8;            // 0x1c8, with 0x1cc a size: PlaceTexts puts the third text at its middle
+    float m_unk0x1cc;            // 0x1cc
     // The view that ToView maps into. names guessed
     MESize2 m_viewPosition;      // 0x1d0, name guessed
     MESize2 m_viewSize;          // 0x1d8, name guessed
