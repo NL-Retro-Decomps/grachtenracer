@@ -24,11 +24,11 @@ extern const float g_maxDepth;
 
 // Direct3D's device GUIDs, which MED3D, its device list and
 // MEDisplayConfig::CreateAPI compare with (engine/med3denum.cpp and dxguid).
+// The reference and null devices only the device list uses, so they are
+// declared there.
 extern "C" const GUID IID_IDirect3DRGBDevice;
 extern "C" const GUID IID_IDirect3DHALDevice;
 extern "C" const GUID IID_IDirect3DTnLHalDevice;
-extern "C" const GUID IID_IDirect3DRefDevice;
-extern "C" const GUID IID_IDirect3DNullDevice;
 
 // Name guessed. The text of a DirectX error code.
 const char* FUN_004af0f0(HRESULT p_result);
@@ -670,6 +670,22 @@ struct MERefEntry { // SIZE 0x08, name guessed
     int m_unk0x04;                      // 0x04, name guessed
 };
 
+// The entries of ME3DAPI's list at 0x41c: the same layout as MERefEntry, but
+// a type of its own, as the draw sort (0x0047a9d0) swaps them with a second
+// std::swap (0x0047c2a0). That one differs from MERefEntry's only by its
+// exception data; the linker folded the rest of the two types' code. The
+// class and both names are guesses.
+struct MERefEntry2 { // SIZE 0x08, name guessed
+    MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
+    int m_unk0x04;                      // 0x04, name guessed
+};
+
+// std::swap of two entries of the list at 0x41c, which the draw sort
+// (0x0047a9d0) calls; kept out of line by the holder at the end of
+// me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047c2a0
+// ?swap@std@@YAXAAUMERefEntry2@@0@Z
+
 // std::swap of two entries, which the draw sort (0x0047a9d0) calls; kept out
 // of line by the holder at the end of me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047c380
@@ -841,7 +857,7 @@ public:
     // so far) frees them. A VC6 vector is 16 bytes, so the first entry of the
     // list at 0x40c sits at 0x410 and the one at 0x41c at 0x420. Names guessed.
     std::vector<MERefEntry> m_unk0x40c; // 0x40c, name guessed
-    std::vector<MERefEntry> m_unk0x41c; // 0x41c, name guessed
+    std::vector<MERefEntry2> m_unk0x41c; // 0x41c, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -1009,10 +1025,9 @@ struct MEGenesisDriver {
     void(__fastcall* m_renderTexturePoly)(GE_TLVertex* p_vertices, int p_count, undefined4 p_texture, undefined4 p_flags);
 };
 
-// Genesis3D's vector and transform types and two of its helpers, which the
-// game links in. The Genesis library passes the first argument in ecx
-// (__fastcall). The names follow the Genesis3D SDK and are guessed: nothing
-// in the exe names them.
+// Genesis3D's vector and transform types, which the game links in; its two
+// helpers are in engine/genesis.h. The names follow the Genesis3D SDK and are
+// guessed: nothing in the exe names them.
 struct geVec3d {
     float X; // 0x00
     float Y; // 0x04
@@ -1025,9 +1040,6 @@ struct geXForm3d { // SIZE 0x30
     float CX, CY, CZ; // 0x18
     geVec3d Translation; // 0x24
 };
-
-void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
-void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
 
 // What MEGenesis's slot 0x38 resets. name guessed
 struct MEGenesisState { // SIZE 0xb0
