@@ -418,16 +418,13 @@ void CPath::Append(int p_choice)
 }
 
 // Drops the first leg: the route starts at its second node.
-// 93.88%: the original tests the size with sar and stores m_start a little
-// later.
-// Effective: the original stores m_start one instruction later, between the
-// two squares and their sum; no statement order moves it.
 // FUNCTION: GRACHTEN 0x0045edb0
 void CPath::DropFirst()
 {
     if (m_choices.size() > 0) {
         CPathNode* next = m_start->m_edges[m_choices.front()].m_target;
-        MEVector2 leg = next->m_position - m_start->m_position;
+        MEVector2 leg(next->m_position.m_x - m_start->m_position.m_x,
+                      next->m_position.m_y - m_start->m_position.m_y);
         m_length -= (float) sqrt(leg.Dot(leg));
         m_start = next;
         m_choices.erase(m_choices.begin());
