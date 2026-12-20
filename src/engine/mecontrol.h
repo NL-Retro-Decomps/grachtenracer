@@ -1121,7 +1121,7 @@ MEModel* MEFindModel(const CString& p_file); // name guessed
 // ?_Ufill@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEXPAVMEModelChoiceList@@IABV3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeb60
-// ?copy@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
+// ?fill@std@@YAXPAVMEModelChoiceList@@0ABV2@@Z
 
 // TEMPLATE: GRACHTEN 0x004aed90
 // ?copy_backward@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
