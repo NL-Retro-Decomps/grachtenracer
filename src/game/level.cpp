@@ -1,8 +1,11 @@
 #include "level.h"
+#include "camerautil.h"
 #include "sector.h"
 #include "engine/memath.h"
 
 DECOMP_SIZE_ASSERT(CLevel, 0xdc)
+DECOMP_SIZE_ASSERT(CLevelDirection, 0x08)
+DECOMP_SIZE_ASSERT(CLevelView, 0x1c)
 
 // FUNCTION: GRACHTEN 0x004499c0
 CString CLevel::GetName()
@@ -83,15 +86,13 @@ bool CLevel::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 
 // Asks sector p_sector, unless it was asked before, and then the sectors
 // behind its open walls that the ray's sphere comes within 10 of.
-// The set's insert (0x0044b270) is a call in the exe. The walls go through a
+// The tree's insert (0x0044b270) is a call in the exe. The walls go through a
 // reference to the vector: indexing sector->m_walls each time, or a reference
 // to the wall, gives other registers (67.4%, 69.9%). name guessed
 // FUNCTION: GRACHTEN 0x0044a600
 bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
-#pragma inline_depth(0)
     std::pair<std::set<int>::iterator, bool> result = m_unk0xc8.insert(p_sector); // name guessed
-#pragma inline_depth()
     if (!result.second) {
         return false;
     }
@@ -118,12 +119,18 @@ void CLevel::VTable0x34(MEControlCallback p_callback)
     }
 }
 
+// Test the flat camera position in the plane of the sectors. Name guessed.
+static inline bool ContainsPoint(CSector* p_sector, const MESize2& p_point)
+{
+    return p_sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y));
+}
+
 // FindSector for a flat point, inline: the camera's sector search uses it.
 // name guessed
 inline int CLevel::FindSectorAt(const MESize2& p_point)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        if (((CSector*) (MEControl*) m_unk0xa4[i])->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
+        if (ContainsPoint((CSector*) (MEControl*) m_unk0xa4[i], p_point)) {
             return i;
         }
     }
@@ -137,13 +144,13 @@ void CLevel::FUN_0044a970(const CLevelView& p_view)
 {
     m_unk0xb4.clear();
     if (m_unk0xa0 < 0
-        || !((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0])->Contains(MEVector3(p_view.m_origin.m_x, 0.0f, p_view.m_origin.m_y))) {
+        || !ContainsPoint((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0], p_view.m_origin)) {
         bool found = false; // name guessed
         if (m_unk0xa0 >= 0) {
             std::vector<CSectorWall>& walls = ((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0])->m_walls; // name guessed
             for (std::vector<CSectorWall>::iterator it = walls.begin(); it != walls.end(); it++) {
                 if (it->m_unk0x14 != -1
-                    && ((CSector*) (MEControl*) m_unk0xa4[it->m_unk0x14])->Contains(MEVector3(p_view.m_origin.m_x, 0.0f, p_view.m_origin.m_y))) {
+                    && ContainsPoint((CSector*) (MEControl*) m_unk0xa4[it->m_unk0x14], p_view.m_origin)) {
                     m_unk0xa0 = it->m_unk0x14;
                     found = true;
                     break;
@@ -159,6 +166,40 @@ void CLevel::FUN_0044a970(const CLevelView& p_view)
     }
 }
 
+// The wall test takes a copy before reading the exponent bits. Name guessed.
+static inline int ExponentOf(float p_value)
+{
+    return MEExponent(p_value);
+}
+
+// Only the distance from the camera uses the out-of-line dot product. Name guessed.
+static inline float LengthSquared(const MESize2& p_vector)
+{
+#pragma inline_depth(0)
+    return p_vector.Dot(p_vector);
+#pragma inline_depth()
+}
+
+// Where a view direction meets the line through the wall. For a parallel
+// line keep the caller's end of the wall. Names guessed.
+static inline bool IntersectWall(const MESize2& p_to, const MESize2& p_edge,
+                                 const MESize2& p_direction, float& p_s, float& p_u, float p_default)
+{
+    float denom = p_edge.m_y * p_direction.m_x - p_edge.m_x * p_direction.m_y; // name guessed
+    if (ExponentOf(denom) > -15) {
+        p_s = (p_to.m_x * p_direction.m_y - p_to.m_y * p_direction.m_x) / denom;
+        if (ExponentOf(p_direction.m_x) <= -15) {
+            p_u = (CopyValue(p_edge.m_y) * p_s + p_to.m_y) / p_direction.m_y;
+        } else {
+            p_u = (CopyValue(p_edge.m_x) * p_s + p_to.m_x) / p_direction.m_x;
+        }
+        return true;
+    }
+    p_u = 0.0f;
+    p_s = p_default;
+    return false;
+}
+
 // Marks p_sector to be drawn, then follows each open wall within range that
 // the wedge sees, with the wedge narrowed to the wall, p_depth sectors deep.
 // The two edges meet the wall where s (along the wall) and u (along the
@@ -169,61 +210,40 @@ void CLevel::FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth)
     if (p_depth-- <= 0) {
         return;
     }
-#pragma inline_depth(0)
     m_unk0xb4.insert(p_sector);
-#pragma inline_depth()
     CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
     int count = sector->m_points.size(); // name guessed
     for (int i = 0; i < count; i++) {
         if (!sector->m_walls[i].m_unk0x10 || sector->m_walls[i].m_unk0x14 == -1) {
             continue;
         }
-        MESize2 to = sector->m_points[(i + 1) % count] - p_view.m_origin; // name guessed
-        MESize2 from = sector->m_points[i] - p_view.m_origin;              // name guessed
-        MESize2 edge = from - to;                                          // name guessed
-        float along = to.Dot(edge);                                        // name guessed
-        if (to.Dot(to) - along * along / edge.Dot(edge) > p_view.m_range) {
+        const MESize2& next = sector->m_points[(i + 1) % count]; // name guessed
+        MESize2 to(next.m_x - p_view.m_origin.m_x, next.m_y - p_view.m_origin.m_y); // name guessed
+        MESize2 from = sector->m_points[i] - p_view.m_origin; // name guessed
+        MESize2 edge = from - to; // name guessed
+        float along = CopyValue(edge.m_y) * to.m_y + CopyValue(edge.m_x) * to.m_x; // name guessed
+        if (LengthSquared(to) - along * along / ((edge.m_y * edge.m_y) + edge.m_x * edge.m_x) > p_view.m_range) {
             continue;
         }
 
         float leftS;  // name guessed
         float leftU;  // name guessed
-        float denom = edge.m_y * p_view.m_left.m_x - edge.m_x * p_view.m_left.m_y; // name guessed
-        if (MEExponent(denom) > -15) {
-            leftS = (to.m_x * p_view.m_left.m_y - to.m_y * p_view.m_left.m_x) / denom;
-            if (MEExponent(p_view.m_left.m_x) > -15) {
-                leftU = (edge.m_x * leftS + to.m_x) / p_view.m_left.m_x;
-            } else {
-                leftU = (edge.m_y * leftS + to.m_y) / p_view.m_left.m_y;
-            }
+        if (IntersectWall(to, edge, p_view.m_left, leftS, leftU, 0.0f)) {
             if (leftU < 0.0f) {
                 leftS = 0.0f;
             } else if (leftS > 1.0f) {
                 continue;
             }
-        } else {
-            leftU = 0.0f;
-            leftS = 0.0f;
         }
 
         float rightS; // name guessed
         float rightU; // name guessed
-        denom = edge.m_y * p_view.m_right.m_x - edge.m_x * p_view.m_right.m_y;
-        if (MEExponent(denom) > -15) {
-            rightS = (to.m_x * p_view.m_right.m_y - to.m_y * p_view.m_right.m_x) / denom;
-            if (MEExponent(p_view.m_right.m_x) > -15) {
-                rightU = (edge.m_x * rightS + to.m_x) / p_view.m_right.m_x;
-            } else {
-                rightU = (edge.m_y * rightS + to.m_y) / p_view.m_right.m_y;
-            }
+        if (IntersectWall(to, edge, p_view.m_right, rightS, rightU, 1.0f)) {
             if (rightU < 0.0f) {
                 rightS = 1.0f;
             } else if (rightS < 0.0f) {
                 continue;
             }
-        } else {
-            rightU = 0.0f;
-            rightS = 1.0f;
         }
 
         if (rightS - leftS < 0.0f) {
@@ -242,6 +262,12 @@ void CLevel::FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth)
         FUN_0044aac0(sector->m_walls[i].m_unk0x14, view, p_depth);
     }
 }
+
+#pragma auto_inline(off)
+CLevelDirection::CLevelDirection(const CLevelDirection& p_other) : MESize2(p_other)
+{
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0044ae60
 int CLevel::FindSector(const MEVector2& p_point)
@@ -268,30 +294,34 @@ bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
     return false;
 }
 
+// In the control assignment VC6 inlines this lookup and FindSector, keeping
+// size() and the conversion to 3D as calls. Name guessed.
+static inline MEContainerControl* SectorForPoint(CLevel* p_level, const MEVector3& p_point)
+{
+#pragma inline_depth(2)
+    int index = p_level->FindSector(MEVector2(p_point.m_x, p_point.m_z)); // name guessed
+#pragma inline_depth()
+    return index < 0 ? NULL : (MEContainerControl*) (MEControl*) p_level->m_unk0xa4[index];
+}
+
 // Adds p_control to the sector its position is in, or prints that there is
-// none. 39.5%: the exe inlines FindSector here but calls its size() (0x0044b240)
-// and FUN_0044a1e0 out of line; ours inlines those too, and inline_depth(1)
-// does not stop that. name guessed
+// none. Name guessed.
 // FUNCTION: GRACHTEN 0x0044af70
 void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
 {
-    if (p_control == NULL) {
-        return;
+    if (p_control != NULL) {
+        MEContainerControl* sector = SectorForPoint(this, p_control->m_matrix.GetPosition()); // name guessed
+        if (sector == NULL) {
+            MEDebugPrint(
+                "Failed to assign control at %.1f,%.1f,%.1f to a sector!\n",
+                p_control->m_matrix.GetPosition().m_x,
+                p_control->m_matrix.GetPosition().m_y,
+                p_control->m_matrix.GetPosition().m_z
+            );
+        } else {
+            sector->AddChild(p_control);
+        }
     }
-    int index = FindSector(MEVector2(p_control->m_matrix.m_unk0x00[3], p_control->m_matrix.m_unk0x00[11])); // name guessed
-    // Reading m_ptr keeps the register use of the plain-pointer version
-    // (39.5%); through MERefPtr's conversion it scores 32.4%.
-    MEContainerControl* sector = index >= 0 ? (MEContainerControl*) m_unk0xa4[index].m_ptr : NULL; // name guessed
-    if (sector == NULL) {
-        MEDebugPrint(
-            "Failed to assign control at %.1f,%.1f,%.1f to a sector!\n",
-            p_control->m_matrix.m_unk0x00[3],
-            p_control->m_matrix.m_unk0x00[7],
-            p_control->m_matrix.m_unk0x00[11]
-        );
-        return;
-    }
-    sector->AddChild(p_control);
 }
 
 // The children are containers: 0x0047d7a0 is MEContainerControl::RemoveChild,
@@ -312,18 +342,6 @@ void CLevel::VTable0x3c(undefined4 p_unk)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0044a750
-void CLevel::FUN_0044a750()
-{
-    // TODO
-}
-#pragma auto_inline(on)
-
-// The set loops in slots 0x08 and 0x0c call the tree's _Min out of line
-// (0x0044b840); VC6 inlines it in our build whatever the header does, which
-// is all that is left of their diff (docs/COMPILER.md).
-
 // The exe keeps the insert into the loader's list and its erase out of line
 // (0x0044b940, 0x0044bb40) with the helpers they call. This unused function
 // calls both, so that the build emits them; remove it once the loader (0x00449ec0) is
@@ -341,16 +359,6 @@ void FUN_level_list_holder(std::vector<CLevelUnk0x0c>& p_list, const CLevelUnk0x
 // decompiled. name guessed
 static CLevelUnk0x0c& (std::vector<CLevelUnk0x0c>::*const g_levelListIndex)(size_t) =
     &std::vector<CLevelUnk0x0c>::operator[];
-
-// The level's set insert (0x0044b270, called by 0x0044a600 and 0x0044aac0)
-// and the members it calls are out of line in the exe; this unused function
-// keeps them in the build until those callers are decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_level_set_holder(CLevel* p_level, int p_index) // name guessed
-{
-    p_level->m_unk0xb4.insert(p_index);
-}
-#pragma inline_depth()
 
 // The loader (0x00449ec0) builds its entries through the out-of-line default
 // constructor (0x0044a200); this unused call keeps the build emitting that
