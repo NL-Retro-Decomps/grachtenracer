@@ -1,17 +1,11 @@
 #include <float.h>
 #include "engine/mecontrol.h"
 #include "engine/memath.h"
+#include "engine/memodelreader.h"
 
-class CGameInfoParams;
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 
-// The bounding-box functions (0x004807a0 up to 0x00481000). The file name is
-// a guess. Only some of them are placed so far.
-
-// The compiler's copy constructor, out of line where ReadModel (0x00482ad0)
-// and three other functions copy a box. name guessed
-// SYNTHETIC: GRACHTEN 0x0044e9d0
-// ??0MEBoundingBox@@QAE@ABV0@@Z
+DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 
 // FUNCTION: GRACHTEN 0x004807a0
 MEBoundingBox::MEBoundingBox() :
