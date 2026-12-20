@@ -4,7 +4,7 @@
 #include "decomp.h"
 
 #include <map>
-#include <string>
+#include "library/newxstring.h"
 
 // The game's table of texts, looked up by number: the buttons (0 to 3), the
 // video dialog (100 to 119) and the audio dialog (200 to 208). The constructor

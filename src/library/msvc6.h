@@ -631,6 +631,14 @@
 // mecontrol.cpp keeps the build emitting it. Our build calls the two
 // char_traits helpers out of line where the exe inlines them, so this caps
 // below a full match.
+// The out-of-line copy CTextBoxLine::operator= (0x00452cc0) calls. The exe's
+// STL freezes the string where VC6 SP4's splits it. game/textboxcontrol.cpp
+// has the newer one (library/newxstringerase.h), but engine/metextcontrol.cpp
+// makes an older copy that comes first in the link: giving it the newer one
+// too drops the MEFont pair helpers it inlines erase into.
+// TEMPLATE: GRACHTEN 0x00452e20
+// ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
+
 // TEMPLATE: GRACHTEN 0x0042c230
 // ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
 
