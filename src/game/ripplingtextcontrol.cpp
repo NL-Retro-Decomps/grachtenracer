@@ -31,15 +31,24 @@ static const float g_rippleTextWidth = 0.05f; // name guessed
 // GLOBAL: GRACHTEN 0x004ed854
 static const float g_rippleTextStretch = 0.002f; // name guessed
 
+// This extra inline level leaves the call to the scalar deleting destructor
+// (0x0044d850) in the loop. A direct clear() inlines it down to Clear().
+// name guessed
+static inline void ClearLines(std::vector<MERefPtr<MEControl> >& p_lines)
+{
+    p_lines.clear();
+}
+
 // Split the text into lines and give each one a text control. name guessed
 // FUNCTION: GRACHTEN 0x0044d010
 void CRipplingTextControl::FUN_0044d010(const char* p_text)
 {
-    m_unk0xa4.clear();
+    ClearLines(m_unk0xa4);
     char* text = strdup(p_text); // name guessed
     char* line = text;           // name guessed
+    char* next;                  // name guessed
     do {
-        char* next = strchr(line, '\n'); // name guessed
+        next = strchr(line, '\n');
         if (next) {
             *next = '\0';
             next++;
@@ -50,8 +59,7 @@ void CRipplingTextControl::FUN_0044d010(const char* p_text)
         ); // name guessed
         MERefPtr<MEControl> ref(control); // name guessed
         m_unk0xa4.push_back(ref);
-        line = next;
-    } while (line);
+    } while (line = next);
     free(text);
     m_unk0xa0 = g_game->m_time;
 }

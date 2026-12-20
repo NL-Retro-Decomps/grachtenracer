@@ -6,7 +6,7 @@
 #include <afx.h>
 #include <list>
 #include <map>
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 #include "decomp.h"
@@ -56,9 +56,6 @@ public:
     std::vector<MERay> m_children; // 0x10, name guessed
 };
 
-// The class chain comes from the RTTI. Only the slots matched so far are
-// declared; the ones before them are not known yet.
-
 // An axis-aligned box: the minimum and maximum of each axis, then the sphere
 // around it. A new box is empty: +FLT_MAX minimums and -FLT_MAX maximums.
 // name guessed
@@ -102,8 +99,10 @@ public:
     MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
-// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
-// are reference counted: the list holds one reference to each. name guessed
+// The compiler's copy constructor, called out of line by ReadModel. name guessed
+// SYNTHETIC: GRACHTEN 0x0044e9d0
+// ??0MEBoundingBox@@QAE@ABV0@@Z
+
 // The elements of MEControl's vector at 0x50: a tree, each node with its
 // own children. The destructor is the compiler's (0x00429000). name guessed
 // The first 0x10 bytes are a bounding sphere: the loader (0x0048f270) reads
@@ -134,6 +133,8 @@ struct MEControlUnk0x50 { // SIZE 0x20
 // FUNCTION: GRACHTEN 0x0047fd30
 // MEControlUnk0x50::operator=
 
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
+// are reference counted: the list holds one reference to each. name guessed
 class MEControlObserver : public MEReferencable {
 public:
     virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04
@@ -266,9 +267,8 @@ public:
     std::vector<MELight*> m_ownLights;      // 0x20, name guessed
     // The element types of the next two vectors are not known yet.
     std::vector<MEReferencable*> m_unk0x30; // 0x30
-    MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
-    float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
-    std::vector<MEControlUnk0x50> m_unk0x50; // 0x50
+    // The bounding sphere and its child nodes are one tree node. name guessed
+    MEControlUnk0x50 m_unk0x40;  // 0x40, the centre, radius and children
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     void SetMatrix(const METransform& p_matrix); // 0x0042c900, name guessed
@@ -709,71 +709,19 @@ public:
     MERefPtr<MEReferencable> m_texture;  // 0xa4, name guessed: the constructor loads it; its address goes to 0x00498250
 };
 
-// What METextControl keeps at 0xa4 and measures its text with: one byte per
-// character with the width it takes. The class has no RTTI and nothing names
-// it; everything here is a guess.
-// MEGetFont keeps them in a map by name and builds a temporary one with the
-// string empty and the three dwords after it 0.
-struct MEFont { // SIZE 0x1011c, name guessed
-    MEFont() : m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
-    MEFont(const char* p_name) : m_unk0x00(p_name), m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
-    ~MEFont(); // 0x0048bba0
-    void Load(); // 0x0048bfe0, not decompiled yet, name guessed: loads the bitmap and measures the characters
-    // The width of p_char. A space takes the width of an 'x' and a newline
-    // none. name guessed
-    int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
-    int FUN_0048bc50(unsigned char p_first, unsigned char p_second); // 0x0048bc50, name guessed: works out the kerning of a pair
-
-    std::string m_unk0x00;        // 0x00
-    MEImage* m_image;             // 0x10, name guessed: deleted with the font
-    float m_unk0x14;              // 0x14, Load sets it from the bitmap's width
-    float m_unk0x18;              // 0x18, and this one from its height
-    unsigned char m_widths[0x100];     // 0x1c, name guessed
-    unsigned char m_unk0x11c[0x10000]; // 0x11c
+// The size of one texel of a font's bitmap, 1 / its width and height (MEFont::Load).
+// The exe copies it with its own copy constructor: MEFont's copy constructor
+// has a second inline site after the string, which leaves the pair's copy too
+// little budget to inline the string's assign (0x0042c020). An out of line
+// 8-byte copy constructor of this shape is at 0x0043ad50. Name and type guessed.
+struct MEFontTexel { // SIZE 0x08
+    MEFontTexel() : m_x(0.0f), m_y(0.0f) {}
+    MEFontTexel(const MEFontTexel& p_other) : m_x(p_other.m_x), m_y(p_other.m_y) {}
+    float m_x;
+    float m_y;
 };
 
-// The members of MEGetFont's std::map<CString, MEFont> that the exe has out
-// of line. The pair's constructor (0x0048d230) and _Construct (0x0048db50)
-// stay low: the exe calls the string's assign (0x0042c020) where ours
-// inlines it.
-// TEMPLATE: GRACHTEN 0x00470880
-// ?find@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@ABVCString@@@Z
-
-// TEMPLATE: GRACHTEN 0x0048bad0
-// ??1?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE@XZ
-
-// TEMPLATE: GRACHTEN 0x0048d030
-// ??1?$pair@$$CBVCString@@UMEFont@@@std@@QAE@XZ
-
-// TEMPLATE: GRACHTEN 0x0048d0d0
-// ?insert@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@fbc1d4e0
-
-// TEMPLATE: GRACHTEN 0x0048d230
-// ??0?$pair@$$CBVCString@@UMEFont@@@std@@QAE@ABVCString@@ABUMEFont@@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d2d0
-// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@V312@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d720
-// ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXPAU_Node@12@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d760
-// ?_Init@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048d7d0
-// ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVCS127dd510
-
-// TEMPLATE: GRACHTEN 0x0048daa0
-// ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048db00
-// ?_Inc@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048db50
-// ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@UMEFont@@@1@ABU21@@Z
-
-// TEMPLATE: GRACHTEN 0x0048dc00
-// ??_G?$pair@$$CBVCString@@UMEFont@@@std@@QAEPAXI@Z
+struct MEFont; // engine/mefont.h, which only metextcontrol.cpp needs
 
 // VTABLE: GRACHTEN 0x004eea10
 // SIZE 0x10c
@@ -871,17 +819,6 @@ public:
     void VTable0x0c();  // vtable+0x0c, draws the flare when the light is on the screen
     float VTable0x1c(); // vtable+0x1c
 
-    // Fills p_count parts at p_out with p_part; the exe keeps this out of
-    // line for the 16-byte element lists (the item list loader's region,
-    // 0x00412af0, not decompiled yet) and passes the list as this, which the
-    // body never reads. The owner is the game's vector, which this build
-    // cannot express; the member is guessed. name guessed
-    void FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part);
-
-    // Copies the parts from p_src up to p_src_end to p_dest; the exe keeps
-    // it out of line at 0x00413180. name guessed
-    MELensFlarePart* CopyParts(MELensFlarePart* p_src, MELensFlarePart* p_src_end, MELensFlarePart* p_dest);
-
     void FUN_00485580(); // 0x00485580, the default textures and parts; the constructor ends with it
 
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial
@@ -890,6 +827,11 @@ public:
     float m_unk0xcc;                                   // 0xcc, 1.0 at first
     bool m_unk0xd0;                                    // 0xd0
 };
+
+// The item list reads and writes this control through the lens flare IFF
+// functions in ids_00484a90.cpp. names guessed
+void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare); // 0x00485100
+void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare); // 0x004854a0
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
@@ -1127,7 +1069,7 @@ MEModel* MEFindModel(const CString& p_file); // name guessed
 // ?_Ufill@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEXPAVMEModelChoiceList@@IABV3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeb60
-// ?copy@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
+// ?fill@std@@YAXPAVMEModelChoiceList@@0ABV2@@Z
 
 // TEMPLATE: GRACHTEN 0x004aed90
 // ?copy_backward@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
@@ -1176,6 +1118,8 @@ public:
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join
+extern bool g_unk0x522fa0; // name guessed: the tree draw is enabled
+extern bool g_unk0x522fa1; // name guessed: the tree draw mode
 
 // Their inline destructors call MEWorld.
 #include "engine/melight.h"
@@ -1235,7 +1179,8 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // ?_Destroy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEXPAUMEControlUnk0x50@@0@Z
 
 // The copy constructor of the same node list: the level editor's object code
-// (0x004284b0) and the physics step (0x004936b0) copy MEControl's m_unk0x50
+// (0x004284b0) and the physics step (0x004936b0) copy MEControl's
+// m_unk0x40.m_children
 // through it; see the holder at the end of mecontrol.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x0042bba0
 // ??0?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@QAE@ABV01@@Z

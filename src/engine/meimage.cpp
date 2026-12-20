@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "engine/meutil.h"
+#include "engine/metextureinfo.h" // g_textureCache
 
 DECOMP_SIZE_ASSERT(MEImage, 0x1c)
 
@@ -45,18 +46,35 @@ MEImage::~MEImage()
     delete[] m_palette;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x004a25f0
-MEImage* MEGetImage(const char* p_file, bool p_unk) // name guessed
+// Keep the first cached image and delete the remaining images.
+// FUNCTION: GRACHTEN 0x004a25f0
+MEImage* MEGetImage(const char* p_file, bool p_alpha) // name guessed
 {
-    // TODO
-    return NULL;
+    MEImage* image;               // name guessed
+    std::vector<MEImage*> images; // name guessed
+    if (g_textureCache.Load(g_textureCache.Find(p_file), &images)) {
+        image = images[0];
+        images.erase(images.begin(), images.begin() + 1);
+        while (images.size() != 0) {
+            delete images.back();
+            images.back() = NULL;
+            images.pop_back();
+        }
+    }
+    else {
+        if (p_alpha) {
+            CString alpha(p_file); // name guessed
+            alpha.MakeUpper();
+            alpha.Replace(".BMP", "_ALPHA.BMP");
+            image = new MEImage(p_file, alpha);
+        }
+        else {
+            image = new MEImage(p_file);
+        }
+    }
+    return image;
 }
-#pragma auto_inline(on)
 
-// 86.38%: the original puts the shared "return false" block right after the
-// header checks and keeps the buffer in ebp; nested ifs and if/else did not
-// move it.
 // Reads an uncompressed 8, 16 or 24 bit BMP. With p_alpha the file must have
 // the image's size, and the average of its red, green and blue becomes the
 // alpha of the pixels already loaded.
@@ -64,12 +82,10 @@ MEImage* MEGetImage(const char* p_file, bool p_unk) // name guessed
 bool MEImage::Load(const char* p_file, bool p_alpha)
 {
     CString file = MENormalizeName(p_file); // name guessed
-    if (p_alpha) {
-        if (m_pixels == NULL) {
-            return false;
-        }
+    if (p_alpha && m_pixels == NULL) {
+        return false;
     }
-    else {
+    if (!p_alpha) {
         delete[] m_pixels;
         m_pixels = NULL;
         delete[] m_indices;
@@ -94,7 +110,8 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
         fclose(f);
         return false;
     }
-    if (fread(buffer, size, 1, f) != 1) {
+    size_t read = fread(buffer, size, 1, f); // name guessed
+    if (read != 1) {
         fclose(f);
         delete[] buffer;
         return false;
@@ -112,9 +129,10 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
     }
     m_width = infoHeader->biWidth;
     m_height = infoHeader->biHeight;
-    if (fileHeader->bfType != 0x4d42 || infoHeader->biHeight <= 0 ||
-        (infoHeader->biBitCount != 8 && infoHeader->biBitCount != 16 && infoHeader->biBitCount != 24) ||
-        infoHeader->biCompression != BI_RGB || size < m_height * stride + (int) fileHeader->bfOffBits) {
+    bool valid = fileHeader->bfType == 0x4d42 && infoHeader->biHeight > 0 &&
+        (infoHeader->biBitCount == 8 || infoHeader->biBitCount == 16 || infoHeader->biBitCount == 24) &&
+        infoHeader->biCompression == BI_RGB && size >= m_height * stride + (int) fileHeader->bfOffBits; // name guessed
+    if (!valid) {
         delete[] buffer;
         return false;
     }
@@ -129,8 +147,11 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
         if (m_palette == NULL) {
             m_palette = new MEColor[256];
         }
-        int colors = 256; // name guessed
-        if (infoHeader->biClrUsed != 0) {
+        int colors; // name guessed
+        if (infoHeader->biClrUsed == 0) {
+            colors = 256;
+        }
+        else {
             colors = infoHeader->biClrUsed;
         }
         RGBQUAD* palette = (RGBQUAD*) (infoHeader + 1); // name guessed

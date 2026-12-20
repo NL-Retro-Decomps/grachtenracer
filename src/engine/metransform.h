@@ -44,6 +44,7 @@ public:
     MEVector3 GetAxisX() const; // name guessed: the first column, in engine/mevector3.cpp
     MEVector3 GetAxisY() const; // name guessed: the second column, in engine/mevector3.cpp
     MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column
+    MEVector3 GetForward() const; // name guessed: the same as GetAxisZ, but called
     float Get(int p_row, int p_column) const { return m_unk0x00[p_row * 4 + p_column]; } // name guessed
     bool FUN_0046a9b0(); // inverts the transform; false when it has no inverse
     METransform operator*(const METransform& p_other) const; // not decompiled yet

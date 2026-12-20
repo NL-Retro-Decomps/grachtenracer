@@ -14,7 +14,7 @@
 #include "boatcontrol.h"
 #include "waterarea.h"
 #include "aicontroller.h"
-#include <string>
+#include "library/newxstring.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -113,8 +113,7 @@ static bool g_pauseKeyHeld;
 // name, 6 counts down from 3 with a beep a second and starts the boats, 7
 // shows the results until a key is pressed, 8 waits for the shutter to open.
 // The rest are the game module's. The middle text then counts down its
-// own time. 94.8%: the original calls VTable0x24 through the vtable, our
-// build directly (see racemodule.h). names guessed
+// own time. names guessed
 // FUNCTION: GRACHTEN 0x00421a40
 void CRaceModule::VTable0x20()
 {
@@ -124,8 +123,8 @@ void CRaceModule::VTable0x20()
         if (m_unk0x18) {
             TogglePause();
         }
-        if (m_unk0x4c->m_mode == 1) {
-            m_unk0x4c->FUN_0044f330(false);
+        if (m_unk0x4c.m_ptr->m_mode == 1) {
+            m_unk0x4c.m_ptr->FUN_0044f330(false);
             if (theApp.m_unk0xc8[0]) {
                 SetText(((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38, 3.5f);
             }
@@ -157,26 +156,26 @@ void CRaceModule::VTable0x20()
                 m_unk0x70->VTable0x2c();
                 m_unk0x70->VTable0x1c(false);
             }
-            if (m_unk0x34) {
-                m_unk0x34->SetCountdown(m_unk0x6c);
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->SetCountdown(m_unk0x6c);
             }
         }
         if (m_unk0x6c == 0) {
-            if (m_unk0x34) {
-                m_unk0x34->m_unk0x190 = true;
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->m_unk0x190 = true;
             }
             g_objectList.SwitchOnBoats();
             m_unk0x44 = 2;
         }
         break;
     case 7:
-        if (m_unk0x34) {
-            m_unk0x34->m_unk0x190 = false;
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->m_unk0x190 = false;
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
             if (!m_unk0x64) {
-                m_unk0x4c->FUN_0044f2b0();
-                m_unk0x4c->FUN_0044f330(false);
+                m_unk0x4c.m_ptr->FUN_0044f2b0();
+                m_unk0x4c.m_ptr->FUN_0044f330(false);
                 m_unk0x44 = 8;
             }
             m_unk0x64 = true;
@@ -188,7 +187,7 @@ void CRaceModule::VTable0x20()
         VTable0x24();
         break;
     case 8:
-        if (m_unk0x4c->m_mode == 3) {
+        if (m_unk0x4c.m_ptr->m_mode == 3) {
             m_unk0x38 = 0x10;
             m_unk0x44 = 5;
         }
@@ -222,11 +221,8 @@ void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
 // the last lap, and then sorts the entries into the race order. The entries'
 // dwords at 0x0c: the lap, the lap time, the last lap's, the best lap's,
 // the next waypoint, two running times, the points and where the boat was.
-// 50.6%: the original calls the vector constructor (0x00413490) for the
-// boat's position, the vector's insert(it, x) for the setting, and copies
-// the entries in its two swaps partly through MERefPtr's operator= and
-// CObjectEntry::operator=, where our build inlines or calls them the other
-// way. names guessed
+// The entry swaps still inline different parts of the reference-counted
+// copies, and VC6 inlines the empty base call at the end. Names guessed.
 // FUNCTION: GRACHTEN 0x00421d50
 void CRaceModule::VTable0x24()
 {
@@ -244,7 +240,11 @@ void CRaceModule::VTable0x24()
                 CString setting("PickUp"); // name guessed
                 CAppEntry* profile = theApp.FUN_00405cc0(); // name guessed
                 if (!profile->FUN_0040d5f0(setting)) {
-                    profile->m_list.push_back(setting);
+                    std::vector<CString>& settings = profile->m_list; // name guessed
+                    std::vector<CString>::iterator end = settings.end(); // name guessed
+#pragma inline_depth(0)
+                    settings.insert(end, setting);
+#pragma inline_depth()
                 }
             }
             switch (m_unk0x8c) {
@@ -278,7 +278,10 @@ void CRaceModule::VTable0x24()
         *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6] += time;
         long waypoint = g_objectList.m_block.m_first[i].m_unk0x0c[4]; // name guessed
         MEVector2 from(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
-        MEVector3 position = ((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08)->m_matrix.GetPosition(); // name guessed
+        const METransform& matrix = ((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08)->m_matrix; // name guessed
+#pragma inline_depth(0)
+        MEVector3 position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
+#pragma inline_depth()
         *(MEVector2*) &g_objectList.m_block.m_first[i].m_unk0x0c[8] = MEVector2(position.m_x, position.m_z);
         MEVector2 to(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
         if (!g_objectList.m_unk0x04->m_waypoints[waypoint]->Crosses(from, to)) {
@@ -300,7 +303,7 @@ void CRaceModule::VTable0x24()
                 text.Format("%s %d", g_stringTable.GetString(0x2719), player->m_unk0x0c[0] + 1);
                 SetText(text, 2.0f);
             }
-            CInGameInfoControl* info = m_unk0x34; // name guessed
+            CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
             if (info) {
                 info->m_unk0x1a4 = ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70((void*) theApp.m_unk0xc8[0], *(float*) &player->m_unk0x0c[2]);
                 info->m_unk0x1a8 = 5.0f;
@@ -347,8 +350,7 @@ void CRaceModule::VTable0x24()
             low = swapped;
         }
     }
-    // The original ends with a call to CGameModule's empty slot 0x24; see
-    // racemodule.h for why our CGameModule has none.
+    CGameModule::VTable0x24();
 }
 
 // The results box. name guessed
@@ -387,14 +389,14 @@ static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
-    MEControl* target = m_unk0x3c->m_unk0xa0; // name guessed
-    if (m_unk0x3c) {
-        m_unk0x3c->VTable0x04();
-        SetCamera(m_unk0x3c, NULL);
+    MEControl* target = m_unk0x3c.m_ptr->m_unk0xa0; // name guessed
+    if (m_unk0x3c.m_ptr) {
+        m_unk0x3c.m_ptr->VTable0x04();
+        SetCamera(m_unk0x3c.m_ptr, NULL);
     }
-    SetCamera(m_unk0x3c, new CDirectorCamera());
+    SetCamera(m_unk0x3c.m_ptr, new CDirectorCamera());
     g_world->AddChild(CameraOf(this));
-    m_unk0x3c->VTable0x44(target);
+    m_unk0x3c.m_ptr->VTable0x44(target);
 
     FUN_00420b90(true);
     TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);
@@ -421,14 +423,23 @@ static inline float RoomBeside(CTextBoxControl* p_box)
     return 1.0f - p_box->GetSize().m_x;
 }
 
+// VC6 evaluates the left margin first. Passing both margins in one call
+// keeps the two GetSize results in separate slots. Copying the position
+// as a vector sends both products through the stack here. The shared
+// SetPosition copies the components separately for other callers.
+// names guessed
+static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_left)
+{
+    MEVector2 position;
+    position.m_x = (p_left * 0.5f);
+    position.m_y = p_top * 0.5f;
+    p_box->m_unk0xb0 = true;
+    p_box->m_position = position;
+}
+
 // One line per boat in the object list: the place and the name in column 1
 // (the player's own profile name, in white), the time in columns 3 to 5.
 // Then the box goes in the middle of the screen. names guessed
-// 95.48%: the GetSize return slots line up when their results construct the
-// position vector directly. SplitTime register/EH scheduling and the final
-// float-to-member stores still differ. An extra vector scaling operator
-// changes the string assign inline split; a by-value position helper grows
-// the frame.
 // FUNCTION: GRACHTEN 0x00422980
 void CRaceModule::ShowResults()
 {
@@ -448,7 +459,8 @@ void CRaceModule::ShowResults()
         CString secondsText;    // name guessed
         CString hundredthsText; // name guessed
         int minutes, seconds, hundredths; // name guessed
-        SplitTime(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6], minutes, seconds, hundredths);
+        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
+        SplitTime(*(float*) &entries[i].m_unk0x0c[6], minutes, seconds, hundredths);
         minutesText.Format("%d:", minutes);
         secondsText.Format("%02d:", seconds);
         hundredthsText.Format("%02d", hundredths);
@@ -459,10 +471,7 @@ void CRaceModule::ShowResults()
     }
     // Both halves take the width; the original does too. names guessed
     CTextBoxControl* box = TextBoxOf(this);
-    MEVector2 position(RoomBeside(box), RoomBeside(box)); // name guessed
-    position.m_x *= 0.5f;
-    position.m_y *= 0.5f;
-    TextBoxOf(this)->SetPosition(position);
+    CenterResults(TextBoxOf(this), RoomBeside(box), RoomBeside(box));
 }
 
 // The exe inlines this but calls MEVector3::LengthSquared and operator*

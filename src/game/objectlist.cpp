@@ -264,10 +264,11 @@ void CObjectList::MakeBoats() // name guessed
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
         CController* pController;
-        if (m_block.m_first[i].m_unk0x00 == 1) {
+        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) m_unk0x08; // name guessed
+        if (entries[i].m_unk0x00 == 1) {
             pController = new CUserController;
         }
-        else if (m_block.m_first[i].m_unk0x00 == 2) {
+        else if (entries[i].m_unk0x00 == 2) {
             pController = new CRacerAIController;
             CRacerAIController* pAI =
                     dynamic_cast<CRacerAIController*>(pController);
@@ -284,10 +285,10 @@ void CObjectList::MakeBoats() // name guessed
         }
 
         CBoatControl* pBoat = new CBoatControl(
-                (const char*) ((CEntrySource*) m_block.m_first[i].m_unk0x04)->m_unk0x48,
+                (const char*) ((CEntrySource*) entries[i].m_unk0x04)->m_unk0x48,
                 pController);
 
-        *((MERefPtr<MEReferencable>*) &m_block.m_first[i].m_unk0x08) =
+        *((MERefPtr<MEReferencable>*) &entries[i].m_unk0x08) =
                 (MEReferencable*) pBoat;
     }
 }
@@ -313,42 +314,6 @@ void CObjectList::ReleaseEntries() // name guessed
 }
 
 bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403b80, below
-
-// The entry's assignment. The pointer at 0x08 is assigned the way
-// MERefPtr<MEReferencable> assigns: the old reference dropped, the new one
-// taken, nothing when they are the same. The dwords at 0x0c to 0x30 travel
-// as they are, one at a time at fixed offsets (a loop over the array gives a
-// running pointer). The vector's algorithms call this copy; the swap the
-// race start uses (0x00404370) inlines it, the second time with the
-// pointer's Clear (0x0041b700) and AddRefHolder (0x00403f20) left calls.
-// It stands above the race start so that the swap can inline it; the other
-// files only see the declaration and call it. The pointer goes through one
-// MERefPtr reference: a plain dword copy picks other registers here, and the
-// MERefPtr assignment itself, one level deeper, is a call in the insert
-// (0x00403f30). names guessed
-// FUNCTION: GRACHTEN 0x004042e0
-inline CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
-{
-    m_unk0x00 = p_other.m_unk0x00;
-    m_unk0x04 = p_other.m_unk0x04;
-    MERefPtr<MEReferencable>& ref = *(MERefPtr<MEReferencable>*) &m_unk0x08; // name guessed
-    if (ref.m_ptr != ((const MERefPtr<MEReferencable>*) &p_other.m_unk0x08)->m_ptr) {
-        ref.Clear();
-        ref.m_ptr = ((const MERefPtr<MEReferencable>*) &p_other.m_unk0x08)->m_ptr;
-        ref.AddRefHolder();
-    }
-    m_unk0x0c[0] = p_other.m_unk0x0c[0];
-    m_unk0x0c[1] = p_other.m_unk0x0c[1];
-    m_unk0x0c[2] = p_other.m_unk0x0c[2];
-    m_unk0x0c[3] = p_other.m_unk0x0c[3];
-    m_unk0x0c[4] = p_other.m_unk0x0c[4];
-    m_unk0x0c[5] = p_other.m_unk0x0c[5];
-    m_unk0x0c[6] = p_other.m_unk0x0c[6];
-    m_unk0x0c[7] = p_other.m_unk0x0c[7];
-    m_unk0x0c[8] = p_other.m_unk0x0c[8];
-    m_unk0x0c[9] = p_other.m_unk0x0c[9];
-    return *this;
-}
 
 // A cocktail sort, as the draw list's (0x0047bc70) and the container's
 // (0x0047db00): up and down the block, each pass ending where the last swap
@@ -615,7 +580,43 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
     }
 }
 
+// The caller has already checked that the references differ. Read the
+// new pointer after dropping the old one, as MERefPtr does. names guessed
+static inline void ReplaceEntryRef(MERefPtr<MEReferencable>& p_ref, const MERefPtr<MEReferencable>& p_other)
+{
+    p_ref.Clear();
+    p_ref.m_ptr = p_other.m_ptr;
+    p_ref.AddRefHolder();
+}
 
+// The swap in StartRace (0x00404370) inlines both assignments. Keeping
+// the comparison here and the replacement together leaves Clear and
+// AddRefHolder as calls in the second one. The final two dwords are the
+// X/Z position that StartRace writes and the race uses for crossing a
+// waypoint. Copying them as one MEVector2 gives the swap's store order.
+// The last fill in vector::insert (0x00403f30) still calls ReplaceEntryRef
+// where the original calls Clear and AddRefHolder separately. names guessed
+// FUNCTION: GRACHTEN 0x004042e0
+inline CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    MERefPtr<MEReferencable>& ref = *(MERefPtr<MEReferencable>*) &m_unk0x08; // name guessed
+    const MERefPtr<MEReferencable>& otherRef = *(const MERefPtr<MEReferencable>*) &p_other.m_unk0x08; // name guessed
+    if (ref.m_ptr != otherRef.m_ptr) {
+        ReplaceEntryRef(ref, otherRef);
+    }
+    m_unk0x0c[0] = p_other.m_unk0x0c[0];
+    m_unk0x0c[1] = p_other.m_unk0x0c[1];
+    m_unk0x0c[2] = p_other.m_unk0x0c[2];
+    m_unk0x0c[3] = p_other.m_unk0x0c[3];
+    m_unk0x0c[4] = p_other.m_unk0x0c[4];
+    m_unk0x0c[5] = p_other.m_unk0x0c[5];
+    m_unk0x0c[6] = p_other.m_unk0x0c[6];
+    m_unk0x0c[7] = p_other.m_unk0x0c[7];
+    *(MEVector2*) &m_unk0x0c[8] = *(const MEVector2*) &p_other.m_unk0x0c[8];
+    return *this;
+}
 
 // The holders below are not in the exe, names guessed. The exe keeps these
 // vector members out of line (the entry vector's _Destroy, size, _Ucopy and

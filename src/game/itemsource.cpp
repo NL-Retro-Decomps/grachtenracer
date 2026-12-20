@@ -48,17 +48,29 @@ extern MEIffID g_itemSourceIdSCEN;
 void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
 
+// The first and last assignments in the file constructor keep the call
+// to ReleaseCount (0x00404530). name guessed
+template <class T>
+static inline void SetSourceRef(MERefPtr<T>& p_ref, T* p_value)
+{
+    if (p_ref.m_ptr != p_value) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_value;
+        p_ref.AddRefHolder();
+    }
+}
+
 // Makes what the default constructor makes, then reads the source from the
 // file p_name: a SCEN chunk, or an error message. names guessed
-// 93%: the exe calls Release (0x00404530) for the first and the last of the
-// three assignments and inlines it in the second; ours inlines all three,
-// as the default constructor above does in both.
 // FUNCTION: GRACHTEN 0x0040e620
 CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 {
-    m_unk0x30 = new MEGravityActuator();
+    SetSourceRef(m_unk0x30, new MEGravityActuator());
     m_unk0x34 = new CWaterActuator();
-    m_unk0x04 = new MEContainerControl();
+    SetSourceRef(m_unk0x04, new MEContainerControl());
 
     CGameInfoParams params(p_name); // name guessed
     if (params.m_unk0x00) {
@@ -75,59 +87,59 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
     }
 }
 
-// MERefPtr's release as the exe has it here, the same helper as in
-// game/iffids/ids_0040db40.cpp: the count drops through the out-of-line
-// ReleaseCount (0x00404530) and the holder calls CRefHolder::AddRefHolder
-// (0x00403f20). name guessed
+// The level and both actuators use the form of MERefPtr assignment that
+// calls AddRefHolder on the new pointer, even for NULL. name guessed
 template <class T>
-inline void ClearRef(MERefPtr<T>& p_ref)
+static inline void SetControlRef(MERefPtr<T>& p_control, T* p_value = NULL)
 {
-    if (p_ref.m_ptr) {
-        p_ref.m_ptr->ReleaseCount();
-        p_ref.m_ptr = NULL;
-        ((CRefHolder*) &p_ref)->AddRefHolder();
+    if (p_control.m_ptr != p_value) {
+        p_control.Clear();
+        p_control.m_ptr = p_value;
+        p_control.AddRefHolder();
     }
+}
+
+// These inlined reads leave Clear out of line for all five controls. name guessed
+static inline MEWorld* GetWorld()
+{
+    return g_world;
 }
 
 // Lets the level, the bounds, the water and the container go, and takes the
 // two actuators out of the world. names guessed
-// 89.30%: the actuators go to RemoveObserver through MERefPtr's conversion,
-// whose inline calls lower the budget share of the releases before them, so
-// that the third keeps Clear a call as in the exe. The exe calls Clear in
-// all five and AddRefHolder in the first, which looks like an assignment
-// with an out-of-line AddRefHolder-style helper (not tried: it would change
-// MERefPtr for every file).
+// VC6 inlines away AddRefHolder on the cleared level. The original keeps
+// that call (0x00403f20), as it does for both actuators.
 // FUNCTION: GRACHTEN 0x0040e880
 CItemSource::~CItemSource()
 {
-    if (m_unk0x08) {
+    if (m_unk0x08.m_ptr) {
         m_unk0x08->VTable0x04();
-        m_unk0x08 = NULL;
+        SetControlRef(m_unk0x08);
     }
-    if (m_unk0x10) {
+    if (m_unk0x10.m_ptr) {
         m_unk0x10->VTable0x04();
         m_unk0x10 = NULL;
     }
-    if (m_unk0x18) {
+    if (m_unk0x18.m_ptr) {
         m_unk0x18->VTable0x04();
         m_unk0x18 = NULL;
     }
-    if (m_unk0x20) {
+    if (m_unk0x20.m_ptr) {
         m_unk0x20->VTable0x04();
         m_unk0x20 = NULL;
     }
-    if (m_unk0x04) {
+    if (m_unk0x04.m_ptr) {
         m_unk0x04->VTable0x04();
         m_unk0x04 = NULL;
     }
-    if (g_world) {
-        g_world->RemoveObserver((MEControlObserver*) (MEGravityActuator*) m_unk0x30);
+    if (GetWorld()) {
+        GetWorld()->RemoveObserver((MEControlObserver*) (MEGravityActuator*) m_unk0x30);
     }
-    ClearRef(m_unk0x30);
-    if (g_world) {
-        g_world->RemoveObserver((MEControlObserver*) (CWaterActuator*) m_unk0x34);
+    SetControlRef(m_unk0x30);
+    if (GetWorld()) {
+        GetWorld()->RemoveObserver((MEControlObserver*) (CWaterActuator*) m_unk0x34);
     }
-    ClearRef(m_unk0x34);
+    SetControlRef(m_unk0x34);
 }
 
 // Adds the source's controls and its two observers to the world, switches the
@@ -202,7 +214,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
         }
     }
     if (!m_unk0x38.back().m_unk0x04.IsEmpty()) {
-        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (undefined4) (const char*) m_unk0x38.back().m_unk0x04); // name guessed
+        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (const char*) m_unk0x38.back().m_unk0x04); // name guessed
         m_unk0x38.back().m_unk0x40->VTable0x38(navigator);
         navigator->m_loop = true;
         navigator->m_active = true;

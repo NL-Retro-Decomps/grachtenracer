@@ -407,13 +407,6 @@ void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c)
     }
 }
 
-// STUB: GRACHTEN 0x004967c0
-void FUN_004967c0()
-{
-    // TODO
-}
-
-
 // 0x00498300 draws the rectangle; it is defined below this function.
 void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
                   MEVector2* p_uvOffset, MEVector2* p_uvScale,

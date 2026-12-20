@@ -1,3 +1,4 @@
+#include "library/newfstream.h"
 #include "unknowns.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
@@ -453,7 +454,8 @@ void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_sp
     if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
         unsigned char count = 0; // name guessed
         ReadParamByte(p_params, &count);
-        *p_spline = MESpline(count);
+        MESpline spline(count); // name guessed
+        *p_spline = spline;
         unsigned char unknown;   // name guessed: read and not used
         ReadParamByte(p_params, &unknown);
         unsigned short keys = 0; // name guessed
@@ -479,54 +481,6 @@ void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_sp
     p_file.Close();
 }
 
-// Resets the entry: the vector's destructor frees its buffer and zeroes the
-// three pointers. The callers around 0x004a9040 and 0x004aa2a0 call it out
-// of line, so the pragma keeps the copy from being inlined away. name guessed
-#pragma auto_inline(off)
-// FUNCTION: GRACHTEN 0x004a9b80
-void CEntryBufferEntry::Reset()
-{
-    m_unk0x14.~vector();
-}
-#pragma auto_inline(on)
-
-// Resets every entry, frees the storage and zeroes the three pointers. The
-// loaders around 0x004a9040 call it out of line on the blocks they drop.
-// name guessed
-// FUNCTION: GRACHTEN 0x004a9da0
-void CEntryBuffer::Free()
-{
-    CEntryBufferEntry* last = m_unk0x08; // name guessed
-    CEntryBufferEntry* it = m_unk0x04;   // name guessed
-    while (it != last) {
-        it->Reset();
-        it++;
-    }
-    operator delete(m_unk0x04);
-    m_unk0x04 = 0;
-    m_unk0x08 = 0;
-    m_unk0x0c = 0;
-}
-
-CEntryBuffer::~CEntryBuffer() // name guessed
-{
-    Free();
-}
-
-// Member destructors only: m_values first, then the entries and storage
-// of m_keys. The original manually destroys m_values vector (at 0x14),
-// then calls CEntryBuffer::Free() on m_keys (at 0x04). name guessed
-// FUNCTION: GRACHTEN 0x004801f0
-MESpline::~MESpline()
-{
-    // m_values is at offset 0x14, its _First at 0x18, _Last at 0x1c, _End at 0x20
-    float* first = *(float**) ((char*) this + 0x18);
-    operator delete(first);
-    *(float**) ((char*) this + 0x18) = 0;
-    *(float**) ((char*) this + 0x1c) = 0;
-    *(float**) ((char*) this + 0x20) = 0;
-    m_keys.Free();
-}
 
 // The copy assignment the loader at 0x004a90a0 and the grow code at
 // 0x004aa2a0 call on their blocks: while the target has room the entries are
@@ -577,6 +531,13 @@ static CEntryBuffer& (CEntryBuffer::*g_assignBuffer)(const CEntryBuffer&) = &CEn
 void FUN_buffer_assign_holder(CEntryBuffer& p_to, const CEntryBuffer& p_from) // name guessed
 {
     (p_to.*g_assignBuffer)(p_from);
+}
+
+// No keys and no values. name guessed
+// FUNCTION: GRACHTEN 0x004a9040
+MESpline::MESpline() : m_unk0x00(false)
+{
+    m_values.clear();
 }
 
 // Takes the other spline's keys and as many values; the values themselves
@@ -662,7 +623,7 @@ CEntryBufferEntry* CEntryBuffer::Insert(CEntryBufferEntry* p_pos, const CEntryBu
 void CEntryBuffer::ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last)
 {
     while (p_first != p_last) {
-        p_first->Reset();
+        p_first->~CEntryBufferEntry();
         p_first++;
     }
 }
@@ -755,7 +716,7 @@ void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p
 void* CEntryBufferEntry::Delete(int p_flags) // name guessed
 {
 #pragma inline_depth(0)
-    Reset();
+    this->CEntryBufferEntry::~CEntryBufferEntry();
 #pragma inline_depth()
     if (p_flags & 1) {
         operator delete(this);
@@ -794,35 +755,6 @@ void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // nam
 void FUN_004b6320() // name guessed
 {
 }
-
-// The exe keeps std::num_get<char> and the helpers of its do_get overloads
-// (0x00436610 to 0x0043aab0, claimed in library/msvc6.h): a text reader that
-// reads numbers from a file with operator>> instantiates them, and it is not
-// decompiled yet. This unused function opens a file and reads an int and a
-// float, the two operator>> the exe has, so that the build emits them, the
-// facet and the file stream classes; nothing in the game calls it. Remove it
-// once that reader is decompiled. name guessed
-int FUN_num_get_holder(const char* p_name) // name guessed
-{
-    std::ifstream file(p_name); // name guessed
-    int value;                  // name guessed
-    float number;               // name guessed
-    file >> value >> number;
-    return value + (int) number;
-}
-
-// The number reader inlines its ifstream's constructor but calls the
-// constructors of the file buffer (0x00435060) and of the input stream
-// (0x004347a0) in it. This unused function keeps both calls, so that the
-// build emits them; it allocates the objects so that no destructor is
-// compiled under the depth-0 pragma. Remove it with the holder above.
-// name guessed
-#pragma inline_depth(0)
-std::istream* FUN_stream_ctor_holder() // name guessed
-{
-    return new std::istream(new std::filebuf); // name guessed
-}
-#pragma inline_depth()
 
 // The save functions (the level editor's at 0x00429930 and 0x0042a040, and
 // the save file's link writer) destroy their ofstream through the

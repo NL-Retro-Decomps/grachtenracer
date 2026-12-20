@@ -521,6 +521,45 @@ void CInGameInfoControl::UpdateMapQuad()
     m_unk0xa8.m_vertices->VTable0x10();
 }
 
+// The text sizes' aspect: the heights divided by it give the widths. The exe
+// has the 1.3 twice, as two constants. names guessed
+// GLOBAL: GRACHTEN 0x004ed734
+static const float g_unk0x4ed734 = 1.3f;
+
+// GLOBAL: GRACHTEN 0x004ed738
+static const float g_unk0x4ed738 = 1.3f;
+
+// Places the three texts: each one's matrix is the screen's aspect, times its
+// position, times its size. names guessed
+// 97.40%: the original loads the first two texts into edi and adds 0x64 to it;
+// ours loads them into esi (the casts through m_ptr, the conversion operator
+// and operator-> all give esi; the permuter found nothing).
+// FUNCTION: GRACHTEN 0x00448650
+void CInGameInfoControl::PlaceTexts()
+{
+    const RECT& viewport = g_unk0x522e6c->m_viewport; // name guessed
+    METransform aspect( // name guessed
+        1.0f, 1.0f / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left)), 1.0f
+    );
+
+    MEVector3 scale = ToScreen(MESize2(g_unk0x5215e8.m_y / g_unk0x4ed734, g_unk0x5215e8.m_y), false); // name guessed
+    ((MEControl*) (MEReferencable*) m_unk0x168)->m_matrix =
+        aspect * METransform(ToScreen(g_unk0x5215f8, true)) * METransform(scale.m_x, scale.m_y, 0.0f);
+    ((MEControl*) (MEReferencable*) m_unk0x16c)->m_matrix =
+        aspect * METransform(ToScreen(g_unk0x5215f0, true)) * METransform(scale.m_x, scale.m_y, 0.0f);
+
+    if (m_unk0x170) {
+        MEVector3 scale = ToScreen(MESize2(g_unk0x5215e0.m_y / g_unk0x4ed738, g_unk0x5215e0.m_y), false);
+        MEVector3 position( // name guessed
+            m_unk0x1c8 * 0.5f + m_viewSize.m_x + m_viewPosition.m_x,
+            m_unk0x1cc * 0.5f + m_viewSize.m_y + m_viewPosition.m_y,
+            0.0f
+        );
+        ((MEControl*) (MEReferencable*) m_unk0x170)->m_matrix =
+            aspect * METransform(position) * METransform(scale.m_x, scale.m_y, 0.0f);
+    }
+}
+
 // FUNCTION: GRACHTEN 0x00448880
 void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 {
