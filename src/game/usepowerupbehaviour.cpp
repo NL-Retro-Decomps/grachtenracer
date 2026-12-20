@@ -283,9 +283,8 @@ bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& 
     return true;
 }
 
-// Power-up 3, dropped behind the boat: only when it goes forward at more
-// than 30 km/h, is on a narrow part of its route and heads along it.
-// Effective: the original pops esi one instruction later. name guessed
+// Power-up 3 is dropped behind the boat when its forward speed is at least
+// 30 km/h and it follows a narrow part of the route. Names guessed.
 // FUNCTION: GRACHTEN 0x0045cc00
 bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result)
 {
@@ -298,8 +297,10 @@ bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& 
     MEVector2 position(origin.m_x, origin.m_z);        // name guessed
     MEVector3 axis = p_boat->m_matrix.GetAxisZ();       // name guessed
     MEVector2 heading(axis.m_x, axis.m_z);              // name guessed
-    float scale = 1.0f / (float) sqrt(heading.LengthSquared()); // name guessed
     {
+        float lengthSquared = heading.LengthSquared(); // name guessed
+        float length = (float) sqrt(lengthSquared); // name guessed
+        float scale = 1.0f / length; // name guessed
         MEVector2 forward = heading * scale; // name guessed
         heading.m_x = -forward.m_x;
         heading.m_y = -forward.m_y;
@@ -307,11 +308,15 @@ bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& 
     {
         MEVector3 across(p_boat->m_matrix.Get(0, 0), p_boat->m_matrix.Get(1, 0), p_boat->m_matrix.Get(2, 0)); // name guessed
         MEVector2 side(across.m_x, across.m_z); // name guessed
-        scale = 1.0f / (float) sqrt(side.LengthSquared());
+        float lengthSquared = side.LengthSquared(); // name guessed
+        float length = (float) sqrt(lengthSquared); // name guessed
+        float scale = 1.0f / length; // name guessed
         MEVector2 right = side * scale; // name guessed: not used further
     }
 
-    if (MEVector2(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z).Dot(heading) < 30.0f / 3.6f) {
+    MEVector2 velocity(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z); // name guessed
+    float speed = velocity.Dot(heading); // name guessed
+    if (speed < 30.0f / 3.6f) {
         return false;
     }
 
