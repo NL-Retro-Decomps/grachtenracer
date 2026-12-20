@@ -1,3 +1,4 @@
+#include "library/newxstringerase.h"
 #include "textboxcontrol.h"
 
 #include <math.h>
