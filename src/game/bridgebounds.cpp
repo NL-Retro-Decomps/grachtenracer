@@ -146,8 +146,6 @@ CBridgeBounds::~CBridgeBounds()
 }
 
 // Whether the point is on or under a span and inside all its quad edges.
-// 76.71%: the original loads x and z onto the FPU stack once before the
-// quad loop; ours reads them from memory for each quad.
 // FUNCTION: GRACHTEN 0x004341b0
 bool CBridgeBounds::Contains(const MEVector3& p_point)
 {
@@ -158,7 +156,7 @@ bool CBridgeBounds::Contains(const MEVector3& p_point)
     for (; it != m_unk0xa0.end(); it++) {
         if (p_point.m_x <= it->m_maxX && p_point.m_z >= it->m_minZ && p_point.m_z <= it->m_maxZ
             && p_point.m_y >= it->m_height) {
-            if (it->IsInside(p_point.m_x, p_point.m_z)) {
+            if (it->IsInside(p_point)) {
                 return true;
             }
         }
@@ -254,7 +252,9 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
             continue;
         }
         MESphere start; // name guessed: the start as a sphere of no size
-        start.m_center = p_from;
+        start.m_center.m_x = p_from.m_x;
+        start.m_center.m_y = p_from.m_y;
+        start.m_center.m_z = p_from.m_z;
         start.m_radius = 0.0f;
         if (it->FUN_00433420(&start, NULL)) {
             if (!p_hit) {
@@ -262,8 +262,8 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
             }
             p_hit->m_unk0x00 = p_from;
             p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
-            p_hit->m_control = this;
             p_hit->m_unk0x18 = (p_to - p_from).Length();
+            p_hit->m_control = this;
             return true;
         }
         if (it->FUN_004335b0(p_from, p_to, p_hit ? &hit : NULL)) {

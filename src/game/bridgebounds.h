@@ -56,10 +56,10 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     bool FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit);
 
     // Inside every quad edge, on the ground plane. name guessed
-    bool IsInside(float p_x, float p_z)
+    bool IsInside(const MEVector3& p_point)
     {
         for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
-            if (p_x * it->m_normal.m_x + p_z * it->m_normal.m_y + it->m_distance < 0.0f) {
+            if (MEVector2(p_point.m_x, p_point.m_z).Dot(it->m_normal) + it->m_distance < 0.0f) {
                 return false;
             }
         }
