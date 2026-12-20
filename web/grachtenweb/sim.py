@@ -25,9 +25,15 @@ FUNCTIONS = 1500
 START = 34                       # the made-up history ends here, in matched %
 
 
+GIPHY_KEY_FILE = Path('~/.config/grind/giphy-key').expanduser()      # the grind machine's, if there is one
+
+
 def settings_for(data: Path):
+    key = os.environ.get('GIPHY_API_KEY', '')
+    if not key and GIPHY_KEY_FILE.is_file():
+        key = GIPHY_KEY_FILE.read_text().strip()
     return config.from_env({'GRACHTENWEB_DATA': str(data), 'GRACHTENWEB_SECRET_KEY': 'sim',
-                            'GRACHTENWEB_INGEST_TOKEN': 'sim', 'GRACHTENWEB_ENV': 'sim'})
+                            'GRACHTENWEB_INGEST_TOKEN': 'sim', 'GRACHTENWEB_ENV': 'sim', 'GIPHY_API_KEY': key})
 
 
 def add_functions(conn) -> None:

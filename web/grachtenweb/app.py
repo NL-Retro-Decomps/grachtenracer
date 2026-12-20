@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, chart, claims, clock, config, db, ingest, queries, scene, scoring
+from . import auth, chart, claims, clock, config, db, fx, ingest, queries, scene, scoring
 
 # Python's own MIME table has no woff2, and the slim image has no system one to add it.
 mimetypes.add_type('font/woff2', '.woff2')
@@ -28,7 +28,8 @@ log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 MAX_INGEST_BYTES = 20 * 1024 * 1024
 
-CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://github.com; "
+CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://github.com "
+       "https://*.giphy.com; "
        "style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; form-action 'self' https://github.com; "
        "frame-ancestors 'none'; base-uri 'none'")
 
@@ -301,7 +302,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             'checkpoint': checkpoint(totals['matched']['bytes'], game_bytes),
             'chart': chart.progress_chart(queries.history(conn)),
             'finishes': queries.recent_finishes(conn, limit=8), 'top': queries.scoreboard(conn, limit=5),
-            'milestones': queries.milestones(conn),
+            'milestones': queries.milestones(conn), 'sounds': fx.sounds(),
         }, conn=conn)
 
     @app.get('/functions', response_class=HTMLResponse)
@@ -538,6 +539,12 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             raise HTTPException(422, str(e)) from None
         log.info('ingest %s', result)
         return JSONResponse(result, status_code=200 if result['status'] == 'duplicate' else 201)
+
+    @app.get('/api/dancers')
+    def api_dancers(n: int = 3):
+        """The milestone celebration's dancing GIFs (fx.dancers); [] means stick figures."""
+        return JSONResponse(fx.dancers(n, settings.giphy_api_key, http_transport),
+                            headers={'Cache-Control': 'no-store'})
 
     @app.get('/api/summary')
     def api_summary(conn=Depends(get_conn)):

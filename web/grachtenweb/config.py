@@ -21,6 +21,7 @@ class Settings:
     repo: str
     environment: str
     secure_cookies: bool
+    giphy_api_key: str = ''
 
     @property
     def login_enabled(self) -> bool:
@@ -54,4 +55,5 @@ def from_env(env=None) -> Settings:
         repo=env.get('GRACHTENWEB_REPO', 'NL-Retro-Decomps/grachtenracer'),
         environment=env.get('GRACHTENWEB_ENV', 'development'),
         secure_cookies=base_url.startswith('https://'),
+        giphy_api_key=env.get('GIPHY_API_KEY', ''),
     )

@@ -1,0 +1,43 @@
+# The milestone celebrations' dancers (static/milestones.js, via /api/dancers). Read again on every request.
+#
+# One per line. Lines starting with # are ignored.
+#
+#   A GIF you picked: any of these forms
+#     https://giphy.com/gifs/some-name-ID        (the page address, copied from the browser)
+#     https://media.giphy.com/media/ID/giphy.gif (the GIF's own address)
+#     ID                                         (just the id: the part after the last dash of the page address)
+#     any other https://... address that ends in .gif or .webp
+#
+#   A search, for the places your picks do not fill (needs a GIPHY key in ~/.config/grind/giphy-key):
+#     search: victory dance
+#   With several search lines, each finale takes one of them at random.
+#
+# Six dancers dance at a time. With more than six picks, each finale shows a random six.
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGsyNHZ5ZGJzcG56bWVkbGY1azMxc2tmZHA2dDIwY3R3bG9nN2sxNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ujTVMASREzuRbH6zy5/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGsyNHZ5ZGJzcG56bWVkbGY1azMxc2tmZHA2dDIwY3R3bG9nN2sxNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/V7jkATiqn3mRie2LI2/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGsyNHZ5ZGJzcG56bWVkbGY1azMxc2tmZHA2dDIwY3R3bG9nN2sxNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/GK7dGndK4kyOozR9Xk/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGsyNHZ5ZGJzcG56bWVkbGY1azMxc2tmZHA2dDIwY3R3bG9nN2sxNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/8m4R4pvViWtRzbloJ1/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXk5YjJ1MnlkYzZzcnYyZXRldjR5bzdkbHV1OTU2NWd3czE2aGpqeCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/8JCIWBz8oRRLZmZhNn/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXk5YjJ1MnlkYzZzcnYyZXRldjR5bzdkbHV1OTU2NWd3czE2aGpqeCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/LML5ldpTKLPelFtBfY/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXk5YjJ1MnlkYzZzcnYyZXRldjR5bzdkbHV1OTU2NWd3czE2aGpqeCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/FWDzV2sbChgspreXcl/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXk5YjJ1MnlkYzZzcnYyZXRldjR5bzdkbHV1OTU2NWd3czE2aGpqeCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/dRT66UqF7PPAuP0gFD/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXk5YjJ1MnlkYzZzcnYyZXRldjR5bzdkbHV1OTU2NWd3czE2aGpqeCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Hs1ZdBBpaHO9y/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3b2l4ZXI5emZoa3p5OG1neXpybnl4bTdxZWN5Z2k3dm5nOHBya2x5aiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CgyMZEtydRJfu5ZhZj/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZjc3b2M5bjNvZTYwa25vdmY1djB2ZWJlZmU2MWIwcTB6ODN1N2tuMyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/k1Psl92gw7YPSPYFKm/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3NTM4MWV3bTA0NW9sZTZ0emV1Z2l5N2Z1Y3FwaG1rMmhoNWNmMjZwciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/aQwvKKi4Lv3t63nZl9/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3ZWN3anhtbzNvdjZuY280aGdoNzY1ZDhtbDFoeXJnYWlzOXh1aXJiNyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Mu0qofSGBwcydYMDne/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MDhkeTBpb2ZjdGxyamV4andwd3B2a3U4Zzd6b3pzb2Q4c2x3NjQ3dSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/rXyI9jnnPIWgsgKhlx/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bHk0aGFvZmM4MjV4Z3J6c3h3ZWc4NjFuajl5NXhua2p6OXliMTNkdCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/aosOPhpJHrJq8/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3aDA0OXlyYnZveHRwc2tsbndkamNybm5ydzIwZG05dXFrNnMyaDVucCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/edhGvhnvcWU9NIutLc/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dzQyN2Y4eG5vbnk5d2ZrdnZkb2U2MjFkcHU1emx0d2pwbjAwcTRyNyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Y8ybhoMQg8ZZ6/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bmRpODN3eWhxaHA4bHIxeWQ5a2Q4YWxjdzY0NGl3bWp4Y2ZxcW1sayZlcD12MV9naWZzX3NlYXJjaCZjdD1n/nDSlfqf0gn5g4/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3czI0dWoyNjc2MHdicGg4OHF5cHo2ZWozdjBoY2F6ODJqbmlqdjc5OSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/geslvCFM31sFW/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3ZW5nZXlicXlwNTRuamRudGQ3cm90ems1a3l3Mzd4ZHU4dGVsaGFrMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/wYC589Pl0gN6b9Tpmy/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3ZW5nZXlicXlwNTRuamRudGQ3cm90ems1a3l3Mzd4ZHU4dGVsaGFrMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Jy7IdV3IBnLwXdlch7/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OGptMXVrMjhoMG81NmZhY2F5YWpiY3MzODc5eHZjbW80ZmJpaWxsMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/r1dge77dMWfXKysl6h/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3YXoxZXJydHVhaHR0ODEzanYxb2Z3Z2tlN212Z3ozc2Fqd2IwcjBmciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/iU2yJX5YKI9pe/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MHMzOGp4YzVsYnJyMDRleHlrd3dnMHJzZWZuMGxza3pwMjdsd2JiOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IB9foBA4PVkKA/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3djB1eXQwaW92djh2N3hvY3oyNHQ2ZnByZWFmejNzbzhlM3NxbHVoNiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CZcoGp0eXLCH6/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3djB1eXQwaW92djh2N3hvY3oyNHQ2ZnByZWFmejNzbzhlM3NxbHVoNiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/MzLhyMyIsOQw2W4m6p/giphy.gif
+https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3djB1eXQwaW92djh2N3hvY3oyNHQ2ZnByZWFmejNzbzhlM3NxbHVoNiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/MzLhyMyIsOQw2W4m6p/giphy.gif
+

@@ -12,7 +12,7 @@ GRACHTENWEB_DATA=/tmp/grachtenweb GRACHTENWEB_SECRET_KEY=dev GRACHTENWEB_INGEST_
   .venv/bin/python -m grachtenweb serve --port 8000
 ```
 
-To work on the milestone celebrations, run the simulator: the real pages on a made-up database, with a panel to reach each checkpoint, and a reload when a template, style or script changes. `http://127.0.0.1:8001/#celebrate` replays the latest checkpoint.
+To work on the milestone celebrations, run the simulator: the real pages on a made-up database, with a panel to reach each checkpoint, and a reload when a template, style or script changes. `http://127.0.0.1:8001/#celebrate` replays the latest checkpoint. With a GIPHY key in `$GIPHY_API_KEY` (or the grind machine's `~/.config/grind/giphy-key`) the dancers are GIPHY's GIFs; the live site reads `GIPHY_API_KEY` from its environment.
 
 ```sh
 .venv/bin/python -m grachtenweb sim --port 8001

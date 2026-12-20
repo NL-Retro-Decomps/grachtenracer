@@ -1,19 +1,24 @@
 // The milestone celebrations on the home page: when this browser sees a 10% checkpoint it has not seen before,
-// fireworks rise from the canal and burst over the houses, and a banner names the checkpoint and everyone who
-// helped (copied from the Milestones list on the page). 100% gets a longer show. The browser remembers the
-// highest checkpoint it has seen; a first visit only records it, so nobody gets old news.
-// The fireworks are the grind machine's (grind/webui/fx/fx.js), without sound, in the site's colours.
-// A visitor switch turns the animation off; it starts off when the system asks for reduced motion.
+// fireworks rise from the canal and burst over the houses, dancers come up from the bottom, and a banner names the
+// checkpoint and everyone who helped (copied from the Milestones list on the page). 100% gets a longer show and a
+// full row of dancers. The browser remembers the highest checkpoint it has seen; a first visit celebrates the
+// latest one, so every newcomer sees a show once.
+// Fireworks, sound and dancers are the grind machine's (grind/webui/fx/fx.js), in the site's colours: the bangs
+// are made here with Web Audio, with one of the cheering clips (/static/sounds/solved/) at random; the dancers are
+// GIFs from /api/dancers, else stick figures.
+// Two visitor switches: Fireworks (the animation; starts off when the system asks for reduced motion) and Sound
+// (starts off). Browsers only play sound after a click on the page, so the banner has a "Play with sound" button.
 // Under `python -m grachtenweb sim` a dev panel adds buttons to reach each checkpoint, and the page reloads
 // when a template, style or script changes.
 (() => {
   const data = JSON.parse(document.getElementById('milestone-data').textContent);
-  const SEEN = 'gr-milestone-seen', FX = 'gr-effects';
+  const SEEN = 'gr-milestone-seen', FX = 'gr-effects', SOUND = 'gr-sound';
   const reached = data.milestones;
   const top = reached.length ? Math.max(...reached) : 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stored = localStorage.getItem(FX);
   let effectsOn = stored ? stored === 'on' : !reduced;
+  let soundOn = localStorage.getItem(SOUND) === 'on';
 
   // ---- fireworks: shells rise from the canal and burst over the houses
   let canvas, g, parts = [], shells = [], running = false, last = 0, stopShow = null;
@@ -51,7 +56,9 @@
     ensureCanvas();
     const s = stage(), x0 = rand(.06, .94) * innerWidth, y0 = s.water;
     const ty = rand(s.low, s.high), vy = -Math.sqrt(2 * G * Math.max(40, y0 - ty)), frames = -vy / G;
-    shells.push({x: x0, y: y0, vx: rand(-60, 60) / frames, vy, kind: pick(KINDS), size: rand(.7, 1.2)});
+    const kind = pick(KINDS), size = rand(.7, 1.2);
+    shells.push({x: x0, y: y0, vx: rand(-60, 60) / frames, vy, kind, size});
+    if (loud()) launchSound(x0, frames / 60);
     wake();
   }
 
@@ -110,6 +117,7 @@
       }
     }
     parts.push({x, y, vx: 0, vy: 0, life: 1, decay: .12, drag: 1, grav: 0, r: 26 * size, colour: '#fff'});
+    if (loud()) { bangSound(x, size, kind); if (kind === 'willow') sizzle(x, 2.5); }
     if (parts.length > 6000) parts.splice(0, parts.length - 6000);
   }
 
@@ -171,6 +179,144 @@
   function stopFireworks() {
     if (stopShow) { stopShow(); stopShow = null; }
     parts = []; shells = [];
+    stopSounds();
+    const d = document.querySelector('.ms-dancers');
+    if (d) d.remove();
+  }
+
+  // ---- sound: every voice is panned to where its shell is and goes through a compressor, with a share of it into a
+  // long reverb so the bangs echo over the canal
+  let ctx = null, bus = null, noiseBuf = null, clip = null;
+  const loud = () => soundOn && ctx && ctx.state === 'running';
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function noiseBuffer(c, secs) {
+    const b = c.createBuffer(1, Math.floor(c.sampleRate * secs), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function mix() {
+    const c = audio();
+    if (bus) return bus;
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .25;
+    comp.connect(c.destination);
+    const verb = c.createConvolver(), len = Math.floor(c.sampleRate * 3), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const dd = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.5);
+    }
+    verb.buffer = ir;
+    const back = c.createGain(); back.gain.value = .45;
+    verb.connect(back); back.connect(comp);
+    noiseBuf = noiseBuffer(c, 4);
+    bus = {dry: comp, verb};
+    return bus;
+  }
+  function voice(x, wet) {
+    const c = audio(), b = mix(), v = c.createGain(), p = c.createStereoPanner(), w = c.createGain();
+    p.pan.value = Math.max(-1, Math.min(1, (x / innerWidth) * 2 - 1)) * .85;
+    w.gain.value = wet;
+    v.connect(p); p.connect(b.dry); p.connect(w); w.connect(b.verb);
+    return v;
+  }
+  function noise(c, at, dur) {
+    const n = c.createBufferSource();
+    n.buffer = noiseBuf;
+    n.start(at, Math.random() * Math.max(0, 3.9 - dur), dur);
+    return n;
+  }
+  // the shell going up: a rising whoosh
+  function launchSound(x, secs) {
+    const c = audio(), t = c.currentTime, v = voice(x, .25), bp = c.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(250, t);
+    bp.frequency.exponentialRampToValueAtTime(rand(1800, 3000), t + secs);
+    v.gain.setValueAtTime(0, t);
+    v.gain.linearRampToValueAtTime(.22, t + secs * .4);
+    v.gain.linearRampToValueAtTime(0, t + secs);
+    bp.connect(v);
+    noise(c, t, secs + .05).connect(bp);
+  }
+  // the burst: a low thump, a crack, and a body of noise that closes down; bigger shells deeper and longer
+  function bangSound(x, size, kind) {
+    const c = audio(), t = c.currentTime + rand(0, .06), v = voice(x, .6);
+    const o = c.createOscillator(), og = c.createGain();
+    o.frequency.setValueAtTime(rand(90, 130) / size, t);
+    o.frequency.exponentialRampToValueAtTime(32, t + .5);
+    og.gain.setValueAtTime(.9 * size, t); og.gain.exponentialRampToValueAtTime(.001, t + .7);
+    o.connect(og); og.connect(v); o.start(t); o.stop(t + .75);
+    const hp = c.createBiquadFilter(), hg = c.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 1800;
+    hg.gain.setValueAtTime(.6, t); hg.gain.exponentialRampToValueAtTime(.001, t + .06);
+    hp.connect(hg); hg.connect(v); noise(c, t, .08).connect(hp);
+    const lp = c.createBiquadFilter(), lg = c.createGain(), tail = rand(.9, 1.6) * size;
+    lp.type = 'lowpass'; lp.Q.value = .7;
+    lp.frequency.setValueAtTime(rand(2500, 5000), t); lp.frequency.exponentialRampToValueAtTime(200, t + tail);
+    lg.gain.setValueAtTime(.75, t); lg.gain.exponentialRampToValueAtTime(.001, t + tail);
+    lp.connect(lg); lg.connect(v); noise(c, t, tail + .05).connect(lp);
+    if (kind === 'chrysanthemum' || kind === 'palm' || kind === 'glitter') snaps(x, rand(.6, 1.1), Math.round(rand(8, 18)), .5);
+  }
+  // crackling: COUNT tiny snaps spread over SECS, starting a little after the bang
+  function snaps(x, secs, count, level) {
+    const c = audio(), t = c.currentTime + .25, v = voice(x, .35), hp = c.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 2500;
+    hp.connect(v);
+    for (let i = 0; i < count; i++) {
+      const at = t + Math.random() * secs, dur = rand(.004, .018), kg = c.createGain();
+      kg.gain.setValueAtTime(rand(.08, .3) * level, at); kg.gain.exponentialRampToValueAtTime(.001, at + dur);
+      kg.connect(hp); noise(c, at, dur + .005).connect(kg);
+    }
+  }
+  // the willow's long, soft hiss as it falls
+  function sizzle(x, secs) {
+    const c = audio(), t = c.currentTime + .2, v = voice(x, .3), hp = c.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 5000;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.06, t + .4); v.gain.linearRampToValueAtTime(0, t + secs);
+    hp.connect(v); noise(c, t, secs + .05).connect(hp);
+  }
+  // one of the cheering clips at random; it returns the <audio>, or null when there are none
+  function cheer() {
+    const l = data.sounds || [];
+    if (!l.length) return null;
+    clip = new Audio(pick(l));
+    clip.volume = .8;
+    clip.play().catch(() => {});
+    return clip;
+  }
+  function stopSounds() {
+    if (clip) { clip.pause(); clip.src = ''; clip = null; }
+  }
+
+  // ---- the dancers: GIFs from /api/dancers in place of stick figures, when the server has some
+  function dancers(n) {
+    const stage = document.createElement('div');
+    stage.className = 'ms-dancers';
+    stage.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < n; i++) {
+      stage.insertAdjacentHTML('beforeend', `<svg class="ms-dancer" viewBox="0 0 90 150">
+        <circle cx="45" cy="22" r="14"/><line x1="45" y1="36" x2="45" y2="95"/>
+        <line class="arm-l" x1="45" y1="52" x2="15" y2="75"/><line class="arm-r" x1="45" y1="52" x2="75" y2="75"/>
+        <line class="leg-l" x1="45" y1="95" x2="25" y2="140"/><line class="leg-r" x1="45" y1="95" x2="65" y2="140"/></svg>`);
+    }
+    document.body.append(stage);
+    fetch('/api/dancers?n=' + n).then(r => r.json()).then(urls => {
+      if (!Array.isArray(urls) || !urls.length || !stage.isConnected) return;
+      const sticks = [...stage.querySelectorAll('.ms-dancer')];
+      urls.forEach((u, i) => {
+        const img = document.createElement('img');
+        img.alt = ''; img.className = 'ms-gif';
+        img.onload = () => { if (sticks[i]) sticks[i].replaceWith(img); else stage.append(img); };
+        img.src = u;
+      });
+      const credit = document.createElement('p');
+      credit.className = 'ms-credit';
+      credit.textContent = 'Powered by GIPHY';
+      stage.append(credit);
+    }).catch(() => {});
   }
 
   // ---- the banner: the checkpoint's own entry of the Milestones list, with a title and a close button
@@ -185,7 +331,8 @@
     const title = at === 100 ? 'Finished! Every byte matches' : `${at}% matched!`;
     b.innerHTML = `<p class="ms-kicker">${at === 100 ? 'Checkered flag' : 'Checkpoint'}</p>
       <h2 id="ms-banner-title">${title}</h2><div class="ms-body"></div>
-      <button type="button" class="ms-close">Close</button>`;
+      <div class="ms-actions"><button type="button" class="ms-loud">Play with sound</button>
+      <button type="button" class="ms-close">Close</button></div>`;
     if (entry) {
       const line = entry.querySelector('.ms-line .muted');
       if (line) { const p = document.createElement('p'); p.className = 'ms-when'; p.append(...line.cloneNode(true).childNodes); b.querySelector('.ms-body').append(p); }
@@ -206,14 +353,32 @@
     const close = () => { b.remove(); stopFireworks(); removeEventListener('keydown', onKey); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     b.querySelector('.ms-close').onclick = close;
+    b.querySelector('.ms-loud').onclick = () => { audio(); setSound(true); play(at); };
     addEventListener('keydown', onKey);
     document.body.append(b);
   }
 
+  // the show itself: fireworks and dancers (when the animation is on) and the cheer (when sound is on and allowed);
+  // the clip decides how long it lasts, 7 s without one, and 100% never ends before 20 s
+  function play(at) {
+    stopFireworks();
+    const finale = at === 100;
+    let secs = finale ? 20 : 7;
+    if (soundOn) {
+      audio();
+      const allowed = ctx.state === 'running' || (navigator.userActivation && navigator.userActivation.isActive);
+      if (allowed && cheer()) secs = Math.max(secs, 30);
+    }
+    if (effectsOn) { stopShow = show(secs, finale); dancers(finale ? 6 : 3); }
+    const myClip = clip;
+    const done = () => { if (clip === myClip) { const d = document.querySelector('.ms-dancers'); if (d) d.remove(); } };
+    if (myClip) myClip.addEventListener('ended', done);
+    setTimeout(done, (secs + 3) * 1000);
+  }
+
   function celebrate(at, alsoPassed) {
     banner(at, alsoPassed);
-    stopFireworks();
-    if (effectsOn) stopShow = show(at === 100 ? 20 : 7, at === 100);
+    play(at);
   }
 
   // ---- the switch
@@ -230,20 +395,28 @@
     if (!on) stopFireworks();
   }
   sw.onclick = () => setEffects(!effectsOn);
-  if (controls) controls.append(sw);
+  const ss = document.createElement('button');
+  ss.type = 'button';
+  ss.className = 'ms-switch';
+  ss.setAttribute('role', 'switch');
+  ss.innerHTML = '<span class="ms-track" aria-hidden="true"><span class="ms-knob"></span></span><span>Sound</span>';
+  function setSound(on) {
+    soundOn = on;
+    localStorage.setItem(SOUND, on ? 'on' : 'off');
+    ss.setAttribute('aria-checked', String(on));
+    if (on) audio(); else stopSounds();
+  }
+  ss.onclick = () => setSound(!soundOn);
+  if (controls) controls.append(sw, ss);
   setEffects(effectsOn);
+  ss.setAttribute('aria-checked', String(soundOn));
 
   // ---- what this browser has seen
   const seenText = localStorage.getItem(SEEN);
-  if (seenText === null) {
-    localStorage.setItem(SEEN, String(top));       // a first visit: nothing to celebrate yet
-  }
-  else {
-    const seen = Number(seenText) || 0;
-    if (top > seen) {
-      celebrate(top, reached.filter(a => a > seen && a < top));
-      localStorage.setItem(SEEN, String(top));
-    }
+  const seen = seenText === null ? -1 : Number(seenText) || 0;
+  if (top > seen) {                                // a first visit celebrates the latest checkpoint
+    celebrate(top, seenText === null ? [] : reached.filter(a => a > seen && a < top));
+    localStorage.setItem(SEEN, String(top));
   }
 
   // ---- the simulator: buttons to reach each checkpoint, a reset, and live reload

@@ -198,6 +198,6 @@
 {% endblock %}
 {% block scripts %}{% if chart %}<script src="/static/chart.js" defer></script>{% endif %}
 {% if milestones or settings.environment == 'sim' %}
-<script type="application/json" id="milestone-data">{{ {'milestones': milestones | map(attribute='at') | list, 'sim': settings.environment == 'sim'} | tojson }}</script>
+<script type="application/json" id="milestone-data">{{ {'milestones': milestones | map(attribute='at') | list, 'sounds': sounds, 'sim': settings.environment == 'sim'} | tojson }}</script>
 <script src="/static/milestones.js" defer></script>
 {% endif %}{% endblock %}

@@ -39,10 +39,12 @@ visit. The rows are balanced, so the last one is not a few houses on their own.
 
 Every 10% checkpoint of the matched bytes (the same count as the "Next checkpoint" panel) gets a celebration on the home page, chosen by the owner on 2026-12-20 (`static/milestones.js`):
 
-- **When:** the first time a browser opens the home page after a new checkpoint. The browser remembers the highest checkpoint it has seen; a first visit only records it.
-- **Fireworks:** shells rise from the canal and burst over the houses, the grind machine's fireworks in the site's lights (window gold, orange, teal, the sky's pink). 7 seconds; 100% gets a 20-second show with more salvos. No sound.
+- **When:** the first time a browser opens the home page after a new checkpoint. The browser remembers the highest checkpoint it has seen; a first visit celebrates the latest one, so every newcomer sees a show once.
+- **Fireworks:** shells rise from the canal and burst over the houses, the grind machine's fireworks in the site's lights (window gold, orange, teal, the sky's pink). 7 seconds; 100% gets a 20-second show with more salvos.
+- **Dancers:** three dancing GIFs rise along the bottom of the window (six at 100%), from `/api/dancers`: the picks in `grachtenweb/dancers.txt`, then GIPHY searches (rating g) when the server has `GIPHY_API_KEY`; the key stays on the server. Without either, dancing stick figures.
+- **Sound:** the bangs, whistles and crackles of the fireworks (Web Audio, from the grind machine) and one of the owner's cheering clips in `static/sounds/solved/` at random; the show lasts as long as the clip. Browsers allow sound only after a click, so the banner has **Play with sound**; the **Sound** switch (off at first) makes later shows play sound when the browser allows it.
 - **Banner:** "40% matched!" with the date, the pull request and everyone who earned points in that stretch, most points first: the checkpoint's own entry of the Milestones list. 100% says "Finished! Every byte matches" with the checkered flag. Close or Escape ends it.
-- **Switch:** "Fireworks" next to the Milestones heading, kept in the browser; it starts off when the system asks for reduced motion. The banner shows either way.
+- **Switches:** "Fireworks" (fireworks and dancers; starts off when the system asks for reduced motion) and "Sound" (starts off) next to the Milestones heading, kept in the browser. The banner shows either way.
 - **History:** reached checkpoints on the track turn gold and show their date on hover; the Milestones list under the checkpoint panel has every reached checkpoint with its people.
 - **Simulator:** `python -m grachtenweb sim` (README).
 
