@@ -44,17 +44,23 @@ float METextControl::VTable0x1c()
 // ?s_fonts@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@4V?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@A
 
 // GLOBAL: GRACHTEN 0x00523674
-// ?$S41@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@4EA
+// ??_B?1??MEGetFont@@YAPAUMEFont@@PBD@Z@51
+
+// Whether p_it is a font in p_fonts. name guessed
+inline bool IsFont(std::map<CString, MEFont>::iterator p_it, std::map<CString, MEFont>& p_fonts)
+{
+    return p_it != p_fonts.end();
+}
 
 // FUNCTION: GRACHTEN 0x0048b800
-MEFont* MEGetFont(const char* p_name) // name guessed
+inline MEFont* MEGetFont(const char* p_name) // name guessed
 {
     static std::map<CString, MEFont> s_fonts; // name guessed
     CString name(p_name);                     // name guessed
     name.MakeUpper();
     name.Replace('/', '\\');
     std::map<CString, MEFont>::iterator it = s_fonts.find(name);
-    if (it != s_fonts.end()) {
+    if (IsFont(it, s_fonts)) {
         return &(*it).second;
     }
     {
@@ -65,6 +71,10 @@ MEFont* MEGetFont(const char* p_name) // name guessed
     result->Load();
     return result;
 }
+
+// The atexit thunk for s_fonts; it has a name because MEGetFont is inline.
+// SYNTHETIC: GRACHTEN 0x0048bac0
+// ?s_fonts@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@$AV?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@A
 
 // FUNCTION: GRACHTEN 0x0048bba0
 MEFont::~MEFont()
@@ -234,7 +244,9 @@ METextControl::METextControl(
         m_unk0xb8 = (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left) * m_unk0xb4 /
                     (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top);
     }
+    #pragma inline_depth(0)
     m_font = MEGetFont(p_font);
+    #pragma inline_depth()
 
     CString alpha = p_font; // name guessed
     alpha.MakeUpper();
