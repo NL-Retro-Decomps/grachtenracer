@@ -1,4 +1,5 @@
 #include "chasecamera.h"
+#include "camerautil.h"
 #include "boatcontrol.h"
 #include "engine/meinput.h"
 #include "engine/memath.h"
@@ -151,14 +152,6 @@ static inline MEControl* GetBridgeBounds()
     return g_objectList.m_unk0x00->m_unk0x18;
 }
 
-// name guessed: returns its argument through a local copy. VC6 then loads
-// this operand first in the commutative x87 operations below, as in the exe.
-static inline float CopyValue(float p_value)
-{
-    float value = p_value;
-    return value;
-}
-
 // The two normalizations are inlined, but the original calls the functions
 // inside them (VC6's inline budget, docs/COMPILER.md); written under
 // inline_depth(0) they do the same here. names guessed
@@ -241,16 +234,6 @@ static inline bool IsRational(const MEVector3& p_vector)
            && !IsInfinite(p_vector.m_z) && !IsNaN(p_vector.m_z);
 }
 
-// Same layout as MEHit; its second vector is built through CThreeDwords()
-// so the constructor call lands where the original has it. name guessed
-struct CChaseHit {
-    MEVector3 m_unk0x00;
-    CThreeDwords m_unk0x0c;
-    float m_unk0x18;
-    MEControl* m_control;
-    CChaseHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x0c(), m_unk0x18(0.0f), m_control(NULL) {}
-};
-
 // Follows the target from behind: turns towards its heading, keeps the camera
 // out of the canal's walls, the bridges and the roofs (three line tests), and
 // looks at a point 20 ahead. The keys 1 to 4 choose the distance, 5 or shift
@@ -258,7 +241,7 @@ struct CChaseHit {
 // FUNCTION: GRACHTEN 0x0043e7d0
 void CChaseCamera::VTable0x08()
 {
-    CChaseHit hit; // name guessed
+    CCameraHit hit; // name guessed
 
     if (m_unk0xa0 == NULL) {
         return;

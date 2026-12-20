@@ -51,6 +51,13 @@ static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
     return p_holder.m_unk0x00;
 }
 
+// Passing the temporary through this inline helper makes VC6 register its
+// destructor before the virtual GetName call, as the exe does. name guessed
+static inline const CString& ModelName(const CString& p_name)
+{
+    return p_name;
+}
+
 // Builds the menu's world: the camera's angle, one page with a model per
 // championship and the menu control that shows it. The championships the
 // profile does not have yet are drawn dark. name guessed
@@ -74,7 +81,7 @@ void CChampionshipMenu::VTable0x0c()
                 if (!owned) {
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, model->GetName(), g_unk0x4eca58, true, NULL, NULL); // name guessed
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, ModelName(model->GetName()), g_unk0x4eca58, true, NULL, NULL); // name guessed
                 item->m_active = owned;
                 page->AddItem(item);
             }

@@ -129,8 +129,8 @@ float CAvoidBoatsBehaviour::FUN_0045a660(CBoatControl* p_boat, MEControl* p_othe
             otherNext.m_y = (((const MEVector3&) otherVelocity).m_y + ((const MEVector3&) otherPosition).m_y);
             otherNext.m_z = (((const MEVector3&) otherVelocity).m_z + ((const MEVector3&) otherPosition).m_z);
 
-            float boatRadius = p_boat->m_unk0x4c * 0.5f;   // name guessed
-            float otherRadius = p_other->m_unk0x4c * 0.5f; // name guessed
+            float boatRadius = p_boat->m_unk0x40.m_radius * 0.5f;   // name guessed
+            float otherRadius = p_other->m_unk0x40.m_radius * 0.5f; // name guessed
             float enter; // name guessed
             float leave; // name guessed
             if (!IntersectSweptCircles(

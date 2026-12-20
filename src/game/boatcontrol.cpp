@@ -633,19 +633,14 @@ void CBoatControl::UpdateWake()
     }
 }
 
-// The exe keeps std::list<CBoatControlAnim>::clear (0x00433100) out of line,
-// although no function in it calls clear; the game was built with a newer STL
-// than VC6 SP4's. This unused call keeps the build emitting that copy until
-// the day something of the boat's does clear it. It stays at 87.32%: the
-// newer STL frees its heap-allocated sentinel node at the end, where VC6's
-// embedded one heals itself, and the newer STL destroys the name with its own
-// out-of-line std::string destructor. name guessed
+// The exe has an out-of-line copy of std::list<CBoatControlAnim>'s
+// destructor (0x00433100) that nothing calls; this build emits it as well.
+// The boat's destructor (0x004311c0) walks the list with the iterator's
+// out-of-line post-increment (0x00433230), which this unused call keeps the
+// build emitting. name guessed
 #pragma inline_depth(0)
-void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
+void FUN_anims_iterator_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 {
-    p_list.clear();
-    // The boat's destructor (0x004311c0) walks the list with the
-    // iterator's out-of-line post-increment (0x00433230). name guessed
     std::list<CBoatControlAnim>::iterator it = p_list.begin();
     it++;
 }
