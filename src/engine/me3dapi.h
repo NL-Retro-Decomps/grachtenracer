@@ -594,10 +594,8 @@ struct ME3DMatrixSet { // SIZE 0x14
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
 
-    // Adds p_transform to the set: counts m_unk0x10 up, works out the array
-    // and the entry, gives the array a room of 85 transforms when it has
-    // none and copies the transform in. Not decompiled yet; the stub keeps
-    // MEModelControl::VTable0x0c's call to FUN_00479850 a call. name guessed
+    // Adds p_transform at the end of the set, as the game's newer
+    // std::deque<METransform>::push_back: the set is that deque. name guessed
     void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
 
     // The three sets copy an empty allocator byte. The element type of
