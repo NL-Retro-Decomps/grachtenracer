@@ -1,6 +1,7 @@
 #include "unknowns.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
+#include "gameinfo.h" // the ReadParam functions, for the key loader
 
 #include <fstream>
 
@@ -404,6 +405,79 @@ void MESpline::Evaluate(float p_time)
     }
 }
 
+// The defaults of a new key. names guessed
+// GLOBAL: GRACHTEN 0x004ef7a4
+static const float g_defaultTension = 0.0f;
+
+// GLOBAL: GRACHTEN 0x004ef7a8
+static const float g_defaultContinuity = 0.0f;
+
+// GLOBAL: GRACHTEN 0x004ef7ac
+static const float g_defaultBias = 0.0f;
+
+inline CEntryBufferEntry::CEntryBufferEntry()
+    : m_unk0x00(false), m_unk0x04(0.0f), m_tension(g_defaultTension), m_continuity(g_defaultContinuity),
+      m_bias(g_defaultBias)
+{
+}
+
+// Adds a key with as many values as the spline has; they are sorted again on
+// the next Evaluate. name guessed
+inline void AddKey(MESpline* p_spline, CEntryBufferEntry& p_key)
+{
+    p_spline->m_unk0x00 = true;
+    p_key.m_unk0x14.resize(p_spline->m_values.size(), NULL);
+    p_spline->m_keys.Insert(p_spline->m_keys.m_unk0x08, p_key);
+}
+
+// Value p_index of key p_key, when the spline has both. name guessed
+inline void SetKeyValue(MESpline* p_spline, unsigned int p_key, int p_index, float p_value)
+{
+    if (p_key < p_spline->m_keys.GetCount() && p_index < (int) p_spline->m_values.size()) {
+        p_spline->m_keys.m_unk0x04[p_key].GetValue(p_index) = p_value;
+    }
+}
+
+extern MEIffID g_splineIdSPLN; // in engine/iffids/ids_004a8be0.cpp, name guessed
+
+// Reads a SPLN chunk into p_spline: the number of values a key has, then the
+// keys, each with its straight-line flag, time, tension, continuity, bias and
+// values. names guessed
+// 39%: the inline budget runs differently. The exe expands the values'
+// vector constructor in MESpline's and its destructor (calling _Destroy),
+// and calls size() in the assignment; ours does the opposite in each.
+// FUNCTION: GRACHTEN 0x004a9820
+void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_spline)
+{
+    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
+        unsigned char count = 0; // name guessed
+        ReadParamByte(p_params, &count);
+        *p_spline = MESpline(count);
+        unsigned char unknown;   // name guessed: read and not used
+        ReadParamByte(p_params, &unknown);
+        unsigned short keys = 0; // name guessed
+        ReadParamShort(p_params, &keys);
+        for (int i = 0; i < keys; i++) {
+            CEntryBufferEntry key; // name guessed
+            unsigned char straight; // name guessed
+            ReadParamByte(p_params, &straight);
+            key.m_unk0x00 = straight != 0;
+            ReadParamValue(p_params, &key.m_unk0x04);
+            ReadParamValue(p_params, &key.m_tension);
+            ReadParamValue(p_params, &key.m_continuity);
+            ReadParamValue(p_params, &key.m_bias);
+            AddKey(p_spline, key);
+            int last = p_spline->m_keys.GetCount() - 1; // name guessed
+            for (int j = 0; j < (int) p_spline->m_values.size(); j++) {
+                float value; // name guessed
+                ReadParamValue(p_params, &value);
+                SetKeyValue(p_spline, last, j, value);
+            }
+        }
+    }
+    p_file.Close();
+}
+
 // Resets the entry: the vector's destructor frees its buffer and zeroes the
 // three pointers. The callers around 0x004a9040 and 0x004aa2a0 call it out
 // of line, so the pragma keeps the copy from being inlined away. name guessed
@@ -767,12 +841,3 @@ std::ofstream* FUN_ofstream_ctor_holder(const char* p_name) // name guessed
     return new std::ofstream(p_name);
 }
 
-// The key loader (0x004a9820, not decompiled yet) sizes the values of a key
-// through the vector's resize (0x004a9bb0); this unused call keeps the build
-// emitting it until the loader is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_entry_values_resize_holder(CEntryBufferEntry& p_entry, unsigned int p_count) // name guessed
-{
-    p_entry.m_unk0x14.resize(p_count, NULL);
-}
-#pragma inline_depth()
