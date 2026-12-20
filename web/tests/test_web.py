@@ -310,3 +310,17 @@ def test_how_page_explains_the_project(client):
     assert '/blob/main/docs/LEARN.md' in page.text
     assert '/issues/22' in page.text
     assert 'href="/how" data-key="4"' in client.get('/').text
+    assert 'href="/manual"' in page.text
+
+
+def test_manual_page_has_chapters_and_glossary(client):
+    page = client.get('/manual')
+    assert page.status_code == 200
+    for anchor in ('source', 'assembly', 'matching', 'hard', 'tools', 'first', 'glossary'):
+        assert f'id="{anchor}"' in page.text and f'href="#{anchor}"' in page.text
+    assert 'href="/manual" data-key="5" aria-current="page"' in page.text
+    # every glossary link in the chapters has its entry
+    import re
+    for target in set(re.findall(r'href="#(g-[a-z0-9-]+)"', page.text)):
+        assert f'id="{target}"' in page.text, target
+    assert '/blob/main/docs/EXAMPLE.md' in page.text
