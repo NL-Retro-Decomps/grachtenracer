@@ -8,6 +8,7 @@
 #include "engine/mevertexindexbuffer.h"
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
+DECOMP_SIZE_ASSERT(MERefEntry2, 0x08)
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
 
 
@@ -385,7 +386,7 @@ bool ME3DAPI::VTable0x3c()
     for (MERefEntry* ref = m_unk0x40c.begin(); ref != m_unk0x40c.end(); ref++) {
         ref->m_unk0x04 = 0;
     }
-    for (MERefEntry* ref2 = m_unk0x41c.begin(); ref2 != m_unk0x41c.end(); ref2++) {
+    for (MERefEntry2* ref2 = m_unk0x41c.begin(); ref2 != m_unk0x41c.end(); ref2++) {
         ref2->m_unk0x04 = 0;
     }
     return true;
@@ -884,6 +885,14 @@ void CMERefEntryVectorHolder::Keep(const MERefEntry& p_entry) // name guessed
 // name guessed
 #pragma inline_depth(0)
 void FUN_ref_entry_swap_holder(MERefEntry& p_a, MERefEntry& p_b) // name guessed
+{
+    std::swap(p_a, p_b);
+}
+#pragma inline_depth()
+
+// The same for the list at 0x41c (0x0047c2a0). name guessed
+#pragma inline_depth(0)
+void FUN_ref_entry2_swap_holder(MERefEntry2& p_a, MERefEntry2& p_b) // name guessed
 {
     std::swap(p_a, p_b);
 }
