@@ -566,12 +566,25 @@ bool CLevelEditor::FindWater(int* p_index) // name guessed
     return false;
 }
 
+// MEPick's layout, with the second vector built through the out-of-line
+// CThreeDwords constructor (0x00404520), as FindItem's inline budget leaves
+// it. The MEPick& cast relies on both vector types being three floats, as
+// CCameraHit does (game/camerautil.h). names guessed
+struct CItemPick { // SIZE 0x24
+    CItemPick() : m_position(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
+
+    CString m_unk0x00;      // 0x00
+    CString m_unk0x04;      // 0x04
+    MEVector3 m_position;   // 0x08
+    CThreeDwords m_unk0x14; // 0x14
+    undefined4 m_unk0x20;   // 0x20
+};
+
+DECOMP_SIZE_ASSERT(CItemPick, 0x24)
+
 // The item whose control the line through the viewport's centre hits, like
 // FindWater: p_item points at its control, or at nothing. The reference
 // changes through the out-of-line MEReferencable::ReleaseCount. names guessed
-// 83.85%: the original builds the pick's second vector through the
-// out-of-line CThreeDwords::CThreeDwords (0x00404520), which MEPick's
-// constructor inlines here (see engine/methreedwords.h); the registers follow.
 // FUNCTION: GRACHTEN 0x0042a910
 bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
 {
@@ -585,8 +598,8 @@ bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
     for (std::vector<CItemSourceEntry>::iterator it = g_objectList.m_unk0x00->m_unk0x38.begin();
          it != g_objectList.m_unk0x00->m_unk0x38.end();
          it++) {
-        MEPick pick;
-        if (it->m_unk0x40.m_ptr && it->m_unk0x40->VTable0x28(from, to, pick)) {
+        CItemPick pick; // name guessed
+        if (it->m_unk0x40.m_ptr && it->m_unk0x40->VTable0x28(from, to, (MEPick&) pick)) {
             if (p_item->m_ptr != it->m_unk0x40.m_ptr) {
                 if (p_item->m_ptr) {
                     p_item->m_ptr->ReleaseCount();
