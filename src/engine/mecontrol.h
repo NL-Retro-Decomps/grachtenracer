@@ -267,9 +267,8 @@ public:
     std::vector<MELight*> m_ownLights;      // 0x20, name guessed
     // The element types of the next two vectors are not known yet.
     std::vector<MEReferencable*> m_unk0x30; // 0x30
-    MEVector3 m_unk0x40;         // 0x40, the centre of the bounding sphere; slot 0x0c passes its address on
-    float m_unk0x4c;             // 0x4c, the radius of the bounding sphere
-    std::vector<MEControlUnk0x50> m_unk0x50; // 0x50
+    // The bounding sphere and its child nodes are one tree node. name guessed
+    MEControlUnk0x50 m_unk0x40;  // 0x40, the centre, radius and children
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     void SetMatrix(const METransform& p_matrix); // 0x0042c900, name guessed
@@ -1171,6 +1170,8 @@ public:
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join
+extern bool g_unk0x522fa0; // name guessed: the tree draw is enabled
+extern bool g_unk0x522fa1; // name guessed: the tree draw mode
 
 // Their inline destructors call MEWorld.
 #include "engine/melight.h"
@@ -1230,7 +1231,8 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // ?_Destroy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEXPAUMEControlUnk0x50@@0@Z
 
 // The copy constructor of the same node list: the level editor's object code
-// (0x004284b0) and the physics step (0x004936b0) copy MEControl's m_unk0x50
+// (0x004284b0) and the physics step (0x004936b0) copy MEControl's
+// m_unk0x40.m_children
 // through it; see the holder at the end of mecontrol.cpp. names guessed
 // TEMPLATE: GRACHTEN 0x0042bba0
 // ??0?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@QAE@ABV01@@Z

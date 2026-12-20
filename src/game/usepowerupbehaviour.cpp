@@ -228,7 +228,7 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
         float enter; // name guessed
         float leave; // name guessed
         if (!IntersectSweptCircles(
-                &start, (MEVector3*) &end, g_unk0x4edba8, &otherStart, &otherEnd, other->m_unk0x4c * 0.5f, &enter, &leave
+                &start, (MEVector3*) &end, g_unk0x4edba8, &otherStart, &otherEnd, other->m_unk0x40.m_radius * 0.5f, &enter, &leave
             )) {
             continue;
         }
