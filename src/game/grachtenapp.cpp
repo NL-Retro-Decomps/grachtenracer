@@ -41,12 +41,7 @@ bool FUN_00409fa0(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_l
 // GLOBAL: GRACHTEN 0x00509fa4
 undefined4 g_unk0x509fa4 = 21; // name guessed
 
-// CGrachtenApp's member at 0xc4 the way 0x00406000 reads it: the key slot at
-// 0x4c is a list of dwords. Same layout as CGameInfoBlock's slots. name guessed
-struct CAppTrackBlock { // SIZE 0x5c, name guessed
-    undefined m_unk0x00[0x4c];             // 0x00
-    std::vector<unsigned long> m_values;   // 0x4c, name guessed
-};
+DECOMP_SIZE_ASSERT(CTrackList, 0x5c)
 
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
@@ -379,15 +374,14 @@ void CGrachtenApp::FUN_00406000(bool p_flag) // name guessed
 
     if (p_flag) {
         CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
-        for (unsigned long i = 0;
-                i < ((CAppTrackBlock*) m_unk0xc4)->m_values.size(); i++) {
+        for (unsigned long i = 0; i < m_unk0xc4->m_characters.size(); i++) {
             if (pFirst != NULL
                     && (unsigned long) (g_objectList.m_block.m_last - pFirst) >= 6) {
                 break;
             }
             if (m_unk0xc8[1] == 0
-                    || ((CAppTrackBlock*) m_unk0xc4)->m_values[i] != pFirst->m_unk0x04) {
-                g_objectList.AddEntry(2, ((CAppTrackBlock*) m_unk0xc4)->m_values[i]);
+                    || (unsigned long) m_unk0xc4->m_characters[i] != pFirst->m_unk0x04) {
+                g_objectList.AddEntry(2, (unsigned long) m_unk0xc4->m_characters[i]);
                 pFirst = g_objectList.m_block.m_first;
             }
         }

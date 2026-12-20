@@ -46,33 +46,33 @@ void CDemoModule::VTable0x10()
 void CDemoModule::VTable0x0c()
 {
     CGameModule::VTable0x0c();
-    m_unk0x4c->FUN_0044f330(false);
+    m_unk0x4c.m_ptr->FUN_0044f330(false);
     m_unk0x1c = false;
     m_unk0x19 = false;
-    if (m_unk0x3c) {
-        m_unk0x3c->VTable0x04();
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
+    if (m_unk0x3c.m_ptr) {
+        m_unk0x3c.m_ptr->VTable0x04();
+        if (m_unk0x3c.m_ptr) {
+            m_unk0x3c.m_ptr->ReleaseCount();
+            m_unk0x3c.m_ptr = NULL;
         }
     }
     CDirectorCamera* camera = new CDirectorCamera(); // name guessed
-    if (m_unk0x3c != camera) {
-        if (m_unk0x3c) {
-            m_unk0x3c->ReleaseCount();
-            m_unk0x3c = NULL;
+    if (m_unk0x3c.m_ptr != camera) {
+        if (m_unk0x3c.m_ptr) {
+            m_unk0x3c.m_ptr->ReleaseCount();
+            m_unk0x3c.m_ptr = NULL;
         }
-        m_unk0x3c = camera;
+        m_unk0x3c.m_ptr = camera;
         if (camera) {
             camera->AddRef();
         }
     }
-    g_world->AddChild(m_unk0x3c);
-    if (m_unk0x34) {
-        m_unk0x34->VTable0x04();
-        if (m_unk0x34) {
-            m_unk0x34->Release();
-            m_unk0x34 = NULL;
+    g_world->AddChild(m_unk0x3c.m_ptr);
+    if (m_unk0x34.m_ptr) {
+        m_unk0x34.m_ptr->VTable0x04();
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->Release();
+            m_unk0x34.m_ptr = NULL;
         }
     }
     if (theApp.FUN_00405cc0()) {
@@ -94,14 +94,14 @@ void CDemoModule::VTable0x20()
         if (m_unk0x64 > 0) {
             m_unk0x68 += g_game->m_frameTime;
             if (m_unk0x68 > m_unk0x64) {
-                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x4c.m_ptr->FUN_0044f2b0();
                 m_unk0x44 = 6;
                 return;
             }
         }
         break;
     case 6:
-        if (m_unk0x4c->m_mode == 3) {
+        if (m_unk0x4c.m_ptr->m_mode == 3) {
             m_unk0x38 = 0x1a;
             m_unk0x44 = 5;
             return;

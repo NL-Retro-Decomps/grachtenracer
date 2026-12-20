@@ -154,8 +154,9 @@ bool MEDirectInputKeyboard::VTable0x08()
         }
     }
     for (DWORD i = 0; i < count; i++) {
-        if (data[i].dwData & 0x80) {
-            m_unk0x130[data[i].dwOfs] = true;
+        DIDEVICEOBJECTDATA& entry = data[i];
+        if (entry.dwData & 0x80) {
+            m_unk0x130[entry.dwOfs] = true;
         }
     }
 

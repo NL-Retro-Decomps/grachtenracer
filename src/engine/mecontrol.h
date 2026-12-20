@@ -56,9 +56,6 @@ public:
     std::vector<MERay> m_children; // 0x10, name guessed
 };
 
-// The class chain comes from the RTTI. Only the slots matched so far are
-// declared; the ones before them are not known yet.
-
 // An axis-aligned box: the minimum and maximum of each axis, then the sphere
 // around it. A new box is empty: +FLT_MAX minimums and -FLT_MAX maximums.
 // name guessed
@@ -102,8 +99,10 @@ public:
     MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
 };
 
-// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
-// are reference counted: the list holds one reference to each. name guessed
+// The compiler's copy constructor, called out of line by ReadModel. name guessed
+// SYNTHETIC: GRACHTEN 0x0044e9d0
+// ??0MEBoundingBox@@QAE@ABV0@@Z
+
 // The elements of MEControl's vector at 0x50: a tree, each node with its
 // own children. The destructor is the compiler's (0x00429000). name guessed
 // The first 0x10 bytes are a bounding sphere: the loader (0x0048f270) reads
@@ -134,6 +133,8 @@ struct MEControlUnk0x50 { // SIZE 0x20
 // FUNCTION: GRACHTEN 0x0047fd30
 // MEControlUnk0x50::operator=
 
+// The objects MEControl keeps at 0x08; slot 0x40 calls their slot 0x04. They
+// are reference counted: the list holds one reference to each. name guessed
 class MEControlObserver : public MEReferencable {
 public:
     virtual void VTable0x04(undefined4 p_unk) = 0;      // vtable+0x04

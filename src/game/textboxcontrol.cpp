@@ -155,8 +155,6 @@ MEVector2 CTextBoxControl::GetSize()
     return Sum(border, GetTextSize(true));
 }
 
-// Moves the highlight to line p_index, or hides it for -1. The first time it
-// shows, it starts at the line instead of sliding there. name guessed
 // The size of the lines and the space around the title; with p_withTitle
 // at least as wide as the title. 95.4%: the original copies the height into
 // the result with mov, ours with fld/fstp. names guessed
@@ -184,21 +182,25 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 // border, the widths of the columns before it, the heights of the rows before
 // it, and the space around the title. names guessed
 // FUNCTION: GRACHTEN 0x00450200
-MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
+MEVector2 CTextBoxControl::GetCellPosition(int p_column, int p_row)
 {
-    float x = m_unk0xcc.m_x + m_position.m_x; // name guessed: the box's position plus the border
-    float y = m_unk0xcc.m_y + m_position.m_y;
+    float x = (m_unk0xcc.m_x + m_position.m_x); // name guessed
+    float y = (m_unk0xcc.m_y + m_position.m_y); // name guessed
     for (int i = 0; i < p_column; i++) {
         x += m_unk0x168[i].m_unk0x08;
     }
     for (i = 0; i < p_row; i++) {
         y += m_unk0x124 + m_unk0x118;
     }
-    y += m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120;
-    return MEVector2(x, y);
+    MEVector2 position; // name guessed
+    position.m_y = y + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
+    position.m_x = x;
+    return position;
 }
 #pragma auto_inline(on)
 
+// Moves the highlight to line p_index, or hides it for -1. The first time it
+// shows, it starts at the line instead of sliding there. name guessed
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -632,7 +634,7 @@ void CTextBoxControl::FUN_00451880()
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
                 if (m_unk0x188[j][i].m_unk0x10) {
-                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), FUN_00450200(j, i)); // name guessed
+                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), GetCellPosition(j, i)); // name guessed
                     switch (m_unk0x168[j].m_unk0x00) {
                     case 1:
                         pos.m_x += m_unk0x168[j].m_unk0x08;
