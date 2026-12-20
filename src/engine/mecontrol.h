@@ -872,17 +872,6 @@ public:
     void VTable0x0c();  // vtable+0x0c, draws the flare when the light is on the screen
     float VTable0x1c(); // vtable+0x1c
 
-    // Fills p_count parts at p_out with p_part; the exe keeps this out of
-    // line for the 16-byte element lists (the item list loader's region,
-    // 0x00412af0, not decompiled yet) and passes the list as this, which the
-    // body never reads. The owner is the game's vector, which this build
-    // cannot express; the member is guessed. name guessed
-    void FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part);
-
-    // Copies the parts from p_src up to p_src_end to p_dest; the exe keeps
-    // it out of line at 0x00413180. name guessed
-    MELensFlarePart* CopyParts(MELensFlarePart* p_src, MELensFlarePart* p_src_end, MELensFlarePart* p_dest);
-
     void FUN_00485580(); // 0x00485580, the default textures and parts; the constructor ends with it
 
     std::vector<MERefPtr<MEReferencable> > m_textures; // 0xa0, name guessed: materials, saved through WriteMaterial
@@ -891,6 +880,11 @@ public:
     float m_unk0xcc;                                   // 0xcc, 1.0 at first
     bool m_unk0xd0;                                    // 0xd0
 };
+
+// The item list reads and writes this control through the lens flare IFF
+// functions in ids_00484a90.cpp. names guessed
+void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare); // 0x00485100
+void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare); // 0x004854a0
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
