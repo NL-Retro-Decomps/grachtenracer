@@ -17,6 +17,7 @@
 // reccmp then pairs neither guard initializer of that file (see
 // docs/COMPILER.md), so the holder lives in a file of its own.
 
+#include "library/newxstringerase.h"
 #include <stdexcept>
 
 void ExcthrowHolder() // name guessed
