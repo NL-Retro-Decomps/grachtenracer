@@ -586,7 +586,7 @@ MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
 {
     MEVector2 heading; // name guessed
     heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
-    if (MEExponent(heading.m_x * heading.m_x + heading.m_y * heading.m_y) <= -15) {
+    if (MEExponent(heading.m_x * (heading.m_x + 0.0f) + heading.m_y * heading.m_y) <= -15) {
         heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
     }
     float scale = 1.0f / heading.Length(); // name guessed
