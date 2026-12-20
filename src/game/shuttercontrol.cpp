@@ -199,9 +199,6 @@ static const float g_unk0x4ed910 = 0.1171875f;
 // GLOBAL: GRACHTEN 0x004ed914
 static const float g_unk0x4ed914 = 0.76171875f;
 
-// GLOBAL: GRACHTEN 0x004ed918
-static const float g_unk0x4ed918 = 0.72265625f;
-
 // GLOBAL: GRACHTEN 0x004ed91c
 static const float g_unk0x4ed91c = 0.125f;
 
@@ -221,7 +218,7 @@ void CShutterControl::VTable0x0c()
     if (m_unk0xa8 && m_unk0xc8) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
         FUN_00498250(
-            (g_unk0x4ed914 - g_unk0x4ed910) * m_unk0xac + g_unk0x4ed910, position.m_y + g_unk0x4ed918,
+            (g_unk0x4ed914 - g_unk0x4ed910) * m_unk0xac + g_unk0x4ed910, position.m_y + 0.72265625f,
             g_unk0x4ed91c, g_unk0x4ed920, &m_unk0xc8, &g_colorWhite
         );
     }
