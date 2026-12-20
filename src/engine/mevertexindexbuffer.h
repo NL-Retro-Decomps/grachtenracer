@@ -16,25 +16,24 @@ public:
     // MEVertexIndexBuffer::`scalar deleting destructor'
     virtual ~MEVertexIndexBuffer();
 
-    // Defined here: MECreateIndexBuffer inlines it. The original uses p_count
-    // for the zeros in the first branch and never puts zero in a register;
-    // ours does, in the out-of-line copy (76%) and in MECreateIndexBuffer (98%).
+    // Defined here: MECreateIndexBuffer inlines it. The assignments after the
+    // branch let VC6 reuse p_count in the zero path and pop esi before the
+    // final stores, as in the original.
     // FUNCTION: GRACHTEN 0x00497a70
     virtual void SetCount(int p_count) // vtable+0x04, name guessed: keeps the indices that still fit
     {
         if (!p_count) {
             delete m_indices;
-            m_count = p_count;
             m_indices = NULL;
-            return;
-        }
-        WORD* indices = new WORD[p_count];
-        if (m_indices) {
-            memcpy(indices, m_indices, (m_count < p_count ? m_count : p_count) * sizeof(WORD));
-            delete m_indices;
+        } else {
+            WORD* indices = new WORD[p_count];
+            if (m_indices) {
+                memcpy(indices, m_indices, (m_count < p_count ? m_count : p_count) * sizeof(WORD));
+                delete m_indices;
+            }
+            m_indices = indices;
         }
         m_count = p_count;
-        m_indices = indices;
     }
 
     int m_count;          // 0x08, name guessed
