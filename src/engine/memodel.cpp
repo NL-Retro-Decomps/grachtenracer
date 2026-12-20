@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/memodelreader.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 #include "engine/mefile.h"
@@ -18,9 +19,6 @@ extern CString g_unk0x522d48;
 
 // In engine/iffids/ids_0048e740.cpp. name guessed
 void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node); // 0x0048f270
-// In engine/meboundingbox.cpp. name guessed
-void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box); // 0x00481400
-void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model); // 0x00482ad0
 
 // FUNCTION: GRACHTEN 0x00481b20
 MEModelChoice* MEModelChoiceList::Pick()
