@@ -3,6 +3,7 @@
 #include "engine/methreedwords.h"
 #include "engine/mevertexbuffer.h"
 
+#include <algorithm>
 #include <set>
 #include <string.h>
 
@@ -100,66 +101,47 @@ MEBoundingBox MEFace::GetBox() const
     return box;
 }
 
-// Effective match: the loop uses EAX for the index where the original uses ECX.
-// 86%: the original inlines the polygon's constructor but calls the
-// out-of-line copy of MEVertex's (0x0044e9a0) for each corner, as the sky
-// box does. Without the pragma ours inlines both; with it, it calls both.
-// FUNCTION: GRACHTEN 0x00495c70
-MEPolygon MEFace::GetTriangle(int p_index) const
+// The six stores in GetWireLines lower the inline budget share of LastIndex,
+// which leaves its GetIndexCount a call (0x00496730). name guessed
+static inline WORD& IndexAt(MEVertexIndexBuffer* p_buffer, int p_at)
 {
-#pragma inline_depth(0)
-    MEPolygon triangle; // name guessed
-#pragma inline_depth()
-    triangle.m_count = 3;
-    m_vertices->VTable0x0c(1);
-    for (int i = 0; i < 3; i++) {
-        triangle.m_vertices[i] = m_vertices->m_vertices[m_indices->m_indices[m_start + p_index * 3 + i]];
-    }
-    m_vertices->VTable0x10();
-    return triangle;
+    return p_buffer->m_indices[p_at];
+}
+
+// name guessed
+static inline int LastIndex(const MEFace& p_face)
+{
+    int start = p_face.m_start; // name guessed
+    return p_face.GetIndexCount() + start - 1;
 }
 
 // FUNCTION: GRACHTEN 0x00495d70
 void MEFace::FlipWinding()
 {
     m_vertices->VTable0x0c(3);
-    for (int i = m_start; ; i += 3) {
-        int count = m_count;
-        int start = m_start;
-        int lastIndex = (count > 0 ? count : m_indices->m_count - start) + start - 1;
-        if (i > lastIndex) {
-            break;
-        }
-        WORD* indices = m_indices->m_indices;
-        WORD last = indices[i + 2];
-        WORD first = indices[i];
-        indices[i] = last;
-        indices[i + 2] = first;
+    for (int i = m_start; i <= LastIndex(*this); i += 3) {
+        std::swap(IndexAt(m_indices, i), IndexAt(m_indices, i + 2));
     }
     m_vertices->VTable0x10();
 }
 
-// 84%: the original builds the zero vector in other registers and sets
-// m_unk0x20 after the scaling, with the count's branches the other way round.
 // FUNCTION: GRACHTEN 0x00495dd0
 const MEVector3& MEFace::GetCenter()
 {
     if (!m_unk0x20) {
         if (GetVertexCount() <= 0) {
             m_unk0x24 = MEVector3(0.0f, 0.0f, 0.0f);
-            m_unk0x20 = true;
-            return m_unk0x24;
         }
-        m_vertices->VTable0x0c(1);
-        m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
-        for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
-            m_unk0x24 += m_vertices->m_vertices[i].m_position;
+        else {
+            m_vertices->VTable0x0c(1);
+            m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
+            for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
+                m_unk0x24 += m_vertices->m_vertices[i].m_position;
+            }
+            m_vertices->VTable0x10();
+            int count = m_vertexCount <= 0 ? m_vertices->m_count - m_vertexStart : m_vertexCount; // name guessed
+            m_unk0x24.Scale(1.0f / count);
         }
-        m_vertices->VTable0x10();
-        float scale = 1.0f / GetVertexCount();
-        m_unk0x24.m_x *= scale;
-        m_unk0x24.m_y *= scale;
-        m_unk0x24.m_z *= scale;
         m_unk0x20 = true;
     }
     return m_unk0x24;
@@ -205,20 +187,6 @@ static inline int LastNormalVertex(const MEFace& p_face)
 {
     int start = p_face.m_vertexStart;
     return p_face.GetVertexCount() + start - 1;
-}
-
-// name guessed
-static inline int LastIndex(const MEFace& p_face)
-{
-    int start = p_face.m_start; // name guessed
-    return p_face.GetIndexCount() + start - 1;
-}
-
-// The six stores in GetWireLines lower the inline budget share of LastIndex,
-// which leaves its GetIndexCount a call (0x00496730). name guessed
-static inline WORD& IndexAt(MEVertexIndexBuffer* p_buffer, int p_at)
-{
-    return p_buffer->m_indices[p_at];
 }
 
 // GetNormalLines copies the texture coordinates as a pair through the
