@@ -541,6 +541,16 @@ inline void ClearRef(MERefPtr<T>& p_ref)
     }
 }
 
+// Takes a control out (slot 0x04) and drops the reference. name guessed
+template <class T>
+inline void RemoveRef(MERefPtr<T>& p_ref)
+{
+    if (p_ref) {
+        p_ref->VTable0x04();
+        ClearRef(p_ref);
+    }
+}
+
 template <class T>
 inline void AssignRef(MERefPtr<T>& p_ref, T* p_ptr)
 {
@@ -570,9 +580,10 @@ inline void AssignRefInline(MERefPtr<T>& p_ref, T* p_ptr)
 // forgets the stage's controls, the pick-ups, the AI boats and the lights,
 // the sky and the lens flare are taken out (slot 0x04) and dropped, the
 // waypoints deleted and the path graph freed. names guessed
-// 67%: the exe writes the NULLs as immediates and tests with `test'; ours
-// keeps 0 in ebx and the AI entry pointer in ebp. The body as an inline
-// helper was worse (31%), the permuter found nothing in 3900 tries.
+// 95.93%: the exe inlines the waypoint vector's _Destroy, ours calls it. The
+// RemoveRef helper on three of the five references spends the inline budget
+// the exe spends here; on two the last vector is inlined, on four Release
+// is. Reading .m_ptr instead of the operators lets operator= inline Clear.
 // FUNCTION: GRACHTEN 0x00411620
 CItemListSource::~CItemListSource()
 {
@@ -594,21 +605,12 @@ CItemListSource::~CItemListSource()
         ((CPathGraph*) ai->m_unk0x08)->DeleteGraph();
         ai->m_unk0x08 = 0;
         if (ai->m_unk0x0c) {
-            ((CBoatControl*) ai->m_unk0x0c.m_ptr)->SetController(NULL);
+            ((CBoatControl*) (MEControl*) ai->m_unk0x0c)->SetController(NULL);
         }
-        if (ai->m_unk0x0c) {
-            ai->m_unk0x0c->VTable0x04();
-            ClearRef(ai->m_unk0x0c);
-        }
+        RemoveRef(ai->m_unk0x0c);
     }
-    if (m_skyBox) {
-        m_skyBox->VTable0x04();
-        ClearRef(m_skyBox);
-    }
-    if (m_lensFlare) {
-        m_lensFlare->VTable0x04();
-        ClearRef(m_lensFlare);
-    }
+    RemoveRef(m_skyBox);
+    RemoveRef(m_lensFlare);
     if (m_ambientLight) {
         m_ambientLight->VTable0x04();
         ClearRef(m_ambientLight);
