@@ -4,6 +4,8 @@
 #include "aicontroller.h" // CUserController, CRacerAIController
 #include "ambientsoundcontrol.h"
 #include "boatcontrol.h" // CBoatControl's constructor (0x00430be0)
+#include "engine/menavigator.h" // MEPhysicsNavigator
+#include "engine/methreedwords.h"
 #include "gameinfo.h" // KeyDefaults: the byte at 0x08 is read from one of these
 #include "grachtenapp.h" // theApp: the loading step and total
 #include "level.h"
@@ -310,6 +312,131 @@ void CObjectList::ReleaseEntries() // name guessed
     }
 }
 
+bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403b80, below
+
+// The entry's assignment. The pointer at 0x08 is assigned the way
+// MERefPtr<MEReferencable> assigns: the old reference dropped, the new one
+// taken, nothing when they are the same. The dwords at 0x0c to 0x30 travel
+// as they are, one at a time at fixed offsets (a loop over the array gives a
+// running pointer). The vector's algorithms call this copy; the swap the
+// race start uses (0x00404370) inlines it, the second time with the
+// pointer's Clear (0x0041b700) and AddRefHolder (0x00403f20) left calls.
+// It stands above the race start so that the swap can inline it; the other
+// files only see the declaration and call it. The pointer goes through one
+// MERefPtr reference: a plain dword copy picks other registers here, and the
+// MERefPtr assignment itself, one level deeper, is a call in the insert
+// (0x00403f30). names guessed
+// FUNCTION: GRACHTEN 0x004042e0
+inline CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
+{
+    m_unk0x00 = p_other.m_unk0x00;
+    m_unk0x04 = p_other.m_unk0x04;
+    MERefPtr<MEReferencable>& ref = *(MERefPtr<MEReferencable>*) &m_unk0x08; // name guessed
+    if (ref.m_ptr != ((const MERefPtr<MEReferencable>*) &p_other.m_unk0x08)->m_ptr) {
+        ref.Clear();
+        ref.m_ptr = ((const MERefPtr<MEReferencable>*) &p_other.m_unk0x08)->m_ptr;
+        ref.AddRefHolder();
+    }
+    m_unk0x0c[0] = p_other.m_unk0x0c[0];
+    m_unk0x0c[1] = p_other.m_unk0x0c[1];
+    m_unk0x0c[2] = p_other.m_unk0x0c[2];
+    m_unk0x0c[3] = p_other.m_unk0x0c[3];
+    m_unk0x0c[4] = p_other.m_unk0x0c[4];
+    m_unk0x0c[5] = p_other.m_unk0x0c[5];
+    m_unk0x0c[6] = p_other.m_unk0x0c[6];
+    m_unk0x0c[7] = p_other.m_unk0x0c[7];
+    m_unk0x0c[8] = p_other.m_unk0x0c[8];
+    m_unk0x0c[9] = p_other.m_unk0x0c[9];
+    return *this;
+}
+
+// A cocktail sort, as the draw list's (0x0047bc70) and the container's
+// (0x0047db00): up and down the block, each pass ending where the last swap
+// was made. StartRace inlines it; its share of the budget is small, so the
+// comparator and the swap (0x00404370) stay calls. names guessed
+inline void SortObjectEntries(CObjectEntry* p_first, CObjectEntry* p_last, bool (*p_less)(CObjectEntry*, CObjectEntry*))
+{
+    if (p_last - p_first > 1) {
+        CObjectEntry* low = p_first;      // name guessed
+        CObjectEntry* high = p_last - 1;  // name guessed
+        CObjectEntry* end = p_last - 1;   // name guessed
+        while (low < high) {
+            CObjectEntry* lastSwap = NULL; // name guessed
+            CObjectEntry* it;              // name guessed
+            for (it = low; it < high; it++) {
+                if (p_less(it + 1, it)) {
+                    std::swap(it[0], it[1]);
+                    lastSwap = it;
+                }
+            }
+            high = lastSwap;
+            lastSwap = end;
+            for (it = high; it > low; it--) {
+                if (p_less(it, it - 1)) {
+                    std::swap(it[-1], it[0]);
+                    lastSwap = it;
+                }
+            }
+            low = lastSwap;
+        }
+    }
+}
+
+// 53.9%: the calls are the exe's; `this' and the start point sit in other
+// registers and stack slots. GetEntry keeps the sort's share small: each use
+// is a free inline site that counts in VC6's budget, and with the entries
+// indexed directly the comparator was inlined.
+// FUNCTION: GRACHTEN 0x00403760
+void CObjectList::StartRace() // name guessed
+{
+    CItemListPoint* pPoint; // name guessed
+    if (m_unk0x04) {
+        pPoint = m_unk0x04->m_unk0x08.begin();
+    }
+
+    if (g_objectList.FindActive() && g_objectList.FindActive()->m_unk0x08) {
+        CUserController* pController = new CUserController;
+        ((CBoatControl*) g_objectList.FindActive()->m_unk0x08)->SetController(pController);
+    }
+
+    SortObjectEntries(m_block.m_first, m_block.m_last, EntryLess);
+
+    for (unsigned long i = 0;
+            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+        GetEntry(i).m_unk0x0c[0] = 0;
+        GetEntry(i).m_unk0x0c[1] = 0;
+        *(float*) &GetEntry(i).m_unk0x0c[2] = 2400.0f;
+        *(float*) &GetEntry(i).m_unk0x0c[3] = 2400.0f;
+        GetEntry(i).m_unk0x0c[4] = 0;
+        GetEntry(i).m_unk0x0c[5] = 0;
+        GetEntry(i).m_unk0x0c[6] = 0;
+        *(MEVector2*) &GetEntry(i).m_unk0x0c[8] = MEVector2(0.0f, 0.0f);
+
+        if (GetEntry(i).m_unk0x08) {
+            CBoatControl* pBoat = (CBoatControl*) GetEntry(i).m_unk0x08;
+            pBoat->m_matrix = METransform();
+            pBoat->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+            MEPhysicsNavigator* pPhysics = dynamic_cast<MEPhysicsNavigator*>(pBoat->m_navigator);
+            if (pPhysics) {
+                pPhysics->m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
+                *(CThreeDwords*) &pPhysics->m_spin = CThreeDwords();
+            }
+            pBoat->FUN_00432b30(false);
+            pBoat->SetUnk0xd0(NULL);
+
+            if (m_unk0x04 && m_unk0x04->m_unk0x08.size() != 0) {
+                pBoat->m_matrix = METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform();
+                METransform transform = pPoint->GetTransform(); // name guessed
+                *(MEVector2*) &GetEntry(i).m_unk0x0c[8] = MEVector2(transform.Get(0, 3), transform.Get(2, 3));
+                pPoint++;
+                if (pPoint == m_unk0x04->m_unk0x08.end()) {
+                    pPoint = m_unk0x04->m_unk0x08.begin();
+                }
+            }
+        }
+    }
+}
+
 // The comparator the walk at 0x00403760 uses while it moves through the entry
 // block: it swaps p_a and p_b when this returns true. An entry of the player's
 // kind (the dword at 0x00 is 1, see FindActive) is never moved, the others
@@ -488,40 +615,6 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
     }
 }
 
-// The entry's assignment. It keeps one reference through the pointer at
-// 0x08, so the reference the target held is dropped before the new one is
-// taken; the dwords at 0x0c to 0x30 travel as they are. The exe has this
-// copy at 0x004042e0 and the vector's algorithms call it.
-// names guessed
-// FUNCTION: GRACHTEN 0x004042e0
-CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
-{
-    m_unk0x00 = p_other.m_unk0x00;
-    m_unk0x04 = p_other.m_unk0x04;
-    if (m_unk0x08 != p_other.m_unk0x08) {
-        if (m_unk0x08) {
-            ((MEReferencable*) m_unk0x08)->Release();
-            m_unk0x08 = 0;
-        }
-        m_unk0x08 = p_other.m_unk0x08;
-        if (m_unk0x08) {
-            ((MEReferencable*) m_unk0x08)->AddRef();
-        }
-    }
-    // The exe copies these ten dwords one at a time at fixed offsets; a loop
-    // over the array gives a strength-reduced copy through a running pointer.
-    m_unk0x0c[0] = p_other.m_unk0x0c[0];
-    m_unk0x0c[1] = p_other.m_unk0x0c[1];
-    m_unk0x0c[2] = p_other.m_unk0x0c[2];
-    m_unk0x0c[3] = p_other.m_unk0x0c[3];
-    m_unk0x0c[4] = p_other.m_unk0x0c[4];
-    m_unk0x0c[5] = p_other.m_unk0x0c[5];
-    m_unk0x0c[6] = p_other.m_unk0x0c[6];
-    m_unk0x0c[7] = p_other.m_unk0x0c[7];
-    m_unk0x0c[8] = p_other.m_unk0x0c[8];
-    m_unk0x0c[9] = p_other.m_unk0x0c[9];
-    return *this;
-}
 
 
 // The holders below are not in the exe, names guessed. The exe keeps these
