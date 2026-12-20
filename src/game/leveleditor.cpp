@@ -845,12 +845,27 @@ bool CLevelEditor::PickColor(MEColor* p_color)
     return picked;
 }
 
+// The file dialog arguments in the order the original fills them. names guessed
+struct CLevelEditorBrowseArgs { // SIZE 0x0c
+    const char* m_path;   // 0x00
+    const char* m_filter; // 0x04
+    CWnd* m_parent;       // 0x08
+};
+
+inline CLevelEditorBrowseArgs GetBrowseArgs(CString* p_path, const CString* p_filter, CWnd* p_parent) // name guessed
+{
+    CLevelEditorBrowseArgs args;
+    args.m_parent = p_parent;
+    args.m_filter = *p_filter;
+    args.m_path = *p_path;
+    return args;
+}
+
 // Lets the user choose a file to open, starting in the folder of p_path;
 // true when the dialog was closed with OK, and p_path is then the chosen
-// file. 96.15%: the original reads the dialog's arguments strictly right to
-// left (the filter pointer, the main window, then the two strings); ours
-// reads the path's string first. A local for the window changes nothing.
-// names guessed
+// file. The original reads the dialog's arguments strictly right to left
+// (the filter pointer, the main window, then the two strings); building them
+// through the helper above reproduces VC6's schedule. names guessed
 // FUNCTION: GRACHTEN 0x0042b650
 bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
 {
@@ -859,7 +874,8 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
     g_unk0x522e6c->VTable0x44(true);
     CString folder = MEGetFolder(*p_path); // name guessed
     *p_path = MEGetFileName(*p_path);
-    CFileDialog dialog(TRUE, NULL, *p_path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, *p_filter, theApp.m_pMainWnd); // name guessed
+    CLevelEditorBrowseArgs args = GetBrowseArgs(p_path, p_filter, theApp.m_pMainWnd); // name guessed
+    CFileDialog dialog(TRUE, NULL, args.m_path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, args.m_filter, args.m_parent); // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
         *p_path = dialog.GetPathName();

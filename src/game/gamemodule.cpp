@@ -137,10 +137,6 @@ void CGameModule::VTable0x10()
 // shutter, the chase camera, the info display and a red text in it, sets the
 // level's fog (or a default without fog) and starts the clock again.
 // names guessed
-// 97.17%: the camera's comparison in a bool keeps `this' in ebp and zero in
-// ebx, as the exe does (82.52% without; a hint from tools/permute.py). Still
-// different: the bool's setne/test, and the registers that load the shutter,
-// camera and info display for AddChild (getters did not change them).
 // FUNCTION: GRACHTEN 0x0041fbf0
 void CGameModule::VTable0x0c()
 {
@@ -172,12 +168,12 @@ void CGameModule::VTable0x0c()
         m_unk0x4c.m_ptr = shutter;
         ((CRefHolder*) &m_unk0x4c)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x4c.m_ptr);
+    MEControl* p_shutter = m_unk0x4c.m_ptr;
+    g_world->AddChild(p_shutter);
     m_unk0x4c.m_ptr->FUN_0044f330(true);
 
     MECameraControl* camera = new CChaseCamera(); // name guessed
-    bool changed = m_unk0x3c.m_ptr != camera; // name guessed
-    if (changed) {
+    if (m_unk0x3c.m_ptr != camera) {
         if (m_unk0x3c.m_ptr) {
             m_unk0x3c.m_ptr->ReleaseCount();
             m_unk0x3c.m_ptr = NULL;
@@ -185,7 +181,8 @@ void CGameModule::VTable0x0c()
         m_unk0x3c.m_ptr = camera;
         ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x3c.m_ptr);
+    MEControl* p_camera = m_unk0x3c.m_ptr;
+    g_world->AddChild(p_camera);
 
     CInGameInfoControl* info = new CInGameInfoControl(); // name guessed
     if (m_unk0x34.m_ptr != info) {
@@ -198,7 +195,8 @@ void CGameModule::VTable0x0c()
             info->AddRef();
         }
     }
-    g_world->AddChild(m_unk0x34.m_ptr);
+    MEControl* p_info = m_unk0x34.m_ptr;
+    g_world->AddChild(p_info);
 
     FUN_00420130();
     FUN_0041ff40();
