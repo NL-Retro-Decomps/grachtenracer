@@ -69,9 +69,8 @@ static MEIffID g_idAUSS = mmioFOURCC('A', 'U', 'S', 'S'); // name guessed
 // GLOBAL: GRACHTEN 0x00522908
 static MEIffID g_idPTCL = mmioFOURCC('P', 'T', 'C', 'L'); // name guessed
 
-// The texture code (engine/metextureinfo.cpp) reads this one; it is not
-// `static` so that file can extern it. The shared g_idTDBE in
-// engine/meiffid.cpp is a different copy at 0x0051fc2c. name guessed
+// The texture index reader and writer use this TDBE and the LIST below.
+// The shared g_idTDBE in engine/meiffid.cpp is a different copy at 0x0051fc2c.
 // GLOBAL: GRACHTEN 0x00522904
 MEIffID g_idTDBE_tex = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 
@@ -79,7 +78,7 @@ MEIffID g_idTDBE_tex = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005228fc
-static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
+MEIffID g_idLIST_tex = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005228f8
 static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed
