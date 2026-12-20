@@ -520,8 +520,8 @@ struct MEFace { // SIZE 0x30
 // ??0?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE@ABU?$less@PAUMEFace@@@1@ABV?$allocator@PAUMEFace@@@1@@Z
 
 // The set's insert, which the code around 0x00496070 and 0x00496430 calls;
-// MEFace's constructor inlines it. The holder in engine/meface.cpp keeps the
-// build emitting it; the name is cut in the PDB, so the hash ends it.
+// MEFace's constructor inlines it. The name is cut in the PDB, so the hash
+// ends it.
 // TEMPLATE: GRACHTEN 0x00496ac0
 // ?insert@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@P854453a2
 
@@ -532,6 +532,11 @@ struct MEFace { // SIZE 0x30
 // erase(first, last)
 // TEMPLATE: GRACHTEN 0x00496bb0
 // ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@V312@0@Z
+
+// erase(key) when a temporary face leaves the set in GetNormalLines
+// and GetWireLines.
+// TEMPLATE: GRACHTEN 0x00496c60
+// ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAEIABQAUMEFace@@@Z
 
 // The erase the set's destructor and erase call out of line.
 // TEMPLATE: GRACHTEN 0x00496db0
@@ -594,10 +599,8 @@ struct ME3DMatrixSet { // SIZE 0x14
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
 
-    // Adds p_transform to the set: counts m_unk0x10 up, works out the array
-    // and the entry, gives the array a room of 85 transforms when it has
-    // none and copies the transform in. Not decompiled yet; the stub keeps
-    // MEModelControl::VTable0x0c's call to FUN_00479850 a call. name guessed
+    // Adds p_transform at the end of the set, as the game's newer
+    // std::deque<METransform>::push_back: the set is that deque. name guessed
     void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
 
     // The three sets copy an empty allocator byte. The element type of
@@ -775,7 +778,13 @@ public:
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
-    void FUN_00478ce0(int p_a, int p_b); // not decompiled yet
+    // Switches drawing to the screen's own space, flat and from 0 to 1, and
+    // back: p_on keeps the projection and both matrices and sets the flat
+    // ones; off puts them back. p_aspect keeps the window's aspect. names
+    // guessed. FUN_00479090 (not decompiled yet) puts the projection kept in
+    // m_unk0x3e4 back.
+    void FUN_00478ce0(bool p_on, bool p_aspect);
+    void FUN_00479090();
     void FUN_0047a7d0();
 
     // Name guessed. The overrides of slot 0x14 start with it.

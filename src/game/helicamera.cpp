@@ -1,8 +1,8 @@
 #include "helicamera.h"
+#include "camerautil.h"
 #include "canalbounds.h"
 #include "engine/memath.h"
 #include "engine/metransform.h"
-#include "engine/methreedwords.h"
 #include "game.h"
 #include "objectlist.h"
 #include "unknowns.h" // CRefHolder (0x00403f20)
@@ -87,45 +87,19 @@ static inline CCanalBounds* GetCanalBounds()
     return (CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10;
 }
 
-// The update below runs out of VC6's inline budget: it inlines these but
-// calls the vector constructor (0x00413490, engine/methreedwords.h) and
-// MEVector3::LengthSquared inside them. names guessed
-static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+// The update calls the three-float constructor at 0x00413490 for both
+// products and the vector operations inside LengthOf and Times. Names guessed.
+static inline CCameraVector ScaledBy(float p_scale, const MEVector3& p_vector)
 {
-    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+    return CCameraVector(p_scale * p_vector.m_x, p_scale * p_vector.m_y, p_scale * p_vector.m_z);
 }
 
-static inline CThreeDwords Sum(const MEVector3& p_a, const MEVector3& p_b)
+static inline CCameraVector Scaled(const MEVector3& p_vector, float p_scale)
 {
-    return CThreeDwords(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
-}
-
-static inline CThreeDwords ScaledBy(float p_scale, const MEVector3& p_vector)
-{
-    return CThreeDwords(p_scale * p_vector.m_x, p_scale * p_vector.m_y, p_scale * p_vector.m_z);
-}
-
-static inline CThreeDwords Scaled(const MEVector3& p_vector, float p_scale)
-{
-    return CThreeDwords(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
-}
-
-static inline CThreeDwords CrossOf(const MEVector3& p_a, const MEVector3& p_b)
-{
-    return CThreeDwords(
-        p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y,
-        p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z,
-        p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x
-    );
+    return CCameraVector(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
 }
 
 #pragma inline_depth(0)
-static inline bool IsTiny(const MEVector3& p_vector)
-{
-    float lengthSquared = p_vector.LengthSquared();
-    return (int) ((*(const unsigned int*) &lengthSquared >> 23) & 0xff) - 0x7f <= -15;
-}
-
 static inline float LengthOf(const MEVector3& p_vector)
 {
     return (float) sqrt(p_vector.LengthSquared());
@@ -135,26 +109,20 @@ static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
 {
     return p_vector * p_scale;
 }
-
-static inline float DotOf(const MEVector3& p_a, const MEVector3& p_b)
-{
-    return p_a.Dot(p_b);
-}
-
-static inline void ScaleToOne(MEVector3& p_vector)
-{
-    float length = (float) sqrt(p_vector.LengthSquared()); // name guessed
-    p_vector.Scale(1.0f / length);
-}
-
-static inline void NormalizeVector(MEVector3& p_vector)
-{
-    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
-    p_vector.m_x *= scale;
-    p_vector.m_y *= scale;
-    p_vector.m_z *= scale;
-}
 #pragma inline_depth()
+
+// When clamping the tilt the scale is loaded first for x and y. name guessed
+static inline void NormalizeTilt(MEVector3& p_vector)
+{
+    float length; // name guessed
+#pragma inline_depth(0)
+    length = (float) sqrt(p_vector.LengthSquared());
+#pragma inline_depth()
+    float scale = 1.0f / length; // name guessed
+    p_vector.m_x *= scale;
+    p_vector.m_y *= CopyValue(scale);
+    p_vector.m_z = CopyValue(p_vector.m_z) * scale;
+}
 
 // The same test, inlined in full where the update is not yet out of budget.
 // name guessed
@@ -168,10 +136,7 @@ static inline bool IsTinyInline(const MEVector3& p_vector)
 // velocity is pulled level towards it (harder over open water, outside the
 // canal bounds) and kept below 1.1 times the target's speed. Then it looks at
 // the target, at most 30 degrees down, and turns there at three times the
-// frame time. The frame matches the original. Still different: the original
-// calls MEVector3::Scale (0x00441470), unclaimed (engine/mevector3.h), and
-// the three normalizations load x and z from memory where ours multiplies
-// them from the FPU stack (docs/COMPILER.md).
+// frame time.
 // FUNCTION: GRACHTEN 0x004425b0
 void CHeliCamera::VTable0x08()
 {
@@ -188,8 +153,7 @@ void CHeliCamera::VTable0x08()
     // Fly after the target in steps of at most g_step. names guessed
     while (time > 0.0f) {
         float step = time > g_step ? g_step : time;
-        CThreeDwords toward = Difference(target, eye);
-        MEVector3& level = (MEVector3&) toward;
+        CCameraVector level = Difference(target, eye);
         level.m_y = 0.0f;
         float distance = LengthOf(level);
         if (IsTiny(level)) {
@@ -208,8 +172,8 @@ void CHeliCamera::VTable0x08()
             force = Times(level, (distance - g_unk0x4ed5bc) * g_pull / g_unk0x4ed5bc);
         }
 
-        eye += (const MEVector3&) Sum((const MEVector3&) ScaledBy(step, m_velocity), Times(force, step * step * 0.5f));
-        m_velocity += (const MEVector3&) Scaled(force, step);
+        eye += Sum(ScaledBy(step, m_velocity), Times(force, step * step * 0.5f));
+        m_velocity += Scaled(force, step);
 
         float speed = LengthOf(m_velocity);
         MEControl* control = m_unk0xa0;
@@ -226,7 +190,7 @@ void CHeliCamera::VTable0x08()
         look = MEVector3(0.0f, 0.0f, 1.0f);
     }
     else {
-        NormalizeVector(look);
+        NormalizeView(look);
     }
     if (DotOf(look, MEVector3(0.0f, -1.0f, 0.0f)) > cos(g_unk0x5215bc)) {
         look.m_y = 0.0f;
@@ -234,21 +198,21 @@ void CHeliCamera::VTable0x08()
             look = MEVector3(0.0f, 0.0f, 1.0f);
         }
         else {
-            NormalizeVector(look);
+            NormalizeTilt(look);
         }
         look.m_y = -tan(g_unk0x5215bc);
-        NormalizeVector(look);
+        NormalizeTilt(look);
     }
 
     MEVector3 side = MEVector3(0.0f, 1.0f, 0.0f).Cross(look); // name guessed
-    CThreeDwords up = CrossOf(look, side);                    // name guessed
+    CCameraVector up = CameraUp(look, side);                  // name guessed
     METransform view;                                         // name guessed
     view.m_unk0x00[0] = side.m_x;
     view.m_unk0x00[4] = side.m_y;
     view.m_unk0x00[8] = side.m_z;
-    view.m_unk0x00[1] = up.m_unk0x00;
-    view.m_unk0x00[5] = up.m_unk0x04;
-    view.m_unk0x00[9] = up.m_unk0x08;
+    view.m_unk0x00[1] = up.m_x;
+    view.m_unk0x00[5] = up.m_y;
+    view.m_unk0x00[9] = up.m_z;
     view.m_unk0x00[2] = look.m_x;
     view.m_unk0x00[6] = look.m_y;
     view.m_unk0x00[10] = look.m_z;

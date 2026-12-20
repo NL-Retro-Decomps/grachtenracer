@@ -64,6 +64,6 @@ public:
 
 // The image of p_file from a cache by name, loaded the first time; MEFont::Load
 // passes true. names guessed
-MEImage* MEGetImage(const char* p_file, bool p_alpha); // 0x004a25f0, not decompiled yet
+MEImage* MEGetImage(const char* p_file, bool p_alpha); // 0x004a25f0
 
 #endif // MEIMAGE_H

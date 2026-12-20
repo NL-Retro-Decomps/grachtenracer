@@ -31,6 +31,17 @@ inline void _Tree<CString, pair<const CString, METextureInfo>,
 }
 }
 
+DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
+DECOMP_SIZE_ASSERT(METextureCache, 0x20)
+
+// GLOBAL: GRACHTEN 0x00522810
+METextureCache g_textureCache; // name guessed
+
+// FUNCTION: GRACHTEN 0x0046eb80
+METextureCache::METextureCache()
+{
+}
+
 // FUNCTION: GRACHTEN 0x0046ec40
 int METextureInfo::GetMipCount() const
 {
@@ -88,75 +99,6 @@ METextureInfo::METextureInfo()
     memset(&m_time, 0, 8);
 }
 
-// The loader (0x0046ed10) copies the infos it read out of line; the STL
-// helpers copy their elements inline. name guessed
-// FUNCTION: GRACHTEN 0x004704b0
-METextureInfo::METextureInfo(const METextureInfo& p_info)
-    : m_name(p_info.m_name), m_unk0x04(p_info.m_unk0x04), m_width(p_info.m_width),
-      m_height(p_info.m_height), m_time(p_info.m_time),
-      m_unk0x18(p_info.m_unk0x18)
-{
-}
-
-// The vector code at 0x004712a0 assigns the value it fills with through
-// this; the exe keeps the copy out of line. name guessed
-// FUNCTION: GRACHTEN 0x004715f0
-METextureInfo& METextureInfo::operator=(const METextureInfo& p_info)
-{
-    m_name = p_info.m_name;
-    m_unk0x04 = p_info.m_unk0x04;
-    m_width = p_info.m_width;
-    m_height = p_info.m_height;
-    m_time = p_info.m_time;
-    m_unk0x18 = p_info.m_unk0x18;
-    return *this;
-}
-
-DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
-DECOMP_SIZE_ASSERT(METextureCache, 0x20)
-
-// GLOBAL: GRACHTEN 0x00522810
-METextureCache g_textureCache; // name guessed
-
-// FUNCTION: GRACHTEN 0x0046eb80
-METextureCache::METextureCache()
-{
-}
-
-// Adds the bitmaps of a folder and of the folders below it. name guessed
-inline void METextureCache::AddFolder(const CString& p_folder)
-{
-    FUN_0046f3f0(p_folder);
-    FUN_0046f680(p_folder);
-}
-
-// Puts the bitmaps of every folder below p_folder in the cache, all the way
-// down. names guessed
-// The definition order is a choice: VC6 compiles the out-of-line
-// CString::operator LPCTSTR after the first function here that calls it, and
-// from then on drops the exception state of the temporary that FindFirstFile
-// gets (the exe keeps it in both). This one first is 100%, FUN_0046f3f0 90%;
-// the other way round they score 86.6% and 100%.
-// FUNCTION: GRACHTEN 0x0046f680
-void METextureCache::FUN_0046f680(const CString& p_folder)
-{
-    WIN32_FIND_DATA data; // name guessed
-    memset(&data, 0, sizeof(data));
-    HANDLE find = FindFirstFile(MENormalizeName(p_folder + "*.*"), &data); // name guessed
-    if (find != INVALID_HANDLE_VALUE) {
-        do {
-            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-                CString name(data.cFileName); // name guessed
-                name.MakeUpper();
-                if (strcmp(name, ".") != 0 && strcmp(name, "..") != 0) {
-                    AddFolder(p_folder + name + "\\");
-                }
-            }
-        } while (FindNextFile(find, &data));
-        FindClose(find);
-    }
-}
-
 // Puts every bitmap in p_folder in the cache, all but the alpha masks; the
 // cache file (Add) learns the ones it didn't know. p_folder ends in a
 // backslash. names guessed
@@ -198,103 +140,15 @@ METextureInfo* METextureCache::Find(const CString& p_name)
     return info;
 }
 
-
-// The holder below is not in the exe, names guessed. The exe keeps the
-// texture cache's list of these out of line: its size at 0x00471720, called
-// by the insert at 0x004709b0 (the cache adds what 0x0046ed10 reads from
-// the stream); those callers are not decompiled yet. Keep turns the inline
-// depth off for one statement, which keeps the call as a call and makes VC6
-// emit the member; the derived class is only there so the protected
-// _Destroy can be named. Delete all of it once the callers are decompiled.
-struct CTextureInfoVectorHolder : std::vector<METextureInfo> {
-    static void Keep(); // name guessed
-};
-
-#pragma inline_depth(0)
-void CTextureInfoVectorHolder::Keep() // name guessed
-{
-    CTextureInfoVectorHolder v;
-    if (v.size() == 0) {
-        v._Destroy(v.begin(), v.end());
-    }
-}
-#pragma inline_depth()
-
-// The cache's two vector inserts (0x004709b0 and 0x004712a0), its erase
-// (0x00471980, called by 0x0046ed10) and their helpers are out of line too.
-// name guessed
+// The index reader and writer use these operations in metexturelist.cpp.
+// Keep the copies in this file so VC6 sees the copy constructor and
+// assignment when it compiles the insert, erase and copy loops. Name guessed.
 #pragma inline_depth(0)
 void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METextureInfo& p_info) // name guessed
 {
     p_list.insert(p_list.end(), p_info);
     p_list.insert(p_list.end(), 2, p_info);
     p_list.erase(p_list.begin(), p_list.end());
-}
-#pragma inline_depth()
-
-// The map's node allocator (0x004716a0) is out of line in the exe too: the
-// insert at 0x004704f0 calls it. The derived class is
-// only there so the protected member can be named. names guessed
-struct CTextureTreeHolder : std::map<CString, METextureInfo>::_Imp { // name guessed
-    static void Keep(CTextureTreeHolder* p_tree); // name guessed
-};
-
-#pragma inline_depth(0)
-void CTextureTreeHolder::Keep(CTextureTreeHolder* p_tree) // name guessed
-{
-    p_tree->_Buynode(NULL, _Red);
-}
-#pragma inline_depth()
-
-// The exe also keeps the map iterator's decrement out of line (0x004716c0,
-// called by the insert at 0x004704f0). This unused call
-// keeps our build emitting that copy. name guessed
-#pragma inline_depth(0)
-void FUN_texture_info_dec_holder(std::map<CString, METextureInfo>& p_map) // name guessed
-{
-    std::map<CString, METextureInfo>::iterator it = p_map.begin();
-    it._Dec();
-}
-#pragma inline_depth()
-
-// The cache's destructor (0x0046ed10, not decompiled yet) calls the tree's
-// erase of a range out of line; this unused call keeps our build emitting
-// that copy. It goes to the tree itself: the map's own erase would wrap it
-// in one more copy of the first iterator. name guessed
-#pragma inline_depth(0)
-void FUN_texture_info_erase_holder(std::map<CString, METextureInfo>::_Imp& p_tree) // name guessed
-{
-    p_tree.erase(p_tree.begin(), p_tree.end());
-}
-#pragma inline_depth()
-
-// The exe also keeps the map value's construction out of line (0x00471870,
-// the _Insert at 0x00471000 calls it); this unused call keeps our build
-// emitting that copy. name guessed
-#pragma inline_depth(0)
-void FUN_texture_info_map_holder(std::map<CString, METextureInfo>::value_type* p_pair, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
-{
-    std::_Construct(p_pair, p_value);
-}
-#pragma inline_depth()
-
-// The exe keeps the list's destructor out of line (0x00470470): its EH
-// cleanup thunks jump to it. This unused call keeps our build emitting that
-// copy; delete it once the loader (0x0046ed10) is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_texture_info_dtor_holder(std::vector<METextureInfo>* p_list) // name guessed
-{
-    p_list->~vector();
-}
-#pragma inline_depth()
-
-// The cache adds a texture to its map through insert (0x004704f0), which
-// calls _Insert (0x00471000). This unused call keeps both in the build
-// until the loader is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
-{
-    p_map.insert(p_value);
 }
 #pragma inline_depth()
 
@@ -535,4 +389,28 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
     }
     fclose(file);
     return true;
+}
+
+// The loader (0x0046ed10) copies the infos it read out of line; the STL
+// helpers copy their elements inline. name guessed
+// FUNCTION: GRACHTEN 0x004704b0
+METextureInfo::METextureInfo(const METextureInfo& p_info)
+    : m_name(p_info.m_name), m_unk0x04(p_info.m_unk0x04), m_width(p_info.m_width),
+      m_height(p_info.m_height), m_time(p_info.m_time),
+      m_unk0x18(p_info.m_unk0x18)
+{
+}
+
+// The vector code at 0x004712a0 assigns the value it fills with through
+// this; the exe keeps the copy out of line. name guessed
+// FUNCTION: GRACHTEN 0x004715f0
+METextureInfo& METextureInfo::operator=(const METextureInfo& p_info)
+{
+    m_name = p_info.m_name;
+    m_unk0x04 = p_info.m_unk0x04;
+    m_width = p_info.m_width;
+    m_height = p_info.m_height;
+    m_time = p_info.m_time;
+    m_unk0x18 = p_info.m_unk0x18;
+    return *this;
 }

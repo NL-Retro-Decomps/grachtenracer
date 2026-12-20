@@ -40,10 +40,8 @@ struct MEVector3 {
     // FUNCTION: GRACHTEN 0x00433310
     float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 
-    // Multiplies in place and returns nothing. CFixedCamera::VTable0x08
-    // (game/fixedcamera.cpp) calls the out-of-line copy at 0x00441470. It is
-    // not claimed: it sits between two guard initializers of that file, and
-    // claiming it stops reccmp pairing them (both 90%). name guessed
+    // Multiplies in place. The cameras call an out-of-line copy at
+    // 0x00441470 (game/floatingcontrol.cpp). name guessed
     void Scale(float p_scale)
     {
         m_x *= p_scale;

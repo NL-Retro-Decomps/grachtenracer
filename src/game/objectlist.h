@@ -296,8 +296,8 @@ public:
     // (0x00403d00) copies that string out of the object to compare it. The
     // argument of the constructor is therefore the name. name guessed
     CItemSource(); // 0x0040e470, name guessed
-    CItemSource(const char* p_name); // 0x0040e620, body not decompiled yet, name guessed
-    ~CItemSource(); // 0x0040e880, body not decompiled yet
+    CItemSource(const char* p_name); // 0x0040e620, name guessed: reads a SCEN chunk
+    ~CItemSource(); // 0x0040e880
     void FUN_0040eae0(); // 0x0040eae0, name guessed: adds the source to the world and switches its ambient sounds on
     // The first entry whose control at 0x40 is p_control, or NULL when the
     // source has none. name guessed

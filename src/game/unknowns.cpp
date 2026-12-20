@@ -1,3 +1,4 @@
+#include "library/newfstream.h"
 #include "unknowns.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
@@ -754,35 +755,6 @@ void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // nam
 void FUN_004b6320() // name guessed
 {
 }
-
-// The exe keeps std::num_get<char> and the helpers of its do_get overloads
-// (0x00436610 to 0x0043aab0, claimed in library/msvc6.h): a text reader that
-// reads numbers from a file with operator>> instantiates them, and it is not
-// decompiled yet. This unused function opens a file and reads an int and a
-// float, the two operator>> the exe has, so that the build emits them, the
-// facet and the file stream classes; nothing in the game calls it. Remove it
-// once that reader is decompiled. name guessed
-int FUN_num_get_holder(const char* p_name) // name guessed
-{
-    std::ifstream file(p_name); // name guessed
-    int value;                  // name guessed
-    float number;               // name guessed
-    file >> value >> number;
-    return value + (int) number;
-}
-
-// The number reader inlines its ifstream's constructor but calls the
-// constructors of the file buffer (0x00435060) and of the input stream
-// (0x004347a0) in it. This unused function keeps both calls, so that the
-// build emits them; it allocates the objects so that no destructor is
-// compiled under the depth-0 pragma. Remove it with the holder above.
-// name guessed
-#pragma inline_depth(0)
-std::istream* FUN_stream_ctor_holder() // name guessed
-{
-    return new std::istream(new std::filebuf); // name guessed
-}
-#pragma inline_depth()
 
 // The save functions (the level editor's at 0x00429930 and 0x0042a040, and
 // the save file's link writer) destroy their ofstream through the

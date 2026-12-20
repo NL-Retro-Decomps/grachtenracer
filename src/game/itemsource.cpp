@@ -48,17 +48,29 @@ extern MEIffID g_itemSourceIdSCEN;
 void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
 
+// The first and last assignments in the file constructor keep the call
+// to ReleaseCount (0x00404530). name guessed
+template <class T>
+static inline void SetSourceRef(MERefPtr<T>& p_ref, T* p_value)
+{
+    if (p_ref.m_ptr != p_value) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_value;
+        p_ref.AddRefHolder();
+    }
+}
+
 // Makes what the default constructor makes, then reads the source from the
 // file p_name: a SCEN chunk, or an error message. names guessed
-// 93%: the exe calls Release (0x00404530) for the first and the last of the
-// three assignments and inlines it in the second; ours inlines all three,
-// as the default constructor above does in both.
 // FUNCTION: GRACHTEN 0x0040e620
 CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 {
-    m_unk0x30 = new MEGravityActuator();
+    SetSourceRef(m_unk0x30, new MEGravityActuator());
     m_unk0x34 = new CWaterActuator();
-    m_unk0x04 = new MEContainerControl();
+    SetSourceRef(m_unk0x04, new MEContainerControl());
 
     CGameInfoParams params(p_name); // name guessed
     if (params.m_unk0x00) {
