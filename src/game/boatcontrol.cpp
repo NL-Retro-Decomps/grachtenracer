@@ -15,6 +15,14 @@
 #include "objectlist.h"
 #include "watercontrol.h"
 
+// The boat camera calls this copy of GetAxisZ. In the exe it follows
+// the guard initializer at 0x00430290, just before the boat's chunk IDs.
+// FUNCTION: GRACHTEN 0x004302b0
+MEVector3 METransform::GetForward() const
+{
+    return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]);
+}
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 
