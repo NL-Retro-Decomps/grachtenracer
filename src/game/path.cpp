@@ -8,6 +8,26 @@
 #include <float.h>
 #include <set>
 
+class CPathNode;
+
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The set of visited nodes
+// builds its tree with it; the exe folded its constructor into the set of
+// faces' (0x00496a50), which meface.cpp gives the same order.
+template<>
+inline void _Tree<CPathNode*, CPathNode*, set<CPathNode*, less<CPathNode*>, allocator<CPathNode*> >::_Kfn,
+    less<CPathNode*>, allocator<CPathNode*> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // Name guessed. A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
 // draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
 // engine/meutil.h: adding it there changed the instruction scheduling of
