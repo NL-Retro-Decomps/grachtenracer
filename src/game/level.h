@@ -49,13 +49,25 @@ struct CLevelUnk0x0c { // SIZE 0x0c
 // TEMPLATE: GRACHTEN 0x0044b260
 // ??A?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEAAUCLevelUnk0x0c@@I@Z
 
-// What the camera sees, flat: the wedge from m_origin between the directions
-// m_left and m_right, as far as m_range. names guessed
+// The two directions are copied through the eight-byte constructor at
+// 0x0043ad50 when narrowing the camera view. Name guessed.
+struct CLevelDirection : public MESize2 { // SIZE 0x08
+    CLevelDirection() {}
+    CLevelDirection(const CLevelDirection& p_other);
+    CLevelDirection& operator=(const MESize2& p_direction)
+    {
+        MESize2::operator=(p_direction);
+        return *this;
+    }
+};
+
+// The camera's wedge in the XZ plane, from m_origin between the directions
+// m_left and m_right. Names guessed.
 struct CLevelView { // SIZE 0x1c
-    MESize2 m_origin; // 0x00
-    MESize2 m_left;   // 0x08
-    MESize2 m_right;  // 0x10
-    float m_range;    // 0x18, name guessed: compared with squared distances
+    MESize2 m_origin;        // 0x00
+    CLevelDirection m_left;  // 0x08
+    CLevelDirection m_right; // 0x10
+    float m_range;           // 0x18, squared far distance
 };
 
 // VTABLE: GRACHTEN 0x004ed7b0
@@ -89,7 +101,7 @@ public:
     CString GetSectorName(const MEVector3& p_position); // 0x00444680, defined in game/ingameinfocontrol.cpp, name guessed
     void FUN_0044b070(undefined4 p_unk); // 0x0044b070, name guessed
     void FUN_0044af70(MEControl* p_control); // 0x0044af70, name guessed: puts the control in the sector it is in
-    void FUN_0044a750();               // 0x0044a750, name guessed
+    void FUN_0044a750();               // 0x0044a750, name guessed: builds the view in sector.cpp
     void FUN_0044a970(const CLevelView& p_view); // 0x0044a970, name guessed: finds the camera's sector, then the ones it sees
     void FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth); // 0x0044aac0, name guessed: marks the sector, then the ones seen through its walls
 
@@ -137,13 +149,11 @@ CLevel* LoadLevel(const char* p_path, CGameInfoProgressFunc p_callback, float p_
 // TEMPLATE: GRACHTEN 0x0045f860
 // ?_Inc@const_iterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAEXXZ
 
-// The set's insert, so that its calls pair; its body has another shape in the
-// exe (the game's newer <xtree> inlines one _Insert), so it stays below 100%.
+// The set wrapper inlines into both sector walks. The tree's insert is a call.
 // TEMPLATE: GRACHTEN 0x0044b270
-// std::set<int,std::less<int>,std::allocator<int> >::insert
+// ?insert@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@_N@2@ABH@Z
 
-// Two members the set's insert (0x0044b270) calls; see the holder at the end
-// of level.cpp. names guessed
+// Two members the tree's insert (0x0044b270) calls.
 // TEMPLATE: GRACHTEN 0x0044b5f0
 // ?_Insert@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABH@Z
 
