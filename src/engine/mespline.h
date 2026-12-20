@@ -16,6 +16,9 @@ class MEAudioSource; // forward declaration only, the class lives in engine/audi
 // buffer and zeroes 0x18, 0x1c and 0x20. The rest is a placeholder. name guessed
 class CEntryBufferEntry { // SIZE 0x24, name guessed
 public:
+    // A key at time 0 with the default tension, continuity and bias; the key
+    // loader (0x004a9820) builds one per key. In game/unknowns.cpp. name guessed
+    CEntryBufferEntry();
     // Destroys the vector at 0x14: frees its buffer and zeroes 0x18, 0x1c
     // and 0x20. 0x004a9b80, name guessed
     void Reset();
@@ -77,8 +80,8 @@ public:
 // TEMPLATE: GRACHTEN 0x00480770
 // ?deallocate@?$allocator@PAVMEAudioSource@@@std@@QAEXPAXI@Z
 
-// The values' resize, which the key loader (0x004a9820) calls; the holder in
-// unknowns.cpp keeps it. name guessed
+// The values' resize, which the key loader (0x004a9820, game/unknowns.cpp)
+// calls. name guessed
 // TEMPLATE: GRACHTEN 0x004a9bb0
 // ?resize@?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEXIABQAVMEAudioSource@@@Z
 
@@ -89,6 +92,11 @@ public:
 // name guessed
 class CEntryBuffer { // SIZE 0x10, name guessed
 public:
+    // As the vector's constructor: the allocator is copied in. name guessed
+    CEntryBuffer(const std::allocator<CEntryBufferEntry>& p_allocator = std::allocator<CEntryBufferEntry>())
+        : m_allocator(p_allocator), m_unk0x04(NULL), m_unk0x08(NULL), m_unk0x0c(NULL)
+    {
+    }
     ~CEntryBuffer(); // name guessed
 
     // The number of entries in use: (last - first) / 0x24, or 0 when there
@@ -125,7 +133,7 @@ public:
     // name guessed
     CEntryBuffer& operator=(const CEntryBuffer& p_other); // 0x004a9de0, name guessed
 
-    unsigned long m_unk0x00; // 0x00, placeholder: the real member is unknown
+    std::allocator<CEntryBufferEntry> m_allocator; // 0x00, name guessed: empty, as the vector's
     CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
     CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
     CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
@@ -136,6 +144,9 @@ public:
 // one at 0x10. The members are worked out from Evaluate; names guessed
 class MESpline { // SIZE 0x24, name guessed
 public:
+    // p_count values a key; the key loader (0x004a9820) assigns one built
+    // with the count it reads. name guessed
+    MESpline(int p_count = 0) : m_unk0x00(false) { m_values.resize(p_count); }
     ~MESpline(); // name guessed
     MESpline& operator=(const MESpline& p_other); // 0x004a90a0, name guessed
     void Evaluate(float p_time); // 0x004a92d0, name guessed
