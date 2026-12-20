@@ -3,6 +3,23 @@
 
 #include <mmsystem.h> // mmioFOURCC
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The string table's
+// map (0x0049e3e0, its tree's constructor) builds its tree with it.
+template<>
+inline void _Tree<int, pair<const int, string>, map<int, string, less<int>, allocator<string> >::_Kfn,
+    less<int>, allocator<string> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // This file's copy of the chunk-ID list, for the globals at 0x00522808 down to
 // 0x005226f4: each source file that included the ID list got its own copy, and
 // its initializers (0x0046c240-0x0046c690) come right before g_stringTable's.

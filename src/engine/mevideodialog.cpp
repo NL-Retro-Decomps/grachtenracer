@@ -10,6 +10,24 @@
 #include <algorithm>
 #include <map>
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The modes map of
+// AddDirect3DEntry builds its tree with it; the exe folded its tree's
+// constructor into the string table's (0x0049e3e0).
+template<>
+inline void _Tree<int, pair<const int, vector<MEVideoListItem> >, map<int, vector<MEVideoListItem>, less<int>, allocator<vector<MEVideoListItem> > >::_Kfn,
+    less<int>, allocator<vector<MEVideoListItem> > >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // Control IDs of the dialog. names guessed
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;

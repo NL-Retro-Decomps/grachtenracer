@@ -5,6 +5,25 @@
 #include "engine/mevertexindexbuffer.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
+#include <map>
+
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. MEGetFont's map of fonts
+// builds its tree with it (0x0048d760).
+template<>
+inline void _Tree<CString, pair<const CString, MEFont>, map<CString, MEFont, less<CString>, allocator<MEFont> >::_Kfn,
+    less<CString>, allocator<MEFont> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 DECOMP_SIZE_ASSERT(METextControl, 0x10c)
 
 // The distance the text sits from the camera. What it means is not known.

@@ -3,12 +3,6 @@
 #include "engine/meutil.h"
 #include "engine/mepickray.h"
 
-// Nothing decompiled calls operator[] on MEModelChoiceList::m_choices yet;
-// 0x0047f230 does it out of line (0x0047ff50). Taking the member's address
-// keeps the instantiation in the build. name guessed
-static MEModelChoice& (std::vector<MEModelChoice>::*const g_modelChoiceIndex)(size_t) =
-    &std::vector<MEModelChoice>::operator[];
-
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
 float MEModelControl::VTable0x1c()
@@ -66,6 +60,11 @@ static inline MEModelChoiceList* GetChoiceList(MEModel* p_model, int p_index)
     return NULL;
 }
 
+static inline int GetChoiceListCount(MEModel* p_model)
+{
+    return p_model->m_choiceLists.size();
+}
+
 static inline MEPointLightControl* GetPointLight(MEModelControl* p_control, int p_index)
 {
     return (MEPointLightControl*) (MEReferencable*) p_control->m_unk0xa4[p_index];
@@ -75,6 +74,24 @@ static inline void SetLightColor(MELightControl* p_control, MEColor p_color)
 {
     if (p_control->m_light) {
         p_control->m_light->m_color = p_color;
+    }
+}
+
+// Makes one point light for each choice list of the model, at the first
+// entry's position, colour and strength, and adds it to the world.
+// names guessed
+// FUNCTION: GRACHTEN 0x0047f230
+void MEModelControl::FUN_0047f230()
+{
+    for (int i = 0; i < GetChoiceListCount(m_model); i++) {
+        MEModelChoiceList* list = GetChoiceList(m_model, i); // name guessed
+        MEVector3 position = list->m_choices.begin()->m_position; // name guessed
+        position = m_matrix.TransformPoint(position);
+        MEPointLightControl* light = new MEPointLightControl(
+            list->m_choices[0].m_color, list->m_choices[0].m_intensity, position, "Explosions\\Light.bmp"
+        ); // name guessed
+        m_unk0xa4.push_back(MERefPtr<MEReferencable>(light));
+        g_world->AddChild(light);
     }
 }
 

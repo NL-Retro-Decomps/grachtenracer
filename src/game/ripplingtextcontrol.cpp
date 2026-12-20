@@ -24,10 +24,36 @@ CRipplingTextControl::~CRipplingTextControl()
 {
 }
 
-// STUB: GRACHTEN 0x0044d010
+// GLOBAL: GRACHTEN 0x004ed84c
+static const float g_rippleTextHeight = 0.04f; // name guessed
+// GLOBAL: GRACHTEN 0x004ed850
+static const float g_rippleTextWidth = 0.05f; // name guessed
+// GLOBAL: GRACHTEN 0x004ed854
+static const float g_rippleTextStretch = 0.002f; // name guessed
+
+// Split the text into lines and give each one a text control. name guessed
+// FUNCTION: GRACHTEN 0x0044d010
 void CRipplingTextControl::FUN_0044d010(const char* p_text)
 {
-    // TODO
+    m_unk0xa4.clear();
+    char* text = strdup(p_text); // name guessed
+    char* line = text;           // name guessed
+    do {
+        char* next = strchr(line, '\n'); // name guessed
+        if (next) {
+            *next = '\0';
+            next++;
+        }
+        METextControl* control = new METextControl(
+            0.0f, 0.0f, g_rippleTextHeight, g_rippleTextWidth, g_rippleTextStretch, CString(line), g_colorWhite,
+            "Media\\textures\\Font_Shadow.bmp", true, false, 3
+        ); // name guessed
+        MERefPtr<MEControl> ref(control); // name guessed
+        m_unk0xa4.push_back(ref);
+        line = next;
+    } while (line);
+    free(text);
+    m_unk0xa0 = g_game->m_time;
 }
 
 // FUNCTION: GRACHTEN 0x0044d190

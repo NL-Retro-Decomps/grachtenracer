@@ -464,13 +464,28 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
     ReleaseDC(dc);
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047a170
+// MEFace keeps its material at 0x04 under the part type; ours casts it.
+// name guessed
+inline MEMaterial* FaceMaterial(MEFace* p_face)
+{
+    return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
+}
+
+// A face whose material blends is kept for later: slot 0x08 draws the list
+// far to near. Every other face is drawn now. names guessed
+// FUNCTION: GRACHTEN 0x0047a170
 void ME3DAPI::DrawFace(MEFace* p_face)
 {
-    // TODO
+    if (FaceMaterial(p_face) != NULL && FaceMaterial(p_face)->GetUnk0x28Kind()) {
+        m_drawList.push_back(MEDrawEntry());
+        m_drawList.back().m_face = *p_face;
+        m_drawList.back().m_transform = m_unk0x330;
+        m_drawList.back().m_position = m_unk0x330.TransformPoint(p_face->GetCenter());
+    }
+    else {
+        FUN_0047a410(p_face);
+    }
 }
-#pragma auto_inline(on)
 
 // The draw list's out-of-line destroy (0x0047b300) and the vector's own
 // destructor call this; auto_inline keeps those calls calls, as the exe has
@@ -496,13 +511,6 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     m_unk0x20 = p_other.m_unk0x20;
     m_unk0x24 = p_other.m_unk0x24;
     return *this;
-}
-
-// MEFace keeps its material at 0x04 under the part type; ours casts it.
-// name guessed
-inline MEMaterial* FaceMaterial(MEFace* p_face)
-{
-    return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
 }
 
 // Sets the render state from the face's material, or the defaults without

@@ -8,6 +8,24 @@
 
 #include <map>
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The menu items' map
+// builds its tree with it; the exe folded its constructor into the dialog
+// map's (0x0041b690).
+template<>
+inline void _Tree<CString, pair<const CString, int>, map<CString, int, less<CString>, allocator<int> >::_Kfn,
+    less<CString>, allocator<int> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 

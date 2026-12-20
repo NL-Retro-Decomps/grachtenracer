@@ -11,11 +11,15 @@
 // (engine/iffids/ids_004816c0.cpp). names guessed
 extern MEIffID g_modelIdMDL;
 extern MEIffID g_modelIdSPHT;
+extern MEIffID g_modelIdSMDL;
+extern MEIffID g_modelIdPROP;
 // The folder MELoadTexture looks in (engine/mematerial.cpp). name guessed
 extern CString g_unk0x522d48;
 
 // In engine/iffids/ids_0048e740.cpp. name guessed
 void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node); // 0x0048f270
+// In engine/meboundingbox.cpp. name guessed
+void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box); // 0x00481400
 void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model); // 0x00482ad0
 
 // FUNCTION: GRACHTEN 0x00481b20
@@ -113,11 +117,11 @@ void MEModel::Transform(METransform p_matrix)
 }
 
 // Works out every part's boxes, the model's box around them and the number
-// of frames: the latest start among the parts' transform lists. The copy of
-// each part's box calls MEVector3's copy constructor (0x00419e20) for the
-// sphere's centre, as the exe does. names guessed
+// of frames: the latest start among the parts' transform lists. It is inline:
+// ReadModel (0x00482ad0) has it expanded, while LoadFILE calls this copy.
+// names guessed
 // FUNCTION: GRACHTEN 0x00482300
-bool MEModel::FUN_00482300()
+inline bool MEModel::FUN_00482300()
 {
     m_box = MEBoundingBox();
     std::vector<MEModelPart*>::iterator it;
@@ -139,6 +143,10 @@ bool MEModel::FUN_00482300()
     }
     return true;
 }
+
+// LoadFILE, in another file, calls the inline update above: taking its
+// address keeps the out-of-line copy in this file. name guessed
+static bool (MEModel::*g_modelUpdateBounds)() = &MEModel::FUN_00482300;
 
 // FUNCTION: GRACHTEN 0x00482420
 void MEModel::FUN_00482420()
@@ -268,11 +276,33 @@ bool MEModel::Load(const CString& p_file)
     return loaded;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// Reads the MDL chunk of a model file. name guessed
-// STUB: GRACHTEN 0x00482ad0
+// Reads the MDL chunk of a model file: the PROP chunk's names, box and frame
+// numbers, and one part for each SMDL group; then the bounds. names guessed
+// FUNCTION: GRACHTEN 0x00482ad0
 void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model)
 {
-    // TODO
+    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_modelIdMDL.m_id) {
+        if (p_file.NextChunk()) {
+            do {
+                CGameInfoFile chunk(p_params); // name guessed
+                if (!chunk.m_unk0x10) {
+                    if (chunk.m_unk0x04.m_id == g_modelIdPROP.m_id) {
+                        ReadParamToken(p_params, p_model->m_name);
+                        ReadParamToken(p_params, p_model->m_unk0x10);
+                        ReadParamValue(p_params, p_model->m_box);
+                        ReadParamSignedLong(p_params, (long*) &p_model->m_frameCount);
+                        ReadParamSignedLong(p_params, (long*) &p_model->m_frame);
+                    }
+                }
+                else if (chunk.m_unk0x04.m_id == g_modelIdSMDL.m_id) {
+                    MEModelPart* part = new MEModelPart(p_model); // name guessed
+                    ReadModelPart(p_params, chunk, part);
+                    p_model->m_parts.push_back(part);
+                }
+                chunk.Close();
+            } while (p_file.NextChunk());
+        }
+        p_model->FUN_00482300();
+    }
+    p_file.Close();
 }
-#pragma auto_inline(on)

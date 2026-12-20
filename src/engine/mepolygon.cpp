@@ -35,13 +35,38 @@ void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00499ae0
+// A vertex at the same place with the same texture coordinates and a normal
+// no more than the builder's angle away is shared: its normal adds this one's.
+// Otherwise the vertex is appended. The length is a call to the out-of-line
+// LengthSquared (0x00423230) in the exe. names guessed
+// FUNCTION: GRACHTEN 0x00499ae0
 void MEFaceBuilder::AddVertex(const MEVertex& p_vertex)
 {
-    // TODO
+    for (int i = 0; i < m_vertexCount; i++) {
+        MEVertex& vertex = m_face->m_vertices->m_vertices[i]; // name guessed
+        if (MEExponent(vertex.m_position.m_x - p_vertex.m_position.m_x) <= -15
+            && MEExponent(vertex.m_position.m_y - p_vertex.m_position.m_y) <= -15
+            && MEExponent(vertex.m_position.m_z - p_vertex.m_position.m_z) <= -15
+            && MEExponent(vertex.m_texCoord[0] - p_vertex.m_texCoord[0]) <= -15
+            && MEExponent(vertex.m_texCoord[1] - p_vertex.m_texCoord[1]) <= -15) {
+            MEVector3 normal = vertex.m_normal; // name guessed
+#pragma inline_depth(0)
+            float scale = 1.0f / (float) sqrt(normal.LengthSquared()); // name guessed
+#pragma inline_depth()
+            normal.m_x *= scale;
+            normal.m_y *= scale;
+            normal.m_z *= scale;
+            if (normal.Dot(p_vertex.m_normal) >= m_unk0x0c) {
+                m_face->m_vertices->m_vertices[i].m_normal += p_vertex.m_normal;
+                m_face->m_indices->m_indices[m_indexCount++] = i;
+                return;
+            }
+        }
+    }
+    m_face->m_vertices->m_vertices[m_vertexCount] = p_vertex;
+    m_face->m_indices->m_indices[m_indexCount++] = m_vertexCount;
+    m_vertexCount++;
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00499cc0
 void MEFaceBuilder::Finish()
