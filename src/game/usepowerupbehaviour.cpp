@@ -244,7 +244,7 @@ bool CUsePowerupBehaviour::FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& 
         float targetScale = 1.0f / (float) sqrt(target->m_unk0x94.LengthSquared()); // name guessed
         MEVector3 targetAxis = target->m_unk0x94 * targetScale; // name guessed
 #pragma inline_depth()
-        if (ownAxis.Dot(targetAxis) < cos(DEGREES(45.0))) {
+        if (targetAxis.Dot(ownAxis) < cos(DEGREES(45.0))) {
             return false;
         }
     }
