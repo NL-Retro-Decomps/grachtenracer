@@ -5,10 +5,14 @@
 
 #include <math.h>
 
-// 53%: the original zeroes the four CThreeDwords members inline, ours calls
-// CThreeDwords' constructor (0x00404520) for each; the rest of the diff follows
-// from that. The same constructor is inlined in some callers and called in
-// others, which is still an open question.
+// The original's CThreeDwords constructor is inline: the cameras whose inline
+// budget ran out call its out-of-line copy (0x00404520, game/unknowns.cpp),
+// this constructor zeroes the four members in place. This file gets the
+// inline body; the others keep calling the copy, as their budgets do.
+inline CThreeDwords::CThreeDwords() : m_unk0x00(0), m_unk0x04(0), m_unk0x08(0)
+{
+}
+
 // FUNCTION: GRACHTEN 0x0041e7d0
 MEPivotFocusCam::MEPivotFocusCam(CThreeDwords p_focus, CThreeDwords p_unk, float p_unk2)
     : MECameraControl(NULL), m_unk0xe8(0.001f), m_unk0xec(NULL), m_unk0xf0(false)
