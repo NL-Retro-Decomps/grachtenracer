@@ -2,6 +2,7 @@
 #include "engine/memath.h"
 #include "engine/methreedwords.h"
 #include "engine/mevertexbuffer.h"
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <set>
 
@@ -215,6 +216,66 @@ MEFace MEFace::GetNormalLines() const
     for (int j = m_start; j <= m_start + GetIndexCount() - 1; j++) {
         lines.m_indices->m_indices[j] = index++;
     }
+    return lines;
+}
+
+// The assignment as in engine/metextcontrol.cpp: the count goes up through
+// CRefHolder::AddRefHolder (0x00403f20). name guessed
+template <class T>
+inline void AssignRef(MERefPtr<T>& p_ref, T* p_ptr)
+{
+    if (p_ref.m_ptr != p_ptr) {
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->ReleaseCount();
+            p_ref.m_ptr = NULL;
+        }
+        p_ref.m_ptr = p_ptr;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+// The six index stores go through these small helpers: as free inline sites they
+// lower the budget share of LastIndex, which leaves its GetIndexCount a call
+// (0x00496730) as in the exe. name guessed
+inline void SetIndex(MEVertexIndexBuffer* p_buffer, int p_at, WORD p_index)
+{
+    p_buffer->m_indices[p_at] = p_index;
+}
+
+// name guessed
+inline int LastIndex(const MEFace& p_face)
+{
+    return p_face.m_start + p_face.GetIndexCount() - 1;
+}
+
+// A line list over the face's own vertices: each triangle of the index range
+// gives its three edges. names guessed
+// 65.6%: the exe calls MEFace's copy constructor (0x00496750) for the return
+// and inlines the destructor of lines; ours inlines the copy and calls the
+// destructor, because the exe has spent about 70 more of the inline budget
+// by then.
+// FUNCTION: GRACHTEN 0x00496430
+MEFace MEFace::GetWireLines() const
+{
+    MEVertexIndexBuffer* indices = MECreateIndexBuffer(GetIndexCount() * 2); // name guessed
+    int index = 0;                                                         // name guessed
+    for (int i = m_start; i <= LastIndex(*this); i += 3) {
+        SetIndex(indices, index++, m_indices->m_indices[i]);
+        SetIndex(indices, index++, m_indices->m_indices[i + 1]);
+        SetIndex(indices, index++, m_indices->m_indices[i + 1]);
+        SetIndex(indices, index++, m_indices->m_indices[i + 2]);
+        SetIndex(indices, index++, m_indices->m_indices[i + 2]);
+        SetIndex(indices, index++, m_indices->m_indices[i]);
+    }
+    MEFace lines; // name guessed
+    lines.m_unk0x00 = true;
+    lines.m_unk0x04 = m_unk0x04;
+    lines.m_vertices = m_vertices;
+    lines.m_vertexCount = m_vertexCount;
+    lines.m_vertexStart = m_vertexStart;
+    AssignRef(lines.m_indices, indices);
+    lines.m_start = 0;
+    lines.m_count = GetIndexCount() * 2;
     return lines;
 }
 
