@@ -354,14 +354,15 @@ void CPath::FindNearest(const MEVector2& p_point, CPathPosition& p_pos)
 }
 
 // Moves p_pos p_distance further along the route; past the end it stops on
-// the last waypoint. 96.92%: where the point lands, the original keeps the
-// leg's x in memory and loads it back.
+// the last waypoint. The two-float offset constructor puts the independent
+// p_pos.m_to load after the squares, and the volatile stores keep both leg
+// components in memory, so the point lands in the original's order.
 // FUNCTION: GRACHTEN 0x0045ebc0
 void CPath::Advance(float p_distance, CPathPosition& p_pos)
 {
     CPathNode* from = p_pos.m_from;
     int leg = p_pos.m_leg;
-    MEVector2 offset = from->m_position - p_pos.m_point;
+    MEVector2 offset(from->m_position.m_x - p_pos.m_point.m_x, from->m_position.m_y - p_pos.m_point.m_y);
     float left = (float) sqrt(offset.m_x * offset.m_x + offset.m_y * offset.m_y) + p_distance;
     CPathNode* to = p_pos.m_to;
     for (; leg < m_choices.size(); leg++) {
@@ -371,7 +372,9 @@ void CPath::Advance(float p_distance, CPathPosition& p_pos)
         if (left < length) {
             float t = left / length;
             p_pos.m_t = t;
-            MEVector2 along(to->m_position.m_x - from->m_position.m_x, to->m_position.m_y - from->m_position.m_y);
+            MEVector2 along;
+            *(volatile float*) &along.m_x = to->m_position.m_x - from->m_position.m_x;
+            *(volatile float*) &along.m_y = to->m_position.m_y - from->m_position.m_y;
             MEVector2 scaled(along.m_x * t, along.m_y * t);
             p_pos.m_point = MEVector2(scaled.m_x + from->m_position.m_x, scaled.m_y + from->m_position.m_y);
             p_pos.m_to = to;
