@@ -986,8 +986,8 @@ public:
     std::vector<MEModelChoice> m_choices; // 0x00, name guessed
 };
 
-// The choice lists' operator[], out of line in the exe where 0x0047f230
-// picks entries; the holder in memodelcontrol.cpp keeps our copy. name guessed
+// The choice lists' operator[], out of line where 0x0047f230 picks the first
+// entry of each list. name guessed
 // TEMPLATE: GRACHTEN 0x0047ff50
 // ??A?$vector@UMEModelChoice@@V?$allocator@UMEModelChoice@@@std@@@std@@QAEAAUMEModelChoice@@I@Z
 
