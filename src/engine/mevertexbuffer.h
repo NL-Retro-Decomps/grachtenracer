@@ -47,7 +47,7 @@ struct MEVertex { // SIZE 0x24
 struct MEPolygon { // SIZE 0x2d4
     void AddVertex(const MEVertex& p_vertex); // name guessed
     MEPlane GetPlane() const;                 // name guessed: through the first three corners
-    bool Clip(const MEPlane& p_plane);        // name guessed: not decompiled yet; false when nothing is left?
+    bool Clip(const MEPlane& p_plane);        // name guessed: false when less than a triangle is left in front of the plane
     bool ClipAll(const MEPlaneList& p_planes); // name guessed: stops at the first plane that fails
 
     int m_count;              // 0x00
