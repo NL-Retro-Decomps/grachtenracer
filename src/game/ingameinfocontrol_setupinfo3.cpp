@@ -1,24 +1,111 @@
+// The temporary from MELoadTexture calls Clear in its destructor.
 #pragma inline_depth(0)
 #include "engine/mereferencable.h"
 #pragma inline_depth()
 
 #include "ingameinfocontrol.h"
-#include "boatcontrol.h"
-#include "level.h"
-
-#include <math.h>
-
-extern char g_unk0x520028[]; // an empty text, from game/module.cpp
-#include "hudstyle.h"
-#include "engine/memath.h"
-#include "engine/methreedwords.h"
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
-#include "grachtenapp.h" // theApp
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 #include "objectlist.h"
-#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+
+// name guessed
+static inline unsigned int ObjectCount()
+{
+    CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
+    return first == NULL ? 0 : g_objectList.m_block.m_last - first;
+}
+
+// name guessed
+static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_value)
+{
+    p_indices->m_indices[p_at] = p_value;
+}
+
+// name guessed
+static inline void SetInfoMaterial(MEMaterial& p_material)
+{
+    p_material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
+    p_material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
+    p_material.m_unk0x39 = false;
+    p_material.m_unk0x3a = false;
+    p_material.m_unk0x28 = 7;
+    p_material.m_unk0x34 = 0;
+    p_material.m_unk0x40 = true;
+}
+
+// The three faces all call Clear and AddRefHolder out of line.
+#pragma inline_depth(0)
+static inline void AssignBufferRef(MERefPtr<MEVertexBuffer>& p_ref, MEVertexBuffer* p_ptr) // name guessed
+{
+    if (p_ref.m_ptr != p_ptr) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_ptr;
+        p_ref.AddRefHolder();
+    }
+}
+
+static inline void AssignBufferRef(MERefPtr<MEVertexIndexBuffer>& p_ref, MEVertexIndexBuffer* p_ptr) // name guessed
+{
+    if (p_ref.m_ptr != p_ptr) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_ptr;
+        p_ref.AddRefHolder();
+    }
+}
+
+// Keep the loaded texture alive until the face has taken its reference.
+// name guessed
+static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_loaded)
+{
+    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
+    if (texture.m_ptr != p_loaded.m_ptr) {
+        texture.Clear();
+        texture.m_ptr = (MEModelPartUnk0x10*) p_loaded.m_ptr;
+        texture.AddRefHolder();
+    }
+}
+#pragma inline_depth()
+
+// The constructor's second face: in_game_info.bmp on a quad, then one triangle
+// per entry of the level and a quad after them. names guessed
+// FUNCTION: GRACHTEN 0x00445310
+void CInGameInfoControl::SetUpInfo()
+{
+    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+
+    MEMaterial material; // name guessed
+    SetInfoMaterial(material);
+
+    SetTexture(m_unk0xd8, MELoadTexture(material));
+    AssignBufferRef(m_unk0xd8.m_vertices, MECreateVertexBuffer(ObjectCount() * 3 + 8, true));
+    AssignBufferRef(m_unk0xd8.m_indices, MECreateIndexBuffer(ObjectCount() * 3 + 0xc));
+
+    m_unk0xd8.m_indices->m_indices[0] = 0;
+    m_unk0xd8.m_indices->m_indices[1] = 1;
+    m_unk0xd8.m_indices->m_indices[2] = 2;
+    m_unk0xd8.m_indices->m_indices[3] = 0;
+    m_unk0xd8.m_indices->m_indices[4] = 2;
+    m_unk0xd8.m_indices->m_indices[5] = 3;
+
+    int vertex = 4; // name guessed: the quad above used 0 to 3
+    int index = 6; // name guessed: the quad above used 0 to 5
+    for (unsigned int i = 0; i < ObjectCount(); i++) {
+        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        vertex++;
+        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        vertex++;
+        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        vertex++;
+    }
+    m_unk0xd8.m_indices->m_indices[index] = vertex;
+    m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
+    m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
+    m_unk0xd8.m_indices->m_indices[index + 3] = vertex;
+    m_unk0xd8.m_indices->m_indices[index + 4] = vertex + 2;
+    m_unk0xd8.m_indices->m_indices[index + 5] = vertex + 3;
+}
 
 // The constructor's third face: in_game_info.bmp on two quads and one
 // triangle. names guessed
@@ -28,36 +115,11 @@ void CInGameInfoControl::SetUpInfo3()
     g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
-    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
-    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x28 = 7;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
+    SetInfoMaterial(material);
 
-    // As in SetUpInfo: the out-of-line MERefPtr::Clear and
-    // CRefHolder::AddRefHolder. The original lets the texture go after the
-    // swap. names guessed
-    ((MERefPtr<MEReferencable>&) m_unk0x108.m_unk0x04) = MELoadTexture(material);
-
-    MEVertexBuffer* pVertices = MECreateVertexBuffer(0xb, true); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0x108.m_vertices.m_ptr != pVertices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0x108.m_vertices)->Clear();
-        ((CRefHolder*)&m_unk0x108.m_vertices)->m_unk0x00 = pVertices;
-        ((CRefHolder*)&m_unk0x108.m_vertices)->AddRefHolder();
-    }
-#pragma inline_depth()
-
-    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(0xf); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0x108.m_indices.m_ptr != pIndices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0x108.m_indices)->Clear();
-        ((CRefHolder*)&m_unk0x108.m_indices)->m_unk0x00 = pIndices;
-        ((CRefHolder*)&m_unk0x108.m_indices)->AddRefHolder();
-    }
-#pragma inline_depth()
+    SetTexture(m_unk0x108, MELoadTexture(material));
+    AssignBufferRef(m_unk0x108.m_vertices, MECreateVertexBuffer(0xb, true));
+    AssignBufferRef(m_unk0x108.m_indices, MECreateIndexBuffer(0xf));
 
     m_unk0x108.m_indices->m_indices[0] = 0;
     m_unk0x108.m_indices->m_indices[1] = 1;
@@ -74,4 +136,44 @@ void CInGameInfoControl::SetUpInfo3()
     m_unk0x108.m_indices->m_indices[12] = 8;
     m_unk0x108.m_indices->m_indices[13] = 9;
     m_unk0x108.m_indices->m_indices[14] = 10;
+}
+
+// The constructor's fourth face: in_game_info.bmp on two quads and on a 3 x 3
+// grid of quads. names guessed
+// FUNCTION: GRACHTEN 0x004457d0
+void CInGameInfoControl::SetUpInfo2()
+{
+    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+
+    MEMaterial material; // name guessed
+    SetInfoMaterial(material);
+
+    SetTexture(m_unk0x138, MELoadTexture(material));
+    AssignBufferRef(m_unk0x138.m_vertices, MECreateVertexBuffer(0x18, true));
+    AssignBufferRef(m_unk0x138.m_indices, MECreateIndexBuffer(0x42));
+
+    m_unk0x138.m_indices->m_indices[0] = 0;
+    m_unk0x138.m_indices->m_indices[1] = 1;
+    m_unk0x138.m_indices->m_indices[2] = 2;
+    m_unk0x138.m_indices->m_indices[3] = 0;
+    m_unk0x138.m_indices->m_indices[4] = 2;
+    m_unk0x138.m_indices->m_indices[5] = 3;
+    m_unk0x138.m_indices->m_indices[6] = 4;
+    m_unk0x138.m_indices->m_indices[7] = 5;
+    m_unk0x138.m_indices->m_indices[8] = 6;
+    m_unk0x138.m_indices->m_indices[9] = 4;
+    m_unk0x138.m_indices->m_indices[10] = 6;
+    m_unk0x138.m_indices->m_indices[11] = 7;
+
+    int index = 12; // name guessed: the first two quads used 0 to 11
+    for (int row = 0; row < 3; row++) { // name guessed: the grid's rows
+        for (int col = 0; col < 3; col++) { // name guessed: the grid's columns
+            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col);
+            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col + 1);
+            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
+            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col);
+            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
+            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col);
+        }
+    }
 }

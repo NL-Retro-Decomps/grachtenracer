@@ -3,11 +3,11 @@
 #include "level.h"
 
 #include <math.h>
+#include <string.h>
 
 extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
-#include "engine/methreedwords.h"
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
 #include "grachtenapp.h" // theApp
@@ -307,168 +307,6 @@ void CInGameInfoControl::SetUpMap()
     m_unk0xa8.m_indices->m_indices[5] = 3;
 }
 
-// The constructor's second face: in_game_info.bmp on a quad, then one triangle
-// per entry of the level and a quad after them. names guessed
-// FUNCTION: GRACHTEN 0x00445310
-void CInGameInfoControl::SetUpInfo()
-{
-    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
-
-    MEMaterial material; // name guessed
-    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
-    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x28 = 7;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-
-    // The swap goes through the out-of-line MERefPtr::Clear (0x0041b700) and
-    // CRefHolder::AddRefHolder (0x00403f20), as objectlist.cpp writes it; the
-    // loaded texture is let go after it, at the end of the block.
-    // names guessed
-#pragma inline_depth(0)
-    {
-        MERefPtr<MEReferencable> texture = MELoadTexture(material); // name guessed
-        if (m_unk0xd8.m_unk0x04.m_ptr != (MEModelPartUnk0x10*) texture.m_ptr) {
-            ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_unk0x04)->Clear();
-            ((CRefHolder*)&m_unk0xd8.m_unk0x04)->m_unk0x00 = texture.m_ptr;
-            ((CRefHolder*)&m_unk0xd8.m_unk0x04)->AddRefHolder();
-        }
-    }
-#pragma inline_depth()
-
-    CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
-    int count; // name guessed: the level's entries, three vertices each
-    if (pFirst == NULL) {
-        count = 0;
-    }
-    else {
-        count = g_objectList.m_block.m_last - pFirst;
-    }
-    MEVertexBuffer* pVertices = MECreateVertexBuffer(count * 3 + 8, true); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0xd8.m_vertices.m_ptr != pVertices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_vertices)->Clear();
-        ((CRefHolder*)&m_unk0xd8.m_vertices)->m_unk0x00 = pVertices;
-        ((CRefHolder*)&m_unk0xd8.m_vertices)->AddRefHolder();
-    }
-#pragma inline_depth()
-
-    pFirst = g_objectList.m_block.m_first; // name guessed
-    if (pFirst == NULL) {
-        count = 0;
-    }
-    else {
-        count = g_objectList.m_block.m_last - pFirst;
-    }
-    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(count * 3 + 0xc); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0xd8.m_indices.m_ptr != pIndices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0xd8.m_indices)->Clear();
-        ((CRefHolder*)&m_unk0xd8.m_indices)->m_unk0x00 = pIndices;
-        ((CRefHolder*)&m_unk0xd8.m_indices)->AddRefHolder();
-    }
-#pragma inline_depth()
-
-    m_unk0xd8.m_indices->m_indices[0] = 0;
-    m_unk0xd8.m_indices->m_indices[1] = 1;
-    m_unk0xd8.m_indices->m_indices[2] = 2;
-    m_unk0xd8.m_indices->m_indices[3] = 0;
-    m_unk0xd8.m_indices->m_indices[4] = 2;
-    m_unk0xd8.m_indices->m_indices[5] = 3;
-
-    int vertex = 4; // name guessed: the quad above used 0 to 3
-    int index = 6; // name guessed: the quad above used 0 to 5
-    for (int i = 0; i < count; i++) {
-        m_unk0xd8.m_indices->m_indices[index] = vertex;
-        m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
-        m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
-        vertex += 3;
-        index += 3;
-    }
-    m_unk0xd8.m_indices->m_indices[index] = vertex;
-    m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
-    m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
-    m_unk0xd8.m_indices->m_indices[index + 3] = vertex;
-    m_unk0xd8.m_indices->m_indices[index + 4] = vertex + 2;
-    m_unk0xd8.m_indices->m_indices[index + 5] = vertex + 3;
-}
-
-// The constructor's fourth face: in_game_info.bmp on two quads and on a 3 x 3
-// grid of quads. names guessed
-// FUNCTION: GRACHTEN 0x004457d0
-void CInGameInfoControl::SetUpInfo2()
-{
-    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
-
-    MEMaterial material; // name guessed
-    material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
-    material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x28 = 7;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-
-    // As in SetUpInfo: the out-of-line MERefPtr::Clear and
-    // CRefHolder::AddRefHolder. names guessed
-#pragma inline_depth(0)
-    {
-        MERefPtr<MEReferencable> texture = MELoadTexture(material); // name guessed
-        if (m_unk0x138.m_unk0x04.m_ptr != (MEModelPartUnk0x10*) texture.m_ptr) {
-            ((MERefPtr<MEReferencable>*)&m_unk0x138.m_unk0x04)->Clear();
-            ((CRefHolder*)&m_unk0x138.m_unk0x04)->m_unk0x00 = texture.m_ptr;
-            ((CRefHolder*)&m_unk0x138.m_unk0x04)->AddRefHolder();
-        }
-    }
-#pragma inline_depth()
-
-    MEVertexBuffer* pVertices = MECreateVertexBuffer(0x18, true); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0x138.m_vertices.m_ptr != pVertices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_vertices)->Clear();
-        ((CRefHolder*)&m_unk0x138.m_vertices)->m_unk0x00 = pVertices;
-        ((CRefHolder*)&m_unk0x138.m_vertices)->AddRefHolder();
-    }
-#pragma inline_depth()
-
-    MEVertexIndexBuffer* pIndices = MECreateIndexBuffer(0x42); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0x138.m_indices.m_ptr != pIndices) {
-        ((MERefPtr<MEReferencable>*)&m_unk0x138.m_indices)->Clear();
-        ((CRefHolder*)&m_unk0x138.m_indices)->m_unk0x00 = pIndices;
-        ((CRefHolder*)&m_unk0x138.m_indices)->AddRefHolder();
-    }
-#pragma inline_depth()
-
-    m_unk0x138.m_indices->m_indices[0] = 0;
-    m_unk0x138.m_indices->m_indices[1] = 1;
-    m_unk0x138.m_indices->m_indices[2] = 2;
-    m_unk0x138.m_indices->m_indices[3] = 0;
-    m_unk0x138.m_indices->m_indices[4] = 2;
-    m_unk0x138.m_indices->m_indices[5] = 3;
-    m_unk0x138.m_indices->m_indices[6] = 4;
-    m_unk0x138.m_indices->m_indices[7] = 5;
-    m_unk0x138.m_indices->m_indices[8] = 6;
-    m_unk0x138.m_indices->m_indices[9] = 4;
-    m_unk0x138.m_indices->m_indices[10] = 6;
-    m_unk0x138.m_indices->m_indices[11] = 7;
-
-    for (int row = 0; row < 3; row++) { // name guessed: the grid's rows
-        for (int col = 0; col < 3; col++) { // name guessed: the grid's columns
-            int first = 8 + row * 4 + col; // name guessed: the quad's first vertex
-            int index = 12 + (row * 3 + col) * 6; // name guessed
-            m_unk0x138.m_indices->m_indices[index] = first;
-            m_unk0x138.m_indices->m_indices[index + 1] = first + 1;
-            m_unk0x138.m_indices->m_indices[index + 2] = first + 13;
-            m_unk0x138.m_indices->m_indices[index + 3] = first;
-            m_unk0x138.m_indices->m_indices[index + 4] = first + 13;
-            m_unk0x138.m_indices->m_indices[index + 5] = first + 12;
-        }
-    }
-}
-
 // The three texts the display draws with: two in the normal font, one in the
 // shadow font. names guessed
 // FUNCTION: GRACHTEN 0x00445a70
@@ -485,6 +323,38 @@ void CInGameInfoControl::SetUpTexts()
     );
 }
 
+// The first corner calls the zeroing vector constructor at 0x00404520.
+struct CMapNormal { // SIZE 0x0c, name guessed
+    CMapNormal() : m_x(0.0f), m_y(0.0f), m_z(0.0f) {}
+
+    float m_x; // 0x00, name guessed
+    float m_y; // 0x04, name guessed
+    float m_z; // 0x08, name guessed
+};
+
+// Same layout as MEVertex. The first corner inlines the vertex constructor
+// and calls the three vector constructors separately. names guessed
+struct CMapVertex { // SIZE 0x24, name guessed
+    CMapVertex(const MEVector3& p_position, const MEColor& p_color, const MESize2& p_texCoord)
+        : m_position(p_position), m_color(p_color), m_texCoord(p_texCoord)
+    {
+    }
+
+    MEVector3 m_position; // 0x00
+    CMapNormal m_normal;  // 0x0c
+    MEColor m_color;      // 0x18
+    MEVector2 m_texCoord; // 0x1c
+};
+
+DECOMP_SIZE_ASSERT(CMapNormal, 0x0c)
+DECOMP_SIZE_ASSERT(CMapVertex, 0x24)
+
+// name guessed
+static inline MEVertex& MapVertex(MEVertexBuffer* p_buffer, int p_index)
+{
+    return p_buffer->m_vertices[p_index];
+}
+
 // The texture coordinates are the corners of the view, turned back into the
 // map and scaled by the range around its centre; on the screen the quad
 // covers the view's rectangle. names guessed
@@ -496,27 +366,30 @@ void CInGameInfoControl::UpdateMapQuad()
     // The rows of the turn: corner (x, y) of the view is x * row 0 + y * row 1.
     const MESize2& row0 = m_viewTurn0; // name guessed
     const MESize2& row1 = m_viewTurn1; // name guessed
-    corners[0] = (-row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
-    corners[1] = (row0 - row1) * m_viewRange * 0.5f + m_viewCenter;
-    corners[2] = (row0 + row1) * m_viewRange * 0.5f + m_viewCenter;
-    corners[3] = (-row0 + row1) * m_viewRange * 0.5f + m_viewCenter;
+    const MESize2& center = m_viewCenter; // name guessed
+    corners[0] = (-row0 - row1) * m_viewRange * 0.5f + center;
+    corners[1] = (row0 - row1) * m_viewRange * 0.5f + center;
+    corners[2] = (row0 + row1) * m_viewRange * 0.5f + center;
+    corners[3] = (-row0 + row1) * m_viewRange * 0.5f + center;
 
     m_unk0xa8.m_vertices->VTable0x0c(6);
-    m_unk0xa8.m_vertices->m_vertices[0] = MEVertex(
-        MEVector3(m_viewPosition.m_x, m_viewPosition.m_y, 0.0f), g_colorWhite, (const MEVector2&) corners[0]
+    const float& left = m_viewPosition.m_x; // name guessed
+    const float& top = m_viewPosition.m_y; // name guessed
+    memcpy(
+        &MapVertex(m_unk0xa8.m_vertices, 0),
+        &CMapVertex(MEVector3(left, top, 0.0f), g_colorWhite, corners[0]),
+        sizeof(CMapVertex)
     );
-    m_unk0xa8.m_vertices->m_vertices[1] = MEVertex(
-        MEVector3(m_viewPosition.m_x + m_viewSize.m_x, m_viewPosition.m_y, 0.0f), g_colorWhite, (const MEVector2&) corners[1]
+    MapVertex(m_unk0xa8.m_vertices, 1) = MEVertex(
+        MEVector3(left + m_viewSize.m_x, top, 0.0f), g_colorWhite, (const MEVector2&) corners[1]
     );
-    // The last two corners go through the out-of-line constructor 0x00413490
-    // (engine/methreedwords.h).
-    m_unk0xa8.m_vertices->m_vertices[2] = MEVertex(
-        (const MEVector3&) CThreeDwords(m_viewPosition.m_x + m_viewSize.m_x, m_viewSize.m_y + m_viewPosition.m_y, 0.0f),
+    MapVertex(m_unk0xa8.m_vertices, 2) = MEVertex(
+        MEVector3(left + m_viewSize.m_x, m_viewSize.m_y + top, 0.0f),
         g_colorWhite, (const MEVector2&) corners[2]
     );
-    m_unk0xa8.m_vertices->m_vertices[3] = MEVertex(
-        (const MEVector3&) CThreeDwords(m_viewPosition.m_x, m_viewSize.m_y + m_viewPosition.m_y, 0.0f), g_colorWhite,
-        (const MEVector2&) corners[3]
+    MapVertex(m_unk0xa8.m_vertices, 3) = MEVertex(
+        MEVector3(left, m_viewSize.m_y + top, 0.0f),
+        g_colorWhite, (const MEVector2&) corners[3]
     );
     m_unk0xa8.m_vertices->VTable0x10();
 }
@@ -529,11 +402,15 @@ static const float g_unk0x4ed734 = 1.3f;
 // GLOBAL: GRACHTEN 0x004ed738
 static const float g_unk0x4ed738 = 1.3f;
 
+// As in shuttercontrol.cpp, pass the control last so VC6 keeps it in EDI
+// while building the matrix.
+static inline void SetTextMatrix(const METransform& p_matrix, MEControl* p_control) // name guessed
+{
+    p_control->m_matrix = p_matrix;
+}
+
 // Places the three texts: each one's matrix is the screen's aspect, times its
 // position, times its size. names guessed
-// 97.40%: the original loads the first two texts into edi and adds 0x64 to it;
-// ours loads them into esi (the casts through m_ptr, the conversion operator
-// and operator-> all give esi; the permuter found nothing).
 // FUNCTION: GRACHTEN 0x00448650
 void CInGameInfoControl::PlaceTexts()
 {
@@ -543,10 +420,14 @@ void CInGameInfoControl::PlaceTexts()
     );
 
     MEVector3 scale = ToScreen(MESize2(g_unk0x5215e8.m_y / g_unk0x4ed734, g_unk0x5215e8.m_y), false); // name guessed
-    ((MEControl*) (MEReferencable*) m_unk0x168)->m_matrix =
-        aspect * METransform(ToScreen(g_unk0x5215f8, true)) * METransform(scale.m_x, scale.m_y, 0.0f);
-    ((MEControl*) (MEReferencable*) m_unk0x16c)->m_matrix =
-        aspect * METransform(ToScreen(g_unk0x5215f0, true)) * METransform(scale.m_x, scale.m_y, 0.0f);
+    SetTextMatrix(
+        aspect * METransform(ToScreen(g_unk0x5215f8, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
+        (MEControl*) m_unk0x168.m_ptr
+    );
+    SetTextMatrix(
+        aspect * METransform(ToScreen(g_unk0x5215f0, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
+        (MEControl*) m_unk0x16c.m_ptr
+    );
 
     if (m_unk0x170) {
         MEVector3 scale = ToScreen(MESize2(g_unk0x5215e0.m_y / g_unk0x4ed738, g_unk0x5215e0.m_y), false);
