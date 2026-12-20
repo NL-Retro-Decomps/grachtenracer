@@ -88,7 +88,7 @@ public:
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void UpdateFrame(); // name guessed: fills the frame's vertices
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
-    MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet
+    MEVector2 GetCellPosition(int p_column, int p_row); // 0x00450200, name guessed
 
     int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
