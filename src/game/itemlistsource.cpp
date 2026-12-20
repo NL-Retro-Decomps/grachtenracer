@@ -450,6 +450,13 @@ METransform CItemListPoint::GetTransform() const
     return result;
 }
 
+// Creates an empty stage for the editor. name guessed
+// STUB: GRACHTEN 0x00411130
+CItemListSource::CItemListSource()
+{
+    // TODO
+}
+
 // The constructor of the object at 0x04; its body is not decompiled yet, only
 // the CString at 0x00 it starts with and the call SetListSource (0x00403e10)
 // and 0x00429cd0 make. name guessed
