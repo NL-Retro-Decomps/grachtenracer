@@ -7,6 +7,23 @@
 
 DECOMP_SIZE_ASSERT(MEFace, 0x30)
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels.
+// VC6 SP4's header writes _Size = 0 before them, so put the store back in
+// the newer order for the set<MEFace*> the face constructor builds inline.
+template<>
+inline void _Tree<MEFace*, MEFace*, set<MEFace*, less<MEFace*>, allocator<MEFace*> >::_Kfn,
+    less<MEFace*>, allocator<MEFace*> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // Every face there is: each one adds itself and takes itself out again. The
 // set is a static of the function both call. The definition sits further
 // down, where the exe's function order puts its 0x004963f0 copy.

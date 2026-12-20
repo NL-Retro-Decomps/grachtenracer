@@ -19,6 +19,23 @@ DECOMP_SIZE_ASSERT(CPath, 0x1c)
 DECOMP_SIZE_ASSERT(CPathEdge, 0x08)
 DECOMP_SIZE_ASSERT(CPathNode, 0x20)
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels.
+// VC6 SP4's header writes _Size = 0 before them; the set constructor for
+// CPathNode was folded onto MEFace's in the exe, so use the same order.
+template<>
+inline void _Tree<CPathNode*, CPathNode*, set<CPathNode*, less<CPathNode*>, allocator<CPathNode*> >::_Kfn,
+    less<CPathNode*>, allocator<CPathNode*> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // The AI's route through the waypoint graph. Every name here is a guess.
 
 // FUNCTION: GRACHTEN 0x0045dd40
