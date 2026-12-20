@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, chart, claims, clock, config, db, ingest, queries, scene, scoring
+from . import auth, chart, claims, clock, config, db, fx, ingest, queries, scene, scoring
 
 # Python's own MIME table has no woff2, and the slim image has no system one to add it.
 mimetypes.add_type('font/woff2', '.woff2')
@@ -301,7 +301,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             'checkpoint': checkpoint(totals['matched']['bytes'], game_bytes),
             'chart': chart.progress_chart(queries.history(conn)),
             'finishes': queries.recent_finishes(conn, limit=8), 'top': queries.scoreboard(conn, limit=5),
-            'milestones': queries.milestones(conn),
+            'milestones': queries.milestones(conn), 'sounds': fx.sounds(),
         }, conn=conn)
 
     @app.get('/functions', response_class=HTMLResponse)

@@ -129,6 +129,18 @@ struct CItemListPoint { // SIZE 0x10
     METransform GetTransform() const; // name guessed: at the point, facing along 0x08
 };
 
+// Both start point inserts call the 16-byte copy at 0x00486320 for
+// uninitialized elements. Keep just _Construct out of line.
+namespace std {
+template<>
+inline void allocator<CItemListPoint>::construct(CItemListPoint* p_dest, const CItemListPoint& p_point)
+{
+#pragma inline_depth(0)
+    _Construct(p_dest, p_point);
+#pragma inline_depth()
+}
+}
+
 // An element of the vector at 0x74 of CItemListSource. name guessed
 struct CItemListSourceUnk0x78 { // SIZE 0x10
     CString m_unk0x00;             // 0x00, a file; the stage save writes it relative to the game's folder
@@ -152,6 +164,18 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // The insert of the start points, called by the loader (0x00411d30).
 // TEMPLATE: GRACHTEN 0x00412af0
 // ?insert@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@QAEPAUCItemListPoint@@PAU3@ABU3@@Z
+
+// The loader's insert copies and fills uninitialized ranges out of line.
+// TEMPLATE: GRACHTEN 0x00413180
+// ?_Ucopy@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@IAEPAUCItemListPoint@@PBU3@0PAU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004131c0
+// ?_Ufill@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@IAEXPAUCItemListPoint@@IABU3@@Z
+
+// The editor inserts start points with the count overload. See the holder
+// at the end of leveleditor.cpp.
+// TEMPLATE: GRACHTEN 0x0042c2f0
+// ?insert@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@QAEXPAUCItemListPoint@@IABU3@@Z
 
 // The insert of CItemListSource's AI list with the element copy it calls and
 // the list's out-of-line destructor; see the holder at the end of

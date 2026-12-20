@@ -466,15 +466,27 @@ void ReadCanalBounds(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBou
     p_file.Close();
 }
 
+// name guessed
+static inline float EdgeLength(const MEVector2& p_edge)
+{
+    return (float) sqrt((p_edge.m_y * p_edge.m_y) + p_edge.m_x * p_edge.m_x);
+}
+
+// name guessed
+static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& p_to)
+{
+    MEVector2 edge; // name guessed
+    edge.m_x = p_to.m_x - p_from.m_x;
+    edge.m_y = p_to.m_y - p_from.m_y;
+    MEVector2 direction = edge * (1.0f / EdgeLength(edge)); // name guessed
+    return direction;
+}
+
 // Reads what WriteNodeContents writes: the children's contents first, then
 // one chunk per corner with its position (PROP) and the link to the node
 // beyond its edge. Then works out the edges. names guessed
-// 88.55%: the empty point and the chunk sit in each other's stack slots;
-// the original keeps the edge's y on the FPU stack differently (fst/fmul
-// from memory where ours duplicates st(0)) and copies the direction from
-// its stack temporary where ours reads it through eax. A named point local
-// and a y-first sum changed nothing. The out-of-line vector insert it calls
-// (0x0043de40) is the newer STL's and scores low.
+// Effective match. VC6 advances the point offset before squaring both
+// components of the edge. The original does so afterwards at 0x0043d595.
 // FUNCTION: GRACHTEN 0x0043d350
 void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node) // name guessed
 {
@@ -506,21 +518,15 @@ void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBo
     for (unsigned int i = 0; i < p_node->m_points.size(); i++) {
         CCanalBoundsPoint& corner = p_node->m_points[i]; // name guessed
         corner.m_next = p_node->m_points[(i + 1) % p_node->m_points.size()].m_position;
-        MEVector2 edge(corner.m_next.m_x - corner.m_position.m_x, corner.m_next.m_y - corner.m_position.m_y); // name guessed
-        corner.m_direction = edge * (1.0f / (float) sqrt(edge.m_x * edge.m_x + edge.m_y * edge.m_y));
-        corner.m_length = (corner.m_next - corner.m_position).Length();
+        corner.m_direction = EdgeDirection(corner.m_position, corner.m_next);
+        corner.m_length = EdgeLength(corner.m_next - corner.m_position);
         corner.m_normal = MEVector2(corner.m_direction.m_y, -corner.m_direction.m_x);
-        corner.m_distance = -corner.m_normal.Dot(corner.m_position);
+        corner.m_distance = -corner.m_position.Dot(corner.m_normal);
     }
 }
 
 // Saves the canal bounds: the corners of the box around them (PROP), a link
 // to the tree's root and the contents of every node. names guessed
-// 79.31%: in the root's loop the original stops inlining at WriteNodeLink
-// and calls WriteNodePlane (0x0043d8b0); ours inlines that too, which makes
-// the frame 0x50 bytes bigger. Inside the out-of-line WriteNodeContents the
-// same chain is inlined in both. `#pragma inline_depth' 1 to 3 changed
-// nothing.
 // FUNCTION: GRACHTEN 0x0043d5f0
 void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name guessed
 {
@@ -540,10 +546,7 @@ void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name
 
 // Saves a node's own plane (PROP) and links to its two children (CPLG).
 // It and WriteNodeLink call each other; each inlines the other once, so the
-// two out-of-line copies differ. The original's out-of-line copy of this one
-// is at 0x0043d8b0, called from WriteCanalBounds' loop; our build inlines it
-// there too (see WriteCanalBounds).
-// names guessed
+// two out-of-line copies differ. names guessed
 // FUNCTION: GRACHTEN 0x0043d8b0
 void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
 {
@@ -623,6 +626,9 @@ void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds
 
 // A LINK chunk with the node's link ID (LKID); the first time a node is
 // linked, its CPLG chunk follows. names guessed
+// WriteCanalBounds inlines WriteNodePlane for the root and calls it when
+// WriteNodeLink is already nested inside WriteNodeContents.
+#pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x0043e290
 inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
 {
@@ -637,21 +643,4 @@ inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) /
     }
     link.End();
 }
-
-// The newer STL's vector<CCanalBoundsPoint> insert (0x0043de40) copies its
-// elements one by one through this; our build's insert inlines the copy, so
-// nothing in src calls it. Member by member, the way the exe has it: a whole
-// struct assignment compiles to rep movsd. names guessed
-// FUNCTION: GRACHTEN 0x0043e390
-void CopyPoint(CCanalBoundsPoint* p_out, const CCanalBoundsPoint& p_in) // name guessed
-{
-    if (p_out) {
-        p_out->m_position = p_in.m_position;
-        p_out->m_neighbour = p_in.m_neighbour;
-        p_out->m_next = p_in.m_next;
-        p_out->m_direction = p_in.m_direction;
-        p_out->m_length = p_in.m_length;
-        p_out->m_normal = p_in.m_normal;
-        p_out->m_distance = p_in.m_distance;
-    }
-}
+#pragma inline_depth()

@@ -41,10 +41,10 @@ def test_checkpoints_count_matched_bytes_and_their_stretch(client, settings):
 def test_home_page_shows_the_milestones(client):
     build(client, 1, 2, contributors=('alice', 'bob'))
     page = client.get('/').text
-    assert data(page) == {'milestones': [10, 20], 'sim': False}
+    assert data(page)['milestones'] == [10, 20] and data(page)['sim'] is False
     assert 'id="milestone-20"' in page and 'id="milestone-10"' in page
     assert page.count('reached" style=') == 2
-    assert 'href="/contributors/alice"' in page
+    assert 'href="/contributors/alice" data-avatar="https://github.com/alice.png?size=128"' in page
     assert '/static/milestones.js' in page
 
 
@@ -66,4 +66,12 @@ def test_simulator(tmp_path, monkeypatch):
         assert c.get('/sim/version').json()['version']
         c.get('/sim/reset')
         page = c.get('/').text
-        assert data(page) == {'milestones': [], 'sim': True}
+        assert data(page)['milestones'] == [] and data(page)['sim'] is True
+
+
+def test_home_page_lists_the_cheering_clips(client):
+    build(client, 1, 2)
+    r = client.get('/')
+    sounds = data(r.text)['sounds']
+    assert sounds and all(s.startswith('/static/sounds/solved/') for s in sounds)
+    assert client.get(sounds[0]).status_code == 200
