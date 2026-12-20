@@ -174,11 +174,9 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // 0x1c; what the rest holds is not known. name guessed
 class CItemListSource { // SIZE 0x84
 public:
-    // The constructor at 0x00411340 starts by building the string at 0x00 from
-    // its argument with CString::CString(LPCTSTR). name guessed
-    CItemListSource(); // 0x00411130, not decompiled yet: an empty stage for the editor
-    CItemListSource(const char* p_name); // 0x00411340, body not decompiled yet, name guessed
-    ~CItemListSource(); // 0x00411620, body not decompiled yet
+    CItemListSource(); // 0x00411130, an empty stage for the editor
+    CItemListSource(const char* p_name); // 0x00411340, loads the stage and its path.iff, name guessed
+    ~CItemListSource(); // 0x00411620
 
     // The compiler's `scalar deleting destructor' for this class without a
     // vtable: VC6 makes one for a `delete` it does not inline
@@ -196,11 +194,11 @@ public:
     CPathGraph* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     // CLevelEditor::VTable0x14 calls back() on it (0x00427815) and reads the
     // pointer through the shared getter 0x0042bc20. name guessed
-    std::vector<CPickUpControl*> m_pickups; // 0x2c, one PKUP chunk each
-    unsigned char m_unk0x3c[4]; // 0x3c
+    std::vector<MERefPtr<MEControl> > m_pickups; // 0x2c, one PKUP chunk each, CPickUpControls
+    MERefPtr<MEControl> m_skyBox; // 0x3c, name guessed: the MESkyBoxControl the SKY chunk makes
     CString m_sky; // 0x40, name guessed: the SKY chunk
-    MELensFlareControl* m_lensFlare; // 0x44, name guessed
-    MELightControl* m_ambientLight; // 0x48, name guessed
+    MERefPtr<MELensFlareControl> m_lensFlare; // 0x44, name guessed
+    MERefPtr<MELightControl> m_ambientLight; // 0x48, name guessed
     MERefPtr<MELightControl> m_directionalLight; // 0x4c, name guessed: the character menu puts its choice here (0x00416790)
     MEWorldUnk0xb0 m_fog; // 0x50, name guessed
     // Controls of the level whose STSC chunks the stage save writes, when the
