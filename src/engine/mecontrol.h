@@ -6,7 +6,7 @@
 #include <afx.h>
 #include <list>
 #include <map>
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 #include "decomp.h"
