@@ -77,13 +77,12 @@ METransform::METransform(const MEVector3& p_rotation, const MEVector3& p_positio
 }
 
 // FUNCTION: GRACHTEN 0x0046a170
-METransform& METransform::FUN_0046a170(const MEVector3& p_offset, const MEVector3& p_rotation)
+METransform::METransform(const MEVector3* p_offset, const MEVector3& p_rotation)
 {
     FUN_0046a4d0(p_rotation);
-    m_unk0x00[3] = m_unk0x00[0] * p_offset.m_x + m_unk0x00[1] * p_offset.m_y + m_unk0x00[2] * p_offset.m_z;
-    m_unk0x00[7] = m_unk0x00[4] * p_offset.m_x + m_unk0x00[5] * p_offset.m_y + m_unk0x00[6] * p_offset.m_z;
-    m_unk0x00[11] = m_unk0x00[8] * p_offset.m_x + m_unk0x00[9] * p_offset.m_y + m_unk0x00[10] * p_offset.m_z;
-    return *this;
+    m_unk0x00[3] = m_unk0x00[0] * p_offset->m_x + m_unk0x00[1] * p_offset->m_y + m_unk0x00[2] * p_offset->m_z;
+    m_unk0x00[7] = m_unk0x00[4] * p_offset->m_x + m_unk0x00[5] * p_offset->m_y + m_unk0x00[6] * p_offset->m_z;
+    m_unk0x00[11] = m_unk0x00[8] * p_offset->m_x + m_unk0x00[9] * p_offset->m_y + m_unk0x00[10] * p_offset->m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0046a1d0
