@@ -51,13 +51,14 @@ void CSimpleMenu::VTable0x10()
     CMenuModule::VTable0x10();
 }
 
+static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder) // name guessed
+{
+    return p_holder.m_unk0x00;
+}
+
 // Takes the entries and builds the menu: one model for every entry, in a
 // ring of radius 15 around the centre, and a page with the title and one
 // item per entry. names guessed
-// 95.73%: the original calls FUN_0046a170 straight on the uninitialised
-// matrix, without METransform()'s identity first. FUN_0046a170 sets every
-// element (through FUN_0046a4d0), so it is likely a constructor; its
-// signature would have to differ from the (rotation, position) one.
 // FUNCTION: GRACHTEN 0x0041d8b0
 void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries) // name guessed
 {
@@ -66,14 +67,15 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
     g_unk0x522d4c = 0;
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(p_title), NULL); // name guessed
     for (int i = 0; i < m_unk0x8c.size(); i++) {
-        METransform matrix = METransform().FUN_0046a170(MEVector3(15.0f, 0.0f, 0.0f), MEVector3(i * 6.2831855f / m_unk0x8c.size() + 0.1f, 0.0f, 0.0f))
+        unsigned int count = m_unk0x8c.size(); // name guessed
+        METransform matrix = METransform(&MEVector3(15.0f, 0.0f, 0.0f), MEVector3(i * 6.2831855f / count + 0.1f, 0.0f, 0.0f))
                            * METransform(MEVector3(1.5707964f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)); // name guessed
         MEModelControl* model = new MEModelControl(matrix, m_unk0x8c[i].m_model); // name guessed
         m_unk0x3c->AddChild(model);
         page->AddItem(new CMenuModuleUnk0x18::Item(i, m_unk0x8c[i].m_unk0x00, model->GetName(), -1.0f, m_unk0x8c[i].m_unk0x04, NULL, NULL));
     }
     g_unk0x522d4c = saved;
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, page);
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page);
     m_unk0x18->SetUnk0x10(MEVector3(0.0f, 2.0f, 0.0f));
     FUN_0041b400();
 }

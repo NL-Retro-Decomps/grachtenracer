@@ -12,9 +12,9 @@ public:
     METransform(float p_scale);
     METransform(float p_x, float p_y, float p_z);
     METransform(const MEVector3& p_rotation, const MEVector3& p_position); // p_rotation: three angles
+    METransform(const MEVector3* p_offset, const MEVector3& p_rotation); // 0x0046a170, names and pointer type guessed
     METransform(const MEVector3& p_position);
 
-    METransform& FUN_0046a170(const MEVector3& p_offset, const MEVector3& p_rotation); // the position is the offset turned by the rotation
     MEVector3 TransformPoint(const MEVector3& p_point) const;   // name guessed
     MEVector3 RotateVector(const MEVector3& p_vector) const;   // name guessed
     void SetRotation(const METransform& p_other);               // name guessed: copies the 3x3 part
