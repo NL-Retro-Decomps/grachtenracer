@@ -1,5 +1,6 @@
 #include "boatcamera.h"
 #include "engine/meinput.h"
+#include "engine/memath.h"
 #include "engine/methreedwords.h"
 #include "game.h"
 
@@ -19,14 +20,34 @@ void CBoatCamera::VTable0x44(MEControl* p_target)
     }
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0042fcb0
+// The target's heading, or zero when there is no target. name guessed
+// FUNCTION: GRACHTEN 0x0042fcb0
 float CBoatCamera::FUN_0042fcb0()
 {
-    // TODO
-    return 0.0f;
+    float angle = 0.0f; // name guessed
+    if (m_unk0xa0) {
+        MEVector2 heading(-m_unk0xa0->m_matrix.m_unk0x00[2], -m_unk0xa0->m_matrix.m_unk0x00[10]); // name guessed
+        if (MEExponent(heading.m_x * heading.m_x + heading.m_y * heading.m_y) <= -15) {
+            heading = MEVector2(-m_unk0xa0->m_matrix.m_unk0x00[1], -m_unk0xa0->m_matrix.m_unk0x00[9]);
+        }
+        float scale = 1.0f / heading.Length(); // name guessed
+        heading.m_x = scale * heading.m_x;
+        heading.m_y = scale * heading.m_y;
+        if (MEExponent(heading.m_x) <= -15) {
+            angle = heading.m_y < 0.0f ? 4.712389f : 1.5707964f;
+        }
+        else {
+            angle = atan2(heading.m_y, heading.m_x);
+        }
+        if (heading.m_x < 0.0f) {
+            angle += 3.1415927f;
+        }
+        if (angle < 0.0f) {
+            angle += 6.2831855f;
+        }
+    }
+    return angle;
 }
-#pragma auto_inline(on)
 
 // name guessed
 static inline void ClampInPlace(float& p_value, float p_min, float p_max)
