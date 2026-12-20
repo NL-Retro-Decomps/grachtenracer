@@ -1,4 +1,5 @@
 #include "library/newxstringcopy.h"
+#include "library/newxstringerase.h"
 #include "engine/mecontrol.h"
 #include "engine/mematerial.h"
 #include "engine/meimage.h"
