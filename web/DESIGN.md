@@ -15,7 +15,7 @@ Dial: ENERGY 3 / RHYTHM 2 / MOTION 2
 
 - **Theme:** the game's CD menu. The title band is the sky over the canal: late afternoon in light mode, night in dark mode with the windows lit. The title, the box cover, the matched share in a small window and the numbered menu sit in that sky; the canal houses and the bridge stand against it, and the race runs on the water below.
 - **Motif:** the bevel, light on the top and left edges and dark on the bottom and right, the button language of CD menus of the time. It is on the menu, the buttons, the panels and the input fields, and panels cast a hard shadow like a window on the menu. Nothing else is decorated.
-- **Menu:** numbered buttons: 1 Progress, 2 Functions, 3 Scoreboard, 4 How it works, 5 Source on GitHub, 6 Site status. The number keys follow them (`static/menu.js`), except while typing or with a modifier key held. The current page is orange. The buttons share the row equally, so the menu runs from the cover's left edge to the readout's right edge: one row on wide screens, three columns below 75rem, two on phones. Sign-in sits under the readout on desktop, beside it on tablets and below the menu on phones.
+- **Menu:** numbered buttons: 1 Progress, 2 Functions, 3 Scoreboard, 4 How it works, 5 Manual, 6 Site status. The source on GitHub is linked from the footer (since 2026-12-20, when the manual took its place). The number keys follow them (`static/menu.js`), except while typing or with a modifier key held. The current page is orange. The buttons share the row equally, so the menu runs from the cover's left edge to the readout's right edge: one row on wide screens, three columns below 75rem, two on phones. Sign-in sits under the readout on desktop, beside it on tablets and below the menu on phones.
 - **Cover:** the game's box cover sits beside the title on every page, because the owner asked for it (2026-11-29). It is the only game artwork on the site: a photo of the CD case front, straightened and cropped, credited to Davilex in the footer.
 - **Canal:** the scene from `grachtenweb/scene.py`: gabled houses, a humped bridge with an iron railing, lit windows. Every shape in it is our own drawing. No game files, screenshots or music are on the site, so the footer's "no game files are hosted here" stays true.
 - **Progress:** on the home page the water becomes a race track. A red-and-white speedboat sits at the matched plus effective share of the game code. A checkpoint marks every 10%, and the checkered flag is 100%. The panel below shows the distance to the next checkpoint.
@@ -34,6 +34,17 @@ visit. The rows are balanced, so the last one is not a few houses on their own.
 - **Filters:** when the list is filtered, the windows of the matching functions stand out and the rest of the city dims. The page carries the matches as one bit per function, so the map and the list always agree.
 - **Use:** pointing at a window shows its address, name, size and status, and a click opens the function. A tap on a touch screen shows the same label with a link. The map is one tab stop: the arrow keys walk the functions (up and down go a floor), Page Up and Page Down jump a house, Home and End go to the ends, Enter opens and Escape closes.
 - **Data:** `/api/map` sends all functions in one compact JSON (about 79 KB, 14 KB compressed). Its ETag is the latest build, so a browser downloads it again only after a new build of main. Without JavaScript, or when loading fails, the table below the map lists the same functions.
+
+## Milestones
+
+Every 10% checkpoint of the matched bytes (the same count as the "Next checkpoint" panel) gets a celebration on the home page, chosen by the owner on 2026-12-20 (`static/milestones.js`):
+
+- **When:** the first time a browser opens the home page after a new checkpoint. The browser remembers the highest checkpoint it has seen; a first visit only records it.
+- **Fireworks:** shells rise from the canal and burst over the houses, the grind machine's fireworks in the site's lights (window gold, orange, teal, the sky's pink). 7 seconds; 100% gets a 20-second show with more salvos. No sound.
+- **Banner:** "40% matched!" with the date, the pull request and everyone who earned points in that stretch, most points first: the checkpoint's own entry of the Milestones list. 100% says "Finished! Every byte matches" with the checkered flag. Close or Escape ends it.
+- **Switch:** "Fireworks" next to the Milestones heading, kept in the browser; it starts off when the system asks for reduced motion. The banner shows either way.
+- **History:** reached checkpoints on the track turn gold and show their date on hover; the Milestones list under the checkpoint panel has every reached checkpoint with its people.
+- **Simulator:** `python -m grachtenweb sim` (README).
 
 ## Palette
 

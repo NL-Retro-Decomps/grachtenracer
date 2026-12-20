@@ -12,6 +12,12 @@ GRACHTENWEB_DATA=/tmp/grachtenweb GRACHTENWEB_SECRET_KEY=dev GRACHTENWEB_INGEST_
   .venv/bin/python -m grachtenweb serve --port 8000
 ```
 
+To work on the milestone celebrations, run the simulator: the real pages on a made-up database, with a panel to reach each checkpoint, and a reload when a template, style or script changes. `http://127.0.0.1:8001/#celebrate` replays the latest checkpoint.
+
+```sh
+.venv/bin/python -m grachtenweb sim --port 8001
+```
+
 The site starts empty. To fill it, post a build's `progress.json` (from the `reccmp-report` artifact of a CI run) using the same script CI uses:
 
 ```sh

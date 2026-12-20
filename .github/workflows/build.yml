@@ -58,6 +58,12 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request_target' && fromJSON('["self-hosted", "linux", "grachten"]') || fromJSON('["self-hosted", "linux", "grachten-main"]') }}
     timeout-minutes: 30
     steps:
+      # Temporary files go to the runner's own temp folder (cleaned after every
+      # job), not /tmp: the runner services have a private /tmp, which can vanish
+      # under a running service (gh run download then fails to create its zip).
+      - name: Use the runner's temp folder
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       # main for a push; for a pull request or the merge queue, the commit it is
       # based on, so the scripts that run on the server are main's.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
