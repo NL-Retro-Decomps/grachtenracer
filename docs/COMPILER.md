@@ -345,6 +345,12 @@ the padding bytes. A user copy constructor defined later in the file stays a cal
 copy constructor to the compiler, and the padding as padding instead of `undefined` arrays, made
 it inline (25% to 61%) and brought `std::_Construct` for `MEDrawEntry` to 100%.
 
+`GetWireLines` (0x00496430) makes the opposite choice at the same return. Reading
+the start and count into two locals in the inline `CopyVertexRange` before storing
+them spends enough of the budget for VC6 to call the copy constructor (0x00496750)
+and inline the destructor. Direct member assignments in that helper inlined the
+copy and called the destructor. Both line builders now call the tree's
+`erase(key)` (0x00496c60) from the inlined destructor (2026-12-20).
 
 ### Trivial vector erasure still has iterator bookkeeping
 

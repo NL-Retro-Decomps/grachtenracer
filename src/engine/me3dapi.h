@@ -520,8 +520,8 @@ struct MEFace { // SIZE 0x30
 // ??0?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE@ABU?$less@PAUMEFace@@@1@ABV?$allocator@PAUMEFace@@@1@@Z
 
 // The set's insert, which the code around 0x00496070 and 0x00496430 calls;
-// MEFace's constructor inlines it. The holder in engine/meface.cpp keeps the
-// build emitting it; the name is cut in the PDB, so the hash ends it.
+// MEFace's constructor inlines it. The name is cut in the PDB, so the hash
+// ends it.
 // TEMPLATE: GRACHTEN 0x00496ac0
 // ?insert@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@P854453a2
 
@@ -532,6 +532,11 @@ struct MEFace { // SIZE 0x30
 // erase(first, last)
 // TEMPLATE: GRACHTEN 0x00496bb0
 // ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@V312@0@Z
+
+// erase(key) when a temporary face leaves the set in GetNormalLines
+// and GetWireLines.
+// TEMPLATE: GRACHTEN 0x00496c60
+// ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAEIABQAUMEFace@@@Z
 
 // The erase the set's destructor and erase call out of line.
 // TEMPLATE: GRACHTEN 0x00496db0
