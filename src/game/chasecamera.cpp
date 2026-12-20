@@ -149,6 +149,14 @@ static inline MEControl* GetBridgeBounds()
     return g_objectList.m_unk0x00->m_unk0x18;
 }
 
+// name guessed: returns its argument through a local copy. VC6 then loads
+// this operand first in the commutative x87 operations below, as in the exe.
+static inline float CopyValue(float p_value)
+{
+    float value = p_value;
+    return value;
+}
+
 // The two normalizations are inlined, but the original calls the functions
 // inside them (VC6's inline budget, docs/COMPILER.md); written under
 // inline_depth(0) they do the same here. names guessed
@@ -159,15 +167,19 @@ static inline MEQuaternion Normalized(MEQuaternion p_quaternion)
     p_quaternion.Scale(1.0f / length);
     return p_quaternion;
 }
+#pragma inline_depth()
 
 static inline void NormalizeVector(MEVector3& p_vector)
 {
-    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
+    float length;
+#pragma inline_depth(0)
+    length = (float) sqrt(p_vector.LengthSquared()); // name guessed
+#pragma inline_depth()
+    float scale = 1.0f / length;
     p_vector.m_x *= scale;
-    p_vector.m_y *= scale;
+    p_vector.m_y = CopyValue(p_vector.m_y) * scale;
     p_vector.m_z *= scale;
 }
-#pragma inline_depth()
 
 // name guessed: p_value kept between p_min and p_max, by value
 static inline float ClampValue(float p_value, float p_min, float p_max)
@@ -227,6 +239,16 @@ static inline bool IsRational(const MEVector3& p_vector)
            && !IsInfinite(p_vector.m_z) && !IsNaN(p_vector.m_z);
 }
 
+// Same layout as MEHit; its second vector is built through CThreeDwords()
+// so the constructor call lands where the original has it. name guessed
+struct CChaseHit {
+    MEVector3 m_unk0x00;
+    CThreeDwords m_unk0x0c;
+    float m_unk0x18;
+    MEControl* m_control;
+    CChaseHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x0c(), m_unk0x18(0.0f), m_control(NULL) {}
+};
+
 // Follows the target from behind: turns towards its heading, keeps the camera
 // out of the canal's walls, the bridges and the roofs (three line tests), and
 // looks at a point 20 ahead. The keys 1 to 4 choose the distance, 5 or shift
@@ -234,7 +256,7 @@ static inline bool IsRational(const MEVector3& p_vector)
 // FUNCTION: GRACHTEN 0x0043e7d0
 void CChaseCamera::VTable0x08()
 {
-    MEHit hit; // name guessed
+    CChaseHit hit; // name guessed
 
     if (m_unk0xa0 == NULL) {
         return;
@@ -307,10 +329,10 @@ void CChaseCamera::VTable0x08()
             target,
             matrix.TransformPoint(MEVector3(
                 0.0f,
-                (g_wallMargin + wanted) * g_heightPerDistance + g_baseHeight,
-                -(g_wallMargin + wanted)
+                (g_wallMargin + CopyValue(wanted)) * g_heightPerDistance + g_baseHeight,
+                -(g_wallMargin + CopyValue(wanted))
             )),
-            &hit,
+            (MEHit*) &hit,
             NULL
         )) {
         float dx = hit.m_unk0x00.m_x - target.m_x;
@@ -325,7 +347,7 @@ void CChaseCamera::VTable0x08()
                 (g_wallMargin + distance) * g_heightPerDistance + g_baseHeight,
                 -(g_wallMargin + distance)
             )),
-            &hit,
+            (MEHit*) &hit,
             NULL
         )) {
         float dx = hit.m_unk0x00.m_x - target.m_x;
@@ -334,7 +356,7 @@ void CChaseCamera::VTable0x08()
     }
 
     float clamped = ClampValue( // name guessed
-        GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), &hit, NULL)
+        GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), (MEHit*) &hit, NULL)
             ? Min(distance, ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
             : distance,
         g_minDistance,
@@ -373,7 +395,10 @@ void CChaseCamera::VTable0x08()
     }
 
     MEVector3 side = MEVector3(0.0f, 1.0f, 0.0f).Cross(forward); // name guessed
-    MEVector3 up = forward.Cross(side);                          // name guessed
+    MEVector3 up;                                               // name guessed
+    up.m_x = forward.m_y * side.m_z - forward.m_z * side.m_y;
+    up.m_y = forward.m_z * side.m_x - forward.m_x * side.m_z;
+    up.m_z = forward.m_x * side.m_y - CopyValue(forward.m_y) * side.m_x;
 
     if (turbo) {
         float seconds = g_game->m_time * 0.001f;                 // name guessed
