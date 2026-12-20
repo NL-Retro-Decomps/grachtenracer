@@ -1053,13 +1053,18 @@ DECOMP_SIZE_ASSERT(MEDX5Vertex, 0x20)
 // GLOBAL: GRACHTEN 0x004ef7f4
 const float g_maxDepth = 16000.0f;
 
+// DrawPolygon's vertex array and the guard byte of its first-use
+// construction, by their mangled names: reccmp pairs a function's static only
+// by name. The function atexit gets stays unpaired.
+// GLOBAL: GRACHTEN 0x00524380
+// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4PAUMEDX5Vertex@@A
+
+// GLOBAL: GRACHTEN 0x00524600
+// ?$S41@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4EA
+
 // FUNCTION: GRACHTEN 0x004a88f0
 void MEDX5::DrawPolygon(MEPolygon* p_polygon)
 {
-    // This array, its guard byte and the function atexit gets are local to the
-    // function and not in our PDB, so reccmp cannot pair those labels; the
-    // instructions are the same.
-    // GLOBAL: GRACHTEN 0x00524380
     static MEDX5Vertex g_vertices[20];
 
     for (int i = 0; i < p_polygon->m_count; i++) {
