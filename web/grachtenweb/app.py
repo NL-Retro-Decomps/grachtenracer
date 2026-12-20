@@ -301,6 +301,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
             'checkpoint': checkpoint(totals['matched']['bytes'], game_bytes),
             'chart': chart.progress_chart(queries.history(conn)),
             'finishes': queries.recent_finishes(conn, limit=8), 'top': queries.scoreboard(conn, limit=5),
+            'milestones': queries.milestones(conn),
         }, conn=conn)
 
     @app.get('/functions', response_class=HTMLResponse)
@@ -351,6 +352,10 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     @app.get('/how', response_class=HTMLResponse)
     def how(request: Request, conn=Depends(get_conn)):
         return render(request, 'how.html', conn=conn)
+
+    @app.get('/manual', response_class=HTMLResponse)
+    def manual(request: Request, conn=Depends(get_conn)):
+        return render(request, 'manual.html', conn=conn)
 
     @app.get('/contributors/{login}', response_class=HTMLResponse)
     def contributor(request: Request, login: str, conn=Depends(get_conn)):
