@@ -15,6 +15,14 @@
 #include "objectlist.h"
 #include "watercontrol.h"
 
+// The boat camera calls this copy of GetAxisZ. In the exe it follows
+// the guard initializer at 0x00430290, just before the boat's chunk IDs.
+// FUNCTION: GRACHTEN 0x004302b0
+MEVector3 METransform::GetForward() const
+{
+    return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]);
+}
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 
@@ -74,6 +82,49 @@ static bool ReadBoatFile(CBoatControl* p_boat, const char* p_path)
     return true;
 }
 
+
+// Inline accessors for the globals and casts the constructor repeats; each
+// site is an inline call, as in the original. names guessed
+static inline MEParticleSystem*& JetOf(CBoatControl* p_boat)
+{
+    return p_boat->m_unk0x12c.m_ptr;
+}
+
+static inline int RandomControlDelay()
+{
+    return rand() % 6;
+}
+
+static inline MEAudioManager* AudioManager()
+{
+    return g_audioManager;
+}
+
+static inline MEObject* AsObject(CBoatControl* p_object)
+{
+    return (MEObject*) p_object;
+}
+
+static inline MEWorld* World()
+{
+    return g_world;
+}
+
+static inline CGame* Game()
+{
+    return g_game;
+}
+
+static inline MECameraControl* CameraControlOf(CBoatControl* p_object)
+{
+    return (MECameraControl*) p_object;
+}
+
+static inline MEAudioSource* BoatSound(CBoatControl* p_boat, const char* p_name)
+{
+    return AudioManager()->Get3DSource(p_name, AsObject(p_boat));
+}
+
 // Sets up the boat: the sounds (as many numbered bump sounds as there are
 // files), the engine's jet in the world, the controller, and the rest from
 // the boat's file p_path. names guessed
@@ -84,8 +135,8 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
       m_unk0x11c(g_defaultSteering), m_unk0x120(g_defaultUnk0x120), m_unk0x124(g_defaultUnk0x124),
       m_unk0x128(g_defaultUnk0x128), m_unk0x134(g_unk0x520cd8), m_unk0x140(g_unk0x520cc8), m_unk0x154(true),
       m_unk0x158(0), m_throttle(0.0f), m_steering(0.0f), m_inWater(false), m_turboTime(0.0f),
-      m_unk0x16c(0), m_unk0x170(0.0f), m_unk0x174(false), m_unk0x175(false), m_unk0x178(g_game->m_time),
-      m_controlDelay(rand() % 6)
+      m_unk0x16c(0), m_unk0x170(0.0f), m_unk0x174(false), m_unk0x175(false), m_unk0x178(Game()->GetTime()),
+      m_controlDelay(RandomControlDelay())
 {
     SetController(p_controller);
 
@@ -95,7 +146,7 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
         if (!MEFileExists(name)) {
             break;
         }
-        m_softBumps.push_back(g_audioManager->Get3DSource(name, (MEObject*) this));
+        m_softBumps.push_back(BoatSound(this, name));
     }
     for (int j = 0;; j++) {
         CString name; // name guessed
@@ -103,29 +154,29 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
         if (!MEFileExists(name)) {
             break;
         }
-        m_hardBumps.push_back(g_audioManager->Get3DSource(name, (MEObject*) this));
+        m_hardBumps.push_back(BoatSound(this, name));
     }
     delete m_scrape;
-    m_scrape = g_audioManager->Get3DSource("Media/Boats/Scrape.wav", (MEObject*) this);
+    m_scrape = BoatSound(this, "Media/Boats/Scrape.wav");
     delete m_turbo;
-    m_turbo = g_audioManager->Get3DSource("Media/Boats/Turboloop.wav", (MEObject*) this);
+    m_turbo = BoatSound(this, "Media/Boats/Turboloop.wav");
 
     // The two getters are MEControl's, claimed in engine/mecameracontrol.cpp
     // as MECameraControl's; the cast reaches them.
-    MECameraControl* control = (MECameraControl*) this; // name guessed
+    MECameraControl* control = CameraControlOf(this); // name guessed
     MEParticleSystem* jet = MECreateEffect(*control->GetMatrixPtr() * METransform(m_unk0x104), *(CThreeDwords*) control->GetUnk0x94Ptr(), "Media\\Boats\\EngineJet.iff"); // name guessed
-    if (m_unk0x12c.m_ptr != jet) {
-        if (m_unk0x12c.m_ptr) {
-            m_unk0x12c.m_ptr->ReleaseCount();
-            m_unk0x12c.m_ptr = NULL;
+    if (JetOf(this) != jet) {
+        if (JetOf(this)) {
+            JetOf(this)->ReleaseCount();
+            JetOf(this) = NULL;
         }
-        m_unk0x12c.m_ptr = jet;
+        JetOf(this) = jet;
         if (jet) {
             jet->AddRef();
         }
     }
-    m_unk0x130 = m_unk0x12c.m_ptr->m_unk0xf0;
-    g_world->AddChild(m_unk0x12c.m_ptr);
+    m_unk0x130 = JetOf(this)->m_unk0xf0;
+    World()->AddChild(JetOf(this));
 
     m_unk0x18 = ReadBoatFile(this, p_path);
 }
@@ -582,19 +633,14 @@ void CBoatControl::UpdateWake()
     }
 }
 
-// The exe keeps std::list<CBoatControlAnim>::clear (0x00433100) out of line,
-// although no function in it calls clear; the game was built with a newer STL
-// than VC6 SP4's. This unused call keeps the build emitting that copy until
-// the day something of the boat's does clear it. It stays at 87.32%: the
-// newer STL frees its heap-allocated sentinel node at the end, where VC6's
-// embedded one heals itself, and the newer STL destroys the name with its own
-// out-of-line std::string destructor. name guessed
+// The exe has an out-of-line copy of std::list<CBoatControlAnim>'s
+// destructor (0x00433100) that nothing calls; this build emits it as well.
+// The boat's destructor (0x004311c0) walks the list with the iterator's
+// out-of-line post-increment (0x00433230), which this unused call keeps the
+// build emitting. name guessed
 #pragma inline_depth(0)
-void FUN_anims_clear_holder(std::list<CBoatControlAnim>& p_list) // name guessed
+void FUN_anims_iterator_holder(std::list<CBoatControlAnim>& p_list) // name guessed
 {
-    p_list.clear();
-    // The boat's destructor (0x004311c0) walks the list with the
-    // iterator's out-of-line post-increment (0x00433230). name guessed
     std::list<CBoatControlAnim>::iterator it = p_list.begin();
     it++;
 }
@@ -625,6 +671,8 @@ void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name g
     WriteParamValue(p_params, p_vector->m_y);
     WriteParamValue(p_params, p_vector->m_z);
 }
+
+
 
 // The boat's constructor (0x00430be0) inlines the m_anims list constructor,
 // which calls std::list<CBoatControlAnim>::_Buynode (0x004331c0) out of line

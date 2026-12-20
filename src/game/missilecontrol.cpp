@@ -14,12 +14,9 @@
 
 #include <math.h>
 
-// 85.59%: when the trail is stored, the original calls the out-of-line
-// release (0x00404530, see CFloatingControl's destructor) where ours inlines
-// it; two loads also take other registers.
 // FUNCTION: GRACHTEN 0x00462ea0
 CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right) :
-    MEModelControl(p_matrix, "Media\\Powerups\\w_missile.meo"), m_unk0xb8(g_game->m_time), m_unk0xbc(p_target),
+    MEModelControl(p_matrix, "Media\\Powerups\\w_missile.meo"), m_unk0xb8(g_game->GetTime()), m_unk0xbc(p_target),
     m_velocity(p_position), m_speed(0), m_unk0xd0(NULL), m_unk0xd4(NULL)
 {
     if (p_right) {
@@ -31,7 +28,18 @@ CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p
         m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
     }
     m_unk0xd0->VTable0x1c(true);
-    m_unk0xd8 = new CMissileTrail();
+    // The trail assignment keeps the release at 0x00404530 out of line.
+    MEControl* trail = new CMissileTrail(); // name guessed
+    if (m_unk0xd8.m_ptr != trail) {
+        if (m_unk0xd8.m_ptr) {
+            m_unk0xd8.m_ptr->ReleaseCount();
+            m_unk0xd8.m_ptr = NULL;
+        }
+        m_unk0xd8.m_ptr = trail;
+        if (trail) {
+            trail->AddRef();
+        }
+    }
     MEVector3 position(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]); // name guessed
     ((CMissileTrail*) (MEControl*) m_unk0xd8)->FUN_0044c040(position);
     g_world->AddChild(m_unk0xd8);

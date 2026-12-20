@@ -236,10 +236,17 @@ void CGameModule::VTable0x0c()
     g_game->Update();
 }
 
+// A zeroed CThreeDwords with an inline constructor: the original builds the
+// splash's zero offset inline instead of calling 0x00413490. names guessed
+struct CZeroThreeDwords { // SIZE 0x0c, name guessed
+    CZeroThreeDwords() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f) {}
+    float m_unk0x00;
+    float m_unk0x04;
+    float m_unk0x08;
+};
+
 // Makes and deletes again the effects and the power-up models of a race, so
 // that their files are loaded before the race starts. names guessed
-// 96.95%: the original builds the splash's zero offset inline, where our
-// CThreeDwords calls its constructor (engine/methreedwords.h).
 // FUNCTION: GRACHTEN 0x0041ff40
 void CGameModule::FUN_0041ff40()
 {
@@ -247,7 +254,7 @@ void CGameModule::FUN_0041ff40()
     delete CMissileControl::CreateExplosion(METransform());
     delete CTorpedoControl::CreateExplosion(METransform());
     delete CMineControl::CreateExplosion(METransform());
-    delete CFloatingControl::CreateSplash(METransform(), CThreeDwords(0.0f, 0.0f, 0.0f));
+    delete CFloatingControl::CreateSplash(METransform(), (const CThreeDwords&) CZeroThreeDwords());
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_mine.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_missile.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");
@@ -282,6 +289,85 @@ void CGameModule::FUN_00420130()
     m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
     m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
     m_unk0x50.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
+}
+
+// Start the race with the camera and display following the active boat,
+// or the first boat if none is active. The shutter separates the start,
+// the race itself (slot 0x24), a restart and leaving the race. Names guessed.
+// FUNCTION: GRACHTEN 0x00420770
+void CGameModule::VTable0x20()
+{
+    switch (m_unk0x44) {
+    case 0:
+        if (m_unk0x18) {
+            TogglePause();
+        }
+        g_objectList.StartRace();
+        if (g_objectList.FindActive()) {
+            MEControl* target = (MEControl*) g_objectList.FindActive()->m_unk0x08; // name guessed
+            m_unk0x3c.m_ptr->VTable0x44(target);
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->SetTarget(m_unk0x3c.m_ptr->m_unk0xa0);
+            }
+        }
+        else {
+            m_unk0x3c.m_ptr->VTable0x44((MEControl*) g_objectList.m_block.m_first->m_unk0x08);
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_unk0x08);
+            }
+        }
+        if (m_unk0x28.m_ptr) {
+            m_unk0x28.m_ptr->FUN_00450080();
+            if (m_unk0x28.m_ptr) {
+                m_unk0x28.m_ptr->ReleaseCount();
+                m_unk0x28.m_ptr = NULL;
+                ((CRefHolder*) &m_unk0x28)->AddRefHolder();
+            }
+        }
+        if (m_unk0x34.m_ptr) {
+            m_unk0x34.m_ptr->m_unk0x190 = false;
+        }
+        m_unk0x4c.m_ptr->FUN_0044f330(true);
+        g_game->Update();
+        g_game->Update();
+        m_unk0x4c.m_ptr->FUN_0044f290();
+        m_unk0x44 = 1;
+        PlayRandomTrack();
+        break;
+    case 1:
+        if (m_unk0x18) {
+            TogglePause();
+        }
+        if (m_unk0x4c.m_ptr->m_mode == 1) {
+            m_unk0x4c.m_ptr->FUN_0044f330(false);
+            g_objectList.SwitchOnBoats();
+            if (m_unk0x34.m_ptr) {
+                m_unk0x34.m_ptr->m_unk0x190 = true;
+            }
+            m_unk0x44 = 2;
+        }
+        break;
+    case 2:
+        VTable0x24();
+        break;
+    case 3:
+        if (m_unk0x18) {
+            TogglePause();
+        }
+        if (m_unk0x4c.m_ptr->m_mode == 3) {
+            m_unk0x44 = 0;
+        }
+        break;
+    case 4:
+        if (m_unk0x18) {
+            TogglePause();
+        }
+        if (m_unk0x4c.m_ptr->m_mode == 3) {
+            m_unk0x38 = 0x13;
+            m_unk0x44 = 5;
+        }
+        break;
+    }
 }
 
 // Moves the text box's highlight with the arrow keys and takes the selection
@@ -341,6 +427,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
         ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
     }
     CTextBoxControl* box = new CTextBoxControl( // name guessed
+        // STRING: GRACHTEN 0x004ecdbc
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
         g_textSizeLarge
     );

@@ -2,9 +2,10 @@
 #include "engine/memath.h"
 #include "engine/methreedwords.h"
 #include "engine/mevertexbuffer.h"
-#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
+#include <algorithm>
 #include <set>
+#include <string.h>
 
 namespace std {
 // The game's newer <xtree> clears the size after setting both sentinels;
@@ -100,66 +101,47 @@ MEBoundingBox MEFace::GetBox() const
     return box;
 }
 
-// Effective match: the loop uses EAX for the index where the original uses ECX.
-// 86%: the original inlines the polygon's constructor but calls the
-// out-of-line copy of MEVertex's (0x0044e9a0) for each corner, as the sky
-// box does. Without the pragma ours inlines both; with it, it calls both.
-// FUNCTION: GRACHTEN 0x00495c70
-MEPolygon MEFace::GetTriangle(int p_index) const
+// The six stores in GetWireLines lower the inline budget share of LastIndex,
+// which leaves its GetIndexCount a call (0x00496730). name guessed
+static inline WORD& IndexAt(MEVertexIndexBuffer* p_buffer, int p_at)
 {
-#pragma inline_depth(0)
-    MEPolygon triangle; // name guessed
-#pragma inline_depth()
-    triangle.m_count = 3;
-    m_vertices->VTable0x0c(1);
-    for (int i = 0; i < 3; i++) {
-        triangle.m_vertices[i] = m_vertices->m_vertices[m_indices->m_indices[m_start + p_index * 3 + i]];
-    }
-    m_vertices->VTable0x10();
-    return triangle;
+    return p_buffer->m_indices[p_at];
+}
+
+// name guessed
+static inline int LastIndex(const MEFace& p_face)
+{
+    int start = p_face.m_start; // name guessed
+    return p_face.GetIndexCount() + start - 1;
 }
 
 // FUNCTION: GRACHTEN 0x00495d70
 void MEFace::FlipWinding()
 {
     m_vertices->VTable0x0c(3);
-    for (int i = m_start; ; i += 3) {
-        int count = m_count;
-        int start = m_start;
-        int lastIndex = (count > 0 ? count : m_indices->m_count - start) + start - 1;
-        if (i > lastIndex) {
-            break;
-        }
-        WORD* indices = m_indices->m_indices;
-        WORD last = indices[i + 2];
-        WORD first = indices[i];
-        indices[i] = last;
-        indices[i + 2] = first;
+    for (int i = m_start; i <= LastIndex(*this); i += 3) {
+        std::swap(IndexAt(m_indices, i), IndexAt(m_indices, i + 2));
     }
     m_vertices->VTable0x10();
 }
 
-// 84%: the original builds the zero vector in other registers and sets
-// m_unk0x20 after the scaling, with the count's branches the other way round.
 // FUNCTION: GRACHTEN 0x00495dd0
 const MEVector3& MEFace::GetCenter()
 {
     if (!m_unk0x20) {
         if (GetVertexCount() <= 0) {
             m_unk0x24 = MEVector3(0.0f, 0.0f, 0.0f);
-            m_unk0x20 = true;
-            return m_unk0x24;
         }
-        m_vertices->VTable0x0c(1);
-        m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
-        for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
-            m_unk0x24 += m_vertices->m_vertices[i].m_position;
+        else {
+            m_vertices->VTable0x0c(1);
+            m_unk0x24 = m_vertices->m_vertices[m_vertexStart].m_position;
+            for (int i = m_vertexStart + 1; i <= LastVertex(*this); i++) {
+                m_unk0x24 += m_vertices->m_vertices[i].m_position;
+            }
+            m_vertices->VTable0x10();
+            int count = m_vertexCount <= 0 ? m_vertices->m_count - m_vertexStart : m_vertexCount; // name guessed
+            m_unk0x24.Scale(1.0f / count);
         }
-        m_vertices->VTable0x10();
-        float scale = 1.0f / GetVertexCount();
-        m_unk0x24.m_x *= scale;
-        m_unk0x24.m_y *= scale;
-        m_unk0x24.m_z *= scale;
         m_unk0x20 = true;
     }
     return m_unk0x24;
@@ -188,6 +170,50 @@ void MEFace::FUN_00495f00(const MEVector3& p_position) // name guessed
     m_vertices->VTable0x10();
 }
 
+// The buffer assignments take their reference through AddRefHolder
+// (0x00403f20). name guessed
+template <class T>
+static inline void AssignBufferRef(MERefPtr<T>& p_ref, T* p_ptr)
+{
+    if (p_ref.m_ptr != p_ptr) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_ptr;
+        p_ref.AddRefHolder();
+    }
+}
+
+// name guessed
+static inline int LastNormalVertex(const MEFace& p_face)
+{
+    int start = p_face.m_vertexStart;
+    return p_face.GetVertexCount() + start - 1;
+}
+
+// GetNormalLines copies the texture coordinates as a pair through the
+// constructor at 0x0043ad50. The shared MEVertex has a plain float[2].
+struct MELineTexCoord { // SIZE 0x08, name guessed
+    MELineTexCoord(const float* p_uv) : m_x(p_uv[0]), m_y(p_uv[1]) {}
+
+    float m_x; // 0x00, name guessed
+    float m_y; // 0x04, name guessed
+};
+
+struct MELineVertex { // SIZE 0x24, name guessed
+    MELineVertex(const MEVertex& p_vertex)
+        : m_position(p_vertex.m_position), m_normal(p_vertex.m_normal), m_color(p_vertex.m_color),
+          m_texCoord(p_vertex.m_texCoord)
+    {
+    }
+
+    MEVector3 m_position;      // 0x00, name guessed
+    MEVector3 m_normal;        // 0x0c, name guessed
+    MEColor m_color;           // 0x18, name guessed
+    MELineTexCoord m_texCoord; // 0x1c, name guessed
+};
+
+DECOMP_SIZE_ASSERT(MELineTexCoord, 0x08)
+DECOMP_SIZE_ASSERT(MELineVertex, 0x24)
+
 // A face of lines that shows the normals: each vertex becomes two, a green
 // one where it is and a magenta one at the end of its normal. The indices go
 // in order over the face's own index range. names guessed
@@ -196,92 +222,29 @@ MEFace MEFace::GetNormalLines() const
 {
     MEFace lines; // name guessed
     lines.m_unk0x00 = true;
-    lines.m_vertices = MECreateVertexBuffer(GetVertexCount() * 2, true);
-    lines.m_indices = MECreateIndexBuffer(GetIndexCount() * 2);
+    AssignBufferRef(lines.m_vertices, MECreateVertexBuffer(GetVertexCount() * 2, true));
+    AssignBufferRef(lines.m_indices, MECreateIndexBuffer(GetIndexCount() * 2));
     m_vertices->VTable0x0c(1);
     lines.m_vertices->VTable0x0c(6);
-    for (int i = m_vertexStart; i <= m_vertexStart + GetVertexCount() - 1; i++) {
-        MEVertex vertex = m_vertices->m_vertices[i]; // name guessed
+    for (int i = m_vertexStart; i <= LastNormalVertex(*this); i++) {
+        MELineVertex vertex(m_vertices->m_vertices[i]); // name guessed
         vertex.m_color = MEColor(0, 255, 0);
-        lines.m_vertices->m_vertices[i * 2] = vertex;
-        vertex.m_position.m_x += vertex.m_normal.m_x;
-        vertex.m_position.m_y += vertex.m_normal.m_y;
-        vertex.m_position.m_z += vertex.m_normal.m_z;
+        memcpy(&lines.m_vertices->m_vertices[i * 2], &vertex, sizeof(vertex));
+        vertex.m_position += vertex.m_normal;
         vertex.m_color = MEColor(255, 0, 255);
-        lines.m_vertices->m_vertices[i * 2 + 1] = vertex;
+        memcpy(&lines.m_vertices->m_vertices[i * 2 + 1], &vertex, sizeof(vertex));
     }
     m_vertices->VTable0x10();
     lines.m_vertices->VTable0x10();
+    int j = m_start;
     int index = m_vertexStart; // name guessed
-    for (int j = m_start; j <= m_start + GetIndexCount() - 1; j++) {
-        lines.m_indices->m_indices[j] = index++;
+    while (j <= LastIndex(*this)) {
+        lines.m_indices->m_indices[j++] = index++;
     }
     return lines;
 }
 
-// The assignment as in engine/metextcontrol.cpp: the count goes up through
-// CRefHolder::AddRefHolder (0x00403f20). name guessed
-template <class T>
-inline void AssignRef(MERefPtr<T>& p_ref, T* p_ptr)
-{
-    if (p_ref.m_ptr != p_ptr) {
-        if (p_ref.m_ptr) {
-            p_ref.m_ptr->ReleaseCount();
-            p_ref.m_ptr = NULL;
-        }
-        p_ref.m_ptr = p_ptr;
-        ((CRefHolder*) &p_ref)->AddRefHolder();
-    }
-}
-
-// The six index stores go through these small helpers: as free inline sites they
-// lower the budget share of LastIndex, which leaves its GetIndexCount a call
-// (0x00496730) as in the exe. name guessed
-inline void SetIndex(MEVertexIndexBuffer* p_buffer, int p_at, WORD p_index)
-{
-    p_buffer->m_indices[p_at] = p_index;
-}
-
-// name guessed
-inline int LastIndex(const MEFace& p_face)
-{
-    return p_face.m_start + p_face.GetIndexCount() - 1;
-}
-
-// A line list over the face's own vertices: each triangle of the index range
-// gives its three edges. names guessed
-// 65.6%: the exe calls MEFace's copy constructor (0x00496750) for the return
-// and inlines the destructor of lines; ours inlines the copy and calls the
-// destructor, because the exe has spent about 70 more of the inline budget
-// by then.
-// FUNCTION: GRACHTEN 0x00496430
-MEFace MEFace::GetWireLines() const
-{
-    MEVertexIndexBuffer* indices = MECreateIndexBuffer(GetIndexCount() * 2); // name guessed
-    int index = 0;                                                         // name guessed
-    for (int i = m_start; i <= LastIndex(*this); i += 3) {
-        SetIndex(indices, index++, m_indices->m_indices[i]);
-        SetIndex(indices, index++, m_indices->m_indices[i + 1]);
-        SetIndex(indices, index++, m_indices->m_indices[i + 1]);
-        SetIndex(indices, index++, m_indices->m_indices[i + 2]);
-        SetIndex(indices, index++, m_indices->m_indices[i + 2]);
-        SetIndex(indices, index++, m_indices->m_indices[i]);
-    }
-    MEFace lines; // name guessed
-    lines.m_unk0x00 = true;
-    lines.m_unk0x04 = m_unk0x04;
-    lines.m_vertices = m_vertices;
-    lines.m_vertexCount = m_vertexCount;
-    lines.m_vertexStart = m_vertexStart;
-    AssignRef(lines.m_indices, indices);
-    lines.m_start = 0;
-    lines.m_count = GetIndexCount() * 2;
-    return lines;
-}
-
-// The exe keeps one out-of-line copy of GetAllFaces (0x004963f0) that the
-// code around 0x00496070, not decompiled yet, calls; taking the address
-// here keeps VC6 emitting that copy while the call sites still inline it.
+// GetNormalLines calls this copy; GetWireLines inlines it.
 // name guessed
 // FUNCTION: GRACHTEN 0x004963f0
 inline std::set<MEFace*>& GetAllFaces()
@@ -290,27 +253,63 @@ inline std::set<MEFace*>& GetAllFaces()
     return s_faces;
 }
 
-typedef std::set<MEFace*>& (*TFNGetAllFaces)(); // name guessed
-static TFNGetAllFaces pGetAllFaces = GetAllFaces; // name guessed
-
-// The set's insert, out of line in the exe (0x00496ac0), which the code
-// around 0x00496070 and 0x00496430 calls; MEFace's constructor inlines it.
-// This unused call keeps the build emitting that copy. name guessed
-#pragma inline_depth(0)
-void FUN_faces_insert_holder(std::set<MEFace*>& p_set, MEFace* p_face) // name guessed
+// Read the range before copying it. With both locals VC6 calls the copy
+// constructor at the return from GetWireLines and inlines the destructor.
+// names guessed
+static inline void CopyVertexRange(MEFace& p_dest, const MEFace& p_source)
 {
-    p_set.insert(p_face);
+    int start = p_source.m_vertexStart;
+    int count = p_source.m_vertexCount;
+    p_dest.m_vertexStart = start;
+    p_dest.m_vertexCount = count;
 }
-#pragma inline_depth()
 
-// Copies every face's vertex buffer through MECopyVertexBuffer with p_copy true
-// (the 3D API's own buffer). names guessed
-// FUNCTION: GRACHTEN 0x004968b0
-void FUN_004968b0()
+// A line list over the face's own vertices: each triangle of the index range
+// gives its three edges. names guessed
+// FUNCTION: GRACHTEN 0x00496430
+MEFace MEFace::GetWireLines() const
+{
+    MEVertexIndexBuffer* indices = MECreateIndexBuffer(GetIndexCount() * 2); // name guessed
+    int index = 0;                                                         // name guessed
+    for (int i = m_start; i <= LastIndex(*this); i += 3) {
+        IndexAt(indices, index++) = m_indices->m_indices[i];
+        IndexAt(indices, index++) = m_indices->m_indices[i + 1];
+        IndexAt(indices, index++) = m_indices->m_indices[i + 1];
+        IndexAt(indices, index++) = m_indices->m_indices[i + 2];
+        IndexAt(indices, index++) = m_indices->m_indices[i + 2];
+        IndexAt(indices, index++) = m_indices->m_indices[i];
+    }
+    MEFace lines; // name guessed
+    lines.m_unk0x00 = true;
+    lines.m_unk0x04 = m_unk0x04;
+    lines.m_vertices = m_vertices;
+    CopyVertexRange(lines, *this);
+    AssignBufferRef(lines.m_indices, indices);
+    lines.m_start = 0;
+    int count = GetIndexCount() * 2; // name guessed
+    lines.m_count = count;
+    return lines;
+}
+
+// Copy every face's vertices through the current 3D API. With p_allowDefault
+// a MEDefVertexBuffer can be used when there is no 3D API. names guessed
+static inline void CopyFaceVertexBuffers(bool p_allowDefault)
 {
     for (std::set<MEFace*>::iterator it = GetAllFaces().begin(); it != GetAllFaces().end(); it++) {
         if ((*it)->m_vertices) {
-            (*it)->m_vertices = MECopyVertexBuffer((*it)->m_vertices, true);
+            (*it)->m_vertices = MECopyVertexBuffer((*it)->m_vertices, p_allowDefault);
         }
     }
+}
+
+// FUNCTION: GRACHTEN 0x004967c0
+void FUN_004967c0()
+{
+    CopyFaceVertexBuffers(false);
+}
+
+// FUNCTION: GRACHTEN 0x004968b0
+void FUN_004968b0()
+{
+    CopyFaceVertexBuffers(true);
 }

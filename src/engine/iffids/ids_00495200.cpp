@@ -1,5 +1,6 @@
 #include "game/gameinfo.h"
 #include "engine/me3dapi.h"
+#include "engine/mevertexbuffer.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
 // One more copy of the chunk-ID list, for the globals at 0x005239c4 down to
@@ -219,6 +220,33 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x005238b0
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+
+// The two accessors in GetTriangle leave the constructor of each of the
+// polygon's twenty vertices a call (0x0044e9a0). names guessed
+static inline MEVertex& VertexAt(MEVertexBuffer* p_buffer, int p_at)
+{
+    return p_buffer->m_vertices[p_at];
+}
+
+static inline WORD GetIndex(MEVertexIndexBuffer* p_buffer, int p_at) // name guessed
+{
+    return p_buffer->m_indices[p_at];
+}
+
+// Keep this face method with ReadFace. Its call to MEVertex() in
+// meface.cpp would unpair that file's initializer at 0x004951e0.
+// FUNCTION: GRACHTEN 0x00495c70
+MEPolygon MEFace::GetTriangle(int p_index) const
+{
+    MEPolygon triangle; // name guessed
+    triangle.m_count = 3;
+    m_vertices->VTable0x0c(1);
+    for (int i = 0; i < 3; i++) {
+        triangle.m_vertices[i] = VertexAt(m_vertices, GetIndex(m_indices, m_start + p_index * 3 + i));
+    }
+    m_vertices->VTable0x10();
+    return triangle;
+}
 
 // Reads a MESH chunk into p_face: its material, vertices and indices.
 // names guessed

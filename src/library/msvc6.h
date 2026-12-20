@@ -602,6 +602,13 @@
 // LIBRARY: GRACHTEN 0x004c9974
 // ??1_Lockit@std@@QAE@XZ
 
+// LoadText constructs the file stream's virtual base through this call.
+// TEMPLATE: GRACHTEN 0x0043e460
+// ??0ios_base@std@@IAE@XZ
+
+// VTABLE: GRACHTEN 0x004ed358
+// class std::ios_base
+
 // The ios_base destructor; the basic_ios destructor at 0x00409980 jumps to it.
 // LIBRARY: GRACHTEN 0x004c979e
 // ??1ios_base@std@@UAE@XZ
@@ -631,6 +638,14 @@
 // mecontrol.cpp keeps the build emitting it. Our build calls the two
 // char_traits helpers out of line where the exe inlines them, so this caps
 // below a full match.
+// The out-of-line copy CTextBoxLine::operator= (0x00452cc0) calls. The exe's
+// STL freezes the string where VC6 SP4's splits it. game/textboxcontrol.cpp
+// has the newer one (library/newxstringerase.h), but engine/metextcontrol.cpp
+// makes an older copy that comes first in the link: giving it the newer one
+// too drops the MEFont pair helpers it inlines erase into.
+// TEMPLATE: GRACHTEN 0x00452e20
+// ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
+
 // TEMPLATE: GRACHTEN 0x0042c230
 // ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
 
@@ -804,10 +819,9 @@
 // class std::logic_error
 
 // std::num_get<char> and the helpers its do_get overloads call, instantiated
-// by a text reader that reads numbers with operator>> (not decompiled yet;
-// see FUN_num_get_holder in game/unknowns.cpp). MSVC puts the overloads of
-// one virtual name into the vtable in reverse order: do_get(void*&) is at
-// vtable+0x04 and do_get(bool&) at vtable+0x24.
+// by CCanalBounds::LoadText reading ints and floats with operator>>.
+// MSVC puts the overloads of one virtual name into the vtable in reverse
+// order. do_get(void*&) is at vtable+0x04 and do_get(bool&) at vtable+0x24.
 
 // TEMPLATE: GRACHTEN 0x00436610
 // ?do_get@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$istreambuf_iterator@DU?$char_traits@D@std@@@2@V32@0AAVios_base@2@AAHAA_N@Z
@@ -1088,6 +1102,9 @@
 // The filebuf constructor calls it to point the buffer pointers at the FILE.
 // TEMPLATE: GRACHTEN 0x00435da0
 // ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXPAPAD0PAH001@Z
+
+// GLOBAL: GRACHTEN 0x004ed254
+// std::basic_ifstream<char, struct std::char_traits<char>>::`vbtable'
 
 // GLOBAL: GRACHTEN 0x004ed25c
 // std::basic_istream<char, struct std::char_traits<char>>::`vbtable'

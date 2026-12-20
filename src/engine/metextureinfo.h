@@ -38,17 +38,23 @@ struct METextureInfo { // SIZE 0x1c
 class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
-    void FUN_0046f1a0(); // not decompiled yet; the level editor calls it on entering
+    bool LoadIndex(const CString& p_indexPath, const CString& p_dataPath); // name guessed
+    void FUN_0046f1a0(); // the level editor scans the texture folders and writes the index
     void FUN_0046f3f0(const CString& p_folder); // 0x0046f3f0, name guessed: adds the folder's bitmaps
     void FUN_0046f680(const CString& p_folder); // 0x0046f680, name guessed: adds the bitmaps of the folders below
-    void AddFolder(const CString& p_folder);
+    // Adds the bitmaps of a folder and of the folders below it. name guessed
+    void AddFolder(const CString& p_folder)
+    {
+        FUN_0046f3f0(p_folder);
+        FUN_0046f680(p_folder);
+    }
     METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
     bool Add(const CString& p_name, METextureInfo* p_info); // 0x0046f960, name guessed: puts a bitmap in the cache file
     bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, name guessed: the texture's images from the cache file
 
     CString m_unk0x00; // 0x00
-    CString m_unk0x04; // 0x04
-    CString m_unk0x08; // 0x08
+    CString m_unk0x04; // 0x04, path to TextureDB.idx
+    CString m_unk0x08; // 0x08, path to TextureDB.dat
     std::map<CString, METextureInfo> m_textures; // 0x0c, name guessed
 };
 
@@ -80,14 +86,16 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x004716c0
 // ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAEXXZ
 
-// The map's node allocator, which the insert at 0x004704f0 calls; see the
-// tree holder in metextureinfo.cpp. name guessed
+// The map's node allocator, called by the insert at 0x004704f0.
 // TEMPLATE: GRACHTEN 0x004716a0
 // ?_Buynode@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAEPAU_Node@12@PAU312@D@Z
 
-// _Insert, which the map's insert (0x004704f0) calls; the holder at the end
-// of metextureinfo.cpp keeps it. The name is the PDB's: past 255 characters
-// it ends in a hash.
+// LoadIndex inserts each entry in the map by name.
+// TEMPLATE: GRACHTEN 0x004704f0
+// ?insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@QAE?AU?$pair@Viteratoc22d5a34
+
+// The map's insert (0x004704f0) calls _Insert. The PDB name ends in a
+// hash past 255 characters.
 // TEMPLATE: GRACHTEN 0x00471000
 // ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAE?AViterator@12@PA0c8d9e08
 
@@ -99,29 +107,26 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x0046f150
 // ??1?$pair@$$CBVCString@@UMETextureInfo@@@std@@QAE@XZ
 
-// The size of the texture cache's list of these. The exe keeps it out of
-// line (0x00471720, called by the insert at 0x004709b0); the holder in
-// metextureinfo.cpp keeps the copy in our build. names guessed
+// The single insert at 0x004709b0 calls size out of line.
 // TEMPLATE: GRACHTEN 0x00471720
 // std::vector<METextureInfo,std::allocator<METextureInfo> >::size
 
-// The list's destructor: the exe keeps it out of line (its EH cleanup thunks
-// jump to it) and nothing decompiled calls it yet; the holder in
-// metextureinfo.cpp keeps the copy in our build. name guessed
+// The exception cleanup for the texture index writer uses this destructor.
 // TEMPLATE: GRACHTEN 0x00470470
 // ??1?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAE@XZ
 
-// The cache's insert, its erase and the helpers they call; see the holder
-// at the end of metextureinfo.cpp. names guessed
+// The reader calls the single insert and the writer calls the count insert,
+// both through push_back. See FUN_texture_info_holder in metextureinfo.cpp.
 // TEMPLATE: GRACHTEN 0x004709b0
 // ?insert@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x004712a0
+// ?insert@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEXPAUMETextureInfo@@IABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x00471980
 // ?erase@?$vector@UMETextureInfo@@V?$allocator@UMETextureInfo@@@std@@@std@@QAEPAUMETextureInfo@@PAU3@0@Z
 
-// The map's _Consval keeps the value's construction out of line (0x00471870,
-// called by the _Insert at 0x00471000); nothing decompiled calls it yet.
-// name guessed
+// The map's _Consval keeps the value's construction out of line in _Insert.
 // TEMPLATE: GRACHTEN 0x00471870
 // ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@UMETextureInfo@@@1@ABU21@@Z
 

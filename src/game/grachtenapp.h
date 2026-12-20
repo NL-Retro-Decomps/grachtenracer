@@ -259,8 +259,7 @@ public:
 // TEMPLATE: GRACHTEN 0x0044b240
 // ?size@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QBEIXZ
 
-// The single-element insert and the helpers the inserts call; see the
-// holder in grachtenapp.cpp. names guessed
+// The single-element insert used by CRaceModule::VTable0x24 and its helpers.
 // TEMPLATE: GRACHTEN 0x00423020
 // ?insert@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEPAVCString@@PAV3@ABV3@@Z
 

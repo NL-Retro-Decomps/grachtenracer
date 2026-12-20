@@ -1,4 +1,7 @@
+#include "library/newxstringcopy.h"
+#include "library/newxstringerase.h"
 #include "engine/mecontrol.h"
+#include "engine/mefont.h"
 #include "engine/mematerial.h"
 #include "engine/meimage.h"
 #include "engine/mevertexbuffer.h"
@@ -191,8 +194,8 @@ void MEFont::Load()
     if (m_image == NULL) {
         m_image = MEGetImage(m_unk0x00.c_str(), true);
     }
-    m_unk0x14 = 1.0f / m_image->m_width;
-    m_unk0x18 = 1.0f / m_image->m_height;
+    m_unk0x14.m_x = 1.0f / m_image->m_width;
+    m_unk0x14.m_y = 1.0f / m_image->m_height;
     memset(m_unk0x11c, 0xff, sizeof(m_unk0x11c));
     for (int c = 0; c < 256; c++) {
         int cellWidth = m_image->m_width / 16;   // name guessed

@@ -4,29 +4,9 @@
 
 #include <tchar.h>
 
-// Most of the menu control's own code (0x004146a0 to 0x004159ff) is not decompiled
-// yet. Its navigation functions inline GetCurrentItem, while other files
-// call the out-of-line copy below; see docs/COMPILER.md on /Ob1 and /Ob2.
-
-// FUNCTION: GRACHTEN 0x00414860
-CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page) :
-    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(p_page),
-    m_unk0x20(p_page), m_unk0x24(0), m_unk0x28(1.0f), m_unk0x2c(false), m_unk0x30(NULL)
-{
-    if (p_unk0x08 && p_camera && p_page) {
-        m_unk0x04 = true;
-        VTable0x00(m_unk0x20->Get(m_unk0x24), true);
-    }
-}
-
-// FUNCTION: GRACHTEN 0x004148e0
-CMenuModuleUnk0x18::~CMenuModuleUnk0x18()
-{
-    m_unk0x08 = 0;
-    m_unk0x0c = NULL;
-    delete m_unk0x1c;
-    m_unk0x1c = NULL;
-}
+DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18, 0x34)
+DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18::Page, 0x18)
+DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18::Item, 0x1c)
 
 // GetCurrentItem's body, for the navigation functions that have it inlined.
 inline CMenuModuleUnk0x18::Item* CMenuModuleUnk0x18::CurrentItem()
@@ -58,6 +38,26 @@ CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_
             VTable0x00(CurrentItem(), true);
         }
     }
+}
+
+// FUNCTION: GRACHTEN 0x00414860
+CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page) :
+    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(p_page),
+    m_unk0x20(p_page), m_unk0x24(0), m_unk0x28(1.0f), m_unk0x2c(false), m_unk0x30(NULL)
+{
+    if (p_unk0x08 && p_camera && p_page) {
+        m_unk0x04 = true;
+        VTable0x00(m_unk0x20->Get(m_unk0x24), true);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x004148e0
+CMenuModuleUnk0x18::~CMenuModuleUnk0x18()
+{
+    m_unk0x08 = 0;
+    m_unk0x0c = NULL;
+    delete m_unk0x1c;
+    m_unk0x1c = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00414920
@@ -188,8 +188,6 @@ void CMenuModuleUnk0x18::FUN_00414ce0()
     m_unk0x0c->VTable0x54(m_unk0x28 + offset, m_unk0x2c);
 }
 
-DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18::Page, 0x18)
-
 // A page with its title and the item that opens it. The byte the original
 // stores at 0x08 is the copy of the vector's empty allocator, which the
 // compiler keeps in the dead slot of p_parent.
@@ -204,14 +202,16 @@ inline CMenuModuleUnk0x18::Item::~Item()
     m_unk0x18 = NULL;
 }
 
+// Going through Items() keeps both vector::size calls in Item::Read when
+// VC6 inlines this destructor on the submenu error path.
 // FUNCTION: GRACHTEN 0x00414da0
 CMenuModuleUnk0x18::Page::~Page()
 {
-    while (m_items.size()) {
-        Item* item = m_items.back(); // name guessed
+    while (Count()) {
+        Item* item = Items().back(); // name guessed
         delete item;
-        m_items.back() = NULL;
-        m_items.pop_back();
+        Items().back() = NULL;
+        Items().pop_back();
     }
 }
 
@@ -314,8 +314,6 @@ inline void SetOpener(CMenuModuleUnk0x18::Page* p_page, CMenuModuleUnk0x18::Item
 // Reads one ITEM of a page: its number, its two texts and its zoom. Without a
 // seventh word on the line a page follows, the one this item opens.
 // names guessed
-// 94.91%: the exe calls the vector's size() (0x0044b240) in the inlined ~Page,
-// our build inlines it; the inline budget runs out a little later here.
 // FUNCTION: GRACHTEN 0x00415660
 bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
 {
@@ -333,7 +331,7 @@ bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
     m_unk0x0c = p_reader.GetWord(4);
     m_unk0x10 = p_reader.GetFloat(5);
     word = p_reader.GetWord(6);
-    if (word == "") {
+    if (word == g_unk0x520028) {
         m_unk0x18 = new Page("submenu", this);
         if (!m_unk0x18) {
             return false;

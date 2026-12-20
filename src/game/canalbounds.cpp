@@ -8,7 +8,7 @@
 
 // The game's clear of m_unk0xa0 is the newer STL's out-of-line erase at
 // 0x0043de00; this unused call keeps the build emitting that copy, the way
-// FUN_anims_clear_holder in boatcontrol.cpp does for std::list. name guessed
+// FUN_anims_iterator_holder in boatcontrol.cpp does for std::list. name guessed
 #pragma inline_depth(0)
 void FUN_erase_holder(std::vector<CCanalBoundsNode*>& p_list) // name guessed
 {
@@ -68,6 +68,8 @@ bool CCanalBoundsNode::IsConvex() const
     return true;
 }
 
+DECOMP_SIZE_ASSERT(CCanalBoundsPoint, 0x2c)
+DECOMP_SIZE_ASSERT(CCanalBoundsNode, 0x28)
 DECOMP_SIZE_ASSERT(CCanalBounds, 0xcc)
 
 // FUNCTION: GRACHTEN 0x0043b890
@@ -108,31 +110,53 @@ void* CCanalBoundsNode::Delete(int p_flags) // name guessed
 }
 #pragma auto_inline(on)
 
-// Orders two points for the tree inside CCanalBounds: p_a is not before p_b
-// when its x (the float at +0x00) is larger; points within about 2^-14 of
-// each other count as equal and are ordered by the float at +0x08.
-// Free function, no class known. name guessed
 // The power of two of a float, read from its exponent bits. name guessed
 static inline int GetExponent(float p_value)
 {
     return (int)((*(unsigned long*)&p_value >> 23) & 0xff) - 0x7f;
 }
 
+// For close, nonnegative differences in minimum x, prefer the larger maximum x.
 // FUNCTION: GRACHTEN 0x0043bf30
-bool ComparePoints(const float* p_a, const float* p_b) // name guessed
+bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b) // name guessed
 {
-    float difference = p_a[0] - p_b[0];
+    float difference = p_a->m_unk0x00 - p_b->m_unk0x00;
     if (difference < 0.0f) {
         return true;
     }
     // Compare the size of the difference through its exponent.
-    return GetExponent(difference) <= -15 && p_a[2] > p_b[2];
+    return GetExponent(difference) <= -15 && p_a->m_unk0x08 > p_b->m_unk0x08;
 }
 
-// Where an edge of p_a is also an edge of p_b (the same corners, the other
-// way round), each node becomes the other's neighbour across it. name guessed
-// 63%: the same steps, but the original keeps p_b in ebp and the start of
-// p_a's points in ebx, where ours swaps the two registers.
+// The loader repeats this pass until no more pairs can be joined. The
+// original erases the second pointer without deleting the node.
+// The original calls the point vector's _Destroy when merged goes out
+// of scope. VC6 inlines that empty loop here. Names guessed.
+// FUNCTION: GRACHTEN 0x0043bf80
+int CCanalBounds::JoinPass(std::vector<CCanalBoundsNode*>& p_nodes)
+{
+    int joined = 0; // name guessed
+    for (unsigned int i = 0; i < p_nodes.size(); i++) {
+        for (unsigned int j = i + 1; j < p_nodes.size(); j++) {
+            CCanalBoundsNode merged; // name guessed
+            if (TryJoin(p_nodes[i], p_nodes[j], &merged)) {
+                joined++;
+                *p_nodes[i] = merged;
+                p_nodes.erase(p_nodes.begin() + j);
+                j--;
+            }
+        }
+    }
+    return joined;
+}
+
+// names guessed
+static inline bool SameCorner(const MEVector2& p_a, const MEVector2& p_b)
+{
+    return MEExponent(p_a.m_x - p_b.m_x) <= -15 && MEExponent(p_a.m_y - p_b.m_y) <= -15;
+}
+
+// Try joining the outlines at a shared edge. Keep only a convex result.
 // FUNCTION: GRACHTEN 0x0043c160
 bool CCanalBounds::TryJoin(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, CCanalBoundsNode* p_out)
 {
@@ -144,10 +168,7 @@ bool CCanalBounds::TryJoin(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, CCanalB
             int nextJ = (j + 1) % p_b->m_points.size(); // name guessed
             const CCanalBoundsPoint& otherNext = p_b->m_points[nextJ];
             const CCanalBoundsPoint& other = p_b->m_points[j];
-            if (MEExponent(point.m_position.m_x - otherNext.m_position.m_x) <= -15
-                && MEExponent(point.m_position.m_y - otherNext.m_position.m_y) <= -15
-                && MEExponent(next.m_position.m_x - other.m_position.m_x) <= -15
-                && MEExponent(next.m_position.m_y - other.m_position.m_y) <= -15) {
+            if (SameCorner(point.m_position, otherNext.m_position) && SameCorner(next.m_position, other.m_position)) {
                 JoinNodes(p_a, p_b, i, nextI, j, nextJ, p_out);
                 if (p_out->IsConvex()) {
                     return true;
@@ -188,6 +209,8 @@ void CCanalBounds::JoinNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, unsig
     p_out->m_unk0x0c = MaxFloat(p_a->m_unk0x0c, p_b->m_unk0x0c);
 }
 
+// Where an edge of p_a is also an edge of p_b (the same corners, the other
+// way round), each node becomes the other's neighbour across it. name guessed
 // FUNCTION: GRACHTEN 0x0043c4b0
 void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
 {
@@ -195,17 +218,37 @@ void CCanalBounds::LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b)
         const CCanalBoundsPoint& point = p_a->m_points[i];
         const CCanalBoundsPoint& next = p_a->m_points[(i + 1) % p_a->m_points.size()];
         for (int j = 0; j < p_b->m_points.size(); j++) {
-            const CCanalBoundsPoint& otherNext = p_b->m_points[(j + 1) % p_b->m_points.size()];
             const CCanalBoundsPoint& other = p_b->m_points[j];
-            if (MEExponent(point.m_position.m_x - otherNext.m_position.m_x) <= -15
-                && MEExponent(point.m_position.m_y - otherNext.m_position.m_y) <= -15
-                && MEExponent(next.m_position.m_x - other.m_position.m_x) <= -15
-                && MEExponent(next.m_position.m_y - other.m_position.m_y) <= -15) {
+            const CCanalBoundsPoint& otherNext = p_b->m_points[(j + 1) % p_b->m_points.size()];
+            if (SameCorner(point.m_position, otherNext.m_position) && SameCorner(next.m_position, other.m_position)) {
                 p_a->m_points[i].m_neighbour = p_b;
                 p_b->m_points[j].m_neighbour = p_a;
             }
         }
     }
+}
+
+// The first node is the root. Split the remaining nodes according to
+// whether their x range fits inside the root's. Names guessed.
+// FUNCTION: GRACHTEN 0x0043c660
+CCanalBoundsNode* CCanalBounds::BuildTree(std::vector<CCanalBoundsNode*>& p_nodes)
+{
+    CCanalBoundsNode* root = p_nodes.front(); // name guessed
+    p_nodes.erase(p_nodes.begin());
+    std::vector<CCanalBoundsNode*> inside; // name guessed
+    std::vector<CCanalBoundsNode*> outside; // name guessed
+    while (!p_nodes.empty()) {
+        if (p_nodes.front()->m_unk0x00 >= root->m_unk0x00 && p_nodes.front()->m_unk0x08 <= root->m_unk0x08) {
+            inside.push_back(p_nodes.front());
+        }
+        else {
+            outside.push_back(p_nodes.front());
+        }
+        p_nodes.erase(p_nodes.begin());
+    }
+    root->m_unk0x10 = inside.empty() ? NULL : BuildTree(inside);
+    root->m_unk0x14 = outside.empty() ? NULL : BuildTree(outside);
+    return root;
 }
 
 // FUNCTION: GRACHTEN 0x0043c7f0
@@ -441,14 +484,3 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
     }
     return false;
 }
-
-// The bridge loader (0x00433b70) and the canal loader (0x0043ba40), not
-// decompiled yet, add positions one at a time through vector<MEVector3>'s
-// single insert (0x00435550); this unused call keeps the build emitting it
-// until they are decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_positions_insert_holder(std::vector<MEVector3>& p_positions, const MEVector3& p_position) // name guessed
-{
-    p_positions.insert(p_positions.end(), p_position);
-}
-#pragma inline_depth()

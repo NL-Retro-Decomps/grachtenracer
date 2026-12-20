@@ -1,7 +1,7 @@
 #include "fixedcamera.h"
+#include "camerautil.h"
 #include "engine/memath.h"
 #include "engine/metransform.h"
-#include "engine/methreedwords.h"
 #include "game.h"
 #include "objectlist.h"
 #include "bridgebounds.h"
@@ -9,6 +9,9 @@
 #include "unknowns.h"
 
 DECOMP_SIZE_ASSERT(CFixedCamera, 0xb0)
+DECOMP_SIZE_ASSERT(CCameraHit, 0x20)
+DECOMP_SIZE_ASSERT(MEHit, 0x20)
+DECOMP_SIZE_ASSERT(CCameraVector, 0x0c)
 
 // This file's angle constants. What they are for is not known yet.
 
@@ -92,79 +95,34 @@ static inline MEControl* GetBridgeBounds()
     return g_objectList.m_unk0x00->m_unk0x18;
 }
 
-// The camera below runs out of VC6's inline budget: it inlines these but
-// calls the vector constructor (0x00413490, engine/methreedwords.h) and
-// MEVector3::LengthSquared inside them. names guessed
-static inline CThreeDwords AxisZOf(const METransform& p_matrix)
+// The camera inlines these operations but calls the three-float constructor
+// at 0x00413490 for their results. Names guessed.
+static inline CCameraVector AxisZOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CCameraVector(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
 }
 
-static inline CThreeDwords PositionOf(const METransform& p_matrix)
+static inline CCameraVector PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CCameraVector(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
 }
 
-static inline CThreeDwords CrossOf(const MEVector3& p_a, const MEVector3& p_b)
+static inline CCameraVector CrossOf(const MEVector3& p_a, const MEVector3& p_b)
 {
-    return CThreeDwords(
+    return CCameraVector(
         p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y,
         p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z,
         p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x
     );
 }
 
-static inline CThreeDwords Negated(const CThreeDwords& p_vector)
+static inline CCameraVector Negated(const MEVector3& p_vector)
 {
-    return CThreeDwords(-p_vector.m_unk0x00, -p_vector.m_unk0x04, -p_vector.m_unk0x08);
+    return CCameraVector(-p_vector.m_x, -p_vector.m_y, -p_vector.m_z);
 }
 
-static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
-{
-    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
-}
-
-static inline CThreeDwords Sum(const MEVector3& p_a, const MEVector3& p_b)
-{
-    return CThreeDwords(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
-}
-
-#pragma inline_depth(0)
-static inline bool IsTiny(const MEVector3& p_vector)
-{
-    float lengthSquared = p_vector.LengthSquared();
-    return (int) ((*(const unsigned int*) &lengthSquared >> 23) & 0xff) - 0x7f <= -15;
-}
-
-static inline float DotOf(const MEVector3& p_a, const MEVector3& p_b)
-{
-    return p_a.Dot(p_b);
-}
-
-static inline void ScaleToOne(MEVector3& p_vector)
-{
-    float length = (float) sqrt(p_vector.LengthSquared()); // name guessed
-    p_vector.Scale(1.0f / length);
-}
-
-static inline void NormalizeVector(MEVector3& p_vector)
-{
-    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
-    p_vector.m_x *= scale;
-    p_vector.m_y *= scale;
-    p_vector.m_z *= scale;
-}
-#pragma inline_depth()
-
-// 93.2%. The original inlines MECameraControl::VTable0x44 but, out of inline
-// budget, calls the pointer assignment inside it (0x00441410, the shape of
-// MERefPtr<T>::operator=(T*)): m_unk0xa0 is most likely a MERefPtr<MEControl>.
-// Making it one gives that call by itself, but also changes where
-// CChaseCamera::VTable0x08 runs out of budget, which costs it 0.4% until
-// MEHit's zeroing constructor (0x00404520, engine/methreedwords.h) is
-// settled; the cast below stands in until then. Still different: MEHit's
-// second vector (the same question) and the y of the normalization
-// (docs/COMPILER.md).
+// The original inlines MECameraControl::VTable0x44 but calls its pointer
+// assignment (0x00441410). m_unk0xa0 is probably a MERefPtr<MEControl>.
 // FUNCTION: GRACHTEN 0x00440b90
 void CFixedCamera::VTable0x44(MEControl* p_target)
 {
@@ -174,14 +132,13 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
     }
 
     // Away from the target's heading, level. names guessed
-    CThreeDwords away = Negated(AxisZOf(m_unk0xa0->m_matrix));
-    MEVector3& back = (MEVector3&) away;
+    CCameraVector back = Negated(AxisZOf(m_unk0xa0->m_matrix));
     back.m_y = 0.0f;
     if (IsTiny(back)) {
         back = MEVector3(0.0f, 0.0f, 1.0f);
     }
     else {
-        NormalizeVector(back);
+        NormalizeView(back);
     }
 
     MEVector3 target = m_unk0xa0->m_matrix.GetPosition(); // name guessed
@@ -194,20 +151,20 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
     MEVector3 eye = distance * direction + target; // name guessed
     eye.m_y = height;
 
-    MEHit hit; // name guessed
-    if (GetCanalBounds()->VTable0x2c(target, eye, &hit, NULL)) {
+    CCameraHit hit; // name guessed
+    if (GetCanalBounds()->VTable0x2c(target, eye, (MEHit*) &hit, NULL)) {
         eye = hit.m_unk0x00;
     }
-    if (GetBridgeBounds()->VTable0x2c(target, eye, &hit, NULL)) {
+    if (GetBridgeBounds()->VTable0x2c(target, eye, (MEHit*) &hit, NULL)) {
         eye = hit.m_unk0x00;
     }
 
     // At least g_nearest from the target, then g_nearest closer. names guessed
-    distance = ((const MEVector3&) Difference(target, eye)).Length();
+    distance = Difference(target, eye).Length();
     if (distance < g_nearest) {
         distance = g_nearest;
     }
-    eye = (const MEVector3&) Sum((distance - g_nearest) / distance * (const MEVector3&) Difference(eye, target), target);
+    eye = Sum((distance - g_nearest) / distance * Difference(eye, target), target);
 
     METransform matrix = m_matrix; // name guessed
     matrix.SetPosition(eye);
@@ -216,11 +173,6 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
     VTable0x08();
 }
 
-// 90.94%. Still different: MEHit's second vector (as in VTable0x44; the
-// original builds the unused hit late but keeps its own stack slot, and only
-// the declaration at the top gives that slot here), the call to the
-// unclaimed MEVector3::Scale (0x00441470), the y of the normalization and the
-// operand order of the second cross product.
 // FUNCTION: GRACHTEN 0x00440f80
 void CFixedCamera::VTable0x08()
 {
@@ -229,11 +181,9 @@ void CFixedCamera::VTable0x08()
     }
 
     // names guessed
-    MEHit hit; // name guessed: built but not used
-    CThreeDwords eye = PositionOf(m_matrix);
-    CThreeDwords target = PositionOf(m_unk0xa0->m_matrix);
-    CThreeDwords toTarget = Difference((const MEVector3&) target, (const MEVector3&) eye);
-    MEVector3& forward = (MEVector3&) toTarget;
+    CCameraVector eye = PositionOf(m_matrix);
+    CCameraVector target = PositionOf(m_unk0xa0->m_matrix);
+    CCameraVector forward = Difference(target, eye);
     if (IsTiny(forward)) {
         forward = MEVector3(0.0f, 0.0f, 1.0f);
     }
@@ -248,27 +198,27 @@ void CFixedCamera::VTable0x08()
             forward = MEVector3(0.0f, 0.0f, 1.0f);
         }
         else {
-            NormalizeVector(forward);
+            NormalizeView(forward);
         }
         forward.m_y = -tan(g_unk0x521398);
-        NormalizeVector(forward);
+        NormalizeView(forward);
     }
 
-    CThreeDwords side = CrossOf(MEVector3(0.0f, 1.0f, 0.0f), forward); // name guessed
-    CThreeDwords up = CrossOf(forward, (const MEVector3&) side);     // name guessed
-    METransform view;                                                 // name guessed
-    view.m_unk0x00[0] = side.m_unk0x00;
-    view.m_unk0x00[4] = side.m_unk0x04;
-    view.m_unk0x00[8] = side.m_unk0x08;
-    view.m_unk0x00[1] = up.m_unk0x00;
-    view.m_unk0x00[5] = up.m_unk0x04;
-    view.m_unk0x00[9] = up.m_unk0x08;
+    CCameraVector side = CrossOf(MEVector3(0.0f, 1.0f, 0.0f), forward); // name guessed
+    CCameraVector up = CameraUp(forward, side); // name guessed
+    METransform view; // name guessed
+    view.m_unk0x00[0] = side.m_x;
+    view.m_unk0x00[4] = side.m_y;
+    view.m_unk0x00[8] = side.m_z;
+    view.m_unk0x00[1] = up.m_x;
+    view.m_unk0x00[5] = up.m_y;
+    view.m_unk0x00[9] = up.m_z;
     view.m_unk0x00[2] = forward.m_x;
     view.m_unk0x00[6] = forward.m_y;
     view.m_unk0x00[10] = forward.m_z;
 
     if (m_unk0xac) {
-        view.SetPosition((const MEVector3&) eye);
+        view.SetPosition(eye);
         m_matrix = view;
         m_unk0xac = false;
     }
@@ -282,15 +232,16 @@ void CFixedCamera::VTable0x08()
             t = 1.0f;
         }
         view = m_matrix.Interpolate(view, t);
-        view.SetPosition((const MEVector3&) eye);
+        view.SetPosition(eye);
         m_matrix = view;
     }
 
-    m_unk0xad = !GetCanalBounds()->VTable0x2c((const MEVector3&) target, (const MEVector3&) eye, NULL, NULL);
+    CCameraHit hit; // name guessed: built but not used
+    m_unk0xad = !GetCanalBounds()->VTable0x2c(target, eye, NULL, NULL);
     if (m_unk0xad) {
-        m_unk0xad = !GetBridgeBounds()->VTable0x2c((const MEVector3&) target, (const MEVector3&) eye, NULL, NULL);
+        m_unk0xad = !GetBridgeBounds()->VTable0x2c(target, eye, NULL, NULL);
     }
     if (m_unk0xad) {
-        m_unk0xad = ((const MEVector3&) target - (const MEVector3&) eye).Length() < g_sightDistance;
+        m_unk0xad = (target - eye).Length() < g_sightDistance;
     }
 }

@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+#include <string.h>
+
 class CCanalBoundsNode;
 
 // A node of the tree inside CCanalBounds and CBridgeBounds; its helper at
@@ -11,10 +13,28 @@ class CCanalBoundsNode;
 // One corner of a node's outline. name guessed
 // The loader (0x0043d350) works out everything after 0x08 from the corners:
 // the edge to the next corner, its direction, length and normal, and the
-// normal's distance from the origin. Its constructor clears all but the
+// normal's distance from the origin. Its default constructor clears all but the
 // length.
 struct CCanalBoundsPoint { // SIZE 0x2c
     CCanalBoundsPoint() : m_position(0.0f, 0.0f), m_neighbour(NULL), m_next(0.0f, 0.0f), m_direction(0.0f, 0.0f), m_normal(0.0f, 0.0f), m_distance(0.0f) {}
+
+    // Project a position from bounds.txt onto the water. Name guessed.
+    explicit CCanalBoundsPoint(const MEVector3& p_position) :
+        m_position(p_position.m_x, p_position.m_z), m_neighbour(NULL), m_next(0.0f, 0.0f),
+        m_direction(0.0f, 0.0f), m_normal(0.0f, 0.0f), m_distance(0.0f) {}
+
+    // Like CBridgeQuad, the point is copy-constructed one member at a time.
+    CCanalBoundsPoint(const CCanalBoundsPoint& p_other) // name guessed
+    {
+        m_position = p_other.m_position;
+        m_neighbour = p_other.m_neighbour;
+        m_next = p_other.m_next;
+        m_direction = p_other.m_direction;
+        // ReadNodeContents inserts the point before computing its length.
+        memcpy(&m_length, &p_other.m_length, sizeof(m_length));
+        m_normal = p_other.m_normal;
+        m_distance = p_other.m_distance;
+    }
 
     MEVector2 m_position;          // 0x00, name guessed
     CCanalBoundsNode* m_neighbour; // 0x08, name guessed: the node on the other side of the edge to the next corner
@@ -25,11 +45,27 @@ struct CCanalBoundsPoint { // SIZE 0x2c
     float m_distance;              // 0x28, name guessed: minus the normal dotted with the position
 };
 
-// The single insert of a position list, which the bridge and canal loaders
-// (0x00433b70, 0x0043ba40) call; the holder at the end of canalbounds.cpp
-// keeps it. name guessed
+// The insert calls _Construct for each point copied into uninitialized space.
+// TEMPLATE: GRACHTEN 0x0043e390
+// ?_Construct@std@@YAXPAUCCanalBoundsPoint@@ABU2@@Z
+
+namespace std {
+template<>
+inline void allocator<CCanalBoundsPoint>::construct(CCanalBoundsPoint* p_dest, const CCanalBoundsPoint& p_point)
+{
+#pragma inline_depth(0)
+    _Construct(p_dest, p_point);
+#pragma inline_depth()
+}
+}
+
+// The single insert used by the bridge loader (0x00433b70) and LoadText.
 // TEMPLATE: GRACHTEN 0x00435550
 // ?insert@?$vector@UMEVector3@@V?$allocator@UMEVector3@@@std@@@std@@QAEPAUMEVector3@@PAU3@ABU3@@Z
+
+// JoinPass copies the merged node's points into the first node.
+// TEMPLATE: GRACHTEN 0x0043dbd0
+// std::vector<CCanalBoundsPoint,std::allocator<CCanalBoundsPoint> >::operator=
 
 // The insert that push_back expands to, in the node loader (0x0043d350).
 // TEMPLATE: GRACHTEN 0x0043de40
@@ -49,7 +85,7 @@ class CCanalBoundsNode { // SIZE 0x28, name guessed
 public:
     // The link loader (0x0043e110) builds nodes with `new' (0x28 bytes) and
     // this inline constructor.
-    CCanalBoundsNode() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL) {}
+    __forceinline CCanalBoundsNode();
     ~CCanalBoundsNode();
     // Adds a corner to the outline and grows the box around it. name guessed
     void AddPoint(const CCanalBoundsPoint& p_point);
@@ -83,6 +119,17 @@ public:
     std::vector<CCanalBoundsPoint> m_points;   // 0x18, name guessed
 };
 
+// LoadText inlines this constructor in NewNode, but calls the vector's
+// constructor. JoinPass inlines both when building its temporary node.
+#pragma inline_depth(2)
+__forceinline CCanalBoundsNode::CCanalBoundsNode() :
+    m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL)
+{
+}
+#pragma inline_depth()
+
+bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b); // name guessed
+
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
 // VTABLE: GRACHTEN 0x004ed300
@@ -96,6 +143,7 @@ public:
     CString GetName();                                        // vtable+0x24
     bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*); // vtable+0x2c, the wall the segment meets
     bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
+    bool LoadText(const char* p_path); // name guessed: bounds.txt in the level editor
 
     // Whether the sphere tree touches the canal's walls; p_node is where to
     // look first. With p_hit, the deepest touch. name guessed
@@ -104,6 +152,8 @@ public:
     // nodes beyond; with p_hit, the deepest touch. name guessed
     bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
+    int JoinPass(std::vector<CCanalBoundsNode*>& p_nodes); // name guessed
+    CCanalBoundsNode* BuildTree(std::vector<CCanalBoundsNode*>& p_nodes); // name guessed
     // Looks for an edge p_a and p_b share and, for the first one whose join
     // is convex, leaves that join in p_out. False when there is none.
     // name guessed

@@ -7,7 +7,7 @@
 #include "sound.h"
 #include "engine/meinput.h"
 #include "ingameinfocontrol.h"
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 // This file's copies of constants that several files define the same way.
@@ -43,58 +43,59 @@ CChampionshipRaceModule::~CChampionshipRaceModule()
 
 // The championship's results: state 7 shows them and waits for a key to show
 // the standings, state 9 moves on to the shutter. names guessed
-// 26.24%: the original calls slot 0x24 through the vtable; CRaceModule's
-// VTable0x24 is not declared virtual (its tenth entry would shift the .rdata
-// and cost 0x00416170 its match), so ours calls it directly.
 // FUNCTION: GRACHTEN 0x0041f1f0
 void CChampionshipRaceModule::VTable0x20()
 {
-    if (m_unk0x44 == 7) {
+    switch (m_unk0x44) {
+    case 7:
         m_unk0x34->m_unk0x190 = false;
-        if (!g_keyboard->IsKeyDown(VK_SPACE) && !g_keyboard->IsKeyDown(VK_CONTROL)
-            && !g_keyboard->IsKeyDown(VK_RETURN)) {
-            m_unk0x64 = false;
-            ShowResults();
-            VTable0x24();
-        }
-        else if (!m_unk0x64) {
-            m_unk0x64 = true;
-            CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
-            if (first && g_objectList.m_block.m_last - first > 2) {
-                first[0].m_unk0x0c[7] += 5;
-                first[1].m_unk0x0c[7] += 3;
-                first[2].m_unk0x0c[7] += 1;
+        if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
+            if (!m_unk0x64) {
+                m_unk0x64 = true;
+                CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
+                unsigned long count = first ? g_objectList.m_block.m_last - first : 0; // name guessed
+                if (count >= 3) {
+                    g_objectList.GetEntry(0).m_unk0x0c[7] += 5;
+                    g_objectList.GetEntry(1).m_unk0x0c[7] += 3;
+                    g_objectList.GetEntry(2).m_unk0x0c[7] += 1;
+                }
+                ShowStandings();
+                m_unk0x44 = 9;
+                break;
             }
-            ShowStandings();
-            m_unk0x44 = 9;
+            m_unk0x64 = true;
         }
         else {
-            m_unk0x64 = true;
-            ShowResults();
-            VTable0x24();
+            m_unk0x64 = false;
         }
-    }
-    else if (m_unk0x44 == 9) {
+        ShowResults();
+        VTable0x24();
+        break;
+    case 9:
         m_unk0x34->m_unk0x190 = false;
         if (!g_keyboard->IsKeyDown(VK_SPACE) && !g_keyboard->IsKeyDown(VK_CONTROL)
             && !g_keyboard->IsKeyDown(VK_RETURN)) {
             m_unk0x64 = false;
         }
-        else if (!m_unk0x64) {
-            m_unk0x64 = true;
-            m_unk0x4c->FUN_0044f2b0();
-            bool last = false; // name guessed: the championship's last track
-            if (theApp.m_unk0xc4) {
-                last = theApp.m_unk0xc4->m_entries.back() == (CTrackListEntry*) theApp.m_unk0xc8[0];
+        else {
+            if (!m_unk0x64) {
+                m_unk0x64 = true;
+                m_unk0x4c->FUN_0044f2b0();
+                CTrackList* tracks = theApp.m_unk0xc4; // name guessed
+                bool last = false; // name guessed: the championship's last track
+                if (tracks) {
+                    last = tracks->m_entries.back() == (CTrackListEntry*) theApp.m_unk0xc8[0];
+                }
+                m_unk0x4c->FUN_0044f330(!last);
+                m_unk0x44 = 8;
             }
-            m_unk0x4c->FUN_0044f330(!last);
-            m_unk0x44 = 8;
+            m_unk0x64 = true;
         }
-        m_unk0x64 = true;
         VTable0x24();
-    }
-    else {
+        break;
+    default:
         CRaceModule::VTable0x20();
+        break;
     }
 }
 

@@ -1,7 +1,7 @@
 #ifndef TEXTBOXCONTROL_H
 #define TEXTBOXCONTROL_H
 
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 #include "engine/mecontrol.h"
@@ -50,6 +50,7 @@ struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its siz
 // TEMPLATE: GRACHTEN 0x00451d00
 // std::vector<CTextBoxLine,std::allocator<CTextBoxLine> >::~vector<CTextBoxLine,std::allocator<CTextBoxLine> >
 
+// SIZE 0x198
 // VTABLE: GRACHTEN 0x004ed9bc
 class CTextBoxControl : public MEControl {
 public:
@@ -74,12 +75,9 @@ public:
     void SetPosition(const MEVector2& p_position)
     {
         m_unk0xb0 = true;
-        m_unk0xa8 = p_position.m_x;
-        m_unk0xac = p_position.m_y;
+        m_position.m_x = p_position.m_x;
+        m_position.m_y = p_position.m_y;
     }
-    // FUN_00451880 reads the box's x through it: with the member itself the
-    // sum loads the border first. name guessed
-    float GetX() const { return m_unk0xa8; }
     void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, names guessed
     void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
@@ -92,8 +90,7 @@ public:
 
     int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
-    float m_unk0xa8;                    // 0xa8, name guessed: where the box is, across
-    float m_unk0xac;                    // 0xac, grows while the box closes
+    MEVector2 m_position;               // 0xa8, name guessed: y grows while the box closes
     bool m_unk0xb0;                     // 0xb0, name guessed: draw everything once more; slot 0x0c clears it
     bool m_unk0xb1;                     // 0xb1, name guessed: time it with GetTickCount
     undefined m_unk0xb2[0x02];          // 0xb2

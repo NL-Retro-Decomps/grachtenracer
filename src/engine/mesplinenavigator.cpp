@@ -4,19 +4,36 @@
 
 #include "engine/mecontrol.h"
 #include "game/game.h"
+#include "game/gameinfo.h"
 
 DECOMP_SIZE_ASSERT(MESplineNavigator, 0x3c)
 
-// STUB: GRACHTEN 0x00480020
-MESplineNavigator::MESplineNavigator(MEControl* p_control, undefined4 p_unk) : MENavigator(p_control)
+// The time of the first key, 0 when there are none. name guessed
+static inline float GetStartTime(const MESpline& p_spline)
 {
-    // TODO
+    if (p_spline.m_keys.m_unk0x04 == 0 || p_spline.m_keys.m_unk0x08 - p_spline.m_keys.m_unk0x04 == 0) {
+        return 0.0f;
+    }
+    return p_spline.m_keys.m_unk0x04[0].m_unk0x04;
 }
 
-// STUB: GRACHTEN 0x004802a0
-MESplineNavigator::~MESplineNavigator()
+// Starts at speed 1, looping and on; when p_name names a spline file it
+// reads the spline from it and starts at the time of the first key.
+// names guessed
+// FUNCTION: GRACHTEN 0x00480020
+MESplineNavigator::MESplineNavigator(MEControl* p_control, const char* p_name)
+    : MENavigator(p_control), m_speed(1), m_time(0.0f), m_loop(true), m_active(true)
 {
-    // TODO
+    if (p_name) {
+        CGameInfoParams params(p_name); // name guessed
+        if (params.m_unk0x00) {
+            MESpline spline;          // name guessed
+            CGameInfoFile file(params); // name guessed
+            ReadSpline(params, file, &spline);
+            m_spline = spline;
+            m_time = GetStartTime(m_spline);
+        }
+    }
 }
 
 // The constructor and destructor above free each key's vector of

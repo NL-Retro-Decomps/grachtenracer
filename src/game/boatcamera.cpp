@@ -22,24 +22,35 @@ void CBoatCamera::VTable0x44(MEControl* p_target)
     }
 }
 
+// name guessed
+static inline int ExponentOf(float p_value)
+{
+    return MEExponent(p_value);
+}
+
+// Like GetAxisY, but inlined here. Names guessed.
+static inline MEVector3 AxisY(const METransform& p_matrix)
+{
+    return MEVector3(p_matrix.m_unk0x00[1], p_matrix.m_unk0x00[5], p_matrix.m_unk0x00[9]);
+}
+
 // The target's heading, or zero when there is no target. name guessed
 // FUNCTION: GRACHTEN 0x0042fcb0
 float CBoatCamera::FUN_0042fcb0()
 {
     float angle = 0.0f; // name guessed
     if (m_unk0xa0) {
-        MEVector2 heading(-m_unk0xa0->m_matrix.m_unk0x00[2], -m_unk0xa0->m_matrix.m_unk0x00[10]); // name guessed
-        if (MEExponent(heading.m_x * heading.m_x + heading.m_y * heading.m_y) <= -15) {
-            heading = MEVector2(-m_unk0xa0->m_matrix.m_unk0x00[1], -m_unk0xa0->m_matrix.m_unk0x00[9]);
+        const METransform& matrix = m_unk0xa0->m_matrix; // name guessed
+        MEVector3 heading(-matrix.GetAxisZ().m_x, 0.0f, -matrix.GetAxisZ().m_z); // name guessed
+        if (ExponentOf(heading.LengthSquared()) <= -15) {
+            heading = MEVector3(-AxisY(matrix).m_x, 0.0f, -AxisY(matrix).m_z);
         }
-        float scale = 1.0f / heading.Length(); // name guessed
-        heading.m_x = scale * heading.m_x;
-        heading.m_y = scale * heading.m_y;
-        if (MEExponent(heading.m_x) <= -15) {
-            angle = heading.m_y < 0.0f ? 4.712389f : 1.5707964f;
+        heading.Normalize();
+        if (ExponentOf(heading.m_x) <= -15) {
+            angle = heading.m_z < 0.0f ? 4.712389f : 1.5707964f;
         }
         else {
-            angle = atan2(heading.m_y, heading.m_x);
+            angle = atan(heading.m_z / heading.m_x);
         }
         if (heading.m_x < 0.0f) {
             angle += 3.1415927f;
@@ -91,22 +102,15 @@ static inline CThreeDwords MovedFrom(const MEVector3& p_position, const CThreeDw
     );
 }
 
-// GetAxisZ's out-of-line copy (0x004302b0) stays unclaimed: claiming it
-// unpairs this file's guard initializers (docs/COMPILER.md).
-// Under inline_depth(0) VTable0x08 calls GetAxisZ out of line,
-// as the original does, but the free operator* too, which the original inlines
-// around its call to the member operator*. name guessed
-#pragma inline_depth(0)
+// The axis is fetched out of line and the free operator* inlines here.
+// name guessed
 static inline void MoveAlongZ(METransform& p_matrix, float p_distance)
 {
-    p_matrix.Translate(p_distance * p_matrix.GetAxisZ());
+    p_matrix.Translate(p_distance * p_matrix.GetForward());
 }
-#pragma inline_depth()
 
 // The mouse moves the camera while button 0 or 1 is down; the heading follows
-// FUN_0042fcb0 the shorter way round. The frame matches the original. Left:
-// the free operator* in MoveAlongZ is called rather than inlined, and a few
-// registers are picked differently.
+// FUN_0042fcb0 the shorter way round.
 // FUNCTION: GRACHTEN 0x0042fdf0
 void CBoatCamera::VTable0x08()
 {

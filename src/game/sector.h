@@ -2,7 +2,7 @@
 #define SECTOR_H
 
 #include "engine/mecontrol.h"
-#include "hudstyle.h"
+#include "mesize2vector.h"
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 

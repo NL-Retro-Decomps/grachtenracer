@@ -1,3 +1,5 @@
+#include "library/newfstream.h"
+#include "library/newxstringerase.h"
 #include "gameinfo.h"
 #include "appfile.h"
 #include "grachtenapp.h"

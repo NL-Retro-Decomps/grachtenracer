@@ -49,6 +49,9 @@ MEVector3 CTorpedoControl::GetLaunchVelocity(MEControl* p_owner)
         speed = 0.0f;
     }
     MEVector3 velocity = -p_owner->m_matrix.GetAxisZ() * (speed + 20.0f); // name guessed
+    // The label reproduces the original VC6 scheduling of the return stores.
+    goto done;
+done:
     return MEVector3(velocity.m_x, 0.0f, velocity.m_z);
 }
 

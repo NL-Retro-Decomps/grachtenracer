@@ -24,11 +24,11 @@ extern const float g_maxDepth;
 
 // Direct3D's device GUIDs, which MED3D, its device list and
 // MEDisplayConfig::CreateAPI compare with (engine/med3denum.cpp and dxguid).
+// The reference and null devices only the device list uses, so they are
+// declared there.
 extern "C" const GUID IID_IDirect3DRGBDevice;
 extern "C" const GUID IID_IDirect3DHALDevice;
 extern "C" const GUID IID_IDirect3DTnLHalDevice;
-extern "C" const GUID IID_IDirect3DRefDevice;
-extern "C" const GUID IID_IDirect3DNullDevice;
 
 // Name guessed. The text of a DirectX error code.
 const char* FUN_004af0f0(HRESULT p_result);
@@ -327,10 +327,13 @@ struct IMED3DDevice : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x94(undefined4 p_stage, undefined4 p_state, undefined4 p_value) = 0; // vtable+0x94, sets a texture stage state
 };
 
+struct MESize2;
+
 // A screen position of the 2D drawing slots. name guessed
 struct MEVector2 { // SIZE 0x08
     MEVector2() {}
     MEVector2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+    explicit inline MEVector2(const MESize2& p_size); // see game/hudstyle.h, name guessed
 
     // Out of line in the exe (engine/mevector2.cpp), called from all over.
     MEVector2 operator+(const MEVector2& p_other) const;
@@ -517,8 +520,8 @@ struct MEFace { // SIZE 0x30
 // ??0?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE@ABU?$less@PAUMEFace@@@1@ABV?$allocator@PAUMEFace@@@1@@Z
 
 // The set's insert, which the code around 0x00496070 and 0x00496430 calls;
-// MEFace's constructor inlines it. The holder in engine/meface.cpp keeps the
-// build emitting it; the name is cut in the PDB, so the hash ends it.
+// MEFace's constructor inlines it. The name is cut in the PDB, so the hash
+// ends it.
 // TEMPLATE: GRACHTEN 0x00496ac0
 // ?insert@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@P854453a2
 
@@ -529,6 +532,11 @@ struct MEFace { // SIZE 0x30
 // erase(first, last)
 // TEMPLATE: GRACHTEN 0x00496bb0
 // ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAE?AViterator@12@V312@0@Z
+
+// erase(key) when a temporary face leaves the set in GetNormalLines
+// and GetWireLines.
+// TEMPLATE: GRACHTEN 0x00496c60
+// ?erase@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@std@@QAEIABQAUMEFace@@@Z
 
 // The erase the set's destructor and erase call out of line.
 // TEMPLATE: GRACHTEN 0x00496db0
@@ -579,34 +587,25 @@ struct MEPlaneList { // SIZE 0x144
 
 // The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
 // names guessed
-struct ME3DMatrixSet {
-    // Starts empty. The original also copies one byte into m_unk0x00, the
-    // way a std::vector copies its allocator. name guessed
-    ME3DMatrixSet() : m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0) {}
-
-    // Counts the transforms in use down to none, then frees the arrays.
-    ~ME3DMatrixSet()
+struct ME3DMatrixSet { // SIZE 0x14
+    ME3DMatrixSet()
+        : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0)
     {
-        while (m_unk0x10 != 0) {
-            m_unk0x10--;
-            if (m_unk0x10 == 0) {
-                m_unk0x0c = 0;
-            }
-        }
-        FreeArrays();
     }
+
+    ~ME3DMatrixSet();
 
     // Frees every transform array and the pointer array itself, and resets
     // the count. name guessed
     void FreeArrays(); // 0x0047b4f0, name guessed
 
-    // Adds p_transform to the set: counts m_unk0x10 up, works out the array
-    // and the entry, gives the array a room of 85 transforms when it has
-    // none and copies the transform in. Not decompiled yet; the stub keeps
-    // MEModelControl::VTable0x0c's call to FUN_00479850 a call. name guessed
+    // Adds p_transform at the end of the set, as the game's newer
+    // std::deque<METransform>::push_back: the set is that deque. name guessed
     void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
 
-    undefined4 m_unk0x00;                  // 0x00
+    // The three sets copy an empty allocator byte. The element type of
+    // the third set differs from the first two (see METransformQuery).
+    std::allocator<void> m_allocator;       // 0x00, name and type guessed
     METransform** m_arrays;                 // 0x04, name guessed: each array holds 85 transforms; ~ME3DAPI deletes them, so not const
     unsigned int m_count;                  // 0x08, name guessed
     unsigned int m_unk0x0c;                // 0x0c
@@ -653,8 +652,7 @@ struct MEDrawEntry { // SIZE 0x6c
 // TEMPLATE: GRACHTEN 0x0047be40
 // ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
 
-// The list's destructor, kept out of line by the holder at the end of
-// me3dapi.cpp.
+// The exception cleanup in ~ME3DAPI uses this out-of-line destructor.
 // TEMPLATE: GRACHTEN 0x0047ae60
 // ??1?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAE@XZ
 
@@ -670,13 +668,28 @@ struct MERefEntry { // SIZE 0x08, name guessed
     int m_unk0x04;                      // 0x04, name guessed
 };
 
+// The entries of ME3DAPI's list at 0x41c: the same layout as MERefEntry, but
+// a type of its own, as the draw sort (0x0047a9d0) swaps them with a second
+// std::swap (0x0047c2a0). That one differs from MERefEntry's only by its
+// exception data; the linker folded the rest of the two types' code. The
+// class and both names are guesses.
+struct MERefEntry2 { // SIZE 0x08, name guessed
+    MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
+    int m_unk0x04;                      // 0x04, name guessed
+};
+
+// std::swap of two entries of the list at 0x41c, which the draw sort
+// (0x0047a9d0) calls; kept out of line by the holder at the end of
+// me3dapi.cpp.
+// TEMPLATE: GRACHTEN 0x0047c2a0
+// ?swap@std@@YAXAAUMERefEntry2@@0@Z
+
 // std::swap of two entries, which the draw sort (0x0047a9d0) calls; kept out
 // of line by the holder at the end of me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047c380
 // ?swap@std@@YAXAAUMERefEntry@@0@Z
 
-// The out-of-line destructor of the vector of these entries, kept out of line
-// by the holder at the end of me3dapi.cpp.
+// The exception cleanup in ~ME3DAPI uses this out-of-line destructor.
 // TEMPLATE: GRACHTEN 0x0047aea0
 // ??1?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAE@XZ
 
@@ -711,7 +724,7 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
-    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // not decompiled yet
+    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // 0x004784a0, names guessed
     // FUNCTION: GRACHTEN 0x00478960
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
@@ -765,7 +778,13 @@ public:
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
-    void FUN_00478ce0(int p_a, int p_b); // not decompiled yet
+    // Switches drawing to the screen's own space, flat and from 0 to 1, and
+    // back: p_on keeps the projection and both matrices and sets the flat
+    // ones; off puts them back. p_aspect keeps the window's aspect. names
+    // guessed. FUN_00479090 (not decompiled yet) puts the projection kept in
+    // m_unk0x3e4 back.
+    void FUN_00478ce0(bool p_on, bool p_aspect);
+    void FUN_00479090();
     void FUN_0047a7d0();
 
     // Name guessed. The overrides of slot 0x14 start with it.
@@ -837,11 +856,11 @@ public:
     undefined m_unk0x3f9[0x03]; // 0x3f9
     std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
 
-    // The two entry lists FUN_00478f60 empties; ~ME3DAPI (0x00478980, a stub
-    // so far) frees them. A VC6 vector is 16 bytes, so the first entry of the
+    // FUN_00478f60 empties the two entry lists and ~ME3DAPI (0x00478980)
+    // frees them. A VC6 vector is 16 bytes, so the first entry of the
     // list at 0x40c sits at 0x410 and the one at 0x41c at 0x420. Names guessed.
     std::vector<MERefEntry> m_unk0x40c; // 0x40c, name guessed
-    std::vector<MERefEntry> m_unk0x41c; // 0x41c, name guessed
+    std::vector<MERefEntry2> m_unk0x41c; // 0x41c, name guessed
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
@@ -1009,10 +1028,9 @@ struct MEGenesisDriver {
     void(__fastcall* m_renderTexturePoly)(GE_TLVertex* p_vertices, int p_count, undefined4 p_texture, undefined4 p_flags);
 };
 
-// Genesis3D's vector and transform types and two of its helpers, which the
-// game links in. The Genesis library passes the first argument in ecx
-// (__fastcall). The names follow the Genesis3D SDK and are guessed: nothing
-// in the exe names them.
+// Genesis3D's vector and transform types, which the game links in; its two
+// helpers are in engine/genesis.h. The names follow the Genesis3D SDK and are
+// guessed: nothing in the exe names them.
 struct geVec3d {
     float X; // 0x00
     float Y; // 0x04
