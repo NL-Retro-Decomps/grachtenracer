@@ -13,12 +13,6 @@ MESplineNavigator::MESplineNavigator(MEControl* p_control, undefined4 p_unk) : M
     // TODO
 }
 
-// STUB: GRACHTEN 0x004802a0
-MESplineNavigator::~MESplineNavigator()
-{
-    // TODO
-}
-
 // The constructor and destructor above free each key's vector of
 // MEAudioSource pointers through the allocator's deallocate, out of line at
 // 0x00480770. This unused call keeps the build emitting it until they are
