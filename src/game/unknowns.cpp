@@ -532,6 +532,13 @@ void FUN_buffer_assign_holder(CEntryBuffer& p_to, const CEntryBuffer& p_from) //
     (p_to.*g_assignBuffer)(p_from);
 }
 
+// No keys and no values. name guessed
+// FUNCTION: GRACHTEN 0x004a9040
+MESpline::MESpline() : m_unk0x00(false)
+{
+    m_values.clear();
+}
+
 // Takes the other spline's keys and as many values; the values themselves
 // are worked out again (the flag), so they are only sized. names guessed
 // FUNCTION: GRACHTEN 0x004a90a0

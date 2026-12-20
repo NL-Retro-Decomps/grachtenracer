@@ -109,7 +109,7 @@ void CAwardModule::VTable0x0c()
     }
     CString motion("Media/AwardScreen/Camvictorymotion.mes"); // name guessed
     motion = MENormalizeName(motion);
-    m_unk0x68 = new MESplineNavigator((MEControl*) m_unk0x1c.m_ptr, (undefined4) (const char*) motion);
+    m_unk0x68 = new MESplineNavigator((MEControl*) m_unk0x1c.m_ptr, (const char*) motion);
     m_unk0x68->m_loop = false;
     m_unk0x68->m_active = true;
     g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x1c);
