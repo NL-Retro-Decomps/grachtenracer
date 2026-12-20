@@ -8,6 +8,11 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, nam
 // The bounding-box functions (0x004807a0 up to 0x00481000). The file name is
 // a guess. Only some of them are placed so far.
 
+// The compiler's copy constructor, out of line where ReadModel (0x00482ad0)
+// and three other functions copy a box. name guessed
+// SYNTHETIC: GRACHTEN 0x0044e9d0
+// ??0MEBoundingBox@@QAE@ABV0@@Z
+
 // FUNCTION: GRACHTEN 0x004807a0
 MEBoundingBox::MEBoundingBox() :
     m_minX(FLT_MAX), m_maxX(-FLT_MAX), m_minY(FLT_MAX), m_maxY(-FLT_MAX), m_minZ(FLT_MAX), m_maxZ(-FLT_MAX)
