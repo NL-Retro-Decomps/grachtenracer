@@ -1,7 +1,6 @@
 #include <string.h>
 
 #include "engine/me3dapi.h"
-#include "engine/genesis.h"
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a5550

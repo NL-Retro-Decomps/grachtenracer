@@ -1,7 +1,6 @@
 // Two Genesis3D helpers the game links in; see engine/me3dapi.h. The file
 // name is a guess.
 #include "engine/me3dapi.h"
-#include "engine/genesis.h"
 #include "engine/meimage.h"
 #include "engine/memath.h"
 

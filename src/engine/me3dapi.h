@@ -1041,6 +1041,9 @@ struct geXForm3d { // SIZE 0x30
     geVec3d Translation; // 0x24
 };
 
+void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
+void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
+
 // What MEGenesis's slot 0x38 resets. name guessed
 struct MEGenesisState { // SIZE 0xb0
     undefined m_unk0x00[0x30]; // 0x00
