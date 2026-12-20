@@ -75,12 +75,11 @@ public:
         m_unk0x0c[9] = p_other.m_unk0x0c[9];
     }
 
-    // The assignment the block's insert makes sits at 0x004042e0: it drops
-    // the reference the target held and takes one of its own. It is written
-    // out of line here (and not in the class body) because that is what the
-    // exe shows: the algorithms the vector uses call it instead of inlining
-    // it, which is what makes the insert at 0x00403f30 the big function it
-    // is. name guessed
+    // The assignment the block's insert makes sits at 0x004042e0 (in
+    // objectlist.cpp, inline there for the swap): it drops the reference the target held and takes one of its
+    // own. The algorithms the vector uses call it instead of inlining it,
+    // which is what makes the insert at 0x00403f30 the big function it is.
+    // name guessed
     CObjectEntry& operator=(const CObjectEntry& p_other);
 
     unsigned long m_unk0x00; // 0x00, compared with 1 by 0x00403490
@@ -88,6 +87,11 @@ public:
     unsigned long m_unk0x08; // 0x08, a reference counted pointer
     unsigned long m_unk0x0c[10]; // 0x0c, what these hold is not known
 };
+
+// The race start (CObjectList::StartRace, 0x00403760) swaps two entries
+// through it while it sorts them.
+// TEMPLATE: GRACHTEN 0x00404370
+// ?swap@std@@YAXAAVCObjectEntry@@0@Z
 
 // A block of entries written the way the original has it: the 0x10 bytes of a
 // std::vector of CObjectEntry (the byte at 0x00 is the vector's empty
@@ -421,6 +425,15 @@ public:
     // body as ~CObjectEntry (0x004033b0) once per entry. The game module's
     // destructor (0x0041faf0) calls it on the global list. name guessed
     void ReleaseEntries(); // 0x00403700, name guessed
+
+    // Gets the entries ready for a race: the player's boat gets a new
+    // CUserController, the entries are sorted with EntryLess (0x00403b80), and
+    // every entry's race fields and boat are reset, the boats placed on the
+    // start points of the list source in turn. names guessed
+    void StartRace(); // 0x00403760, name guessed
+
+    // Entry p_index of the block. name guessed
+    CObjectEntry& GetEntry(unsigned long p_index) { return m_block.m_first[p_index]; }
 
     // Gives every entry that holds a boat to CBoatControl::FUN_00432b30 with
     // 1, which is what notes the game time the boat went. name guessed
