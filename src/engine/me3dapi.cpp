@@ -185,11 +185,120 @@ void ME3DAPI::VTable0x1c()
     }
 }
 
-// STUB: GRACHTEN 0x00478ce0
-void ME3DAPI::FUN_00478ce0(int p_a, int p_b)
+// The last transform of the set, as the newer deque's back(): the end,
+// one step back. name guessed
+static inline METransformQuery End(ME3DMatrixSet& p_set) // name guessed
+{
+    METransformQuery it; // name guessed
+    it.m_index = p_set.m_unk0x0c + p_set.m_unk0x10;
+    it.m_set = &p_set;
+    return it;
+}
+
+static inline const METransform& Back(ME3DMatrixSet& p_set) // name guessed
+{
+    METransformQuery it = End(p_set); // name guessed
+    it.m_index--;
+    return *it.Get();
+}
+
+// A projection as FUN_00478ce0 keeps it: the mode of m_projection, the near
+// and far planes and the field of view (m_fovX in mode 1, m_unk0x40 in mode
+// 0). names guessed
+struct ME3DProjection { // SIZE 0x10, name guessed
+    int m_mode;   // 0x00, name guessed
+    float m_near; // 0x04, name guessed
+    float m_far;  // 0x08, name guessed
+    float m_fov;  // 0x0c, name guessed
+};
+
+DECOMP_SIZE_ASSERT(ME3DProjection, 0x10)
+
+// The third set, m_unk0x3e4, is a deque of projections: the same layout as
+// ME3DMatrixSet, 256 projections to a block (see METransformQuery::GetEntry).
+// Declared here, not in me3dapi.h, where any new name shifts the menus'
+// register choices (docs/COMPILER.md). name guessed
+struct ME3DProjectionSet : public ME3DMatrixSet { // SIZE 0x14, name guessed
+    // Adds p_projection at the end, as the newer deque's push_back. Not
+    // decompiled yet. name guessed
+    void FUN_0047b100(const ME3DProjection& p_projection); // 0x0047b100, name guessed
+};
+
+// The projection's floats are read through these: the exe copies them on
+// the FPU. names guessed
+static inline float GetNear(const ME3DAPI* p_api) { return p_api->m_near; }     // name guessed
+static inline float GetFar(const ME3DAPI* p_api) { return p_api->m_far; }       // name guessed
+static inline float GetFovX(const ME3DAPI* p_api) { return p_api->m_fovX; }     // name guessed
+static inline float GetUnk0x40(const ME3DAPI* p_api) { return p_api->m_unk0x40; } // name guessed
+
+// Keeps the projection in m_unk0x3e4, for FUN_00479090 to put it back.
+// name guessed
+static inline void KeepProjection(ME3DAPI* p_api) // name guessed
+{
+    ME3DProjection projection; // name guessed
+    projection.m_mode = p_api->m_projection;
+    projection.m_near = GetNear(p_api);
+    projection.m_far = GetFar(p_api);
+    if (projection.m_mode == 1) {
+        projection.m_fov = GetFovX(p_api);
+        ((ME3DProjectionSet&) p_api->m_unk0x3e4).FUN_0047b100(projection);
+    }
+    else if (projection.m_mode == 0) {
+        projection.m_fov = GetUnk0x40(p_api);
+        ((ME3DProjectionSet&) p_api->m_unk0x3e4).FUN_0047b100(projection);
+    }
+}
+
+// FUNCTION: GRACHTEN 0x00478ce0
+void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
+{
+    if (p_on) {
+        METransform view; // name guessed
+        float y;          // name guessed
+        if (p_aspect) {
+            y = -((float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left));
+        }
+        else {
+            y = -1.0f;
+        }
+        view = METransform(1.0f, y, 1.0f);
+        view.SetPosition(MEVector3(-0.5f, (float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left) * 0.5f, 0.5f));
+
+        KeepProjection(g_unk0x522e6c);
+        g_unk0x522e6c->m_unk0x3d0.FUN_0047aee0(g_unk0x522e6c->m_unk0x2d0);
+        g_unk0x522e6c->m_matrixSet.FUN_0047aee0(g_unk0x522e6c->m_unk0x330);
+        g_unk0x522e6c->VTable0x10(0.0f, 1.0f, 0.5f);
+        g_unk0x522e6c->VTable0x14(view);
+        g_unk0x522e6c->VTable0x18(METransform());
+    }
+    else {
+        g_unk0x522e6c->FUN_00479090();
+        ME3DAPI* api = g_unk0x522e6c; // name guessed
+        if (api->m_unk0x3d0.m_unk0x10 != 0) {
+            api->VTable0x14(Back(api->m_unk0x3d0));
+            PopBack(api->m_unk0x3d0);
+        }
+        api = g_unk0x522e6c;
+        if (api->m_matrixSet.m_unk0x10 != 0) {
+            api->VTable0x18(Back(api->m_matrixSet));
+            PopBack(api->m_matrixSet);
+        }
+    }
+}
+
+#pragma auto_inline(off) // stubs: the originals are calls
+// STUB: GRACHTEN 0x00479090
+void ME3DAPI::FUN_00479090()
 {
     // TODO
 }
+
+// STUB: GRACHTEN 0x0047b100
+void ME3DProjectionSet::FUN_0047b100(const ME3DProjection& p_projection) // name guessed
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x00478f30
 void ME3DAPI::FUN_00478f30()
@@ -725,8 +834,9 @@ void ME3DMatrixSet::FreeArrays() // name guessed
 #pragma auto_inline(on)
 
 // The transform of m_index in the set, wrapping the array number by the
-// set's count once. The holder at the end of this file keeps it out of
-// line until FUN_00478ce0 is decompiled. name guessed
+// set's count once: the newer deque iterator's operator*. FUN_00478ce0
+// calls it out of line. name guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047b530
 const METransform* METransformQuery::Get() const
 {
@@ -737,6 +847,7 @@ const METransform* METransformQuery::Get() const
     }
     return m_set->m_arrays[array] + offset;
 }
+#pragma auto_inline(on)
 
 // The same query as Get for sets whose arrays hold 256 entries of 16 bytes
 // each. The caller (FUN_00479090, not decompiled yet) reads a dword at the
@@ -902,12 +1013,11 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
 }
 #pragma inline_depth()
 
-// The query FUN_00478ce0 (a stub so far) builds on the stack. Remove it once
-// FUN_00478ce0 is decompiled. name guessed
+// The query's GetEntry, out of line for FUN_00479090 (a stub so far).
+// Remove it once FUN_00479090 is decompiled. name guessed
 #pragma inline_depth(0)
 void FUN_transform_query_holder(METransformQuery* p_query) // name guessed
 {
-    p_query->Get();
     p_query->GetEntry();
 }
 #pragma inline_depth()

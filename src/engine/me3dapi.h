@@ -773,7 +773,13 @@ public:
     virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
     virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
 
-    void FUN_00478ce0(int p_a, int p_b); // not decompiled yet
+    // Switches drawing to the screen's own space, flat and from 0 to 1, and
+    // back: p_on keeps the projection and both matrices and sets the flat
+    // ones; off puts them back. p_aspect keeps the window's aspect. names
+    // guessed. FUN_00479090 (not decompiled yet) puts the projection kept in
+    // m_unk0x3e4 back.
+    void FUN_00478ce0(bool p_on, bool p_aspect);
+    void FUN_00479090();
     void FUN_0047a7d0();
 
     // Name guessed. The overrides of slot 0x14 start with it.
