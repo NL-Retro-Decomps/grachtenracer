@@ -77,7 +77,7 @@ static inline MEMaterial* GetMaterial(const MEFace* p_face)
 // Lights the face's vertices from the light's direction: the diffuse colour
 // times the cosine, and above the material's threshold the specular colour
 // too. p_part is the model part the face belongs to.
-// 84%: the out-of-line calls (GetAxisZ, LengthSquared, Scale, the box copy,
+// 86.05%: the out-of-line calls (GetAxisZ, LengthSquared, Scale, the box copy,
 // MEColor's constructor) come from VC6's inline budget, which the helpers
 // above spread as the exe does, except the second Normalize: its Scale gets a
 // share of 48 and is inlined, where the exe calls it. The rest is the stack
@@ -108,9 +108,9 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
             float cosine = direction.Dot(vertex.m_normal); // name guessed
             if (cosine > 0.0f) {
                 vertex.m_color.Add(ScaleColor(diffuse, cosine));
-                if (cosine > GetMaterial(p_face)->m_unk0x18) {
-                    vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18)));
-                }
+            }
+            if (cosine > GetMaterial(p_face)->m_unk0x18) {
+                vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18)));
             }
         }
     }
