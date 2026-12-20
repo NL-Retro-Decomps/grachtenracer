@@ -3,6 +3,8 @@
 
 #include "engine/mecontrol.h"
 
+#include <string.h>
+
 class CCanalBoundsNode;
 
 // A node of the tree inside CCanalBounds and CBridgeBounds; its helper at
@@ -11,10 +13,23 @@ class CCanalBoundsNode;
 // One corner of a node's outline. name guessed
 // The loader (0x0043d350) works out everything after 0x08 from the corners:
 // the edge to the next corner, its direction, length and normal, and the
-// normal's distance from the origin. Its constructor clears all but the
+// normal's distance from the origin. Its default constructor clears all but the
 // length.
 struct CCanalBoundsPoint { // SIZE 0x2c
     CCanalBoundsPoint() : m_position(0.0f, 0.0f), m_neighbour(NULL), m_next(0.0f, 0.0f), m_direction(0.0f, 0.0f), m_normal(0.0f, 0.0f), m_distance(0.0f) {}
+
+    // Like CBridgeQuad, the point is copy-constructed one member at a time.
+    CCanalBoundsPoint(const CCanalBoundsPoint& p_other) // name guessed
+    {
+        m_position = p_other.m_position;
+        m_neighbour = p_other.m_neighbour;
+        m_next = p_other.m_next;
+        m_direction = p_other.m_direction;
+        // ReadNodeContents inserts the point before computing its length.
+        memcpy(&m_length, &p_other.m_length, sizeof(m_length));
+        m_normal = p_other.m_normal;
+        m_distance = p_other.m_distance;
+    }
 
     MEVector2 m_position;          // 0x00, name guessed
     CCanalBoundsNode* m_neighbour; // 0x08, name guessed: the node on the other side of the edge to the next corner
@@ -24,6 +39,20 @@ struct CCanalBoundsPoint { // SIZE 0x2c
     MEVector2 m_normal;            // 0x20, name guessed
     float m_distance;              // 0x28, name guessed: minus the normal dotted with the position
 };
+
+// The insert calls _Construct for each point copied into uninitialized space.
+// TEMPLATE: GRACHTEN 0x0043e390
+// ?_Construct@std@@YAXPAUCCanalBoundsPoint@@ABU2@@Z
+
+namespace std {
+template<>
+inline void allocator<CCanalBoundsPoint>::construct(CCanalBoundsPoint* p_dest, const CCanalBoundsPoint& p_point)
+{
+#pragma inline_depth(0)
+    _Construct(p_dest, p_point);
+#pragma inline_depth()
+}
+}
 
 // The single insert of a position list, which the bridge and canal loaders
 // (0x00433b70, 0x0043ba40) call; the holder at the end of canalbounds.cpp
