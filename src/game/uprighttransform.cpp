@@ -20,13 +20,12 @@ static inline float CopyValue(float p_value)
 // The transform turned upright: the same position, the Y axis straight up
 // and the Z axis the old one laid flat on the water (straight ahead when it
 // pointed up). CBoatControl's jet uses it. names guessed
-// Effective (98.8%): the exe loads m_unk0x00[10] before m_unk0x00[2] for the
-// axis; the members, locals in either order, a named length and the sum
-// written out did not change that.
+// Taking both components from GetAxisZ lets VC6 load z before x and
+// keep z on the FPU stack while it stores x.
 // FUNCTION: GRACHTEN 0x00464cd0
 METransform FUN_00464cd0(const METransform& p_transform)
 {
-    MEVector3 axis(p_transform.m_unk0x00[2], 0.0f, p_transform.m_unk0x00[10]); // name guessed
+    MEVector3 axis(p_transform.GetAxisZ().m_x, 0.0f, p_transform.GetAxisZ().m_z); // name guessed
     if (MEExponent(axis.LengthSquared()) <= -15) {
         axis = MEVector3(0.0f, 0.0f, 1.0f);
     }
