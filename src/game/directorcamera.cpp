@@ -5,6 +5,8 @@
 #include "objectlist.h"
 #include "unknowns.h"
 
+DECOMP_SIZE_ASSERT(CDirectorCamera, 0xcc)
+
 // The chase camera distances this file picks between. names guessed
 
 // GLOBAL: GRACHTEN 0x004ed3fc

@@ -7,6 +7,7 @@
 #include "helicamera.h"
 
 // VTABLE: GRACHTEN 0x004ed408
+// SIZE 0xcc
 class CDirectorCamera : public MECameraControl {
 public:
     CDirectorCamera(); // makes its three cameras

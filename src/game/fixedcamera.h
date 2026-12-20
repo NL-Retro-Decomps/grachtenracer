@@ -4,6 +4,7 @@
 #include "engine/mecontrol.h"
 
 // VTABLE: GRACHTEN 0x004ed50c
+// SIZE 0xb0
 class CFixedCamera : public MECameraControl {
 public:
     CFixedCamera();

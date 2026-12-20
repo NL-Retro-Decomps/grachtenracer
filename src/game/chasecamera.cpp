@@ -9,6 +9,8 @@
 #include "bridgebounds.h"
 #include "canalbounds.h"
 
+DECOMP_SIZE_ASSERT(CChaseCamera, 0xcc)
+
 // This file's distance and angle constants. The four distances are the ones
 // number keys 1 to 4 choose. names guessed
 
