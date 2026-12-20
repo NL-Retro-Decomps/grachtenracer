@@ -776,10 +776,9 @@
 // ??0bad_cast@std@@QAE@ABV01@@Z
 
 // The exception members of the game's deque throw. The game's mainmenu.obj
-// holds them at 0x00419ab0-0x00419e1f, after the menu code; game/excthrow.cpp
-// throws a length_error so our build emits the same members from the headers
-// and the linker folds the library's copies (frame pointer and EH cleanup)
-// away.
+// holds them at 0x00419ab0-0x00419e1f after the menu code. The stack growth
+// in engine/me3dstack.cpp throws length_error and emits the same members
+// from the headers, so the linker folds away the library's copies.
 // std::logic_error::what.
 // TEMPLATE: GRACHTEN 0x00419ab0
 // ?what@logic_error@std@@UBEPBDXZ
@@ -801,6 +800,10 @@
 
 // TEMPLATE: GRACHTEN 0x00419b30
 // std::logic_error::`scalar deleting destructor'
+
+// Constructs the exception from the deque length error message.
+// TEMPLATE: GRACHTEN 0x00419b50
+// ??0length_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 
 // TEMPLATE: GRACHTEN 0x00419cd0
 // ??0length_error@std@@QAE@ABV01@@Z
