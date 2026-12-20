@@ -36,39 +36,6 @@ MEControl* MEControl::FindByName(const CString& p_name)
     return CompareControlName(p_name, GetName()) == 0 ? this : NULL;
 }
 
-// Copies the parts from p_src up to p_src_end to p_dest and returns p_dest;
-// the exe keeps the loop out of line next to FillParts below. name guessed
-// FUNCTION: GRACHTEN 0x00413180
-#pragma inline_depth(0)
-MELensFlarePart* MELensFlareControl::CopyParts(MELensFlarePart* p_src, MELensFlarePart* p_src_end, MELensFlarePart* p_dest) // name guessed
-{
-    if (p_src != p_src_end) {
-        do {
-            std::_Construct(p_dest, *p_src);
-            p_src++;
-            p_dest++;
-        } while (p_src != p_src_end);
-    }
-    return p_dest;
-}
-#pragma inline_depth()
-
-// The part list's insert fills its new entries through this, one
-// std::_Construct at a time; the caller (0x00412af0, not decompiled yet)
-// passes the 16-byte element list as this, which the body never reads. The
-// pragma keeps the call a call. name guessed
-// FUNCTION: GRACHTEN 0x004131c0
-void MELensFlareControl::FillParts(MELensFlarePart* p_out, unsigned int p_count, const MELensFlarePart& p_part)
-{
-#pragma inline_depth(0)
-    while (p_count > 0) {
-        std::_Construct(p_out, p_part);
-        p_out++;
-        p_count--;
-    }
-#pragma inline_depth()
-}
-
 // FUNCTION: GRACHTEN 0x004134b0
 MEBoundingBox MEControl::VTable0x14()
 {
