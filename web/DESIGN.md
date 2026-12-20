@@ -35,6 +35,17 @@ visit. The rows are balanced, so the last one is not a few houses on their own.
 - **Use:** pointing at a window shows its address, name, size and status, and a click opens the function. A tap on a touch screen shows the same label with a link. The map is one tab stop: the arrow keys walk the functions (up and down go a floor), Page Up and Page Down jump a house, Home and End go to the ends, Enter opens and Escape closes.
 - **Data:** `/api/map` sends all functions in one compact JSON (about 79 KB, 14 KB compressed). Its ETag is the latest build, so a browser downloads it again only after a new build of main. Without JavaScript, or when loading fails, the table below the map lists the same functions.
 
+## Milestones
+
+Every 10% checkpoint of the matched bytes (the same count as the "Next checkpoint" panel) gets a celebration on the home page, chosen by the owner on 2026-12-20 (`static/milestones.js`):
+
+- **When:** the first time a browser opens the home page after a new checkpoint. The browser remembers the highest checkpoint it has seen; a first visit only records it.
+- **Fireworks:** shells rise from the canal and burst over the houses, the grind machine's fireworks in the site's lights (window gold, orange, teal, the sky's pink). 7 seconds; 100% gets a 20-second show with more salvos. No sound.
+- **Banner:** "40% matched!" with the date, the pull request and everyone who earned points in that stretch, most points first: the checkpoint's own entry of the Milestones list. 100% says "Finished! Every byte matches" with the checkered flag. Close or Escape ends it.
+- **Switch:** "Fireworks" next to the Milestones heading, kept in the browser; it starts off when the system asks for reduced motion. The banner shows either way.
+- **History:** reached checkpoints on the track turn gold and show their date on hover; the Milestones list under the checkpoint panel has every reached checkpoint with its people.
+- **Simulator:** `python -m grachtenweb sim` (README).
+
 ## Palette
 
 | Token | Light | Dark | Use |
