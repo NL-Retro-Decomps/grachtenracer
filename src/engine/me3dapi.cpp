@@ -286,12 +286,72 @@ void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
     }
 }
 
-#pragma auto_inline(off) // stubs: the originals are calls
-// STUB: GRACHTEN 0x00479090
+// The newer deque's iterator over the projections in m_unk0x3e4. Declared
+// here for the same reason as ME3DProjectionSet. name guessed
+struct ME3DProjectionIterator : public METransformQuery { // SIZE 0x08, name guessed
+    ME3DProjectionIterator() {}
+    ME3DProjectionIterator(unsigned int p_index, ME3DMatrixSet* p_set) // name guessed
+    {
+        m_index = p_index;
+        m_set = p_set;
+    }
+    ME3DProjectionIterator operator-(int p_count) const;
+};
+
+DECOMP_SIZE_ASSERT(ME3DProjectionIterator, 0x08)
+
+#pragma auto_inline(off) // FUN_00479090 calls it
+// FUNCTION: GRACHTEN 0x0047b5a0
+ME3DProjectionIterator ME3DProjectionIterator::operator-(int p_count) const
+{
+    ME3DProjectionIterator it = *this; // name guessed
+    it.m_index -= p_count;
+    return it;
+}
+#pragma auto_inline(on)
+
+static inline ME3DProjectionIterator EndProjection(ME3DMatrixSet& p_set) // name guessed
+{
+    return ME3DProjectionIterator(p_set.m_unk0x0c + p_set.m_unk0x10, &p_set);
+}
+
+// The last projection kept, as the deque's back(). name guessed
+static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set) // name guessed
+{
+    return *(const ME3DProjection*) (EndProjection(p_set) - 1).GetEntry();
+}
+
+// The same, one step back from the end as Back does for the transforms.
+// name guessed
+static inline const ME3DProjection& BackProjection(ME3DMatrixSet& p_set) // name guessed
+{
+    ME3DProjectionIterator it = EndProjection(p_set); // name guessed
+    it.m_index--;
+    return *(const ME3DProjection*) it.GetEntry();
+}
+
+// Puts back the projection FUN_00478ce0 kept in m_unk0x3e4 and drops it.
+// 90.39%: in the mode 0 branch the exe reads the near and far planes with
+// operator- inlined (the end index stored, then one less); ours steps back
+// by hand and stores it once. An inline operator- gets inlined everywhere
+// here; the exe's mix looks like VC6's inline budget, but the shares do not
+// fit this function's sites. names guessed
+// FUNCTION: GRACHTEN 0x00479090
 void ME3DAPI::FUN_00479090()
 {
-    // TODO
+    if (m_unk0x3e4.m_unk0x10 != 0) {
+        ME3DMatrixSet& projections = m_unk0x3e4; // name guessed
+        if (LastProjection(projections).m_mode == 1) {
+            VTable0x0c(LastProjection(projections).m_near, LastProjection(projections).m_far, LastProjection(projections).m_fov);
+        }
+        else if (LastProjection(projections).m_mode == 0) {
+            VTable0x10(BackProjection(projections).m_near, BackProjection(projections).m_far, LastProjection(projections).m_fov);
+        }
+        PopBack(projections);
+    }
 }
+
+#pragma auto_inline(off) // stubs: the originals are calls
 
 // STUB: GRACHTEN 0x0047b100
 void ME3DProjectionSet::FUN_0047b100(const ME3DProjection& p_projection) // name guessed
@@ -850,8 +910,9 @@ const METransform* METransformQuery::Get() const
 #pragma auto_inline(on)
 
 // The same query as Get for sets whose arrays hold 256 entries of 16 bytes
-// each. The caller (FUN_00479090, not decompiled yet) reads a dword at the
-// start of the entry it picks. name guessed
+// each: the newer deque iterator's operator* for the projections in
+// m_unk0x3e4 (FUN_00479090). name guessed
+#pragma auto_inline(off) // FUN_00479090 calls it
 // FUNCTION: GRACHTEN 0x0047b570
 const char* METransformQuery::GetEntry() const // name guessed
 {
@@ -862,6 +923,7 @@ const char* METransformQuery::GetEntry() const // name guessed
     }
     return (const char*)m_set->m_arrays[array] + entry * 16; // name guessed: 16 bytes per entry
 }
+#pragma auto_inline(on)
 
 // Sorts the queued entries from far to near: bubble passes forward and back,
 // each only as far as the last swap of the pass before. names guessed
@@ -1013,14 +1075,6 @@ void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p
 }
 #pragma inline_depth()
 
-// The query's GetEntry, out of line for FUN_00479090 (a stub so far).
-// Remove it once FUN_00479090 is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_transform_query_holder(METransformQuery* p_query) // name guessed
-{
-    p_query->GetEntry();
-}
-#pragma inline_depth()
 
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder at the
