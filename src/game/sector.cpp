@@ -50,23 +50,71 @@ bool CSector::Contains(const MEVector3& p_point)
     return true;
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
+// The chunk IDs, in game/iffids/ids_0044d8b0.cpp. names guessed
+extern MEIffID g_sectorIdSECT;
+extern MEIffID g_sectorIdSECD;
+extern MEIffID g_sectorIdMDL;
+
+// In engine/memodel.cpp. names guessed
+void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box); // 0x00481400
+void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model); // 0x00482ad0
+
+// The chunk ID helpers of game/gameinfo.cpp: the sector reader uses them too,
+// and their inline budget is what keeps MEPlane's second MEVector3 a call.
+// names guessed
+inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
+{
+    return p_a.m_id == p_b.m_id;
+}
+
+inline const MEIffID& GetChunkId(CGameInfoFile& p_file)
+{
+    return p_file.m_unk0x04;
+}
+
+inline bool IsChunk(CGameInfoFile& p_file, const MEIffID& p_id)
+{
+    return IsSameId(GetChunkId(p_file), p_id);
+}
+
 // Reads a SECT chunk into the sector; the level reader (0x0044b0f0) calls it
-// for each one. name guessed
-// STUB: GRACHTEN 0x0044e3c0
+// for each one. A SECD chunk holds the box and the outline: per point the
+// wall that starts there. An MDL chunk after it is the sector's model, added
+// as a child. name guessed
+// FUNCTION: GRACHTEN 0x0044e3c0
 void ReadSector(CGameInfoParams& p_params, CGameInfoFile& p_file, CSector* p_sector)
 {
-    // TODO
-}
-#pragma auto_inline(on)
+    if (p_file.m_unk0x10 && IsChunk(p_file, g_sectorIdSECT)) {
+        CGameInfoFile data(p_params); // name guessed
+        if (IsChunk(data, g_sectorIdSECD)) {
+            ReadParamValue(p_params, p_sector->m_unk0xb4);
+            long count; // name guessed
+            ReadParamLong(p_params, &count);
+            for (int i = 0; i < count; i++) {
+                MESize2 point; // name guessed
+                ReadParamValue(p_params, &point.m_x);
+                ReadParamValue(p_params, &point.m_y);
+                p_sector->m_points.push_back(point);
 
-// The exe keeps the insert of the wall list (0x0044e680) and the element copy
-// it calls (0x0044e950): the function that fills the list (0x0044e3c0) is not
-// decompiled yet. This unused function inserts into the list, so that the
-// build emits them; remove it once that function is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_sector_wall_holder(CSector* p_sector, const CSectorWall& p_wall) // name guessed
-{
-    p_sector->m_walls.insert(p_sector->m_walls.end(), 2, p_wall);
+                CSectorWall wall; // name guessed
+                ReadParamValue(p_params, &wall.m_plane.m_normal.m_x);
+                ReadParamValue(p_params, &wall.m_plane.m_normal.m_y);
+                ReadParamValue(p_params, &wall.m_plane.m_normal.m_z);
+                ReadParamValue(p_params, &wall.m_plane.m_distance);
+                ReadParamBool(p_params, &wall.m_unk0x10);
+                ReadParamLong(p_params, (long*) &wall.m_unk0x14);
+                p_sector->m_walls.push_back(wall);
+            }
+        }
+        data.Close();
+
+        CGameInfoFile model(p_params); // name guessed
+        if (IsChunk(model, g_sectorIdMDL)) {
+            MERefPtr<MEModel> sectorModel = new MEModel(); // name guessed
+            ReadModel(p_params, model, sectorModel);
+            p_sector->AddChild(new MEModelControl(METransform(), sectorModel));
+        }
+        model.Close();
+    }
+    p_file.Close();
 }
-#pragma inline_depth()
