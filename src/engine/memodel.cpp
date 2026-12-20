@@ -112,6 +112,34 @@ void MEModel::Transform(METransform p_matrix)
     }
 }
 
+// Works out every part's boxes, the model's box around them and the number
+// of frames: the latest start among the parts' transform lists. The copy of
+// each part's box calls MEVector3's copy constructor (0x00419e20) for the
+// sphere's centre, as the exe does. names guessed
+// FUNCTION: GRACHTEN 0x00482300
+bool MEModel::FUN_00482300()
+{
+    m_box = MEBoundingBox();
+    std::vector<MEModelPart*>::iterator it;
+    for (it = m_parts.begin(); it != m_parts.end(); it++) {
+        (*it)->UpdateBounds();
+#pragma inline_depth(0)
+        MEBoundingBox box = (*it)->m_unk0x4c; // name guessed
+#pragma inline_depth()
+        m_box.Add(box);
+    }
+    m_frameCount = 0;
+    for (it = m_parts.begin(); it != m_parts.end(); it++) {
+        (*it)->FUN_00499450();
+        MEModelPart* part = *it; // name guessed
+        int frames = part->m_unk0x3c.size() ? (int) part->m_unk0x3c[part->m_unk0x3c.size() - 1].m_unk0x00 : 0; // name guessed
+        if (frames > m_frameCount) {
+            m_frameCount = frames;
+        }
+    }
+    return true;
+}
+
 // FUNCTION: GRACHTEN 0x00482420
 void MEModel::FUN_00482420()
 {

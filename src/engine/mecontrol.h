@@ -1009,7 +1009,7 @@ public:
     bool LoadME00(const CString& p_file); // 0x004ad040
     bool LoadFILE(const CString& p_file); // 0x004ab070
     void Transform(METransform p_matrix); // name guessed: moves every part
-    void FUN_00482300(); // not decompiled yet; LoadFILE calls it last, it updates the parts' bounds and the box
+    bool FUN_00482300(); // LoadFILE calls it last, it updates the parts' bounds and the box
     void FUN_00482420();                 // draws the parts when the bounds are in view
     bool Pick(const MEPickRay& p_ray, MEPick& p_pick); // name guessed: the parts' pick nearest to the ray's start
     MEModelPart* AddPart(); // 0x00482030, name guessed: a new empty part at the end of the list
