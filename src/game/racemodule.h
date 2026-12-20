@@ -49,18 +49,18 @@ public:
     bool m_unk0x1b;             // 0x1b, set while FUN_00421300's question is shown
     bool m_unk0x1c;             // 0x1c, CDemoModule clears it
     undefined m_unk0x1d[0x03];  // 0x1d
-    MEControl* m_unk0x20;       // 0x20, name guessed: a small red text in the corner, reference counted
-    MEControl* m_unk0x24;       // 0x24, name guessed: the help text, reference counted
-    CTextBoxControl* m_unk0x28; // 0x28, name guessed: a second text box, reference counted
-    CTextBoxControl* m_unk0x2c; // 0x2c, name guessed: the pause box, reference counted
-    CTextBoxControl* m_unk0x30;      // 0x30, name guessed: the text box the keys work on
-    CInGameInfoControl* m_unk0x34; // 0x34, reference counted
+    MERefPtr<MEControl> m_unk0x20; // 0x20, name guessed: a small red text in the corner, reference counted
+    MERefPtr<MEControl> m_unk0x24; // 0x24, name guessed: the help text, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x28; // 0x28, name guessed: a second text box, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x2c; // 0x2c, name guessed: the pause box, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x30; // 0x30, name guessed: the text box the keys work on
+    MERefPtr<CInGameInfoControl> m_unk0x34; // 0x34, reference counted
     int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
-    MECameraControl* m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
+    MERefPtr<MECameraControl> m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
     float m_unk0x40;            // 0x40, name guessed: 100, 150 or 200 by the game setting at 0x44
     int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
     undefined4 m_unk0x48;       // 0x48
-    CShutterControl* m_unk0x4c; // 0x4c, name guessed
+    MERefPtr<CShutterControl> m_unk0x4c; // 0x4c, name guessed
     std::vector<MEAudioSource*> m_unk0x50; // 0x50, name guessed: the power-ups' sounds, loaded ahead
 };
 
