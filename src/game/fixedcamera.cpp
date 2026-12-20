@@ -8,6 +8,8 @@
 #include "canalbounds.h"
 #include "unknowns.h"
 
+DECOMP_SIZE_ASSERT(CFixedCamera, 0xb0)
+
 // This file's angle constants. What they are for is not known yet.
 
 // GLOBAL: GRACHTEN 0x0052139c

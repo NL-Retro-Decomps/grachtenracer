@@ -4,6 +4,7 @@
 #include "engine/mecontrol.h"
 
 // VTABLE: GRACHTEN 0x004ecec0
+// SIZE 0xc0
 class CBoatCamera : public MECameraControl {
 public:
     // Inline: CLevelEditor::VTable0x0c builds one with this body.
@@ -12,7 +13,7 @@ public:
     CString GetName();                    // vtable+0x24
     void VTable0x44(MEControl* p_target); // vtable+0x44, also sets 0xb8 and 0xbc from the target
 
-    float FUN_0042fcb0(); // not decompiled yet
+    float FUN_0042fcb0(); // the target's heading, or zero without a target
 
     float m_unk0xac;           // 0xac, the distance behind, -2 to 50 (the mouse with button 0)
     float m_unk0xb0;           // 0xb0, added to the target's height, 0 to 50

@@ -4,6 +4,8 @@
 #include "engine/methreedwords.h"
 #include "game.h"
 
+DECOMP_SIZE_ASSERT(CBoatCamera, 0xc0)
+
 // FUNCTION: GRACHTEN 0x00424550
 CString CBoatCamera::GetName()
 {
