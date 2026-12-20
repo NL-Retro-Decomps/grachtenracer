@@ -12,6 +12,25 @@
 // iffids/ids_0046e5c0.cpp). name guessed
 extern MEIffID g_idTDBE_tex;
 
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The texture cache's map builds
+// its tree inline in the constructor (0x0046eb80), so its _Init gets the
+// newer order.
+template<>
+inline void _Tree<CString, pair<const CString, METextureInfo>,
+    map<CString, METextureInfo, less<CString>, allocator<METextureInfo> >::_Kfn,
+    less<CString>, allocator<METextureInfo> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // FUNCTION: GRACHTEN 0x0046ec40
 int METextureInfo::GetMipCount() const
 {
