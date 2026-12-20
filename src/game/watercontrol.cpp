@@ -536,11 +536,11 @@ float CWaterControl::VTable0x1c()
     return 10000.0f;
 }
 
-// 92.6%: frees the first block's records and buffer, then the blocks. The
-// original calls the buffer's destructor out of line (the inline budget ran
-// out there); here it is inlined. The record lookup reads like FreeNode's
-// (0x004556d0) with its second Record call cut by the budget, which the
-// linker folds with FindRecord. name guessed
+// 100%: frees the first block's records and buffer, then the blocks. The
+// qualified destructor call and operator delete keep the buffer destructor
+// out of line only here; FreeNode keeps its inlined copy. The record lookup
+// reads like FreeNode's (0x004556d0) with its second Record call cut by the
+// budget, which the linker folds with FindRecord. name guessed
 // FUNCTION: GRACHTEN 0x00455550
 CWaterControl::~CWaterControl()
 {
@@ -556,7 +556,10 @@ CWaterControl::~CWaterControl()
         if (node->m_unk0x14[0] == 0xffff) {
             CWaterBuffer* buffer = *(CWaterBuffer**) &node->m_unk0x14[1]; // name guessed
             if (buffer != NULL) {
-                delete buffer;
+#pragma inline_depth(0) // the buffer destructor is out of line in the original
+                buffer->CWaterBuffer::~CWaterBuffer();
+                operator delete(buffer);
+#pragma inline_depth()
             }
         }
     }
