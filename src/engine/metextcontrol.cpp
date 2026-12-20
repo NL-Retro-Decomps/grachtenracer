@@ -87,6 +87,87 @@ int MEFont::GetCharWidth(unsigned char p_char) // name guessed
     return m_widths[p_char];
 }
 
+// Whether a pixel of the font's bitmap counts as part of the character.
+// name guessed
+inline bool IsOpaque(const MEColor& p_pixel)
+{
+    return p_pixel.m_alpha > 127;
+}
+
+// Where p_char's cell starts in the font's bitmap; a space and a newline use
+// the first cell. name guessed
+inline void GetCell(unsigned char p_char, int p_width, int p_height, int* p_x, int* p_y)
+{
+    if (p_char == ' ' || p_char == '\n') {
+        *p_x = 0;
+        *p_y = 0;
+    }
+    else {
+        *p_x = p_char % 16 * p_width;
+        *p_y = p_char / 16 * p_height;
+    }
+}
+
+// The kerning of a pair: for each row of the two cells, the rightmost opaque
+// column of p_first and the leftmost one of p_second; the smallest gap over
+// the rows, less the room p_first leaves in its cell, is how far p_second
+// moves left. Kept in the table at 0x11c, at most 0xfe. names guessed
+// 37.8%: the exe works out the cell size before the space test, where ours
+// moves it into the branch, and walks the columns by index where ours steps a
+// pointer; the second push_back's insert should stay a call as the first one
+// does.
+// FUNCTION: GRACHTEN 0x0048bc50
+int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
+{
+    if (m_image->m_ok) {
+        int cellWidth = m_image->GetWidth() / 16;   // name guessed
+        int cellHeight = m_image->GetHeight() / 16; // name guessed
+        std::vector<int> right;                     // name guessed: of p_first, per row
+        std::vector<int> left;                      // name guessed: of p_second, per row
+        int x;                                      // name guessed
+        int y;                                      // name guessed
+        GetCell(p_first, m_image->GetWidth() / 16, m_image->GetHeight() / 16, &x, &y);
+        int row; // name guessed
+        for (row = 0; row < cellHeight; row++) {
+            right.push_back(0);
+            for (int column = cellWidth - 1; column >= 0; column--) {
+                MEColor pixel = m_image->m_pixels[(y + row) * m_image->GetWidth() + column + x]; // name guessed
+                if (IsOpaque(pixel)) {
+                    right[row] = column;
+                    break;
+                }
+            }
+        }
+        GetCell(p_second, m_image->GetWidth() / 16, m_image->GetHeight() / 16, &x, &y);
+        for (row = 0; row < cellHeight; row++) {
+            left.push_back(cellWidth * 2);
+            for (int column = 0; column < cellWidth; column++) {
+                MEColor pixel = m_image->m_pixels[(y + row) * m_image->GetWidth() + column + x]; // name guessed
+                if (IsOpaque(pixel)) {
+                    left[row] = column + cellWidth;
+                    break;
+                }
+            }
+        }
+
+        unsigned char kerning = left[0] - right[0]; // name guessed
+        for (row = 1; row < cellHeight; row++) {
+            if (left[row] - right[row] < kerning) {
+                kerning = left[row] - right[row];
+            }
+        }
+        if (kerning > cellWidth - GetCharWidth(p_first)) {
+            kerning += GetCharWidth(p_first) - cellWidth;
+        }
+        else {
+            kerning = 0;
+        }
+        m_unk0x11c[p_first * 256 + p_second] = kerning < 0xfe ? kerning : 0xfe;
+        return kerning;
+    }
+    return 0;
+}
+
 // Loads the font's bitmap, a grid of 16 by 16 characters, and measures each
 // character: its width is the rightmost column of its cell that has an
 // opaque pixel. A space and a newline measure from the first cell.
@@ -120,7 +201,7 @@ void MEFont::Load()
         for (int y = 0; y < cellHeight; y++) {
             for (int x = cellWidth - 1; x >= 0; x--) {
                 MEColor pixel = m_image->m_pixels[(top + y) * m_image->m_width + x + left]; // name guessed
-                if (pixel.m_alpha > 127) {
+                if (IsOpaque(pixel)) {
                     if (x > m_widths[c]) {
                         m_widths[c] = x;
                     }
