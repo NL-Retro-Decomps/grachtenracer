@@ -452,11 +452,11 @@ static inline CThreeDwords Difference(const CThreeDwords& p_a, const CThreeDword
     return CThreeDwords(p_a.m_unk0x00 - p_b.m_unk0x00, p_a.m_unk0x04 - p_b.m_unk0x04, p_a.m_unk0x08 - p_b.m_unk0x08);
 }
 
-// The offset first: the arguments are built right to left. name guessed
+// The arguments are built right to left. name guessed
 static inline CThreeDwords Moved(const CThreeDwords& p_point, const CThreeDwords& p_offset)
 {
     return CThreeDwords(
-        p_offset.m_unk0x00 + p_point.m_unk0x00, p_offset.m_unk0x04 + p_point.m_unk0x04, p_offset.m_unk0x08 + p_point.m_unk0x08
+        p_point.m_unk0x00 + p_offset.m_unk0x00, p_point.m_unk0x04 + p_offset.m_unk0x04, p_point.m_unk0x08 + p_offset.m_unk0x08
     );
 }
 

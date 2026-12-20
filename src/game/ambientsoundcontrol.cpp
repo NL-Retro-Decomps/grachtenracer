@@ -3,6 +3,8 @@
 #include "engine/memath.h"
 #include "game/game.h"
 
+DECOMP_SIZE_ASSERT(CAmbientSoundControl, 0xcc)
+
 // FUNCTION: GRACHTEN 0x0040ee30
 void CAmbientSoundControl::EnableWithWaits() // name guessed
 {

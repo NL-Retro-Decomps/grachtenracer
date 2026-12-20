@@ -404,8 +404,9 @@ void CPath::Reset(CPathNode* p_start)
 }
 
 // Adds the leg along edge p_choice of the last node.
-// 83.58%: the original squares x first; separate floats inline the whole
-// vector insert instead.
+// 100% effective: the original stores m_end between the x and y squares.
+// The first product is parenthesised so VC6 squares x first; separate floats
+// inline the whole vector insert instead.
 // FUNCTION: GRACHTEN 0x0045ed50
 void CPath::Append(int p_choice)
 {
@@ -413,20 +414,17 @@ void CPath::Append(int p_choice)
     m_choices.push_back(p_choice);
     MEVector2 leg = next->m_position - m_end->m_position;
     m_end = next;
-    m_length += (float) sqrt(leg.Dot(leg));
+    m_length += (float) sqrt((leg.m_x * leg.m_x) + leg.m_y * leg.m_y);
 }
 
 // Drops the first leg: the route starts at its second node.
-// 93.88%: the original tests the size with sar and stores m_start a little
-// later.
-// Effective: the original stores m_start one instruction later, between the
-// two squares and their sum; no statement order moves it.
 // FUNCTION: GRACHTEN 0x0045edb0
 void CPath::DropFirst()
 {
     if (m_choices.size() > 0) {
         CPathNode* next = m_start->m_edges[m_choices.front()].m_target;
-        MEVector2 leg = next->m_position - m_start->m_position;
+        MEVector2 leg(next->m_position.m_x - m_start->m_position.m_x,
+                      next->m_position.m_y - m_start->m_position.m_y);
         m_length -= (float) sqrt(leg.Dot(leg));
         m_start = next;
         m_choices.erase(m_choices.begin());

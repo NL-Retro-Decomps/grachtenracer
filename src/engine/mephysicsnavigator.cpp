@@ -24,7 +24,6 @@ METransform MEPhysicsNavigator::GetRotation() // name guessed
 }
 
 
-// Effective match: the original pops the registers before the last fdivr.
 // FUNCTION: GRACHTEN 0x00493e60
 void MEPhysicsNavigator::SetBody(const MEVector3& p_size, float p_mass, float p_unk, const MEVector3& p_a, const MEVector3& p_b)
 {

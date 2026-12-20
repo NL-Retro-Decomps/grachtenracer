@@ -129,11 +129,10 @@ static inline CItemListSource*& LevelSource()
 // Entering the editor: a new world with the free camera, the boat camera
 // and the pointer, the waypoint and start markers' models, and an empty stage.
 // names guessed
-// 99.29%: LevelSource is one more site for VC6's inline budget, so the
-// waypoint model's first assignment calls ReleaseCount as the exe does (once
-// per line it overspent the second). The two calls left differ only because
-// 0x00429040 and the CItemListSource constructor (0x00411130) are not written
-// yet.
+// LevelSource is one more site for VC6's inline budget, so the waypoint model's
+// first assignment calls ReleaseCount as the exe does (once per line it
+// overspent the second). FUN_00429040 and the CItemListSource constructor below
+// are stubs; claiming their addresses pairs those two calls with the original.
 // FUNCTION: GRACHTEN 0x00424160
 void CLevelEditor::VTable0x0c()
 {
@@ -360,6 +359,14 @@ inline bool SaveItemSource(const char* p_path, bool p_binary, CItemSource* p_obj
     WriteItemSource((CGameInfoParams&) file, p_object);
     return true;
 }
+
+#pragma auto_inline(off) // a stub: keep VTable0x0c's call to it
+// STUB: GRACHTEN 0x00429040
+void CLevelEditor::FUN_00429040()
+{
+    // TODO
+}
+#pragma auto_inline(on)
 
 // Lets the user choose where to save the scenery, with its ambient sounds
 // off, and writes it there and once more next to it as .bin, with the file

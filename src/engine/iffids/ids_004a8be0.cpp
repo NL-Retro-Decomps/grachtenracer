@@ -25,7 +25,7 @@ static MEIffID g_idVTXB = mmioFOURCC('V', 'T', 'X', 'B'); // name guessed
 static MEIffID g_idVTIB = mmioFOURCC('V', 'T', 'I', 'B'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00524700
-static MEIffID g_idSPLN = mmioFOURCC('S', 'P', 'L', 'N'); // name guessed
+MEIffID g_splineIdSPLN = mmioFOURCC('S', 'P', 'L', 'N'); // name guessed: the key loader (0x004a9820) needs it
 
 // GLOBAL: GRACHTEN 0x005246fc
 static MEIffID g_idPHYS = mmioFOURCC('P', 'H', 'Y', 'S'); // name guessed

@@ -62,7 +62,8 @@ public:
 
     // The inverse of a box's moment of inertia about one axis, from the two
     // sides across it. name guessed
-    float InverseInertia(float p_a, float p_b) { return 3.0f / ((p_a * p_a + p_b * p_b) * m_mass); }
+    // The parentheses around the return expression decide where VC6 pops the registers.
+    float InverseInertia(float p_a, float p_b) { return (3.0f / ((p_a * p_a + p_b * p_b) * m_mass)); }
 
     // The save function (0x00493540) reads these two through inline getters:
     // their values go through the FPU, the others are pushed as dwords.
