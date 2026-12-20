@@ -302,13 +302,12 @@ static inline float GetTextWidth(const METextControl* p_text)
     return p_text->m_unk0x104;
 }
 
-// When clearing a cell the original keeps the address of the reference in
-// EBP. VC6 uses EBX here, which also changes the nearby jump distances.
+// Sets a cell's text and updates the column width. name guessed
 // FUNCTION: GRACHTEN 0x004507d0
 void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text)
 {
     m_unk0x188[p_column][p_row].m_text = p_text;
-    if (p_text.size() != 0) {
+    if (!p_text.empty()) {
         if (!m_unk0x188[p_column][p_row].m_unk0x10) {
             int align = 0; // name guessed
             switch (m_unk0x168[p_column].m_unk0x00) {
