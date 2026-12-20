@@ -616,16 +616,82 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     p_face->m_indices = NULL;
 }
 
-// Not decompiled yet: the 530-byte original counts m_unk0x10 up, works out
-// the array and the entry of p_transform, gives the array room for 85
-// transforms when it has none, and copies the transform in. The pragma keeps
-// this empty stub a call, as the exe has it, so FUN_00479850 can claim its
-// call target. name guessed
+int* CopyInts(int* p_first, int* p_last, int* p_dest); // 0x0047bd20, name guessed
+
+// Moves the blocks to a map with p_count more entries, keeping them in place
+// around the first one. name guessed
+static inline void GrowMap(ME3DMatrixSet& p_set, unsigned int p_count) // name guessed
+{
+    if (0x101010 - p_set.m_count < p_count) {
+        // The game throws length_error("deque<T> too long") here; as in
+        // library/deque.h, the library's string _Xlen stands in.
+        std::_Xlen();
+    }
+    unsigned int inc = p_set.m_count / 2; // name guessed
+    if (inc < 8) {
+        inc = 8;
+    }
+    if (p_count < inc && p_set.m_count <= 0x101010 - inc) {
+        p_count = inc;
+    }
+    unsigned int first = p_set.m_unk0x0c / 85; // name guessed: the block of the first transform
+    METransform** map = std::_Allocate((ptrdiff_t) (p_set.m_count + p_count), (METransform**) NULL); // name guessed
+    int* it = CopyInts((int*) (p_set.m_arrays + first), (int*) (p_set.m_arrays + p_set.m_count), (int*) (map + first)); // name guessed
+    if (first <= p_count) {
+        it = CopyInts((int*) p_set.m_arrays, (int*) (p_set.m_arrays + first), it);
+        std::fill_n(it, p_count - first, 0);
+        std::fill_n((int*) map, first, 0);
+    }
+    else {
+        CopyInts((int*) p_set.m_arrays, (int*) (p_set.m_arrays + p_count), it);
+        it = CopyInts((int*) (p_set.m_arrays + p_count), (int*) (p_set.m_arrays + first), (int*) map);
+        std::fill_n(it, p_count, 0);
+    }
+    delete p_set.m_arrays;
+    p_set.m_arrays = map;
+    p_set.m_count += p_count;
+}
+
+// The array that holds transform number p_offset of the set, and its place
+// in that array: 85 transforms to an array, the array number wrapping once
+// by the set's count. names guessed
+static inline unsigned int ArrayOf(const ME3DMatrixSet& p_set, unsigned int p_offset) // name guessed
+{
+    unsigned int array = p_offset / 85; // name guessed
+    if (p_set.m_count <= array) {
+        array -= p_set.m_count;
+    }
+    return array;
+}
+
+static inline unsigned int EntryOf(unsigned int p_offset) // name guessed
+{
+    return p_offset % 85;
+}
+
+// Adds p_transform at the end, as the game's newer std::deque does it (see
+// library/deque.h): 85 transforms to a block. The map grows inside, by half
+// the map and at least 8 blocks, keeping the blocks in place around the
+// first one. The two small helpers above give GrowMap the share at which VC6
+// inlines the first copy and the first fill and calls the rest, as the exe
+// does. 62.5%: the _Xlen stand-in for the throw (the offset is then read
+// again after it) and the sign check of the map allocation, which the exe
+// makes on the byte count. The exe keeps the function out of line, so
+// FUN_00479850 calls it. names guessed
 #pragma auto_inline(off)
-// STUB: GRACHTEN 0x0047aee0
+// FUNCTION: GRACHTEN 0x0047aee0
 void ME3DMatrixSet::FUN_0047aee0(METransform& p_transform) // name guessed
 {
-    // TODO
+    if ((m_unk0x0c + m_unk0x10) % 85 == 0 && m_count <= (m_unk0x10 + 85) / 85) {
+        GrowMap(*this, 1);
+    }
+    unsigned int offset = m_unk0x0c + m_unk0x10; // name guessed
+    unsigned int array = ArrayOf(*this, offset); // name guessed
+    if (m_arrays[array] == NULL) {
+        m_arrays[array] = std::_Allocate((ptrdiff_t) 85, (METransform*) NULL);
+    }
+    ++m_unk0x10;
+    std::_Construct(m_arrays[array] + EntryOf(offset), p_transform);
 }
 #pragma auto_inline(on)
 
