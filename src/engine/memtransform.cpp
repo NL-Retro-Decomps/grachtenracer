@@ -331,9 +331,15 @@ bool METransform::Transpose()
     return true;
 }
 
-// Inverts the transform: the 3x3 part through its adjugate, and the
-// position turned back by the new rotation. Returns false, and leaves the
-// transform as it is, when the 3x3 part has no inverse. names guessed
+// Keep the first factor on the x87 stack. Name guessed.
+static inline float CopyValue(float p_value)
+{
+    float value = p_value;
+    return value;
+}
+
+// Inverts the 3x3 part using its adjugate, then applies that inverse to
+// the negated translation. A singular matrix is left unchanged. Names guessed.
 // FUNCTION: GRACHTEN 0x0046a9b0
 bool METransform::FUN_0046a9b0()
 {
@@ -341,23 +347,23 @@ bool METransform::FUN_0046a9b0()
     float m4m9 = m_unk0x00[9] * m_unk0x00[4];   // name guessed
     float m6m8 = m_unk0x00[6] * m_unk0x00[8];   // name guessed
     float m5m10 = m_unk0x00[10] * m_unk0x00[5]; // name guessed
-    float m5m8 = (m_unk0x00[8] * m_unk0x00[5]);   // name guessed
+    float m5m8 = CopyValue(m_unk0x00[5]) * m_unk0x00[8]; // name guessed
     float m4m10 = (m_unk0x00[4] * m_unk0x00[10]); // name guessed
     float m9m6 = m_unk0x00[6] * m_unk0x00[9];   // name guessed
-    float det = (m4m9 * m_unk0x00[2]) + m5m10 * m_unk0x00[0] + m_unk0x00[1] * m6m8 - m5m8 * m_unk0x00[2]
+    float det = ((m4m9 * m_unk0x00[2]) + m5m10 * m_unk0x00[0]) + m6m8 * m_unk0x00[1] - m5m8 * m_unk0x00[2]
               - m4m10 * m_unk0x00[1] - m9m6 * m_unk0x00[0]; // name guessed
     if (det == 0.0f) {
         return false;
     }
     float inv = 1.0 / det; // name guessed
     result.m_unk0x00[0] = (m5m10 - m9m6) * inv;
-    result.m_unk0x00[1] = inv * -(m_unk0x00[10] * m_unk0x00[1] - m_unk0x00[2] * m_unk0x00[9]);
+    result.m_unk0x00[1] = inv * -(CopyValue(m_unk0x00[10]) * m_unk0x00[1] - m_unk0x00[2] * m_unk0x00[9]);
     result.m_unk0x00[2] = (m_unk0x00[6] * m_unk0x00[1] - m_unk0x00[5] * m_unk0x00[2]) * inv;
     result.m_unk0x00[4] = -inv * (m4m10 - m6m8);
-    result.m_unk0x00[5] = (m_unk0x00[10] * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[8]) * inv;
+    result.m_unk0x00[5] = (CopyValue(m_unk0x00[10]) * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[8]) * inv;
     result.m_unk0x00[6] = -inv * (m_unk0x00[6] * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[4]);
     result.m_unk0x00[8] = (m4m9 - m5m8) * inv;
-    result.m_unk0x00[9] = -(m_unk0x00[0] * m_unk0x00[9] - m_unk0x00[8] * m_unk0x00[1]) * inv;
+    result.m_unk0x00[9] = -(m_unk0x00[0] * m_unk0x00[9] - CopyValue(m_unk0x00[8]) * m_unk0x00[1]) * inv;
     result.m_unk0x00[10] = (m_unk0x00[5] * m_unk0x00[0] - m_unk0x00[4] * m_unk0x00[1]) * inv;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
@@ -382,25 +388,18 @@ float METransform::Determinant() const
          - m_unk0x00[10] * m_unk0x00[1] * m_unk0x00[4] - m_unk0x00[0] * m_unk0x00[9] * m_unk0x00[6];
 }
 
-// p_vector at unit length, or p_default when it is too short to tell.
-// name guessed
-static inline MEVector3 UnitOr(const MEVector3& p_vector, const MEVector3& p_default)
+// The normalization keeps LengthSquared and operator* as calls. Name guessed.
+static inline MEVector3 Unit(const MEVector3& p_vector)
 {
-    if (MEExponent(p_vector.LengthSquared()) <= -15) {
-        return p_default;
-    }
-    float scale = 1.0f / p_vector.Length(); // name guessed
 #pragma inline_depth(0)
+    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
     return p_vector * scale;
-#pragma inline_depth(255)
+#pragma inline_depth()
 }
 
-// 44.9%: the original copies each unit vector out of a temporary, as a
-// ?: would, sums p_axis's squares as y, z, x, and keeps the second
-// LengthSquared a call; the helper gives neither.
-// Places the transform at p_position looking along p_axis with p_up as the
-// rough up direction: the axes are made unit length (straight ahead or
-// straight up when one is too short to tell) and at right angles.
+// Places the transform at p_position looking along p_axis. Normalize the two
+// input directions, falling back to straight ahead and straight up for short
+// vectors. The two cross products are left at their computed lengths.
 // names guessed
 // FUNCTION: GRACHTEN 0x0046ac10
 void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up)
@@ -408,10 +407,22 @@ void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_a
     m_unk0x00[3] = p_position.m_x;
     m_unk0x00[7] = p_position.m_y;
     m_unk0x00[11] = p_position.m_z;
-    MEVector3 axis = UnitOr(p_axis, MEVector3(0.0f, 0.0f, 1.0f)); // name guessed
-    MEVector3 up = UnitOr(p_up, MEVector3(0.0f, 1.0f, 0.0f));       // name guessed
-    MEVector3 right = up.Cross(axis); // name guessed
-    up = axis.Cross(right);
+    // VC6 copies all three components for assignment, but keeps up.x on the FPU.
+    MEVector3 axis; // name guessed
+    float lengthSquared = (p_axis.m_y * p_axis.m_y + p_axis.m_z * p_axis.m_z) + p_axis.m_x * p_axis.m_x; // name guessed
+    axis = MEExponent(lengthSquared) <= -15 ? MEVector3(0.0f, 0.0f, 1.0f) : Unit(p_axis);
+    MEVector3 up = MEExponent(p_up.LengthSquared()) <= -15 ? MEVector3(0.0f, 1.0f, 0.0f) : Unit(p_up); // name guessed
+    // The cross products up x axis and axis x right, in x87 operand order.
+    MEVector3 right(
+        up.m_y * axis.m_z - CopyValue(up.m_z) * axis.m_y,
+        CopyValue(up.m_z) * axis.m_x - up.m_x * axis.m_z,
+        up.m_x * axis.m_y - CopyValue(up.m_y) * axis.m_x
+    ); // name guessed
+    up = MEVector3(
+        right.m_z * axis.m_y - CopyValue(right.m_y) * axis.m_z,
+        CopyValue(axis.m_z) * right.m_x - CopyValue(right.m_z) * axis.m_x,
+        CopyValue(right.m_y) * axis.m_x - CopyValue(axis.m_y) * right.m_x
+    );
     m_unk0x00[0] = right.m_x;
     m_unk0x00[4] = right.m_y;
     m_unk0x00[8] = right.m_z;
