@@ -275,8 +275,9 @@ inline unsigned int CEntryBuffer::GetCount() const
     return m_unk0x08 - m_unk0x04; // the pointer difference is the count: the entries are 0x24 bytes
 }
 
-// The empty callback the big game function at 0x00499ed0 passes to the
-// shared helper at 0x004b6f77; its class is not known. name guessed
+// The empty callback MEPolygon::Clip (0x00499ed0, engine/mepolygon.cpp)
+// passes to atexit for its static polygon: the polygon's destructor, which
+// has nothing to do. Our build's own copy has a compiler name. name guessed
 // FUNCTION: GRACHTEN 0x0049a150
 void FUN_0049a150() // name guessed
 {
