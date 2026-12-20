@@ -68,6 +68,7 @@ bool CCanalBoundsNode::IsConvex() const
     return true;
 }
 
+DECOMP_SIZE_ASSERT(CCanalBoundsPoint, 0x2c)
 DECOMP_SIZE_ASSERT(CCanalBounds, 0xcc)
 
 // FUNCTION: GRACHTEN 0x0043b890

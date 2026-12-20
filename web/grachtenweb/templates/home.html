@@ -11,7 +11,8 @@
   <div class="lane">
     <span class="trail" style="--w: {{ m_w }}%"></span>
     <span class="trail effective" style="--x: {{ m_w }}%; --w: {{ e_w }}%"></span>
-    {% for k in range(1, 10) %}<span class="cp{% if k == 5 %} half{% endif %}" style="--at: {{ k * 10 }}%"><b>{{ k * 10 }}</b></span>{% endfor %}
+    {% set reached = {} %}{% for ms in milestones %}{% set _ = reached.update({ms.at: ms}) %}{% endfor %}
+    {% for k in range(1, 10) %}{% set ms = reached.get(k * 10) %}<span class="cp{% if k == 5 %} half{% endif %}{% if ms %} reached{% endif %}" style="--at: {{ k * 10 }}%"{% if ms %} title="{{ k * 10 }}% reached {{ ms.received_at | date }}"{% endif %}><b>{{ k * 10 }}</b></span>{% endfor %}
     <span class="finish"></span>
     <div class="boat-at" style="--at: {{ m_w + e_w }}%">
       <svg class="boat" viewBox="-14 0 78 28" aria-hidden="true" focusable="false">
@@ -54,6 +55,27 @@
 <section class="checkpoint plain" aria-labelledby="race-title">
   <h2 id="race-title">Finished: every byte matches</h2>
   <p class="cp-note">All {{ game_functions | int }} functions compile to exactly the original bytes. Last build of main: {{ latest.received_at | datetime }}, {{ m.pr_link(latest.pr_number, latest.commit_sha) }}.</p>
+</section>
+{% endif %}
+
+{% if milestones %}
+<section class="milestones" id="milestones" aria-labelledby="milestones-title">
+  <div class="ms-head">
+    <h2 id="milestones-title">Milestones</h2>
+    {# milestones.js puts the effects switch here #}
+    <div class="ms-controls"></div>
+  </div>
+  <ol class="ms-list" reversed>
+    {% for ms in milestones | reverse %}
+    <li id="milestone-{{ ms.at }}">
+      <p class="ms-line"><strong class="ms-at">{{ ms.at }}%</strong> <span class="muted">reached {{ ms.received_at | date }}, {{ m.pr_link(ms.pr_number, ms.commit_sha) }}</span></p>
+      {% if ms.people %}
+      <p class="ms-people"><span class="visually-hidden">Contributors: </span>{% for p in ms.people %}<a href="/contributors/{{ p.login }}" data-avatar="{{ avatar(p.login, p.avatar_url, 64) }}">{{ p.login }}</a> <span class="muted">{{ p.points | points }}</span>{% if not loop.last %}<span aria-hidden="true"> · </span>{% endif %}{% endfor %}</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="note">A checkpoint every 10% of the game code, counted in matched bytes. With it: everyone who earned points between the previous checkpoint and this one, most points first.</p>
 </section>
 {% endif %}
 
@@ -174,4 +196,8 @@
 </section>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if chart %}<script src="/static/chart.js" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if chart %}<script src="/static/chart.js" defer></script>{% endif %}
+{% if milestones or settings.environment == 'sim' %}
+<script type="application/json" id="milestone-data">{{ {'milestones': milestones | map(attribute='at') | list, 'sounds': sounds, 'sim': settings.environment == 'sim'} | tojson }}</script>
+<script src="/static/milestones.js" defer></script>
+{% endif %}{% endblock %}
