@@ -113,8 +113,7 @@ static bool g_pauseKeyHeld;
 // name, 6 counts down from 3 with a beep a second and starts the boats, 7
 // shows the results until a key is pressed, 8 waits for the shutter to open.
 // The rest are the game module's. The middle text then counts down its
-// own time. 94.8%: the original calls VTable0x24 through the vtable, our
-// build directly (see racemodule.h). names guessed
+// own time. names guessed
 // FUNCTION: GRACHTEN 0x00421a40
 void CRaceModule::VTable0x20()
 {
@@ -222,11 +221,8 @@ void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
 // the last lap, and then sorts the entries into the race order. The entries'
 // dwords at 0x0c: the lap, the lap time, the last lap's, the best lap's,
 // the next waypoint, two running times, the points and where the boat was.
-// 50.6%: the original calls the vector constructor (0x00413490) for the
-// boat's position, the vector's insert(it, x) for the setting, and copies
-// the entries in its two swaps partly through MERefPtr's operator= and
-// CObjectEntry::operator=, where our build inlines or calls them the other
-// way. names guessed
+// The entry swaps still inline different parts of the reference-counted
+// copies, and VC6 inlines the empty base call at the end. Names guessed.
 // FUNCTION: GRACHTEN 0x00421d50
 void CRaceModule::VTable0x24()
 {
@@ -244,7 +240,11 @@ void CRaceModule::VTable0x24()
                 CString setting("PickUp"); // name guessed
                 CAppEntry* profile = theApp.FUN_00405cc0(); // name guessed
                 if (!profile->FUN_0040d5f0(setting)) {
-                    profile->m_list.push_back(setting);
+                    std::vector<CString>& settings = profile->m_list; // name guessed
+                    std::vector<CString>::iterator end = settings.end(); // name guessed
+#pragma inline_depth(0)
+                    settings.insert(end, setting);
+#pragma inline_depth()
                 }
             }
             switch (m_unk0x8c) {
@@ -278,7 +278,10 @@ void CRaceModule::VTable0x24()
         *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6] += time;
         long waypoint = g_objectList.m_block.m_first[i].m_unk0x0c[4]; // name guessed
         MEVector2 from(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
-        MEVector3 position = ((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08)->m_matrix.GetPosition(); // name guessed
+        const METransform& matrix = ((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08)->m_matrix; // name guessed
+#pragma inline_depth(0)
+        MEVector3 position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
+#pragma inline_depth()
         *(MEVector2*) &g_objectList.m_block.m_first[i].m_unk0x0c[8] = MEVector2(position.m_x, position.m_z);
         MEVector2 to(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
         if (!g_objectList.m_unk0x04->m_waypoints[waypoint]->Crosses(from, to)) {
@@ -347,8 +350,7 @@ void CRaceModule::VTable0x24()
             low = swapped;
         }
     }
-    // The original ends with a call to CGameModule's empty slot 0x24; see
-    // racemodule.h for why our CGameModule has none.
+    CGameModule::VTable0x24();
 }
 
 // The results box. name guessed

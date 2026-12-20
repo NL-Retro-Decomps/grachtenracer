@@ -5,7 +5,9 @@
 
 namespace std {
 // The game's newer <xstring> sets the length first in _Grow: 0 when it trims,
-// else at most the new size. VC6 SP4's header leaves it.
+// else at most the new size. VC6 SP4's header leaves it. A shared string that
+// becomes empty goes through _Tidy(true), which drops the count itself: where
+// _Grow is inlined that stays a call (numpunct's do_grouping, 0x00439dc0).
 template<>
 inline bool basic_string<char, char_traits<char>, allocator<char> >::_Grow(size_type _N, bool _Trim)
 {
@@ -20,7 +22,7 @@ inline bool basic_string<char, char_traits<char>, allocator<char> >::_Grow(size_
     }
     if (_Ptr != 0 && _Refcnt(_Ptr) != 0 && _Refcnt(_Ptr) != _FROZEN) {
         if (_N == 0) {
-            --_Refcnt(_Ptr), _Tidy();
+            _Tidy(true);
             return (false);
         }
         else {

@@ -4,7 +4,6 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 
-#include <algorithm>
 #include <math.h>
 
 // The loader of the text models that start with ME00, in a file of its own
@@ -24,17 +23,32 @@ struct CModelTexCoord : public MEVector2 {
     CModelTexCoord(float p_x, float p_y) : MEVector2(p_x, p_y) {}
 };
 
-// The exe has the list of choice lists' copy and _Destroy out of line too; this
-// unused function keeps them in the build. The derived class is only there so
-// the protected member can be named. names guessed
-struct CModelChoiceListsHolder : std::vector<MEModelChoiceList> {
-    static void Keep(); // name guessed
-};
+// Material lines list red, green and blue in that order. Name guessed.
+static inline MEColor ReadColour(MEScriptReader& p_reader)
+{
+    int blue = p_reader.GetInt(3);  // name guessed
+    int green = p_reader.GetInt(2); // name guessed
+    int red = p_reader.GetInt(1);   // name guessed
+    return MEColor(red, green, blue);
+}
 
-// 94.05%. What still differs is VC6's inline budget: the original calls
-// ReleaseCount when it replaces the texture of "Material n", and calls _Ufill,
-// size and _Destroy in the inlined push_backs of the matrices and the point
-// lights, where this build still has budget left to inline them.
+// Changing a face's material calls ReleaseCount and inlines AddRef. Name guessed.
+static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_loaded)
+{
+    MEModelPartUnk0x10* material = (MEModelPartUnk0x10*) (MEReferencable*) p_loaded; // name guessed
+    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
+    if (texture.m_ptr != material) {
+        if (texture.m_ptr) {
+            texture.m_ptr->ReleaseCount();
+            texture.m_ptr = NULL;
+        }
+        texture.m_ptr = material;
+        texture.AddRefHolder();
+    }
+}
+
+// The UV index and coordinate base use opposite registers. In PointLight the
+// original calls _Ufill when growing each vector, where VC6 still inlines it.
 // FUNCTION: GRACHTEN 0x004ad040
 bool MEModel::LoadME00(const CString& p_file)
 {
@@ -78,22 +92,13 @@ bool MEModel::LoadME00(const CString& p_file)
             while (reader.m_line.m_wordCount > 0) {
                 CString key = reader.GetWord(0); // name guessed
                 if (key == "AmbientColour") {
-                    int blue = reader.GetInt(3);  // name guessed
-                    int green = reader.GetInt(2); // name guessed
-                    int red = reader.GetInt(1);   // name guessed
-                    material.m_unk0x08 = MEColor(red, green, blue);
+                    material.m_unk0x08 = ReadColour(reader);
                 }
                 else if (key == "DiffuseColour") {
-                    int blue = reader.GetInt(3);  // name guessed
-                    int green = reader.GetInt(2); // name guessed
-                    int red = reader.GetInt(1);   // name guessed
-                    material.m_unk0x0c = MEColor(red, green, blue);
+                    material.m_unk0x0c = ReadColour(reader);
                 }
                 else if (key == "SpecularColour") {
-                    int blue = reader.GetInt(3);  // name guessed
-                    int green = reader.GetInt(2); // name guessed
-                    int red = reader.GetInt(1);   // name guessed
-                    material.m_unk0x10 = MEColor(red, green, blue);
+                    material.m_unk0x10 = ReadColour(reader);
                 }
                 else if (key == "SpecularLevel") {
                     material.m_unk0x14 = reader.GetFloat(1);
@@ -174,7 +179,7 @@ bool MEModel::LoadME00(const CString& p_file)
         }
         else if (word == "Material" && words == 2 && part != NULL) {
             int index = reader.GetInt(1); // name guessed
-            part->m_face.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(materials[index]);
+            SetTexture(part->m_face, MELoadTexture(materials[index]));
         }
         else if (word == "Vertices") {
             int count = reader.GetInt(1); // name guessed
@@ -225,8 +230,10 @@ bool MEModel::LoadME00(const CString& p_file)
                             vertex[j].m_normal = MEVector3(0.0f, 0.0f, 0.0f);
                             vertex[j].m_color = MEColor(0xff, 0xff, 0xff, 0xff);
                             if (textured) {
-                                vertex[j].m_texCoord[0] = texCoords[uvIndices[j]].m_x;
-                                vertex[j].m_texCoord[1] = texCoords[uvIndices[j]].m_y;
+                                int index = uvIndices[j]; // name guessed
+                                const MEVector2& uv = texCoords[index]; // name guessed
+                                vertex[j].m_texCoord[0] = uv.m_x;
+                                vertex[j].m_texCoord[1] = uv.m_y;
                             }
                         }
                         for (j = 0; j < corners - 2; j++) {
@@ -284,12 +291,3 @@ bool MEModel::LoadME00(const CString& p_file)
     FUN_00482300();
     return true;
 }
-
-#pragma inline_depth(0)
-void CModelChoiceListsHolder::Keep() // name guessed
-{
-    CModelChoiceListsHolder v;
-    std::copy(v.begin(), v.end(), v.begin());
-    v._Destroy(v.begin(), v.end());
-}
-#pragma inline_depth()

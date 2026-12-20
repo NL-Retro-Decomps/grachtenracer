@@ -709,71 +709,19 @@ public:
     MERefPtr<MEReferencable> m_texture;  // 0xa4, name guessed: the constructor loads it; its address goes to 0x00498250
 };
 
-// What METextControl keeps at 0xa4 and measures its text with: one byte per
-// character with the width it takes. The class has no RTTI and nothing names
-// it; everything here is a guess.
-// MEGetFont keeps them in a map by name and builds a temporary one with the
-// string empty and the three dwords after it 0.
-struct MEFont { // SIZE 0x1011c, name guessed
-    MEFont() : m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
-    MEFont(const char* p_name) : m_unk0x00(p_name), m_image(NULL), m_unk0x14(0.0f), m_unk0x18(0.0f) {}
-    ~MEFont(); // 0x0048bba0
-    void Load(); // 0x0048bfe0, not decompiled yet, name guessed: loads the bitmap and measures the characters
-    // The width of p_char. A space takes the width of an 'x' and a newline
-    // none. name guessed
-    int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
-    int FUN_0048bc50(unsigned char p_first, unsigned char p_second); // 0x0048bc50, name guessed: works out the kerning of a pair
-
-    std::string m_unk0x00;        // 0x00
-    MEImage* m_image;             // 0x10, name guessed: deleted with the font
-    float m_unk0x14;              // 0x14, Load sets it from the bitmap's width
-    float m_unk0x18;              // 0x18, and this one from its height
-    unsigned char m_widths[0x100];     // 0x1c, name guessed
-    unsigned char m_unk0x11c[0x10000]; // 0x11c
+// The size of one texel of a font's bitmap, 1 / its width and height (MEFont::Load).
+// The exe copies it with its own copy constructor: MEFont's copy constructor
+// has a second inline site after the string, which leaves the pair's copy too
+// little budget to inline the string's assign (0x0042c020). An out of line
+// 8-byte copy constructor of this shape is at 0x0043ad50. Name and type guessed.
+struct MEFontTexel { // SIZE 0x08
+    MEFontTexel() : m_x(0.0f), m_y(0.0f) {}
+    MEFontTexel(const MEFontTexel& p_other) : m_x(p_other.m_x), m_y(p_other.m_y) {}
+    float m_x;
+    float m_y;
 };
 
-// The members of MEGetFont's std::map<CString, MEFont> that the exe has out
-// of line. The pair's constructor (0x0048d230) and _Construct (0x0048db50)
-// stay low: the exe calls the string's assign (0x0042c020) where ours
-// inlines it.
-// TEMPLATE: GRACHTEN 0x00470880
-// ?find@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@ABVCString@@@Z
-
-// TEMPLATE: GRACHTEN 0x0048bad0
-// ??1?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE@XZ
-
-// TEMPLATE: GRACHTEN 0x0048d030
-// ??1?$pair@$$CBVCString@@UMEFont@@@std@@QAE@XZ
-
-// TEMPLATE: GRACHTEN 0x0048d0d0
-// ?insert@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@fbc1d4e0
-
-// TEMPLATE: GRACHTEN 0x0048d230
-// ??0?$pair@$$CBVCString@@UMEFont@@@std@@QAE@ABVCString@@ABUMEFont@@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d2d0
-// ?erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@V312@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d720
-// ?_Erase@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXPAU_Node@12@@Z
-
-// TEMPLATE: GRACHTEN 0x0048d760
-// ?_Init@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048d7d0
-// ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVCS127dd510
-
-// TEMPLATE: GRACHTEN 0x0048daa0
-// ?_Dec@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048db00
-// ?_Inc@const_iterator@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAEXXZ
-
-// TEMPLATE: GRACHTEN 0x0048db50
-// ?_Construct@std@@YAXPAU?$pair@$$CBVCString@@UMEFont@@@1@ABU21@@Z
-
-// TEMPLATE: GRACHTEN 0x0048dc00
-// ??_G?$pair@$$CBVCString@@UMEFont@@@std@@QAEPAXI@Z
+struct MEFont; // engine/mefont.h, which only metextcontrol.cpp needs
 
 // VTABLE: GRACHTEN 0x004eea10
 // SIZE 0x10c
@@ -1121,7 +1069,7 @@ MEModel* MEFindModel(const CString& p_file); // name guessed
 // ?_Ufill@?$vector@VMEModelChoiceList@@V?$allocator@VMEModelChoiceList@@@std@@@std@@IAEXPAVMEModelChoiceList@@IABV3@@Z
 
 // TEMPLATE: GRACHTEN 0x004aeb60
-// ?copy@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
+// ?fill@std@@YAXPAVMEModelChoiceList@@0ABV2@@Z
 
 // TEMPLATE: GRACHTEN 0x004aed90
 // ?copy_backward@std@@YAPAVMEModelChoiceList@@PAV2@00@Z
