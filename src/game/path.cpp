@@ -404,8 +404,9 @@ void CPath::Reset(CPathNode* p_start)
 }
 
 // Adds the leg along edge p_choice of the last node.
-// 83.58%: the original squares x first; separate floats inline the whole
-// vector insert instead.
+// 100% effective: the original stores m_end between the x and y squares.
+// The first product is parenthesised so VC6 squares x first; separate floats
+// inline the whole vector insert instead.
 // FUNCTION: GRACHTEN 0x0045ed50
 void CPath::Append(int p_choice)
 {
@@ -413,7 +414,7 @@ void CPath::Append(int p_choice)
     m_choices.push_back(p_choice);
     MEVector2 leg = next->m_position - m_end->m_position;
     m_end = next;
-    m_length += (float) sqrt(leg.Dot(leg));
+    m_length += (float) sqrt((leg.m_x * leg.m_x) + leg.m_y * leg.m_y);
 }
 
 // Drops the first leg: the route starts at its second node.

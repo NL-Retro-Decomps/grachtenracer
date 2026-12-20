@@ -29,13 +29,13 @@ void MESphere::TransformUniform(const METransform& p_matrix)
     m_radius *= MEVector3(p_matrix.Get(0, 0), p_matrix.Get(1, 0), p_matrix.Get(2, 0)).Length();
 }
 
-// 75%: the original puts "return true" after "return false" and jumps back
-// to the top of the loop.
+// The local condition keeps the original loop and return-block order.
 // FUNCTION: GRACHTEN 0x004981e0
 bool MESphere::IsInside(const MEPlaneList& p_planes) const
 {
     for (int i = 0; i < p_planes.m_count; i++) {
-        if (!(MEPlaneDistance(p_planes.m_planes[i], m_center) > -m_radius)) {
+        bool cond = !(MEPlaneDistance(p_planes.m_planes[i], m_center) > -m_radius); // name guessed
+        if (cond) {
             return false;
         }
     }
