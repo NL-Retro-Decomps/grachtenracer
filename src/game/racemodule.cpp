@@ -14,7 +14,7 @@
 #include "boatcontrol.h"
 #include "waterarea.h"
 #include "aicontroller.h"
-#include <string>
+#include "library/newxstring.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.

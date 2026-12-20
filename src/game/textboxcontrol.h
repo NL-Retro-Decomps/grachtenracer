@@ -1,7 +1,7 @@
 #ifndef TEXTBOXCONTROL_H
 #define TEXTBOXCONTROL_H
 
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 #include "engine/mecontrol.h"

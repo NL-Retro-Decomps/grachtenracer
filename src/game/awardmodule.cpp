@@ -16,7 +16,7 @@
 #include "helptextcontrol.h"
 #include "shuttercontrol.h"
 #include "engine/meinput.h"
-#include <string>
+#include "library/newxstring.h"
 #include <vector>
 
 // This file's copies of constants that several files define the same way.
