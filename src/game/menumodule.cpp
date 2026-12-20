@@ -232,8 +232,9 @@ int CMenuModule::UpdateMusic()
     return 0;
 }
 
-// Effective match: the original loads the vtable for VTable0x24 into eax,
-// ours into edx.
+// The original loads the vtable for VTable0x24 into eax. A plain virtual call
+// here makes VC6 load it into edx, so name the table in a local to get the
+// same instruction.
 // FUNCTION: GRACHTEN 0x0041ac00
 int CMenuModule::VTable0x20()
 {
@@ -281,7 +282,8 @@ int CMenuModule::VTable0x20()
                 if (m_unk0x18->GetCurrentItem() && m_unk0x18->GetCurrentItem()->m_unk0x14
                     && !m_unk0x18->GetCurrentItem()->m_unk0x14->m_unk0x00) {
                     SetState(6);
-                    return VTable0x24();
+                    void** vtable = *(void***) this; // name guessed
+                    return ((int (__fastcall *)(CMenuModule*)) vtable[9])(this);
                 }
                 m_unk0x18->GoBack();
             }
