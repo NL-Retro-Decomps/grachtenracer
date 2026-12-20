@@ -220,19 +220,20 @@ void CTextureInfoVectorHolder::Keep() // name guessed
 }
 #pragma inline_depth()
 
-// The cache's insert (0x004709b0), its erase (0x00471980, called by
-// 0x0046ed10) and the helpers they call are out of line in the exe too.
+// The cache's two vector inserts (0x004709b0 and 0x004712a0), its erase
+// (0x00471980, called by 0x0046ed10) and their helpers are out of line too.
 // name guessed
 #pragma inline_depth(0)
 void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METextureInfo& p_info) // name guessed
 {
     p_list.insert(p_list.end(), p_info);
+    p_list.insert(p_list.end(), 2, p_info);
     p_list.erase(p_list.begin(), p_list.end());
 }
 #pragma inline_depth()
 
 // The map's node allocator (0x004716a0) is out of line in the exe too: the
-// insert at 0x004704f0 (not decompiled yet) calls it. The derived class is
+// insert at 0x004704f0 calls it. The derived class is
 // only there so the protected member can be named. names guessed
 struct CTextureTreeHolder : std::map<CString, METextureInfo>::_Imp { // name guessed
     static void Keep(CTextureTreeHolder* p_tree); // name guessed
@@ -246,7 +247,7 @@ void CTextureTreeHolder::Keep(CTextureTreeHolder* p_tree) // name guessed
 #pragma inline_depth()
 
 // The exe also keeps the map iterator's decrement out of line (0x004716c0,
-// called by the insert at 0x004704f0, not decompiled yet); this unused call
+// called by the insert at 0x004704f0). This unused call
 // keeps our build emitting that copy. name guessed
 #pragma inline_depth(0)
 void FUN_texture_info_dec_holder(std::map<CString, METextureInfo>& p_map) // name guessed
@@ -287,10 +288,9 @@ void FUN_texture_info_dtor_holder(std::vector<METextureInfo>* p_list) // name gu
 }
 #pragma inline_depth()
 
-// The cache adds a texture to its map through insert (0x004704f0, not
-// claimed: the game's tree insert differs from ours), which calls _Insert
-// (0x00471000); the loader is not decompiled yet, so this unused call keeps
-// _Insert in the build. name guessed
+// The cache adds a texture to its map through insert (0x004704f0), which
+// calls _Insert (0x00471000). This unused call keeps both in the build
+// until the loader is decompiled. name guessed
 #pragma inline_depth(0)
 void FUN_texture_info_insert_holder(std::map<CString, METextureInfo>& p_map, const std::map<CString, METextureInfo>::value_type& p_value) // name guessed
 {
