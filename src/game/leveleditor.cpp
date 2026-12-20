@@ -22,6 +22,7 @@
 #include "boatcontrol.h"
 #include "canalbounds.h" // CCanalBounds, for the FindNode FUN_0042ab20 uses
 #include "gameconfig.h"
+#include "library/newxstringerase.h"
 
 extern char g_unk0x520028[]; // game/module.cpp
 
@@ -993,3 +994,20 @@ void FUN_editor_helpers_holder(MESize2* p_size, MERefPtr<MEReferencable>* p_ref,
     new (p_ref) MERefPtr<MEReferencable>(p_object);
 }
 #pragma inline_depth()
+
+// The editor's slot 0x14 (0x004247f0) cuts a string with substr and adds
+// to one with append(const char*, size_type), both out of line. Keep them
+// here until that slot is decompiled. names guessed
+#pragma inline_depth(0)
+void FUN_editor_string_holder(std::string& p_text, const char* p_more) // name guessed
+{
+    p_text.append(p_more, 1);
+    p_text = p_text.substr(0, 1);
+}
+#pragma inline_depth()
+
+// TEMPLATE: GRACHTEN 0x0042b9f0
+// ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+
+// TEMPLATE: GRACHTEN 0x0042bf50
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
