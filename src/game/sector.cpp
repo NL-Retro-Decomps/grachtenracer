@@ -1,10 +1,10 @@
 #include "sector.h"
 #include "gameinfo.h"
 #include "level.h"
+#include "engine/memodelreader.h"
 
 #include <float.h>
 
-DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 DECOMP_SIZE_ASSERT(CSector, 0x10c)
 
 // Reads a NAME chunk of the level file into one entry of the level loader's
@@ -54,10 +54,6 @@ bool CSector::Contains(const MEVector3& p_point)
 extern MEIffID g_sectorIdSECT;
 extern MEIffID g_sectorIdSECD;
 extern MEIffID g_sectorIdMDL;
-
-// In engine/memodel.cpp. names guessed
-void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box); // 0x00481400
-void ReadModel(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModel* p_model); // 0x00482ad0
 
 // The chunk ID helpers of game/gameinfo.cpp: the sector reader uses them too,
 // and their inline budget is what keeps MEPlane's second MEVector3 a call.

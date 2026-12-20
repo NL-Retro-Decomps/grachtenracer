@@ -52,6 +52,9 @@ static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder)
 
 // name guessed
 static inline const CString& NameRef(const CString& p_name)
+// As in the championship menu, binding the temporary through a reference
+// makes VC6 register its cleanup before the virtual GetName call.
+static inline const CString& ModelName(const CString& p_name) // name guessed
 {
     return p_name;
 }
@@ -78,6 +81,8 @@ void CTrackMenu::VTable0x0c()
                     MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
                     m_unk0x3c->AddChild(model);
                     CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(id, entry->m_unk0x38, NameRef(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
+                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(
+                        id, entry->m_unk0x38, ModelName(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
                     page->AddItem(item);
                 }
             }

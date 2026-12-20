@@ -8,14 +8,14 @@
 
 struct MESize2;
 
-// One 0x20-byte entry of the lists at CTextBoxControl + 0x188: a string, a
-// reference and three dwords. Its destructor is the compiler's. name guessed
+// One cell in the column lists at CTextBoxControl + 0x188. name guessed
+// SIZE 0x20
 struct CTextBoxLine {
     CTextBoxLine() : m_unk0x14(0.0f, 0.0f, 0.0f) {}
 
-    std::string m_text;            // 0x00, name guessed
-    MERefPtr<MEControl> m_unk0x10; // 0x10, name guessed: the control that shows the text
-    MEVector3 m_unk0x14;           // 0x14, name guessed: where, in the box
+    std::string m_text;                // 0x00, name guessed
+    MERefPtr<METextControl> m_unk0x10; // 0x10, type guessed from SetCell
+    MEVector3 m_unk0x14;               // 0x14, name guessed: where, in the box
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
@@ -88,7 +88,7 @@ public:
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void UpdateFrame(); // name guessed: fills the frame's vertices
     void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
-    MEVector2 FUN_00450200(int p_column, int p_row); // 0x00450200, not decompiled yet
+    MEVector2 GetCellPosition(int p_column, int p_row); // 0x00450200, name guessed
 
     int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
     float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds

@@ -8,6 +8,8 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 
+DECOMP_SIZE_ASSERT(CTextBoxLine, 0x20)
+
 // The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
 // of a frame. The last row divides where the others multiply.
 // GLOBAL: GRACHTEN 0x00521c38
@@ -150,8 +152,6 @@ MEVector2 CTextBoxControl::GetSize()
     return Sum(border, GetTextSize(true));
 }
 
-// Moves the highlight to line p_index, or hides it for -1. The first time it
-// shows, it starts at the line instead of sliding there. name guessed
 // The size of the lines and the space around the title; with p_withTitle
 // at least as wide as the title. 95.4%: the original copies the height into
 // the result with mov, ours with fld/fstp. names guessed
@@ -179,21 +179,25 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 // border, the widths of the columns before it, the heights of the rows before
 // it, and the space around the title. names guessed
 // FUNCTION: GRACHTEN 0x00450200
-MEVector2 CTextBoxControl::FUN_00450200(int p_column, int p_row)
+MEVector2 CTextBoxControl::GetCellPosition(int p_column, int p_row)
 {
-    float x = m_unk0xcc.m_x + m_unk0xa8; // name guessed: the box's position plus the border
-    float y = m_unk0xcc.m_y + m_unk0xac;
+    float x = (m_unk0xcc.m_x + m_unk0xa8); // name guessed
+    float y = (m_unk0xcc.m_y + m_unk0xac); // name guessed
     for (int i = 0; i < p_column; i++) {
         x += m_unk0x168[i].m_unk0x08;
     }
     for (i = 0; i < p_row; i++) {
         y += m_unk0x124 + m_unk0x118;
     }
-    y += m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120;
-    return MEVector2(x, y);
+    MEVector2 position; // name guessed
+    position.m_y = y + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
+    position.m_x = x;
+    return position;
 }
 #pragma auto_inline(on)
 
+// Moves the highlight to line p_index, or hides it for -1. The first time it
+// shows, it starts at the line instead of sliding there. name guessed
 // FUNCTION: GRACHTEN 0x00450290
 void CTextBoxControl::SetHighlight(int p_index)
 {
@@ -294,9 +298,8 @@ static inline float GetTextWidth(const METextControl* p_text)
     return p_text->m_unk0x104;
 }
 
-// 90.00%: besides npos, the original calls folded copies (0x0041b700 for
-// Clear, 0x0042bc20 for the pointer) and drops the old text with
-// ReleaseCount followed by 0x00403f20.
+// When clearing a cell the original keeps the address of the reference in
+// EBP. VC6 uses EBX here, which also changes the nearby jump distances.
 // FUNCTION: GRACHTEN 0x004507d0
 void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text)
 {
@@ -316,11 +319,10 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
                 0.0f, 0.0f, m_unk0x114, m_unk0x118, g_titleScale, p_text.c_str(), g_colorWhite, m_unk0x104.c_str(),
                 true, false, align
             );
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)
-                ->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
+            m_unk0x188[p_column][p_row].m_unk0x10->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
         else {
-            ((METextControl*) (MEControl*) m_unk0x188[p_column][p_row].m_unk0x10)->SetText(p_text.c_str());
+            m_unk0x188[p_column][p_row].m_unk0x10->SetText(p_text.c_str());
         }
     }
     else if (m_unk0x188[p_column][p_row].m_unk0x10) {
@@ -330,7 +332,7 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
     if (m_unk0x168[p_column].m_unk0x04) {
         m_unk0x168[p_column].m_unk0x08 = m_unk0x168[p_column].m_unk0x0c;
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
-            METextControl* text = (METextControl*) (MEControl*) m_unk0x188[p_column][i].m_unk0x10; // name guessed
+            METextControl* text = m_unk0x188[p_column][i].m_unk0x10; // name guessed
             if (text) {
                 float& width = m_unk0x168[p_column].m_unk0x08; // name guessed
                 if (GetTextWidth(text) > width) {
@@ -348,7 +350,7 @@ void CTextBoxControl::SetRowColors(int p_row, const MEColor& p_a, const MEColor&
     m_unk0x178[p_row].m_unk0x00 = p_a;
     m_unk0x178[p_row].m_unk0x04 = p_b;
     for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-        METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][p_row].m_unk0x10; // name guessed
+        METextControl* text = m_unk0x188[j][p_row].m_unk0x10; // name guessed
         if (text) {
             text->SetColors(m_unk0x178[p_row].m_unk0x00, m_unk0x178[p_row].m_unk0x04);
         }
@@ -597,7 +599,7 @@ void CTextBoxControl::FUN_00451880()
     if (m_unk0x148 && m_unk0x160 && m_unk0x14c != m_unk0x150) {
         if (m_unk0x150 >= 0 && m_unk0x150 < m_unk0x178.size()) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x150].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x178[m_unk0x150].m_unk0x00, m_unk0x178[m_unk0x150].m_unk0x04);
                 }
@@ -606,7 +608,7 @@ void CTextBoxControl::FUN_00451880()
         m_unk0x150 = m_unk0x14c;
         if (m_unk0x14c >= 0 && m_unk0x14c < m_unk0x178.size() && m_unk0x178[m_unk0x14c].m_unk0x08) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                METextControl* text = (METextControl*) (MEControl*) m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
+                METextControl* text = m_unk0x188[j][m_unk0x14c].m_unk0x10; // name guessed
                 if (text) {
                     text->SetColors(m_unk0x161, m_unk0x161);
                 }
@@ -629,7 +631,7 @@ void CTextBoxControl::FUN_00451880()
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
             for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
                 if (m_unk0x188[j][i].m_unk0x10) {
-                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), FUN_00450200(j, i)); // name guessed
+                    MEVector2 pos = Sum(MEVector2(indent, 0.0f), GetCellPosition(j, i)); // name guessed
                     switch (m_unk0x168[j].m_unk0x00) {
                     case 1:
                         pos.m_x += m_unk0x168[j].m_unk0x08;

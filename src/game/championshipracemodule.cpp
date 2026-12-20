@@ -1,5 +1,6 @@
 #include "racemodule.h"
 #include "grachtenapp.h"
+#include "menu.h"
 #include "textboxcontrol.h"
 #include "objectlist.h"
 #include "gameinfo.h"
@@ -8,15 +9,6 @@
 #include "ingameinfocontrol.h"
 #include <string>
 #include <vector>
-
-class CTrackListEntry;
-
-// CGrachtenApp's member at 0xc4 the way the shutter check reads it: only its
-// list of tracks is known. name guessed
-struct CAppTrackList {
-    undefined m_unk0x00[0x3c];               // 0x00
-    std::vector<CTrackListEntry*> m_entries; // 0x3c, name guessed
-};
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -93,7 +85,7 @@ void CChampionshipRaceModule::VTable0x20()
             m_unk0x4c->FUN_0044f2b0();
             bool last = false; // name guessed: the championship's last track
             if (theApp.m_unk0xc4) {
-                last = ((CAppTrackList*) theApp.m_unk0xc4)->m_entries.back() == (CTrackListEntry*) theApp.m_unk0xc8[0];
+                last = theApp.m_unk0xc4->m_entries.back() == (CTrackListEntry*) theApp.m_unk0xc8[0];
             }
             m_unk0x4c->FUN_0044f330(!last);
             m_unk0x44 = 8;
