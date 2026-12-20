@@ -1,8 +1,3 @@
-// The new SetCount body adds one C1 entity in files that include
-// mevertexindexbuffer.h; these declarators restore this file's C1 counter
-// phase (modulo 64), keeping the two original VTable0x0c matches.
-extern int g_c1_pad_0, g_c1_pad_1, g_c1_pad_2, g_c1_pad_3, g_c1_pad_4, g_c1_pad_5, g_c1_pad_6, g_c1_pad_7, g_c1_pad_8, g_c1_pad_9, g_c1_pad_10, g_c1_pad_11, g_c1_pad_12, g_c1_pad_13, g_c1_pad_14, g_c1_pad_15, g_c1_pad_16, g_c1_pad_17, g_c1_pad_18, g_c1_pad_19, g_c1_pad_20, g_c1_pad_21, g_c1_pad_22, g_c1_pad_23, g_c1_pad_24, g_c1_pad_25, g_c1_pad_26, g_c1_pad_27, g_c1_pad_28, g_c1_pad_29, g_c1_pad_30, g_c1_pad_31, g_c1_pad_32, g_c1_pad_33, g_c1_pad_34, g_c1_pad_35, g_c1_pad_36, g_c1_pad_37, g_c1_pad_38, g_c1_pad_39, g_c1_pad_40, g_c1_pad_41, g_c1_pad_42, g_c1_pad_43, g_c1_pad_44, g_c1_pad_45, g_c1_pad_46, g_c1_pad_47, g_c1_pad_48, g_c1_pad_49, g_c1_pad_50, g_c1_pad_51, g_c1_pad_52, g_c1_pad_53, g_c1_pad_54, g_c1_pad_55, g_c1_pad_56, g_c1_pad_57, g_c1_pad_58, g_c1_pad_59, g_c1_pad_60, g_c1_pad_61, g_c1_pad_62;
-
 #include "menu.h"
 
 #include "gameinfo.h"
