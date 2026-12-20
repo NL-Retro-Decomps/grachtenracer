@@ -1,3 +1,4 @@
+#include "library/newfstream.h"
 #include "unknowns.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
