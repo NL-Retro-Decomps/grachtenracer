@@ -19,9 +19,10 @@ public:
     // A key at time 0 with the default tension, continuity and bias; the key
     // loader (0x004a9820) builds one per key. In game/unknowns.cpp. name guessed
     CEntryBufferEntry();
-    // Destroys the vector at 0x14: frees its buffer and zeroes 0x18, 0x1c
-    // and 0x20. 0x004a9b80, name guessed
-    void Reset();
+    // Member destructors only: the vector at 0x14 frees its buffer and
+    // zeroes 0x18, 0x1c and 0x20. name guessed
+    // FUNCTION: GRACHTEN 0x004a9b80
+    ~CEntryBufferEntry() {}
 
     // The compiler's `scalar deleting destructor', which the loaders' `delete'
     // calls with 0; the shape is the one MEAudioSetting::Delete (0x0041c420)
@@ -97,7 +98,30 @@ public:
         : m_allocator(p_allocator), m_unk0x04(NULL), m_unk0x08(NULL), m_unk0x0c(NULL)
     {
     }
-    ~CEntryBuffer(); // name guessed
+    // As the vector's destructor: each entry destroyed in place (its own
+    // vector freed), then the storage, and the three pointers zeroed. Inlined
+    // in ~MESpline and the spline navigator's destructor; the key loader
+    // (0x004a9820) and the loaders around 0x004a9040 call this copy for the
+    // blocks they drop. name guessed
+    // FUNCTION: GRACHTEN 0x004a9da0
+    ~CEntryBuffer()
+    {
+        Destroy(m_unk0x04, m_unk0x08);
+        m_allocator.deallocate(m_unk0x04, m_unk0x0c - m_unk0x04);
+        m_unk0x04 = 0;
+        m_unk0x08 = 0;
+        m_unk0x0c = 0;
+    }
+
+    // The vector's _Destroy: each entry of [p_first, p_last) destroyed in
+    // place. ClearEntries (0x004aa480) is the out-of-line copy the loaders
+    // call. name guessed
+    void Destroy(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last)
+    {
+        for (; p_first != p_last; p_first++) {
+            m_allocator.destroy(p_first);
+        }
+    }
 
     // The number of entries in use: (last - first) / 0x24, or 0 when there
     // is no storage. 0x00480740, name guessed
@@ -113,7 +137,7 @@ public:
     CEntryBufferEntry* Begin() const; // name guessed
     void InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_count, const CEntryBufferEntry& p_entry); // name guessed
 
-    // Resets the entries from p_first up to, but not including, p_last.
+    // Destroys the entries from p_first up to, but not including, p_last.
     // 0x004aa480, name guessed
     void ClearEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last);
 
@@ -125,9 +149,6 @@ public:
     // Constructs p_count copies of p_src at p_dst, which holds no entries
     // yet. The grow code calls it. 0x004aa4f0, name guessed
     void FillEntries(CEntryBufferEntry* p_dst, unsigned int p_count, const CEntryBufferEntry& p_src);
-
-    // Resets every entry and frees the storage. 0x004a9da0, name guessed
-    void Free();
 
     // The copy assignment the loaders call on their blocks. 0x004a9de0,
     // name guessed
@@ -147,7 +168,10 @@ public:
     // p_count values a key; the key loader (0x004a9820) assigns one built
     // with the count it reads. name guessed
     MESpline(int p_count = 0) : m_unk0x00(false) { m_values.resize(p_count); }
-    ~MESpline(); // name guessed
+    // Member destructors only: m_values first, then the entries and storage
+    // of m_keys. name guessed
+    // FUNCTION: GRACHTEN 0x004801f0
+    ~MESpline() {}
     MESpline& operator=(const MESpline& p_other); // 0x004a90a0, name guessed
     void Evaluate(float p_time); // 0x004a92d0, name guessed
     // Value p_index of the last Evaluate, 0 when the keys have fewer.
