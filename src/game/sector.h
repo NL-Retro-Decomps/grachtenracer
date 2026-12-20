@@ -14,8 +14,8 @@ struct CSectorWall { // SIZE 0x18
     int m_unk0x14;   // 0x14
 };
 
-// The insert of CSector's wall list and the element copy it calls; see the
-// holder at the end of sector.cpp. name guessed
+// The insert of CSector's wall list and the element copy it calls, from the
+// function that fills the list, ReadSector. name guessed
 // TEMPLATE: GRACHTEN 0x0044e680
 // ?insert@?$vector@UCSectorWall@@V?$allocator@UCSectorWall@@@std@@@std@@QAEXPAUCSectorWall@@IABU3@@Z
 

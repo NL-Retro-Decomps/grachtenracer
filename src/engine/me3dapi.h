@@ -464,7 +464,9 @@ struct MEFace { // SIZE 0x30
     MEFace& operator=(const MEFace& p_other);
 
     // The number of indices it draws: the count when one is set, else the
-    // rest of the index buffer from the start. name guessed
+    // rest of the index buffer from the start. Only GetWireLines
+    // (engine/meface.cpp) keeps a call to it. name guessed
+    // FUNCTION: GRACHTEN 0x00496730
     int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
 
     MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp

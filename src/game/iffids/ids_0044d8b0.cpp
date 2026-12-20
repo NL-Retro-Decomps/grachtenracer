@@ -7,7 +7,7 @@
 // `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00521bec
-static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
+MEIffID g_sectorIdMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521be8
 static MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
@@ -250,10 +250,10 @@ static MEIffID g_idGTLI = mmioFOURCC('G', 'T', 'L', 'I'); // name guessed
 static MEIffID g_idLVL = mmioFOURCC('L', 'V', 'L', ' '); // name guessed; tag reads "LVL "
 
 // GLOBAL: GRACHTEN 0x00521aa8
-static MEIffID g_idSECT = mmioFOURCC('S', 'E', 'C', 'T'); // name guessed
+MEIffID g_sectorIdSECT = mmioFOURCC('S', 'E', 'C', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521aa4
-static MEIffID g_idSECD = mmioFOURCC('S', 'E', 'C', 'D'); // name guessed
+MEIffID g_sectorIdSECD = mmioFOURCC('S', 'E', 'C', 'D'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521aa0
 static MEIffID g_idCBND = mmioFOURCC('C', 'B', 'N', 'D'); // name guessed
