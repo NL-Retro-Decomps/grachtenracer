@@ -8,8 +8,7 @@
 // ??_R0?AVCAmbientSoundControl@@@8
 
 // VTABLE: GRACHTEN 0x004ec9a4
-// The class chain comes from the RTTI. Only the destructors are declared so
-// far.
+// SIZE 0xcc
 class CAmbientSoundControl : public MEModelControl {
 public:
     // Inlined into CItemSource::AddEntry (0x0040ebb0). name guessed
