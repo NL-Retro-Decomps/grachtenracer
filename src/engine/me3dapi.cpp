@@ -785,12 +785,19 @@ void* MERefEntry::Delete(int p_flags) // name guessed
     return this;
 }
 
-// The swap SortDrawEntries uses. Not decompiled yet; claiming its address is
-// what makes the sort's two calls pair. name guessed
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047c050
+// The swap SortDrawEntries uses: a copy and two assignments. name guessed
+// 49.8%: the exe inlines the copy's destructor (it calls ~MEFace at the end),
+// ours calls ~MEDrawEntry, which auto_inline(off) keeps out of line for the
+// draw list. That inline site is the fourth one in the exe's budget: with it,
+// MEFace's members are copied and assigned through calls (0x0047c280,
+// 0x00477870) and the position through 0x00419e20, as in the exe.
+#pragma auto_inline(off) // the sort calls it
+// FUNCTION: GRACHTEN 0x0047c050
 void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
 {
+    MEDrawEntry entry = p_a; // name guessed
+    p_a = p_b;
+    p_b = entry;
 }
 #pragma auto_inline(on)
 
