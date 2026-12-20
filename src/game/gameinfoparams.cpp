@@ -1,3 +1,4 @@
+#include "library/newxstring.h"
 #include "gameinfo.h"
 #include "appfile.h"
 #include "grachtenapp.h"

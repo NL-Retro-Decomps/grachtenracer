@@ -1,3 +1,4 @@
+#include "library/newxstringerase.h"
 #include "gameinfo.h" // the IFF reader and MEIffID
 #include "sound.h"
 
