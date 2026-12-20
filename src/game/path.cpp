@@ -8,8 +8,6 @@
 #include <float.h>
 #include <set>
 
-class CPathNode;
-
 namespace std {
 // The game's newer <xtree> clears the size after setting both sentinels;
 // VC6 SP4's header writes _Size = 0 before them. The set of visited nodes
@@ -172,6 +170,15 @@ float CPathNode::GetTurnAngle(int p_edge, int p_next)
     return acos(DotProduct(in, out));
 }
 
+// FUNCTION: GRACHTEN 0x0045e340
+void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
+{
+    g_visitedNodes.clear();
+    p_hit.m_distance = FLT_MAX;
+    CPathNode::FindNearest(p_point, p_hit);
+    p_hit.m_distance = sqrt(p_hit.m_distance);
+}
+
 // FUNCTION: GRACHTEN 0x0045e410
 void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {
@@ -195,15 +202,6 @@ void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
         }
         m_edges[i].m_target->FindNearest(p_point, p_hit);
     }
-}
-
-// FUNCTION: GRACHTEN 0x0045e340
-void CPathGraph::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
-{
-    g_visitedNodes.clear();
-    p_hit.m_distance = FLT_MAX;
-    CPathNode::FindNearest(p_point, p_hit);
-    p_hit.m_distance = sqrt(p_hit.m_distance);
 }
 
 void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed
@@ -238,6 +236,24 @@ void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPat
     p_file.Close();
 }
 
+// FUNCTION: GRACHTEN 0x0045e630
+void CPathNode::DrawGraph()
+{
+    g_visitedNodes.clear();
+    DrawLegs();
+}
+
+// FUNCTION: GRACHTEN 0x0045e740
+inline void CPathNode::DrawLegs()
+{
+    if (g_visitedNodes.insert(this).second) {
+        for (unsigned int i = 0; i < m_edges.size(); i++) {
+            DrawEdge(i);
+            m_edges[i].m_target->DrawLegs();
+        }
+    }
+}
+
 // Draws the edge to m_edges[p_edge].m_target as two parallel lines, one on
 // each side of the leg, offset by the two nodes' widths along the leg's
 // perpendicular; the 2D points become 3D with a zero y. names guessed
@@ -269,24 +285,6 @@ void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
     CThreeDwords vC(pC.m_x, 0.0f, pC.m_y); // name guessed
     FUN_0048dc40((MEVector3*) &vC, (MEVector3*) &vD, &g_colorWhite);
     g_unk0x522e6c->FUN_00479870();
-}
-
-// FUNCTION: GRACHTEN 0x0045e740
-inline void CPathNode::DrawLegs()
-{
-    if (g_visitedNodes.insert(this).second) {
-        for (unsigned int i = 0; i < m_edges.size(); i++) {
-            DrawEdge(i);
-            m_edges[i].m_target->DrawLegs();
-        }
-    }
-}
-
-// FUNCTION: GRACHTEN 0x0045e630
-void CPathNode::DrawGraph()
-{
-    g_visitedNodes.clear();
-    DrawLegs();
 }
 
 // FUNCTION: GRACHTEN 0x0045e980
