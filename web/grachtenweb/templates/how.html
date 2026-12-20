@@ -52,6 +52,7 @@ je     ...</code></pre>
     <li><strong>Open a pull request</strong> on GitHub. A maintainer reads the change, and our own server builds the whole game and checks that no other function got worse.</li>
     <li><strong>Merged.</strong> The build of the main branch reports to this site, and the progress and the <a href="/scoreboard">scoreboard</a> update.</li>
   </ol>
+  <p class="note">The tools for each step are in the manual: <a href="/manual#tools">the tools and the loop</a>.</p>
 </section>
 
 <section id="example" aria-labelledby="example-title">
@@ -89,14 +90,8 @@ else {
 <section id="hard" aria-labelledby="hard-title">
   <h2 id="hard-title">What is hard</h2>
   <div class="prose">
-    <p>Many ways of writing the same thing give different machine code, and only one of them is what the programmers wrote in 2000. Finding it means learning the habits of this compiler. Some we found so far:</p>
-    <ul>
-      <li>Writing <code>4.0f</code> in the code, or giving it a name first, gives two different instructions.</li>
-      <li>Setting up an object's fields in a list before the constructor body, or inside it, changes the order in which they are stored.</li>
-      <li>Reading a field directly, or through a small helper function, changes how the value is passed on.</li>
-    </ul>
-    <p>We keep these in <a href="{{ settings.repo_url }}/blob/main/docs/COMPILER.md#matching-notes-found-so-far">the matching notes</a>, so the next person finds them faster.</p>
-    <p>The exe also does not contain names. The class names survived (the compiler kept them for its own use), but almost every function, field and variable name is our guess, and the source marks it as one.</p>
+    <p>Many ways of writing the same thing give different machine code, as the two tries above show, and only one of them is what the programmers wrote in 2000. Finding it means learning the habits of this compiler; the manual explains <a href="/manual#hard">why it is hard</a>.</p>
+    <p>The exe also does not contain names: almost every name in our source is a guess, and marked as one (<a href="/manual#matching">more in the manual</a>).</p>
   </div>
 </section>
 
