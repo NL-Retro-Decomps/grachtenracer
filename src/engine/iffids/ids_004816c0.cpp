@@ -10,8 +10,9 @@
 // GLOBAL: GRACHTEN 0x005231e0
 MEIffID g_modelIdMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
 
+// Not static: ReadModel (engine/memodel.cpp) compares with it.
 // GLOBAL: GRACHTEN 0x005231dc
-static MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
+MEIffID g_modelIdSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x005231d8
 static MEIffID g_idMESH = mmioFOURCC('M', 'E', 'S', 'H'); // name guessed
@@ -67,8 +68,9 @@ static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
 // GLOBAL: GRACHTEN 0x00523194
 static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed
 
+// Not static: ReadModel (engine/memodel.cpp) compares with it.
 // GLOBAL: GRACHTEN 0x00523190
-static MEIffID g_idPROP = mmioFOURCC('P', 'R', 'O', 'P'); // name guessed
+MEIffID g_modelIdPROP = mmioFOURCC('P', 'R', 'O', 'P'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052318c
 static MEIffID g_idACOL = mmioFOURCC('A', 'C', 'O', 'L'); // name guessed
