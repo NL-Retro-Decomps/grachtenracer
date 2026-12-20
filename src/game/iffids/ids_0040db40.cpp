@@ -289,7 +289,7 @@ static MEIffID g_idBTCL = mmioFOURCC('B', 'T', 'C', 'L'); // name guessed
 static MEIffID g_idWPCL = mmioFOURCC('W', 'P', 'C', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520514
-static MEIffID g_idSCEN = mmioFOURCC('S', 'C', 'E', 'N'); // name guessed
+MEIffID g_itemSourceIdSCEN = mmioFOURCC('S', 'C', 'E', 'N'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520510
 static MEIffID g_idSTAG = mmioFOURCC('S', 'T', 'A', 'G'); // name guessed
@@ -577,7 +577,7 @@ inline void ReadWater(CGameInfoParams& p_params, CItemSource* p_source, const CS
 void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source) // name guessed
 {
     theApp.m_loadStep = 0.3f;
-    if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_idSCEN)) {
+    if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_itemSourceIdSCEN)) {
         CString folder = GetModulePath() + CString("\\"); // name guessed
         if (p_file.NextChunk()) {
             do {
@@ -673,7 +673,7 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
 // FUNCTION: GRACHTEN 0x0040fe80
 void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idSCEN, true); // name guessed
+    CGameInfoChunk group(p_params, g_itemSourceIdSCEN, true); // name guessed
     CGameInfoChunk level(p_params, g_idLVFN, false); // name guessed
     WriteParamString(p_params, p_source->m_levelFile);
     level.End();

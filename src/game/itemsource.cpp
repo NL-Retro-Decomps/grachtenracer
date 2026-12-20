@@ -29,23 +29,50 @@ CItemSource::CItemSource()
     m_unk0x04 = new MEContainerControl();
 }
 
-// The constructor of the object at 0x00; its body is not decompiled yet, only
-// the CString at 0x00 it starts with (through 0x004d711d) and the calls
-// SetItemSource (0x00403d00) and 0x00429040 make.
+// The exe keeps one copy of the entry block's vector destructor (0x00403ee0)
+// and nothing in it calls it. Until a real vector member is decompiled, this
+// call on a zeroed block of memory (which frees nothing) is what keeps that
+// one copy in the build; inline_depth(0) stops it being expanded away here.
 // name guessed
-// STUB: GRACHTEN 0x0040e620
-CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
-{
-    // The exe keeps one copy of the entry block's vector destructor
-    // (0x00403ee0) and nothing in it calls it. Until a real vector member is
-    // decompiled, this call on a zeroed block of memory (which frees nothing)
-    // is what keeps that one copy in the build; inline_depth(0) stops it being
-    // expanded away here.
 #pragma inline_depth(0)
+void FUN_itemsource_entryvector_holder()
+{
     unsigned long rgEmpty[4] = { 0, 0, 0, 0 };
     ((CEntryVector*) rgEmpty)->CEntryVector::~CEntryVector();
+}
 #pragma inline_depth()
-    // TODO
+
+// The SCEN chunk ID, in game/iffids/ids_0040db40.cpp. name guessed
+extern MEIffID g_itemSourceIdSCEN;
+
+void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
+void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
+
+// Makes what the default constructor makes, then reads the source from the
+// file p_name: a SCEN chunk, or an error message. names guessed
+// 93%: the exe calls Release (0x00404530) for the first and the last of the
+// three assignments and inlines it in the second; ours inlines all three,
+// as the default constructor above does in both.
+// FUNCTION: GRACHTEN 0x0040e620
+CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
+{
+    m_unk0x30 = new MEGravityActuator();
+    m_unk0x34 = new CWaterActuator();
+    m_unk0x04 = new MEContainerControl();
+
+    CGameInfoParams params(p_name); // name guessed
+    if (params.m_unk0x00) {
+        params.SetRange(FUN_00408200, 0.02f);
+        CGameInfoFile file(params); // name guessed
+        if (file.m_unk0x04.m_id != g_itemSourceIdSCEN.m_id) {
+            MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,
+                         file.m_unk0x04.GetIdString(), g_itemSourceIdSCEN.GetIdString());
+        }
+        else {
+            ReadItemSource(params, file, this);
+            file.Close();
+        }
+    }
 }
 
 // MERefPtr's release as the exe has it here, the same helper as in
