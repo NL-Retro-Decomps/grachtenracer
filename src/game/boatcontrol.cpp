@@ -355,11 +355,37 @@ static inline CThreeDwords Scaled(const CThreeDwords& p_vector, float p_scale)
     return CThreeDwords(p_vector.m_unk0x00 * p_scale, p_vector.m_unk0x04 * p_scale, p_vector.m_unk0x08 * p_scale);
 }
 
-// The length seen from above. The parentheses square x first
-// (docs/COMPILER.md). name guessed
+// Copying the outer components by value keeps the scale on the x87 stack
+// for all three products. names guessed
+static inline float CopyValue(float p_value)
+{
+    float value = p_value; // name guessed
+    return value;
+}
+
+// name guessed
+static inline MEVector3 TurboPush(float p_scale, const CThreeDwords& p_heading)
+{
+    return MEVector3(
+        CopyValue(p_heading.m_unk0x00) * p_scale,
+        p_heading.m_unk0x04 * p_scale,
+        CopyValue(p_heading.m_unk0x08) * p_scale
+    );
+}
+
+// The length seen from above. As in MapHeading, VC6 folds the zero
+// and squares x first. name guessed
 static inline float FlatLength(const MEVector2& p_vector)
 {
-    return sqrt((p_vector.m_x * p_vector.m_x) + p_vector.m_y * p_vector.m_y);
+    return sqrt(p_vector.m_x * (p_vector.m_x + 0.0f) + p_vector.m_y * p_vector.m_y);
+}
+
+// VC6 loads y and z together, then adds the squares in x, z, y order.
+// name guessed
+static inline float DriftLength(const CThreeDwords& p_drift)
+{
+    MEVector2 yz(p_drift.m_unk0x04, p_drift.m_unk0x08); // name guessed
+    return sqrt(((p_drift.m_unk0x00 * p_drift.m_unk0x00) + yz.m_y * yz.m_y) + yz.m_x * yz.m_x);
 }
 
 static inline int ExponentOf(float p_value)
@@ -385,10 +411,8 @@ static inline float DotOf(const MEVector3& p_a, const MEVector3& p_b)
 // One physics step of the boat: the controller's input, the engine's push
 // and the turbo while the bow is in the water, and turning the boat back
 // upright. names guessed
-// 95.66%. Still different: where one add of the heading's length is
-// scheduled, the order of the operands of the turbo push and of the drift's
-// squares, and the up axis, which the original stores whole and keeps its y
-// in a slot of its own.
+// 99.80%. VC6 loads the navigator into ecx just before the first
+// AddForceAt. The original does so while scaling the engine force.
 // FUNCTION: GRACHTEN 0x00432400
 void CBoatControl::VTable0x40(undefined4 p_unk)
 {
@@ -438,7 +462,7 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
 
         if (m_turboTime > 0.0f && m_throttle > 0.0f && ExponentOf(m_throttle) > -15 && m_unk0x94.Length() < m_unk0x128) {
             physics->AddForceAt(
-                (const MEVector3&) heading * -(physics->GetMass() * m_unk0x128 * level),
+                TurboPush(-((physics->GetMass() * m_unk0x128) * level), heading),
                 m_matrix.TransformPoint(MEVector3(m_unk0x110.m_x, 0.0f, m_unk0x110.m_z))
             );
         }
@@ -464,22 +488,22 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
             bottom.m_z = position.m_z - up.m_z;
         }
         float force = physics->GetMass() * g_uprightForce; // name guessed
-        MEVector3 up(m[1], m[5], m[9]); // name guessed
-        if (up.m_y < 0.0f) {
+        float upright = MEVector3(m[1], m[5], m[9]).Dot(MEVector3(0.0f, 1.0f, 0.0f)); // name guessed
+        if (upright < 0.0f) {
             // Upside down: roll it over. name guessed
             physics->AddForceAt(side * force, top);
             physics->AddForceAt(-side * force, bottom);
         }
         else {
             CThreeDwords drift = Difference(physics->GetVelocityAt(top), m_unk0x94); // name guessed
-            if (up.m_y > g_unk0x520cc4 && ((const MEVector3&) drift).Length() < 1.0f) {
+            if (upright > g_unk0x520cc4 && DriftLength(drift) < 1.0f) {
                 m_unk0x170 = -1.0f;
             }
             // The original calls MEVector3::operator* out of line here, after
             // pushing top. name guessed
             CThreeDwords pull = Scaled(Negated(drift), force); // name guessed
 #pragma inline_depth(0)
-            physics->AddForceAt((const MEVector3&) pull * up.m_y, top);
+            physics->AddForceAt((const MEVector3&) pull * upright, top);
 #pragma inline_depth()
         }
     }
@@ -545,6 +569,13 @@ void CBoatControl::UpdateJet()
     }
 }
 
+// name guessed
+static inline CThreeDwords SternPosition(const METransform& p_matrix, const MEVector3& p_point)
+{
+    CThreeDwords offset(p_point.m_x, p_point.m_y + 0.5f, p_point.m_z); // name guessed
+    return TranslationOf(p_matrix * METransform((const MEVector3&) offset));
+}
+
 // Two trails behind the boat while it goes forward fast enough, upright,
 // with its stern low in the water; otherwise the trails are let go. Each
 // trail point drifts away sideways. The references change through the
@@ -577,16 +608,11 @@ void CBoatControl::UpdateWake()
 #pragma inline_depth()
             return;
         }
-        CThreeDwords stern = // name guessed
-            TranslationOf(m_matrix * METransform((const MEVector3&) CThreeDwords(m_unk0x134.m_x, m_unk0x134.m_y + 0.5f, m_unk0x134.m_z)));
+        CThreeDwords stern = SternPosition(m_matrix, m_unk0x134); // name guessed
         if (stern.m_unk0x04 < 1.0f) {
-            CThreeDwords side = AxisXOf(m_matrix); // name guessed
-            CThreeDwords drift = AxisXOf(m_matrix); // name guessed
-            float x = drift.m_unk0x00 * 10.0f; // name guessed
-            float z = side.m_unk0x08 * 10.0f;  // name guessed
-            drift.m_unk0x00 = x;
-            drift.m_unk0x04 = 0.0f;
-            drift.m_unk0x08 = z;
+            MEVector3 drift( // name guessed
+                AxisXOf(m_matrix).m_unk0x00 * 10.0f, 0.0f, AxisXOf(m_matrix).m_unk0x08 * 10.0f
+            );
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr == NULL) {
                 MEControl* trail = new CMissileTrail(); // name guessed
@@ -595,10 +621,12 @@ void CBoatControl::UpdateWake()
                     m_wake[0].m_ptr = trail;
                     ((CRefHolder*) &m_wake[0])->AddRefHolder();
                 }
-                g_world->AddChild(m_wake[0].m_ptr);
+#pragma inline_depth()
+                g_world->AddChild(m_wake[0]);
             }
-            ((CMissileTrail*) m_wake[0].m_ptr)->FUN_0044c040((const MEVector3&) stern);
-            m_wake[0].m_ptr->m_unk0x94 = (const MEVector3&) drift;
+            ((CMissileTrail*) (MEControl*) m_wake[0])->FUN_0044c040((const MEVector3&) stern);
+            m_wake[0]->m_unk0x94 = drift;
+#pragma inline_depth(0)
             if (m_wake[1].m_ptr == NULL) {
                 MEControl* trail = new CMissileTrail(); // name guessed
                 if (m_wake[1].m_ptr != trail) {
@@ -613,7 +641,7 @@ void CBoatControl::UpdateWake()
             }
             ((CMissileTrail*) m_wake[1].m_ptr)->FUN_0044c040((const MEVector3&) stern);
 #pragma inline_depth()
-            m_wake[1].m_ptr->m_unk0x94 = MEVector3(-x, 0.0f, -z);
+            m_wake[1].m_ptr->m_unk0x94 = MEVector3(-drift.m_x, 0.0f, -drift.m_z);
         }
         else {
 #pragma inline_depth(0)
