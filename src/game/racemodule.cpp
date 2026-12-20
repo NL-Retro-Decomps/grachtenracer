@@ -421,14 +421,23 @@ static inline float RoomBeside(CTextBoxControl* p_box)
     return 1.0f - p_box->GetSize().m_x;
 }
 
+// VC6 evaluates the left margin first. Passing both margins in one call
+// keeps the two GetSize results in separate slots. Copying the position
+// as a vector sends both products through the stack here. The shared
+// SetPosition copies the components separately for other callers.
+// names guessed
+static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_left)
+{
+    MEVector2 position;
+    position.m_x = (p_left * 0.5f);
+    position.m_y = p_top * 0.5f;
+    p_box->m_unk0xb0 = true;
+    p_box->m_position = position;
+}
+
 // One line per boat in the object list: the place and the name in column 1
 // (the player's own profile name, in white), the time in columns 3 to 5.
 // Then the box goes in the middle of the screen. names guessed
-// 95.48%: the GetSize return slots line up when their results construct the
-// position vector directly. SplitTime register/EH scheduling and the final
-// float-to-member stores still differ. An extra vector scaling operator
-// changes the string assign inline split; a by-value position helper grows
-// the frame.
 // FUNCTION: GRACHTEN 0x00422980
 void CRaceModule::ShowResults()
 {
@@ -448,7 +457,8 @@ void CRaceModule::ShowResults()
         CString secondsText;    // name guessed
         CString hundredthsText; // name guessed
         int minutes, seconds, hundredths; // name guessed
-        SplitTime(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6], minutes, seconds, hundredths);
+        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
+        SplitTime(*(float*) &entries[i].m_unk0x0c[6], minutes, seconds, hundredths);
         minutesText.Format("%d:", minutes);
         secondsText.Format("%02d:", seconds);
         hundredthsText.Format("%02d", hundredths);
@@ -459,10 +469,7 @@ void CRaceModule::ShowResults()
     }
     // Both halves take the width; the original does too. names guessed
     CTextBoxControl* box = TextBoxOf(this);
-    MEVector2 position(RoomBeside(box), RoomBeside(box)); // name guessed
-    position.m_x *= 0.5f;
-    position.m_y *= 0.5f;
-    TextBoxOf(this)->SetPosition(position);
+    CenterResults(TextBoxOf(this), RoomBeside(box), RoomBeside(box));
 }
 
 // The exe inlines this but calls MEVector3::LengthSquared and operator*
