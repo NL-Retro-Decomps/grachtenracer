@@ -649,7 +649,7 @@ footer.site p { max-width: 52rem; }
 }
 .ms-track { position: relative; width: 2.2rem; height: 1.2rem; border-radius: 1rem; background: var(--line); transition: background .15s; }
 .ms-knob { position: absolute; top: .15rem; left: .15rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 1px var(--button-lo); transition: left .15s; }
-.ms-switch[aria-checked="true"] .ms-track { background: var(--button); }
+.ms-switch[aria-checked="true"] .ms-track { background: #2f7d32; }   /* on: green, 4.2:1 on the page */
 .ms-switch[aria-checked="true"] .ms-knob { left: 1.15rem; }
 .ms-canvas { position: fixed; inset: 0; z-index: 998; pointer-events: none; }
 .ms-banner {
