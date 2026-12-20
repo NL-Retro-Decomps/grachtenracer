@@ -3,6 +3,7 @@
 
 #include "engine/medialog.h"
 #include "engine/med3denum.h"
+#include "engine/megenesisdrivers.h"
 #include "game/module.h" // g_unk0x520028, the empty text
 #include "game/sound.h"
 
@@ -255,15 +256,43 @@ void MEVideoDialog::AddOpenGLEntry()
     m_list.push_back(entry);
 }
 
-#pragma auto_inline(off) // a stub: an empty body would be inlined into the constructor
-// Bit 4 of the constructor's p_apis: another list of devices. not
-// decompiled yet
-// STUB: GRACHTEN 0x0049be40
+// Bit 4 of the constructor's p_apis: entry 3, the Genesis software drivers,
+// with every screen size their sub-drivers offer in 16 bits. A mode of -1 by
+// -1 means the driver can draw in a window; then 320 by 240 stands in when
+// there is no other size. names guessed
+// FUNCTION: GRACHTEN 0x0049be40
 void MEVideoDialog::FUN_0049be40()
 {
-    // TODO
+    bool windowed = false; // name guessed
+    MEGenesisDriverList drivers; // name guessed
+    drivers.Load("SoftDrv2.dll");
+    drivers.Load("SoftDrv.dll");
+    std::vector<MEVideoListItem> items; // name guessed
+    for (std::list<MEGenesisDriverInfo*>::iterator driver = drivers.m_drivers.begin(); driver != drivers.m_drivers.end(); driver++) {
+        for (std::list<MEGenesisMode*>::iterator it = (*driver)->m_modes.begin(); it != (*driver)->m_modes.end(); it++) {
+            if ((*it)->m_width == -1 && (*it)->m_height == -1) {
+                windowed = true;
+            } else {
+                MEVideoListItem item((*it)->m_width, (*it)->m_height); // name guessed
+                if (std::find(items.begin(), items.end(), item) == items.end()) {
+                    items.push_back(item);
+                }
+            }
+        }
+    }
+    if (items.empty() && windowed) {
+        items.push_back(MEVideoListItem(320, 240));
+    }
+    std::vector<MEVideoListUnk0x18> depths; // name guessed
+    depths.push_back(MEVideoListUnk0x18(16));
+    depths.back().m_items = items;
+    std::vector<MEVideoListUnk0x2c> devices; // name guessed
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), windowed, GUID_NULL, g_unk0x520028));
+    devices.back().m_unk0x1c = depths;
+    MEVideoListEntry entry(3, g_stringTable.GetString(0x6c)); // name guessed
+    entry.m_unk0x08 = devices;
+    m_list.push_back(entry);
 }
-#pragma auto_inline(on)
 
 // Prefer the requested bit depth, then 16, then the first entry. Names guessed.
 static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
