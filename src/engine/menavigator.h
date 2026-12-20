@@ -100,4 +100,9 @@ public:
     bool m_unk0x112;           // 0x112
 };
 
+class CGameInfoParams;
+class CGameInfoFile;
+void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator); // 0x00493370, name guessed
+void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator); // 0x00493540, name guessed
+
 #endif // MENAVIGATOR_H
