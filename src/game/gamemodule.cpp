@@ -236,10 +236,17 @@ void CGameModule::VTable0x0c()
     g_game->Update();
 }
 
+// A zeroed CThreeDwords with an inline constructor: the original builds the
+// splash's zero offset inline instead of calling 0x00413490. names guessed
+struct CZeroThreeDwords { // SIZE 0x0c, name guessed
+    CZeroThreeDwords() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f) {}
+    float m_unk0x00;
+    float m_unk0x04;
+    float m_unk0x08;
+};
+
 // Makes and deletes again the effects and the power-up models of a race, so
 // that their files are loaded before the race starts. names guessed
-// 96.95%: the original builds the splash's zero offset inline, where our
-// CThreeDwords calls its constructor (engine/methreedwords.h).
 // FUNCTION: GRACHTEN 0x0041ff40
 void CGameModule::FUN_0041ff40()
 {
@@ -247,7 +254,7 @@ void CGameModule::FUN_0041ff40()
     delete CMissileControl::CreateExplosion(METransform());
     delete CTorpedoControl::CreateExplosion(METransform());
     delete CMineControl::CreateExplosion(METransform());
-    delete CFloatingControl::CreateSplash(METransform(), CThreeDwords(0.0f, 0.0f, 0.0f));
+    delete CFloatingControl::CreateSplash(METransform(), (const CThreeDwords&) CZeroThreeDwords());
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_mine.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_missile.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");
