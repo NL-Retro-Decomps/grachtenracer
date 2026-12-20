@@ -205,6 +205,13 @@ static const float g_unk0x4ed91c = 0.125f;
 // GLOBAL: GRACHTEN 0x004ed920
 static const float g_unk0x4ed920 = 0.078125f;
 
+// As in SetCellMatrix, pass the control last so VC6 keeps it in EDI
+// while constructing the transform.
+static inline void SetTextMatrix(const METransform& p_matrix, MEControl* p_control) // name guessed
+{
+    p_control->m_matrix = p_matrix;
+}
+
 // FUNCTION: GRACHTEN 0x0044f430
 void CShutterControl::VTable0x0c()
 {
@@ -224,12 +231,13 @@ void CShutterControl::VTable0x0c()
     }
     for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
-        m_unk0xb4[i]->m_matrix = METransform(MEVector3(0.0f, position.m_y, 0.0f));
+        MEVector3 offset(0.0f, position.m_y, 0.0f); // name guessed
+        SetTextMatrix(METransform(offset), m_unk0xb4[i]);
         if (m_unk0xb4[i]->m_unk0x19) {
             m_unk0xb4[i]->VTable0x0c();
         }
     }
-    m_unk0xc0->m_matrix = METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f));
+    SetTextMatrix(METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f)), m_unk0xc0);
     if (m_unk0xc0->m_unk0x19) {
         m_unk0xc0->VTable0x0c();
     }
