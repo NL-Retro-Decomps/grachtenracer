@@ -432,22 +432,26 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 DECOMP_SIZE_ASSERT(CItemListPoint, 0x10)
+DECOMP_SIZE_ASSERT(CItemListSourceUnk0x78, 0x10)
 
-// 69.14%: the original keeps -y on the FPU stack for both corners and passes
-// x through a float temporary.
+// Face along the direction of this start, as in CLevelEditor::PickTransform.
 // FUNCTION: GRACHTEN 0x00411080
 METransform CItemListPoint::GetTransform() const
 {
     METransform result;
-    result.m_unk0x00[0] = -m_unk0x08.m_y;
-    result.m_unk0x00[1] = 0.0f;
-    result.m_unk0x00[2] = -m_unk0x08.m_x;
-    result.m_unk0x00[4] = 0.0f;
-    result.m_unk0x00[5] = 1.0f;
-    result.m_unk0x00[6] = 0.0f;
-    result.m_unk0x00[8] = m_unk0x08.m_x;
-    result.m_unk0x00[9] = 0.0f;
-    result.m_unk0x00[10] = -m_unk0x08.m_y;
+    {
+        MEVector3 axis(-m_unk0x08.m_y, 0.0f, m_unk0x08.m_x); // name guessed
+        result.m_unk0x00[0] = axis.m_x;
+        result.m_unk0x00[4] = axis.m_y;
+        result.m_unk0x00[8] = axis.m_z;
+        result.m_unk0x00[1] = 0.0f;
+        result.m_unk0x00[5] = 1.0f;
+        result.m_unk0x00[9] = 0.0f;
+        axis = MEVector3(-m_unk0x08.m_x, 0.0f, -m_unk0x08.m_y);
+        result.m_unk0x00[2] = axis.m_x;
+        result.m_unk0x00[6] = axis.m_y;
+        result.m_unk0x00[10] = axis.m_z;
+    }
     result.SetPosition(MEVector3(m_unk0x00.m_x, 0.0f, m_unk0x00.m_y));
     return result;
 }
@@ -513,9 +517,9 @@ CItemListSource::CItemListSource(const char* p_name)
         }
     }
 
-    ReadPathFile(MEGetFolder(p_name) + "\\path.iff", (CPathNode**) &m_unk0x28);
+    ReadPathFile(MEGetFolder(p_name) + "\\path.iff", &m_unk0x28);
     if (m_unk0x28) {
-        ((CPathNode*) m_unk0x28)->UpdateTurns();
+        m_unk0x28->UpdateTurns();
     }
 }
 
@@ -591,8 +595,8 @@ CItemListSource::~CItemListSource()
         delete *waypoint;
     }
     for (std::vector<CItemListSourceUnk0x78>::iterator ai = m_unk0x74.begin(); ai != m_unk0x74.end(); ai++) {
-        ((CPathGraph*) ai->m_unk0x08)->DeleteGraph();
-        ai->m_unk0x08 = 0;
+        ai->m_unk0x08->DeleteGraph();
+        ai->m_unk0x08 = NULL;
         if (ai->m_unk0x0c) {
             ((CBoatControl*) ai->m_unk0x0c.m_ptr)->SetController(NULL);
         }
@@ -618,8 +622,71 @@ CItemListSource::~CItemListSource()
         ClearRef(m_directionalLight);
     }
     if (m_unk0x28) {
-        ((CPathNode*) m_unk0x28)->DeleteGraph();
+        m_unk0x28->DeleteGraph();
         m_unk0x28 = NULL;
+    }
+}
+
+// The point on the water as in FUN_0044a1e0. name guessed
+static inline MEVector3 WorldPosition(const MEVector2& p_point)
+{
+    return MEVector3(p_point.m_x, 0.0f, p_point.m_y);
+}
+
+// Adds the stage to the world and puts each AI boat at the start of its
+// path. The last waypoint marks the finish. Names guessed.
+// VC6 shares -1 in ebp between the two exception state stores after reading
+// the path and creating the boat. The original stores it directly both times.
+// FUNCTION: GRACHTEN 0x004119e0
+void CItemListSource::FUN_004119e0()
+{
+    for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
+        g_world->AddChild(*pickup);
+    }
+    for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {
+        (*waypoint)->CreateBuoys(waypoint == m_waypoints.end() - 1);
+    }
+    for (std::vector<CItemListSourceUnk0x78>::iterator ai = m_unk0x74.begin(); ai != m_unk0x74.end(); ai++) {
+        CRacerAIController* controller = new CRacerAIController; // name guessed
+        if (controller) {
+            if (!MEFileExists(ai->m_unk0x04)) {
+                MEDebugPrint("CStage: cannot find path %s\n", ai->m_unk0x04);
+            }
+            ReadPathFile(ai->m_unk0x04, &ai->m_unk0x08);
+            ai->m_unk0x08->UpdateTurns();
+            controller->VTable0x0c(ai->m_unk0x08);
+            MEControl* boat = new CBoatControl(ai->m_unk0x00, controller); // name guessed
+            MERefPtr<MEControl>& ref = ai->m_unk0x0c; // name guessed
+            if (ref.m_ptr != boat) {
+                // Clear stays out of line, as in CItemSource::AddEntry.
+#pragma inline_depth(0)
+                ref.Clear();
+#pragma inline_depth()
+                ref.m_ptr = boat;
+                if (boat) {
+                    boat->AddRef();
+                }
+            }
+            if (!ai->m_unk0x0c->m_unk0x18) {
+                MEDebugPrint("CStage: unable to add %s\n", (const char*) ai->m_unk0x00);
+            }
+        }
+        g_world->AddChild(ai->m_unk0x0c);
+        CBoatControl* control = static_cast<CBoatControl*>(ai->m_unk0x0c.m_ptr); // name guessed
+        CRacerAIController* racer = dynamic_cast<CRacerAIController*>(control->m_controller); // name guessed
+        if (racer && racer->m_unk0x0c) {
+            MEVector3 position = WorldPosition(racer->m_unk0x0c->m_position); // name guessed
+            ai->m_unk0x0c->m_matrix.SetPosition(position);
+        }
+    }
+    g_world->AddChild(m_skyBox);
+    if (theApp.m_config.GetUnk0x48()) {
+        g_world->AddChild(m_lensFlare);
+    }
+    g_world->AddChild(m_ambientLight);
+    g_world->AddChild(m_directionalLight);
+    for (pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
+        (*pickup)->VTable0x3c(1);
     }
 }
 
@@ -806,7 +873,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                     CItemListSourceUnk0x78 files; // name guessed
                     ReadPath(p_params, files.m_unk0x00);
                     ReadPath(p_params, files.m_unk0x04);
-                    files.m_unk0x08 = 0;
+                    files.m_unk0x08 = NULL;
                     if (files.m_unk0x0c) {
                         files.m_unk0x0c->ReleaseCount();
                         files.m_unk0x0c.m_ptr = NULL;

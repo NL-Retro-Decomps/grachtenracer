@@ -47,9 +47,11 @@ struct CPathNode { // SIZE 0x20
     // The angle between the way into the edge's target and the way out of it
     // along that target's edge p_next. name guessed
     float GetTurnAngle(int p_edge, int p_next); // 0x0045e290
+    // Starts the nearest-leg search at the root read by ReadPathNodeLink. name guessed
+    void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e340
     // Walks the graph from this node and keeps in p_hit the point of a leg
     // nearest to p_point, if it is nearer than p_hit already is. name guessed
-    void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e410
+    void FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e410
 
     MEVector2 m_position;           // 0x00, name guessed
     float m_width;                  // 0x08, name guessed: CPathPosition blends it along a leg
@@ -73,7 +75,7 @@ struct CPathNode { // SIZE 0x20
 // ?_Buynode@?$_Tree@PAUCPathNode@@PAU1@U_Kfn@?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@U?$less@PAUCPathNode@@@4@V?$allocator@PAUCPathNode@@@4@@std@@IAEPAU_Node@12@PAU312@D@Z
 
 // A point on a leg of the graph: the leg from m_from to m_to and how far
-// along it. CPathGraph::FindNearest fills it in. Names guessed.
+// along it. CPathNode::FindNearest fills it in. Names guessed.
 struct CPathHit { // SIZE 0x18
     CPathHit() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f) {}
     CPathHit(const CPathHit& p_other); // 0x0045b8b0, out of line in unknowns.cpp
@@ -94,14 +96,9 @@ struct CPathPosition : public CPathHit { // SIZE 0x1c
     int m_leg; // 0x18
 };
 
-// The waypoint graph of a level; the item list source holds it at 0x28 and
-// gives it to the AI controllers. The graph is itself a waypoint: its
-// FindNearest upcasts this to CPathNode* for the walk. name guessed
-class CPathGraph : public CPathNode {
-public:
-    // The leg of the graph nearest to p_point. name guessed
-    void FindNearest(const MEVector2& p_point, CPathHit& p_hit); // 0x0045e340
-};
+// The AI controller receives a graph as its root node. ReadPathNodeLink
+// allocates the root as a plain CPathNode. name guessed
+typedef CPathNode CPathGraph;
 
 // A route through the waypoint graph: the start and, for each leg, which
 // edge to take. Held by CRacerAIController at 0x10. Names guessed.
