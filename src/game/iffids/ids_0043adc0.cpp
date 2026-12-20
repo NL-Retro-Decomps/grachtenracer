@@ -473,6 +473,13 @@ static inline float EdgeLength(const MEVector2& p_edge)
 }
 
 // name guessed
+static inline float EdgeLength(const MEVector2& p_from, const MEVector2& p_to)
+{
+    MEVector2 edge(p_to.m_x - p_from.m_x, p_to.m_y - p_from.m_y); // name guessed
+    return EdgeLength(edge);
+}
+
+// name guessed
 static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& p_to)
 {
     MEVector2 edge; // name guessed
@@ -485,8 +492,6 @@ static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& 
 // Reads what WriteNodeContents writes: the children's contents first, then
 // one chunk per corner with its position (PROP) and the link to the node
 // beyond its edge. Then works out the edges. names guessed
-// Effective match. VC6 advances the point offset before squaring both
-// components of the edge. The original does so afterwards at 0x0043d595.
 // FUNCTION: GRACHTEN 0x0043d350
 void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node) // name guessed
 {
@@ -519,7 +524,7 @@ void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBo
         CCanalBoundsPoint& corner = p_node->m_points[i]; // name guessed
         corner.m_next = p_node->m_points[(i + 1) % p_node->m_points.size()].m_position;
         corner.m_direction = EdgeDirection(corner.m_position, corner.m_next);
-        corner.m_length = EdgeLength(corner.m_next - corner.m_position);
+        corner.m_length = EdgeLength(corner.m_position, corner.m_next);
         corner.m_normal = MEVector2(corner.m_direction.m_y, -corner.m_direction.m_x);
         corner.m_distance = -corner.m_position.Dot(corner.m_normal);
     }
