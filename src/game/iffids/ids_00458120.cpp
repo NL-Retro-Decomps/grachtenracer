@@ -1,5 +1,10 @@
-#include "engine/methreedwords.h"
 #include "game/gameinfo.h"
+#include "game/readrootchunk.h"
+
+// MESpringEnd copies its point through the vector copy constructor at 0x00419e20.
+#pragma inline_depth(0)
+#include "engine/meactuator.h"
+#pragma inline_depth()
 #include "game/waterarea.h"
 #include "game/boatcontrol.h"
 #include "engine/menavigator.h"
@@ -477,35 +482,33 @@ static const float g_buoySpring = 200.0f; // name guessed
 // GLOBAL: GRACHTEN 0x004edac0
 static const float g_buoyDamping = 1.0f; // name guessed
 
-// An end of a spring, as MESpringEnd, that copies its point with the
-// out-of-line copy constructor 0x00419e20 (see engine/methreedwords.h).
-// names guessed
-struct CBuoySpringEnd {
-    CBuoySpringEnd(const CThreeDwords& p_point) : m_control(NULL), m_point(p_point) {}
-    CBuoySpringEnd(MEControl* p_control, const CThreeDwords& p_point) : m_control(p_control), m_point(p_point) {}
-
-    MEControl* m_control; // 0x00
-    CThreeDwords m_point; // 0x04
-};
-
-// The spring that ties p_buoy to its place. name guessed
-inline MESpringActuator* CreateBuoySpring(MEControl* p_buoy)
+// These three assignments keep Clear and AddRefHolder out of line. Names guessed.
+template <class T>
+static inline void AssignBuoyRef(MERefPtr<T>& p_ref, T* p_target)
 {
-    return new MESpringActuator(
-        (const MESpringEnd&) CBuoySpringEnd((const CThreeDwords&) MEVector3(0.0f, 0.0f, 0.0f)),
-        (const MESpringEnd&) CBuoySpringEnd(p_buoy, (const CThreeDwords&) MEVector3(0.0f, -1.0f, 0.0f)),
-        1.0f,
-        g_buoySpring,
-        g_buoyDamping
-    );
+    if (p_ref.m_ptr != p_target) {
+#pragma inline_depth(0)
+        p_ref.Clear();
+        p_ref.m_ptr = p_target;
+        p_ref.AddRefHolder();
+#pragma inline_depth()
+    }
 }
 
-// Loads the two buoys of the area, one at each side, and ties each to its
-// place with a spring; a finish line gets the finish buoy twice.
-// names guessed
-// Still different: registers, and some places on the stack. The inline budget
-// of the original left MERefPtr's Clear and AddRef as calls, which the
-// inline_depth(0) blocks copy.
+// The spring observes its own buoy. Names guessed.
+static inline void ObserveBuoy(MEControl* p_buoy, MESpringActuator* p_spring)
+{
+    p_buoy->AddObserver((MEControlObserver*) p_spring);
+}
+
+// Names guessed.
+static inline MEPhysicsNavigator* GetBuoyPhysics(CFloatingControl* p_buoy)
+{
+    return p_buoy->m_physics;
+}
+
+// Each side has its own buoy and spring, even when both use the finish file.
+// The original sets both physics flags after every load attempt. Names guessed.
 // FUNCTION: GRACHTEN 0x00458c50
 void CWaterArea::CreateBuoys(bool p_finish)
 {
@@ -522,75 +525,35 @@ void CWaterArea::CreateBuoys(bool p_finish)
 
     CFloatingControl* buoy = new CFloatingControl(); // name guessed
     const char* name = p_finish ? "Media\\InGameInfo\\finishbuoy.fct" : "Media\\InGameInfo\\leftbuoy.fct"; // name guessed
-    {
-        CGameInfoParams params(name); // name guessed
-        if (params.m_unk0x00) {
-            params.SetRange(0, 0.1f);
-            CGameInfoFile file(params); // name guessed
-            if (file.m_unk0x04.m_id != g_idFLCL.m_id) {
-                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, file.m_unk0x04.GetIdString(),
-                             g_idFLCL.GetIdString());
-            }
-            else {
-                ReadFloatingControl(params, file, buoy);
-                file.Close();
-            }
-        }
-    }
-    buoy->m_physics->m_unk0x111 = true;
-    buoy->m_physics->m_unk0x112 = true;
-#pragma inline_depth(0)
-    if (m_unk0x1c.m_ptr != buoy) {
-        ((MERefPtr<MEReferencable>*) &m_unk0x1c)->Clear();
-        m_unk0x1c.m_ptr = buoy;
-        ((CRefHolder*) &m_unk0x1c)->AddRefHolder();
-    }
-#pragma inline_depth()
-    MESpringActuator* spring = CreateBuoySpring(m_unk0x1c); // name guessed
-#pragma inline_depth(0)
-    if (m_unk0x14.m_ptr != spring) {
-        ((MERefPtr<MEReferencable>*) &m_unk0x14)->Clear();
-        m_unk0x14.m_ptr = spring;
-        ((CRefHolder*) &m_unk0x14)->AddRefHolder();
-    }
-#pragma inline_depth()
-    m_unk0x1c->AddObserver((MEControlObserver*) m_unk0x14.m_ptr);
+    ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
+    GetBuoyPhysics(buoy)->m_unk0x111 = true;
+    GetBuoyPhysics(buoy)->m_unk0x112 = true;
+    AssignBuoyRef<MEControl>(m_unk0x1c, buoy);
+    MESpringActuator* spring = new MESpringActuator( // name guessed
+        MESpringEnd(NULL, MEVector3(0.0f, 0.0f, 0.0f)),
+        MESpringEnd(m_unk0x1c, MEVector3(0.0f, -1.0f, 0.0f)),
+        1.0f,
+        g_buoySpring,
+        g_buoyDamping
+    );
+    AssignBuoyRef(m_unk0x14, spring);
+    ObserveBuoy(m_unk0x1c, m_unk0x14);
     g_world->AddChild(m_unk0x1c);
 
     buoy = new CFloatingControl();
     name = p_finish ? "Media\\InGameInfo\\finishbuoy.fct" : "Media\\InGameInfo\\rightbuoy.fct";
-    {
-        CGameInfoParams params(name); // name guessed
-        if (params.m_unk0x00) {
-            params.SetRange(0, 0.1f);
-            CGameInfoFile file(params); // name guessed
-            if (file.m_unk0x04.m_id != g_idFLCL.m_id) {
-                MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", name, file.m_unk0x04.GetIdString(),
-                             g_idFLCL.GetIdString());
-            }
-            else {
-                ReadFloatingControl(params, file, buoy);
-                file.Close();
-            }
-        }
-    }
-    buoy->m_physics->m_unk0x111 = true;
-    buoy->m_physics->m_unk0x112 = true;
-#pragma inline_depth(0)
-    if (m_unk0x20.m_ptr != buoy) {
-        ((MERefPtr<MEReferencable>*) &m_unk0x20)->Clear();
-        m_unk0x20.m_ptr = buoy;
-        ((CRefHolder*) &m_unk0x20)->AddRefHolder();
-    }
-#pragma inline_depth()
+    ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
+    GetBuoyPhysics(buoy)->m_unk0x111 = true;
+    GetBuoyPhysics(buoy)->m_unk0x112 = true;
+    AssignBuoyRef<MEControl>(m_unk0x20, buoy);
     ((CRefHolder*) &m_unk0x18)->SetRef(new MESpringActuator(
-        MEVector3(0.0f, 0.0f, 0.0f),
-        (const MESpringEnd&) CBuoySpringEnd(m_unk0x20, (const CThreeDwords&) MEVector3(0.0f, -1.0f, 0.0f)),
+        MESpringEnd(MEVector3(0.0f, 0.0f, 0.0f)),
+        MESpringEnd(m_unk0x20, MEVector3(0.0f, -1.0f, 0.0f)),
         1.0f,
         g_buoySpring,
         g_buoyDamping
     ));
-    m_unk0x20->AddObserver((MEControlObserver*) m_unk0x18.m_ptr);
+    ObserveBuoy(m_unk0x20, m_unk0x18);
     g_world->AddChild(m_unk0x20);
     FUN_004591f0();
 }

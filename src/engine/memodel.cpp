@@ -6,6 +6,7 @@
 #include "engine/mefile.h"
 #include "engine/mepickray.h"
 #include "game/gameinfo.h"
+#include "game/readrootchunk.h"
 
 #include <string.h>
 
@@ -201,33 +202,11 @@ void MEModel::FUN_00482680(undefined4 p_unk)
     }
 }
 
-// The sphere tree and model each start with one expected IFF chunk.
-// The two readers stay direct calls when VC6 inlines this. Names guessed.
-template <class T>
-static inline bool ReadModelChunk(const char* p_path, MEIffID& p_id, T* p_target,
-                                 void (*p_read)(CGameInfoParams&, CGameInfoFile&, T*))
-{
-    CGameInfoParams params(p_path);
-    if (!params.m_unk0x00) {
-        return false;
-    }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params);
-    if (file.m_unk0x04.m_id != p_id.m_id) {
-        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                     file.m_unk0x04.GetIdString(), p_id.GetIdString());
-        return false;
-    }
-    p_read(params, file, p_target);
-    file.Close();
-    return true;
-}
-
 // Set the texture folder only for the MDL reader. Names guessed.
 static inline bool LoadModelIFF(const CString& p_name, MEModel* p_model)
 {
     g_unk0x522d48 = (const char*) MEGetFolder(p_name);
-    return ReadModelChunk(p_name, g_modelIdMDL, p_model, ReadModel);
+    return ReadRootChunk(p_name, g_modelIdMDL, p_model, ReadModel);
 }
 
 // Loads a model file. The first four bytes say which loader reads it: ME00
@@ -253,7 +232,7 @@ bool MEModel::Load(const CString& p_file)
     CString sphereFile(p_file); // name guessed
     sphereFile.MakeUpper();
     sphereFile.Replace(".MEO", "_ST.IFF");
-    ReadModelChunk(sphereFile, g_modelIdSPHT, &m_sphereTree, ReadSphereTree);
+    ReadRootChunk(sphereFile, g_modelIdSPHT, &m_sphereTree, ReadSphereTree);
 
     if (strcmp(magic, "ME00") == 0) {
         return LoadME00(name);
