@@ -294,7 +294,7 @@ void CLevelEditor::Draw()
         MEBoundingBox box = m_unk0x50->VTable0x14(); // name guessed
         box.Update();
         MEColor color = g_colorRed; // name guessed
-        float amount = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_sphere.m_radius) - 1.5f); // name guessed
+        float amount = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_radius) - 1.5f); // name guessed
         amount = min(1.0f, max(0.0f, amount));
         color.Lerp(g_colorGreen, amount);
         METransform& matrix = m_unk0x50->m_matrix; // name guessed

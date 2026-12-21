@@ -95,7 +95,6 @@ void MEFace::Light(undefined4 p_unk)
     m_vertices->VTable0x10();
 }
 
-// Effective match: the original pops EBX after the last stores.
 // FUNCTION: GRACHTEN 0x00495b80
 MEBoundingBox MEFace::GetBox() const
 {

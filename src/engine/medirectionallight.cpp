@@ -107,7 +107,7 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
         Normalize(direction);
 
         MEBoundingBox box = GetPartBox(p_part);   // name guessed
-        MEVector3 center = box.m_sphere.m_center; // name guessed
+        MEVector3 center = box.m_center; // name guessed
         center = GetUnk0x330(g_unk0x522e6c).TransformPoint(center);
         MEVector3 toCamera = GetCameraPosition() - center; // name guessed
         toCamera = GetUnk0x360(g_unk0x522e6c).RotateVector(toCamera);
@@ -147,7 +147,7 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
     if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_unk0x1e) {
         MEBoundingBox box = GetPartBox(p_part);   // name guessed
-        MEVector3 center = box.m_sphere.m_center; // name guessed
+        MEVector3 center = box.m_center; // name guessed
         center = GetUnk0x330(g_unk0x522e6c).TransformPoint(center);
         MEVector3 position = m_control->m_matrix.GetTranslation(); // name guessed
         MEVector3 toLight = position - center; // name guessed

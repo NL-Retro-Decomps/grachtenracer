@@ -152,6 +152,7 @@ struct MESegment {
 // A bounding sphere. Name guessed; the functions are in engine/meplane.cpp.
 struct MESphere {
     MESphere() : m_center(0.0f, 0.0f, 0.0f) {}
+    explicit MESphere(const class MEBoundingBox& p_box);
 
     void Transform(const METransform& p_matrix);         // name guessed: scales by the longest axis
     void TransformUniform(const METransform& p_matrix);  // name guessed: scales by the x axis
