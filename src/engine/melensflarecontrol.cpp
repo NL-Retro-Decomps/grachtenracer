@@ -90,30 +90,50 @@ struct CFlarePick { // SIZE 0x24
 
 DECOMP_SIZE_ASSERT(CFlarePick, 0x24)
 
+// The flare builds each vector through the out-of-line constructor. names guessed
+#pragma inline_depth(0)
+static inline MEVector3 FlareLocation(const MEVector3& p_direction)
+{
+    MEVector3 offset(p_direction.m_x * 1000.0f, p_direction.m_y * 1000.0f, p_direction.m_z * 1000.0f); // name guessed
+    MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    return MEVector3(camera.m_x + offset.m_x, camera.m_y + offset.m_y, camera.m_z + offset.m_z);
+}
+#pragma inline_depth()
+
+// As in MEDirectionalLight, convert each channel separately. names guessed
+static inline MEColor ScaleColor(const MEColor& p_color, float p_scale)
+{
+    int blue = p_color.m_blue * p_scale;
+    int green = p_color.m_green * p_scale;
+    int red = p_color.m_red * p_scale;
+    return MEColor(red, green, blue);
+}
+
+static inline int GetProjection(const ME3DAPI* p_api) // name guessed
+{
+    return p_api->m_projection;
+}
+
 // FUNCTION: GRACHTEN 0x00485a60
 void MELensFlareControl::VTable0x0c()
 {
-    if (g_unk0x522e6c->m_projection != 1) {
+    if (GetProjection(g_unk0x522e6c) != 1) {
         return;
     }
     if (m_unk0xd0) {
         // Something between the camera and the light hides the flare.
         CFlarePick pick; // name guessed
-        CThreeDwords offset(m_direction.m_x * 1000.0f, m_direction.m_y * 1000.0f, m_direction.m_z * 1000.0f); // name guessed
-        MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-        CThreeDwords to(offset.m_unk0x00 + camera.m_x, offset.m_unk0x04 + camera.m_y, offset.m_unk0x08 + camera.m_z); // name guessed
+        MEVector3 to = FlareLocation(m_direction); // name guessed
         MEVector3 from = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-        if (g_world->VTable0x28(from, (const MEVector3&) to, (MEPick&) pick)) {
+        if (g_world->VTable0x28(from, to, (MEPick&) pick)) {
             return;
         }
     }
 
-    CThreeDwords offset(m_direction.m_x * 1000.0f, m_direction.m_y * 1000.0f, m_direction.m_z * 1000.0f); // name guessed
-    MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-    CThreeDwords light(offset.m_unk0x00 + camera.m_x, offset.m_unk0x04 + camera.m_y, offset.m_unk0x08 + camera.m_z); // name guessed
-    (MEVector3&) light = g_unk0x522e6c->m_unk0x2d0.TransformPoint((const MEVector3&) light);
-    MEVector2 screen = g_unk0x522e6c->Project((const MEVector3&) light); // name guessed
-    if (light.m_unk0x08 <= 0.0f || screen.m_x <= 0.0f) {
+    MEVector3 light = FlareLocation(m_direction); // name guessed
+    light = g_unk0x522e6c->m_unk0x2d0.TransformPoint(light);
+    MEVector2 screen = g_unk0x522e6c->Project(light); // name guessed
+    if (light.m_z <= 0.0f || screen.m_x <= 0.0f) {
         return;
     }
     float width = g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left; // name guessed
@@ -147,36 +167,10 @@ void MELensFlareControl::VTable0x0c()
         if (m_parts[i].m_unk0x0c >= m_textures.size()) {
             continue;
         }
-        float intensity = m_unk0xcc; // name guessed
-        MEColor color(
-            m_parts[i].m_color.m_red * intensity, m_parts[i].m_color.m_green * intensity,
-            m_parts[i].m_color.m_blue * intensity
-        ); // name guessed
+        MEColor color = ScaleColor(m_parts[i].m_color, m_unk0xcc); // name guessed
         FUN_00498250(
             x, y, scaleX * m_parts[i].m_size, scaleY * m_parts[i].m_size, &m_textures[m_parts[i].m_unk0x0c], &color
         );
     }
 }
-
-// The part list's insert (0x00486020, called from FUN_00485580) copies its
-// elements through std::_Construct at 0x00486320; this unused call keeps the
-// build emitting that copy. name guessed
-#pragma inline_depth(0)
-void FUN_parts_construct_holder(MELensFlarePart* p_dest, const MELensFlarePart& p_part) // name guessed
-{
-    std::_Construct(p_dest, p_part);
-}
-#pragma inline_depth()
-
-// The lens flare reader (0x00485100) clears the texture list and
-// MEModelControl::SetModel (0x0047f630) the model control's list through the
-// two-iterator erase of vector<MERefPtr<MEReferencable>>, out of line at
-// 0x00485f80; this unused call keeps the build emitting that copy until
-// SetModel is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_textures_erase_holder(std::vector<MERefPtr<MEReferencable> >& p_textures) // name guessed
-{
-    p_textures.erase(p_textures.begin(), p_textures.end());
-}
-#pragma inline_depth()
 

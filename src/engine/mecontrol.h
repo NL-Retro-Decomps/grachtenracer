@@ -1201,16 +1201,14 @@ extern bool g_unk0x522fa1; // name guessed: the tree draw mode
 // TEMPLATE: GRACHTEN 0x00486020
 // ?insert@?$vector@UMELensFlarePart@@V?$allocator@UMELensFlarePart@@@std@@@std@@QAEPAUMELensFlarePart@@PAU3@ABU3@@Z
 
-// The element copy of the part list's insert (0x00486020). See the holder at
-// the end of melensflarecontrol.cpp.
+// The element copy of the part list's insert (0x00486020).
 // TEMPLATE: GRACHTEN 0x00486320
 // ?_Construct@std@@YAXPAUMELensFlarePart@@ABU2@@Z
 
 // The lens flare reader (0x00485100) clears the texture list and
 // MEModelControl::SetModel (0x0047f630) the model control's list through this
-// erase of the reference lists, out of line; see the holder at the end of
-// melensflarecontrol.cpp. The decorated name, because the one-iterator erase
-// (0x0042be80) has one too. name guessed
+// two-iterator erase. The one-iterator erase (0x0042be80) has its own
+// decorated name. name guessed
 // TEMPLATE: GRACHTEN 0x00485f80
 // ?erase@?$vector@V?$MERefPtr@VMEReferencable@@@@V?$allocator@V?$MERefPtr@VMEReferencable@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEReferencable@@@@PAV3@0@Z
 

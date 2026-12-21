@@ -222,12 +222,22 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x0052331c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
+static inline void ReadFlarePart(CGameInfoParams& p_params, MELensFlarePart& p_part) // name guessed
+{
+    ReadParamValue(p_params, &p_part.m_position);
+    ReadParamValue(p_params, &p_part.m_size);
+    ReadParamByte(p_params, &p_part.m_color.m_red);
+    ReadParamByte(p_params, &p_part.m_color.m_green);
+    ReadParamByte(p_params, &p_part.m_color.m_blue);
+    ReadParamByte(p_params, &p_part.m_color.m_alpha);
+    ReadParamLong(p_params, &p_part.m_unk0x0c);
+}
+
 // Reads a LENS group: its materials replace the flare's textures and each of
 // its FLAR chunks adds a part, in the order WriteLensFlare saves them.
 // names guessed
-// The part's constructor is inline in mecontrol.h, so it is set up in place
-// (0, 0, white, 0) as in the exe. Left: folded names, and the parts'
-// push_back, which inlines the two size() calls the exe makes.
+// Grouping the seven reads in ReadFlarePart keeps the four calls to
+// vector::size in the parts' push_back.
 // FUNCTION: GRACHTEN 0x00485100
 void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare) // name guessed
 {
@@ -254,13 +264,7 @@ void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlare
             }
             else if (chunk.m_unk0x04.m_id == g_idFLAR.m_id) {
                 MELensFlarePart part(0.0f, 0.0f, g_colorWhite, 0); // name guessed
-                ReadParamValue(p_params, &part.m_position);
-                ReadParamValue(p_params, &part.m_size);
-                ReadParamByte(p_params, &part.m_color.m_red);
-                ReadParamByte(p_params, &part.m_color.m_green);
-                ReadParamByte(p_params, &part.m_color.m_blue);
-                ReadParamByte(p_params, &part.m_color.m_alpha);
-                ReadParamLong(p_params, &part.m_unk0x0c);
+                ReadFlarePart(p_params, part);
                 parts.push_back(part);
             }
             chunk.Close();
