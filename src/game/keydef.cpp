@@ -2,13 +2,12 @@
 
 DECOMP_SIZE_ASSERT(CKeyDef, 0x10)
 
-// The game code calls these instead of inlining them.
-
+// Passing the allocator explicitly keeps the call in the block loader.
 // FUNCTION: GRACHTEN 0x0048d010
-CKeyDef::CKeyDef(const unsigned char* p_key)
+CKeyDef::CKeyDef(const CKeyAllocator& p_allocator)
 {
-    m_unk0x00 = *p_key;
-    m_unk0x04 = 0;
-    m_unk0x08 = 0;
-    m_unk0x0c = 0;
+    m_allocator = p_allocator;
+    m_first = NULL;
+    m_last = NULL;
+    m_end = NULL;
 }

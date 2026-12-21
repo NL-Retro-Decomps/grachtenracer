@@ -24,73 +24,27 @@ public:
     unsigned long m_id; // 0x00
 };
 
-// The default key bytes the key slots are filled from. The game code never
-// writes the array, it only ever reads uninitialized temporaries of this
-// class. name guessed
+// The temporary used in CObjectList's initializer. name guessed
 class KeyDefaults {
 public:
     unsigned char rgch[4];
 };
 
-// A key slot: one character plus three dwords. The game code has the
-// constructor inline here (address 0x0048d010 is the out-of-line copy) and
-// the destructor frees the array behind m_unk0x04. name guessed
-class CKeyDef { // SIZE 0x10
+// The layout of a VC6 vector of dwords. The first byte comes from the
+// empty allocator. The lists store different pointer types in those dwords.
+typedef std::allocator<unsigned long> CKeyAllocator; // name guessed
+
+class CKeyDef { // SIZE 0x10, name guessed
 public:
-    CKeyDef(const unsigned char* p_key); // 0x0048d010, name guessed
-    ~CKeyDef() {
-        delete (unsigned char*) m_unk0x04;
-        m_unk0x04 = 0;
-        m_unk0x08 = 0;
-        m_unk0x0c = 0;
-    } // name guessed
+    explicit CKeyDef(const CKeyAllocator& p_allocator); // 0x0048d010, name guessed
+    __forceinline CKeyDef() : m_allocator(CKeyAllocator()), m_first(NULL), m_last(NULL), m_end(NULL) {}
 
-    unsigned char m_unk0x00; // 0x00
-    unsigned long m_unk0x04; // 0x04
-    unsigned long m_unk0x08; // 0x08
-    unsigned long m_unk0x0c; // 0x0c
-};
+    ~CKeyDef(); // 0x00402fe0
 
-// A key slot written the way the engine's file readers use them: the 0x10
-// bytes of a std::vector of dwords (the byte at 0x00 is the vector's empty
-// allocator, 0x04/0x08/0x0c are _First/_Last/_End). The exe keeps one copy of
-// this vector destructor at 0x00402fe0; letting ~vector free the buffer is
-// what gives the extra `mov [esp + N], eax` in front of operator delete, which
-// a hand-written `delete` never produces.
-//
-// Nothing in the decompiled code has one of these as a member yet: ~CGameInfoBlock
-// (0x004027b0) frees its three slots one inline level deep, and this build only
-// expands ~vector that far for a plain std::vector member, not for a class of
-// its own. So the copy here is kept alive by an explicit destructor call (see
-// the ReadGameInfo stub) until the loader is decompiled. names guessed
-class CKeySlot { // SIZE 0x10
-public:
-    // FUNCTION: GRACHTEN 0x00402fe0
-    ~CKeySlot() { ((std::vector<unsigned long>*) this)->~vector(); } // name guessed
-
-    unsigned char m_unk0x00; // 0x00, the vector's empty allocator
-    unsigned long m_unk0x04; // 0x04, _First
-    unsigned long m_unk0x08; // 0x08, _Last
-    unsigned long m_unk0x0c; // 0x0c, _End
-};
-
-// The same shape, but the game code has the constructor inline here. The
-// destructor is the same code as CKeyDef's. name guessed
-class CKeyRaw { // SIZE 0x10
-public:
-    CKeyRaw(const unsigned char* p_key) :
-        m_unk0x00(*p_key), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
-    ~CKeyRaw() {
-        delete (unsigned char*) m_unk0x04;
-        m_unk0x04 = 0;
-        m_unk0x08 = 0;
-        m_unk0x0c = 0;
-    }
-
-    unsigned char m_unk0x00; // 0x00
-    unsigned long m_unk0x04; // 0x04
-    unsigned long m_unk0x08; // 0x08
-    unsigned long m_unk0x0c; // 0x0c
+    CKeyAllocator m_allocator; // 0x00, name guessed
+    unsigned long* m_first;    // 0x04, name guessed
+    unsigned long* m_last;     // 0x08, name guessed
+    unsigned long* m_end;      // 0x0c, name guessed
 };
 
 // One record of the game info: two strings and a transform. name guessed
@@ -154,39 +108,22 @@ public: // members name guessed
 };
 
 // A record plus three key slots, 0x6c bytes. The loader builds these with
-// operator new (0x0040224d) and keeps the pointers in CGameInfo's list at 0x00;
-// CGameInfo also holds two of them itself, at 0x20 and 0x8c. The two classes
-// here are the same shape: they differ only in whether the first key slot is
-// built by an inlined or by an out-of-line constructor, which is how the
-// original writes it. Their destructors are the same code, so the linker kept
-// one copy at 0x004027b0. All names guessed.
+// operator new (0x0040224d) and keeps the pointers in CGameInfo's list at 0x00.
+// CGameInfo also holds two blocks at 0x20 and 0x8c. Only the block at 0x20
+// builds the first key slot inline. All names guessed.
 class CGameInfoBlock { // SIZE 0x6c
 public:
-    __forceinline CGameInfoBlock(const unsigned char* p_a, const unsigned char* p_b,
-                   const unsigned char* p_c) :
-        m_unk0x3c(p_a), m_unk0x4c(p_b), m_unk0x5c(p_c) {}
+    __forceinline CGameInfoBlock() :
+        m_unk0x3c(), m_unk0x4c(CKeyAllocator()), m_unk0x5c(CKeyAllocator()) {}
+    __forceinline explicit CGameInfoBlock(const CKeyAllocator& p_allocator) :
+        m_unk0x3c(p_allocator), m_unk0x4c(CKeyAllocator()), m_unk0x5c(CKeyAllocator()) {}
 
-    ~CGameInfoBlock(); // the body is still a placeholder, name guessed
+    ~CGameInfoBlock(); // 0x004027b0, name guessed
 
     // The key slots at 0x3c and 0x5c have the layout of std::vectors of
     // dwords here (data pointers at +0x04 and +0x08). names guessed
     bool HasValue(unsigned long p_value); // 0x004028e0, name guessed
     unsigned long GetRandomValue(); // 0x00402920, name guessed
-
-    CGameInfoRecord m_unk0x00; // 0x00
-    CKeyRaw m_unk0x3c;         // 0x3c
-    CKeyDef m_unk0x4c;         // 0x4c
-    CKeyDef m_unk0x5c;         // 0x5c
-};
-
-// The same block with its first key slot built out of line. name guessed
-class CGameInfoBlockKeys { // SIZE 0x6c
-public:
-    __forceinline CGameInfoBlockKeys(const unsigned char* p_a, const unsigned char* p_b,
-                       const unsigned char* p_c) :
-        m_unk0x3c(p_a), m_unk0x4c(p_b), m_unk0x5c(p_c) {}
-
-    ~CGameInfoBlockKeys(); // the same code as ~CGameInfoBlock, name guessed
 
     CGameInfoRecord m_unk0x00; // 0x00
     CKeyDef m_unk0x3c;         // 0x3c
@@ -338,7 +275,7 @@ public:
     CGameInfo(); // 0x00401870
     ~CGameInfo(); // 0x00401b00, name guessed
 
-    // Walks three pointers: the value at m_unk0x00.m_unk0x04 points to a
+    // Walks three pointers: the value at m_unk0x00.m_first points to a
     // pointer, that object's field at 0x40 is a pointer again, and the
     // dword behind that is returned. What it reads is unknown.
     unsigned long GetUnk(); // 0x00401df0, name guessed
@@ -358,18 +295,13 @@ public:
     unsigned long GetRandomValue(); // 0x00401eb0, name guessed
     bool HasValue(unsigned long p_value); // 0x00401ee0, name guessed
 
-    // The three CKeyRaw members each take the 0x10 bytes of a std::vector: the
-    // vectors' own first field lands at +0x00 and their three pointers at
-    // +0x04, +0x08 and +0x0c, so the vectors are read through a cast (see
-    // championshipmenu.cpp and demomodule.cpp). What the original stores in the
-    // first field is not known; the value comes from an uninitialized
-    // KeyDefaults. names guessed
-    CKeyRaw m_unk0x00; // 0x00, the list of CGameInfoBlocks at 0x04
-    CKeyRaw m_unk0x10; // 0x10, the list of CGameInfoStrings at 0x14
+    // The menus read the slots as vectors of pointers. Names guessed.
+    CKeyDef m_unk0x00;        // 0x00, the list of CGameInfoBlocks at 0x04
+    CKeyDef m_unk0x10;        // 0x10, the list of CGameInfoStrings at 0x14
     CGameInfoBlock m_unk0x20; // 0x20
-    CGameInfoBlockKeys m_unk0x8c; // 0x8c
-    unsigned char m_unk0xf8; // 0xf8
-    CKeyRaw m_unk0xfc; // 0xfc, a list with nothing in it yet at 0x100
+    CGameInfoBlock m_unk0x8c; // 0x8c
+    unsigned char m_unk0xf8;  // 0xf8
+    CKeyDef m_unk0xfc;        // 0xfc, the other characters read by ReadGameInfo
 };
 
 // One entry of the list CGameInfo keeps at 0x00. Only its list of dwords at
