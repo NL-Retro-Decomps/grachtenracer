@@ -146,24 +146,6 @@ CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
 {
 }
 
-// Two dwords, copied through the out-of-line copy constructor 0x0043ad50: by
-// its place next to MEColor's (0x0043ad70) most likely MEVector2's own copy
-// constructor, cut by the inline budget where MEVertex's constructor is
-// inlined (CTextBoxControl::UpdateFrame). Defined here, not in a header: only
-// this constructor uses it. Class and member names guessed.
-class CTwoDwords { // SIZE 0x08, name guessed
-public:
-    CTwoDwords(const CTwoDwords& p_other);
-
-    float m_unk0x00; // 0x00
-    float m_unk0x04; // 0x04
-};
-
-// FUNCTION: GRACHTEN 0x0043ad50
-CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04)
-{
-}
-
 // GetPosition's body, but called rather than inlined: the menus and the
 // shutter use it.
 // FUNCTION: GRACHTEN 0x00419e40
@@ -213,6 +195,24 @@ char CNumpunct::do_decimal_point() const // name guessed
 char CNumpunct::do_thousands_sep() const // name guessed
 {
     return m_Ks;
+}
+
+// Two dwords, copied through the out-of-line copy constructor 0x0043ad50: by
+// its place next to MEColor's (0x0043ad70) most likely MEVector2's own copy
+// constructor, cut by the inline budget where MEVertex's constructor is
+// inlined (CTextBoxControl::UpdateFrame). Defined here, not in a header: only
+// this constructor uses it. Class and member names guessed.
+class CTwoDwords { // SIZE 0x08, name guessed
+public:
+    CTwoDwords(const CTwoDwords& p_other);
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+};
+
+// FUNCTION: GRACHTEN 0x0043ad50
+CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04)
+{
 }
 
 // The camera controls' VTable0x44 keeps its target behind m_unk0xa0 with
@@ -285,6 +285,26 @@ void FUN_0049a150() // name guessed
 {
 }
 
+// No keys and no values. name guessed
+// FUNCTION: GRACHTEN 0x004a9040
+MESpline::MESpline() : m_unk0x00(false)
+{
+    m_values.clear();
+}
+
+// Copy the keys and mark them for sorting. Evaluate fills in the values
+// again, so only the number of values is needed here. names guessed
+// FUNCTION: GRACHTEN 0x004a90a0
+MESpline& MESpline::operator=(const MESpline& p_other)
+{
+    m_unk0x00 = true;
+#pragma inline_depth(1) // ReadSpline calls size() out of line when it inlines this assignment.
+    m_values.resize(p_other.m_values.size());
+#pragma inline_depth()
+    m_keys = p_other.m_keys;
+    return *this;
+}
+
 void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last); // 0x004aa520, below
 
 // The values of the spline at p_time, which is kept between the first and
@@ -312,15 +332,16 @@ void MESpline::Evaluate(float p_time)
     }
 
     float end; // name guessed
-    if (m_keys.GetCount() != 0) {
+    if (KeyCount(m_keys) != 0) {
+        const CEntryBufferEntry* first = m_keys.m_unk0x04; // name guessed
 #pragma inline_depth(0)
-        end = m_keys.m_unk0x04[m_keys.GetCount() - 1].m_unk0x04;
+        end = first[m_keys.GetCount() - 1].m_unk0x04;
 #pragma inline_depth()
     }
     else {
         end = 0.0f;
     }
-    float start = m_keys.GetCount() != 0 ? m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
+    float start = KeyCount(m_keys) != 0 ? m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
     if (p_time < start) {
         p_time = start;
     }
@@ -329,18 +350,23 @@ void MESpline::Evaluate(float p_time)
     }
 
     CEntryBufferEntry* from; // name guessed
-    for (i = 0; i < m_keys.GetCount(); i++) {
+    for (i = 0; i < KeyCount(m_keys); i++) {
         from = &m_keys.m_unk0x04[i];
-        if (i < m_keys.GetCount() - 1 && from[1].m_unk0x04 > p_time) {
+        if (i < KeyCount(m_keys) - 1 && from[1].m_unk0x04 > p_time) {
             break;
         }
     }
-    if (i >= m_keys.GetCount()) {
-        i = m_keys.GetCount() - 1;
+    if (i >= KeyCount(m_keys)) {
+        i = KeyCount(m_keys) - 1;
     }
-    CEntryBufferEntry* to = &m_keys.m_unk0x04[min((int) m_keys.GetCount() - 1, i + 1)]; // name guessed
+    int count = KeyCount(m_keys); // name guessed
+    int next = i + 1; // name guessed
+    if (count - 1 < next) {
+        next = count - 1;
+    }
+    CEntryBufferEntry* to = &m_keys.m_unk0x04[next]; // name guessed
     CEntryBufferEntry* before = i > 0 ? &m_keys.m_unk0x04[i - 1] : NULL; // name guessed
-    CEntryBufferEntry* after = i < m_keys.GetCount() - 2 ? &m_keys.m_unk0x04[i + 2] : NULL; // name guessed
+    CEntryBufferEntry* after = i < KeyCount(m_keys) - 2 ? &m_keys.m_unk0x04[i + 2] : NULL; // name guessed
 
     float span = to->m_unk0x04 - from->m_unk0x04; // name guessed
     if (span == 0.0f) {
@@ -353,7 +379,7 @@ void MESpline::Evaluate(float p_time)
 
     float fromIn, fromOut, toIn, toOut; // names guessed
     float beforeScale, afterScale; // names guessed
-    float h1, h2, h3, h4; // names guessed
+    float weights[4]; // name guessed: to, from, incoming and outgoing
     if (!to->m_unk0x00) {
         fromOut = (1.0 - from->m_tension) * (1.0 + from->m_continuity) * (1.0 + from->m_bias);
         fromIn = (1.0 - from->m_tension) * (1.0 - from->m_continuity) * (1.0 - from->m_bias);
@@ -369,10 +395,12 @@ void MESpline::Evaluate(float p_time)
         }
         float t2 = t * t; // name guessed
         float t3 = t2 * t; // name guessed
-        h2 = 3.0 * t2 - t3 - t3;
-        h1 = 1.0 - h2;
-        h4 = t3 - t2;
-        h3 = h4 - t2 + t;
+        float h2 = 3.0 * t2 - t3 - t3; // name guessed
+        weights[1] = 1.0 - h2;
+        weights[0] = h2;
+        float h4 = t3 - t2; // name guessed
+        weights[3] = h4 - t2 + t;
+        weights[2] = h4;
     }
     if (to->m_unk0x00) {
         for (i = 0; i < (int) m_values.size(); i++) {
@@ -381,28 +409,27 @@ void MESpline::Evaluate(float p_time)
     }
     else {
         for (i = 0; i < (int) m_values.size(); i++) {
-            float& p0 = from->GetValue(i); // name guessed
-            float& p1 = to->GetValue(i); // name guessed
-            float delta = p1 - p0; // name guessed
+            float delta = to->GetValue(i) - from->GetValue(i); // name guessed
             if (delta == 0.0f) {
-                m_values[i] = p0;
+                m_values[i] = from->GetValue(i);
                 continue;
             }
             float out; // name guessed
             if (before) {
-                out = ((p0 - before->GetValue(i)) * fromOut + delta * fromIn) * beforeScale;
+                out = ((from->GetValue(i) - before->GetValue(i)) * fromOut + delta * fromIn) * beforeScale;
             }
             else {
                 out = (fromIn + fromOut) * delta * 0.5;
             }
             float in; // name guessed
             if (after) {
-                in = ((after->GetValue(i) - p1) * toOut + delta * toIn) * afterScale;
+                in = ((after->GetValue(i) - to->GetValue(i)) * toOut + delta * toIn) * afterScale;
             }
             else {
                 in = (toOut + toIn) * delta * 0.5;
             }
-            m_values[i] = h1 * p0 + h2 * p1 + h3 * out + h4 * in;
+            m_values[i] = weights[1] * from->GetValue(i) + weights[0] * to->GetValue(i) +
+                          weights[3] * out + weights[2] * in;
         }
     }
 }
@@ -428,14 +455,23 @@ inline CEntryBufferEntry::CEntryBufferEntry()
 inline void AddKey(MESpline* p_spline, CEntryBufferEntry& p_key)
 {
     p_spline->m_unk0x00 = true;
-    p_key.m_unk0x14.resize(p_spline->m_values.size(), NULL);
-    p_spline->m_keys.Insert(p_spline->m_keys.m_unk0x08, p_key);
+    CEntryBuffer& keys = p_spline->m_keys; // name guessed
+#pragma inline_depth(1) // ReadSpline keeps the calls to size(), resize() and Insert.
+    p_key.m_unk0x14.resize(p_spline->m_values.size(), 0.0f);
+    CEntryBufferEntry* end = keys.m_unk0x08; // name guessed
+    keys.Insert(end, p_key);
+#pragma inline_depth()
 }
 
 // Value p_index of key p_key, when the spline has both. name guessed
 inline void SetKeyValue(MESpline* p_spline, unsigned int p_key, int p_index, float p_value)
 {
-    if (p_key < p_spline->m_keys.GetCount() && p_index < (int) p_spline->m_values.size()) {
+    if (p_key >= p_spline->m_keys.GetCount()) {
+        return;
+    }
+#pragma inline_depth(1) // The key count expands above, but size() stays a call.
+    if (p_index < (int) p_spline->m_values.size()) {
+#pragma inline_depth()
         p_spline->m_keys.m_unk0x04[p_key].GetValue(p_index) = p_value;
     }
 }
@@ -445,17 +481,13 @@ extern MEIffID g_splineIdSPLN; // in engine/iffids/ids_004a8be0.cpp, name guesse
 // Reads a SPLN chunk into p_spline: the number of values a key has, then the
 // keys, each with its straight-line flag, time, tension, continuity, bias and
 // values. names guessed
-// 39%: the inline budget runs differently. The exe expands the values'
-// vector constructor in MESpline's and its destructor (calling _Destroy),
-// and calls size() in the assignment; ours does the opposite in each.
 // FUNCTION: GRACHTEN 0x004a9820
 void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_spline)
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
+    if (!p_file.IsGroup() && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
         unsigned char count = 0; // name guessed
         ReadParamByte(p_params, &count);
-        MESpline spline(count); // name guessed
-        *p_spline = spline;
+        *p_spline = MESpline(count);
         unsigned char unknown;   // name guessed: read and not used
         ReadParamByte(p_params, &unknown);
         unsigned short keys = 0; // name guessed
@@ -481,73 +513,46 @@ void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_sp
     p_file.Close();
 }
 
-
-// The copy assignment the loader at 0x004a90a0 and the grow code at
-// 0x004aa2a0 call on their blocks: while the target has room the entries are
-// assigned into its storage and the surplus is reset; a source with more
-// entries than the storage holds gets a storage of exactly its size. name
-// guessed
+// ReadSpline calls this assignment and MESpline::operator= inlines it.
+// Reuse existing entries, destroying any surplus or constructing the rest.
+// Only allocate new storage when the source exceeds the capacity. name guessed
 // FUNCTION: GRACHTEN 0x004a9de0
 inline CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // name guessed
 {
     if (this == &p_other) {
-        return *this;
+        // Keep the existing keys.
     }
-    if (p_other.GetCount() <= GetCount()) {
+    else if (p_other.GetCount() <= GetCount()) {
         CEntryBufferEntry* it = std::copy(p_other.m_unk0x04, p_other.m_unk0x08, m_unk0x04); // name guessed
         CEntryBufferEntry* last = m_unk0x08; // name guessed
         while (it != last) {
+#pragma inline_depth(0)
             it->Delete(0);
+#pragma inline_depth()
             it++;
         }
         m_unk0x08 = m_unk0x04 + p_other.GetCount();
-        return *this;
     }
-    if (p_other.GetCount() <= (unsigned int) GetCapacity()) {
+    else if (p_other.GetCount() <= (unsigned int) GetCapacity()) {
         CEntryBufferEntry* middle = p_other.Begin() + GetCount(); // name guessed
         std::copy(p_other.Begin(), middle, Begin());
-        CopyEntries(middle, p_other.m_unk0x08, m_unk0x08);
+        CEntryBufferEntry* last = p_other.m_unk0x08; // name guessed
+        CopyEntries(middle, last, m_unk0x08);
         m_unk0x08 = m_unk0x04 + p_other.GetCount();
-        return *this;
     }
-    ClearEntries(m_unk0x04, m_unk0x08);
-    operator delete(m_unk0x04);
-    int count = (int) p_other.GetCount(); // name guessed
-    if (count < 0) {
-        count = 0;
+    else {
+        ClearEntries(m_unk0x04, m_unk0x08);
+        operator delete(m_unk0x04);
+        int count = (int) p_other.GetCount(); // name guessed
+        if (count < 0) {
+            count = 0;
+        }
+        m_unk0x04 = (CEntryBufferEntry*) operator new(count * sizeof(CEntryBufferEntry));
+        CEntryBufferEntry* last = p_other.m_unk0x08; // name guessed
+        CEntryBufferEntry* first = p_other.Begin(); // name guessed
+        m_unk0x08 = CopyEntries(first, last, m_unk0x04);
+        m_unk0x0c = m_unk0x08;
     }
-    m_unk0x04 = (CEntryBufferEntry*) operator new(count * sizeof(CEntryBufferEntry));
-    m_unk0x08 = CopyEntries(p_other.m_unk0x04, p_other.m_unk0x08, m_unk0x04);
-    m_unk0x0c = m_unk0x08;
-    return *this;
-}
-
-// The vector's assignment of the newer STL, an inline template: the spline's
-// assignment below expands it, the loaders call it out of line. The pointer
-// and the holder keep that copy, like the entry's assignment's holder.
-// names guessed
-static CEntryBuffer& (CEntryBuffer::*g_assignBuffer)(const CEntryBuffer&) = &CEntryBuffer::operator=;
-
-void FUN_buffer_assign_holder(CEntryBuffer& p_to, const CEntryBuffer& p_from) // name guessed
-{
-    (p_to.*g_assignBuffer)(p_from);
-}
-
-// No keys and no values. name guessed
-// FUNCTION: GRACHTEN 0x004a9040
-MESpline::MESpline() : m_unk0x00(false)
-{
-    m_values.clear();
-}
-
-// Takes the other spline's keys and as many values; the values themselves
-// are worked out again (the flag), so they are only sized. names guessed
-// FUNCTION: GRACHTEN 0x004a90a0
-MESpline& MESpline::operator=(const MESpline& p_other)
-{
-    m_unk0x00 = true;
-    m_values.resize(p_other.m_values.size());
-    m_keys = p_other.m_keys;
     return *this;
 }
 
@@ -657,9 +662,8 @@ void CEntryBuffer::FillEntries(CEntryBufferEntry* p_dst, unsigned int p_count, c
 
 void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second); // name guessed
 
-// The sort the loader at 0x004a92d0 calls when its flag byte is set: bubble
-// passes over the entries, ordered by the float at 0x04. It swaps two
-// entries through the helper at 0x004aaf20, not decompiled yet. name guessed
+// Evaluate calls this sort when the keys have changed. Bubble passes over
+// the keys in both directions order them by time. name guessed
 // FUNCTION: GRACHTEN 0x004aa520
 void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name guessed
 {
@@ -690,26 +694,8 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
     }
 }
 
-// The copy the loaders make of one entry (0x004aab00); taking its address
-// keeps VC6 from inlining it into the loops around 0x004a9040 and
-// 0x004aa2a0, the way the quad construct in bridgebounds.cpp does. name guessed
-static void (*const g_constructEntry)(CEntryBufferEntry*, const CEntryBufferEntry&) =
-    &std::_Construct<CEntryBufferEntry, CEntryBufferEntry>;
-
-// The compiler's assignment of one entry (0x004aabb0), which the loaders at
-// 0x004a90a0 and 0x004a9de0 (not decompiled yet) call. Called through a member
-// pointer so VC6 generates it at the normal inline depth, with the vector's
-// operator= inlined as in the exe (docs/COMPILER.md). Delete it once the
-// loaders are decompiled. names guessed
-static CEntryBufferEntry& (CEntryBufferEntry::*g_assignEntry)(const CEntryBufferEntry&) = &CEntryBufferEntry::operator=;
-
-void FUN_entry_assign_holder(CEntryBufferEntry& p_to, const CEntryBufferEntry& p_from) // name guessed
-{
-    (p_to.*g_assignEntry)(p_from);
-}
-
 // The compiler's `scalar deleting destructor', which the loaders' `delete'
-// calls with 0 (0x004a90a0 and 0x004a9de0, not decompiled yet). The shape is
+// calls with 0 (0x004a90a0 and 0x004a9de0). The shape is
 // the one MEAudioSetting::Delete (0x0041c420) and MERefEntry::Delete
 // (0x0047c030) have. name guessed
 // FUNCTION: GRACHTEN 0x004aad70
@@ -723,18 +709,6 @@ void* CEntryBufferEntry::Delete(int p_flags) // name guessed
     }
     return this;
 }
-
-// The grow code at 0x004aa2a0 (Insert) moves entries with
-// std::copy (0x004aa5c0, also called by 0x004a90a0), std::copy_backward
-// (0x004aa940) and std::fill (0x004aa790), each with the entry's assignment
-// inlined. These pointers keep the three in the build until those callers
-// are decompiled. names guessed
-static CEntryBufferEntry* (*const g_copyEntries)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
-    &std::copy<CEntryBufferEntry*, CEntryBufferEntry*>;
-static CEntryBufferEntry* (*const g_copyEntriesBackward)(CEntryBufferEntry*, CEntryBufferEntry*, CEntryBufferEntry*) =
-    &std::copy_backward<CEntryBufferEntry*, CEntryBufferEntry*>;
-static void (*const g_fillEntries)(CEntryBufferEntry*, CEntryBufferEntry*, const CEntryBufferEntry&) =
-    &std::fill<CEntryBufferEntry*, CEntryBufferEntry>;
 
 // Swaps two entries by copying them through a temporary: the copy ctor and
 // the copy assignment the compiler generates for the entry. name guessed
