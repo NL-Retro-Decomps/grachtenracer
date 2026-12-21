@@ -75,6 +75,9 @@ python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100
   `no regressions`. A drop from 100% to an effective match counts as a regression.
 - **Test compiler guesses with `tools/probe.sh`** on a small file instead of editing `src/` and
   rebuilding everything. Then put what you learned in docs/COMPILER.md.
+- **Using a local or smaller model?** Read [docs/LOCAL_AI.md](docs/LOCAL_AI.md) and
+  [docs/COMPILER_COMPACT.md](docs/COMPILER_COMPACT.md) (~1k tokens) instead of loading all of
+  `docs/COMPILER.md` (~190 KB). Never `grep` over `build/`.
 - **Pick big functions with `tools/analysis/screen.py`.** It lists what nobody has written yet,
   stubs included, with the odds: how many of the written functions that call the same C++
   library helpers match. `std::string` helpers (`_Tidy`, `assign`) are the hard ones;
@@ -93,9 +96,12 @@ casts, `undefined4` locals and loop shapes are not what a 2000 developer wrote.
 match; read it before the first attempt. In short:
 
 1. **Pick.** Ask the person which function they claimed on the website. Good
-   first functions are virtual methods of 12 to 64 bytes of a known class:
-   `awk -F'|' '$3=="game" && $2>=12 && $2<=64 && $4 ~ /vtable\+/' data/functions.csv`.
-   Check that nobody has done it yet: `grep -rn "0x004a33f0" src/`.
+   first targets are near-match partials from
+   `python3 -I tools/analysis/screen.py --partials --max-lines 20` or clean
+   unwritten functions from `python3 -I tools/analysis/screen.py --clean`.
+   Check the current status with `tools/reccmp.sh --verbose <address>` (only
+   skip if it already prints `OK!` at 100%; partials below 100% are open to
+   improve).
 2. **Place.** The hint in `data/functions.csv` (for example
    `MENullAudioManager::vtable+0x0c`) names the class and vtable slot. MSVC writes
    the functions of one source file next to each other, so the neighbouring
