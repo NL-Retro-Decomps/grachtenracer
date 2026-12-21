@@ -1055,15 +1055,15 @@ const float g_maxDepth = 16000.0f;
 
 // DrawPolygon's vertex array and the guard byte of its first-use
 // construction, by their mangled names: reccmp pairs a function's static only
-// by name. The function atexit gets stays unpaired.
+// by name. Making this virtual method inline gives them public PDB symbols.
 // GLOBAL: GRACHTEN 0x00524380
 // ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4PAUMEDX5Vertex@@A
 
 // GLOBAL: GRACHTEN 0x00524600
-// ?$S41@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4EA
+// ??_B?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@51
 
 // FUNCTION: GRACHTEN 0x004a88f0
-void MEDX5::DrawPolygon(MEPolygon* p_polygon)
+inline void MEDX5::DrawPolygon(MEPolygon* p_polygon)
 {
     static MEDX5Vertex g_vertices[20];
 
@@ -1079,6 +1079,10 @@ void MEDX5::DrawPolygon(MEPolygon* p_polygon)
     }
     m_device->DrawPrimitive(6, 3, g_vertices, p_polygon->m_count, 0xc); // D3DPT_TRIANGLEFAN, D3DVT_TLVERTEX, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS
 }
+
+// The atexit thunk for g_vertices; it has a name because DrawPolygon is inline.
+// SYNTHETIC: GRACHTEN 0x004a89a0
+// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@$APAUMEDX5Vertex@@A
 
 // Prints a failed DirectDraw call, like MED3DCheckResult in med3d.cpp.
 // Not static for the same reason. Name guessed.
