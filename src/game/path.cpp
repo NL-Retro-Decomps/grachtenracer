@@ -259,25 +259,11 @@ inline void CPathNode::DrawLegs()
     }
 }
 
-// Build the first line with the two-float constructor. The parentheses
-// here and on the perpendicular affect when VC6 loads the renderer.
-// Helper and parameter names guessed.
-static inline MEVector2 Shift(const MEVector2& p_normal, float p_width)
-{
-    return MEVector2((p_normal.m_x * p_width), p_normal.m_y * p_width);
-}
-
 // The two-float constructor also puts the node store in the right place
 // in Append and DropFirst. Names guessed.
 static inline MEVector2 Difference(const MEVector2& p_point, const MEVector2& p_delta)
 {
     return MEVector2(p_point.m_x - p_delta.m_x, p_point.m_y - p_delta.m_y);
-}
-
-// Inline addition for the other side of the edge. Names guessed.
-static inline MEVector2 Offset(const MEVector2& p_point, const MEVector2& p_delta)
-{
-    return MEVector2(p_point.m_x + p_delta.m_x, p_point.m_y + p_delta.m_y);
 }
 
 // Draws the edge to m_edges[p_edge].m_target as two parallel lines, one on
