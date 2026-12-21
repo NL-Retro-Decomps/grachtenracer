@@ -352,7 +352,7 @@ void MESpline::Evaluate(float p_time)
     CEntryBufferEntry* from; // name guessed
     for (i = 0; i < KeyCount(m_keys); i++) {
         from = &m_keys.m_unk0x04[i];
-        if (i < KeyCount(m_keys) - 1 && from[1].m_unk0x04 > p_time) {
+        if (i < KeyCount(m_keys) - 1 && m_keys.m_unk0x04[i + 1].m_unk0x04 > p_time) {
             break;
         }
     }
@@ -381,8 +381,9 @@ void MESpline::Evaluate(float p_time)
     float beforeScale, afterScale; // names guessed
     float weights[4]; // name guessed: to, from, incoming and outgoing
     if (!to->m_unk0x00) {
-        fromOut = (1.0 - from->m_tension) * (1.0 + from->m_continuity) * (1.0 + from->m_bias);
-        fromIn = (1.0 - from->m_tension) * (1.0 - from->m_continuity) * (1.0 - from->m_bias);
+        const float& continuity = from->m_continuity; // name guessed
+        fromOut = (1.0 - from->m_tension) * (1.0 + continuity) * (1.0 + from->m_bias);
+        fromIn = (1.0 - from->m_tension) * (1.0 - continuity) * (1.0 - from->m_bias);
         toIn = (1.0 - to->m_tension) * (1.0 - to->m_continuity) * (1.0 + to->m_bias);
         toOut = (1.0 - to->m_tension) * (1.0 + to->m_continuity) * (1.0 - to->m_bias);
         if (before) {
