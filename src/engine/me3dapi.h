@@ -620,6 +620,7 @@ struct ME3DMatrixSet { // SIZE 0x14
 // One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
 // transform, sorted by the position. names guessed
 struct MEDrawEntry { // SIZE 0x6c
+    MEDrawEntry() : m_position(0.0f, 0.0f, 0.0f) {}
     ~MEDrawEntry();                                     // 0x0047a310
     MEDrawEntry& operator=(const MEDrawEntry& p_other); // 0x0047bf00, member by member
 
@@ -631,13 +632,16 @@ struct MEDrawEntry { // SIZE 0x6c
     MEVector3 m_position;    // 0x60, name guessed
 };
 
-// The insert into ME3DAPI's draw list and the entry's copy it calls; see the
-// holder at the end of me3dapi.cpp. names guessed
+// The viewport and end-of-frame paths both call the list's element destroy.
+// TEMPLATE: GRACHTEN 0x0047b300
+// ?_Destroy@?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@IAEXPAUMEDrawEntry@@0@Z
+
+// The insert into ME3DAPI's draw list and the entry's copy it calls.
+// DrawFace inserts a temporary entry. names guessed
 // TEMPLATE: GRACHTEN 0x0047b5c0
 // ?insert@?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAEXPAUMEDrawEntry@@IABU3@@Z
 
-// 15.73%: the original inlines MEFace's copy constructor here, where ours
-// calls it (0x00496750, matched at its own address).
+// Copies the face inline, including the references to its buffers.
 // TEMPLATE: GRACHTEN 0x0047be40
 // ?_Construct@std@@YAXPAUMEDrawEntry@@ABU2@@Z
 
@@ -798,11 +802,6 @@ public:
     // index buffer room for p_indexCount indices, and points the face at the
     // space it took. name guessed
     void FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk); // 0x0047a9d0, name guessed
-
-    // The out-of-line destroys of the queued entries and of the reference
-    // entries: the original's newer STL keeps those loops out of line, where
-    // VC6 SP4's inlines them into clear() and ~vector(). names guessed
-    void DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last); // 0x0047b300, name guessed
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05

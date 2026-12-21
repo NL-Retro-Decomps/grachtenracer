@@ -11,6 +11,36 @@ DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(MERefEntry2, 0x08)
 DECOMP_SIZE_ASSERT(ME3DMatrixSet, 0x14)
 
+namespace std {
+// As in VC6's copy. In the projection setters the loop calls the entry
+// assignment (0x0047bf00). On a view change it calls the face assignment.
+template <>
+inline MEDrawEntry* copy(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawEntry* p_dest)
+{
+    for (; p_first != p_last; ++p_dest, ++p_first) {
+#pragma inline_depth(6)
+        *p_dest = *p_first;
+#pragma inline_depth()
+    }
+    return p_dest;
+}
+
+// VC6's clear is erase(begin(), end()). The tail to copy is empty, but
+// the exe retains the loop and calls _Destroy in slots 0x08 and 0x3c.
+// Names guessed.
+template <>
+inline void vector<MEDrawEntry>::clear()
+{
+    iterator first = begin();
+    iterator last = end();
+    iterator next = copy(last, end(), first);
+#pragma inline_depth(0)
+    _Destroy(next, _Last);
+#pragma inline_depth()
+    _Last = next;
+}
+}
+
 // The level editor's picking converts 90 degrees with this helper (the call
 // at 0x00427cc6 sits in the stubbed CLevelEditor::VTable0x14, too big to
 // inline it); the literal is the constant the inline sites load at
@@ -98,8 +128,8 @@ ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_d
     g_unk0x522e6c = this;
 }
 
-// 52.2%: the budget of FUN_0047a7d0 inlined into it. Takes the inverted
-// camera matrix; the overrides call SetView themselves.
+// The overrides call SetView themselves. This one also inlines the draw
+// list flush before replacing the camera transform.
 // FUNCTION: GRACHTEN 0x004786c0
 void ME3DAPI::VTable0x14(const METransform& p_view)
 {
@@ -145,21 +175,33 @@ inline void Clamp(LONG& p_value, LONG p_min, LONG p_max)
 
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b);
 void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b); // name guessed
+typedef bool (*MEDrawCompare)(const MEDrawEntry&, const MEDrawEntry&); // name guessed
+void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare); // name guessed
+
+// Erasing the full range in a view or projection setter inlines the
+// vector's destruction loop. name guessed
+static inline void EraseDrawEntries(std::vector<MEDrawEntry>& p_list)
+{
+    p_list.erase(p_list.begin(), p_list.end());
+}
+
+// name guessed
+static inline void DrawEntries(ME3DAPI* p_api)
+{
+    for (MEDrawEntry* entry = p_api->m_drawList.begin(); entry != p_api->m_drawList.end(); entry++) {
+        p_api->VTable0x18(entry->m_transform);
+        p_api->FUN_0047a410(&entry->m_face);
+    }
+}
 
 // Draws the queued entries from far to near, empties the queue and sets the
 // viewport: the whole screen without p_viewport, kept inside the screen.
 // names guessed
-// 82.01%: the original calls a three-argument sort (0x0047bc70) and an
-// out-of-line vector::_Destroy (0x0047b300), both from a newer STL than VC6
-// SP4's; ours calls std::_Sort_0 and inlines _Destroy.
 // FUNCTION: GRACHTEN 0x00478b70
 void ME3DAPI::VTable0x08(const RECT* p_viewport)
 {
-    std::sort(m_drawList.begin(), m_drawList.end(), MEIsFarther);
-    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
-        VTable0x18(entry->m_transform);
-        FUN_0047a410(&entry->m_face);
-    }
+    SortDrawEntries(m_drawList.begin(), m_drawList.end(), MEIsFarther);
+    DrawEntries(this);
     m_drawList.clear();
 
     if (p_viewport) {
@@ -338,19 +380,33 @@ void ME3DAPI::FUN_00479090()
 }
 #pragma auto_inline(on)
 
-// Sorts the entries from far to near with a bubble sort that runs both
-// ways. name guessed
-inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last)
+// The forward pass during a view change expands MEIsFarther, keeping the
+// first camera position in a local and calling the vector operations.
+// Names guessed.
+#pragma inline_depth(0)
+static inline bool FartherFromView(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
+{
+    MEVector3 position = g_unk0x522e6c->m_unk0x300.GetTranslation();
+    float distance = p_a.m_position.Difference(position).LengthSquared();
+    return distance > p_b.m_position.Difference(g_unk0x522e6c->GetCameraPosition()).LengthSquared();
+}
+#pragma inline_depth()
+
+// Each pass stops at the last swap of the previous pass. Both comparisons
+// order the entries from far to near. Only the forward one is expanded
+// during a view change. Names guessed.
+static inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last,
+                                         MEDrawCompare p_forward, MEDrawCompare p_backward)
 {
     if (p_last - p_first > 1) {
-        MEDrawEntry* low = p_first;   // name guessed
+        MEDrawEntry* low = p_first;     // name guessed
         MEDrawEntry* last = p_last - 1; // name guessed
-        MEDrawEntry* high = last;                 // name guessed
+        MEDrawEntry* high = p_last - 1; // name guessed
         while (low < high) {
             MEDrawEntry* swapped = NULL; // name guessed
             MEDrawEntry* entry;          // name guessed
             for (entry = low; entry < high; entry++) {
-                if (MEIsFarther(entry[1], entry[0])) {
+                if (p_forward(entry[1], entry[0])) {
                     SwapDrawEntries(entry[0], entry[1]);
                     swapped = entry;
                 }
@@ -358,7 +414,7 @@ inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last)
             high = swapped;
             swapped = last;
             for (entry = high; entry > low; entry--) {
-                if (MEIsFarther(entry[0], entry[-1])) {
+                if (p_backward(entry[0], entry[-1])) {
                     SwapDrawEntries(entry[-1], entry[0]);
                     swapped = entry;
                 }
@@ -368,12 +424,27 @@ inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last)
     }
 }
 
-// 48.1%: in the original the inline budget runs out inside clear(), so it
-// calls the entries' assignment (0x0047bf00) and destructor (0x0047c010) out
-// of line; here both are inlined. Keeping the assignment out of line
-// everywhere costs the draw list's insert (0x0047b5c0), which inlines it. The
-// budget may close once FUN_0047a410 and the clip planes (0x004798f0) have
-// bodies here: they are inline candidates after clear() in the original.
+// At this depth erase() calls the scalar deleting destructor (0x0047c010)
+// with a zero flag in both projection setters. name guessed
+static inline void ClearDrawList(ME3DAPI* p_api)
+{
+    EraseDrawEntries(p_api->m_drawList);
+}
+
+// name guessed
+static inline void DrawSortedEntries(ME3DAPI* p_api)
+{
+    DrawEntries(p_api);
+    ClearDrawList(p_api);
+}
+
+// name guessed
+static inline void FlushDrawList(ME3DAPI* p_api)
+{
+    BubbleSortDrawEntries(p_api->m_drawList.begin(), p_api->m_drawList.end(), MEIsFarther, MEIsFarther);
+    DrawSortedEntries(p_api);
+}
+
 // Sets a perspective projection: draws the queued entries from far to near
 // (sorted here by a bubble sort that runs both ways), empties the queue,
 // keeps the distances and the horizontal angle p_fovX, works out the
@@ -382,33 +453,22 @@ inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last)
 // FUNCTION: GRACHTEN 0x00479240
 void ME3DAPI::VTable0x0c(float p_near, float p_far, float p_fovX)
 {
-    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end()); // name guessed
-    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
-        VTable0x18(entry->m_transform);
-        FUN_0047a410(&entry->m_face);
-    }
-    m_drawList.clear();
+    FlushDrawList(this);
 
     m_near = p_near;
     m_far = p_far;
-    m_fovX = p_fovX;
     m_projection = 1;
+    m_fovX = p_fovX;
     m_fovY = 2.0f * atan(tan(p_fovX * 0.5f) * ((float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left)));
     UpdateClipPlanes();
 }
 
-// 47.7%: the same budget difference as slot 0x0c.
 // Sets an orthographic projection: draws the queue as slot 0x0c does, keeps
 // the distances and p_c, and the height of the view at 0x44. names guessed
 // FUNCTION: GRACHTEN 0x004793f0
 void ME3DAPI::VTable0x10(float p_near, float p_far, float p_c)
 {
-    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end()); // name guessed
-    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
-        VTable0x18(entry->m_transform);
-        FUN_0047a410(&entry->m_face);
-    }
-    m_drawList.clear();
+    FlushDrawList(this);
 
     m_near = p_near;
     m_far = p_far;
@@ -514,17 +574,12 @@ bool ME3DAPI::VTable0x38()
 
 // The far-to-near draw of slot 0x08 (0x00478b70) without the viewport: it
 // empties the draw list, zeroes the 0x04 field of every entry in the two
-// lists at 0x40c and 0x41c, and returns true. The three-argument sort and the
-// out-of-line element destroy come from the newer STL the original was built
-// with, the mismatch that caps VTable0x08 too.
+// lists at 0x40c and 0x41c, and returns true.
 // FUNCTION: GRACHTEN 0x00479d50
 bool ME3DAPI::VTable0x3c()
 {
-    std::sort(m_drawList.begin(), m_drawList.end(), MEIsFarther);
-    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) {
-        VTable0x18(entry->m_transform);
-        FUN_0047a410(&entry->m_face);
-    }
+    SortDrawEntries(m_drawList.begin(), m_drawList.end(), MEIsFarther);
+    DrawEntries(this);
     m_drawList.clear();
     for (MERefEntry* ref = m_unk0x40c.begin(); ref != m_unk0x40c.end(); ref++) {
         ref->m_unk0x04 = 0;
@@ -615,6 +670,12 @@ inline MEMaterial* FaceMaterial(MEFace* p_face)
     return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
 }
 
+// name guessed
+static inline const METransform& GetUnk0x330(const ME3DAPI* p_api)
+{
+    return p_api->m_unk0x330;
+}
+
 // A face whose material blends is kept for later: slot 0x08 draws the list
 // far to near. Every other face is drawn now. names guessed
 // FUNCTION: GRACHTEN 0x0047a170
@@ -623,29 +684,28 @@ void ME3DAPI::DrawFace(MEFace* p_face)
     if (FaceMaterial(p_face) != NULL && FaceMaterial(p_face)->GetUnk0x28Kind()) {
         m_drawList.push_back(MEDrawEntry());
         m_drawList.back().m_face = *p_face;
-        m_drawList.back().m_transform = m_unk0x330;
-        m_drawList.back().m_position = m_unk0x330.TransformPoint(p_face->GetCenter());
+        m_drawList.back().m_transform = GetUnk0x330(this);
+        m_drawList.back().m_position = GetUnk0x330(this).TransformPoint(p_face->GetCenter());
     }
     else {
         FUN_0047a410(p_face);
     }
 }
 
-// The draw list's out-of-line destroy (0x0047b300) and the vector's own
-// destructor call this; auto_inline keeps those calls calls, as the exe has
-// them. name guessed
-#pragma auto_inline(off)
+// vector::_Destroy and the vector destructor call this copy. DrawFace
+// and SwapDrawEntries inline it and call the face destructor directly.
 // FUNCTION: GRACHTEN 0x0047a310
 MEDrawEntry::~MEDrawEntry()
 {
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047a320
 MEFace& MEFace::operator=(const MEFace& p_other)
 {
     m_unk0x00 = p_other.m_unk0x00;
-    m_unk0x04 = p_other.m_unk0x04;
+#pragma inline_depth(2) // SwapDrawEntries calls the assignment. DrawFace expands it.
+    m_unk0x04.Assign(p_other.m_unk0x04);
+#pragma inline_depth()
     m_vertices = p_other.m_vertices;
     m_vertexStart = p_other.m_vertexStart;
     m_vertexCount = p_other.m_vertexCount;
@@ -699,7 +759,7 @@ void ME3DAPI::FUN_0047a410(MEFace* p_face)
     }
 }
 
-// The order of slot 0x08's std::sort: the entry farther from the camera comes
+// The order of slot 0x08's sort: the entry farther from the camera comes
 // first. Slot 0x0c's bubble sort calls it out of line. name guessed
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047a720
@@ -711,20 +771,14 @@ bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 }
 #pragma auto_inline(on)
 
-// 49.0%: draws the queued entries from far to near and empties the queue; the
-// overrides of slot 0x14 start with it. The original inlines the first
-// MEIsFarther of the sort and calls the second, and calls the entries'
-// assignment and destructor in clear(): inline budget, as in slot 0x0c.
-// name guessed
+// Draws the queue before changing the view. Here erase() calls MEFace's
+// assignment and MEDrawEntry's plain destructor. name guessed
 // FUNCTION: GRACHTEN 0x0047a7d0
 void ME3DAPI::FUN_0047a7d0()
 {
-    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end());
-    for (MEDrawEntry* entry = m_drawList.begin(); entry != m_drawList.end(); entry++) { // name guessed
-        VTable0x18(entry->m_transform);
-        FUN_0047a410(&entry->m_face);
-    }
-    m_drawList.clear();
+    BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end(), FartherFromView, MEIsFarther);
+    DrawEntries(this);
+    EraseDrawEntries(m_drawList);
 }
 
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
@@ -742,18 +796,6 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
     DrawFace(p_face);
     p_face->m_vertices = NULL;
     p_face->m_indices = NULL;
-}
-
-// The draw list's out-of-line element destroy: the original exe's newer STL
-// keeps this loop out of line (its callers pass the list in ecx), where VC6
-// SP4's inlines it into clear() and ~vector(). Unused here; the destructor's
-// auto_inline(off) above is what keeps the call a call. name guessed
-// FUNCTION: GRACHTEN 0x0047b300
-void ME3DAPI::DestroyDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last) // name guessed
-{
-    for (; p_first != p_last; p_first++) {
-        p_first->~MEDrawEntry();
-    }
 }
 
 // Frees every transform array and the pointer array itself. ~ME3DAPI
@@ -812,34 +854,13 @@ ME3DStackIterator ME3DStackIterator::operator-(int p_count) const
 
 // Sorts the queued entries from far to near: bubble passes forward and back,
 // each only as far as the last swap of the pass before. names guessed
+#pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047bc70
-void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, bool (*p_compare)(const MEDrawEntry&, const MEDrawEntry&)) // name guessed
+void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare) // name guessed
 {
-    if (p_last - p_first <= 1) {
-        return;
-    }
-    MEDrawEntry* last = p_last - 1; // name guessed
-    MEDrawEntry* high = p_last - 1; // name guessed
-    while (p_first < high) {
-        MEDrawEntry* swap = NULL; // name guessed
-        MEDrawEntry* it;          // name guessed
-        for (it = p_first; it < high; it++) {
-            if (p_compare(it[1], it[0])) {
-                SwapDrawEntries(it[0], it[1]);
-                swap = it;
-            }
-        }
-        high = swap;
-        swap = last;
-        for (it = high; it > p_first; it--) {
-            if (p_compare(it[0], it[-1])) {
-                SwapDrawEntries(it[-1], it[0]);
-                swap = it;
-            }
-        }
-        p_first = swap;
-    }
+    BubbleSortDrawEntries(p_first, p_last, p_compare, p_compare);
 }
+#pragma auto_inline(on)
 
 // Copies [p_first, p_last) to p_dest and returns where the copy ends; the
 // callers (ten of them, e.g. 0x00401b6f and 0x004193c2) shift and fill arrays
@@ -888,10 +909,7 @@ MERefEntry* AssignRefEntriesBackward(MERefEntry* p_first, MERefEntry* p_last, ME
     return p_result;
 }
 
-// 21.21%: the original is the compiler's, with MEFace's assignment inlined;
-// ours calls MEFace::operator= (0x0047a320). Declaring it out of line is what
-// makes ME3DAPI::VTable0x08 call it instead of inlining it, as the original
-// does.
+// The face assignment expands here, as it does in the swap below.
 // FUNCTION: GRACHTEN 0x0047bf00
 MEDrawEntry& MEDrawEntry::operator=(const MEDrawEntry& p_other)
 {
@@ -920,11 +938,6 @@ void* MERefEntry::Delete(int p_flags) // name guessed
 }
 
 // The swap SortDrawEntries uses: a copy and two assignments. name guessed
-// 49.8%: the exe inlines the copy's destructor (it calls ~MEFace at the end),
-// ours calls ~MEDrawEntry, which auto_inline(off) keeps out of line for the
-// draw list. That inline site is the fourth one in the exe's budget: with it,
-// MEFace's members are copied and assigned through calls (0x0047c280,
-// 0x00477870) and the position through 0x00419e20, as in the exe.
 #pragma auto_inline(off) // the sort calls it
 // FUNCTION: GRACHTEN 0x0047c050
 void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
@@ -941,18 +954,6 @@ MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal
     m_normal = p_normal;
     m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
 }
-
-// DrawFace (0x0047a170, a stub so far) adds its entry to m_drawList; the exe
-// keeps that list's insert (0x0047b5c0) and the entry's copy (0x0047be40)
-// out of line. This unused function inserts into the list, so that the build
-// emits them; remove it once DrawFace
-// is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_draw_list_holder(std::vector<MEDrawEntry>& p_list, const MEDrawEntry& p_entry) // name guessed
-{
-    p_list.insert(p_list.end(), 2, p_entry);
-}
-#pragma inline_depth()
 
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder at the

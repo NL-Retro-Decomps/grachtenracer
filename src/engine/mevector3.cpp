@@ -6,8 +6,7 @@
 
 // The exe calls out-of-line copies of operator+ and operator* (claimed in
 // the header at 0x00415a20 and 0x0041f070) from code that is not decompiled
-// yet; this holder keeps the copies in the build until then, the way
-// FUN_draw_list_holder in engine/me3dapi.cpp does. This file has no locale
+// yet. This holder keeps the copies in the build until then. This file has no locale
 // initializer of its own, so the copies here cannot disturb the pairing of
 // those; the copy of operator- (0x00440a70) sits in game/fixedcamera.cpp
 // instead, where the exe keeps it. Direct call sites elsewhere inline the
@@ -18,6 +17,13 @@ MEVector3 FUN_vector_op_holder(const MEVector3& p_a, const MEVector3& p_b) // na
     return (p_a + p_b) * 2.0f;
 }
 #pragma inline_depth()
+
+// The draw list calls this out of line. It folds with operator- without
+// moving the operator's own copy out of fixedcamera.obj. name guessed
+MEVector3 MEVector3::Difference(const MEVector3& p_other) const
+{
+    return *this - p_other;
+}
 
 // name guessed: the twin MEVector2::operator/ at 0x0042c750 has the same
 // shape; the callers pass the length they measured with 0x00423230 and fsqrt

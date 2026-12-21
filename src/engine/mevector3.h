@@ -80,6 +80,7 @@ struct MEVector3 {
     }
 
     MEVector3& SetZero();                                // name guessed: in engine/meface.cpp
+    MEVector3 Difference(const MEVector3& p_other) const; // name guessed: out-of-line subtraction
     void Subtract(const MEVector3& p_other);             // name guessed: this -= p_other, in engine/mevector3.cpp
     MEVector3 operator/(float p_divisor) const;          // name guessed: like MEVector2::operator/, in engine/mevector3.cpp
     MEVector3 Perpendicular() const;                     // name guessed: a vector at right angles, in the plane of the larger of x and y
