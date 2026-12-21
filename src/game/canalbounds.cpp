@@ -5,13 +5,6 @@
 
 #include "engine/memath.h"
 
-// FUNCTION: GRACHTEN 0x0043b630
-CCanalBoundsNode::~CCanalBoundsNode()
-{
-    delete m_unk0x10;
-    delete m_unk0x14;
-}
-
 // FUNCTION: GRACHTEN 0x0043b6b0
 void CCanalBoundsNode::AddPoint(const CCanalBoundsPoint& p_point)
 {
@@ -115,28 +108,6 @@ bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b) // 
     }
     // Compare the size of the difference through its exponent.
     return GetExponent(difference) <= -15 && p_a->m_unk0x08 > p_b->m_unk0x08;
-}
-
-// The loader repeats this pass until no more pairs can be joined. The
-// original erases the second pointer without deleting the node.
-// The original calls the point vector's _Destroy when merged goes out
-// of scope. VC6 inlines that empty loop here. Names guessed.
-// FUNCTION: GRACHTEN 0x0043bf80
-int CCanalBounds::JoinPass(std::vector<CCanalBoundsNode*>& p_nodes)
-{
-    int joined = 0; // name guessed
-    for (unsigned int i = 0; i < p_nodes.size(); i++) {
-        for (unsigned int j = i + 1; j < p_nodes.size(); j++) {
-            CCanalBoundsNode merged; // name guessed
-            if (TryJoin(p_nodes[i], p_nodes[j], &merged)) {
-                joined++;
-                *p_nodes[i] = merged;
-                p_nodes.erase(p_nodes.begin() + j);
-                j--;
-            }
-        }
-    }
-    return joined;
 }
 
 // names guessed

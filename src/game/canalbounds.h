@@ -84,7 +84,12 @@ public:
     // The link loader (0x0043e110) builds nodes with `new' (0x28 bytes) and
     // this inline constructor.
     __forceinline CCanalBoundsNode();
-    ~CCanalBoundsNode();
+    // FUNCTION: GRACHTEN 0x0043b630
+    ~CCanalBoundsNode()
+    {
+        delete m_unk0x10;
+        delete m_unk0x14;
+    }
     // Adds a corner to the outline and grows the box around it. name guessed
     void AddPoint(const CCanalBoundsPoint& p_point);
     bool IsConvex() const; // name guessed
