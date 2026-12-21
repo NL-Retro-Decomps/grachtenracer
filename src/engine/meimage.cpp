@@ -116,11 +116,20 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
         delete[] buffer;
         return false;
     }
+    // VC6 removes these three locals from the code, but they steer its
+    // scheduler so the 24-bit branch below loads data before the x offset.
+    // names guessed
+    unsigned int paddedRow;
     fclose(f);
 
     BITMAPFILEHEADER* fileHeader = (BITMAPFILEHEADER*) buffer;                            // name guessed
     BITMAPINFOHEADER* infoHeader = (BITMAPINFOHEADER*) (buffer + sizeof(BITMAPFILEHEADER)); // name guessed
+    int rowBytes; // name guessed
+    rowBytes = (infoHeader->biBitCount >> 3) * infoHeader->biWidth;
+    int secondPaddedRow; // name guessed
+    paddedRow = (rowBytes + 3) & ~3;
     BYTE* data = buffer + fileHeader->bfOffBits;                                          // name guessed
+    secondPaddedRow = (infoHeader->biWidth * (infoHeader->biBitCount >> 3) + 3) & ~3;
     int stride = ((infoHeader->biBitCount >> 3) * infoHeader->biWidth + 3) & ~3;          // name guessed
 
     if (p_alpha && (m_width != infoHeader->biWidth || m_height != infoHeader->biHeight)) {
@@ -155,7 +164,7 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
             colors = infoHeader->biClrUsed;
         }
         RGBQUAD* palette = (RGBQUAD*) (infoHeader + 1); // name guessed
-        for (int i = 0; i < colors; i++) {
+        for (int i = 0; colors > i; i++) {
             m_palette[i].m_red = palette[i].rgbRed;
             m_palette[i].m_green = palette[i].rgbGreen;
             m_palette[i].m_blue = palette[i].rgbBlue;
@@ -166,7 +175,7 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
     MEColor color; // name guessed
     for (int y = 0; y < m_height; y++) {
         for (int x = 0; x < m_width; x++) {
-            int index = m_width * y + x; // name guessed
+            unsigned int index = m_width * y + x; // name guessed
             if (infoHeader->biBitCount == 8) {
                 m_indices[index] = data[(m_height - y - 1) * stride + x];
                 color = m_palette[m_indices[index]];
