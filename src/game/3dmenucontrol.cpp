@@ -171,18 +171,22 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 }
 #pragma auto_inline(on)
 
-// 82.98%: the original stores t to the stack and compares against that
-// (fcomp dword ptr [esp]); every shape tried here keeps it on the FPU.
+// Both comparisons use the original fraction. Copying it to t before
+// the upper test keeps that fraction on the stack.
 // FUNCTION: GRACHTEN 0x00414ce0
 void CMenuModuleUnk0x18::FUN_00414ce0()
 {
     // The camera's angle from 10 to 35 degrees, as 0 to 1.
-    float t = (m_unk0x0c->m_unk0xe4 - 0.17453292f) * 2.2918312f; // name guessed
-    if (0.0f > t) {
+    float fraction = (m_unk0x0c->m_unk0xe4 - 0.17453292f) * 2.2918312f; // name guessed
+    float t; // name guessed
+    if (0.0f > fraction) {
         t = 0.0f;
     }
-    else if (1.0f < t) {
-        t = 1.0f;
+    else {
+        t = fraction;
+        if (1.0f < fraction) {
+            t = 1.0f;
+        }
     }
     float offset = m_unk0x2c ? 0.0f : t * -4.0f; // name guessed
     m_unk0x0c->VTable0x54(m_unk0x28 + offset, m_unk0x2c);
