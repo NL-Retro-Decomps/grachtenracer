@@ -71,9 +71,7 @@ inline void allocator<CCanalBoundsPoint>::construct(CCanalBoundsPoint* p_dest, c
 // TEMPLATE: GRACHTEN 0x0043de40
 // std::vector<CCanalBoundsPoint,std::allocator<CCanalBoundsPoint> >::insert
 
-// The newer STL keeps vector<CCanalBoundsNode*>::erase out of line; its
-// clear (called from 0x0043c970) expands to it at 0x0043de00. Our build only
-// emits the copy through FUN_erase_holder in canalbounds.cpp.
+// The sphere test at 0x0043c970 clears the visited nodes with a range erase.
 // TEMPLATE: GRACHTEN 0x0043de00
 // ?erase@?$vector@PAVCCanalBoundsNode@@V?$allocator@PAVCCanalBoundsNode@@@std@@@std@@QAEPAPAVCCanalBoundsNode@@PAPAV3@0@Z
 
