@@ -16,13 +16,6 @@
 extern const float g_initialCountdown = 0.8f;
 
 // name guessed
-static inline unsigned int ObjectCount()
-{
-    CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
-    return first == NULL ? 0 : g_objectList.m_block.m_last - first;
-}
-
-// name guessed
 static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_value)
 {
     p_indices->m_indices[p_at] = p_value;
@@ -84,8 +77,8 @@ void CInGameInfoControl::SetUpInfo()
     SetInfoMaterial(material);
 
     SetTexture(m_unk0xd8, MELoadTexture(material));
-    AssignBufferRef(m_unk0xd8.m_vertices, MECreateVertexBuffer(ObjectCount() * 3 + 8, true));
-    AssignBufferRef(m_unk0xd8.m_indices, MECreateIndexBuffer(ObjectCount() * 3 + 0xc));
+    AssignBufferRef(m_unk0xd8.m_vertices, MECreateVertexBuffer(g_objectList.GetEntryCount() * 3 + 8, true));
+    AssignBufferRef(m_unk0xd8.m_indices, MECreateIndexBuffer(g_objectList.GetEntryCount() * 3 + 0xc));
 
     m_unk0xd8.m_indices->m_indices[0] = 0;
     m_unk0xd8.m_indices->m_indices[1] = 1;
@@ -96,7 +89,7 @@ void CInGameInfoControl::SetUpInfo()
 
     int vertex = 4; // name guessed: the quad above used 0 to 3
     int index = 6; // name guessed: the quad above used 0 to 5
-    for (unsigned int i = 0; i < ObjectCount(); i++) {
+    for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
         SetIndex(m_unk0xd8.m_indices, index++, vertex);
         vertex++;
         SetIndex(m_unk0xd8.m_indices, index++, vertex);

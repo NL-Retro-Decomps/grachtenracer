@@ -456,6 +456,12 @@ public:
     // Entry p_index of the block. name guessed
     CObjectEntry& GetEntry(unsigned long p_index) { return m_block.m_first[p_index]; }
 
+    unsigned int GetEntryCount() const // name guessed
+    {
+        CObjectEntry* first = m_block.m_first;
+        return first == NULL ? 0 : m_block.m_last - first;
+    }
+
     // Gives every entry that holds a boat to CBoatControl::FUN_00432b30 with
     // 1, which is what notes the game time the boat went. name guessed
     void SwitchOnBoats(); // 0x00403bc0, name guessed
