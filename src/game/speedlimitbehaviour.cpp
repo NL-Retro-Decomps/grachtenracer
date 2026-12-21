@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "aicontroller.h"
+#include "pathvectors.h"
 #include "boatcontrol.h"
 #include "grachtenapp.h"
 #include "engine/menavigator.h"
@@ -23,10 +24,6 @@ static const float g_brakeMargin = 2.0f;
 // GLOBAL: GRACHTEN 0x004edb6c
 static const float g_bendSpeed = 19.444445f;
 
-// Less turning than this (20 degrees) is a straight. name guessed
-// GLOBAL: GRACHTEN 0x004edb80
-static const float g_minTurn = 0.34906584f;
-
 // GLOBAL: GRACHTEN 0x004edb84
 static const float g_oneThird = 0.33333334f; // name guessed
 
@@ -34,6 +31,15 @@ static const float g_oneThird = 0.33333334f; // name guessed
 CSpeedLimitBehaviour::CSpeedLimitBehaviour(undefined4 p_unk, undefined4 p_unk2) : CBehaviour(p_unk), m_unk0x0c(false)
 {
     m_unk0x08 = p_unk2;
+}
+
+// The two component stores keep x before y in the initial distance. Names guessed.
+static inline float LegLength(const MEVector2& p_to, const MEVector2& p_from)
+{
+    MEVector2 leg; // name guessed
+    leg.m_x = p_to.m_x - p_from.m_x;
+    leg.m_y = p_to.m_y - p_from.m_y;
+    return sqrt(leg.LengthSquared());
 }
 
 // Opens the throttle while the boat is slower than the speed the route ahead
@@ -49,15 +55,13 @@ void CSpeedLimitBehaviour::VTable0x04(CBehaviourResult& p_result)
     }
     CBoatControl* boat = dynamic_cast<CBoatControl*>(((CController*) m_unk0x04)->m_control); // name guessed
     MEPhysicsNavigator* physics = dynamic_cast<MEPhysicsNavigator*>(boat->m_navigator); // never used, name guessed
-    MEVector2 position = MEVector2(boat->m_matrix.m_unk0x00[3], boat->m_matrix.m_unk0x00[11]); // name guessed
-    MEVector2 forward = MEVector2(boat->m_matrix.m_unk0x00[2], boat->m_matrix.m_unk0x00[10]); // name guessed
-    float scale = 1.0f / (float) sqrt(forward.LengthSquared()); // name guessed
-    MEVector2 direction = -(forward * scale); // name guessed
+    MEVector2 position = OnWater(boat->m_matrix.GetPosition()); // name guessed
+    MEVector2 direction = -Unit(OnWater(boat->m_matrix.GetAxisZ())); // name guessed
     float speed = MEVector2(boat->m_unk0x94.m_x, boat->m_unk0x94.m_z).Dot(direction); // name guessed
 
     CPathPosition here; // name guessed
     ((CPath*) m_unk0x08)->FindNearest(position, here);
-    float limit; // name guessed
+    float limit = 0.0f; // name guessed
     if (direction.Dot(here.GetDirection()) >= 0.0f) {
         float difficulty = 1.0f; // name guessed: from the app entry's 0x08, 0 to 2
         if (theApp.FUN_00405cc0()) {
@@ -74,7 +78,7 @@ void CSpeedLimitBehaviour::VTable0x04(CBehaviourResult& p_result)
             }
         }
         float turn = 0.0f; // name guessed
-        float distance = -(sqrt(MEVector2(here.m_to->m_position.m_x - here.m_from->m_position.m_x, here.m_to->m_position.m_y - here.m_from->m_position.m_y).LengthSquared()) * here.m_t); // name guessed
+        float distance = -(LegLength(here.m_to->m_position, here.m_from->m_position) * here.m_t); // name guessed
         for (int leg = here.m_leg; distance < g_lookAhead; leg++) { // name guessed
             if (leg >= (int) ((CPath*) m_unk0x08)->m_choices.size() - 1) {
                 break;
@@ -82,7 +86,7 @@ void CSpeedLimitBehaviour::VTable0x04(CBehaviourResult& p_result)
             CPathNode* node = ((CPath*) m_unk0x08)->GetNode(leg); // name guessed
             CPathNode* next = ((CPath*) m_unk0x08)->GetEdge(leg)->m_target; // name guessed
             CPathNode* from = ((CPath*) m_unk0x08)->GetNode(leg); // name guessed
-            distance += sqrt(MEVector2(next->m_position.m_x - from->m_position.m_x, next->m_position.m_y - from->m_position.m_y).LengthSquared());
+            distance += LegLength(next->m_position, from->m_position);
             if (distance > g_lookAhead) {
                 break;
             }
@@ -90,7 +94,9 @@ void CSpeedLimitBehaviour::VTable0x04(CBehaviourResult& p_result)
             float narrow = (node->m_width - 3.0f) * g_oneThird; // name guessed
             turn += angle / (narrow < 1.0f ? 1.0f : narrow > 2.0f ? 2.0f : narrow);
         }
-        if (turn < g_minTurn) {
+        // With the 20 degree threshold inline, VC6 skips the comparison
+        // when no legs were visited.
+        if (turn < 20.0f * 0.017453292f) {
             limit = boat->m_turboTime > 0.0f ? boat->m_unk0x128 : boat->GetUnk0x124() * difficulty;
         }
         else {

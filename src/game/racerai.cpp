@@ -2,6 +2,7 @@
 #include "behaviour.h"
 #include "boatcontrol.h"
 #include "objectlist.h"
+#include "pathvectors.h"
 #include "engine/mecontrol.h"
 #include "engine/memath.h"
 #include "engine/menavigator.h"
@@ -304,19 +305,6 @@ bool CRacerAIController::VTable0x08(int p_unk)
         return true;
     }
     return false;
-}
-
-// A point or direction in the XZ plane, and a direction at length 1.
-// names guessed
-static inline MEVector2 OnWater(const MEVector3& p_vector)
-{
-    return MEVector2(p_vector.m_x, p_vector.m_z);
-}
-
-static inline MEVector2 Unit(const MEVector2& p_vector)
-{
-    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
-    return p_vector * scale;
 }
 
 static inline MEVector2 BoatHeading(const MEVector3& p_axis) // name guessed

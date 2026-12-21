@@ -1,4 +1,5 @@
 #include "aicontroller.h"
+#include "pathvectors.h"
 #include "engine/memath.h"
 #include "engine/mevector3.h"
 #include "gameinfo.h"
@@ -258,13 +259,6 @@ inline void CPathNode::DrawLegs()
     }
 }
 
-// The scale goes through a local before the out-of-line multiply. Names guessed.
-static inline MEVector2 UnitEdge(const MEVector2& p_delta)
-{
-    float scale = 1.0f / (float) sqrt(p_delta.LengthSquared());
-    return p_delta * scale;
-}
-
 // Build the first line with the two-float constructor. The parentheses
 // here and on the perpendicular affect when VC6 loads the renderer.
 // Helper and parameter names guessed.
@@ -293,8 +287,8 @@ static inline MEVector2 Offset(const MEVector2& p_point, const MEVector2& p_delt
 void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
 {
     CPathNode* p_target = m_edges[p_edge].m_target; // name guessed
-    MEVector2 dir = UnitEdge(Difference(m_position, p_target->m_position)); // name guessed
-    MEVector2 normal = UnitEdge(MEVector2((-dir.m_y), dir.m_x)); // name guessed
+    MEVector2 dir = Unit(Difference(m_position, p_target->m_position)); // name guessed
+    MEVector2 normal = Unit(MEVector2((-dir.m_y), dir.m_x)); // name guessed
     MEVector2 pA = Difference(m_position, Shift(normal, m_width)); // name guessed
     MEVector2 pB = Difference(p_target->m_position, Shift(normal, p_target->m_width)); // name guessed
     MEVector2 pC = Offset(m_position, m_width * normal); // name guessed
