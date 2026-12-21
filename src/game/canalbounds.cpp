@@ -4,17 +4,6 @@
 #include <float.h>
 
 #include "engine/memath.h"
-#include "engine/methreedwords.h"
-
-// The game's clear of m_unk0xa0 is the newer STL's out-of-line erase at
-// 0x0043de00; this unused call keeps the build emitting that copy, the way
-// FUN_anims_iterator_holder in boatcontrol.cpp does for std::list. name guessed
-#pragma inline_depth(0)
-void FUN_erase_holder(std::vector<CCanalBoundsNode*>& p_list) // name guessed
-{
-    p_list.erase(p_list.begin(), p_list.end());
-}
-#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x0043b630
 CCanalBoundsNode::~CCanalBoundsNode()
@@ -281,6 +270,20 @@ bool CCanalBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*)
     return FUN_0043c970(NULL, p_ray, p_hit);
 }
 
+static inline float Square(float p_value) // name guessed
+{
+    return p_value * p_value;
+}
+
+static inline void ClearVisited(std::vector<CCanalBoundsNode*>& p_nodes) // name guessed
+{
+    CCanalBoundsNode** last = p_nodes.end(); // name guessed
+    CCanalBoundsNode** first = p_nodes.begin(); // name guessed
+#pragma inline_depth(0)
+    p_nodes.erase(first, last);
+#pragma inline_depth()
+}
+
 // FUNCTION: GRACHTEN 0x0043c970
 bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit)
 {
@@ -311,11 +314,8 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
             return true;
         }
     }
-#pragma inline_depth(0)
-    m_unk0xa0.clear();
-#pragma inline_depth()
-    float radius = p_ray->m_sphere.m_radius; // name guessed
-    if (!FUN_0043ccd0(node, center, radius * radius, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
+    ClearVisited(m_unk0xa0);
+    if (!FUN_0043ccd0(node, center, Square(p_ray->m_sphere.m_radius), p_ray->m_children.size() > 0 ? NULL : p_hit)) {
         return false;
     }
     if (p_ray->m_children.size() == 0) {
@@ -344,11 +344,6 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
         }
     }
     return found;
-}
-
-static inline float Square(float p_value) // name guessed
-{
-    return p_value * p_value;
 }
 
 // FUNCTION: GRACHTEN 0x0043ccd0
@@ -404,19 +399,24 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
 
 // VTable0x2c below runs out of VC6's inline budget: it inlines the vector
 // difference and Length but calls what is inside them, the constructor
-// 0x00413490 (see engine/methreedwords.h) and LengthSquared (0x00423230).
-// These two stand in for them there. names guessed
-static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
+// 0x00413490 and LengthSquared (0x00423230). Names guessed.
+#pragma inline_depth(0)
+static inline MEVector3 Difference(const MEVector3& p_a, const MEVector3& p_b)
 {
-    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+    return MEVector3(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
 }
 
-#pragma inline_depth(0)
-static inline float LengthOf(const CThreeDwords& p_vector)
+static inline float LengthOf(const MEVector3& p_vector)
 {
-    return sqrt(((const MEVector3&) p_vector).LengthSquared());
+    return sqrt(p_vector.LengthSquared());
 }
 #pragma inline_depth()
+
+// Keep the x87 operand order for the facing and edge projection tests.
+static inline float DotXY(const MEVector2& p_a, const MEVector2& p_b) // name guessed
+{
+    return (p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y;
+}
 
 // The segment from p_from to p_to, seen from above: from the node the start
 // lies in, through the edges it crosses, to the nodes behind them. It is free
@@ -451,12 +451,8 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
                 if (it == node->m_points.end()) {
                     return false;
                 }
-                float facing = delta.Dot(it->m_normal); // name guessed
-                // The exe compares with a float constant (0x004ed350). A new float
-            // constant puts the link order's vtables 4 bytes off the
-            // original's and costs CCharacterMenu::VTable0x2c (0x00416170) its
-            // float label (see charactermenu.cpp), so the double stands in.
-            if (facing > -1e-08) {
+                float facing = DotXY(delta, it->m_normal); // name guessed
+                if (facing > -1e-08f) {
                     continue;
                 }
                 t = -(from.Dot(it->m_normal) + it->m_distance) / facing;
@@ -465,7 +461,7 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
                 }
                 MEVector2 scaled(delta.m_x * t, delta.m_y * t);                // name guessed
                 MEVector2 point(from.m_x + scaled.m_x, from.m_y + scaled.m_y); // name guessed
-                float along = (point - it->m_position).Dot(it->m_direction);   // name guessed
+                float along = DotXY(point - it->m_position, it->m_direction); // name guessed
                 if (along >= 0.0f && along <= it->m_length) {
                     break;
                 }
@@ -473,8 +469,13 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
             node = it->m_neighbour;
             if (!node) {
                 if (p_hit) {
-                    p_hit->m_unk0x00 = t * (const MEVector3&) Difference(p_to, p_from) + p_from;
-                    p_hit->m_unk0x0c = (const MEVector3&) CThreeDwords(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
+                    p_hit->m_unk0x00 = t * Difference(p_to, p_from) + p_from;
+                    {
+#pragma inline_depth(0)
+                        MEVector3 hitNormal(it->m_normal.m_x, 0.0f, it->m_normal.m_y); // name guessed
+                        p_hit->m_unk0x0c = hitNormal;
+#pragma inline_depth()
+                    }
                     p_hit->m_unk0x18 = LengthOf(Difference(p_to, p_hit->m_unk0x00));
                     p_hit->m_control = this;
                 }
