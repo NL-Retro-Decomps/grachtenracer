@@ -166,7 +166,7 @@ bool CGrachtenApp::FUN_00405890() // name guessed
     if (!g_audioManager->m_ready) {
         return false;
     }
-    m_unk0x15c = (CAppObject*) g_audioManager->GetStereoSource(
+    m_unk0x15c = g_audioManager->GetStereoSource(
         "Media\\Menu\\MenuMusicLoop.wav", NULL, true);
     MESetVolume(2, m_config.m_audio.m_unk0x08);
     MESetMuted(2, false);
@@ -412,32 +412,32 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     switch (p_unk) {
     case 0:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         break;
     case 1:
         m_unk0xd0 = new CMainMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 2:
         m_unk0xd0 = new CChampionshipMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 3:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 4:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -455,31 +455,31 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 5:
         m_unk0xd0 = new CAwardModule;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 6:
         m_unk0xd0 = new CChampionshipMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 7:
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 8:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 9:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -497,19 +497,19 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x20;
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 11:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 12:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -527,19 +527,19 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x8c;
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 14:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 15:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(false, true);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -556,20 +556,20 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 16:
         m_unk0xd0 = new CLevelEditor;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         break;
     case 17:
         m_unk0xd0 = new CStaticCreditsModule;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 18:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -584,8 +584,8 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         break;
     case 19:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -600,8 +600,8 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         break;
     case 20:
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -626,50 +626,50 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 22:
         m_unk0xd0 = new CMovieModule("Media/Movies/Winner.mpg");
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x24();
-            ((MEAudioSource*) m_unk0x15c)->VTable0x2c();
+            m_unk0x15c->VTable0x24();
+            m_unk0x15c->VTable0x2c();
         }
         break;
     case 23:
         m_unk0xd0 = new COptionsMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 24:
         m_unk0xd0 = new CProfileMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 25:
         m_unk0xd0 = new CNewProfileMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 26:
         m_unk0xd0 = new CDifficultyMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 27:
         m_unk0xd0 = new CControlsMenu;
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 28:
         m_unk0xd0 = new CSoundVolumeMenu(true);
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     case 29:
         m_unk0xd0 = new CSoundVolumeMenu(false);
         if (m_unk0x15c) {
-            ((MEAudioSource*) m_unk0x15c)->VTable0x1c(true);
+            m_unk0x15c->VTable0x1c(true);
         }
         break;
     default:
@@ -679,6 +679,187 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     if (m_unk0xd0) {
         m_unk0xd0->VTable0x0c();
     }
+}
+
+// The first three lookups in the difficulty menu inline FUN_00405cc0 but
+// keep size a call. FUN_00405cc0 itself inlines size.
+#pragma inline_depth(0)
+static inline unsigned int ProfileCount(const CGrachtenApp* p_app) // name guessed
+{
+    return p_app->m_entries.size();
+}
+#pragma inline_depth()
+
+static inline CAppEntry* CurrentProfile(CGrachtenApp* p_app) // name guessed
+{
+    return p_app->m_config.m_unk0x3c >= 0 && p_app->m_config.m_unk0x3c < ProfileCount(p_app)
+        ? &p_app->m_entries[p_app->m_config.m_unk0x3c] : NULL;
+}
+
+// Dispatch a nonzero choice from the current module. The profile, difficulty
+// and controls menus return to the options menu (23). Names guessed.
+// FUNCTION: GRACHTEN 0x00406f40
+void CGrachtenApp::FUN_00406f40(int p_id)
+{
+    if (!p_id) {
+        return;
+    }
+
+#pragma inline_depth(0)
+    switch (m_unk0xc0) {
+    case 1:
+        FUN_004072b0(p_id);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        FUN_004073b0(p_id);
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+        FUN_00407830(p_id);
+        break;
+    case 10:
+    case 11:
+    case 12:
+        FUN_00407690(p_id);
+        break;
+    case 13:
+    case 14:
+    case 15:
+        FUN_00407760(p_id);
+        break;
+    case 17:
+        switch (p_id) {
+        case 21:
+            FUN_004060b0(18);
+            break;
+        case 22:
+            FUN_004060b0(1);
+            break;
+        }
+        break;
+    case 18:
+        switch (p_id) {
+        case 19:
+            FUN_004060b0(1);
+            break;
+        case 20:
+            FUN_004060b0(13);
+            break;
+        }
+        break;
+    case 16:
+        FUN_004060b0(1);
+        break;
+    case 19:
+        FUN_004060b0(1);
+        break;
+    case 20:
+        switch (p_id) {
+        case 19:
+            FUN_004060b0(1);
+            break;
+        case 26: {
+            unsigned long value = GetGameInfo()->GetRandomValue(); // name guessed
+            m_unk0xc4 = (CTrackList*) value;
+            m_unk0xc8[0] = ((CGameInfoBlock*) value)->GetRandomValue();
+            FUN_004060b0(20);
+            break;
+        }
+        }
+        break;
+    case 21:
+        FUN_004060b0(1);
+        break;
+    case 22:
+        FUN_004060b0(1);
+        break;
+    case 23:
+        FUN_00407940(p_id);
+        break;
+#pragma inline_depth()
+    case 24:
+        if (p_id >= 37 && p_id < 137) {
+            FUN_00405d00(m_entries[p_id - 37].m_unk0x04);
+            FUN_004060b0(23);
+        }
+        else {
+            switch (p_id) {
+            case 36:
+                FUN_004060b0(25);
+                break;
+            case 138:
+                FUN_004060b0(23);
+                break;
+            }
+        }
+        break;
+    case 25:
+        switch (p_id) {
+        case 139:
+            FUN_004060b0(24);
+            break;
+        case 140:
+            FUN_004060b0(23);
+            break;
+        }
+        break;
+    case 26:
+        switch (p_id) {
+        case 150:
+            if (CurrentProfile(this)) {
+                CurrentProfile(this)->m_unk0x08 = 0;
+            }
+            FUN_004060b0(23);
+            break;
+        case 151:
+            if (CurrentProfile(this)) {
+#pragma inline_depth(0)
+                FUN_00405cc0()->m_unk0x08 = 1;
+            }
+            goto options;
+        case 152:
+            if (FUN_00405cc0()) {
+                FUN_00405cc0()->m_unk0x08 = 2;
+            }
+            goto options;
+        case 153:
+            goto options;
+        }
+        break;
+    case 27:
+        switch (p_id) {
+        case 141:
+            break;
+        case 142:
+            if (FUN_00405cc0()) {
+                FUN_00405cc0()->m_unk0x0c = false;
+            }
+            break;
+        case 143:
+            if (FUN_00405cc0()) {
+                FUN_00405cc0()->m_unk0x0c = true;
+            }
+            FUN_004060b0(23);
+            return;
+        default:
+            return;
+        }
+    options: // The difficulty and controls menus share this return to the options.
+        FUN_004060b0(23);
+        break;
+    case 28:
+        FUN_00407bc0(p_id);
+        break;
+    case 29:
+        FUN_00407c50(p_id);
+        break;
+    }
+#pragma inline_depth()
 }
 
 // The choice the menu hands over: 1 to 4 open a menu of their own, 5, 7 and 8
@@ -1086,11 +1267,14 @@ inline void SetShutterUnk0xac(CShutterControl* p_shutter, float p_value)
     p_shutter->m_unk0xac = p_value;
 }
 
+static inline CShutterControl* ShutterOf(CGrachtenApp* p_app) // name guessed
+{
+    return (CShutterControl*) (MEReferencable*) p_app->m_unk0x168;
+}
+
 // Puts a new shutter in place and sets its caption: the name of the track
 // block at 0xc4, then ", ", string 10008, ": " and the name of the one at 0xc8
 // when there is one. names guessed
-// 91.55%: the original keeps the block at 0xc8 in esi; with a local for it
-// ours does too, but then `this' and the shutter swap edi and ebp.
 // FUNCTION: GRACHTEN 0x00407ec0
 void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
 {
@@ -1103,19 +1287,21 @@ void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
         m_unk0x168.m_ptr = shutter;
         ((CRefHolder*) &m_unk0x168)->AddRefHolder();
     }
-    ((CShutterControl*) m_unk0x168.m_ptr)->FUN_0044f330(p_unk1);
-    ((CShutterControl*) m_unk0x168.m_ptr)->FUN_0044f360(p_unk2);
-    SetShutterUnk0xa8(((CShutterControl*) m_unk0x168.m_ptr), true);
-    SetShutterUnk0xac(((CShutterControl*) m_unk0x168.m_ptr), 0.0f);
+    ShutterOf(this)->FUN_0044f330(p_unk1);
+    ShutterOf(this)->FUN_0044f360(p_unk2);
+    SetShutterUnk0xa8(ShutterOf(this), true);
+    SetShutterUnk0xac(ShutterOf(this), 0.0f);
     m_loadTotal = 0.0f;
     m_loadStep = 1.0f;
     CString caption; // name guessed
-    CString first = theApp.m_unk0xc4 ? ((CGameInfoRecord*) theApp.m_unk0xc4)->m_unk0x38 : CString(g_unk0x520028); // name guessed
-    CString second = theApp.m_unk0xc8[0]
-                         ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") + ((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38
+    CGameInfoRecord* block = (CGameInfoRecord*) theApp.m_unk0xc4; // name guessed
+    CString first = block ? block->m_unk0x38 : CString(g_unk0x520028); // name guessed
+    CGameInfoRecord* track = (CGameInfoRecord*) theApp.m_unk0xc8[0]; // name guessed
+    CString second = track
+                         ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") + track->m_unk0x38
                          : CString(g_unk0x520028); // name guessed
     caption.Format("%s%s", first, second);
-    ((CShutterControl*) theApp.m_unk0x168.m_ptr)->SetText(caption);
+    ShutterOf(&theApp)->SetText(caption);
 }
 // The progress callback while a level loads: moves the shutter's second
 // sprite to the next step and draws one frame. names guessed

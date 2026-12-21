@@ -99,14 +99,7 @@ public:
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
-// What CGrachtenApp+0x15c points at. All that is known is that ExitInstance
-// (0x00405750) deletes it and that its scalar deleting destructor sits at
-// vtable+0x00, so the class does not derive from CObject. name guessed
-class CAppObject { // SIZE unknown, name guessed
-public:
-    virtual ~CAppObject(); // vtable+0x00, name guessed
-};
-
+class MEStereoAudioSource;
 struct CTrackList;
 class CModule; // the base of the class at +0xd0; see game/module.h
 
@@ -136,7 +129,7 @@ public:
     bool m_unk0x154;                  // 0x154, name guessed: 1 to start with; while set, the main window
                                       // refuses the screen saver and monitor power-off
     unsigned long m_unk0x158;         // 0x158, name guessed: from GlobalMemoryStatus
-    CAppObject* m_unk0x15c;           // 0x15c, name guessed: deleted by 0x00405750
+    MEStereoAudioSource* m_unk0x15c;  // 0x15c, name guessed: the menu music
     // What the loader adds to the total at the next stage (0.3 and 0.6 in the
     // loader at 0x0040f290, 1.0 and 0.04 in CObjectList::SetSources), and the
     // total itself, which moves the shutter while a level loads (0x00408200).
@@ -153,13 +146,13 @@ public:
     void FUN_00405c20(bool p_flag); // 0x00405c20, name guessed
     bool FUN_00405c60(); // 0x00405c60, name guessed
     unsigned long FUN_00405c90(); // 0x00405c90, name guessed: memory used since start-up
-    CAppEntry* FUN_00405cc0(); // 0x00405cc0, not decompiled yet, name guessed
+    CAppEntry* FUN_00405cc0(); // 0x00405cc0, name guessed: the current profile
     void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
     bool FUN_00405ee0(unsigned long p_value); // 0x00405ee0, name guessed
     bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
     void FUN_00406000(bool p_flag); // 0x00406000, name guessed
     void FUN_004060b0(int p_unk); // 0x004060b0, name guessed: closes the module at 0xd0 and opens another
-    void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, not decompiled yet, name guessed
+    void FUN_00406f40(int p_id); // 0x00406f40, name guessed: dispatch a choice from the current module
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
     void FUN_004073b0(int p_id); // 0x004073b0, name guessed: the championship menus' choice
     void FUN_00407690(int p_id); // 0x00407690, name guessed: as FUN_00407830 for other menus
@@ -169,6 +162,7 @@ public:
     void FUN_00407bc0(int p_id); // 0x00407bc0, name guessed: the CD music volume menu's choice
     void FUN_00407c50(int p_id); // 0x00407c50, name guessed: the sound volume menu's choice
     void FUN_00407ce0(); // 0x00407ce0, name guessed: reloads the track at 0xc4
+    void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, name guessed: sets up the loading shutter
     bool HasJoystick();        // 0x00408260, name guessed
     bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
     void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
