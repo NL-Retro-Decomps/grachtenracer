@@ -5,6 +5,7 @@
 #include "engine/meutil.h"
 
 #include <math.h>
+#include <string.h>
 
 // The loader of the text models that start with ME00, in a file of its own
 // between the FILE loader and meutil.cpp. MEModel::Load calls it. name guessed
@@ -47,8 +48,35 @@ static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_
     }
 }
 
-// The UV index and coordinate base use opposite registers. In PointLight the
-// original calls _Ufill when growing each vector, where VC6 still inlines it.
+namespace std {
+// The first copy when the point light lists grow is inline. Keeping the
+// iterator and its list separate leaves _Ufill, _Destroy and size as calls
+// in LoadME00. The other copies call this function at 0x004aeaf0. Names guessed.
+template <>
+inline MEModelChoiceList* vector<MEModelChoiceList>::_Ucopy(const_iterator p_first, const_iterator p_last, iterator p_dest)
+{
+    for (const_iterator it = p_first; it != p_last; ++p_dest, ++it) {
+        const MEModelChoiceList& list = *it; // name guessed
+        allocator.construct(p_dest, list);
+    }
+    return p_dest;
+}
+}
+
+// The first word is the frame time. The next twelve hold the transform
+// in row order. Keeping the loop here affects the two point light inserts.
+// Names guessed.
+static inline void ReadMatrix(MEScriptReader& p_reader, METransform& p_matrix)
+{
+    int k = 1;
+    for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 4; column++) {
+            p_matrix.m_unk0x00[row * 4 + column] = p_reader.GetFloat(k);
+            k++;
+        }
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004ad040
 bool MEModel::LoadME00(const CString& p_file)
 {
@@ -230,10 +258,8 @@ bool MEModel::LoadME00(const CString& p_file)
                             vertex[j].m_normal = MEVector3(0.0f, 0.0f, 0.0f);
                             vertex[j].m_color = MEColor(0xff, 0xff, 0xff, 0xff);
                             if (textured) {
-                                int index = uvIndices[j]; // name guessed
-                                const MEVector2& uv = texCoords[index]; // name guessed
-                                vertex[j].m_texCoord[0] = uv.m_x;
-                                vertex[j].m_texCoord[1] = uv.m_y;
+                                const int& index = uvIndices[j]; // name guessed
+                                memcpy(vertex[j].m_texCoord, &texCoords[index], sizeof(vertex[j].m_texCoord));
                             }
                         }
                         for (j = 0; j < corners - 2; j++) {
@@ -256,13 +282,7 @@ bool MEModel::LoadME00(const CString& p_file)
             for (int i = 0; i < count; i++) {
                 reader.NextLine();
                 float time = reader.GetFloat(0); // name guessed
-                int k = 1;
-                for (int row = 0; row < 3; row++) {
-                    for (int column = 0; column < 4; column++) {
-                        matrix.m_unk0x00[row * 4 + column] = reader.GetFloat(k);
-                        k++;
-                    }
-                }
+                ReadMatrix(reader, matrix);
                 part->m_unk0x3c.push_back(MEModelPartUnk0x3c((int) (time * 1000.0f), matrix));
             }
         }
