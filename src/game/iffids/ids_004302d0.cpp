@@ -421,25 +421,34 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloatingControl* p_control); // 0x004420c0
 
+// VC6 inlines end() here and calls insert (0x00433160). names guessed
+static inline void AppendAnimation(std::list<CBoatControlAnim>& p_anims, const CBoatControlAnim& p_anim)
+{
+    std::list<CBoatControlAnim>::iterator last = p_anims.end();
+#pragma inline_depth(0)
+    p_anims.insert(last, p_anim);
+#pragma inline_depth()
+}
+
 // Reads a boat: the BTCL group that WriteBoatControl writes. The sound is made
 // again from its name when the file is there. names guessed
-// 60.59%: the original calls std::list::insert out of line (0x00433160) for
-// push_back, where VC6 SP4's <list> inlines it; the game was built with a
-// newer STL. That also changes which registers the loop keeps: the original
-// holds the addresses of 0x104 and 0x134 in ebp and ebx, ours the file.
 // FUNCTION: GRACHTEN 0x00431440
 void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatControl* p_boat) // name guessed
 {
     if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_boatIdBTCL.m_id) {
         CString sound; // name guessed
         if (p_file.NextChunk()) {
+            MEVector3& motor = p_boat->m_unk0x104;
+            MEVector3& bow = p_boat->m_unk0x134;
+            MEVector3& stern = p_boat->m_unk0x140;
             do {
                 CGameInfoFile chunk(p_params);
                 if (chunk.m_unk0x04.m_id == g_idMPOS.m_id) {
-                    ReadParamValue(p_params, &p_boat->m_unk0x104.m_x);
-                    ReadParamValue(p_params, &p_boat->m_unk0x104.m_y);
-                    ReadParamValue(p_params, &p_boat->m_unk0x104.m_z);
+                    ReadVector(p_params, &motor);
+                    // Only the second MPOS vector calls ReadVector out of line.
+#pragma inline_depth(0)
                     ReadVector(p_params, &p_boat->m_unk0x110);
+#pragma inline_depth()
                 }
                 if (chunk.m_unk0x04.m_id == g_idSTAN.m_id) {
                     ReadParamValue(p_params, &p_boat->m_unk0x11c);
@@ -452,14 +461,10 @@ void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatCont
                     ReadParamValue(p_params, &p_boat->m_unk0x128);
                 }
                 if (chunk.m_unk0x04.m_id == g_idBOW.m_id) {
-                    ReadParamValue(p_params, &p_boat->m_unk0x134.m_x);
-                    ReadParamValue(p_params, &p_boat->m_unk0x134.m_y);
-                    ReadParamValue(p_params, &p_boat->m_unk0x134.m_z);
+                    ReadVector(p_params, &bow);
                 }
                 if (chunk.m_unk0x04.m_id == g_idSTRN.m_id) {
-                    ReadParamValue(p_params, &p_boat->m_unk0x140.m_x);
-                    ReadParamValue(p_params, &p_boat->m_unk0x140.m_y);
-                    ReadParamValue(p_params, &p_boat->m_unk0x140.m_z);
+                    ReadVector(p_params, &stern);
                 }
                 if (chunk.m_unk0x04.m_id == g_idMSND.m_id) {
                     ReadParamToken(p_params, sound);
@@ -470,19 +475,18 @@ void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatCont
                 if (chunk.m_unk0x04.m_id == g_idANIM.m_id) {
                     CBoatControlAnim anim; // name guessed
                     ReadParamToken(p_params, anim.m_name);
-                    ReadParamValue(p_params, &anim.m_unk0x04);
-                    ReadParamValue(p_params, &anim.m_unk0x08);
-                    ReadParamValue(p_params, &anim.m_unk0x0c);
+                    ReadVector(p_params, &anim.m_position);
                     ReadParamValue(p_params, &anim.m_unk0x10);
                     ReadParamValue(p_params, &anim.m_unk0x14);
-                    p_boat->m_anims.push_back(anim);
+                    AppendAnimation(p_boat->m_anims, anim);
                 }
                 chunk.Close();
             } while (p_file.NextChunk());
         }
+        const char* name = sound;
         delete p_boat->m_sound;
-        if (MEFileExists(sound)) {
-            p_boat->m_sound = g_audioManager->Get3DSource(sound, (MEObject*) p_boat);
+        if (MEFileExists(name)) {
+            p_boat->m_sound = g_audioManager->Get3DSource(name, (MEObject*) p_boat);
             if (p_boat->m_sound) {
                 p_boat->m_sound->VTable0x1c(true);
             }
@@ -544,13 +548,21 @@ void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat) // name g
     for (std::list<CBoatControlAnim>::iterator it = p_boat->m_anims.begin(); it != p_boat->m_anims.end(); it++) {
         CGameInfoChunk chunk(p_params, g_idANIM, false); // name guessed
         WriteParamString(p_params, it->m_name);
-        WriteParamValue(p_params, it->m_unk0x04);
-        WriteParamValue(p_params, it->m_unk0x08);
-        WriteParamValue(p_params, it->m_unk0x0c);
+        WriteParamValue(p_params, it->m_position.m_x);
+        WriteParamValue(p_params, it->m_position.m_y);
+        WriteParamValue(p_params, it->m_position.m_z);
         WriteParamValue(p_params, it->m_unk0x10);
         WriteParamValue(p_params, it->m_unk0x14);
         chunk.End();
     }
     WriteFloatingControl(p_params, p_boat);
     group.End();
+}
+
+// FUNCTION: GRACHTEN 0x00433330
+void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
+{
+    ReadParamValue(p_params, &p_out->m_x);
+    ReadParamValue(p_params, &p_out->m_y);
+    ReadParamValue(p_params, &p_out->m_z);
 }
