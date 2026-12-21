@@ -17,10 +17,11 @@ extern undefined4 g_unk0x522d4c; // engine/mematerial.cpp
 // GLOBAL: GRACHTEN 0x005208b0
 static MEVector3 g_unk0x5208b0 = MEVector3(-0.4f, 0.24f, -2.34f);
 
-// name guessed
+// Parentheses on the first square make VC6 store z and square y first. Name guessed.
 static inline MEVector3 Unit(const MEVector3& p_vector)
 {
-    return p_vector * (1.0f / p_vector.Length());
+    float length = sqrt((p_vector.m_y * p_vector.m_y) + p_vector.m_z * p_vector.m_z + p_vector.m_x * p_vector.m_x); // name guessed
+    return p_vector * (1.0f / length);
 }
 
 // The direction from a point to g_unk0x5208b0.
