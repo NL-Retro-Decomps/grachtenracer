@@ -7,6 +7,8 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
+DECOMP_SIZE_ASSERT(MEControlUnk0x50, 0x20)
+
 // GLOBAL: GRACHTEN 0x00522e6c
 ME3DAPI* g_unk0x522e6c; // name guessed: the 3D API in use
 

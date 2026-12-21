@@ -130,7 +130,7 @@ void MEModelControl::VTable0x3c(undefined4 p_unk)
 // FUNCTION: GRACHTEN 0x0047f630
 void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
 {
-    ((MEControlUnk0x50&) m_unk0x40).Clear();
+    m_unk0x40.Clear();
     MEModel* model = p_model; // name guessed
     if (m_model.m_ptr != model) {
         if (m_model.m_ptr) {
@@ -149,12 +149,16 @@ void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
     for (int i = 0; i < m_unk0xa4.size(); i++) {
         ((MEControl*) GetPointLight(this, i))->VTable0x04();
     }
+    std::vector<MERefPtr<MEReferencable> >& lights = m_unk0xa4; // name guessed
+    std::vector<MERefPtr<MEReferencable> >::iterator last = lights.end(); // name guessed
+    std::vector<MERefPtr<MEReferencable> >::iterator first = lights.begin(); // name guessed
 #pragma inline_depth(0)
-    m_unk0xa4.erase(m_unk0xa4.begin(), m_unk0xa4.end());
+    lights.erase(first, last);
 #pragma inline_depth()
     FUN_0047f230();
-    (MEControlUnk0x50&) m_unk0x40 = m_model->m_sphereTree;
-    m_unk0x18 = m_model->m_unk0x08;
+    m_unk0x40 = m_model->m_sphereTree;
+    bool draw = m_model->m_unk0x08; // name guessed
+    m_unk0x18 = draw;
 }
 
 // FUNCTION: GRACHTEN 0x0047f760

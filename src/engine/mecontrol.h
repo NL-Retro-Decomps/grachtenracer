@@ -97,19 +97,13 @@ inline MESphere::MESphere(const MEBoundingBox& p_box) : m_center(p_box.m_center)
 
 // The elements of MEControl's vector at 0x50: a tree, each node with its
 // own children. The destructor is the compiler's (0x00429000). name guessed
-// The first 0x10 bytes are a bounding sphere: the loader (0x0048f270) reads
-// four floats into them, and 0x0048eba0 grows it around each child. Not an
-// MESphere, whose constructor leaves the radius alone: the loader's local
-// node starts with all four at 0.
-struct MEControlUnk0x50 { // SIZE 0x20
-    MEControlUnk0x50() : m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f) {}
-
+// ReadSphereTree (0x0048f270) reads all four floats from the SPHR chunk.
+// Base class guessed from the four-word copy in operator= (0x0047fd30).
+struct MEControlUnk0x50 : public MESphere { // SIZE 0x20
     void Grow(); // 0x0048eba0, name guessed: makes the sphere hold every child's
     void TransformTree(const METransform& p_transform); // 0x0048edb0, name guessed: transforms this node's and its children's centers
     void Clear(); // 0x0048ee10, name guessed: zeroes the sphere and drops the children
 
-    MEVector3 m_center;                       // 0x00, name guessed
-    float m_radius;                           // 0x0c, name guessed
     std::vector<MEControlUnk0x50> m_children; // 0x10, name guessed
 };
 
