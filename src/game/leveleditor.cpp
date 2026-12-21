@@ -16,6 +16,8 @@
 #include "objectlist.h"
 #include "level.h" // CLevel, for the VTable0x28 FUN_0042ad20 calls
 #include "waterarea.h" // the waypoints FindWater picks through
+#include "watercontrol.h" // the water LoadScenery makes
+#include "unknowns.h" // CRefHolder
 #include "ingameinfocontrol.h"
 #include "aicontroller.h" // CUserController
 #include "boatcamera.h"
@@ -134,7 +136,7 @@ static inline CItemListSource*& LevelSource()
 // names guessed
 // LevelSource is one more site for VC6's inline budget, so the waypoint model's
 // first assignment calls ReleaseCount as the exe does (once per line it
-// overspent the second). FUN_00429040 and the CItemListSource constructor below
+// overspent the second). LoadScenery (0x00429040) and the CItemListSource constructor below
 // are stubs; claiming their addresses pairs those two calls with the original.
 // FUNCTION: GRACHTEN 0x00424160
 void CLevelEditor::VTable0x0c()
@@ -173,7 +175,7 @@ void CLevelEditor::VTable0x0c()
         m_unk0x74[i] = new MEModel(name);
     }
 
-    FUN_00429040();
+    LoadScenery();
     CItemListSource*& source = LevelSource(); // name guessed
     delete source;
     source = NULL;
@@ -363,11 +365,173 @@ inline bool SaveItemSource(const char* p_path, bool p_binary, CItemSource* p_obj
     return true;
 }
 
-#pragma auto_inline(off) // a stub: keep VTable0x0c's call to it
-// STUB: GRACHTEN 0x00429040
-void CLevelEditor::FUN_00429040()
+void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds); // 0x0043d5f0, in game/iffids/ids_0043adc0.cpp
+
+// Writes the canal bounds to a file. name guessed
+inline bool SaveCanalBounds(const char* p_path, bool p_binary, CCanalBounds* p_bounds)
 {
-    // TODO
+    CAppFile file(p_path, p_binary); // name guessed
+    if (!file.good()) {
+        return false;
+    }
+    WriteCanalBounds((CGameInfoParams&) file, p_bounds);
+    return true;
+}
+
+// Lets the user pick a scenery file, offers to save the stage and the scenery
+// that are open when they changed, and loads the new scenery. A scenery
+// without canal bounds gets them from the bounds.txt next to it (saved once
+// more as bounds.iff), one without water gets the three water files made
+// from those bounds. Then the in-game display is made anew. names guessed
+// The reference assignments are written out because the exe calls
+// ReleaseCount and CRefHolder::AddRefHolder in them (VC6's inline budget);
+// the plain operator= and Clear forms score lower. Still different: the exe
+// keeps `this' in ebx, calls Ask and the first Resume, and inlines the bounds
+// file's destructor one level less.
+#pragma auto_inline(off) // the original's body is too big to inline
+// FUNCTION: GRACHTEN 0x00429040
+void CLevelEditor::LoadScenery()
+{
+    Suspend();
+    CFileDialog dialog(TRUE, ".iff", m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_sceneryFilter, theApp.m_pMainWnd); // name guessed
+    CString folder(m_unk0x38); // name guessed
+    dialog.m_ofn.lpstrInitialDir = folder;
+    if (dialog.DoModal() == IDOK) {
+        m_unk0x38 = MEGetFolder(dialog.GetPathName());
+        m_unk0x3c = MEGetFileName(dialog.GetPathName());
+        if (m_unk0x50.m_ptr) {
+            m_unk0x50.m_ptr->ReleaseCount();
+            m_unk0x50.m_ptr = NULL;
+            ((CRefHolder*) &m_unk0x50)->AddRefHolder();
+        }
+        if (g_objectList.m_unk0x04 && m_unk0x35) {
+            if (Ask("Save changes to stage?")) {
+                SaveStage();
+            }
+        }
+        m_unk0x35 = false;
+        m_unk0x30 = -1;
+        m_unk0x28 = -1;
+        m_unk0x2c = -1;
+        delete g_objectList.m_unk0x04;
+        g_objectList.m_unk0x04 = NULL;
+        if (g_objectList.m_unk0x00 && m_unk0x34) {
+            bool save; // name guessed
+            {
+                CString text("Save changes to scenery?"); // name guessed
+                Suspend();
+                save = AskYesNo(theApp.m_pMainWnd, text);
+                Resume();
+            }
+            if (save) {
+                SaveScenery();
+            }
+        }
+        delete g_objectList.m_unk0x00;
+        g_objectList.m_unk0x00 = NULL;
+        m_unk0x34 = false;
+        g_objectList.m_unk0x00 = new CItemSource(dialog.GetPathName());
+        if (!g_objectList.m_unk0x00->m_unk0x10.m_ptr) {
+            if (MEFileExists(m_unk0x38 + g_boundsTxtFileName)) {
+                CCanalBounds* made = new CCanalBounds; // name guessed
+                MERefPtr<CCanalBounds>& ref = g_objectList.m_unk0x00->m_unk0x10; // name guessed
+                if (ref.m_ptr != made) {
+                    if (ref.m_ptr) {
+                        ref.m_ptr->ReleaseCount();
+                        ref.m_ptr = NULL;
+                    }
+                    ref.m_ptr = made;
+                    ((CRefHolder*) &ref)->AddRefHolder();
+                }
+                if (g_objectList.m_unk0x00->m_unk0x10->LoadText(m_unk0x38 + g_boundsTxtFileName)) {
+                    CCanalBounds* bounds = g_objectList.m_unk0x00->m_unk0x10; // name guessed
+                    SaveCanalBounds(m_unk0x38 + g_boundsFileName, true, bounds);
+                }
+            }
+            else {
+                CString text = m_unk0x38 + g_boundsTxtFileName + " does not exist."; // name guessed
+                Suspend();
+                theApp.m_pMainWnd->MessageBox(text, GetEditorTitle(), MB_ICONEXCLAMATION);
+#pragma inline_depth(0)
+                Resume();
+#pragma inline_depth()
+            }
+        }
+        if (!g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+            {
+                CWaterControl* water = new CWaterControl; // name guessed
+                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+                if (ref.m_ptr != water) {
+                    if (ref.m_ptr) {
+                        ref.m_ptr->ReleaseCount();
+                        ref.m_ptr = NULL;
+                    }
+                    ref.m_ptr = water;
+                    ((CRefHolder*) &ref)->AddRefHolder();
+                }
+            }
+            g_objectList.m_unk0x00->m_unk0x20->SetQuality(0);
+            g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterLowFileName);
+            if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+                g_objectList.m_unk0x00->m_unk0x20->VTable0x04();
+                if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+                    g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
+                    g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
+                }
+            }
+            {
+                CWaterControl* water = new CWaterControl; // name guessed
+                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+                if (ref.m_ptr != water) {
+                    if (ref.m_ptr) {
+                        ref.m_ptr->ReleaseCount();
+                        ref.m_ptr = NULL;
+                    }
+                    ref.m_ptr = water;
+                    if (water) {
+                        water->AddRef();
+                    }
+                }
+            }
+            g_objectList.m_unk0x00->m_unk0x20->SetQuality(1);
+            g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterMediumFileName);
+            if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+                g_objectList.m_unk0x00->m_unk0x20->VTable0x04();
+                if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+                    g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
+                    g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
+                }
+            }
+            {
+                CWaterControl* water = new CWaterControl; // name guessed
+                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+                if (ref.m_ptr != water) {
+                    if (ref.m_ptr) {
+                        ref.m_ptr->ReleaseCount();
+                        ref.m_ptr = NULL;
+                    }
+                    ref.m_ptr = water;
+                    if (water) {
+                        water->AddRef();
+                    }
+                }
+            }
+            g_objectList.m_unk0x00->m_unk0x20->SetQuality(2);
+            g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterHighFileName);
+            g_objectList.m_unk0x00->m_unk0x20->Load(m_unk0x38 + g_waterHighFileName);
+        }
+        g_objectList.m_unk0x00->FUN_0040eae0();
+        if (m_unk0x6c) {
+            m_unk0x6c->VTable0x04();
+            m_unk0x6c = NULL;
+        }
+        m_unk0x6c = new CInGameInfoControl;
+        g_world->AddChild(m_unk0x6c);
+        m_unk0x6c->m_unk0x199 = false;
+        m_unk0x6c->SetTarget(m_unk0x5c);
+        m_unk0x6c->m_unk0x190 = true;
+    }
+    Resume();
 }
 #pragma auto_inline(on)
 

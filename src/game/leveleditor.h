@@ -44,7 +44,7 @@ public:
     bool VTable0x08(); // vtable+0x08, asks whether to quit
     void VTable0x0c(); // vtable+0x0c, builds the cameras, the pointer and the marker models
     void VTable0x10(); // vtable+0x10, offers to save and lets go of everything
-    void FUN_00429040(); // not decompiled yet
+    void LoadScenery(); // 0x00429040, name guessed
     void Draw();        // 0x00428080, name guessed
     void SaveScenery(); // 0x00429930, name guessed
     void LoadStage();   // 0x00429cd0, name guessed
