@@ -119,6 +119,27 @@ static inline void Ripple(signed char* p_cell, int p_sum)
     *p_cell = g_waterDamping[value + 128];
 }
 
+// Prefer the corner reached through the horizontal neighbour. If that path
+// is missing, try the same corner through the vertical one. Names guessed.
+static inline CWaterBuffer* LeftCorner(CWaterBuffer* p_vertical, CWaterBuffer* p_first)
+{
+    CWaterBuffer* result = p_first; // name guessed
+    if (!result && p_vertical) {
+        result = p_vertical->m_left;
+    }
+    return result;
+}
+
+// Names guessed.
+static inline CWaterBuffer* RightCorner(CWaterBuffer* p_vertical, CWaterBuffer* p_first)
+{
+    CWaterBuffer* result = p_first; // name guessed
+    if (!result && p_vertical) {
+        result = p_vertical->m_unk0x08;
+    }
+    return result;
+}
+
 // One step of the ripples: every water cell becomes the average of its eight
 // neighbours in the other generation minus its own height, damped through
 // the table. The edges read the neighbouring blocks.
@@ -130,34 +151,10 @@ void CWaterBuffer::Update()
     CWaterBuffer* up = m_up;
     CWaterBuffer* down = m_unk0x10;
 
-    CWaterBuffer* upLeft = NULL;
-    if (left) {
-        upLeft = left->m_up;
-    }
-    if (!upLeft && up) {
-        upLeft = up->m_left;
-    }
-    CWaterBuffer* downLeft = NULL;
-    if (left) {
-        downLeft = left->m_unk0x10;
-    }
-    if (!downLeft && down) {
-        downLeft = down->m_left;
-    }
-    CWaterBuffer* upRight = NULL;
-    if (right) {
-        upRight = right->m_up;
-    }
-    if (!upRight && up) {
-        upRight = up->m_unk0x08;
-    }
-    CWaterBuffer* downRight = NULL;
-    if (right) {
-        downRight = right->m_unk0x10;
-    }
-    if (!downRight && down) {
-        downRight = down->m_unk0x08;
-    }
+    CWaterBuffer* upLeft = LeftCorner(up, left ? left->m_up : NULL); // name guessed
+    CWaterBuffer* downLeft = LeftCorner(down, left ? left->m_unk0x10 : NULL); // name guessed
+    CWaterBuffer* upRight = RightCorner(up, right ? right->m_up : NULL); // name guessed
+    CWaterBuffer* downRight = RightCorner(down, right ? right->m_unk0x10 : NULL); // name guessed
 
     signed char* cur = m_data->Current();
     signed char* prev = m_data->Previous();
@@ -182,8 +179,8 @@ void CWaterBuffer::Update()
     }
     cur++;
     prev++;
-    u++;
     l += 8;
+    u++;
     for (x = 1; x < 7; x++, cur++, prev++, u++) {
         if ((m_unk0x14[0] >> x) & 1) {
             Ripple(cur, u[-1] + prev[9] + u[0] + prev[8] + u[1] + prev[7] + prev[-1] + prev[1]);
@@ -371,10 +368,7 @@ void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices,
     CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
     CWaterBuffer* rightBuffer = buffer->m_unk0x08; // name guessed
     CWaterBuffer* lowerBuffer = buffer->m_unk0x10; // name guessed
-    CWaterBuffer* cornerBuffer = rightBuffer ? rightBuffer->m_unk0x10 : NULL; // name guessed
-    if (!cornerBuffer && lowerBuffer) {
-        cornerBuffer = lowerBuffer->m_unk0x08;
-    }
+    CWaterBuffer* cornerBuffer = RightCorner(lowerBuffer, rightBuffer ? rightBuffer->m_unk0x10 : NULL); // name guessed
     CWaterCells* cells = buffer->m_data;                                 // name guessed
     CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL;       // name guessed
     CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL;       // name guessed
