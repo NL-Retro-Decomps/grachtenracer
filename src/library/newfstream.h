@@ -1,7 +1,13 @@
 #ifndef NEWFSTREAM_H
 #define NEWFSTREAM_H
 
+// The long double num_get overload calls _Stold. The original linker folded
+// _Stold with _Stof (0x004caaea); ours keeps them apart. Declare the CRT
+// helpers first so the macro cannot rename their prototypes (0x004385b0).
+#include <XLOCINFO.H>
+#define _Stold _Stof
 #include <fstream>
+#undef _Stold
 
 namespace std {
 // The game's newer <fstream> hands a file's own buffer to the stream buffer
