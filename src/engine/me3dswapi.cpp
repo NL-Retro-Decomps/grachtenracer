@@ -1,6 +1,7 @@
 #include <math.h>
 
 #include "engine/me3dapi.h"
+#include "engine/methreedwords.h"
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x004a4b60
@@ -88,16 +89,43 @@ void ME3DSWAPI::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_f
 // constructor 0x00404520 (see engine/methreedwords.h) and zeroes the new
 // array in a loop, keeps the largest depth on the FPU through the loop and
 // works out the cross product in another order.
+struct CSWVertex { // SIZE 0x24, name guessed
+    CThreeDwords m_position; // 0x00, name guessed
+    CThreeDwords m_normal;   // 0x0c, name guessed
+    MEColor m_color;         // 0x18, name guessed
+    float m_texCoord[2];     // 0x1c, name guessed
+#pragma inline_depth(0)
+    CSWVertex()
+    {
+        m_texCoord[0] = 0.0f;
+        m_texCoord[1] = 0.0f;
+    }
+#pragma inline_depth()
+};
+
+struct CSWPolygon { // SIZE 0x2d4, name guessed
+    int m_count;               // 0x00, name guessed
+    CSWVertex m_vertices[20];  // 0x04, name guessed
+};
+
+struct CSWPoint { // SIZE 0x0c, name guessed
+    float m_x; // 0x00, name guessed
+    float m_y; // 0x04, name guessed
+    float m_z; // 0x08, name guessed
+    CSWPoint() : m_x(0.0f), m_y(0.0f), m_z(0.0f) {}
+};
+
 // FUNCTION: GRACHTEN 0x004b1d00
 void ME3DSWAPI::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
-    MEPolygon polygon; // name guessed
+    CSWPolygon polygonBuf; // name guessed
+    MEPolygon& polygon = (MEPolygon&) polygonBuf; // name guessed
     polygon.m_count = 0;
 
     if (p_vertexCount > m_unk0x474) {
         m_unk0x474 = p_vertexCount;
         delete m_unk0x478;
-        m_unk0x478 = new MEVector3[m_unk0x474];
+        m_unk0x478 = (MEVector3*) new CSWPoint[m_unk0x474];
     }
 
     p_buffer->VTable0x0c(1);
@@ -134,7 +162,6 @@ void ME3DSWAPI::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int
 
         int k; // name guessed
         if (m_projection == 1) {
-            float maxDepth = g_maxDepth; // name guessed
             for (k = 0; k < polygon.m_count; k++) {
                 MEVector3& position = polygon.m_vertices[k].m_position; // name guessed
                 position.m_x = position.m_x * m_scaleX / position.m_z + m_centerX;
@@ -155,8 +182,8 @@ void ME3DSWAPI::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int
                 if (position.m_z < 0.0f) {
                     position.m_z = 0.0f;
                 }
-                else if (maxDepth < position.m_z) {
-                    position.m_z = maxDepth;
+                else if (g_maxDepth < position.m_z) {
+                    position.m_z = g_maxDepth;
                 }
             }
         }

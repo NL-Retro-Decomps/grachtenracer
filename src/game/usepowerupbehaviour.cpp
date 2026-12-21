@@ -4,6 +4,7 @@
 #include "boat.h"
 #include "boatcontrol.h"
 #include "game.h"
+#include "hudstyle.h"
 #include "missilecontrol.h"
 #include "objectlist.h"
 #include "bridgebounds.h"
@@ -368,33 +369,43 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
     // The original calls MEVector3's constructor for the position and the
     // two axes (GetPosition and GetAxisZ inlined, their constructor not);
     // /Ob2 would inline it.
-#pragma inline_depth(0)
-    MEVector3 origin(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
-#pragma inline_depth()
-    MEVector2 position(origin.m_x, origin.m_z); // name guessed
-#pragma inline_depth(0)
-    MEVector3 axis(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
-#pragma inline_depth()
-    MEVector2 heading(axis.m_x, axis.m_z); // name guessed
+    MEVector2 position; // name guessed
     {
+#pragma inline_depth(0)
+        MEVector3 origin(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
+#pragma inline_depth()
+        position.m_x = origin.m_x;
+        position.m_y = origin.m_z;
+    }
+    MEVector2 heading; // name guessed
+    {
+#pragma inline_depth(0)
+        MEVector3 axis(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
+#pragma inline_depth()
+        heading.m_x = axis.m_x;
+        heading.m_y = axis.m_z;
         float length = (float) sqrt(heading.LengthSquared()); // name guessed
         MEVector2 forward = heading / length;                 // name guessed
         heading.m_x = -forward.m_x;
         heading.m_y = -forward.m_y;
     }
+    {
 #pragma inline_depth(0)
-    MEVector3 across(matrix.m_unk0x00[0], matrix.m_unk0x00[4], matrix.m_unk0x00[8]); // name guessed
+        MEVector3 across(matrix.m_unk0x00[0], matrix.m_unk0x00[4], matrix.m_unk0x00[8]); // name guessed
 #pragma inline_depth()
-    MEVector2 side(across.m_x, across.m_z);                         // name guessed
-    float sideLength = (float) sqrt(side.LengthSquared()); // name guessed
-    MEVector2 right = side / sideLength;                   // name guessed: not used further
+        MEVector2 side(across.m_x, across.m_z);                         // name guessed
+        float sideLength = (float) sqrt(side.LengthSquared()); // name guessed
+        MEVector2 right = side / sideLength;                   // name guessed: not used further
+    }
 
     MEVector2 velocity(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z); // name guessed
     if (velocity.Dot(heading) < g_unk0x522248) {
         return false;
     }
 
+#pragma inline_depth(0)
     CPathPosition pos; // name guessed
+#pragma inline_depth()
     m_unk0x10->FindNearest(position, pos);
     if (pos.GetWidth() < pos.m_distance) {
         return false;
@@ -407,9 +418,12 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
         return false;
     }
 
-    MEVector2 offset = MEVector2(heading.m_x * g_unk0x522244 + velocity.m_x, heading.m_y * g_unk0x522244 + velocity.m_y) * g_unk0x4edbb4; // name guessed
+    MEVector2 sum(heading.m_x * g_unk0x522244 + velocity.m_x, heading.m_y * g_unk0x522244 + velocity.m_y); // name guessed
+    MEVector2 offset = sum * g_unk0x4edbb4; // name guessed
     MEVector2 next(offset.m_x + position.m_x, offset.m_y + position.m_y); // name guessed
+#pragma inline_depth(0)
     CPathPosition ahead; // name guessed
+#pragma inline_depth()
     m_unk0x10->FindNearest(next, ahead);
     if (ahead.GetWidth() - g_unk0x4edbc4 * 0.5f < ahead.m_distance) {
         return false;
@@ -429,12 +443,12 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
         }
         MEVector3 own = p_boat->m_matrix.GetTranslation();                   // name guessed
         MEVector2 mine(own.m_x, own.m_z);                                 // name guessed
-        // The original calls GetAxisZ, the negation, operator- and Dot here.
+        // The original calls GetAxisZ, the negation, Difference and Dot here.
 #pragma inline_depth(0)
         MEVector2 theirs = GetGroundPosition(other->m_matrix.GetTranslation()); // name guessed
-        MEVector2 front = -GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized(); // name guessed
-        if (front.Dot((theirs - mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
-            if ((theirs - mine).LengthSquared() < g_unk0x4edbc0 * g_unk0x4edbc0) {
+        MESize2 front = -((const MESize2&) GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized()); // name guessed
+        if (front.Dot((const MESize2&) theirs.Difference(mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
+            if (theirs.Difference(mine).LengthSquared() < g_unk0x4edbc0 * g_unk0x4edbc0) {
                 p_result.m_unk0x20.m_value = 1.0f;
                 p_result.m_unk0x20.m_weight = 1.0f;
                 return true;
@@ -455,9 +469,9 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
         // Here GetAxisZ is inlined but its constructor called.
 #pragma inline_depth(0)
         MEVector3 axisZ(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
-        MEVector2 front = -GetGroundPosition(axisZ).Normalized(); // name guessed
-        if (front.Dot((theirs - mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
-            if ((theirs - mine).LengthSquared() < g_unk0x4edbc0 * g_unk0x4edbc0) {
+        MESize2 front = -((const MESize2&) GetGroundPosition(axisZ).Normalized()); // name guessed
+        if (front.Dot((const MESize2&) theirs.Difference(mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
+            if (theirs.Difference(mine).LengthSquared() < g_unk0x4edbc0 * g_unk0x4edbc0) {
                 p_result.m_unk0x20.m_value = 1.0f;
                 p_result.m_unk0x20.m_weight = 1.0f;
                 return true;

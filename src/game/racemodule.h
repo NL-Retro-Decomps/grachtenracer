@@ -30,6 +30,7 @@ public:
 
     void VTable0x0c();               // vtable+0x0c, sets up the world for a race
     void VTable0x10();               // vtable+0x10, takes the race down again
+    int UpdateMusic();               // vtable+0x14, advances and renders a frame of the race
     CString VTable0x18();          // vtable+0x18
     undefined4 VTable0x1c();       // vtable+0x1c
     virtual void VTable0x20();     // vtable+0x20

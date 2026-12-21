@@ -18,6 +18,7 @@
 #include "minecontrol.h"
 #include "boatcontrol.h"
 #include "boxlayout.h"
+#include "menu.h"
 
 // This file's copies of the text sizes and colours. names guessed
 
@@ -289,6 +290,75 @@ void CGameModule::FUN_00420130()
     m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
     m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
     m_unk0x50.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
+}
+
+// Advances the race by one frame: reads input, updates music, logic, world,
+// 3D audio listener and renders the scene plus optional debug overlay.
+// names guessed
+// FUNCTION: GRACHTEN 0x00420470
+int CGameModule::UpdateMusic()
+{
+    g_game->Update();
+    MEReadInput();
+    if (m_unk0x1a) {
+        if (g_unk0x5226d4 && g_keyboard && (g_keyboard->m_unk0x130[0x20] || g_keyboard->m_unk0x130[0x0d])) {
+            ShowHelp(false);
+        }
+    }
+    else if (m_unk0x1b) {
+        FUN_00420920();
+    }
+    else {
+        HandleKeys();
+    }
+
+    m_unk0x38 = 0;
+    CModule::UpdateMusic();
+    if (!m_unk0x1a) {
+        VTable0x20();
+    }
+
+    g_world->VTable0x08();
+    g_unk0x522e6c->VTable0x40();
+
+    METransform listenerMatrix = m_unk0x3c->m_matrix; // name guessed
+    CThreeDwords zAxis(listenerMatrix.m_unk0x00[2], listenerMatrix.m_unk0x00[6], listenerMatrix.m_unk0x00[10]); // name guessed
+    listenerMatrix.Translate((const MEVector3&) CThreeDwords(zAxis.m_unk0x00 * -3.0f, zAxis.m_unk0x04 * -3.0f, zAxis.m_unk0x08 * -3.0f));
+    g_audioManager->GetListener()->UpdateFromTransform(listenerMatrix);
+
+    MEControl* velControl = m_unk0x3c.m_ptr; // name guessed
+    if (m_unk0x3c->m_unk0xa0) {
+        velControl = m_unk0x3c->m_unk0xa0;
+    }
+    g_audioManager->GetListener()->SetVelocity(velControl->m_unk0x94.m_x, velControl->m_unk0x94.m_y, velControl->m_unk0x94.m_z);
+    g_audioManager->Update();
+
+    if (!g_unk0x522e6c->VTable0x38()) {
+        return 0x13;
+    }
+
+    g_unk0x522e6c->VTable0x28();
+    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x40, m_unk0x3c->VTable0x48());
+    m_unk0x3c->SetView();
+    g_world->VTable0x0c();
+
+    if (m_unk0x20->m_unk0x19) {
+        CString debugText; // name guessed
+        GetDebugText(debugText);
+        CObjectEntry* active = g_objectList.FindActive(); // name guessed
+        MEVector3 pos = m_unk0x3c->m_matrix.GetPosition(); // name guessed
+        if (active && active->m_unk0x08) {
+            pos = ((MEControl*) active->m_unk0x08)->m_matrix.GetPosition();
+        }
+        CString line; // name guessed
+        line.Format("%s, pos (%d, %d)", (const char*) debugText, (int) pos.m_x, (int) pos.m_z);
+        ((METextControl*) ((CMenuControlHolder&) m_unk0x20).Get())->SetText(line);
+        m_unk0x20->VTable0x0c();
+    }
+
+    g_unk0x522e6c->VTable0x3c();
+    g_game->SetPaused(m_unk0x18);
+    return m_unk0x38;
 }
 
 // Start the race with the camera and display following the active boat,

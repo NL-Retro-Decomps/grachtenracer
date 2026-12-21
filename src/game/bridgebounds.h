@@ -6,7 +6,7 @@
 // The eight-byte corner, edge or normal coordinates of a quad. The exe keeps
 // the copy out of line where the inline depth stops (0x0043ad50). name guessed
 struct CBridgeQuadVector { // SIZE 0x08, name guessed
-    CBridgeQuadVector() {}
+    CBridgeQuadVector() : m_x(0.0f), m_y(0.0f) {}
     CBridgeQuadVector(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
     CBridgeQuadVector(const CBridgeQuadVector& p_other) throw() : m_x(p_other.m_x), m_y(p_other.m_y)
     {
@@ -29,6 +29,9 @@ struct CBridgeQuadVector { // SIZE 0x08, name guessed
 // An element of CBridgeBounds' inner list. What it holds is not known yet.
 // name guessed
 struct CBridgeQuad { // SIZE 0x28, name guessed
+    CBridgeQuad() {}
+    CBridgeQuad(float p_x, float p_y) : m_corner(p_x, p_y) {}
+
     CBridgeQuadVector m_corner; // 0x00, x and z on the ground plane, name guessed
     CBridgeQuadVector m_unk0x08; // 0x08, name guessed
     CBridgeQuadVector m_edge;   // 0x10, the edge's direction, name guessed

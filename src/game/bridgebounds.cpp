@@ -1,7 +1,9 @@
+#include "library/newfstream.h"
 #include "bridgebounds.h"
 #include "engine/memath.h"
 
 #include <algorithm>
+#include <math.h>
 
 DECOMP_SIZE_ASSERT(CBridgeQuadVector, 0x08)
 DECOMP_SIZE_ASSERT(CBridgeQuad, 0x28)
@@ -297,6 +299,120 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
         }
     }
     return found;
+}
+
+// Loads bridge spans from a text file, computes each quad's edge/normal/bounds,
+// and sorts the spans by minimum X. names guessed
+// FUNCTION: GRACHTEN 0x00433b70
+bool CBridgeBounds::Load(const char* p_path)
+{
+    std::ifstream file(p_path);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    std::vector<MEVector3> positions; // name guessed
+    int positionCount; // name guessed
+    file >> positionCount;
+    for (int i = 0; i < positionCount; i++) {
+        MEVector3 pos(0.0f, 0.0f, 0.0f); // name guessed
+        file >> pos.m_x >> pos.m_y >> pos.m_z;
+        MEVector3* posEnd = positions.end();
+#pragma inline_depth(0)
+        positions.insert(posEnd, pos);
+#pragma inline_depth()
+    }
+
+    int spanCount; // name guessed
+    file >> spanCount;
+    for (int j = 0; j < spanCount; j++) {
+        CBridgeSpan span; // name guessed
+        int quadCount; // name guessed
+        file >> quadCount;
+        for (int k = 0; k < quadCount; k++) {
+            int idx; // name guessed
+            file >> idx;
+            CBridgeQuad quad(positions[idx].m_x, positions[idx].m_z); // name guessed
+            CBridgeQuad* quadEnd = span.m_unk0x04.end();
+#pragma inline_depth(0)
+            span.m_unk0x04.insert(quadEnd, quad);
+#pragma inline_depth()
+            span.m_height = positions[idx].m_y;
+        }
+        for (unsigned int q = 0; q < span.m_unk0x04.size(); q++) {
+            CBridgeQuad& quad = span.m_unk0x04[q]; // name guessed
+            quad.m_unk0x08 = span.m_unk0x04[(q + 1) % span.m_unk0x04.size()].m_corner;
+            MEVector2 diff; // name guessed
+            diff.m_x = quad.m_unk0x08.m_x - quad.m_corner.m_x;
+            diff.m_y = quad.m_unk0x08.m_y - quad.m_corner.m_y;
+#pragma inline_depth(0)
+            float invLen = 1.0f / (float) sqrt(diff.LengthSquared()); // name guessed
+            MEVector2 edge = diff * invLen; // name guessed
+#pragma inline_depth()
+            quad.m_edge.m_x = edge.m_x;
+            quad.m_edge.m_y = edge.m_y;
+            float dx = quad.m_unk0x08.m_x - quad.m_corner.m_x; // name guessed
+            float dy = quad.m_unk0x08.m_y - quad.m_corner.m_y; // name guessed
+            quad.m_length = (float) sqrt(dx * dx + dy * dy);
+            quad.m_normal = CBridgeQuadVector(quad.m_edge.m_y, -quad.m_edge.m_x);
+            quad.m_distance = -(quad.m_normal.m_x * quad.m_corner.m_x + quad.m_normal.m_y * quad.m_corner.m_y);
+            if (q == 0) {
+                span.m_min = quad.m_corner;
+                span.m_max = quad.m_corner;
+            }
+            else {
+                if (span.m_min.m_x > quad.m_corner.m_x) {
+                    span.m_min.m_x = quad.m_corner.m_x;
+                }
+                if (span.m_min.m_y > quad.m_corner.m_y) {
+                    span.m_min.m_y = quad.m_corner.m_y;
+                }
+                if (span.m_max.m_x < quad.m_corner.m_x) {
+                    span.m_max.m_x = quad.m_corner.m_x;
+                }
+                if (span.m_max.m_y < quad.m_corner.m_y) {
+                    span.m_max.m_y = quad.m_corner.m_y;
+                }
+            }
+        }
+        m_unk0xa0.push_back(span);
+#pragma inline_depth(0)
+    }
+#pragma inline_depth()
+
+    if (m_unk0xa0.end() - m_unk0xa0.begin() > 1) {
+        CBridgeSpan* low = m_unk0xa0.begin();    // name guessed
+        CBridgeSpan* last = m_unk0xa0.end() - 1; // name guessed
+        CBridgeSpan* high = last;                // name guessed
+        while (low < high) {
+            CBridgeSpan* swapped = NULL; // name guessed
+            CBridgeSpan* p;
+            for (p = low; p < high; p++) {
+                if (p[1].m_min.m_x < p[0].m_min.m_x) {
+                    {
+#pragma inline_depth(0)
+                        CBridgeSpan tmp = p[0]; // name guessed
+                        p[0] = p[1];
+                        p[1] = tmp;
+                    }
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (p[0].m_min.m_x < p[-1].m_min.m_x) {
+#pragma inline_depth(0)
+                    std::swap(p[-1], p[0]);
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+    return true;
 }
 
 // The holder below is not in the exe, names guessed. The exe keeps
