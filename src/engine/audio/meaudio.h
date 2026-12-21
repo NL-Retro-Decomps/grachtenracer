@@ -94,7 +94,7 @@ public:
 
     virtual void VTable0x0c(undefined4) = 0; // vtable+0x0c
     virtual void VTable0x10(float p_volume) = 0; // vtable+0x10, p_volume name guessed: 0 to 1, CBoatControl passes it
-    virtual void VTable0x14(undefined4) = 0; // vtable+0x14
+    virtual void VTable0x14(float p_pitch) = 0; // vtable+0x14, name guessed: engine and turbo pitch
     virtual float VTable0x18() = 0;          // vtable+0x18
     virtual void VTable0x1c(bool) = 0;       // vtable+0x1c
     virtual bool IsPlaying() = 0;            // vtable+0x20

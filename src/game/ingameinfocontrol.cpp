@@ -745,8 +745,8 @@ void CInGameInfoControl::UpdateCountdown()
     std::vector<MESize2> corners;
     corners.resize(4);
     g_objectList.FindActive(); // The original discards the result.
-    if (m_unk0xa4 && m_unk0xa4->m_unk0xd0 && m_unk0xa4->m_unk0xd0->m_unk0x04 >= 1) {
-        float digit = min(5, m_unk0xa4->m_unk0xd0->m_unk0x04 - 1);
+    if (m_unk0xa4 && m_unk0xa4->m_unk0xd0 && m_unk0xa4->m_unk0xd0->m_count >= 1) {
+        float digit = min(5, m_unk0xa4->m_unk0xd0->m_count - 1);
         for (int i = 0; i < 4; i++) {
             corners[i] = g_countdownUV[i] + g_unk0x521658 * digit;
         }

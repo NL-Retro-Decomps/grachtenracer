@@ -2,6 +2,7 @@
 #define BOATCONTROL_H
 
 #include "engine/mecontrol.h"
+#include "pickup.h"
 
 #include <vector>
 
@@ -28,14 +29,6 @@ public:
     ME3DAudioSource* m_splash;      // 0xbc, name guessed: Splash.wav
     ME3DAudioSource* m_bigSplash;   // 0xc0, name guessed: SplashBig.wav
     float m_splashDelay;            // 0xc4, name guessed: seconds until the next splash
-};
-
-// Held by CBoatControl at 0xd0. Class name not known yet. name guessed
-// It has a virtual destructor: SetUnk0xd0 deletes it through slot 0x00.
-struct CBoatControlUnk0xd0 {
-    virtual ~CBoatControlUnk0xd0(); // not decompiled yet
-    int m_unk0x04; // 0x04, name guessed: how many are left
-    int m_unk0x08; // 0x08, name guessed: the kind of power-up, 0 to 4
 };
 
 // GLOBAL: GRACHTEN 0x0050dcc0
@@ -103,6 +96,7 @@ public:
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
+    void VTable0x08(); // vtable+0x08
     void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
     // One physics step: asks the controller every few steps, then pushes the
     // boat along and turns it upright. p_unk is the boat's
@@ -111,7 +105,7 @@ public:
 
     void SetController(CController* p_controller); // name guessed
     void FUN_00432b30(bool p_on);                   // notes the time it was switched on
-    void SetUnk0xd0(CBoatControlUnk0xd0* p_unk);    // name guessed
+    void SetUnk0xd0(CPickUp* p_pickUp);             // name guessed
     void UpdateJet();                               // name guessed: 0x00432b90, VTable0x08 runs it
     void UpdateWake();                              // name guessed: 0x00432d40, VTable0x08 runs it
 
@@ -123,7 +117,7 @@ public:
     CController* m_controller;        // 0xc8, name guessed
     bool m_userControlled;            // 0xcc, name guessed: the controller is a CUserController
     undefined m_unk0xcd[0x03];        // 0xcd
-    CBoatControlUnk0xd0* m_unk0xd0;   // 0xd0
+    CPickUp* m_unk0xd0;              // 0xd0, from CPickUpControl::Collect
     MEAudioSource* m_sound;           // 0xd4, name guessed: the save writes its name
     std::vector<MEAudioSource*> m_hardBumps; // 0xd8, name guessed
     std::vector<MEAudioSource*> m_softBumps; // 0xe8, name guessed
@@ -151,7 +145,7 @@ public:
     bool m_inWater;                   // 0x164, name guessed: the bow is below the water
     undefined m_unk0x165[0x03];       // 0x165
     float m_turboTime;                // 0x168, name guessed: CBoat (boat.h) names it too
-    undefined4 m_unk0x16c;            // 0x16c
+    float m_unk0x16c;                // 0x16c, accumulated time upside down, name guessed
     float m_unk0x170;                 // 0x170, above 0 the boat is turned upright; -1 once it is
     bool m_unk0x174;                  // 0x174, the controller's fourth output
     bool m_unk0x175;                  // 0x175, the controller's third output

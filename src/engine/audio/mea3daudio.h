@@ -109,7 +109,7 @@ struct IMEA3DSource : public IUnknown { // name guessed
     virtual HRESULT __stdcall VTable0x9c() = 0; // vtable+0x9c
     virtual HRESULT __stdcall VTable0xa0(float p_gain) = 0; // vtable+0xa0, p_gain name guessed
     virtual HRESULT __stdcall VTable0xa4() = 0; // vtable+0xa4
-    virtual HRESULT __stdcall VTable0xa8(undefined4) = 0; // vtable+0xa8
+    virtual HRESULT __stdcall VTable0xa8(float) = 0; // vtable+0xa8
     virtual HRESULT __stdcall VTable0xac(float*) = 0; // vtable+0xac
     virtual HRESULT __stdcall VTable0xb0(float) = 0; // vtable+0xb0
     virtual HRESULT __stdcall VTable0xb4() = 0; // vtable+0xb4
@@ -228,7 +228,7 @@ public:
     virtual ~MEA3DStereoAudioSource();
     void VTable0x0c(undefined4 p_unk); // vtable+0x0c
     void VTable0x10(float p_volume); // vtable+0x10
-    void VTable0x14(undefined4 p_unk); // vtable+0x14
+    void VTable0x14(float p_pitch);    // vtable+0x14, name guessed
     float VTable0x18();                // vtable+0x18
     void VTable0x1c(bool p_on);        // vtable+0x1c
     bool IsPlaying();                  // vtable+0x20
@@ -255,7 +255,7 @@ public:
     virtual ~MEA3D3DAudioSource();
     void VTable0x0c(undefined4 p_unk); // vtable+0x0c
     void VTable0x10(float p_volume); // vtable+0x10
-    void VTable0x14(undefined4 p_unk); // vtable+0x14
+    void VTable0x14(float p_pitch);    // vtable+0x14, name guessed
     float VTable0x18();                // vtable+0x18
     void VTable0x1c(bool p_on);        // vtable+0x1c
     bool IsPlaying();                  // vtable+0x20

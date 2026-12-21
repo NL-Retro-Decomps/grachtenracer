@@ -9,14 +9,14 @@ class CBoat;
 // SIZE 0x0c
 class CPickUp {
 public:
-    CPickUp(undefined4 p_unk0x08);
+    CPickUp(int p_unk0x08);
     virtual ~CPickUp() {}                                    // vtable+0x00
     virtual void VTable0x04() = 0;                           // vtable+0x04
     virtual bool IsUsedUp() const { return m_count <= 0; }  // vtable+0x08
     virtual void Use(CBoat* p_boat) = 0;                     // vtable+0x0c
 
-    int m_count;          // 0x04
-    undefined4 m_unk0x08; // 0x08
+    int m_count;         // 0x04
+    int m_unk0x08;       // 0x08, name guessed: kind of power-up (0 to 4)
 };
 
 // The turbo, jump and missile constructors are inline: CPickUpControl's

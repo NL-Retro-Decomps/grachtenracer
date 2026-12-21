@@ -128,7 +128,7 @@ void CUsePowerupBehaviour::VTable0x04(CBehaviourResult& p_result)
 
     if (used) {
         m_unk0x08 = MERandom(700);
-        if (boat->m_unk0xd0->m_unk0x08 == 3 && boat->m_unk0xd0->m_unk0x04 > 1) {
+        if (boat->m_unk0xd0->m_unk0x08 == 3 && boat->m_unk0xd0->m_count > 1) {
             m_unk0x08 *= 2;
         }
     }

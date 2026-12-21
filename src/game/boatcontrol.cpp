@@ -137,7 +137,7 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
       m_unk0x11c(g_defaultSteering), m_unk0x120(g_defaultUnk0x120), m_unk0x124(g_defaultUnk0x124),
       m_unk0x128(g_defaultUnk0x128), m_unk0x134(g_unk0x520cd8), m_unk0x140(g_unk0x520cc8), m_unk0x154(true),
       m_unk0x158(0), m_throttle(0.0f), m_steering(0.0f), m_inWater(false), m_turboTime(0.0f),
-      m_unk0x16c(0), m_unk0x170(0.0f), m_unk0x174(false), m_unk0x175(false), m_unk0x178(Game()->GetTime()),
+      m_unk0x16c(0.0f), m_unk0x170(0.0f), m_unk0x174(false), m_unk0x175(false), m_unk0x178(Game()->GetTime()),
       m_controlDelay(RandomControlDelay())
 {
     SetController(p_controller);
@@ -395,6 +395,178 @@ static inline int ExponentOf(float p_value)
     return MEExponent(p_value);
 }
 
+// The propeller, bow and stern offsets and the time to turn a capsized
+// boat upright. names guessed
+// GLOBAL: GRACHTEN 0x004ed168
+static const float g_motorDepth = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed16c
+static const float g_bowMinSpeed = 0.075f;
+
+// GLOBAL: GRACHTEN 0x004ed170
+static const float g_bowOffset = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed174
+static const float g_sternMinSpeed = 0.075f;
+
+// GLOBAL: GRACHTEN 0x004ed178
+static const float g_sternOffset = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed17c
+static const float g_capsizeDelay = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ed180
+static const float g_uprightTime = 1.0f;
+
+// name guessed
+static inline void SetPartTransform(MEModelPart* p_part, const METransform& p_transform)
+{
+    std::vector<MEModelPartUnk0x3c>& frames = p_part->m_unk0x3c;
+    frames.clear();
+    frames.push_back(MEModelPartUnk0x3c(0.0f, p_transform));
+}
+
+// name guessed
+static inline float Height(const MEVector3& p_point)
+{
+    return p_point.m_y;
+}
+
+// Update the boat once per frame. The forces are applied in VTable0x40.
+// names guessed
+// FUNCTION: GRACHTEN 0x00431c50
+void CBoatControl::VTable0x08()
+{
+    CFloatingControl::VTable0x08();
+    int frameTime = g_game->m_frameTime;
+    float dt = min(0.5f, frameTime * 0.001f);
+    bool running = ExponentOf(m_throttle) > -15 && !(m_unk0x170 > 0.0f);
+    MEVector3 velocity(m_unk0x94.m_x, 0.0f, m_unk0x94.m_z);
+    float factor = velocity.Length() / m_unk0x124;
+    float speed = min(1.0f, factor);
+    MEVector3 forward = m_matrix.GetAxisZ();
+    float forwardSpeed = speed * (forward.Dot(velocity) > 0.0f);
+    float direction = -1.0f;
+    if (forwardSpeed == 0.0f) {
+        direction = 1.0f;
+    }
+
+    if (m_turboTime > 0.0f) {
+        m_turboTime -= dt;
+    }
+    if (m_unk0x175 && m_unk0xd0 && m_matrix.m_unk0x00[5] > 0.0f &&
+        !(TranslationOf(m_matrix).m_unk0x04 > 1.0f) && g_game->GetTime() - m_unk0x178 > 500) {
+        // Pick-ups still use the partial boat layout declared in boat.h.
+        m_unk0xd0->Use((CBoat*) this);
+        m_unk0x178 = g_game->GetTime();
+        if (m_unk0xd0->IsUsedUp()) {
+            SetUnk0xd0(NULL);
+        }
+    }
+    if (m_unk0x174) {
+        SetUnk0xd0(NULL);
+    }
+
+    // Each ramp reads the pitch twice. Keep both virtual calls in the expression.
+    if (m_sound) {
+        if (running) {
+            m_sound->VTable0x10(1.0f);
+        }
+        else {
+            m_sound->VTable0x10(0.5f);
+        }
+        if (m_unk0x154) {
+            if (running) {
+                if (m_inWater) {
+                    m_sound->VTable0x14(MERandomFloat(0.05f) + speed * 1.45f + 0.5f);
+                }
+                else {
+                    m_sound->VTable0x14(2.0f);
+                }
+            }
+            else {
+                m_sound->VTable0x14(m_sound->VTable0x18() - (m_sound->VTable0x18() - 0.5f) * dt * 0.8f);
+            }
+        }
+        else if (running) {
+            float pitch = (2.0f - m_sound->VTable0x18()) * dt * 2.0f + m_sound->VTable0x18();
+            m_sound->VTable0x14(min(2.0f, pitch));
+        }
+        else {
+            float pitch = m_sound->VTable0x18() - (m_sound->VTable0x18() - 0.5f) * dt * 2.5f;
+            m_sound->VTable0x14(max(0.5f, pitch));
+        }
+    }
+    if (m_turbo) {
+        if (m_turboTime > 0.0f) {
+            m_turbo->VTable0x1c(true);
+            m_turbo->VTable0x14((2.0f - m_turbo->VTable0x18()) * dt * 0.8f + m_turbo->VTable0x18());
+        }
+        else {
+            m_turbo->VTable0x14(m_turbo->VTable0x18() - (m_turbo->VTable0x18() - 0.5f) * dt * 0.8f);
+            if (m_turbo->VTable0x18() < 0.6f) {
+                m_turbo->VTable0x24();
+            }
+        }
+    }
+    if (m_scrape) {
+        if (m_unk0xfc > 0.0f) {
+            m_unk0xfc -= dt;
+        }
+        else {
+            m_scrape->VTable0x24();
+        }
+    }
+
+    for (std::list<CBoatControlAnim>::iterator it = m_anims.begin(); it != m_anims.end(); ++it) {
+        if (running && m_inWater) {
+            it->m_unk0x1c = (it->m_unk0x14 - it->m_unk0x10) * speed + it->m_unk0x10;
+        }
+        else {
+            it->m_unk0x1c -= (it->m_unk0x1c - it->m_unk0x10) * dt * 0.8f;
+        }
+        it->m_unk0x18 += dt * it->m_unk0x1c;
+        MEModelPart* part = GetModel()->FindPart(it->m_name);
+        if (part) {
+            SetPartTransform(part, METransform(MEVector3(0.0f, 0.0f, it->m_unk0x18), it->m_position));
+        }
+    }
+    UpdateJet();
+    UpdateWake();
+
+    if (running && m_unk0x154 && m_inWater) {
+        MEVector3 motor = m_matrix.TransformPoint(m_unk0x104);
+        GetWater()->FUN_004576c0(MEVector3(motor.m_x, motor.m_y - g_motorDepth * speed, motor.m_z));
+    }
+    const METransform& matrix = m_matrix;
+    MEVector3 bow = matrix.TransformPoint(m_unk0x134);
+    float bowWater = GetWater()->FUN_00457c60(bow);
+    if (Height(bow) < bowWater && speed > g_bowMinSpeed) {
+        bow.m_y += g_bowOffset * direction;
+        GetWater()->FUN_004576c0(bow);
+    }
+    MEVector3 stern = matrix.TransformPoint(m_unk0x140);
+    float sternWater = GetWater()->FUN_00457c60(stern);
+    if (Height(stern) < sternWater && speed > g_sternMinSpeed) {
+        stern.m_y -= g_sternOffset * direction;
+        GetWater()->FUN_004576c0(stern);
+    }
+
+    if (m_unk0x170 > 0.0f) {
+        m_unk0x170 -= dt;
+    }
+    else {
+        MEVector3 up(matrix.m_unk0x00[1], matrix.m_unk0x00[5], matrix.m_unk0x00[9]);
+        if (up.Dot(MEVector3(0.0f, -1.0f, 0.0f)) > g_unk0x520cc0) {
+            m_unk0x16c += dt;
+            if (m_unk0x16c >= g_capsizeDelay) {
+                m_unk0x16c = 0.0f;
+                m_unk0x170 = g_uprightTime;
+            }
+        }
+    }
+}
+
 // These inline, but MEVector3::LengthSquared and MEVector3::Dot inside them
 // stay calls. names guessed
 #pragma inline_depth(0)
@@ -532,10 +704,10 @@ void CBoatControl::FUN_00432b30(bool p_on)
 }
 
 // FUNCTION: GRACHTEN 0x00432b60
-void CBoatControl::SetUnk0xd0(CBoatControlUnk0xd0* p_unk) // name guessed
+void CBoatControl::SetUnk0xd0(CPickUp* p_pickUp) // name guessed
 {
     delete m_unk0xd0;
-    m_unk0xd0 = p_unk;
+    m_unk0xd0 = p_pickUp;
 }
 
 // The boat's transform with its tilt taken out (0x00464cd0, not decompiled
