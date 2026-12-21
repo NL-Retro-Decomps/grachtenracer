@@ -7,22 +7,36 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, nam
 
 DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 
+inline void MEBoundingBox::UpdateSphere()
+{
+    if (IsValid()) {
+        m_center = MEVector3((m_maxX + m_minX) * 0.5f, (m_minY + m_maxY) * 0.5f, (m_maxZ + m_minZ) * 0.5f);
+        m_radius = (MEVector3(m_minX, m_minY, m_minZ) - m_center).Length();
+    }
+    else {
+        m_center = MEVector3(0.0f, 0.0f, 0.0f);
+        m_radius = 0.0f;
+    }
+}
+
 // FUNCTION: GRACHTEN 0x004807a0
 MEBoundingBox::MEBoundingBox() :
-    m_minX(FLT_MAX), m_maxX(-FLT_MAX), m_minY(FLT_MAX), m_maxY(-FLT_MAX), m_minZ(FLT_MAX), m_maxZ(-FLT_MAX)
+    m_minX(FLT_MAX), m_maxX(-FLT_MAX), m_minY(FLT_MAX), m_maxY(-FLT_MAX), m_minZ(FLT_MAX), m_maxZ(-FLT_MAX),
+    m_center(0.0f, 0.0f, 0.0f)
 {
     UpdateSphere();
 }
 
 // FUNCTION: GRACHTEN 0x004808c0
 MEBoundingBox::MEBoundingBox(float p_minX, float p_maxX, float p_minY, float p_maxY, float p_minZ, float p_maxZ) :
-    m_minX(p_minX), m_maxX(p_maxX), m_minY(p_minY), m_maxY(p_maxY), m_minZ(p_minZ), m_maxZ(p_maxZ)
+    m_minX(p_minX), m_maxX(p_maxX), m_minY(p_minY), m_maxY(p_maxY), m_minZ(p_minZ), m_maxZ(p_maxZ),
+    m_center(0.0f, 0.0f, 0.0f)
 {
     UpdateSphere();
 }
 
 // FUNCTION: GRACHTEN 0x004809f0
-MEBoundingBox::MEBoundingBox(const MEVector3& p_point)
+MEBoundingBox::MEBoundingBox(const MEVector3& p_point) : m_center(0.0f, 0.0f, 0.0f)
 {
     m_minX = m_maxX = p_point.m_x;
     m_minY = m_maxY = p_point.m_y;
@@ -46,7 +60,7 @@ MEBoundingBox MEBoundingBox::Moved(const MEVector3& p_offset) const
     box.m_maxY += p_offset.m_y;
     box.m_minZ += p_offset.m_z;
     box.m_maxZ += p_offset.m_z;
-    box.m_sphere.m_center += p_offset;
+    box.m_center += p_offset;
     return box;
 }
 

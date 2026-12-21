@@ -125,7 +125,7 @@ inline bool MEModel::FUN_00482300()
     std::vector<MEModelPart*>::iterator it;
     for (it = m_parts.begin(); it != m_parts.end(); it++) {
         (*it)->UpdateBounds();
-#pragma inline_depth(0)
+#pragma inline_depth(1) // ReadModel calls the box copy. This standalone function expands it.
         MEBoundingBox box = (*it)->m_unk0x4c; // name guessed
 #pragma inline_depth()
         m_box.Add(box);
@@ -140,7 +140,9 @@ inline bool MEModel::FUN_00482300()
         }
     }
     return true;
+#pragma inline_depth(1) // VC6 generates the box copy here. Its centre copy stays a call at the next level.
 }
+#pragma inline_depth()
 
 // LoadFILE, in another file, calls the inline update above: taking its
 // address keeps the out-of-line copy in this file. name guessed
@@ -150,7 +152,7 @@ static bool (MEModel::*g_modelUpdateBounds)() = &MEModel::FUN_00482300;
 void MEModel::FUN_00482420()
 {
     if (m_unk0x08) {
-        MESphere bounds = m_box.m_sphere;
+        MESphere bounds(m_box);
         bounds.Transform(g_unk0x522e6c->m_unk0x330);
         if (bounds.IsInside(g_unk0x522e6c->m_unk0x18c)) {
             for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {

@@ -486,8 +486,8 @@ void CFakeFloatingControl::VTable0x08()
 
     CThreeDwords points[3]; // name guessed
     points[0] = TranslationOf(matrix);
-    points[1] = Moved(TranslationOf(matrix), Scaled(AxisXOf(matrix), VTable0x14().m_sphere.m_radius));
-    points[2] = Moved(TranslationOf(matrix), Scaled(AxisZOf(matrix), VTable0x14().m_sphere.m_radius));
+    points[1] = Moved(TranslationOf(matrix), Scaled(AxisXOf(matrix), VTable0x14().m_radius));
+    points[2] = Moved(TranslationOf(matrix), Scaled(AxisZOf(matrix), VTable0x14().m_radius));
 
     CThreeDwords water[3]; // name guessed: the points moved to the water's height
     for (int i = 0; i < 3; i++) {

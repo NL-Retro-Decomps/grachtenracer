@@ -76,18 +76,7 @@ public:
 
     // The sphere around the box, or an empty one at 0 when the box is empty.
     // name guessed
-    void UpdateSphere()
-    {
-        if (IsValid()) {
-            m_sphere.m_center =
-                MEVector3((m_maxX + m_minX) * 0.5f, (m_minY + m_maxY) * 0.5f, (m_maxZ + m_minZ) * 0.5f);
-            m_sphere.m_radius = (MEVector3(m_minX, m_minY, m_minZ) - m_sphere.m_center).Length();
-        }
-        else {
-            m_sphere.m_center = MEVector3(0.0f, 0.0f, 0.0f);
-            m_sphere.m_radius = 0.0f;
-        }
-    }
+    void UpdateSphere();
 
     // Six floats rather than an array: a copy moves them one by one (0x00433390).
     float m_minX; // 0x00, name guessed
@@ -96,12 +85,15 @@ public:
     float m_maxY; // 0x0c, name guessed
     float m_minZ; // 0x10, name guessed
     float m_maxZ; // 0x14, name guessed
-    MESphere m_sphere; // 0x18, name guessed: MEModel draws only when it is in view
+    MEVector3 m_center; // 0x18, name guessed
+    float m_radius;     // 0x24, name guessed
 };
 
 // The compiler's copy constructor, called out of line by ReadModel. name guessed
 // SYNTHETIC: GRACHTEN 0x0044e9d0
 // ??0MEBoundingBox@@QAE@ABV0@@Z
+
+inline MESphere::MESphere(const MEBoundingBox& p_box) : m_center(p_box.m_center), m_radius(p_box.m_radius) {}
 
 // The elements of MEControl's vector at 0x50: a tree, each node with its
 // own children. The destructor is the compiler's (0x00429000). name guessed
@@ -875,7 +867,7 @@ struct MEModelPart {
     CString GetName() { return m_unk0x08; }
 
     void UpdateBounds(); // 0x00498f30, name guessed: fills the boxes at 0x4c and 0x74
-    void FUN_004992f0(); // not decompiled yet; draws the part?
+    void FUN_004992f0(); // draws the part if enabled and its bounding sphere is in view
     bool FUN_00499450(); // 0x00499450, name guessed
     METransform GetTransform() const; // name guessed: the list at 0x3c's transform for the model's frame
     bool Pick(const MEPickRay& p_ray, MEPick& p_pick); // 0x00499460, name guessed: the nearest triangle the ray hits

@@ -97,9 +97,9 @@ void MEModelPart::FUN_004992f0()
     if (!m_unk0x00) {
         return;
     }
-    METransform transform = GetTransform();
-    METransform combined = g_unk0x522e6c->m_unk0x330 * transform;
-    MESphere sphere = m_unk0x74.m_sphere;
+    const METransform& base = g_unk0x522e6c->m_unk0x330; // name guessed
+    METransform combined = base * GetTransform();
+    MESphere sphere(m_unk0x74);
     sphere.Transform(combined);
     if (sphere.IsInside(g_unk0x522e6c->m_unk0x18c)) {
         g_unk0x522e6c->FUN_00479850();
@@ -107,7 +107,8 @@ void MEModelPart::FUN_004992f0()
         // The object m_unk0x04 points at is larger than MEModelPartUnk0x10 so
         // far; the byte at 0x38 is not decompiled yet.
         if (((undefined*)m_face.m_unk0x04.m_ptr)[0x38]) {
-            MEVector3 point = g_unk0x522e6c->m_unk0x360.TransformPoint(g_unk0x522e6c->m_unk0x300.GetPosition());
+            MEVector3 point = g_unk0x522e6c->m_unk0x300.GetPosition();
+            point = g_unk0x522e6c->m_unk0x360.TransformPoint(point);
             m_face.FUN_00495f00(point);
         }
         if (!g_unk0x523bf8 && (m_face.m_unk0x04.m_ptr->m_unk0x1d == 0 || !m_unk0x9c)) {
