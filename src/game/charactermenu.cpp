@@ -48,23 +48,28 @@ static inline std::vector<CGameInfoStrings*>& GetEntries(CGameInfo* p_info)
     return *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x10;
 }
 
+// names guessed
+static inline CGameInfoStrings* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk0x18::Item* p_item)
+{
+    CGameInfo* info; // name guessed
+    if (p_menu->m_unk0x18 && (info = GetGameInfo()) != NULL && p_item) {
+        for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
+            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
+            if (candidate && p_item->m_index == (int) i) {
+                return candidate;
+            }
+        }
+    }
+    return NULL;
+}
+
 // The entry of the game info that the selected item of the menu stands for,
 // or NULL. The menus before this one call it on the character menu.
 // names guessed
 // FUNCTION: GRACHTEN 0x004160a0
 CGameInfoStrings* CCharacterMenu::GetSelectedEntry()
 {
-    CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
-    CGameInfo* info; // name guessed
-    if (m_unk0x18 && (info = GetGameInfo()) != NULL && item) {
-        for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
-            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
-            if (candidate && item->m_index == (int) i) {
-                return candidate;
-            }
-        }
-    }
-    return NULL;
+    return FindEntry(this, m_unk0x18->m_unk0x30);
 }
 
 // FUNCTION: GRACHTEN 0x004160f0
@@ -92,6 +97,9 @@ int CCharacterMenu::VTable0x28()
     return 0;
 }
 
+// GLOBAL: GRACHTEN 0x004eca90
+static const float g_characterItemValue = 0.0f; // name guessed
+
 // The double the boat rocks by, kept in this file's constant pool by the
 // exe's linker. CAwardModule::UpdateMusic bobs its camera by it too.
 // GLOBAL: GRACHTEN 0x004ecac8
@@ -108,13 +116,21 @@ void CCharacterMenu::VTable0x2c()
     CMenuModule::VTable0x2c();
 }
 
-// Builds the menu's world: the quay, the water in front of it, and one boat
-// with its own model for every entry of the game info. The boats the profile
-// does not have yet are drawn dark. The original passes the items' 0.0 from a
-// named constant (0x004eca90, just before this class's vtable); with that
-// constant our link order puts the vtable 4 bytes off the original's 8-byte
-// alignment, and the padding behind it costs VTable0x2c its 0.05, so the
-// literal stands in. names guessed
+// As in championshipmenu.cpp, register the temporary for cleanup before
+// calling GetName. name guessed
+static inline const CString& ModelName(const CString& p_name)
+{
+    return p_name;
+}
+
+// name guessed
+static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
+{
+    return p_holder.m_unk0x00;
+}
+
+// Build the quay, the water in front of it, and one boat with its own
+// model for each entry. Boats the profile lacks are drawn dark. names guessed
 // FUNCTION: GRACHTEN 0x004161f0
 void CCharacterMenu::VTable0x0c()
 {
@@ -157,8 +173,8 @@ void CCharacterMenu::VTable0x0c()
         slot.m_ptr = water;
         ((CRefHolder*) &slot)->AddRefHolder();
     }
-    if (g_objectList.m_unk0x00->m_unk0x20) {
-        g_objectList.m_unk0x00->m_unk0x20->SetQuality(0);
+    if (CWaterControl* current = g_objectList.m_unk0x00->m_unk0x20) { // name guessed
+        current->SetQuality(0);
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa0 = 128;
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa8 = 40;
         g_objectList.m_unk0x00->m_unk0x20->m_unk0xa4 = 40;
@@ -183,7 +199,9 @@ void CCharacterMenu::VTable0x0c()
                     boat->VTable0x34((MEControlCallback) FUN_0041a040);
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, boat->GetName(), 0.0f, true, NULL, NULL); // name guessed
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item( // name guessed
+                    i, entry->m_unk0x38, ModelName(boat->GetName()), g_characterItemValue, true, NULL, NULL
+                );
                 item->m_active = owned;
                 page->AddItem(item);
             }
@@ -199,7 +217,7 @@ void CCharacterMenu::VTable0x0c()
         p_control->VTable0x58(CThreeDwords(), 1);
         m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, m_unk0x30.m_unk0x00, page);
+    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page);
     if (m_unk0x18) {
         m_unk0x18->SetUnk0x10(MEVector3(0.0f, 0.0f, 0.0f));
         FUN_0041b400();
@@ -226,6 +244,28 @@ void CCharacterMenu::VTable0x10()
         g_objectList.m_unk0x04->m_directionalLight = m_unk0x94;
     }
     CMenuModule::VTable0x10();
+}
+
+// name guessed
+static inline const MERefPtr<CTextBoxControl>& StatsBox(CCharacterMenu* p_menu)
+{
+    return p_menu->m_unk0x8c;
+}
+
+// name guessed
+static inline void SetStatsBorder(CTextBoxControl* p_box, const RECT& p_viewport)
+{
+    p_box->m_unk0xcc = MEVector2(
+        0.009375f,
+        0.009375f / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left))
+    );
+}
+
+// name guessed
+static inline void PlaceStats(CTextBoxControl* p_box, const MEVector2& p_position)
+{
+    p_box->m_position = p_position;
+    p_box->m_unk0xb0 = true;
 }
 
 // Puts up the box beside the boats with the three texts 10069 to 10071 in its
@@ -260,11 +300,7 @@ void CCharacterMenu::FUN_00416820()
     }
 #pragma inline_depth()
     box->m_unk0x124 = -0.003f;
-    box->m_unk0xcc = MEVector2(
-        0.009375f,
-        0.009375f / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
-                     (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
-    );
+    SetStatsBorder(box, g_unk0x522e6c->m_viewport);
     box->AddColumn(0.019f, 0, false);
     box->AddColumn(0.1425f, 0, false);
     box->AddColumn(0.019f, 0, false);
@@ -275,52 +311,37 @@ void CCharacterMenu::FUN_00416820()
     box->AddRow(color, color, true);
     box->AddRow(color, color, true);
     box->AddRow(color, color, true);
-    box->SetCell(1, 0, std::string(g_stringTable.GetString(10069)));
-    box->SetCell(1, 1, std::string(g_stringTable.GetString(10070)));
-    box->SetCell(1, 2, std::string(g_stringTable.GetString(10071)));
-    box->SetPosition(MEVector2(0.025f, 1.0f - box->GetSize().m_y - 0.025f));
-    box->FUN_00450070();
+    StatsBox(this)->SetCell(1, 0, std::string(g_stringTable.GetString(10069)));
+    StatsBox(this)->SetCell(1, 1, std::string(g_stringTable.GetString(10070)));
+    StatsBox(this)->SetCell(1, 2, std::string(g_stringTable.GetString(10071)));
+    MEVector2 position; // name guessed
+    position.m_y = 1.0f - StatsBox(this)->GetSize().m_y - 0.025f;
+    position.m_x = 0.025f;
+    PlaceStats(StatsBox(this), position);
+    StatsBox(this)->FUN_00450070();
     g_world->AddChild(box);
-}
-
-// The number of entries. name guessed
-static inline unsigned int EntryCount(CGameInfo* p_info)
-{
-    return GetEntries(p_info).size();
 }
 
 // Fills the box of 0x00416820 for the boat the menu is on: three texts
 // chosen by the entry's numbers at 0x80 to 0x88 in column 3 and the entry's
 // strings at 0x3c to 0x44 in column 5, or "---" in all six when the boat
 // cannot be chosen. names guessed
-// 84.00%. EntryCount puts the vector's size under an inline function, whose
-// small share of VC6's inline budget makes it a call, as in the exe. Still
-// different: in the "---" branch the exe calls assign for the first two
-// strings and _Eos for the fifth, which needs sites between the fifth and
-// the sixth call that we have not found.
+// FindEntry keeps the two calls to vector::size. Accessing the text box
+// through StatsBox in the first branch also affects how VC6 builds
+// the six temporary strings in the other branch.
 // FUNCTION: GRACHTEN 0x00416c00
 void CCharacterMenu::FUN_00416c00()
 {
     CMenuModuleUnk0x18::Item* item = m_unk0x18->GetCurrentItem(); // name guessed
-    CGameInfoStrings* entry = NULL; // name guessed
-    CGameInfo* info; // name guessed
-    if (m_unk0x18 && (info = GetGameInfo()) != NULL && item) {
-        for (unsigned int i = 0; i < EntryCount(info); i++) {
-            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
-            if (candidate && item->m_index == (int) i) {
-                entry = candidate;
-                break;
-            }
-        }
-    }
+    CGameInfoStrings* entry = FindEntry(this, item); // name guessed
     if (item && item->m_active && entry) {
         CGameInfoWide* wide = (CGameInfoWide*) entry; // name guessed
-        m_unk0x8c->SetCell(3, 0, std::string(GetText(wide->m_unk0x80)));
-        m_unk0x8c->SetCell(3, 1, std::string(GetText(wide->m_unk0x84)));
-        m_unk0x8c->SetCell(3, 2, std::string(GetText(wide->m_unk0x88)));
-        m_unk0x8c->SetCell(5, 0, std::string(entry->m_unk0x3c));
-        m_unk0x8c->SetCell(5, 1, std::string(entry->m_unk0x40));
-        m_unk0x8c->SetCell(5, 2, std::string(entry->m_unk0x44));
+        StatsBox(this)->SetCell(3, 0, std::string(GetText(wide->m_unk0x80)));
+        StatsBox(this)->SetCell(3, 1, std::string(GetText(wide->m_unk0x84)));
+        StatsBox(this)->SetCell(3, 2, std::string(GetText(wide->m_unk0x88)));
+        StatsBox(this)->SetCell(5, 0, std::string(entry->m_unk0x3c));
+        StatsBox(this)->SetCell(5, 1, std::string(entry->m_unk0x40));
+        StatsBox(this)->SetCell(5, 2, std::string(entry->m_unk0x44));
     }
     else {
         m_unk0x8c->SetCell(3, 0, std::string("---"));
