@@ -121,6 +121,22 @@ int CModule::UpdateMusic()
 
 Use `STUB` for functions that have only a placeholder body, `SYNTHETIC` for compiler-generated functions, `LIBRARY` for CRT/MFC code, and `GLOBAL` / `VTABLE` for data. Unknown members are named `m_unk0x<offset>`, and unknown virtual functions `VTable0x<offset>`.
 
+## Credits and sources
+
+This project builds on the work of others:
+
+- **[isledecomp](https://github.com/isledecomp/isle)**, the LEGO Island decomp, showed how a matching decomp of a Visual C++ game on Windows works. We copied its approach: recompile the whole exe and compare it function by function. Our annotations and naming conventions (`m_unk0x..`, `VTable0x..`) come from it too.
+- **[reccmp](https://github.com/isledecomp/reccmp)**, from the isledecomp team, compares our build with the original and scores every function. We run a [fork](https://github.com/NL-Retro-Decomps/reccmp) with a few patches. `reccmp-ghidra-import` loads our names and types into Ghidra.
+- **[SMSG-decomp](https://github.com/SMSG-decomp)**: [MSVC6-decomp](https://github.com/SMSG-decomp/MSVC6-decomp) and [MSVC6-tooling](https://github.com/SMSG-decomp/MSVC6-tooling) document how Visual C++ 6.0 inlines code, allocates registers and orders floats. Several notes in [docs/COMPILER.md](docs/COMPILER.md) come from them, including how much inlining C2 allows per function.
+- **[decomp.me](https://decomp.me)** has the same VC6 SP4 compiler (`msvc6.4`) for scratches in the browser ([docs/DECOMPME.md](docs/DECOMPME.md)).
+- **[decomp-permuter](https://github.com/simonlindholm/decomp-permuter)** gave the idea for `tools/permute.py`, which prints its status line in the same format.
+- **[f3decomp.com](https://f3decomp.com)** gave us the idea for the website, with progress and a contributor scoreboard.
+- **[Ghidra](https://ghidra-sre.org)** (NSA) for disassembly and pseudo-code, and **[pyghidra-mcp](https://github.com/clearbluejar/pyghidra-mcp)** to let AI assistants read the Ghidra project.
+- **[Capstone](https://www.capstone-engine.org)** disassembles the exe in `tools/analysis/`.
+- **[Wine](https://www.winehq.org)** runs the 2000 compiler on Linux.
+- The website runs on **[FastAPI](https://fastapi.tiangolo.com)**, **[Jinja](https://jinja.palletsprojects.com)** and **[uvicorn](https://github.com/encode/uvicorn)**, with the fonts **[Barlow](https://github.com/jpt/barlow)** and **[Bungee](https://github.com/djrrb/Bungee)**.
+- The guides, videos and references in [docs/LEARN.md](docs/LEARN.md), by MattKC, Decomp Academy, decmp.dev, the Animal Crossing decomp, Low Level, Hack@UCF, the University of Virginia, Microsoft, Wikibooks, nora.codes and the Decompilation Wiki.
+
 ## License
 
 The code we wrote (the C++ in `src/`, the tools and the website) is under the [MIT license](LICENSE), held by the contributors. It does not cover:
