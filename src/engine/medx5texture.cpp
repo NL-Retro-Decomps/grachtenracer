@@ -3,6 +3,7 @@
 #include "engine/medx5.h"
 #include "engine/meimage.h"
 #include "engine/memath.h"
+#include "engine/mecontrol.h"
 
 #include <d3d.h>
 
