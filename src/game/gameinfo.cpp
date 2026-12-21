@@ -23,8 +23,6 @@ DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
 DECOMP_SIZE_ASSERT(CGameInfoPair, 0x44)
 DECOMP_SIZE_ASSERT(CGameInfoWide, 0x8c)
 DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
-DECOMP_SIZE_ASSERT(CGameInfoBlockKeys, 0x6c)
-DECOMP_SIZE_ASSERT(CKeySlot, 0x10)
 DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
 DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
@@ -83,51 +81,62 @@ CSbCloseHolder::CloseFn FUN_00409b70_holder() // name guessed
 // Defined below, behind ~CGameInfo. name guessed
 void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p_info);
 
+// Keep the full path alive until the parameter file closes. Names guessed.
+static inline bool LoadGameInfo(const char* p_path, CGameInfo* p_info)
+{
+    CGameInfoParams params(p_path);
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params);
+    if (file.m_unk0x04.m_id != g_idGINF.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), g_idGINF.GetIdString());
+        return false;
+    }
+    ReadGameInfo(params, file, p_info);
+    file.Close();
+    return true;
+}
+
 // One more level of inline expansion than /O2 gives by default: the original
 // inlines the block constructors, and through them the key slot that is built
 // in the class body, but still calls CKeyDef's out-of-line one.
 #pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x00401870
 CGameInfo::CGameInfo() :
-    m_unk0x00(KeyDefaults().rgch),
-    m_unk0x10(KeyDefaults().rgch),
-    m_unk0x20(KeyDefaults().rgch, KeyDefaults().rgch, KeyDefaults().rgch + 1),
-    m_unk0x8c(KeyDefaults().rgch + 1, KeyDefaults().rgch, KeyDefaults().rgch + 2),
-    m_unk0xfc(KeyDefaults().rgch + 2)
+    m_unk0x00(),
+    m_unk0x10(),
+    m_unk0x20(),
+    m_unk0x8c(CKeyAllocator()),
+    m_unk0xfc()
 {
-    unsigned char bLoaded = 0;
-
-    CString strPath = GetModulePath();
-    CString strFull = strPath + "\\Media\\GameInfo.iff";
-
-    CGameInfoParams params((const char*) strFull);
-    if (params.m_unk0x00 == 0) {
-        // Nothing to load.
-    }
-    else {
-        params.SetRange(0, 0.1f);
-
-        CGameInfoFile file(params);
-        if (file.m_unk0x04.m_id != g_idGINF.m_id) {
-            CString strExpected = g_idGINF.GetIdString();
-            CString strGot = file.m_unk0x04.GetIdString();
-            MEDebugPrint(
-                "ERROR: %s, unexpected chunk %s, expected %s.",
-                (const char*) strFull,
-                (const char*) strGot,
-                (const char*) strExpected
-            );
-        }
-        else {
-            ReadGameInfo(params, file, this);
-            file.Close();
-            bLoaded = 1;
-        }
-    }
-
-    m_unk0xf8 = bLoaded;
+    m_unk0xf8 = LoadGameInfo(GetModulePath() + "\\Media\\GameInfo.iff", this);
 }
 #pragma inline_depth()
+
+namespace std {
+// The first pop_back in ~CGameInfo keeps the copy and destruction calls.
+// The block list below inlines both. Names guessed.
+template<>
+inline vector<CGameInfoStrings*>::iterator vector<CGameInfoStrings*>::erase(iterator p_it)
+{
+    iterator last = end();
+#pragma inline_depth(0)
+    copy(p_it + 1, last, p_it);
+    _Destroy(_Last - 1, _Last);
+#pragma inline_depth()
+    --_Last;
+    return p_it;
+}
+}
+
+// The two back() calls use the slot in CGameInfo directly. Name guessed.
+static inline CGameInfoStrings*& LastString(CKeyDef& p_list)
+{
+    return ((std::vector<CGameInfoStrings*>&) p_list).back();
+}
 
 // Deletes the two lists the loader filled, last entry first, and lets the
 // compiler destruct the members. The entries in the lists were allocated by
@@ -138,9 +147,9 @@ CGameInfo::~CGameInfo()
     std::vector<CGameInfoStrings*>& strings =
         *(std::vector<CGameInfoStrings*>*) &m_unk0x10; // name guessed
     while (strings.size() != 0) {
-        delete strings.back();
-        strings.back() = NULL;
-        strings.erase(strings.end() - 1);
+        delete LastString(m_unk0x10);
+        LastString(m_unk0x10) = NULL;
+        strings.pop_back();
     }
 
     std::vector<CGameInfoBlock*>& blocks =
@@ -176,7 +185,7 @@ void DeleteGameInfo() // name guessed
 // FUNCTION: GRACHTEN 0x00401df0
 unsigned long CGameInfo::GetUnk() // name guessed
 {
-    unsigned long* p_a = (unsigned long*) m_unk0x00.m_unk0x04; // name guessed
+    unsigned long* p_a = m_unk0x00.m_first; // name guessed
     unsigned long* p_b = (unsigned long*) *p_a; // name guessed
     return *(unsigned long*) p_b[0x40 / 4];
 }
@@ -186,7 +195,7 @@ unsigned long CGameInfo::GetUnk() // name guessed
 // FUNCTION: GRACHTEN 0x00401e00
 CGameInfoBlock* CGameInfo::GetFirstBlock()
 {
-    return (CGameInfoBlock*) * (unsigned long*) m_unk0x00.m_unk0x04;
+    return (CGameInfoBlock*) *m_unk0x00.m_first;
 }
 
 // The first CGameInfoString of the list at 0x14, same trick through the
@@ -194,7 +203,7 @@ CGameInfoBlock* CGameInfo::GetFirstBlock()
 // FUNCTION: GRACHTEN 0x00401e10
 CGameInfoStrings* CGameInfo::GetFirstString()
 {
-    return (CGameInfoStrings*) * (unsigned long*) m_unk0x10.m_unk0x04;
+    return (CGameInfoStrings*) *m_unk0x10.m_first;
 }
 
 // FUNCTION: GRACHTEN 0x00401e20
@@ -238,7 +247,7 @@ bool CGameInfo::HasValue(unsigned long p_value) // name guessed
     std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0xfc; // name guessed
     unsigned int i = 0;
     while (i < rItems.size()) {
-        if (((unsigned long*) m_unk0xfc.m_unk0x04)[i] == p_value) { // name guessed
+        if (m_unk0xfc.m_first[i] == p_value) { // name guessed
             return true;
         }
         i++;
@@ -359,13 +368,10 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
                 do {
                     CGameInfoFile chunk(p_params);
                     if (IsChunk(chunk, g_idGCHM)) {
-                        CGameInfoBlockKeys* block = new CGameInfoBlockKeys(
-                            (const unsigned char*) &std::allocator<unsigned long>(),
-                            (const unsigned char*) &std::allocator<unsigned long>(),
-                            (const unsigned char*) &std::allocator<unsigned long>());
+                        CGameInfoBlock* block = new CGameInfoBlock(CKeyAllocator());
                         if (block) {
-                            ReadGameInfoChampionship(p_params, chunk, (CGameInfoBlock*) block);
-                            ((std::vector<CGameInfoBlockKeys*>&) p_info->m_unk0x00).push_back(block);
+                            ReadGameInfoChampionship(p_params, chunk, block);
+                            ((std::vector<CGameInfoBlock*>&) p_info->m_unk0x00).push_back(block);
                         }
                     }
                     chunk.Close();
@@ -394,7 +400,7 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
                 do {
                     CGameInfoFile chunk(p_params);
                     if (IsChunk(chunk, g_idGCHM)) {
-                        ReadGameInfoChampionship(p_params, chunk, (CGameInfoBlock*) &p_info->m_unk0x8c);
+                        ReadGameInfoChampionship(p_params, chunk, &p_info->m_unk0x8c);
                     }
                     chunk.Close();
                 } while (second.NextChunk());
@@ -407,15 +413,6 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
     }
     p_file.Close();
 }
-
-// Keeps the key slot's vector destructor (0x00402fe0) in the build until the
-// slots are real vectors. name guessed
-#pragma inline_depth(0)
-void FUN_00402fe0_holder(CKeySlot* p_slot) // name guessed
-{
-    p_slot->~CKeySlot();
-}
-#pragma inline_depth()
 
 // The loader builds these with operator new (0x00401fef); the base class's
 // constructor is inlined here, the five own strings and the second transform
@@ -500,7 +497,6 @@ void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // call. names guessed
 // The original calls ~CGameInfoBlock from ~CGameInfo; /Ob2 would inline it.
 #pragma auto_inline(off)
-// ponytail: inline depth chosen so ~CGameInfoPair expands but CGameInfoRecord's does not
 #pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x004027b0
 CGameInfoBlock::~CGameInfoBlock()
@@ -512,17 +508,6 @@ CGameInfoBlock::~CGameInfoBlock()
     }
 }
 
-// The same code as ~CGameInfoBlock; the linker kept one copy for both.
-CGameInfoBlockKeys::~CGameInfoBlockKeys()
-{
-    std::vector<CGameInfoPair*>& items =
-        *(std::vector<CGameInfoPair*>*) &m_unk0x3c; // name guessed
-    while (items.size() != 0) {
-        delete items.back();
-        items.back() = NULL;
-        items.pop_back();
-    }
-}
 #pragma inline_depth()
 #pragma auto_inline(on)
 
@@ -532,7 +517,7 @@ bool CGameInfoBlock::HasValue(unsigned long p_value) // name guessed
     std::vector<unsigned long>& rItems = *(std::vector<unsigned long>*) &m_unk0x5c; // name guessed
     unsigned int i = 0;
     while (i < rItems.size()) {
-        if (((unsigned long*) m_unk0x5c.m_unk0x04)[i] == p_value) { // name guessed
+        if (m_unk0x5c.m_first[i] == p_value) { // name guessed
             return true;
         }
         i++;
@@ -701,6 +686,20 @@ void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
         }
     }
     p_file.Close();
+}
+
+// VC6 drops the empty loop but keeps the iterator's initial value. Only
+// the destructors in this file need the inline definition. Names guessed.
+// FUNCTION: GRACHTEN 0x00402fe0
+inline CKeyDef::~CKeyDef()
+{
+    for (unsigned long* it = m_first; it != m_last; ++it) {
+        m_allocator.destroy(it);
+    }
+    m_allocator.deallocate(m_first, m_first ? m_end - m_first : 0);
+    m_first = NULL;
+    m_last = NULL;
+    m_end = NULL;
 }
 
 // The four characters of the chunk ID, the lowest byte first. Every `+=` is
