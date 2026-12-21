@@ -76,8 +76,7 @@ public:
 // ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
 
 // The key vectors' deallocate, which the spline navigator's constructor
-// (0x00480020) and destructor (0x004802a0) call out of line; see the holder in
-// mesplinenavigator.cpp. name guessed
+// (0x00480020) and destructor (0x004802a0) call out of line. name guessed
 // TEMPLATE: GRACHTEN 0x00480770
 // ?deallocate@?$allocator@PAVMEAudioSource@@@std@@QAEXPAXI@Z
 
@@ -179,7 +178,15 @@ public:
     void Evaluate(float p_time); // 0x004a92d0, name guessed
     // Value p_index of the last Evaluate, 0 when the keys have fewer.
     // name guessed
-    float GetValue(int p_index) { return p_index < (int) m_values.size() ? m_values[p_index] : 0.0f; }
+    __forceinline float GetValue(int p_index)
+    {
+#pragma inline_depth(2) // SplineValue calls size out of line at 0x0044b240.
+        if (p_index < (int) m_values.size()) {
+#pragma inline_depth()
+            return m_values[p_index];
+        }
+        return 0.0f;
+    }
 
     bool m_unk0x00;              // 0x00, name guessed: set when the keys must be sorted again
     undefined m_unk0x01[0x03];   // 0x01
