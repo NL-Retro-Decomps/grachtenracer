@@ -380,11 +380,17 @@ static inline void SetCellText(const MERefPtr<CTextBoxControl>& p_box, int p_col
     p_box->SetCell(p_column, p_row, std::string(g_stringTable.GetString(p_id)));
 }
 
+// Height divided by width, for vertical distances on screen. name guessed
+static inline float ViewportHeightRatio(const RECT& p_viewport)
+{
+    return (float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left);
+}
+
 // Size the border in viewport coordinates. name guessed
 static inline void SetBoxBorder(CTextBoxControl* p_box, const RECT& p_viewport)
 {
     MEVector2 border;
-    border.m_y = g_border / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left));
+    border.m_y = g_border / ViewportHeightRatio(p_viewport);
     border.m_x = g_border;
     p_box->m_unk0xcc = border;
 }
@@ -608,8 +614,6 @@ static inline CTextBoxControl* KeyBoxOf(CGameModule* p_module)
 // Shows a box with a question (string 0x2716) and two answers (strings 2 and
 // 3) that FUN_00420920 moves between; or takes it away again. The sound is
 // muted while it is shown. names guessed
-// 98.45%. VC6 pushes the SetRealTime argument and saves the temporary's
-// y component before it stores x. The exe does both after placing the box.
 // FUNCTION: GRACHTEN 0x00421300
 void CGameModule::FUN_00421300(bool p_show)
 {
