@@ -216,10 +216,16 @@ inline MEColor GetImagePixel(const MEImage* p_image, int p_x, int p_y)
     return p_image->m_pixels[p_y * p_image->m_width + p_x];
 }
 
+// VC6 passes a CString through ... as its single data pointer. Keeping the
+// three conversion messages here affects which mip helpers inline. name guessed
+static inline void PrintConversion(const char* p_format, const CString& p_name)
+{
+    MEDebugPrint(p_format, p_name);
+}
+
 // Puts the bitmap p_name, with its alpha bitmap if it has one, in the cache
 // file and describes it in p_info; false when the cache already has it as new
 // as this or the bitmap can't be read. names guessed
-// Still different: the choice of registers from the "TexDB: %s %s" message on.
 // FUNCTION: GRACHTEN 0x0046f960
 bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
 {
@@ -255,7 +261,7 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
     else {
         action = "Adding";
     }
-    MEDebugPrint("TexDB: %s %s\n", action, (const char*) p_name);
+    MEDebugPrint("TexDB: %s %s\n", action, p_name);
 
     MEImage* image; // name guessed
     if (hasAlpha) {
@@ -265,7 +271,7 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
         image = new MEImage(path);
     }
     if (!image || !image->m_ok) {
-        MEDebugPrint("TexDB: Unable to load %s\n", (const char*) p_name);
+        MEDebugPrint("TexDB: Unable to load %s\n", p_name);
         delete image;
         return false;
     }
@@ -328,13 +334,13 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
     delete image;
     switch (p_info->m_unk0x04) {
     case 0:
-        MEDebugPrint("TexDB: Converting %s to 32-bit RGB\n", (const char*) p_name);
+        PrintConversion("TexDB: Converting %s to 32-bit RGB\n", p_name);
         break;
     case 1:
-        MEDebugPrint("TexDB: Converting %s to 32-bit RGBA\n", (const char*) p_name);
+        PrintConversion("TexDB: Converting %s to 32-bit RGBA\n", p_name);
         break;
     case 2:
-        MEDebugPrint("TexDB: Converting %s to 8-bit palettized\n", (const char*) p_name);
+        PrintConversion("TexDB: Converting %s to 8-bit palettized\n", p_name);
         break;
     }
     return true;
