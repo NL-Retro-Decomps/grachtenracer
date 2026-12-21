@@ -27,9 +27,9 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
 // types being three floats, as the cameras' CCameraHit (camerautil.h) does.
 // names guessed
 struct CBlastRay { // SIZE 0x20
-    CThreeDwords m_center;         // 0x00
-    float m_radius;                // 0x0c
-    std::vector<MEControlUnk0x50> m_children; // 0x10, MERay and MEControlUnk0x50 have one layout
+    CThreeDwords m_center;             // 0x00
+    float m_radius;                    // 0x0c
+    std::vector<CBlastRay> m_children; // 0x10
 };
 
 struct CBlastHit { // SIZE 0x20
@@ -63,7 +63,8 @@ void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float
             float distance = direction.Length();              // name guessed
             direction.Scale(1.0f / distance);
             if (distance >= 0.0001 && distance <= p_unk1) {
-                MEVector3 impulse = direction * ((p_unk2 - p_unk3) * (distance / p_unk1) + p_unk3); // name guessed
+                float edge = p_unk2; // name guessed
+                MEVector3 impulse = direction * ((edge - p_unk3) * (distance / p_unk1) + p_unk3); // name guessed
                 MEVector3 point = hit.m_unk0x00 + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f); // name guessed
                 navigator->ApplyImpulseAt(impulse, point);
             }
@@ -187,6 +188,18 @@ void CUserController::FUN_0045a2c0() // name guessed
     }
 }
 
+// The racer's constructor calls this one out of line (auto_inline off, or
+// VC6 inlines it even after the caller). In the exe it sits
+// before CAntiBackFlipBehaviour::VTable0x04 (antibackflipbehaviour.cpp), but
+// defined there it emits the behaviours' vtables in that .obj, and the vtable
+// padding then covers the double that VTable0x04 reads (0x004edb00).
+#pragma auto_inline(off)
+// FUNCTION: GRACHTEN 0x0045a440
+CAntiBackFlipBehaviour::CAntiBackFlipBehaviour(undefined4 p_unk) : CBehaviour(p_unk)
+{
+}
+#pragma auto_inline(on)
+
 // Builds the three sets of behaviours VTable0x04 picks from: the first only
 // varies the throttle, the second races along the route, the third gets the
 // boat back onto it. names guessed
@@ -215,18 +228,6 @@ CRacerAIController::CRacerAIController()
 
     m_unk0x34 = 0;
 }
-
-// The racer's constructor calls this one out of line (auto_inline off, or
-// VC6 inlines it even after the caller). In the exe it sits
-// before CAntiBackFlipBehaviour::VTable0x04 (antibackflipbehaviour.cpp), but
-// defined there it emits the behaviours' vtables in that .obj, and the vtable
-// padding then covers the double that VTable0x04 reads (0x004edb00).
-#pragma auto_inline(off)
-// FUNCTION: GRACHTEN 0x0045a440
-CAntiBackFlipBehaviour::CAntiBackFlipBehaviour(undefined4 p_unk) : CBehaviour(p_unk)
-{
-}
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0045fe50
 void CRacerAIController::VTable0x0c(CPathGraph* p_graph)
