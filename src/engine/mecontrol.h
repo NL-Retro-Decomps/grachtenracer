@@ -1033,7 +1033,7 @@ inline void MERefPtr<MEModel>::AddRefHolder()
     }
 }
 
-extern std::vector<MERefPtr<MEModel> > g_models; // name guessed: every model made so far
+class CModelList; // name guessed: the model list, defined in memodellist.h
 MEModel* MEFindModel(const CString& p_file); // name guessed
 
 // The members of the choice lists MEModel::LoadME00 calls out of line.

@@ -101,3 +101,40 @@ bool CCanalBounds::LoadText(const char* p_path)
     m_unk0xb0 = BuildTree(nodes);
     return true;
 }
+
+namespace std {
+// In JoinPass the temporary node calls _Destroy for its points. Depth 2
+// still inlines that loop in the node's own destructor. Keep this local to
+// the loader so deleting the root in canalbounds.cpp inlines it too.
+template <>
+inline vector<CCanalBoundsPoint>::~vector()
+{
+#pragma inline_depth(2)
+    _Destroy(_First, _Last);
+#pragma inline_depth()
+    allocator.deallocate(_First, _End - _First);
+    _First = 0;
+    _Last = 0;
+    _End = 0;
+}
+}
+
+// The loader repeats this pass until no more pairs can be joined. The
+// original erases the second pointer without deleting the node. Names guessed.
+// FUNCTION: GRACHTEN 0x0043bf80
+int CCanalBounds::JoinPass(std::vector<CCanalBoundsNode*>& p_nodes)
+{
+    int joined = 0; // name guessed
+    for (unsigned int i = 0; i < p_nodes.size(); i++) {
+        for (unsigned int j = i + 1; j < p_nodes.size(); j++) {
+            CCanalBoundsNode merged; // name guessed
+            if (TryJoin(p_nodes[i], p_nodes[j], &merged)) {
+                joined++;
+                *p_nodes[i] = merged;
+                p_nodes.erase(p_nodes.begin() + j);
+                j--;
+            }
+        }
+    }
+    return joined;
+}

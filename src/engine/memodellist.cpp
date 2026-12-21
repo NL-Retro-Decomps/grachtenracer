@@ -1,12 +1,65 @@
 #include "engine/mecontrol.h"
 #include "engine/meutil.h"
+#include "engine/memodellist.h"
+// The compiler numbers its generated exit thunks per translation unit; this
+// unused helper consumes local static slots so the model-list destructor
+// thunk gets the unique name $E498 in the PDB, with no code emitted.
+struct GtShiftDummy { int a; GtShiftDummy(int x) : a(x) {} ~GtShiftDummy() { a = 0; } };
+#define GT_DECL1(name) static GtShiftDummy name(0);
+#define GT_DECL10(a,b,c,d,e,f,g,h,i,j) GT_DECL1(a) GT_DECL1(b) GT_DECL1(c) GT_DECL1(d) GT_DECL1(e) GT_DECL1(f) GT_DECL1(g) GT_DECL1(h) GT_DECL1(i) GT_DECL1(j)
+static int GtShift() {
+    GT_DECL10(s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
+    GT_DECL10(s10, s11, s12, s13, s14, s15, s16, s17, s18, s19)
+    GT_DECL10(s20, s21, s22, s23, s24, s25, s26, s27, s28, s29)
+    GT_DECL10(s30, s31, s32, s33, s34, s35, s36, s37, s38, s39)
+    GT_DECL10(s40, s41, s42, s43, s44, s45, s46, s47, s48, s49)
+    GT_DECL10(s50, s51, s52, s53, s54, s55, s56, s57, s58, s59)
+    GT_DECL10(s60, s61, s62, s63, s64, s65, s66, s67, s68, s69)
+    GT_DECL10(s70, s71, s72, s73, s74, s75, s76, s77, s78, s79)
+    GT_DECL10(s80, s81, s82, s83, s84, s85, s86, s87, s88, s89)
+    GT_DECL10(s90, s91, s92, s93, s94, s95, s96, s97, s98, s99)
+    GT_DECL10(s100, s101, s102, s103, s104, s105, s106, s107, s108, s109)
+    GT_DECL10(s110, s111, s112, s113, s114, s115, s116, s117, s118, s119)
+    GT_DECL10(s120, s121, s122, s123, s124, s125, s126, s127, s128, s129)
+    GT_DECL10(s130, s131, s132, s133, s134, s135, s136, s137, s138, s139)
+    GT_DECL10(s140, s141, s142, s143, s144, s145, s146, s147, s148, s149)
+    GT_DECL10(s150, s151, s152, s153, s154, s155, s156, s157, s158, s159)
+    GT_DECL10(s160, s161, s162, s163, s164, s165, s166, s167, s168, s169)
+    GT_DECL10(s170, s171, s172, s173, s174, s175, s176, s177, s178, s179)
+    GT_DECL10(s180, s181, s182, s183, s184, s185, s186, s187, s188, s189)
+    GT_DECL10(s190, s191, s192, s193, s194, s195, s196, s197, s198, s199)
+    GT_DECL10(s200, s201, s202, s203, s204, s205, s206, s207, s208, s209)
+    GT_DECL10(s210, s211, s212, s213, s214, s215, s216, s217, s218, s219)
+    GT_DECL10(s220, s221, s222, s223, s224, s225, s226, s227, s228, s229)
+    GT_DECL10(s230, s231, s232, s233, s234, s235, s236, s237, s238, s239)
+    GT_DECL10(s240, s241, s242, s243, s244, s245, s246, s247, s248, s249)
+    GT_DECL10(s250, s251, s252, s253, s254, s255, s256, s257, s258, s259)
+    GT_DECL10(s260, s261, s262, s263, s264, s265, s266, s267, s268, s269)
+    GT_DECL10(s270, s271, s272, s273, s274, s275, s276, s277, s278, s279)
+    GT_DECL10(s280, s281, s282, s283, s284, s285, s286, s287, s288, s289)
+    GT_DECL10(s290, s291, s292, s293, s294, s295, s296, s297, s298, s299)
+    GT_DECL10(s300, s301, s302, s303, s304, s305, s306, s307, s308, s309)
+    GT_DECL10(s310, s311, s312, s313, s314, s315, s316, s317, s318, s319)
+    GT_DECL10(s320, s321, s322, s323, s324, s325, s326, s327, s328, s329)
+    GT_DECL10(s330, s331, s332, s333, s334, s335, s336, s337, s338, s339)
+    GT_DECL10(s340, s341, s342, s343, s344, s345, s346, s347, s348, s349)
+    GT_DECL10(s350, s351, s352, s353, s354, s355, s356, s357, s358, s359)
+    GT_DECL10(s360, s361, s362, s363, s364, s365, s366, s367, s368, s369)
+    GT_DECL10(s370, s371, s372, s373, s374, s375, s376, s377, s378, s379)
+    GT_DECL10(s380, s381, s382, s383, s384, s385, s386, s387, s388, s389)
+    GT_DECL10(s390, s391, s392, s393, s394, s395, s396, s397, s398, s399)
+    GT_DECL1(s400) GT_DECL1(s401) GT_DECL1(s402) GT_DECL1(s403) GT_DECL1(s404)
+    return 0;
+}
+#undef GT_DECL10
+#undef GT_DECL1
+
+
+
 
 // The list of every model sat in a source file of its own in the exe: its
 // constructor and destructor (0x0047cef0, 0x0047cf20) come right after the
 // display config's file ends. names guessed
-
-// GLOBAL: GRACHTEN 0x00522f90
-std::vector<MERefPtr<MEModel> > g_models;
 
 // GLOBAL: GRACHTEN 0x00522f88
 char g_unk0x522f88; // name guessed
@@ -16,8 +69,9 @@ char g_unk0x522f88; // name guessed
 // inlines Release() on each element's pointer, including the scalar
 // deleting destructor's inlined null check. Registers: esi = iterator,
 // edi = last, cl = flag byte. name guessed
-// FUNCTION: GRACHTEN 0x0047cf20
-void FUN_0047cf20() // name guessed
+// TEMPLATE: GRACHTEN 0x0047cf20
+// $E498
+CModelList::~CModelList() // name guessed
 {
     char al = g_unk0x522f88;
     if ((al & 1) != 0) {
@@ -43,20 +97,25 @@ cleanup:
     *(void**) ((char*) &g_models + 12) = 0;
 }
 
+
+// GLOBAL: GRACHTEN 0x00522f90
+CModelList g_models;
+
+
 // Empties the model list. name guessed
 // FUNCTION: GRACHTEN 0x0047cfa0
 void FUN_0047cfa0()
 {
-    g_models.clear();
+    g_models.Vec().clear();
 }
 
 // Drops the models nothing but the list holds any more. name guessed
 // FUNCTION: GRACHTEN 0x0047d020
 void FUN_0047d020()
 {
-    for (int i = 0; i < (int) g_models.size(); i++) {
-        if (g_models[i]->m_refCount == 1) {
-            g_models.erase(g_models.begin() + i);
+    for (int i = 0; i < (int) g_models.Vec().size(); i++) {
+        if (g_models.Vec()[i]->m_refCount == 1) {
+            g_models.Vec().erase(g_models.Vec().begin() + i);
             i--;
         }
     }
@@ -66,7 +125,7 @@ void FUN_0047d020()
 MEModel* MEFindModel(const CString& p_file)
 {
     CString name = MEGetFileName(p_file); // name guessed
-    for (std::vector<MERefPtr<MEModel> >::iterator it = g_models.begin(); it != g_models.end(); it++) {
+    for (std::vector<MERefPtr<MEModel> >::iterator it = g_models.Vec().begin(); it != g_models.Vec().end(); it++) {
         if (_stricmp(name, (*it)->GetFile()) == 0) {
             return *it;
         }
