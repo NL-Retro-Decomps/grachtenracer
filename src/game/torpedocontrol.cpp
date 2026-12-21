@@ -6,19 +6,34 @@
 
 // The torpedo leaves its boat along the boat's heading, flat, faster than the
 // boat moves backwards. It gets the two sounds and a trail like the missile's.
-// name guessed
+// The exe builds the heading through CThreeDwords' out-of-line constructor
+// and calls Dot, the vector operators and the copy constructor (VC6's inline
+// budget); the velocity loses its height before it is stored. Still
+// different: the trail assignment inlines Release where the exe calls
+// ReleaseCount, and stack slots. name guessed
 // FUNCTION: GRACHTEN 0x00464340
 CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner) :
-    CFakeFloatingControl(p_matrix, "Media\\Powerups\\w_torpedo.meo"), m_owner(p_owner), m_unk0xbc(g_game->m_time), m_unk0xd4(NULL)
+    CFakeFloatingControl(p_matrix, "Media\\Powerups\\w_torpedo.meo"), m_owner(p_owner), m_unk0xbc(g_game->m_time), m_velocity(0.0f, 0.0f, 0.0f), m_unk0xd4(NULL)
 {
     m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
     m_unk0xcc = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
     m_unk0xcc->VTable0x1c(true);
-    float speed = -p_owner->m_matrix.GetAxisZ().Dot(p_owner->m_unk0x94); // name guessed
-    if (0.0f > speed) {
+    CThreeDwords axis(p_owner->m_matrix.m_unk0x00[2], p_owner->m_matrix.m_unk0x00[6], p_owner->m_matrix.m_unk0x00[10]); // name guessed
+    float speed; // name guessed
+#pragma inline_depth(0)
+    float along = -p_owner->m_unk0x94.Dot((const MEVector3&) axis); // name guessed
+#pragma inline_depth()
+    if (0.0f > along) {
         speed = 0.0f;
+    } else {
+        speed = along;
     }
-    m_velocity = -p_owner->m_matrix.GetAxisZ() * (speed + 20.0f); // name guessed
+    CThreeDwords heading(p_owner->m_matrix.m_unk0x00[2], p_owner->m_matrix.m_unk0x00[6], p_owner->m_matrix.m_unk0x00[10]); // name guessed
+#pragma inline_depth(0)
+    MEVector3 velocity = -(const MEVector3&) heading * (speed + 20.0f); // name guessed
+    velocity.m_y = 0.0f;
+    m_velocity = MEVector3(velocity);
+#pragma inline_depth()
     m_unk0xd4 = new CMissileTrail();
     MEVector3 position(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]); // name guessed
     m_unk0xd4->FUN_0044c040(position);
