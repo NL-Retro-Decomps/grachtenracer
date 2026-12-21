@@ -16,6 +16,7 @@
 #include "torpedocontrol.h"
 #include "minecontrol.h"
 #include "boatcontrol.h"
+#include "boxlayout.h"
 
 // This file's copies of the text sizes and colours. names guessed
 
@@ -380,41 +381,6 @@ static inline void SetCellText(const MERefPtr<CTextBoxControl>& p_box, int p_col
     p_box->SetCell(p_column, p_row, std::string(g_stringTable.GetString(p_id)));
 }
 
-// Height divided by width, for vertical distances on screen. name guessed
-static inline float ViewportHeightRatio(const RECT& p_viewport)
-{
-    return (float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left);
-}
-
-// Size the border in viewport coordinates. name guessed
-static inline void SetBoxBorder(CTextBoxControl* p_box, const RECT& p_viewport)
-{
-    MEVector2 border;
-    border.m_y = g_border / ViewportHeightRatio(p_viewport);
-    border.m_x = g_border;
-    p_box->m_unk0xcc = border;
-}
-
-// name guessed
-static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
-{
-    p_box->m_unk0x124 = p_space;
-}
-
-// Total space to the left and right of the pause box. name guessed
-static inline float PauseRoom(CTextBoxControl* p_box)
-{
-    return 1.0f - p_box->GetSize().m_x;
-}
-
-// Copy the position as a vector. SetPosition copies each component separately.
-// name guessed
-static inline void PlaceBox(CTextBoxControl* p_box, const MEVector2& p_position)
-{
-    p_box->m_unk0xb0 = true;
-    p_box->m_position = p_position;
-}
-
 // names guessed
 static inline void PlacePauseBox(const MERefPtr<CTextBoxControl>& p_box, float p_room, float p_top)
 {
@@ -454,7 +420,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
     title->m_unk0x139 = g_textColorLight;
     title->m_unk0x13d = g_textColorLight;
     SetLineSpace(m_unk0x28.m_ptr, g_lineSpace);
-    SetBoxBorder(m_unk0x28.m_ptr, g_unk0x522e6c->m_viewport);
+    SetBoxBorder(m_unk0x28.m_ptr, g_unk0x522e6c->m_viewport, g_border);
     if (p_unk) {
         m_unk0x28.m_ptr->FUN_00450070();
     }
@@ -474,7 +440,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
             PauseBoxOf(this)->AddRef();
         }
     }
-    SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport);
+    SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
     PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
     PauseBoxOf(this)->AddColumn(0.1f, 2, true);
     PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
@@ -482,7 +448,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
     SetCellText(m_unk0x2c, 1, 0, 0x2715);
     PauseBoxOf(this)->SetHighlight(0);
     float top = 1.0f - m_unk0x2c.m_ptr->GetSize().m_y - g_textSizeSmall.m_y; // name guessed
-    PlacePauseBox(m_unk0x2c, PauseRoom(PauseBoxOf(this)), top);
+    PlacePauseBox(m_unk0x2c, RoomBeside(PauseBoxOf(this)), top);
     g_world->AddChild(PauseBoxOf(this));
 }
 
@@ -521,7 +487,7 @@ void CGameModule::TogglePause()
             ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
         }
 #pragma inline_depth()
-        SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport);
+        SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
         PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
         PauseBoxOf(this)->AddColumn(0.5f, 2, true);
         PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
@@ -529,7 +495,7 @@ void CGameModule::TogglePause()
         SetCellText(m_unk0x2c, 1, 0, 0x2717);
         PauseBoxOf(this)->SetHighlight(0);
         float top = 1.0f - m_unk0x2c.m_ptr->GetSize().m_y - g_textSizeSmall.m_y; // name guessed
-        PlacePauseBox(m_unk0x2c, PauseRoom(PauseBoxOf(this)), top);
+        PlacePauseBox(m_unk0x2c, RoomBeside(PauseBoxOf(this)), top);
         g_world->AddChild(PauseBoxOf(this));
         return;
     }
@@ -636,7 +602,7 @@ void CGameModule::FUN_00421300(bool p_show)
         highlight->m_unk0x160 = true;
         highlight->m_unk0x161 = g_textColorLight;
         SetLineSpace(KeyBoxOf(this), g_lineSpace);
-        SetBoxBorder(KeyBoxOf(this), g_unk0x522e6c->m_viewport);
+        SetBoxBorder(KeyBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
         KeyBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
         KeyBoxOf(this)->AddColumn(0.3f, 2, true);
         KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);

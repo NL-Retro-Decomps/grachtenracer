@@ -18,6 +18,8 @@
 #include "engine/meinput.h"
 #include "library/newxstring.h"
 #include <vector>
+#include "pointsort.h"
+#include "boxlayout.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -58,6 +60,14 @@ CString CAwardModule::VTable0x18()
 undefined4 CAwardModule::VTable0x1c()
 {
     return 0x2737;
+}
+
+// Collect pointers so sorting the standings leaves the race order intact. names guessed
+static inline void CollectEntries(std::vector<CObjectEntry*>& p_entries)
+{
+    for (unsigned long i = 0; i < g_objectList.GetEntryCount(); i++) {
+        p_entries.push_back(&g_objectList.m_block.m_first[i]);
+    }
 }
 
 // The award scene: the victory stand in front of a sky box, water around it,
@@ -135,42 +145,10 @@ void CAwardModule::VTable0x0c()
         g_world->AddChild(g_objectList.m_unk0x00->m_unk0x20);
     }
 
-    if (((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size() != 0) {
+    if (g_objectList.GetEntryCount() != 0) {
         std::vector<CObjectEntry*> entries; // name guessed
-        unsigned long i;
-        for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-            entries.push_back(&g_objectList.m_block.m_first[i]);
-        }
-        if (entries.end() - entries.begin() > 1) {
-            CObjectEntry** low = entries.begin();   // name guessed
-            CObjectEntry** last = entries.end() - 1; // name guessed
-            CObjectEntry** high = entries.end() - 1; // name guessed
-            while (low < high) {
-                CObjectEntry** swapped = NULL; // name guessed
-                CObjectEntry** p;
-                for (p = low; p < high; p++) {
-                    CObjectEntry* next = p[1]; // name guessed
-                    CObjectEntry* entry = p[0]; // name guessed
-                    if ((long) next->m_unk0x0c[7] > (long) entry->m_unk0x0c[7]) {
-                        p[0] = next;
-                        p[1] = entry;
-                        swapped = p;
-                    }
-                }
-                high = swapped;
-                swapped = last;
-                for (p = high; p > low; p--) {
-                    CObjectEntry* previous = p[-1]; // name guessed
-                    CObjectEntry* entry = p[0]; // name guessed
-                    if ((long) entry->m_unk0x0c[7] > (long) previous->m_unk0x0c[7]) {
-                        p[-1] = entry;
-                        p[0] = previous;
-                        swapped = p;
-                    }
-                }
-                low = swapped;
-            }
-        }
+        CollectEntries(entries);
+        SortByPoints(entries.begin(), entries.end());
 
         // The winner in the middle, the second on the left, the third on the
         // right, each a driver over a boat. names guessed
@@ -367,58 +345,18 @@ int CAwardModule::UpdateMusic()
     return m_unk0x28;
 }
 
-// Most points first, with a sort that runs up and down the list. name guessed
-static inline void SortByPoints(std::vector<CObjectEntry*>& p_entries)
+// Number of championships in the first list in CGameInfo. names guessed
+static inline unsigned int ChampionshipCount(const CKeyDef& p_list)
 {
-    if (p_entries.end() - p_entries.begin() > 1) {
-        CObjectEntry** low = p_entries.begin();   // name guessed
-        CObjectEntry** last = p_entries.end() - 1; // name guessed
-        CObjectEntry** high = p_entries.end() - 1; // name guessed
-        while (low < high) {
-            CObjectEntry** swapped = NULL; // name guessed
-            CObjectEntry** p;
-            for (p = low; p < high; p++) {
-                if ((long) p[1]->m_unk0x0c[7] > (long) p[0]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[0];
-                    p[0] = p[1];
-                    p[1] = swap;
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if ((long) p[0]->m_unk0x0c[7] > (long) p[-1]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[-1];
-                    p[-1] = p[0];
-                    p[0] = swap;
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
+    return p_list.m_first == NULL ? 0 : p_list.m_last - p_list.m_first;
 }
 
-// Whether the player has the most points, maybe shared. name guessed
-static inline bool PlayerWon(std::vector<CObjectEntry*>& p_entries)
-{
-    bool won = false; // name guessed
-    for (unsigned long i = 0; i < p_entries.size(); i++) {
-        if (p_entries[i]->m_unk0x00 == 1 && p_entries[i]->m_unk0x0c[7] == p_entries[0]->m_unk0x0c[7]) {
-            won = true;
-        }
-    }
-    return won;
-}
-
-// Whether the championship that was played is the last one. name guessed
-static inline bool IsLastChampionship()
+// Text for winning the last championship or one of the earlier ones. name guessed
+static inline int ChampionshipText()
 {
     unsigned long championship = (unsigned long) theApp.m_unk0xc4; // name guessed
-    std::vector<CGameInfoStrings*>& championships = // name guessed
-        *(std::vector<CGameInfoStrings*>*) &GetGameInfo()->m_unk0x00;
-    return GetGameInfo()->FindValue(championship) == championships.size() - 1;
+    const CKeyDef& championships = GetGameInfo()->m_unk0x00; // name guessed
+    return GetGameInfo()->FindValue(championship) == ChampionshipCount(championships) - 1 ? 0x278e : 0x2778;
 }
 
 // The boats sorted by their points (0x28 of the entry), most first, with the
@@ -426,13 +364,6 @@ static inline bool IsLastChampionship()
 // their name and points, and for each row a line of text that says whether
 // the player won, and whether that was the last championship. Under it a
 // box with one line. names guessed
-// 74.24%. SortByPoints, PlayerWon and IsLastChampionship spend VC6's inline
-// budget as the exe does, so each std::string temporary calls the exe's mix
-// of _Tidy, assign, _Grow and _Eos. (Only SortByPoints scored 74.87%, with
-// the names' strings inlined.) Still different: registers and stack slots
-// around the out-of-line insert, which the linker folded under
-// CCanalBoundsNode*'s name; g_lineSpace goes through the FPU in the exe, as
-// in CGameModule::FUN_00420b90.
 // FUNCTION: GRACHTEN 0x0042ee00
 void CAwardModule::ShowResults()
 {
@@ -441,20 +372,16 @@ void CAwardModule::ShowResults()
     );
 #pragma inline_depth(0)
     if (m_unk0x74.m_ptr != box) {
-        ((MERefPtr<MEReferencable>*) &m_unk0x74)->Clear();
+        m_unk0x74.Clear();
         m_unk0x74.m_ptr = box;
-        ((CRefHolder*) &m_unk0x74)->AddRefHolder();
+        m_unk0x74.AddRefHolder();
     }
 #pragma inline_depth()
-    m_unk0x74->m_unk0x139 = g_unk0x520ca8;
-    m_unk0x74->m_unk0x13d = g_unk0x520ca8;
-    m_unk0x74->m_unk0x124 = g_lineSpace;
-    MEVector2 border( // name guessed
-        g_border,
-        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
-                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
-    );
-    m_unk0x74->m_unk0xcc = border;
+    CTextBoxControl* title = m_unk0x74; // name guessed
+    title->m_unk0x139 = g_unk0x520ca8;
+    title->m_unk0x13d = g_unk0x520ca8;
+    SetLineSpace(m_unk0x74, g_lineSpace);
+    SetBoxBorder(m_unk0x74, g_unk0x522e6c->m_viewport, g_border);
     m_unk0x74->SetTitle(std::string(g_stringTable.GetString(0x2776)), false);
     m_unk0x74->AddColumn(0.01f, 0, false);
     m_unk0x74->AddColumn(0.18f, 0, false);
@@ -471,19 +398,20 @@ void CAwardModule::ShowResults()
     m_unk0x74->AddRow(g_unk0x520cac, g_unk0x520cac, true);
 
     std::vector<CObjectEntry*> entries; // name guessed
-    unsigned long i;
-    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        // The exe calls this insert here, out of line.
-        CObjectEntry** end = entries.end();
-#pragma inline_depth(0)
-        entries.insert(end, &g_objectList.m_block.m_first[i]);
-#pragma inline_depth()
-    }
-    SortByPoints(entries);
+    CollectEntries(entries);
+    SortByPoints(entries.begin(), entries.end());
 
-    int text; // name guessed: the first of the four lines
-    if (PlayerWon(entries)) {
-        text = IsLastChampionship() ? 0x278e : 0x2778;
+    bool won = false; // name guessed, a tie for first place counts
+    for (unsigned long i = 0; i < entries.size(); i++) {
+        CObjectEntry* entry = entries[i]; // name guessed
+        if (entry->m_unk0x00 == 1 && entry->m_unk0x0c[7] == entries[0]->m_unk0x0c[7]) {
+            won = true;
+        }
+    }
+
+    int text; // name guessed, the first of the four lines
+    if (won) {
+        text = ChampionshipText();
     }
     else {
         text = 0x2783;
@@ -510,30 +438,22 @@ void CAwardModule::ShowResults()
         m_unk0x74->SetCell(7, row, std::string(g_stringTable.GetString(text + row)));
     }
     m_unk0x74->FUN_00450070();
-    m_unk0x74->SetPosition(MEVector2(
-        (1.0f - m_unk0x74->GetSize().m_x) * 0.5f,
-        1.0f - m_unk0x74->GetSize().m_y - g_unk0x520cb8.m_y * 0.5f
-    ));
+    float top = 1.0f - m_unk0x74->GetSize().m_y - g_unk0x520cb8.m_y * 0.5f; // name guessed
+    PlaceBox(m_unk0x74, MEVector2((1.0f - m_unk0x74->GetSize().m_x) * 0.5f, top));
     m_unk0x74->m_unk0x19 = false;
     g_world->AddChild(m_unk0x74);
 
     m_unk0x78 = new CTextBoxControl(
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_unk0x520cb8, g_unk0x520cb8
     );
-    m_unk0x78->m_unk0xcc = MEVector2(
-        g_border,
-        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
-                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
-    );
+    SetBoxBorder(m_unk0x78, g_unk0x522e6c->m_viewport, g_border);
     m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);
     m_unk0x78->AddColumn(0.5f, 2, true);
     m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);
     m_unk0x78->AddRow(g_unk0x520cac, g_unk0x520cac, true);
     m_unk0x78->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
     m_unk0x78->SetHighlight(0);
-    m_unk0x78->SetPosition(
-        MEVector2((1.0f - m_unk0x78->GetSize().m_x) * 0.5f, 0.05f)
-    );
+    PlaceBox(m_unk0x78, MEVector2((1.0f - m_unk0x78->GetSize().m_x) * 0.5f, 0.05f));
     m_unk0x78->m_unk0x19 = false;
     g_world->AddChild(m_unk0x78);
 }
