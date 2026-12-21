@@ -377,6 +377,12 @@ Passing `dialog.GetPathName()` and `dialog.GetPathName() + ".bin"` directly to t
 helpers preserves both temporary lifetimes. In `LoadScenery` (0x00429040), putting the two HUD
 flag writes around `SetTarget` into inline setters keeps `this` in EBX from the prologue (2026-12-21).
 
+In `PickColor` (0x0042b540), store the parent window and the original `MEColor*` together,
+then apply `RGB` in the dialog argument. VC6 pushes the window before it packs the channels
+into EAX. Storing the packed colour in the struct kept the window in EDI instead. In
+`PlaceBoat` (0x0042b0b0), the inline column setter and XZ conversion also affect how far
+VC6 inlines the file destructor on a failed open (2026-12-21).
+
 ### A `default: break;` can merge the ends of switch cases
 
 In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares
