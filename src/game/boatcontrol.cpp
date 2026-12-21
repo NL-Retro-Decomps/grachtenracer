@@ -582,11 +582,21 @@ static inline float DotOf(const MEVector3& p_a, const MEVector3& p_b)
 }
 #pragma inline_depth()
 
+// Store each component separately so VC6 loads the navigator while scaling
+// the engine force, before applying throttle and the horizontal factor.
+// names guessed
+static inline MEVector3 EngineForce(const MEVector3& p_direction, float p_scale)
+{
+    MEVector3 result;
+    result.m_x = p_direction.m_x * p_scale;
+    result.m_y = p_direction.m_y * p_scale;
+    result.m_z = p_direction.m_z * p_scale;
+    return result;
+}
+
 // One physics step of the boat: the controller's input, the engine's push
 // and the turbo while the bow is in the water, and turning the boat back
 // upright. names guessed
-// 99.80%. VC6 loads the navigator into ecx just before the first
-// AddForceAt. The original does so while scaling the engine force.
 // FUNCTION: GRACHTEN 0x00432400
 void CBoatControl::VTable0x40(undefined4 p_unk)
 {
@@ -631,7 +641,7 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
         MEVector3 engine = m_matrix.TransformPoint(m_unk0x110); // name guessed
         {
             MEVector3 position = m_matrix.GetTranslation(); // name guessed
-            physics->AddForceAt((m_matrix.TransformPoint(push) - position) * -m_unk0x120 * m_throttle * level, engine);
+            physics->AddForceAt(EngineForce(m_matrix.TransformPoint(push) - position, -m_unk0x120) * m_throttle * level, engine);
         }
 
         if (m_turboTime > 0.0f && m_throttle > 0.0f && ExponentOf(m_throttle) > -15 && m_unk0x94.Length() < m_unk0x128) {
