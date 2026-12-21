@@ -487,12 +487,6 @@ static inline MEVector3 UnitOf(const MEVector3& p_vector)
 // When the player finishes, an AI controller takes the boat over. It starts
 // on the leg of the route graph, at one of the two ends of the finish line
 // (the last waypoint), that points most the way the boat is facing.
-// 65.94%: the exe calls MEVector2::operator- out of line for the right end
-// (0x004231f0, the inline budget). Our header keeps the operator inline in
-// the assignment form the matched path code needs; the exe's copy returns
-// MEVector2(x, y), and that form costs five matched functions in path.cpp,
-// memath.cpp and canalbounds.cpp. The pragma below gives the call, but also
-// an out-of-line MEVector2 constructor.
 // FUNCTION: GRACHTEN 0x00422da0
 void CRaceModule::FUN_00422da0(MEControl* p_boat)
 {
@@ -509,17 +503,14 @@ void CRaceModule::FUN_00422da0(MEControl* p_boat)
     CWaterArea* finish = g_objectList.m_unk0x04->m_waypoints[g_objectList.m_unk0x04->m_waypoints.size() - 1]; // name guessed
     if (finish) {
         MEVector2 left = finish->m_position + MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_unk0x10 * 0.5f; // name guessed
-#pragma inline_depth(0)
-        MEVector2 right = finish->m_position - MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_unk0x10 * 0.5f; // name guessed
-#pragma inline_depth()
+        MEVector2 right = finish->m_position.Difference(MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_unk0x10 * 0.5f); // name guessed
 
         CPathHit hitLeft;  // name guessed
         CPathHit hitRight; // name guessed
         g_objectList.m_unk0x04->m_unk0x28->FindNearest(left, hitLeft);
         g_objectList.m_unk0x04->m_unk0x28->FindNearest(right, hitRight);
 
-        MEVector3 axis = p_boat->m_matrix.GetAxisZ(); // name guessed
-        MEVector3 forward = -UnitOf(axis); // name guessed
+        MEVector3 forward = -UnitOf(p_boat->m_matrix.GetAxisZ()); // name guessed
         MEVector2 heading(forward.m_x, forward.m_z); // name guessed
 
         if (heading.Dot(hitLeft.GetDirection()) > heading.Dot(hitRight.GetDirection())) {
