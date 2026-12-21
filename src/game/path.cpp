@@ -1,6 +1,5 @@
 #include "aicontroller.h"
 #include "engine/memath.h"
-#include "engine/methreedwords.h"
 #include "engine/mevector3.h"
 #include "gameinfo.h"
 
@@ -259,6 +258,34 @@ inline void CPathNode::DrawLegs()
     }
 }
 
+// The scale goes through a local before the out-of-line multiply. Names guessed.
+static inline MEVector2 UnitEdge(const MEVector2& p_delta)
+{
+    float scale = 1.0f / (float) sqrt(p_delta.LengthSquared());
+    return p_delta * scale;
+}
+
+// Build the first line with the two-float constructor. The parentheses
+// here and on the perpendicular affect when VC6 loads the renderer.
+// Helper and parameter names guessed.
+static inline MEVector2 Shift(const MEVector2& p_normal, float p_width)
+{
+    return MEVector2((p_normal.m_x * p_width), p_normal.m_y * p_width);
+}
+
+// The two-float constructor also puts the node store in the right place
+// in Append and DropFirst. Names guessed.
+static inline MEVector2 Difference(const MEVector2& p_point, const MEVector2& p_delta)
+{
+    return MEVector2(p_point.m_x - p_delta.m_x, p_point.m_y - p_delta.m_y);
+}
+
+// Inline addition for the other side of the edge. Names guessed.
+static inline MEVector2 Offset(const MEVector2& p_point, const MEVector2& p_delta)
+{
+    return MEVector2(p_point.m_x + p_delta.m_x, p_point.m_y + p_delta.m_y);
+}
+
 // Draws the edge to m_edges[p_edge].m_target as two parallel lines, one on
 // each side of the leg, offset by the two nodes' widths along the leg's
 // perpendicular; the 2D points become 3D with a zero y. names guessed
@@ -266,29 +293,27 @@ inline void CPathNode::DrawLegs()
 void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
 {
     CPathNode* p_target = m_edges[p_edge].m_target; // name guessed
-    MEVector2 delta(this->m_position.m_x - p_target->m_position.m_x,
-                    this->m_position.m_y - p_target->m_position.m_y); // name guessed
-    float fLength = sqrt(delta.LengthSquared()); // name guessed
-    MEVector2 dir = delta * (1.0f / fLength); // name guessed
-    MEVector2 perp(-dir.m_y, dir.m_x); // name guessed: across the leg
-    float fPerpLength = sqrt(perp.LengthSquared()); // name guessed
-    MEVector2 normal = perp * (1.0f / fPerpLength); // name guessed
-    MEVector2 pA(this->m_position.m_x - this->m_width * normal.m_x,
-                 this->m_position.m_y - this->m_width * normal.m_y); // name guessed
-    MEVector2 pB(p_target->m_position.m_x - p_target->m_width * normal.m_x,
-                 p_target->m_position.m_y - p_target->m_width * normal.m_y); // name guessed
-    MEVector2 pC(this->m_position.m_x + this->m_width * normal.m_x,
-                 this->m_position.m_y + this->m_width * normal.m_y); // name guessed
-    MEVector2 pD(p_target->m_position.m_x + p_target->m_width * normal.m_x,
-                 p_target->m_position.m_y + p_target->m_width * normal.m_y); // name guessed
+    MEVector2 dir = UnitEdge(Difference(m_position, p_target->m_position)); // name guessed
+    MEVector2 normal = UnitEdge(MEVector2((-dir.m_y), dir.m_x)); // name guessed
+    MEVector2 pA = Difference(m_position, Shift(normal, m_width)); // name guessed
+    MEVector2 pB = Difference(p_target->m_position, Shift(normal, p_target->m_width)); // name guessed
+    MEVector2 pC = Offset(m_position, m_width * normal); // name guessed
+    MEVector2 pD = Offset(p_target->m_position, p_target->m_width * normal); // name guessed
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
-    MEVector3 vB(pB.m_x, 0.0f, pB.m_y); // name guessed
-    MEVector3 vA(pA.m_x, 0.0f, pA.m_y); // name guessed
-    FUN_0048dc40(&vA, &vB, &g_colorWhite);
-    CThreeDwords vD(pD.m_x, 0.0f, pD.m_y); // name guessed
-    CThreeDwords vC(pC.m_x, 0.0f, pC.m_y); // name guessed
-    FUN_0048dc40((MEVector3*) &vC, (MEVector3*) &vD, &g_colorWhite);
+    {
+        MEVector3 vB(pB.m_x, 0.0f, pB.m_y); // name guessed
+        MEVector3 vA(pA.m_x, 0.0f, pA.m_y); // name guessed
+        FUN_0048dc40(&vA, &vB, &g_colorWhite);
+    }
+    {
+        // Only the second line calls the three-float constructor out of line.
+#pragma inline_depth(0)
+        MEVector3 vD(pD.m_x, 0.0f, pD.m_y); // name guessed
+        MEVector3 vC(pC.m_x, 0.0f, pC.m_y); // name guessed
+#pragma inline_depth()
+        FUN_0048dc40(&vC, &vD, &g_colorWhite);
+    }
     g_unk0x522e6c->FUN_00479870();
 }
 
@@ -410,17 +435,14 @@ void CPath::Reset(CPathNode* p_start)
 }
 
 // Adds the leg along edge p_choice of the last node.
-// 100% effective: the original stores m_end between the x and y squares.
-// The first product is parenthesised so VC6 squares x first; separate floats
-// inline the whole vector insert instead.
 // FUNCTION: GRACHTEN 0x0045ed50
 void CPath::Append(int p_choice)
 {
     CPathNode* next = m_end->m_edges[p_choice].m_target;
     m_choices.push_back(p_choice);
-    MEVector2 leg = next->m_position - m_end->m_position;
+    MEVector2 leg = Difference(next->m_position, m_end->m_position);
     m_end = next;
-    m_length += (float) sqrt((leg.m_x * leg.m_x) + leg.m_y * leg.m_y);
+    m_length += (float) sqrt(leg.Dot(leg));
 }
 
 // Drops the first leg: the route starts at its second node.
@@ -429,8 +451,7 @@ void CPath::DropFirst()
 {
     if (m_choices.size() > 0) {
         CPathNode* next = m_start->m_edges[m_choices.front()].m_target;
-        MEVector2 leg(next->m_position.m_x - m_start->m_position.m_x,
-                      next->m_position.m_y - m_start->m_position.m_y);
+        MEVector2 leg = Difference(next->m_position, m_start->m_position);
         m_length -= (float) sqrt(leg.Dot(leg));
         m_start = next;
         m_choices.erase(m_choices.begin());
