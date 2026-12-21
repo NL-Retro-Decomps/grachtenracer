@@ -3,6 +3,9 @@
 #include "engine/meutil.h"
 #include "engine/mepickray.h"
 
+DECOMP_SIZE_ASSERT(MEPickVector, 0x0c);
+DECOMP_SIZE_ASSERT(MEPickRay, 0x24);
+
 // The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
 // kept one copy.
 float MEModelControl::VTable0x1c()
@@ -197,10 +200,8 @@ void MEModelControl::VTable0x0c()
     }
 }
 
-// 46.9%: the exe lays out the stack differently (the inverse at 0x48, the
-// results of TransformPoint around it). Tests the line from p_from to p_to
-// against the model, in the model's own
-// space; a hit gives the point back in the world, and this control.
+// Tests the line from p_from to p_to in the model's own space. A hit gives
+// the point back in world space and this control. Names guessed.
 // FUNCTION: GRACHTEN 0x0047f920
 bool MEModelControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
@@ -210,7 +211,9 @@ bool MEModelControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, 
         inverse.FUN_0046a9b0();
         MEPickRay ray(inverse.TransformPoint(p_from), inverse.TransformPoint(p_to)); // name guessed
         if (m_model->Pick(ray, p_pick)) {
-            p_pick.m_position = matrix.TransformPoint(MEVector3(p_pick.m_unk0x14));
+            MEVector3 hit = p_pick.m_unk0x14; // name guessed
+            hit = matrix.TransformPoint(hit);
+            p_pick.m_position = hit;
             p_pick.m_unk0x20 = (undefined4) this;
             return true;
         }
