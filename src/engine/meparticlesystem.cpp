@@ -69,42 +69,51 @@ CString MEParticleSystem::GetName()
     return "Particle system";
 }
 
+static inline void SetColorPair(MEColor& p_first, MEColor& p_second, MEColor p_a, MEColor p_b) // name guessed
+{
+    p_first = p_a;
+    p_second = p_b;
+}
+
+static inline void SetMidColors(bool& p_flag, MEColor& p_first, MEColor& p_second, MEColor p_a, MEColor p_b) // name guessed
+{
+    p_first = p_a;
+    p_flag = true;
+    p_second = p_b;
+}
+
 // FUNCTION: GRACHTEN 0x00489260
 void MEParticleSystem::FUN_00489260()
 {
-    m_unk0xf0 = 100.0f;
     m_unk0xf4 = 3.1415927f / 16.0f;
     m_unk0xf8 = 3.1415927f / 16.0f;
     m_unk0xfc = 0.1f;
     m_unk0x100 = 0.1f;
+    m_unk0xf0 = 100.0f;
     m_unk0x104 = 0.5f;
     m_unk0x108 = 1.0f;
     m_unk0x10c = 3.5f;
     m_unk0x110 = 4.0f;
-    m_unk0x114 = MEVector3(0.0f, 0.0f, 0.0f);
     m_gravity = MEVector3(0.0f, -9.81f, 0.0f);
+    m_unk0x114 = MEVector3(0.0f, 0.0f, 0.0f);
     m_unk0x12c = true;
     m_unk0x130 = 0.1f;
     m_unk0x134 = false;
     m_unk0x140 = false;
     m_unk0x14c = 0;
     m_unk0x150 = 0;
+    m_unk0x164 = true;
     m_unk0x154 = 0.05f;
     m_unk0x158 = 0.1f;
     m_unk0x15c = 0.1f;
     m_unk0x160 = 0.2f;
-    m_unk0x164 = true;
     m_unk0x168 = 0.3f;
     m_unk0x16c = 0.3f;
-    m_unk0x170 = MEColor(0xff, 0xff, 0xff, 0xff);
-    m_unk0x174 = MEColor(0xff, 0xff, 0xff, 0xff);
-    m_unk0x178 = MEColor(0xff, 0x00, 0x00, 0xff);
-    m_unk0x17c = MEColor(0x00, 0xff, 0x00, 0xff);
-    m_unk0x180 = MEColor(0x00, 0x00, 0x00, 0xff);
-    m_unk0x184 = MEColor(0x00, 0x00, 0x00, 0xff);
-    m_unk0x188 = true;
+    SetColorPair(m_unk0x170, m_unk0x174, MEColor(0xff, 0xff, 0xff, 0xff), MEColor(0xff, 0xff, 0xff, 0xff));
+    SetMidColors(m_unk0x188, m_unk0x178, m_unk0x17c, MEColor(0xff, 0x00, 0x00, 0xff), MEColor(0x00, 0xff, 0x00, 0xff));
     m_unk0x18c = 0.4f;
     m_unk0x190 = 0.6f;
+    SetColorPair(m_unk0x180, m_unk0x184, MEColor(0x00, 0x00, 0x00, 0xff), MEColor(0x00, 0x00, 0x00, 0xff));
 }
 
 // GLOBAL: GRACHTEN 0x004ee918
