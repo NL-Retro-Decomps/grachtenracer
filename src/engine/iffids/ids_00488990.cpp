@@ -243,18 +243,17 @@ MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_off
     return p_system;
 }
 
-// Reads the three floats of a vector. name guessed
-inline void ReadVector3(CGameInfoParams& p_params, MEVector3& p_vector)
+// Reads a vector from the chunk with the requested ID. name guessed
+static inline void ReadVectorChunk(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                                   const MEIffID* p_id, MEVector3* p_vector)
 {
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-    ReadParamValue(p_params, &p_vector.m_z);
+    if (p_file.m_unk0x04.m_id == p_id->m_id) {
+        ReadParamValue(p_params, &p_vector->m_x);
+        ReadParamValue(p_params, &p_vector->m_y);
+        ReadParamValue(p_params, &p_vector->m_z);
+    }
 }
 
-// 91.83%. The start speed goes through ReadVector3, which keeps the vector's
-// address in a register; written out (60.33%) the registers of every later
-// chunk differ, and both vectors through it gives 59.02%. The original has
-// the three addresses in eax, ecx, edx with no base register.
 // FUNCTION: GRACHTEN 0x0048a5d0
 void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system) // name guessed
 {
@@ -291,14 +290,8 @@ void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPart
                 ReadParamValue(p_params, &p_system->m_unk0xfc);
                 ReadParamValue(p_params, &p_system->m_unk0x100);
             }
-            if (chunk.m_unk0x04.m_id == g_idISPD.m_id) {
-                ReadVector3(p_params, p_system->m_unk0x114);
-            }
-            if (chunk.m_unk0x04.m_id == g_idACCL.m_id) {
-                ReadParamValue(p_params, &p_system->m_gravity.m_x);
-                ReadParamValue(p_params, &p_system->m_gravity.m_y);
-                ReadParamValue(p_params, &p_system->m_gravity.m_z);
-            }
+            ReadVectorChunk(p_params, chunk, &g_idISPD, &p_system->m_unk0x114);
+            ReadVectorChunk(p_params, chunk, &g_idACCL, &p_system->m_gravity);
             if (chunk.m_unk0x04.m_id == g_idLINE.m_id) {
                 ReadParamBool(p_params, &p_system->m_unk0x12c);
                 ReadParamValue(p_params, &p_system->m_unk0x130);
