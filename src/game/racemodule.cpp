@@ -15,6 +15,7 @@
 #include "waterarea.h"
 #include "aicontroller.h"
 #include "library/newxstring.h"
+#include "boxlayout.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -417,27 +418,6 @@ void CRaceModule::ShowResultsBox()
 // with the pick-ups' code. names guessed
 void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths); // 0x00464e20
 
-// The room the screen leaves beside a box. name guessed
-static inline float RoomBeside(CTextBoxControl* p_box)
-{
-    return 1.0f - p_box->GetSize().m_x;
-}
-
-// VC6 evaluates the left margin first. Passing both margins in one call
-// keeps the two GetSize results in separate slots. Copying the position
-// as a vector sends both products through the stack here. The shared
-// SetPosition copies the components separately for other callers.
-// names guessed
-static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_left)
-{
-    MEVector2 position;
-    position.m_x = (p_left * 0.5f);
-    position.m_y = p_top * 0.5f;
-    p_box->m_unk0xb0 = true;
-    p_box->m_position = position;
-}
-
-// One line per boat in the object list: the place and the name in column 1
 // (the player's own profile name, in white), the time in columns 3 to 5.
 // Then the box goes in the middle of the screen. names guessed
 // FUNCTION: GRACHTEN 0x00422980

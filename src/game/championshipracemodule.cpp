@@ -9,6 +9,8 @@
 #include "ingameinfocontrol.h"
 #include "library/newxstring.h"
 #include <vector>
+#include "pointsort.h"
+#include "boxlayout.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -99,45 +101,6 @@ void CChampionshipRaceModule::VTable0x20()
     }
 }
 
-// Most points first, with a sort that runs up and down the list. name guessed
-static inline void SortByPoints(std::vector<CObjectEntry*>& p_entries)
-{
-    if (p_entries.end() - p_entries.begin() > 1) {
-        CObjectEntry** low = p_entries.begin();   // name guessed
-        CObjectEntry** last = p_entries.end() - 1; // name guessed
-        CObjectEntry** high = p_entries.end() - 1; // name guessed
-        while (low < high) {
-            CObjectEntry** swapped = NULL; // name guessed
-            CObjectEntry** p;
-            for (p = low; p < high; p++) {
-                if ((long) p[1]->m_unk0x0c[7] > (long) p[0]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[0];
-                    p[0] = p[1];
-                    p[1] = swap;
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if ((long) p[0]->m_unk0x0c[7] > (long) p[-1]->m_unk0x0c[7]) {
-                    CObjectEntry* swap = p[-1];
-                    p[-1] = p[0];
-                    p[0] = swap;
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
-}
-
-// The room the screen leaves beside a box. name guessed
-static inline float RoomBeside(CTextBoxControl* p_box)
-{
-    return 1.0f - p_box->GetSize().m_x;
-}
-
 // The standings box. name guessed
 static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 {
@@ -146,9 +109,6 @@ static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 
 // The boats sorted by their points (0x28 of the entry), most first, shown in
 // the text box with the player's row in white. names guessed
-// 71.51%. As in CRaceModule::ShowResults, the TextBoxOf, RoomBeside and
-// SortByPoints sites share VC6's inline budget out so that every call is the
-// exe's. Still different: the frame is 4 bytes smaller in our build.
 // FUNCTION: GRACHTEN 0x0041f360
 void CChampionshipRaceModule::ShowStandings()
 {
@@ -162,12 +122,12 @@ void CChampionshipRaceModule::ShowStandings()
 
     std::vector<CObjectEntry*> entries; // name guessed
     unsigned long i;
-    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+    for (i = 0; i < g_objectList.GetEntryCount(); i++) {
         entries.push_back(&g_objectList.m_block.m_first[i]);
     }
-    SortByPoints(entries);
+    SortByPoints(entries.begin(), entries.end());
 
-    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+    for (i = 0; i < g_objectList.GetEntryCount(); i++) {
         TextBoxOf(this)->AddRow(g_unk0x520a00, g_unk0x520a00, true);
         CString name; // name guessed
         if (entries[i]->m_unk0x00 == 1) {
@@ -187,8 +147,5 @@ void CChampionshipRaceModule::ShowStandings()
     }
     // Both halves take the width, as in CRaceModule::ShowResults. names guessed
     CTextBoxControl* box = TextBoxOf(this);
-    float left = RoomBeside(box);
-    float top = RoomBeside(box);
-    MEVector2 position(left * 0.5f, top * 0.5f); // name guessed
-    TextBoxOf(this)->SetPosition(position);
+    CenterResults(TextBoxOf(this), RoomBeside(box), RoomBeside(box));
 }
