@@ -35,17 +35,20 @@ static inline MEVector3 GetLightDirection(const MEControl* p_control)
     return p_control->m_matrix.GetAxisZ();
 }
 
-// Scales the vector to length 1. name guessed
+// Keep LengthSquared and Scale as calls in both helpers. The directional
+// light passes the reciprocal directly. The point light stores it first.
+// names guessed
+#pragma inline_depth(0)
 static inline void Normalize(MEVector3& p_vector)
 {
-    p_vector.Scale(1.0f / p_vector.Length());
+    float length = (sqrt(p_vector.LengthSquared())); // name guessed
+    p_vector.Scale(1.0f / length);
 }
 
-// Point-light normalization keeps LengthSquared and Scale as calls. name guessed
-#pragma inline_depth(0)
 static inline void NormalizePoint(MEVector3& p_vector)
 {
-    p_vector.Scale(1.0f / sqrt(p_vector.LengthSquared()));
+    float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
+    p_vector.Scale(scale);
 }
 #pragma inline_depth()
 
@@ -80,7 +83,8 @@ static inline MEVector3 GetCameraPosition()
 // name guessed
 static inline int GetLastVertex(const MEFace* p_face)
 {
-    return p_face->m_vertexStart + p_face->GetVertexCount() - 1;
+    int start = p_face->m_vertexStart; // name guessed
+    return start + p_face->GetVertexCount() - 1;
 }
 
 // The face's material. MEModelPartUnk0x10 has MEMaterial's layout. name guessed
@@ -89,14 +93,15 @@ static inline MEMaterial* GetMaterial(const MEFace* p_face)
     return (MEMaterial*) p_face->m_unk0x04.operator->();
 }
 
+// name guessed
+static inline const MEColor& DiffuseColor(const MEFace* p_face)
+{
+    return GetMaterial(p_face)->m_unk0x0c;
+}
+
 // Lights the face's vertices from the light's direction: the diffuse colour
 // times the cosine, and above the material's threshold the specular colour
 // too. p_part is the model part the face belongs to.
-// 86.05%: the out-of-line calls (GetAxisZ, LengthSquared, Scale, the box copy,
-// MEColor's constructor) come from VC6's inline budget, which the helpers
-// above spread as the exe does, except the second Normalize: its Scale gets a
-// share of 48 and is inlined, where the exe calls it. The rest is the stack
-// layout.
 // FUNCTION: GRACHTEN 0x00483ae0
 void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
@@ -114,13 +119,13 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
         MEVector3 eye = toCamera; // name guessed: worked out, but not used
         Normalize(eye);
 
-        MEColor diffuse = ScaleColor(Modulate(GetMaterial(p_face)->m_unk0x0c, m_color), m_intensity); // name guessed
+        MEColor diffuse = ScaleColor(Modulate(DiffuseColor(p_face), m_color), m_intensity); // name guessed
         MEMaterial* material = GetMaterial(p_face); // name guessed
         MEColor specular = ScaleColor(ScaleColor(Modulate(material->m_unk0x10, m_color), m_intensity), material->m_unk0x14); // name guessed
 
         for (int i = p_face->m_vertexStart; i < p_face->GetVertexCount(); i++) {
             MEVertex& vertex = p_face->m_vertices->m_vertices[i];
-            float cosine = direction.Dot(vertex.m_normal); // name guessed
+            float cosine = vertex.m_normal.Dot(direction); // name guessed
             if (cosine > 0.0f) {
                 vertex.m_color.Add(ScaleColor(diffuse, cosine));
             }
@@ -136,40 +141,53 @@ MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_cont
 {
 }
 
+// name guessed
+static inline MEVector3 LightPosition(const MEControl* p_control)
+{
+    return p_control->m_matrix.GetTranslation();
+}
+
 // Lights the face's vertices from the light's position, when the model part
 // is within reach (m_unk0x14): like the directional light, with the colours
 // fading out towards the edge of the reach. p_part is the model part the face
 // belongs to. names guessed
-// 42.00%: NormalizePoint keeps LengthSquared and Scale as calls. The stack
-// frame and the remaining colour inlining still differ from the exe.
 // FUNCTION: GRACHTEN 0x00484030
 void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
     if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_unk0x1e) {
-        MEBoundingBox box = GetPartBox(p_part);   // name guessed
-        MEVector3 center = box.m_center; // name guessed
+        MEVector3 center = GetPartBox(p_part).m_center; // name guessed
         center = GetUnk0x330(g_unk0x522e6c).TransformPoint(center);
-        MEVector3 position = m_control->m_matrix.GetTranslation(); // name guessed
-        MEVector3 toLight = position - center; // name guessed
+        MEVector3 toLight = LightPosition(m_control) - center; // name guessed
+
         float distance = toLight.Length(); // name guessed
-        if (distance <= m_unk0x14) {
-            toLight = GetUnk0x360(g_unk0x522e6c).FUN_0046b030().TransformPoint(toLight);
-            NormalizePoint(toLight);
+        if (!(distance <= m_unk0x14)) {
+            return;
+        }
 
-            float falloff = (m_unk0x14 - distance) / m_unk0x14; // name guessed
-            MEColor diffuse = ScaleColor(Modulate(GetMaterial(p_face)->m_unk0x0c, ScaleColor(m_color, m_intensity)), falloff); // name guessed
-            MEMaterial* material = GetMaterial(p_face); // name guessed
-            MEColor specular = ScaleColor(ScaleColor(Modulate(material->m_unk0x10, ScaleColor(m_color, m_intensity)), falloff), material->m_unk0x14); // name guessed
+        toLight = GetUnk0x360(g_unk0x522e6c).FUN_0046b030().TransformPoint(toLight);
+        NormalizePoint(toLight);
 
-            for (int i = p_face->m_vertexStart; i <= GetLastVertex(p_face); i++) {
-                MEVertex& vertex = p_face->m_vertices->m_vertices[i];
-                float cosine = toLight.Dot(vertex.m_normal); // name guessed
-                if (cosine > 0.0f) {
-                    vertex.m_color.Add(ScaleColor(diffuse, cosine));
-                }
-                if (cosine > GetMaterial(p_face)->m_unk0x18) {
-                    vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18)));
-                }
+        float falloff = ((m_unk0x14 - distance) / m_unk0x14); // name guessed
+        MEMaterial* material = GetMaterial(p_face); // name guessed
+        MEColor diffuse = ScaleColor(Modulate(material->m_unk0x0c, ScaleColor(m_color, m_intensity)), falloff); // name guessed
+
+        material = GetMaterial(p_face);
+        const MEColor& highlight = material->m_unk0x10; // name guessed
+        MEColor specular = ScaleColor(ScaleColor(Modulate(highlight, ScaleColor(m_color, m_intensity)), falloff), material->m_unk0x14); // name guessed
+
+        for (int i = p_face->m_vertexStart; i <= GetLastVertex(p_face); i++) {
+            MEVertex& vertex = p_face->m_vertices->m_vertices[i];
+            float cosine = vertex.m_normal.Dot(toLight); // name guessed
+            if (cosine > 0.0f) {
+                vertex.m_color.Add(ScaleColor(diffuse, cosine));
+            }
+            if (cosine > GetMaterial(p_face)->m_unk0x18) {
+                float factor = (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18); // name guessed
+                // Only this last colour has its constructor inlined, red first.
+                int red = specular.m_red * factor; // name guessed
+                int green = specular.m_green * factor; // name guessed
+                int blue = specular.m_blue * factor; // name guessed
+                vertex.m_color.Add(MEColor(red, green, blue));
             }
         }
     }
