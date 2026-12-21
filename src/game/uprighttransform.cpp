@@ -51,3 +51,12 @@ METransform FUN_00464cd0(const METransform& p_transform)
     result.m_unk0x00[10] = axis.m_z;
     return result;
 }
+
+// Splits a time in seconds into minutes, seconds and hundredths. names guessed
+// FUNCTION: GRACHTEN 0x00464e20
+void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths)
+{
+    p_minutes = (int) (float) floor(p_time / 60.0);
+    p_seconds = (int) (float) floor(fmod(p_time, 60.0));
+    p_hundredths = (int) (float) (fmod(p_time, 0.99) * 100.0);
+}
