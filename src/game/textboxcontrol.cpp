@@ -497,6 +497,15 @@ struct CFrameTexCoord { // SIZE 0x08, name guessed
     float m_unk0x04; // 0x04
 };
 
+// The same normal with its zeroing forced into the vertex constructor. name guessed
+struct CFrameZeroNormal { // SIZE 0x0c, name guessed
+    __forceinline CFrameZeroNormal() : m_unk0x00(0), m_unk0x04(0), m_unk0x08(0) {}
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+    float m_unk0x08; // 0x08
+};
+
 struct CFrameVertex { // SIZE 0x24, name guessed
     CFrameVertex(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
         : m_position(p_position), m_color(p_color), m_texCoord((const CFrameTexCoord&) p_texCoord)
@@ -509,10 +518,27 @@ struct CFrameVertex { // SIZE 0x24, name guessed
     CFrameTexCoord m_texCoord; // 0x1c
 };
 
+struct CFrameVertexZero { // SIZE 0x24, name guessed
+    CFrameVertexZero(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_normal(), m_color(p_color), m_texCoord((const CFrameTexCoord&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;       // 0x00
+    CFrameZeroNormal m_normal;  // 0x0c
+    MEColor m_color;            // 0x18
+    CFrameTexCoord m_texCoord;  // 0x1c
+};
+
 // Vertex p_index of p_buffer, as the frame's vertex. name guessed
 static inline CFrameVertex& FrameVertex(MEVertexBuffer* p_buffer, int p_index)
 {
     return ((CFrameVertex*) p_buffer->m_vertices)[p_index];
+}
+
+static inline CFrameVertexZero& FrameVertexZero(MEVertexBuffer* p_buffer, int p_index)
+{
+    return ((CFrameVertexZero*) p_buffer->m_vertices)[p_index];
 }
 
 // name guessed
@@ -568,14 +594,14 @@ void CTextBoxControl::UpdateFrame()
                     pos.m_x += m_unk0xcc.m_x * 2.0f + text.m_x;
                     break;
                 }
-                FrameVertex(m_unk0xd4.m_vertices, n++) =
-                    CFrameVertex(pos, g_colorWhite, g_unk0x521c38[row * 4 + column]);
+                FrameVertexZero(m_unk0xd4.m_vertices, n++) =
+                    CFrameVertexZero(pos, g_colorWhite, g_unk0x521c38[row * 4 + column]);
             }
         }
 
         pos = MEVector3(size.m_x * -0.5f, size.m_y * -0.5f, 0.0f);
         FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[0]);
-        FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[1]);
+        FrameVertexZero(m_unk0xd4.m_vertices, n++) = CFrameVertexZero(MEVector3(text.m_x + m_unk0xcc.m_x, m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[1]);
         FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(m_unk0xcc.m_x, text.m_y + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[2]);
         FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(text.m_x + m_unk0xcc.m_x, text.m_y + m_unk0xcc.m_y, 0.0f) + pos, g_colorWhite, g_unk0x521c18[3]);
 
