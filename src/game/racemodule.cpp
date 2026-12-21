@@ -1,5 +1,6 @@
 #include "racemodule.h"
 #include "grachtenapp.h"
+#include "profilelist.h"
 #include "menu.h"
 #include "unknowns.h"
 #include "helptextcontrol.h"
@@ -216,14 +217,52 @@ void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
     }
 }
 
+// In the backwards pass the second assignment is a call. Names guessed.
+static inline void SwapEntries(CObjectEntry& p_left, CObjectEntry& p_right)
+{
+    CObjectEntry temp(p_left); // name guessed
+    p_left = p_right;
+#pragma inline_depth(1)
+    p_right = temp;
+#pragma inline_depth()
+}
+
+// The active boat and its current pickup. names guessed
+static inline CBoatControl* PlayerBoat(CObjectEntry* p_entry)
+{
+    return (CBoatControl*) p_entry->m_unk0x08.m_ptr;
+}
+
+// name guessed
+static inline int PlayerPickUp(CObjectEntry* p_entry)
+{
+    return PlayerBoat(p_entry)->m_unk0xd0->m_unk0x08;
+}
+
+// name guessed
+static inline void* RaceTrack()
+{
+    return (void*) theApp.m_unk0xc8[0];
+}
+
+// One more inline level here leaves the two-argument vector insert as
+// a call. ShowHelp inlines it down to the three-argument insert. Name guessed.
+static inline void NotePickUp()
+{
+    AddToList(theApp.FUN_00405cc0(), "PickUp");
+}
+
+// names guessed
+static inline void SetLapRecord(CInGameInfoControl* p_info, bool p_record)
+{
+    p_info->m_unk0x1a8 = 5.0f;
+    p_info->m_unk0x1a4 = p_record;
+}
+
 // Once a frame: shows which power-up the player picked up (once, until the
 // "PickUp" setting is noted), counts the boats' times, moves them past their
 // waypoints and laps, keeps the player's lap records and ends the race after
-// the last lap, and then sorts the entries into the race order. The entries'
-// dwords at 0x0c: the lap, the lap time, the last lap's, the best lap's,
-// the next waypoint, two running times, the points and where the boat was.
-// The entry swaps still inline different parts of the reference-counted
-// copies, and VC6 inlines the empty base call at the end. Names guessed.
+// the last lap, and then sorts the entries into the race order. Names guessed.
 // FUNCTION: GRACHTEN 0x00421d50
 void CRaceModule::VTable0x24()
 {
@@ -233,21 +272,12 @@ void CRaceModule::VTable0x24()
     long frameTime = g_game->m_frameTime; // name guessed
     float time = frameTime * 0.001f; // name guessed
     CObjectEntry* player = g_objectList.FindActive(); // name guessed
-    if (player && player->m_unk0x08 && m_unk0x88) {
-        CBoatControl* boat = (CBoatControl*) player->m_unk0x08; // name guessed
-        if (boat->m_unk0xd0 && (!m_unk0x89 || m_unk0x8c != boat->m_unk0xd0->m_unk0x08)) {
-            m_unk0x8c = boat->m_unk0xd0->m_unk0x08;
-            {
-                CString setting("PickUp"); // name guessed
-                CAppEntry* profile = theApp.FUN_00405cc0(); // name guessed
-                if (!profile->FUN_0040d5f0(setting)) {
-                    std::vector<CString>& settings = profile->m_list; // name guessed
-                    std::vector<CString>::iterator end = settings.end(); // name guessed
-#pragma inline_depth(0)
-                    settings.insert(end, setting);
-#pragma inline_depth()
-                }
-            }
+    if (player && player->m_unk0x08.m_ptr && m_unk0x88) {
+        if (PlayerBoat(player)->m_unk0xd0 && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
+            const CPickUp* pickup = PlayerBoat(player)->m_unk0xd0; // name guessed
+            int kind = pickup->m_unk0x08; // name guessed
+            m_unk0x8c = kind;
+            NotePickUp();
             switch (m_unk0x8c) {
             case 0:
                 SetText(g_stringTable.GetString(0x2743), 3.0f);
@@ -266,76 +296,85 @@ void CRaceModule::VTable0x24()
                 break;
             }
         }
-        m_unk0x89 = ((CBoatControl*) player->m_unk0x08)->m_unk0xd0 != NULL;
+        m_unk0x89 = PlayerBoat(player)->m_unk0xd0 != NULL;
     }
 
     unsigned long i;
-    for (i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        if ((long) g_objectList.m_block.m_first[i].m_unk0x0c[0] >= g_objectList.m_unk0x04->m_unk0x04) {
+    std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
+    for (i = 0; i < entries.size(); i++) {
+        if (entries[i].m_race.m_laps >= g_objectList.m_unk0x04->m_unk0x04) {
             continue;
         }
-        *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[1] += time;
-        *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[5] += time;
-        *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[6] += time;
-        long waypoint = g_objectList.m_block.m_first[i].m_unk0x0c[4]; // name guessed
-        MEVector2 from(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
-        const METransform& matrix = ((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08)->m_matrix; // name guessed
+        entries[i].m_race.m_lapTime += time;
+        entries[i].m_race.m_unk0x14 += time;
+        entries[i].m_race.m_raceTime += time;
+        long waypoint = entries[i].m_race.m_waypoint; // name guessed
+        const MEVector2& previous = entries[i].m_position; // name guessed
+        MEVector2 from; // name guessed
+        from.m_x = previous.m_x;
+        from.m_y = previous.m_y;
+        MEControl* control = entries[i].m_unk0x08.m_ptr; // name guessed
 #pragma inline_depth(0)
-        MEVector3 position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
+        MEVector3 position(control->m_matrix.m_unk0x00[3], control->m_matrix.m_unk0x00[7], control->m_matrix.m_unk0x00[11]); // name guessed
 #pragma inline_depth()
-        *(MEVector2*) &g_objectList.m_block.m_first[i].m_unk0x0c[8] = MEVector2(position.m_x, position.m_z);
-        MEVector2 to(*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[8], *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[9]); // name guessed
+        MEVector2& current = entries[i].m_position; // name guessed
+        current = MEVector2(position.m_x, position.m_z);
+        MEVector2 to; // name guessed
+        to.m_x = current.m_x;
+        to.m_y = current.m_y;
         if (!g_objectList.m_unk0x04->m_waypoints[waypoint]->Crosses(from, to)) {
             continue;
         }
         if (waypoint == (long) g_objectList.m_unk0x04->m_waypoints.size() - 1) {
-            g_objectList.m_block.m_first[i].m_unk0x0c[0]++;
-            g_objectList.m_block.m_first[i].m_unk0x0c[4] = 0;
-            if (*(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[1] < *(float*) &g_objectList.m_block.m_first[i].m_unk0x0c[3]) {
-                g_objectList.m_block.m_first[i].m_unk0x0c[3] = g_objectList.m_block.m_first[i].m_unk0x0c[1];
+            entries[i].m_race.m_laps++;
+            entries[i].m_race.m_waypoint = 0;
+            if (entries[i].m_race.m_lapTime < entries[i].m_race.m_bestLap) {
+                entries[i].m_race.m_bestLap = entries[i].m_race.m_lapTime;
             }
-            g_objectList.m_block.m_first[i].m_unk0x0c[2] = g_objectList.m_block.m_first[i].m_unk0x0c[1];
-            g_objectList.m_block.m_first[i].m_unk0x0c[1] = 0;
-            if (&g_objectList.m_block.m_first[i] != player) {
+            entries[i].m_race.m_lastLap = entries[i].m_race.m_lapTime;
+            entries[i].m_race.m_lapTime = 0.0f;
+            if (&entries[i] != player) {
                 continue;
             }
-            if (theApp.FUN_00405cc0()->m_unk0x0e && (long) player->m_unk0x0c[0] != g_objectList.m_unk0x04->m_unk0x04) {
+            if (theApp.FUN_00405cc0()->m_unk0x0e && player->m_race.m_laps != g_objectList.m_unk0x04->m_unk0x04) {
                 CString text; // name guessed
-                text.Format("%s %d", g_stringTable.GetString(0x2719), player->m_unk0x0c[0] + 1);
+                text.Format("%s %d", g_stringTable.GetString(0x2719), (int) player->m_race.m_laps + 1);
                 SetText(text, 2.0f);
             }
             CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
             if (info) {
-                info->m_unk0x1a4 = ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70((void*) theApp.m_unk0xc8[0], *(float*) &player->m_unk0x0c[2]);
-                info->m_unk0x1a8 = 5.0f;
+                void* track = RaceTrack(); // name guessed
+                SetLapRecord(info, ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70(track, player->m_race.m_lastLap));
             }
             m_unk0x7c->VTable0x1c(false);
-            ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bdd0((void*) theApp.m_unk0xc8[0], *(float*) &player->m_unk0x0c[2], theApp.FUN_00405cc0()->m_unk0x04);
-            if ((long) player->m_unk0x0c[0] == g_objectList.m_unk0x04->m_unk0x04) {
-                FUN_00422da0((MEControl*) player->m_unk0x08);
-                ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bfe0((void*) theApp.m_unk0xc8[0], *(float*) &player->m_unk0x0c[6], theApp.FUN_00405cc0()->m_unk0x04);
+            ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bdd0(RaceTrack(), player->m_race.m_lastLap, theApp.FUN_00405cc0()->m_unk0x04);
+            if (player->m_race.m_laps == g_objectList.m_unk0x04->m_unk0x04) {
+                FUN_00422da0(player->m_unk0x08.m_ptr);
+                ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bfe0(RaceTrack(), player->m_race.m_raceTime, theApp.FUN_00405cc0()->m_unk0x04);
                 ShowResultsBox();
                 m_unk0x44 = 7;
             }
         }
         else {
-            g_objectList.m_block.m_first[i].m_unk0x0c[4]++;
-            if (&g_objectList.m_block.m_first[i] == player) {
+            entries[i].m_race.m_waypoint++;
+            if (&entries[i] == player) {
                 m_unk0x78->VTable0x1c(false);
             }
         }
     }
 
+    CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
+    CObjectEntry* end = g_objectList.m_block.m_last; // name guessed
     // Sorted into the race order, up and down the list.
-    if (g_objectList.m_unk0x04 && g_objectList.m_block.m_last - g_objectList.m_block.m_first > 1) {
-        CObjectEntry* low = g_objectList.m_block.m_first;       // name guessed
-        CObjectEntry* last = g_objectList.m_block.m_last - 1;   // name guessed
-        CObjectEntry* high = g_objectList.m_block.m_last - 1;   // name guessed
+    if (g_objectList.m_unk0x04 && end - first > 1) {
+        CObjectEntry* low = first;       // name guessed
+        CObjectEntry* last = end - 1;   // name guessed
+        CObjectEntry* high = end - 1;   // name guessed
         while (low < high) {
             CObjectEntry* swapped = NULL; // name guessed
             CObjectEntry* p;
             for (p = low; p < high; p++) {
-                if (SortItemLess((CSortItem*) (p + 1), (CSortItem*) p)) {
+                if (SortItemLess(p + 1, p)) {
                     std::swap(p[0], p[1]);
                     swapped = p;
                 }
@@ -343,15 +382,17 @@ void CRaceModule::VTable0x24()
             high = swapped;
             swapped = last;
             for (p = high; p > low; p--) {
-                if (SortItemLess((CSortItem*) p, (CSortItem*) (p - 1))) {
-                    std::swap(p[-1], p[0]);
+                if (SortItemLess(p, p - 1)) {
+                    SwapEntries(p[-1], p[0]);
                     swapped = p;
                 }
             }
             low = swapped;
         }
     }
+#pragma inline_depth(0)
     CGameModule::VTable0x24();
+#pragma inline_depth()
 }
 
 // The results box. name guessed
@@ -440,7 +481,7 @@ void CRaceModule::ShowResults()
         CString hundredthsText; // name guessed
         int minutes, seconds, hundredths; // name guessed
         std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
-        SplitTime(*(float*) &entries[i].m_unk0x0c[6], minutes, seconds, hundredths);
+        SplitTime(entries[i].m_race.m_raceTime, minutes, seconds, hundredths);
         minutesText.Format("%d:", minutes);
         secondsText.Format("%02d:", seconds);
         hundredthsText.Format("%02d", hundredths);

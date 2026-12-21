@@ -525,14 +525,14 @@ void CInGameInfoControl::UpdateMapMarkers()
     for (; i < g_objectList.GetEntryCount(); i++, offset += sizeof(CObjectEntry)) {
         MESize2 position;
         bool visible = false;
-        if (EntryAt(offset) != player && EntryAt(offset)->m_unk0x08) {
-            MEVector3 world = ((MEControl*) EntryAt(offset)->m_unk0x08)->m_matrix.GetTranslation();
+        if (EntryAt(offset) != player && EntryAt(offset)->m_unk0x08.m_ptr) {
+            MEVector3 world = EntryAt(offset)->m_unk0x08.m_ptr->m_matrix.GetTranslation();
             position = ToMap(world);
             visible = InMapView(*this, position);
         }
         if (visible) {
             SetArrowCorners(points);
-            TurnPoints(points, ArrowHeading(((MEControl*) EntryAt(offset)->m_unk0x08)->m_matrix));
+            TurnPoints(points, ArrowHeading(EntryAt(offset)->m_unk0x08.m_ptr->m_matrix));
             OffsetPoints(points, position);
             for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
                 ToView(*it);

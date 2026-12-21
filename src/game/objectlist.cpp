@@ -10,7 +10,6 @@
 #include "grachtenapp.h" // theApp: the loading step and total
 #include "level.h"
 #include "waterarea.h" // the waypoints
-#include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <math.h>
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
@@ -18,7 +17,7 @@
 namespace std {
 // Both insert and ~CEntryVector call ~CObjectEntry for each old entry.
 // Calling it directly here leaves enough inline budget for the last fill
-// in insert to expand ReplaceEntryRef. Parameter names guessed.
+// in insert to expand the reference assignment. Parameter names guessed.
 #pragma inline_depth(0)
 template <>
 inline void vector<CObjectEntry>::_Destroy(iterator p_first, iterator p_last)
@@ -30,10 +29,10 @@ inline void vector<CObjectEntry>::_Destroy(iterator p_first, iterator p_last)
 #pragma inline_depth()
 }
 
+DECOMP_SIZE_ASSERT(CRaceProgress, 0x20)
 DECOMP_SIZE_ASSERT(CObjectEntry, 0x34)
 DECOMP_SIZE_ASSERT(CObjectList, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
-DECOMP_SIZE_ASSERT(CSortItem, 0x3c)
 DECOMP_SIZE_ASSERT(CItemSource, 0x58)
 DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
 DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
@@ -44,59 +43,41 @@ DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
 // GLOBAL: GRACHTEN 0x0051fc78
 CObjectList g_objectList;
 
-// The sort that uses this (0x00422430) walks an array of 0x3c-byte entries and
-// swaps them while the comparator returns true. Entries are ordered by the
-// value at 0x0c; equal values fall back to the value at 0x1c, and equal values
-// of that to the distance in the x/z plane from the point this list keeps for
-// that value - the entry nearest the point comes first. The float compare for
-// the last value of m_unk0x0c is the only place m_unk0x24 is used.
-// names guessed
-//
-// What still differs (2026-12-02, best of five tries 50%): the original reads
-// the two transform z values through a stack slot (`fld [t + 0x2c]; fstp
-// [esp + 0x20]; fld [esp + 0x20]; fstp [esp + 0x1c]`), which is how VC6 stages
-// a float argument for an inlined helper - the helper is not known, and the
-// x values come straight from memory, so only the z goes through it. Writing
-// the checks as one nested `if (a == b) { ... }` with a single `return false`
-// at the end does reproduce the shared false tail (0x403223) and the `jne` to
-// it, but scored 47%, and the float compare there tests `ah, 1` (C0) where
-// this form tests `ah, 0x41`.
+// Finished boats are ordered by their total time. Until then the number
+// of laps, the next waypoint and the distance to it decide the order.
+// Equal times and equal distances leave the boats in place. Names guessed.
 // FUNCTION: GRACHTEN 0x00403130
-bool SortItemLess(CSortItem* p_a, CSortItem* p_b)
+bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b)
 {
-    if (p_a->m_unk0x0c > p_b->m_unk0x0c) {
+    if (p_a->m_race.m_laps > p_b->m_race.m_laps) {
         return true;
     }
-    if (p_a->m_unk0x0c < p_b->m_unk0x0c) {
-        return false;
-    }
-
-    CItemListSource* pSource = (CItemListSource*) g_objectList.m_unk0x04;
-    if (p_a->m_unk0x0c == pSource->m_unk0x04) {
-        // The last value: ordered by the float at 0x24.
-        if (p_a->m_unk0x24 <= p_b->m_unk0x24) {
+    if (p_a->m_race.m_laps == p_b->m_race.m_laps) {
+        CItemListSource* source = g_objectList.m_unk0x04; // name guessed
+        if (p_a->m_race.m_laps == source->m_unk0x04) {
+            if (p_a->m_race.m_raceTime < p_b->m_race.m_raceTime) {
+                return true;
+            }
+        }
+        else if (p_a->m_race.m_waypoint > p_b->m_race.m_waypoint) {
             return true;
         }
-        return false;
-    }
+        else if (p_a->m_race.m_waypoint == p_b->m_race.m_waypoint) {
+            const MEVector2& mark = source->m_waypoints[p_a->m_race.m_waypoint]->m_position; // name guessed
+            MEVector2 point; // name guessed
+            point.m_x = mark.m_x;
+            point.m_y = mark.m_y;
 
-    if (p_a->m_unk0x1c > p_b->m_unk0x1c) {
-        return true;
+            MEVector3 a = p_a->m_unk0x08.m_ptr->m_matrix.GetPosition(); // name guessed
+            MEVector2 deltaA = MEVector2(a.m_x, a.m_z) - point; // name guessed
+            MEVector3 b = p_b->m_unk0x08.m_ptr->m_matrix.GetPosition(); // name guessed
+            MEVector2 deltaB = MEVector2(b.m_x, b.m_z) - point; // name guessed
+            if (deltaA.Length() < deltaB.Length()) {
+                return true;
+            }
+        }
     }
-    if (p_a->m_unk0x1c < p_b->m_unk0x1c) {
-        return false;
-    }
-
-    const MEVector2& rPoint = pSource->m_waypoints[p_a->m_unk0x1c]->m_position;
-    const METransform& rA = p_a->m_unk0x08->m_unk0x64;
-    const METransform& rB = p_b->m_unk0x08->m_unk0x64;
-    float fDxA = rA.m_unk0x00[3] - rPoint.m_x;
-    float fDzA = rA.m_unk0x00[11] - rPoint.m_y;
-    float fDxB = rB.m_unk0x00[3] - rPoint.m_x;
-    float fDzB = rB.m_unk0x00[11] - rPoint.m_y;
-    float fNearA = sqrt(fDxA * fDxA + fDzA * fDzA);
-    float fNearB = sqrt(fDxB * fDxB + fDzB * fDzB);
-    return fNearB > fNearA;
+    return false;
 }
 
 // Clears the two pointers and the list, and fills the byte at 0x08 from an
@@ -146,12 +127,11 @@ void CObjectList::DropEntries() // name guessed
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
         pDst->m_unk0x00 = pSrc->m_unk0x00;
         pDst->m_unk0x04 = pSrc->m_unk0x04;
-        unsigned long& destination = pDst->m_unk0x08; // name guessed
-        if (destination != pSrc->m_unk0x08) {
-            ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
-            ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
-                ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
-            ((CRefHolder*) &pDst->m_unk0x08)->AddRefHolder();
+        MERefPtr<MEControl>& destination = pDst->m_unk0x08; // name guessed
+        if (destination.m_ptr != pSrc->m_unk0x08.m_ptr) {
+            destination.Clear();
+            destination.m_ptr = pSrc->m_unk0x08.m_ptr;
+            destination.AddRefHolder();
         }
         pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
         pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
@@ -161,8 +141,7 @@ void CObjectList::DropEntries() // name guessed
         pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
         pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
         pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
-        pDst->m_unk0x0c[8] = pSrc->m_unk0x0c[8];
-        pDst->m_unk0x0c[9] = pSrc->m_unk0x0c[9];
+        pDst->m_position = pSrc->m_position;
         ++pDst;
     }
 
@@ -178,19 +157,6 @@ void CObjectList::DropEntries() // name guessed
 }
 
 #pragma inline_depth()
-
-// One entry stops holding its reference counted object. The exe has this body
-// inlined in the other functions of the block; ~CObjectList (0x00403250) has
-// the same code with the release as a call to the out-of-line
-// MEReferencable::ReleaseCount (0x00404530) instead.
-// FUNCTION: GRACHTEN 0x004033b0
-CObjectEntry::~CObjectEntry()
-{
-    if (m_unk0x08) {
-        ((MEReferencable*) m_unk0x08)->Release();
-        m_unk0x08 = NULL;
-    }
-}
 
 // Adds one entry to the end of the block, and does nothing when the second
 // argument is 0. The block is read here as the std::vector it is in the
@@ -234,7 +200,7 @@ CObjectEntry* CObjectList::FindEntry(unsigned long p_unk0x08) // name guessed
 {
     for (CObjectEntry* pEntry = m_block.m_first; pEntry != m_block.m_last;
             ++pEntry) {
-        if (pEntry->m_unk0x08 == p_unk0x08) {
+        if ((unsigned long) pEntry->m_unk0x08.m_ptr == p_unk0x08) {
             return pEntry;
         }
     }
@@ -299,12 +265,10 @@ void CObjectList::MakeBoats() // name guessed
             continue;
         }
 
+        // CGrachtenApp::FUN_00406000 takes the entries from m_characters.
         CBoatControl* pBoat = new CBoatControl(
-                (const char*) ((CEntrySource*) entries[i].m_unk0x04)->m_unk0x48,
-                pController);
-
-        *((MERefPtr<MEReferencable>*) &entries[i].m_unk0x08) =
-                (MEReferencable*) pBoat;
+            ((CGameInfoWide*) entries[i].m_unk0x04)->m_unk0x48, pController);
+        entries[i].m_unk0x08 = pBoat;
     }
 }
 
@@ -320,9 +284,9 @@ void CObjectList::ReleaseEntries() // name guessed
 {
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
-        unsigned long* pRef = &m_block.m_first[i].m_unk0x08;
+        MEControl** pRef = &m_block.m_first[i].m_unk0x08.m_ptr;
         if (*pRef) {
-            ((MEReferencable*) *pRef)->Release();
+            (*pRef)->Release();
             *pRef = NULL;
         }
     }
@@ -362,10 +326,16 @@ inline void SortObjectEntries(CObjectEntry* p_first, CObjectEntry* p_last, bool 
     }
 }
 
-// 53.9%: the calls are the exe's; `this' and the start point sit in other
-// registers and stack slots. GetEntry keeps the sort's share small: each use
-// is a free inline site that counts in VC6's budget, and with the entries
-// indexed directly the comparator was inlined.
+// As in the level editor, the two matrix setters here are inlined.
+// Names guessed.
+static inline void SetBoatMatrix(MEControl* p_control, const METransform& p_matrix)
+{
+    p_control->m_matrix = p_matrix;
+}
+
+// Assign the boats their starting positions in order, wrapping around if
+// there are fewer starting points than boats. GetEntry keeps the comparator
+// and swap out of line and reloads the boat after each call. Names guessed.
 // FUNCTION: GRACHTEN 0x00403760
 void CObjectList::StartRace() // name guessed
 {
@@ -374,40 +344,40 @@ void CObjectList::StartRace() // name guessed
         pPoint = m_unk0x04->m_unk0x08.begin();
     }
 
-    if (g_objectList.FindActive() && g_objectList.FindActive()->m_unk0x08) {
+    if (g_objectList.FindActive() && g_objectList.FindActive()->m_unk0x08.m_ptr) {
         CUserController* pController = new CUserController;
-        ((CBoatControl*) g_objectList.FindActive()->m_unk0x08)->SetController(pController);
+        ((CBoatControl*) g_objectList.FindActive()->m_unk0x08.m_ptr)->SetController(pController);
     }
 
     SortObjectEntries(m_block.m_first, m_block.m_last, EntryLess);
 
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
-        GetEntry(i).m_unk0x0c[0] = 0;
-        GetEntry(i).m_unk0x0c[1] = 0;
-        *(float*) &GetEntry(i).m_unk0x0c[2] = 2400.0f;
-        *(float*) &GetEntry(i).m_unk0x0c[3] = 2400.0f;
-        GetEntry(i).m_unk0x0c[4] = 0;
-        GetEntry(i).m_unk0x0c[5] = 0;
-        GetEntry(i).m_unk0x0c[6] = 0;
-        *(MEVector2*) &GetEntry(i).m_unk0x0c[8] = MEVector2(0.0f, 0.0f);
+        GetEntry(i).m_race.m_laps = 0;
+        GetEntry(i).m_race.m_lapTime = 0.0f;
+        GetEntry(i).m_race.m_lastLap = 2400.0f;
+        GetEntry(i).m_race.m_bestLap = 2400.0f;
+        GetEntry(i).m_race.m_waypoint = 0;
+        GetEntry(i).m_race.m_unk0x14 = 0.0f;
+        GetEntry(i).m_race.m_raceTime = 0.0f;
+        GetEntry(i).m_position = MEVector2(0.0f, 0.0f);
 
-        if (GetEntry(i).m_unk0x08) {
-            CBoatControl* pBoat = (CBoatControl*) GetEntry(i).m_unk0x08;
-            pBoat->m_matrix = METransform();
-            pBoat->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
-            MEPhysicsNavigator* pPhysics = dynamic_cast<MEPhysicsNavigator*>(pBoat->m_navigator);
+        if (GetEntry(i).m_unk0x08.m_ptr) {
+            SetBoatMatrix(GetEntry(i).m_unk0x08, METransform());
+            GetEntry(i).m_unk0x08->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+            MENavigator* navigator = GetEntry(i).m_unk0x08->m_navigator; // name guessed
+            MEPhysicsNavigator* pPhysics = dynamic_cast<MEPhysicsNavigator*>(navigator);
             if (pPhysics) {
                 pPhysics->m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
                 *(CThreeDwords*) &pPhysics->m_spin = CThreeDwords();
             }
-            pBoat->FUN_00432b30(false);
-            pBoat->SetUnk0xd0(NULL);
+            ((CBoatControl*) GetEntry(i).m_unk0x08.m_ptr)->FUN_00432b30(false);
+            ((CBoatControl*) GetEntry(i).m_unk0x08.m_ptr)->SetUnk0xd0(NULL);
 
             if (m_unk0x04 && m_unk0x04->m_unk0x08.size() != 0) {
-                pBoat->m_matrix = METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform();
-                METransform transform = pPoint->GetTransform(); // name guessed
-                *(MEVector2*) &GetEntry(i).m_unk0x0c[8] = MEVector2(transform.Get(0, 3), transform.Get(2, 3));
+                SetBoatMatrix(GetEntry(i).m_unk0x08, METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform());
+                MEVector3 position = pPoint->GetTransform().GetPosition(); // name guessed
+                GetEntry(i).m_position = MEVector2(position.m_x, position.m_z);
                 pPoint++;
                 if (pPoint == m_unk0x04->m_unk0x08.end()) {
                     pPoint = m_unk0x04->m_unk0x08.begin();
@@ -426,8 +396,8 @@ void CObjectList::StartRace() // name guessed
 // FUNCTION: GRACHTEN 0x00403b80
 bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b)
 {
-    return (((CBoatControl*) p_a->m_unk0x08)->GetUnk0x124()
-                    > ((CBoatControl*) p_b->m_unk0x08)->GetUnk0x124()
+    return (((CBoatControl*) p_a->m_unk0x08.m_ptr)->GetUnk0x124()
+                    > ((CBoatControl*) p_b->m_unk0x08.m_ptr)->GetUnk0x124()
             || p_b->m_unk0x00 == 1)
         && p_a->m_unk0x00 != 1;
 }
@@ -441,8 +411,8 @@ void CObjectList::SwitchOnBoats() // name guessed
 {
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
-        if (m_block.m_first[i].m_unk0x08) {
-            ((CBoatControl*) m_block.m_first[i].m_unk0x08)->FUN_00432b30(true);
+        if (m_block.m_first[i].m_unk0x08.m_ptr) {
+            ((CBoatControl*) m_block.m_first[i].m_unk0x08.m_ptr)->FUN_00432b30(true);
         }
     }
 }
@@ -488,12 +458,11 @@ void CObjectList::Reset() // name guessed
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
         pDst->m_unk0x00 = pSrc->m_unk0x00;
         pDst->m_unk0x04 = pSrc->m_unk0x04;
-        unsigned long& destination = pDst->m_unk0x08; // name guessed
-        if (destination != pSrc->m_unk0x08) {
-            ((MERefPtr<MEReferencable>*) &pDst->m_unk0x08)->Clear();
-            ((CRefHolder*) &pDst->m_unk0x08)->m_unk0x00 =
-                ((CRefHolder*) &pSrc->m_unk0x08)->m_unk0x00;
-            ((CRefHolder*) &pDst->m_unk0x08)->AddRefHolder();
+        MERefPtr<MEControl>& destination = pDst->m_unk0x08; // name guessed
+        if (destination.m_ptr != pSrc->m_unk0x08.m_ptr) {
+            destination.Clear();
+            destination.m_ptr = pSrc->m_unk0x08.m_ptr;
+            destination.AddRefHolder();
         }
         pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
         pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
@@ -503,8 +472,7 @@ void CObjectList::Reset() // name guessed
         pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
         pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
         pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
-        pDst->m_unk0x0c[8] = pSrc->m_unk0x0c[8];
-        pDst->m_unk0x0c[9] = pSrc->m_unk0x0c[9];
+        pDst->m_position = pSrc->m_position;
         ++pDst;
     }
 
@@ -593,44 +561,6 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
         SetListSource(*(const CString*) (p_unk + 0x40));
         theApp.m_loadTotal += theApp.m_loadStep;
     }
-}
-
-// The caller has already checked that the references differ. Read the
-// new pointer after dropping the old one, as MERefPtr does. names guessed
-static inline void ReplaceEntryRef(MERefPtr<MEReferencable>& p_ref, const MERefPtr<MEReferencable>& p_other)
-{
-    p_ref.Clear();
-    p_ref.m_ptr = p_other.m_ptr;
-    p_ref.AddRefHolder();
-}
-
-// The swap in StartRace (0x00404370) inlines both assignments. Keeping
-// the comparison here and the replacement together leaves Clear and
-// AddRefHolder as calls in the second one. The final two dwords are the
-// X/Z position that StartRace writes and the race uses for crossing a
-// waypoint. Copying them as one MEVector2 gives the swap's store order.
-// The last fill in vector::insert (0x00403f30) also calls Clear and
-// AddRefHolder separately. names guessed
-// FUNCTION: GRACHTEN 0x004042e0
-inline CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
-{
-    m_unk0x00 = p_other.m_unk0x00;
-    m_unk0x04 = p_other.m_unk0x04;
-    MERefPtr<MEReferencable>& ref = *(MERefPtr<MEReferencable>*) &m_unk0x08; // name guessed
-    const MERefPtr<MEReferencable>& otherRef = *(const MERefPtr<MEReferencable>*) &p_other.m_unk0x08; // name guessed
-    if (ref.m_ptr != otherRef.m_ptr) {
-        ReplaceEntryRef(ref, otherRef);
-    }
-    m_unk0x0c[0] = p_other.m_unk0x0c[0];
-    m_unk0x0c[1] = p_other.m_unk0x0c[1];
-    m_unk0x0c[2] = p_other.m_unk0x0c[2];
-    m_unk0x0c[3] = p_other.m_unk0x0c[3];
-    m_unk0x0c[4] = p_other.m_unk0x0c[4];
-    m_unk0x0c[5] = p_other.m_unk0x0c[5];
-    m_unk0x0c[6] = p_other.m_unk0x0c[6];
-    m_unk0x0c[7] = p_other.m_unk0x0c[7];
-    *(MEVector2*) &m_unk0x0c[8] = *(const MEVector2*) &p_other.m_unk0x0c[8];
-    return *this;
 }
 
 // The holders below are not in the exe, names guessed. The exe keeps these

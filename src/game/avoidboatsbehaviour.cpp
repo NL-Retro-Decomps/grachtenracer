@@ -64,8 +64,8 @@ float CAvoidBoatsBehaviour::FUN_0045a560(CBoatControl* p_boat)
     float nearest = g_unk0x4edb08 + g_unk0x4edb08; // name guessed
 
     for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
-        if ((CBoatControl*) entry->m_unk0x08 != p_boat) {
-            float distance = FUN_0045a660(p_boat, (MEControl*) entry->m_unk0x08);
+        if (entry->m_unk0x08.m_ptr != p_boat) {
+            float distance = FUN_0045a660(p_boat, entry->m_unk0x08.m_ptr);
             if (distance < nearest) {
                 nearest = distance;
             }

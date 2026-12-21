@@ -5,6 +5,7 @@
 #include "game.h"
 #include "helptextcontrol.h"
 #include "unknowns.h"
+#include "profilelist.h"
 
 #include <map>
 
@@ -405,14 +406,6 @@ int CMenuModule::VTable0x20()
         }
     }
     return 0;
-}
-
-// Puts a text in the entry's list when it is not in there. name guessed
-inline void AddToList(CAppEntry* p_entry, const CString& p_name)
-{
-    if (!p_entry->FUN_0040d5f0(p_name)) {
-        p_entry->m_list.push_back(p_name);
-    }
 }
 
 // Runs the menu's state: waits for the shutter to open or close and goes on

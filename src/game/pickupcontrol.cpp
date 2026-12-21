@@ -57,11 +57,11 @@ void CPickUpControl::VTable0x08()
     if (m_unk0x19) {
         for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
             MEVector3 position = m_matrix.GetPosition(); // name guessed
-            if (position.Difference(((MEControl*) entry->m_unk0x08)->m_matrix.GetPosition()).LengthSquared() < 25.0f) {
-                CBoatControl* boat = (CBoatControl*) entry->m_unk0x08; // name guessed
+            if (position.Difference(entry->m_unk0x08.m_ptr->m_matrix.GetPosition()).LengthSquared() < 25.0f) {
+                CBoatControl* boat = (CBoatControl*) entry->m_unk0x08.m_ptr; // name guessed
                 CController* controller = boat->m_controller;          // name guessed
                 if (boat->m_unk0xd0 == NULL || (controller != NULL && controller->VTable0x08(m_type))) {
-                    Collect((CBoatControl*) entry->m_unk0x08);
+                    Collect((CBoatControl*) entry->m_unk0x08.m_ptr);
                     break;
                 }
             }
@@ -118,7 +118,7 @@ void CPickUpControl::Collect(CBoatControl* p_boat)
     m_takenTime = g_game->m_time;
     m_unk0x19 = false;
     CObjectEntry* player = g_objectList.FindActive(); // name guessed
-    if (player != NULL && (CBoatControl*) player->m_unk0x08 == p_boat) {
+    if (player != NULL && player->m_unk0x08.m_ptr == p_boat) {
         m_unk0xc0->VTable0x1c(false);
     }
 }

@@ -1,6 +1,7 @@
 #include "racemodule.h"
 #include "hudstyle.h"
 #include "grachtenapp.h"
+#include "profilelist.h"
 #include "unknowns.h"
 #include "helptextcontrol.h"
 #include "textboxcontrol.h"
@@ -517,20 +518,6 @@ void CGameModule::TogglePause()
 // Shows the module's help text, once the module has a name, and notes in the
 // profile that it has been seen; or takes it away again. The sound is muted
 // while it is shown. names guessed
-// 76.75%: the original passes the name on through the pointer the call
-// returns and keeps its frame registers for the inner block; ours addresses
-// the temporary on the stack and sets up a zero register at the start.
-// Puts a text in the entry's list when it is not in there; the same helper
-// as in menumodule.cpp. In grachtenapp.h it would cost the track and
-// championship menus ("A new member declaration in a shared struct" in
-// docs/COMPILER.md). name guessed
-inline void AddToList(CAppEntry* p_entry, const CString& p_name)
-{
-    if (!p_entry->FUN_0040d5f0(p_name)) {
-        p_entry->m_list.push_back(p_name);
-    }
-}
-
 // FUNCTION: GRACHTEN 0x00421160
 void CGameModule::ShowHelp(bool p_show)
 {
