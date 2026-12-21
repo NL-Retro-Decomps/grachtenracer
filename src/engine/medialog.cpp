@@ -1,6 +1,7 @@
 #include "engine/medialog.h"
 
 #include <map>
+#include "engine/mecontrol.h"
 
 class MEDialog;
 
