@@ -13,6 +13,10 @@
 
 DECOMP_SIZE_ASSERT(CWaterArea, 0x24)
 
+// The editor draws the waypoint with this much extra room on either side.
+// GLOBAL: GRACHTEN 0x004edac4
+extern const float g_waypointMargin = 6.0f; // name guessed
+
 // The exe keeps this copy among the item list source's code (objectlist.cpp),
 // whose destructor deletes the areas, so the class body probably defined it
 // inline. Nothing decompiled deletes an area yet, so it is out of line here.
@@ -72,8 +76,8 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
     if (!MESignDiff(alongTo, alongFrom)) {
         return false;
     }
-    float acrossFrom = MEVector2(-m_size.m_y, m_size.m_x).Dot(from) / (m_unk0x10 * 0.5f + 6.0f); // name guessed
-    float acrossTo = MEVector2(-m_size.m_y, m_size.m_x).Dot(to) / (m_unk0x10 * 0.5f + 6.0f);     // name guessed
+    float acrossFrom = MEVector2(-m_size.m_y, m_size.m_x).Dot(from) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
+    float acrossTo = MEVector2(-m_size.m_y, m_size.m_x).Dot(to) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
     float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
     return across >= -1.0f && across <= 1.0f;
 }

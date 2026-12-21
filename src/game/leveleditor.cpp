@@ -6,7 +6,6 @@
 #include "engine/memath.h"
 #include "engine/meinput.h"
 #include "engine/meutil.h"
-#include "engine/methreedwords.h"
 #include "engine/metextureinfo.h"
 #include "appfile.h"
 #include "game.h"
@@ -27,6 +26,7 @@
 #include "library/newxstringerase.h"
 
 extern char g_unk0x520028[]; // game/module.cpp
+extern const float g_waypointMargin; // game/waterarea.cpp, name guessed
 
 DECOMP_SIZE_ASSERT(CEditorPick, 0x24)
 
@@ -286,65 +286,98 @@ CEditorPick::~CEditorPick() // name guessed
 {
 }
 
-// Draws the editor's helpers: in mode 1 the box around the selected object,
-// red when it is close to another object and green when it is far enough
-// away; in mode 2 the stage's start points and the selected waypoint. names
-// guessed
+// The editor inlines these three matrix column assignments in Draw and PlaceBoat.
+// The separate SetAxisX/Y/Z functions still have other callers.
+// names guessed
+static inline void SetEditorAxis(METransform& p_transform, int p_column, const MEVector3& p_axis)
+{
+    p_transform.m_unk0x00[p_column] = p_axis.m_x;
+    p_transform.m_unk0x00[p_column + 4] = p_axis.m_y;
+    p_transform.m_unk0x00[p_column + 8] = p_axis.m_z;
+}
+
+// Map a point or direction from the editor plane onto XZ. names guessed
+static inline MEVector3 EditorXZ(const MEVector2& p_vector)
+{
+    return MEVector3(p_vector.m_x, 0.0f, p_vector.m_y);
+}
+
+// Clamp the blend between the two selection colors. names guessed
+static inline float EditorAmount(float p_fraction)
+{
+    float t;
+    if (0.0f > p_fraction) {
+        t = 0.0f;
+    }
+    else {
+        t = p_fraction;
+        if (1.0f < p_fraction) {
+            return 1.0f;
+        }
+    }
+    return t;
+}
+
+// In mode 1 the selected object gets a red or green box based on clearance.
+// Mode 2 shows start points and the selected waypoint. names guessed
 // FUNCTION: GRACHTEN 0x00428080
 void CLevelEditor::Draw()
 {
     g_unk0x522e6c->FUN_00479850();
-    if (m_unk0x18 == 1 && m_unk0x50) {
-        MEBoundingBox box = m_unk0x50->VTable0x14(); // name guessed
-        box.Update();
-        MEColor color = g_colorRed; // name guessed
-        float amount = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_radius) - 1.5f); // name guessed
-        amount = min(1.0f, max(0.0f, amount));
-        color.Lerp(g_colorGreen, amount);
-        METransform& matrix = m_unk0x50->m_matrix; // name guessed
-        MEVector3 position = matrix.GetTranslation(); // name guessed
-        g_unk0x522e6c->VTable0x18(matrix * METransform((const MEVector3&) CThreeDwords(-position.m_x, -position.m_y, -position.m_z)));
-        FUN_0048dd80(
-            (MEVector3*) &CThreeDwords(box.m_minX, box.m_minY, box.m_minZ),
-            (MEVector3*) &CThreeDwords(box.m_maxX, box.m_maxY, box.m_maxZ),
-            &color
-        );
+    if (m_unk0x18 == 1) {
+        MEControl* selected = m_unk0x50; // name guessed
+        if (selected) {
+            MEBoundingBox box = selected->VTable0x14(); // name guessed
+            box.Update();
+            MEColor color = g_colorRed; // name guessed
+            float fraction = (m_unk0x54 - 1.5f) / (max(2.0f, box.m_radius) - 1.5f); // name guessed
+            color.Lerp(g_colorGreen, EditorAmount(fraction));
+            METransform& matrix = selected->m_matrix; // name guessed
+            MEVector3 position = matrix.GetTranslation(); // name guessed
+            // These three vector constructors are out of line in the box path.
+#pragma inline_depth(0)
+            MEVector3 offset(-position.m_x, -position.m_y, -position.m_z); // name guessed
+            g_unk0x522e6c->VTable0x18(matrix * METransform(offset));
+            FUN_0048dd80(
+                &MEVector3(box.m_minX, box.m_minY, box.m_minZ),
+                &MEVector3(box.m_maxX, box.m_maxY, box.m_maxZ),
+                &color
+            );
+#pragma inline_depth()
+        }
     }
     if (m_unk0x18 == 2 && g_objectList.m_unk0x04) {
         for (int i = 0; i < g_objectList.m_unk0x04->m_unk0x08.size(); i++) {
             METransform transform; // name guessed
             const MEVector2& direction = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x08; // name guessed
-            MEVector2 axis = direction / sqrt(direction.LengthSquared()); // name guessed
-            transform.m_unk0x00[0] = -axis.m_y;
-            transform.m_unk0x00[1] = 0.0f;
-            transform.m_unk0x00[2] = axis.m_x;
-            transform.m_unk0x00[4] = 0.0f;
-            transform.m_unk0x00[5] = 1.0f;
-            transform.m_unk0x00[6] = 0.0f;
-            transform.m_unk0x00[8] = axis.m_x;
-            transform.m_unk0x00[9] = 0.0f;
-            transform.m_unk0x00[10] = axis.m_y;
-            const MEVector2& point = g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x00; // name guessed
-            transform = METransform(MEVector3(point.m_x, 0.0f, point.m_y)) * transform;
+            float length = sqrt(direction.LengthSquared()); // name guessed
+            MEVector2 axis = direction / length; // name guessed
+            SetEditorAxis(transform, 0, MEVector3(-axis.m_y, 0.0f, axis.m_x));
+            SetEditorAxis(transform, 1, MEVector3(0.0f, 1.0f, 0.0f));
+            SetEditorAxis(transform, 2, EditorXZ(axis));
+
+            const std::vector<CItemListPoint>& points = g_objectList.m_unk0x04->m_unk0x08; // name guessed
+            transform = METransform(MEVector3(points[i].m_unk0x00.m_x, 0.0f, points[i].m_unk0x00.m_y)) * transform;
             g_unk0x522e6c->VTable0x18(transform);
-            ((MEModel*) m_unk0x74[i < 5 ? i : 5].m_ptr)->FUN_00482420();
+            ((MEModel*) m_unk0x74[min(i, 5)].m_ptr)->FUN_00482420();
         }
         if (m_unk0x28 != -1 && m_unk0x70) {
             METransform transform; // name guessed
-            CWaterArea* water = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]; // name guessed
-            const MEVector2& size = water->m_size; // name guessed
-            transform.m_unk0x00[0] = size.m_y;
-            transform.m_unk0x00[1] = 0.0f;
-            transform.m_unk0x00[2] = size.m_x;
-            transform.m_unk0x00[4] = 0.0f;
-            transform.m_unk0x00[5] = 1.0f;
-            transform.m_unk0x00[6] = 0.0f;
-            transform.m_unk0x00[8] = -size.m_x;
-            transform.m_unk0x00[9] = 0.0f;
-            transform.m_unk0x00[10] = size.m_y;
+            const int& index = m_unk0x28; // name guessed
+            const MEVector2& direction = g_objectList.m_unk0x04->m_waypoints[index]->m_size; // name guessed
+            MEVector2 size; // name guessed
+            size.m_x = direction.m_x;
+            size.m_y = direction.m_y;
+            MEVector2 right = -MEVector2(-size.m_y, size.m_x); // name guessed
+            SetEditorAxis(transform, 0, EditorXZ(right));
+            SetEditorAxis(transform, 1, MEVector3(0.0f, 1.0f, 0.0f));
+            SetEditorAxis(transform, 2, EditorXZ(size));
+
+            float span = g_objectList.m_unk0x04->m_waypoints[index]->m_unk0x10; // name guessed
+            span += g_waypointMargin * 2.0f;
             g_unk0x522e6c->VTable0x18(
-                METransform(MEVector3(water->m_position.m_x, 0.0f, water->m_position.m_y)) * transform *
-                METransform(water->m_unk0x10 + 6.0f * 2.0f, 1.0f, 1.0f)
+                METransform(EditorXZ(g_objectList.m_unk0x04->m_waypoints[index]->m_position)) * transform *
+                METransform(span, 1.0f, 1.0f)
             );
             ((MEModel*) m_unk0x70.m_ptr)->FUN_00482420();
         }
@@ -884,14 +917,12 @@ bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk
         // The exe builds these through the out-of-line copy constructor
         // (0x00419e20) and the vector operators (0x0041f070, 0x00415a20);
         // inline_depth(0) keeps VC6 from inlining them here. See also
-        // engine/methreedwords.h and the FUN_vector_op_holder in
         // engine/mevector3.cpp that keeps those copies in the build.
 #pragma inline_depth(0)
         MEVector3 from = line.m_origin; // name guessed
         MEVector3 to = line.m_origin + line.m_direction * 1000.0f; // name guessed
 #pragma inline_depth()
         // CEditorPick and MEPick have the same layout; the exe gets both from
-        // one type (see engine/methreedwords.h).
         found = g_objectList.m_unk0x00->m_unk0x08->VTable0x28(from, to, (MEPick&) pick);
     }
     if (!found) {
@@ -951,16 +982,6 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
     return false;
 }
 
-// The editor inlines these three matrix column assignments in PlaceBoat.
-// The separate SetAxisX/Y/Z functions still have other callers.
-// names guessed
-static inline void SetEditorAxis(METransform& p_transform, int p_column, const MEVector3& p_axis)
-{
-    p_transform.m_unk0x00[p_column] = p_axis.m_x;
-    p_transform.m_unk0x00[p_column + 4] = p_axis.m_y;
-    p_transform.m_unk0x00[p_column + 8] = p_axis.m_z;
-}
-
 void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
 
 // Writes the boat to a file. name guessed
@@ -975,12 +996,6 @@ inline bool SaveBoatControl(const char* p_path, bool p_binary, CBoatControl* p_o
 #pragma inline_depth(0)
     return true;
 #pragma inline_depth()
-}
-
-// Map a point or direction from the editor plane onto XZ. names guessed
-static inline MEVector3 EditorXZ(const MEVector2& p_vector)
-{
-    return MEVector3(p_vector.m_x, 0.0f, p_vector.m_y);
 }
 
 // Lets the user choose a boat file and puts that boat at p_point, facing
