@@ -265,12 +265,40 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name gues
     g_unk0x522e6c->DrawFaceOnce(&face);
 }
 
+// Only the count accessor and the constructor in Cross need to stay
+// out of line here. Helper and parameter names guessed.
+#pragma inline_depth(0)
+static inline int VertexCount(const MEFace& p_face)
+{
+    return p_face.GetVertexCount();
+}
+
+// The circle builds the perpendicular with the out-of-line constructor
+// at 0x00413490. Keep the shared MEVector3::Cross definition unchanged.
+// Names guessed.
+static inline MEVector3 Cross(const MEVector3& p_a, const MEVector3& p_b)
+{
+    return MEVector3(
+        p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y,
+        p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z,
+        p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x
+    );
+}
+#pragma inline_depth()
+
+// Both counts are calls. Load the starting vertex before each call.
+// Force the helper inline so the zero normal stays inline too. Names guessed.
+static __forceinline void SetLineAttributes(MEFace& p_face, const MEColor& p_color)
+{
+    int start = p_face.m_vertexStart; // name guessed
+    p_face.m_vertices->SetColor(p_color, start, VertexCount(p_face));
+    start = p_face.m_vertexStart;
+    p_face.m_vertices->SetNormal(MEVector3(0.0f, 0.0f, 0.0f), start, VertexCount(p_face));
+}
+
 // The twelve edges of the box from p_min to p_max as lines of one colour, with
 // zero normals, drawn once: the four corners at p_min's height, the four at
 // p_max's, and the four uprights. name guessed
-// 69.55%: the original calls the count copy with the zero normal built
-// inline; under the pragma our MEVector3 constructor is a call too. It also
-// keeps 0 in ebp for the indices where ours uses esi.
 // FUNCTION: GRACHTEN 0x0048dd80
 void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name guessed
 {
@@ -285,12 +313,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
     face.m_vertices->m_vertices[face.m_vertexStart + 5].m_position = MEVector3(p_max->m_x, p_max->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 6].m_position = MEVector3(p_max->m_x, p_max->m_y, p_max->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 7].m_position = MEVector3(p_min->m_x, p_max->m_y, p_max->m_z);
-    // The counts are calls to the copy at 0x00484680; m_ptr keeps
-    // MERefPtr's operator-> out of the pragma.
-#pragma inline_depth(0)
-    face.m_vertices.m_ptr->SetColor(*p_color, face.m_vertexStart, face.GetVertexCount());
-    face.m_vertices.m_ptr->SetNormal(MEVector3(0.0f, 0.0f, 0.0f), face.m_vertexStart, face.GetVertexCount());
-#pragma inline_depth()
+    SetLineAttributes(face, *p_color);
     face.m_indices->m_indices[face.m_start] = 0;
     face.m_indices->m_indices[face.m_start + 1] = 1;
     face.m_indices->m_indices[face.m_start + 2] = 1;
@@ -319,11 +342,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 }
 
 // A circle of 32 edges around p_center, at right angles to p_axis, and the
-// two diameters through it, drawn once. 52.2%: the original inlines the
-// vector operators but calls their constructor (0x00413490) every time;
-// written out under inline_depth(0) the products keep the angle's sine on the
-// FPU the other way round and every temporary gets its own slot. Defining
-// Cross under inline_depth(0) in the header broke seven matched functions.
+// two diameters through it, drawn once.
 // names guessed
 // Only this file calls it, so meutil.h does not declare it: a new name
 // there costs two menus (docs/COMPILER.md).
@@ -331,54 +350,23 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color) // name guessed
 {
     MEVector3 u = p_axis->Perpendicular(); // name guessed
-    // The original calls the vector constructor (0x00413490) everywhere in
-    // this function; the pragmas keep it a call.
-#pragma inline_depth(0)
-    MEVector3 v(
-        u.m_z * p_axis->m_y - u.m_y * p_axis->m_z,
-        u.m_x * p_axis->m_z - u.m_z * p_axis->m_x,
-        u.m_y * p_axis->m_x - u.m_x * p_axis->m_y
-    ); // name guessed
-#pragma inline_depth()
-    u.m_x *= p_radius;
-    u.m_y *= p_radius;
-    u.m_z *= p_radius;
-    v.m_x *= p_radius;
-    v.m_y *= p_radius;
-    v.m_z *= p_radius;
+    MEVector3 v = Cross(*p_axis, u); // name guessed
+    u.Scale(p_radius);
+    v.Scale(p_radius);
     MEFace face;
     face.m_unk0x00 = true;
     g_unk0x522e6c->FUN_0047a9d0(&face, 36, 68, 0);
     int i;
     for (i = 0; i < 32; i++) {
         float angle = i * (2.0f * 3.1415927f / 32.0f); // name guessed
-        float s = (float) sin(angle);
-#pragma inline_depth(0)
-        MEVector3 side(s * v.m_x, s * v.m_y, s * v.m_z); // name guessed
-#pragma inline_depth()
-        float c = (float) cos(angle);
-#pragma inline_depth(0)
-        MEVector3 out(c * u.m_x, c * u.m_y, c * u.m_z); // name guessed
-        MEVector3 point(out.m_x + p_center->m_x, out.m_y + p_center->m_y, out.m_z + p_center->m_z); // name guessed
-        MEVector3 position(side.m_x + point.m_x, side.m_y + point.m_y, side.m_z + point.m_z); // name guessed
-#pragma inline_depth()
-        face.m_vertices->m_vertices[face.m_vertexStart + i].m_position = position;
+        face.m_vertices->m_vertices[face.m_vertexStart + i].m_position =
+            *p_center + u * (float) cos(angle) + v * (float) sin(angle);
     }
-#pragma inline_depth(0)
-    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 32].m_position =
-        MEVector3(p_center->m_x - u.m_x, p_center->m_y - u.m_y, p_center->m_z - u.m_z);
-    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 33].m_position =
-        MEVector3(u.m_x + p_center->m_x, u.m_y + p_center->m_y, u.m_z + p_center->m_z);
-    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 34].m_position =
-        MEVector3(p_center->m_x - v.m_x, p_center->m_y - v.m_y, p_center->m_z - v.m_z);
-    face.m_vertices.m_ptr->m_vertices[face.m_vertexStart + 35].m_position =
-        MEVector3(v.m_x + p_center->m_x, v.m_y + p_center->m_y, v.m_z + p_center->m_z);
-    face.m_vertices.m_ptr->SetColor(*p_color, face.m_vertexStart, face.GetVertexCount());
-#pragma inline_depth()
-    MEVector3 normal(0.0f, 0.0f, 0.0f); // name guessed
-#pragma inline_depth(0)
-    face.m_vertices.m_ptr->SetNormal(normal, face.m_vertexStart, face.GetVertexCount());
-#pragma inline_depth()
+    face.m_vertices->m_vertices[face.m_vertexStart + 32].m_position = *p_center - u;
+    face.m_vertices->m_vertices[face.m_vertexStart + 33].m_position = *p_center + u;
+    face.m_vertices->m_vertices[face.m_vertexStart + 34].m_position = *p_center - v;
+    face.m_vertices->m_vertices[face.m_vertexStart + 35].m_position = *p_center + v;
+    SetLineAttributes(face, *p_color);
     for (i = 0; i < 32; i++) {
         face.m_indices->m_indices[face.m_start + i * 2] = i;
         face.m_indices->m_indices[face.m_start + i * 2 + 1] = (i + 1) % 32;
