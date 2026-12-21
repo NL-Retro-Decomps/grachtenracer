@@ -1,9 +1,12 @@
 #include "level.h"
 #include "camerautil.h"
+#include "gameinfo.h"
 #include "sector.h"
 #include "engine/memath.h"
+#include "engine/meutil.h"
 
 DECOMP_SIZE_ASSERT(CLevel, 0xdc)
+DECOMP_SIZE_ASSERT(CLevelUnk0x0c, 0x0c)
 DECOMP_SIZE_ASSERT(CLevelDirection, 0x08)
 DECOMP_SIZE_ASSERT(CLevelView, 0x1c)
 
@@ -11,6 +14,68 @@ DECOMP_SIZE_ASSERT(CLevelView, 0x1c)
 CString CLevel::GetName()
 {
     return "CLevel";
+}
+
+// VC6 inlines this lookup and FindSector, keeping
+// size() and the conversion to 3D as calls. Name guessed.
+static inline CSector* SectorForPoint(CLevel* p_level, const MEVector2& p_point)
+{
+#pragma inline_depth(2)
+    int index = p_level->FindSector(p_point); // name guessed
+#pragma inline_depth()
+    return index < 0 ? NULL : (CSector*) (MEControl*) p_level->m_unk0xa4[index];
+}
+
+// The level file's own chunk IDs from iffids/ids_00449150.cpp. Names guessed.
+extern MEIffID g_levelIdLIST;
+extern MEIffID g_levelIdNAME;
+void ReadLevelName(CGameInfoParams& p_params, CGameInfoFile& p_chunk, CLevelUnk0x0c& p_entry); // 0x0044e120, name guessed
+
+static inline void ReadLevelNames(const char* p_path, std::vector<CLevelUnk0x0c>& p_names) // name guessed
+{
+    p_names.clear();
+    CGameInfoParams params(p_path); // name guessed
+    if (!params.m_unk0x00) {
+        return;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params); // name guessed
+    if (file.m_unk0x04.m_id != g_levelIdLIST.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path,
+                     file.m_unk0x04.GetIdString());
+        return;
+    }
+    while (file.NextChunk()) {
+        CGameInfoFile chunk(params); // name guessed
+#pragma inline_depth(0)
+        CLevelUnk0x0c entry; // name guessed
+#pragma inline_depth()
+        ReadLevelName(params, chunk, entry);
+        if (chunk.m_unk0x04.m_id != g_levelIdNAME.m_id) {
+            MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                         chunk.m_unk0x04.GetIdString(), g_levelIdNAME.GetIdString());
+            return;
+        }
+        p_names.push_back(entry);
+        chunk.Close();
+    }
+}
+
+// Read the names before assigning each to the sector that contains its point.
+// An unexpected chunk ends the list, but earlier names still apply. Names guessed.
+// FUNCTION: GRACHTEN 0x00449ec0
+void CLevel::FUN_00449ec0(const char* p_path)
+{
+    std::vector<CLevelUnk0x0c> names; // name guessed
+    ReadLevelNames(p_path, names);
+    for (unsigned int i = 0; i < names.size(); i++) {
+        CSector* sector = SectorForPoint(this, names[i].m_unk0x04); // name guessed
+        if (sector) {
+#pragma inline_depth(0)
+            sector->SetName(names[i].m_unk0x00);
+#pragma inline_depth()
+        }
+    }
 }
 
 // A free function between CLevel's functions: the point (x, y) as (x, 0, y).
@@ -22,13 +87,10 @@ MEVector3 FUN_0044a1e0(const MEVector2& p_point) // name guessed
     return MEVector3(p_point.m_x, 0.0f, p_point.m_y);
 }
 
-// The CString at 0xb0 overlaps the child vector's third pointer in our
-// layout, so it is reached through the vector's address. name guessed
 // FUNCTION: GRACHTEN 0x0044a220
-void CLevel::FUN_0044a220(CString p_str) // name guessed
+void CSector::SetName(CString p_name) // name guessed
 {
-    CString& name = *(CString*)((char*)&m_unk0xa4 + 0xc); // name guessed
-    name = p_str;
+    m_name = p_name;
 }
 
 // FUNCTION: GRACHTEN 0x0044a270
@@ -294,23 +356,14 @@ bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
     return false;
 }
 
-// In the control assignment VC6 inlines this lookup and FindSector, keeping
-// size() and the conversion to 3D as calls. Name guessed.
-static inline MEContainerControl* SectorForPoint(CLevel* p_level, const MEVector3& p_point)
-{
-#pragma inline_depth(2)
-    int index = p_level->FindSector(MEVector2(p_point.m_x, p_point.m_z)); // name guessed
-#pragma inline_depth()
-    return index < 0 ? NULL : (MEContainerControl*) (MEControl*) p_level->m_unk0xa4[index];
-}
-
 // Adds p_control to the sector its position is in, or prints that there is
 // none. Name guessed.
 // FUNCTION: GRACHTEN 0x0044af70
 void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
 {
     if (p_control != NULL) {
-        MEContainerControl* sector = SectorForPoint(this, p_control->m_matrix.GetPosition()); // name guessed
+        MEVector3 point = p_control->m_matrix.GetPosition(); // name guessed
+        CSector* sector = SectorForPoint(this, MEVector2(point.m_x, point.m_z)); // name guessed
         if (sector == NULL) {
             MEDebugPrint(
                 "Failed to assign control at %.1f,%.1f,%.1f to a sector!\n",
@@ -341,31 +394,3 @@ void CLevel::VTable0x3c(undefined4 p_unk)
         m_unk0xa4[i]->VTable0x3c(p_unk);
     }
 }
-
-// The exe keeps the insert into the loader's list and its erase out of line
-// (0x0044b940, 0x0044bb40) with the helpers they call. This unused function
-// calls both, so that the build emits them; remove it once the loader (0x00449ec0) is
-// decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_level_list_holder(std::vector<CLevelUnk0x0c>& p_list, const CLevelUnk0x0c& p_entry) // name guessed
-{
-    p_list.insert(p_list.end(), p_entry);
-    p_list.erase(p_list.begin(), p_list.end());
-}
-#pragma inline_depth()
-
-// The loader's operator[] on the list (0x0044b260); taking the member's
-// address keeps the instantiation in the build until the loader is
-// decompiled. name guessed
-static CLevelUnk0x0c& (std::vector<CLevelUnk0x0c>::*const g_levelListIndex)(size_t) =
-    &std::vector<CLevelUnk0x0c>::operator[];
-
-// The loader (0x00449ec0) builds its entries through the out-of-line default
-// constructor (0x0044a200); this unused call keeps the build emitting that
-// copy until the loader is decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_level_entry_holder(CLevelUnk0x0c* p_entry) // name guessed
-{
-    new (p_entry) CLevelUnk0x0c();
-}
-#pragma inline_depth()

@@ -7,11 +7,9 @@
 #include "engine/mecontrol.h"
 #include "hudstyle.h"
 
-// An entry of the list the level loader (0x00449ec0, not decompiled yet)
-// builds while it reads the sectors. names guessed
+// A sector name and its position in NAMES.IFF. Names guessed.
 struct CLevelUnk0x0c { // SIZE 0x0c
-    // The level loader (0x00449ec0) calls an out-of-line copy; see the
-    // holder at the end of level.cpp.
+    // The level loader (0x00449ec0) calls an out-of-line copy.
     // FUNCTION: GRACHTEN 0x0044a200
     // ??0CLevelUnk0x0c@@QAE@XZ
     CLevelUnk0x0c() : m_unk0x04(0.0f, 0.0f) {}
@@ -20,9 +18,8 @@ struct CLevelUnk0x0c { // SIZE 0x0c
     MEVector2 m_unk0x04; // 0x04, copied as one member, name guessed: a point
 };
 
-// The insert into that list, its erase and the helpers they call; see the
-// holder at the end of level.cpp. Its _Destroy is 0x0049db80, which the linker shares with
-// MEVideoListItem's. names guessed
+// The insert into that list, its erase and the helpers they call. Its _Destroy
+// is 0x0049db80, which the linker shares with MEVideoListItem's. names guessed
 // TEMPLATE: GRACHTEN 0x0044b940
 // ?insert@?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEPAUCLevelUnk0x0c@@PAU3@ABU3@@Z
 
@@ -44,8 +41,7 @@ struct CLevelUnk0x0c { // SIZE 0x0c
 // TEMPLATE: GRACHTEN 0x0044bcd0
 // ?_Construct@std@@YAXPAUCLevelUnk0x0c@@ABU2@@Z
 
-// The loader reads the entries back out of line with operator[] (0x0044b260);
-// the holder in level.cpp keeps the instantiation. name guessed
+// The loader reads the names back out of line with operator[]. name guessed
 // TEMPLATE: GRACHTEN 0x0044b260
 // ??A?$vector@UCLevelUnk0x0c@@V?$allocator@UCLevelUnk0x0c@@@std@@@std@@QAEAAUCLevelUnk0x0c@@I@Z
 
@@ -93,7 +89,6 @@ public:
     bool FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // 0x0044a600, name guessed: one sector, then its neighbours
     void VTable0x34(MEControlCallback p_callback); // vtable+0x34
     void VTable0x3c(undefined4 p_unk); // vtable+0x3c
-    void FUN_0044a220(CString p_str); // 0x0044a220, name guessed
     void FUN_00449ec0(const char* p_path); // 0x00449ec0, name guessed: the item source loader hands it the level's NAMES.IFF
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
     int FindSectorAt(const MESize2& p_point); // name guessed: the same, inline, for the camera
@@ -108,11 +103,7 @@ public:
     int m_unk0xa0;                     // 0xa0, set to 0 by the constructor
     // MERefPtr: the destructor releases each child, and ReadLevel adds them
     // with the MERefPtr<MEControl> insert (0x0044d570).
-    std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa8 in our build; the CString at
-                                       // 0xb0 overlaps the vector's third
-                                       // pointer, which nothing matched yet
-                                       // reads. The original layout differs.
-                                       // name guessed
+    std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa4, name guessed: the sectors
     std::set<int> m_unk0xb4;           // 0xb4, indexes into m_unk0xa4: the
                                        // children slots 0x08 and 0x0c reach.
                                        // name guessed
