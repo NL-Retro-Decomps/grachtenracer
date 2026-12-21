@@ -1110,8 +1110,6 @@ public:
 };
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join
-extern bool g_unk0x522fa0; // name guessed: the tree draw is enabled
-extern bool g_unk0x522fa1; // name guessed: the tree draw mode
 
 // Their inline destructors call MEWorld.
 #include "engine/melight.h"

@@ -11,10 +11,10 @@
 ME3DAPI* g_unk0x522e6c; // name guessed: the 3D API in use
 
 // GLOBAL: GRACHTEN 0x00522fa0
-bool g_unk0x522fa0;
+bool g_unk0x522fa0; // name guessed: the tree draw is enabled
 
 // GLOBAL: GRACHTEN 0x00522fa1
-bool g_unk0x522fa1;
+bool g_unk0x522fa1; // name guessed: the tree draw mode
 
 // GLOBAL: GRACHTEN 0x00522fa4
 MEWorld* g_world;
