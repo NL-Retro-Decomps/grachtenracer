@@ -201,6 +201,35 @@ void MEModel::FUN_00482680(undefined4 p_unk)
     }
 }
 
+// The sphere tree and model each start with one expected IFF chunk.
+// The two readers stay direct calls when VC6 inlines this. Names guessed.
+template <class T>
+static inline bool ReadModelChunk(const char* p_path, MEIffID& p_id, T* p_target,
+                                 void (*p_read)(CGameInfoParams&, CGameInfoFile&, T*))
+{
+    CGameInfoParams params(p_path);
+    if (!params.m_unk0x00) {
+        return false;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params);
+    if (file.m_unk0x04.m_id != p_id.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), p_id.GetIdString());
+        return false;
+    }
+    p_read(params, file, p_target);
+    file.Close();
+    return true;
+}
+
+// Set the texture folder only for the MDL reader. Names guessed.
+static inline bool LoadModelIFF(const CString& p_name, MEModel* p_model)
+{
+    g_unk0x522d48 = (const char*) MEGetFolder(p_name);
+    return ReadModelChunk(p_name, g_modelIdMDL, p_model, ReadModel);
+}
+
 // Loads a model file. The first four bytes say which loader reads it: ME00
 // and FILE have loaders of their own, anything else is an IFF file with an
 // MDL chunk. Before that the sphere tree is read from the file of the same
@@ -212,7 +241,10 @@ bool MEModel::Load(const CString& p_file)
     char magic[5] = "1234"; // name guessed
     {
         MEFile file(name, 0, 1); // name guessed
-        if (!file.m_ok || !file.Read(magic, 4)) {
+        if (!file.m_ok) {
+            return false;
+        }
+        if (!file.Read(magic, 4)) {
             return false;
         }
         _strupr(magic);
@@ -221,60 +253,15 @@ bool MEModel::Load(const CString& p_file)
     CString sphereFile(p_file); // name guessed
     sphereFile.MakeUpper();
     sphereFile.Replace(".MEO", "_ST.IFF");
-    {
-        CGameInfoParams params((const char*) sphereFile);
-        if (params.m_unk0x00) {
-            params.SetRange(0, 0.1f);
-            CGameInfoFile file(params);
-            if (file.m_unk0x04.m_id != g_modelIdSPHT.m_id) {
-                CString strExpected = g_modelIdSPHT.GetIdString();
-                CString strGot = file.m_unk0x04.GetIdString();
-                MEDebugPrint(
-                    "ERROR: %s, unexpected chunk %s, expected %s.\n",
-                    (const char*) sphereFile,
-                    (const char*) strGot,
-                    (const char*) strExpected
-                );
-            }
-            else {
-                ReadSphereTree(params, file, &m_sphereTree);
-                file.Close();
-            }
-        }
-    }
+    ReadModelChunk(sphereFile, g_modelIdSPHT, &m_sphereTree, ReadSphereTree);
 
-    bool loaded; // name guessed
     if (strcmp(magic, "ME00") == 0) {
-        loaded = LoadME00(name);
+        return LoadME00(name);
     }
-    else if (strcmp(magic, "FILE") == 0) {
-        loaded = LoadFILE(name);
+    if (strcmp(magic, "FILE") == 0) {
+        return LoadFILE(name);
     }
-    else {
-        loaded = false;
-        g_unk0x522d48 = (const char*) MEGetFolder(name);
-        CGameInfoParams params((const char*) name);
-        if (params.m_unk0x00) {
-            params.SetRange(0, 0.1f);
-            CGameInfoFile file(params);
-            if (file.m_unk0x04.m_id != g_modelIdMDL.m_id) {
-                CString strExpected = g_modelIdMDL.GetIdString();
-                CString strGot = file.m_unk0x04.GetIdString();
-                MEDebugPrint(
-                    "ERROR: %s, unexpected chunk %s, expected %s.\n",
-                    (const char*) name,
-                    (const char*) strGot,
-                    (const char*) strExpected
-                );
-            }
-            else {
-                ReadModel(params, file, this);
-                file.Close();
-                loaded = true;
-            }
-        }
-    }
-    return loaded;
+    return LoadModelIFF(name, this);
 }
 
 // Reads the MDL chunk of a model file: the PROP chunk's names, box and frame
