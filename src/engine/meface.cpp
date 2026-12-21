@@ -33,13 +33,23 @@ DECOMP_SIZE_ASSERT(MEFace, 0x30)
 // names guessed
 inline std::set<MEFace*>& GetAllFaces(); // name guessed
 
+// GetNormalLines calls the out-of-line copy, folded with CThreeDwords()
+// at 0x00404520. The face constructor itself inlines it. name guessed
+MEVector3& MEVector3::SetZero()
+{
+    m_x = 0.0f;
+    m_y = 0.0f;
+    m_z = 0.0f;
+    return *this;
+}
+
 // Inline, so that GetNormalLines below expands it as the exe does; the
 // other files call this copy.
 // FUNCTION: GRACHTEN 0x00495660
 inline MEFace::MEFace()
-    : m_unk0x00(false), m_vertexStart(0), m_vertexCount(0), m_start(0), m_count(0), m_unk0x20(false),
-      m_unk0x24(0.0f, 0.0f, 0.0f)
+    : m_unk0x00(false), m_vertexStart(0), m_vertexCount(0), m_start(0), m_count(0), m_unk0x20(false)
 {
+    m_unk0x24.SetZero();
     GetAllFaces().insert(this);
 }
 
