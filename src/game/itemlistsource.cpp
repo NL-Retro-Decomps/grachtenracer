@@ -584,10 +584,6 @@ inline void AssignRefInline(MERefPtr<T>& p_ref, T* p_ptr)
 // forgets the stage's controls, the pick-ups, the AI boats and the lights,
 // the sky and the lens flare are taken out (slot 0x04) and dropped, the
 // waypoints deleted and the path graph freed. names guessed
-// 95.93%: the exe inlines the waypoint vector's _Destroy, ours calls it. The
-// RemoveRef helper on three of the five references spends the inline budget
-// the exe spends here; on two the last vector is inlined, on four Release
-// is. Reading .m_ptr instead of the operators lets operator= inline Clear.
 // FUNCTION: GRACHTEN 0x00411620
 CItemListSource::~CItemListSource()
 {
@@ -599,7 +595,14 @@ CItemListSource::~CItemListSource()
     for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
         if (*pickup) {
             (*pickup)->VTable0x04();
-            *pickup = NULL;
+            // Spell out the assignment to NULL so VC6 inlines the waypoint vector's
+            // _Destroy below and keeps Clear as a call.
+            if (pickup->m_ptr) {
+#pragma inline_depth(0)
+                pickup->Clear();
+#pragma inline_depth()
+                pickup->m_ptr = NULL;
+            }
         }
     }
     for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {
