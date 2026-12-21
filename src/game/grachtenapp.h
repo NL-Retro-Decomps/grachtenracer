@@ -111,8 +111,8 @@ class CGrachtenApp : public CWinApp {
 public:
     CGrachtenApp(); // 0x00404f30
 
-    // MFC's; the exe has CGrachtenApp's copy at vtable+0x68 of 0x004ec5b4.
-    int ExitInstance(); // 0x00405750
+    BOOL InitInstance(); // 0x00405030, vtable+0x50
+    int ExitInstance();  // 0x00405750, vtable+0x68
 
     // Member names guessed; the layout comes from the destructor 0x00404df0
     // and from the entry array used by 0x00408570 and its callers.
@@ -213,8 +213,7 @@ public:
 // ?copy_backward@std@@YAPAUCAppEntry@@PAU2@00@Z
 
 // The range erase of m_entries: copies [last, end) down to first, destroys
-// the tail and returns first. The method at 0x00405030 calls it with the
-// list's own begin() and end(); the holder in grachtenapp.cpp keeps it.
+// the tail and returns first. InitInstance calls it through clear().
 // TEMPLATE: GRACHTEN 0x0040aec0
 // ?erase@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEPAUCAppEntry@@PAU3@0@Z
 

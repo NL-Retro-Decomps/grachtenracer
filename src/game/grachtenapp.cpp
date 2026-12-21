@@ -23,8 +23,23 @@
 #include "engine/meutil.h" // MEDebugPrint
 #include "engine/memath.h" // MERandom (0x0046b720)
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
+#include "mainwindow.h"
+#include "inputdevices.h"
+#include "engine/metextureinfo.h"
+#include <stdlib.h>
 
 void FUN_0041b560(); // in menumodule.cpp
+
+void MEDeleteLog(); // 0x00469df0, name guessed
+void MEDebugCPUInfo(); // 0x00472fc0, name guessed
+void SetGameStrings(); // 0x00413530, name guessed
+void ReadHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppRecord* p_list); // name guessed
+void ReadProfileEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppEntry& p_entry); // name guessed
+
+// The app's copy of the IDs in game/meiffid.cpp. names guessed
+extern MEIffID g_appIdHIGH;
+extern MEIffID g_appIdLIST;
+extern MEIffID g_appIdPLYR;
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
@@ -59,6 +74,156 @@ CGrachtenApp::CGrachtenApp()
 DECOMP_SIZE_ASSERT(CAppEntry, 0x20)
 DECOMP_SIZE_ASSERT(CHighScoreEntry, 0x08)
 DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
+
+// names guessed
+static inline void LoadHighScores(const char* p_path, CAppRecord& p_scores)
+{
+    CGameInfoParams params(p_path);
+    if (!params.m_unk0x00) {
+        return;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params);
+    if (file.m_unk0x04.m_id != g_appIdHIGH.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                     file.m_unk0x04.GetIdString(), g_appIdHIGH.GetIdString());
+        return;
+    }
+    ReadHighScores(params, file, &p_scores);
+    file.Close();
+}
+
+// Keep the entries read before an unexpected chunk, as in ReadLevelNames.
+// names guessed
+static inline void LoadProfiles(const char* p_path, std::vector<CAppEntry>& p_entries)
+{
+    p_entries.clear();
+    CGameInfoParams params(p_path);
+    if (!params.m_unk0x00) {
+        return;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params);
+    if (file.m_unk0x04.m_id != g_appIdLIST.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path,
+                     file.m_unk0x04.GetIdString());
+        return;
+    }
+    while (file.NextChunk()) {
+        CGameInfoFile chunk(params);
+        CAppEntry entry;
+        ReadProfileEntry(params, chunk, entry);
+        if (chunk.m_unk0x04.m_id != g_appIdPLYR.m_id) {
+            MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
+                         chunk.m_unk0x04.GetIdString(), g_appIdPLYR.GetIdString());
+            return;
+        }
+        p_entries.push_back(entry);
+        chunk.Close();
+        // The loop calls ~CAppEntry. The error return inlines it.
+#pragma inline_depth(0)
+    }
+#pragma inline_depth()
+}
+
+// The game runs its own message loop here and returns FALSE to MFC.
+// names guessed
+// FUNCTION: GRACHTEN 0x00405030
+BOOL CGrachtenApp::InitInstance()
+{
+    m_unk0x174 = OpenSemaphore(SEMAPHORE_ALL_ACCESS, TRUE, "GrachtenRacerSemaphore");
+    if (m_unk0x174) {
+        // The original passes a zero release count and uses the previous
+        // count as the window handle without checking for failure.
+        LONG window;
+        ReleaseSemaphore(m_unk0x174, 0, &window);
+        MEDebugPrint("Another instance of GrachtenRacer is running, calling show for window handle 0x%x.\n", window);
+        SetForegroundWindow((HWND) window);
+        exit(0);
+    }
+
+    m_pMainWnd = new CMainWindow;
+    m_unk0x174 = CreateSemaphore(NULL, (LONG) m_pMainWnd->m_hWnd, (LONG) m_pMainWnd->m_hWnd, "GrachtenRacerSemaphore");
+    MEDeleteLog();
+    MEDebugPrint("====================== GRACHTENRACER STARTED ======================\n");
+    OSVERSIONINFO version;
+    memset(&version, 0, sizeof(version));
+    version.dwOSVersionInfoSize = sizeof(version);
+    GetVersionEx(&version);
+    MEDebugPrint("OS: Major version: %d, minor version: %d, service packs: %s\n",
+                 version.dwMajorVersion, version.dwMinorVersion, version.szCSDVersion);
+    MEDebugCPUInfo();
+    MEInitialize();
+    m_unk0x16c = MEGetVolume(2);
+    m_unk0x170 = MEIsMuted(2);
+    g_textureCache.m_unk0x00 = GetModulePath() + "\\";
+    g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
+    SetGameStrings();
+    g_stringTable.Load("\\media\\language.iff");
+    if (!FUN_00408400()) {
+        AfxMessageBox(g_stringTable.GetString(10165));
+        exit(0);
+    }
+    CreateInputDevices(0, m_pMainWnd);
+    g_unk0x5226d4 = g_mouse;
+    LoadHighScores("\\highscore.iff", m_unk0xe4);
+    LoadProfiles("\\profile.iff", m_entries);
+    if (!m_config.Load("\\GrachtenRacer.cfg")) {
+        m_config.SetDefaults();
+    }
+    FUN_00408300();
+
+    if (__argc > 1) {
+        m_pMainWnd->ShowWindow(SW_SHOWMINIMIZED);
+        CAdvancedDlg dialog(m_pMainWnd);
+        dialog.DoModal();
+        m_config.UpdateAPI();
+        m_config.FUN_00462020("\\GrachtenRacer.cfg");
+        // Keep both size() calls out of line, as in the original.
+#pragma inline_depth(0)
+        if (m_unk0xe4.m_items.size() != 0) {
+            m_unk0xe4.FUN_0040bc30();
+            FUN_00408ad0("\\highscore.iff", false, &m_unk0xe4);
+        }
+        if (m_entries.size() != 0) {
+            FUN_00409fa0("\\profile.iff", false, &m_entries);
+        }
+#pragma inline_depth()
+        int show = m_nCmdShow;
+        m_pMainWnd->ShowWindow(show);
+        m_pMainWnd->UpdateWindow();
+        // Keep the call to CAdvancedDlg::~CAdvancedDlg.
+#pragma inline_depth(0)
+    }
+#pragma inline_depth()
+    m_pMainWnd->ShowWindow(m_nCmdShow);
+    m_pMainWnd->UpdateWindow();
+    if (!FUN_00405890()) {
+        AfxMessageBox("Unable to initialize, please reconfigure the game or if that doesn't work, reinstall it.");
+        return FALSE;
+    }
+
+    MSG* message = &AfxGetThread()->m_msgCur;
+    bool quit = false;
+    do {
+        while (PeekMessage(message, NULL, 0, 0, PM_NOREMOVE)) {
+            if (message->message == WM_QUIT) {
+                quit = true;
+                break;
+            }
+            if (!AfxGetThread()->PumpMessage()) {
+                AfxPostQuitMessage(0);
+            }
+        }
+        if (m_unk0xd0 && m_unk0x154) {
+            int choice = m_unk0xd0->UpdateMusic();
+            if (choice) {
+                FUN_00406f40(choice);
+            }
+        }
+    } while (!quit);
+    return FALSE;
+}
 
 // The original owner of this one-line function is unknown. It frees its
 // argument through operator delete. The `ret 4` (the callee pops the
@@ -1408,21 +1573,6 @@ bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
 }
 #pragma auto_inline(on)
 
-// The original exe has no decompiled function using these std::vector
-// instantiations yet: the CGrachtenApp methods that call them (calls at
-// 0x004055b8, 0x00405668 and 0x00405db2) are still to do. Taking the
-// members' address here instantiates the shared copies the original obj
-// kept and keeps the linker from dropping them. Delete these holders once
-// those methods are decompiled.
-static CAppEntry* (std::vector<CAppEntry>::*const g_insertOne)(CAppEntry*, const CAppEntry&) =
-    &std::vector<CAppEntry>::insert;
-static void (std::vector<CAppEntry>::*const g_insertMany)(CAppEntry*, unsigned int, const CAppEntry&) =
-    &std::vector<CAppEntry>::insert;
-// The range erase of the entry list (0x0040aec0); the method at 0x00405030,
-// which calls it with the list's own begin() and end(), is still to do.
-static CAppEntry* (std::vector<CAppEntry>::*const g_eraseRange)(CAppEntry*, CAppEntry*) =
-    &std::vector<CAppEntry>::erase;
-
 // VC6 cannot take the address of a destructor, so the two ~vector copies
 // are kept by static objects: their CRT start-up stubs register the
 // destructors, as they did for the global objects in the original exe
@@ -1431,17 +1581,6 @@ static CAppEntry* (std::vector<CAppEntry>::*const g_eraseRange)(CAppEntry*, CApp
 static std::vector<CString> g_wordList; // name guessed
 // name guessed
 static std::vector<CAppEntry> g_entryList; // name guessed
-
-// The static above did not keep ~vector<CString>; this explicit call does.
-// Depth 0 keeps the call out of line. Delete this when the CGrachtenApp
-// method that uses the word list is decompiled.
-// not in the exe, name guessed
-#pragma inline_depth(0)
-void FUN_drop_word_list_holder() // name guessed
-{
-    g_wordList.~vector();
-}
-#pragma inline_depth()
 
 // See CAppLinksHolder in grachtenapp.h.
 #pragma inline_depth(0)
