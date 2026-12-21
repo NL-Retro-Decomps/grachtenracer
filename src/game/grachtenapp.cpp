@@ -1516,7 +1516,7 @@ void CGrachtenApp::FUN_00408300() // name guessed
     char aName[0x100]; // name guessed
 
     if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
-            && &m_entries[m_config.m_unk0x3c] != NULL) {
+            ? &m_entries[m_config.m_unk0x3c] : NULL) {
         return;
     }
 
