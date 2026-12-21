@@ -352,7 +352,7 @@ void CLevelEditor::Draw()
     g_unk0x522e6c->FUN_00479870();
 }
 
-// File dialogs for scenery and stages. name guessed
+// File dialogs for scenery, stages and boats. name guessed
 static const DWORD g_editorFileFlags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST |
                                        OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
 
@@ -365,9 +365,9 @@ struct CLevelEditorBrowseArgs { // SIZE 0x0c
 DECOMP_SIZE_ASSERT(CLevelEditorBrowseArgs, 0x0c)
 
 // names guessed
-static inline void SetCameraTransform(MECameraControl* p_camera, const METransform& p_matrix)
+static inline void SetEditorTransform(MEControl* p_control, const METransform& p_matrix)
 {
-    p_camera->m_matrix = p_matrix;
+    p_control->m_matrix = p_matrix;
 }
 
 // Like AskYesNo, take the window and text before getting the title. names guessed
@@ -636,7 +636,7 @@ void CLevelEditor::LoadStage()
         g_objectList.m_unk0x04->FUN_004119e0();
         g_objectList.m_unk0x00->FUN_0040f210();
         if (g_objectList.m_unk0x04->m_unk0x08.size() != 0) {
-            SetCameraTransform(m_unk0x5c,
+            SetEditorTransform(m_unk0x5c,
                                METransform(MEVector3(0.0f, 2.0f, 0.0f)) * g_objectList.m_unk0x04->m_unk0x08[0].GetTransform());
         }
     }
@@ -951,6 +951,16 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
     return false;
 }
 
+// The editor inlines these three matrix column assignments in PlaceBoat.
+// The separate SetAxisX/Y/Z functions still have other callers.
+// names guessed
+static inline void SetEditorAxis(METransform& p_transform, int p_column, const MEVector3& p_axis)
+{
+    p_transform.m_unk0x00[p_column] = p_axis.m_x;
+    p_transform.m_unk0x00[p_column + 4] = p_axis.m_y;
+    p_transform.m_unk0x00[p_column + 8] = p_axis.m_z;
+}
+
 void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
 
 // Writes the boat to a file. name guessed
@@ -961,13 +971,21 @@ inline bool SaveBoatControl(const char* p_path, bool p_binary, CBoatControl* p_o
         return false;
     }
     WriteBoatControl((CGameInfoParams&) file, p_object);
+    // As in SaveCanalBounds, call the complete file destructor on success.
+#pragma inline_depth(0)
     return true;
+#pragma inline_depth()
+}
+
+// Map a point or direction from the editor plane onto XZ. names guessed
+static inline MEVector3 EditorXZ(const MEVector2& p_vector)
+{
+    return MEVector3(p_vector.m_x, 0.0f, p_vector.m_y);
 }
 
 // Lets the user choose a boat file and puts that boat at p_point, facing
 // along p_direction, with the user's controller; the cameras follow it. The
 // boat is saved next to its file, as .bin. names guessed
-// Still different: registers and stack slots.
 // FUNCTION: GRACHTEN 0x0042b0b0
 void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction)
 {
@@ -986,33 +1004,23 @@ void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direct
     METransform transform; // name guessed
     float length = sqrt(p_direction->LengthSquared()); // name guessed
     MEVector2 direction = *p_direction / length;       // name guessed
-    MEVector3 axis(direction.m_y, 0.0f, -direction.m_x); // name guessed
-    transform.m_unk0x00[0] = axis.m_x;
-    transform.m_unk0x00[4] = axis.m_y;
-    transform.m_unk0x00[8] = axis.m_z;
-    transform.m_unk0x00[1] = 0.0f;
-    transform.m_unk0x00[5] = 1.0f;
-    transform.m_unk0x00[9] = 0.0f;
-    axis = MEVector3(direction.m_x, 0.0f, direction.m_y);
-    transform.m_unk0x00[2] = axis.m_x;
-    transform.m_unk0x00[6] = axis.m_y;
-    transform.m_unk0x00[10] = axis.m_z;
-    transform.SetPosition(MEVector3(p_point->m_x, 0.0f, p_point->m_y));
+    SetEditorAxis(transform, 0, MEVector3(direction.m_y, 0.0f, -direction.m_x));
+    SetEditorAxis(transform, 1, MEVector3(0.0f, 1.0f, 0.0f));
+    SetEditorAxis(transform, 2, EditorXZ(direction));
+    transform.SetPosition(EditorXZ(*p_point));
 
     Suspend();
-    CFileDialog dialog(TRUE, ".bct", NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_boatFilter, theApp.m_pMainWnd); // name guessed
+    CLevelEditorBrowseArgs args; // name guessed
+    args.m_parent = theApp.m_pMainWnd;
+    args.m_filter = g_boatFilter;
+    CFileDialog dialog(TRUE, ".bct", NULL, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
     CString folder = GetModulePath() + g_mediaBoats; // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
         m_unk0x68 = new CBoatControl((const char*) dialog.GetPathName(), new CUserController);
-        m_unk0x68->m_matrix = transform;
+        SetEditorTransform(m_unk0x68, transform);
         g_world->AddChild(m_unk0x68);
-        {
-            CString path = dialog.GetPathName(); // name guessed
-            CString name = path + ".bin";        // name guessed
-            CBoatControl* boat = (CBoatControl*) m_unk0x68; // name guessed
-            SaveBoatControl(name, true, boat);
-        }
+        SaveBoatControl(dialog.GetPathName() + ".bin", true, (CBoatControl*) m_unk0x68);
         m_unk0x5c->SetUnk0xa4(false);
         m_unk0x60->SetUnk0xa4(true);
         m_unk0x60->VTable0x44(m_unk0x68);
@@ -1037,11 +1045,15 @@ bool CLevelEditor::Ask(const CString& p_question)
     return yes;
 }
 
-// Lets the user choose a colour; true when the dialog was closed with OK.
-// 84.72%: the original loads the main window before the colour and keeps the
-// colour in eax, and its green byte goes through edx; ours differs in those
-// registers. Writing the RGB inside the argument list or through inline
-// MEColor conversions gives 77.78%. name guessed
+// Inputs to the colour picker. names guessed
+struct CLevelEditorColorArgs { // SIZE 0x08
+    CWnd* m_parent;   // 0x00
+    MEColor* m_color; // 0x04
+};
+DECOMP_SIZE_ASSERT(CLevelEditorColorArgs, 0x08)
+
+// Lets the user choose a colour and returns true for OK.
+// name guessed
 // FUNCTION: GRACHTEN 0x0042b540
 bool CLevelEditor::PickColor(MEColor* p_color)
 {
@@ -1049,8 +1061,11 @@ bool CLevelEditor::PickColor(MEColor* p_color)
     g_game->SetPaused(true);
     g_unk0x5226d4->VTable0x0c(false);
     g_unk0x522e6c->VTable0x44(true);
-    COLORREF initial = RGB(p_color->m_red, p_color->m_green, p_color->m_blue); // name guessed
-    CColorDialog dialog(initial, CC_FULLOPEN | CC_ANYCOLOR, theApp.m_pMainWnd); // name guessed
+    CLevelEditorColorArgs args; // name guessed
+    args.m_parent = theApp.m_pMainWnd;
+    args.m_color = p_color;
+    CColorDialog dialog(RGB(args.m_color->m_red, args.m_color->m_green, args.m_color->m_blue),
+                        CC_FULLOPEN | CC_ANYCOLOR, args.m_parent); // name guessed
     if (dialog.DoModal() == IDOK) {
         COLORREF color = dialog.GetColor(); // name guessed
         p_color->m_red = GetRValue(color);
