@@ -113,26 +113,27 @@ bool MEDirectInputKeyboard::Init(bool p_exclusive)
     return true;
 }
 
-// The original puts the "return true" block after the shared "return false".
-// Best measured result: 80.85%.
 // FUNCTION: GRACHTEN 0x00487600
 bool MEDirectInputKeyboard::VTable0x0c(bool p_on)
 {
     // The original has this check the wrong way round: it only goes on
     // without a device, and then calls through the null pointer.
-    if (!m_device) {
-        if (p_on) {
-            m_result = m_device->Acquire();
-        }
-        else {
-            m_result = m_device->Unacquire();
-        }
-        if (m_result < 0) {
+    if (m_device) {
+        return false;
+    }
+    if (p_on) {
+        m_result = m_device->Acquire();
+        if (FAILED(m_result)) {
             return false;
         }
-        return true;
     }
-    return false;
+    else {
+        m_result = m_device->Unacquire();
+        if (FAILED(m_result)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // FUNCTION: GRACHTEN 0x00487640
