@@ -1,5 +1,7 @@
 #include "engine/mecontrol.h"
 #include "engine/memath.h"
+#include "engine/mevertexbuffer.h"
+#include "engine/mevertexindexbuffer.h"
 #include "game/gameinfo.h" // the IFF reader the effect functions use
 #include "game/game.h"
 
@@ -209,6 +211,213 @@ void MEParticleSystem::VTable0x08()
         count -= 1.0f;
         count -= 1.0f;
     }
+}
+
+// The 8-byte texture coordinate copy (0x0043ad50) and the two particle vertex
+// shapes: the first two corners call the zeroing normal constructor
+// (0x00404520) while the last two inline it. names guessed
+struct MEParticleTexCoord { // SIZE 0x08, name guessed
+    MEParticleTexCoord(const MEParticleTexCoord& p_other) : m_u(p_other.m_u), m_v(p_other.m_v) {}
+
+    float m_u; // 0x00
+    float m_v; // 0x04
+};
+
+struct MEParticleVertex { // SIZE 0x24, name guessed
+    MEParticleVertex(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_color(p_color), m_texCoord((const MEParticleTexCoord&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;          // 0x00
+    CThreeDwords m_normal;         // 0x0c
+    MEColor m_color;               // 0x18
+    MEParticleTexCoord m_texCoord; // 0x1c
+};
+
+struct MEParticleVertexInlineNormal { // SIZE 0x24, name guessed
+    MEParticleVertexInlineNormal(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_normal(0.0f, 0.0f, 0.0f), m_color(p_color),
+          m_texCoord((const MEParticleTexCoord&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;          // 0x00
+    MEVector3 m_normal;            // 0x0c
+    MEColor m_color;               // 0x18
+    MEParticleTexCoord m_texCoord; // 0x1c
+};
+
+// Draws all live particles as camera-facing quads (axis-aligned, rotated by
+// m_unk0x1c, or stretched into streaks along velocity). The original converts
+// the animation frame index via an inline frndint/fistp helper. names guessed
+// FUNCTION: GRACHTEN 0x00489af0
+void MEParticleSystem::VTable0x0c()
+{
+    if (!m_unk0x18 || m_particles.size() == 0) {
+        return;
+    }
+
+    MEVector3 center(0.0f, 0.0f, 0.0f); // name guessed
+    std::list<MEParticle>::iterator it; // name guessed
+    for (it = m_particles.begin(); it != m_particles.end(); it++) {
+        center += it->m_position;
+    }
+
+    float maxDistSq = 0.0f; // name guessed
+    for (it = m_particles.begin(); it != m_particles.end(); it++) {
+        CThreeDwords diff(
+            center.m_x - it->m_position.m_x,
+            center.m_y - it->m_position.m_y,
+            center.m_z - it->m_position.m_z
+        ); // name guessed
+        float distSq = diff.m_unk0x08 * diff.m_unk0x08 + diff.m_unk0x04 * diff.m_unk0x04 +
+                       diff.m_unk0x00 * diff.m_unk0x00; // name guessed
+        if (distSq > maxDistSq) {
+            maxDistSq = distSq;
+        }
+    }
+
+    MESphere sphere; // name guessed
+    sphere.m_center = (const MEVector3&) CThreeDwords((const CThreeDwords&) center);
+    sphere.m_radius = sqrt(maxDistSq);
+    if (!sphere.IsInside(g_unk0x522e6c->m_unk0x18c)) {
+        return;
+    }
+
+    METransform cameraMatrix = g_unk0x522e6c->m_unk0x300; // name guessed
+    g_unk0x522e6c->FUN_00479850();
+    g_unk0x522e6c->VTable0x18(cameraMatrix);
+
+    MEFace* face = &m_face; // name guessed
+    g_unk0x522e6c->FUN_0047a9d0(face, m_particles.size() * 4, m_particles.size() * 6, 0);
+
+    float frameWidth = 1.0f / (float) m_unk0xdc; // name guessed
+    float frameHeight = 1.0f / (float) m_unk0xe0; // name guessed
+    int totalFrames = m_unk0xdc * m_unk0xe0; // name guessed
+    int vertexIndex = 0; // name guessed
+    int indexOffset = 0; // name guessed
+
+    for (it = m_particles.begin(); it != m_particles.end(); it++) {
+        MEVector2 uv[2]; // name guessed
+        for (int u = 0; u < 2; u++) {
+            uv[u].m_x = 0.0f;
+            uv[u].m_y = 0.0f;
+        }
+
+        if (m_unk0x140) {
+            int frame = (int) it->m_unk0x24 % totalFrames; // name guessed
+            float u0 = (float) (frame % m_unk0xdc) * frameWidth; // name guessed
+            float v0 = (float) (frame / m_unk0xdc) * frameHeight; // name guessed
+            uv[0] = MEVector2(u0, v0);
+            uv[1] = MEVector2(u0 + frameWidth, v0 + frameHeight);
+        }
+        else {
+            uv[0] = MEVector2(0.0f, 0.0f);
+            uv[1] = MEVector2(1.0f, 1.0f);
+        }
+
+        float size; // name guessed
+        if (it->m_unk0x2c < 1.0f) {
+            size = (it->m_sizes[1] - it->m_sizes[0]) * it->m_unk0x2c + it->m_sizes[0];
+        }
+        else {
+            size = (it->m_sizes[2] - it->m_sizes[1]) * (it->m_unk0x2c - 1.0f) + it->m_sizes[1];
+        }
+        float halfSize = size * 0.5f; // name guessed
+
+        MEColor color; // name guessed
+        if (it->m_unk0x40 < 1.0f) {
+            color = it->m_colors[0];
+            color.Lerp(it->m_colors[1], it->m_unk0x40);
+        }
+        else {
+            color = it->m_colors[1];
+            color.Lerp(it->m_colors[2], it->m_unk0x40 - 1.0f);
+        }
+
+        MEVector3 p1; // name guessed
+        MEVector3 p2; // name guessed
+        MEVector2 side(0.0f, 0.0f); // name guessed
+
+        if (m_unk0x12c) {
+            p1 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position);
+            CThreeDwords halfGravity(m_gravity.m_x * 0.5f, m_gravity.m_y * 0.5f, m_gravity.m_z * 0.5f); // name guessed
+            MEVector3 prevPos = (it->m_position - it->m_velocity * m_unk0x130) +
+                                ((const MEVector3&) halfGravity) * m_unk0x130 * m_unk0x130; // name guessed
+            p2 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(prevPos);
+            side = MEVector2(-(p2.m_y - p1.m_y), p2.m_x - p1.m_x);
+            float lenSq = side.m_y * side.m_y + side.m_x * side.m_x; // name guessed
+            if (MEExponent(lenSq) <= -15) {
+                side = MEVector2(0.1f, 0.1f);
+            }
+            else {
+                float invLen = 1.0f / (float) sqrt(side.LengthSquared()); // name guessed
+                side.m_x *= invLen;
+                side.m_y *= invLen;
+                side.m_x *= halfSize;
+                side.m_y *= halfSize;
+            }
+        }
+        else if (m_unk0x134) {
+            float c = cos(it->m_unk0x1c); // name guessed
+            float s = sin(it->m_unk0x1c); // name guessed
+            MEVector3 pos = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position); // name guessed
+            p1 = pos;
+            p2 = pos;
+            float dx = c * halfSize; // name guessed
+            float dy = s * halfSize; // name guessed
+            p1.m_x += dx;
+            p1.m_y += dy;
+            p2.m_x -= dx;
+            p2.m_y -= dy;
+            side = MEVector2(-(p2.m_y - p1.m_y) * 0.5f, (p2.m_x - p1.m_x) * 0.5f);
+        }
+        else {
+            MEVector3 pos = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position); // name guessed
+            p1 = pos;
+            p2 = pos;
+            p1.m_y += halfSize;
+            p2.m_y -= halfSize;
+            side = MEVector2(halfSize, 0.0f);
+        }
+
+        MEVertex* verts = m_face.m_vertices->m_vertices; // name guessed
+        int vBase = m_face.m_vertexStart + vertexIndex; // name guessed
+        verts[vBase + 0] = (const MEVertex&) MEParticleVertex(
+            MEVector3(p1.m_x + side.m_x, p1.m_y + side.m_y, p1.m_z),
+            color,
+            MEVector2(uv[0].m_x, uv[0].m_y)
+        );
+        verts[vBase + 1] = (const MEVertex&) MEParticleVertex(
+            MEVector3(p2.m_x + side.m_x, p2.m_y + side.m_y, p2.m_z),
+            color,
+            MEVector2(uv[1].m_x, uv[0].m_y)
+        );
+        verts[vBase + 2] = (const MEVertex&) MEParticleVertexInlineNormal(
+            MEVector3(p2.m_x - side.m_x, p2.m_y - side.m_y, p2.m_z),
+            color,
+            MEVector2(uv[1].m_x, uv[1].m_y)
+        );
+        verts[vBase + 3] = (const MEVertex&) MEParticleVertexInlineNormal(
+            MEVector3(p1.m_x - side.m_x, p1.m_y - side.m_y, p1.m_z),
+            color,
+            MEVector2(uv[0].m_x, uv[1].m_y)
+        );
+
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 0] = (WORD) (vertexIndex + 0);
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 1] = (WORD) (vertexIndex + 1);
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 2] = (WORD) (vertexIndex + 3);
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 3] = (WORD) (vertexIndex + 1);
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 4] = (WORD) (vertexIndex + 2);
+        m_face.m_indices->m_indices[m_face.m_start + indexOffset + 5] = (WORD) (vertexIndex + 3);
+
+        vertexIndex += 4;
+        indexOffset += 6;
+    }
+
+    g_unk0x522e6c->DrawFaceOnce(face);
+    g_unk0x522e6c->FUN_00479870();
 }
 
 // When the chunk the file is on is the one p_id names, reads two more colours
