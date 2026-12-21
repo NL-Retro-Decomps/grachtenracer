@@ -232,6 +232,16 @@ void ME3DAPI::VTable0x1c()
 
 // The position used to look up a matrix or a projection.
 struct METransformQuery { // SIZE 0x08, name guessed
+    const METransform& operator*() const
+    {
+        unsigned int array = m_index / 85;          // name guessed: 85 transforms per array
+        unsigned int offset = m_index - array * 85; // name guessed: the transform in the array
+        if (m_set->m_count <= array) {
+            array -= m_set->m_count;
+        }
+        return m_set->m_arrays[array][offset];
+    }
+
     const METransform* Get() const; // 0x0047b530, name guessed
     const char* GetEntry() const;   // 0x0047b570, name guessed
 
@@ -478,21 +488,20 @@ void ME3DAPI::VTable0x10(float p_near, float p_far, float p_c)
     UpdateClipPlanes();
 }
 
-// 75%: the original works out x before y and keeps half the height (and in
-// the second branch the focal length) in a stack slot; ours does y first.
+// Project a camera-space point onto the viewport. Names guessed.
 // FUNCTION: GRACHTEN 0x00479590
 MEVector2 ME3DAPI::Project(const MEVector3& p_point)
 {
     if (m_projection == 0) {
         float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
         float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;
-        float x = halfWidth + halfWidth * p_point.m_x / m_unk0x40;
+        const float& x = halfWidth + halfWidth * p_point.m_x / m_unk0x40;
         float y = halfHeight - halfHeight * p_point.m_y / m_unk0x44;
         return MEVector2(x, y);
     }
     float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
-    float focal = halfWidth / (float) tan(m_fovX * 0.5f);
-    float x = halfWidth + focal * p_point.m_x / p_point.m_z;
+    float focal = halfWidth / tan(m_fovX * 0.5f);
+    const float& x = halfWidth + focal * p_point.m_x / p_point.m_z;
     float y = (m_viewport.bottom - m_viewport.top) * 0.5f - focal * p_point.m_y / p_point.m_z;
     return MEVector2(x, y);
 }
@@ -541,28 +550,13 @@ void ME3DAPI::FUN_00479850()
     m_matrixSet.FUN_0047aee0(m_unk0x330);
 }
 
-// Draws with the transform of the next entry: it counts m_unk0x0c and
-// m_unk0x10 of m_matrixSet up, takes transform number (count - 1) % 85 of
-// array (count - 1) / 85, and hands it to slot 0x18. Then it counts
-// m_unk0x10 down and forgets m_unk0x0c when it reaches zero. names guessed
+// Restore the last model transform saved by FUN_00479850 and pop it.
 // FUNCTION: GRACHTEN 0x00479870
 void ME3DAPI::FUN_00479870()
 {
-    ME3DMatrixSet* set = &m_matrixSet;
-    if (set->m_unk0x10 != 0) {
-        unsigned int total = set->m_unk0x0c + set->m_unk0x10;
-        unsigned int array = (total - 1) / 85;
-        unsigned int index = (total - 1) - array * 85;
-        if (set->m_count <= array) {
-            array -= set->m_count;
-        }
-        VTable0x18(set->m_arrays[array][index]);
-        if (set->m_unk0x10 != 0) {
-            set->m_unk0x10 = set->m_unk0x10 - 1;
-            if (set->m_unk0x10 == 0) {
-                set->m_unk0x0c = set->m_unk0x10;
-            }
-        }
+    if (m_matrixSet.m_unk0x10 != 0) {
+        VTable0x18(*(End(m_matrixSet) - 1));
+        PopBack(m_matrixSet);
     }
 }
 
@@ -822,12 +816,7 @@ void ME3DMatrixSet::FreeArrays() // name guessed
 // FUNCTION: GRACHTEN 0x0047b530
 const METransform* METransformQuery::Get() const
 {
-    unsigned int array = m_index / 85;          // name guessed: 85 transforms per array
-    unsigned int offset = m_index - array * 85; // name guessed: the transform in the array
-    if (m_set->m_count <= array) {
-        array -= m_set->m_count;
-    }
-    return m_set->m_arrays[array] + offset;
+    return &operator*();
 }
 
 // The same query as Get for sets whose arrays hold 256 projections
