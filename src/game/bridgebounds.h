@@ -3,28 +3,37 @@
 
 #include "engine/mecontrol.h"
 
+// The eight-byte corner, edge or normal coordinates of a quad. The exe keeps
+// the copy out of line where the inline depth stops (0x0043ad50). name guessed
+struct CBridgeQuadVector { // SIZE 0x08, name guessed
+    CBridgeQuadVector() {}
+    CBridgeQuadVector(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+    CBridgeQuadVector(const CBridgeQuadVector& p_other) throw() : m_x(p_other.m_x), m_y(p_other.m_y)
+    {
+    }
+
+    operator const MEVector2&() const { return *(const MEVector2*) this; }
+    MEVector2 operator-() const
+    {
+        MEVector2 result;
+        result.m_x = -m_x;
+        result.m_y = -m_y;
+        return result;
+    }
+    float Dot(const MEVector2& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y; }
+
+    float m_x; // 0x00
+    float m_y; // 0x04
+};
+
 // An element of CBridgeBounds' inner list. What it holds is not known yet.
 // name guessed
 struct CBridgeQuad { // SIZE 0x28, name guessed
-    // The exe's element construct (0x00435f50) copies field by field instead
-    // of as a block of dwords, the way MEVector3's does, so the struct has a
-    // user-written copy constructor. name guessed
-    CBridgeQuad(const CBridgeQuad& p_other) // name guessed
-    {
-        m_corner = p_other.m_corner;
-        m_unk0x08[0] = p_other.m_unk0x08[0];
-        m_unk0x08[1] = p_other.m_unk0x08[1];
-        m_edge = p_other.m_edge;
-        m_length = p_other.m_length;
-        m_normal = p_other.m_normal;
-        m_distance = p_other.m_distance;
-    }
-
-    MEVector2 m_corner;         // 0x00, x and z on the ground plane, name guessed
-    undefined4 m_unk0x08[2];    // 0x08
-    MEVector2 m_edge;           // 0x10, the edge's direction, name guessed
+    CBridgeQuadVector m_corner; // 0x00, x and z on the ground plane, name guessed
+    CBridgeQuadVector m_unk0x08; // 0x08, name guessed
+    CBridgeQuadVector m_edge;   // 0x10, the edge's direction, name guessed
     float m_length;             // 0x18, the edge's length, name guessed
-    MEVector2 m_normal;         // 0x1c, the edge's inward normal, name guessed
+    CBridgeQuadVector m_normal; // 0x1c, the edge's inward normal, name guessed
     float m_distance;           // 0x24, the edge line's offset along m_normal, name guessed
 };
 
@@ -43,6 +52,10 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // The compiler's assignment; the holder in bridgebounds.cpp keeps it.
     // SYNTHETIC: GRACHTEN 0x00436080
     // CBridgeSpan::operator=
+
+    // The compiler's copy constructor; the holder in bridgebounds.cpp keeps it.
+    // SYNTHETIC: GRACHTEN 0x00436290
+    // ??0CBridgeSpan@@QAE@ABU0@@Z
 
     // Whether the sphere reaches up through the span's height inside all its
     // quad edges; with p_hit, the shallowest push out. name guessed
