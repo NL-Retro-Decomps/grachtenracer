@@ -101,6 +101,21 @@ bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, M
     return hit;
 }
 
+// Lift the horizontal intersection onto the bridge deck. Constructing the
+// two coordinates separately keeps the temporary Z in the original code.
+// Names guessed.
+struct CBridgeSpanPoint { // SIZE 0x0c, name guessed
+    CBridgeSpanPoint(const MEVector2& p_point, float p_height) :
+        m_height(p_height), m_point(p_point.m_x, p_point.m_y) {}
+
+    MEVector3 GetPosition() const { return MEVector3(m_point.m_x, m_height, m_point.m_y); } // name guessed
+
+    float m_height;    // 0x00, name guessed
+    MEVector2 m_point; // 0x04, x and z, name guessed
+};
+
+DECOMP_SIZE_ASSERT(CBridgeSpanPoint, 0x0c)
+
 // FUNCTION: GRACHTEN 0x00433860
 bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
 {
@@ -126,7 +141,8 @@ bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, M
     if (!p_hit) {
         return true;
     }
-    p_hit->m_unk0x00 = MEVector3(point.m_x, m_height, point.m_y);
+    CBridgeSpanPoint hit(point, m_height); // name guessed
+    p_hit->m_unk0x00 = hit.GetPosition();
     p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
     p_hit->m_unk0x18 = (p_to - p_hit->m_unk0x00).Length();
     return true;
