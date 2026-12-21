@@ -329,6 +329,7 @@ struct CMapNormal { // SIZE 0x0c, name guessed
 // Same layout as MEVertex. The first corner inlines the vertex constructor
 // and calls the three vector constructors separately. names guessed
 struct CMapVertex { // SIZE 0x24, name guessed
+    CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord);
     CMapVertex(const MEVector3& p_position, const MEColor& p_color, const MESize2& p_texCoord)
         : m_position(p_position), m_color(p_color), m_texCoord(p_texCoord)
     {
@@ -342,6 +343,14 @@ struct CMapVertex { // SIZE 0x24, name guessed
 
 DECOMP_SIZE_ASSERT(CMapNormal, 0x0c)
 DECOMP_SIZE_ASSERT(CMapVertex, 0x24)
+
+#pragma inline_depth(0)
+// The two quads call all three vector constructors out of line.
+inline CMapVertex::CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord)
+    : m_position(p_point), m_normal(), m_color(g_colorWhite), m_texCoord(p_texCoord)
+{
+}
+#pragma inline_depth()
 
 // name guessed
 static inline MEVertex& MapVertex(MEVertexBuffer* p_buffer, int p_index)
@@ -386,6 +395,203 @@ void CInGameInfoControl::UpdateMapQuad()
         g_colorWhite, (const MEVector2&) corners[3]
     );
     m_unk0xa8.m_vertices->VTable0x10();
+}
+
+// The pickup icons in texture order and the range of the speedometer.
+// names guessed
+// GLOBAL: GRACHTEN 0x004ed718
+static const int g_pickupIcons[5] = { 0, 1, 2, 4, 3 };
+
+// GLOBAL: GRACHTEN 0x004ed72c
+static const float g_minSpeed = 0.0f;
+
+// GLOBAL: GRACHTEN 0x004ed730
+static const float g_maxSpeed = 35.71389f;
+
+// Access the components separately before the two out-of-line products.
+// names guessed
+static inline float PointX(const MESize2& p_point) { return p_point.m_x; }
+static inline float PointY(const MESize2& p_point) { return p_point.m_y; }
+
+// Rotate the points so the positive Y axis follows the heading. names guessed
+static inline void TurnPoints(std::vector<MESize2>& p_points, const MESize2& p_heading)
+{
+#pragma inline_depth(0)
+    MESize2 across = -p_heading.Perpendicular();
+#pragma inline_depth()
+    const MEVector2& x = (const MEVector2&) across;
+    const MEVector2& y = (const MEVector2&) p_heading;
+    for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); ++it) {
+        MEVector2 dy = y * PointY(*it);
+        MEVector2 dx = x * PointX(*it);
+        (MEVector2&) *it = dx + dy;
+    }
+}
+
+// names guessed
+static inline void OffsetPoints(std::vector<MESize2>& p_points, const MESize2& p_origin)
+{
+    for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); ++it) {
+        it->m_x += p_origin.m_x;
+        it->m_y += p_origin.m_y;
+    }
+}
+
+// names guessed
+#pragma inline_depth(0)
+static inline bool InMapView(const CInGameInfoControl& p_info, const MESize2& p_point)
+{
+    MEVector2 delta = ((const MEVector2&) p_point).Difference((const MEVector2&) p_info.m_viewCenter);
+    float x = p_info.m_viewTurn0.Dot((const MESize2&) delta) * 2.0f;
+    if (x < -p_info.m_viewRange || x > p_info.m_viewRange) {
+        return false;
+    }
+    float y = p_info.m_viewTurn1.Dot((const MESize2&) delta) * 2.0f;
+    if (y < -p_info.m_viewRange || y > p_info.m_viewRange) {
+        return false;
+    }
+    return true;
+}
+#pragma inline_depth()
+
+// As in MapHeading, with the length and negation called out of line.
+// names guessed
+static inline MESize2 ArrowHeading(const METransform& p_matrix)
+{
+    MEVector2 heading;
+    heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
+    if (MEExponent(heading.LengthSquared()) <= -15) {
+        heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
+    }
+    float scale = 1.0f / (float) sqrt(heading.LengthSquared());
+    // As in MapHeading, the folded zero fixes the order of the x87 operands.
+    heading.m_x = (scale + 0.0f) * heading.m_x;
+    heading.m_y = scale * heading.m_y;
+#pragma inline_depth(0)
+    return -(const MESize2&) heading;
+#pragma inline_depth()
+}
+
+// names guessed
+static inline void SetArrowCorners(std::vector<MESize2>& p_points)
+{
+    const MESize2& size = g_unk0x521628;
+    int n = 0;
+    p_points[n++] = MESize2(size.m_x * 0.5f, size.m_y * -0.5f);
+    p_points[n++] = MESize2(0.0f, size.m_y * 0.5f);
+    p_points[n++] = MESize2(size.m_x * -0.5f, size.m_y * -0.5f);
+    p_points[n++] = MESize2();
+}
+
+// The speedometer needle, the pickup icon and the player's map arrow.
+// names guessed
+// FUNCTION: GRACHTEN 0x00447100
+void CInGameInfoControl::UpdateGauges()
+{
+    m_unk0x108.m_vertices->VTable0x0c(6);
+    std::vector<MESize2> points;
+    points.resize(4);
+    float angle = 0.0f;
+    if (m_unk0xa4) {
+        g_objectList.FindEntry((unsigned long) m_unk0xa4);
+    }
+    if (m_unk0xa0) {
+        float speed = ((float) sqrt(MEVector2(
+            m_unk0xa0->m_unk0x94.m_x, m_unk0xa0->m_unk0x94.m_z
+        ).LengthSquared()) - g_minSpeed) / (g_maxSpeed - g_minSpeed);
+        float needleSpeed;
+        if (0.0f > speed) {
+            needleSpeed = 0.0f;
+        }
+        else {
+            needleSpeed = speed;
+            if (speed >= 1.0f) {
+                needleSpeed = MERandomFloat(0.025f) + 1.0f;
+            }
+        }
+        angle = (g_unk0x521600 - g_unk0x521604) * needleSpeed + g_unk0x521604;
+    }
+
+    // The needle turns about a point below its centre.
+    const MESize2& pivot = g_unk0x521640;
+    const MESize2& needle = g_unk0x521648;
+    points[0] = MESize2(-pivot.m_x - needle.m_x * 0.5f, -pivot.m_y - needle.m_y * 0.5f);
+    points[1] = MESize2(needle.m_x * 0.5f - pivot.m_x, -pivot.m_y - needle.m_y * 0.5f);
+    points[2] = MESize2(needle.m_x * 0.5f - pivot.m_x, needle.m_y * 0.5f - pivot.m_y);
+    points[3] = MESize2(-pivot.m_x - needle.m_x * 0.5f, needle.m_y * 0.5f - pivot.m_y);
+    TurnPoints(points, MESize2(-sin(angle), cos(angle)));
+    OffsetPoints(points, g_unk0x521650);
+    ToScreen(points);
+    int vertex = 0;
+    for (int i = 0; i < 4; i++) {
+        memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[i].m_x, points[i].m_y, 0.0f), g_unk0x521728[i]),
+            sizeof(CMapVertex));
+    }
+
+    if (m_unk0xa4) {
+        if (m_unk0xa4->m_unk0xd0) {
+            int kind = m_unk0xa4->m_unk0xd0->m_unk0x08;
+            if (kind < 0) {
+                kind = 0;
+            }
+            else if (kind > 4) {
+                kind = 4;
+            }
+            m_unk0x19c = g_pickupIcons[kind];
+        }
+    }
+    else {
+        m_unk0x19c = 0.0f;
+    }
+    float scale = sin(m_unk0x1a0);
+    const MESize2& icon = g_unk0x521638;
+    points[0] = MESize2(icon.m_x * -0.5f, icon.m_y * scale * -0.5f);
+    points[1] = MESize2(icon.m_x * 0.5f, icon.m_y * scale * -0.5f);
+    points[2] = MESize2(icon.m_x * 0.5f, icon.m_y * scale * 0.5f);
+    points[3] = MESize2(icon.m_x * -0.5f, icon.m_y * scale * 0.5f);
+    OffsetPoints(points, g_unk0x521630);
+    ToScreen(points);
+    // Each pickup occupies one step along the icon strip.
+    for (int j = 0; j < 4; j++) {
+        memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[j].m_x, points[j].m_y, 0.0f),
+                g_unk0x521708[j] + MESize2(g_unk0x521660) * m_unk0x19c), sizeof(CMapVertex));
+    }
+
+    MESize2 position;
+    bool visible = false;
+    if (m_unk0xa0) {
+        MEVector3 world = m_unk0xa0->m_matrix.GetTranslation();
+        position = ToMap(world);
+        visible = InMapView(*this, position);
+    }
+    if (visible) {
+        SetArrowCorners(points);
+        TurnPoints(points, ArrowHeading(m_unk0xa0->m_matrix));
+        OffsetPoints(points, position);
+        for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
+            ToView(*it);
+        }
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
+            &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), MEColor(0xc8, 0xd2, 0xdc), g_unk0x521768[0]),
+            sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
+            &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), MEColor(0xff, 0xff, 0xff), g_unk0x521768[1]),
+            sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
+            &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), MEColor(0xd0, 0xe4, 0xf4), g_unk0x521768[2]),
+            sizeof(CMapVertex));
+    }
+    else {
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
+            &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
+            &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
+            &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+    }
+    m_unk0x108.m_vertices->VTable0x10();
 }
 
 // The text sizes' aspect: the heights divided by it give the widths. The exe
@@ -679,20 +885,4 @@ CString CInGameInfoControl::FormatTime(float p_seconds)
     CString text; // name guessed
     text.Format("%.2d:%.2d.%.2d", minutes, seconds, hundredths);
     return text;
-}
-
-// The exe keeps MESize2's negation out of line after this file's code
-// (0x004490b0); the map code (0x00444770, 0x004460a0, 0x00447100, not
-// decompiled yet) calls it. Calling it through a member pointer makes VC6
-// emit that copy here until those callers are decompiled. names guessed
-static MESize2 (MESize2::*g_negateSize)() const = &MESize2::operator-;
-
-static float (MESize2::*g_dotSize)(const MESize2&) const = &MESize2::Dot;
-static MESize2 (MESize2::*g_perpendicularSize)() const = &MESize2::Perpendicular;
-
-MESize2 FUN_size_negate_holder(const MESize2& p_size) // name guessed
-{
-    (p_size.*g_dotSize)(p_size);
-    (p_size.*g_perpendicularSize)();
-    return (p_size.*g_negateSize)();
 }
