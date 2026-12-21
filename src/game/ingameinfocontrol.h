@@ -40,6 +40,7 @@ public:
     // Shows the part of the map around the view's centre on the map quad.
     // name guessed
     void UpdateMapQuad(); // 0x00445c70
+    void UpdateGauges(); // 0x00447100, name guessed
     void UpdateCountdown(); // 0x00447cf0, name guessed
 
     MEControl* m_unk0xa0;        // 0xa0
@@ -75,8 +76,8 @@ public:
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
     bool m_unk0x199;             // 0x199, from the app's entry (0x0d) when the control is made
     undefined m_unk0x19a[0x02];  // 0x19a
-    undefined4 m_unk0x19c;       // 0x19c
-    undefined4 m_unk0x1a0;       // 0x1a0
+    float m_unk0x19c;            // 0x19c, name guessed: pickup texture index
+    float m_unk0x1a0;            // 0x1a0, name guessed: angle for the pickup icon's height
     bool m_unk0x1a4;             // 0x1a4, name guessed: the last lap was a record
     undefined m_unk0x1a5[0x03];  // 0x1a5
     float m_unk0x1a8;            // 0x1a8, name guessed: how long the record note stays
