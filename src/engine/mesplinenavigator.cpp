@@ -8,13 +8,21 @@
 
 DECOMP_SIZE_ASSERT(MESplineNavigator, 0x3c)
 
+// The constructor inlines the key count. The update calls GetCount
+// (0x00480740) out of line. name guessed
+static inline unsigned int KeyCount(const CEntryBuffer& p_keys)
+{
+    return p_keys.m_unk0x04 == NULL ? 0 : p_keys.m_unk0x08 - p_keys.m_unk0x04;
+}
+
 // The time of the first key, 0 when there are none. name guessed
 static inline float GetStartTime(const MESpline& p_spline)
 {
-    if (p_spline.m_keys.m_unk0x04 == 0 || p_spline.m_keys.m_unk0x08 - p_spline.m_keys.m_unk0x04 == 0) {
-        return 0.0f;
+    if (KeyCount(p_spline.m_keys) > 0) {
+        const CEntryBufferEntry* first = p_spline.m_keys.m_unk0x04; // name guessed
+        return first->m_unk0x04;
     }
-    return p_spline.m_keys.m_unk0x04[0].m_unk0x04;
+    return 0.0f;
 }
 
 // Starts at speed 1, looping and on; when p_name names a spline file it
@@ -36,16 +44,27 @@ MESplineNavigator::MESplineNavigator(MEControl* p_control, const char* p_name)
     }
 }
 
-// The constructor and destructor above free each key's vector of
-// MEAudioSource pointers through the allocator's deallocate, out of line at
-// 0x00480770. This unused call keeps the build emitting it until they are
-// decompiled. name guessed
-static void (std::allocator<MEAudioSource*>::*g_deallocateSources)(void*, unsigned int) =
-    &std::allocator<MEAudioSource*>::deallocate;
-
-void FUN_spline_deallocate_holder(std::allocator<MEAudioSource*>* p_allocator, void* p_storage) // name guessed
+// name guessed
+static inline float GetEndTime(const MESpline& p_spline)
 {
-    (p_allocator->*g_deallocateSources)(p_storage, 0);
+    if (p_spline.m_keys.GetCount() > 0) {
+        const CEntryBufferEntry* first = p_spline.m_keys.m_unk0x04; // name guessed
+        return first[p_spline.m_keys.GetCount() - 1].m_unk0x04;
+    }
+    return 0.0f;
+}
+
+// GetValue keeps its size check out of line for the first four values.
+// The last two calls in the rotation block inline it. name guessed
+static inline float SplineValue(MESpline& p_spline, int p_index)
+{
+    return p_spline.GetValue(p_index);
+}
+
+// name guessed
+static inline void SetComponent(float& p_component, float p_value)
+{
+    p_component = p_value;
 }
 
 // Moves the time on by the frame time times the speed, wraps it around the
@@ -60,8 +79,9 @@ void MESplineNavigator::VTable0x04()
         return;
     }
     float time = g_game->m_frameTime * m_speed * 0.001 + m_time; // name guessed
-    float start = m_spline.m_keys.GetCount() > 0 ? m_spline.m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
-    float end = m_spline.m_keys.GetCount() > 0 ? m_spline.m_keys.m_unk0x04[m_spline.m_keys.GetCount() - 1].m_unk0x04 : 0.0f; // name guessed
+    MESpline& spline = m_spline; // name guessed
+    float start = spline.m_keys.GetCount() > 0 ? spline.m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
+    float end = GetEndTime(m_spline); // name guessed
     if (time > end) {
         if (m_loop && end != start) {
             m_time = fmod(time - start, end - start) + start;
@@ -81,28 +101,33 @@ void MESplineNavigator::VTable0x04()
     else {
         m_time = time;
     }
-    m_spline.Evaluate(m_time);
+    spline.Evaluate(m_time);
 
     MEVector3 position = m_control->m_matrix.GetTranslation(); // name guessed
     MEVector3 target(0.0f, 0.0f, 0.0f); // name guessed
-    target.m_x = (int) m_spline.m_values.size() > 0 ? m_spline.GetValue(0) : position.m_x;
-    target.m_y = (int) m_spline.m_values.size() > 1 ? m_spline.GetValue(1) : position.m_y;
-    target.m_z = (int) m_spline.m_values.size() > 2 ? m_spline.GetValue(2) : position.m_z;
+    SetComponent(target.m_x, (int) m_spline.m_values.size() > 0 ? SplineValue(m_spline, 0) : position.m_x);
+    SetComponent(target.m_y, (int) m_spline.m_values.size() > 1 ? SplineValue(m_spline, 1) : position.m_y);
+    SetComponent(target.m_z, (int) m_spline.m_values.size() > 2 ? SplineValue(m_spline, 2) : position.m_z);
     m_control->m_matrix.SetPosition(target);
     if (g_game->m_frameTime == 0) {
         m_control->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
     }
     else {
-        m_control->m_unk0x94 = (target - position) * (1.0f / (g_game->m_frameTime * 0.001f));
+        long frameTime = g_game->m_frameTime; // name guessed
+        MEVector3 delta = target - position; // name guessed
+#pragma inline_depth(0)
+        MEVector3 velocity = delta * (1.0f / (frameTime * 0.001f)); // name guessed
+#pragma inline_depth()
+        m_control->m_unk0x94 = velocity;
     }
 
     if ((int) m_spline.m_values.size() > 3) {
         MEVector3 angles; // name guessed
         m_control->m_matrix.GetAngles(&angles);
         MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
-        rotation.m_x = (int) m_spline.m_values.size() > 3 ? m_spline.GetValue(3) : angles.m_x;
-        rotation.m_y = (int) m_spline.m_values.size() > 4 ? m_spline.GetValue(4) : angles.m_y;
-        rotation.m_z = (int) m_spline.m_values.size() > 5 ? m_spline.GetValue(5) : angles.m_z;
+        SetComponent(rotation.m_x, (int) m_spline.m_values.size() > 3 ? SplineValue(m_spline, 3) : angles.m_x);
+        SetComponent(rotation.m_y, (int) m_spline.m_values.size() > 4 ? m_spline.GetValue(4) : angles.m_y);
+        SetComponent(rotation.m_z, (int) m_spline.m_values.size() > 5 ? m_spline.GetValue(5) : angles.m_z);
         m_control->m_matrix.FUN_0046a4d0(rotation);
     }
 }

@@ -21,6 +21,9 @@
 // LIBRARY: GRACHTEN 0x004b7ea8
 // __ftol
 
+// LIBRARY: GRACHTEN 0x004b80aa
+// __CIfmod
+
 // LIBRARY: GRACHTEN 0x004b8b60
 // __CIpow
 
