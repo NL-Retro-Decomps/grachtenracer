@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/memodellist.h"
 #include "engine/memodelreader.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
@@ -51,7 +52,7 @@ MEModel::MEModel()
     m_unk0x10 = "Empty";
     m_frameCount = 0;
     m_frame = 0;
-    g_models.push_back(MERefPtr<MEModel>(this));
+    g_models.Vec().push_back(MERefPtr<MEModel>(this));
 }
 
 // The name is made lower case before it is searched for ".MEO" in capitals.
@@ -65,7 +66,7 @@ MEModel::MEModel(const CString& p_file)
     m_frameCount = 0;
     m_frame = 0;
     m_name = m_unk0x10 = MEGetFileName(p_file);
-    g_models.push_back(MERefPtr<MEModel>(this));
+    g_models.Vec().push_back(MERefPtr<MEModel>(this));
     m_unk0x10.MakeUpper();
     if (m_unk0x10.Find(".MEO") >= 0) {
         m_unk0x08 = Load(p_file);
