@@ -37,6 +37,9 @@ void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);
 // SYNTHETIC: GRACHTEN 0x0040a9e0
 // ??1CAppFile@@UAE@XZ
 
+// SYNTHETIC: GRACHTEN 0x00465610
+// ??_GCAppFile@@UAEPAXI@Z
+
 // The link map's destructor. All its callers are functions with a CAppFile.
 // TEMPLATE: GRACHTEN 0x0040ab60
 // ??1?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@QAE@XZ

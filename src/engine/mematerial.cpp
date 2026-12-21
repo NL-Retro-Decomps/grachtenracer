@@ -1,6 +1,7 @@
 // Keep mematerial.h's vector declaration out of this file; the wrapper below
 // has the same layout, so the other translation units are unaffected.
 #define g_materials g_materials_header_declaration
+#define g_textures g_textures_header_declaration
 #include <string.h>
 
 #include "game/gameinfo.h"
@@ -13,6 +14,7 @@
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 #undef g_materials
+#undef g_textures
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
@@ -744,8 +746,21 @@ public:
 // GLOBAL: GRACHTEN 0x00522d38
 CMaterialList g_materials;
 
+// The texture list. Same layout as the vector, with the hand-written
+// destructor the original registers at exit. name guessed
+class CTextureList { // SIZE 0x10, name guessed
+public:
+    std::allocator<METextureCacheEntry> m_allocator; // 0x00, name guessed
+    METextureCacheEntry* m_first; // 0x04, name guessed
+    METextureCacheEntry* m_last;  // 0x08, name guessed
+    METextureCacheEntry* m_end;   // 0x0c, name guessed
+    CTextureList(const std::allocator<METextureCacheEntry>& p_allocator = std::allocator<METextureCacheEntry>())
+        : m_allocator(p_allocator), m_first(NULL), m_last(NULL), m_end(NULL) {}
+    ~CTextureList(); // name guessed
+};
+
 // GLOBAL: GRACHTEN 0x00522c08
-std::vector<METextureCacheEntry> g_textures;
+CTextureList g_textures;
 
 // The state byte of the two caches, next to the texture list: bit 0 goes with
 // the material cleanup below, bit 1 with the texture one.
@@ -791,14 +806,15 @@ cleanup:
 // Drops every cached texture and frees the list's buffer; the _atexit thunk
 // at 0x00476dd0 registers it, and the state byte keeps it from running twice.
 // name guessed
-// FUNCTION: GRACHTEN 0x00476e00
-void FUN_00476e00() // name guessed
+// TEMPLATE: GRACHTEN 0x00476e00
+// $E351
+CTextureList::~CTextureList() // name guessed
 {
     if ((g_unk0x522c18 & 2) != 0) {
         return;
     }
     g_unk0x522c18 |= 2;
-    g_textures.~vector();
+    ((std::vector<METextureCacheEntry>&) g_textures).~vector();
 }
 
 // A MERefPtr whose parts the loader below calls out of line: the AddRef of its
@@ -865,12 +881,12 @@ void FUN_00477160(MEMaterial* p_material)
     if (p_material && !p_material->m_unk0x20.IsEmpty() && p_material->m_unk0x50.m_ptr) {
         MEReferencable* texture = MEFindLoadedTexture(p_material->m_unk0x20, p_material->m_unk0x24, p_material->m_unk0x28, p_material->m_unk0x34); // name guessed
         if (texture == NULL) {
-            g_textures.push_back(METextureCacheEntry());
-            g_textures.back().m_name = p_material->m_unk0x20;
-            g_textures.back().m_unk0x04 = p_material->m_unk0x24;
-            g_textures.back().m_unk0x08 = p_material->m_unk0x28;
-            g_textures.back().m_unk0x0c = p_material->m_unk0x34;
-            g_textures.back().m_texture = p_material->m_unk0x50;
+            ((std::vector<METextureCacheEntry>&) g_textures).push_back(METextureCacheEntry());
+            ((std::vector<METextureCacheEntry>&) g_textures).back().m_name = p_material->m_unk0x20;
+            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x04 = p_material->m_unk0x24;
+            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x08 = p_material->m_unk0x28;
+            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x0c = p_material->m_unk0x34;
+            ((std::vector<METextureCacheEntry>&) g_textures).back().m_texture = p_material->m_unk0x50;
         }
     }
 }
@@ -886,7 +902,7 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
     }
     CString name = MEFindTexturePath(MEGetFileName(p_name));    // name guessed
     CString alpha = MEFindTexturePath(MEGetFileName(p_alpha)); // name guessed
-    for (METextureCacheEntry* entry = g_textures.begin(); entry != g_textures.end(); entry++) { // name guessed
+    for (METextureCacheEntry* entry = ((std::vector<METextureCacheEntry>&) g_textures).begin(); entry != ((std::vector<METextureCacheEntry>&) g_textures).end(); entry++) { // name guessed
         bool formatCounts = p_format == 4 || p_format == 5 || p_format == 6; // name guessed
         if (p_unk == entry->m_unk0x0c && (!formatCounts || p_format == entry->m_unk0x08)
             && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_unk0x04) == 0) {
@@ -908,7 +924,7 @@ void FUN_00477510()
 // FUNCTION: GRACHTEN 0x00477550
 void FUN_00477550()
 {
-    g_textures.clear();
+    ((std::vector<METextureCacheEntry>&) g_textures).clear();
     for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
         if (((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]) {
             ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->m_unk0x50.Clear();
@@ -923,7 +939,7 @@ void FUN_00477550()
 void FUN_004775e0()
 {
     ((std::vector<MERefPtr<MEMaterial> >&) g_materials).clear();
-    g_textures.clear();
+    ((std::vector<METextureCacheEntry>&) g_textures).clear();
 }
 
 // Drops the materials and textures nothing but the caches holds any more.
@@ -940,9 +956,9 @@ void FUN_004776c0()
             i--;
         }
     }
-    for (int j = 0; j < (int) g_textures.size(); j++) {
-        if (g_textures[j].m_texture->m_refCount == 1) {
-            g_textures.erase(g_textures.begin() + j);
+    for (int j = 0; j < (int) ((std::vector<METextureCacheEntry>&) g_textures).size(); j++) {
+        if (((std::vector<METextureCacheEntry>&) g_textures)[j].m_texture->m_refCount == 1) {
+            ((std::vector<METextureCacheEntry>&) g_textures).erase(((std::vector<METextureCacheEntry>&) g_textures).begin() + j);
             j--;
         }
     }
@@ -952,8 +968,8 @@ void FUN_004776c0()
 int FUN_00477810()
 {
     int total = 0; // name guessed
-    for (int i = 0; i < (int) g_textures.size(); i++) {
-        METexture* texture = (METexture*) (MEReferencable*) g_textures[i].m_texture; // name guessed
+    for (int i = 0; i < (int) ((std::vector<METextureCacheEntry>&) g_textures).size(); i++) {
+        METexture* texture = (METexture*) (MEReferencable*) ((std::vector<METextureCacheEntry>&) g_textures)[i].m_texture; // name guessed
         if (texture) {
             total += texture->m_unk0x10;
         }
@@ -1005,6 +1021,6 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const boo
 #pragma inline_depth(0)
 void FUN_texture_vector_holder(const METextureCacheEntry& p_entry) // name guessed
 {
-    g_textures.insert(g_textures.end(), 2, p_entry);
+    ((std::vector<METextureCacheEntry>&) g_textures).insert(((std::vector<METextureCacheEntry>&) g_textures).end(), 2, p_entry);
 }
 #pragma inline_depth()

@@ -99,6 +99,10 @@ extern METextureCache g_textureCache; // name guessed
 // TEMPLATE: GRACHTEN 0x00471000
 // ?_Insert@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMETextureInfo@@@std@@U_Kfn@?$map@VCString@@UMETextureInfo@@U?$less@VCString@@@std@@V?$allocator@UMETextureInfo@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMETextureInfo@@@3@@std@@IAE?AViterator@12@PA0c8d9e08
 
+// Destructor of the pair passed to m_textures.insert in LoadIndex.
+// TEMPLATE: GRACHTEN 0x0046f100
+// ??1?$pair@VCString@@UMETextureInfo@@@std@@QAE@XZ
+
 // the value's scalar deleting destructor
 // TEMPLATE: GRACHTEN 0x00471960
 // ??_G?$pair@$$CBVCString@@UMETextureInfo@@@std@@QAEPAXI@Z
