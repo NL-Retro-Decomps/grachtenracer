@@ -1,4 +1,8 @@
- #include "watercontrol.h"
+// SetArea inlines the texture reference's destructor and Clear, but calls Release.
+#pragma inline_depth(2)
+#include "engine/mereferencable.h"
+#pragma inline_depth()
+#include "watercontrol.h"
 #include "engine/methreedwords.h"
 
 #include <new.h>
@@ -721,36 +725,42 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
     m_unk0x160 = 1.0f / (m_unk0xa0 * m_unk0xb4 / side);
 
     METransform transform; // name guessed
-    transform.m_unk0x00[0] = (p_max.m_x - p_min.m_x) / (m_unk0xa0 - 1);
+    int intervals = m_unk0xa0 - 1; // name guessed
     transform.m_unk0x00[3] = p_min.m_x;
-    transform.m_unk0x00[5] = m_unk0xb0 * (1.0f / 127.0f);
-    transform.m_unk0x00[10] = (p_max.m_y - p_min.m_y) / (m_unk0xa0 - 1);
     transform.m_unk0x00[11] = p_min.m_y;
+    transform.m_unk0x00[0] = (p_max.m_x - p_min.m_x) / intervals;
+    transform.m_unk0x00[5] = m_unk0xb0 * (1.0f / 127.0f);
+    transform.m_unk0x00[10] = (p_max.m_y - p_min.m_y) / intervals;
     m_matrix = transform;
     transform.FUN_0046a9b0();
     m_unk0xf4 = transform;
 }
 
-// The buffer of the block at p_x, p_y, if there is one. names guessed
-static inline CWaterBuffer* BufferAt(CWaterNode* p_nodes, int p_size, int p_x, int p_y)
+// The water buffer behind a block's links. name guessed
+static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
 {
-    CWaterNode* found = p_nodes->Find(p_size, p_x, p_y); // name guessed
-    return found && found->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &found->m_unk0x14[1] : NULL;
+    return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
+}
+
+// The buffer of the block at p_x, p_y, if there is one. names guessed
+static inline CWaterBuffer* BufferAt(CWaterControl* p_water, int p_x, int p_y)
+{
+    CWaterNode* tree = p_water->m_unk0x124; // name guessed
+    CWaterNode* found = tree->Find(p_water->m_unk0xa0, p_x, p_y); // name guessed
+    return found ? BufferOf(found) : NULL;
 }
 
 // Gives the buffer of p_node its grid of heights. names guessed
 static inline void GiveCells(CWaterNode* p_node, CWaterCells* p_cells)
 {
-    CWaterBuffer* buffer = p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL; // name guessed
-    buffer->m_data = p_cells;
+    BufferOf(p_node)->m_data = p_cells;
 }
 
 // Builds the tree of blocks from the cells' bits, then links each block's
 // buffer to its four neighbours and gives the first m_unk0xa4 blocks their
 // grids of heights. names guessed
-// 90.69%. BufferAt and GiveCells spend VC6's inline budget so that the
-// second push_back calls _Ucopy and _Ufill, as in the exe. Still different:
-// the registers of the neighbour loop.
+// BufferAt and GiveCells keep the calls to _Ucopy and _Ufill in the
+// second push_back.
 // FUNCTION: GRACHTEN 0x00456360
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
@@ -776,9 +786,8 @@ void CWaterControl::SetCells(unsigned char* p_bits)
     for (i = 0; i < m_unk0x12c.size(); i++) {
         CWaterNode* node = m_unk0x12c[i]; // name guessed
         for (int k = 0; k < 4; k++) {
-            CWaterBuffer* neighbour = BufferAt(m_unk0x124, m_unk0xa0, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
-            CWaterBuffer* buffer = node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &node->m_unk0x14[1] : NULL; // name guessed
-            (&buffer->m_left)[k] = neighbour;
+            CWaterBuffer* neighbour = BufferAt(this, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
+            (&BufferOf(node)->m_left)[k] = neighbour;
         }
     }
 
@@ -883,12 +892,6 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
 
 bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b);
 bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
-
-// The water buffer behind a block's links. name guessed
-static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
-{
-    return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
-}
 
 // Nearest first, back and forth (a cocktail sort). name guessed
 static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)

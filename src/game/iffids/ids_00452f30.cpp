@@ -430,9 +430,12 @@ static inline MEVector2 Flat(const MEVector3& p_point)
 // FUNCTION: GRACHTEN 0x00455920
 void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
 {
-    MEVector3 high = p_bounds->m_unk0xc0; // name guessed
-    MEVector2 from(p_bounds->m_unk0xb4.m_x - 1.0f, p_bounds->m_unk0xb4.m_z - 1.0f); // name guessed
-    MEVector2 to(high.m_x + 1.0f, high.m_z + 1.0f); // name guessed
+    MEVector2 from = Flat(p_bounds->m_unk0xb4); // name guessed
+    MEVector2 to = Flat(p_bounds->m_unk0xc0);   // name guessed
+    from.m_x -= 1.0f;
+    to.m_x += 1.0f;
+    from.m_y -= 1.0f;
+    to.m_y += 1.0f;
     SetArea(from, to);
 
     int bytes = m_unk0xa0 * m_unk0xa0 / 8; // name guessed
@@ -440,7 +443,8 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
     int x, y;
     for (y = 0; y < m_unk0xa0; y++) {
         for (x = 0; x < m_unk0xa0; x++) {
-            SetCellAt(inside, x, y, p_bounds->FindNode(Flat(m_matrix.TransformPoint(MEVector3((float) x, 0.0f, (float) y)))) != NULL);
+            MEVector2 point = Flat(m_matrix.TransformPoint(MEVector3((float) x, 0.0f, (float) y))); // name guessed
+            SetCellAt(inside, m_unk0xa0, x, y, p_bounds->FindNode(point) != NULL);
         }
     }
 
@@ -448,7 +452,7 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
     for (y = 0; y < m_unk0xa0; y++) {
         for (x = 0; x < m_unk0xa0; x++) {
             SetCellAt(
-                bits, x, y,
+                bits, m_unk0xa0, x, y,
                 CellAt(inside, x - 1, y - 1) || CellAt(inside, x - 1, y) || CellAt(inside, x - 1, y + 1)
                     || CellAt(inside, x, y - 1) || CellAt(inside, x, y) || CellAt(inside, x, y + 1)
                     || CellAt(inside, x + 1, y - 1) || CellAt(inside, x + 1, y) || CellAt(inside, x + 1, y + 1)
@@ -468,8 +472,8 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
         WriteParamBytes(params, bits, bytes);
         chunk.End();
     }
-    delete bits;
-    delete inside;
+    delete[] bits;
+    delete[] inside;
 }
 
 // Lies with watercontrol.cpp's code; it is here because it reads this
