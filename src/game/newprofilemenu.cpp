@@ -8,8 +8,7 @@
 #include "sound.h"
 #include "unknowns.h"
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The two text sizes, row and title colours, and the inset of the name field.
 
 // GLOBAL: GRACHTEN 0x005209f8
 static MESize2 g_unk0x5209f8 = MESize2(0.03125f, 0.041666668f);
@@ -24,7 +23,7 @@ static MEColor g_unk0x5209ec = MEColor(0xff, 0xff, 0xff);
 static MEColor g_unk0x5209e8 = MEColor(0xb1, 0xcd, 0xff);
 
 // GLOBAL: GRACHTEN 0x005209e0
-static MESize2 g_unk0x5209e0 = MESize2(0.03125f, 0.0625f);
+static MESize2 g_editOffset = MESize2(0.03125f, 0.0625f); // name guessed
 
 // GLOBAL: GRACHTEN 0x004ecc64
 static const float g_lineSpace = 0.004166667f; // name guessed
@@ -51,12 +50,42 @@ CNewProfileMenu::CNewProfileMenu() : m_unk0x24(false)
 {
 }
 
+// name guessed
+static inline MEWorld* MenuWorld()
+{
+    return g_world;
+}
+
+// name guessed
+static inline const MERefPtr<CTextBoxControl>& TitleBox(CNewProfileMenu* p_menu)
+{
+    return p_menu->m_unk0x18;
+}
+
+// name guessed
+static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
+{
+    p_box->m_unk0x124 = p_space;
+}
+
+// Size the border in viewport coordinates. name guessed
+static inline void SetBoxBorder(CTextBoxControl* p_box, const RECT& p_viewport)
+{
+    MEVector2 border;
+    border.m_y = g_border / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left));
+    border.m_x = g_border;
+    p_box->m_unk0xcc = border;
+}
+
+// name guessed
+static inline void PlaceBox(CTextBoxControl* p_box, const MEVector2& p_position)
+{
+    p_box->m_unk0xb0 = true;
+    p_box->m_position = p_position;
+}
+
 // Builds the menu's world: the background, a text box with the title and,
 // on top of it, the field the name is typed in, and the shutter. names guessed
-// 65.83%: the original keeps `this' in ebx and a zero in edi, calls
-// basic_string::assign (0x004172e0) for the title where ours inlines it,
-// copies g_lineSpace through the FPU and calls MERefPtr::Clear for the box
-// (our explicit Clear there costs more than it gains).
 // FUNCTION: GRACHTEN 0x0041c640
 void CNewProfileMenu::VTable0x0c()
 {
@@ -70,32 +99,40 @@ void CNewProfileMenu::VTable0x0c()
             world->AddRef();
         }
     }
-    g_world->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
+    MenuWorld()->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
 
     CTextBoxControl* box = new CTextBoxControl( // name guessed
         "textbox.bmp", "textbox_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_unk0x5209f8, g_unk0x5209f0
     );
     MERefPtr<CTextBoxControl>& title = m_unk0x18; // name guessed
-    title = box;
-    title->m_unk0x139 = g_unk0x5209e8;
-    title->m_unk0x13d = g_unk0x5209e8;
-    title->m_unk0x124 = g_lineSpace;
-    title->m_unk0xcc = MEVector2(
-        g_border,
-        g_border / ((float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
-                    (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left))
-    );
-    title->SetTitle(std::string(g_stringTable.GetString(0x27a6)), false);
-    title->AddColumn(0.5f, 0, false);
-    title->AddRow(g_unk0x5209ec, g_unk0x5209ec, true);
-    MEVector2 size = title->GetSize(); // name guessed
-    MEVector2 position((1.0f - size.m_x) * 0.5f, (1.0f - size.m_y) * 0.5f); // name guessed
-    title->SetPosition(position);
-    g_world->AddChild(m_unk0x18);
+    if (title != box) {
+#pragma inline_depth(0)
+        title.Clear();
+#pragma inline_depth()
+        title.m_ptr = box;
+        if (box) {
+            box->AddRef();
+        }
+    }
+    CTextBoxControl* colors = title; // name guessed
+    colors->m_unk0x139 = g_unk0x5209e8;
+    colors->m_unk0x13d = g_unk0x5209e8;
+    SetLineSpace(TitleBox(this), g_lineSpace);
+    SetBoxBorder(TitleBox(this), g_unk0x522e6c->m_viewport);
+    TitleBox(this)->SetTitle(std::string(g_stringTable.GetString(0x27a6)), false);
+    TitleBox(this)->AddColumn(0.5f, 0, false);
+    TitleBox(this)->AddRow(g_unk0x5209ec, g_unk0x5209ec, true);
+    MEVector2 size = TitleBox(this)->GetSize(); // name guessed
+    float top = (1.0f - size.m_y) * 0.5f; // name guessed
+    float left = (1.0f - size.m_x) * 0.5f; // name guessed
+    MEVector2 position(left, top); // name guessed
+    PlaceBox(TitleBox(this), position);
+    MenuWorld()->AddChild(TitleBox(this));
 
+    // VC6 folds the zeroes away and loads the box coordinates before the inset.
     CEditControl* edit = new CEditControl( // name guessed
-        position.m_x + g_unk0x5209e0.m_x,
-        position.m_y + g_unk0x5209e0.m_y,
+        (left + 0.0f) + g_editOffset.m_x,
+        (top + 0.0f) + g_editOffset.m_y,
         g_unk0x5209f8.m_x,
         g_unk0x5209f8.m_y,
         g_editUnk,
@@ -117,9 +154,9 @@ void CNewProfileMenu::VTable0x0c()
             edit->AddRef();
         }
     }
-    g_world->AddChild(m_unk0x1c);
+    MenuWorld()->AddChild(m_unk0x1c);
     m_unk0x20 = new CShutterControl();
-    g_world->AddChild(m_unk0x20);
+    MenuWorld()->AddChild(m_unk0x20);
 }
 
 // The same code as CStaticCreditsModule::VTable0x10 (0x0042fb00); the linker kept that copy.
