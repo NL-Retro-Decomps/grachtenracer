@@ -1,3 +1,6 @@
+// Keep mematerial.h's vector declaration out of this file; the wrapper below
+// has the same layout, so the other translation units are unaffected.
+#define g_materials g_materials_header_declaration
 #include <string.h>
 
 #include "game/gameinfo.h"
@@ -9,6 +12,7 @@
 #include "game/menu.h" // CMenuControlHolder
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#undef g_materials
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
@@ -724,8 +728,21 @@ void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material) 
     }
 }
 
+// The material list. Same layout as the vector, with the hand-written
+// destructor the original registers at exit. name guessed
+class CMaterialList { // SIZE 0x10, name guessed
+public:
+    std::allocator<MERefPtr<MEMaterial> > m_allocator; // 0x00, name guessed
+    MERefPtr<MEMaterial>* m_first; // 0x04, name guessed
+    MERefPtr<MEMaterial>* m_last;  // 0x08, name guessed
+    MERefPtr<MEMaterial>* m_end;   // 0x0c, name guessed
+    CMaterialList(const std::allocator<MERefPtr<MEMaterial> >& p_allocator = std::allocator<MERefPtr<MEMaterial> >())
+        : m_allocator(p_allocator), m_first(NULL), m_last(NULL), m_end(NULL) {}
+    ~CMaterialList(); // name guessed
+};
+
 // GLOBAL: GRACHTEN 0x00522d38
-std::vector<MERefPtr<MEMaterial> > g_materials;
+CMaterialList g_materials;
 
 // GLOBAL: GRACHTEN 0x00522c08
 std::vector<METextureCacheEntry> g_textures;
@@ -741,8 +758,9 @@ char g_unk0x522c18; // name guessed
 // iterates and inlines Release() on each element's pointer, including
 // the scalar deleting destructor's inlined null check. Registers:
 // esi = iterator (first), edi = last, cl = flag byte. name guessed
-// FUNCTION: GRACHTEN 0x00476d50
-void FUN_00476d50() // name guessed
+// TEMPLATE: GRACHTEN 0x00476d50
+// $E346
+CMaterialList::~CMaterialList() // name guessed
 {
     char al = g_unk0x522c18;
     if ((al & 1) != 0) {
@@ -807,12 +825,12 @@ public:
 // Small helpers of the loader; the exe has them inlined. names guessed
 inline MEMaterial* GetLoadedMaterial(int p_index)
 {
-    return g_materials[p_index];
+    return ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[p_index];
 }
 
 inline void AddLoadedMaterial(const MERefPtr<MEMaterial>& p_material)
 {
-    g_materials.push_back(p_material);
+    ((std::vector<MERefPtr<MEMaterial> >&) g_materials).push_back(p_material);
 }
 
 // Finds the material in the list of loaded ones, or adds a copy of it with the
@@ -827,7 +845,7 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
     copy.m_ptr->m_unk0x20 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x20));
     copy.m_ptr->m_unk0x24 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x24));
 #pragma inline_depth(0) // the exe calls size()
-    for (int i = 0; i < (int) g_materials.size(); i++) {
+    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
 #pragma inline_depth()
         if (GetLoadedMaterial(i) != NULL && GetLoadedMaterial(i)->IsSame(*copy.GetMaterial())) {
             return (MEReferencable*) GetLoadedMaterial(i);
@@ -881,9 +899,9 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
 // FUNCTION: GRACHTEN 0x00477510
 void FUN_00477510()
 {
-    for (int i = 0; i < (int) g_materials.size(); i++) {
-        g_materials[i]->FUN_00475fc0();
-        FUN_00477160(g_materials[i]);
+    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
+        ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->FUN_00475fc0();
+        FUN_00477160(((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]);
     }
 }
 
@@ -891,9 +909,9 @@ void FUN_00477510()
 void FUN_00477550()
 {
     g_textures.clear();
-    for (int i = 0; i < (int) g_materials.size(); i++) {
-        if (g_materials[i]) {
-            g_materials[i]->m_unk0x50.Clear();
+    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
+        if (((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]) {
+            ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->m_unk0x50.Clear();
         }
     }
 }
@@ -904,7 +922,7 @@ void FUN_00477550()
 // FUNCTION: GRACHTEN 0x004775e0
 void FUN_004775e0()
 {
-    g_materials.clear();
+    ((std::vector<MERefPtr<MEMaterial> >&) g_materials).clear();
     g_textures.clear();
 }
 
@@ -916,9 +934,9 @@ void FUN_004775e0()
 // FUNCTION: GRACHTEN 0x004776c0
 void FUN_004776c0()
 {
-    for (int i = 0; i < (int) g_materials.size(); i++) {
-        if (g_materials[i]->m_refCount == 1) {
-            g_materials.erase(g_materials.begin() + i);
+    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
+        if (((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->m_refCount == 1) {
+            ((std::vector<MERefPtr<MEMaterial> >&) g_materials).erase(((std::vector<MERefPtr<MEMaterial> >&) g_materials).begin() + i);
             i--;
         }
     }
