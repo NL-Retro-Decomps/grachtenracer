@@ -1,3 +1,4 @@
+#include <math.h>
 #include <afxwin.h>
 #include <algorithm>
 
@@ -559,6 +560,85 @@ void ME3DAPI::FUN_00479870()
         PopBack(m_matrixSet);
     }
 }
+
+// The planes of the view volume: the sides through the corners of the
+// viewport, seen from the eye in a perspective projection and straight on in
+// an orthographic one, then the near and the far plane. m_unk0x18c gets them
+// turned by the camera. names guessed
+// The corner vectors are built in the original's one class: an inline zeroing
+// default constructor, used as the view corner's normal. The unused locals
+// are inline-budget ballast: they vanish, but VC6 counts their IL, and they
+// leave the exe's inlined/called constructor cut-off where it is. name guessed
+struct CViewVector { // SIZE 0x0c
+    CViewVector()
+    {
+        int unusedDefault = 0;
+        m_x = 0.0f;
+        m_y = 0.0f;
+        m_z = 0.0f;
+    }
+    CViewVector(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z)
+    {
+        int unusedThreeA = 0;
+        int unusedThreeB = 0;
+    }
+    CViewVector(const CViewVector& p_other) : m_x(p_other.m_x), m_y(p_other.m_y), m_z(p_other.m_z) {}
+
+    float m_x; // 0x00
+    float m_y; // 0x04
+    float m_z; // 0x08
+};
+
+// A corner of the view volume, with MEVertex's layout. The casts rely on the
+// vector types being plain floats. names guessed
+struct CViewCorner { // SIZE 0x24
+    CViewCorner(const CViewVector& p_position) : m_position(p_position)
+    {
+        m_texCoord[0] = 0.0f;
+        m_texCoord[1] = 0.0f;
+    }
+
+    CViewVector m_position; // 0x00
+    CViewVector m_normal;   // 0x0c
+    MEColor m_color;        // 0x18
+    float m_texCoord[2];    // 0x1c
+};
+DECOMP_SIZE_ASSERT(CViewVector, 0x0c)
+DECOMP_SIZE_ASSERT(CViewCorner, 0x24)
+// The exe inlines only one level deep here: the corner's constructor goes
+// through the `vector constructor iterator' and the vectors' and colour's
+// constructors stay calls.
+#pragma inline_depth(1)
+// FUNCTION: GRACHTEN 0x004798f0
+void ME3DAPI::UpdateClipPlanes()
+{
+    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;   // name guessed
+    float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;  // name guessed
+    float distance = halfWidth / tan(m_fovX * 0.5f);                 // name guessed
+    if (m_projection == 1) {
+        MEPolygon corners; // name guessed
+        corners.m_count = 0;
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, -halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, -halfHeight, distance)));
+        m_unk0x48 = MEPlaneList(corners, true);
+    }
+    else {
+        MEPolygon corners; // name guessed
+        corners.m_count = 0;
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_unk0x40, -m_unk0x44, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_unk0x40, m_unk0x44, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_unk0x40, m_unk0x44, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_unk0x40, -m_unk0x44, 0.0f)));
+        m_unk0x48 = MEPlaneList(corners, false);
+    }
+    m_unk0x48.Add(MEPlane((const MEVector3&) CThreeDwords(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
+    m_unk0x48.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), (const MEVector3&) CThreeDwords(0.0f, 0.0f, -1.0f)));
+    m_unk0x18c = m_unk0x48;
+    m_unk0x18c.Transform(m_unk0x300);
+}
+#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x00479d40
 bool ME3DAPI::VTable0x38()
