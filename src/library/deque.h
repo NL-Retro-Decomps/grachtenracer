@@ -13,6 +13,8 @@
 #include <xmemory>
 #include <stdexcept>
 
+int* CopyInts(int* p_first, int* p_last, int* p_dest); // 0x0047bd20, name guessed
+
 namespace std {
 
 template <class _Ty, class _A = allocator<_Ty> >
@@ -60,38 +62,14 @@ public:
     void push_back(const _Ty& _X)
     {
         if ((_Myoff + _Mysize) % _DEQUESIZ == 0 && _Mapsize <= (_Mysize + _DEQUESIZ) / _DEQUESIZ) {
-            // The map grows; the game has this inside push_back.
+            // Grow the map before allocating the next block.
             size_type _Count = 1;
-            if (0xfffff - _Mapsize < _Count) {
-                // The game throws length_error("deque<T> too long") here.
-                // That throw puts logic_error's members into this object,
-                // after which reccmp pairs neither guard initializer of
-                // game/mainmenu.cpp; the library's string _Xlen stands in.
-                _Xlen();
+            if (allocator.max_size() / _DEQUESIZ - _Mapsize < _Count) {
+#pragma inline_depth(0)
+                throw length_error("deque<T> too long");
+#pragma inline_depth()
             }
-            size_type _Inc = _Mapsize / 2;
-            if (_Inc < _DEQUEMAPSIZ) {
-                _Inc = _DEQUEMAPSIZ;
-            }
-            if (_Count < _Inc && _Mapsize <= 0xfffff - _Inc) {
-                _Count = _Inc;
-            }
-            size_type _Myboff = _Myoff / _DEQUESIZ;
-            _Mapptr _Newmap = _Allocate((ptrdiff_t) (_Mapsize + _Count), (_Ty**) 0);
-            _Mapptr _Myptr = copy(_Map + _Myboff, _Map + _Mapsize, _Newmap + _Myboff);
-            if (_Myboff <= _Count) {
-                _Myptr = copy(_Map, _Map + _Myboff, _Myptr);
-                fill_n(_Myptr, _Count - _Myboff, (_Ty*) 0);
-                fill_n(_Newmap, _Myboff, (_Ty*) 0);
-            }
-            else {
-                copy(_Map, _Map + _Count, _Myptr);
-                _Myptr = copy(_Map + _Count, _Map + _Myboff, _Newmap);
-                fill_n(_Myptr, _Count, (_Ty*) 0);
-            }
-            operator delete(_Map);
-            _Map = _Newmap;
-            _Mapsize += _Count;
+            _Growmap(_Count);
         }
         size_type _Newoff = _Myoff + _Mysize;
         size_type _Block = _Newoff / _DEQUESIZ;
@@ -102,7 +80,13 @@ public:
             _Map[_Block] = allocator.allocate(_DEQUESIZ, (void*) 0);
         }
         ++_Mysize;
-        allocator.construct(_Map[_Block] + _Newoff % _DEQUESIZ, _X);
+        try {
+            allocator.construct(_Map[_Block] + _Newoff % _DEQUESIZ, _X);
+        }
+        catch (...) {
+            --_Mysize;
+            throw;
+        }
     }
 
     void pop_front()
@@ -127,6 +111,38 @@ public:
     }
 
 protected:
+    // As in engine/me3dstack.cpp, the first copy and fill are inline.
+    // The remaining calls copy or clear the 32-bit block pointers.
+    // name guessed
+    void _Growmap(size_type& _Count)
+    {
+        size_type _Inc = _Mapsize / 2;
+        if (_Inc < _DEQUEMAPSIZ) {
+            _Inc = _DEQUEMAPSIZ;
+        }
+        if (_Count < _Inc && _Mapsize <= allocator.max_size() / _DEQUESIZ - _Inc) {
+            _Count = _Inc;
+        }
+        size_type _Myboff = _Myoff / _DEQUESIZ;
+        _Mapptr _Newmap = (_Mapptr) allocator._Charalloc((_Mapsize + _Count) * sizeof(_Ty*));
+        int* _Myptr = (int*) copy(_Map + _Myboff, _Map + _Mapsize, _Newmap + _Myboff);
+        if (_Myboff <= _Count) {
+            _Myptr = CopyInts((int*) _Map, (int*) (_Map + _Myboff), _Myptr);
+            fill_n(_Myptr, _Count - _Myboff, 0);
+#pragma inline_depth(0)
+            fill_n((int*) _Newmap, _Myboff, 0);
+        }
+        else {
+            CopyInts((int*) _Map, (int*) (_Map + _Count), _Myptr);
+            _Myptr = CopyInts((int*) (_Map + _Count), (int*) (_Map + _Myboff), (int*) _Newmap);
+            fill_n(_Myptr, _Count, 0);
+        }
+#pragma inline_depth()
+        operator delete(_Map);
+        _Map = _Newmap;
+        _Mapsize += _Count;
+    }
+
     void _Tidy()
     {
         while (!empty()) {
