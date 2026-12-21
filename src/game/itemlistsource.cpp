@@ -730,6 +730,20 @@ inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
     WriteParamValue(p_params, p_vector.m_y);
 }
 
+// name guessed
+static inline long PickUpType(MEControl* p_control)
+{
+    return static_cast<CPickUpControl*>(p_control)->m_type;
+}
+
+// The three coordinates of a pickup. name guessed
+static inline void WriteVector3(CGameInfoParams& p_params, const MEVector3& p_vector)
+{
+    WriteParamValue(p_params, p_vector.m_x);
+    WriteParamValue(p_params, p_vector.m_y);
+    WriteParamValue(p_params, p_vector.m_z);
+}
+
 void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area); // 0x004589d0
 void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
 void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
@@ -904,10 +918,6 @@ CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
 // Saves the stage as a STAG group: the laps, the start points, the
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
 // objects the item source knows and the AI files. names guessed
-// 96.81%: the original keeps a pointer to the second point of a start, as
-// WriteVector2 does for the first, but calling that for both turns every
-// register after the loop around (81.71%). The other three lines are register
-// choices.
 // FUNCTION: GRACHTEN 0x00412700
 void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) // name guessed
 {
@@ -918,20 +928,17 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     for (int i = 0; i < p_source->m_unk0x08.size(); i++) {
         CGameInfoChunk chunk(p_params, g_idSTRT, false); // name guessed
         WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x00);
-        WriteParamValue(p_params, p_source->m_unk0x08[i].m_unk0x08.m_x);
-        WriteParamValue(p_params, p_source->m_unk0x08[i].m_unk0x08.m_y);
+        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x08);
         chunk.End();
     }
     for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
         WriteWaterArea(p_params, *waypoint);
     }
-    for (std::vector<CPickUpControl*>::iterator pickup = ((std::vector<CPickUpControl*>&) p_source->m_pickups).begin(); pickup != ((std::vector<CPickUpControl*>&) p_source->m_pickups).end(); pickup++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator pickup = p_source->m_pickups.begin(); pickup != p_source->m_pickups.end(); pickup++) {
         CGameInfoChunk chunk(p_params, g_idPKUP, false); // name guessed
-        WriteParamLong(p_params, (*pickup)->m_type);
+        WriteParamLong(p_params, PickUpType(*pickup));
         MEVector3 position((*pickup)->m_matrix.m_unk0x00[3], (*pickup)->m_matrix.m_unk0x00[7], (*pickup)->m_matrix.m_unk0x00[11]); // name guessed
-        WriteParamValue(p_params, position.m_x);
-        WriteParamValue(p_params, position.m_y);
-        WriteParamValue(p_params, position.m_z);
+        WriteVector3(p_params, position);
         chunk.End();
     }
     WriteFog(p_params, &p_source->m_fog);
