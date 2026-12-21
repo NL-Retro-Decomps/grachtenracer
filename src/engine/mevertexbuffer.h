@@ -63,7 +63,7 @@ public:
     // function 0x004b58e0 (engine/audio/menullaudio.h), which the sky box calls.
     ~MEFaceBuilder();
     void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // name guessed: gives the corners the face's normal
-    void AddVertex(const MEVertex& p_vertex); // name guessed: not decompiled yet; looks for an equal vertex first
+    void AddVertex(const MEVertex& p_vertex); // name guessed: adds the normal to a matching vertex or appends a new one
     void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more
     void Finish(); // name guessed: gives the buffers their final sizes and normalizes the normals
 

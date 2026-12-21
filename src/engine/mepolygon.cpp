@@ -43,27 +43,26 @@ void MEFaceBuilder::AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c)
 void MEFaceBuilder::AddVertex(const MEVertex& p_vertex)
 {
     for (int i = 0; i < m_vertexCount; i++) {
-        MEVertex& vertex = m_face->m_vertices->m_vertices[i]; // name guessed
-        if (MEExponent(vertex.m_position.m_x - p_vertex.m_position.m_x) > -15) continue;
-        if (MEExponent(vertex.m_position.m_y - p_vertex.m_position.m_y) > -15) continue;
-        if (MEExponent(vertex.m_position.m_z - p_vertex.m_position.m_z) > -15) continue;
+        const MEVertex& vertex = m_face->m_vertices->m_vertices[i]; // name guessed
+        const MEVector3& position = m_face->m_vertices->m_vertices[i].m_position; // name guessed
+        if (MEExponent(position.m_x - p_vertex.m_position.m_x) > -15) continue;
+        if (MEExponent(position.m_y - p_vertex.m_position.m_y) > -15) continue;
+        if (MEExponent(position.m_z - p_vertex.m_position.m_z) > -15) continue;
         if (MEExponent(vertex.m_texCoord[0] - p_vertex.m_texCoord[0]) > -15) continue;
         if (MEExponent(vertex.m_texCoord[1] - p_vertex.m_texCoord[1]) > -15) continue;
-#pragma inline_depth(0)
         MEVector3 normal = vertex.m_normal; // name guessed
-        float scale = 1.0f / (float) sqrt(normal.LengthSquared()); // name guessed
+#pragma inline_depth(0)
+        float length = (float) sqrt(normal.LengthSquared()); // name guessed
 #pragma inline_depth()
-        normal.m_x *= scale;
-        normal.m_y *= scale;
-        normal.m_z *= scale;
+        normal.Scale(1.0f / length);
         if (normal.Dot(p_vertex.m_normal) >= m_unk0x0c) {
             m_face->m_vertices->m_vertices[i].m_normal += p_vertex.m_normal;
-            m_face->m_indices->m_indices[m_indexCount++] = i;
+            m_face->m_indices->IndexAt(m_indexCount++) = i;
             return;
         }
     }
     m_face->m_vertices->m_vertices[m_vertexCount] = p_vertex;
-    m_face->m_indices->m_indices[m_indexCount++] = m_vertexCount;
+    m_face->m_indices->IndexAt(m_indexCount++) = m_vertexCount;
     m_vertexCount++;
 }
 
