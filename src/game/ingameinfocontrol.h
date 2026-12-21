@@ -40,6 +40,7 @@ public:
     // Shows the part of the map around the view's centre on the map quad.
     // name guessed
     void UpdateMapQuad(); // 0x00445c70
+    void UpdateCountdown(); // 0x00447cf0, name guessed
 
     MEControl* m_unk0xa0;        // 0xa0
     CBoatControl* m_unk0xa4;     // 0xa4, m_unk0xa0 if it is a boat

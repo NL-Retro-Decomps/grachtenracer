@@ -18,14 +18,12 @@ extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 
 DECOMP_SIZE_ASSERT(CInGameInfoControl, 0x1fc)
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
-
+// Bounds of the level in the map's X/Z plane. names guessed
 // GLOBAL: GRACHTEN 0x005217b0
-static MESize2 g_unk0x5217b0 = MESize2(-1500.0f, -1500.0f);
+static MESize2 g_mapMin = MESize2(-1500.0f, -1500.0f);
 
 // GLOBAL: GRACHTEN 0x005217a8
-static MESize2 g_unk0x5217a8 = MESize2(1500.0f, 1500.0f);
+static MESize2 g_mapMax = MESize2(1500.0f, 1500.0f);
 
 // GLOBAL: GRACHTEN 0x00521788
 static MESize2 g_unk0x521788[4] = {
@@ -69,8 +67,11 @@ static MESize2 g_unk0x521708[4] = {
     MESize2(0.00390625f, 0.171875f),
 };
 
+// First digit, also used for the pickup count. The two loops in
+// UpdateCountdown index from one element before this array, the last
+// corner of g_mapFrameUV in the original. name guessed
 // GLOBAL: GRACHTEN 0x005216e8
-static MESize2 g_unk0x5216e8[4] = {
+static MESize2 g_countdownUV[4] = {
     MESize2(0.0f, 0.19921875f),
     MESize2(0.08203125f, 0.19921875f),
     MESize2(0.08203125f, 0.29296875f),
@@ -78,9 +79,9 @@ static MESize2 g_unk0x5216e8[4] = {
 };
 
 // The texture coordinates of a 4 x 4 grid, in 256ths: the corners and edges
-// of a frame. The last row divides where the others multiply.
+// of a frame. The last row divides where the others multiply. name guessed
 // GLOBAL: GRACHTEN 0x00521668
-static MEVector2 g_unk0x521668[16] = {
+static MEVector2 g_mapFrameUV[16] = {
     MEVector2(208.0f, 50.0f) * 0.00390625f,
     MEVector2(223.0f, 50.0f) * 0.00390625f,
     MEVector2(239.0f, 50.0f) * 0.00390625f,
@@ -153,8 +154,7 @@ static MESize2 g_unk0x5215e8 = MESize2(0.22265625f, 0.05859375f);
 // GLOBAL: GRACHTEN 0x005215e0
 static MESize2 g_unk0x5215e0 = MESize2(0.0f, 0.1171875f);
 
-// Two colours the map's marks are drawn with, red and yellow; the code that
-// uses them (0x00447cf0, not decompiled yet) loads them as whole dwords.
+// The top and bottom colours of the countdown number, red and yellow.
 // names guessed
 // GLOBAL: GRACHTEN 0x005215d8
 static MEColor g_unk0x5215d8[2] = { MEColor(0xff, 0x00, 0x00), MEColor(0xff, 0xff, 0x00) };
@@ -396,6 +396,152 @@ static const float g_unk0x4ed734 = 1.3f;
 // GLOBAL: GRACHTEN 0x004ed738
 static const float g_unk0x4ed738 = 1.3f;
 
+// Times at which the countdown number reaches the centre and starts to
+// leave the screen. names guessed
+// GLOBAL: GRACHTEN 0x004ed73c
+static const float g_countdownIn = 0.2f;
+
+// GLOBAL: GRACHTEN 0x004ed740
+static const float g_countdownOut = 0.6f;
+
+// Fetching the origin for each corner keeps the first two position
+// copies out of line. name guessed
+static inline const MESize2& PickupOrigin()
+{
+    return g_unk0x521618;
+}
+
+// name guessed
+static inline float ScreenAspect()
+{
+    const RECT& viewport = g_unk0x522e6c->m_viewport;
+    return (float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left);
+}
+
+// The number of uses left on the pickup and the moving countdown share the
+// six digits in the texture. A 4 by 4 grid frames the map view. names guessed
+// FUNCTION: GRACHTEN 0x00447cf0
+void CInGameInfoControl::UpdateCountdown()
+{
+    m_unk0x138.m_vertices->VTable0x0c(6);
+
+    std::vector<MESize2> corners;
+    corners.resize(4);
+    g_objectList.FindActive(); // The original discards the result.
+    if (m_unk0xa4 && m_unk0xa4->m_unk0xd0 && m_unk0xa4->m_unk0xd0->m_unk0x04 >= 1) {
+        float digit = min(5, m_unk0xa4->m_unk0xd0->m_unk0x04 - 1);
+        for (int i = 0; i < 4; i++) {
+            corners[i] = g_countdownUV[i] + g_unk0x521658 * digit;
+        }
+    }
+    else {
+        for (int j = 0; j < 4; j++) {
+            corners[j] = g_countdownUV[0];
+        }
+    }
+
+    const MESize2& size = g_unk0x521610;
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 0),
+        &CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, 0.0f), true), g_colorRed, corners[0]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 1),
+        &CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, 0.0f), true), g_colorRed, corners[1]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 2),
+        &CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, size.m_y), true), g_colorRed, corners[2]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 3),
+        &CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, size.m_y), true), g_colorRed, corners[3]), sizeof(CMapVertex));
+
+    const float& width = g_unk0x521608.m_x;
+    const float& height = g_unk0x521608.m_y;
+    float x;
+    if (m_unk0x1b8 < g_countdownIn) {
+        x = (g_countdownIn - m_unk0x1b8) / g_countdownIn * (width + 0.5f) + 0.5f;
+    }
+    else if (m_unk0x1b8 < g_countdownOut) {
+        float fraction = (g_countdownOut - m_unk0x1b8) / (g_countdownOut - g_countdownIn);
+        float amplitude = 0.0f;
+        if (fraction > 0.75f) {
+            amplitude = width * 0.5f;
+        }
+        else if (fraction > 0.5f) {
+            amplitude = width * 0.25f;
+        }
+        else if (fraction > 0.25f) {
+            amplitude = width * 0.125f;
+        }
+        else if (fraction > 0.0f) {
+            amplitude = width * 0.0625f;
+        }
+        x = 0.5 + amplitude * sin((1.0f - fraction) * 12.566371f + 3.1415927f);
+    }
+    else if (m_unk0x1b8 < g_initialCountdown) {
+        x = (g_initialCountdown - m_unk0x1b8) / (g_initialCountdown - g_countdownOut) * (width + 0.5f) - width;
+    }
+    else {
+        x = -width;
+    }
+    if (m_unk0x1bc < 1) {
+        m_unk0x1bc = 1;
+    }
+    else if (m_unk0x1bc > 6) {
+        m_unk0x1bc = 6;
+    }
+    for (int k = 0; k < 4; k++) {
+        corners[k] = g_countdownUV[k] + g_unk0x521658 * (m_unk0x1bc - 1);
+    }
+    // The cast keeps the two half-height products separate at the bottom.
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 4),
+        &CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
+            g_unk0x5215d8[0], corners[0]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 5),
+        &CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
+            g_unk0x5215d8[0], corners[1]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 6),
+        &CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
+            g_unk0x5215d8[1], corners[2]), sizeof(CMapVertex));
+    int n = 8; // first vertex of the map frame, name guessed
+    memcpy(&MapVertex(m_unk0x138.m_vertices, 7),
+        &CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
+            g_unk0x5215d8[1], corners[3]), sizeof(CMapVertex));
+
+    float frameX;
+    float frameY;
+    for (int row = 0; row < 4; row++) {
+        switch (row) {
+        case 0:
+            frameY = m_viewPosition.m_y - m_unk0x1cc * 0.5f;
+            break;
+        case 1:
+            frameY = m_unk0x1cc * 0.5f + m_viewPosition.m_y;
+            break;
+        case 2:
+            frameY = m_viewSize.m_y + m_viewPosition.m_y - m_unk0x1cc * 0.5f;
+            break;
+        case 3:
+            frameY = m_unk0x1cc * 0.5f + m_viewSize.m_y + m_viewPosition.m_y;
+            break;
+        }
+        for (int column = 0; column < 4; column++) {
+            switch (column) {
+            case 0:
+                frameX = m_viewPosition.m_x - m_unk0x1c8 * 0.5f;
+                break;
+            case 1:
+                frameX = m_unk0x1c8 * 0.5f + m_viewPosition.m_x;
+                break;
+            case 2:
+                frameX = m_viewSize.m_x + m_viewPosition.m_x - m_unk0x1c8 * 0.5f;
+                break;
+            case 3:
+                frameX = m_unk0x1c8 * 0.5f + m_viewSize.m_x + m_viewPosition.m_x;
+                break;
+            }
+            MapVertex(m_unk0x138.m_vertices, n++) =
+                MEVertex(MEVector3(frameX, frameY, 0.0f), g_colorWhite, g_mapFrameUV[row * 4 + column]);
+        }
+    }
+    m_unk0x138.m_vertices->VTable0x10();
+}
+
 // As in shuttercontrol.cpp, pass the control last so VC6 keeps it in EDI
 // while building the matrix.
 static inline void SetTextMatrix(const METransform& p_matrix, MEControl* p_control) // name guessed
@@ -474,8 +620,8 @@ MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
 MESize2 CInGameInfoControl::ToMap(const MEVector3& p_position)
 {
     return MESize2(
-        (p_position.m_x - g_unk0x5217b0.m_x) / (g_unk0x5217a8.m_x - g_unk0x5217b0.m_x),
-        (g_unk0x5217a8.m_y - p_position.m_z) / (g_unk0x5217a8.m_y - g_unk0x5217b0.m_y)
+        (p_position.m_x - g_mapMin.m_x) / (g_mapMax.m_x - g_mapMin.m_x),
+        (g_mapMax.m_y - p_position.m_z) / (g_mapMax.m_y - g_mapMin.m_y)
     );
 }
 
