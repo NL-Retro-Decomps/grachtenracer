@@ -603,6 +603,7 @@ public:
     // MEParticleSystem::~MEParticleSystem
 
     void VTable0x08();   // vtable+0x08, moves the particles and lets new ones out
+    void VTable0x0c();   // vtable+0x0c, draws the particles
     CString GetName(); // vtable+0x24
     float VTable0x1c();  // vtable+0x1c, a large negative number
 
