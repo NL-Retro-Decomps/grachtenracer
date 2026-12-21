@@ -1581,6 +1581,13 @@
 // LIBRARY: GRACHTEN 0x004d739f
 // ?ConcatInPlace@CString@@IAEXHPBD@Z
 
+// The CRT argument count tested by CGrachtenApp::InitInstance.
+// GLOBAL: GRACHTEN 0x00526ef8
+// __argc
+
+// LIBRARY: GRACHTEN 0x004d77cd
+// ?AfxGetThread@@YGPAVCWinThread@@XZ
+
 // LIBRARY: GRACHTEN 0x004d7d7f
 // ??0CCmdTarget@@QAE@XZ
 
@@ -1676,6 +1683,9 @@
 
 // LIBRARY: GRACHTEN 0x004ddc1a
 // ?CloseAllDocuments@CWinApp@@QAEXH@Z
+
+// LIBRARY: GRACHTEN 0x004dddb4
+// ?AfxMessageBox@@YGHPBDII@Z
 
 // LIBRARY: GRACHTEN 0x004ddeed
 // ?PrepareCtrl@CDataExchange@@QAEPAUHWND__@@H@Z

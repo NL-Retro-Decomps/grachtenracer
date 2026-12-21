@@ -6,10 +6,9 @@
 
 // The game project compiled its own copy of the chunk ID list of
 // engine/meiffid.cpp: the exe holds the same 135 IDs twice, the second copy at
-// 0x0051fea8 down to 0x0051fc90. Only the profile save at the end of this file
-// reads this copy, so it needs no header and no extern names. They are `static` here because our one project
-// links both copies and the engine already uses these names; that is our
-// choice, not something the exe shows. names guessed
+// 0x0051fea8 down to 0x0051fc90. InitInstance reads HIGH, LIST and PLYR
+// from this copy. Give those three distinct names and keep the rest local
+// because our project links both copies. names guessed
 
 // GLOBAL: GRACHTEN 0x0051fea8
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -66,7 +65,7 @@ static MEIffID g_idTDBE = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fe60
-static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
+MEIffID g_appIdLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fe5c
 static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed
@@ -288,10 +287,10 @@ static MEIffID g_idSCEN = mmioFOURCC('S', 'C', 'E', 'N'); // name guessed
 static MEIffID g_idSTAG = mmioFOURCC('S', 'T', 'A', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fd38
-static MEIffID g_idHIGH = mmioFOURCC('H', 'I', 'G', 'H'); // name guessed
+MEIffID g_appIdHIGH = mmioFOURCC('H', 'I', 'G', 'H'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fd34
-static MEIffID g_idPLYR = mmioFOURCC('P', 'L', 'Y', 'R'); // name guessed
+MEIffID g_appIdPLYR = mmioFOURCC('P', 'L', 'Y', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fd30
 static MEIffID g_idHELP = mmioFOURCC('H', 'E', 'L', 'P'); // name guessed
@@ -427,7 +426,7 @@ bool FUN_00409fa0(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_l
         return false;
     }
     CGameInfoParams& params = (CGameInfoParams&) file; // name guessed
-    CGameInfoChunk list(params, g_idLIST, true); // name guessed
+    CGameInfoChunk list(params, g_appIdLIST, true); // name guessed
     for (std::vector<CAppEntry>::iterator it = p_list->begin(); it != p_list->end(); it++) {
         WriteProfileEntry(params, *it);
     }

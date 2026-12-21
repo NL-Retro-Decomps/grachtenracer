@@ -9,6 +9,9 @@
 #include <fstream>   // std::basic_filebuf, for CSbCloseHolder below
 #include <tchar.h>
 
+// A chunk ID of the GINF chunk in Media\GameInfo.iff. name guessed
+extern MEIffID g_idGINF;
+
 // The classes here have no RTTI and are not named in the exe: every name is a
 // guess. The strings "\Media\GameInfo.iff" and
 // "ERROR: %s, unexpected chunk %s, expected %s." show what it does: it reads

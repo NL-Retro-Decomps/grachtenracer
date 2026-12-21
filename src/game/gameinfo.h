@@ -24,9 +24,6 @@ public:
     unsigned long m_id; // 0x00
 };
 
-// A chunk ID of the GINF chunk in Media\GameInfo.iff. name guessed
-extern MEIffID g_idGINF;
-
 // The default key bytes the key slots are filled from. The game code never
 // writes the array, it only ever reads uninitialized temporaries of this
 // class. name guessed
