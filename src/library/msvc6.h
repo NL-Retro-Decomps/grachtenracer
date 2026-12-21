@@ -548,6 +548,19 @@
 // GLOBAL: GRACHTEN 0x00527838
 // ??_B?1???id@?$ctype@G@std@@$D@@9@51
 
+// The guards for the other locale facet ids in <xlocale>.
+// GLOBAL: GRACHTEN 0x0052782d
+// ??_B?1???id@?$num_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51
+
+// GLOBAL: GRACHTEN 0x0052782e
+// ??_B?1???id@?$numpunct@D@std@@$D@@9@51
+
+// GLOBAL: GRACHTEN 0x0052782f
+// ??_B?1???id@?$codecvt@DDH@std@@$D@@9@51
+
+// GLOBAL: GRACHTEN 0x00527854
+// ??_B?1???id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51
+
 // TEMPLATE: GRACHTEN 0x0040b040
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 
