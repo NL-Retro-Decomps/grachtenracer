@@ -491,10 +491,16 @@ static inline void SetArrowCorners(std::vector<MESize2>& p_points)
     p_points[n++] = MESize2();
 }
 
+// name guessed
+static inline CObjectEntry* EntryAt(unsigned long p_offset)
+{
+    return (CObjectEntry*) ((char*) g_objectList.m_block.m_first + p_offset);
+}
+
 // The map background, one triangle per entry and a yellow quad for the
 // next waypoint. Keep the vertex slots of hidden markers. names guessed
-// Effective match. VC6 exchanges the base and index registers when it
-// addresses the object entry and when it reloads the boat for its heading.
+// The explicit byte offset gives VC6 the exe's base and index order in the
+// two entry address calculations.
 // FUNCTION: GRACHTEN 0x004460a0
 void CInGameInfoControl::UpdateMapMarkers()
 {
@@ -514,17 +520,19 @@ void CInGameInfoControl::UpdateMapMarkers()
     points.resize(4);
     int vertex = 4;
     CObjectEntry* player = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL;
-    for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
+    unsigned int i = 0;
+    unsigned long offset = 0;
+    for (; i < g_objectList.GetEntryCount(); i++, offset += sizeof(CObjectEntry)) {
         MESize2 position;
         bool visible = false;
-        if (&g_objectList.GetEntry(i) != player && g_objectList.GetEntry(i).m_unk0x08) {
-            MEVector3 world = ((MEControl*) g_objectList.GetEntry(i).m_unk0x08)->m_matrix.GetTranslation();
+        if (EntryAt(offset) != player && EntryAt(offset)->m_unk0x08) {
+            MEVector3 world = ((MEControl*) EntryAt(offset)->m_unk0x08)->m_matrix.GetTranslation();
             position = ToMap(world);
             visible = InMapView(*this, position);
         }
         if (visible) {
             SetArrowCorners(points);
-            TurnPoints(points, ArrowHeading(((MEControl*) g_objectList.GetEntry(i).m_unk0x08)->m_matrix));
+            TurnPoints(points, ArrowHeading(((MEControl*) EntryAt(offset)->m_unk0x08)->m_matrix));
             OffsetPoints(points, position);
             for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
                 ToView(*it);
