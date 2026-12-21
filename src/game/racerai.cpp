@@ -21,8 +21,29 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
     return false;
 }
 
-// 75.6%: the exe builds the sphere's centre and the hit's second vector
-// with the default CThreeDwords constructor (0x00404520).
+// MERay's and MEHit's layouts, with the sphere's centre and the hit's second
+// vector built through the out-of-line CThreeDwords constructor (0x00404520),
+// as the blast's inline budget leaves them; the casts rely on both vector
+// types being three floats, as the cameras' CCameraHit (camerautil.h) does.
+// names guessed
+struct CBlastRay { // SIZE 0x20
+    CThreeDwords m_center;         // 0x00
+    float m_radius;                // 0x0c
+    std::vector<MEControlUnk0x50> m_children; // 0x10, MERay and MEControlUnk0x50 have one layout
+};
+
+struct CBlastHit { // SIZE 0x20
+    CBlastHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+
+    MEVector3 m_unk0x00;    // 0x00
+    CThreeDwords m_unk0x0c; // 0x0c
+    float m_unk0x18;        // 0x18
+    MEControl* m_control;   // 0x1c
+};
+
+DECOMP_SIZE_ASSERT(CBlastRay, 0x20)
+DECOMP_SIZE_ASSERT(CBlastHit, 0x20)
+
 // The mine's and the torpedo's explosion: every physics object the blast
 // sphere of radius p_unk1 touches is pushed away from p_position, with
 // p_unk3 at the centre up to p_unk2 at the edge, at a point a little off
@@ -30,19 +51,20 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
 // FUNCTION: GRACHTEN 0x00459d60
 void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3)
 {
-    MERay blast; // name guessed
-    blast.m_sphere.m_center = p_position;
-    blast.m_sphere.m_radius = p_unk1;
-    MEHit hit; // name guessed
-    for (int i = 0; i < g_world->m_navigators.size(); i++) {
+    CBlastRay blast; // name guessed
+    (MEVector3&) blast.m_center = p_position;
+    blast.m_radius = p_unk1;
+    CBlastHit blastHit;             // name guessed
+    MEHit& hit = (MEHit&) blastHit; // name guessed
+    for (int i = 0; i < (int) g_world->m_navigators.size(); i++) {
         MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(g_world->m_navigators[i]); // name guessed
-        if (navigator && navigator->m_control->VTable0x30(&blast, &hit, NULL)) {
+        if (navigator && navigator->m_control->VTable0x30((MERay*) &blast, &hit, NULL)) {
             MEVector3 direction = hit.m_unk0x00 - p_position; // name guessed
             float distance = direction.Length();              // name guessed
             direction.Scale(1.0f / distance);
             if (distance >= 0.0001 && distance <= p_unk1) {
                 MEVector3 impulse = direction * ((p_unk2 - p_unk3) * (distance / p_unk1) + p_unk3); // name guessed
-                MEVector3 point(hit.m_unk0x00.m_x + (MERandomFloat(2.0f) - 1.0f), hit.m_unk0x00.m_y + (MERandomFloat(2.0f) - 1.0f), hit.m_unk0x00.m_z + (MERandomFloat(2.0f) - 1.0f)); // name guessed
+                MEVector3 point = hit.m_unk0x00 + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f); // name guessed
                 navigator->ApplyImpulseAt(impulse, point);
             }
         }
