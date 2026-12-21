@@ -53,7 +53,7 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // SYNTHETIC: GRACHTEN 0x00436080
     // CBridgeSpan::operator=
 
-    // The compiler's copy constructor; the holder in bridgebounds.cpp keeps it.
+    // The holder in bridgebound_span_copy.cpp keeps the compiler's copy constructor.
     // SYNTHETIC: GRACHTEN 0x00436290
     // ??0CBridgeSpan@@QAE@ABU0@@Z
 
@@ -85,16 +85,14 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
     // guessed. name guessed
     void FillQuads(CBridgeQuad* p_out, unsigned int p_count, const CBridgeQuad& p_in);
 
-    float m_height;                      // 0x00, name guessed
+    float m_height;                     // 0x00, name guessed
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
-    float m_minX;                        // 0x14, name guessed
-    float m_minZ;                        // 0x18, name guessed
-    float m_maxX;                        // 0x1c, name guessed
-    float m_maxZ;                        // 0x20, name guessed
+    CBridgeQuadVector m_min;            // 0x14, minimum x and z, name guessed
+    CBridgeQuadVector m_max;            // 0x1c, maximum x and z, name guessed
 };
 
 // The size of the quad list above. The exe keeps it out of line (0x00435520,
-// called by the span copy at 0x0043a7a0 and by the list's insert at
+// called by the span swap at 0x0043a7a0 and by the list's insert at
 // 0x00435320); the holder in bridgebounds.cpp keeps the copy in our build.
 // names guessed
 // TEMPLATE: GRACHTEN 0x00435520
@@ -123,12 +121,14 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
 // TEMPLATE: GRACHTEN 0x00435fa0
 // ?_Construct@std@@YAXPAUCBridgeSpan@@ABU2@@Z
 
-// The quad list's operator=, which the span list's insert (0x004359f0, not
-// decompiled yet) and the span swap (0x0043a7a0, not decompiled yet) call per
-// element; the assignment in CBridgeQuadVectorHolder::Keep in
-// bridgebounds.cpp keeps VC6 from inlining it. name guessed
+// The quad list's operator=, called by the span list's insert and swap.
+// CBridgeQuadVectorHolder::Keep in bridgebounds.cpp keeps it out of line.
 // TEMPLATE: GRACHTEN 0x00436380
 // ??4?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// The backward pass of the bridge loader swaps adjacent spans. Names guessed.
+// TEMPLATE: GRACHTEN 0x0043a7a0
+// ?swap@std@@YAXAAUCBridgeSpan@@0@Z
 
 // VTABLE: GRACHTEN 0x004ed200
 // SIZE 0xb0
