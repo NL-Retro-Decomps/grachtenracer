@@ -149,7 +149,7 @@ public:
     void FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max); // 0x004561a0, name guessed
 
     // Sets the texture and the transforms from the two corners. name guessed
-    void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0, not decompiled yet
+    void SetArea(const MEVector2& p_min, const MEVector2& p_max); // 0x004561d0
     void SetCells(unsigned char* p_bits);                         // 0x00456360
     // Builds the records for the p_size by p_size cells from p_x, p_y, down to
     // blocks of 8 by 8, and returns the number of the record, or 0 when there
@@ -171,14 +171,14 @@ public:
     }
 
     // name guessed
-    void SetCellAt(unsigned char* p_bits, int p_x, int p_y, bool p_water)
+    static void SetCellAt(unsigned char* p_bits, int p_size, int p_x, int p_y, bool p_water)
     {
-        if (p_bits && p_x >= 0 && p_x < m_unk0xa0 && p_y >= 0 && p_y < m_unk0xa0) {
+        if (p_bits && p_x >= 0 && p_x < p_size && p_y >= 0 && p_y < p_size) {
             if (p_water) {
-                p_bits[(p_y * m_unk0xa0 + p_x) / 8] |= 1 << (p_x % 8);
+                p_bits[(p_y * p_size + p_x) / 8] |= 1 << (p_x % 8);
             }
             else {
-                p_bits[(p_y * m_unk0xa0 + p_x) / 8] &= ~(1 << (p_x % 8));
+                p_bits[(p_y * p_size + p_x) / 8] &= ~(1 << (p_x % 8));
             }
         }
     }
