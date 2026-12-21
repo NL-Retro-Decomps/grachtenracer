@@ -10,6 +10,7 @@
 #include "engine/mevertexindexbuffer.h"
 
 DECOMP_SIZE_ASSERT(CTextBoxLine, 0x20)
+DECOMP_SIZE_ASSERT(CTextBoxUnk0x168, sizeof(std::vector<CTextBoxLine>))
 DECOMP_SIZE_ASSERT(CTextBoxControl, 0x198)
 
 // The texture coordinates of a 4 x 4 grid, in 128ths: the corners and edges
@@ -622,6 +623,15 @@ void CTextBoxControl::UpdateFrame()
     }
 }
 
+// Both column arrays advance by 0x10 bytes. Use the same byte offset
+// for both, reloading their bases after GetCellPosition as the exe does.
+// Names guessed.
+template <class T>
+static inline T& ColumnAt(std::vector<T>& p_columns, unsigned long p_offset)
+{
+    return *(T*) ((char*) p_columns.begin() + p_offset);
+}
+
 // FUNCTION: GRACHTEN 0x00451880
 void CTextBoxControl::FUN_00451880()
 {
@@ -659,18 +669,21 @@ void CTextBoxControl::FUN_00451880()
             indent = max(0.0f, spare);
         }
         for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
-            for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
-                if (m_unk0x188[j][i].m_unk0x10) {
+            unsigned int j = 0; // name guessed
+            unsigned long columnOffset = 0; // name guessed
+            for (; j < m_unk0x168.size(); j++, columnOffset += sizeof(CTextBoxUnk0x168)) {
+                if (ColumnAt(m_unk0x188, columnOffset)[i].m_unk0x10) {
                     MEVector2 pos = Sum(MEVector2(indent, 0.0f), GetCellPosition(j, i)); // name guessed
-                    switch (m_unk0x168[j].m_unk0x00) {
+                    switch (ColumnAt(m_unk0x168, columnOffset).m_unk0x00) {
                     case 1:
-                        pos.m_x += m_unk0x168[j].m_unk0x08;
+                        pos.m_x += ColumnAt(m_unk0x168, columnOffset).m_unk0x08;
                         break;
                     case 2:
-                        pos.m_x += m_unk0x168[j].m_unk0x08 * 0.5f;
+                        pos.m_x += ColumnAt(m_unk0x168, columnOffset).m_unk0x08 * 0.5f;
                         break;
                     }
-                    m_unk0x188[j][i].m_unk0x14 = MEVector3(pos.m_x - m_position.m_x - size.m_x * 0.5f, pos.m_y - m_position.m_y - size.m_y * 0.5f, 0.0f);
+                    ColumnAt(m_unk0x188, columnOffset)[i].m_unk0x14 =
+                        MEVector3(pos.m_x - m_position.m_x - size.m_x * 0.5f, pos.m_y - m_position.m_y - size.m_y * 0.5f, 0.0f);
                 }
             }
         }
