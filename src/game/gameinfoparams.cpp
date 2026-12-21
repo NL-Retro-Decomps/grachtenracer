@@ -205,8 +205,22 @@ static inline bool CanRead(const CGameInfoParams& p_params) // name guessed
 
 extern MEIffID g_idFORM; // name guessed
 
-// FORM is followed by the group ID. Binary chunk sizes are big-endian.
-// Our byte swaps use separate byte loads where the original loads a word.
+// Binary IFF chunks store their four-byte length in big-endian order. name guessed
+static inline unsigned long SwapChunkLength(unsigned long p_length)
+{
+    const unsigned char* from = (const unsigned char*) &p_length; // name guessed
+    union {
+        unsigned long value;
+        unsigned char bytes[4];
+    } to; // names guessed
+    to.bytes[0] = from[3];
+    to.bytes[1] = from[2];
+    to.bytes[2] = from[1];
+    to.bytes[3] = from[0];
+    return to.value;
+}
+
+// FORM is followed by the group ID.
 // FUNCTION: GRACHTEN 0x004658a0
 CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
     : m_unk0x00(&p_params), m_unk0x04(0x20202020), // four spaces
@@ -235,15 +249,7 @@ CGameInfoFile::CGameInfoFile(CGameInfoParams& p_params)
         ReadParamId(*GetParams(), &m_unk0x04.m_id);
         m_unk0x0c = ftell((FILE*) GetParams()->m_unk0x04);
         ReadParamSignedLong(*GetParams(), &m_unk0x08);
-        long size = m_unk0x08; // name guessed
-        unsigned char* bytes = (unsigned char*) &size; // name guessed
-        unsigned char temp = bytes[0]; // name guessed
-        bytes[0] = bytes[3];
-        bytes[3] = temp;
-        temp = bytes[1];
-        bytes[1] = bytes[2];
-        bytes[2] = temp;
-        m_unk0x08 = size;
+        m_unk0x08 = SwapChunkLength(m_unk0x08);
         if (m_unk0x04.m_id == g_idFORM.m_id) {
             m_unk0x10 = 1;
             ReadParamId(*GetParams(), &m_unk0x04.m_id);
@@ -356,14 +362,8 @@ void CGameInfoChunk::End()
         }
         ((CGameInfoStream*) m_unk0x00)->seekp(m_sizePosition);
 
-        unsigned long encoded; // name guessed
-        const unsigned char* from = (const unsigned char*) &length; // name guessed
-        unsigned char* to = (unsigned char*) &encoded; // name guessed
-        to[0] = from[3];
-        to[1] = from[2];
-        to[2] = from[1];
-        to[3] = from[0];
-        WriteParamInt(*m_unk0x00, encoded);
+        length = SwapChunkLength(length);
+        WriteParamInt(*m_unk0x00, length);
         ((CGameInfoStream*) m_unk0x00)->seekp(end);
     }
 }
