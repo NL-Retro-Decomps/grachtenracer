@@ -4,6 +4,8 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/meutil.h"
 
+#include <string.h>
+
 // The texture coordinates use the same eight-byte copy as the map
 // corners. The linker folds their vector inserts at 0x00448de0.
 namespace std {
@@ -53,8 +55,6 @@ static inline bool IsTextured(int p_type)
     return p_type == 2;
 }
 
-// Effective match. The texture index and coordinate base use ecx and ebx
-// in the opposite order at 0x004abd20.
 // FUNCTION: GRACHTEN 0x004ab070
 bool MEModel::LoadFILE(const CString& p_file)
 {
@@ -199,10 +199,8 @@ bool MEModel::LoadFILE(const CString& p_file)
                         vertex[j].m_position = vertices[g_polygonVertices[j]];
                         vertex[j].m_color = colours[colour];
                         if (texture >= 0) {
-                            int index = g_polygonTexCoords[j]; // name guessed
-                            const MEVector2& uv = texCoords[index]; // name guessed
-                            vertex[j].m_texCoord[0] = uv.m_x;
-                            vertex[j].m_texCoord[1] = uv.m_y;
+                            const int& index = g_polygonTexCoords[j]; // name guessed
+                            memcpy(vertex[j].m_texCoord, &texCoords[index], sizeof(vertex[j].m_texCoord));
                         }
                     }
                     for (j = 0; j < corners - 2; j++) {
