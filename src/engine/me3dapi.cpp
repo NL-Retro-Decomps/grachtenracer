@@ -291,8 +291,9 @@ static inline float GetFovX(const ME3DAPI* p_api) { return p_api->m_fovX; }     
 static inline float GetUnk0x40(const ME3DAPI* p_api) { return p_api->m_unk0x40; } // name guessed
 
 // Keeps the projection in m_unk0x3e4, for FUN_00479090 to put it back.
-// name guessed
-static inline void KeepProjection(ME3DAPI* p_api) // name guessed
+// The original passes the API in ecx, as a member function would. name guessed
+// FUNCTION: GRACHTEN 0x00479030
+void __fastcall KeepProjection(ME3DAPI* p_api) // name guessed
 {
     ME3DProjection projection; // name guessed
     projection.m_mode = p_api->m_projection;
