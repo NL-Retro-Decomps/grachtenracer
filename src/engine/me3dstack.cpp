@@ -82,7 +82,13 @@ void ME3DMatrixSet::FUN_0047aee0(METransform& p_transform) // name guessed
         m_arrays[array] = allocator.allocate(85, NULL);
     }
     ++m_unk0x10;
-    allocator.construct(m_arrays[array] + EntryOf(offset, 85), p_transform);
+    try {
+        allocator.construct(m_arrays[array] + EntryOf(offset, 85), p_transform);
+    }
+    catch (...) {
+        --m_unk0x10;
+        throw;
+    }
 }
 
 // The projection stack uses the same block map with 16-byte entries.
@@ -106,5 +112,11 @@ void ME3DMatrixSet::FUN_0047b100(const ME3DProjection& p_projection) // name gue
         m_arrays[array] = (METransform*) allocator.allocate(256, NULL);
     }
     ++m_unk0x10;
-    allocator.construct((ME3DProjection*) m_arrays[array] + EntryOf(offset, 256), p_projection);
+    try {
+        allocator.construct((ME3DProjection*) m_arrays[array] + EntryOf(offset, 256), p_projection);
+    }
+    catch (...) {
+        --m_unk0x10;
+        throw;
+    }
 }
