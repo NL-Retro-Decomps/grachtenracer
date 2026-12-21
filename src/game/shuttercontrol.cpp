@@ -4,6 +4,7 @@
 #include "menu.h"
 #include "module.h"
 #include "sound.h"
+#include "unknowns.h"
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
 
@@ -53,22 +54,34 @@ static const float g_unk0x4ed948 = 0.37109375f;
 // GLOBAL: GRACHTEN 0x004ed94c
 static const float g_unk0x4ed94c = 0.578125f;
 
+static inline void AssignRefWithHolder(MERefPtr<MEReferencable>& p_dst, const MERefPtr<MEReferencable>& p_src) // name guessed
+{
+    if (p_dst.m_ptr != p_src.m_ptr) {
+        if (p_dst.m_ptr) {
+            p_dst.m_ptr->ReleaseCount();
+            p_dst.m_ptr = NULL;
+        }
+        p_dst.m_ptr = p_src.m_ptr;
+        ((CRefHolder*) &p_dst)->AddRefHolder();
+    }
+}
+
 // FUNCTION: GRACHTEN 0x0044ea60
 CShutterControl::CShutterControl() :
     m_mode(3), m_unk0xa4(0.7f), m_unk0xa8(false), m_unk0xac(0.0f), m_unk0xcc(NULL), m_unk0xd0(NULL)
 {
     MEMaterial panel; // name guessed
-    panel.m_unk0x20 = "Media\\Texture\\Main_Logo_Panel.bmp";
     panel.m_unk0x28 = 1;
+    panel.m_unk0x20 = "Media\\Texture\\Main_Logo_Panel.bmp";
     panel.m_unk0x39 = false;
     panel.m_unk0x3a = false;
     panel.m_unk0x34 = 0;
     panel.m_unk0x40 = true;
-    m_unk0xc4 = MELoadTexture(panel);
+    AssignRefWithHolder(m_unk0xc4, MELoadTexture(panel));
 
     MEMaterial boat; // name guessed
-    boat.m_unk0x20 = "Media\\Texture\\loadboat.bmp";
     boat.m_unk0x28 = 7;
+    boat.m_unk0x20 = "Media\\Texture\\loadboat.bmp";
     boat.m_unk0x24 = "Media\\Texture\\loadboat_alpha.bmp";
     boat.m_unk0x39 = false;
     boat.m_unk0x3a = false;
