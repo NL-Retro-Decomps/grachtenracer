@@ -147,6 +147,16 @@ CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
     return m_unk0x20;
 }
 
+// View of MEPivotFocusCam with MEVector3 in slot 0x58 so operator+ constructs
+// directly in the argument slot without an extra copy. name guessed
+class CPivotFocusCamView : public MECameraControl {
+public:
+    virtual bool VTable0x4c();
+    virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk);
+    virtual void VTable0x54(float p_unk, bool p_both);
+    virtual void VTable0x58(MEVector3 p_unk, bool p_now);
+};
+
 #pragma auto_inline(off) // the exe's constructor (0x00414860) calls this out of line at 0x004148ca;
 // MSVC would otherwise inline the body into it and regress that function
 // The item becomes current: its zoom becomes the camera's, and the light it
@@ -164,7 +174,7 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 #pragma inline_depth(0) // the exe calls MEVector3's operator+ out of line (0x00415a20)
             // Qualified call: the exe calls MELightControl::VTable0x44 directly, so the
             // directional light's override is not used here (see overnight notes).
-            m_unk0x0c->VTable0x58((const CThreeDwords&) (light->MELightControl::VTable0x44() + m_unk0x10), p_unk);
+            ((CPivotFocusCamView*) m_unk0x0c)->VTable0x58(light->MELightControl::VTable0x44() + m_unk0x10, p_unk);
 #pragma inline_depth()
         }
     }
