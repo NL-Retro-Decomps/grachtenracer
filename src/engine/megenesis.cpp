@@ -4,6 +4,9 @@
 #include "engine/megenesisdrivers.h"
 #include "engine/mevertexbuffer.h"
 
+// The callback lets the driver point its lightmap data at the engine global. names guessed
+void FUN_004a5580(void* p_data, void* p_unused);
+
 // FUNCTION: GRACHTEN 0x004a52a0
 MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
     : ME3DSWAPI(p_hwnd, p_width, p_height, p_windowed, 0x10),
@@ -82,7 +85,7 @@ MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
         return;
     }
 
-    ((MEGenesisDriverMore*) m_driver)->m_setupLightmap = (void (*)(void*, void*)) 0x004a5580;
+    ((MEGenesisDriverMore*) m_driver)->m_setupLightmap = FUN_004a5580;
     ((MEGenesisDriverMore*) m_driver)->m_globalInfo = &m_state;
 
     MEGenesisDriverHookData data;
@@ -106,6 +109,18 @@ MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
 CString MEGenesis::GetName()
 {
     return "Genesis";
+}
+
+// The engine global the driver lightmap setup points at. name guessed
+// GLOBAL: GRACHTEN 0x00523fb0
+char g_unk0x523fb0; // name guessed
+
+// Points the driver lightmap data at the engine global. names guessed
+// FUNCTION: GRACHTEN 0x004a5580
+void FUN_004a5580(void* p_data, void* p_unused)
+{
+    *(void**) ((char*) p_data + 0x0c) = &g_unk0x523fb0;
+    *(void**) ((char*) p_data + 0x10) = 0;
 }
 
 // FUNCTION: GRACHTEN 0x004a55c0
