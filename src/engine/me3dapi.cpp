@@ -821,17 +821,27 @@ void ME3DAPI::FUN_0047a410(MEFace* p_face)
 
     if (m_unk0x3f8 && !p_face->m_unk0x00) {
         MEFace normals = p_face->GetNormalLines(); // name guessed
-        DrawLines(normals.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) normals.m_indices, normals.m_vertexStart, normals.GetVertexCount(), normals.m_start, normals.GetIndexCount());
+        int indexCount = normals.GetIndexCount();
+        int vertexCount = normals.GetVertexCount();
+        DrawLines(normals.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) normals.m_indices, normals.m_vertexStart, vertexCount, normals.m_start, indexCount);
     }
     if (m_unk0x3a0 == 0 && !p_face->m_unk0x00) {
         MEFace wire = p_face->GetWireLines(); // name guessed
-        DrawLines(wire.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) wire.m_indices, wire.m_vertexStart, wire.GetVertexCount(), wire.m_start, wire.GetIndexCount());
+        int indexCount = wire.GetIndexCount();
+        int vertexCount = wire.GetVertexCount();
+        DrawLines(wire.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) wire.m_indices, wire.m_vertexStart, vertexCount, wire.m_start, indexCount);
     }
     else if (p_face->m_unk0x00) {
-        DrawLines(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+        int indexCount = p_face->GetIndexCount();
+        int indexStart = p_face->m_start;
+        int vertexCount = p_face->GetVertexCount();
+        DrawLines(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, vertexCount, indexStart, indexCount);
     }
     else {
-        DrawTriangles(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, p_face->GetVertexCount(), p_face->m_start, p_face->GetIndexCount());
+        int indexCount = p_face->GetIndexCount();
+        int indexStart = p_face->m_start;
+        int vertexCount = p_face->GetVertexCount();
+        DrawTriangles(p_face->m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face->m_indices, p_face->m_vertexStart, vertexCount, indexStart, indexCount);
     }
 }
 
