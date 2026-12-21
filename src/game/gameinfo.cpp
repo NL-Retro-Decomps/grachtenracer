@@ -502,12 +502,10 @@ void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // FUNCTION: GRACHTEN 0x004027b0
 CGameInfoBlock::~CGameInfoBlock()
 {
-    std::vector<CGameInfoPair*>& items =
-        *(std::vector<CGameInfoPair*>*) &m_unk0x3c; // name guessed
-    while (items.size() != 0) {
-        delete items.back();
-        items.back() = NULL;
-        items.pop_back();
+    while (((std::vector<CGameInfoPair*>&) m_unk0x3c).size() != 0) {
+        delete ((std::vector<CGameInfoPair*>&) m_unk0x3c).back();
+        ((std::vector<CGameInfoPair*>&) m_unk0x3c).back() = NULL;
+        ((std::vector<CGameInfoPair*>&) m_unk0x3c).pop_back();
     }
 }
 

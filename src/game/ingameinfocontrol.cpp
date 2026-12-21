@@ -260,12 +260,7 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 {
     int index = FindSector(MEVector2(p_position.m_x, p_position.m_z));
     MEControl* sector = index < 0 ? NULL : (MEControl*) m_unk0xa4[index]; // name guessed
-    if (sector != NULL) {
-        CString name = sector->GetName(); // name guessed
-        return name;
-    }
-    CString empty = g_unk0x520028; // name guessed
-    return empty;
+    return sector != NULL ? sector->GetName() : CString(g_unk0x520028);
 }
 
 // The map in the corner: a square face with the level's in_game_kaart.bmp.
