@@ -444,45 +444,6 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
     FUN_00498300(p_x, p_y, p_width, p_height, &uvOffset, &uvScale, p_texture, p_color);
 }
 
-// Draws the rectangle of FUN_00498250 flat on the screen: p_x, p_y to
-// p_x + p_width, p_y + p_height in p_color, with the texture from p_uvOffset
-// to p_uvScale. Like FUN_00498640, the vertices copy their members through
-// the out-of-line constructors of engine/methreedwords.h, which our build
-// inlines (25.73%). names guessed
-// FUNCTION: GRACHTEN 0x00498300
-void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
-                  MEVector2* p_uvOffset, MEVector2* p_uvScale,
-                  MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
-{
-    MEFace face; // name guessed
-#pragma inline_depth(0)
-    if (face.m_unk0x04.m_ptr != p_texture->m_ptr) {
-        ((MERefPtr<MEReferencable>*) &face.m_unk0x04)->Clear();
-        ((CRefHolder*) &face.m_unk0x04)->m_unk0x00 = p_texture->m_ptr;
-        ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
-    }
-#pragma inline_depth()
-    g_unk0x522e6c->FUN_00478ce0(1, 1);
-    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, 0);
-
-    face.m_vertices->m_vertices[face.m_vertexStart] =
-        MEVertex(MEVector3(p_x, p_y, 0.0f), *p_color, MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
-    face.m_vertices->m_vertices[face.m_vertexStart + 1] =
-        MEVertex(MEVector3(p_x + p_width, p_y, 0.0f), *p_color, MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
-    face.m_vertices->m_vertices[face.m_vertexStart + 2] =
-        MEVertex(MEVector3(p_x + p_width, p_y + p_height, 0.0f), *p_color, MEVector2(p_uvScale->m_x, p_uvScale->m_y));
-    face.m_vertices->m_vertices[face.m_vertexStart + 3] =
-        MEVertex(MEVector3(p_x, p_y + p_height, 0.0f), *p_color, MEVector2(p_uvOffset->m_x, p_uvScale->m_y));
-    face.m_indices->m_indices[face.m_start] = 0;
-    face.m_indices->m_indices[face.m_start + 1] = 1;
-    face.m_indices->m_indices[face.m_start + 2] = 3;
-    face.m_indices->m_indices[face.m_start + 3] = 1;
-    face.m_indices->m_indices[face.m_start + 4] = 2;
-    face.m_indices->m_indices[face.m_start + 5] = 3;
-    g_unk0x522e6c->DrawFace(&face);
-    g_unk0x522e6c->FUN_00478ce0(0, 1);
-}
-
 // The 8-byte vector with the out-of-line copy constructor 0x0043ad50,
 // declared as in game/unknowns.cpp, which defines it. name guessed
 class CTwoDwords { // SIZE 0x08, name guessed
@@ -493,7 +454,7 @@ public:
     float m_unk0x04; // 0x04
 };
 
-// MEVertex's layout, built the way this function's inline budget leaves
+// MEVertex's layout, built the way the two sprite functions' inline budgets leave
 // MEVertex's constructor: each member through its out-of-line constructor,
 // the position's and the normal's CThreeDwords ones (0x00419e20, 0x00404520)
 // and the texture coordinate's copy (0x0043ad50). The casts
@@ -511,6 +472,39 @@ struct CSpriteVertex { // SIZE 0x24
 };
 
 DECOMP_SIZE_ASSERT(CSpriteVertex, 0x24)
+
+// Draws the rectangle of FUN_00498250 flat on the screen: p_x, p_y to
+// p_x + p_width, p_y + p_height in p_color, with the texture from p_uvOffset
+// to p_uvScale. names guessed
+// FUNCTION: GRACHTEN 0x00498300
+void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
+                  MEVector2* p_uvOffset, MEVector2* p_uvScale,
+                  MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
+{
+    MEFace face; // name guessed
+#pragma inline_depth(0)
+    if (face.m_unk0x04.m_ptr != p_texture->m_ptr) {
+        ((MERefPtr<MEReferencable>*) &face.m_unk0x04)->Clear();
+        ((CRefHolder*) &face.m_unk0x04)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
+    }
+#pragma inline_depth()
+    g_unk0x522e6c->FUN_00478ce0(1, 1);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, 0);
+
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvScale->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvScale->m_y));
+    face.m_indices->m_indices[face.m_start] = 0;
+    face.m_indices->m_indices[face.m_start + 1] = 1;
+    face.m_indices->m_indices[face.m_start + 2] = 3;
+    face.m_indices->m_indices[face.m_start + 3] = 1;
+    face.m_indices->m_indices[face.m_start + 4] = 2;
+    face.m_indices->m_indices[face.m_start + 5] = 3;
+    g_unk0x522e6c->DrawFaceOnce(&face);
+    g_unk0x522e6c->FUN_00478ce0(0, 1);
+}
 
 // A square of p_width by p_height facing the camera at p_position, with the
 // whole texture on it in p_color: the light controls draw their glow with it.
