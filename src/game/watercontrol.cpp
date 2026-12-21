@@ -836,11 +836,11 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
 {
     CWaterNode* node = new (&m_unk0x124[m_unk0x128]) CWaterNode; // name guessed
     int index = m_unk0x128++; // name guessed
-    MEVector3 low = m_matrix.TransformPoint(MEVector3(p_x, -128.0f, p_y)); // name guessed
     node->m_x = p_x;
     node->m_y = p_y;
+    MEVector3 low = m_matrix.TransformPoint(MEVector3(p_x, -128.0f, p_y)); // name guessed
     MEVector3 high = m_matrix.TransformPoint(MEVector3(p_x + p_size, 127.0f, p_y + p_size)); // name guessed
-    node->m_center = (const MEVector3&) ScaledBy(low + high, 0.5f);
+    node->m_center = (const MEVector3&) ScaledBy(high + low, 0.5f);
     node->m_radius = Times(high - low, 0.5f).Length();
 
     if (p_size > 8) {
@@ -1361,18 +1361,41 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
                 h00 = 0;
             }
 
-            signed char* cell = CurrentCell(buffer, x + 1, y); // name guessed
-            int current10 = cell ? *cell : 0;                  // name guessed
-            cell = PreviousCell(buffer, x + 1, y);
-            int previous10 = cell ? *cell : 0; // name guessed
-            cell = CurrentCell(buffer, x, y + 1);
-            int current01 = cell ? *cell : 0; // name guessed
-            cell = PreviousCell(buffer, x, y + 1);
-            int previous01 = cell ? *cell : 0; // name guessed
-            cell = CurrentCell(buffer, x + 1, y + 1);
-            int current11 = cell ? *cell : 0; // name guessed
-            cell = PreviousCell(buffer, x + 1, y + 1);
-            int previous11 = cell ? *cell : 0; // name guessed
+            int x10 = x + 1; // name guessed
+            int y10 = y;     // name guessed
+            CWaterBuffer* b10 = buffer->FindBuffer(&x10, &y10); // name guessed
+            signed char* c10 = (b10 && b10->m_data) ? &b10->m_data->Current()[y10 * 8 + x10] : NULL; // name guessed
+            int current10 = c10 ? *c10 : 0; // name guessed
+
+            int x10p = x + 1; // name guessed
+            int y10p = y;     // name guessed
+            CWaterBuffer* b10p = buffer->FindBuffer(&x10p, &y10p); // name guessed
+            signed char* p10 = (b10p && b10p->m_data) ? &b10p->m_data->Previous()[y10p * 8 + x10p] : NULL; // name guessed
+            int previous10 = p10 ? *p10 : 0; // name guessed
+
+            int x01 = x;     // name guessed
+            int y01 = y + 1; // name guessed
+            CWaterBuffer* b01 = buffer->FindBuffer(&x01, &y01); // name guessed
+            signed char* c01 = (b01 && b01->m_data) ? &b01->m_data->Current()[y01 * 8 + x01] : NULL; // name guessed
+            int current01 = c01 ? *c01 : 0; // name guessed
+
+            int x01p = x;     // name guessed
+            int y01p = y + 1; // name guessed
+            CWaterBuffer* b01p = buffer->FindBuffer(&x01p, &y01p); // name guessed
+            signed char* p01 = (b01p && b01p->m_data) ? &b01p->m_data->Previous()[y01p * 8 + x01p] : NULL; // name guessed
+            int previous01 = p01 ? *p01 : 0; // name guessed
+
+            int x11 = x + 1; // name guessed
+            int y11 = y + 1; // name guessed
+            CWaterBuffer* b11 = buffer->FindBuffer(&x11, &y11); // name guessed
+            signed char* c11 = (b11 && b11->m_data) ? &b11->m_data->Current()[y11 * 8 + x11] : NULL; // name guessed
+            int current11 = c11 ? *c11 : 0; // name guessed
+
+            int x11p = x + 1; // name guessed
+            int y11p = y + 1; // name guessed
+            CWaterBuffer* b11p = buffer->FindBuffer(&x11p, &y11p); // name guessed
+            signed char* p11 = (b11p && b11p->m_data) ? &b11p->m_data->Previous()[y11p * 8 + x11p] : NULL; // name guessed
+            int previous11 = p11 ? *p11 : 0; // name guessed
 
             int h10 = Blend(previous10, current10, phase); // name guessed
             int h01 = Blend(previous01, current01, phase); // name guessed
