@@ -55,10 +55,9 @@ struct MESpringEnd {
 class MESpringActuator : public MEActuator { // SIZE 0x34
 public:
     MESpringActuator(const MESpringEnd& p_a, const MESpringEnd& p_b, float p_unk0x28, float p_unk0x2c, float p_unk0x30);
-    void Apply(MEPhysicsNavigator* p_navigator); // vtable+0x04, not decompiled yet
-    void VTable0x0c(MEControl* p_control);       // vtable+0x0c, keeps the end of a control that goes away where it is
+    void Apply(MEPhysicsNavigator* p_navigator); // vtable+0x04, name guessed
+    void VTable0x0c(MEControl* p_control);       // vtable+0x0c, detaches a control that goes away
 
-    MEVector3 GetPointA() const; // name guessed: the first end in world space
     MEVector3 GetPointB() const; // name guessed
 
     MESpringEnd m_a;       // 0x08, name guessed
