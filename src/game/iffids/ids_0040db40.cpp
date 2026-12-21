@@ -579,8 +579,8 @@ static inline void ReadBookPoint(CGameInfoParams& p_params, MEVector3& p_point)
 // bounds and the water from the files the chunks name, adds the placed
 // objects the detail setting allows, and the BOOK points. It moves the
 // shutter on as it goes and prints how long each part took. names guessed
-// VC6 shares the GetTickCount load between entry and the loop back edge.
-// The original loads it separately on each path.
+// Keeping the canal and bridge references live from the loop entry makes
+// VC6 load the GetTickCount pointer on both the entry and the back edge.
 // FUNCTION: GRACHTEN 0x0040f290
 void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source) // name guessed
 {
@@ -588,6 +588,8 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
     if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_itemSourceIdSCEN)) {
         CString folder = GetModulePath() + CString("\\"); // name guessed
         if (p_file.NextChunk()) {
+            MERefPtr<CCanalBounds>& canal = p_source->m_unk0x10; // name guessed
+            MERefPtr<CBridgeBounds>& bridge = p_source->m_unk0x18; // name guessed
             do {
                 CGameInfoFile chunk(p_params); // name guessed
                 if (IsSameId(chunk.m_unk0x04, g_idLVFN)) {
@@ -606,7 +608,6 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     MEDebugPrint("Loading of level took: %d ms\n", GetTickCount() - start);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idCBFN)) {
-                    MERefPtr<CCanalBounds>& canal = p_source->m_unk0x10; // name guessed
                     if (canal) {
                         canal->VTable0x04();
                         ClearRef(canal);
@@ -627,7 +628,6 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     MEDebugPrint("Loading of canal bounds took: %d ms\n", GetTickCount() - start);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idBBFN)) {
-                    MERefPtr<CBridgeBounds>& bridge = p_source->m_unk0x18; // name guessed
                     if (bridge) {
                         bridge->VTable0x04();
                         ClearRef(bridge);
