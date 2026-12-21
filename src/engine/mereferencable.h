@@ -104,6 +104,17 @@ public:
         return *this;
     }
 
+    // The draw list assigns its material through AddRefHolder. name guessed
+    MERefPtr<T>& Assign(const MERefPtr<T>& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder();
+        }
+        return *this;
+    }
+
     // Takes a reference on the held pointer, if there is one; same shape as
     // CRefHolder::AddRefHolder (0x00403f20). name guessed
     void AddRefHolder()
