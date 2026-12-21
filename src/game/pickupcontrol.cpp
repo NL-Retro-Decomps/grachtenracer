@@ -114,7 +114,7 @@ void CPickUpControl::Collect(CBoatControl* p_boat)
         pickUp = new CJumpPickUp();
         break;
     }
-    p_boat->SetUnk0xd0((CBoatControlUnk0xd0*) pickUp);
+    p_boat->SetUnk0xd0(pickUp);
     m_takenTime = g_game->m_time;
     m_unk0x19 = false;
     CObjectEntry* player = g_objectList.FindActive(); // name guessed

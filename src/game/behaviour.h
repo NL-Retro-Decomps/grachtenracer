@@ -160,7 +160,7 @@ public:
     CUsePowerupBehaviour(undefined4 p_unk, CPath* p_path);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
-    // One for each kind of power-up (CBoatControlUnk0xd0::m_unk0x08, 0 to 4):
+    // One for each kind of power-up (CPickUp::m_unk0x08, 0 to 4):
     // true when the power-up should be used now. Not decompiled yet.
     bool FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result);
     bool FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result);
