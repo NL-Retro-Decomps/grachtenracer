@@ -83,7 +83,7 @@ CBoat* CMissileControl::FindTarget(MEModelControl* p_boat) // name guessed
     float best = 1e10f;  // name guessed
     CObjectEntry* last = g_objectList.m_block.m_last;
     for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != last; entry++) {
-        CBoat* boat = (CBoat*) entry->m_unk0x08;
+        CBoat* boat = (CBoat*) entry->m_unk0x08.m_ptr;
         if (boat != p_boat) {
             MEVector3 direction = boat->m_matrix.GetPosition() - p_boat->m_matrix.GetPosition(); // name guessed
             float distance = direction.Length(); // name guessed

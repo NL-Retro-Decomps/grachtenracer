@@ -25,25 +25,36 @@ class CWaterActuator;
 
 #include <vector>
 
-// One entry of the list at 0x0c of CObjectList. The functions that search the
-// list only read the first two dwords; the entry destructor (0x00404530)
-// releases the reference counted object at 0x08. name guessed
+// CRaceModule advances these times until the boat finishes. StartRace
+// resets everything except the championship points. Names guessed.
+struct CRaceProgress { // SIZE 0x20, name guessed
+    long m_laps;      // 0x00, completed laps, name guessed
+    float m_lapTime;  // 0x04, name guessed
+    float m_lastLap;  // 0x08, name guessed
+    float m_bestLap;  // 0x0c, name guessed
+    long m_waypoint;  // 0x10, index of the next waypoint, name guessed
+    float m_unk0x14;  // 0x14, advances with the total time
+    float m_raceTime; // 0x18, name guessed
+    int m_points;     // 0x1c, name guessed
+};
+
+// The race sorts this same list at CObjectList + 0x0c. A step of 0x34
+// takes the address of the reference at 0x08 to the next one at 0x3c.
+// Name guessed.
 class CObjectEntry { // SIZE 0x34
 public:
-    ~CObjectEntry(); // 0x004033b0
+    // FUNCTION: GRACHTEN 0x004033b0
+    ~CObjectEntry() {}
 
-    // The entry the function at 0x004033e0 makes on the stack: the two
-    // arguments at the front, and the reference counted pointer and the three
-    // dwords at 0x28 empty. What those three hold is not known.
-    // names guessed
-    __forceinline CObjectEntry(unsigned long p_unk0x00, unsigned long p_unk0x04)
+    // AddEntry leaves the lap fields for StartRace. The assignment to the
+    // smart pointer in the body gives VC6 the unwind state for the insert.
+    // Names guessed.
+    CObjectEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) : m_position(0.0f, 0.0f)
     {
         m_unk0x00 = p_unk0x00;
         m_unk0x04 = p_unk0x04;
-        m_unk0x08 = 0;
-        m_unk0x0c[7] = 0; // 0x28
-        m_unk0x0c[8] = 0; // 0x2c
-        m_unk0x0c[9] = 0; // 0x30
+        m_unk0x08 = NULL;
+        m_race.m_points = 0;
     }
 
     // The entry holds one reference through the pointer at 0x08, so the
@@ -53,16 +64,10 @@ public:
     // the assignment the insert makes (CObjectEntry::operator=, 0x004042e0)
     // drops the old reference before taking the new one. The dwords at 0x0c
     // to 0x30 travel as they are. names guessed
-    CObjectEntry(const CObjectEntry& p_other)
+    CObjectEntry(const CObjectEntry& p_other) :
+        m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_unk0x08(p_other.m_unk0x08)
     {
-        m_unk0x00 = p_other.m_unk0x00;
-        m_unk0x04 = p_other.m_unk0x04;
-        m_unk0x08 = p_other.m_unk0x08;
-        if (m_unk0x08) {
-            ((MEReferencable*) m_unk0x08)->AddRef();
-        }
-        // Copied one at a time at fixed offsets, as the exe's copy at
-        // 0x00404270 has them; a loop over the array gives a running pointer.
+        // The copy in _Construct uses fixed offsets for these eight words.
         m_unk0x0c[0] = p_other.m_unk0x0c[0];
         m_unk0x0c[1] = p_other.m_unk0x0c[1];
         m_unk0x0c[2] = p_other.m_unk0x0c[2];
@@ -71,21 +76,39 @@ public:
         m_unk0x0c[5] = p_other.m_unk0x0c[5];
         m_unk0x0c[6] = p_other.m_unk0x0c[6];
         m_unk0x0c[7] = p_other.m_unk0x0c[7];
-        m_unk0x0c[8] = p_other.m_unk0x0c[8];
-        m_unk0x0c[9] = p_other.m_unk0x0c[9];
+        m_position = p_other.m_position;
     }
 
-    // The assignment the block's insert makes sits at 0x004042e0 (in
-    // objectlist.cpp, inline there for the swap): it drops the reference the target held and takes one of its
-    // own. The algorithms the vector uses call it instead of inlining it,
-    // which is what makes the insert at 0x00403f30 the big function it is.
-    // name guessed
-    CObjectEntry& operator=(const CObjectEntry& p_other);
+    // The vector insert calls this. The sorts inline it in different ways.
+    // Copy the X/Z position as a pair so that std::swap uses the same stores.
+    // FUNCTION: GRACHTEN 0x004042e0
+    CObjectEntry& operator=(const CObjectEntry& p_other)
+    {
+        m_unk0x00 = p_other.m_unk0x00;
+        m_unk0x04 = p_other.m_unk0x04;
+        m_unk0x08 = p_other.m_unk0x08;
+        m_unk0x0c[0] = p_other.m_unk0x0c[0];
+        m_unk0x0c[1] = p_other.m_unk0x0c[1];
+        m_unk0x0c[2] = p_other.m_unk0x0c[2];
+        m_unk0x0c[3] = p_other.m_unk0x0c[3];
+        m_unk0x0c[4] = p_other.m_unk0x0c[4];
+        m_unk0x0c[5] = p_other.m_unk0x0c[5];
+        m_unk0x0c[6] = p_other.m_unk0x0c[6];
+        m_unk0x0c[7] = p_other.m_unk0x0c[7];
+        m_position = p_other.m_position;
+        return *this;
+    }
 
     unsigned long m_unk0x00; // 0x00, compared with 1 by 0x00403490
-    unsigned long m_unk0x04; // 0x04, compared with the search key by 0x004034b0
-    unsigned long m_unk0x08; // 0x08, a reference counted pointer
-    unsigned long m_unk0x0c[10]; // 0x0c, what these hold is not known
+    unsigned long m_unk0x04; // 0x04, character record read by MakeBoats, name guessed
+    MERefPtr<MEControl> m_unk0x08; // 0x08, the boat from MakeBoats searched for by FindEntry
+    // The entry copies move whole words, including before StartRace has
+    // set the times. Copying the struct as a whole produces rep movsd.
+    union {
+        CRaceProgress m_race; // 0x0c, name guessed
+        unsigned long m_unk0x0c[8];
+    };
+    MEVector2 m_position; // 0x2c, last X/Z used for waypoint crossings, name guessed
 };
 
 // The race start (CObjectList::StartRace, 0x00403760) swaps two entries
@@ -193,9 +216,8 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // TEMPLATE: GRACHTEN 0x00412ab0
 // ??1?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAE@XZ
 
-// What the pointer at 0x04 of CObjectList points to. The comparator at
-// 0x00403130 reads the counter at 0x04 and the array of two-float points at
-// 0x1c; what the rest holds is not known. name guessed
+// The stage at 0x04 of CObjectList. The comparator at 0x00403130 checks
+// completed laps and reads the next waypoint for each boat. Name guessed.
 class CItemListSource { // SIZE 0x84
 public:
     CItemListSource(); // 0x00411130, an empty stage for the editor
@@ -214,7 +236,7 @@ public:
     CString m_unk0x00; // 0x00, a name, name guessed
     long m_unk0x04; // 0x04, the value 0x00403130 compares against; the stage save writes it as LAPS
     std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed: one STRT chunk each
-    std::vector<CWaterArea*> m_waypoints; // 0x18, name guessed: WAYP chunks; 0x00403130 reads one per value of m_unk0x04
+    std::vector<CWaterArea*> m_waypoints; // 0x18, name guessed: WAYP chunks indexed by m_race.m_waypoint
     CPathNode* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
     // CLevelEditor::VTable0x14 calls back() on it (0x00427815) and reads the
     // pointer through the shared getter 0x0042bc20. name guessed
@@ -247,15 +269,6 @@ public:
 // editor and 0x0044f360 call it out of line. name guessed
 // TEMPLATE: GRACHTEN 0x0042bcc0
 // ??A?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEAAVCString@@I@Z
-
-// What the dword at 0x04 of an entry points to. The pass at 0x00403520 only
-// reads the pointer at 0x48 and hands it to the boat's constructor; what the
-// rest holds is not known. name guessed
-class CEntrySource { // SIZE unknown
-public:
-    unsigned char m_unk0x00[0x48]; // 0x00
-    unsigned long m_unk0x48;       // 0x48, passed to CBoatControl's constructor
-};
 
 // One 0x44-byte entry of the list CItemSource keeps at 0x38: a placed
 // control and what it was made from. name guessed
@@ -338,35 +351,8 @@ public:
     std::vector<MEVector3> m_unk0x48;        // 0x48, saved as BOOK chunks, name guessed
 };
 
-// The object behind the pointer at 0x08 of CSortItem. Only the transform at
-// 0x64 is read, and only for the x and z of its translation. name guessed
-class CItemObject { // SIZE unknown
-public:
-    unsigned char m_unk0x00[0x64]; // 0x00
-    METransform m_unk0x64; // 0x64, name guessed
-};
-
-// One entry of the array of 0x3c-byte entries that the sort at 0x00422430
-// walks with the comparator below; only the fields the comparator reads are
-// known. names guessed
-class CSortItem { // SIZE 0x3c
-public:
-    unsigned long m_unk0x00; // 0x00
-    unsigned long m_unk0x04; // 0x04
-    CItemObject* m_unk0x08; // 0x08, name guessed
-    long m_unk0x0c; // 0x0c, the first thing the comparator compares
-    unsigned long m_unk0x10[3]; // 0x10
-    long m_unk0x1c; // 0x1c, index into CItemListSource::m_unk0x1c
-    unsigned long m_unk0x20; // 0x20
-    float m_unk0x24; // 0x24, only compared when m_unk0x0c is the last value
-    unsigned long m_unk0x28[5]; // 0x28
-};
-
-// True when p_a comes before p_b in the order the sort at 0x00422430 builds:
-// by m_unk0x0c, then by m_unk0x1c, and for equal values of m_unk0x1c by how
-// near the translation of the entry's transform is to the point the list keeps
-// for that value (nearest first). names guessed
-bool SortItemLess(CSortItem* p_a, CSortItem* p_b); // 0x00403130, name guessed
+// Finishers by time, other boats by laps, waypoint and distance. Names guessed.
+bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403130, name guessed
 
 // The comparator the walk at 0x00403760 uses while it moves through the entry
 // block: it swaps p_a and p_b when this returns true. An entry of the player's
@@ -390,9 +376,9 @@ public:
     {
         CObjectEntry* pLast = m_last;
         for (CObjectEntry* pEntry = m_first; pEntry != pLast; ++pEntry) {
-            if (pEntry->m_unk0x08) {
-                ((MEReferencable*) pEntry->m_unk0x08)->ReleaseCount();
-                pEntry->m_unk0x08 = NULL;
+            if (pEntry->m_unk0x08.m_ptr) {
+                pEntry->m_unk0x08.m_ptr->ReleaseCount();
+                pEntry->m_unk0x08.m_ptr = NULL;
             }
         }
         operator delete((void*) m_first);
