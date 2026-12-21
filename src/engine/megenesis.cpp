@@ -1,7 +1,106 @@
 #include <string.h>
 
 #include "engine/me3dapi.h"
+#include "engine/megenesisdrivers.h"
 #include "engine/mevertexbuffer.h"
+
+// FUNCTION: GRACHTEN 0x004a52a0
+MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
+    : ME3DSWAPI(p_hwnd, p_width, p_height, p_windowed, 0x10),
+      m_library(NULL), m_driver(NULL), m_flags(0), m_texture(0)
+{
+    int MEGetCPUInfo(int p_which); // name guessed
+    // What the driver DLL's DriverHook exports. name guessed
+    typedef BOOL MEGenesisDriverHook(MEGenesisDriver** p_driver);
+
+    // The rest of the Genesis driver function table that only MEGenesis reads.
+    // names guessed
+    struct MEGenesisDriverMore {
+        undefined m_unk0x00[0x20];              // 0x00
+        BOOL(__fastcall* m_init)(void* p_hook); // 0x20
+        undefined m_unk0x24[0x88];              // 0x24
+        void (*m_setupLightmap)(void*, void*);  // 0xac
+        void* m_globalInfo;                     // 0xb0
+    };
+
+    // What a Genesis driver's Init is handed: the sub-driver, mode and window
+    // to use. names guessed
+    struct MEGenesisDriverHookData { // SIZE 0x614
+        char m_appName[0x200];    // 0x00
+        int m_driver;             // 0x200
+        char m_driverName[0x200]; // 0x204
+        int m_mode;               // 0x404
+        char m_modeName[0x200];   // 0x408
+        int m_width;              // 0x608
+        int m_height;             // 0x60c
+        HWND m_hwnd;              // 0x610
+    };
+
+    m_unk0x04 = false;
+    if (!MEGetCPUInfo(0x17) && !MEGetCPUInfo(0x1a)) {
+        MEDebugPrint("GENESIS: No MMX or 3DNOW detected\n");
+        return;
+    }
+
+    MEGenesisDriverList drivers; // name guessed
+    drivers.Load("SoftDrv2.dll");
+    drivers.Load("SoftDrv.dll");
+
+    MEGenesisDriverInfo* driver = NULL; // name guessed
+    MEGenesisMode* mode = NULL;         // name guessed
+    std::list<MEGenesisDriverInfo*>::iterator it = drivers.m_drivers.begin(); // name guessed
+    while (it != drivers.m_drivers.end() && driver == NULL) {
+        for (std::list<MEGenesisMode*>::iterator modeIt = (*it)->m_modes.begin(); modeIt != (*it)->m_modes.end(); modeIt++) {
+            if ((p_windowed && (*modeIt)->m_width == -1 && (*modeIt)->m_height == -1) ||
+                ((*modeIt)->m_width == p_width && (*modeIt)->m_height == p_height)) {
+                driver = *it;
+                mode = *modeIt;
+                break;
+            }
+        }
+        it++;
+    }
+    if (driver == NULL) {
+        if (drivers.m_drivers.empty()) {
+            return;
+        }
+        driver = drivers.m_drivers.front();
+    }
+    if (mode == NULL) {
+        if (driver->m_modes.empty()) {
+            return;
+        }
+        mode = driver->m_modes.front();
+    }
+
+    m_library = LoadLibrary(driver->m_library);
+    if (m_library == NULL) {
+        return;
+    }
+    MEGenesisDriverHook* hook = (MEGenesisDriverHook*) GetProcAddress(m_library, "DriverHook");
+    if (hook == NULL || !hook(&m_driver)) {
+        return;
+    }
+
+    ((MEGenesisDriverMore*) m_driver)->m_setupLightmap = (void (*)(void*, void*)) 0x004a5580;
+    ((MEGenesisDriverMore*) m_driver)->m_globalInfo = &m_state;
+
+    MEGenesisDriverHookData data;
+    data.m_driver = driver->m_id;
+    strncpy(data.m_driverName, driver->m_name, sizeof(data.m_driverName));
+    data.m_mode = mode->m_id;
+    data.m_width = mode->m_width;
+    data.m_height = mode->m_height;
+    data.m_hwnd = p_hwnd;
+    strncpy(data.m_modeName, mode->m_name, sizeof(data.m_modeName));
+    data.m_driverName[sizeof(data.m_driverName) - 1] = '\0';
+    data.m_modeName[sizeof(data.m_modeName) - 1] = '\0';
+    if (!((MEGenesisDriverMore*) m_driver)->m_init(&data)) {
+        return;
+    }
+    m_unk0x04 = true;
+    FUN_00478f30();
+}
 
 // FUNCTION: GRACHTEN 0x004a5550
 CString MEGenesis::GetName()

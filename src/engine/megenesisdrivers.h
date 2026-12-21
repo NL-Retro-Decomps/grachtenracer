@@ -59,15 +59,22 @@ struct MEGenesisDriverInfo { // SIZE 0x18
     std::list<MEGenesisMode*> m_modes;   // 0x0c
 };
 
+// The drivers list a Genesis driver list holds. This is a separate base so
+// that the list's constructor is a call while the empty string stays inline.
+// name guessed
+struct MEGenesisDriverListBase { // SIZE 0x0c
+    __forceinline MEGenesisDriverListBase() {}
+    std::list<MEGenesisDriverInfo*> m_drivers; // 0x00
+};
+
 // The sub-drivers and modes of the Genesis software driver DLLs: the video
 // dialog lists them, and MEGenesis picks its mode from them. names guessed
-class MEGenesisDriverList { // SIZE 0x18
+class MEGenesisDriverList : public MEGenesisDriverListBase { // SIZE 0x18
 public:
     MEGenesisDriverList() {}
     ~MEGenesisDriverList();
     void Load(const char* p_library);
 
-    std::list<MEGenesisDriverInfo*> m_drivers; // 0x00
     CString m_library;                         // 0x0c, the DLL being read
     MEGenesisDriverHead* m_driver;             // 0x10, its function table
     MEGenesisDriverInfo* m_current;            // 0x14, the sub-driver being read
