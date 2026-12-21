@@ -8,13 +8,6 @@
 
 DECOMP_SIZE_ASSERT(MESplineNavigator, 0x3c)
 
-// The constructor inlines the key count. The update calls GetCount
-// (0x00480740) out of line. name guessed
-static inline unsigned int KeyCount(const CEntryBuffer& p_keys)
-{
-    return p_keys.m_unk0x04 == NULL ? 0 : p_keys.m_unk0x08 - p_keys.m_unk0x04;
-}
-
 // The time of the first key, 0 when there are none. name guessed
 static inline float GetStartTime(const MESpline& p_spline)
 {

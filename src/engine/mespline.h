@@ -9,11 +9,8 @@
 
 #include "decomp.h"
 
-class MEAudioSource; // forward declaration only, the class lives in engine/audio/meaudio.h
-
-// A 0x24-sized entry of CEntryBuffer below. The only member known is the
-// vector at 0x14: the reset at 0x004a9b80 destroys it, which frees its
-// buffer and zeroes 0x18, 0x1c and 0x20. The rest is a placeholder. name guessed
+// One key of the spline. ReadSpline reads the time, the curve parameters
+// and one float per component. Evaluate interpolates those values. name guessed
 class CEntryBufferEntry { // SIZE 0x24, name guessed
 public:
     // A key at time 0 with the default tension, continuity and bias; the key
@@ -29,36 +26,27 @@ public:
     // has. 0x004aad70, name guessed
     void* Delete(int p_flags);
 
-    // The values of the key are floats (MESpline::Evaluate). The vector keeps
-    // a four-byte pointer type: the exe folded std::_Construct for both into
-    // the MEAudioSource* one (0x0044b920), which SwapEntries calls. name guessed
-    float& GetValue(int p_index) { return *(float*) &m_unk0x14[p_index]; }
+    float& GetValue(int p_index) { return m_unk0x14[p_index]; } // name guessed
 
     char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte; a straight line to this key when set (MESpline::Evaluate)
     float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float; the key's time
     float m_tension;         // 0x08, name guessed: as MESpline::Evaluate uses it
     float m_continuity;      // 0x0c, name guessed
     float m_bias;            // 0x10, name guessed
-    // name guessed: the entry copy at 0x004aab00 copies the buffer inline, but the
-    // temporary copy in the swap at 0x004aaf20 copies it element by element with
-    // std::_Construct(MEAudioSource**), so the elements are MEAudioSource pointers.
-    std::vector<MEAudioSource*> m_unk0x14; // 0x14, name guessed: the vector Reset destroys
+    std::vector<float> m_unk0x14; // 0x14, name guessed: the key's values
 };
 
-// The copy of one entry the loaders call per entry (0x004aab00), the std
-// element construct of the entry list; the holder in unknowns.cpp keeps it
-// out of line. names guessed
+// CopyEntries and FillEntries construct each new key with this. names guessed
 // TEMPLATE: GRACHTEN 0x004aab00
 // ?_Construct@std@@YAXPAVCEntryBufferEntry@@ABV2@@Z
 
-// The compiler's assignment of one entry, which the loaders at 0x004a90a0 and
-// 0x004a9de0 call; the holder in unknowns.cpp keeps it. name guessed
+// The compiler's assignment of one entry, called from the spline and buffer
+// assignments at 0x004a90a0 and 0x004a9de0. name guessed
 // TEMPLATE: GRACHTEN 0x004aabb0
 // ??4CEntryBufferEntry@@QAEAAV0@ABV0@@Z
 
 // The entry moves of the grow code at 0x004aa2a0 (and of 0x004a90a0 for the
-// copy), each with the entry's assignment inlined; the pointers in
-// unknowns.cpp keep them. names guessed
+// copy), each with the entry's assignment inlined. names guessed
 // TEMPLATE: GRACHTEN 0x004aa5c0
 // ?copy@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
 
@@ -69,21 +57,20 @@ public:
 // ?copy_backward@std@@YAPAVCEntryBufferEntry@@PAV2@00@Z
 
 // The vector member's copy assignment, which SwapEntries (0x004aaf20) calls
-// out of line. The elements are MEAudioSource pointers (the copy construct in
-// the swap at 0x004aafa7 expands to std::_Construct(MEAudioSource**)), so this
-// is the MEAudioSource* instantiation. names guessed
+// out of line. The exe folds the four-byte element construct with that for
+// MEAudioSource pointers (0x0044b920). names guessed
 // TEMPLATE: GRACHTEN 0x004aad90
-// ??4?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEAAV01@ABV01@@Z
+// ??4?$vector@MV?$allocator@M@std@@@std@@QAEAAV01@ABV01@@Z
 
 // The key vectors' deallocate, which the spline navigator's constructor
 // (0x00480020) and destructor (0x004802a0) call out of line. name guessed
 // TEMPLATE: GRACHTEN 0x00480770
-// ?deallocate@?$allocator@PAVMEAudioSource@@@std@@QAEXPAXI@Z
+// ?deallocate@?$allocator@M@std@@QAEXPAXI@Z
 
 // The values' resize, which the key loader (0x004a9820, game/unknowns.cpp)
 // calls. name guessed
 // TEMPLATE: GRACHTEN 0x004a9bb0
-// ?resize@?$vector@PAVMEAudioSource@@V?$allocator@PAVMEAudioSource@@@std@@@std@@QAEXIABQAVMEAudioSource@@@Z
+// ?resize@?$vector@MV?$allocator@M@std@@@std@@QAEXIABM@Z
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
 // with 0x24-sized entries: the first entry at 0x04, one past the last entry
@@ -159,6 +146,13 @@ public:
     CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
 };
 
+// The count expression inlined in the navigator's constructor and Evaluate.
+// The navigator's update calls GetCount (0x00480740) out of line. name guessed
+static inline unsigned int KeyCount(const CEntryBuffer& p_keys)
+{
+    return p_keys.m_unk0x04 == NULL ? 0 : p_keys.m_unk0x08 - p_keys.m_unk0x04;
+}
+
 // A spline through keys with tension, continuity and bias: Evaluate writes
 // the values at a time to m_values. The spline navigator (0x00480370) keeps
 // one at 0x10. The members are worked out from Evaluate; names guessed
@@ -168,8 +162,8 @@ public:
     // (0x00480020) builds its member and its temporary with it. name guessed
     MESpline(); // 0x004a9040, in game/unknowns.cpp
     // p_count values a key; the key loader (0x004a9820) assigns one built
-    // with the count it reads. name guessed
-    MESpline(int p_count) : m_unk0x00(false) { m_values.resize(p_count); }
+    // with the count it reads and inlines the vector constructor. name guessed
+    __forceinline MESpline(int p_count) : m_unk0x00(false) { m_values.resize(p_count); }
     // Member destructors only: m_values first, then the entries and storage
     // of m_keys. name guessed
     // FUNCTION: GRACHTEN 0x004801f0
