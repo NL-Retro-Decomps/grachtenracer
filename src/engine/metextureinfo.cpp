@@ -29,6 +29,20 @@ inline void _Tree<CString, pair<const CString, METextureInfo>,
     _Lmost() = _Head, _Rmost() = _Head;
     _Size = 0;
 }
+
+// Load inlines erase in both error paths, but keeps copy and _Destroy
+// as calls. Read end() before limiting the inline depth. Names guessed.
+template<>
+inline vector<BYTE*>::iterator vector<BYTE*>::erase(iterator p_pos)
+{
+    iterator last = end(); // name guessed
+#pragma inline_depth(0)
+    copy(p_pos + 1, last, p_pos);
+    _Destroy(_Last - 1, _Last);
+#pragma inline_depth()
+    --_Last;
+    return p_pos;
+}
 }
 
 DECOMP_SIZE_ASSERT(METextureInfo, 0x1c)
@@ -328,8 +342,6 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
 
 // Reads the texture's levels from the cache file, and for a texture with a
 // palette also that, and makes an image of each. names guessed
-// Still different: the exe calls std::copy (0x0047bd20) in the two erases,
-// where our build inlines it.
 // FUNCTION: GRACHTEN 0x00470020
 bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images)
 {
