@@ -77,6 +77,8 @@ struct CPathNode { // SIZE 0x20
 // A point on a leg of the graph: the leg from m_from to m_to and how far
 // along it. CPathNode::FindNearest fills it in. Names guessed.
 struct CPathHit { // SIZE 0x18
+    // FUNCTION: GRACHTEN 0x0045b890
+    // ??0CPathHit@@QAE@XZ
     CPathHit() : m_from(NULL), m_to(NULL), m_t(0.0f), m_point(0.0f, 0.0f), m_distance(0.0f) {}
     CPathHit(const CPathHit& p_other); // 0x0045b8b0, out of line in unknowns.cpp
     float GetWidth() const;        // 0x0045dd40
@@ -92,9 +94,15 @@ struct CPathHit { // SIZE 0x18
 // A point on a route: also which leg of the route it is. Names guessed.
 struct CPathPosition : public CPathHit { // SIZE 0x1c
     CPathPosition() : m_leg(-1) {}
+    explicit CPathPosition(int p_leg);
 
     int m_leg; // 0x18
 };
+
+// The racer calls the base constructor and sets the leg inline.
+#pragma inline_depth(0)
+inline CPathPosition::CPathPosition(int p_leg) : m_leg(p_leg) {}
+#pragma inline_depth()
 
 // The AI controller receives a graph as its root node. ReadPathNodeLink
 // allocates the root as a plain CPathNode. name guessed
@@ -130,7 +138,14 @@ struct CPath { // SIZE 0x1c
     void DropFirst();                                                  // 0x0045edb0
     float GetLength();                                                 // 0x0045ee20
     CPathNode* GetEnd();                                               // 0x0045ee30
-    bool IsOnLeg(int p_leg, MEVector2 p_point);                        // 0x0045ee40
+
+    // The caller copies both coordinates into IsOnLeg's argument slot. name guessed
+    struct Point : public MEVector2 { // SIZE 0x08
+        Point(float p_x, float p_y) : MEVector2(p_x, p_y) {}
+        Point(const Point& p_point) : MEVector2(p_point) {}
+    };
+
+    bool IsOnLeg(int p_leg, Point p_point);                            // 0x0045ee40
 
     CPathNode* m_start;         // 0x00
     std::vector<int> m_choices; // 0x04
