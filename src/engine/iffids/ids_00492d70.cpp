@@ -508,3 +508,22 @@ void MEPhysicsNavigator::VTable0x04()
         } while (m_unk0x74 >= g_physicsStep);
     }
 }
+
+// The compiler's copy constructor for MESphere, which the exe keeps out of
+// line at 0x00493db0. With one inline level it copies the four dwords through
+// the inline MEVector3 copy constructor, as the exe does. name guessed
+// SYNTHETIC: GRACHTEN 0x00493db0
+// ??0MESphere@@QAE@ABU0@@Z
+#pragma inline_depth(1)
+static MESphere CopySphere(const MESphere& p_sphere) // name guessed
+{
+    MESphere copy(p_sphere); // name guessed
+    return copy;
+}
+#pragma inline_depth()
+
+void KeepSphereCopy(const MESphere& p_sphere) // name guessed
+{
+    MESphere other = CopySphere(p_sphere); // name guessed
+    other = other;
+}
