@@ -40,11 +40,12 @@ public:
     void TogglePause();         // 0x00420eb0, name guessed
     void FUN_00420b90(bool p_unk); // 0x00420b90, name guessed
     void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
+    void HandleKeys();          // 0x004209b0, name guessed: pause, exit, help and debug text
     void FUN_00421300(bool p_show); // 0x00421300, name guessed: shows or removes a question with two answers
     void FUN_0041ff40();        // 0x0041ff40, name guessed: loads the effects and power-up models ahead
     void FUN_00420130();        // 0x00420130, name guessed: loads the power-ups' sounds ahead
 
-    bool m_unk0x18;             // 0x18, set while the help text is shown
+    bool m_unk0x18;             // 0x18, set while paused or showing help or the exit question
     bool m_unk0x19;             // 0x19, CDemoModule clears it
     bool m_unk0x1a;             // 0x1a, set while the help text is shown
     bool m_unk0x1b;             // 0x1b, set while FUN_00421300's question is shown
