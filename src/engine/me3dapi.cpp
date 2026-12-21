@@ -7,6 +7,7 @@
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 #include "engine/mematerial.h"
 #include "engine/mevertexindexbuffer.h"
+#include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 DECOMP_SIZE_ASSERT(MERefEntry, 0x08)
 DECOMP_SIZE_ASSERT(MERefEntry2, 0x08)
@@ -856,13 +857,148 @@ void ME3DAPI::FUN_0047a7d0()
     EraseDrawEntries(m_drawList);
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0047a9d0
+// Allocates room for p_vertexCount vertices and p_indexCount indices in the
+// shared vertex/index buffer pools (sorted by remaining space) and locks the
+// vertex buffer for writing. names guessed
+// FUNCTION: GRACHTEN 0x0047a9d0
 void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk) // name guessed
 {
-    // TODO
+    if (m_unk0x41c.end() - m_unk0x41c.begin() > 1) {
+        MERefEntry2* low = m_unk0x41c.begin();    // name guessed
+        MERefEntry2* last = m_unk0x41c.end() - 1; // name guessed
+        MERefEntry2* high = last;                 // name guessed
+        while (low < high) {
+            MERefEntry2* swapped = NULL; // name guessed
+            MERefEntry2* p;
+            for (p = low; p < high; p++) {
+                if (((MEVertexIndexBuffer*) p[1].m_unk0x00.m_ptr)->m_count - p[1].m_unk0x04 <
+                    ((MEVertexIndexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04) {
+#pragma inline_depth(0)
+                    std::swap(p[0], p[1]);
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (((MEVertexIndexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04 <
+                    ((MEVertexIndexBuffer*) p[-1].m_unk0x00.m_ptr)->m_count - p[-1].m_unk0x04) {
+#pragma inline_depth(0)
+                    std::swap(p[-1], p[0]);
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    if (m_unk0x40c.end() - m_unk0x40c.begin() > 1) {
+        MERefEntry* low = m_unk0x40c.begin();    // name guessed
+        MERefEntry* last = m_unk0x40c.end() - 1; // name guessed
+        MERefEntry* high = last;                 // name guessed
+        while (low < high) {
+            MERefEntry* swapped = NULL; // name guessed
+            MERefEntry* p;
+            for (p = low; p < high; p++) {
+                if (((MEVertexBuffer*) p[1].m_unk0x00.m_ptr)->m_count - p[1].m_unk0x04 <
+                    ((MEVertexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04) {
+#pragma inline_depth(0)
+                    std::swap(p[0], p[1]);
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (((MEVertexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04 <
+                    ((MEVertexBuffer*) p[-1].m_unk0x00.m_ptr)->m_count - p[-1].m_unk0x04) {
+#pragma inline_depth(0)
+                    std::swap(p[-1], p[0]);
+#pragma inline_depth()
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+
+    MERefEntry* vbIt = m_unk0x40c.begin(); // name guessed
+    while (vbIt != m_unk0x40c.end()) {
+        if (((MEVertexBuffer*) vbIt->m_unk0x00.m_ptr)->m_count - vbIt->m_unk0x04 >= p_vertexCount) {
+            break;
+        }
+        vbIt++;
+    }
+    if (vbIt == m_unk0x40c.end()) {
+        int size = (int) (p_vertexCount * 1.1f); // name guessed
+        if (size > 0xffff) {
+            size = 0xffff;
+        }
+        else if (size < 200) {
+            size = 200;
+        }
+        MERefEntry entry; // name guessed
+        entry.m_unk0x00 = (MEReferencable*) MECreateVertexBuffer(size, true);
+        entry.m_unk0x04 = 0;
+#pragma inline_depth(0)
+        m_unk0x40c.insert(m_unk0x40c.end(), entry);
+#pragma inline_depth()
+        vbIt = m_unk0x40c.end() - 1;
+    }
+
+    if ((MEReferencable*) p_face->m_vertices.m_ptr != vbIt->m_unk0x00.m_ptr) {
+#pragma inline_depth(0)
+        ((MERefPtr<MEReferencable>&) p_face->m_vertices).Clear();
+#pragma inline_depth()
+        p_face->m_vertices.m_ptr = (MEVertexBuffer*) vbIt->m_unk0x00.m_ptr;
+        ((CRefHolder*) &p_face->m_vertices)->AddRefHolder();
+    }
+    p_face->m_vertexStart = vbIt->m_unk0x04;
+    p_face->m_vertexCount = p_vertexCount;
+    vbIt->m_unk0x04 += p_vertexCount;
+
+    MERefEntry2* ibIt = m_unk0x41c.begin(); // name guessed
+    while (ibIt != m_unk0x41c.end()) {
+        if (((MEVertexIndexBuffer*) ibIt->m_unk0x00.m_ptr)->m_count - ibIt->m_unk0x04 >= p_indexCount) {
+            break;
+        }
+        ibIt++;
+    }
+    if (ibIt == m_unk0x41c.end()) {
+        int size = (int) (p_indexCount * 1.1f); // name guessed
+        if (size > 0xffff) {
+            size = 0xffff;
+        }
+        else if (size < 200) {
+            size = 200;
+        }
+        MERefEntry2 entry; // name guessed
+        entry.m_unk0x00.m_ptr = (MEReferencable*) MECreateIndexBuffer(size);
+        ((CRefHolder*) &entry.m_unk0x00)->AddRefHolder();
+        entry.m_unk0x04 = 0;
+        m_unk0x41c.push_back(entry);
+        ibIt = m_unk0x41c.end() - 1;
+    }
+
+    if ((MEReferencable*) p_face->m_indices.m_ptr != ibIt->m_unk0x00.m_ptr) {
+        if (p_face->m_indices.m_ptr) {
+            p_face->m_indices.m_ptr->ReleaseCount();
+            p_face->m_indices.m_ptr = NULL;
+        }
+        p_face->m_indices.m_ptr = (MEVertexIndexBuffer*) ibIt->m_unk0x00.m_ptr;
+        if (p_face->m_indices.m_ptr) {
+            p_face->m_indices.m_ptr->AddRef();
+        }
+    }
+    p_face->m_start = ibIt->m_unk0x04;
+    p_face->m_count = p_indexCount;
+    ibIt->m_unk0x04 += p_indexCount;
+
+    p_face->m_vertices->VTable0x0c((p_face->m_vertexStart != 0 ? 10 : 6) | (p_unk ? 1 : 0));
 }
-#pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047ad60
 void ME3DAPI::DrawFaceOnce(MEFace* p_face)
