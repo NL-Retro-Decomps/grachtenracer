@@ -494,9 +494,10 @@ inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
     return theApp.m_unk0xc0 == p_a || theApp.m_unk0xc0 == p_b || theApp.m_unk0xc0 == p_c || theApp.m_unk0xc0 == p_d;
 }
 
-
-// The members of g_menuItems (menumodule.cpp) the exe has out of line. names
-// guessed
+// The members of CMenuHistory::s_items in menumodule.cpp. Names guessed.
+// The destructor follows the guarded exit code at 0x00419f50.
+// TEMPLATE: GRACHTEN 0x00419f70
+// ??1?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@std@@QAE@XZ
 
 // _Tree::insert
 // TEMPLATE: GRACHTEN 0x0041b730

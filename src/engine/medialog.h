@@ -3,6 +3,7 @@
 
 #include <afx.h>
 #include <commctrl.h>
+#include <map>
 #include <vector>
 
 #include "decomp.h"
@@ -23,6 +24,8 @@ enum MEDialogControlType {
 // VTABLE: GRACHTEN 0x004ef7dc
 class MEDialog {
 public:
+    static std::map<HWND, MEDialog*> s_dialogs; // name guessed
+
     MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title); // names guessed
     // FUNCTION: GRACHTEN 0x004b05d0
     // MEDialog::`scalar deleting destructor'
@@ -62,7 +65,11 @@ public:
     int m_result;         // 0x10, name guessed
 };
 
-// The members of g_dialogs (medialog.cpp) the exe has out of line. Several
+// The destructor of s_dialogs follows the guarded exit code at 0x004b0320.
+// TEMPLATE: GRACHTEN 0x004b0340
+// ??1?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@XZ
+
+// The members of s_dialogs (medialog.cpp) the exe has out of line. Several
 // are copies the linker shares with other maps of pointers. names guessed
 // TEMPLATE: GRACHTEN 0x0040ae00
 // ?begin@?$_Tree@PAUHWND__@@U?$pair@QAUHWND__@@PAVMEDialog@@@std@@U_Kfn@?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@3@U?$less@PAUHWND__@@@3@V?$allocator@PAVMEDialog@@@3@@std@@QAE?AViterator@12@XZ

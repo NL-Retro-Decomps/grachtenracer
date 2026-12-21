@@ -3,10 +3,8 @@
 #include "engine/methreedwords.h"
 #include "engine/mevector3.h"
 #include "gameinfo.h"
-#include "hudstyle.h"
 
 #include <float.h>
-#include <set>
 
 namespace std {
 // The game's newer <xtree> clears the size after setting both sentinels;
@@ -72,13 +70,13 @@ MEVector2 CPathHit::GetDirection() const
 // The racer AI calls it at 0x0045bbaa.
 // The nodes a walk over the graph has seen; the graph has cycles. name guessed
 // GLOBAL: GRACHTEN 0x00522260
-std::set<CPathNode*> g_visitedNodes;
+std::set<CPathNode*> CPathNode::s_visitedNodes; // name guessed
 
 // FUNCTION: GRACHTEN 0x0045dec0
 void CPathNode::DeleteGraph()
 {
-    g_visitedNodes.clear();
-    g_visitedNodes.insert(this);
+    s_visitedNodes.clear();
+    s_visitedNodes.insert(this);
     delete this;
 }
 
@@ -87,7 +85,7 @@ void CPathNode::DeleteGraph()
 CPathNode::~CPathNode()
 {
     for (unsigned int i = 0; i < m_edges.size(); i++) {
-        if (g_visitedNodes.insert(m_edges[i].m_target).second) {
+        if (s_visitedNodes.insert(m_edges[i].m_target).second) {
             delete m_edges[i].m_target;
         }
     }
@@ -96,7 +94,7 @@ CPathNode::~CPathNode()
 // FUNCTION: GRACHTEN 0x0045e060
 void CPathNode::UpdateTurns() // name guessed
 {
-    g_visitedNodes.clear();
+    s_visitedNodes.clear();
     FUN_0045e120();
 }
 
@@ -117,40 +115,46 @@ static inline float DotProduct(const MEVector2& p_a, const MEVector2& p_b) // na
     return (p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y;
 }
 
+// Take the incoming direction by reference so VC6 passes the result of
+// Normalized straight to Dot. Names guessed.
+static inline float TurnAngle(const MEVector2& p_in, const MEVector2& p_out)
+{
+#pragma inline_depth(0)
+    return fabs(acos(p_in.Dot(p_out)));
+#pragma inline_depth()
+}
+
 // The turn value the walk gives to each node it reaches: at every target of
 // this node, the sharpest turn from the way in to a way out, scaled down the
-// more the graph turns. The two vector subtractions and the dot product go
-// out of line in the exe; the pragmas keep VC6 from inlining them. names guessed
+// more the graph turns. Names guessed.
 // FUNCTION: GRACHTEN 0x0045e120
 void CPathNode::FUN_0045e120() // name guessed
 {
-    if (!g_visitedNodes.insert(this).second) {
+    if (!s_visitedNodes.insert(this).second) {
         return;
     }
     for (unsigned int i = 0; i < m_edges.size(); i++) {
-        CPathNode* target = m_edges[i].m_target; // name guessed
         float best = 0.0f; // name guessed
-        for (unsigned int j = 0; j < target->m_edges.size(); j++) {
+        for (unsigned int j = 0; ; j++) {
+            CPathNode* target = m_edges[i].m_target; // name guessed
+            if (j >= target->m_edges.size()) {
+                break;
+            }
             CPathNode* next = target->m_edges[j].m_target; // name guessed
             MEVector2 v; // name guessed
             v.m_x = next->m_position.m_x - target->m_position.m_x; // name guessed
             v.m_y = next->m_position.m_y - target->m_position.m_y;
             float length = sqrt(v.LengthSquared()); // name guessed
             MEVector2 unit = v / length; // name guessed
-            #pragma inline_depth(0)
-            MEVector2 diff = target->m_position - m_position; // name guessed
-            #pragma inline_depth()
-            MEVector2 ndiff = diff.Normalized(); // name guessed
-            #pragma inline_depth(0)
-            float angle = fabs(acos(((const MESize2&)ndiff).Dot((const MESize2&)unit))); // name guessed
-            #pragma inline_depth()
+            float angle = TurnAngle(target->m_position.Difference(m_position).Normalized(), unit); // name guessed
             if (best <= angle) {
                 best = angle;
             }
         }
         if (best < 0.2617994f) { // name guessed
             m_edges[i].m_target->m_unk0x0c = 500.0f / 9.0f; // name guessed
-        } else {
+        }
+        else {
             // The parentheses keep VC6 from folding the two constants into one,
             // as the exe has two multiplies here (probed).
             m_edges[i].m_target->m_unk0x0c = (100.0f - (best * 0.63661975f) * 50.0f) * 0.27777778f; // name guessed
@@ -174,7 +178,7 @@ float CPathNode::GetTurnAngle(int p_edge, int p_next)
 // FUNCTION: GRACHTEN 0x0045e340
 void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 {
-    g_visitedNodes.clear();
+    s_visitedNodes.clear();
     p_hit.m_distance = FLT_MAX;
     FindNearestRecursive(p_point, p_hit);
     p_hit.m_distance = sqrt(p_hit.m_distance);
@@ -183,7 +187,7 @@ void CPathNode::FindNearest(const MEVector2& p_point, CPathHit& p_hit)
 // FUNCTION: GRACHTEN 0x0045e410
 void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
 {
-    if (!g_visitedNodes.insert(this).second) {
+    if (!s_visitedNodes.insert(this).second) {
         return;
     }
     for (unsigned int i = 0; i < m_edges.size(); i++) {
@@ -240,14 +244,14 @@ void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPat
 // FUNCTION: GRACHTEN 0x0045e630
 void CPathNode::DrawGraph()
 {
-    g_visitedNodes.clear();
+    s_visitedNodes.clear();
     DrawLegs();
 }
 
 // FUNCTION: GRACHTEN 0x0045e740
 inline void CPathNode::DrawLegs()
 {
-    if (g_visitedNodes.insert(this).second) {
+    if (s_visitedNodes.insert(this).second) {
         for (unsigned int i = 0; i < m_edges.size(); i++) {
             DrawEdge(i);
             m_edges[i].m_target->DrawLegs();
