@@ -10,6 +10,11 @@
 #include "engine/mevertexindexbuffer.h"
 #include "objectlist.h"
 
+// The first countdown value. Keeping it with the other setup code leaves
+// the shared 5.0 at 0x004ed790 paired after the HUD vtable. name guessed
+// GLOBAL: GRACHTEN 0x004ed744
+extern const float g_initialCountdown = 0.8f;
+
 // name guessed
 static inline unsigned int ObjectCount()
 {

@@ -16,6 +16,8 @@ extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "objectlist.h"
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
+DECOMP_SIZE_ASSERT(CInGameInfoControl, 0x1fc)
+
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
 
@@ -175,18 +177,15 @@ inline void SetRefCounted(MERefPtr<T>& p_ref, T* p_object)
     }
 }
 
+extern const float g_initialCountdown; // name guessed, defined in ingameinfocontrol_setupinfo3.cpp
+
 // The display's faces and texts, and the pointer model, whose materials get
 // no light and (names guessed) neither of the flags at 0x39 and 0x3a.
-// 93.88%: the original copies the 0.8 for m_unk0x1b8 from a constant at
-// 0x004ed744, which an annotated `static const float` reproduces (an effective
-// match); but that constant moves how reccmp labels the 5.0 at 0x004ed790, and
-// CRipplingTextControl::VTable0x08 and CMissileControl::VTable0x08 drop.
 // FUNCTION: GRACHTEN 0x00443c40
 CInGameInfoControl::CInGameInfoControl()
-    : m_unk0xa0(NULL), m_unk0x178(0), m_unk0x17c(0), m_mapX(0.0f), m_mapY(0.0f), m_mapWidth(0.0f),
-      m_mapHeight(0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
+    : m_unk0xa0(NULL), m_unk0x178(0), m_unk0x17c(0), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
       m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
-      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(0.8f), m_unk0x1bc(1),
+      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_initialCountdown), m_unk0x1bc(1),
       m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_unk0x1c8(0), m_unk0x1cc(0)
 {
     SetUpMap();
@@ -506,9 +505,9 @@ void CInGameInfoControl::ToView(MESize2& p_point)
 // FUNCTION: GRACHTEN 0x00448b70
 MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
 {
-    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 scale(m_mapSize.m_x / g_unk0x521780.m_x, m_mapSize.m_y / g_unk0x521780.m_y); // name guessed
     MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
-    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    MESize2 offset = m_mapPosition - corner; // name guessed
     if (p_place) {
         return MEVector3(scale.m_x * p_point.m_x + offset.m_x, scale.m_y * p_point.m_y + offset.m_y, 0.0f);
     }
@@ -518,9 +517,9 @@ MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
 // FUNCTION: GRACHTEN 0x00448c20
 void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
 {
-    MESize2 scale(m_mapWidth / g_unk0x521780.m_x, m_mapHeight / g_unk0x521780.m_y); // name guessed
+    MESize2 scale(m_mapSize.m_x / g_unk0x521780.m_x, m_mapSize.m_y / g_unk0x521780.m_y); // name guessed
     MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
-    MESize2 offset(m_mapX - corner.m_x, m_mapY - corner.m_y); // name guessed
+    MESize2 offset = m_mapPosition - corner; // name guessed
     for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); it++) {
         MESize2 point(scale.m_x * it->m_x, scale.m_y * it->m_y); // name guessed
         *it = point + offset;
