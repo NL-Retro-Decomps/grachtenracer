@@ -360,6 +360,12 @@ and inline the destructor. Direct member assignments in that helper inlined the
 copy and called the destructor. Both line builders now call the tree's
 `erase(key)` (0x00496c60) from the inlined destructor (2026-12-20).
 
+The same distinction applies to by-value arguments in a global initializer. In
+`g_mainMenuItems` (0x00417a60), VC6 constructs the position in its argument slot
+but copies the rotation from a temporary. Giving the three-float rotation an
+implicit copy constructor removes seven calls to 0x00419e20 (81.33% to 100%, 2026-12-21).
+A `__forceinline` conversion from `CThreeDwords` still emitted seven calls.
+
 ### Trivial vector erasure still has iterator bookkeeping
 
 A handwritten loop copying four dwords per record matched the copy loop at

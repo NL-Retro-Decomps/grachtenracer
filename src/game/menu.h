@@ -340,7 +340,7 @@ struct CTrackList { // SIZE 0x5c, prefix only
 struct CMainMenuItem { // SIZE 0x20
     // The place comes in as a CThreeDwords: the constructor copies it one value
     // at a time and the table's initializer builds it in place through 0x00413490.
-    CMainMenuItem(int p_id, MEVector3 p_rotation, CThreeDwords p_position, const char* p_file);
+    CMainMenuItem(int p_id, struct CMainMenuRotation p_rotation, CThreeDwords p_position, const char* p_file);
 
     int m_id;               // 0x00
     MEVector3 m_rotation;   // 0x04
@@ -368,6 +368,10 @@ public:
     MEParticleSystem* m_unk0x9c; // 0x9c, name guessed: the champagne at the high scores; none without a 3D API
     float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
 };
+
+// The page queue's destructor, out of line in the exe as in our build.
+// TEMPLATE: GRACHTEN 0x00418e80
+// ??1?$queue@PAVPage@CMenuModuleUnk0x18@@V?$deque@PAVPage@CMenuModuleUnk0x18@@V?$allocator@PAVPage@CMenuModuleUnk0x18@@@std@@@std@@@std@@QAE@XZ
 
 // GLOBAL: GRACHTEN 0x0050a388
 // ??_R0?AVCCharacterMenu@@@8
