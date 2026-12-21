@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "game.h"
 #include "grachtenapp.h" // theApp.m_config
 #include "gameconfig.h"
 #include "sound.h"
@@ -26,7 +27,7 @@ static inline MEVector3 Unit(const MEVector3& p_vector)
 // GLOBAL: GRACHTEN 0x005208a0
 static MEVector3 g_unk0x5208a0 = Unit(g_unk0x5208b0 - MEVector3(0.04f, -2.14f, -1.72f));
 
-// The starting values, also put back by VTable0x0c.
+// The starting values, also put back by VTable0x2c.
 // GLOBAL: GRACHTEN 0x004ecae4
 static const float g_unk0x4ecae4 = 3.5f;
 
@@ -35,6 +36,12 @@ static const float g_unk0x4ecae8 = 0.5f;
 
 // GLOBAL: GRACHTEN 0x004ecaec
 static const float g_unk0x4ecaec = 0.628318548f;
+
+// GLOBAL: GRACHTEN 0x004ecaf0
+static const float g_creditsAcceleration = -7.5f; // name guessed
+
+// GLOBAL: GRACHTEN 0x004ecb88
+static const double g_menuPeriod = 3600.0; // name guessed: seconds before the animation clock wraps
 
 // The menu builds the rotation as a temporary and copies it into the
 // argument slot. The position is built directly in its slot. Name guessed.
@@ -49,6 +56,7 @@ struct CMainMenuRotation { // SIZE 0x0c
 DECOMP_SIZE_ASSERT(MEVector3, 0x0c)
 DECOMP_SIZE_ASSERT(CMainMenuRotation, 0x0c)
 DECOMP_SIZE_ASSERT(CMainMenuItem, 0x20)
+DECOMP_SIZE_ASSERT(CMainMenu, 0xa4)
 
 // FUNCTION: GRACHTEN 0x00417ca0
 CMainMenuItem::CMainMenuItem(int p_id, CMainMenuRotation p_rotation, CThreeDwords p_position, const char* p_file) :
@@ -78,7 +86,7 @@ static CMainMenuItem g_mainMenuItems[] = {
 
 // FUNCTION: GRACHTEN 0x00417d80
 CMainMenu::CMainMenu() :
-    m_unk0x8c(g_unk0x4ecae4), m_unk0x90(g_unk0x4ecae8), m_unk0x94(0), m_unk0x98(g_unk0x4ecaec), m_unk0x9c(0),
+    m_unk0x8c(g_unk0x4ecae4), m_unk0x90(g_unk0x4ecae8), m_unk0x94(0.0f), m_unk0x98(g_unk0x4ecaec), m_unk0x9c(0),
     m_unk0xa0(0.0f)
 {
 }
@@ -138,6 +146,141 @@ int CMainMenu::VTable0x28()
         }
     }
     return 0;
+}
+
+// The four middle models call the three-float constructor here. name guessed
+#pragma inline_depth(0)
+static inline MEVector3 MenuPosition(const METransform& p_matrix)
+{
+    return MEVector3(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+#pragma inline_depth()
+
+// name guessed
+static inline MEModelControl* FindMenuModel(MEContainerControl* p_parent, const CString& p_name)
+{
+    return (MEModelControl*) p_parent->FindByName(p_name);
+}
+
+// name guessed
+static inline void SetMenuTransform(MEControl* p_control, const METransform& p_matrix)
+{
+    p_control->m_matrix = p_matrix;
+}
+
+// Replace a layer's key frames with just its current transform. names guessed
+static inline void SetLayerTransform(MEModelPart* p_part, const METransform& p_transform)
+{
+    p_part->m_unk0x3c.clear();
+    p_part->m_unk0x3c.push_back(MEModelPartUnk0x3c(0.0f, p_transform));
+}
+
+// Animates the seven models around the menu and counts idle seconds for
+// the demo. The credits and options use each other's base rotations.
+// names guessed
+// FUNCTION: GRACHTEN 0x00417f20
+void CMainMenu::VTable0x2c()
+{
+    float time = fmod(g_game->GetTime() * 0.001f, g_menuPeriod); // name guessed
+    int frameTime = g_game->m_frameTime; // name guessed
+    float dt = min(0.5f, frameTime * 0.001f); // name guessed
+    if (m_unk0x18 && m_unk0x18->m_unk0x0c) {
+        if (m_unk0x18->m_unk0x0c->FUN_0041ecc0() || m_unk0x18->m_unk0x0c->FUN_0041ec80()) {
+            m_unk0xa0 = 0.0f;
+        }
+        else {
+            m_unk0xa0 += dt;
+        }
+    }
+
+    MEVector3 turn(sin(3.0f * time) * (3.1415927f * 0.2f), 0.0f, 0.0f); // name guessed
+    MEModelControl* control = FindMenuModel(m_unk0x3c, "Model \"champion.meo\""); // name guessed
+    if (control) {
+        static const float spinRate = 2.3561945f; // name guessed: radians per second
+        MEVector3 position = control->m_matrix.GetTranslation(); // name guessed
+        float angle = time; // name guessed
+        angle *= spinRate;
+        SetMenuTransform(control, METransform(MEVector3(angle, 0.0f, 0.0f), position));
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"timetrial.meo\"");
+    if (control) {
+        MEModelPart* part = control->GetModel()->FindPart("Layer 1.0"); // name guessed
+        if (part) {
+            SetLayerTransform(part, METransform(MEVector3(0.0f, 0.0f, -6.2831855f * time), MEVector3(0.0f, -0.55f, 0.0f))
+                * METransform(MEVector3(0.0f, 0.6f, -0.7f)));
+        }
+        SetMenuTransform(control, METransform(g_mainMenuItems[1].m_rotation + turn, MenuPosition(control->m_matrix)));
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"sights.meo\"");
+    if (control) {
+        SetMenuTransform(control, METransform(g_mainMenuItems[2].m_rotation
+            + MEVector3(sin(2.0f * time) * (3.1415927f * 0.1f) - 0.5, sin(3.0f * time) * (3.1415927f * 0.05f), 0.0f),
+            MenuPosition(control->m_matrix)));
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"hiscore.meo\"");
+    if (control) {
+        SetMenuTransform(control, METransform(g_mainMenuItems[3].m_rotation
+            + MEVector3(sin(3.0f * time) * (3.1415927f * 0.1f), 0.0f, 0.0f), MenuPosition(control->m_matrix)));
+    }
+    // The game assumes the high score model exists when the champagne is enabled.
+    if (m_unk0x9c) {
+        SetMenuTransform(m_unk0x9c, control->m_matrix * METransform(g_unk0x5208b0));
+        m_unk0x9c->m_unk0x114 = MEVector3(0.0f, 2.0 * sin(4.0f * time) + 1.0, 0.0f);
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"credits.meo\"");
+    if (control) {
+        MEModelPart* part = control->GetModel()->FindPart("Layer 1.0"); // name guessed
+        if (part) {
+            if (m_unk0x90 > 0.0f) {
+                m_unk0x90 -= dt;
+            }
+            else {
+                m_unk0x8c -= dt;
+                m_unk0x98 += (m_unk0x94 + g_creditsAcceleration * dt * 0.5f) * dt;
+                m_unk0x94 += g_creditsAcceleration * dt;
+                if (m_unk0x98 <= 0.0f) {
+                    m_unk0x98 = 0.0f;
+                    m_unk0x94 *= -0.5f;
+                }
+                if (m_unk0x8c <= 0.0f) {
+                    m_unk0x8c = g_unk0x4ecae4;
+                    m_unk0x90 = g_unk0x4ecae8;
+                    m_unk0x98 = g_unk0x4ecaec;
+                    m_unk0x94 = 0.0f;
+                }
+            }
+            SetLayerTransform(part, METransform(MEVector3(0.0f, 0.0f, m_unk0x98), MEVector3(-2.28f, 0.626f, 0.0f)));
+        }
+        SetMenuTransform(control, METransform(g_mainMenuItems[4].m_rotation + turn, MenuPosition(control->m_matrix)));
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"options.meo\"");
+    if (control) {
+        MEModelPart* part = control->GetModel()->FindPart("Layer 1.0"); // name guessed
+        if (part) {
+            SetLayerTransform(part, METransform(MEVector3(0.0f, 0.0f, time * 1.5707964f), MEVector3(-0.45f, 0.8f, 0.55f)));
+        }
+        part = control->GetModel()->FindPart("Layer 2.0");
+        if (part) {
+            SetLayerTransform(part, METransform(MEVector3(0.0f, 0.0f, time * 3.1415927f), MEVector3(-1.75f, -0.05f, 0.15f)));
+        }
+        SetMenuTransform(control, METransform(g_mainMenuItems[5].m_rotation + turn + MEVector3(0.0f, -0.3f, 0.0f),
+            control->m_matrix.GetPosition()));
+    }
+
+    control = FindMenuModel(m_unk0x3c, "Model \"exit.meo\"");
+    if (control) {
+        SetMenuTransform(control, METransform(g_mainMenuItems[6].m_rotation + turn,
+            control->m_matrix.GetPosition()));
+    }
+    if (m_unk0x30.m_unk0x00) {
+        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    }
+    CMenuModule::VTable0x2c();
 }
 
 // name guessed

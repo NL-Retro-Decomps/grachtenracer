@@ -46,11 +46,14 @@ static const float g_border = 0.009375f;
 // GLOBAL: GRACHTEN 0x004ecbc0
 static const float g_columnWidth = 0.25f;
 
-// Delay before a held key first changes the selection again. Keeping
-// this beside the page constants also preserves the alignment of the
-// shared 3.0 after the missile control vtable. Name guessed.
+// The first and subsequent delays when a key stays down. Keeping both
+// beside the page constants also preserves the alignment of the shared
+// 3.0 after the missile control vtable. Names guessed.
 // GLOBAL: GRACHTEN 0x004ecbc4
 static const float g_initialKeyDelay = 0.5f;
+
+// GLOBAL: GRACHTEN 0x004ecbc8
+static const float g_repeatKeyDelay = 0.2f; // name guessed
 
 // GLOBAL: GRACHTEN 0x005209d8
 static MESize2 g_textSize = MESize2(0.03f, 0.05f);
@@ -357,7 +360,7 @@ int CMenuModule::VTable0x20()
         }
         if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
             if (!m_unk0x88 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x88 ? 0.2f : g_initialKeyDelay;
+                m_unk0x84 = m_unk0x88 ? g_repeatKeyDelay : g_initialKeyDelay;
                 m_unk0x88 = true;
                 m_unk0x18->Next();
             }
@@ -367,7 +370,7 @@ int CMenuModule::VTable0x20()
         }
         if (g_keyboard->IsKeyDown(VK_LEFT) || g_keyboard->IsKeyDown(VK_UP)) {
             if (!m_unk0x89 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x89 ? 0.2f : g_initialKeyDelay;
+                m_unk0x84 = m_unk0x89 ? g_repeatKeyDelay : g_initialKeyDelay;
                 m_unk0x89 = true;
                 m_unk0x18->Previous();
             }
