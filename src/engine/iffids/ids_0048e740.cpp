@@ -230,8 +230,7 @@ void MEControlUnk0x50::Grow()
         return;
     }
     MEControlUnk0x50& first = m_children[0]; // name guessed
-    m_center = first.m_center;
-    m_radius = first.m_radius;
+    MESphere::operator=(first);
     for (int i = 1; i < m_children.size(); i++) {
         MEControlUnk0x50& child = m_children[i]; // name guessed
         CThreeDwords delta(child.m_center.m_x - m_center.m_x, child.m_center.m_y - m_center.m_y,
@@ -245,19 +244,17 @@ void MEControlUnk0x50::Grow()
                               m_center.m_z - child.m_center.m_z); // name guessed
             float backDist = sqrt(back.m_unk0x00 * back.m_unk0x00 + back.m_unk0x04 * back.m_unk0x04 +
                                   back.m_unk0x08 * back.m_unk0x08); // name guessed
-            if (child.m_radius < backDist + m_radius) {
-                CThreeDwords back2(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
-                                   m_center.m_z - child.m_center.m_z); // name guessed
-                float dist2 = sqrt(back2.m_unk0x00 * back2.m_unk0x00 + back2.m_unk0x04 * back2.m_unk0x04 +
-                                   back2.m_unk0x08 * back2.m_unk0x08); // name guessed
-                float t = (child.m_radius - m_radius) / (dist2 + dist2) + 0.5f; // name guessed
-                m_radius = (child.m_radius + m_radius + dist2) * 0.5f; // name guessed
-                m_center = m_center + (child.m_center - m_center) * t; // name guessed
+            if (!(child.m_radius < backDist + m_radius)) {
+                MESphere::operator=(child);
+                continue;
             }
-            else {
-                m_center = child.m_center;
-                m_radius = child.m_radius;
-            }
+            CThreeDwords back2(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
+                               m_center.m_z - child.m_center.m_z); // name guessed
+            float dist2 = sqrt(back2.m_unk0x00 * back2.m_unk0x00 + back2.m_unk0x04 * back2.m_unk0x04 +
+                               back2.m_unk0x08 * back2.m_unk0x08); // name guessed
+            float t = (child.m_radius - m_radius) / (dist2 + dist2) + 0.5f; // name guessed
+            m_radius = (child.m_radius + m_radius + dist2) * 0.5f; // name guessed
+            m_center = m_center + (child.m_center - m_center) * t; // name guessed
         }
     }
 }
