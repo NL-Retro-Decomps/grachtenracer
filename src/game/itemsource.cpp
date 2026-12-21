@@ -99,6 +99,19 @@ static inline void SetControlRef(MERefPtr<T>& p_control, T* p_value = NULL)
     }
 }
 
+// The template folds away AddRefHolder for the level. This overload
+// leaves both Clear and AddRefHolder out of line. name guessed
+#pragma inline_depth(0)
+static inline void SetControlRef(MERefPtr<CLevel>& p_control)
+{
+    if (p_control.m_ptr) {
+        p_control.Clear();
+        p_control.m_ptr = NULL;
+        p_control.AddRefHolder();
+    }
+}
+#pragma inline_depth()
+
 // These inlined reads leave Clear out of line for all five controls. name guessed
 static inline MEWorld* GetWorld()
 {
@@ -107,29 +120,28 @@ static inline MEWorld* GetWorld()
 
 // Lets the level, the bounds, the water and the container go, and takes the
 // two actuators out of the world. names guessed
-// VC6 inlines away AddRefHolder on the cleared level. The original keeps
-// that call (0x00403f20), as it does for both actuators.
+// Reading m_ptr directly keeps the water actuator's final Clear as a call.
 // FUNCTION: GRACHTEN 0x0040e880
 CItemSource::~CItemSource()
 {
     if (m_unk0x08.m_ptr) {
-        m_unk0x08->VTable0x04();
+        m_unk0x08.m_ptr->VTable0x04();
         SetControlRef(m_unk0x08);
     }
     if (m_unk0x10.m_ptr) {
-        m_unk0x10->VTable0x04();
+        m_unk0x10.m_ptr->VTable0x04();
         m_unk0x10 = NULL;
     }
     if (m_unk0x18.m_ptr) {
-        m_unk0x18->VTable0x04();
+        m_unk0x18.m_ptr->VTable0x04();
         m_unk0x18 = NULL;
     }
     if (m_unk0x20.m_ptr) {
-        m_unk0x20->VTable0x04();
+        m_unk0x20.m_ptr->VTable0x04();
         m_unk0x20 = NULL;
     }
     if (m_unk0x04.m_ptr) {
-        m_unk0x04->VTable0x04();
+        m_unk0x04.m_ptr->VTable0x04();
         m_unk0x04 = NULL;
     }
     if (GetWorld()) {
