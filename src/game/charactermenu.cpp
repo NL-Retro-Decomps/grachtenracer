@@ -261,11 +261,19 @@ static inline void SetStatsBorder(CTextBoxControl* p_box, const RECT& p_viewport
     );
 }
 
-// name guessed
-static inline void PlaceStats(CTextBoxControl* p_box, const MEVector2& p_position)
+// Align the box with the bottom left before applying the inset. name guessed
+static inline MEVector2 StatsOrigin(CTextBoxControl* p_box)
 {
-    p_box->m_position = p_position;
-    p_box->m_unk0xb0 = true;
+    return MEVector2(0.0f, 1.0f - p_box->GetSize().m_y);
+}
+
+// name guessed
+static inline void PlaceStats(const MERefPtr<CTextBoxControl>& p_box, const MEVector2& p_origin)
+{
+    MEVector2 position(p_origin.m_x + 0.025f, p_origin.m_y - 0.025f); // name guessed
+    CTextBoxControl* box = p_box.m_ptr; // name guessed
+    box->m_position = position;
+    box->m_unk0xb0 = true;
 }
 
 // Puts up the box beside the boats with the three texts 10069 to 10071 in its
@@ -280,9 +288,9 @@ void CCharacterMenu::FUN_00416820()
         box->FUN_00450080();
 #pragma inline_depth(0)
         if (box.m_ptr != NULL) {
-            ((MERefPtr<MEReferencable>*) &box)->Clear();
+            box.Clear();
             box.m_ptr = NULL;
-            ((CRefHolder*) &box)->AddRefHolder();
+            box.AddRefHolder();
         }
 #pragma inline_depth()
     }
@@ -294,9 +302,9 @@ void CCharacterMenu::FUN_00416820()
     );
 #pragma inline_depth(0)
     if (box.m_ptr != created) {
-        ((MERefPtr<MEReferencable>*) &box)->Clear();
+        box.Clear();
         box.m_ptr = created;
-        ((CRefHolder*) &box)->AddRefHolder();
+        box.AddRefHolder();
     }
 #pragma inline_depth()
     box->m_unk0x124 = -0.003f;
@@ -314,10 +322,7 @@ void CCharacterMenu::FUN_00416820()
     StatsBox(this)->SetCell(1, 0, std::string(g_stringTable.GetString(10069)));
     StatsBox(this)->SetCell(1, 1, std::string(g_stringTable.GetString(10070)));
     StatsBox(this)->SetCell(1, 2, std::string(g_stringTable.GetString(10071)));
-    MEVector2 position; // name guessed
-    position.m_y = 1.0f - StatsBox(this)->GetSize().m_y - 0.025f;
-    position.m_x = 0.025f;
-    PlaceStats(StatsBox(this), position);
+    PlaceStats(StatsBox(this), StatsOrigin(StatsBox(this)));
     StatsBox(this)->FUN_00450070();
     g_world->AddChild(box);
 }
