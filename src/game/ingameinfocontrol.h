@@ -40,6 +40,7 @@ public:
     // Shows the part of the map around the view's centre on the map quad.
     // name guessed
     void UpdateMapQuad(); // 0x00445c70
+    void UpdateMapMarkers(); // 0x004460a0, name guessed
     void UpdateGauges(); // 0x00447100, name guessed
     void UpdateCountdown(); // 0x00447cf0, name guessed
 
@@ -53,8 +54,7 @@ public:
     MERefPtr<MEReferencable> m_unk0x16c; // 0x16c
     MERefPtr<MEReferencable> m_unk0x170; // 0x170
     MERefPtr<MEReferencable> m_unk0x174; // 0x174
-    undefined4 m_unk0x178;       // 0x178
-    undefined4 m_unk0x17c;       // 0x17c
+    MESize2 m_waypoint;         // 0x178, name guessed: world X and Z of the next waypoint
     MESize2 m_mapPosition;       // 0x180, name guessed: where the map is drawn
     MESize2 m_mapSize;           // 0x188, name guessed
     // The countdown's number, or "Go" (2.0 at 0x1b8) once it is over.

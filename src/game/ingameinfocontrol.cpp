@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 
+extern MEColor g_colorYellow; // name guessed, defined in engine/mecolor.cpp
 extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
@@ -183,7 +184,7 @@ extern const float g_initialCountdown; // name guessed, defined in ingameinfocon
 // no light and (names guessed) neither of the flags at 0x39 and 0x3a.
 // FUNCTION: GRACHTEN 0x00443c40
 CInGameInfoControl::CInGameInfoControl()
-    : m_unk0xa0(NULL), m_unk0x178(0), m_unk0x17c(0), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
+    : m_unk0xa0(NULL), m_waypoint(0.0f, 0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
       m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
       m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_initialCountdown), m_unk0x1bc(1),
       m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_unk0x1c8(0), m_unk0x1cc(0)
@@ -330,6 +331,7 @@ struct CMapNormal { // SIZE 0x0c, name guessed
 // and calls the three vector constructors separately. names guessed
 struct CMapVertex { // SIZE 0x24, name guessed
     CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord);
+    CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord, const MEColor& p_color);
     CMapVertex(const MEVector3& p_position, const MEColor& p_color, const MESize2& p_texCoord)
         : m_position(p_position), m_color(p_color), m_texCoord(p_texCoord)
     {
@@ -345,9 +347,15 @@ DECOMP_SIZE_ASSERT(CMapNormal, 0x0c)
 DECOMP_SIZE_ASSERT(CMapVertex, 0x24)
 
 #pragma inline_depth(0)
-// The two quads call all three vector constructors out of line.
+// Both overloads call all three vector constructors. A default colour
+// argument changes which constructors VC6 inlines later in UpdateGauges.
 inline CMapVertex::CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord)
     : m_position(p_point), m_normal(), m_color(g_colorWhite), m_texCoord(p_texCoord)
+{
+}
+
+inline CMapVertex::CMapVertex(const MEVector3& p_point, const MESize2& p_texCoord, const MEColor& p_color)
+    : m_position(p_point), m_normal(), m_color(p_color), m_texCoord(p_texCoord)
 {
 }
 #pragma inline_depth()
@@ -481,6 +489,109 @@ static inline void SetArrowCorners(std::vector<MESize2>& p_points)
     p_points[n++] = MESize2(0.0f, size.m_y * 0.5f);
     p_points[n++] = MESize2(size.m_x * -0.5f, size.m_y * -0.5f);
     p_points[n++] = MESize2();
+}
+
+// The map background, one triangle per entry and a yellow quad for the
+// next waypoint. Keep the vertex slots of hidden markers. names guessed
+// Effective match. VC6 exchanges the base and index registers when it
+// addresses the object entry and when it reloads the boat for its heading.
+// FUNCTION: GRACHTEN 0x004460a0
+void CInGameInfoControl::UpdateMapMarkers()
+{
+    m_unk0xd8.m_vertices->VTable0x0c(6);
+    const float& left = m_mapPosition.m_x;
+    const float& top = m_mapPosition.m_y;
+    memcpy(&MapVertex(m_unk0xd8.m_vertices, 0),
+        &CMapVertex(MEVector3(left, top, 0.0f), g_unk0x521788[0], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0xd8.m_vertices, 1),
+        &CMapVertex(MEVector3(left + m_mapSize.m_x, top, 0.0f), g_unk0x521788[1], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0xd8.m_vertices, 2),
+        &CMapVertex(MEVector3(left + m_mapSize.m_x, top + m_mapSize.m_y, 0.0f), g_unk0x521788[2], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_unk0xd8.m_vertices, 3),
+        &CMapVertex(MEVector3(left, top + m_mapSize.m_y, 0.0f), g_unk0x521788[3], g_colorWhite), sizeof(CMapVertex));
+
+    std::vector<MESize2> points;
+    points.resize(4);
+    int vertex = 4;
+    CObjectEntry* player = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL;
+    for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
+        MESize2 position;
+        bool visible = false;
+        if (&g_objectList.GetEntry(i) != player && g_objectList.GetEntry(i).m_unk0x08) {
+            MEVector3 world = ((MEControl*) g_objectList.GetEntry(i).m_unk0x08)->m_matrix.GetTranslation();
+            position = ToMap(world);
+            visible = InMapView(*this, position);
+        }
+        if (visible) {
+            SetArrowCorners(points);
+            TurnPoints(points, ArrowHeading(((MEControl*) g_objectList.GetEntry(i).m_unk0x08)->m_matrix));
+            OffsetPoints(points, position);
+            for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
+                ToView(*it);
+            }
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521768[0], MEColor(0x45, 0xd0, 0x32)),
+                sizeof(CMapVertex));
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521768[1], MEColor(0x38, 0xb8, 0x5f)),
+                sizeof(CMapVertex));
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521768[2], MEColor(0x57, 0xf9, 0x41)),
+                sizeof(CMapVertex));
+        }
+        else {
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+                &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+        }
+    }
+
+    MESize2 waypoint;
+    bool show = false;
+#pragma inline_depth(0)
+    if (g_objectList.m_unk0x04->m_waypoints.size()) {
+#pragma inline_depth()
+        // Same mapping as ToMap, with the two world coordinates already paired.
+        waypoint = MESize2(
+            (m_waypoint.m_x - g_mapMin.m_x) / (g_mapMax.m_x - g_mapMin.m_x),
+            (g_mapMax.m_y - m_waypoint.m_y) / (g_mapMax.m_y - g_mapMin.m_y)
+        );
+        show = InMapView(*this, waypoint);
+    }
+    if (show) {
+        const MESize2& size = g_unk0x521620;
+        points[0] = MESize2(size.m_x * -0.5f, size.m_y * -0.5f);
+        points[1] = MESize2(size.m_x * 0.5f, size.m_y * -0.5f);
+        points[2] = MESize2(size.m_x * 0.5f, size.m_y * 0.5f);
+        points[3] = MESize2(size.m_x * -0.5f, size.m_y * 0.5f);
+        OffsetPoints(points, waypoint);
+        for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
+            ToView(*it);
+        }
+        MEColor color = g_colorYellow;
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521748[0], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521748[1], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521748[2], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(points[3].m_x, points[3].m_y, 0.0f), g_unk0x521748[3], color), sizeof(CMapVertex));
+    }
+    else {
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(-0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+    }
+    m_unk0xd8.m_vertices->VTable0x10();
 }
 
 // The speedometer needle, the pickup icon and the player's map arrow.
