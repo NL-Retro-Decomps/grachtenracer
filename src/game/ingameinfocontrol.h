@@ -7,6 +7,7 @@
 class CBoatControl;
 
 // VTABLE: GRACHTEN 0x004ed74c
+// SIZE 0x1fc
 class CInGameInfoControl : public MEControl {
 public:
     CInGameInfoControl();
@@ -52,10 +53,8 @@ public:
     MERefPtr<MEReferencable> m_unk0x174; // 0x174
     undefined4 m_unk0x178;       // 0x178
     undefined4 m_unk0x17c;       // 0x17c
-    float m_mapX;                // 0x180, name guessed: where the map is drawn
-    float m_mapY;                // 0x184, name guessed
-    float m_mapWidth;            // 0x188, name guessed
-    float m_mapHeight;           // 0x18c, name guessed
+    MESize2 m_mapPosition;       // 0x180, name guessed: where the map is drawn
+    MESize2 m_mapSize;           // 0x188, name guessed
     // The countdown's number, or "Go" (2.0 at 0x1b8) once it is over.
     // Inlined into CRaceModule::VTable0x20. names guessed
     void SetCountdown(int p_count)
