@@ -15,6 +15,21 @@
 #include <math.h>
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
 
+namespace std {
+// Both insert and ~CEntryVector call ~CObjectEntry for each old entry.
+// Calling it directly here leaves enough inline budget for the last fill
+// in insert to expand ReplaceEntryRef. Parameter names guessed.
+#pragma inline_depth(0)
+template <>
+inline void vector<CObjectEntry>::_Destroy(iterator p_first, iterator p_last)
+{
+    for (; p_first != p_last; ++p_first) {
+        p_first->CObjectEntry::~CObjectEntry();
+    }
+}
+#pragma inline_depth()
+}
+
 DECOMP_SIZE_ASSERT(CObjectEntry, 0x34)
 DECOMP_SIZE_ASSERT(CObjectList, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
@@ -594,8 +609,8 @@ static inline void ReplaceEntryRef(MERefPtr<MEReferencable>& p_ref, const MERefP
 // AddRefHolder as calls in the second one. The final two dwords are the
 // X/Z position that StartRace writes and the race uses for crossing a
 // waypoint. Copying them as one MEVector2 gives the swap's store order.
-// The last fill in vector::insert (0x00403f30) still calls ReplaceEntryRef
-// where the original calls Clear and AddRefHolder separately. names guessed
+// The last fill in vector::insert (0x00403f30) also calls Clear and
+// AddRefHolder separately. names guessed
 // FUNCTION: GRACHTEN 0x004042e0
 inline CObjectEntry& CObjectEntry::operator=(const CObjectEntry& p_other)
 {
