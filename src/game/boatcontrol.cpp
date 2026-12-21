@@ -15,6 +15,8 @@
 #include "objectlist.h"
 #include "watercontrol.h"
 
+DECOMP_SIZE_ASSERT(CBoatControlAnim, 0x20)
+
 // The boat camera calls this copy of GetAxisZ. In the exe it follows
 // the guard initializer at 0x00430290, just before the boat's chunk IDs.
 // FUNCTION: GRACHTEN 0x004302b0
@@ -673,24 +675,6 @@ void FUN_anims_iterator_holder(std::list<CBoatControlAnim>& p_list) // name gues
     it++;
 }
 #pragma inline_depth()
-
-// The exe keeps std::list<CBoatControlAnim>::insert (0x00433160) out of line;
-// the boat's loader (ReadBoatControl, call at 0x004316a5) calls it. This
-// unused call keeps the build emitting that copy. name guessed
-#pragma inline_depth(0)
-void FUN_anims_insert_holder(std::list<CBoatControlAnim>& p_list, CBoatControlAnim& p_value) // name guessed
-{
-    p_list.insert(p_list.end(), p_value);
-}
-#pragma inline_depth()
-
-// FUNCTION: GRACHTEN 0x00433330
-void ReadVector(CGameInfoParams& p_params, MEVector3* p_out) // name guessed
-{
-    ReadParamValue(p_params, &p_out->m_x);
-    ReadParamValue(p_params, &p_out->m_y);
-    ReadParamValue(p_params, &p_out->m_z);
-}
 
 // FUNCTION: GRACHTEN 0x00433360
 void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name guessed

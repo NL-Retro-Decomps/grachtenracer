@@ -55,24 +55,21 @@ void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatCont
 
 class MEAudioSource;
 
-// One element of the boat's list at 0x180: a name and seven floats; an ANIM
-// chunk holds the name and the first five. The loader (0x00431440) builds one
-// with these defaults (0x40490fdb is pi). names guessed
+// Each ANIM chunk holds a part name, its position and two rotation speeds.
+// The boat keeps the angle and current speed with them. names guessed
 struct CBoatControlAnim { // SIZE 0x20
     CBoatControlAnim()
-        : m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(3.1415927f), m_unk0x14(12.566371f),
+        : m_position(0.0f, 0.0f, 0.0f), m_unk0x10(3.1415927f), m_unk0x14(12.566371f),
           m_unk0x18(0.0f), m_unk0x1c(3.1415927f)
     {
     }
 
-    CString m_name;  // 0x00
-    float m_unk0x04; // 0x04
-    float m_unk0x08; // 0x08
-    float m_unk0x0c; // 0x0c
-    float m_unk0x10; // 0x10
-    float m_unk0x14; // 0x14
-    float m_unk0x18; // 0x18
-    float m_unk0x1c; // 0x1c
+    CString m_name;       // 0x00
+    MEVector3 m_position; // 0x04, name guessed: passed to METransform at 0x004321c8
+    float m_unk0x10;      // 0x10
+    float m_unk0x14;      // 0x14
+    float m_unk0x18;      // 0x18
+    float m_unk0x1c;      // 0x1c
 };
 
 // TEMPLATE: GRACHTEN 0x00433100
@@ -81,8 +78,7 @@ struct CBoatControlAnim { // SIZE 0x20
 // TEMPLATE: GRACHTEN 0x004331f0
 // ?erase@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AViterator@12@V312@@Z
 
-// The boat's loader (ReadBoatControl, call at 0x004316a5) calls insert; the
-// exe keeps it out of line, see the holder in boatcontrol.cpp. name guessed
+// ReadBoatControl calls insert at 0x004316a5. name guessed
 // TEMPLATE: GRACHTEN 0x00433160
 // ?insert@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AViterator@12@V312@ABUCBoatControlAnim@@@Z
 
