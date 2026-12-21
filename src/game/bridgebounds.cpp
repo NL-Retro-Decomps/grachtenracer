@@ -1,6 +1,9 @@
 #include "bridgebounds.h"
 #include "engine/memath.h"
 
+#include <algorithm>
+
+DECOMP_SIZE_ASSERT(CBridgeQuadVector, 0x08)
 DECOMP_SIZE_ASSERT(CBridgeQuad, 0x28)
 DECOMP_SIZE_ASSERT(CBridgeSpan, 0x24)
 DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
@@ -150,11 +153,11 @@ CBridgeBounds::~CBridgeBounds()
 bool CBridgeBounds::Contains(const MEVector3& p_point)
 {
     std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
-    while (it != m_unk0xa0.end() && p_point.m_x < it->m_minX) {
+    while (it != m_unk0xa0.end() && p_point.m_x < it->m_min.m_x) {
         it++;
     }
     for (; it != m_unk0xa0.end(); it++) {
-        if (p_point.m_x <= it->m_maxX && p_point.m_z >= it->m_minZ && p_point.m_z <= it->m_maxZ
+        if (p_point.m_x <= it->m_max.m_x && p_point.m_z >= it->m_min.m_y && p_point.m_z <= it->m_max.m_y
             && p_point.m_y >= it->m_height) {
             if (it->IsInside(p_point)) {
                 return true;
@@ -179,11 +182,11 @@ bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
     float minZ = p_ray->m_sphere.m_center.m_z - p_ray->m_sphere.m_radius; // name guessed
     MEHit hit; // name guessed
     std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
-    while (it != m_unk0xa0.end() && maxX < it->m_minX) {
+    while (it != m_unk0xa0.end() && maxX < it->m_min.m_x) {
         it++;
     }
     for (; it != m_unk0xa0.end(); it++) {
-        if (minX <= it->m_maxX && maxZ >= it->m_minZ && minZ <= it->m_maxZ) {
+        if (minX <= it->m_max.m_x && maxZ >= it->m_min.m_y && minZ <= it->m_max.m_y) {
             if (FUN_004343d0(it, p_ray, p_hit ? &hit : NULL)) {
                 if (!p_hit) {
                     return true;
@@ -238,17 +241,17 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
     bool found = false; // name guessed
     MEHit hit;          // name guessed
     for (std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin(); it != m_unk0xa0.end(); it++) {
-        if (p_from.m_x < it->m_minX && p_to.m_x < it->m_minX) {
+        if (p_from.m_x < it->m_min.m_x && p_to.m_x < it->m_min.m_x) {
             continue;
         }
-        if (p_from.m_x > it->m_maxX && p_to.m_x > it->m_maxX) {
+        if (p_from.m_x > it->m_max.m_x && p_to.m_x > it->m_max.m_x) {
             continue;
         }
-        // The exe compares the end with m_maxZ here, not m_minZ.
-        if (p_from.m_z < it->m_minZ && p_to.m_z < it->m_maxZ) {
+        // The exe compares the end with the maximum z here.
+        if (p_from.m_z < it->m_min.m_y && p_to.m_z < it->m_max.m_y) {
             continue;
         }
-        if (p_from.m_z > it->m_maxZ && p_to.m_z > it->m_maxZ) {
+        if (p_from.m_z > it->m_max.m_y && p_to.m_z > it->m_max.m_y) {
             continue;
         }
         MESphere start; // name guessed: the start as a sphere of no size
@@ -282,7 +285,7 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
 
 // The holder below is not in the exe, names guessed. The exe keeps
 // CBridgeSpan's quad list out of line: its size at 0x00435520, called by
-// the span copy at 0x0043a7a0 and by the list's insert at 0x00435320 (the
+// the span swap at 0x0043a7a0 and by the list's insert at 0x00435320 (the
 // inventory splits that one at 0x00435345, so it cannot be claimed); the
 // callers are not decompiled yet. Keep turns the inline depth off for one
 // statement, which keeps the call as a call and makes VC6 emit the member;
@@ -311,9 +314,8 @@ void CBridgeQuadVectorHolder::Keep() // name guessed
 static void (*const g_constructQuad)(CBridgeQuad*, const CBridgeQuad&) =
     &std::_Construct<CBridgeQuad, CBridgeQuad>;
 
-// The same for the spans: the insert of the span list (0x004359f0, not
-// decompiled yet) constructs its new entries through 0x00435fa0, so the
-// build keeps the copy out of line the same way. name guessed
+// The span list insert (0x004359f0) constructs entries through 0x00435fa0.
+// The build keeps the copy out of line the same way. name guessed
 static void (*const g_constructSpan)(CBridgeSpan*, const CBridgeSpan&) =
     &std::_Construct<CBridgeSpan, CBridgeSpan>;
 
@@ -330,10 +332,14 @@ void FUN_span_assign_holder(CBridgeSpan& p_to, const CBridgeSpan& p_from) // nam
     (p_to.*g_assignSpan)(p_from);
 }
 
-// The quad list's operator= (0x00436380), which the span list's insert
-// (0x004359f0, not decompiled yet) calls per element. The assignment in
-// CBridgeQuadVectorHolder::Keep above keeps VC6 from inlining it, as the exe
-// has it. name guessed
+// The loader calls std::swap in its backward pass (0x004340a0). Remove this
+// holder when the loader is decompiled. name guessed
+void FUN_span_swap_holder(CBridgeSpan& p_left, CBridgeSpan& p_right)
+{
+#pragma inline_depth(0)
+    std::swap(p_left, p_right);
+#pragma inline_depth()
+}
 
 // VC6 cannot take the address of a destructor, so the compiler's destructor
 // of one span is kept by a static object: its CRT start-up stub registers
