@@ -352,6 +352,94 @@ void CLevelEditor::Draw()
     g_unk0x522e6c->FUN_00479870();
 }
 
+// File dialogs for scenery and stages. name guessed
+static const DWORD g_editorFileFlags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST |
+                                       OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+
+// The file dialog arguments in the order the original fills them. names guessed
+struct CLevelEditorBrowseArgs { // SIZE 0x0c
+    const char* m_path;   // 0x00
+    const char* m_filter; // 0x04
+    CWnd* m_parent;       // 0x08
+};
+DECOMP_SIZE_ASSERT(CLevelEditorBrowseArgs, 0x0c)
+
+// names guessed
+static inline void SetCameraTransform(MECameraControl* p_camera, const METransform& p_matrix)
+{
+    p_camera->m_matrix = p_matrix;
+}
+
+// Like AskYesNo, take the window and text before getting the title. names guessed
+static inline void WarnWindow(CWnd* p_window, const char* p_text)
+{
+    p_window->MessageBox(p_text, GetEditorTitle(), MB_ICONEXCLAMATION);
+}
+
+// Keep both strings of the warning alive until the editor resumes. names guessed
+static inline void WarnEditor(CLevelEditor* p_editor, const CString& p_text)
+{
+    p_editor->Suspend();
+    WarnWindow(theApp.m_pMainWnd, p_text);
+#pragma inline_depth(0)
+    p_editor->Resume();
+#pragma inline_depth()
+}
+
+// The editor calls ReleaseCount and clears the same slot after the call.
+// names guessed
+template <class T>
+static inline void ClearEditorRef(MERefPtr<T>& p_ref)
+{
+    if (p_ref.m_ptr) {
+        p_ref.m_ptr->ReleaseCount();
+        p_ref.m_ptr = NULL;
+    }
+}
+
+// The selection, canal bounds and first water control use the shared
+// AddRefHolder at 0x00403f20. names guessed
+template <class T>
+static inline void SetEditorRef(MERefPtr<T>& p_ref, T* p_item)
+{
+    if (p_ref.m_ptr != p_item) {
+        ClearEditorRef(p_ref);
+        p_ref.m_ptr = p_item;
+        ((CRefHolder*) &p_ref)->AddRefHolder();
+    }
+}
+
+// The two replacements inline AddRefHolder. names guessed
+static inline void SetEditorWater(MERefPtr<CWaterControl>& p_ref, CWaterControl* p_item)
+{
+    if (p_ref.m_ptr != p_item) {
+        ClearEditorRef(p_ref);
+        p_ref.m_ptr = p_item;
+        p_ref.AddRefHolder();
+    }
+}
+
+// names guessed
+static inline void SetMapRotation(CInGameInfoControl* p_info, bool p_turn)
+{
+    p_info->m_unk0x199 = p_turn;
+}
+
+// names guessed
+static inline void ShowRaceInfo(CInGameInfoControl* p_info, bool p_show)
+{
+    p_info->m_unk0x190 = p_show;
+}
+
+// name guessed
+static inline void DropWater()
+{
+    if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
+        g_objectList.m_unk0x00->m_unk0x20->VTable0x04();
+        ClearEditorRef(g_objectList.m_unk0x00->m_unk0x20);
+    }
+}
+
 void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
 
 // Writes the scenery to a file. name guessed
@@ -375,7 +463,10 @@ inline bool SaveCanalBounds(const char* p_path, bool p_binary, CCanalBounds* p_b
         return false;
     }
     WriteCanalBounds((CGameInfoParams&) file, p_bounds);
+    // The successful write calls the complete destructor at 0x0040a770.
+#pragma inline_depth(0)
     return true;
+#pragma inline_depth()
 }
 
 // Lets the user pick a scenery file, offers to save the stage and the scenery
@@ -383,29 +474,26 @@ inline bool SaveCanalBounds(const char* p_path, bool p_binary, CCanalBounds* p_b
 // without canal bounds gets them from the bounds.txt next to it (saved once
 // more as bounds.iff), one without water gets the three water files made
 // from those bounds. Then the in-game display is made anew. names guessed
-// The reference assignments are written out because the exe calls
-// ReleaseCount and CRefHolder::AddRefHolder in them (VC6's inline budget);
-// the plain operator= and Clear forms score lower. Still different: the exe
-// keeps `this' in ebx, calls Ask and the first Resume, and inlines the bounds
-// file's destructor one level less.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x00429040
 void CLevelEditor::LoadScenery()
 {
     Suspend();
-    CFileDialog dialog(TRUE, ".iff", m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_sceneryFilter, theApp.m_pMainWnd); // name guessed
+    CLevelEditorBrowseArgs args; // name guessed
+    args.m_path = m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c;
+    args.m_parent = theApp.m_pMainWnd;
+    args.m_filter = g_sceneryFilter;
+    CFileDialog dialog(TRUE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
     CString folder(m_unk0x38); // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
         m_unk0x38 = MEGetFolder(dialog.GetPathName());
         m_unk0x3c = MEGetFileName(dialog.GetPathName());
-        if (m_unk0x50.m_ptr) {
-            m_unk0x50.m_ptr->ReleaseCount();
-            m_unk0x50.m_ptr = NULL;
-            ((CRefHolder*) &m_unk0x50)->AddRefHolder();
-        }
+        SetEditorRef(m_unk0x50, (MEControl*) NULL);
         if (g_objectList.m_unk0x04 && m_unk0x35) {
+#pragma inline_depth(0)
             if (Ask("Save changes to stage?")) {
+#pragma inline_depth()
                 SaveStage();
             }
         }
@@ -421,7 +509,9 @@ void CLevelEditor::LoadScenery()
                 CString text("Save changes to scenery?"); // name guessed
                 Suspend();
                 save = AskYesNo(theApp.m_pMainWnd, text);
+#pragma inline_depth(0)
                 Resume();
+#pragma inline_depth()
             }
             if (save) {
                 SaveScenery();
@@ -433,89 +523,25 @@ void CLevelEditor::LoadScenery()
         g_objectList.m_unk0x00 = new CItemSource(dialog.GetPathName());
         if (!g_objectList.m_unk0x00->m_unk0x10.m_ptr) {
             if (MEFileExists(m_unk0x38 + g_boundsTxtFileName)) {
-                CCanalBounds* made = new CCanalBounds; // name guessed
-                MERefPtr<CCanalBounds>& ref = g_objectList.m_unk0x00->m_unk0x10; // name guessed
-                if (ref.m_ptr != made) {
-                    if (ref.m_ptr) {
-                        ref.m_ptr->ReleaseCount();
-                        ref.m_ptr = NULL;
-                    }
-                    ref.m_ptr = made;
-                    ((CRefHolder*) &ref)->AddRefHolder();
-                }
+                SetEditorRef(g_objectList.m_unk0x00->m_unk0x10, new CCanalBounds);
                 if (g_objectList.m_unk0x00->m_unk0x10->LoadText(m_unk0x38 + g_boundsTxtFileName)) {
-                    CCanalBounds* bounds = g_objectList.m_unk0x00->m_unk0x10; // name guessed
-                    SaveCanalBounds(m_unk0x38 + g_boundsFileName, true, bounds);
+                    SaveCanalBounds(m_unk0x38 + g_boundsFileName, true, g_objectList.m_unk0x00->m_unk0x10);
                 }
             }
             else {
-                CString text = m_unk0x38 + g_boundsTxtFileName + " does not exist."; // name guessed
-                Suspend();
-                theApp.m_pMainWnd->MessageBox(text, GetEditorTitle(), MB_ICONEXCLAMATION);
-#pragma inline_depth(0)
-                Resume();
-#pragma inline_depth()
+                WarnEditor(this, m_unk0x38 + g_boundsTxtFileName + " does not exist.");
             }
         }
         if (!g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-            {
-                CWaterControl* water = new CWaterControl; // name guessed
-                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
-                if (ref.m_ptr != water) {
-                    if (ref.m_ptr) {
-                        ref.m_ptr->ReleaseCount();
-                        ref.m_ptr = NULL;
-                    }
-                    ref.m_ptr = water;
-                    ((CRefHolder*) &ref)->AddRefHolder();
-                }
-            }
+            SetEditorRef(g_objectList.m_unk0x00->m_unk0x20, new CWaterControl);
             g_objectList.m_unk0x00->m_unk0x20->SetQuality(0);
             g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterLowFileName);
-            if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-                g_objectList.m_unk0x00->m_unk0x20->VTable0x04();
-                if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-                    g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
-                    g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
-                }
-            }
-            {
-                CWaterControl* water = new CWaterControl; // name guessed
-                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
-                if (ref.m_ptr != water) {
-                    if (ref.m_ptr) {
-                        ref.m_ptr->ReleaseCount();
-                        ref.m_ptr = NULL;
-                    }
-                    ref.m_ptr = water;
-                    if (water) {
-                        water->AddRef();
-                    }
-                }
-            }
+            DropWater();
+            SetEditorWater(g_objectList.m_unk0x00->m_unk0x20, new CWaterControl);
             g_objectList.m_unk0x00->m_unk0x20->SetQuality(1);
             g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterMediumFileName);
-            if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-                g_objectList.m_unk0x00->m_unk0x20->VTable0x04();
-                if (g_objectList.m_unk0x00->m_unk0x20.m_ptr) {
-                    g_objectList.m_unk0x00->m_unk0x20.m_ptr->ReleaseCount();
-                    g_objectList.m_unk0x00->m_unk0x20.m_ptr = NULL;
-                }
-            }
-            {
-                CWaterControl* water = new CWaterControl; // name guessed
-                MERefPtr<CWaterControl>& ref = g_objectList.m_unk0x00->m_unk0x20; // name guessed
-                if (ref.m_ptr != water) {
-                    if (ref.m_ptr) {
-                        ref.m_ptr->ReleaseCount();
-                        ref.m_ptr = NULL;
-                    }
-                    ref.m_ptr = water;
-                    if (water) {
-                        water->AddRef();
-                    }
-                }
-            }
+            DropWater();
+            SetEditorWater(g_objectList.m_unk0x00->m_unk0x20, new CWaterControl);
             g_objectList.m_unk0x00->m_unk0x20->SetQuality(2);
             g_objectList.m_unk0x00->m_unk0x20->SaveCells(g_objectList.m_unk0x00->m_unk0x10, m_unk0x38 + g_waterHighFileName);
             g_objectList.m_unk0x00->m_unk0x20->Load(m_unk0x38 + g_waterHighFileName);
@@ -527,9 +553,9 @@ void CLevelEditor::LoadScenery()
         }
         m_unk0x6c = new CInGameInfoControl;
         g_world->AddChild(m_unk0x6c);
-        m_unk0x6c->m_unk0x199 = false;
+        SetMapRotation(m_unk0x6c, false);
         m_unk0x6c->SetTarget(m_unk0x5c);
-        m_unk0x6c->m_unk0x190 = true;
+        ShowRaceInfo(m_unk0x6c, true);
     }
     Resume();
 }
@@ -538,7 +564,6 @@ void CLevelEditor::LoadScenery()
 // Lets the user choose where to save the scenery, with its ambient sounds
 // off, and writes it there and once more next to it as .bin, with the file
 // in binary. names guessed
-// Still different: registers and stack slots in the dialog's part.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
@@ -546,23 +571,18 @@ void CLevelEditor::SaveScenery()
     if (g_objectList.m_unk0x00 && m_unk0x38 != g_unk0x520028) {
         g_objectList.m_unk0x00->EnableAmbientSounds(false);
         Suspend();
-        CFileDialog dialog(FALSE, ".iff", m_unk0x3c != g_unk0x520028 ? (const char*) m_unk0x3c : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_sceneryFilter, theApp.m_pMainWnd); // name guessed
+        CLevelEditorBrowseArgs args; // name guessed
+        args.m_path = m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c;
+        args.m_parent = theApp.m_pMainWnd;
+        args.m_filter = g_sceneryFilter;
+        CFileDialog dialog(FALSE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
         CString folder(m_unk0x38); // name guessed
         dialog.m_ofn.lpstrInitialDir = folder;
         if (dialog.DoModal() == IDOK) {
             m_unk0x38 = MEGetFolder(dialog.GetPathName());
             m_unk0x3c = MEGetFileName(dialog.GetPathName());
-            {
-                CString path = dialog.GetPathName(); // name guessed
-                CItemSource* source = g_objectList.m_unk0x00; // name guessed
-                SaveItemSource(path, false, source);
-            }
-            {
-                CString path = dialog.GetPathName(); // name guessed
-                CString name = path + ".bin";        // name guessed
-                CItemSource* source = g_objectList.m_unk0x00; // name guessed
-                SaveItemSource(name, true, source);
-            }
+            SaveItemSource(dialog.GetPathName(), false, g_objectList.m_unk0x00);
+            SaveItemSource(dialog.GetPathName() + ".bin", true, g_objectList.m_unk0x00);
             m_unk0x34 = false;
         }
         Resume();
@@ -577,7 +597,11 @@ void CLevelEditor::SaveScenery()
 void CLevelEditor::LoadStage()
 {
     Suspend();
-    CFileDialog dialog(TRUE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+    CLevelEditorBrowseArgs args; // name guessed
+    args.m_path = m_unk0x44 == g_unk0x520028 ? NULL : (const char*) m_unk0x44;
+    args.m_parent = theApp.m_pMainWnd;
+    args.m_filter = g_stageFilter;
+    CFileDialog dialog(TRUE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
     CString folder(m_unk0x40); // name guessed
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
@@ -612,7 +636,8 @@ void CLevelEditor::LoadStage()
         g_objectList.m_unk0x04->FUN_004119e0();
         g_objectList.m_unk0x00->FUN_0040f210();
         if (g_objectList.m_unk0x04->m_unk0x08.size() != 0) {
-            m_unk0x5c->m_matrix = METransform(MEVector3(0.0f, 2.0f, 0.0f)) * g_objectList.m_unk0x04->m_unk0x08[0].GetTransform();
+            SetCameraTransform(m_unk0x5c,
+                               METransform(MEVector3(0.0f, 2.0f, 0.0f)) * g_objectList.m_unk0x04->m_unk0x08[0].GetTransform());
         }
     }
     Resume();
@@ -634,29 +659,23 @@ inline bool SaveItemListSource(const char* p_path, bool p_binary, CItemListSourc
 // Lets the user choose where to save the stage that is open, and writes it
 // there and once more next to it as .bin, with the file in binary.
 // names guessed
-// Still different: registers and stack slots in the dialog's part.
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
 {
     if (g_objectList.m_unk0x04 && m_unk0x38 != g_unk0x520028) {
         Suspend();
-        CFileDialog dialog(FALSE, ".iff", m_unk0x44 != g_unk0x520028 ? (const char*) m_unk0x44 : NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR, g_stageFilter, theApp.m_pMainWnd); // name guessed
+        CLevelEditorBrowseArgs args; // name guessed
+        args.m_path = m_unk0x44 == g_unk0x520028 ? NULL : (const char*) m_unk0x44;
+        args.m_parent = theApp.m_pMainWnd;
+        args.m_filter = g_stageFilter;
+        CFileDialog dialog(FALSE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
         CString folder(m_unk0x40); // name guessed
         dialog.m_ofn.lpstrInitialDir = folder;
         if (dialog.DoModal() == IDOK) {
             m_unk0x44 = MEGetFileName(dialog.GetPathName());
-            {
-                CString path = dialog.GetPathName(); // name guessed
-                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-                SaveItemListSource(path, false, source);
-            }
-            {
-                CString path = dialog.GetPathName(); // name guessed
-                CString name = path + ".bin";        // name guessed
-                CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-                SaveItemListSource(name, true, source);
-            }
+            SaveItemListSource(dialog.GetPathName(), false, g_objectList.m_unk0x04);
+            SaveItemListSource(dialog.GetPathName() + ".bin", true, g_objectList.m_unk0x04);
             m_unk0x35 = false;
         }
         Resume();
@@ -1045,13 +1064,6 @@ bool CLevelEditor::PickColor(MEColor* p_color)
     m_unk0x1c = 250;
     return picked;
 }
-
-// The file dialog arguments in the order the original fills them. names guessed
-struct CLevelEditorBrowseArgs { // SIZE 0x0c
-    const char* m_path;   // 0x00
-    const char* m_filter; // 0x04
-    CWnd* m_parent;       // 0x08
-};
 
 inline CLevelEditorBrowseArgs GetBrowseArgs(CString* p_path, const CString* p_filter, CWnd* p_parent) // name guessed
 {
