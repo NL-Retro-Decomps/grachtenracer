@@ -74,6 +74,22 @@ void MELensFlareControl::FUN_00485580()
     m_unk0xcc = 0.1f;
 }
 
+// MEPick's layout with both vectors built through the out-of-line CThreeDwords
+// constructor (0x00404520), as this function's inline budget leaves them. The
+// MEPick& cast relies on both vector types being three floats, as the
+// cameras' CCameraHit does (game/camerautil.h). names guessed
+struct CFlarePick { // SIZE 0x24
+    CFlarePick() : m_unk0x20(0) {}
+
+    CString m_unk0x00;      // 0x00
+    CString m_unk0x04;      // 0x04
+    CThreeDwords m_unk0x08; // 0x08
+    CThreeDwords m_unk0x14; // 0x14
+    undefined4 m_unk0x20;   // 0x20
+};
+
+DECOMP_SIZE_ASSERT(CFlarePick, 0x24)
+
 // FUNCTION: GRACHTEN 0x00485a60
 void MELensFlareControl::VTable0x0c()
 {
@@ -82,12 +98,12 @@ void MELensFlareControl::VTable0x0c()
     }
     if (m_unk0xd0) {
         // Something between the camera and the light hides the flare.
-        MEPick pick; // name guessed
+        CFlarePick pick; // name guessed
         CThreeDwords offset(m_direction.m_x * 1000.0f, m_direction.m_y * 1000.0f, m_direction.m_z * 1000.0f); // name guessed
         MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
         CThreeDwords to(offset.m_unk0x00 + camera.m_x, offset.m_unk0x04 + camera.m_y, offset.m_unk0x08 + camera.m_z); // name guessed
         MEVector3 from = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-        if (g_world->VTable0x28(from, (const MEVector3&) to, pick)) {
+        if (g_world->VTable0x28(from, (const MEVector3&) to, (MEPick&) pick)) {
             return;
         }
     }

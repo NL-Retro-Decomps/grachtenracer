@@ -401,11 +401,24 @@ static const float c_maxStep = 0.5f;
 // a body at rest falls asleep, and the body's sphere tree is tested against
 // the world. A hit bounces the body; a body stuck for five seconds and more
 // than 100 steps goes back to where it was last free. names guessed
-// 73.26%. Still different: MEHit's constructor builds its second vector
-// through CThreeDwords() (0x00404520) in the exe, through the float one here;
-// the exe calls the sphere copy (0x00493db0) and MEVector3::operator* where
+// Still different: the exe calls the sphere copy (0x00493db0) and MEVector3::operator* where
 // this expands them, and its loop destroys the tree's children through the
 // scalar deleting destructor; and the stack slots of some locals.
+// MEHit's layout, with the second vector built through the out-of-line
+// CThreeDwords constructor (0x00404520), as this function's inline budget
+// leaves it; the cameras' CCameraHit (game/camerautil.h) is the same. The
+// MEHit* cast relies on both vector types being three floats. names guessed
+struct CBodyHit { // SIZE 0x20
+    CBodyHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+
+    MEVector3 m_unk0x00;    // 0x00
+    CThreeDwords m_unk0x0c; // 0x0c
+    float m_unk0x18;        // 0x18
+    MEControl* m_control;   // 0x1c
+};
+
+DECOMP_SIZE_ASSERT(CBodyHit, 0x20)
+
 // FUNCTION: GRACHTEN 0x004936b0
 void MEPhysicsNavigator::VTable0x04()
 {
@@ -444,7 +457,8 @@ void MEPhysicsNavigator::VTable0x04()
             MERay tree = *(const MERay*) &ControlOf(this)->m_unk0x40; // name guessed
             ((MEControlUnk0x50&) tree).TransformTree(ControlOf(this)->m_matrix);
             bool inView = !m_unk0x111 || tree.m_sphere.IsInside(g_unk0x522e6c->m_unk0x18c); // name guessed
-            MEHit hit;
+            CBodyHit body;               // name guessed
+            MEHit& hit = (MEHit&) body; // name guessed
             if (inView) {
                 if (g_world->VTable0x30(&tree, &hit, ControlOf(this))) {
                     if ((float) (g_game->GetTime() - m_unk0x108) > 5000.0f && (int) m_unk0x10c > 100) {
