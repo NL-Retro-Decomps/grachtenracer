@@ -198,18 +198,16 @@ static inline const char* PageTitle(CMenuModuleUnk0x18::Page* p_page)
     return p_page->m_unk0x04;
 }
 
-// name guessed
-static inline float PageRoom(CTextBoxControl* p_box)
+// Align the page with the top right before applying the inset. name guessed
+static inline MEVector2 PageOrigin(CTextBoxControl* p_box)
 {
-    return 1.0f - p_box->GetSize().m_x;
+    return MEVector2(1.0f - p_box->GetSize().m_x, 0.0f);
 }
 
-// Like the pause box, keep both coordinates in the vector before copying
-// them into the box. VC6 still reads the box pointer one instruction early.
 // name guessed
-static inline void PlacePage(const MERefPtr<CTextBoxControl>& p_box, float p_top, float p_room)
+static inline void PlacePage(const MERefPtr<CTextBoxControl>& p_box, const MEVector2& p_origin)
 {
-    MEVector2 position(p_room + g_pageOffset.m_x, p_top); // name guessed
+    MEVector2 position(p_origin.m_x + g_pageOffset.m_x, p_origin.m_y + g_pageOffset.m_y); // name guessed
     CTextBoxControl* box = p_box; // name guessed
     box->m_unk0xb0 = true;
     box->m_position = position;
@@ -261,7 +259,7 @@ void CMenuModule::ShowPage()
         }
         PageBox(this)->SetCell(0, i, std::string(m_unk0x18->GetPage()->Get(i)->m_unk0x08));
     }
-    PlacePage(PageBox(this), g_pageOffset.m_y, PageRoom(PageBox(this)));
+    PlacePage(PageBox(this), PageOrigin(PageBox(this)));
     PageBox(this)->FUN_00450070();
     g_world->AddChild(PageBox(this));
     m_unk0x20 = m_unk0x18->GetPage();
