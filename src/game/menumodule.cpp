@@ -26,26 +26,49 @@ inline void _Tree<CString, pair<const CString, int>, map<CString, int, less<CStr
 }
 }
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The menu page's textures, font, sizes and colours. Names guessed.
+
+// GLOBAL: GRACHTEN 0x0050c944
+static const char* g_boxTexture = "textbox.bmp";
+
+// GLOBAL: GRACHTEN 0x0050c948
+static const char* g_boxAlpha = "textbox_alpha.bmp";
+
+// GLOBAL: GRACHTEN 0x0050c94c
+static const char* g_boxFont = "Media\\textures\\Font_Shadow.bmp";
+
+// GLOBAL: GRACHTEN 0x004ecbb8
+static const float g_lineSpace = -0.003f;
+
+// GLOBAL: GRACHTEN 0x004ecbbc
+static const float g_border = 0.009375f;
+
+// GLOBAL: GRACHTEN 0x004ecbc0
+static const float g_columnWidth = 0.25f;
+
+// Delay before a held key first changes the selection again. Keeping
+// this beside the page constants also preserves the alignment of the
+// shared 3.0 after the missile control vtable. Name guessed.
+// GLOBAL: GRACHTEN 0x004ecbc4
+static const float g_initialKeyDelay = 0.5f;
 
 // GLOBAL: GRACHTEN 0x005209d8
-static MESize2 g_unk0x5209d8 = MESize2(0.03f, 0.05f);
+static MESize2 g_textSize = MESize2(0.03f, 0.05f);
 
 // GLOBAL: GRACHTEN 0x005209d0
-static MESize2 g_unk0x5209d0 = MESize2(0.04f, 0.06f);
+static MESize2 g_titleSize = MESize2(0.04f, 0.06f);
 
 // GLOBAL: GRACHTEN 0x005209c8
-static MESize2 g_unk0x5209c8 = MESize2(-0.025f, 0.025f);
+static MESize2 g_pageOffset = MESize2(-0.025f, 0.025f);
 
 // GLOBAL: GRACHTEN 0x005209c4
-static MEColor g_unk0x5209c4 = MEColor(0x7d, 0xad, 0xff);
+static MEColor g_itemColor = MEColor(0x7d, 0xad, 0xff);
 
 // GLOBAL: GRACHTEN 0x005209c0
-static MEColor g_unk0x5209c0 = MEColor(0x00, 0x00, 0x00);
+static MEColor g_disabledColor = MEColor(0x00, 0x00, 0x00);
 
 // GLOBAL: GRACHTEN 0x005209bc
-static MEColor g_unk0x5209bc = MEColor(0xb1, 0xcd, 0xff);
+static MEColor g_titleColor = MEColor(0xb1, 0xcd, 0xff);
 
 // The item each menu was on, by the menu's name. names guessed
 // GLOBAL: GRACHTEN 0x005209a8
@@ -148,13 +171,101 @@ void CMenuModule::VTable0x0c()
     m_unk0x38 = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
 }
 
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x0041a6c0
-void CMenuModule::FUN_0041a6c0()
+// name guessed
+static inline void SetPageBorder(CTextBoxControl* p_box, const RECT& p_viewport)
 {
-    // TODO
+    MEVector2 border;
+    border.m_y = g_border / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left));
+    border.m_x = g_border;
+    p_box->m_unk0xcc = border;
 }
-#pragma auto_inline(on)
+
+// name guessed
+static inline const MERefPtr<CTextBoxControl>& PageBox(CMenuModule* p_module)
+{
+    return p_module->m_unk0x28;
+}
+
+// name guessed
+static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
+{
+    p_box->m_unk0x124 = p_space;
+}
+
+// name guessed
+static inline const char* PageTitle(CMenuModuleUnk0x18::Page* p_page)
+{
+    return p_page->m_unk0x04;
+}
+
+// name guessed
+static inline float PageRoom(CTextBoxControl* p_box)
+{
+    return 1.0f - p_box->GetSize().m_x;
+}
+
+// Like the pause box, keep both coordinates in the vector before copying
+// them into the box. VC6 still reads the box pointer one instruction early.
+// name guessed
+static inline void PlacePage(const MERefPtr<CTextBoxControl>& p_box, float p_top, float p_room)
+{
+    MEVector2 position(p_room + g_pageOffset.m_x, p_top); // name guessed
+    CTextBoxControl* box = p_box; // name guessed
+    box->m_unk0xb0 = true;
+    box->m_position = position;
+}
+
+// Replace the text box at the top right with the current page. Disabled
+// items keep their black text even when highlighted. Clear and AddRefHolder
+// stay out of line for both changes of the box pointer. Names guessed.
+// FUNCTION: GRACHTEN 0x0041a6c0
+void CMenuModule::ShowPage()
+{
+    MERefPtr<CTextBoxControl>& box = m_unk0x28; // name guessed
+    if (box) {
+        box->FUN_00450080();
+#pragma inline_depth(0)
+        if (box.m_ptr != NULL) {
+            box.Clear();
+            box.m_ptr = NULL;
+            box.AddRefHolder();
+        }
+#pragma inline_depth()
+    }
+    CTextBoxControl* created = new CTextBoxControl( // name guessed
+        g_boxTexture, g_boxAlpha, g_boxFont, g_textSize, g_titleSize
+    );
+#pragma inline_depth(0)
+    if (box.m_ptr != created) {
+        box.Clear();
+        box.m_ptr = created;
+        box.AddRefHolder();
+    }
+#pragma inline_depth()
+    CTextBoxControl* title = box; // name guessed
+    title->m_unk0x139 = g_titleColor;
+    title->m_unk0x13d = g_titleColor;
+    CTextBoxControl* highlight = box; // name guessed
+    highlight->m_unk0x160 = true;
+    highlight->m_unk0x161 = g_titleColor;
+    SetLineSpace(box, g_lineSpace);
+    SetPageBorder(box, g_unk0x522e6c->m_viewport);
+    box->AddColumn(g_columnWidth, 2, true);
+    box->SetTitle(std::string(PageTitle(m_unk0x18->GetPage())), true);
+    for (int i = 0; i < m_unk0x18->GetPage()->Count(); i++) {
+        if (m_unk0x18->GetPage()->Get(i)->m_active) {
+            box->AddRow(g_itemColor, g_itemColor, true);
+        }
+        else {
+            box->AddRow(g_disabledColor, g_disabledColor, false);
+        }
+        PageBox(this)->SetCell(0, i, std::string(m_unk0x18->GetPage()->Get(i)->m_unk0x08));
+    }
+    PlacePage(PageBox(this), g_pageOffset.m_y, PageRoom(PageBox(this)));
+    PageBox(this)->FUN_00450070();
+    g_world->AddChild(PageBox(this));
+    m_unk0x20 = m_unk0x18->GetPage();
+}
 
 // Leaves one state and enters another: state 2 puts the shutter away and shows
 // the help text, state 3 hides the help text and shows the menu page again,
@@ -194,7 +305,7 @@ void CMenuModule::SetState(int p_state) // name guessed
             m_unk0x24->VTable0x04();
             m_unk0x24.Clear();
         }
-        FUN_0041a6c0();
+        ShowPage();
         break;
     case 5:
         m_unk0x80 = g_game->m_time;
@@ -248,7 +359,7 @@ int CMenuModule::VTable0x20()
         }
         if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
             if (!m_unk0x88 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x88 ? 0.2f : 0.5f;
+                m_unk0x84 = m_unk0x88 ? 0.2f : g_initialKeyDelay;
                 m_unk0x88 = true;
                 m_unk0x18->Next();
             }
@@ -258,7 +369,7 @@ int CMenuModule::VTable0x20()
         }
         if (g_keyboard->IsKeyDown(VK_LEFT) || g_keyboard->IsKeyDown(VK_UP)) {
             if (!m_unk0x89 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x89 ? 0.2f : 0.5f;
+                m_unk0x84 = m_unk0x89 ? 0.2f : g_initialKeyDelay;
                 m_unk0x89 = true;
                 m_unk0x18->Previous();
             }
@@ -371,7 +482,7 @@ int CMenuModule::VTable0x28()
         CMenuModuleUnk0x18::Item* current = m_unk0x18->GetCurrentItem(); // name guessed
         if (m_unk0x28) {
             if (m_unk0x18->GetPage() != m_unk0x20) {
-                FUN_0041a6c0();
+                ShowPage();
             }
             if (current) {
                 int i;
@@ -380,10 +491,10 @@ int CMenuModule::VTable0x28()
                         break;
                     }
                 }
-                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->SetHighlight(i);
+                m_unk0x28->SetHighlight(i);
             }
             else {
-                ((CTextBoxControl*) (MEReferencable*) m_unk0x28)->SetHighlight(-1);
+                m_unk0x28->SetHighlight(-1);
             }
         }
     }

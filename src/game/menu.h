@@ -176,13 +176,13 @@ public:
     void FUN_0041b400();           // 0x0041b400
     void FUN_0041b4c0();           // 0x0041b4c0
     void FUN_0041ae20();           // 0x0041ae20
-    void FUN_0041a6c0();           // 0x0041a6c0, not decompiled yet
+    void ShowPage();               // 0x0041a6c0, name guessed
 
     CMenuModuleUnk0x18* m_unk0x18;      // 0x18
     undefined4 m_unk0x1c;               // 0x1c
-    CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page FUN_0041a6c0 last showed?
+    CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page ShowPage last showed
     MERefPtr<MEControl> m_unk0x24;      // 0x24, name guessed: the help text (a CHelpTextControl) in state 2
-    MERefPtr<MEControl> m_unk0x28;      // 0x28
+    MERefPtr<CTextBoxControl> m_unk0x28; // 0x28, the current page's text box
     MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
     CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
     MERefPtr<MEReferencable> m_unk0x34; // 0x34
