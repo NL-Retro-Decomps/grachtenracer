@@ -26,6 +26,8 @@
 
 extern char g_unk0x520028[]; // game/module.cpp
 
+DECOMP_SIZE_ASSERT(CEditorPick, 0x24)
+
 // The level editor's file names and file-dialog filters. The exe builds
 // these at start-up and registers the CString destructor with _atexit
 // (thunks 0x00423ae0 up to 0x00423de0). Every name here is a guess.
@@ -539,6 +541,31 @@ bool CLevelEditor::FindPoint(int* p_index)
     return false;
 }
 
+// The first pick-up within one unit of the picked point in the x-z plane.
+// The exe builds the position for z, then reads x from the list again.
+// names guessed
+// FUNCTION: GRACHTEN 0x0042a5a0
+bool CLevelEditor::FindPickup(int* p_index)
+{
+    CEditorPick pick(0);
+    if (FUN_0042ab20(&pick)) {
+        MEVector2 point(pick.m_unk0x08.m_x, pick.m_unk0x08.m_z);
+        for (int i = 0; i < g_objectList.m_unk0x04->m_pickups.size(); i++) {
+            const METransform& matrix = g_objectList.m_unk0x04->m_pickups[i]->m_matrix;
+#pragma inline_depth(0)
+            MEVector3 position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]);
+#pragma inline_depth()
+            MEVector2 other(g_objectList.m_unk0x04->m_pickups[i]->m_matrix.GetPosition().m_x, position.m_z);
+            MEVector2 offset(point.m_x - other.m_x, point.m_y - other.m_y);
+            if (offset.Dot(offset) < 1.0f) {
+                *p_index = i;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // The index of the water area the line through the viewport's centre hits,
 // when there is one: the camera's forward ray. names guessed
 // x goes to an int in a statement of its own: the original converts it before
@@ -566,22 +593,6 @@ bool CLevelEditor::FindWater(int* p_index) // name guessed
     return false;
 }
 
-// MEPick's layout, with the second vector built through the out-of-line
-// CThreeDwords constructor (0x00404520), as FindItem's inline budget leaves
-// it. The MEPick& cast relies on both vector types being three floats, as
-// CCameraHit does (game/camerautil.h). names guessed
-struct CItemPick { // SIZE 0x24
-    CItemPick() : m_position(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
-
-    CString m_unk0x00;      // 0x00
-    CString m_unk0x04;      // 0x04
-    MEVector3 m_position;   // 0x08
-    CThreeDwords m_unk0x14; // 0x14
-    undefined4 m_unk0x20;   // 0x20
-};
-
-DECOMP_SIZE_ASSERT(CItemPick, 0x24)
-
 // The item whose control the line through the viewport's centre hits, like
 // FindWater: p_item points at its control, or at nothing. The reference
 // changes through the out-of-line MEReferencable::ReleaseCount. names guessed
@@ -598,7 +609,7 @@ bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
     for (std::vector<CItemSourceEntry>::iterator it = g_objectList.m_unk0x00->m_unk0x38.begin();
          it != g_objectList.m_unk0x00->m_unk0x38.end();
          it++) {
-        CItemPick pick; // name guessed
+        CEditorPick pick(0); // name guessed
         if (it->m_unk0x40.m_ptr && it->m_unk0x40->VTable0x28(from, to, (MEPick&) pick)) {
             if (p_item->m_ptr != it->m_unk0x40.m_ptr) {
                 if (p_item->m_ptr) {
@@ -661,6 +672,12 @@ void FUN_world_fog_holder()
 }
 #pragma inline_depth()
 
+// Like GetAxisY, but inlined here as in boatcamera.cpp. name guessed
+static inline MEVector3 AxisY(const METransform& p_matrix)
+{
+    return MEVector3(p_matrix.m_unk0x00[1], p_matrix.m_unk0x00[5], p_matrix.m_unk0x00[9]);
+}
+
 // The point under the mouse and the direction it faces: the sectors' pick of
 // the line from the viewport centre when p_unk2 asks for it, the point FUN_
 // 0042ab20 picks otherwise. The direction is the camera's axis until its
@@ -670,12 +687,15 @@ void FUN_world_fog_holder()
 // FUNCTION: GRACHTEN 0x0042ad20
 bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk2)
 {
-    CEditorPick pick; // name guessed
+    CEditorPick pick(0); // name guessed
     bool found = false; // name guessed
     if (p_unk2 && g_objectList.m_unk0x00->m_unk0x08 != NULL) {
-        MEVector2 center; // name guessed
-        int screenX = g_unk0x522e6c->GetViewportCenter(&center)->m_x; // name guessed
-        int screenY = g_unk0x522e6c->GetViewportCenter(&center)->m_y; // name guessed
+        int screenX, screenY; // names guessed
+        {
+            MEVector2 center; // name guessed
+            screenX = g_unk0x522e6c->GetViewportCenter(&center)->m_x;
+            screenY = g_unk0x522e6c->GetViewportCenter(&center)->m_y;
+        }
         MELine line = g_unk0x522e6c->Unproject(screenX, screenY);
         line.Transform(g_unk0x522e6c->m_unk0x300);
         // The exe builds these through the out-of-line copy constructor
@@ -691,19 +711,22 @@ bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk
         // one type (see engine/methreedwords.h).
         found = g_objectList.m_unk0x00->m_unk0x08->VTable0x28(from, to, (MEPick&) pick);
     }
-    if (!found && !FUN_0042ab20(&pick)) {
-        return false;
+    if (!found) {
+        found = FUN_0042ab20(&pick);
     }
-    *p_point = pick.m_unk0x08;
-    *p_unk = MEVector2(m_unk0x5c->m_matrix.m_unk0x00[2], m_unk0x5c->m_matrix.m_unk0x00[10]); // name guessed
-    if (MEExponent(p_unk->m_x * p_unk->m_x + p_unk->m_y * p_unk->m_y) <= -15) {
-        *p_unk = MEVector2(m_unk0x5c->m_matrix.m_unk0x00[1], m_unk0x5c->m_matrix.m_unk0x00[9]); // name guessed
+    if (found) {
+        *p_point = pick.m_unk0x08;
+        *p_unk = MEVector2(m_unk0x5c->m_matrix.GetAxisZ().m_x, m_unk0x5c->m_matrix.GetAxisZ().m_z);
+        if (MEExponent(p_unk->m_x * p_unk->m_x + p_unk->m_y * p_unk->m_y) <= -15) {
+            *p_unk = MEVector2(AxisY(m_unk0x5c->m_matrix).m_x, AxisY(m_unk0x5c->m_matrix).m_z);
+        }
+        float fLen = sqrt(p_unk->LengthSquared()); // name guessed
+        float fScale = 1.0f / fLen; // name guessed
+        p_unk->m_x *= fScale;
+        p_unk->m_y *= fScale;
+        return true;
     }
-    float fLen = sqrt(p_unk->LengthSquared()); // name guessed
-    float fScale = 1.0f / fLen; // name guessed
-    p_unk->m_x *= fScale;
-    p_unk->m_y *= fScale;
-    return true;
+    return false;
 }
 #pragma auto_inline(on)
 

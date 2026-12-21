@@ -9,6 +9,13 @@ class CInGameInfoControl;
 // point under the mouse. names guessed
 struct CEditorPick { // SIZE 0x24, name guessed
     CEditorPick() : m_unk0x08(0.0f, 0.0f, 0.0f), m_unk0x14(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
+    // FindPickup, FindItem and FUN_0042ad20 zero the second vector out of line. name guessed
+    explicit CEditorPick(int p_unk) : m_unk0x08(0.0f, 0.0f, 0.0f)
+    {
+        m_unk0x14.SetZero();
+        m_unk0x20 = p_unk;
+    }
+
     ~CEditorPick(); // 0x00427fb0, name guessed
 
     CString m_unk0x00;   // 0x00
@@ -44,6 +51,7 @@ public:
     void SaveStage();   // 0x0042a040, name guessed
     void UpdateNearestDistance(); // 0x0042a390, name guessed
     bool FindPoint(int* p_index); // 0x0042a450, name guessed
+    bool FindPickup(int* p_index); // 0x0042a5a0, name guessed
     bool FindWater(int* p_index); // 0x0042a730, name guessed: the index of the water area the camera's forward ray hits
     bool FindItem(MERefPtr<MEControl>* p_item); // 0x0042a910, name guessed: the item the camera's forward ray hits
     bool FUN_0042ab20(CEditorPick* p_pick); // 0x0042ab20, name guessed
