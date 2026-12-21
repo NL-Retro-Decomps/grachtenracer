@@ -28,7 +28,7 @@ extern char g_unk0x520028[];
 // Every open dialog by its window; the window procedure hands the messages
 // to the dialog it finds here. name guessed
 // GLOBAL: GRACHTEN 0x005248e0
-std::map<HWND, MEDialog*> g_dialogs;
+std::map<HWND, MEDialog*> MEDialog::s_dialogs; // name guessed
 
 LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // name guessed
 
@@ -68,13 +68,13 @@ MEDialog::MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title
     );
     m_font = CreateFontA(8, 0, 0, 0, 0, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, 0, 0, "MS Sans Serif");
     SendMessageA(m_hwnd, WM_SETFONT, (WPARAM) m_font, 0);
-    g_dialogs.insert(std::make_pair(m_hwnd, this));
+    s_dialogs.insert(std::make_pair(m_hwnd, this));
 }
 
 // FUNCTION: GRACHTEN 0x004b0700
 MEDialog::~MEDialog()
 {
-    g_dialogs.erase(m_hwnd);
+    s_dialogs.erase(m_hwnd);
     DestroyWindow(m_hwnd);
     DeleteObject(m_font);
 }
@@ -320,8 +320,8 @@ int MEDialog::Run()
 // FUNCTION: GRACHTEN 0x004b0d90
 LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
-    std::map<HWND, MEDialog*>::iterator it = g_dialogs.find(p_hwnd); // name guessed
-    if (it != g_dialogs.end()) {
+    std::map<HWND, MEDialog*>::iterator it = MEDialog::s_dialogs.find(p_hwnd); // name guessed
+    if (it != MEDialog::s_dialogs.end()) {
         return MEDialog::HandleMessage((*it).second, p_hwnd, p_msg, p_wParam, p_lParam);
     }
     return DefWindowProcA(p_hwnd, p_msg, p_wParam, p_lParam);

@@ -1,6 +1,7 @@
 #ifndef AICONTROLLER_H
 #define AICONTROLLER_H
 
+#include <set>
 #include <vector>
 
 #include "decomp.h"
@@ -27,6 +28,8 @@ struct CPathEdge { // SIZE 0x08
 // A waypoint of the AI's route graph. Names guessed.
 // The link reader (0x00413370) builds one with `new`.
 struct CPathNode { // SIZE 0x20
+    static std::set<CPathNode*> s_visitedNodes; // name guessed
+
     CPathNode() : m_position(0.0f, 0.0f), m_width(1.0f), m_unk0x0c(1.0f) {}
     ~CPathNode(); // 0x0045dfb0
 
@@ -59,7 +62,11 @@ struct CPathNode { // SIZE 0x20
     std::vector<CPathEdge> m_edges; // 0x10, name guessed
 };
 
-// The members of g_visitedNodes (path.cpp) the exe has out of line; the linker
+// The destructor of s_visitedNodes follows the guarded exit code at 0x0045dde0.
+// TEMPLATE: GRACHTEN 0x0045de00
+// ??1?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@QAE@XZ
+
+// The members of s_visitedNodes (path.cpp) the exe has out of line; the linker
 // shares several with other sets of pointers. names guessed
 
 // _Tree::insert

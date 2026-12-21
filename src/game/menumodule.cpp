@@ -74,9 +74,17 @@ static MEColor g_disabledColor = MEColor(0x00, 0x00, 0x00);
 // GLOBAL: GRACHTEN 0x005209bc
 static MEColor g_titleColor = MEColor(0xb1, 0xcd, 0xff);
 
+// The menu selection table is shared by the menus and the application
+// cleanup. A class static gives it the guarded exit path at 0x00419f50.
+// Names guessed.
+struct CMenuHistory {
+    typedef std::map<CString, int> Items; // name guessed
+    static Items s_items; // name guessed
+};
+
 // The item each menu was on, by the menu's name. names guessed
 // GLOBAL: GRACHTEN 0x005209a8
-std::map<CString, int> g_menuItems;
+CMenuHistory::Items CMenuHistory::s_items; // name guessed
 
 // The struct the colour callback below writes: two unknown dwords and three
 // colours. The real size is not known, only that it reaches 0x14. names guessed
@@ -539,9 +547,9 @@ void CMenuModule::VTable0x2c()
 // FUNCTION: GRACHTEN 0x0041b400
 void CMenuModule::FUN_0041b400() // name guessed
 {
-    std::map<CString, int>::iterator it = g_menuItems.find(VTable0x18()); // name guessed
+    CMenuHistory::Items::iterator it = CMenuHistory::s_items.find(VTable0x18()); // name guessed
     CMenuModuleUnk0x18* menu = m_unk0x18; // name guessed
-    if (menu && it != g_menuItems.end()) {
+    if (menu && it != CMenuHistory::s_items.end()) {
         menu->m_unk0x24 = it->second; // name guessed
         menu->VTable0x00(menu->GetCurrentItem(), false);
     }
@@ -553,7 +561,7 @@ void CMenuModule::FUN_0041b4c0()
 {
     if (m_unk0x18) {
         int item = m_unk0x18->m_unk0x24; // name guessed
-        g_menuItems[VTable0x18()] = item;
+        CMenuHistory::s_items[VTable0x18()] = item;
     }
 }
 
@@ -561,6 +569,6 @@ void CMenuModule::FUN_0041b4c0()
 // FUNCTION: GRACHTEN 0x0041b560
 void FUN_0041b560()
 {
-    g_menuItems.erase(g_menuItems.begin(), g_menuItems.end());
-    g_menuItems.clear();
+    CMenuHistory::s_items.erase(CMenuHistory::s_items.begin(), CMenuHistory::s_items.end());
+    CMenuHistory::s_items.clear();
 }
