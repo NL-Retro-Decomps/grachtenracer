@@ -884,7 +884,7 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     return index;
 }
 
-bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b);
+bool IsOlder(CWaterNode* p_a, CWaterNode* p_b); // name guessed
 bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
 
 // Nearest first, back and forth (a cocktail sort). name guessed
@@ -899,9 +899,7 @@ static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)
             CWaterNode** p;              // name guessed
             for (p = low; p < high; p++) {
                 if (IsNearer(p[1], p[0])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[1];
-                    p[1] = node;
+                    std::swap(p[0], p[1]);
                     swapped = p;
                 }
             }
@@ -909,9 +907,7 @@ static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)
             swapped = last;
             for (p = high; p > low; p--) {
                 if (IsNearer(p[0], p[-1])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[-1];
-                    p[-1] = node;
+                    std::swap(p[-1], p[0]);
                     swapped = p;
                 }
             }
@@ -920,31 +916,30 @@ static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)
     }
 }
 
-// The blocks with grids by when they got them, the same way. name guessed
-static inline void SortOldestFirst(std::vector<CWaterNode*>& p_nodes)
+// Oldest grids first. As in SortByPoints, start with the low end of the range. Names guessed.
+static inline void SortOldestFirst(CWaterNode** p_first, CWaterNode** p_end)
 {
-    if (p_nodes.end() - p_nodes.begin() > 1) {
-        CWaterNode** last = p_nodes.end() - 1; // name guessed
-        CWaterNode** low = p_nodes.begin();    // name guessed
-        CWaterNode** high = p_nodes.end() - 1; // name guessed
+    if (p_end - p_first > 1) {
+        CWaterNode** low = p_first;    // name guessed
+        CWaterNode** last = p_end - 1; // name guessed
+        CWaterNode** high = p_end - 1; // name guessed
         while (low < high) {
             CWaterNode** swapped = NULL; // name guessed
             CWaterNode** p;              // name guessed
             for (p = low; p < high; p++) {
-                if (FUN_00457370(p[1], p[0])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[1];
-                    p[1] = node;
+                if (IsOlder(p[1], p[0])) {
+                    std::swap(p[0], p[1]);
                     swapped = p;
                 }
             }
             high = swapped;
             swapped = last;
             for (p = high; p > low; p--) {
-                if (FUN_00457370(p[0], p[-1])) {
-                    CWaterNode* node = p[0]; // name guessed
-                    p[0] = p[-1];
-                    p[-1] = node;
+                // Only the forward pass inlines IsOlder.
+#pragma inline_depth(0)
+                if (IsOlder(p[0], p[-1])) {
+#pragma inline_depth()
+                    std::swap(p[-1], p[0]);
                     swapped = p;
                 }
             }
@@ -954,17 +949,24 @@ static inline void SortOldestFirst(std::vector<CWaterNode*>& p_nodes)
 }
 
 // name guessed
-static inline float Distance(float p_x, float p_y)
+static inline int GridDivisions(int p_span)
 {
-    return sqrt(p_x * p_x + p_y * p_y);
+    int count = 1; // name guessed
+    while (count < 8 && count + count / 2 < p_span) {
+        count <<= 1;
+    }
+    return count;
 }
 
-// 62.54%. The two sorts are inline helpers: the share of VC6's inline
-// budget each gets makes the first call IsNearer in both passes, as in the
-// exe. Still different: the exe inlines FUN_00457370 in the second sort's
-// forward pass (a share of at least 80, where ours gets 67); the lengths of
-// the two edges, which the exe works out with y kept on the FPU stack; and
-// registers.
+// Keep y on the x87 stack while squaring x. Name guessed.
+static inline float Distance(float p_x, float p_y)
+{
+    float y = p_y; // name guessed
+    return sqrt((p_x * p_x) + y * y);
+}
+
+// Still different in the last projection, the empty grid test and the
+// setup of the face, where VC6 keeps a zero in ebp across the calls.
 // FUNCTION: GRACHTEN 0x00456b30
 void CWaterControl::VTable0x0c()
 {
@@ -975,8 +977,8 @@ void CWaterControl::VTable0x0c()
     // The sun: the stage's directional light, or white from above.
     if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_directionalLight) {
         g_unk0x521cc0 = ((MEDirectionalLightControl*) (MELightControl*) g_objectList.m_unk0x04->m_directionalLight)->GetDirection();
-        MELight* light = g_objectList.m_unk0x04->m_directionalLight->m_light; // name guessed
-        g_unk0x521cb8 = light ? light->m_color : g_colorWhite;
+        MELightControl* control = g_objectList.m_unk0x04->m_directionalLight; // name guessed
+        g_unk0x521cb8 = control->m_light ? control->m_light->m_color : g_colorWhite;
     }
     else {
         g_unk0x521cc0 = MEVector3(0.57735002f, 0.57735002f, 0.57735002f);
@@ -996,9 +998,10 @@ void CWaterControl::VTable0x0c()
     int phase = (now - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
 
     MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    const MEPlaneList& planes = g_unk0x522e6c->m_unk0x18c;     // name guessed
     METransform view = g_unk0x522e6c->m_unk0x2d0 * m_matrix;    // name guessed
     float cellSize = (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) * m_unk0xac; // name guessed
-    CollectVisible(eye, g_unk0x522e6c->m_unk0x18c, m_unk0x124);
+    CollectVisible(eye, planes, m_unk0x124);
     if (m_unk0x13c.size() == 0) {
         return;
     }
@@ -1010,8 +1013,7 @@ void CWaterControl::VTable0x0c()
     }
 
     SortNearestFirst(m_unk0x13c);
-
-    SortOldestFirst(m_unk0x14c);
+    SortOldestFirst(m_unk0x14c.begin(), m_unk0x14c.end());
 
     // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
     // grid of the oldest block that is not among them.
@@ -1025,13 +1027,14 @@ void CWaterControl::VTable0x0c()
         MEVector2 origin = g_unk0x522e6c->Project(view.TransformPoint(corner));         // name guessed
         MEVector2 across = g_unk0x522e6c->Project(view.TransformPoint(right)) - origin; // name guessed
         MEVector2 down = g_unk0x522e6c->Project(view.TransformPoint(below)) - origin;   // name guessed
-        if (buffer->m_data == NULL) {
-            std::vector<CWaterNode*>::iterator end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
+        CWaterCells* oldGrid = buffer->m_data; // name guessed
+        if (!oldGrid) {
+            CWaterNode** end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
             while (std::find(m_unk0x13c.begin(), end, *it) != end) {
                 it++;
             }
             buffer->m_data = BufferOf(*it)->m_data;
-            BufferOf(*it)->m_data = NULL;
+            BufferOf(*it)->m_data = oldGrid;
             *it = node;
             it++;
             buffer->Stir(m_unk0xb8);
@@ -1040,12 +1043,8 @@ void CWaterControl::VTable0x0c()
         // As fine as the block is large on the screen, up to 8 by 8.
         int width = Distance(across.m_x, across.m_y) / cellSize; // name guessed
         int height = Distance(down.m_x, down.m_y) / cellSize;    // name guessed
-        int columns;                             // name guessed
-        for (columns = 1; columns < 8 && columns + columns / 2 < width; columns <<= 1) {
-        }
-        int rows; // name guessed
-        for (rows = 1; rows < 8 && rows + rows / 2 < height; rows <<= 1) {
-        }
+        int columns = GridDivisions(width); // name guessed
+        int rows = GridDivisions(height);   // name guessed
         buffer->m_data->m_unk0x04 = columns;
         buffer->m_data->m_unk0x08 = rows;
         buffer->m_data->m_unk0x00 = g_game->m_frameCount;
@@ -1082,15 +1081,11 @@ void CWaterControl::VTable0x0c()
     m_unk0x13c.clear();
 }
 
-// The second sort of the water mesh (the loop at 0x00456e9d) compares two
-// neighbours with this; it reads the same buffer a block keeps behind its
-// links when the first link is 0xffff. names guessed
+// Compare the frame numbers of the last use of the two grids. Names guessed.
 // FUNCTION: GRACHTEN 0x00457370
-bool FUN_00457370(CWaterNode* p_a, CWaterNode* p_b) // name guessed
+bool IsOlder(CWaterNode* p_a, CWaterNode* p_b) // name guessed
 {
-    CWaterBuffer* a = p_a->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**)&p_a->m_unk0x14[1] : NULL; // name guessed
-    CWaterBuffer* b = p_b->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**)&p_b->m_unk0x14[1] : NULL; // name guessed
-    return a->m_data->m_unk0x00 < b->m_data->m_unk0x00;
+    return BufferOf(p_a)->m_data->m_unk0x00 < BufferOf(p_b)->m_data->m_unk0x00;
 }
 
 // True when p_a's centre lies nearer to the camera than p_b's. The sort at
