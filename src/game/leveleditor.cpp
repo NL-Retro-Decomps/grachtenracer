@@ -996,6 +996,38 @@ inline float EditorMax(float p_a, float p_b)
     return p_a > p_b ? p_a : p_b;
 }
 
+// The compiler's out-of-line std::_Rotate over four-byte elements; the level
+// editor's slot 0x14 (0x004247f0) calls it. The loop is the rotate algorithm
+// from the toolchain's <algorithm>, with the unused iterator arguments gone.
+// name guessed
+// FUNCTION: GRACHTEN 0x0042c6a0
+void FUN_0042c6a0(int* p_first, int* p_middle, int* p_last)
+{
+    int distance = p_middle - p_first;
+    int count = p_last - p_first;
+    for (int i = distance; i != 0; )
+    {
+        int remainder = count % i;
+        count = i, i = remainder;
+    }
+    if (count < p_last - p_first)
+        for (; 0 < count; --count)
+        {
+            int* element = p_first + count;
+            int* dest = element;
+            int value = *element;
+            int* source = dest + distance == p_last ? p_first : dest + distance;
+            while (source != element)
+            {
+                *dest = *source;
+                dest = source;
+                source = distance < p_last - source ? source + distance
+                    : p_first + (distance - (p_last - source));
+            }
+            *dest = value;
+        }
+}
+
 // The exe keeps one out-of-line copy of this getter of the audio manager
 // global; this file's camera code calls it three times. name guessed
 // FUNCTION: GRACHTEN 0x0042c9b0
