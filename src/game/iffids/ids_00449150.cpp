@@ -84,10 +84,10 @@ static MEIffID g_idPTCL = mmioFOURCC('P', 'T', 'C', 'L'); // name guessed
 static MEIffID g_idTDBE = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0052198c
-static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
+MEIffID g_levelIdNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521988
-static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
+MEIffID g_levelIdLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00521984
 static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed

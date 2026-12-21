@@ -35,6 +35,7 @@ public:
     // CSector::~CSector
 
     CString GetName(); // vtable+0x24
+    void SetName(CString p_name); // 0x0044a220, name guessed
 
     bool Contains(const MEVector3& p_point); // name guessed: inside the box and in front of every wall
 

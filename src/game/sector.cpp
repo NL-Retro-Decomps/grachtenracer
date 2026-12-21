@@ -51,8 +51,7 @@ void CLevel::FUN_0044a750()
     FUN_0044a970(view);
 }
 
-// Reads a NAME chunk of the level file into one entry of the level loader's
-// list (0x00449ec0, not decompiled yet): the name and a point. Other chunks
+// Reads the name and point from a NAME chunk of NAMES.IFF. Other chunks
 // are left alone. names guessed
 // FUNCTION: GRACHTEN 0x0044e120
 void ReadLevelName(CGameInfoParams& p_params, CGameInfoFile& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
