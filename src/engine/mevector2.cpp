@@ -1,15 +1,20 @@
 #include "engine/me3dapi.h"
 
-// Two of MEVector2's operators. The exe has the only copy of each at the
-// start of the level editor's code, right after its guarded initializer, and
-// every file calls them there. MEVector2::operator- (0x004231f0) sits
-// between them but is still inline in our header, where the matched callers
-// use it. names guessed
+// The exe keeps these three operations at the start of the level editor's
+// code, right after its guarded initializer. names guessed
 
 // FUNCTION: GRACHTEN 0x004231d0
 MEVector2 MEVector2::operator+(const MEVector2& p_other) const
 {
     return MEVector2(m_x + p_other.m_x, m_y + p_other.m_y);
+}
+
+// CWaterArea calls this subtraction out of line. The inline operator in
+// me3dapi.h fills a local result in x, y order instead. name guessed
+// FUNCTION: GRACHTEN 0x004231f0
+MEVector2 MEVector2::Difference(const MEVector2& p_other) const
+{
+    return MEVector2(m_x - p_other.m_x, m_y - p_other.m_y);
 }
 
 // FUNCTION: GRACHTEN 0x00423210

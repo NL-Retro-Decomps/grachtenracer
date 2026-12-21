@@ -9,12 +9,10 @@ struct MEVector3 {
     MEVector3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
     MEVector3(const MEVector3& p_other) : m_x(p_other.m_x), m_y(p_other.m_y), m_z(p_other.m_z) {}
 
-    // Operators guessed from 0x0046bf50. The exe keeps out-of-line copies of
-    // the three binary operators, claimed below; holders in
-    // engine/mevector3.cpp and game/fixedcamera.cpp keep those copies in the
-    // build until the code that calls them is decompiled, and every direct
-    // call site inlines them.
+    // CWaterActuator::Apply calls the unary minus for its final pair of forces.
+    // FUNCTION: GRACHTEN 0x00459d40
     MEVector3 operator-() const { return MEVector3(-m_x, -m_y, -m_z); }
+    // The out-of-line subtraction is in game/fixedcamera.cpp.
     // FUNCTION: GRACHTEN 0x00440a70
     MEVector3 operator-(const MEVector3& p_other) const
     {
