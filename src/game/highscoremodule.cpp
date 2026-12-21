@@ -85,23 +85,33 @@ static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
     return p_module->m_unk0x28;
 }
 
-// A time as minutes, seconds and hundredths, each in its own text. name guessed
-static inline void FormatTime(float p_time, CString& p_minutes, CString& p_seconds, CString& p_hundredths)
+// Read the time in SplitTime's argument list. Taking a float parameter
+// here would copy the time to the stack before the call. Names guessed.
+static inline void FormatTime(
+    const std::vector<CHighScoreEntry*>& p_list, int p_index,
+    CString& p_minutes, CString& p_seconds, CString& p_hundredths
+)
 {
     int minutes, seconds, hundredths; // name guessed
-    SplitTime(p_time, minutes, seconds, hundredths);
+    SplitTime(p_list[p_index]->m_time, minutes, seconds, hundredths);
     p_minutes.Format("%d:", minutes);
     p_seconds.Format("%02d:", seconds);
     p_hundredths.Format("%02d", hundredths);
 }
 
+// Compute both halves before copying the position to the box. Names guessed.
+static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_left)
+{
+    float top = p_top * 0.5f; // name guessed
+    float left = p_left * 0.5f; // name guessed
+    MEVector2 position(left, top);
+    p_box->m_unk0xb0 = true;
+    p_box->m_position = position;
+}
+
 // Shows the ten best times of a track in the text box: p_page 0 shows the
 // list at 0x14, 1 the list at 0x04, each under its own title. Rows without
 // an entry show dashes. names guessed
-// 71.63%. TextBoxOf gives the title the share of VC6's inline budget that
-// makes it call assign, as in the exe. Still different: the seconds' string
-// calls _Tidy and _Grow, where the exe inlines _Tidy and calls assign; and
-// registers (this in ebp and i in ebx in the exe).
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042d090
 void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
@@ -142,11 +152,11 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
             if (i < count) {
                 if (p_page == 0) {
                     name.Format("%s", (const char*) scores->m_unk0x14[i]->m_name);
-                    FormatTime(scores->m_unk0x14[i]->m_time, minutesText, secondsText, hundredthsText);
+                    FormatTime(scores->m_unk0x14, i, minutesText, secondsText, hundredthsText);
                 }
                 else {
                     name.Format("%s", (const char*) scores->m_unk0x04[i]->m_name);
-                    FormatTime(scores->m_unk0x04[i]->m_time, minutesText, secondsText, hundredthsText);
+                    FormatTime(scores->m_unk0x04, i, minutesText, secondsText, hundredthsText);
                 }
             }
             else {
@@ -158,15 +168,13 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
             TextBoxOf(this)->AddRow(g_unk0x520ca0, g_unk0x520ca0, true);
             TextBoxOf(this)->SetCell(1, i, std::string(place));
             TextBoxOf(this)->SetCell(3, i, std::string(name));
-            TextBoxOf(this)->SetCell(5, i, std::string(minutesText));
-            TextBoxOf(this)->SetCell(6, i, std::string(secondsText));
-            TextBoxOf(this)->SetCell(7, i, std::string(hundredthsText));
+            m_unk0x28->SetCell(5, i, std::string(minutesText));
+            m_unk0x28->SetCell(6, i, std::string(secondsText));
+            m_unk0x28->SetCell(7, i, std::string(hundredthsText));
         }
-        // Both halves take the width, as in CRaceModule::ShowResults. names guessed
-        CTextBoxControl* box = TextBoxOf(this);
-        float left = 1.0f - box->GetSize().m_x;
-        float top = 1.0f - box->GetSize().m_x;
-        TextBoxOf(this)->SetPosition(MEVector2(left * 0.5f, top * 0.5f));
+        // Both axes use the width, as in CRaceModule::ShowResults.
+        CTextBoxControl* box = TextBoxOf(this); // name guessed
+        CenterResults(m_unk0x28.m_ptr, 1.0f - box->GetSize().m_x, 1.0f - box->GetSize().m_x);
     }
 }
 #pragma auto_inline(on)
