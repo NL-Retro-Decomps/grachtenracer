@@ -371,6 +371,12 @@ failed, write, `return true`. Written as one `inline bool` helper, the level edi
 got this shape (`SaveScenery` went from 54.4% to 75.5%); `if (file.good()) { ... }` in the caller
 does not give it.
 
+The four scenery and stage dialogs use `CLevelEditorBrowseArgs`. Assign path, parent, then filter
+in the caller. VC6 keeps the path in ECX and reuses EAX for the other two arguments.
+Passing `dialog.GetPathName()` and `dialog.GetPathName() + ".bin"` directly to the save
+helpers preserves both temporary lifetimes. In `LoadScenery` (0x00429040), putting the two HUD
+flag writes around `SetTarget` into inline setters keeps `this` in EBX from the prologue (2026-12-21).
+
 ### A `default: break;` can merge the ends of switch cases
 
 In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares
