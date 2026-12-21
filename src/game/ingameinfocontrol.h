@@ -14,6 +14,8 @@ public:
     // FUNCTION: GRACHTEN 0x00443f40
     // CInGameInfoControl::`scalar deleting destructor'
     virtual ~CInGameInfoControl();
+    void VTable0x08(); // vtable+0x08
+    void VTable0x0c(); // vtable+0x0c
     CString GetName(); // vtable+0x24
 
     void SetTarget(MEControl* p_target); // name guessed: the boat the display follows
@@ -72,7 +74,7 @@ public:
 
     bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::VTable0x20)
     undefined m_unk0x191[0x03];  // 0x191
-    undefined4 m_unk0x194;       // 0x194
+    float m_unk0x194;            // 0x194, name guessed: HUD slide-in progress (0 to 1)
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused
     bool m_unk0x199;             // 0x199, from the app's entry (0x0d) when the control is made
     undefined m_unk0x19a[0x02];  // 0x19a
@@ -81,8 +83,8 @@ public:
     bool m_unk0x1a4;             // 0x1a4, name guessed: the last lap was a record
     undefined m_unk0x1a5[0x03];  // 0x1a5
     float m_unk0x1a8;            // 0x1a8, name guessed: how long the record note stays
-    undefined4 m_unk0x1ac;       // 0x1ac
-    undefined4 m_unk0x1b0;       // 0x1b0
+    float m_unk0x1ac;            // 0x1ac, name guessed: time left before toggling lap/position text
+    int m_unk0x1b0;              // 0x1b0, name guessed: 0 = lap, 1 = position
     int m_unk0x1b4;              // 0x1b4
     float m_unk0x1b8;            // 0x1b8, name guessed: the countdown sets 2 when it reaches 0
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
