@@ -126,8 +126,7 @@ bool MEBoundingBox::Contains(const MEVector3& p_point) const
     return true;
 }
 
-// 78%: the original also puts each plane's distance in a stack temporary
-// before copying the plane; no constructor shape tried so far does that.
+// Test each face using a point on its axis and its outward normal.
 // FUNCTION: GRACHTEN 0x00480fc0
 bool MEBoundingBox::Intersects(const MESegment& p_segment, MEVector3* p_point) const
 {
@@ -149,22 +148,42 @@ bool MEBoundingBox::Intersects(const MESegment& p_segment, MEVector3* p_point) c
     if (p_segment.m_from.m_z > m_maxZ && p_segment.m_to.m_z > m_maxZ) {
         return false;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(-1.0f, 0.0f, 0.0f), m_minX * -1.0f), p_segment, p_point) && p_point->m_y > m_minY && p_point->m_y < m_maxY && p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
+
+    MEPlane plane; // name guessed
+    plane = MEPlane(MEVector3(m_minX, 0.0f, 0.0f), MEVector3(-1.0f, 0.0f, 0.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_y > m_minY && p_point->m_y < m_maxY &&
+        p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
         return true;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(1.0f, 0.0f, 0.0f), m_maxX), p_segment, p_point) && p_point->m_y > m_minY && p_point->m_y < m_maxY && p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
+    plane = MEPlane(MEVector3(m_maxX, 0.0f, 0.0f), MEVector3(1.0f, 0.0f, 0.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_y > m_minY && p_point->m_y < m_maxY &&
+        p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
         return true;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(0.0f, -1.0f, 0.0f), m_minY * -1.0f), p_segment, p_point) && p_point->m_x > m_minX && p_point->m_x < m_maxX && p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
+    plane = MEPlane(MEVector3(0.0f, m_minY, 0.0f), MEVector3(0.0f, -1.0f, 0.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_x > m_minX && p_point->m_x < m_maxX &&
+        p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
         return true;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(0.0f, 1.0f, 0.0f), m_maxY), p_segment, p_point) && p_point->m_x > m_minX && p_point->m_x < m_maxX && p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
+    plane = MEPlane(MEVector3(0.0f, m_maxY, 0.0f), MEVector3(0.0f, 1.0f, 0.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_x > m_minX && p_point->m_x < m_maxX &&
+        p_point->m_z > m_minZ && p_point->m_z < m_maxZ) {
         return true;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(0.0f, 0.0f, -1.0f), m_minZ * -1.0f), p_segment, p_point) && p_point->m_x > m_minX && p_point->m_x < m_maxX && p_point->m_y > m_minY && p_point->m_y < m_maxY) {
+    plane = MEPlane(MEVector3(0.0f, 0.0f, m_minZ), MEVector3(0.0f, 0.0f, -1.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_x > m_minX && p_point->m_x < m_maxX &&
+        p_point->m_y > m_minY && p_point->m_y < m_maxY) {
         return true;
     }
-    if (MEIntersectPlane(MEPlane(MEVector3(0.0f, 0.0f, 1.0f), m_maxZ), p_segment, p_point) && p_point->m_x > m_minX && p_point->m_x < m_maxX && p_point->m_y > m_minY && p_point->m_y < m_maxY) {
+    plane = MEPlane(MEVector3(0.0f, 0.0f, m_maxZ), MEVector3(0.0f, 0.0f, 1.0f));
+    if (MEIntersectPlane(plane, p_segment, p_point) &&
+        p_point->m_x > m_minX && p_point->m_x < m_maxX &&
+        p_point->m_y > m_minY && p_point->m_y < m_maxY) {
         return true;
     }
     return false;

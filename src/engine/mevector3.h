@@ -115,7 +115,16 @@ struct MEPlane {
         m_distance = 0.0f;
     }
     MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c); // through three points
-    MEPlane(const MEVector3& p_point, const MEVector3& p_normal); // in engine/me3dapi.cpp, its only user
+
+    // UpdateClipPlanes calls this constructor. MEBoundingBox::Intersects
+    // inlines it for the six axis-aligned faces. Parameter names guessed.
+    // FUNCTION: GRACHTEN 0x0047c4c0
+    MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal(0.0f, 0.0f, 0.0f)
+    {
+        m_normal = p_normal;
+        m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
+    }
+
     MEPlane(const MEVector3& p_normal, float p_distance) : m_distance(p_distance) { m_normal = p_normal; }
 
     MEVector3 GetPoint() const;                  // name guessed: a point of the plane on one of the axes

@@ -1018,13 +1018,6 @@ void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
 }
 #pragma auto_inline(on)
 
-// FUNCTION: GRACHTEN 0x0047c4c0
-MEPlane::MEPlane(const MEVector3& p_point, const MEVector3& p_normal) : m_normal(0.0f, 0.0f, 0.0f)
-{
-    m_normal = p_normal;
-    m_distance = p_point.m_z * p_normal.m_z + p_point.m_y * p_normal.m_y + p_point.m_x * p_normal.m_x;
-}
-
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder at the
 // end keeps that out of line. name guessed
