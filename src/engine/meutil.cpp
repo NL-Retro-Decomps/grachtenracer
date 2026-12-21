@@ -3,6 +3,7 @@
 #include "engine/mematerial.h" // MEMaterial::m_unk0x50, the texture 0x00498250 reads
 #include "engine/mecontrol.h" // MEControlUnk0x50, the sphere tree node
 #include "engine/mevertexbuffer.h"
+#include "engine/methreedwords.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include "game/menu.h" // CMenuControlHolder
 #include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
@@ -482,11 +483,38 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
     g_unk0x522e6c->FUN_00478ce0(0, 1);
 }
 
+// The 8-byte vector with the out-of-line copy constructor 0x0043ad50,
+// declared as in game/unknowns.cpp, which defines it. name guessed
+class CTwoDwords { // SIZE 0x08, name guessed
+public:
+    CTwoDwords(const CTwoDwords& p_other);
+
+    float m_unk0x00; // 0x00
+    float m_unk0x04; // 0x04
+};
+
+// MEVertex's layout, built the way this function's inline budget leaves
+// MEVertex's constructor: each member through its out-of-line constructor,
+// the position's and the normal's CThreeDwords ones (0x00419e20, 0x00404520)
+// and the texture coordinate's copy (0x0043ad50). The casts
+// rely on the vector types being plain floats. names guessed
+struct CSpriteVertex { // SIZE 0x24
+    CSpriteVertex(const CThreeDwords& p_position, const MEColor& p_color, const CTwoDwords& p_texCoord)
+        : m_position(p_position), m_color(p_color), m_texCoord(p_texCoord)
+    {
+    }
+
+    CThreeDwords m_position; // 0x00
+    CThreeDwords m_normal;   // 0x0c
+    MEColor m_color;         // 0x18
+    CTwoDwords m_texCoord;   // 0x1c
+};
+
+DECOMP_SIZE_ASSERT(CSpriteVertex, 0x24)
+
 // A square of p_width by p_height facing the camera at p_position, with the
 // whole texture on it in p_color: the light controls draw their glow with it.
-// The four vertices copy their members through out-of-line constructors
-// (0x00419e20, 0x00404520, 0x0043ad50), the CThreeDwords question of
-// engine/methreedwords.h. names guessed
+// names guessed
 // FUNCTION: GRACHTEN 0x00498640
 void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
@@ -507,14 +535,10 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
 
     p_width *= 0.5f;
     p_height *= 0.5f;
-    face.m_vertices->m_vertices[face.m_vertexStart] =
-        MEVertex(MEVector3(-p_width, p_height, 0.0f), *p_color, MEVector2(0.0f, 0.0f));
-    face.m_vertices->m_vertices[face.m_vertexStart + 1] =
-        MEVertex(MEVector3(p_width, p_height, 0.0f), *p_color, MEVector2(1.0f, 0.0f));
-    face.m_vertices->m_vertices[face.m_vertexStart + 2] =
-        MEVertex(MEVector3(p_width, -p_height, 0.0f), *p_color, MEVector2(1.0f, 1.0f));
-    face.m_vertices->m_vertices[face.m_vertexStart + 3] =
-        MEVertex(MEVector3(-p_width, -p_height, 0.0f), *p_color, MEVector2(0.0f, 1.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(-p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(0.0f, 0.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(1.0f, 0.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) MEVector3(p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(1.0f, 1.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) MEVector3(-p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(0.0f, 1.0f));
     face.m_indices->m_indices[face.m_start] = 0;
     face.m_indices->m_indices[face.m_start + 1] = 1;
     face.m_indices->m_indices[face.m_start + 2] = 3;
