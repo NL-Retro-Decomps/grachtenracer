@@ -1,5 +1,6 @@
 #include <math.h>
 
+#include "engine/mecontrol.h"
 #include "engine/mevector3.h"
 #include "engine/metransform.h"
 #include "engine/me3dapi.h"
