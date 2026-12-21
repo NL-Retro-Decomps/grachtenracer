@@ -34,6 +34,7 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color); // 0x0048dc
 
 DECOMP_SIZE_ASSERT(CPathPosition, 0x1c)
 DECOMP_SIZE_ASSERT(CPath, 0x1c)
+DECOMP_SIZE_ASSERT(CPath::Point, 0x08)
 DECOMP_SIZE_ASSERT(CPathEdge, 0x08)
 DECOMP_SIZE_ASSERT(CPathNode, 0x20)
 
@@ -445,10 +446,8 @@ CPathNode* CPath::GetEnd()
 }
 
 // True when p_point lies beside leg p_leg, within the route's width there.
-// 95.68%: the original squares the leg's y first in the divisor and keeps
-// fewer values in memory.
 // FUNCTION: GRACHTEN 0x0045ee40
-bool CPath::IsOnLeg(int p_leg, MEVector2 p_point)
+bool CPath::IsOnLeg(int p_leg, Point p_point)
 {
     CPathNode* from = NodeAt(p_leg);
     CPathNode* to = NodeAt(p_leg + 1);
