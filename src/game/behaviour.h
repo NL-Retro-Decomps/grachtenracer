@@ -109,13 +109,6 @@ public:
     undefined4 m_unk0x08; // 0x08
 };
 
-// VTABLE: GRACHTEN 0x004edc10
-class CPedalToTheMetalBehaviour : public CBehaviour {
-public:
-    CPedalToTheMetalBehaviour(undefined4 p_unk) : CBehaviour(p_unk) {} // name guessed
-    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
-};
-
 // Straight out of the RTTI; what they do is not known yet. Names come from
 // the RTTI, the members are guesses.
 // VTABLE: GRACHTEN 0x004edaec
@@ -136,24 +129,6 @@ public:
 
     float FUN_0045a560(CBoatControl* p_boat); // name guessed
     float FUN_0045a660(CBoatControl* p_boat, MEControl* p_other); // name guessed
-};
-
-// The implicit destructor; the exe folds it with the ones of the other
-// behaviours, which all restore CBehaviour's vtable pointer.
-// SYNTHETIC: GRACHTEN 0x0045ff10
-// CMachoBehaviour::~CMachoBehaviour
-
-// VTABLE: GRACHTEN 0x004edc28
-class CMachoBehaviour : public CBehaviour {
-public:
-    // The folded copy calls the destructor at 0x0045ff10.
-    // FUNCTION: GRACHTEN 0x0045fe80
-    // CMachoBehaviour::`scalar deleting destructor'
-    // Each boat gets its own phase of the wave. name guessed
-    CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) { m_unk0x08 = MERandomFloat(6.28f); }
-    void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
-
-    float m_unk0x08; // 0x08, name guessed: added to a slow wave
 };
 
 // VTABLE: GRACHTEN 0x004edbcc
