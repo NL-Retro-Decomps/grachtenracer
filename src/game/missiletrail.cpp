@@ -166,7 +166,7 @@ void CMissileTrail::VTable0x0c()
 
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
-    g_unk0x522e6c->FUN_0047a9d0(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, false);
     for (unsigned int n = 0; n < m_points.size(); n++) { // name guessed
         CMissileTrailPoint& point = m_points[n]; // name guessed
         int age = now - m_points[n].m_time; // name guessed

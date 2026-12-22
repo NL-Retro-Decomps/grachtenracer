@@ -11,7 +11,7 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name gues
 {
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 2, 2, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 2, 2, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = *p_a;
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = *p_b;
     face.m_vertices->SetColor(*p_color, face.m_vertexStart,
@@ -63,7 +63,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 {
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 8, 24, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 8, 24, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = MEVector3(p_min->m_x, p_min->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = MEVector3(p_max->m_x, p_min->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 2].m_position = MEVector3(p_max->m_x, p_min->m_y, p_max->m_z);
@@ -114,7 +114,7 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
     v.Scale(p_radius);
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 36, 68, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 36, 68, false);
     int i;
     for (i = 0; i < 32; i++) {
         float angle = i * (2.0f * 3.1415927f / 32.0f); // name guessed
