@@ -352,20 +352,6 @@ static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEContr
     }
 }
 
-// The same for the item with a new sound file, comparing with a copy of the
-// pointer. name guessed
-static inline void ReplaceItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEControl>& p_item)
-{
-    MEControl* item = p_item.m_ptr; // name guessed
-    if (p_ref.m_ptr != item) {
-        p_ref.Clear();
-        p_ref.m_ptr = p_item.m_ptr;
-        if (p_ref.m_ptr) {
-            p_ref.m_ptr->AddRef();
-        }
-    }
-}
-
 static inline MEVector3 ControlPosition(const MEControl* p_control) // name guessed
 {
     return p_control->m_matrix.GetTranslation();
@@ -430,11 +416,11 @@ static inline MEVector3 EditorNormalized(const MEVector3& p_v)
 #pragma inline_depth()
 }
 
-static inline void CycleMode(undefined4& p_mode) // name guessed
+static inline void CycleMode(ME3DAPI* p_api) // name guessed
 {
-    p_mode++;
-    if ((int) p_mode >= 3) {
-        p_mode = 0;
+    p_api->m_unk0x3a0++;
+    if ((int) p_api->m_unk0x3a0 >= 3) {
+        p_api->m_unk0x3a0 = 0;
     }
 }
 
@@ -678,7 +664,7 @@ int CLevelEditor::UpdateMusic()
 
         if (g_keyboard->IsKeyDown(VK_TAB)) {
             if (!g_keyboard->IsKeyDown(VK_SHIFT)) {
-                CycleMode(g_unk0x522e6c->m_unk0x3a0);
+                CycleMode(g_unk0x522e6c);
             }
             else if (g_unk0x522fa0) {
                 if (g_unk0x522fa1) {
@@ -755,7 +741,7 @@ int CLevelEditor::UpdateMusic()
                         entry.m_unk0x04 = m_unk0x4c;
                         entry.m_unk0x40 = NULL;
                         g_objectList.m_unk0x00->RemoveControl(m_unk0x50);
-                        ReplaceItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                        SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                         m_unk0x34 = true;
                     }
                 }
