@@ -2,6 +2,7 @@
 #define MEUTIL_H
 
 #include <afx.h>
+#include <istream> // VC6 initializes std::ctype<unsigned short>::id in each module.
 
 #include "decomp.h"
 #include "engine/mereferencable.h"

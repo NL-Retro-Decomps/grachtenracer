@@ -3,7 +3,6 @@
 
 #include <afx.h>
 #include <mmsystem.h>
-#include <istream> // VC6 initializes std::ctype<unsigned short>::id in each input module.
 
 #include "decomp.h"
 #include "engine/me3dapi.h" // MEVector2
