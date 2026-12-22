@@ -16,6 +16,10 @@ public:
     void VTable0x0c(); // vtable+0x0c, 0x0042cd50
     void VTable0x10(); // vtable+0x10, 0x0042cd20
     void VTable0x20(); // vtable+0x20, 0x0042ce80
+    // CGameModule's title and string ID are undone: the exe's table has
+    // CModule's two here again.
+    CString VTable0x18();  // vtable+0x18
+    undefined4 VTable0x1c(); // vtable+0x1c
 
     undefined4 m_unk0x60; // 0x60
     int m_unk0x64;        // 0x64, milliseconds before slot 0x20 closes the shutter

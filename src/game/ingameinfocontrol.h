@@ -16,6 +16,7 @@ public:
     virtual ~CInGameInfoControl();
     void VTable0x08(); // vtable+0x08
     void VTable0x0c(); // vtable+0x0c
+    float VTable0x1c(); // vtable+0x1c, METextControl's distance
     CString GetName(); // vtable+0x24
 
     static float ScreenAspect() // name guessed

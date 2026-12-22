@@ -158,3 +158,9 @@ void CRipplingTextControl::VTable0x0c()
         (*it)->VTable0x0c();
     }
 }
+
+// METextControl's distance, which the exe folds this with.
+float CRipplingTextControl::VTable0x1c()
+{
+    return -10999.0f;
+}

@@ -13,6 +13,7 @@ public:
     virtual ~CRipplingTextControl();
     void VTable0x08(); // vtable+0x08, name guessed: ripples the children
     void VTable0x0c(); // vtable+0x0c, draws the text and its children
+    float VTable0x1c(); // vtable+0x1c, METextControl's distance
     CString GetName(); // vtable+0x24
 
     void FUN_0044d010(const char* p_text);                    // replaces the lines and restarts the wave

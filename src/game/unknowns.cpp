@@ -26,7 +26,7 @@ void CRefHolder::AddRefHolder() // name guessed
 // Returns true; many classes share this one virtual, so it is compiled once.
 // The camera controls keep it at vtable+0x4c. Name guessed.
 // FUNCTION: GRACHTEN 0x00406a30
-bool MEPivotFocusCam::VTable0x4c() // name guessed
+bool MECameraControl::VTable0x4c() // name guessed
 {
     return true;
 }
@@ -692,5 +692,10 @@ void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // nam
 // at 0x004b6f77, next to 0x00403030. Its class is not known. name guessed
 // FUNCTION: GRACHTEN 0x004b6320
 void FUN_004b6320() // name guessed
+{
+}
+
+// A camera draws nothing: its slot holds the empty function.
+void MECameraControl::VTable0x0c()
 {
 }
