@@ -4,19 +4,13 @@
 #include "engine/memath.h"
 #include "engine/metransform.h"
 
-// The exe calls out-of-line copies of operator+ and operator* (claimed in
-// the header at 0x00415a20 and 0x0041f070) from code that is not decompiled
-// yet. This holder keeps the copies in the build until then. This file has no locale
-// initializer of its own, so the copies here cannot disturb the pairing of
-// those; the copy of operator- (0x00440a70) sits in game/fixedcamera.cpp
-// instead, where the exe keeps it. Direct call sites elsewhere inline the
-// operators. Remove the holders once that code is decompiled. name guessed
-#pragma inline_depth(0)
-MEVector3 FUN_vector_op_holder(const MEVector3& p_a, const MEVector3& p_b) // name guessed
+// Bounce gives the second body the opposite impulse. This folds with
+// unary minus at 0x00459d40 and leaves that copy in waterarea.obj.
+// name guessed
+MEVector3 MEVector3::Negated() const
 {
-    return (p_a + p_b) * 2.0f;
+    return -*this;
 }
-#pragma inline_depth()
 
 // The draw list calls this out of line. It folds with operator- without
 // moving the operator's own copy out of fixedcamera.obj. name guessed
