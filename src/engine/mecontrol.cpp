@@ -18,12 +18,6 @@ bool g_unk0x522fa0; // name guessed: the tree draw is enabled
 // GLOBAL: GRACHTEN 0x00522fa1
 bool g_unk0x522fa1; // name guessed: the tree draw mode
 
-// FUNCTION: GRACHTEN 0x00410600
-void MEControl::VTable0x04()
-{
-    m_unk0x60 = false;
-}
-
 // name guessed
 static inline int CompareControlName(const CString& p_name, const CString& p_controlName)
 {
