@@ -585,6 +585,11 @@ and types remain guesses.
   the constructor of the base class, long before it, from being inlined: `CAppFile::CAppFile` (0x00465440) went from
   49.3% to 94.3% on removing the cast (100% with the newer `_Init`). To find such functions, add some dummy locals in a
   test copy: if the score jumps, the original had more budget per call (2026-12-22).
+- **A reference to a local changes the operand order of products.** VC6 sorts the operands of `*` and `+` by what they
+  refer to. `MEPolygon& polygon = (MEPolygon&) polygonBuf;` made every corner an access through a reference, and the dot
+  product loaded the corner before the normal. Using the local itself, with a cast where a member needs one, gave the
+  exe's order: `ME3DSWAPI::DrawTriangles` (0x004b1d00), 96.8% to 100%. If only the operand order of a float expression
+  differs, look at references and pointers to locals before the expression (2026-12-22).
 - **How an inline test returns decides where its caller's block goes.** `return a && b && Call(p);` and
   `if (a && b) { return Call(p); } return false;` compute the same, but in a loop with a `break` after the test the first
   form puts the found block inside the loop and the second puts it behind the code after the loop
