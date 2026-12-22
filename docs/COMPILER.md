@@ -549,3 +549,8 @@ and types remain guesses.
 - **Code written twice may have been an inline helper, and that moves the inline budget.** In `MEPolygon::Clip`
   (0x00499ed0) the edge split stands in two branches. As one `static inline` helper it uses the budget that
   leaves the static polygon's normal and colour constructors calls (0x00404520, 0x0043ad70), as in the exe.
+- **Solve the budget backwards from the calls the exe keeps.** `CTorpedoControl::VTable0x08` (0x00464790) calls the
+  constructor of the ray's vector, calls `_Destroy` at the first exit and inlines it at the second. Written out as
+  inequalities (a site gets the budget left / the sites still to come), that fixes both the budget left at the ray and
+  the number of free inline calls after it: `matrix.GetPosition().m_y` in the water test and a small setter and getter
+  later on. That took the function from 51.6% to 100%.

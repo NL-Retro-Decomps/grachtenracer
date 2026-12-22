@@ -1,5 +1,6 @@
 #include "torpedocontrol.h"
 #include "engine/audio/meaudio.h"
+#include "engine/methreedwords.h"
 #include "game.h"
 #include "objectlist.h"
 #include "watercontrol.h"
@@ -70,40 +71,74 @@ MEParticleSystem* CTorpedoControl::CreateExplosion(const METransform& p_matrix)
     return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff");
 }
 
+// MERay's layout with the centre as CThreeDwords, whose constructors the exe
+// calls out of line; the blast in racerai.cpp has the same. names guessed
+struct CTorpedoRay { // SIZE 0x20
+    CTorpedoRay() : m_radius(0.0f) {}
+
+    CThreeDwords m_center;               // 0x00
+    float m_radius;                      // 0x0c
+    std::vector<CTorpedoRay> m_children; // 0x10
+};
+
+DECOMP_SIZE_ASSERT(CTorpedoRay, 0x20)
+
+// GLOBAL: GRACHTEN 0x004ee31c
+static const float g_proximityRadius = 2.0f; // name guessed
+
+static inline CThreeDwords PositionOf(const METransform& p_matrix) // name guessed
+{
+    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+}
+
+static inline void SetRadius(CTorpedoRay& p_ray, float p_radius, float p_scale) // name guessed
+{
+    p_ray.m_radius = p_radius * p_scale;
+}
+
+static inline MEControl* OwnerOf(const CTorpedoControl* p_torpedo) // name guessed
+{
+    return p_torpedo->m_owner;
+}
+
 // The torpedo keeps swimming: it leaves a trail, makes a splash while it is
 // under the water, and explodes when it is 20 seconds old or when something
-// that is not its owner comes near. Its proximity sphere grows to twice its
-// size during the first two seconds. names guessed
+// that is not its owner comes near. Its proximity sphere grows to its full
+// radius during the first two seconds. How much the small inline functions
+// cost decides which parts of the ray's construction and destruction VC6
+// leaves as calls. names guessed
 // FUNCTION: GRACHTEN 0x00464790
 void CTorpedoControl::VTable0x08()
 {
     CFakeFloatingControl::VTable0x08();
-    unsigned int age = g_game->m_time - m_unk0xbc; // name guessed
-    if (age > 20000) {
+    if (g_game->GetTime() - m_unk0xbc > 20000) {
         Explode();
-        return;
     }
-    METransform matrix = m_matrix; // name guessed
-    float time = g_game->m_frameTime * 0.001f; // name guessed
-    matrix.SetPosition(matrix.GetPosition() + m_velocity * time);
-    m_matrix = matrix;
-    m_unk0xd4->FUN_0044c040(matrix.GetPosition());
-    if (matrix.m_unk0x00[7] < 0.0f) {
-        CThreeDwords position(matrix.m_unk0x00[3], matrix.m_unk0x00[7], matrix.m_unk0x00[11]); // name guessed
-        g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0((const MEVector3&) position);
-    }
+    else {
+        int frameTime = g_game->m_frameTime; // name guessed
+        METransform matrix = m_matrix;       // name guessed
+        float time = frameTime * 0.001f;     // name guessed
+        matrix.SetPosition(matrix.GetPosition() + m_velocity * time);
+        m_matrix = matrix;
+        m_unk0xd4->FUN_0044c040(matrix.GetPosition());
+        if (matrix.GetPosition().m_y < 0.0f) {
+            CThreeDwords position = PositionOf(matrix); // name guessed
+            g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0((const MEVector3&) position);
+        }
 
-    // The proximity test: the owner is skipped and no hit is filled in. The
-    // children list of the ray stays empty. names guessed
-    MERay ray; // name guessed
-    ray.m_sphere.m_center = matrix.GetPosition(); // name guessed
-    float reach = (float) age * 0.0005f; // name guessed
-    if (reach >= 1.0f) {
-        reach = 1.0f;
-    }
-    ray.m_sphere.m_radius = reach * 2.0f; // name guessed
-    if (g_world->VTable0x30(&ray, NULL, m_owner)) {
-        Explode();
+        // The owner is skipped, no hit is filled in and the ray has no
+        // children.
+        CTorpedoRay ray; // name guessed
+        ray.m_center = PositionOf(matrix);
+        float reach = (g_game->GetTime() - m_unk0xbc) * 0.0005f; // name guessed
+        if (reach >= 1.0f) {
+            reach = 1.0f;
+        }
+        SetRadius(ray, g_proximityRadius, reach);
+        if (g_world->VTable0x30((MERay*) &ray, NULL, OwnerOf(this))) {
+            Explode();
+            return;
+        }
     }
 }
 
