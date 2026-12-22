@@ -595,6 +595,10 @@ and types remain guesses.
   locals of the inline vertex range copy had to be references: that turned `add eax, eax` thirty instructions
   further on into the exe's `lea edx, [eax + eax]`. If a diff is only a register rotation, look for its cause
   in the statements before it.
+  - **The locals of inlined helpers count too.** `ReadParamToken` (0x00466160) went from 94.7% to 100% with a
+    `FILE*` local in `ReadParamShort` and in `ReadParamBytes`, both inlined into it, and `length` passed to the
+    `CString` constructor without an `int` local. Each change alone stays between 90% and 98%, and both helpers
+    keep matching out of line (2026-12-22).
 - **A global that is compared and then used can need its own local.** In `CMainWindow::CMainWindow` (0x0040ca60, 92.9% to
   100%) `int width = screenWidth < maxWidth ? screenWidth : maxWidth;` with `int maxWidth = theApp...m_width;` before it
   loads the setting in `eax` and copies the winner to `ebp`. With the member written out twice VC6 loads it straight into

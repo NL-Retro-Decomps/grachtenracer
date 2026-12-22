@@ -359,7 +359,8 @@ void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out)
         *p_out = value;
     }
     else {
-        fread(p_out, 2, 1, (FILE*) p_params.m_unk0x04);
+        FILE* file = (FILE*) p_params.m_unk0x04; // name guessed
+        fread(p_out, 2, 1, file);
     }
 }
 
@@ -416,9 +417,7 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 }
 
 // A backslash escapes a quote in a quoted text string.
-// Binary strings start with a two-byte length. 94.7%: the shape is the
-// exe's, but VC6 picks other registers for the stream and the length.
-// names guessed
+// Binary strings start with a two-byte length. names guessed
 // FUNCTION: GRACHTEN 0x00466160
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
@@ -450,8 +449,7 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     else {
         unsigned short length; // name guessed
         ReadParamShort(p_params, &length);
-        int count = length; // name guessed
-        CString text(' ', count); // name guessed
+        CString text(' ', length); // name guessed
         ReadParamBytes(p_params, text.LockBuffer(), length);
         text.UnlockBuffer();
         p_out = text;
@@ -579,7 +577,8 @@ void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out)
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size)
 {
     if (p_params.m_unk0x0c) {
-        fread(p_out, p_size, 1, (FILE*) p_params.m_unk0x04);
+        FILE* file = (FILE*) p_params.m_unk0x04; // name guessed
+        fread(p_out, p_size, 1, file);
     }
 }
 
