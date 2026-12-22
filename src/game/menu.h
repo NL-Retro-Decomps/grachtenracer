@@ -335,7 +335,7 @@ struct CTrackList { // SIZE 0x5c, prefix only
 
 // One of the seven items of the main menu: its number, its turn and place on
 // the circle, and its model (Media\\Menu\\Main\\champion.meo and so on).
-// mainmenu.cpp's start-up code (0x00417a60) fills the table of them at
+// The start-up code in menuitems.cpp (0x00417a60) fills the table at
 // 0x005208c0. Names guessed.
 struct CMainMenuItem { // SIZE 0x20
     // The place comes in as a CThreeDwords: the constructor copies it one value
