@@ -28,16 +28,12 @@ struct CEditorPick { // SIZE 0x24, name guessed
     int m_unk0x20;       // 0x20
 };
 
-// The class chain comes from the RTTI. Only some of the virtual functions
-// are declared so far, so the vtable compares low; the annotation is what
-// the constructor's vtable store needs to pair.
+// The class hierarchy comes from RTTI. Slot 0x14 handles the editor frame.
 // VTABLE: GRACHTEN 0x004ece9c
 class CLevelEditor : public CModule {
 public:
     CLevelEditor();
-    // The destructor is the compiler's. It reaches 98.6%: the original passes
-    // MERefPtr::Clear (0x0041b700) to the array cleanup, because its linker
-    // folded the identical ~MERefPtr into it. Ours keeps both.
+    // VC6 generates the destructor and the scalar deleting destructor.
     // FUNCTION: GRACHTEN 0x00424040
     // CLevelEditor::`scalar deleting destructor'
 

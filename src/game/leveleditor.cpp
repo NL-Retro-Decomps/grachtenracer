@@ -418,7 +418,7 @@ static inline float EditorStep()
     return (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.01f : 0.05f) * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
 }
 
-static inline void AdjustIntensity(MELightControl* p_control)
+static inline void AdjustIntensity(MELightControl* p_control) // name guessed
 {
     float intensity = p_control->m_light ? p_control->m_light->GetIntensity() : 0.0f;
     intensity += EditorStep();
@@ -433,7 +433,7 @@ static inline void AdjustIntensity(MELightControl* p_control)
     }
 }
 
-static __forceinline MEControl* SetEditorSky(MEControl* p_control)
+static __forceinline MEControl* SetEditorSky(MEControl* p_control) // name guessed
 {
     MERefPtr<MEControl>& sky = LevelSource()->m_skyBox;
     SetEditorRef(sky, p_control);
