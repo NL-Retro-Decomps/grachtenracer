@@ -167,13 +167,13 @@ public:
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
     // One for each kind of power-up (CPickUp::m_unk0x08, 0 to 4):
-    // true when the power-up should be used now. Not decompiled yet.
+    // true when the power-up should be used now.
     bool FUN_0045c5f0(CBoatControl* p_boat, CBehaviourResult& p_result);
     bool FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& p_result);
     bool FUN_0045ca60(CBoatControl* p_boat, CBehaviourResult& p_result);
     bool FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& p_result);
     bool FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& p_result);
-    bool FUN_0045d3b0(); // not decompiled yet
+    bool FUN_0045d3b0();
 
     int m_unk0x08;        // 0x08, name guessed: milliseconds to wait before the next power-up
     int m_unk0x0c;        // 0x0c, name guessed: milliseconds since the last one

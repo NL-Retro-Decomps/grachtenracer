@@ -74,4 +74,20 @@ static inline float SpinAngle(const MEVector3& p_spin)
 }
 #pragma inline_depth()
 
+// The two-float constructor keeps the last store of the forward vector
+// between the pushes and the constructor call for the side axis. Names guessed.
+static inline MEVector2 Reverse(const MEVector2& p_axis)
+{
+    return MEVector2(-p_axis.m_x, -p_axis.m_y);
+}
+
+// Each column calls the three-float constructor at 0x00413490. Names guessed.
+#pragma inline_depth(0)
+static inline MEVector3 Column(const METransform& p_matrix, int p_column)
+{
+    return MEVector3(p_matrix.m_unk0x00[p_column], p_matrix.m_unk0x00[4 + p_column],
+                     p_matrix.m_unk0x00[8 + p_column]);
+}
+#pragma inline_depth()
+
 #endif
