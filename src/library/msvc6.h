@@ -93,6 +93,11 @@
 // LIBRARY: GRACHTEN 0x004dbbcc
 // ??0AFX_EXCEPTION_LINK@@QAE@XZ
 
+// The game's own copy of the inline destructor in afx.h; MEFile's constructor
+// (engine/mefile.cpp) uses it.
+// LIBRARY: GRACHTEN 0x00488920
+// ??1AFX_EXCEPTION_LINK@@QAE@XZ
+
 // LIBRARY: GRACHTEN 0x004dbc0a
 // ?AfxTryCleanup@@YGXXZ
 
@@ -387,6 +392,12 @@
 
 // LIBRARY: GRACHTEN 0x004d867a
 // ??0CDialog@@QAE@IPAVCWnd@@@Z
+
+// The implicit destructor of the dialog classes that add nothing to CDialog's.
+// The linker folded the copies; this one sits with the level editor's code,
+// which uses CFileDialog and CColorDialog; CCommonDialog is their base.
+// LIBRARY: GRACHTEN 0x0042bb90
+// ??1CCommonDialog@@UAE@XZ
 
 // LIBRARY: GRACHTEN 0x004d840d
 // ??1CDialog@@UAE@XZ
