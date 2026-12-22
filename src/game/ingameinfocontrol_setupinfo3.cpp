@@ -77,7 +77,7 @@ static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_
 // FUNCTION: GRACHTEN 0x00445310
 void CInGameInfoControl::SetUpInfo()
 {
-    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
@@ -116,7 +116,7 @@ void CInGameInfoControl::SetUpInfo()
 // FUNCTION: GRACHTEN 0x004455c0
 void CInGameInfoControl::SetUpInfo3()
 {
-    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
@@ -147,7 +147,7 @@ void CInGameInfoControl::SetUpInfo3()
 // FUNCTION: GRACHTEN 0x004457d0
 void CInGameInfoControl::SetUpInfo2()
 {
-    g_unk0x522d48 = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);

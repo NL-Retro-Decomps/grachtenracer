@@ -1,7 +1,3 @@
-// Keep mematerial.h's vector declaration out of this file; the wrapper below
-// has the same layout, so the other translation units are unaffected.
-#define g_materials g_materials_header_declaration
-#define g_textures g_textures_header_declaration
 #include <string.h>
 
 #include "game/gameinfo.h"
@@ -13,18 +9,11 @@
 #include "game/menu.h" // CMenuControlHolder
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
-#undef g_materials
-#undef g_textures
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
 extern MEColor g_unk0x522d50; // meutil.cpp
-
-// The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
-// the level's folder. name guessed
-// GLOBAL: GRACHTEN 0x00522d48
-CString g_unk0x522d48;
 
 // The default for MEMaterial::m_unk0x34. Its type and name are not known.
 // GLOBAL: GRACHTEN 0x00522d4c
@@ -246,24 +235,10 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x00522c1c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
-// The guard byte of the folder-textures cleanup below: bit 0 keeps
-// g_unk0x522d48's destructor from running twice. The initializer at
-// 0x00475650 registers the cleanup with atexit. Its type and name are guesses.
-// GLOBAL: GRACHTEN 0x00522c19
-char g_unk0x522c19; // name guessed
-
-// Runs at exit: frees the folder-textures CString g_unk0x522d48, unless the
-// guard byte's bit 0 already ran it. The initializer at 0x00475650 registers
-// this with atexit; the destructor is the tail call the exe keeps. name guessed
-// FUNCTION: GRACHTEN 0x00475670
-void FUN_00475670() // name guessed
-{
-    if ((g_unk0x522c19 & 1) != 0) {
-        return;
-    }
-    g_unk0x522c19 |= 1;
-    g_unk0x522d48.~CString();
-}
+// The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
+// the level's folder. name guessed
+// GLOBAL: GRACHTEN 0x00522d48
+CString MEMaterial::s_textureFolder = "";
 
 // FUNCTION: GRACHTEN 0x00475690
 MEMaterial::MEMaterial()
@@ -332,11 +307,17 @@ void MEMaterial::SetColor(MEColor p_color)
 }
 
 // The game's texture folder, where a texture is looked for when the folder
-// in g_unk0x522d48 doesn't have it. name guessed
+// in MEMaterial::s_textureFolder doesn't have it. name guessed
 // GLOBAL: GRACHTEN 0x0050f344
 const char* g_texturePath = "Media\\Textures\\";
 
-// The path of the texture p_name: in g_unk0x522d48's folder when the file is
+// GLOBAL: GRACHTEN 0x00522d38
+std::vector<MERefPtr<MEMaterial> > MEMaterialCache::s_materials;
+
+// GLOBAL: GRACHTEN 0x00522c08
+std::vector<METextureCacheEntry> MEMaterialCache::s_textures;
+
+// The path of the texture p_name: in MEMaterial::s_textureFolder's folder when the file is
 // there or the texture cache knows it, else in the game's texture folder on
 // the same terms, else p_name itself. names guessed
 // FUNCTION: GRACHTEN 0x00475a80
@@ -346,9 +327,9 @@ CString MEFindTexturePath(CString p_name)
     if (strcmp(p_name, "") == 0) {
         path = "";
     }
-    else if (MEFileExists(MENormalizeName(g_unk0x522d48 + p_name))
-             || g_textureCache.Find(MENormalizeName(g_unk0x522d48 + p_name))) {
-        path = MENormalizeName(g_unk0x522d48 + p_name);
+    else if (MEFileExists(MENormalizeName(MEMaterial::s_textureFolder + p_name))
+             || g_textureCache.Find(MENormalizeName(MEMaterial::s_textureFolder + p_name))) {
+        path = MENormalizeName(MEMaterial::s_textureFolder + p_name);
     }
     else if (MEFileExists(MENormalizeName(g_texturePath + p_name))
              || g_textureCache.Find(MENormalizeName(g_texturePath + p_name))) {
@@ -710,89 +691,6 @@ void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material) 
     }
 }
 
-// The material list. Same layout as the vector, with the hand-written
-// destructor the original registers at exit. name guessed
-class CMaterialList { // SIZE 0x10, name guessed
-public:
-    std::allocator<MERefPtr<MEMaterial> > m_allocator; // 0x00, name guessed
-    MERefPtr<MEMaterial>* m_first; // 0x04, name guessed
-    MERefPtr<MEMaterial>* m_last;  // 0x08, name guessed
-    MERefPtr<MEMaterial>* m_end;   // 0x0c, name guessed
-    CMaterialList(const std::allocator<MERefPtr<MEMaterial> >& p_allocator = std::allocator<MERefPtr<MEMaterial> >())
-        : m_allocator(p_allocator), m_first(NULL), m_last(NULL), m_end(NULL) {}
-    ~CMaterialList(); // name guessed
-};
-
-// GLOBAL: GRACHTEN 0x00522d38
-CMaterialList g_materials;
-
-// The texture list. Same layout as the vector, with the hand-written
-// destructor the original registers at exit. name guessed
-class CTextureList { // SIZE 0x10, name guessed
-public:
-    std::allocator<METextureCacheEntry> m_allocator; // 0x00, name guessed
-    METextureCacheEntry* m_first; // 0x04, name guessed
-    METextureCacheEntry* m_last;  // 0x08, name guessed
-    METextureCacheEntry* m_end;   // 0x0c, name guessed
-    CTextureList(const std::allocator<METextureCacheEntry>& p_allocator = std::allocator<METextureCacheEntry>())
-        : m_allocator(p_allocator), m_first(NULL), m_last(NULL), m_end(NULL) {}
-    ~CTextureList(); // name guessed
-};
-
-// GLOBAL: GRACHTEN 0x00522c08
-CTextureList g_textures;
-
-// The state byte of the two caches, next to the texture list: bit 0 goes with
-// the material cleanup below, bit 1 with the texture one.
-// Its type and both names are guesses.
-// GLOBAL: GRACHTEN 0x00522c18
-char g_unk0x522c18; // name guessed
-
-// Drops every cached material and frees the list's buffer; bit 0 of the
-// state byte keeps it from running twice. The original manually
-// iterates and inlines Release() on each element's pointer, including
-// the scalar deleting destructor's inlined null check. Registers:
-// esi = iterator (first), edi = last, cl = flag byte. name guessed
-CMaterialList::~CMaterialList() // name guessed
-{
-    char al = g_unk0x522c18;
-    if ((al & 1) != 0) {
-        return;
-    }
-    MERefPtr<MEMaterial>* first = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 4); // _First
-    MERefPtr<MEMaterial>* last  = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 8); // _Last
-    MERefPtr<MEMaterial>* end   = *(MERefPtr<MEMaterial>**) ((char*) &g_materials + 12); // _End
-    char cl = g_unk0x522c18;
-    cl |= 1;
-    g_unk0x522c18 = cl;
-    if (first == last) {
-        goto cleanup;
-    }
-    do {
-        MERelease(first->m_ptr);
-        ++first;
-    } while (first != last);
-cleanup:
-    operator delete(*(void**) ((char*) &g_materials + 4));
-    *(void**) ((char*) &g_materials + 4) = 0;
-    *(void**) ((char*) &g_materials + 8) = 0;
-    *(void**) ((char*) &g_materials + 12) = 0;
-}
-
-
-
-// Drops every cached texture and frees the list's buffer; the _atexit thunk
-// at 0x00476dd0 registers it, and the state byte keeps it from running twice.
-// name guessed
-CTextureList::~CTextureList() // name guessed
-{
-    if ((g_unk0x522c18 & 2) != 0) {
-        return;
-    }
-    g_unk0x522c18 |= 2;
-    ((std::vector<METextureCacheEntry>&) g_textures).~vector();
-}
-
 // A MERefPtr whose parts the loader below calls out of line: the AddRef of its
 // constructor (CRefHolder::AddRefHolder, 0x00403f20). Its operator-> is the
 // folded 0x0042bc20, which CMenuControlHolder::Get has. name guessed
@@ -817,12 +715,12 @@ public:
 // Small helpers of the loader; the exe has them inlined. names guessed
 inline MEMaterial* GetLoadedMaterial(int p_index)
 {
-    return ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[p_index];
+    return MEMaterialCache::s_materials[p_index];
 }
 
 inline void AddLoadedMaterial(const MERefPtr<MEMaterial>& p_material)
 {
-    ((std::vector<MERefPtr<MEMaterial> >&) g_materials).push_back(p_material);
+    MEMaterialCache::s_materials.push_back(p_material);
 }
 
 // Finds the material in the list of loaded ones, or adds a copy of it with the
@@ -837,7 +735,7 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
     copy.m_ptr->m_unk0x20 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x20));
     copy.m_ptr->m_unk0x24 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x24));
 #pragma inline_depth(0) // the exe calls size()
-    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
+    for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
 #pragma inline_depth()
         if (GetLoadedMaterial(i) != NULL && GetLoadedMaterial(i)->IsSame(*copy.GetMaterial())) {
             return (MEReferencable*) GetLoadedMaterial(i);
@@ -849,7 +747,7 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
     return (MEReferencable*) copy.GetMaterial();
 }
 
-// Adds the material's texture to g_textures unless an entry for the same
+// Adds the material's texture to MEMaterialCache::s_textures unless an entry for the same
 // files, format and m_unk0x34 is there already. name guessed
 // FUNCTION: GRACHTEN 0x00477160
 void FUN_00477160(MEMaterial* p_material)
@@ -857,12 +755,12 @@ void FUN_00477160(MEMaterial* p_material)
     if (p_material && !p_material->m_unk0x20.IsEmpty() && p_material->m_unk0x50.m_ptr) {
         MEReferencable* texture = MEFindLoadedTexture(p_material->m_unk0x20, p_material->m_unk0x24, p_material->m_unk0x28, p_material->m_unk0x34); // name guessed
         if (texture == NULL) {
-            ((std::vector<METextureCacheEntry>&) g_textures).push_back(METextureCacheEntry());
-            ((std::vector<METextureCacheEntry>&) g_textures).back().m_name = p_material->m_unk0x20;
-            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x04 = p_material->m_unk0x24;
-            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x08 = p_material->m_unk0x28;
-            ((std::vector<METextureCacheEntry>&) g_textures).back().m_unk0x0c = p_material->m_unk0x34;
-            ((std::vector<METextureCacheEntry>&) g_textures).back().m_texture = p_material->m_unk0x50;
+            MEMaterialCache::s_textures.push_back(METextureCacheEntry());
+            MEMaterialCache::s_textures.back().m_name = p_material->m_unk0x20;
+            MEMaterialCache::s_textures.back().m_unk0x04 = p_material->m_unk0x24;
+            MEMaterialCache::s_textures.back().m_unk0x08 = p_material->m_unk0x28;
+            MEMaterialCache::s_textures.back().m_unk0x0c = p_material->m_unk0x34;
+            MEMaterialCache::s_textures.back().m_texture = p_material->m_unk0x50;
         }
     }
 }
@@ -878,7 +776,7 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
     }
     CString name = MEFindTexturePath(MEGetFileName(p_name));    // name guessed
     CString alpha = MEFindTexturePath(MEGetFileName(p_alpha)); // name guessed
-    for (METextureCacheEntry* entry = ((std::vector<METextureCacheEntry>&) g_textures).begin(); entry != ((std::vector<METextureCacheEntry>&) g_textures).end(); entry++) { // name guessed
+    for (METextureCacheEntry* entry = MEMaterialCache::s_textures.begin(); entry != MEMaterialCache::s_textures.end(); entry++) { // name guessed
         bool formatCounts = p_format == 4 || p_format == 5 || p_format == 6; // name guessed
         if (p_unk == entry->m_unk0x0c && (!formatCounts || p_format == entry->m_unk0x08)
             && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_unk0x04) == 0) {
@@ -891,19 +789,19 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
 // FUNCTION: GRACHTEN 0x00477510
 void FUN_00477510()
 {
-    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
-        ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->FUN_00475fc0();
-        FUN_00477160(((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]);
+    for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
+        MEMaterialCache::s_materials[i]->FUN_00475fc0();
+        FUN_00477160(MEMaterialCache::s_materials[i]);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00477550
 void FUN_00477550()
 {
-    ((std::vector<METextureCacheEntry>&) g_textures).clear();
-    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
-        if (((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]) {
-            ((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->m_unk0x50.Clear();
+    MEMaterialCache::s_textures.clear();
+    for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
+        if (MEMaterialCache::s_materials[i]) {
+            MEMaterialCache::s_materials[i]->m_unk0x50.Clear();
         }
     }
 }
@@ -914,27 +812,54 @@ void FUN_00477550()
 // FUNCTION: GRACHTEN 0x004775e0
 void FUN_004775e0()
 {
-    ((std::vector<MERefPtr<MEMaterial> >&) g_materials).clear();
-    ((std::vector<METextureCacheEntry>&) g_textures).clear();
+    MEMaterialCache::s_materials.clear();
+    MEMaterialCache::s_textures.clear();
 }
 
-// Drops the materials and textures nothing but the caches holds any more.
-// name guessed
-// 50.60%: the original calls the material list's _Destroy (0x004778b0) and
-// the texture entry's assignment (0x00477e10) out of line where ours inlines
-// them; the rest follows from that.
+// The cache cleanup inlines both erase loops. VC6 leaves the final _Destroy
+// out of line for materials and each entry assignment out of line for textures.
+// Names guessed.
+namespace std {
+template<>
+inline vector<MERefPtr<MEMaterial> >::iterator vector<MERefPtr<MEMaterial> >::erase(iterator p_pos)
+{
+    copy(p_pos + 1, end(), p_pos);
+#pragma inline_depth(0)
+    _Destroy(_Last - 1, _Last);
+#pragma inline_depth()
+    --_Last;
+    return p_pos;
+}
+
+template<>
+inline vector<METextureCacheEntry>::iterator vector<METextureCacheEntry>::erase(iterator p_pos)
+{
+    iterator last = end();
+    iterator to = p_pos;
+    for (iterator from = p_pos + 1; from != last; ++from, ++to) {
+#pragma inline_depth(0)
+        *to = *from;
+#pragma inline_depth()
+    }
+    _Destroy(_Last - 1, _Last);
+    --_Last;
+    return p_pos;
+}
+}
+
+// Drop the materials and textures whose only reference belongs to the cache. Name guessed.
 // FUNCTION: GRACHTEN 0x004776c0
 void FUN_004776c0()
 {
-    for (int i = 0; i < (int) ((std::vector<MERefPtr<MEMaterial> >&) g_materials).size(); i++) {
-        if (((std::vector<MERefPtr<MEMaterial> >&) g_materials)[i]->m_refCount == 1) {
-            ((std::vector<MERefPtr<MEMaterial> >&) g_materials).erase(((std::vector<MERefPtr<MEMaterial> >&) g_materials).begin() + i);
+    for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
+        if (MEMaterialCache::s_materials[i]->m_refCount == 1) {
+            MEMaterialCache::s_materials.erase(MEMaterialCache::s_materials.begin() + i);
             i--;
         }
     }
-    for (int j = 0; j < (int) ((std::vector<METextureCacheEntry>&) g_textures).size(); j++) {
-        if (((std::vector<METextureCacheEntry>&) g_textures)[j].m_texture->m_refCount == 1) {
-            ((std::vector<METextureCacheEntry>&) g_textures).erase(((std::vector<METextureCacheEntry>&) g_textures).begin() + j);
+    for (int j = 0; j < (int) MEMaterialCache::s_textures.size(); j++) {
+        if (MEMaterialCache::s_textures[j].m_texture->m_refCount == 1) {
+            MEMaterialCache::s_textures.erase(MEMaterialCache::s_textures.begin() + j);
             j--;
         }
     }
@@ -944,8 +869,8 @@ void FUN_004776c0()
 int FUN_00477810()
 {
     int total = 0; // name guessed
-    for (int i = 0; i < (int) ((std::vector<METextureCacheEntry>&) g_textures).size(); i++) {
-        METexture* texture = (METexture*) (MEReferencable*) ((std::vector<METextureCacheEntry>&) g_textures)[i].m_texture; // name guessed
+    for (int i = 0; i < (int) MEMaterialCache::s_textures.size(); i++) {
+        METexture* texture = (METexture*) (MEReferencable*) MEMaterialCache::s_textures[i].m_texture; // name guessed
         if (texture) {
             total += texture->m_unk0x10;
         }
@@ -992,11 +917,11 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const boo
 }
 
 // MELoadTexture (0x004775e0, not decompiled yet) adds its entries to
-// g_textures; the exe keeps that list's insert (0x00477920) and the entry's
+// MEMaterialCache::s_textures; the exe keeps that list's insert (0x00477920) and the entry's
 // copy (0x00477d90) out of line. name guessed
 #pragma inline_depth(0)
 void FUN_texture_vector_holder(const METextureCacheEntry& p_entry) // name guessed
 {
-    ((std::vector<METextureCacheEntry>&) g_textures).insert(((std::vector<METextureCacheEntry>&) g_textures).end(), 2, p_entry);
+    MEMaterialCache::s_textures.insert(MEMaterialCache::s_textures.end(), 2, p_entry);
 }
 #pragma inline_depth()

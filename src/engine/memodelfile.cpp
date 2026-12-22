@@ -70,7 +70,7 @@ bool MEModel::LoadFILE(const CString& p_file)
         return false;
     }
 
-    g_unk0x522d48 = (const char*) MEGetFolder(p_file);
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_file);
     MEModelPart* part = NULL; // name guessed
 
     while (reader.NextLine()) {

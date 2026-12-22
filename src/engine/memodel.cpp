@@ -1,4 +1,5 @@
 #include "engine/mecontrol.h"
+#include "engine/mematerial.h"
 #include "engine/memodellist.h"
 #include "engine/memodelreader.h"
 #include "engine/mevertexbuffer.h"
@@ -16,8 +17,6 @@ extern MEIffID g_modelIdMDL;
 extern MEIffID g_modelIdSPHT;
 extern MEIffID g_modelIdSMDL;
 extern MEIffID g_modelIdPROP;
-// The folder MELoadTexture looks in (engine/mematerial.cpp). name guessed
-extern CString g_unk0x522d48;
 
 // In engine/iffids/ids_0048e740.cpp. name guessed
 void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node); // 0x0048f270
@@ -205,7 +204,7 @@ void MEModel::FUN_00482680(undefined4 p_unk)
 // Set the texture folder only for the MDL reader. Names guessed.
 static inline bool LoadModelIFF(const CString& p_name, MEModel* p_model)
 {
-    g_unk0x522d48 = (const char*) MEGetFolder(p_name);
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_name);
     return ReadRootChunk(p_name, g_modelIdMDL, p_model, ReadModel);
 }
 
