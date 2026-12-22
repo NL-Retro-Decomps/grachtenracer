@@ -266,7 +266,7 @@ void FUN_00475670() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00475690
-MEMaterial::MEMaterial() : m_unk0x08(0, 0, 0), m_unk0x0c(0, 0, 0), m_unk0x10(0, 0, 0)
+MEMaterial::MEMaterial()
 {
     Reset();
 }
@@ -601,77 +601,58 @@ void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
                       const MEIffID& p_id, unsigned long* p_out); // 0x00477d20
 void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
 
+// Conditional readers for colour and texture chunks. Names guessed.
+static inline void ReadParamColorIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                                    const MEIffID& p_id, MEColor* p_out)
+{
+    if (p_file.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamColor(p_params, p_out);
+    }
+}
+
+static inline void ReadParamTokenIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+                                    const MEIffID& p_id, CString& p_out)
+{
+    if (p_file.m_unk0x04.m_id == p_id.m_id) {
+        ReadParamToken(p_params, p_out);
+    }
+}
+
 // Reads a MATR chunk: each of its chunks sets one setting of a material, and
 // the reader then looks up the texture for it (MELoadTexture) and puts that
 // in p_material. ReadFace (0x004969a0) calls it for the face's material.
 // The exe keeps the three readers defined below and the assignment as
 // calls; the pragmas keep them out of line here too.
-// The exe inlines the material's constructor (0x00475690) here, with three
-// out-of-line calls of MEColor() (0x0043ad70). Ours calls the constructor;
-// with the colours default-constructed VC6 inlines it, but the three
-// MEColor() calls too, which scores lower (79.6% against 81.5%). names guessed
+// Keep ALPH as an explicit comparison. This lets VC6 inline the ATVL
+// reader while keeping the three MEColor constructors as calls. Names guessed.
 // FUNCTION: GRACHTEN 0x00476570
 void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material)
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idMATR.m_id) {
+    if (p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idMATR.m_id) {
         MEMaterial material; // name guessed
         if (p_file.NextChunk()) {
             do {
                 CGameInfoFile chunk(p_params); // name guessed
-                if (chunk.m_unk0x04.m_id == g_idACOL.m_id) {
-                    ReadParamColor(p_params, &material.m_unk0x08);
-                }
-                if (chunk.m_unk0x04.m_id == g_idDCOL.m_id) {
-                    ReadParamColor(p_params, &material.m_unk0x0c);
-                }
-                if (chunk.m_unk0x04.m_id == g_idSCOL.m_id) {
-                    ReadParamColor(p_params, &material.m_unk0x10);
-                }
-                if (chunk.m_unk0x04.m_id == g_idSLVL.m_id) {
-                    ReadParamValue(p_params, &material.m_unk0x14);
-                }
-                if (chunk.m_unk0x04.m_id == g_idGLOS.m_id) {
-                    ReadParamValue(p_params, &material.m_unk0x18);
-                }
-                if (chunk.m_unk0x04.m_id == g_idANIT2.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x1c);
-                }
-                if (chunk.m_unk0x04.m_id == g_idLGT1.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x1d);
-                }
-                if (chunk.m_unk0x04.m_id == g_idLGTA.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x1e);
-                }
-                if (chunk.m_unk0x04.m_id == g_idTEX.m_id) {
-                    ReadParamToken(p_params, material.m_unk0x20);
-                }
-                if (chunk.m_unk0x04.m_id == g_idTEXA.m_id) {
-                    ReadParamToken(p_params, material.m_unk0x24);
-                }
-                if (chunk.m_unk0x04.m_id == g_idTEXE.m_id) {
-                    ReadParamULong(p_params, (unsigned long*) &material.m_unk0x28);
-                }
+                ReadParamColorIf(p_params, chunk, g_idACOL, &material.m_unk0x08);
+                ReadParamColorIf(p_params, chunk, g_idDCOL, &material.m_unk0x0c);
+                ReadParamColorIf(p_params, chunk, g_idSCOL, &material.m_unk0x10);
+                ReadParamValueIf(p_params, chunk, g_idSLVL, &material.m_unk0x14);
+                ReadParamValueIf(p_params, chunk, g_idGLOS, &material.m_unk0x18);
+                ReadParamBoolIf(p_params, chunk, g_idANIT2, &material.m_unk0x1c);
+                ReadParamBoolIf(p_params, chunk, g_idLGT1, &material.m_unk0x1d);
+                ReadParamBoolIf(p_params, chunk, g_idLGTA, &material.m_unk0x1e);
+                ReadParamTokenIf(p_params, chunk, g_idTEX, material.m_unk0x20);
+                ReadParamTokenIf(p_params, chunk, g_idTEXA, material.m_unk0x24);
+                ReadParamULongIf(p_params, chunk, g_idTEXE, (unsigned long*) &material.m_unk0x28);
                 if (chunk.m_unk0x04.m_id == g_idALPH.m_id) {
                     ReadParamLong(p_params, &material.m_unk0x2c);
                 }
-                if (chunk.m_unk0x04.m_id == g_idREFL.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x38);
-                }
-                if (chunk.m_unk0x04.m_id == g_idMIPS.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x30);
-                }
-                if (chunk.m_unk0x04.m_id == g_idZRD.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x39);
-                }
-                if (chunk.m_unk0x04.m_id == g_idZWR.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x3a);
-                }
-                if (chunk.m_unk0x04.m_id == g_idATES.m_id) {
-                    ReadParamBool(p_params, &material.m_unk0x3b);
-                }
-                if (chunk.m_unk0x04.m_id == g_idATVL.m_id) {
-                    ReadParamValue(p_params, &material.m_unk0x3c);
-                }
+                ReadParamBoolIf(p_params, chunk, g_idREFL, &material.m_unk0x38);
+                ReadParamBoolIf(p_params, chunk, g_idMIPS, &material.m_unk0x30);
+                ReadParamBoolIf(p_params, chunk, g_idZRD, &material.m_unk0x39);
+                ReadParamBoolIf(p_params, chunk, g_idZWR, &material.m_unk0x3a);
+                ReadParamBoolIf(p_params, chunk, g_idATES, &material.m_unk0x3b);
+                ReadParamValueIf(p_params, chunk, g_idATVL, &material.m_unk0x3c);
 #pragma inline_depth(0)
                 ReadParamULongIf(p_params, chunk, g_idWIND, (unsigned long*) &material.m_unk0x44);
                 ReadParamValueIf(p_params, chunk, g_idSMOO, &material.m_unk0x48);
