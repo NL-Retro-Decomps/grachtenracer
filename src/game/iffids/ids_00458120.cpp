@@ -11,6 +11,15 @@
 #include "game/unknowns.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
+// FUNCTION: GRACHTEN 0x00458080
+MEColor MEColor::Scaled(float p_scale) const
+{
+    int blue = m_blue * p_scale;
+    int green = m_green * p_scale;
+    int red = m_red * p_scale;
+    return MEColor(red, green, blue);
+}
+
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00522240 down to 0x00522028. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00458120-0x00458980.

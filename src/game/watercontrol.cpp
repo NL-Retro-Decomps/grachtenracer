@@ -1412,12 +1412,3 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
     }
     return 0.0f;
 }
-
-// FUNCTION: GRACHTEN 0x00458080
-MEColor MEColor::Scaled(float p_scale) const
-{
-    int blue = m_blue * p_scale;
-    int green = m_green * p_scale;
-    int red = m_red * p_scale;
-    return MEColor(red, green, blue);
-}
