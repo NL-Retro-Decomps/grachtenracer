@@ -98,19 +98,21 @@ class Analyzer:
         return seen, calls, end
 
     def seeds(self, vtable_entries):
+        """Returns (certain starts, addresses that data in .rdata / .data may point to)."""
         pe = self.pe
         s = set()
         hdr = struct.unpack_from('<I', pe.raw, 0x3c)[0]
         s.add(pe.base + struct.unpack_from('<I', pe.raw, hdr + 24 + 16)[0])
         s.update(vtable_entries)
         # pointers from .rdata / .data into .text that sit right after padding or a return
+        pointed = set()
         for sec in ('.rdata', '.data'):
             _, va, size, rp, rs = pe.section(sec)
             for o in range(rp, rp + rs - 3, 4):
                 t = struct.unpack_from('<I', pe.raw, o)[0]
                 if self.in_text(t) and self.boundary(t):
-                    s.add(t)
-        return s
+                    pointed.add(t)
+        return s, pointed - s
 
     def boundary(self, a):
         """True if a looks like a function start (after padding/ret, or 16-byte aligned after padding)."""
@@ -123,9 +125,13 @@ class Analyzer:
             return True
         return False
 
+    def inside_insn(self, a, code):
+        """True if a is in the middle of an instruction of code (instruction addresses)."""
+        return a not in code and any(x in code and x + self.insn(x).size > a for x in range(a - 14, a))
+
     def run(self, vtable_entries):
-        starts = self.seeds(vtable_entries)
-        funcs = {}
+        starts, pointed = self.seeds(vtable_entries)
+        funcs, code = {}, set()
         todo = deque(sorted(starts))
         while todo:
             a = todo.popleft()
@@ -133,9 +139,17 @@ class Analyzer:
                 continue
             seen, calls, end = self.trace(a, starts)
             funcs[a] = end
+            code |= seen
             for c in calls:
                 if c not in starts:
                     starts.add(c); todo.append(c)
+            if not todo and pointed:
+                # Data can look like a pointer: the key name "ESC" reads as 0x00435345. Such an
+                # address in the middle of an instruction found so far is not a function.
+                more = {t for t in pointed if t not in starts and not self.inside_insn(t, code)}
+                pointed = set()
+                starts |= more
+                todo.extend(sorted(more))
         # Retrace now that all starts are known, so functions stop at their neighbours.
         for a in sorted(funcs):
             _, _, funcs[a] = self.trace(a, starts)
