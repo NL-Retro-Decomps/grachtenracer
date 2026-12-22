@@ -424,6 +424,14 @@ static inline void CycleMode(ME3DAPI* p_api) // name guessed
     }
 }
 
+// The file dialog arguments in the order the original fills them. names guessed
+struct CLevelEditorBrowseArgs { // SIZE 0x0c
+    const char* m_path;   // 0x00
+    const char* m_filter; // 0x04
+    CWnd* m_parent;       // 0x08
+};
+DECOMP_SIZE_ASSERT(CLevelEditorBrowseArgs, 0x0c)
+
 // File dialogs for scenery, stages, boats and sky textures. name guessed
 static const DWORD g_editorFileFlags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_FILEMUSTEXIST |
                                        OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
@@ -437,17 +445,12 @@ static inline float EditorStep()
 }
 
 // The colour of a light control's light, or white without one. names guessed
-static inline MEColor LightColor(MELightControl* p_control)
+static inline const MEColor& LightColor(MELightControl* p_control)
 {
-    MELight* light = p_control->m_light;
-    const MEColor* color = &light->m_color;
-    if (!light) {
-        color = &g_colorWhite;
-    }
-    return *color;
+    return p_control->m_light ? p_control->m_light->m_color : g_colorWhite;
 }
 
-static inline void SetLightColor(MELightControl* p_control, const MEColor& p_color)
+static inline void SetLightColor(MELightControl* p_control, MEColor p_color)
 {
     MELight* light = p_control->m_light; // name guessed
     if (light) {
@@ -455,10 +458,11 @@ static inline void SetLightColor(MELightControl* p_control, const MEColor& p_col
     }
 }
 
+// The write goes through a reference to the member: the original reads the
+// pointer a second time there.
 static inline void AdjustIntensity(MELightControl* p_control) // name guessed
 {
-    MELight* light = p_control->m_light; // name guessed
-    float intensity = light ? light->GetIntensity() : 0.0f;
+    float intensity = p_control->m_light ? p_control->m_light->GetIntensity() : 0.0f;
     intensity += EditorStep();
     if (intensity < 0.0f) {
         intensity = 0.0f;
@@ -466,8 +470,9 @@ static inline void AdjustIntensity(MELightControl* p_control) // name guessed
     else if (intensity > 1.0f) {
         intensity = 1.0f;
     }
-    if (p_control->m_light) {
-        p_control->m_light->SetIntensity(intensity);
+    MELight*& light = p_control->m_light; // name guessed
+    if (light) {
+        light->SetIntensity(intensity);
     }
 }
 
@@ -511,6 +516,11 @@ static inline bool PickScenery(CLevelEditor* p_editor, METransform& p_transform)
     p_transform.SetAxisZ(MEVector3(-direction.m_x, 0.0f, -direction.m_y));
     p_transform.SetPosition(point);
     return true;
+}
+
+static inline MEPhysicsNavigator* EditorPhysics(CFloatingControl* p_control) // name guessed
+{
+    return p_control->m_physics;
 }
 
 // Fills in how far the pressed key moves or turns the selected item: the
@@ -794,10 +804,10 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_ADD) || g_keyboard->IsKeyDown(VK_SUBTRACT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    MEVector3 rotation;
-                    EditorOffset(rotation, VK_ADD, 1.0f, 0.0f, 0.0f, 0.04363323f, 0.17453292f);
+                    float sign = g_keyboard->IsKeyDown(VK_ADD) ? -1.0f : 1.0f; // name guessed
+                    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? 0.04363323f : 0.17453292f; // name guessed
                     TransformEditorItem(this, old, m_unk0x50->m_matrix
-                        * METransform(rotation, MEVector3(0.0f, 0.0f, 0.0f)), true);
+                        * METransform(MEVector3(step * sign, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_INSERT)) {
@@ -812,7 +822,8 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_unk0x5226d4->GetButtonState(1) && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                 if (m_unk0x50 && PickScenery(this, transform)) {
-                    MEVector3 axis(old->m_unk0x08.Get(0, 0), old->m_unk0x08.Get(1, 0), old->m_unk0x08.Get(2, 0));
+                    const METransform& matrix = old->m_unk0x08; // name guessed
+                    MEVector3 axis(matrix.Get(0, 0), matrix.Get(1, 0), matrix.Get(2, 0));
 #pragma inline_depth(0)
                     float scale = sqrt(axis.LengthSquared());
 #pragma inline_depth()
@@ -903,7 +914,11 @@ int CLevelEditor::UpdateMusic()
 
             if (g_keyboard->IsKeyDown('C')) {
                 Suspend();
-                CFileDialog dialog(TRUE, ".bmp", "Front.bmp", g_editorFileFlags, g_bitmapFilter, theApp.m_pMainWnd);
+                CLevelEditorBrowseArgs args; // name guessed
+                args.m_path = "Front.bmp";
+                args.m_filter = g_bitmapFilter;
+                args.m_parent = theApp.m_pMainWnd;
+                CFileDialog dialog(TRUE, ".bmp", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent);
                 CString folder = GetModulePath() + "\\Media\\";
                 dialog.m_ofn.lpstrInitialDir = folder;
                 if (dialog.DoModal() == IDOK) {
@@ -913,8 +928,8 @@ int CLevelEditor::UpdateMusic()
                     }
                     std::string path((const char*) dialog.GetPathName());
                     std::string base = std::string((const char*) GetModulePath()).append("\\");
-                    std::transform(path.begin(), path.end(), path.begin(), (int (*)(int)) ::toupper);
-                    std::transform(base.begin(), base.end(), base.begin(), (int (*)(int)) ::toupper);
+                    std::transform(path.begin(), path.end(), path.begin(), std::ptr_fun((int (*)(int)) ::toupper));
+                    std::transform(base.begin(), base.end(), base.begin(), std::ptr_fun((int (*)(int)) ::toupper));
                     std::string::size_type pos = path.find(base);
                     LevelSource()->m_sky = pos != std::string::npos ? path.substr(pos + base.size()).c_str() : "";
 
@@ -935,8 +950,8 @@ int CLevelEditor::UpdateMusic()
                     object->m_matrix.SetPosition(EditorXZ(point));
                     ReadRootChunk("Media\\Locations\\Goodstuff\\Items\\arjen.fct", g_editorIdFLCL, object,
                                   ReadFloatingControl);
-                    object->m_physics->m_unk0x111 = true;
-                    object->m_physics->m_unk0x112 = true;
+                    EditorPhysics(object)->m_unk0x111 = true;
+                    EditorPhysics(object)->m_unk0x112 = true;
                     g_world->AddChild(object);
                 }
             }
@@ -963,8 +978,8 @@ int CLevelEditor::UpdateMusic()
                         LevelSource()->m_unk0x08[1].m_unk0x00 = (const MEVector2&) (p + d * 0.0f + d.Perpendicular() * 10.0f * 1.0f);
                         LevelSource()->m_unk0x08[2].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 1.0f + d.Perpendicular() * 0.0f);
                         LevelSource()->m_unk0x08[3].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 1.0f + d.Perpendicular() * 10.0f * 1.0f);
-                        LevelSource()->m_unk0x08[4].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 0.0f);
-                        LevelSource()->m_unk0x08[5].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f * 1.0f);
+                        g_objectList.m_unk0x04->m_unk0x08[4].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 0.0f);
+                        g_objectList.m_unk0x04->m_unk0x08[5].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f * 1.0f);
                         for (i = 0; i < 6; i++) {
                             g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
                         }
@@ -1483,14 +1498,6 @@ void CLevelEditor::DrawInfo()
         g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
     }
 }
-
-// The file dialog arguments in the order the original fills them. names guessed
-struct CLevelEditorBrowseArgs { // SIZE 0x0c
-    const char* m_path;   // 0x00
-    const char* m_filter; // 0x04
-    CWnd* m_parent;       // 0x08
-};
-DECOMP_SIZE_ASSERT(CLevelEditorBrowseArgs, 0x0c)
 
 // names guessed
 static inline void SetEditorTransform(MEControl* p_control, const METransform& p_matrix)

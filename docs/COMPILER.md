@@ -682,3 +682,20 @@ and types remain guesses.
 - **A clamp in an inline helper ranks its variable lower for a register.** In the same function `phase` took `edi` and
   pushed the block pointer to the stack until its computation and clamp moved to a helper that returns it; writing the
   helper with `return` in each branch or with `?:` undoes that (2026-12-22).
+- **A register rotation is closed from the front, one phase slip at a time.** VC6 hands out `eax`, `ecx` and `edx` in turn,
+  and a value that folds away still takes a turn. In `CLevelEditor::UpdateMusic` (0x004247f0, 96.1% to 99.7%) most of what
+  was left was the same code with other registers. Go to the first line that differs, find a spelling with one more or one
+  fewer intermediate value there, and only then look at the next. What did it: a colour getter that returns
+  `const MEColor&` instead of a copy, `std::ptr_fun(...)` instead of the bare function in `std::transform`, the file
+  dialog's arguments in a struct as in the other dialogs, and a one-line getter for a member that is written twice. When
+  the spellings were right, the extra dummy locals used in tests to keep the budget were no longer needed (2026-12-23).
+- **A named reference to a member can change registers far away.** In the same function `const METransform& matrix =
+  old->m_unk0x08;` before three `Get` calls made VC6 keep zero in `edi` (`cmp ebx, edi` instead of `test ebx, ebx`),
+  also in a block two thousand instructions later, where a string pointer then took `ebx` as in the exe. If ours tests
+  a register with itself where the exe compares with a zero register, look for such a reference nearby (2026-12-23).
+- **A second load of a pointer member can mean it is written through a reference.** `p_control->m_light` used twice is
+  loaded once; with `MELight*& light = p_control->m_light;` for the second use VC6 loads it again, and the control stays
+  in its register until then (2026-12-23).
+- **Zeros of a later argument stored before an earlier one: write the earlier one in the call.** Arguments go right to
+  left, so `METransform(MEVector3(step * sign, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))` fills the zero vector first; with
+  a named `rotation` filled before the call it comes second (2026-12-23).
