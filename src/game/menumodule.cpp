@@ -57,10 +57,10 @@ static const float g_initialKeyDelay = 0.5f;
 static const float g_repeatKeyDelay = 0.2f; // name guessed
 
 // GLOBAL: GRACHTEN 0x005209d8
-static MESize2 g_textSize = MESize2(0.03f, 0.05f);
+static MESize2 g_pageTextSize = MESize2(0.03f, 0.05f);
 
 // GLOBAL: GRACHTEN 0x005209d0
-static MESize2 g_titleSize = MESize2(0.04f, 0.06f);
+static MESize2 g_pageTitleSize = MESize2(0.04f, 0.06f);
 
 // GLOBAL: GRACHTEN 0x005209c8
 static MESize2 g_pageOffset = MESize2(-0.025f, 0.025f);
@@ -243,7 +243,7 @@ void CMenuModule::ShowPage()
 #pragma inline_depth()
     }
     CTextBoxControl* created = new CTextBoxControl( // name guessed
-        g_boxTexture, g_boxAlpha, g_boxFont, g_textSize, g_titleSize
+        g_boxTexture, g_boxAlpha, g_boxFont, g_pageTextSize, g_pageTitleSize
     );
 #pragma inline_depth(0)
     if (box.m_ptr != created) {
