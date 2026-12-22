@@ -515,6 +515,10 @@ struct MEFace { // SIZE 0x30
 // SYNTHETIC: GRACHTEN 0x00495850
 // ?s_faces@?1??GetAllFaces@@YAAAV?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@XZ@$AV12@A
 
+// The set's destructor sits right behind that cleanup.
+// TEMPLATE: GRACHTEN 0x00495860
+// ??1?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@QAE@XZ
+
 // The set constructor the out-of-line GetAllFaces calls; the exe shares it
 // with the constructor of the set the path graph builds at 0x00522260.
 // TEMPLATE: GRACHTEN 0x00496a50
