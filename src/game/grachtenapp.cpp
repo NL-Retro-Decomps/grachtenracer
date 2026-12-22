@@ -1078,25 +1078,13 @@ static inline std::vector<CObjectEntry>& ObjectEntries()
     return (std::vector<CObjectEntry>&) g_objectList.m_unk0x08;
 }
 
-// Sets p_track to the track that follows it in the championship. name guessed
-static inline void NextTrack(CTrackList* p_list, unsigned long& p_track)
-{
-    for (unsigned int j = 0; j < p_list->m_entries.size() - 1; j++) {
-        if ((unsigned long) p_list->m_entries[j] == p_track) {
-            p_track = (unsigned long) p_list->m_entries[j + 1];
-            break;
-        }
-    }
-}
-
 // The championship menus hand over their choice: 10 starts the chosen
 // championship at its first track, 14 records the character and clears the
 // scores, 16 goes on to the next track or to the end, and 24, after the last
 // race, moves the profile's reached championship on when the player won.
 // names guessed
-// Not matching yet: the registers differ (the exe keeps this in esi and ours
-// in ebp). The search for the next track as an inline helper is what brings the
-// championship case closest.
+// Each way out shows its screen itself: VC6 merges the equal calls again, but
+// they are what puts this in esi.
 // FUNCTION: GRACHTEN 0x004073b0
 void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
 {
@@ -1121,7 +1109,14 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
         break;
     case 16: {
         if ((unsigned long) m_unk0xc4->m_entries[m_unk0xc4->m_entries.size() - 1] != m_unk0xc8[0]) {
-            NextTrack(m_unk0xc4, m_unk0xc8[0]);
+            // On to the track that follows this one in the championship.
+            for (unsigned int j = 0; j < m_unk0xc4->m_entries.size() - 1; j++) {
+                if ((unsigned long) m_unk0xc4->m_entries[j] == m_unk0xc8[0]) {
+                    m_unk0xc8[0] = (unsigned long) m_unk0xc4->m_entries[j + 1];
+                    FUN_004060b0(4);
+                    return;
+                }
+            }
             FUN_004060b0(4);
         }
         else {
@@ -1131,27 +1126,33 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
     }
     case 24: {
         CObjectEntry* pActive = g_objectList.FindActive(); // name guessed
-        if (pActive != NULL) {
-            int score = (int) pActive->m_unk0x0c[7]; // name guessed
-            bool bWon = true;                        // name guessed
-            for (unsigned int k = 0; k < ObjectEntries().size(); k++) {
-                if ((int) ObjectEntries()[k].m_unk0x0c[7] > score) {
-                    bWon = false;
-                }
+        if (pActive == NULL) {
+            FUN_004060b0(1);
+            break;
+        }
+        int score = (int) pActive->m_unk0x0c[7];              // name guessed
+        bool bWon = true;                                     // name guessed
+        std::vector<CObjectEntry>& entries = ObjectEntries(); // name guessed
+        for (unsigned int k = 0; k < entries.size(); k++) {
+            if ((int) entries[k].m_unk0x0c[7] > score) {
+                bWon = false;
             }
-            if (bWon) {
-                CGameInfo* pInfo = GetGameInfo(); // name guessed
-                int reached = pInfo->FindIndexByName(FUN_00405cc0()->m_unk0x00); // name guessed
-                int index = pInfo->FindValue((unsigned long) m_unk0xc4);         // name guessed
-                if (index > reached) {
-                    CGameInfoBlock* championship = (CGameInfoBlock*) m_unk0xc4; // name guessed
-                    FUN_00405cc0()->m_unk0x00 = championship->m_unk0x00.m_unk0x38;
-                }
-                if (index == ((std::vector<unsigned long>*) &pInfo->m_unk0x00)->size() - 1) {
-                    FUN_004060b0(22);
-                    break;
-                }
-            }
+        }
+        if (!bWon) {
+            FUN_004060b0(1);
+            break;
+        }
+        CGameInfo* pInfo = GetGameInfo(); // name guessed
+        int reached = pInfo->FindIndexByName(FUN_00405cc0()->m_unk0x00); // name guessed
+        CTrackList* list = m_unk0xc4;                                    // name guessed
+        int index = pInfo->FindValue((unsigned long) list);              // name guessed
+        if (index > reached) {
+            CGameInfoBlock* championship = (CGameInfoBlock*) m_unk0xc4; // name guessed
+            FUN_00405cc0()->m_unk0x00 = championship->m_unk0x00.m_unk0x38;
+        }
+        if (index == ((std::vector<unsigned long>*) &pInfo->m_unk0x00)->size() - 1) {
+            FUN_004060b0(22);
+            break;
         }
         FUN_004060b0(1);
         break;
