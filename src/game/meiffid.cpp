@@ -5,7 +5,7 @@
 #include <mmsystem.h>
 
 // The game project compiled its own copy of the chunk ID list of
-// engine/meiffid.cpp: the exe holds the same 135 IDs twice, the second copy at
+// engine/assets/meiffid.cpp: the exe holds the same 135 IDs twice, the second copy at
 // 0x0051fea8 down to 0x0051fc90. InitInstance reads HIGH, LIST and PLYR
 // from this copy. Give those three distinct names and keep the rest local
 // because our project links both copies. names guessed

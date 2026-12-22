@@ -12,7 +12,7 @@
 #include "decomp.h"
 #include "engine/metransform.h"
 
-// Same class as the one in engine/meiffid.cpp; that one has no header yet.
+// Same class as the one in engine/assets/meiffid.cpp; that one has no header yet.
 // name guessed
 class MEIffID {
 public:
@@ -204,7 +204,7 @@ public:
 };
 
 // The chunk IDs the game info file holds; they live with the other IDs in
-// engine/meiffid.cpp. names guessed
+// engine/assets/meiffid.cpp. names guessed
 extern MEIffID g_idGTRK; // "GTRK"
 extern MEIffID g_idNAME; // "NAME"
 extern MEIffID g_idMNOB; // "MNOB"

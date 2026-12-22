@@ -24,9 +24,9 @@ MED3DTexture::~MED3DTexture()
     }
 }
 
-// 99.7%: the only difference is reccmp's reading of DDSCAPS_TEXTURE |
-// DDSCAPS_MIPMAP (0x00401000): that number is also the address of the first
-// function in both exes, which it names differently on each side.
+// DDSCAPS_TEXTURE | DDSCAPS_MIPMAP is also the address of the first
+// initializer (g_idMDL in assets/meiffid.cpp). Linking that table first
+// lets reccmp identify the same address on both sides.
 // FUNCTION: GRACHTEN 0x004af920
 bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {

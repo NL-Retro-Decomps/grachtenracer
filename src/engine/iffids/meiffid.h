@@ -7,7 +7,7 @@
 #include <mmsystem.h>
 
 // The chunk-ID class for the copies of the ID list in this folder. The same
-// class is also written out in engine/meiffid.cpp and game/gameinfo.h. The
+// class is also written out in engine/assets/meiffid.cpp and game/gameinfo.h. The
 // class name is a guess.
 class MEIffID {
 public:
