@@ -1482,9 +1482,3 @@ void FUN_editor_string_holder(std::string& p_text, const char* p_more) // name g
     p_text = p_text.substr(0, 1);
 }
 #pragma inline_depth()
-
-// TEMPLATE: GRACHTEN 0x0042b9f0
-// ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
-
-// TEMPLATE: GRACHTEN 0x0042bf50
-// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z

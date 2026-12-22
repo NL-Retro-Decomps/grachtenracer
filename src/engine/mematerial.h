@@ -162,6 +162,13 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
 void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures
 
+// Exit routines for the material and texture caches in mematerial.cpp.
+// TEMPLATE: GRACHTEN 0x00476d50
+// $E346
+
+// TEMPLATE: GRACHTEN 0x00476e00
+// $E351
+
 // Every material MELoadTexture made. name guessed
 extern std::vector<MERefPtr<MEMaterial> > g_materials;
 

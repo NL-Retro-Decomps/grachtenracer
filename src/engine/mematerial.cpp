@@ -772,8 +772,6 @@ char g_unk0x522c18; // name guessed
 // iterates and inlines Release() on each element's pointer, including
 // the scalar deleting destructor's inlined null check. Registers:
 // esi = iterator (first), edi = last, cl = flag byte. name guessed
-// TEMPLATE: GRACHTEN 0x00476d50
-// $E346
 CMaterialList::~CMaterialList() // name guessed
 {
     char al = g_unk0x522c18;
@@ -805,8 +803,6 @@ cleanup:
 // Drops every cached texture and frees the list's buffer; the _atexit thunk
 // at 0x00476dd0 registers it, and the state byte keeps it from running twice.
 // name guessed
-// TEMPLATE: GRACHTEN 0x00476e00
-// $E351
 CTextureList::~CTextureList() // name guessed
 {
     if ((g_unk0x522c18 & 2) != 0) {
