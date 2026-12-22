@@ -28,6 +28,12 @@ struct CWaterCells {
     typedef signed char Row[8]; // name guessed
     Row* Current() { return m_cells[m_current]; }
     Row* Previous() { return m_cells[1 - m_current]; }
+    // One cell: generation 0 is the current one, 1 the previous one.
+    // BuildMesh inlines it. names guessed
+    signed char Cell(int p_generation, int p_x, int p_y)
+    {
+        return m_cells[p_generation ? 1 - m_current : m_current][p_y][p_x];
+    }
 
     undefined4 m_unk0x00;       // 0x00
     int m_unk0x04;              // 0x04, name guessed: the width in vertices? 0x00454000 counts with it
