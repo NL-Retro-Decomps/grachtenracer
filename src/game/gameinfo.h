@@ -168,7 +168,6 @@ void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466
 void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size); // 0x004666a0
 void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
-void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466360, name guessed: a chunk ID of four characters
 void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out); // 0x00466540, name guessed
 
 // The writer that goes with ReadParamValue: the value as text, or its four
@@ -183,7 +182,6 @@ void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, nam
 void WriteParamInt(CGameInfoParams& p_params, unsigned long p_value); // 0x00466790, name guessed: unsigned
 
 void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
-void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
 void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
 void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size); // 0x00466af0, name guessed: only to a binary file
 

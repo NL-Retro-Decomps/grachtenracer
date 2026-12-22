@@ -90,7 +90,14 @@ public:
 
     // The state of the button at p_index, or 0 when the index is outside the
     // table at 0x10. name guessed
-    unsigned char GetButtonState(int p_index); // 0x0042c9e0, name guessed
+    // FUNCTION: GRACHTEN 0x0042c9e0
+    unsigned char GetButtonState(int p_index)
+    {
+        if (p_index < 0 || p_index >= 0x20) {
+            return 0;
+        }
+        return m_buttons[p_index];
+    }
 
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
     virtual bool VTable0x08() = 0;             // vtable+0x08, reads the device
@@ -127,11 +134,11 @@ public:
 
     // The level editor calls IsKeyDown out of line after handling the camera keys. Name guessed.
     // FUNCTION: GRACHTEN 0x0042ca00
-    unsigned char IsKeyDown(int p_key) { return m_unk0x130[p_key]; } // name guessed
+    bool IsKeyDown(int p_key) { return m_unk0x130[p_key]; } // name guessed
     void VTable0x10(); // vtable+0x10, clears both key tables
 
     unsigned char m_unk0x30[0x100];  // 0x30
-    unsigned char m_unk0x130[0x100]; // 0x130
+    bool m_unk0x130[0x100];          // 0x130
 };
 
 // VTABLE: GRACHTEN 0x004ee438

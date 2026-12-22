@@ -560,3 +560,8 @@ and types remain guesses.
   `V` key (0x004275c1) and is a call in everything after it, like `begin`, `end`, `operator[]` and the camera's
   getters. Our source still gets this with `#pragma inline_depth(0)`; without the pragma our total stays below the
   limit. The calls after that point name the small inline functions the original source used.
+- **Compare stack slots, not only instructions.** In the same function our frame was a few slots off, which spoiled
+  hundreds of otherwise equal lines. Pairing each `[esp + N]` of the exe with ours showed which slots the exe shares: a
+  local that shares its slot with another block's local was declared inside its own block (`index`), and a temporary
+  that is missing or extra points at one expression (`MEVector2(-x, -y)` instead of `-direction`). Those two edits
+  gave more than all the instruction-level fixes together.

@@ -338,6 +338,19 @@ static inline void SelectEditorCamera(CLevelEditor* p_editor, int p_mode) // nam
     p_editor->m_unk0x18 = p_mode;
 }
 
+// Replaces the selected item, with the reference counting written out.
+// name guessed
+static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEControl>& p_item)
+{
+    if (p_ref.m_ptr != p_item.m_ptr) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_item.m_ptr;
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->AddRef();
+        }
+    }
+}
+
 // Each number key recalls or saves one BOOK camera position independently.
 // names guessed
 static inline void RecallView(CLevelEditor* p_editor, int p_key, unsigned int p_index)
@@ -366,36 +379,13 @@ static __forceinline void SplashAt(const MEVector3& p_point, float p_x, float p_
     g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0(splash);
 }
 
-// Both the browse keys and the repeat keys add a scenery item at the pick.
-// A sound gets a visible marker in the editor. Names guessed.
-static inline void AddEditorItem(CLevelEditor* p_editor, CItemSourceEntry& p_entry, const METransform& p_transform,
-                                 int p_key)
-{
-    p_entry.m_unk0x00 = p_editor->m_unk0x48;
-    p_entry.m_unk0x04 = "";
-    p_entry.m_unk0x08 = p_transform;
-    p_entry.m_unk0x38 = g_keyboard->IsKeyDown(p_key) != 0;
-    p_entry.m_unk0x3c = g_editorDetail;
-    p_entry.m_unk0x40 = NULL;
-    MakeRelativePath(p_entry.m_unk0x00, GetModulePath() + "\\");
-    p_editor->m_unk0x50 = g_objectList.m_unk0x00->AddEntry(p_entry)->m_unk0x40;
-    CAmbientSoundControl* sound = dynamic_cast<CAmbientSoundControl*>((MEControl*) p_editor->m_unk0x50);
-    if (sound) {
-        sound->SetModel(g_editorSoundFile);
-        sound->SetUnk0x19(true);
-    }
-    p_editor->UpdateNearestDistance();
-    p_editor->m_unk0x34 = true;
-    CycleDetail(g_editorDetail);
-}
-
 // The sector is updated even for a vertical move. Only horizontal moves,
 // scaling and rotation change the clearance calculation. Names guessed.
 static inline void TransformEditorItem(CLevelEditor* p_editor, CItemSourceEntry* p_entry,
                                        const METransform& p_transform, bool p_updateDistance)
 {
     p_entry->m_unk0x08 = p_transform;
-    p_editor->m_unk0x50->m_matrix = p_transform;
+    p_editor->m_unk0x50->SetMatrix(p_transform);
     g_objectList.m_unk0x00->UpdateSector(p_editor->m_unk0x50);
     if (p_updateDistance) {
         p_editor->UpdateNearestDistance();
@@ -414,7 +404,8 @@ static inline void CycleMode(undefined4& p_mode) // name guessed
 static inline float EditorStep(int p_negativeKey) // name guessed
 {
     float sign = g_keyboard->IsKeyDown(p_negativeKey) ? -1.0f : 1.0f;
-    return (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.1f : 1.0f) * sign;
+    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? 0.1f : 1.0f; // name guessed
+    return step * sign;
 }
 
 // File dialogs for scenery, stages, boats and sky textures. name guessed
@@ -484,7 +475,6 @@ static inline bool PickScenery(CLevelEditor* p_editor, METransform& p_transform)
 int CLevelEditor::UpdateMusic()
 {
     CModule::UpdateMusic();
-    int index;
     int result = 0;
     CEditorPick pick(0);
     MEColor color;
@@ -536,7 +526,7 @@ int CLevelEditor::UpdateMusic()
             MEVector2 point(0.0f, 0.0f);
             MEVector2 direction(0.0f, 0.0f);
             if (m_unk0x18 && PickPointXZ(&point, &direction, false)) {
-                PlaceBoat(&point, &(-direction));
+                PlaceBoat(&point, &MEVector2(-direction.m_x, -direction.m_y));
                 m_unk0x18 = 0;
             }
         }
@@ -643,13 +633,45 @@ int CLevelEditor::UpdateMusic()
                     path = m_unk0x48;
                     if (BrowseFile(&path, &g_meoFilter)) {
                         m_unk0x48 = path;
-                        AddEditorItem(this, entry, transform, 'W');
+                        // The browse keys and the repeat keys each add the item in their own
+                        // copy of this code. A sound gets a visible marker. names guessed
+                        entry.m_unk0x00 = m_unk0x48;
+                        entry.m_unk0x04 = "";
+                        entry.m_unk0x08 = transform;
+                        entry.m_unk0x38 = g_keyboard->IsKeyDown('W');
+                        entry.m_unk0x3c = g_editorDetail;
+                        entry.m_unk0x40 = NULL;
+                        MakeRelativePath(entry.m_unk0x00, GetModulePath() + "\\");
+                        SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                        CAmbientSoundControl* sound = dynamic_cast<CAmbientSoundControl*>((MEControl*) m_unk0x50);
+                        if (sound) {
+                            sound->SetModel(g_editorSoundFile);
+                            sound->SetUnk0x19(true);
+                        }
+                        UpdateNearestDistance();
+                        m_unk0x34 = true;
+                        CycleDetail(g_editorDetail);
                     }
                 }
             }
             else if (g_keyboard->IsKeyDown('A') || g_keyboard->IsKeyDown('S')) {
                 if (PickScenery(this, transform) && MEFileExists(m_unk0x48)) {
-                    AddEditorItem(this, entry, transform, 'S');
+                    entry.m_unk0x00 = m_unk0x48;
+                    entry.m_unk0x04 = "";
+                    entry.m_unk0x08 = transform;
+                    entry.m_unk0x38 = g_keyboard->IsKeyDown('S');
+                    entry.m_unk0x3c = g_editorDetail;
+                    entry.m_unk0x40 = NULL;
+                    MakeRelativePath(entry.m_unk0x00, GetModulePath() + "\\");
+                    SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                    CAmbientSoundControl* sound = dynamic_cast<CAmbientSoundControl*>((MEControl*) m_unk0x50);
+                    if (sound) {
+                        sound->SetModel(g_editorSoundFile);
+                        sound->SetUnk0x19(true);
+                    }
+                    UpdateNearestDistance();
+                    m_unk0x34 = true;
+                    CycleDetail(g_editorDetail);
                 }
             }
             else if (g_keyboard->IsKeyDown('Z')) {
@@ -661,7 +683,7 @@ int CLevelEditor::UpdateMusic()
                         entry.m_unk0x04 = m_unk0x4c;
                         entry.m_unk0x40 = NULL;
                         g_objectList.m_unk0x00->RemoveControl(m_unk0x50);
-                        m_unk0x50 = g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40;
+                        SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                         m_unk0x34 = true;
                     }
                 }
@@ -686,7 +708,7 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_PRIOR) || g_keyboard->IsKeyDown(VK_NEXT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    TransformEditorItem(this, old, m_unk0x50->m_matrix * (g_keyboard->IsKeyDown(VK_NEXT)
+                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * (g_keyboard->IsKeyDown(VK_NEXT)
                         ? METransform(g_keyboard->IsKeyDown(VK_CONTROL) ? 0.95f : 0.75f)
                         : METransform(g_keyboard->IsKeyDown(VK_CONTROL) ? 1.05f : 1.25f)), true);
                 }
@@ -694,26 +716,26 @@ int CLevelEditor::UpdateMusic()
             else if (g_keyboard->IsKeyDown(VK_NUMPAD8) || g_keyboard->IsKeyDown(VK_NUMPAD2)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(0.0f, 0.0f, EditorStep(VK_NUMPAD2));
-                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
+                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD4) || g_keyboard->IsKeyDown(VK_NUMPAD6)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(EditorStep(VK_NUMPAD4), 0.0f, 0.0f);
-                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
+                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_HOME) || g_keyboard->IsKeyDown(VK_END)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(0.0f, EditorStep(VK_END), 0.0f);
-                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), false);
+                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), false);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_ADD) || g_keyboard->IsKeyDown(VK_SUBTRACT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     float sign = g_keyboard->IsKeyDown(VK_ADD) ? -1.0f : 1.0f;
                     float angle = (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.04363323f : 0.17453292f) * sign;
-                    TransformEditorItem(this, old, m_unk0x50->m_matrix
+                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr()
                         * METransform(MEVector3(angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)), true);
                 }
             }
@@ -723,11 +745,11 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x34 = true;
                 }
             }
-            else if (g_unk0x5226d4->m_buttons[0]) {
+            else if (g_unk0x5226d4->GetButtonState(0)) {
                 FindItem(&m_unk0x50);
                 UpdateNearestDistance();
             }
-            else if (g_unk0x5226d4->m_buttons[1] && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
+            else if (g_unk0x5226d4->GetButtonState(1) && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                 if (m_unk0x50 && PickScenery(this, transform)) {
                     const METransform& matrix = old->m_unk0x08;
                     MEVector3 axis(matrix.Get(0, 0), matrix.Get(1, 0), matrix.Get(2, 0));
@@ -965,6 +987,7 @@ int CLevelEditor::UpdateMusic()
             }
 
             if (g_unk0x5226d4->GetButtonState(0)) {
+                int index;
                 if (FindWater(&index)) {
                     m_unk0x30 = -1;
                     m_unk0x28 = index;
