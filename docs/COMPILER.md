@@ -599,6 +599,11 @@ and types remain guesses.
   100%) `int width = screenWidth < maxWidth ? screenWidth : maxWidth;` with `int maxWidth = theApp...m_width;` before it
   loads the setting in `eax` and copies the winner to `ebp`. With the member written out twice VC6 loads it straight into
   the result's register and reverses the branch (2026-12-22).
+- **Two changes can each make a diff worse and close it together.** In `MEFace::GetWireLines` and
+  `CWaterControl::VTable0x0c` (0x00456b30, 93.4% to 98.9%) no single rewrite helped. Score the diff per part of the
+  function: a rewrite that fixes one part and breaks another is worth combining with others. In the second function
+  a subtraction that returns `MEVector2(x, y)` instead of filling a local fixed the scheduling of the calls around it
+  (2026-12-22).
 - **How an inline test returns decides where its caller's block goes.** `return a && b && Call(p);` and
   `if (a && b) { return Call(p); } return false;` compute the same, but in a loop with a `break` after the test the first
   form puts the found block inside the loop and the second puts it behind the code after the loop

@@ -974,8 +974,16 @@ static inline float Distance(float p_x, float p_y)
     return sqrt((p_x * p_x) + y * y);
 }
 
-// Still different in the last projection, the empty grid test and the
-// setup of the face, where VC6 keeps a zero in ebp across the calls.
+// The edges on the screen are built with the constructor, which decides when
+// VC6 loads the next call's arguments; MEVector2's operator- fills a local.
+// names guessed
+static inline MEVector2 EdgeBetween(const MEVector2& p_end, const MEVector2& p_start)
+{
+    return MEVector2(p_end.m_x - p_start.m_x, p_end.m_y - p_start.m_y);
+}
+
+// Still different in one load: the exe reads m_face.m_vertexStart from the
+// control in the last loop. Read that way here, VC6 keeps it in a register.
 // FUNCTION: GRACHTEN 0x00456b30
 void CWaterControl::VTable0x0c()
 {
@@ -1034,8 +1042,8 @@ void CWaterControl::VTable0x0c()
         MEVector3 right(node->m_x + 8, 0.0f, node->m_y);  // name guessed
         MEVector3 below(node->m_x, 0.0f, node->m_y + 8);  // name guessed
         MEVector2 origin = g_unk0x522e6c->Project(view.TransformPoint(corner));         // name guessed
-        MEVector2 across = g_unk0x522e6c->Project(view.TransformPoint(right)) - origin; // name guessed
-        MEVector2 down = g_unk0x522e6c->Project(view.TransformPoint(below)) - origin;   // name guessed
+        MEVector2 across = EdgeBetween(g_unk0x522e6c->Project(view.TransformPoint(right)), origin); // name guessed
+        MEVector2 down = EdgeBetween(g_unk0x522e6c->Project(view.TransformPoint(below)), origin);   // name guessed
         CWaterCells* oldGrid = buffer->m_data; // name guessed
         if (!oldGrid) {
             CWaterNode** end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
@@ -1080,10 +1088,13 @@ void CWaterControl::VTable0x0c()
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
     g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, false);
+    // Reading one member through the pointer keeps the phase in a register, as
+    // in the exe. One load differs: the exe reads this member from the control.
+    const MEFace* face = &m_face; // name guessed
     int vertex = m_face.m_vertexStart; // name guessed
     int index = m_face.m_start;        // name guessed
     for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
-        (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
+        (*it)->BuildMesh(this, m_face.m_vertices, face->m_vertexStart, &vertex, m_face.m_indices, &index, phase);
     }
     g_unk0x522e6c->DrawFaceOnce(&m_face);
     g_unk0x522e6c->FUN_00479870();
