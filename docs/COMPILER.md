@@ -619,3 +619,8 @@ and types remain guesses.
   form puts the found block inside the loop and the second puts it behind the code after the loop
   (`CCanalBoundsNode::IsInside` in `CCanalBounds::FUN_0043c970`, 0x0043c970, 91.2% to 100%). When only the place of a
   block differs and changing the loop does nothing, change the helper's return (2026-12-22).
+- **A pointer read into its own local before a `dynamic_cast` can shift the registers of the whole function.** In
+  `MEPhysicsNavigator::Bounce` (0x00494250, 80.1% to 87.9%) `other = dynamic_cast<...>(p_hit.m_control->m_navigator)`
+  left every scratch register one step off for hundreds of instructions; with `MENavigator* navigator = ...` first, the
+  branch after it follows the exe. When `eax`/`ecx`/`edx` are rotated from the first statements on, look at the code
+  before the first difference (2026-12-22).
