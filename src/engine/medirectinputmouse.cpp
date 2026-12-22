@@ -94,9 +94,16 @@ void MEDirectInputMouse::GetPosition(MEVector2& p_pos)
     p_pos.m_y = y;
 }
 
-// Effective match: the original computes the cooperative level in eax and
-// loads the vtable into ecx; ours swaps the two registers. Writing the level as
-// a local, a constant or an if did not change it.
+// As a helper with an if, the level is computed in eax, as in the exe; with ?:
+// VC6 takes ecx. name guessed
+static inline DWORD CooperativeLevel(bool p_exclusive)
+{
+    if (p_exclusive) {
+        return DISCL_EXCLUSIVE | DISCL_FOREGROUND;
+    }
+    return DISCL_NONEXCLUSIVE | DISCL_FOREGROUND;
+}
+
 // FUNCTION: GRACHTEN 0x00488180
 bool MEDirectInputMouse::Init(bool p_exclusive)
 {
@@ -108,7 +115,7 @@ bool MEDirectInputMouse::Init(bool p_exclusive)
     if (!CheckResult(m_result, "SetDataFormat")) {
         return false;
     }
-    m_result = m_device->SetCooperativeLevel(m_hwnd, p_exclusive ? DISCL_EXCLUSIVE | DISCL_FOREGROUND : DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+    m_result = m_device->SetCooperativeLevel(m_hwnd, CooperativeLevel(p_exclusive));
     if (!CheckResult(m_result, "SetCooperativeLevel")) {
         return false;
     }
