@@ -17,8 +17,8 @@ static inline MEVector3 SideAxis(const METransform& p_matrix)
 }
 
 // Fires two missiles, one from each side of the boat, at the same target.
-// Get(0, 3) copies x with mov. The original loads z before y on the FPU
-// and stores both together, where this build copies y and then z.
+// Get copies x with mov. Binding the other two components by reference lets
+// VC6 load both on the FPU before storing either of them. Names guessed.
 // FUNCTION: GRACHTEN 0x00463b00
 void CMissilePickUp::Use(CBoat* p_boat)
 {
@@ -28,7 +28,9 @@ void CMissilePickUp::Use(CBoat* p_boat)
         source->Release(true);
         MEVector3 side = SideAxis(p_boat->m_matrix); // name guessed
         METransform matrix = p_boat->m_matrix;
-        matrix.SetPosition(MEVector3(matrix.Get(0, 3), matrix.m_unk0x00[7], matrix.m_unk0x00[11]));
+        const float& y = matrix.m_unk0x00[7];   // name guessed
+        const float& z = matrix.m_unk0x00[11];  // name guessed
+        matrix.SetPosition(MEVector3(matrix.Get(0, 3), y, z));
         CBoat* target = CMissileControl::FindTarget(p_boat); // name guessed
         g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * -2.0f, 4.0f, side.m_z * -2.0f) + p_boat->m_unk0x94, p_boat, target, false));
         g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * 2.0f, 4.0f, side.m_z * 2.0f) + p_boat->m_unk0x94, p_boat, target, true));
