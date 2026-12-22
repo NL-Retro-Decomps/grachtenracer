@@ -595,6 +595,10 @@ and types remain guesses.
   locals of the inline vertex range copy had to be references: that turned `add eax, eax` thirty instructions
   further on into the exe's `lea edx, [eax + eax]`. If a diff is only a register rotation, look for its cause
   in the statements before it.
+- **A global that is compared and then used can need its own local.** In `CMainWindow::CMainWindow` (0x0040ca60, 92.9% to
+  100%) `int width = screenWidth < maxWidth ? screenWidth : maxWidth;` with `int maxWidth = theApp...m_width;` before it
+  loads the setting in `eax` and copies the winner to `ebp`. With the member written out twice VC6 loads it straight into
+  the result's register and reverses the branch (2026-12-22).
 - **How an inline test returns decides where its caller's block goes.** `return a && b && Call(p);` and
   `if (a && b) { return Call(p); } return false;` compute the same, but in a loop with a `break` after the test the first
   form puts the found block inside the loop and the second puts it behind the code after the loop
