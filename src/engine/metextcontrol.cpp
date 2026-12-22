@@ -105,55 +105,74 @@ inline bool IsOpaque(const MEColor& p_pixel)
     return p_pixel.m_alpha > 127;
 }
 
+// The size of one cell of the font's bitmap. name guessed
+struct MEFontCell { // SIZE 0x08
+    int m_width;  // 0x00, name guessed
+    int m_height; // 0x04, name guessed
+};
+
+// name guessed
+inline MEFontCell GetCellSize(const MEFont* p_font)
+{
+    MEFontCell cell;
+    cell.m_width = p_font->m_image->GetWidth() / 16;
+    cell.m_height = p_font->m_image->GetHeight() / 16;
+    return cell;
+}
+
 // Where p_char's cell starts in the font's bitmap; a space and a newline use
 // the first cell. name guessed
-inline void GetCell(unsigned char p_char, int p_width, int p_height, int* p_x, int* p_y)
+inline void GetCell(const MEFont* p_font, unsigned char p_char, int& p_x, int& p_y)
 {
+    MEFontCell cell = GetCellSize(p_font);
     if (p_char == ' ' || p_char == '\n') {
-        *p_x = 0;
-        *p_y = 0;
+        p_x = 0;
+        p_y = 0;
     }
     else {
-        *p_x = p_char % 16 * p_width;
-        *p_y = p_char / 16 * p_height;
+        p_x = p_char % 16 * cell.m_width;
+        p_y = p_char / 16 * cell.m_height;
     }
+}
+
+// name guessed
+inline MEColor GetPixel(const MEImage* p_image, int p_x, int p_y)
+{
+    return p_image->m_pixels[p_y * p_image->GetWidth() + p_x];
 }
 
 // The kerning of a pair: for each row of the two cells, the rightmost opaque
 // column of p_first and the leftmost one of p_second; the smallest gap over
 // the rows, less the room p_first leaves in its cell, is how far p_second
 // moves left. Kept in the table at 0x11c, at most 0xfe. names guessed
-// 37.8%: the exe works out the cell size before the space test, where ours
-// moves it into the branch, and walks the columns by index where ours steps a
-// pointer; the second push_back's insert should stay a call as the first one
-// does.
 // FUNCTION: GRACHTEN 0x0048bc50
 int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
 {
-    if (m_image->m_ok) {
+    bool ok = m_image->m_ok; // name guessed
+    if (ok) {
         int cellWidth = m_image->GetWidth() / 16;   // name guessed
         int cellHeight = m_image->GetHeight() / 16; // name guessed
         std::vector<int> right;                     // name guessed: of p_first, per row
         std::vector<int> left;                      // name guessed: of p_second, per row
         int x;                                      // name guessed
         int y;                                      // name guessed
-        GetCell(p_first, m_image->GetWidth() / 16, m_image->GetHeight() / 16, &x, &y);
+        GetCell(this, p_first, x, y);
         int row; // name guessed
         for (row = 0; row < cellHeight; row++) {
             right.push_back(0);
             for (int column = cellWidth - 1; column >= 0; column--) {
-                MEColor pixel = m_image->m_pixels[(y + row) * m_image->GetWidth() + column + x]; // name guessed
+                MEColor pixel = GetPixel(m_image, column + x, y + row); // name guessed
                 if (IsOpaque(pixel)) {
                     right[row] = column;
                     break;
                 }
             }
         }
-        GetCell(p_second, m_image->GetWidth() / 16, m_image->GetHeight() / 16, &x, &y);
+        GetCell(this, p_second, x, y);
         for (row = 0; row < cellHeight; row++) {
             left.push_back(cellWidth * 2);
             for (int column = 0; column < cellWidth; column++) {
-                MEColor pixel = m_image->m_pixels[(y + row) * m_image->GetWidth() + column + x]; // name guessed
+                MEColor pixel = GetPixel(m_image, column + x, y + row); // name guessed
                 if (IsOpaque(pixel)) {
                     left[row] = column + cellWidth;
                     break;
@@ -173,7 +192,8 @@ int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
         else {
             kerning = 0;
         }
-        m_unk0x11c[p_first * 256 + p_second] = kerning < 0xfe ? kerning : 0xfe;
+        unsigned char stored = kerning > 0xfe ? 0xfe : kerning; // name guessed
+        m_unk0x11c[p_first * 256 + p_second] = stored;
         return kerning;
     }
     return 0;
@@ -182,39 +202,32 @@ int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
 // Loads the font's bitmap, a grid of 16 by 16 characters, and measures each
 // character: its width is the rightmost column of its cell that has an
 // opaque pixel. A space and a newline measure from the first cell.
-// 49.35%: the original keeps the counter in ebx and the cell's height on the
-// stack, and stores the two scales through stack temporaries; an MEVector2
-// for them matched those stores but cost MEGetFont its inlined pair
-// destructor.
+// The exe stores the first zero with the int counter as the index and sets up
+// the pointer to the width after the memset; ours zero-extends the character.
 // FUNCTION: GRACHTEN 0x0048bfe0
 void MEFont::Load()
 {
     if (m_image == NULL) {
         m_image = MEGetImage(m_unk0x00.c_str(), true);
     }
-    m_unk0x14.m_x = 1.0f / m_image->m_width;
-    m_unk0x14.m_y = 1.0f / m_image->m_height;
+    MEFontTexel texel; // name guessed
+    texel.m_x = 1.0f / m_image->m_width;
+    texel.m_y = 1.0f / m_image->m_height;
+    m_unk0x14 = texel;
     memset(m_unk0x11c, 0xff, sizeof(m_unk0x11c));
     for (int c = 0; c < 256; c++) {
         int cellWidth = m_image->m_width / 16;   // name guessed
         int cellHeight = m_image->m_height / 16; // name guessed
-        int left;                                // name guessed
-        int top;                                 // name guessed
-        if ((unsigned char) c == ' ' || (unsigned char) c == '\n') {
-            left = 0;
-            top = 0;
-        }
-        else {
-            left = (unsigned char) c % 16 * cellWidth;
-            top = (unsigned char) c / 16 * cellHeight;
-        }
-        m_widths[c] = 0;
-        for (int y = 0; y < cellHeight; y++) {
-            for (int x = cellWidth - 1; x >= 0; x--) {
-                MEColor pixel = m_image->m_pixels[(top + y) * m_image->m_width + x + left]; // name guessed
+        int x;                                   // name guessed
+        int y;                                   // name guessed
+        GetCell(this, (unsigned char) c, x, y);
+        m_widths[(unsigned char) c] = 0;
+        for (int row = 0; row < cellHeight; row++) {
+            for (int column = cellWidth - 1; column >= 0; column--) {
+                MEColor pixel = GetPixel(m_image, column + x, y + row); // name guessed
                 if (IsOpaque(pixel)) {
-                    if (x > m_widths[c]) {
-                        m_widths[c] = x;
+                    if (column > m_widths[c]) {
+                        m_widths[c] = column;
                     }
                     break;
                 }
