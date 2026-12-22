@@ -87,10 +87,9 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
             for (int y = 0; y < p_images[i]->m_height; y++) {
                 DWORD* source = (DWORD*) p_images[i]->m_pixels + p_images[i]->m_width * y; // name guessed
                 WORD* target = (WORD*) bits + p_images[i]->m_width * y;                     // name guessed
-                for (int x = 0; x < p_images[i]->m_width; x++, source++) {
-                    DWORD color = *source; // name guessed
-                    *target++ = ((color >> 8) & 0xf0) + ((color >> 4) & 0x0f) + ((color >> 16) & 0xf000) +
-                                ((color >> 12) & 0x0f00);
+                for (int x = 0; x < p_images[i]->m_width; x++, target++, source++) {
+                    *target = ((*source >> 8) & 0xf0) + ((*source >> 4) & 0x0f) + ((*source >> 16) & 0xf000) +
+                                ((*source >> 12) & 0x0f00);
                 }
             }
             m_api->m_driver->m_unlock(m_handle, i);
@@ -111,9 +110,9 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
             for (int y = 0; y < p_images[i]->m_height; y++) {
                 DWORD* source = (DWORD*) p_images[i]->m_pixels + p_images[i]->m_width * y; // name guessed
                 WORD* target = (WORD*) bits + p_images[i]->m_width * y;                     // name guessed
-                for (int x = 0; x < p_images[i]->m_width; x++, source++) {
+                for (int x = 0; x < p_images[i]->m_width; x++, target++, source++) {
                     DWORD color = *source; // name guessed
-                    *target++ = 0xf000 + ((color >> 12) & 0x0f00) + ((color >> 8) & 0xf0) + ((color >> 4) & 0x0f);
+                    *target = 0xf000 + ((color >> 12) & 0x0f00) + ((color >> 8) & 0xf0) + ((color >> 4) & 0x0f);
                 }
             }
             m_api->m_driver->m_unlock(m_handle, i);
