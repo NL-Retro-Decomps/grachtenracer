@@ -1212,7 +1212,8 @@ address|size|region|hint
 00419ee0|25|game|
 00419f00|27|game|
 00419f20|35|game|
-00419f50|228|game|
+00419f50|31|game|
+00419f70|196|game|
 0041a040|84|game|
 0041a0a0|165|game|
 0041a150|14|game|
@@ -3476,7 +3477,8 @@ address|size|region|hint
 0045dd40|26|game|
 0045dd60|75|game|
 0045ddb0|35|game|
-0045dde0|219|game|
+0045dde0|31|game|
+0045de00|187|game|
 0045dec0|228|game|
 0045dfb0|163|game|
 0045e060|189|game|
@@ -4082,7 +4084,8 @@ address|size|region|hint
 0046ea00|11|game|
 0046ea10|11|game|
 0046ea20|22|game|
-0046ea40|313|game|
+0046ea40|10|game|
+0046ea50|297|game|
 0046eb80|177|game|
 0046ec40|23|game|
 0046ec60|22|game|
@@ -5306,7 +5309,8 @@ address|size|region|hint
 0048b780|84|game|
 0048b7e0|32|game|
 0048b800|692|game|
-0048bac0|212|game|
+0048bac0|10|game|
+0048bad0|196|game|
 0048bba0|126|game|
 0048bc20|42|game|
 0048bc50|902|game|
@@ -5637,7 +5641,8 @@ address|size|region|hint
 00495640|11|game|
 00495650|11|game|
 00495660|481|game|
-00495850|203|game|
+00495850|10|game|
+00495860|187|game|
 00495920|326|game|
 00495a70|270|game|
 00495b80|232|game|
@@ -6385,7 +6390,8 @@ address|size|region|hint
 004b02b0|22|game|MED3DVertexBuffer::vtable+0x08
 004b02d0|32|game|
 004b02f0|35|game|
-004b0320|219|game|
+004b0320|31|game|
+004b0340|187|game|
 004b0400|459|game|
 004b05d0|296|game|MEDialog::`scalar deleting destructor'
 004b0700|276|game|
