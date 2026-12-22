@@ -3,6 +3,7 @@
 
 #include <afx.h>
 #include <mmsystem.h>
+#include <istream> // VC6 initializes std::ctype<unsigned short>::id in each input module.
 
 #include "decomp.h"
 #include "engine/me3dapi.h" // MEVector2
@@ -84,7 +85,6 @@ struct IMEDirectInputEffect : public IUnknown { // name guessed
 class MEInputDevice { // SIZE 0x30
 public:
     MEInputDevice();
-    // The original inlines the destructor into this one; ours calls it.
     // FUNCTION: GRACHTEN 0x0046c100
     // MEInputDevice::`scalar deleting destructor'
     virtual ~MEInputDevice();                  // vtable+0x00
@@ -189,7 +189,7 @@ public:
 // VTABLE: GRACHTEN 0x004ee888
 class MEWindowsJoystick : public MEJoystick {
 public:
-    MEWindowsJoystick(); // not decompiled yet
+    MEWindowsJoystick();
     // FUNCTION: GRACHTEN 0x00486db0
     // MEWindowsJoystick::`scalar deleting destructor'
     virtual ~MEWindowsJoystick();
