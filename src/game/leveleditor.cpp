@@ -835,7 +835,7 @@ int CLevelEditor::UpdateMusic()
                     LevelSource()->m_sky = pos != std::string::npos ? path.substr(pos + base.size()).c_str() : "";
 
                     CString sky = MENormalizeName(LevelSource()->m_sky);
-                    g_unk0x522d48 = (const char*) MEGetFolder(sky);
+                    MEMaterial::s_textureFolder = (const char*) MEGetFolder(sky);
                     MakeRelativePath(sky, GetModulePath());
                     g_world->AddChild(SetEditorSky(new MESkyBoxControl(MEGetFileName(sky), false)));
                     m_unk0x35 = true;
