@@ -158,4 +158,8 @@ public:
     std::vector<CBridgeSpan> m_unk0xa0; // 0xa0
 };
 
+// The formatted input stream in loadbridgebounds.cpp registers four locale facets.
+// SYNTHETIC: GRACHTEN 0x0043a8f0
+// $E61
+
 #endif // BRIDGEBOUNDS_H

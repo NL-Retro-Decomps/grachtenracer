@@ -177,4 +177,8 @@ public:
     MEVector3 m_unk0xc0;              // 0xc0, name guessed: the highest corner, y left at 0
 };
 
+// The canal reader registers its locale facets after the chunk IDs.
+// SYNTHETIC: GRACHTEN 0x0043e3e0
+// $E560
+
 #endif // CANALBOUNDS_H

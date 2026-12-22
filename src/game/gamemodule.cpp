@@ -20,7 +20,7 @@
 #include "boxlayout.h"
 #include "menu.h"
 
-// As in loadcanalbounds.cpp, walking the allocator directly changes how
+// As in the canal reader, walking the allocator directly changes how
 // much VC6 can inline in the enclosing destructor. These are non-owning
 // pointers during destruction. VTable0x10 already deletes the sounds.
 namespace std {
