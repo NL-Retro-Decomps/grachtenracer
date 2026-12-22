@@ -876,7 +876,8 @@ int CLevelEditor::UpdateMusic()
                         LevelSource()->m_unk0x08[2].m_unk0x00 = MEVector2(p + d * -18.0f);
                         LevelSource()->m_unk0x08[3].m_unk0x00 = MEVector2(p + d * -18.0f + d.Perpendicular() * 10.0f);
                         LevelSource()->m_unk0x08[4].m_unk0x00 = MEVector2(p + d * -18.0f * 2.0f);
-                        LevelSource()->m_unk0x08[5].m_unk0x00 = MEVector2(p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f);
+                        LevelSource()->m_unk0x08[5].m_unk0x00 =
+                            MEVector2(p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f);
                         for (i = 0; i < 6; i++) {
                             LevelSource()->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
                         }
@@ -913,7 +914,8 @@ int CLevelEditor::UpdateMusic()
             else if (g_keyboard->IsKeyDown('V')) {
                 if (m_unk0x28 != -1) {
                     float width = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->GetWidth();
-                    width += (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.5f : 1.0f) * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
+                    width += (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.5f : 1.0f)
+                             * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
                     g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->SetUnk0x10(EditorMax(width, 1.0f));
                     m_unk0x35 = true;
                 }
@@ -993,7 +995,8 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_DELETE)) {
                 if (m_unk0x30 != -1) {
-                    for (std::vector<CItemListPoint>::iterator it = g_objectList.m_unk0x04->m_unk0x08.begin(); it != g_objectList.m_unk0x04->m_unk0x08.end(); ++it) {
+                    for (std::vector<CItemListPoint>::iterator it = g_objectList.m_unk0x04->m_unk0x08.begin();
+                         it != g_objectList.m_unk0x04->m_unk0x08.end(); ++it) {
                         if (m_unk0x30-- == 0) {
                             g_objectList.m_unk0x04->m_unk0x08.erase(it);
                             m_unk0x35 = true;
@@ -1003,7 +1006,8 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x30 = -1;
                 }
                 else if (m_unk0x28 != -1) {
-                    for (std::vector<CWaterArea*>::iterator it = g_objectList.m_unk0x04->m_waypoints.begin(); it != g_objectList.m_unk0x04->m_waypoints.end(); ++it) {
+                    for (std::vector<CWaterArea*>::iterator it = g_objectList.m_unk0x04->m_waypoints.begin();
+                         it != g_objectList.m_unk0x04->m_waypoints.end(); ++it) {
                         if (m_unk0x28-- == 0) {
                             delete *it;
                             g_objectList.m_unk0x04->m_waypoints.erase(it);
@@ -1014,7 +1018,8 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x28 = -1;
                 }
                 else if (m_unk0x2c != -1) {
-                    for (std::vector<MERefPtr<MEControl> >::iterator it = g_objectList.m_unk0x04->m_pickups.begin(); it != g_objectList.m_unk0x04->m_pickups.end(); ++it) {
+                    for (std::vector<MERefPtr<MEControl> >::iterator it = g_objectList.m_unk0x04->m_pickups.begin();
+                         it != g_objectList.m_unk0x04->m_pickups.end(); ++it) {
                         if (m_unk0x2c-- == 0) {
                             (*it)->VTable0x04();
                             g_objectList.m_unk0x04->m_pickups.erase(it);
@@ -1051,7 +1056,8 @@ int CLevelEditor::UpdateMusic()
     g_unk0x522e6c->VTable0x20(g_unk0x522e6c->GetUnk0x3a4Ptr()->m_color);
     ((MERefPtr<MEWorld>&) g_world)->VTable0x08();
     g_unk0x522e6c->VTable0x0c(0.1f, g_editorFarPlane, FUN_degToRad(90.0f));
-    ((MERefPtr<MEWorld>&) g_world)->VTable0x48(g_objectList.m_unk0x04 ? g_objectList.m_unk0x04->m_fog : MEWorldUnk0xb0(0));
+    ((MERefPtr<MEWorld>&) g_world)->VTable0x48(
+        g_objectList.m_unk0x04 ? g_objectList.m_unk0x04->m_fog : MEWorldUnk0xb0(0));
     g_unk0x522e6c->VTable0x08(NULL);
 
     MECameraControl* camera = !m_unk0x18 && m_unk0x60 && !g_keyboard->IsKeyDown('Z') ? m_unk0x60 : m_unk0x5c;

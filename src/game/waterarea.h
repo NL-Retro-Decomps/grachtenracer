@@ -35,7 +35,7 @@ public:
     MERefPtr<MEControl> m_unk0x20;        // 0x20, made by FUN_004591f0
 };
 
-// The editor calls this copy when removing a waypoint. See waterarea.cpp.
+// The editor calls this copy when removing a waypoint.
 // SYNTHETIC: GRACHTEN 0x00428060
 // CWaterArea::`scalar deleting destructor'
 
