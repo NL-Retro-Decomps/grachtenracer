@@ -699,3 +699,8 @@ and types remain guesses.
 - **Zeros of a later argument stored before an earlier one: write the earlier one in the call.** Arguments go right to
   left, so `METransform(MEVector3(step * sign, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))` fills the zero vector first; with
   a named `rotation` filled before the call it comes second (2026-12-23).
+- **A result variable with one `return` at the end can swap two registers in the whole function.** `MEPhysicsNavigator::Bounce`
+  (0x00494250, 90.9% to 98.4%) had `p_hit` and `other` in each other's register. Helpers, copies and references did
+  nothing; `bool bounced = false;`, set to true in both branches and returned at the end, gave the exe's `ebx` and
+  `ebp`. VC6 still writes `mov al, 1` and a full epilogue in each branch, so the code looks like early returns. If a
+  function with more than one `return true` has two registers swapped from the first lines on, try this first (2026-12-23).
