@@ -19,8 +19,6 @@ class MEStereoAudioSource;
 struct MEAudioSetting {
     MEAudioSetting() : m_unk0x04(1.0f), m_unk0x08(1.0f) {}
 
-    float GetUnk0x04() const { return m_unk0x04; }
-    float GetUnk0x08() const { return m_unk0x08; }
     void* Delete(int p_flags); // 0x0041c420, name guessed
 
     CString m_name;  // 0x00
@@ -169,6 +167,7 @@ public:
     virtual void VTable0x08(float, float, float, float, float, float) = 0;     // vtable+0x08
     virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;    // vtable+0x0c
 
+    void SetVelocity(const MEVector3& p_velocity);         // 0x0042c9c0, name guessed
     void UpdateFromTransform(const METransform& p_transform); // 0x00474780, name guessed: position and the z and y axes
 };
 

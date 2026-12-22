@@ -34,6 +34,12 @@ void* MEAudioSetting::Delete(int p_flags) // name guessed
     return this;
 }
 
+// FUNCTION: GRACHTEN 0x0042c9c0
+void MEListener::SetVelocity(const MEVector3& p_velocity) // name guessed
+{
+    SetVelocity(p_velocity.m_x, p_velocity.m_y, p_velocity.m_z);
+}
+
 // Reads the per-sound settings: an AUSS chunk with one ITEM per sound, each
 // the sound's name and two values.
 // FUNCTION: GRACHTEN 0x00473880
@@ -146,6 +152,19 @@ void MEAudioManager::SetMute(bool p_mute)
     }
 }
 
+// Only Get3DSource reads these two settings. Keep the accessors here so the
+// listener overload does not change the menu files' declaration counts.
+// names guessed
+static inline float GetUnk0x04(const MEAudioSetting& p_setting)
+{
+    return p_setting.m_unk0x04;
+}
+
+static inline float GetUnk0x08(const MEAudioSetting& p_setting)
+{
+    return p_setting.m_unk0x08;
+}
+
 // FUNCTION: GRACHTEN 0x00473e20
 ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_object)
 {
@@ -166,8 +185,8 @@ ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_obj
     if (source != NULL) {
         for (std::vector<MEAudioSetting>::iterator s = m_settings.begin(); s != m_settings.end(); s++) {
             if (s->m_name == source->GetName()) {
-                source->VTable0x4c(s->GetUnk0x04());
-                source->VTable0x44(s->GetUnk0x08());
+                source->VTable0x4c(GetUnk0x04(*s));
+                source->VTable0x44(GetUnk0x08(*s));
                 break;
             }
         }
