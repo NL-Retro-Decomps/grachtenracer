@@ -140,6 +140,7 @@ class Analyzer:
         for a in sorted(funcs):
             _, _, funcs[a] = self.trace(a, starts)
         self.clamp(funcs)
+        self.split_tail_jumps(funcs, starts)
         tabled = self.add_switch_tables(funcs, starts)
         if not self.fill_gaps:
             return funcs
@@ -164,6 +165,42 @@ class Analyzer:
         self.clamp(funcs)
         self.trim_padding(funcs)
         return funcs
+
+    def split_tail_jumps(self, funcs, starts):
+        """Give a function its own entry when only the stub right before it jumps to it.
+
+        A global object's exit code is `mov ecx, <object>; jmp <destructor>`. When the linker
+        put the destructor right behind it, trace() takes the jump for a branch inside one
+        function. They are two functions when the jump goes to the first 16-byte boundary
+        behind the code and its padding, when nothing before it leaves the stack changed or
+        branches past the padding, and when nothing behind it branches back."""
+        for a in sorted(funcs):
+            code = sorted(x for x in self.trace(a, starts)[0] if x < funcs[a])
+            for x in code:
+                ins = self.insn(x)
+                if ins.mnemonic in ('push', 'pop', 'leave') or 'esp' in ins.op_str:
+                    break
+                if ins.mnemonic != 'jmp' or ins.operands[0].type != x86.X86_OP_IMM:
+                    continue
+                t = ins.operands[0].imm
+                if not x < t < funcs[a] or t % 16 or t in starts:
+                    continue
+                e = max(y + self.insn(y).size for y in code if y < t)
+                if e == t or any(self.code[p - self.tva] not in PAD for p in range(e, t)):
+                    continue
+                if any(self.branches_across(y, t) for y in code if y != x):
+                    continue
+                starts.add(t)
+                funcs[t] = self.trace(t, starts)[2]
+                funcs[a] = e
+                break
+
+    def branches_across(self, a, border):
+        """True if the jump at a goes from one side of border to the other."""
+        ins = self.insn(a)
+        if not ins.mnemonic.startswith('j') or ins.operands[0].type != x86.X86_OP_IMM:
+            return False
+        return (a < border) != (ins.operands[0].imm < border)
 
     def add_switch_tables(self, funcs, starts):
         """Count the switch tables that VC6 puts right behind a function's code.
