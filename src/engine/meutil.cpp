@@ -4,6 +4,7 @@
 #include "engine/mecontrol.h" // MEControlUnk0x50, the sphere tree node
 #include "engine/mevertexbuffer.h"
 #include "engine/methreedwords.h"
+#include "engine/metwodwords.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include "game/menu.h" // CMenuControlHolder
 #include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
@@ -438,16 +439,6 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
     MEVector2 uvOffset(fNearU, fNearV); // name guessed
     FUN_00498300(p_x, p_y, p_width, p_height, &uvOffset, &uvScale, p_texture, p_color);
 }
-
-// The 8-byte vector with the out-of-line copy constructor 0x0043ad50,
-// declared as in game/unknowns.cpp, which defines it. name guessed
-class CTwoDwords { // SIZE 0x08, name guessed
-public:
-    CTwoDwords(const CTwoDwords& p_other);
-
-    float m_unk0x00; // 0x00
-    float m_unk0x04; // 0x04
-};
 
 // MEVertex's layout, built the way the two sprite functions' inline budgets leave
 // MEVertex's constructor: each member through its out-of-line constructor,

@@ -33,6 +33,10 @@ struct MEFont { // SIZE 0x1011c, name guessed
 // TEMPLATE: GRACHTEN 0x00470880
 // ?find@?$_Tree@VCString@@U?$pair@$$CBVCString@@UMEFont@@@std@@U_Kfn@?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@3@U?$less@VCString@@@3@V?$allocator@UMEFont@@@3@@std@@QAE?AViterator@12@ABVCString@@@Z
 
+// The atexit thunk for s_fonts; it has a name because MEGetFont is inline.
+// SYNTHETIC: GRACHTEN 0x0048bac0
+// ?s_fonts@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@$AV?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@A
+
 // TEMPLATE: GRACHTEN 0x0048bad0
 // ??1?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@QAE@XZ
 
