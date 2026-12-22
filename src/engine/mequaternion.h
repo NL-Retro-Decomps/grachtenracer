@@ -19,6 +19,19 @@ struct MEQuaternion { // SIZE 0x10
     float LengthSquared() const;                                    // 0x0043f270, name guessed: in game/chasecamera.cpp
     MEQuaternion& Scale(float p_scale);                             // 0x0043f2a0, name guessed: in game/chasecamera.cpp
 
+    // Only seen inlined, in METransform::Interpolate. Scaling through /= and *=
+    // gives its order of loads; Scale does not.
+    MEQuaternion& operator*=(float p_scale)
+    {
+        m_x *= p_scale;
+        m_y *= p_scale;
+        m_z *= p_scale;
+        m_w *= p_scale;
+        return *this;
+    }
+    MEQuaternion& operator/=(float p_divisor) { return *this *= 1.0f / p_divisor; }
+    void Normalize() { *this /= Length(); } // name guessed
+
     float m_x; // 0x00
     float m_y; // 0x04
     float m_z; // 0x08
@@ -26,15 +39,11 @@ struct MEQuaternion { // SIZE 0x10
 };
 
 // Length 1, by value. Inlined into METransform::Interpolate. name guessed
-inline MEQuaternion MENormalize(MEQuaternion p_quaternion)
+inline MEQuaternion MENormalize(const MEQuaternion& p_quaternion)
 {
-    float length = p_quaternion.Length(); // name guessed
-    float scale = 1.0f / length;          // name guessed
-    p_quaternion.m_x *= scale;
-    p_quaternion.m_y *= scale;
-    p_quaternion.m_z *= scale;
-    p_quaternion.m_w *= scale;
-    return p_quaternion;
+    MEQuaternion result = p_quaternion; // name guessed
+    result.Normalize();
+    return result;
 }
 
 #endif // MEQUATERNION_H

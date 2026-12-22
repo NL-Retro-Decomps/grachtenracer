@@ -488,8 +488,6 @@ METransform METransform::FUN_0046b030() const
 
 // The rotation part p_t of the way from this transform to p_other, turned
 // along the shortest arc; the position stays 0. name guessed
-// 80.56%: the original copies the turn into MENormalize's parameter after
-// pushing the result's address, and loads y, z and w for the length first.
 // FUNCTION: GRACHTEN 0x0046b0b0
 METransform METransform::Interpolate(const METransform& p_other, float p_t) const
 {
