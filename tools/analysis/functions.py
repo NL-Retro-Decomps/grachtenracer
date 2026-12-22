@@ -110,7 +110,8 @@ class Analyzer:
             _, va, size, rp, rs = pe.section(sec)
             for o in range(rp, rp + rs - 3, 4):
                 t = struct.unpack_from('<I', pe.raw, o)[0]
-                if self.in_text(t) and self.boundary(t):
+                # The end of the string "MSWHEEL_ROLLMSG" reads as 0x0047534d, which is padding.
+                if self.in_text(t) and self.boundary(t) and self.code[t - self.tva] not in PAD:
                     pointed.add(t)
         return s, pointed - s
 
