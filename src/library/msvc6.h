@@ -625,6 +625,10 @@
 // VTABLE: GRACHTEN 0x004ed358
 // class std::ios_base
 
+// The bridge loader constructs the input stream through this virtual base.
+// TEMPLATE: GRACHTEN 0x00434790
+// ??0?$basic_ios@DU?$char_traits@D@std@@@std@@IAE@XZ
+
 // The ios_base destructor; the basic_ios destructor at 0x00409980 jumps to it.
 // LIBRARY: GRACHTEN 0x004c979e
 // ??1ios_base@std@@UAE@XZ
