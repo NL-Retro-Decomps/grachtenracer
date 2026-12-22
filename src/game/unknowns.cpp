@@ -271,10 +271,8 @@ CPathHit::CPathHit(const CPathHit& p_other) :
 // FUNCTION: GRACHTEN 0x00480740
 inline unsigned int CEntryBuffer::GetCount() const
 {
-    if (m_unk0x04 == 0) {
-        return 0;
-    }
-    return m_unk0x08 - m_unk0x04; // the pointer difference is the count: the entries are 0x24 bytes
+    unsigned int count = m_unk0x04 == 0 ? 0 : m_unk0x08 - m_unk0x04; // name guessed
+    return count;
 }
 
 // The empty callback MEPolygon::Clip (0x00499ed0, engine/mepolygon.cpp)
