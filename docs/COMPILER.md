@@ -638,3 +638,10 @@ and types remain guesses.
   start of `m_points` in a register for some reads only. `points = m_points.begin()` with `points[n]` for those and
   `m_points[n]` for the others gives that; `[esi + ebx]` against `[esi + eax]` in the diff shows which read is which
   (2026-12-22).
+- **Before adding `inline_depth`, check whether the budget already refuses the call.** `MEPhysicsNavigator::Bounce`
+  (0x00494250, 87.9% to 90.9%) had seven pragmas to keep the vector constructor and `Dot` out of line. Written as plain
+  code it needs none: with some 40 inline sites left, each call's share is below what those two cost, so VC6 calls them,
+  and once the budget is spent the operators become calls as well (the whole second branch). A function that inlines an
+  operator in its first half and calls it in its second half is a sign of this. Small free wrappers matter there:
+  `DotOf(a, b)` evaluates both operands before it pushes the arguments, `a.Dot(b)` pushes `b` first, and a getter for a
+  position or a control gives the temporary its own stack slot (2026-12-22).
