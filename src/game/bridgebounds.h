@@ -100,8 +100,7 @@ inline CBridgeSpan::~CBridgeSpan() {}
 __forceinline CBridgeSpan::CBridgeSpan() {}
 #pragma inline_depth()
 
-// The single-quad insert called by Load. The inventory splits it at
-// 0x00435345, inside the shift starting at 0x00435343.
+// The single-quad insert called by Load.
 // TEMPLATE: GRACHTEN 0x00435320
 // ?insert@?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@QAEPAUCBridgeQuad@@PAU3@ABU3@@Z
 
