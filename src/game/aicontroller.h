@@ -210,7 +210,7 @@ public:
     void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4); // vtable+0x04, names guessed
     bool VTable0x08(int p_unk);                  // vtable+0x08, name guessed
 
-    // Puts the boat back on the route graph. Nothing in the exe calls it.
+    // VTable0x04 puts the boat back on the route graph after a long jump.
     void FUN_0045a2c0(); // name guessed
 
     // How long, in milliseconds and in frames, the boat's bow has been out of

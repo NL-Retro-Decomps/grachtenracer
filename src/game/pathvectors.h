@@ -5,6 +5,12 @@
 #include "engine/me3dapi.h"
 #include "engine/mevector3.h"
 
+// A point or direction on the route in the XZ plane. Names guessed.
+static inline MEVector3 RouteVector(const MEVector2& p_vector, float p_height)
+{
+    return MEVector3(p_vector.m_x, p_height, p_vector.m_y);
+}
+
 // A point or direction in the XZ plane, and a direction at length 1.
 // names guessed
 static inline MEVector2 OnWater(const MEVector3& p_vector)
