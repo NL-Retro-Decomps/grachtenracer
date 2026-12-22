@@ -102,6 +102,48 @@ cleanup:
 CModelList g_models;
 
 
+static inline MERefPtr<MEModel>* CopyModelRefs(MERefPtr<MEModel>* p_first,
+    MERefPtr<MEModel>* p_last, MERefPtr<MEModel>* p_dest) // name guessed
+{
+    for (; p_first != p_last; ++p_dest, ++p_first) {
+        if (p_dest->m_ptr != p_first->m_ptr) {
+            if (p_dest->m_ptr) {
+                p_dest->m_ptr->ReleaseCount();
+                p_dest->m_ptr = NULL;
+            }
+            p_dest->m_ptr = p_first->m_ptr;
+            if (p_dest->m_ptr) {
+                p_dest->m_ptr->AddRef();
+            }
+        }
+    }
+    return p_dest;
+}
+
+static inline void DestroyModelRefs(MERefPtr<MEModel>* p_first,
+    MERefPtr<MEModel>* p_last) // name guessed
+{
+    for (; p_first != p_last; ++p_first) {
+        if (p_first->m_ptr) {
+            p_first->m_ptr->ReleaseCount();
+            p_first->m_ptr = NULL;
+        }
+    }
+}
+
+namespace std {
+// This erase keeps the model releases out of line, as the original does.
+template<>
+inline vector<MERefPtr<MEModel> >::iterator
+vector<MERefPtr<MEModel> >::erase(iterator p_pos)
+{
+    CopyModelRefs(p_pos + 1, end(), p_pos);
+    DestroyModelRefs(_Last - 1, _Last);
+    --_Last;
+    return p_pos;
+}
+}
+
 // Empties the model list. name guessed
 // FUNCTION: GRACHTEN 0x0047cfa0
 void FUN_0047cfa0()
