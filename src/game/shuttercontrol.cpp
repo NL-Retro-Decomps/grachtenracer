@@ -96,7 +96,7 @@ CShutterControl::CShutterControl() :
         g_unk0x4ed92c, g_unk0x4ed930, g_unk0x4ed924, g_unk0x4ed928, g_unk0x4ed934, g_stringTable.GetString(10012),
         g_unk0x521bf0, g_unk0x50e378, true, true, 0
     ));
-    m_unk0xb4.back()->m_unk0x19 = false;
+    m_unk0xb4.back()->SetUnk0x19(false);
 
     // Each text is a name and, after a '#', its value. names guessed
     for (int i = 0; i < 8; i++) {
@@ -112,12 +112,12 @@ CShutterControl::CShutterControl() :
             g_unk0x4ed938, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, name,
             g_unk0x521bf4, g_unk0x50e378, true, true, 0
         ));
-        m_unk0xb4.back()->m_unk0x19 = false;
+        m_unk0xb4.back()->SetUnk0x19(false);
         m_unk0xb4.push_back(new METextControl(
             g_unk0x4ed93c, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934,
             value, g_unk0x521bf4, g_unk0x50e378, true, true, 0
         ));
-        m_unk0xb4.back()->m_unk0x19 = false;
+        m_unk0xb4.back()->SetUnk0x19(false);
     }
 
     m_unk0xc0 = new METextControl(
