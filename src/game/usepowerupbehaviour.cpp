@@ -348,9 +348,6 @@ bool CUsePowerupBehaviour::FUN_0045cc00(CBoatControl* p_boat, CBehaviourResult& 
     return true;
 }
 
-// Defined below, after the power-up checks. name guessed
-MEVector2 GetGroundPosition(const MEVector3& p_position);
-
 // Passing the time as an argument keeps the float load for the out-of-line
 // vector multiplication. Names guessed.
 static inline MEVector2 Project(const MEVector2& p_velocity, float p_time)
@@ -364,6 +361,36 @@ static inline MEVector2 AddVelocity(const MEVector2& p_boost, const MEVector2& p
 {
     return MEVector2(p_boost.m_x + p_velocity.m_x, (p_boost.m_y) + p_velocity.m_y);
 }
+
+// Whether the other boat is in front of this one, within 60 degrees and 25
+// units. Names guessed.
+static inline bool IsTarget(CBoatControl* p_boat, MEControl* p_other)
+{
+    MEVector3 own = p_boat->m_matrix.GetTranslation();
+    MEVector2 mine = GetGroundPosition(own);
+    MEVector3 otherPosition = p_other->m_matrix.GetTranslation();
+    MEVector2 theirs = GetGroundPosition(otherPosition);
+    MESize2 front = -((const MESize2&) GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized());
+    const MESize2& direction = (const MESize2&) theirs.Difference(mine).Normalized();
+    if (front.Dot(direction) > cos(DEGREES(g_unk0x4edbb8))) {
+        float distanceSquared = theirs.Difference(mine).LengthSquared();
+        if (distanceSquared < g_unk0x4edbc0 * g_unk0x4edbc0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Asks to use the power-up now. name guessed
+static inline void SetFull(CBehaviourResult& p_result)
+{
+    p_result.m_unk0x20.m_value = 1.0f;
+    p_result.m_unk0x20.m_weight = 1.0f;
+}
+
+// Names guessed.
+static inline CObjectEntry* FirstEntry() { return g_objectList.m_block.m_first; }
+static inline CObjectEntry* EndEntry() { return g_objectList.m_block.m_last; }
 
 // Power-up 4, name guessed: used when the boat goes forward at more than
 // 20 km/h along its route, the route 1.5 seconds ahead is wide enough and
@@ -424,46 +451,21 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
             if (p_boat == other) {
                 continue;
             }
-            MEVector3 own = p_boat->m_matrix.GetTranslation(); // name guessed
-            MEVector2 mine(own.m_x, own.m_z); // name guessed
-            // The original calls GetAxisZ, the negation, Difference and Dot here.
-#pragma inline_depth(0)
-            MEVector3 otherPosition = other->m_matrix.GetTranslation(); // name guessed
-            MEVector2 theirs = GetGroundPosition(otherPosition); // name guessed
-            MESize2 front = -((const MESize2&) GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized()); // name guessed
-            if (front.Dot((const MESize2&) theirs.Difference(mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
-                float distanceSquared = theirs.Difference(mine).LengthSquared(); // name guessed
-                if (distanceSquared < g_unk0x4edbc0 * g_unk0x4edbc0) {
-                    p_result.m_unk0x20.m_value = 1.0f;
-                    p_result.m_unk0x20.m_weight = 1.0f;
-                    return true;
-                }
+            if (IsTarget(p_boat, other)) {
+                SetFull(p_result);
+                return true;
             }
-#pragma inline_depth()
         }
 
-        for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
+        for (CObjectEntry* entry = FirstEntry(); entry != EndEntry(); entry++) {
             MEControl* other = (MEControl*) entry->m_unk0x08; // name guessed
             if (other == p_boat) {
                 continue;
             }
-            MEVector3 own = p_boat->m_matrix.GetTranslation(); // name guessed
-            MEVector2 mine(own.m_x, own.m_z); // name guessed
-            MEVector3 otherPosition = other->m_matrix.GetTranslation(); // name guessed
-            MEVector2 theirs(otherPosition.m_x, otherPosition.m_z); // name guessed
-            // Here GetAxisZ is inlined but its constructor called.
-#pragma inline_depth(0)
-            MEVector3 axisZ(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
-            MESize2 front = -((const MESize2&) GetGroundPosition(axisZ).Normalized()); // name guessed
-            if (front.Dot((const MESize2&) theirs.Difference(mine).Normalized()) > cos(DEGREES(g_unk0x4edbb8))) {
-                float distanceSquared = theirs.Difference(mine).LengthSquared(); // name guessed
-                if (distanceSquared < g_unk0x4edbc0 * g_unk0x4edbc0) {
-                    p_result.m_unk0x20.m_value = 1.0f;
-                    p_result.m_unk0x20.m_weight = 1.0f;
-                    return true;
-                }
+            if (IsTarget(p_boat, other)) {
+                SetFull(p_result);
+                return true;
             }
-#pragma inline_depth()
         }
 
         if (m_unk0x0c < 30000) {
@@ -475,17 +477,6 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
     }
     return false;
 }
-
-// The x and z of a position: where it lies on the water, seen from above.
-// The control at 0x00463927 calls it as well. name guessed
-// Power-up 4 calls it rather than inlining it.
-#pragma auto_inline(off)
-// FUNCTION: GRACHTEN 0x0045d390
-MEVector2 GetGroundPosition(const MEVector3& p_position)
-{
-    return MEVector2(p_position.m_x, p_position.m_z);
-}
-#pragma auto_inline(on)
 
 // Whether the player is more than 100 units ahead of this boat: true when
 // the player's entry comes first in the object list and is that far away.

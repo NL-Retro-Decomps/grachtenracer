@@ -704,3 +704,8 @@ and types remain guesses.
   nothing; `bool bounced = false;`, set to true in both branches and returned at the end, gave the exe's `ebx` and
   `ebp`. VC6 still writes `mov al, 1` and a full epilogue in each branch, so the code looks like early returns. If a
   function with more than one `return true` has two registers swapped from the first lines on, try this first (2026-12-23).
+- **A named reference to a returned vector can swap two registers in a loop.** In `CUsePowerupBehaviour::FUN_0045ce30`
+  (0x0045ce30, 93.5% to 100%) only `edi` and `ebx` were swapped. `const MESize2& direction = (const MESize2&)
+  theirs.Difference(mine).Normalized();` before `front.Dot(direction)` fixed it; the call as an argument, or a copy in a
+  `MESize2`, does not. To find such a spot, add one `Use(variable);` call at a time in a test copy: when one extra use
+  of a variable in one loop puts the registers right, vary only the statements of that loop (2026-12-23).
