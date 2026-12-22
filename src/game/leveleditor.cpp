@@ -442,7 +442,7 @@ static inline float EditorStep()
 }
 
 // The colour of a light control's light, or white without one. names guessed
-static inline const MEColor& LightColor(MELightControl* p_control)
+static inline MEColor LightColor(MELightControl* p_control)
 {
     MELight* light = p_control->m_light;
     const MEColor* color = &light->m_color;
@@ -749,7 +749,7 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_PRIOR) || g_keyboard->IsKeyDown(VK_NEXT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * (g_keyboard->IsKeyDown(VK_NEXT)
+                    TransformEditorItem(this, old, m_unk0x50->m_matrix * (g_keyboard->IsKeyDown(VK_NEXT)
                         ? METransform(g_keyboard->IsKeyDown(VK_CONTROL) ? 0.95f : 0.75f)
                         : METransform(g_keyboard->IsKeyDown(VK_CONTROL) ? 1.05f : 1.25f)), true);
                 }
@@ -757,26 +757,26 @@ int CLevelEditor::UpdateMusic()
             else if (g_keyboard->IsKeyDown(VK_NUMPAD8) || g_keyboard->IsKeyDown(VK_NUMPAD2)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(0.0f, 0.0f, EditorStep(VK_NUMPAD2));
-                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), true);
+                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD4) || g_keyboard->IsKeyDown(VK_NUMPAD6)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(EditorStep(VK_NUMPAD4), 0.0f, 0.0f);
-                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), true);
+                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_HOME) || g_keyboard->IsKeyDown(VK_END)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     MEVector3 offset(0.0f, EditorStep(VK_END), 0.0f);
-                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr() * METransform(offset), false);
+                    TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), false);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_ADD) || g_keyboard->IsKeyDown(VK_SUBTRACT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                     float sign = g_keyboard->IsKeyDown(VK_ADD) ? -1.0f : 1.0f;
                     float angle = (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.04363323f : 0.17453292f) * sign;
-                    TransformEditorItem(this, old, *m_unk0x50->GetMatrixPtr()
+                    TransformEditorItem(this, old, m_unk0x50->m_matrix
                         * METransform(MEVector3(angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)), true);
                 }
             }
@@ -837,20 +837,20 @@ int CLevelEditor::UpdateMusic()
 
             if (LevelSource()->m_directionalLight) {
                 if (g_keyboard->IsKeyDown('W')) {
-                    color = LightColor(g_objectList.m_unk0x04->m_directionalLight);
+                    color = LightColor(LevelSource()->m_directionalLight);
                     if (PickColor(&color)) {
-                        SetLightColor(g_objectList.m_unk0x04->m_directionalLight, color);
+                        SetLightColor(LevelSource()->m_directionalLight, color);
                         g_objectList.m_unk0x00->FUN_0040f210();
                         m_unk0x35 = true;
                     }
                 }
                 else if (g_keyboard->IsKeyDown('S')) {
-                    AdjustIntensity(g_objectList.m_unk0x04->m_directionalLight);
+                    AdjustIntensity(LevelSource()->m_directionalLight);
                     g_objectList.m_unk0x00->FUN_0040f210();
                     m_unk0x35 = true;
                 }
                 else if (g_keyboard->IsKeyDown('X')) {
-                    MEVector3 direction = EditorNormalized(m_unk0x5c->m_matrix.GetAxisZ());
+                    MEVector3 direction = EditorNormalized(m_unk0x5c->GetMatrixPtr()->GetAxisZ());
                     if (g_keyboard->IsKeyDown(VK_SHIFT)) {
                         direction = -direction;
                     }
@@ -953,7 +953,7 @@ int CLevelEditor::UpdateMusic()
                     else {
                         AppendEditorPoint(LevelSource()->m_unk0x08, point);
                     }
-                    m_unk0x30 = g_objectList.m_unk0x04->m_unk0x08.size() - 1;
+                    m_unk0x30 = LevelSource()->m_unk0x08.size() - 1;
                     m_unk0x28 = -1;
                     m_unk0x2c = -1;
                     m_unk0x35 = true;
