@@ -1,4 +1,5 @@
 #include "game.h"
+#include <istream> // VC6 ctype initialization for the game clock
 
 // GLOBAL: GRACHTEN 0x005230c0
 CGame* g_game;
