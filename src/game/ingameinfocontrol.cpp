@@ -11,7 +11,6 @@
 
 extern MEColor g_colorYellow; // name guessed, defined in engine/mecolor.cpp
 extern char g_unk0x520028[]; // an empty text, from game/module.cpp
-void __fastcall KeepProjection(ME3DAPI* p_api); // 0x00479030, in engine/me3dapi.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
 #include "engine/mematerial.h"
@@ -39,8 +38,9 @@ static MESize2 g_unk0x521788[4] = {
     MESize2(0.0078125f, 0.9921875f),
 };
 
+// The size of the map on the texture, also used to draw it. name guessed
 // GLOBAL: GRACHTEN 0x00521780
-static MESize2 g_unk0x521780 = MESize2(g_unk0x521788[2].m_x - g_unk0x521788[0].m_x, g_unk0x521788[2].m_y - g_unk0x521788[0].m_y);
+MESize2 g_unk0x521780 = MESize2(g_unk0x521788[2].m_x - g_unk0x521788[0].m_x, g_unk0x521788[2].m_y - g_unk0x521788[0].m_y);
 
 // GLOBAL: GRACHTEN 0x00521768
 static MESize2 g_unk0x521768[3] = {
@@ -192,7 +192,7 @@ CInGameInfoControl::CInGameInfoControl()
     : m_unk0xa0(NULL), m_waypoint(0.0f, 0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
       m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
       m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_initialCountdown), m_unk0x1bc(1),
-      m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_unk0x1c8(0), m_unk0x1cc(0)
+      m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_frameSize(0.0f, 0.0f)
 {
     SetUpMap();
     SetUpInfo();
@@ -361,184 +361,6 @@ inline void SetRef(MERefPtr<T>& p_ref, const MERefPtr<T>& p_other)
         }
         p_ref.m_ptr = p_other.m_ptr;
         ((CRefHolder*) &p_ref)->AddRefHolder();
-    }
-}
-
-static inline float ScreenAspect();
-
-#pragma inline_depth(0)
-static inline float CallLenSq(const MEVector2& p_v) // name guessed
-{
-    return p_v.LengthSquared();
-}
-#pragma inline_depth()
-
-static inline void SetMatrixAxisX(METransform& p_m, const MEVector3& p_axis) // name guessed
-{
-    p_m.m_unk0x00[0] = p_axis.m_x;
-    p_m.m_unk0x00[4] = p_axis.m_y;
-    p_m.m_unk0x00[8] = p_axis.m_z;
-}
-
-static inline void SetMatrixAxisY(METransform& p_m, const MEVector3& p_axis) // name guessed
-{
-    p_m.m_unk0x00[1] = p_axis.m_x;
-    p_m.m_unk0x00[5] = p_axis.m_y;
-    p_m.m_unk0x00[9] = p_axis.m_z;
-}
-
-static inline void SetMatrixAxisZ(METransform& p_m, const MEVector3& p_axis) // name guessed
-{
-    p_m.m_unk0x00[2] = p_axis.m_x;
-    p_m.m_unk0x00[6] = p_axis.m_y;
-    p_m.m_unk0x00[10] = p_axis.m_z;
-}
-
-static inline void AddSize2(MESize2& p_dest, const MESize2& p_add) // name guessed
-{
-    p_dest.m_x += p_add.m_x;
-    p_dest.m_y += p_add.m_y;
-}
-
-// Draws the map, gauges, countdown, HUD texts and (when racing) the 3D
-// floating waypoint arrow. names guessed
-// FUNCTION: GRACHTEN 0x00444770
-void CInGameInfoControl::VTable0x0c()
-{
-    CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL; // name guessed
-    MEControl* target = m_unk0xa0; // name guessed
-    if (target) {
-        bool rotate = m_unk0x198 ? false : m_unk0x199; // name guessed
-        METransform& matrix = target->m_matrix; // name guessed
-#pragma inline_depth(0)
-        m_viewCenter = ToMap(matrix.GetTranslation());
-#pragma inline_depth()
-        m_viewTurn1 = rotate ? -MapHeading(matrix) : MESize2(0.0f, 1.0f);
-    }
-    else {
-#pragma inline_depth(0)
-        m_viewCenter = ToMap(METransform().GetTranslation());
-#pragma inline_depth()
-        m_viewTurn1 = MESize2(0.0f, 1.0f);
-    }
-#pragma inline_depth(0)
-    m_viewTurn0 = -m_viewTurn1.Perpendicular();
-#pragma inline_depth()
-
-    m_mapSize = g_unk0x521780 * 0.35f;
-    *(MESize2*) &m_unk0x1c8 = MESize2(0.02f, 0.02f);
-    if (m_unk0x198) {
-        m_mapPosition = m_mapSize * -2.0f;
-        m_viewSize.m_x = ScreenAspect() - m_unk0x1c8 - 0.02f;
-        m_viewSize.m_y = ScreenAspect() - m_unk0x1cc - 0.02f;
-        m_viewPosition = MESize2((1.0f - m_viewSize.m_x) * 0.5f, (ScreenAspect() - m_viewSize.m_y) * 0.5f);
-        m_viewCenter = MESize2(0.5f, 0.5f);
-        m_viewRange = 1.0f;
-    }
-    else {
-        m_mapPosition = MESize2(0.0f, m_mapSize.m_y - 0.01f) * (float) (1.0 - sin(m_unk0x194 * 1.5707964f));
-        AddSize2(m_mapPosition, MESize2(-0.01f, ScreenAspect() - m_mapSize.m_y + 0.01f));
-        m_viewSize = MESize2(0.17f, 0.17f);
-        m_viewPosition = MESize2(0.0f, -m_viewSize.m_y - m_unk0x1cc - 0.02f) * (float) (1.0 - sin(m_unk0x194 * 1.5707964f));
-        AddSize2(m_viewPosition, MESize2(
-            1.0f - m_viewSize.m_x - m_unk0x1c8 * 0.5f - 0.01f,
-            m_unk0x1cc * 0.5f + 0.01f
-        ));
-        m_viewRange = 0.35f;
-    }
-
-    g_unk0x522e6c->FUN_00478ce0(1, 0);
-    UpdateMapQuad();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0xa8);
-    UpdateMapMarkers();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0xd8);
-    UpdateGauges();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0x108);
-    UpdateCountdown();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0x138);
-    g_unk0x522e6c->FUN_00478ce0(0, 1);
-
-    if (!m_unk0x198) {
-        PlaceTexts();
-        ((MEControl*) (MEReferencable*) m_unk0x168)->VTable0x0c();
-        ((MEControl*) (MEReferencable*) m_unk0x16c)->VTable0x0c();
-        if (m_unk0x170 && m_unk0x190) {
-            ((MEControl*) (MEReferencable*) m_unk0x170)->VTable0x0c();
-        }
-    }
-
-    if (!m_unk0x198 && entry && g_objectList.m_unk0x04->m_waypoints.size() >= 2) {
-        g_unk0x522e6c->FUN_00479850();
-        MEVector2 toTarget; // name guessed
-        {
-            METransform& boatMat0 = ((MEControl*) entry->m_unk0x08)->m_matrix; // name guessed
-#pragma inline_depth(0)
-            MEVector3 boatPos(boatMat0.m_unk0x00[3], boatMat0.m_unk0x00[7], boatMat0.m_unk0x00[11]); // name guessed
-#pragma inline_depth()
-            float boatX = boatPos.m_x; // name guessed
-            float boatZ = boatPos.m_z; // name guessed
-            CWaterArea* waypoint = g_objectList.m_unk0x04->m_waypoints[entry->m_unk0x0c[4]]; // name guessed
-            float proj = (boatX - waypoint->m_position.m_x) * (-waypoint->m_size.m_y) +
-                         (boatZ - waypoint->m_position.m_y) * waypoint->m_size.m_x; // name guessed
-            float halfWidth = waypoint->m_unk0x10 * 0.5f; // name guessed
-            float negHalfWidth = waypoint->m_unk0x10 * -0.5f; // name guessed
-            if (proj < negHalfWidth) {
-                proj = negHalfWidth;
-            }
-            else if (proj > halfWidth) {
-                proj = halfWidth;
-            }
-            float targetX = (-waypoint->m_size.m_y) * proj + waypoint->m_position.m_x; // name guessed
-            float targetZ = waypoint->m_size.m_x * proj + waypoint->m_position.m_y; // name guessed
-            toTarget = MEVector2(targetX - boatX, targetZ - boatZ);
-        }
-
-        METransform& boatMatrix = ((MEControl*) entry->m_unk0x08)->m_matrix; // name guessed
-        MEVector2 forward; // name guessed
-        forward = MEVector2(boatMatrix.m_unk0x00[2], boatMatrix.m_unk0x00[10]);
-        if (MEExponent(CallLenSq(forward)) <= -15) {
-            forward = MEVector2(boatMatrix.m_unk0x00[1], boatMatrix.m_unk0x00[9]);
-        }
-        float invForwardLen = 1.0f / (float) sqrt(CallLenSq(forward)); // name guessed
-        forward.m_x *= invForwardLen;
-        forward.m_y *= invForwardLen;
-        forward.m_x = -forward.m_x;
-        forward.m_y = -forward.m_y;
-
-        float dist = (float) sqrt(toTarget.m_x * toTarget.m_x + toTarget.m_y * toTarget.m_y); // name guessed
-        float scale = min(1.0f, dist * 0.05f); // name guessed
-        float invDist = 1.0f / dist; // name guessed
-        toTarget.m_x *= invDist;
-        toTarget.m_y *= invDist;
-
-        METransform boatRot; // name guessed
-        SetMatrixAxisX(boatRot, MEVector3(forward.m_y, 0.0f, -forward.m_x));
-        SetMatrixAxisY(boatRot, MEVector3(0.0f, 1.0f, 0.0f));
-        SetMatrixAxisZ(boatRot, MEVector3(forward.m_x, 0.0f, forward.m_y));
-        boatRot.Transpose();
-
-        METransform arrowRot; // name guessed
-        SetMatrixAxisX(arrowRot, MEVector3(toTarget.m_y, 0.0f, -toTarget.m_x));
-        SetMatrixAxisY(arrowRot, MEVector3(0.0f, 1.0f, 0.0f));
-        SetMatrixAxisZ(arrowRot, MEVector3(toTarget.m_x, 0.0f, toTarget.m_y));
-
-        g_unk0x522e6c->VTable0x18(
-            g_unk0x522e6c->m_unk0x300 * METransform(MEVector3(0.0f, 2.0f, 4.0f)) * boatRot * arrowRot *
-            METransform(scale * m_unk0x1c4)
-        );
-
-        float limit = cos(0.7853981852531433); // name guessed: cos(pi / 4)
-        float dot = toTarget.m_y * forward.m_y + toTarget.m_x * forward.m_x; // name guessed
-        float blend = (min(limit, dot) - limit) / (-1.0f - limit); // name guessed
-        MEColor color(0, 255, 0); // name guessed
-        color.Lerp(MEColor(255, 0, 0), blend);
-        SetModelColor(color);
-
-        KeepProjection(g_unk0x522e6c);
-        g_unk0x522e6c->VTable0x0c(1.0f, 100.0f, 1.5707964f);
-        ((MEModel*) m_unk0x174.m_ptr)->FUN_00482420();
-        g_unk0x522e6c->FUN_00479090();
-        g_unk0x522e6c->FUN_00479870();
     }
 }
 
@@ -1025,13 +847,6 @@ static inline const MESize2& PickupOrigin()
     return g_unk0x521618;
 }
 
-// name guessed
-static inline float ScreenAspect()
-{
-    const RECT& viewport = g_unk0x522e6c->m_viewport;
-    return (float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left);
-}
-
 // The number of uses left on the pickup and the moving countdown share the
 // six digits in the texture. A 4 by 4 grid frames the map view. names guessed
 // FUNCTION: GRACHTEN 0x00447cf0
@@ -1122,31 +937,31 @@ void CInGameInfoControl::UpdateCountdown()
     for (int row = 0; row < 4; row++) {
         switch (row) {
         case 0:
-            frameY = m_viewPosition.m_y - m_unk0x1cc * 0.5f;
+            frameY = m_viewPosition.m_y - m_frameSize.m_y * 0.5f;
             break;
         case 1:
-            frameY = m_unk0x1cc * 0.5f + m_viewPosition.m_y;
+            frameY = m_frameSize.m_y * 0.5f + m_viewPosition.m_y;
             break;
         case 2:
-            frameY = m_viewSize.m_y + m_viewPosition.m_y - m_unk0x1cc * 0.5f;
+            frameY = m_viewSize.m_y + m_viewPosition.m_y - m_frameSize.m_y * 0.5f;
             break;
         case 3:
-            frameY = m_unk0x1cc * 0.5f + m_viewSize.m_y + m_viewPosition.m_y;
+            frameY = m_frameSize.m_y * 0.5f + m_viewSize.m_y + m_viewPosition.m_y;
             break;
         }
         for (int column = 0; column < 4; column++) {
             switch (column) {
             case 0:
-                frameX = m_viewPosition.m_x - m_unk0x1c8 * 0.5f;
+                frameX = m_viewPosition.m_x - m_frameSize.m_x * 0.5f;
                 break;
             case 1:
-                frameX = m_unk0x1c8 * 0.5f + m_viewPosition.m_x;
+                frameX = m_frameSize.m_x * 0.5f + m_viewPosition.m_x;
                 break;
             case 2:
-                frameX = m_viewSize.m_x + m_viewPosition.m_x - m_unk0x1c8 * 0.5f;
+                frameX = m_viewSize.m_x + m_viewPosition.m_x - m_frameSize.m_x * 0.5f;
                 break;
             case 3:
-                frameX = m_unk0x1c8 * 0.5f + m_viewSize.m_x + m_viewPosition.m_x;
+                frameX = m_frameSize.m_x * 0.5f + m_viewSize.m_x + m_viewPosition.m_x;
                 break;
             }
             MapVertex(m_unk0x138.m_vertices, n++) =
@@ -1186,8 +1001,8 @@ void CInGameInfoControl::PlaceTexts()
     if (m_unk0x170) {
         MEVector3 scale = ToScreen(MESize2(g_unk0x5215e0.m_y / g_unk0x4ed738, g_unk0x5215e0.m_y), false);
         MEVector3 position( // name guessed
-            m_unk0x1c8 * 0.5f + m_viewSize.m_x + m_viewPosition.m_x,
-            m_unk0x1cc * 0.5f + m_viewSize.m_y + m_viewPosition.m_y,
+            m_frameSize.m_x * 0.5f + m_viewSize.m_x + m_viewPosition.m_x,
+            m_frameSize.m_y * 0.5f + m_viewSize.m_y + m_viewPosition.m_y,
             0.0f
         );
         ((MEControl*) (MEReferencable*) m_unk0x170)->m_matrix =
@@ -1293,4 +1108,10 @@ CString CInGameInfoControl::FormatTime(float p_seconds)
     CString text; // name guessed
     text.Format("%.2d:%.2d.%.2d", minutes, seconds, hundredths);
     return text;
+}
+
+// FUNCTION: GRACHTEN 0x004490b0
+MESize2 MESize2::operator-() const
+{
+    return MESize2(-m_x, -m_y);
 }
