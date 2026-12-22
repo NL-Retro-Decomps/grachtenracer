@@ -352,6 +352,20 @@ static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEContr
     }
 }
 
+// The same for the item with a new sound file, comparing with a copy of the
+// pointer. name guessed
+static inline void ReplaceItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEControl>& p_item)
+{
+    MEControl* item = p_item.m_ptr; // name guessed
+    if (p_ref.m_ptr != item) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_item.m_ptr;
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->AddRef();
+        }
+    }
+}
+
 static inline MEVector3 ControlPosition(const MEControl* p_control) // name guessed
 {
     return p_control->m_matrix.GetTranslation();
@@ -474,7 +488,11 @@ static inline void AdjustIntensity(MELightControl* p_control) // name guessed
 static __forceinline MEControl* SetEditorSky(MEControl* p_control) // name guessed
 {
     MERefPtr<MEControl>& sky = LevelSource()->m_skyBox;
-    SetEditorRef(sky, p_control);
+    if (sky.m_ptr != p_control) {
+        sky.Clear();
+        sky.m_ptr = p_control;
+        sky.AddRefHolder();
+    }
     return sky;
 }
 
@@ -737,7 +755,7 @@ int CLevelEditor::UpdateMusic()
                         entry.m_unk0x04 = m_unk0x4c;
                         entry.m_unk0x40 = NULL;
                         g_objectList.m_unk0x00->RemoveControl(m_unk0x50);
-                        SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                        ReplaceItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                         m_unk0x34 = true;
                     }
                 }
@@ -914,7 +932,7 @@ int CLevelEditor::UpdateMusic()
                     std::string::size_type pos = path.find(base);
                     LevelSource()->m_sky = pos != std::string::npos ? path.substr(pos + base.size()).c_str() : "";
 
-                    CString sky = MENormalizeName(LevelSource()->m_sky);
+                    CString sky = MENormalizeName(g_objectList.m_unk0x04->m_sky);
                     MEMaterial::s_textureFolder = (const char*) MEGetFolder(sky);
                     MakeRelativePath(sky, GetModulePath());
                     g_world->AddChild(SetEditorSky(new MESkyBoxControl(MEGetFileName(sky), false)));
@@ -1153,11 +1171,7 @@ int CLevelEditor::UpdateMusic()
     camera->SetView();
     MEAudioManager* manager = GetAudioManager();
     manager->GetListener()->UpdateFromTransform(*camera->GetMatrixPtr());
-    MEControl* target = camera;
-    if (camera->GetUnk0xa0()) {
-        target = camera->GetUnk0xa0();
-    }
-    MEVector3* velocity = target->GetUnk0x94Ptr();
+    MEVector3* velocity = camera->GetUnk0xa0() ? camera->GetUnk0xa0()->GetUnk0x94Ptr() : camera->GetUnk0x94Ptr();
     GetAudioManager()->GetListener()->SetVelocity(*velocity);
     GetAudioManager()->Update();
 
@@ -1173,8 +1187,8 @@ int CLevelEditor::UpdateMusic()
     g_unk0x522e6c->VTable0x3c();
     DrawInfo();
     g_unk0x522e6c->VTable0x40();
-#pragma inline_depth()
     return result;
+#pragma inline_depth()
 }
 
 // The pick's two CStrings (m_unk0x00, m_unk0x04) are destroyed here.
