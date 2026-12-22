@@ -645,3 +645,8 @@ and types remain guesses.
   operator in its first half and calls it in its second half is a sign of this. Small free wrappers matter there:
   `DotOf(a, b)` evaluates both operands before it pushes the arguments, `a.Dot(b)` pushes `b` first, and a getter for a
   position or a control gives the temporary its own stack slot (2026-12-22).
+- **Equal endings are merged after the registers are chosen.** When everything matches except which register holds
+  `this`, the original may have had more copies of a call that VC6 later merged into one. In `CGrachtenApp::FUN_004073b0`
+  (0x004073b0, 84.7% to 100%) each way out calls `FUN_004060b0` itself, also inside the search loop, where a use counts
+  more. The exe still shows one call per ending, but `this` now ranks above the loop's temporaries and gets `esi`. Try
+  this (guard clauses, `call; return;` in a loop) before anything else when only a register swap is left (2026-12-22).
