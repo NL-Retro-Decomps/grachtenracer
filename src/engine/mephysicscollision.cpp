@@ -39,7 +39,8 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
 {
     MEPhysicsNavigator* other = NULL; // name guessed
     if (p_hit.m_control) {
-        other = dynamic_cast<MEPhysicsNavigator*>(p_hit.m_control->m_navigator);
+        MENavigator* navigator = p_hit.m_control->m_navigator; // name guessed
+        other = dynamic_cast<MEPhysicsNavigator*>(navigator);
     }
     if (other) {
 #pragma inline_depth(1)
