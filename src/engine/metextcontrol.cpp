@@ -6,6 +6,8 @@
 #include "engine/meimage.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
+#include "engine/methreedwords.h"
+#include "engine/metwodwords.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 #include <map>
@@ -74,10 +76,6 @@ inline MEFont* MEGetFont(const char* p_name) // name guessed
     result->Load();
     return result;
 }
-
-// The atexit thunk for s_fonts; it has a name because MEGetFont is inline.
-// SYNTHETIC: GRACHTEN 0x0048bac0
-// ?s_fonts@?1??MEGetFont@@YAPAUMEFont@@PBD@Z@$AV?$map@VCString@@UMEFont@@U?$less@VCString@@@std@@V?$allocator@UMEFont@@@4@@std@@A
 
 // FUNCTION: GRACHTEN 0x0048bba0
 MEFont::~MEFont()
@@ -308,32 +306,76 @@ inline int GetKerning(MEFont* p_font, unsigned char p_first, unsigned char p_sec
     return p_font->FUN_0048bc50(p_first, p_second);
 }
 
-// Where p_char's cell starts in the font's 16 by 16 grid of characters; a
-// space and a newline use the first cell. name guessed
-inline MEVector2 GetCharCorner(unsigned char p_char)
+// name guessed
+static inline bool IsFontLoaded(const MEFont* p_font)
+{
+    return p_font->m_image && p_font->m_image->m_ok;
+}
+
+// Both corners of a cell in the 16 by 16 font grid, one texel short at
+// the far edges. A space and a newline use the first cell. names guessed
+static inline void GetCharCoords(const MEFont* p_font, unsigned char p_char, MEVector2& p_uv, MEVector2& p_end)
 {
     if (p_char != ' ' && p_char != '\n') {
-        return MEVector2(p_char % 16 * 0.0625f, (p_char >> 4) * 0.0625f);
+        p_uv = MEVector2(p_char % 16 * 0.0625f, (p_char >> 4) * 0.0625f);
     }
-    return MEVector2(0.0f, 0.0f);
+    else {
+        p_uv = MEVector2(0.0f, 0.0f);
+    }
+    p_end = MEVector2(p_uv.m_x + 0.0625f, p_uv.m_y + 0.0625f).Difference(*(const MEVector2*) &p_font->m_unk0x14);
+}
+
+// MEVertex with its texture coordinate copied out of line (0x0043ad50).
+// The first three corners also call the zeroing constructor at 0x00404520.
+// The fourth inlines it, as in the particle quads. Names guessed.
+struct METextVertex { // SIZE 0x24, names guessed
+    METextVertex(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_color(p_color),
+          m_texCoord((const CTwoDwords&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;  // 0x00
+    CThreeDwords m_normal; // 0x0c
+    MEColor m_color;       // 0x18
+    CTwoDwords m_texCoord; // 0x1c
+};
+
+struct METextVertexInlineNormal { // SIZE 0x24, names guessed
+    METextVertexInlineNormal(const MEVector3& p_position, const MEColor& p_color, const MEVector2& p_texCoord)
+        : m_position(p_position), m_normal(0.0f, 0.0f, 0.0f), m_color(p_color),
+          m_texCoord((const CTwoDwords&) p_texCoord)
+    {
+    }
+
+    MEVector3 m_position;  // 0x00
+    MEVector3 m_normal;    // 0x0c
+    MEColor m_color;       // 0x18
+    CTwoDwords m_texCoord; // 0x1c
+};
+
+DECOMP_SIZE_ASSERT(METextVertex, 0x24)
+DECOMP_SIZE_ASSERT(METextVertexInlineNormal, 0x24)
+
+// The two-argument insert in push_back stays a call (0x004a0da0). names guessed
+static inline void AppendLine(std::vector<float>& p_lines, const float& p_value)
+{
+    std::vector<float>::iterator last = p_lines.end();
+#pragma inline_depth(0)
+    p_lines.insert(last, p_value);
+#pragma inline_depth()
 }
 
 // Measures the lines, places them by the alignment in m_unk0xcc, and fills
 // the face's buffers with one quad per character: its corner in the font's
 // 16 by 16 grid of characters, the top colour at m_unk0xbc and the bottom
 // one at m_unk0xc0. names guessed
-// 49.92%. The original runs lower on VC6's inline budget: push_back keeps
-// vector::insert (folded at 0x004a0da0) as a call, and the vertex
-// constructors call 0x00404520 and 0x0043ad50 for the normal and the texture
-// coordinate (the CThreeDwords question of engine/methreedwords.h). Moving
-// the buffer setup, the advance or the quad into inline helpers did not get
-// there and scored lower.
 // FUNCTION: GRACHTEN 0x0048c510
 void METextControl::FUN_0048c510()
 {
     int length = m_text.GetLength(); // name guessed
     m_unk0x100 = false;
-    if (!m_font->m_image || !m_font->m_image->m_ok || !length) {
+    if (!IsFontLoaded(m_font) || !length) {
         return;
     }
     int count = 0; // name guessed: the characters that are drawn
@@ -347,7 +389,7 @@ void METextControl::FUN_0048c510()
         return;
     }
 
-    int cellWidth = m_font->m_image->m_width / 16; // name guessed
+    int cellWidth = m_font->m_image->GetWidth() / 16; // name guessed
     int vertexCount = count * 4;                   // name guessed
     int indexCount = count * 6;                    // name guessed
     if (!m_face.m_vertices || m_face.m_vertices->m_count < vertexCount) {
@@ -388,8 +430,8 @@ void METextControl::FUN_0048c510()
             advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
         }
         if (m_text[i] == '\n') {
-            m_unk0x108 = m_unk0xc8 + m_unk0x108 + m_unk0xb8;
-            widths.push_back(lineWidth);
+            m_unk0x108 = (m_unk0xc8 + m_unk0x108) + m_unk0xb8;
+            AppendLine(widths, lineWidth);
             if (lineWidth > m_unk0x104) {
                 m_unk0x104 = lineWidth;
             }
@@ -399,7 +441,7 @@ void METextControl::FUN_0048c510()
             lineWidth += advance + m_unk0xc4;
         }
     }
-    widths.push_back(lineWidth);
+    AppendLine(widths, lineWidth);
     if (lineWidth > m_unk0x104) {
         m_unk0x104 = lineWidth;
     }
@@ -409,12 +451,12 @@ void METextControl::FUN_0048c510()
     switch (m_unk0xcc) {
     case 0:
         for (line = 0; line < widths.size(); line++) {
-            starts.push_back(m_unk0xac);
+            AppendLine(starts, m_unk0xac);
         }
         break;
     case 1:
         for (line = 0; line < widths.size(); line++) {
-            starts.push_back(m_unk0xac - widths[line] * 0.5f);
+            AppendLine(starts, m_unk0xac - widths[line] * 0.5f);
         }
         break;
     case 2:
@@ -422,13 +464,13 @@ void METextControl::FUN_0048c510()
         break;
     case 3:
         for (line = 0; line < widths.size(); line++) {
-            starts.push_back(m_unk0xac - widths[line] * 0.5f);
+            AppendLine(starts, m_unk0xac - widths[line] * 0.5f);
         }
         y = m_unk0xb0 - m_unk0x108 * 0.5f;
         break;
     case 4:
         for (line = 0; line < widths.size(); line++) {
-            starts.push_back(m_unk0xac - widths[line]);
+            AppendLine(starts, m_unk0xac - widths[line]);
         }
         break;
     }
@@ -442,30 +484,39 @@ void METextControl::FUN_0048c510()
         if (m_unk0xa1 && i != length - 1) {
             advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
         }
-        char c = m_text[i];                               // name guessed
-        if (c == ' ') {
+        if (m_text[i] == ' ') {
             x += advance + m_unk0xc4;
         }
-        else if (c == '\n') {
-            y = y + m_unk0xc8 + m_unk0xb8;
+        else if (m_text[i] == '\n') {
+            y = (y + m_unk0xc8) + m_unk0xb8;
             lineIndex++;
             x = starts[lineIndex];
         }
         else {
-            MEVector2 uv = GetCharCorner(c); // name guessed: the character's corner in the font
-            MEVector2 uvEnd = MEVector2(uv.m_x + 0.0625f, uv.m_y + 0.0625f) - *(MEVector2*) &m_font->m_unk0x14; // name guessed
-            MEVertex* vertex = &m_face.m_vertices->m_vertices[quad * 4]; // name guessed
-            vertex[0] = MEVertex(MEVector3(x, y, 0.0f), m_unk0xbc, uv);
-            vertex[1] = MEVertex(MEVector3(x + m_unk0xb4, y, 0.0f), m_unk0xbc, MEVector2(uvEnd.m_x, uv.m_y));
-            vertex[2] = MEVertex(MEVector3(x + m_unk0xb4, y + m_unk0xb8, 0.0f), m_unk0xc0, uvEnd);
-            vertex[3] = MEVertex(MEVector3(x, y + m_unk0xb8, 0.0f), m_unk0xc0, MEVector2(uv.m_x, uvEnd.m_y));
-            WORD* index = &m_face.m_indices->m_indices[quad * 6]; // name guessed
-            index[0] = quad * 4;
-            index[1] = quad * 4 + 1;
-            index[2] = quad * 4 + 3;
-            index[3] = quad * 4 + 1;
-            index[4] = quad * 4 + 2;
-            index[5] = quad * 4 + 3;
+            MEVector2 uv(0.0f, 0.0f);    // name guessed
+            MEVector2 uvEnd(0.0f, 0.0f); // name guessed
+            GetCharCoords(m_font, m_text[i], uv, uvEnd);
+
+            int index = quad * 6; // name guessed
+            m_face.m_vertices->m_vertices[quad * 4 + 0] = (const MEVertex&) METextVertex(
+                MEVector3(x, y, 0.0f), m_unk0xbc, uv
+            );
+            m_face.m_vertices->m_vertices[quad * 4 + 1] = (const MEVertex&) METextVertex(
+                MEVector3(x + m_unk0xb4, y, 0.0f), m_unk0xbc, MEVector2(uvEnd.m_x, uv.m_y)
+            );
+            m_face.m_vertices->m_vertices[quad * 4 + 2] = (const MEVertex&) METextVertex(
+                MEVector3(x + m_unk0xb4, y + m_unk0xb8, 0.0f), m_unk0xc0, uvEnd
+            );
+            m_face.m_vertices->m_vertices[quad * 4 + 3] = (const MEVertex&) METextVertexInlineNormal(
+                MEVector3(x, y + m_unk0xb8, 0.0f), m_unk0xc0, MEVector2(uv.m_x, uvEnd.m_y)
+            );
+
+            m_face.m_indices->m_indices[index + 0] = quad * 4;
+            m_face.m_indices->m_indices[index + 1] = quad * 4 + 1;
+            m_face.m_indices->m_indices[index + 2] = quad * 4 + 3;
+            m_face.m_indices->m_indices[index + 3] = quad * 4 + 1;
+            m_face.m_indices->m_indices[index + 4] = quad * 4 + 2;
+            m_face.m_indices->m_indices[index + 5] = quad * 4 + 3;
             quad++;
             x += advance + m_unk0xc4;
         }
