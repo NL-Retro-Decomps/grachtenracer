@@ -571,3 +571,11 @@ and types remain guesses.
   frame has other slots and the additions other registers. How the zero is grouped matters too: `d * -18.0f * 0.0f` made
   the frame 4 bytes too large, `d * 0.0f` did not. Try the full formula when a row of similar entries has a simple first
   one and odd extra copies (91.2% to 93.5%, 2026-12-22).
+- **In a very large function, the number of local variables changes how VC6 orders memory accesses.** Above some count
+  (locals of inlined functions included) it no longer moves a member load or store ahead of stores to other variables.
+  In `CLevelEditor::UpdateMusic` (0x004247f0) the exe loads members only after zeroing local vectors, and stores the
+  byte at 0x35 after the three indices; ours moved them up. No rewrite of those lines helped. In a test, about 40 extra
+  initialized locals anywhere in the function fixed all of them at once, while extra statements, branches or stores to
+  globals did not. So if the same small ordering difference appears all over a big function, look for locals the
+  original must have had, for example in inline helpers that are used many times. The step is not gradual: just below
+  the limit the frame can shift and the score drops first (2026-12-22).

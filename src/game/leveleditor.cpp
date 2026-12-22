@@ -361,9 +361,13 @@ static inline MEVector3 ControlPosition(const MEControl* p_control) // name gues
 // names guessed
 static inline void RecallView(CLevelEditor* p_editor, int p_key, unsigned int p_index)
 {
-    if (g_keyboard->IsKeyDown(p_key) && p_editor->m_unk0x5c && g_objectList.m_unk0x00
-        && g_objectList.m_unk0x00->m_unk0x48.size() > p_index) {
-        p_editor->m_unk0x5c->m_matrix.SetPosition(g_objectList.m_unk0x00->m_unk0x48[p_index]);
+    if (g_keyboard->IsKeyDown(p_key)) {
+        MECameraControl* camera = p_editor->m_unk0x5c; // name guessed
+        CItemSource* source = g_objectList.m_unk0x00; // name guessed
+        if (camera && source && source->m_unk0x48.size() > p_index) {
+            std::vector<MEVector3>& views = source->m_unk0x48; // name guessed
+            camera->m_matrix.SetPosition(views[p_index]);
+        }
     }
 }
 
@@ -373,7 +377,8 @@ static inline void StoreView(CLevelEditor* p_editor, int p_key, unsigned int p_i
         if (p_editor->m_unk0x5c && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x48.size() > p_index) {
             MECameraControl* camera = p_editor->m_unk0x5c; // name guessed
             MEVector3 position = camera->m_matrix.GetTranslation(); // name guessed
-            g_objectList.m_unk0x00->m_unk0x48[p_index] = position;
+            std::vector<MEVector3>& views = g_objectList.m_unk0x00->m_unk0x48; // name guessed
+            views[p_index] = position;
         }
         p_editor->m_unk0x34 = true;
     }
@@ -391,9 +396,10 @@ static __forceinline void SplashAt(const MEVector3& p_point, float p_x, float p_
 static inline void TransformEditorItem(CLevelEditor* p_editor, CItemSourceEntry* p_entry,
                                        const METransform& p_transform, bool p_updateDistance)
 {
+    CItemSource* source = g_objectList.m_unk0x00; // name guessed
     p_entry->m_unk0x08 = p_transform;
     p_editor->m_unk0x50->SetMatrix(p_transform);
-    g_objectList.m_unk0x00->UpdateSector(p_editor->m_unk0x50);
+    source->UpdateSector(p_editor->m_unk0x50);
     if (p_updateDistance) {
         p_editor->UpdateNearestDistance();
     }
@@ -432,7 +438,9 @@ static const DWORD g_editorFileFlags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | 
 // names guessed
 static inline float EditorStep()
 {
-    return (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.01f : 0.05f) * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
+    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? 0.01f : 0.05f; // name guessed
+    int sign = g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1; // name guessed
+    return step * sign;
 }
 
 // The colour of a light control's light, or white without one. names guessed
@@ -448,14 +456,16 @@ static inline MEColor LightColor(MELightControl* p_control)
 
 static inline void SetLightColor(MELightControl* p_control, const MEColor& p_color)
 {
-    if (p_control->m_light) {
-        p_control->m_light->m_color = p_color;
+    MELight* light = p_control->m_light; // name guessed
+    if (light) {
+        light->m_color = p_color;
     }
 }
 
 static inline void AdjustIntensity(MELightControl* p_control) // name guessed
 {
-    float intensity = p_control->m_light ? p_control->m_light->GetIntensity() : 0.0f;
+    MELight* light = p_control->m_light; // name guessed
+    float intensity = light ? light->GetIntensity() : 0.0f;
     intensity += EditorStep();
     if (intensity < 0.0f) {
         intensity = 0.0f;
@@ -491,7 +501,9 @@ static inline void AppendEditorPoint(std::vector<T>& p_list, const T& p_point)
 static inline bool PickScenery(CLevelEditor* p_editor, METransform& p_transform)
 {
     MEVector3 point;
-    point.m_x = point.m_y = point.m_z = 0.0f;
+    point.m_x = 0.0f;
+    point.m_y = 0.0f;
+    point.m_z = 0.0f;
     MEVector2 direction(0.0f, 0.0f);
     if (!p_editor->FUN_0042ad20(&point, &direction, true)) {
         return false;
@@ -561,7 +573,8 @@ int CLevelEditor::UpdateMusic()
             MEVector2 point(0.0f, 0.0f);
             MEVector2 direction(0.0f, 0.0f);
             if (m_unk0x18 && PickPointXZ(&point, &direction, false)) {
-                PlaceBoat(&point, &MEVector2(-direction.m_x, -direction.m_y));
+                MEVector2 back(-direction.m_x, -direction.m_y); // name guessed
+                PlaceBoat(&point, &back);
                 m_unk0x18 = 0;
             }
         }
@@ -614,7 +627,8 @@ int CLevelEditor::UpdateMusic()
         }
 
         if (g_keyboard->IsKeyDown('0') && m_unk0x5c) {
-            m_unk0x5c->m_matrix.SetPosition(MEVector3(0.0f, 0.0f, 0.0f));
+            MEVector3 origin(0.0f, 0.0f, 0.0f); // name guessed
+            m_unk0x5c->m_matrix.SetPosition(origin);
         }
         if (!g_keyboard->IsKeyDown(VK_SHIFT)) {
             RecallView(this, '1', 0);
@@ -750,19 +764,22 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD8) || g_keyboard->IsKeyDown(VK_NUMPAD2)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    MEVector3 offset(0.0f, 0.0f, EditorStep(VK_NUMPAD2));
+                    float step = EditorStep(VK_NUMPAD2); // name guessed
+                    MEVector3 offset(0.0f, 0.0f, step);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD4) || g_keyboard->IsKeyDown(VK_NUMPAD6)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    MEVector3 offset(EditorStep(VK_NUMPAD4), 0.0f, 0.0f);
+                    float step = EditorStep(VK_NUMPAD4); // name guessed
+                    MEVector3 offset(step, 0.0f, 0.0f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_HOME) || g_keyboard->IsKeyDown(VK_END)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    MEVector3 offset(0.0f, EditorStep(VK_END), 0.0f);
+                    float step = EditorStep(VK_END); // name guessed
+                    MEVector3 offset(0.0f, step, 0.0f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), false);
                 }
             }
@@ -786,8 +803,7 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_unk0x5226d4->GetButtonState(1) && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                 if (m_unk0x50 && PickScenery(this, transform)) {
-                    const METransform& matrix = old->m_unk0x08;
-                    MEVector3 axis(matrix.Get(0, 0), matrix.Get(1, 0), matrix.Get(2, 0));
+                    MEVector3 axis(old->m_unk0x08.Get(0, 0), old->m_unk0x08.Get(1, 0), old->m_unk0x08.Get(2, 0));
 #pragma inline_depth(0)
                     float scale = sqrt(axis.LengthSquared());
 #pragma inline_depth()
@@ -917,7 +933,8 @@ int CLevelEditor::UpdateMusic()
             }
 
             if (g_keyboard->IsKeyDown('T')) {
-                LevelSource()->m_unk0x04 += g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1;
+                int step = g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1; // name guessed
+                LevelSource()->m_unk0x04 += step;
                 LevelSource()->m_unk0x04 = max(1, LevelSource()->m_unk0x04);
                 m_unk0x35 = true;
             }
@@ -940,11 +957,11 @@ int CLevelEditor::UpdateMusic()
                         LevelSource()->m_unk0x08[4].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 0.0f);
                         LevelSource()->m_unk0x08[5].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f * 1.0f);
                         for (i = 0; i < 6; i++) {
-                            LevelSource()->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
+                            g_objectList.m_unk0x04->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
                         }
                     }
                     else {
-                        AppendEditorPoint(LevelSource()->m_unk0x08, point);
+                        AppendEditorPoint(g_objectList.m_unk0x04->m_unk0x08, point);
                     }
                     m_unk0x30 = g_objectList.m_unk0x04->m_unk0x08.size() - 1;
                     m_unk0x28 = -1;
