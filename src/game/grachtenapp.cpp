@@ -1072,15 +1072,14 @@ void CGrachtenApp::FUN_004072b0(int p_id) // name guessed
     }
 }
 
-// The number of entries in the object list's block. name guessed
-static inline unsigned int ObjectEntryCount()
+// The object list's entries as the vector they are. name guessed
+static inline std::vector<CObjectEntry>& ObjectEntries()
 {
-    CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
-    return pFirst ? g_objectList.m_block.m_last - pFirst : 0;
+    return (std::vector<CObjectEntry>&) g_objectList.m_unk0x08;
 }
 
-// 73.3%: mostly register choice (this is in ebp, the exe has esi) and one
-// loop that indexes from a pointer instead of an offset.
+// 73.3%: the instructions are the same apart from two swapped ones, but the
+// registers differ (this is in ebp, the exe has esi).
 // The championship menus hand over their choice: 10 starts the chosen
 // championship at its first track, 14 records the character and clears the
 // scores, 16 goes on to the next track or to the end, and 24, after the last
@@ -1099,8 +1098,8 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
         m_unk0xc8[1] = (unsigned long) dynamic_cast<CCharacterMenu*>(m_unk0xd0)->GetSelectedEntry();
         FUN_00406000(true);
         // The original clears the first entry's score every time round.
-        for (unsigned int i = 0; i < ObjectEntryCount(); i++) {
-            g_objectList.m_block.m_first->m_unk0x0c[7] = 0;
+        for (unsigned int i = 0; i < ObjectEntries().size(); i++) {
+            ObjectEntries()[0].m_unk0x0c[7] = 0;
         }
         FUN_004060b0(4);
         break;
@@ -1128,8 +1127,8 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
         if (pActive != NULL) {
             int score = (int) pActive->m_unk0x0c[7]; // name guessed
             bool bWon = true;                        // name guessed
-            for (unsigned int k = 0; k < ObjectEntryCount(); k++) {
-                if ((int) g_objectList.m_block.m_first[k].m_unk0x0c[7] > score) {
+            for (unsigned int k = 0; k < ObjectEntries().size(); k++) {
+                if ((int) ObjectEntries()[k].m_unk0x0c[7] > score) {
                     bWon = false;
                 }
             }
@@ -1138,7 +1137,8 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
                 int reached = pInfo->FindIndexByName(FUN_00405cc0()->m_unk0x00); // name guessed
                 int index = pInfo->FindValue((unsigned long) m_unk0xc4);         // name guessed
                 if (index > reached) {
-                    FUN_00405cc0()->m_unk0x00 = ((CGameInfoBlock*) m_unk0xc4)->m_unk0x00.m_unk0x38;
+                    CGameInfoBlock* championship = (CGameInfoBlock*) m_unk0xc4; // name guessed
+                    FUN_00405cc0()->m_unk0x00 = championship->m_unk0x00.m_unk0x38;
                 }
                 if (index == ((std::vector<unsigned long>*) &pInfo->m_unk0x00)->size() - 1) {
                     FUN_004060b0(22);
