@@ -595,6 +595,10 @@ and types remain guesses.
   locals of the inline vertex range copy had to be references: that turned `add eax, eax` thirty instructions
   further on into the exe's `lea edx, [eax + eax]`. If a diff is only a register rotation, look for its cause
   in the statements before it.
+  - **The locals of inlined helpers count too.** `ReadParamToken` (0x00466160) went from 94.7% to 100% with a
+    `FILE*` local in `ReadParamShort` and in `ReadParamBytes`, both inlined into it, and `length` passed to the
+    `CString` constructor without an `int` local. Each change alone stays between 90% and 98%, and both helpers
+    keep matching out of line (2026-12-22).
 - **How an inline test returns decides where its caller's block goes.** `return a && b && Call(p);` and
   `if (a && b) { return Call(p); } return false;` compute the same, but in a loop with a `break` after the test the first
   form puts the found block inside the loop and the second puts it behind the code after the loop
