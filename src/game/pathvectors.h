@@ -18,6 +18,14 @@ static inline MEVector2 OnWater(const MEVector3& p_vector)
     return MEVector2(p_vector.m_x, p_vector.m_z);
 }
 
+// The x and z of a position: where it lies on the water, seen from above. VC6
+// inlines it or calls it; the control at 0x00463927 calls it as well. name guessed
+// FUNCTION: GRACHTEN 0x0045d390
+inline MEVector2 GetGroundPosition(const MEVector3& p_position)
+{
+    return MEVector2(p_position.m_x, p_position.m_z);
+}
+
 static inline MEVector2 Unit(const MEVector2& p_vector)
 {
     float scale = 1.0f / (float) sqrt(p_vector.LengthSquared()); // name guessed
