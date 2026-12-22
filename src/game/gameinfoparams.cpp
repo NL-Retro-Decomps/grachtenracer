@@ -395,8 +395,9 @@ void ReadParamValue(CGameInfoParams& p_params, float* p_out)
 }
 
 // A backslash escapes a quote in a quoted text string.
-// Binary strings start with a two-byte length. VC6 uses
-// different registers for the length and the stream. names guessed
+// Binary strings start with a two-byte length. 94.7%: the shape is the
+// exe's, but VC6 picks other registers for the stream and the length.
+// names guessed
 // FUNCTION: GRACHTEN 0x00466160
 void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
 {
@@ -428,7 +429,8 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
     else {
         unsigned short length; // name guessed
         ReadParamShort(p_params, &length);
-        CString text(' ', length); // name guessed
+        int count = length; // name guessed
+        CString text(' ', count); // name guessed
         ReadParamBytes(p_params, text.LockBuffer(), length);
         text.UnlockBuffer();
         p_out = text;
