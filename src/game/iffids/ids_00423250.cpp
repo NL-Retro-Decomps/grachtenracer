@@ -289,7 +289,7 @@ static MEIffID g_idBBND = mmioFOURCC('B', 'B', 'N', 'D'); // name guessed
 static MEIffID g_idWTCL = mmioFOURCC('W', 'T', 'C', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520b40
-static MEIffID g_idFLCL = mmioFOURCC('F', 'L', 'C', 'L'); // name guessed
+MEIffID g_editorIdFLCL = mmioFOURCC('F', 'L', 'C', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00520b3c
 static MEIffID g_idFAKF = mmioFOURCC('F', 'A', 'K', 'F'); // name guessed

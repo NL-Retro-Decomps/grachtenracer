@@ -140,8 +140,7 @@ public:
 // ground (x and z) first; the level editor picks the entry within 1 of the
 // mouse (CLevelEditor::FindPoint, 0x0042a450). names guessed
 struct CItemListPoint { // SIZE 0x10
-    // The level editor's slot 0x14 (0x004247f0) calls it out of line; see
-    // the holder at the end of leveleditor.cpp.
+    // The editor calls this constructor when moving a start point.
     // FUNCTION: GRACHTEN 0x00428050
     // ??0CItemListPoint@@QAE@XZ
     CItemListPoint() : m_unk0x00(0.0f, 0.0f), m_unk0x08(0.0f, 0.0f) {}
@@ -195,8 +194,7 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // TEMPLATE: GRACHTEN 0x004131c0
 // ?_Ufill@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@IAEXPAUCItemListPoint@@IABU3@@Z
 
-// The editor inserts start points with the count overload. See the holder
-// at the end of leveleditor.cpp.
+// The editor inserts start points with the count overload.
 // TEMPLATE: GRACHTEN 0x0042c2f0
 // ?insert@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@QAEXPAUCItemListPoint@@IABU3@@Z
 

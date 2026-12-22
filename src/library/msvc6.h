@@ -3,6 +3,9 @@
 // LIBRARY: GRACHTEN 0x004b747f
 // __purecall
 
+// LIBRARY: GRACHTEN 0x004b8401
+// _toupper
+
 // LIBRARY: GRACHTEN 0x004b85e5
 // _srand
 
@@ -663,11 +666,6 @@
 // TEMPLATE: GRACHTEN 0x0042c5a0
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
-// The exe keeps the search of a string for a substring out of line at
-// 0x0042c230; nothing in the exe calls it. The unused holder at the end of
-// mecontrol.cpp keeps the build emitting it. Our build calls the two
-// char_traits helpers out of line where the exe inlines them, so this caps
-// below a full match.
 // The out-of-line copy CTextBoxLine::operator= (0x00452cc0) calls. The exe's
 // STL freezes the string where VC6 SP4's splits it. game/textboxcontrol.cpp
 // has the newer one (library/newxstringerase.h), but engine/metextcontrol.cpp
@@ -676,6 +674,7 @@
 // TEMPLATE: GRACHTEN 0x00452e20
 // ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
 
+// The editor looks for the module path in the selected sky texture path.
 // TEMPLATE: GRACHTEN 0x0042c230
 // ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
 

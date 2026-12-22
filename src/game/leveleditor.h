@@ -10,8 +10,11 @@ class CInGameInfoControl;
 struct CEditorPick { // SIZE 0x24, name guessed
     CEditorPick() : m_unk0x08(0.0f, 0.0f, 0.0f), m_unk0x14(0.0f, 0.0f, 0.0f), m_unk0x20(0) {}
     // FindPickup, FindItem and FUN_0042ad20 zero the second vector out of line. name guessed
-    explicit CEditorPick(int p_unk) : m_unk0x08(0.0f, 0.0f, 0.0f)
+    explicit CEditorPick(int p_unk)
     {
+        m_unk0x08.m_x = 0.0f;
+        m_unk0x08.m_y = 0.0f;
+        m_unk0x08.m_z = 0.0f;
         m_unk0x14.SetZero();
         m_unk0x20 = p_unk;
     }
@@ -44,6 +47,7 @@ public:
     bool VTable0x08(); // vtable+0x08, asks whether to quit
     void VTable0x0c(); // vtable+0x0c, builds the cameras, the pointer and the marker models
     void VTable0x10(); // vtable+0x10, offers to save and lets go of everything
+    int UpdateMusic(); // vtable+0x14, name guessed
     void LoadScenery(); // 0x00429040, name guessed
     void Draw();        // 0x00428080, name guessed
     void DrawInfo();    // 0x004284b0, name guessed
@@ -60,9 +64,9 @@ public:
     bool PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2); // 0x0042af80, name guessed
     bool PickTransform(METransform* p_transform, bool p_unk);             // 0x0042aff0, name guessed
     void PlaceBoat(const MEVector2* p_point, const MEVector2* p_direction); // 0x0042b0b0, name guessed
-    bool Ask(const CString& p_question);
+    bool Ask(const CString& p_question); // 0x0042b4b0, name guessed
     bool PickColor(MEColor* p_color); // 0x0042b540, name guessed
-    bool BrowseFile(CString* p_path, const CString* p_filter); // 0x0042b650, name guessed // 0x0042b4b0, name guessed: a yes/no message box
+    bool BrowseFile(CString* p_path, const CString* p_filter); // 0x0042b650, name guessed
     void Suspend(); // name guessed: before a message box
     void Resume();  // name guessed: after it
 
@@ -98,21 +102,23 @@ public:
 
 const char* GetEditorTitle(); // 0x0042b8d0, name guessed
 
-// Slot 0x14 calls these string operations out of line. See the holder in leveleditor.cpp.
+// The level editor uses these string operations for the sky texture.
 // TEMPLATE: GRACHTEN 0x0042b9f0
 // ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
 
 // TEMPLATE: GRACHTEN 0x0042bf50
 // ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 
-// A vector erase slot 0x14 calls out of line. The element type is a guess.
+// Remove a pickup from the stage. Element type inferred from m_pickups.
 // TEMPLATE: GRACHTEN 0x0042be80
-// ?erase@?$vector@V?$MERefPtr@VMEReferencable@@@@V?$allocator@V?$MERefPtr@VMEReferencable@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEReferencable@@@@PAV3@@Z
+// ?erase@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEControl@@@@PAV3@@Z
 
-// MERefPtr's constructor from a pointer, out of line among this file's
-// copies; slot 0x14 calls it (see the holder at the end of leveleditor.cpp).
-// The exe's ME3DAPI::FUN_0047a9d0 calls the same copy. name guessed
+// The editor constructs a reference to the newly placed pickup. Name guessed.
 // TEMPLATE: GRACHTEN 0x0042bf30
-// ??0?$MERefPtr@VMEReferencable@@@@QAE@PAVMEReferencable@@@Z
+// ??0?$MERefPtr@VMEControl@@@@QAE@PAVMEControl@@@Z
+
+// Shift+F rotates the last waypoint to the front.
+// TEMPLATE: GRACHTEN 0x0042c6a0
+// ?_Rotate@std@@YAXPAPAVCWaterArea@@00PAH0@Z
 
 #endif // LEVELEDITOR_H

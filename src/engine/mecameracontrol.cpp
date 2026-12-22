@@ -10,13 +10,13 @@ void MEControl::SetMatrix(const METransform& p_matrix)
 }
 
 // FUNCTION: GRACHTEN 0x0042c920
-METransform* MECameraControl::GetMatrixPtr() // name guessed
+METransform* MEControl::GetMatrixPtr() // name guessed
 {
     return &m_matrix;
 }
 
 // FUNCTION: GRACHTEN 0x0042c930
-MEVector3* MECameraControl::GetUnk0x94Ptr() // name guessed
+MEVector3* MEControl::GetUnk0x94Ptr() // name guessed
 {
     return &m_unk0x94;
 }

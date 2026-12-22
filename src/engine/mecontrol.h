@@ -258,6 +258,8 @@ public:
     bool m_unk0x60;              // 0x60, cleared by slot 0x04
     undefined m_unk0x61[0x03];   // 0x61
     void SetMatrix(const METransform& p_matrix); // 0x0042c900, name guessed
+    METransform* GetMatrixPtr();   // 0x0042c920, name guessed
+    MEVector3* GetUnk0x94Ptr();    // 0x0042c930, name guessed
 
     METransform m_matrix;        // 0x64, name guessed: 3 rows of 4; 0x70, 0x80 and 0x90 are the position
     MEVector3 m_unk0x94;         // 0x94
@@ -365,8 +367,6 @@ public:
 
     void SetView(); // name guessed: hands the inverted matrix to the 3D API
 
-    METransform* GetMatrixPtr();   // 0x0042c920, name guessed
-    MEVector3* GetUnk0x94Ptr();    // 0x0042c930, name guessed
     MEControl* GetUnk0xa0();       // 0x0042c940, name guessed
     void SetUnk0xa4(bool p_unk) { m_unk0xa4 = p_unk; } // name guessed
 
