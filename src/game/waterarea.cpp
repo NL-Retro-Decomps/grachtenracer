@@ -68,7 +68,7 @@ CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, flo
 // exe stores before it compares them. name guessed
 static inline unsigned int SignsDiffer(float p_a, float p_b)
 {
-    return (*(unsigned int*) &p_a ^ *(unsigned int*) &p_b) & 0x80000000;
+    return (*(unsigned int*) &p_b ^ *(unsigned int*) &p_a) & 0x80000000;
 }
 
 // p_vector turned a quarter. name guessed
@@ -80,19 +80,15 @@ static inline MEVector2 Perpendicular(const MEVector2& p_vector)
 // Whether the step from p_from to p_to crosses the area's line (through
 // m_position, along m_size) between its two sides, with 6 to spare.
 // name guessed
-// 63.8%: the original keeps the first offset's x on the FPU stack and loads
-// the second offset back from memory for its second product.
 // FUNCTION: GRACHTEN 0x00458b40
 bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
 {
-    MEVector2 from = p_from - m_position; // name guessed
-    float alongFrom = from.Dot(m_size);   // name guessed
-    MEVector2 to = p_to - m_position;     // name guessed
-    float alongTo = to.Dot(m_size);       // name guessed
+    float alongFrom = (p_from - m_position).Dot(m_size); // name guessed
+    float alongTo = (p_to - m_position).Dot(m_size);     // name guessed
     if (SignsDiffer(alongTo, alongFrom)) {
-        float acrossFrom = Perpendicular(m_size).Dot(from) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
-        float acrossTo = Perpendicular(m_size).Dot(to) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
-        float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom;    // name guessed
+        float acrossFrom = Perpendicular(m_size).Dot(p_from - m_position) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
+        float acrossTo = Perpendicular(m_size).Dot(p_to - m_position) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
+        float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
         return across >= -1.0f && across <= 1.0f;
     }
     return false;
