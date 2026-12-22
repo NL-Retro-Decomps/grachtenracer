@@ -565,3 +565,9 @@ and types remain guesses.
   local that shares its slot with another block's local was declared inside its own block (`index`), and a temporary
   that is missing or extra points at one expression (`MEVector2(-x, -y)` instead of `-direction`). Those two edits
   gave more than all the instruction-level fixes together.
+- **Factors of 0.0f and 1.0f fold away in the code, but not in the stack frame.** The start positions in
+  `CLevelEditor::UpdateMusic` (0x004247f0) are a grid: `p + d * -18.0f * row + side * 10.0f * column`. Written with the
+  zero and one factors kept for every entry, all six entries match, moves through the stack included; without them the
+  frame has other slots and the additions other registers. How the zero is grouped matters too: `d * -18.0f * 0.0f` made
+  the frame 4 bytes too large, `d * 0.0f` did not. Try the full formula when a row of similar entries has a simple first
+  one and odd extra copies (91.2% to 93.5%, 2026-12-22).
