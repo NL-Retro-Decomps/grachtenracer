@@ -62,11 +62,18 @@ struct CPathNode { // SIZE 0x20
     std::vector<CPathEdge> m_edges; // 0x10, name guessed
 };
 
+// VC6 registers the guarded cleanup of CPathNode::s_visitedNodes with atexit.
+// TEMPLATE: GRACHTEN 0x0045dde0
+// $E448
+
+// GLOBAL: GRACHTEN 0x00522258
+// $S449
+
 // The destructor of s_visitedNodes follows the guarded exit code at 0x0045dde0.
 // TEMPLATE: GRACHTEN 0x0045de00
 // ??1?$set@PAUCPathNode@@U?$less@PAUCPathNode@@@std@@V?$allocator@PAUCPathNode@@@3@@std@@QAE@XZ
 
-// The members of s_visitedNodes (path.cpp) the exe has out of line; the linker
+// The out-of-line members of s_visitedNodes used in path.cpp. The linker
 // shares several with other sets of pointers. names guessed
 
 // _Tree::insert

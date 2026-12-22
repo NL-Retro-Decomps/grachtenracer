@@ -495,6 +495,13 @@ inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
 }
 
 // The members of CMenuHistory::s_items in menumodule.cpp. Names guessed.
+// VC6 registers the guarded cleanup of CMenuHistory::s_items with atexit.
+// TEMPLATE: GRACHTEN 0x00419f50
+// $E30
+
+// GLOBAL: GRACHTEN 0x005209a0
+// $S31
+
 // The destructor follows the guarded exit code at 0x00419f50.
 // TEMPLATE: GRACHTEN 0x00419f70
 // ??1?$map@VCString@@HU?$less@VCString@@@std@@V?$allocator@H@3@@std@@QAE@XZ

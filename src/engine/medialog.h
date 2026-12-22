@@ -65,6 +65,13 @@ public:
     int m_result;         // 0x10, name guessed
 };
 
+// VC6 registers the guarded cleanup of MEDialog::s_dialogs with atexit.
+// TEMPLATE: GRACHTEN 0x004b0320
+// $E43
+
+// GLOBAL: GRACHTEN 0x005248d8
+// $S44
+
 // The destructor of s_dialogs follows the guarded exit code at 0x004b0320.
 // TEMPLATE: GRACHTEN 0x004b0340
 // ??1?$map@PAUHWND__@@PAVMEDialog@@U?$less@PAUHWND__@@@std@@V?$allocator@PAVMEDialog@@@4@@std@@QAE@XZ
