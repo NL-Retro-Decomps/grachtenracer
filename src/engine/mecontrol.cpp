@@ -56,12 +56,6 @@ bool MEControl::VTable0x28(const MEVector3&, const MEVector3&, MEPick&)
     return false;
 }
 
-// FUNCTION: GRACHTEN 0x004434b0
-CString MEControl::GetName()
-{
-    return "MEControl";
-}
-
 // FUNCTION: GRACHTEN 0x0047dc80
 MEControl::MEControl()
     : m_unk0x18(true), m_unk0x19(true), m_navigator(NULL), m_unk0x60(true), m_unk0x94(0.0f, 0.0f, 0.0f)
