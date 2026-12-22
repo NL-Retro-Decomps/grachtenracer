@@ -74,10 +74,16 @@ MEControl::MEControl(const METransform& p_matrix, const MEVector3& p_unk)
 {
 }
 
-// 84.21%: the original destroys the observers' MERefPtrs by calling Clear
-// (0x0041b700), ours through their scalar deleting destructor; and in the
-// second loop it inlines erase but calls std::copy, which ours inlines too.
-// pop_back and erase(end() - 1) the other way round score lower.
+// The light list calls erase, while the second pop_back inlines it.
+// Keep the call boundary at erase after forming the iterator. Names guessed.
+static inline void RemoveLastLight(std::vector<MELight*>& p_lights)
+{
+    std::vector<MELight*>::iterator it = p_lights.end() - 1;
+#pragma inline_depth(0)
+    p_lights.erase(it);
+#pragma inline_depth()
+}
+
 // FUNCTION: GRACHTEN 0x0047de20
 MEControl::~MEControl()
 {
@@ -85,12 +91,12 @@ MEControl::~MEControl()
     while (m_ownLights.size()) {
         delete m_ownLights.back();
         m_ownLights.back() = NULL;
-        m_ownLights.pop_back();
+        RemoveLastLight(m_ownLights);
     }
     while (m_unk0x30.size()) {
         delete m_unk0x30.back();
         m_unk0x30.back() = NULL;
-        m_unk0x30.erase(m_unk0x30.end() - 1);
+        m_unk0x30.pop_back();
     }
     for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
         (*it)->VTable0x0c(this);
