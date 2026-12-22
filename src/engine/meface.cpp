@@ -274,8 +274,8 @@ inline std::set<MEFace*>& GetAllFaces()
 // names guessed
 static inline void CopyVertexRange(MEFace& p_dest, const MEFace& p_source)
 {
-    int start = p_source.m_vertexStart;
-    int count = p_source.m_vertexCount;
+    const int& start = p_source.m_vertexStart;
+    const int& count = p_source.m_vertexCount;
     p_dest.m_vertexStart = start;
     p_dest.m_vertexCount = count;
 }
@@ -302,8 +302,7 @@ MEFace MEFace::GetWireLines() const
     CopyVertexRange(lines, *this);
     AssignBufferRef(lines.m_indices, indices);
     lines.m_start = 0;
-    int count = GetIndexCount() * 2; // name guessed
-    lines.m_count = count;
+    lines.m_count = GetIndexCount() * 2;
     return lines;
 }
 
