@@ -182,6 +182,9 @@ public:
 
 // VTABLE: GRACHTEN 0x004edc48
 class CAIController : public CController {
+    // Shared with CUserController, like the destructor below.
+    // FUNCTION: GRACHTEN 0x0045ff40
+    // CAIController::`scalar deleting destructor'
 };
 
 // The compiler's destructor of both controllers; it only restores the
