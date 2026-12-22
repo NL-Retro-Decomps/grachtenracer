@@ -1,19 +1,15 @@
 #include "engine/iffids/meiffid.h"
 
-#include <ostream> // std::ios_base::Init, for _Ios_init below
+// VC6 declares both stream initializers in <iostream>. The narrow object is
+// constructed first and the wide object follows it. Their destructors are
+// registered at 0x0046e560 and 0x0046e590 respectively.
+#include <iostream>
 
-// The TU of this file's copy of the ID list also had the static object that
-// VC6's <iostream> header declares: _Ios_init, whose constructor (0x004cb132,
-// not claimed yet) initialises the standard streams and whose destructor
-// (0x004cb2b1, not claimed yet) flushes them at exit. The exe's copy is at
-// 0x00522949; the start-up initializer at 0x0046e560 calls the constructor
-// and registers the destructor's atexit thunk (0x0046e580), which reccmp
-// pairs through the CRT's C++ initializer array. Declaring the object here
-// reproduces all three; the header's _Wios_init pair (0x00522948, initialiser
-// 0x0046e590, thunk 0x0046e5b0) is not reproduced yet. The name is the one
-// VC6's <iostream> gives it; the address is read off the thunk.
 // GLOBAL: GRACHTEN 0x00522949
-static std::ios_base::Init _Ios_init;
+// _Ios_init
+
+// GLOBAL: GRACHTEN 0x00522948
+// _Wios_init
 
 // One more copy of the chunk-ID list, for the globals at 0x00522944 down to
 // 0x00522830. Each source file that included the ID list got its own copy; the
