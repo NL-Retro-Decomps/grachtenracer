@@ -21,6 +21,10 @@ struct CWaterCells {
         memset(m_cells, 0, sizeof(m_cells));
     }
 
+    // SYNTHETIC: GRACHTEN 0x00456b10
+    // CWaterCells::`scalar deleting destructor'
+    ~CWaterCells() {}
+
     signed char* Current() { return m_cells[m_current]; }
     signed char* Previous() { return m_cells[1 - m_current]; }
 
@@ -40,10 +44,7 @@ public:
     CWaterBuffer() : m_data(NULL)
     {
         memset(m_unk0x14, 0, sizeof(m_unk0x14));
-        m_left = NULL;
-        m_unk0x08 = NULL;
-        m_up = NULL;
-        m_unk0x10 = NULL;
+        memset(m_neighbours, 0, sizeof(m_neighbours));
         memset(g_calmCells, 0, sizeof(g_calmCells));
     }
     ~CWaterBuffer();
@@ -54,10 +55,7 @@ public:
     // The four neighbours: FindBuffer steps to 0x08 for x and to 0x10 for y,
     // and Update reads the left and upper edges from 0x04 and 0x0c.
     CWaterCells* m_data;         // 0x00, name guessed
-    CWaterBuffer* m_left;        // 0x04, name guessed
-    CWaterBuffer* m_unk0x08;     // 0x08, the right neighbour
-    CWaterBuffer* m_up;          // 0x0c, name guessed
-    CWaterBuffer* m_unk0x10;     // 0x10, the lower neighbour
+    CWaterBuffer* m_neighbours[4]; // 0x04, left, right, up and down, name guessed
     unsigned char m_unk0x14[8];  // 0x14, one bit per cell that is water
 };
 
@@ -70,8 +68,12 @@ class CWaterNode {
 public:
     // The tree builder (0x00456740) builds the records in place with it.
     // names guessed
-    CWaterNode() : m_x(0), m_y(0), m_center(0.0f, 0.0f, 0.0f), m_radius(0.0f)
+    CWaterNode() : m_x(0), m_y(0)
     {
+        m_center.m_x = 0.0f;
+        m_center.m_y = 0.0f;
+        m_center.m_z = 0.0f;
+        m_radius = 0.0f;
         memset(m_unk0x14, 0, sizeof(m_unk0x14));
     }
     CWaterNode* FindRecord(int p_index); // 0x004556a0, name guessed: the record a link points to, NULL when there is none
@@ -155,7 +157,6 @@ public:
     // blocks of 8 by 8, and returns the number of the record, or 0 when there
     // is no water there. names guessed
     int BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size); // 0x00456740
-    unsigned char RowAt(unsigned char* p_bits, int p_x, int p_y); // name guessed
 
     // One cell of a grid of bits, m_unk0xa0 by m_unk0xa0: water without
     // bits, none outside the grid. names guessed
