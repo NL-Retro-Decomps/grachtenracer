@@ -21,24 +21,27 @@ inline HRESULT A3dInitialize()
     return result;
 }
 
-inline HRESULT A3dCreate(GUID* p_driver, void** ppA3d, IUnknown* p_outer, DWORD p_features)
+inline HRESULT A3dCreate(GUID* p_driver, IMEA3DDevice** ppA3d, IUnknown* p_outer, DWORD p_features)
 {
+    IMEA3DDevice* created = NULL; // name guessed
     if (ppA3d == NULL) {
         OutputDebugString("IA3dUtil::A3dCreate() - ppA3d is NULL.\n");
         return E_POINTER;
     }
+    *ppA3d = NULL;
     A3dInitialize();
-    HRESULT result = CoCreateInstance(CLSID_A3dApi, p_outer, CLSCTX_INPROC_SERVER, IID_IA3d5, ppA3d);
-    if (FAILED(result) || *ppA3d == NULL) {
+    HRESULT result = CoCreateInstance(CLSID_A3dApi, p_outer, CLSCTX_INPROC_SERVER, IID_IA3d5, (void**) &created);
+    if (FAILED(result) || created == NULL) {
         OutputDebugString("IA3dUtil::A3dCreate() - Failed to CoCreate() IA3d interface.\n");
         return result;
     }
-    result = ((IMEA3DDevice*) *ppA3d)->VTable0x3c(p_driver, p_features, 0);
+    result = created->VTable0x3c(p_driver, p_features, 0);
     if (FAILED(result)) {
-        ((IMEA3DDevice*) *ppA3d)->Release();
+        created->Release();
         return result;
     }
-    return result;
+    *ppA3d = created;
+    return S_OK;
 }
 
 // Registers a3d.dll and a3dapi.dll with COM.
@@ -86,11 +89,10 @@ int A3dDetectHardware()
 {
     int hardware = 0; // name guessed
     A3dInitialize();
-    void* object = NULL; // name guessed
-    if (FAILED(A3dCreate(NULL, &object, NULL, 0x80))) {
+    IMEA3DDevice* device = NULL; // name guessed
+    if (FAILED(A3dCreate(NULL, &device, NULL, 0x80))) {
         return 0;
     }
-    IMEA3DDevice* device = (IMEA3DDevice*) object; // name guessed
 
     MEA3DHardwareCaps caps; // name guessed
     memset(&caps, 0, sizeof(caps));

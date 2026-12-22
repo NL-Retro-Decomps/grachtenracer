@@ -4,6 +4,7 @@
 #pragma warning(disable : 4786) // STL names longer than 255 characters in debug info
 
 #include <afx.h>
+#include <istream> // VC6 initializes std::ctype<unsigned short>::id in the audio modules.
 #include <vector>
 
 #include "decomp.h"
