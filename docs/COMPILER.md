@@ -656,7 +656,7 @@ and types remain guesses.
   rest of the function looked like. If a `lea` or a counter sits on the wrong side of a `rep stosd`, write the loop
   (2026-12-22).
 - **`fmul st(1)` with a late `fstp st(0)` can hide factors of zero.** In `CLevelEditor::UpdateMusic` (0x004247f0, 93.8% to
-  95.6%) the exe keeps the direction (1 or -1) on the x87 stack after multiplying, where ours used `fmulp`. The
+  96.1%) the exe keeps the direction (1 or -1) on the x87 stack after multiplying, where ours used `fmulp`. The
   original scales a whole vector, `x * step * sign` for each component, and the two axes that are zero fold away in
   the code but still count as uses of `sign`. The zeros have to arrive through an inline helper's parameters: written
   as `0.0f * sign` in the function itself they fold too early. One helper for all four keys also brought the inline
@@ -665,3 +665,9 @@ and types remain guesses.
   locals, so the pragma that ends an `inline_depth(0)` part has to come after the `return` line to keep those calls.
   After the closing brace is too late: VC6 then also compiles the implicit destructors the function needs (here
   `~CFileDialog`) without inlining, which broke seven other functions of the file (2026-12-22).
+- **A helper that takes the object gives other code than one that takes the member by reference.** In
+  `CLevelEditor::UpdateMusic` (0x004247f0) the exe has `add eax, 0x3a0; mov edx, [eax]` for the texture mode; with the
+  mode passed as a reference ours had `lea eax, [edx + 0x3a0]; mov edx, [edx + 0x3a0]`. Passing the renderer and
+  using the member in the helper fixed it, and also the registers of the next two hundred lines. When you write a
+  helper out to test this, put an equal number of small inline calls back elsewhere: one call less already changed the
+  inline budget of `StoreView` earlier in the function (2026-12-22).
