@@ -540,3 +540,9 @@ and types remain guesses.
   - In `ReadBoatControl` (0x00431440), keep references to the motor, bow and stern vectors before the chunk loop. VC6 holds the first two in EBP and EBX. Even the stern reference matters for the later register choices. Save the sound name as a `const char*` before deleting the old source. An inline append helper takes `end()` at normal depth and calls `insert` at depth zero. This also supplies the out-of-line copy at 0x00433160 (2026-12-21).
 
 - **A caller's size estimate counts its inline arguments too.** Adding a dummy argument to two calls increased `CTextBoxControl::UpdateFrame`'s s6d from 1362 to 1366; because the root inline budget is twice that estimate (now 2732 instead of 2724), the tail's share grew enough to inline a constructor that the exe calls. A same-signature alternative type or helper changes the callee without adding IL records to the caller, so the budget stays put (2026-12-21).
+- **An operator that calls another operator changes x87 loads.** `Normalize() { *this /= Length(); }` with
+  `operator/=` calling `operator*=(1.0f / x)` matches `METransform::Interpolate` (0x0046b0b0). The same four
+  products in one `Scale` helper load the factor differently and leave an extra `fstp`.
+- **A long run of member stores: move statements, not only neighbours.** VC6 groups stores that share a constant
+  register and schedules the rest around them, so one misplaced `m_x = 0.1f;` moves many lines. Moving single
+  statements anywhere in the block took `MEParticleSystem::FUN_00489260` from 84.6% to 100%.

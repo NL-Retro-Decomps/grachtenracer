@@ -86,10 +86,10 @@ static inline void SetMidColors(bool& p_flag, MEColor& p_first, MEColor& p_secon
 void MEParticleSystem::FUN_00489260()
 {
     m_unk0xf4 = 3.1415927f / 16.0f;
+    m_unk0xf0 = 100.0f;
     m_unk0xf8 = 3.1415927f / 16.0f;
     m_unk0xfc = 0.1f;
     m_unk0x100 = 0.1f;
-    m_unk0xf0 = 100.0f;
     m_unk0x104 = 0.5f;
     m_unk0x108 = 1.0f;
     m_unk0x10c = 3.5f;
@@ -103,11 +103,11 @@ void MEParticleSystem::FUN_00489260()
     m_unk0x14c = 0;
     m_unk0x150 = 0;
     m_unk0x164 = true;
+    m_unk0x168 = 0.3f;
     m_unk0x154 = 0.05f;
     m_unk0x158 = 0.1f;
     m_unk0x15c = 0.1f;
     m_unk0x160 = 0.2f;
-    m_unk0x168 = 0.3f;
     m_unk0x16c = 0.3f;
     SetColorPair(m_unk0x170, m_unk0x174, MEColor(0xff, 0xff, 0xff, 0xff), MEColor(0xff, 0xff, 0xff, 0xff));
     SetMidColors(m_unk0x188, m_unk0x178, m_unk0x17c, MEColor(0xff, 0x00, 0x00, 0xff), MEColor(0x00, 0xff, 0x00, 0xff));
