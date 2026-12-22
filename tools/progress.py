@@ -10,7 +10,9 @@ Status per game function:
   partial    annotated as FUNCTION/SYNTHETIC/TEMPLATE but not yet 100%
   stub       annotated as STUB
   todo       not annotated
-Progress is weighted by function size in bytes. Library (CRT/MFC) code is left out.
+Progress is weighted by function size in bytes. Library (CRT/MFC) code is left out. That goes
+by the region in data/functions.csv: the game's own code also holds a few MFC functions that VC6
+compiled there from headers. Those are annotated LIBRARY and count once they match.
 """
 import argparse, json, subprocess, time
 from pathlib import Path
@@ -55,7 +57,7 @@ def main():
         if info['region'] != 'game':
             continue
         e = by_addr.get(addr)
-        if e is not None and e.get('type') == FUNCTION and not e.get('library'):
+        if e is not None and e.get('type') == FUNCTION and (not e.get('library') or status_of(e) == 'matched'):
             status, name, matching = status_of(e), e['name'], round(e['matching'], 4)
         else:
             status, name, matching = 'todo', None, None
