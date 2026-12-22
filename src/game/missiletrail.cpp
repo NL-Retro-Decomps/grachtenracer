@@ -5,6 +5,7 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 #include "engine/mematerial.h"
+#include "engine/methreedwords.h"
 
 DECOMP_SIZE_ASSERT(CMissileTrail, 0x118)
 
@@ -88,6 +89,15 @@ void CMissileTrail::Start()
     m_unk0x108 = g_game->m_time;
 }
 
+// The trail's bounding sphere. The exe copies the centre with CThreeDwords'
+// out-of-line copy constructor (0x00419e20). names guessed
+struct CTrailSphere {
+    CTrailSphere(const CThreeDwords& p_center, float p_radius) : m_center(p_center), m_radius(p_radius) {}
+
+    CThreeDwords m_center; // 0x00
+    float m_radius;        // 0x0c
+};
+
 // Draws the trail as a ribbon: two vertices per point, pushed apart at right
 // angles to the trail and to the line to the camera. Points older than
 // m_unk0xe0 + m_unk0xe4 milliseconds go first, the rest drift with
@@ -98,6 +108,9 @@ void CMissileTrail::Start()
 // the centre through the out-of-line 0x00419e20) and allocates registers and
 // x87 operands differently through the vertex loop; its erase calls a
 // _Destroy that the linker folded under another vector's name.
+// Still different: the exe keeps the start of m_points in a register for the
+// first reads of the vertex loop, and pops the ribbon length once after both
+// branches. Which reads go through `point' decides most of the registers.
 // FUNCTION: GRACHTEN 0x0044c2e0
 void CMissileTrail::VTable0x0c()
 {
@@ -132,43 +145,42 @@ void CMissileTrail::VTable0x0c()
         }
     }
 
-    MEVector3 center(0.0f, 0.0f, 0.0f); // name guessed
-    unsigned int k; // name guessed
-    for (k = 0; k < m_points.size(); k++) {
-        center += m_points[k].m_position;
-    }
-    float radius = 0.0f; // name guessed
-    for (k = 0; k < m_points.size(); k++) {
-        MEVector3 offset = center - m_points[k].m_position; // name guessed
-        float distance = offset.LengthSquared(); // name guessed
-        if (distance > radius) {
-            radius = distance;
+    {
+        MEVector3 center(0.0f, 0.0f, 0.0f); // name guessed
+        unsigned int k; // name guessed
+        for (k = 0; k < m_points.size(); k++) {
+            center += m_points[k].m_position;
         }
-    }
-    MESphere sphere; // name guessed
-    sphere.m_center = center;
-    sphere.m_radius = sqrt(radius);
-    if (!sphere.IsInside(g_unk0x522e6c->m_unk0x18c)) {
-        return;
+        float radius = 0.0f; // name guessed
+        for (k = 0; k < m_points.size(); k++) {
+            float distance = (center - m_points[k].m_position).LengthSquared(); // name guessed
+            if (distance > radius) {
+                radius = distance;
+            }
+        }
+        CTrailSphere sphere((const CThreeDwords&) center, sqrt(radius)); // name guessed
+        if (!((MESphere&) sphere).IsInside(g_unk0x522e6c->m_unk0x18c)) {
+            return;
+        }
     }
 
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
-    MEFace* face = &m_unk0xb0; // name guessed
-    g_unk0x522e6c->FUN_0047a9d0(face, m_points.size() * 2, (m_points.size() - 1) * 6, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, 0);
     for (unsigned int n = 0; n < m_points.size(); n++) { // name guessed
         CMissileTrailPoint& point = m_points[n]; // name guessed
-        int age = now - point.m_time; // name guessed
+        int age = now - m_points[n].m_time; // name guessed
         if (age > m_unk0xe0 + m_unk0xe4) {
             age = m_unk0xe0 + m_unk0xe4;
         }
         MEVector3 side; // name guessed
         BYTE shade;     // name guessed
         if (n != m_points.size() - 1) {
-            MEVector3 toEye = g_unk0x522e6c->m_unk0x300.GetTranslation() - point.m_position; // name guessed
-            MEVector3 along = m_points[n + 1].m_position - point.m_position;              // name guessed
+            MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+            MEVector3 toEye = eye - m_points[n].m_position; // name guessed
+            MEVector3 along = m_points[n + 1].m_position - point.m_position;     // name guessed
             side = toEye.Cross(along);
-            float length = side.Length(); // name guessed
+            double length = sqrt(side.LengthSquared()); // name guessed
             if (MEExponent(length) > -15) {
                 float width; // name guessed
                 if (age < m_unk0xe0) {
@@ -194,24 +206,22 @@ void CMissileTrail::VTable0x0c()
             shade = 0;
         }
         int first = n * 2; // name guessed
-        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_position = point.m_position + side;
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_position = m_points[n].m_position + side;
         m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_color = MEColor(shade, shade, shade);
-        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].SetTexCoord(MEVector2(0.0f, 0.0f));
-        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_position = point.m_position - side;
+        *(MEVector2*) m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first].m_texCoord = MEVector2(0.0f, 0.0f);
+        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_position = m_points[n].m_position - side;
         m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_color = MEColor(shade, shade, shade);
-        m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].SetTexCoord(MEVector2(0.0f, 1.0f));
+        *(MEVector2*) m_unk0xb0.m_vertices->m_vertices[m_unk0xb0.m_vertexStart + first + 1].m_texCoord = MEVector2(0.0f, 1.0f);
     }
-    int index = 0; // name guessed
     for (unsigned int m = 0; m < m_points.size() - 1; m++) { // name guessed
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start] = m * 2;
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 1] = m * 2 + 1;
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 2] = m * 2 + 3;
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 3] = m * 2;
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 4] = m * 2 + 3;
-        m_unk0xb0.m_indices->m_indices[index + m_unk0xb0.m_start + 5] = m * 2 + 2;
-        index += 6;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start] = m * 2;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 1] = m * 2 + 1;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 2] = m * 2 + 3;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 3] = m * 2;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 4] = m * 2 + 3;
+        m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 5] = m * 2 + 2;
     }
-    g_unk0x522e6c->DrawFaceOnce(face);
+    g_unk0x522e6c->DrawFaceOnce(&m_unk0xb0);
     g_unk0x522e6c->FUN_00479870();
 }
 
