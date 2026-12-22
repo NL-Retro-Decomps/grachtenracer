@@ -19,7 +19,6 @@
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
-extern char g_unk0x520028[];
 extern MEColor g_unk0x522d50; // meutil.cpp
 
 // The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
@@ -288,8 +287,8 @@ void MEMaterial::Reset()
     m_unk0x1c = true;
     m_unk0x1d = false;
     m_unk0x1e = false;
-    m_unk0x20 = g_unk0x520028;
-    m_unk0x24 = g_unk0x520028;
+    m_unk0x20 = "";
+    m_unk0x24 = "";
     m_unk0x28 = 1;
     m_unk0x2c = 0;
     m_unk0x38 = false;
@@ -344,8 +343,8 @@ const char* g_texturePath = "Media\\Textures\\";
 CString MEFindTexturePath(CString p_name)
 {
     CString path; // name guessed
-    if (strcmp(p_name, g_unk0x520028) == 0) {
-        path = g_unk0x520028;
+    if (strcmp(p_name, "") == 0) {
+        path = "";
     }
     else if (MEFileExists(MENormalizeName(g_unk0x522d48 + p_name))
              || g_textureCache.Find(MENormalizeName(g_unk0x522d48 + p_name))) {
@@ -437,7 +436,7 @@ void MEMaterial::FUN_00475fc0()
     if (!g_unk0x522e6c) {
         return;
     }
-    if (strcmp(m_unk0x20, g_unk0x520028) == 0) {
+    if (strcmp(m_unk0x20, "") == 0) {
         m_unk0x4c = true;
         return;
     }

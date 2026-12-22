@@ -11,7 +11,6 @@
 #include "engine/me3dapi.h"
 #include "watercontrol.h"
 
-extern char g_unk0x520028[];
 extern undefined4 g_unk0x522d4c;
 
 struct MEColorCallbackData;
@@ -371,5 +370,5 @@ CString CCharacterMenu::GetText(int p_index) // name guessed
     case 2:
         return g_stringTable.GetString(10074);
     }
-    return g_unk0x520028;
+    return "";
 }

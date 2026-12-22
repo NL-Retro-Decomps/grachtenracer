@@ -86,7 +86,7 @@ void CRaceModule::VTable0x0c()
         0.04f,
         0.05f,
         0.006f,
-        g_unk0x520028,
+        "",
         g_colorWhite,
         "Media\\textures\\Font_Shadow.bmp",
         true,

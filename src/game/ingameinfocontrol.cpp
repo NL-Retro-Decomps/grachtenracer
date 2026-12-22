@@ -10,7 +10,6 @@
 #include <string.h>
 
 extern MEColor g_colorYellow; // name guessed, defined in engine/mecolor.cpp
-extern char g_unk0x520028[]; // an empty text, from game/module.cpp
 #include "hudstyle.h"
 #include "engine/memath.h"
 #include "engine/mematerial.h"
@@ -372,7 +371,7 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 {
     int index = FindSector(MEVector2(p_position.m_x, p_position.m_z));
     MEControl* sector = index < 0 ? NULL : (MEControl*) m_unk0xa4[index]; // name guessed
-    return sector != NULL ? sector->GetName() : CString(g_unk0x520028);
+    return sector != NULL ? sector->GetName() : CString("");
 }
 
 // The map in the corner: a square face with the level's in_game_kaart.bmp.
@@ -419,13 +418,13 @@ void CInGameInfoControl::SetUpMap()
 void CInGameInfoControl::SetUpTexts()
 {
     m_unk0x168 = new METextControl(
-        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, g_unk0x520028, g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
+        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, "", g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
     );
     m_unk0x16c = new METextControl(
-        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, g_unk0x520028, g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
+        0.0f, 0.0f, 1.0f, 1.0f, 0.2f, "", g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
     );
     m_unk0x170 = new METextControl(
-        0.0f, 0.0f, 1.0f, 1.0f, 0.1f, g_unk0x520028, g_colorWhite, "media\\textures\\Font_Shadow.bmp", true, false, 4
+        0.0f, 0.0f, 1.0f, 1.0f, 0.1f, "", g_colorWhite, "media\\textures\\Font_Shadow.bmp", true, false, 4
     );
 }
 

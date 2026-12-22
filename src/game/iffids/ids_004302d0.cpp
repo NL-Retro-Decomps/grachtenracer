@@ -1,6 +1,5 @@
 #include "game/gameinfo.h"
 #include "game/boatcontrol.h"
-#include "game/module.h" // g_unk0x520028
 #include "engine/audio/meaudio.h"
 #include "engine/meutil.h" // MEFileExists
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
@@ -544,7 +543,7 @@ void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat) // name g
         WriteVector(p_params, &p_boat->m_unk0x140);
         chunk.End();
     }
-    WriteStringChunk(p_params, g_idMSND, p_boat->m_sound ? p_boat->m_sound->GetName() : CString(g_unk0x520028));
+    WriteStringChunk(p_params, g_idMSND, p_boat->m_sound ? p_boat->m_sound->GetName() : CString(""));
     for (std::list<CBoatControlAnim>::iterator it = p_boat->m_anims.begin(); it != p_boat->m_anims.end(); it++) {
         CGameInfoChunk chunk(p_params, g_idANIM, false); // name guessed
         WriteParamString(p_params, it->m_name);

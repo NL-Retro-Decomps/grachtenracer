@@ -9,8 +9,6 @@
 #include "engine/mereferencable.h"
 #include "gameconfig.h"
 
-extern char g_unk0x520028[]; // an empty text, defined in module.cpp
-
 // One entry of the array at CGrachtenApp+0xd4: two CStrings and a list of
 // CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
 // name guessed
@@ -49,7 +47,7 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // One time in a track's high-score list: the player's name and the time.
 // Only the two members the save code reads are known. names guessed
 struct CHighScoreEntry { // SIZE 0x08, name guessed
-    CHighScoreEntry() : m_name(g_unk0x520028) { m_time = 0.0f; }
+    CHighScoreEntry() : m_name("") { m_time = 0.0f; }
     CHighScoreEntry(CString p_name, float p_time); // 0x0040bf80, name guessed
 
     CString m_name; // 0x00, name guessed

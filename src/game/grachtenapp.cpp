@@ -1460,11 +1460,11 @@ void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
     m_loadStep = 1.0f;
     CString caption; // name guessed
     CGameInfoRecord* block = (CGameInfoRecord*) theApp.m_unk0xc4; // name guessed
-    CString first = block ? block->m_unk0x38 : CString(g_unk0x520028); // name guessed
+    CString first = block ? block->m_unk0x38 : CString(""); // name guessed
     CGameInfoRecord* track = (CGameInfoRecord*) theApp.m_unk0xc8[0]; // name guessed
     CString second = track
                          ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") + track->m_unk0x38
-                         : CString(g_unk0x520028); // name guessed
+                         : CString(""); // name guessed
     caption.Format("%s%s", first, second);
     ShutterOf(&theApp)->SetText(caption);
 }

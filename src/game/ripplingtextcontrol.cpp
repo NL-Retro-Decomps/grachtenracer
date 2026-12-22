@@ -4,7 +4,6 @@
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
 #include "game.h"
-#include "module.h" // g_unk0x520028
 
 DECOMP_SIZE_ASSERT(CRipplingTextControl, 0xb8)
 
@@ -69,7 +68,7 @@ void CRipplingTextControl::FUN_0044d190(const char* p_image, const char* p_alpha
 {
     MEMaterial material; // name guessed
     material.m_unk0x20 = p_image;
-    material.m_unk0x24 = p_alpha ? p_alpha : g_unk0x520028;
+    material.m_unk0x24 = p_alpha ? p_alpha : "";
     material.m_unk0x39 = false;
     material.m_unk0x3a = false;
     material.m_unk0x34 = 0;

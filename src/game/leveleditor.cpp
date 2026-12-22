@@ -26,7 +26,6 @@
 #include "gameconfig.h"
 #include "library/newxstringerase.h"
 
-extern char g_unk0x520028[]; // game/module.cpp
 extern const float g_waypointMargin; // game/waterarea.cpp, name guessed
 
 DECOMP_SIZE_ASSERT(CEditorPick, 0x24)
@@ -717,7 +716,7 @@ void CLevelEditor::LoadScenery()
 {
     Suspend();
     CLevelEditorBrowseArgs args; // name guessed
-    args.m_path = m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c;
+    args.m_path = m_unk0x3c == "" ? NULL : (const char*) m_unk0x3c;
     args.m_parent = theApp.m_pMainWnd;
     args.m_filter = g_sceneryFilter;
     CFileDialog dialog(TRUE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
@@ -805,11 +804,11 @@ void CLevelEditor::LoadScenery()
 // FUNCTION: GRACHTEN 0x00429930
 void CLevelEditor::SaveScenery()
 {
-    if (g_objectList.m_unk0x00 && m_unk0x38 != g_unk0x520028) {
+    if (g_objectList.m_unk0x00 && m_unk0x38 != "") {
         g_objectList.m_unk0x00->EnableAmbientSounds(false);
         Suspend();
         CLevelEditorBrowseArgs args; // name guessed
-        args.m_path = m_unk0x3c == g_unk0x520028 ? NULL : (const char*) m_unk0x3c;
+        args.m_path = m_unk0x3c == "" ? NULL : (const char*) m_unk0x3c;
         args.m_parent = theApp.m_pMainWnd;
         args.m_filter = g_sceneryFilter;
         CFileDialog dialog(FALSE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
@@ -835,7 +834,7 @@ void CLevelEditor::LoadStage()
 {
     Suspend();
     CLevelEditorBrowseArgs args; // name guessed
-    args.m_path = m_unk0x44 == g_unk0x520028 ? NULL : (const char*) m_unk0x44;
+    args.m_path = m_unk0x44 == "" ? NULL : (const char*) m_unk0x44;
     args.m_parent = theApp.m_pMainWnd;
     args.m_filter = g_stageFilter;
     CFileDialog dialog(TRUE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
@@ -900,10 +899,10 @@ inline bool SaveItemListSource(const char* p_path, bool p_binary, CItemListSourc
 // FUNCTION: GRACHTEN 0x0042a040
 void CLevelEditor::SaveStage()
 {
-    if (g_objectList.m_unk0x04 && m_unk0x38 != g_unk0x520028) {
+    if (g_objectList.m_unk0x04 && m_unk0x38 != "") {
         Suspend();
         CLevelEditorBrowseArgs args; // name guessed
-        args.m_path = m_unk0x44 == g_unk0x520028 ? NULL : (const char*) m_unk0x44;
+        args.m_path = m_unk0x44 == "" ? NULL : (const char*) m_unk0x44;
         args.m_parent = theApp.m_pMainWnd;
         args.m_filter = g_stageFilter;
         CFileDialog dialog(FALSE, ".iff", args.m_path, g_editorFileFlags, args.m_filter, args.m_parent); // name guessed
@@ -1069,7 +1068,7 @@ bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
             CCanalBounds* bounds = (CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10; // name guessed
             if (bounds->FindNode(MEVector2(point.m_x, point.m_z)) != NULL) {
                 p_pick->m_unk0x00 = g_objectList.m_unk0x00->m_unk0x10->GetName();
-                p_pick->m_unk0x04 = g_unk0x520028;
+                p_pick->m_unk0x04 = "";
                 p_pick->m_unk0x08 = MEVector3(point.m_x, 0.0f, point.m_z);
                 p_pick->m_unk0x14 = MEVector3(0.0f, 0.0f, 0.0f);
                 p_pick->m_unk0x20 = 0;

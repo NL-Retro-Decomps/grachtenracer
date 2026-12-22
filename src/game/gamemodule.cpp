@@ -210,7 +210,7 @@ void CGameModule::VTable0x0c()
         0.03f,
         0.03f,
         0.005f,
-        g_unk0x520028,
+        "",
         g_colorRed,
         "Media\\Textures\\Font_Normal.bmp",
         true,

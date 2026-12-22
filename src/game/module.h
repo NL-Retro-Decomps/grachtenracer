@@ -11,8 +11,6 @@
 
 class CTextBoxControl;
 
-extern char g_unk0x520028[4]; // an empty text
-
 // GLOBAL: GRACHTEN 0x0050a298
 // ??_R0?AVCModule@@@8
 // VTABLE: GRACHTEN 0x004ecc04

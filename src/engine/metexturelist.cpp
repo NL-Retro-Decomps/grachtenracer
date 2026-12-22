@@ -8,7 +8,6 @@
 // The texture file's own chunk IDs from iffids/ids_0046e5c0.cpp. Names guessed.
 extern MEIffID g_idLIST_tex;
 extern MEIffID g_idTDBE_tex;
-extern char g_unk0x520028[]; // the empty string in game/module.cpp
 
 void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureInfo* p_info); // name guessed
 
@@ -92,7 +91,7 @@ static inline bool SaveTextureList(const char* p_path, bool p_binary, const std:
 // FUNCTION: GRACHTEN 0x0046f1a0
 void METextureCache::FUN_0046f1a0()
 {
-    AddFolder(g_unk0x520028);
+    AddFolder("");
     std::vector<METextureInfo> infos;
     for (std::map<CString, METextureInfo>::iterator it = m_textures.begin(); it != m_textures.end(); it++) {
         infos.push_back((*it).second);

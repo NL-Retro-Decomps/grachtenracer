@@ -5,8 +5,6 @@
 #include "engine/mescriptreader.h"
 #include "engine/meutil.h" // MENormalizeName, MEDebugPrint
 
-extern char g_unk0x520028[]; // an empty text (module.cpp)
-
 DECOMP_SIZE_ASSERT(MEScriptLine, 0x1774)
 DECOMP_SIZE_ASSERT(MEScriptReader, 0x1b6c)
 
@@ -97,8 +95,8 @@ MEScriptReader::MEScriptReader(
     )
     : m_unk0x00(1),
       m_file(NULL),
-      m_line(g_unk0x520028),
-      m_unk0x1b64(g_unk0x520028),
+      m_line(""),
+      m_unk0x1b64(""),
       m_unk0x1b68(p_write)
 {
     CString name = MENormalizeName(p_file);

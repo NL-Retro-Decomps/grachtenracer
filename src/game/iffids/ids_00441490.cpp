@@ -1,6 +1,5 @@
 #include "game/gameinfo.h"
 #include "game/boatcontrol.h"
-#include "game/module.h" // g_unk0x520028
 #include "engine/menavigator.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 
@@ -447,7 +446,7 @@ void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control
 {
     CGameInfoChunk group(p_params, g_idFLCL, true); // name guessed
     CGameInfoChunk name(p_params, g_idNAME, false); // name guessed
-    WriteParamString(p_params, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(g_unk0x520028));
+    WriteParamString(p_params, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(""));
     name.End();
     MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_control->m_navigator); // name guessed
     if (navigator) {

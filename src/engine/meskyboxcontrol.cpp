@@ -2,7 +2,6 @@
 #include "engine/me3dapi.h"
 #include "engine/mevertexbuffer.h"
 #include "engine/mematerial.h"
-#include "game/module.h"   // g_unk0x520028, the empty text
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 // The names of the six sides; the constructor takes them off the texture's
@@ -80,7 +79,7 @@ MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_withBottom)
     CString name(p_texture); // name guessed
     name.MakeUpper();
     for (int i = 0; i < m_faceCount; i++) {
-        name.Replace(g_skyBoxSides[i], g_unk0x520028);
+        name.Replace(g_skyBoxSides[i], "");
     }
     MEMaterial material; // name guessed
     material.m_unk0x39 = false;
