@@ -650,3 +650,8 @@ and types remain guesses.
   (0x004073b0, 84.7% to 100%) each way out calls `FUN_004060b0` itself, also inside the search loop, where a use counts
   more. The exe still shows one call per ending, but `this` now ranks above the loop's temporaries and gets `esi`. Try
   this (guard clauses, `call; return;` in a loop) before anything else when only a register swap is left (2026-12-22).
+- **A loop that fills an array is not the same as a `memset`.** VC6 turns both into `or eax, -1; rep stosd`, but the
+  loop also changes the code after it. In `MEFont::Load` (0x0048bfe0, 95.8% to 100%) the exe works out the pointer for
+  the next loop (`lea eax, [ebp + 0x1c]`) after the `rep stosd`; with `memset` ours did that before it, whatever the
+  rest of the function looked like. If a `lea` or a counter sits on the wrong side of a `rep stosd`, write the loop
+  (2026-12-22).

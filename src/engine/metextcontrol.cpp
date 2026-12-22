@@ -202,8 +202,6 @@ int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
 // Loads the font's bitmap, a grid of 16 by 16 characters, and measures each
 // character: its width is the rightmost column of its cell that has an
 // opaque pixel. A space and a newline measure from the first cell.
-// The exe stores the first zero with the int counter as the index and sets up
-// the pointer to the width after the memset; ours zero-extends the character.
 // FUNCTION: GRACHTEN 0x0048bfe0
 void MEFont::Load()
 {
@@ -214,14 +212,18 @@ void MEFont::Load()
     texel.m_x = 1.0f / m_image->m_width;
     texel.m_y = 1.0f / m_image->m_height;
     m_unk0x14 = texel;
-    memset(m_unk0x11c, 0xff, sizeof(m_unk0x11c));
+    // Not a memset: the loop is what makes VC6 set up the pointer to the width
+    // after filling the table.
+    for (int i = 0; i < sizeof(m_unk0x11c); i++) {
+        m_unk0x11c[i] = 0xff;
+    }
     for (int c = 0; c < 256; c++) {
         int cellWidth = m_image->m_width / 16;   // name guessed
         int cellHeight = m_image->m_height / 16; // name guessed
         int x;                                   // name guessed
         int y;                                   // name guessed
         GetCell(this, (unsigned char) c, x, y);
-        m_widths[(unsigned char) c] = 0;
+        m_widths[c] = 0;
         for (int row = 0; row < cellHeight; row++) {
             for (int column = cellWidth - 1; column >= 0; column--) {
                 MEColor pixel = GetPixel(m_image, column + x, y + row); // name guessed
