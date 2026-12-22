@@ -1,8 +1,5 @@
-#include "behaviour.h"
+#include "pedaltothemetalbehaviour.h"
 
-// FUNCTION: GRACHTEN 0x0045fe60
-void CPedalToTheMetalBehaviour::VTable0x04(CBehaviourResult& p_result)
-{
-    p_result.m_unk0x00.m_value = 1.0f;
-    p_result.m_unk0x00.m_weight = 1.0f;
-}
+// The class is inline in its header, so this file compiles to nothing but the
+// start-up initializer VC6 puts in every file (0x0045b8e0 in the original, by
+// the alphabetical file order; reccmp cannot pair it yet).
