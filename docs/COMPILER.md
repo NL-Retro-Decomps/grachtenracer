@@ -624,3 +624,10 @@ and types remain guesses.
   left every scratch register one step off for hundreds of instructions; with `MENavigator* navigator = ...` first, the
   branch after it follows the exe. When `eax`/`ecx`/`edx` are rotated from the first statements on, look at the code
   before the first difference (2026-12-22).
+- **Before adding `inline_depth`, check whether the budget already refuses the call.** `MEPhysicsNavigator::Bounce`
+  (0x00494250, 87.9% to 90.9%) had seven pragmas to keep the vector constructor and `Dot` out of line. Written as plain
+  code it needs none: with some 40 inline sites left, each call's share is below what those two cost, so VC6 calls them,
+  and once the budget is spent the operators become calls as well (the whole second branch). A function that inlines an
+  operator in its first half and calls it in its second half is a sign of this. Small free wrappers matter there:
+  `DotOf(a, b)` evaluates both operands before it pushes the arguments, `a.Dot(b)` pushes `b` first, and a getter for a
+  position or a control gives the temporary its own stack slot (2026-12-22).
