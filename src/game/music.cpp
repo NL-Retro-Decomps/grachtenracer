@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
+#include <istream> // The MCI player has the same VC6 stream initializer as the engine audio modules.
 
 DECOMP_SIZE_ASSERT(CMusic, 0x0c)
 
