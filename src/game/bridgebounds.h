@@ -12,7 +12,14 @@ struct CBridgeQuadVector { // SIZE 0x08, name guessed
     {
     }
 
+    CBridgeQuadVector& operator=(const MEVector2& p_vector)
+    {
+        m_x = p_vector.m_x;
+        m_y = p_vector.m_y;
+        return *this;
+    }
     operator const MEVector2&() const { return *(const MEVector2*) this; }
+    MEVector2 operator-(const CBridgeQuadVector& p_other) const;
     MEVector2 operator-() const
     {
         MEVector2 result;
@@ -31,6 +38,7 @@ struct CBridgeQuadVector { // SIZE 0x08, name guessed
 struct CBridgeQuad { // SIZE 0x28, name guessed
     CBridgeQuad() {}
     CBridgeQuad(float p_x, float p_y) : m_corner(p_x, p_y) {}
+    explicit CBridgeQuad(const MEVector3& p_point);
 
     CBridgeQuadVector m_corner; // 0x00, x and z on the ground plane, name guessed
     CBridgeQuadVector m_unk0x08; // 0x08, name guessed
@@ -47,16 +55,14 @@ struct CBridgeQuad { // SIZE 0x28, name guessed
 
 // An element of CBridgeBounds' list. name guessed
 struct CBridgeSpan { // SIZE 0x24, name guessed
-    // The compiler's destructor of one span; the vector's operations call
-    // it. The static list in bridgebounds.cpp keeps the copy in the build.
-    // SYNTHETIC: GRACHTEN 0x00434180
-    // CBridgeSpan::~CBridgeSpan
+    __forceinline CBridgeSpan();
+    ~CBridgeSpan();
 
-    // The compiler's assignment; the holder in bridgebounds.cpp keeps it.
+    // The forward pass in Load assigns two spans.
     // SYNTHETIC: GRACHTEN 0x00436080
     // CBridgeSpan::operator=
 
-    // The holder in bridgebound_span_copy.cpp keeps the compiler's copy constructor.
+    // The loader copies a span in the forward pass of the sort.
     // SYNTHETIC: GRACHTEN 0x00436290
     // ??0CBridgeSpan@@QAE@ABU0@@Z
 
@@ -82,50 +88,50 @@ struct CBridgeSpan { // SIZE 0x24, name guessed
         return true;
     }
 
-    // Fills p_count quads at p_out with p_in; the insert (0x00435345, not
-    // decompiled yet) calls it with this = the quad list below. The owner is
-    // the game's vector, which this build cannot express; the member is
-    // guessed. name guessed
-    void FillQuads(CBridgeQuad* p_out, unsigned int p_count, const CBridgeQuad& p_in);
-
     float m_height;                     // 0x00, name guessed
     std::vector<CBridgeQuad> m_unk0x04; // 0x04
     CBridgeQuadVector m_min;            // 0x14, minimum x and z, name guessed
     CBridgeQuadVector m_max;            // 0x1c, maximum x and z, name guessed
 };
 
-// The size of the quad list above. The exe keeps it out of line (0x00435520,
-// called by the span swap at 0x0043a7a0 and by the list's insert at
-// 0x00435320); the holder in bridgebounds.cpp keeps the copy in our build.
-// names guessed
+// FUNCTION: GRACHTEN 0x00434180
+inline CBridgeSpan::~CBridgeSpan() {}
+#pragma inline_depth(2)
+__forceinline CBridgeSpan::CBridgeSpan() {}
+#pragma inline_depth()
+
+// The single-quad insert called by Load. The inventory splits it at
+// 0x00435345, inside the shift starting at 0x00435343.
+// TEMPLATE: GRACHTEN 0x00435320
+// ?insert@?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@QAEPAUCBridgeQuad@@PAU3@ABU3@@Z
+
+// TEMPLATE: GRACHTEN 0x00435e10
+// ?_Ufill@?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@IAEXPAUCBridgeQuad@@IABU3@@Z
+
+// The span swap and the quad insert both call size out of line.
 // TEMPLATE: GRACHTEN 0x00435520
 // std::vector<CBridgeQuad,std::allocator<CBridgeQuad> >::size
 
-// The quad list's _Ucopy, which the insert calls per range; kept out of line
-// by the holder in bridgebounds.cpp. names guessed
+// The quad insert copies ranges through _Ucopy.
 // TEMPLATE: GRACHTEN 0x00435dd0
 // ?_Ucopy@?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@IAEPAUCBridgeQuad@@PBU3@0PAU3@@Z
 
 // The quad list's element construct, which the fill loop at 0x00435e10 and
 // the _Ucopy call per element; the copy constructor above keeps VC6 from
-// turning it into a rep movsd. Kept out of line by taking its address in
-// bridgebounds.cpp.
+// turning it into a rep movsd.
 // TEMPLATE: GRACHTEN 0x00435f50
 // ?_Construct@std@@YAXPAUCBridgeQuad@@ABU2@@Z
 
-// The span list's insert of n copies; the holder in bridgebounds.cpp keeps it
-// until the bridge loader is decompiled.
+// The loader inserts a single span through the count overload.
 // TEMPLATE: GRACHTEN 0x004359f0
 // ?insert@?$vector@UCBridgeSpan@@V?$allocator@UCBridgeSpan@@@std@@@std@@QAEXPAUCBridgeSpan@@IABU3@@Z
 
 // The span list's element construct, which the span list's insert (0x004359f0)
-// calls per entry; the holder in bridgebounds.cpp keeps it
-// out of line. names guessed
+// calls per entry.
 // TEMPLATE: GRACHTEN 0x00435fa0
 // ?_Construct@std@@YAXPAUCBridgeSpan@@ABU2@@Z
 
 // The quad list's operator=, called by the span list's insert and swap.
-// CBridgeQuadVectorHolder::Keep in bridgebounds.cpp keeps it out of line.
 // TEMPLATE: GRACHTEN 0x00436380
 // ??4?$vector@UCBridgeQuad@@V?$allocator@UCBridgeQuad@@@std@@@std@@QAEAAV01@ABV01@@Z
 
