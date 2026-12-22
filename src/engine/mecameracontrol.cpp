@@ -1,31 +1,5 @@
 #include "engine/mecontrol.h"
 
-
-// MEControl's, between the 2D helpers and the camera getters below. The level
-// editor calls it. name guessed
-// FUNCTION: GRACHTEN 0x0042c900
-void MEControl::SetMatrix(const METransform& p_matrix)
-{
-    m_matrix = p_matrix;
-}
-
-// FUNCTION: GRACHTEN 0x0042c920
-METransform* MEControl::GetMatrixPtr() // name guessed
-{
-    return &m_matrix;
-}
-
-// FUNCTION: GRACHTEN 0x0042c930
-MEVector3* MEControl::GetUnk0x94Ptr() // name guessed
-{
-    return &m_unk0x94;
-}
-
-// FUNCTION: GRACHTEN 0x0042c940
-MEControl* MECameraControl::GetUnk0xa0() // name guessed
-{
-    return m_unk0xa0;
-}
 // Retains the target while enabling the camera. name guessed
 inline bool RetainCameraTarget(MEControl* p_target)
 {

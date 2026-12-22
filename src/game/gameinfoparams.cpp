@@ -9,6 +9,10 @@
 
 #include <ostream>
 
+// Defined below, after their first use.
+void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466360, name guessed: a chunk ID of four characters
+void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
+
 // The readers and writers of the parameter files, a separate block of the exe
 // (0x00464f20 to about 0x00469550) from CGameInfo's (0x00401870 to 0x00403040).
 
