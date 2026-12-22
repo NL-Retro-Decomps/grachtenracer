@@ -35,15 +35,12 @@ public:
     MERefPtr<MEControl> m_unk0x20;        // 0x20, made by FUN_004591f0
 };
 
-// The compiler's `scalar deleting destructor' for this class without a vtable:
-// the item source's destructor deletes the areas with it, and VC6 makes one for
-// a destructor call it does not inline; the holder at the end of waterarea.cpp
-// keeps the copy in the build. name guessed
+// The editor calls this copy when removing a waypoint. See waterarea.cpp.
 // SYNTHETIC: GRACHTEN 0x00428060
 // CWaterArea::`scalar deleting destructor'
 
 // The water's actuator; the RTTI names it. Its functions sit just after
-// CWaterArea's (Apply is 0x00459420, in waterarea.cpp). The
+// CWaterArea's (Apply is 0x00459420, in waterphysics.cpp). The
 // item source's constructors make one each (0x0040e470) and 0x0040eae0 hands
 // it to AddObserver. name guessed
 // VTABLE: GRACHTEN 0x004ec974

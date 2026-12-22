@@ -5,7 +5,7 @@
 #include "engine/metransform.h"
 
 // Bounce gives the second body the opposite impulse. This folds with
-// unary minus at 0x00459d40 and leaves that copy in waterarea.obj.
+// unary minus at 0x00459d40 and leaves that copy in waterphysics.obj.
 // name guessed
 MEVector3 MEVector3::Negated() const
 {
