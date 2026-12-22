@@ -655,3 +655,13 @@ and types remain guesses.
   the next loop (`lea eax, [ebp + 0x1c]`) after the `rep stosd`; with `memset` ours did that before it, whatever the
   rest of the function looked like. If a `lea` or a counter sits on the wrong side of a `rep stosd`, write the loop
   (2026-12-22).
+- **`fmul st(1)` with a late `fstp st(0)` can hide factors of zero.** In `CLevelEditor::UpdateMusic` (0x004247f0, 93.8% to
+  95.6%) the exe keeps the direction (1 or -1) on the x87 stack after multiplying, where ours used `fmulp`. The
+  original scales a whole vector, `x * step * sign` for each component, and the two axes that are zero fold away in
+  the code but still count as uses of `sign`. The zeros have to arrive through an inline helper's parameters: written
+  as `0.0f * sign` in the function itself they fold too early. One helper for all four keys also brought the inline
+  budget of the code after it back in the exe's range (2026-12-22).
+- **Where `#pragma inline_depth()` ends matters for destructors.** `return` runs the destructors of the function's
+  locals, so the pragma that ends an `inline_depth(0)` part has to come after the `return` line to keep those calls.
+  After the closing brace is too late: VC6 then also compiles the implicit destructors the function needs (here
+  `~CFileDialog`) without inlining, which broke seven other functions of the file (2026-12-22).

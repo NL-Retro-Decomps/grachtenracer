@@ -352,6 +352,20 @@ static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEContr
     }
 }
 
+// The same for the item with a new sound file, comparing with a copy of the
+// pointer. name guessed
+static inline void ReplaceItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEControl>& p_item)
+{
+    MEControl* item = p_item.m_ptr; // name guessed
+    if (p_ref.m_ptr != item) {
+        p_ref.Clear();
+        p_ref.m_ptr = p_item.m_ptr;
+        if (p_ref.m_ptr) {
+            p_ref.m_ptr->AddRef();
+        }
+    }
+}
+
 static inline MEVector3 ControlPosition(const MEControl* p_control) // name guessed
 {
     return p_control->m_matrix.GetTranslation();
@@ -396,9 +410,9 @@ static __forceinline void SplashAt(const MEVector3& p_point, float p_x, float p_
 static inline void TransformEditorItem(CLevelEditor* p_editor, CItemSourceEntry* p_entry,
                                        const METransform& p_transform, bool p_updateDistance)
 {
-    CItemSource* source = g_objectList.m_unk0x00; // name guessed
     p_entry->m_unk0x08 = p_transform;
     p_editor->m_unk0x50->SetMatrix(p_transform);
+    CItemSource* source = g_objectList.m_unk0x00; // name guessed
     source->UpdateSector(p_editor->m_unk0x50);
     if (p_updateDistance) {
         p_editor->UpdateNearestDistance();
@@ -422,13 +436,6 @@ static inline void CycleMode(undefined4& p_mode) // name guessed
     if ((int) p_mode >= 3) {
         p_mode = 0;
     }
-}
-
-static inline float EditorStep(int p_negativeKey) // name guessed
-{
-    float sign = g_keyboard->IsKeyDown(p_negativeKey) ? -1.0f : 1.0f;
-    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? 0.1f : 1.0f; // name guessed
-    return step * sign;
 }
 
 // File dialogs for scenery, stages, boats and sky textures. name guessed
@@ -481,7 +488,11 @@ static inline void AdjustIntensity(MELightControl* p_control) // name guessed
 static __forceinline MEControl* SetEditorSky(MEControl* p_control) // name guessed
 {
     MERefPtr<MEControl>& sky = LevelSource()->m_skyBox;
-    SetEditorRef(sky, p_control);
+    if (sky.m_ptr != p_control) {
+        sky.Clear();
+        sky.m_ptr = p_control;
+        sky.AddRefHolder();
+    }
     return sky;
 }
 
@@ -514,6 +525,17 @@ static inline bool PickScenery(CLevelEditor* p_editor, METransform& p_transform)
     p_transform.SetAxisZ(MEVector3(-direction.m_x, 0.0f, -direction.m_y));
     p_transform.SetPosition(point);
     return true;
+}
+
+// Fills in how far the pressed key moves or turns the selected item: the
+// axis times the step (Ctrl makes it finer) and the direction. names guessed
+static inline void EditorOffset(MEVector3& p_offset, int p_negativeKey, float p_x, float p_y, float p_z, float p_fine, float p_coarse)
+{
+    float sign = g_keyboard->IsKeyDown(p_negativeKey) ? -1.0f : 1.0f;
+    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? p_fine : p_coarse; // name guessed
+    p_offset.m_x = p_x * step * sign;
+    p_offset.m_y = p_y * step * sign;
+    p_offset.m_z = p_z * step * sign;
 }
 
 // The editor handles the keyboard and mouse before updating and drawing
@@ -628,7 +650,8 @@ int CLevelEditor::UpdateMusic()
 
         if (g_keyboard->IsKeyDown('0') && m_unk0x5c) {
             MEVector3 origin(0.0f, 0.0f, 0.0f); // name guessed
-            m_unk0x5c->m_matrix.SetPosition(origin);
+            MECameraControl* camera = m_unk0x5c; // name guessed
+            camera->m_matrix.SetPosition(origin);
         }
         if (!g_keyboard->IsKeyDown(VK_SHIFT)) {
             RecallView(this, '1', 0);
@@ -732,7 +755,7 @@ int CLevelEditor::UpdateMusic()
                         entry.m_unk0x04 = m_unk0x4c;
                         entry.m_unk0x40 = NULL;
                         g_objectList.m_unk0x00->RemoveControl(m_unk0x50);
-                        SelectItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                        ReplaceItem(m_unk0x50, g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                         m_unk0x34 = true;
                     }
                 }
@@ -764,31 +787,31 @@ int CLevelEditor::UpdateMusic()
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD8) || g_keyboard->IsKeyDown(VK_NUMPAD2)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    float step = EditorStep(VK_NUMPAD2); // name guessed
-                    MEVector3 offset(0.0f, 0.0f, step);
+                    MEVector3 offset;
+                    EditorOffset(offset, VK_NUMPAD2, 0.0f, 0.0f, 1.0f, 0.1f, 1.0f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_NUMPAD4) || g_keyboard->IsKeyDown(VK_NUMPAD6)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    float step = EditorStep(VK_NUMPAD4); // name guessed
-                    MEVector3 offset(step, 0.0f, 0.0f);
+                    MEVector3 offset;
+                    EditorOffset(offset, VK_NUMPAD4, 1.0f, 0.0f, 0.0f, 0.1f, 1.0f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_HOME) || g_keyboard->IsKeyDown(VK_END)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    float step = EditorStep(VK_END); // name guessed
-                    MEVector3 offset(0.0f, step, 0.0f);
+                    MEVector3 offset;
+                    EditorOffset(offset, VK_END, 0.0f, 1.0f, 0.0f, 0.1f, 1.0f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix * METransform(offset), false);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_ADD) || g_keyboard->IsKeyDown(VK_SUBTRACT)) {
                 if (m_unk0x50 && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
-                    float sign = g_keyboard->IsKeyDown(VK_ADD) ? -1.0f : 1.0f;
-                    float angle = (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.04363323f : 0.17453292f) * sign;
+                    MEVector3 rotation;
+                    EditorOffset(rotation, VK_ADD, 1.0f, 0.0f, 0.0f, 0.04363323f, 0.17453292f);
                     TransformEditorItem(this, old, m_unk0x50->m_matrix
-                        * METransform(MEVector3(angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)), true);
+                        * METransform(rotation, MEVector3(0.0f, 0.0f, 0.0f)), true);
                 }
             }
             else if (g_keyboard->IsKeyDown(VK_INSERT)) {
@@ -909,7 +932,7 @@ int CLevelEditor::UpdateMusic()
                     std::string::size_type pos = path.find(base);
                     LevelSource()->m_sky = pos != std::string::npos ? path.substr(pos + base.size()).c_str() : "";
 
-                    CString sky = MENormalizeName(LevelSource()->m_sky);
+                    CString sky = MENormalizeName(g_objectList.m_unk0x04->m_sky);
                     MEMaterial::s_textureFolder = (const char*) MEGetFolder(sky);
                     MakeRelativePath(sky, GetModulePath());
                     g_world->AddChild(SetEditorSky(new MESkyBoxControl(MEGetFileName(sky), false)));
@@ -993,8 +1016,9 @@ int CLevelEditor::UpdateMusic()
             else if (g_keyboard->IsKeyDown('V')) {
                 if (m_unk0x28 != -1) {
                     float width = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->GetWidth();
-                    width += (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.5f : 1.0f)
-                             * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
+                    float step = g_keyboard->IsKeyDown(VK_CONTROL) ? 0.5f : 1.0f; // name guessed
+                    int sign = g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1; // name guessed
+                    width += step * sign;
                     g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->SetUnk0x10(EditorMax(width, 1.0f));
                     m_unk0x35 = true;
                 }
@@ -1147,11 +1171,7 @@ int CLevelEditor::UpdateMusic()
     camera->SetView();
     MEAudioManager* manager = GetAudioManager();
     manager->GetListener()->UpdateFromTransform(*camera->GetMatrixPtr());
-    MEControl* target = camera;
-    if (camera->GetUnk0xa0()) {
-        target = camera->GetUnk0xa0();
-    }
-    MEVector3* velocity = target->GetUnk0x94Ptr();
+    MEVector3* velocity = camera->GetUnk0xa0() ? camera->GetUnk0xa0()->GetUnk0x94Ptr() : camera->GetUnk0x94Ptr();
     GetAudioManager()->GetListener()->SetVelocity(*velocity);
     GetAudioManager()->Update();
 
@@ -1167,8 +1187,8 @@ int CLevelEditor::UpdateMusic()
     g_unk0x522e6c->VTable0x3c();
     DrawInfo();
     g_unk0x522e6c->VTable0x40();
-#pragma inline_depth()
     return result;
+#pragma inline_depth()
 }
 
 // The pick's two CStrings (m_unk0x00, m_unk0x04) are destroyed here.
