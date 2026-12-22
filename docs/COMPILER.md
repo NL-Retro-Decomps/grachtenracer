@@ -546,3 +546,6 @@ and types remain guesses.
 - **A long run of member stores: move statements, not only neighbours.** VC6 groups stores that share a constant
   register and schedules the rest around them, so one misplaced `m_x = 0.1f;` moves many lines. Moving single
   statements anywhere in the block took `MEParticleSystem::FUN_00489260` from 84.6% to 100%.
+- **Code written twice may have been an inline helper, and that moves the inline budget.** In `MEPolygon::Clip`
+  (0x00499ed0) the edge split stands in two branches. As one `static inline` helper it uses the budget that
+  leaves the static polygon's normal and colour constructors calls (0x00404520, 0x0043ad70), as in the exe.

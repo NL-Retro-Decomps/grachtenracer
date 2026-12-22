@@ -64,11 +64,24 @@ CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, flo
 {
 }
 
+// The sign bit of the two floats' difference in sign; takes copies, which the
+// exe stores before it compares them. name guessed
+static inline unsigned int SignsDiffer(float p_a, float p_b)
+{
+    return (*(unsigned int*) &p_a ^ *(unsigned int*) &p_b) & 0x80000000;
+}
+
+// p_vector turned a quarter. name guessed
+static inline MEVector2 Perpendicular(const MEVector2& p_vector)
+{
+    return MEVector2(-p_vector.m_y, p_vector.m_x);
+}
+
 // Whether the step from p_from to p_to crosses the area's line (through
 // m_position, along m_size) between its two sides, with 6 to spare.
 // name guessed
-// 53.75%: the original keeps the first offset's x on the FPU stack and stores
-// the two along values in the parameter slots before the sign test.
+// 63.8%: the original keeps the first offset's x on the FPU stack and loads
+// the second offset back from memory for its second product.
 // FUNCTION: GRACHTEN 0x00458b40
 bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
 {
@@ -76,13 +89,13 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
     float alongFrom = from.Dot(m_size);   // name guessed
     MEVector2 to = p_to - m_position;     // name guessed
     float alongTo = to.Dot(m_size);       // name guessed
-    if (!MESignDiff(alongTo, alongFrom)) {
-        return false;
+    if (SignsDiffer(alongTo, alongFrom)) {
+        float acrossFrom = Perpendicular(m_size).Dot(from) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
+        float acrossTo = Perpendicular(m_size).Dot(to) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
+        float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom;    // name guessed
+        return across >= -1.0f && across <= 1.0f;
     }
-    float acrossFrom = MEVector2(-m_size.m_y, m_size.m_x).Dot(from) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
-    float acrossTo = MEVector2(-m_size.m_y, m_size.m_x).Dot(to) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
-    float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
-    return across >= -1.0f && across <= 1.0f;
+    return false;
 }
 
 // Drops the springs and the controls; each control gets its slot 0x04 call
