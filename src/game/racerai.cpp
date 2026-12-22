@@ -468,7 +468,9 @@ void CRacerAIController::FUN_00460730()
     CPathNode* start = m_unk0x10.m_start;                 // name guessed
     MEVector2 neg = -m_unk0x10.GetNode(1)->m_position; // name guessed
     MEVector2 direction(neg.m_x - start->m_position.m_x, neg.m_y - start->m_position.m_y); // name guessed
-    MEVector2 target = m_unk0x10.m_start->m_position; // name guessed
+    MEVector2 target; // name guessed
+    target.m_x = m_unk0x10.m_start->m_position.m_x;
+    target.m_y = m_unk0x10.m_start->m_position.m_y;
     if ((float) sqrt(MEVector2(position.m_x - target.m_x, position.m_y - target.m_y).LengthSquared()) < 5.0f) {
         float scale = 1.0f / (float) sqrt(direction.LengthSquared()); // name guessed
         MEVector2 unit = direction * scale; // name guessed
