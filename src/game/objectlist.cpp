@@ -38,6 +38,13 @@ DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
 DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
 DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
 
+// The linker folded the empty virtuals into this copy, just before the
+// object list initializer in the original.
+// FUNCTION: GRACHTEN 0x00403030
+void MEControl::VTable0x08()
+{
+}
+
 // The one instance; the exe builds it before main through the global
 // initializer at 0x00403100. name guessed
 // GLOBAL: GRACHTEN 0x0051fc78

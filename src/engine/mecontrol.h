@@ -216,9 +216,9 @@ public:
     // FUNCTION: GRACHTEN 0x0047dd50
     // MEControl::`scalar deleting destructor'
     virtual ~MEControl();                                                  // vtable+0x00
-    virtual void VTable0x04();                                             // vtable+0x04
-    // FUNCTION: GRACHTEN 0x00403030
-    virtual void VTable0x08() {}                                           // vtable+0x08, shared empty virtual: the linker folds all identical empty virtuals into this one `ret`
+    // FUNCTION: GRACHTEN 0x00410600
+    virtual void VTable0x04() { m_unk0x60 = false; }                        // vtable+0x04
+    virtual void VTable0x08();                                             // vtable+0x08, shared empty virtual
     virtual void VTable0x0c();                                             // vtable+0x0c
     virtual void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity) {} // vtable+0x10, names guessed: CBoatControl plays its bump sounds here
     virtual MEBoundingBox VTable0x14();                                   // vtable+0x14, the box around the control; empty here
