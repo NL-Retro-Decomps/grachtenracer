@@ -633,6 +633,9 @@
 // LIBRARY: GRACHTEN 0x004c979e
 // ??1ios_base@std@@UAE@XZ
 
+// FUNCTION: GRACHTEN 0x0043e470
+// std::ios_base::`scalar deleting destructor'
+
 // basic_ios's destructor: it stores the basic_ios vtable pointer and jumps to
 // the ios_base destructor above. The stream destructors reach it.
 // TEMPLATE: GRACHTEN 0x00409980

@@ -146,6 +146,9 @@ public:
 // VTABLE: GRACHTEN 0x004edc28
 class CMachoBehaviour : public CBehaviour {
 public:
+    // The folded copy calls the destructor at 0x0045ff10.
+    // FUNCTION: GRACHTEN 0x0045fe80
+    // CMachoBehaviour::`scalar deleting destructor'
     // Each boat gets its own phase of the wave. name guessed
     CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) { m_unk0x08 = MERandomFloat(6.28f); }
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
@@ -157,6 +160,9 @@ public:
 // SIZE 0x14
 class CUsePowerupBehaviour : public CBehaviour {
 public:
+    // The folded copy calls the destructor at 0x0045c4a0.
+    // FUNCTION: GRACHTEN 0x0045a460
+    // CUsePowerupBehaviour::`scalar deleting destructor'
     CUsePowerupBehaviour(undefined4 p_unk, CPath* p_path);
     void VTable0x04(CBehaviourResult& p_result); // vtable+0x04
 
