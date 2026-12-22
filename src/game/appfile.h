@@ -29,6 +29,10 @@ public:
 class CAppRecord;
 void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);
 
+// The table with the offset of the virtual base basic_ios.
+// GLOBAL: GRACHTEN 0x004ee38c
+// CAppFile::`vbtable'
+
 // The destructor the compiler makes for a class with a virtual base: it calls
 // the next one and then the basic_ios destructor.
 // SYNTHETIC: GRACHTEN 0x0040a770
