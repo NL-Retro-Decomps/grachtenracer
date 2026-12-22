@@ -2,8 +2,7 @@
 #define PICKUP_H
 
 #include "decomp.h"
-
-class CBoat;
+#include "boat.h" // CBoat
 
 // VTABLE: GRACHTEN 0x004ecf98
 // SIZE 0x0c
