@@ -27,8 +27,8 @@ CWaterArea::~CWaterArea()
     Destroy();
 }
 
-// The three setters are only called from the level editor's big slot
-// (CLevelEditor::VTable0x14), which keeps them out of line: their copies sit
+// The four accessors are only called from the level editor's big slot
+// (CLevelEditor::UpdateMusic), which keeps them out of line: their copies sit
 // after it, at 0x00427ec0. They were probably inline in the class.
 
 // FUNCTION: GRACHTEN 0x00427ec0
@@ -43,6 +43,12 @@ void CWaterArea::SetSize(const MEVector2& p_size)
 {
     m_size = p_size;
     FUN_004591f0();
+}
+
+// FUNCTION: GRACHTEN 0x00427f00
+float CWaterArea::GetWidth() const // name guessed
+{
+    return m_unk0x10;
 }
 
 // FUNCTION: GRACHTEN 0x00427f10

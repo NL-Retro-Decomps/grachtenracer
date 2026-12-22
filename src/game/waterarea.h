@@ -17,6 +17,7 @@ public:
     CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_unk0x10); // 0x00458990, name guessed
     void SetPosition(const MEVector2& p_position); // 0x00427ec0, name guessed
     void SetSize(const MEVector2& p_size);         // 0x00427ee0, name guessed
+    float GetWidth() const;                        // 0x00427f00, name guessed
     void SetUnk0x10(float p_unk0x10);              // 0x00427f10, name guessed
     ~CWaterArea(); // 0x00411910
     void CreateBuoys(bool p_finish); // 0x00458c50, name guessed: the finish line gets two finish buoys
