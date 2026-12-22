@@ -1,4 +1,4 @@
-// Include the stream header first, as in loadcanalbounds.cpp.
+// Both bounds readers include the stream specializations first.
 #include "library/newfstream.h"
 #include "engine/mecontrol.h"
 #pragma inline_depth(1)
@@ -6,6 +6,9 @@
 #pragma inline_depth()
 
 #include <algorithm>
+
+// Emit the out-of-line basic_ios::init used by the streams (0x00467980).
+template class std::basic_ios<char, std::char_traits<char> >;
 
 // With the three position reads grouped below, VC6 otherwise calls the quad
 // vector constructor. The chained assignment clears the start pointer first.
