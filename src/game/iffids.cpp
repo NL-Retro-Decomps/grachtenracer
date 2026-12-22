@@ -426,9 +426,8 @@ void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrac
 // Reads the high-score file that FUN_0040c3e0 writes: a HIGH group with one
 // TRHI chunk per track, each read into a new list that is appended to
 // p_list. names guessed
-// 99.49%: push_back's call to vector<void*>::_Destroy (a bare `ret 8`) goes
-// to the exe's folded copy 0x0040ca20, which reccmp can't pair (see
-// MEMaterial::ReadImage).
+// push_back's call to vector<void*>::_Destroy (a bare `ret 8`) goes to the
+// exe's folded copy 0x0040ca20 (see MEMaterial::ReadImage).
 // FUNCTION: GRACHTEN 0x0040c1b0
 void ReadHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppRecord* p_list) // name guessed
 {
@@ -474,10 +473,8 @@ inline void ReadHighScoreEntry(CGameInfoParams& p_params, CGameInfoFile& p_file,
 
 // Reads what WriteTrackHighScores writes: the name and the two lists of
 // BTIM chunks, each list sorted by time afterwards. names guessed
-// 97.81%: the two push_back calls go to our own copy of the vector insert
-// for CHighScoreEntry*, where the original linker kept one copy for every
-// pointer type (see MEWorld::AddLight), and each sort's first test reads the
-// end pointer from another register.
+// The original linker kept one copy of the vector insert for every pointer
+// type, so the two push_back calls go there (see MEWorld::AddLight).
 // FUNCTION: GRACHTEN 0x0040c580
 void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrackHighScores* p_track) // name guessed
 {

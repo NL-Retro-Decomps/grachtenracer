@@ -64,7 +64,7 @@ MEParticleSystem* CMissileControl::CreateExplosion(const METransform& p_matrix)
     return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff");
 }
 
-// Effective match: the original clears m_unk0x60 before it loads m_unk0xbc.
+// The original clears m_unk0x60 before it loads m_unk0xbc.
 // FUNCTION: GRACHTEN 0x00463210
 void CMissileControl::VTable0x04()
 {

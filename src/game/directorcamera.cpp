@@ -15,8 +15,6 @@ static const float g_minDistance = 0.0f; // name guessed
 // GLOBAL: GRACHTEN 0x004ed400
 static const float g_maxDistance = 15.0f; // name guessed
 
-// Effective match: the original loads g_game's time through eax twice, ours
-// through ecx and edx.
 // FUNCTION: GRACHTEN 0x0043f2d0
 CDirectorCamera::CDirectorCamera() :
     MECameraControl(NULL), m_unk0xb8(0), m_unk0xbc(g_game->GetTime()), m_unk0xc0(9000), m_unk0xc4(g_game->GetTime()),

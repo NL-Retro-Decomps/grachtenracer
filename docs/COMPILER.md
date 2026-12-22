@@ -624,6 +624,20 @@ and types remain guesses.
   left every scratch register one step off for hundreds of instructions; with `MENavigator* navigator = ...` first, the
   branch after it follows the exe. When `eax`/`ecx`/`edx` are rotated from the first statements on, look at the code
   before the first difference (2026-12-22).
+- **A small inline setter can be what closes an inline budget.** In `CTextBoxControl::AddRow` (0x004506a0) the exe
+  expands `Release` in a cell's destructor and calls `_Tidy`. Writing `~MERefPtr<METextControl>` out as a
+  specialisation was not enough on its own; setting the redraw flag through a `static inline Invalidate()` left the
+  budget the exe had: 73.3% to 100% (2026-12-22). Keep such helpers in the `.cpp`: more inline functions in a shared
+  header changed the budget of other functions.
+- **The type of a float local can change the order of later integer additions.** In `CMissileTrail::VTable0x0c`
+  (0x0044c2e0) `double width` instead of `float` put `m_vertexStart + index` in the exe's order in every vertex
+  store further down. In the same function `side.m_x *= scale;` per component, with a `double scale`, keeps the value
+  on the x87 stack until after the next comparison (one shared `fstp`), where `side.Scale(float)` gives one in each
+  branch (2026-12-22).
+- **A local iterator next to plain indexing decides which reads use a register.** Also in 0x0044c2e0, the exe holds the
+  start of `m_points` in a register for some reads only. `points = m_points.begin()` with `points[n]` for those and
+  `m_points[n]` for the others gives that; `[esi + ebx]` against `[esi + eax]` in the diff shows which read is which
+  (2026-12-22).
 - **Before adding `inline_depth`, check whether the budget already refuses the call.** `MEPhysicsNavigator::Bounce`
   (0x00494250, 87.9% to 90.9%) had seven pragmas to keep the vector constructor and `Dot` out of line. Written as plain
   code it needs none: with some 40 inline sites left, each call's share is below what those two cost, so VC6 calls them,

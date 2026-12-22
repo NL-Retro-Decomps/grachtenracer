@@ -344,9 +344,8 @@ CString MEFindTexturePath(CString p_name)
 // Loads the material's image (with the alpha file for format 7), sized up to
 // powers of two, and adds it to p_images; false when it can't be read.
 // name guessed
-// 99.55%: push_back's call to vector<MEImage*>::_Destroy (a bare `ret 8`)
-// goes to the exe's folded copy 0x0040ca20, but two matched functions have
-// that code (0x0040ca20 and 0x004a3790), so reccmp can't pair our copy.
+// push_back's call to vector<MEImage*>::_Destroy (a bare `ret 8`) goes to
+// the exe's folded copy 0x0040ca20; 0x004a3790 has the same code.
 // FUNCTION: GRACHTEN 0x00475d40
 bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
 {
@@ -725,9 +724,8 @@ inline void AddLoadedMaterial(const MERefPtr<MEMaterial>& p_material)
 
 // Finds the material in the list of loaded ones, or adds a copy of it with the
 // full paths of its two files and loads its texture. names guessed
-// 99.11%: the linker folded the vector's insert with the one for MEControl,
-// and one return drops the copy through MEReferencable::ReleaseCount
-// (0x00404530) where ours calls an out-of-line copy of Release.
+// The linker folded the vector's insert with the one for MEControl, and one
+// return drops the copy through MEReferencable::ReleaseCount (0x00404530).
 // FUNCTION: GRACHTEN 0x00476e60
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
 {

@@ -79,8 +79,8 @@ CString MEOpenGL::GetName()
     return "OpenGL";
 }
 
-// 96.88%: the exe calls the shared empty function 0x004b58e0 that the linker
-// folded MEGLRelease into; our build keeps MEGLRelease apart.
+// The exe calls the shared empty function 0x004b58e0, which the linker folded
+// MEGLRelease into.
 // FUNCTION: GRACHTEN 0x004a5c70
 MEOpenGL::~MEOpenGL()
 {

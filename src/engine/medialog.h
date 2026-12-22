@@ -205,8 +205,7 @@ struct MEVideoListEntry { // SIZE 0x18
 // TEMPLATE: GRACHTEN 0x004a0460
 // ?_Construct@std@@YAXPAU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@1@ABU21@@Z
 
-// 97.3%: the code is the same, but it also calls the _Inc of the map from an
-// int to a string (0x0046da40), which our build keeps separate.
+// It also calls the _Inc of the map from an int to a string (0x0046da40).
 // TEMPLATE: GRACHTEN 0x0049d880
 // ??1?$_Tree@HU?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@U_Kfn@?$map@HV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@U?$less@H@2@V?$allocator@V?$vector@UMEVideoListItem@@V?$alloca76ac8e0
 

@@ -464,7 +464,7 @@ static bool ReadLevelFile(CLevel* p_level, const char* p_path, CGameInfoProgress
 // CLevel in this file (0x00449ad0), which calls MERefPtr's Release out of
 // line. The pragma stands in for the inline budget the original ran out of.
 // It stays on to the end of the file: VC6 makes the destructor there, and
-// with the default depth it inlines Release too (92.5% instead of 97.7%).
+// with the default depth it inlines Release too.
 // ReadLevel below is the same either way.
 // FUNCTION: GRACHTEN 0x00449c70
 #pragma inline_depth(7)
