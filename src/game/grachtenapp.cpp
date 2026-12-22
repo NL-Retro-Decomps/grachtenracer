@@ -1078,13 +1078,25 @@ static inline std::vector<CObjectEntry>& ObjectEntries()
     return (std::vector<CObjectEntry>&) g_objectList.m_unk0x08;
 }
 
-// 73.3%: the instructions are the same apart from two swapped ones, but the
-// registers differ (this is in ebp, the exe has esi).
+// Sets p_track to the track that follows it in the championship. name guessed
+static inline void NextTrack(CTrackList* p_list, unsigned long& p_track)
+{
+    for (unsigned int j = 0; j < p_list->m_entries.size() - 1; j++) {
+        if ((unsigned long) p_list->m_entries[j] == p_track) {
+            p_track = (unsigned long) p_list->m_entries[j + 1];
+            break;
+        }
+    }
+}
+
 // The championship menus hand over their choice: 10 starts the chosen
 // championship at its first track, 14 records the character and clears the
 // scores, 16 goes on to the next track or to the end, and 24, after the last
 // race, moves the profile's reached championship on when the player won.
 // names guessed
+// Not matching yet: the registers differ (the exe keeps this in esi and ours
+// in ebp). The search for the next track as an inline helper is what brings the
+// championship case closest.
 // FUNCTION: GRACHTEN 0x004073b0
 void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
 {
@@ -1109,12 +1121,7 @@ void CGrachtenApp::FUN_004073b0(int p_id) // name guessed
         break;
     case 16: {
         if ((unsigned long) m_unk0xc4->m_entries[m_unk0xc4->m_entries.size() - 1] != m_unk0xc8[0]) {
-            for (unsigned int j = 0; j < m_unk0xc4->m_entries.size() - 1; j++) {
-                if ((unsigned long) m_unk0xc4->m_entries[j] == m_unk0xc8[0]) {
-                    m_unk0xc8[0] = (unsigned long) m_unk0xc4->m_entries[j + 1];
-                    break;
-                }
-            }
+            NextTrack(m_unk0xc4, m_unk0xc8[0]);
             FUN_004060b0(4);
         }
         else {
