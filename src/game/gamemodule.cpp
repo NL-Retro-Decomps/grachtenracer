@@ -20,6 +20,21 @@
 #include "boxlayout.h"
 #include "menu.h"
 
+// As in loadcanalbounds.cpp, walking the allocator directly changes how
+// much VC6 can inline in the enclosing destructor. These are non-owning
+// pointers during destruction. VTable0x10 already deletes the sounds.
+namespace std {
+template <>
+inline vector<MEAudioSource*>::~vector()
+{
+    for (iterator it = _First; it != _Last; ++it) {
+        allocator.destroy(it);
+    }
+    allocator.deallocate(_First, _First ? _End - _First : 0);
+    _End = _Last = _First = NULL;
+}
+}
+
 // This file's copies of the text sizes and colours. names guessed
 
 // GLOBAL: GRACHTEN 0x00520a20
@@ -84,9 +99,6 @@ undefined4 CGameModule::VTable0x1c()
 
 // The members' own destructors drop the references; nothing else is left
 // to do. names guessed
-// 87.7%: the exe inlines the release of 0x30 too. Our vector destructor
-// (0x50, this toolchain's STL) costs 7 more of the inline budget than the
-// exe's, so the share at 0x30 is 117 where Clear and Release need 119.
 // FUNCTION: GRACHTEN 0x0041f9a0
 CGameModule::~CGameModule()
 {
