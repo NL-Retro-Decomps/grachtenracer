@@ -9,6 +9,18 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 
+// The release of a cell's text control, written out in the destructor instead
+// of through Clear. With the inline setter below it leaves CTextBoxControl::AddRow
+// (0x004506a0) just enough inline budget to expand Release and call _Tidy.
+template <>
+inline MERefPtr<METextControl>::~MERefPtr()
+{
+    if (m_ptr) {
+        m_ptr->Release();
+        m_ptr = NULL;
+    }
+}
+
 DECOMP_SIZE_ASSERT(CTextBoxLine, 0x20)
 DECOMP_SIZE_ASSERT(CTextBoxUnk0x168, sizeof(std::vector<CTextBoxLine>))
 DECOMP_SIZE_ASSERT(CTextBoxControl, 0x198)
@@ -251,6 +263,12 @@ void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
     m_unk0xb0 = true;
 }
 
+// Has the box draw everything once more. name guessed
+static inline void Invalidate(CTextBoxControl* p_control)
+{
+    p_control->m_unk0xb0 = true;
+}
+
 // Adds a column, with an empty line in it for each row. names guessed
 // FUNCTION: GRACHTEN 0x00450490
 void CTextBoxControl::AddColumn(float p_width, int p_align, bool p_unk)
@@ -266,7 +284,7 @@ void CTextBoxControl::AddColumn(float p_width, int p_align, bool p_unk)
         lines.push_back(CTextBoxLine());
     }
     m_unk0x188.push_back(lines);
-    m_unk0xb0 = true;
+    Invalidate(this);
 }
 
 // Adds a row with its two colours, and an empty line for it in each column.
@@ -282,7 +300,7 @@ void CTextBoxControl::AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk)
     for (unsigned int i = 0; i < m_unk0x168.size(); i++) {
         m_unk0x188[i].push_back(CTextBoxLine());
     }
-    m_unk0xb0 = true;
+    Invalidate(this);
 }
 
 // Assigns the text control through the out-of-line reference operations. name guessed
