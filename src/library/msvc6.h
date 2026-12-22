@@ -1291,7 +1291,7 @@
 // TEMPLATE: GRACHTEN 0x00434c50
 // std::basic_ifstream<char,std::char_traits<char> >::~basic_ifstream<char,std::char_traits<char> >
 
-// The output side, kept by the ofstream holders in game/unknowns.cpp.
+// CAppFile derives from std::ofstream and emits the output stream destructors.
 // FUNCTION: GRACHTEN 0x00409950
 // std::basic_ostream<char,std::char_traits<char> >::`scalar deleting destructor'
 

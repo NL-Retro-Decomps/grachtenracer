@@ -1,11 +1,8 @@
-#include "library/newfstream.h"
 #include "unknowns.h"
 #include "engine/metwodwords.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
 #include "gameinfo.h" // the ReadParam functions, for the key loader
-
-#include <fstream>
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CTwoDwords, 0x08)
@@ -24,12 +21,6 @@ void CRefHolder::AddRefHolder() // name guessed
     if (m_unk0x00) {
         m_unk0x00->AddRef();
     }
-}
-
-// FUNCTION: GRACHTEN 0x00404520
-CThreeDwords::CThreeDwords() : // name guessed
-    m_unk0x00(0), m_unk0x04(0), m_unk0x08(0)
-{
 }
 
 // Returns true; many classes share this one virtual, so it is compiled once.
@@ -133,13 +124,6 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
 
 // 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
 // insert at 0x00408590 calls it. It is claimed in grachtenapp.h.
-
-// The menus build their camera vectors through this shared constructor.
-// FUNCTION: GRACHTEN 0x00413490
-CThreeDwords::CThreeDwords(float p_x, float p_y, float p_z) : // name guessed
-    m_unk0x00(p_x), m_unk0x04(p_y), m_unk0x08(p_z)
-{
-}
 
 // The copy that passing one by value makes.
 // FUNCTION: GRACHTEN 0x00419e20
@@ -270,13 +254,6 @@ inline unsigned int CEntryBuffer::GetCount() const
 // FUNCTION: GRACHTEN 0x0049a150
 void FUN_0049a150() // name guessed
 {
-}
-
-// No keys and no values. name guessed
-// FUNCTION: GRACHTEN 0x004a9040
-MESpline::MESpline() : m_unk0x00(false)
-{
-    m_values.clear();
 }
 
 // Copy the keys and mark them for sorting. Evaluate fills in the values
@@ -717,22 +694,3 @@ void SwapEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_second) // nam
 void FUN_004b6320() // name guessed
 {
 }
-
-// The save functions (the level editor's at 0x00429930 and 0x0042a040, and
-// the save file's link writer) destroy their ofstream through the
-// out-of-line destructor (0x00408f50, claimed in library/msvc6.h). This
-// unused function opens one and closes it the same way, so that the build
-// emits the destructor and the stream's deleting destructors; remove it once
-// those callers are decompiled. name guessed
-#pragma inline_depth(0)
-void FUN_ofstream_dtor_holder(std::ofstream* p_file) // name guessed
-{
-    p_file->~basic_ofstream();
-}
-#pragma inline_depth()
-
-std::ofstream* FUN_ofstream_ctor_holder(const char* p_name) // name guessed
-{
-    return new std::ofstream(p_name);
-}
-

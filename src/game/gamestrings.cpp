@@ -1,10 +1,18 @@
 #include "sound.h"
+#include "engine/methreedwords.h"
+
+// The menus build their camera vectors through this shared constructor.
+// FUNCTION: GRACHTEN 0x00413490
+CThreeDwords::CThreeDwords(float p_x, float p_y, float p_z) : // name guessed
+    m_unk0x00(p_x), m_unk0x04(p_y), m_unk0x08(p_z)
+{
+}
 
 // The game's own texts, in Dutch: the engine's string table (game/sound.cpp)
 // starts with English ones, and the app (0x00405230) puts these over them
 // before it loads \media\language.iff. A '#' in a text is a line break; the
 // texts with an empty line are split in two literals there, as the source
-// check refuses two '#' in a row. The file has no other code of its own.
+// check refuses two '#' in a row.
 // name guessed
 // Declared in grachtenapp.cpp. An extra name in sound.h costs the track
 // and championship menus (docs/COMPILER.md).
