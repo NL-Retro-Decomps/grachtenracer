@@ -1,8 +1,15 @@
 #include "gameinfo.h"
 #include "grachtenapp.h"
 #include "appfile.h"
+#include "engine/methreedwords.h"
 
 #include <mmsystem.h>
+
+// FUNCTION: GRACHTEN 0x00404520
+CThreeDwords::CThreeDwords() : // name guessed
+    m_unk0x00(0), m_unk0x04(0), m_unk0x08(0)
+{
+}
 
 // The game project compiled its own copy of the chunk ID list of
 // engine/assets/meiffid.cpp: the exe holds the same 135 IDs twice, the second copy at

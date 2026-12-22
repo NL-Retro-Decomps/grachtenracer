@@ -1,10 +1,11 @@
-#include "engine/iffids/meiffid.h"
+#include "engine/mesplinenavigator.h" // MESpline
+#include "game/gameinfo.h" // MEIffID
+#include <mmsystem.h>
 
 // One more copy of the chunk-ID list, for the globals at 0x00524718 down to
 // 0x00524604. Each source file that included the ID list got its own copy; the
-// initializers here are at 0x004a8be0-0x004a9030. It follows the code of our
-// menavigator.cpp, so it is probably that file's copy. The names are guesses,
-// and `static` keeps the copies apart.
+// initializers here are at 0x004a8be0-0x004a9030, just before the spline
+// constructor. ReadSpline uses g_splineIdSPLN from this list. Names guessed.
 
 // GLOBAL: GRACHTEN 0x00524718
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -215,3 +216,10 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00524604
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+
+// No keys and no values. name guessed
+// FUNCTION: GRACHTEN 0x004a9040
+MESpline::MESpline() : m_unk0x00(false)
+{
+    m_values.clear();
+}

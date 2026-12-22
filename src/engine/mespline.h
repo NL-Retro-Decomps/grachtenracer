@@ -160,7 +160,7 @@ class MESpline { // SIZE 0x24, name guessed
 public:
     // No keys and no values; the spline navigator's constructor
     // (0x00480020) builds its member and its temporary with it. name guessed
-    MESpline(); // 0x004a9040, in game/unknowns.cpp
+    MESpline(); // 0x004a9040, in engine/iffids/ids_004a8be0.cpp
     // p_count values a key; the key loader (0x004a9820) assigns one built
     // with the count it reads and inlines the vector constructor. name guessed
     __forceinline MESpline(int p_count) : m_unk0x00(false) { m_values.resize(p_count); }
