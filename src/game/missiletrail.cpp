@@ -104,13 +104,9 @@ struct CTrailSphere {
 // m_unk0x94, and the ribbon narrows and fades with age; once Start has run,
 // it also shrinks over m_unk0x104 milliseconds and the trail removes itself
 // at the end. names guessed
-// 60%: the exe keeps the centre and the radius in memory (its sphere copies
-// the centre through the out-of-line 0x00419e20) and allocates registers and
-// x87 operands differently through the vertex loop; its erase calls a
-// _Destroy that the linker folded under another vector's name.
-// Still different: the exe keeps the start of m_points in a register for the
-// first reads of the vertex loop, and pops the ribbon length once after both
-// branches. Which reads go through `point' decides most of the registers.
+// The line to the camera reads the point through the start of the
+// array, the other reads index the vector again. The width is a double: with a
+// float VC6 adds the vertex indices below in the other order.
 // FUNCTION: GRACHTEN 0x0044c2e0
 void CMissileTrail::VTable0x0c()
 {
@@ -168,8 +164,8 @@ void CMissileTrail::VTable0x0c()
     g_unk0x522e6c->VTable0x18(METransform());
     g_unk0x522e6c->FUN_0047a9d0(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, false);
     for (unsigned int n = 0; n < m_points.size(); n++) { // name guessed
-        CMissileTrailPoint& point = m_points[n]; // name guessed
         int age = now - m_points[n].m_time; // name guessed
+        std::vector<CMissileTrailPoint>::iterator points = m_points.begin(); // name guessed
         if (age > m_unk0xe0 + m_unk0xe4) {
             age = m_unk0xe0 + m_unk0xe4;
         }
@@ -177,12 +173,12 @@ void CMissileTrail::VTable0x0c()
         BYTE shade;     // name guessed
         if (n != m_points.size() - 1) {
             MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-            MEVector3 toEye = eye - m_points[n].m_position; // name guessed
-            MEVector3 along = m_points[n + 1].m_position - point.m_position;     // name guessed
+            MEVector3 toEye = eye - points[n].m_position; // name guessed
+            MEVector3 along = m_points[n + 1].m_position - m_points[n].m_position; // name guessed
             side = toEye.Cross(along);
             double length = sqrt(side.LengthSquared()); // name guessed
             if (MEExponent(length) > -15) {
-                float width; // name guessed
+                double width; // name guessed
                 if (age < m_unk0xe0) {
                     width = (m_unk0xec - m_unk0xe8) * age / m_unk0xe0 + m_unk0xe8;
                 }
@@ -192,7 +188,10 @@ void CMissileTrail::VTable0x0c()
                 if (m_unk0x100) {
                     width *= 1.0f - (float) (now - m_unk0x108) / m_unk0x104;
                 }
-                side.Scale(width / length);
+                double scale = width / length; // name guessed
+                side.m_x *= scale;
+                side.m_y *= scale;
+                side.m_z *= scale;
             }
             if (age < m_unk0xe0) {
                 shade = (m_unk0xf8 - m_unk0xf4) * age / m_unk0xe0 + m_unk0xf4;
