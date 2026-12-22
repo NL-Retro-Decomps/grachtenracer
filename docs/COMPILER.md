@@ -590,6 +590,11 @@ and types remain guesses.
   product loaded the corner before the normal. Using the local itself, with a cast where a member needs one, gave the
   exe's order: `ME3DSWAPI::DrawTriangles` (0x004b1d00), 96.8% to 100%. If only the operand order of a float expression
   differs, look at references and pointers to locals before the expression (2026-12-22).
+- A local that is a value and one that is a `const int&` compile to the same instructions, but move VC6's register
+  rotation by a step, which shows up much later in the function. In `MEFace::GetWireLines` (0x00496430) the two
+  locals of the inline vertex range copy had to be references: that turned `add eax, eax` thirty instructions
+  further on into the exe's `lea edx, [eax + eax]`. If a diff is only a register rotation, look for its cause
+  in the statements before it.
 - **How an inline test returns decides where its caller's block goes.** `return a && b && Call(p);` and
   `if (a && b) { return Call(p); } return false;` compute the same, but in a loop with a `break` after the test the first
   form puts the found block inside the loop and the second puts it behind the code after the loop
