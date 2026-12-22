@@ -54,11 +54,12 @@ static inline void SubtractTurn(MEVector3& p_spin, const MEVector3& p_turn)
 // The contact velocity is relative to the other body, or to the fixed world
 // if the other control has no physics navigator. Only a closing contact loses
 // tangential speed and angular momentum and receives a normal impulse.
-// Names guessed. p_hit and other still have each other's register, and three
-// temporaries of the second branch have another stack slot.
+// Names guessed. In the second branch the original still has the impulse in a
+// variable of its own; naming it here moves the slots of both branches.
 // FUNCTION: GRACHTEN 0x00494250
 bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
 {
+    bool bounced = false; // name guessed
     MEPhysicsNavigator* other = NULL; // name guessed
     if (p_hit.m_control) {
         MENavigator* navigator = p_hit.m_control->m_navigator; // name guessed
@@ -90,7 +91,7 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
             MEVector3 impulse = normal * strength;
             ApplyImpulseAt(impulse, p_hit.m_unk0x00);
             other->ApplyImpulseAt(impulse.Negated(), p_hit.m_unk0x00);
-            return true;
+            bounced = true;
         }
     }
     else {
@@ -104,10 +105,11 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
             m_unk0x90.Subtract(m_unk0x90 * m_unk0x3c);
             float strength = DotOf(p_velocity, normal);
             strength *= -(m_unk0x1c + 1.0f);
-            float denominator = DotOf(CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm), normal) + m_unk0x40;
+            MEVector3 turn = CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm); // name guessed
+            float denominator = DotOf(turn, normal) + m_unk0x40;
             ApplyImpulseAt(normal * (strength / denominator), p_hit.m_unk0x00);
-            return true;
+            bounced = true;
         }
     }
-    return false;
+    return bounced;
 }
