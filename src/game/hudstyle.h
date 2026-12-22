@@ -25,10 +25,7 @@ struct MESize2 { // SIZE 0x08, name guessed
 
     MESize2 operator+(const MESize2& p_other) const { return MESize2(m_x + p_other.m_x, m_y + p_other.m_y); }
     MESize2 operator-(const MESize2& p_other) const { return MESize2(m_x - p_other.m_x, m_y - p_other.m_y); } // name guessed
-    // The map arrows in game/ingameinfocontrol.cpp call this out of line.
-    // FUNCTION: GRACHTEN 0x004490b0
-    // ??GMESize2@@QBE?AU0@XZ
-    MESize2 operator-() const { return MESize2(-m_x, -m_y); } // name guessed
+    MESize2 operator-() const; // 0x004490b0, name guessed, defined in ingameinfocontrol.cpp
     // FUNCTION: GRACHTEN 0x004490d0
     float Dot(const MESize2& p_other) const { return p_other.m_y * m_y + p_other.m_x * m_x; } // name guessed
 

@@ -18,6 +18,12 @@ public:
     void VTable0x0c(); // vtable+0x0c
     CString GetName(); // vtable+0x24
 
+    static float ScreenAspect() // name guessed
+    {
+        const RECT& viewport = g_unk0x522e6c->m_viewport;
+        return (float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left);
+    }
+
     void SetTarget(MEControl* p_target); // name guessed: the boat the display follows
     MESize2 ToMap(const MEVector3& p_position); // name guessed: where a point of the level lies on the map, 0 to 1
 
@@ -90,8 +96,7 @@ public:
     int m_unk0x1bc;              // 0x1bc, name guessed: the countdown's number
     int m_unk0x1c0;              // 0x1c0, -1 at first
     float m_unk0x1c4;            // 0x1c4, 1 at first
-    float m_unk0x1c8;            // 0x1c8, with 0x1cc a size: PlaceTexts puts the third text at its middle
-    float m_unk0x1cc;            // 0x1cc
+    MESize2 m_frameSize;         // 0x1c8, name guessed: size of the map frame tiles
     // The view that ToView maps into. names guessed
     MESize2 m_viewPosition;      // 0x1d0, name guessed
     MESize2 m_viewSize;          // 0x1d8, name guessed
