@@ -1036,8 +1036,6 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
 
 // A transformed and lit vertex, D3DTLVERTEX's layout. name guessed
 struct MEDX5Vertex {
-    ~MEDX5Vertex() {}
-
     float m_x;          // 0x00
     float m_y;          // 0x04
     float m_z;          // 0x08
@@ -1047,17 +1045,27 @@ struct MEDX5Vertex {
     float m_texCoord[2]; // 0x18
 };
 
+// The most vertices DrawPolygon handles. The empty destructor is why the exe
+// registers a cleanup that only returns (0x004a89a0); an array of a class
+// with one would loop over its elements there. names guessed
+struct MEDX5PolygonVertices {
+    ~MEDX5PolygonVertices() {}
+
+    MEDX5Vertex m_vertices[20]; // 0x00
+};
+
 DECOMP_SIZE_ASSERT(MEDX5, 0x634)
 DECOMP_SIZE_ASSERT(MEDX5Vertex, 0x20)
+DECOMP_SIZE_ASSERT(MEDX5PolygonVertices, 0x280)
 
 // GLOBAL: GRACHTEN 0x004ef7f4
 const float g_maxDepth = 16000.0f;
 
-// DrawPolygon's vertex array and the guard byte of its first-use
+// DrawPolygon's vertices and the guard byte of its first-use
 // construction, by their mangled names: reccmp pairs a function's static only
 // by name. Making this virtual method inline gives them public PDB symbols.
 // GLOBAL: GRACHTEN 0x00524380
-// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4PAUMEDX5Vertex@@A
+// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@4UMEDX5PolygonVertices@@A
 
 // GLOBAL: GRACHTEN 0x00524600
 // ??_B?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@51
@@ -1065,24 +1073,24 @@ const float g_maxDepth = 16000.0f;
 // FUNCTION: GRACHTEN 0x004a88f0
 inline void MEDX5::DrawPolygon(MEPolygon* p_polygon)
 {
-    static MEDX5Vertex g_vertices[20];
+    static MEDX5PolygonVertices g_vertices;
 
     for (int i = 0; i < p_polygon->m_count; i++) {
-        g_vertices[i].m_x = p_polygon->m_vertices[i].m_position.m_x;
-        g_vertices[i].m_y = p_polygon->m_vertices[i].m_position.m_y;
-        g_vertices[i].m_z = p_polygon->m_vertices[i].m_position.m_z / g_maxDepth;
-        g_vertices[i].m_rhw = 1.0f / p_polygon->m_vertices[i].m_position.m_z;
-        g_vertices[i].m_texCoord[0] = p_polygon->m_vertices[i].m_texCoord[0];
-        g_vertices[i].m_texCoord[1] = p_polygon->m_vertices[i].m_texCoord[1];
-        g_vertices[i].m_color = *(DWORD*) &p_polygon->m_vertices[i].m_color;
-        g_vertices[i].m_specular = 0;
+        g_vertices.m_vertices[i].m_x = p_polygon->m_vertices[i].m_position.m_x;
+        g_vertices.m_vertices[i].m_y = p_polygon->m_vertices[i].m_position.m_y;
+        g_vertices.m_vertices[i].m_z = p_polygon->m_vertices[i].m_position.m_z / g_maxDepth;
+        g_vertices.m_vertices[i].m_rhw = 1.0f / p_polygon->m_vertices[i].m_position.m_z;
+        g_vertices.m_vertices[i].m_texCoord[0] = p_polygon->m_vertices[i].m_texCoord[0];
+        g_vertices.m_vertices[i].m_texCoord[1] = p_polygon->m_vertices[i].m_texCoord[1];
+        g_vertices.m_vertices[i].m_color = *(DWORD*) &p_polygon->m_vertices[i].m_color;
+        g_vertices.m_vertices[i].m_specular = 0;
     }
-    m_device->DrawPrimitive(6, 3, g_vertices, p_polygon->m_count, 0xc); // D3DPT_TRIANGLEFAN, D3DVT_TLVERTEX, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS
+    m_device->DrawPrimitive(6, 3, g_vertices.m_vertices, p_polygon->m_count, 0xc); // D3DPT_TRIANGLEFAN, D3DVT_TLVERTEX, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS
 }
 
 // The atexit thunk for g_vertices; it has a name because DrawPolygon is inline.
 // SYNTHETIC: GRACHTEN 0x004a89a0
-// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@$APAUMEDX5Vertex@@A
+// ?g_vertices@?1??DrawPolygon@MEDX5@@UAEXPAUMEPolygon@@@Z@$AUMEDX5PolygonVertices@@A
 
 // Prints a failed DirectDraw call, like MED3DCheckResult in med3d.cpp.
 // Not static for the same reason. Name guessed.
