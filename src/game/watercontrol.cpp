@@ -21,6 +21,8 @@
 
 #include <stdlib.h>
 
+DECOMP_SIZE_ASSERT(CWaterCells, 0x90)
+DECOMP_SIZE_ASSERT(CWaterNode, 0x1c)
 DECOMP_SIZE_ASSERT(CWaterBuffer, 0x1c)
 DECOMP_SIZE_ASSERT(CWaterControl, 0x164)
 
@@ -37,7 +39,10 @@ static MEColor g_unk0x521cb8 = MEColor(0x00, 0x00, 0x00);
 CWaterBuffer::~CWaterBuffer()
 {
     if (m_data) {
+        // Only the deeper cleanup in BuildTree calls the deleting destructor.
+#pragma inline_depth(3)
         delete m_data;
+#pragma inline_depth()
     }
 }
 
@@ -53,14 +58,14 @@ CWaterBuffer* CWaterBuffer::FindBuffer(int* p_x, int* p_y)
     CWaterBuffer* p_result = this;
     if (*p_x >= 8) {
         *p_x -= 8;
-        p_result = p_result->m_unk0x08;
+        p_result = p_result->m_neighbours[1];
         if (p_result == NULL) {
             return NULL;
         }
     }
     if (*p_y >= 8) {
         *p_y -= 8;
-        p_result = p_result->m_unk0x10;
+        p_result = p_result->m_neighbours[3];
     }
     return p_result;
 }
@@ -125,7 +130,7 @@ static inline CWaterBuffer* LeftCorner(CWaterBuffer* p_vertical, CWaterBuffer* p
 {
     CWaterBuffer* result = p_first; // name guessed
     if (!result && p_vertical) {
-        result = p_vertical->m_left;
+        result = p_vertical->m_neighbours[0];
     }
     return result;
 }
@@ -135,7 +140,7 @@ static inline CWaterBuffer* RightCorner(CWaterBuffer* p_vertical, CWaterBuffer* 
 {
     CWaterBuffer* result = p_first; // name guessed
     if (!result && p_vertical) {
-        result = p_vertical->m_unk0x08;
+        result = p_vertical->m_neighbours[1];
     }
     return result;
 }
@@ -146,15 +151,15 @@ static inline CWaterBuffer* RightCorner(CWaterBuffer* p_vertical, CWaterBuffer* 
 // FUNCTION: GRACHTEN 0x00453890
 void CWaterBuffer::Update()
 {
-    CWaterBuffer* left = m_left;
-    CWaterBuffer* right = m_unk0x08;
-    CWaterBuffer* up = m_up;
-    CWaterBuffer* down = m_unk0x10;
+    CWaterBuffer* left = m_neighbours[0];
+    CWaterBuffer* right = m_neighbours[1];
+    CWaterBuffer* up = m_neighbours[2];
+    CWaterBuffer* down = m_neighbours[3];
 
-    CWaterBuffer* upLeft = LeftCorner(up, left ? left->m_up : NULL); // name guessed
-    CWaterBuffer* downLeft = LeftCorner(down, left ? left->m_unk0x10 : NULL); // name guessed
-    CWaterBuffer* upRight = RightCorner(up, right ? right->m_up : NULL); // name guessed
-    CWaterBuffer* downRight = RightCorner(down, right ? right->m_unk0x10 : NULL); // name guessed
+    CWaterBuffer* upLeft = LeftCorner(up, left ? left->m_neighbours[2] : NULL); // name guessed
+    CWaterBuffer* downLeft = LeftCorner(down, left ? left->m_neighbours[3] : NULL); // name guessed
+    CWaterBuffer* upRight = RightCorner(up, right ? right->m_neighbours[2] : NULL); // name guessed
+    CWaterBuffer* downRight = RightCorner(down, right ? right->m_neighbours[3] : NULL); // name guessed
 
     signed char* cur = m_data->Current();
     signed char* prev = m_data->Previous();
@@ -282,8 +287,8 @@ CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
 void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
 {
     CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
-    CWaterBuffer* rightBuffer = buffer->m_unk0x08; // name guessed
-    CWaterBuffer* lowerBuffer = buffer->m_unk0x10; // name guessed
+    CWaterBuffer* rightBuffer = buffer->m_neighbours[1]; // name guessed
+    CWaterBuffer* lowerBuffer = buffer->m_neighbours[3]; // name guessed
     CWaterCells* cells = buffer->m_data;           // name guessed
     CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL; // name guessed
     CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL; // name guessed
@@ -366,9 +371,9 @@ static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_valu
 void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
 {
     CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
-    CWaterBuffer* rightBuffer = buffer->m_unk0x08; // name guessed
-    CWaterBuffer* lowerBuffer = buffer->m_unk0x10; // name guessed
-    CWaterBuffer* cornerBuffer = RightCorner(lowerBuffer, rightBuffer ? rightBuffer->m_unk0x10 : NULL); // name guessed
+    CWaterBuffer* rightBuffer = buffer->m_neighbours[1]; // name guessed
+    CWaterBuffer* lowerBuffer = buffer->m_neighbours[3]; // name guessed
+    CWaterBuffer* cornerBuffer = RightCorner(lowerBuffer, rightBuffer ? rightBuffer->m_neighbours[3] : NULL); // name guessed
     CWaterCells* cells = buffer->m_data;                                 // name guessed
     CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL;       // name guessed
     CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL;       // name guessed
@@ -781,7 +786,7 @@ void CWaterControl::SetCells(unsigned char* p_bits)
         CWaterNode* node = m_unk0x12c[i]; // name guessed
         for (int k = 0; k < 4; k++) {
             CWaterBuffer* neighbour = BufferAt(this, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
-            (&BufferOf(node)->m_left)[k] = neighbour;
+            BufferOf(node)->m_neighbours[k] = neighbour;
         }
     }
 
@@ -813,13 +818,13 @@ static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
 
 // One row of 8 cells from the bits: all water without bits, none outside
 // the grid. name guessed
-inline unsigned char CWaterControl::RowAt(unsigned char* p_bits, int p_x, int p_y)
+static inline unsigned char RowAt(int p_side, unsigned char* p_bits, int p_x, int p_y)
 {
     if (!p_bits) {
         return 0xff;
     }
-    if (p_x >= 0 && p_x < m_unk0xa0 && p_y >= 0 && p_y < m_unk0xa0) {
-        return p_bits[(p_y * m_unk0xa0 + p_x) / 8];
+    if (p_x >= 0 && p_x < p_side && p_y >= 0 && p_y < p_side) {
+        return p_bits[(p_y * p_side + p_x) / 8];
     }
     return 0;
 }
@@ -849,13 +854,15 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
         int b = BuildTree(p_bits, p_x, p_y, half);        // name guessed
         int c = BuildTree(p_bits, p_x, p_y + half, half); // name guessed
         int d = BuildTree(p_bits, p_x + half, p_y + half, half); // name guessed
-        node->m_unk0x14[0] = LinkTo(a, index);
-        node->m_unk0x14[1] = LinkTo(b, index);
-        node->m_unk0x14[2] = LinkTo(c, index);
-        node->m_unk0x14[3] = LinkTo(d, index);
-        if (node->m_unk0x14[0] == 0xffff
+        unsigned short* links = node->m_unk0x14; // name guessed
+        links[0] = LinkTo(a, index);
+        links[1] = LinkTo(b, index);
+        links[2] = LinkTo(c, index);
+        links[3] = LinkTo(d, index);
+        bool leaf = node->m_unk0x14[0] == 0xffff
             || (node->m_unk0x14[0] == 0 && node->m_unk0x14[1] == 0 && node->m_unk0x14[2] == 0
-                && node->m_unk0x14[3] == 0)) {
+                && node->m_unk0x14[3] == 0); // name guessed
+        if (leaf) {
             FreeTreeOf(node);
             m_unk0x128--;
             return 0;
@@ -869,8 +876,8 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     node->m_unk0x14[0] = 0xffff;
     *(CWaterBuffer**) &node->m_unk0x14[1] = buffer;
     bool empty = true; // name guessed
-    for (int i = 0; i < 8; i++, p_y++) {
-        unsigned char row = RowAt(p_bits, p_x, p_y); // name guessed
+    for (int i = 0; i < 8; i++) {
+        unsigned char row = RowAt(m_unk0xa0, p_bits, p_x, p_y + i); // name guessed
         buffer->m_unk0x14[i] = row;
         if (row) {
             empty = false;
@@ -1155,14 +1162,14 @@ static inline CWaterBuffer* StepTo(CWaterBuffer* p_buffer, int* p_x, int* p_y)
 {
     if (*p_x >= 8) {
         *p_x -= 8;
-        p_buffer = p_buffer->m_unk0x08;
+        p_buffer = p_buffer->m_neighbours[1];
         if (p_buffer == NULL) {
             return NULL;
         }
     }
     if (*p_y >= 8) {
         *p_y -= 8;
-        p_buffer = p_buffer->m_unk0x10;
+        p_buffer = p_buffer->m_neighbours[3];
     }
     return p_buffer;
 }
