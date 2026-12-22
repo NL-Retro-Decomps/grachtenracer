@@ -23,27 +23,11 @@ static inline float ClampValue(float p_value, float p_min, float p_max)
     return p_value;
 }
 
-// The two-float constructor keeps the last store of the forward vector
-// between the pushes and the constructor call for the side axis. Names guessed.
-static inline MEVector2 Reverse(const MEVector2& p_axis)
-{
-    return MEVector2(-p_axis.m_x, -p_axis.m_y);
-}
-
 // The width is interpolated again at every point ahead. Names guessed.
 static inline float PathWidth(const CPathPosition& p_point)
 {
     return (1.0f - p_point.m_t) * p_point.m_from->m_width + p_point.m_t * p_point.m_to->m_width;
 }
-
-// Each column calls the three-float constructor at 0x00413490. Names guessed.
-#pragma inline_depth(0)
-static inline MEVector3 Column(const METransform& p_matrix, int p_column)
-{
-    return MEVector3(p_matrix.m_unk0x00[p_column], p_matrix.m_unk0x00[4 + p_column],
-                     p_matrix.m_unk0x00[8 + p_column]);
-}
-#pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x0045bd90
 CStayOnPathBehaviour::CStayOnPathBehaviour(undefined4 p_unk, undefined4 p_unk2) : CBehaviour(p_unk)
