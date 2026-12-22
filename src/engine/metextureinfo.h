@@ -60,6 +60,11 @@ public:
 
 extern METextureCache g_textureCache; // name guessed
 
+// The implicit destructor sits right behind the exit code of g_textureCache
+// (0x0046ea40).
+// SYNTHETIC: GRACHTEN 0x0046ea50
+// ??1METextureCache@@QAE@XZ
+
 // The members of the cache's map that its destructor calls. names guessed
 
 // erase(iterator)
