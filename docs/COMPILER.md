@@ -579,3 +579,9 @@ and types remain guesses.
   globals did not. So if the same small ordering difference appears all over a big function, look for locals the
   original must have had, for example in inline helpers that are used many times. The step is not gradual: just below
   the limit the frame can shift and the score drops first (2026-12-22).
+- **A cast to `const char*` in a printf-style call costs an inline site.** `MEDebugPrint("...", (const char*) MENormalizeName(p_path))`
+  calls `CString::operator LPCTSTR`; passing the `CString` itself through `...`, as MFC code of the time did, gives the same
+  instructions without it. VC6 divides the inline budget over the calls still to come, so the extra site in the body kept
+  the constructor of the base class, long before it, from being inlined: `CAppFile::CAppFile` (0x00465440) went from
+  49.3% to 94.3% on removing the cast (100% with the newer `_Init`). To find such functions, add some dummy locals in a
+  test copy: if the score jumps, the original had more budget per call (2026-12-22).

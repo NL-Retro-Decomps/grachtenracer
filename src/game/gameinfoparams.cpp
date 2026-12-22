@@ -9,6 +9,22 @@
 
 #include <ostream>
 
+namespace std {
+// CAppFile's constructor builds the link map inline with the game's newer
+// <xtree>, which clears the size after setting both sentinels.
+template<>
+inline void _Tree<void*, pair<void* const, unsigned long>, map<void*, unsigned long, less<void*>, allocator<unsigned long> >::_Kfn,
+    less<void*>, allocator<unsigned long> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
 // Defined below, after their first use.
 void ReadParamId(CGameInfoParams& p_params, unsigned long* p_out); // 0x00466360, name guessed: a chunk ID of four characters
 void WriteParamId(CGameInfoParams& p_params, MEIffID& p_id); // 0x004668f0, name guessed: as text and a space, or 4 bytes
@@ -84,15 +100,16 @@ void* CGameInfoParams::FindLink(long p_id)
 
 DECOMP_SIZE_ASSERT(CAppFile, 0xac)
 
-// The original inlines the map's and basic_ostream's constructors and calls
-// basic_filebuf's; our build does the opposite. names guessed
+// The path goes to MEDebugPrint as a CString: with a cast to const char* VC6
+// has one inline call more to plan for and no longer inlines basic_ostream's
+// constructor. names guessed
 // FUNCTION: GRACHTEN 0x00465440
 CAppFile::CAppFile(const char* p_path, bool p_binary)
     : std::basic_ofstream<char, std::char_traits<char> >(MENormalizeName(p_path), (p_binary ? std::ios::binary : 0) | std::ios::out),
       m_binary(p_binary), m_unk0x5c(0), m_nextLinkId(1)
 {
     if (!good()) {
-        MEDebugPrint("IFF: %s, unable to open stream.\n", (const char*) MENormalizeName(p_path));
+        MEDebugPrint("IFF: %s, unable to open stream.\n", MENormalizeName(p_path));
     }
 }
 
