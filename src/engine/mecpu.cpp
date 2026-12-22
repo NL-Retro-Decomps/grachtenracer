@@ -21,6 +21,15 @@ int MEGetCPUInfo(int p_which) // name guessed
 }
 #pragma auto_inline(on)
 
+// The second scope of MEGetCPUInfo tests whether an SSE instruction runs.
+// The entry at 0x004ee404 points to this filter and the handler at 0x00472d60.
+// As with MEReadTimeStampFilter, VC6 generated the filter. Name guessed.
+// FUNCTION: GRACHTEN 0x00472d5a
+int MEGetCPUInfoSSEFilter()
+{
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
 // The original measures over one second with timeGetTime. name guessed
 // FUNCTION: GRACHTEN 0x00472ed0
 unsigned int MEGetCPUSpeed()
