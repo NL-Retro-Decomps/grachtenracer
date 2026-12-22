@@ -99,7 +99,7 @@ void CAwardModule::VTable0x0c()
 
     CString sky("MEDIA\\AWARDSCREEN\\FRONT.BMP"); // name guessed
     sky = MENormalizeName(sky);
-    g_unk0x522d48 = (const char*) MEGetFolder(sky);
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder(sky);
     g_world->AddChild(new MESkyBoxControl(MEGetFileName(sky), false));
     g_world->AddChild(new MEAmbientLightControl(g_colorWhite, 0.8f, NULL));
     g_world->AddChild(new MEDirectionalLightControl(g_colorWhite, 0.5f, MEVector3(0.510305f, 0.518743f, -0.685926f), NULL));

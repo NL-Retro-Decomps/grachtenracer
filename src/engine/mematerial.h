@@ -14,6 +14,8 @@ class MEImage;
 // SIZE 0x54
 class MEMaterial : public MEReferencable {
 public:
+    static CString s_textureFolder; // name guessed, the first folder searched for a texture
+
     MEMaterial();
     // FUNCTION: GRACHTEN 0x00475730
     // MEMaterial::`scalar deleting destructor'
@@ -155,22 +157,25 @@ inline void MERefPtr<MEMaterial>::AddRefHolder()
 class CGameInfoParams;
 void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
-extern CString g_unk0x522d48; // the folder textures are loaded from, name guessed
-
 CString MEFindTexturePath(CString p_name); // 0x00475a80, name guessed
 MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_format, int p_unk); // 0x00477350, name guessed
 MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
-void FUN_00477160(MEMaterial* p_material); // not decompiled yet; loads the material's textures
+void FUN_00477160(MEMaterial* p_material); // name guessed, loads the material's textures
+
+// VC6 guards the destructor of the shared texture folder with bit zero.
+// GLOBAL: GRACHTEN 0x00522c19
+// $S344
+
+// VC6 shares a second guard between the two static cache vectors.
+// GLOBAL: GRACHTEN 0x00522c18
+// $S350
 
 // Exit routines for the material and texture caches in mematerial.cpp.
 // TEMPLATE: GRACHTEN 0x00476d50
-// $E346
+// $E349
 
 // TEMPLATE: GRACHTEN 0x00476e00
-// $E351
-
-// Every material MELoadTexture made. name guessed
-extern std::vector<MERefPtr<MEMaterial> > g_materials;
+// $E355
 
 // One loaded texture. Its assignment and destructor are the compiler's. Name
 // and fields guessed; MELoadTexture fills them.
@@ -197,7 +202,12 @@ struct METextureCacheEntry { // SIZE 0x14
     MERefPtr<MEReferencable> m_texture; // 0x10
 };
 
-extern std::vector<METextureCacheEntry> g_textures; // name guessed
+// The material and texture lists used by MELoadTexture. Names guessed.
+class MEMaterialCache { // name guessed
+public:
+    static std::vector<MERefPtr<MEMaterial> > s_materials; // name guessed
+    static std::vector<METextureCacheEntry> s_textures; // name guessed
+};
 
 void FUN_004776c0(); // name guessed: drops the materials and textures only the caches hold
 int FUN_00477810(); // name guessed: adds up m_unk0x10 (the memory size?) of every cached texture

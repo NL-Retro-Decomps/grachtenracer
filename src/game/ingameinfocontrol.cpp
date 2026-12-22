@@ -392,7 +392,7 @@ void CInGameInfoControl::SetUpMap()
     else {
         folder = "Media\\Locations\\Amsterdam\\";
     }
-    g_unk0x522d48 = (const char*) MEGetFolder(folder);
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder(folder);
 
     MEMaterial material; // name guessed
     material.m_unk0x20 = "in_game_kaart.bmp";

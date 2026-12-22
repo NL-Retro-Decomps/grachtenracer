@@ -17,7 +17,7 @@ inline void _Tree<int, int, set<int, less<int>, allocator<int> >::_Kfn,
 }
 }
 
-#include "engine/mematerial.h" // g_unk0x522d48
+#include "engine/mematerial.h" // MEMaterial::s_textureFolder
 #include "engine/meutil.h"
 #include "game/gameinfo.h"
 #include "game/level.h"
@@ -470,7 +470,7 @@ static bool ReadLevelFile(CLevel* p_level, const char* p_path, CGameInfoProgress
 #pragma inline_depth(7)
 CLevel* LoadLevel(const char* p_path, CGameInfoProgressFunc p_callback, float p_step)
 {
-    g_unk0x522d48 = (const char*) MEGetFolder(p_path);
+    MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_path);
     CLevel* level = new CLevel(); // name guessed
     if (!ReadLevelFile(level, p_path, p_callback, p_step)) {
         delete level;

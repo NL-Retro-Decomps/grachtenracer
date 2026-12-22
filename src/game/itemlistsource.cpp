@@ -2,6 +2,7 @@
 #include "grachtenapp.h" // theApp.m_config
 
 #include "engine/melight.h"
+#include "engine/mematerial.h"
 #include "engine/mereferencable.h" // MEReferencable::ReleaseCount (0x00404530)
 #include "engine/meutil.h" // MENormalizeName, MEGetFolder
 #include "aicontroller.h" // CUserController, CRacerAIController
@@ -751,7 +752,6 @@ void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea*
 void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
 void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
 void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
-extern CString g_unk0x522d48;
 
 // Small helpers of the reader below. The exe has them all inlined; that there
 // were some shows in which vector insert the inline budget still reached (see
@@ -869,7 +869,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                         ClearRef(sky);
                     }
                     ReadPath(p_params, p_source->m_sky);
-                    g_unk0x522d48 = (const char*) MEGetFolder(p_source->m_sky);
+                    MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_source->m_sky);
                     AssignRefInline(sky, (MEControl*) new MESkyBoxControl(MEGetFileName(p_source->m_sky), false));
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idLENS)) {
