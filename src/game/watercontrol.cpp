@@ -1341,12 +1341,39 @@ static inline int Blend(int p_previous, int p_current, int p_phase)
     return (signed char) ((p_previous * (256 - p_phase) + p_current * p_phase) >> 8);
 }
 
+// The height of the cell at p_x, p_y in either generation, 0 where there is
+// none. names guessed
+static inline int CurrentHeight(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    signed char* cell = CurrentCell(p_buffer, p_x, p_y); // name guessed
+    return cell ? *cell : 0;
+}
+
+static inline int PreviousHeight(CWaterBuffer* p_buffer, int p_x, int p_y)
+{
+    signed char* cell = PreviousCell(p_buffer, p_x, p_y); // name guessed
+    return cell ? *cell : 0;
+}
+
+// How far the current step of the ripples has run, out of 256. name guessed
+static inline int RipplePhase(CWaterControl* p_water)
+{
+    int phase = (g_game->m_time * 0.001f - p_water->m_unk0x15c) * 256.0f / p_water->m_unk0x160; // name guessed
+    if (phase < 0) {
+        phase = 0;
+    }
+    else if (phase > 256) {
+        phase = 256;
+    }
+    return phase;
+}
+
 // The height of the water under p_position: the ripples of the four cells
 // around it, each blended between its two generations by how far the current
 // step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
 // 0 outside the grid. names guessed
-// Not matching yet. Still different: the exe gives each FindBuffer lookup its own stack
-// slots and keeps the phase in the parameter's slot; ours shares them.
+// Not matching yet. Still different: where the block has cells, the exe keeps
+// m_current in a register and the phase on the stack; ours does the reverse.
 // FUNCTION: GRACHTEN 0x00457c60
 float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 {
@@ -1358,68 +1385,28 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
         float fy = local.m_z - y; // name guessed
         int left = x / 8 * 8;     // name guessed
         int top = y / 8 * 8;      // name guessed
-        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        CWaterNode* tree = m_unk0x124; // name guessed
+        CWaterNode* node = tree->Find(m_unk0xa0, left, top); // name guessed
         if (node) {
             x -= left;
             y -= top;
             CWaterBuffer* buffer = BufferOf(node); // name guessed
+            int phase = RipplePhase(this);         // name guessed
 
-            int phase = (g_game->m_time * 0.001f - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
-            if (phase < 0) {
-                phase = 0;
-            }
-            else if (phase > 256) {
-                phase = 256;
-            }
-
-            int h00; // name guessed
+            int height; // name guessed
             if (buffer->m_data) {
-                h00 = Blend(buffer->m_data->Previous()[y][x], buffer->m_data->Current()[y][x], phase);
+                height = Blend(buffer->m_data->Previous()[y][x], buffer->m_data->Current()[y][x], phase);
             }
             else {
-                h00 = 0;
+                height = 0;
             }
 
-            int x10 = x + 1; // name guessed
-            int y10 = y;     // name guessed
-            CWaterBuffer* b10 = buffer->FindBuffer(&x10, &y10); // name guessed
-            signed char* c10 = (b10 && b10->m_data) ? &b10->m_data->Current()[y10][x10] : NULL; // name guessed
-            int current10 = c10 ? *c10 : 0; // name guessed
-
-            int x10p = x + 1; // name guessed
-            int y10p = y;     // name guessed
-            CWaterBuffer* b10p = buffer->FindBuffer(&x10p, &y10p); // name guessed
-            signed char* p10 = (b10p && b10p->m_data) ? &b10p->m_data->Previous()[y10p][x10p] : NULL; // name guessed
-            int previous10 = p10 ? *p10 : 0; // name guessed
-
-            int x01 = x;     // name guessed
-            int y01 = y + 1; // name guessed
-            CWaterBuffer* b01 = buffer->FindBuffer(&x01, &y01); // name guessed
-            signed char* c01 = (b01 && b01->m_data) ? &b01->m_data->Current()[y01][x01] : NULL; // name guessed
-            int current01 = c01 ? *c01 : 0; // name guessed
-
-            int x01p = x;     // name guessed
-            int y01p = y + 1; // name guessed
-            CWaterBuffer* b01p = buffer->FindBuffer(&x01p, &y01p); // name guessed
-            signed char* p01 = (b01p && b01p->m_data) ? &b01p->m_data->Previous()[y01p][x01p] : NULL; // name guessed
-            int previous01 = p01 ? *p01 : 0; // name guessed
-
-            int x11 = x + 1; // name guessed
-            int y11 = y + 1; // name guessed
-            CWaterBuffer* b11 = buffer->FindBuffer(&x11, &y11); // name guessed
-            signed char* c11 = (b11 && b11->m_data) ? &b11->m_data->Current()[y11][x11] : NULL; // name guessed
-            int current11 = c11 ? *c11 : 0; // name guessed
-
-            int x11p = x + 1; // name guessed
-            int y11p = y + 1; // name guessed
-            CWaterBuffer* b11p = buffer->FindBuffer(&x11p, &y11p); // name guessed
-            signed char* p11 = (b11p && b11p->m_data) ? &b11p->m_data->Previous()[y11p][x11p] : NULL; // name guessed
-            int previous11 = p11 ? *p11 : 0; // name guessed
-
-            int h10 = Blend(previous10, current10, phase); // name guessed
-            int h01 = Blend(previous01, current01, phase); // name guessed
-            int h11 = Blend(previous11, current11, phase); // name guessed
-            return ((h00 * (1.0f - fx) + h10 * fx) * (1.0f - fy) + (h01 * (1.0f - fx) + h11 * fx) * fy) * m_unk0xb0 * (1.0f / 127.0f);
+            // One expression: the lookups then get stack slots of their own.
+            return ((height * (1.0f - fx)
+                     + Blend(PreviousHeight(buffer, x + 1, y), CurrentHeight(buffer, x + 1, y), phase) * fx) * (1.0f - fy)
+                    + (Blend(PreviousHeight(buffer, x, y + 1), CurrentHeight(buffer, x, y + 1), phase) * (1.0f - fx)
+                       + Blend(PreviousHeight(buffer, x + 1, y + 1), CurrentHeight(buffer, x + 1, y + 1), phase) * fx) * fy)
+                * m_unk0xb0 * (1.0f / 127.0f);
         }
     }
     return 0.0f;

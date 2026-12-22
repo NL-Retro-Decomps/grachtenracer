@@ -671,3 +671,11 @@ and types remain guesses.
   using the member in the helper fixed it, and also the registers of the next two hundred lines. When you write a
   helper out to test this, put an equal number of small inline calls back elsewhere: one call less already changed the
   inline budget of `StoreView` earlier in the function (2026-12-22).
+- **Stack slots tell whether helper calls were separate statements or one expression.** An inline helper that passes
+  `&p_x` and `&p_y` on needs both on the stack. With one call per statement VC6 gives all calls the same two slots;
+  with all calls in one expression each keeps its own, and work on the results (here the blending) moves after the last
+  call. In `CWaterControl::FUN_00457c60` (0x00457c60, 53.8% to 95.7%) six lookups in one `return` gave the original frame
+  of 0x5c bytes. The y argument being stored before x shows that it is a helper: arguments go right to left (2026-12-22).
+- **A clamp in an inline helper ranks its variable lower for a register.** In the same function `phase` took `edi` and
+  pushed the block pointer to the stack until its computation and clamp moved to a helper that returns it; writing the
+  helper with `return` in each branch or with `?:` undoes that (2026-12-22).
