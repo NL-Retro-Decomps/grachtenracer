@@ -554,3 +554,9 @@ and types remain guesses.
   inequalities (a site gets the budget left / the sites still to come), that fixes both the budget left at the ray and
   the number of free inline calls after it: `matrix.GetPosition().m_y` in the water test and a small setter and getter
   later on. That took the function from 51.6% to 100%.
+- **From one point on even one-line getters are calls: the running total passed 35000.** VC6 adds the size of every
+  body it inlines to the size of the function, and above 35000 it stops inlining altogether, also the free callees of
+  size 40 or less. The editor frame (`CLevelEditor::UpdateMusic`, 0x004247f0) shows it: `IsKeyDown` is inlined up to the
+  `V` key (0x004275c1) and is a call in everything after it, like `begin`, `end`, `operator[]` and the camera's
+  getters. Our source still gets this with `#pragma inline_depth(0)`; without the pragma our total stays below the
+  limit. The calls after that point name the small inline functions the original source used.
