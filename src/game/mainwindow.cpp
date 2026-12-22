@@ -27,8 +27,10 @@ CMainWindow::CMainWindow()
 
     int screenWidth = GetSystemMetrics(SM_CXSCREEN);  // name guessed
     int screenHeight = GetSystemMetrics(SM_CYSCREEN); // name guessed
-    int width = screenWidth >= theApp.m_config.m_display.m_width ? theApp.m_config.m_display.m_width : screenWidth;     // name guessed
-    int height = screenHeight >= theApp.m_config.m_display.m_height ? theApp.m_config.m_display.m_height : screenHeight; // name guessed
+    int maxWidth = theApp.m_config.m_display.m_width;   // name guessed
+    int width = screenWidth < maxWidth ? screenWidth : maxWidth; // name guessed
+    int maxHeight = theApp.m_config.m_display.m_height; // name guessed
+    int height = screenHeight < maxHeight ? screenHeight : maxHeight; // name guessed
     int x = (screenWidth - width) / 2;   // name guessed
     int y = (screenHeight - height) / 2; // name guessed
     CRect windowRect(x, y, x + width, y + height); // name guessed
