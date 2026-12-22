@@ -345,7 +345,7 @@ bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
     m_unk0x0c = p_reader.GetWord(4);
     m_unk0x10 = p_reader.GetFloat(5);
     word = p_reader.GetWord(6);
-    if (word == g_unk0x520028) {
+    if (word == "") {
         m_unk0x18 = new Page("submenu", this);
         if (!m_unk0x18) {
             return false;

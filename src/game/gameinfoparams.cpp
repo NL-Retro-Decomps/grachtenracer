@@ -481,7 +481,7 @@ void ReadParamToken(CGameInfoParams& p_params, CString& p_out)
             break;
         }
         char c = p_params.GetChar(); // name guessed
-        p_out = g_unk0x520028;
+        p_out = "";
         while (CanRead(p_params)) {
             char previous = c; // name guessed
             c = p_params.GetChar();

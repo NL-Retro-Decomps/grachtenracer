@@ -1,7 +1,5 @@
 #include "sound.h"
 
-extern char g_unk0x520028[]; // an empty text (module.cpp)
-
 // The game's own texts, in Dutch: the engine's string table (game/sound.cpp)
 // starts with English ones, and the app (0x00405230) puts these over them
 // before it loads \media\language.iff. A '#' in a text is a line break; the
@@ -131,19 +129,19 @@ void SetGameStrings()
     g_stringTable.SetString(10082, "Project management:\n\nMichael Deen\nWim Elhorst");
     g_stringTable.SetString(10083, "Installer:\n\nDittmar Tukker\nMenno Zeilstra");
     g_stringTable.SetString(10084, "Driving Consultant:\n\nPeter Noordermeer");
-    g_stringTable.SetString(10085, g_unk0x520028);
-    g_stringTable.SetString(10086, g_unk0x520028);
-    g_stringTable.SetString(10087, g_unk0x520028);
+    g_stringTable.SetString(10085, "");
+    g_stringTable.SetString(10086, "");
+    g_stringTable.SetString(10087, "");
     g_stringTable.SetString(10089, "3D Design/Modelling:\n\nEzra Szigetti\nFreek van Haagen\nFerdinand van der Horst\nDaan Wijlens");
     g_stringTable.SetString(10090, "Project management:\n\nLoek Wermerbol");
-    g_stringTable.SetString(10091, g_unk0x520028);
-    g_stringTable.SetString(10092, g_unk0x520028);
-    g_stringTable.SetString(10093, g_unk0x520028);
-    g_stringTable.SetString(10094, g_unk0x520028);
-    g_stringTable.SetString(10095, g_unk0x520028);
-    g_stringTable.SetString(10096, g_unk0x520028);
-    g_stringTable.SetString(10097, g_unk0x520028);
-    g_stringTable.SetString(10098, g_unk0x520028);
+    g_stringTable.SetString(10091, "");
+    g_stringTable.SetString(10092, "");
+    g_stringTable.SetString(10093, "");
+    g_stringTable.SetString(10094, "");
+    g_stringTable.SetString(10095, "");
+    g_stringTable.SetString(10096, "");
+    g_stringTable.SetString(10097, "");
+    g_stringTable.SetString(10098, "");
     g_stringTable.SetString(10100, "Beste ronde");
     g_stringTable.SetString(10101, "Beste etappe");
     g_stringTable.SetString(10102, "Eindstand");
@@ -154,12 +152,12 @@ void SetGameStrings()
     g_stringTable.SetString(10107, "nieuwe boot tot je beschikking.");
     g_stringTable.SetString(10115, "Helaas. Je hebt niet gewonnen.");
     g_stringTable.SetString(10116, "Probeer het nog een keer.");
-    g_stringTable.SetString(10117, g_unk0x520028);
-    g_stringTable.SetString(10118, g_unk0x520028);
+    g_stringTable.SetString(10117, "");
+    g_stringTable.SetString(10118, "");
     g_stringTable.SetString(10126, "Gefeliciteerd! Je bent kampioen!");
     g_stringTable.SetString(10127, "Je krijgt de laatste boot");
     g_stringTable.SetString(10128, "tot je beschikking.");
-    g_stringTable.SetString(10129, g_unk0x520028);
+    g_stringTable.SetString(10129, "");
     g_stringTable.SetString(10137, "Opties");
     g_stringTable.SetString(10138, "Speler: ");
     g_stringTable.SetString(10139, "Moeilijkheid: ");

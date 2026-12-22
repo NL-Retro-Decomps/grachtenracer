@@ -359,8 +359,8 @@
 // GLOBAL: GRACHTEN 0x0051b1d0
 // _afxDataNil
 
-// The empty string basic_string::c_str returns for an empty string. The
-// linker folded it with every other "" of the game.
+// The static null character returned by basic_string::c_str for an empty
+// string. The empty literal at 0x00520028 lives separately in .bss.
 
 // GLOBAL: GRACHTEN 0x004ecba4
 // ?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB

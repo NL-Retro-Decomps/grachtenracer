@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern char g_unk0x520028[];
-
 // FUNCTION: GRACHTEN 0x004a3fa0
 MEA3DStereoAudioSource::MEA3DStereoAudioSource(const char* p_name, MEObject* p_object, bool p_unk)
     : MEStereoAudioSource(p_name, p_object)
@@ -31,7 +29,7 @@ MEA3DStereoAudioSource::~MEA3DStereoAudioSource()
 bool MEA3DStereoAudioSource::SetName(const char* p_name)
 {
     MEAudioSource::SetName(p_name);
-    if (strcmp(GetName(), g_unk0x520028) == 0) {
+    if (strcmp(GetName(), "") == 0) {
         return true;
     }
     if (m_source) {
@@ -123,7 +121,7 @@ MEA3D3DAudioSource::~MEA3D3DAudioSource()
 bool MEA3D3DAudioSource::SetName(const char* p_name)
 {
     MEAudioSource::SetName(p_name);
-    if (strcmp(GetName(), g_unk0x520028) == 0) {
+    if (strcmp(GetName(), "") == 0) {
         return true;
     }
     if (m_source) {

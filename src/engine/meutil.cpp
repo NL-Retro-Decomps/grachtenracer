@@ -236,7 +236,7 @@ bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
             }
         }
     }
-    p_out = g_unk0x520028;
+    p_out = "";
     return false;
 }
 

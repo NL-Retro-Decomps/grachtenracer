@@ -4,7 +4,6 @@
 #include "engine/medialog.h"
 #include "engine/med3denum.h"
 #include "engine/megenesisdrivers.h"
-#include "game/module.h" // g_unk0x520028, the empty text
 #include "game/sound.h"
 
 #include <algorithm>
@@ -217,7 +216,7 @@ void MEVideoDialog::AddDirect3DEntry()
     EnumerateDevices();
     for (DdDriverData* driver = GetFirstDriver(); driver; driver = driver->m_next) { // name guessed
         const GUID* guid = driver->m_pGUID ? driver->m_pGUID : &GUID_NULL; // name guessed
-        MEVideoListUnk0x2c device(driver->m_description, false, *guid, g_unk0x520028); // name guessed
+        MEVideoListUnk0x2c device(driver->m_description, false, *guid, ""); // name guessed
         std::map<int, std::vector<MEVideoListItem> > modes; // name guessed
         for (DdDeviceData* d3d = driver->m_firstDevice; d3d; d3d = d3d->m_next) { // name guessed
             if (!d3d->m_unk0x114) {
@@ -306,7 +305,7 @@ void MEVideoDialog::FUN_0049be40()
     depths.push_back(MEVideoListUnk0x18(16));
     depths.back().m_items = items;
     std::vector<MEVideoListUnk0x2c> devices; // name guessed
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), windowed, GUID_NULL, g_unk0x520028));
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), windowed, GUID_NULL, ""));
     devices.back().m_unk0x1c = depths;
     MEVideoListEntry entry(3, g_stringTable.GetString(0x6c)); // name guessed
     entry.m_unk0x08 = devices;
@@ -349,7 +348,7 @@ void MEVideoDialog::AddSoftwareEntry()
     depths.push_back(MEVideoListUnk0x18(16));
     depths.back().m_items = items;
     std::vector<MEVideoListUnk0x2c> devices; // name guessed
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), true, GUID_NULL, g_unk0x520028));
+    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), true, GUID_NULL, ""));
     devices.back().m_unk0x1c = depths;
     MEVideoListEntry entry(4, g_stringTable.GetString(0x6d)); // name guessed
     entry.m_unk0x08 = devices;

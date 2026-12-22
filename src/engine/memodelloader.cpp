@@ -10,8 +10,6 @@
 // The loader of the text models that start with ME00, in a file of its own
 // between the FILE loader and meutil.cpp. MEModel::Load calls it. name guessed
 
-extern char g_unk0x520028[]; // the empty string, in game/module.cpp
-
 // The loader's points and texture coordinates start at zero, which MEVector3's
 // and MEVector2's own constructors don't do. names guessed
 struct CModelPoint : public MEVector3 {
@@ -95,7 +93,7 @@ bool MEModel::LoadME00(const CString& p_file)
     while (reader.NextLine()) {
         CString word = reader.GetWord(0); // name guessed
         int words = reader.m_line.m_wordCount; // name guessed
-        if (word == g_unk0x520028) {
+        if (word == "") {
         }
         else if (word == "ME00") {
         }

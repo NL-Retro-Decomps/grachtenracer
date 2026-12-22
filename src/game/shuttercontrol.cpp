@@ -121,7 +121,7 @@ CShutterControl::CShutterControl() :
     }
 
     m_unk0xc0 = new METextControl(
-        g_unk0x4ed948, g_unk0x4ed94c, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, g_unk0x520028, g_unk0x521bf4,
+        g_unk0x4ed948, g_unk0x4ed94c, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, "", g_unk0x521bf4,
         g_unk0x50e378, true, true, 0
     );
 }
@@ -182,8 +182,6 @@ void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
     }
 }
 
-extern char g_unk0x520028[]; // the empty string, in game/module.cpp
-
 // Shows the secret level text on the panel's second text control and empties
 // the others; the second one is also switched to p_unk. Does nothing when
 // p_unk is false. names guessed
@@ -198,7 +196,7 @@ void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
                 m_unk0xb4[1]->m_unk0x19 = p_unk;
                 break;
             default:
-                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[i]).Get())->SetText(g_unk0x520028);
+                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[i]).Get())->SetText("");
                 break;
             }
         }

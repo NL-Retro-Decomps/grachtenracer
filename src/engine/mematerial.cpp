@@ -19,7 +19,6 @@
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
-extern char g_unk0x520028[];
 extern MEColor g_unk0x522d50; // meutil.cpp
 
 // The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
@@ -288,8 +287,8 @@ void MEMaterial::Reset()
     m_unk0x1c = true;
     m_unk0x1d = false;
     m_unk0x1e = false;
-    m_unk0x20 = g_unk0x520028;
-    m_unk0x24 = g_unk0x520028;
+    m_unk0x20 = "";
+    m_unk0x24 = "";
     m_unk0x28 = 1;
     m_unk0x2c = 0;
     m_unk0x38 = false;
@@ -344,8 +343,8 @@ const char* g_texturePath = "Media\\Textures\\";
 CString MEFindTexturePath(CString p_name)
 {
     CString path; // name guessed
-    if (strcmp(p_name, g_unk0x520028) == 0) {
-        path = g_unk0x520028;
+    if (strcmp(p_name, "") == 0) {
+        path = "";
     }
     else if (MEFileExists(MENormalizeName(g_unk0x522d48 + p_name))
              || g_textureCache.Find(MENormalizeName(g_unk0x522d48 + p_name))) {
@@ -437,7 +436,7 @@ void MEMaterial::FUN_00475fc0()
     if (!g_unk0x522e6c) {
         return;
     }
-    if (strcmp(m_unk0x20, g_unk0x520028) == 0) {
+    if (strcmp(m_unk0x20, "") == 0) {
         m_unk0x4c = true;
         return;
     }
@@ -773,8 +772,6 @@ char g_unk0x522c18; // name guessed
 // iterates and inlines Release() on each element's pointer, including
 // the scalar deleting destructor's inlined null check. Registers:
 // esi = iterator (first), edi = last, cl = flag byte. name guessed
-// TEMPLATE: GRACHTEN 0x00476d50
-// $E346
 CMaterialList::~CMaterialList() // name guessed
 {
     char al = g_unk0x522c18;
@@ -806,8 +803,6 @@ cleanup:
 // Drops every cached texture and frees the list's buffer; the _atexit thunk
 // at 0x00476dd0 registers it, and the state byte keeps it from running twice.
 // name guessed
-// TEMPLATE: GRACHTEN 0x00476e00
-// $E351
 CTextureList::~CTextureList() // name guessed
 {
     if ((g_unk0x522c18 & 2) != 0) {

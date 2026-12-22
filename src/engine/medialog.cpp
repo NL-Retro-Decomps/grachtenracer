@@ -22,9 +22,6 @@ inline void _Tree<HWND, pair<HWND__* const, MEDialog*>, map<HWND, MEDialog*, les
 }
 }
 
-// An empty window title. Declared in src/game/module.cpp.
-extern char g_unk0x520028[];
-
 // Every open dialog by its window; the window procedure hands the messages
 // to the dialog it finds here. name guessed
 // GLOBAL: GRACHTEN 0x005248e0
@@ -127,7 +124,7 @@ void MEDialog::CreateComboBox(int p_id, int p_x, int p_y, int p_width, int p_hei
     HWND item = CreateWindowExA(
         0,
         "COMBOBOX",
-        g_unk0x520028,
+        "",
         WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_VSCROLL | WS_TABSTOP | CBS_HASSTRINGS | CBS_DROPDOWNLIST,
         p_x,
         p_y,
@@ -223,7 +220,7 @@ void MEDialog::CreateSlider(int p_id, int p_x, int p_y, int p_width, int p_heigh
     HWND item = CreateWindowExA(
         0,
         "msctls_trackbar32",
-        g_unk0x520028,
+        "",
         WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_TABSTOP | TBS_AUTOTICKS,
         p_x,
         p_y,

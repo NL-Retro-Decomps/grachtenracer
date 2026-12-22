@@ -30,8 +30,6 @@ int g_polygonTexCoords[20];
 // GLOBAL: GRACHTEN 0x0052476c
 int g_polygonVertices[20];
 
-extern char g_unk0x520028[]; // the empty string, in game/module.cpp
-
 // name guessed
 static inline void SetShading(const CString& p_mode, bool& p_smooth, float& p_angle)
 {
@@ -77,7 +75,7 @@ bool MEModel::LoadFILE(const CString& p_file)
 
     while (reader.NextLine()) {
         CString word = reader.GetWord(0); // name guessed
-        if (word == g_unk0x520028) {
+        if (word == "") {
         }
         else if (word == "Filetype") {
             if (reader.GetWord(1) != "MEObject") {
@@ -113,7 +111,7 @@ bool MEModel::LoadFILE(const CString& p_file)
                 reader.NextLine();
                 CString name = reader.GetWord(0); // name guessed
                 CString mode = reader.GetWord(1); // name guessed
-                if (mode == "None" || mode == g_unk0x520028) {
+                if (mode == "None" || mode == "") {
                     blend = 1;
                 }
                 else if (mode == "Additive") {

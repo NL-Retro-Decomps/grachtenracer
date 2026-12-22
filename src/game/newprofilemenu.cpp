@@ -136,7 +136,7 @@ void CNewProfileMenu::VTable0x0c()
         g_unk0x5209f8.m_x,
         g_unk0x5209f8.m_y,
         g_editUnk,
-        g_unk0x520028,
+        "",
         g_unk0x5209ec,
         "Media\\textures\\Font_Shadow.bmp",
         true,

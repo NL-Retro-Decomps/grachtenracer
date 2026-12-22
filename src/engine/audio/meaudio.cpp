@@ -15,8 +15,6 @@ DECOMP_SIZE_ASSERT(MEListener, 0x04)
 // GLOBAL: GRACHTEN 0x00522ae8
 MEAudioManager* g_audioManager;
 
-extern char g_unk0x520028[];
-
 // The original compares against its own copies of the two IDs (0x00522aac
 // and 0x00522a98, see iffids/ids_00473420.cpp); these are the shared ones.
 extern MEIffID g_idAUSS;
@@ -248,7 +246,7 @@ bool MEAudioSource::SetName(const char* p_name)
         m_name = MENormalizeName(p_name);
     }
     else {
-        m_name = g_unk0x520028;
+        m_name = "";
     }
     return true;
 }
