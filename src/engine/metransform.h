@@ -1,6 +1,8 @@
 #ifndef METRANSFORM_H
 #define METRANSFORM_H
 
+#include <istream> // VC6 initializes std::ctype<unsigned short>::id in the geometry modules.
+
 #include "decomp.h"
 #include "engine/mevector3.h"
 

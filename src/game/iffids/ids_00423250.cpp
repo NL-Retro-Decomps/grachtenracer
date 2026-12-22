@@ -1,4 +1,28 @@
+#include "engine/me3dapi.h"
 #include "engine/iffids/meiffid.h"
+
+// The exe keeps these three operations at the start of the level editor's
+// code, right after its guarded initializer. names guessed
+
+// FUNCTION: GRACHTEN 0x004231d0
+MEVector2 MEVector2::operator+(const MEVector2& p_other) const
+{
+    return MEVector2(m_x + p_other.m_x, m_y + p_other.m_y);
+}
+
+// CWaterArea calls this subtraction out of line. The inline operator in
+// me3dapi.h fills a local result in x, y order instead. name guessed
+// FUNCTION: GRACHTEN 0x004231f0
+MEVector2 MEVector2::Difference(const MEVector2& p_other) const
+{
+    return MEVector2(m_x - p_other.m_x, m_y - p_other.m_y);
+}
+
+// FUNCTION: GRACHTEN 0x00423210
+MEVector2 MEVector2::operator*(float p_scale) const
+{
+    return MEVector2(m_x * p_scale, m_y * p_scale);
+}
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520c98 down to 0x00520a80. Each game source file that included the

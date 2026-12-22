@@ -4,6 +4,16 @@
 
 DECOMP_SIZE_ASSERT(MEQuaternion, 0x10)
 
+// The out-of-line subtraction used by the physics navigator sits immediately
+// before the quaternion constructor. name guessed.
+// FUNCTION: GRACHTEN 0x00494da0
+void MEVector3::Subtract(const MEVector3& p_other)
+{
+    m_x -= p_other.m_x;
+    m_y -= p_other.m_y;
+    m_z -= p_other.m_z;
+}
+
 // FUNCTION: GRACHTEN 0x00494dc0
 MEQuaternion::MEQuaternion(const METransform& p_matrix)
 {
