@@ -352,7 +352,8 @@ static inline void StoreView(CLevelEditor* p_editor, int p_key, unsigned int p_i
 {
     if (g_keyboard->IsKeyDown(p_key)) {
         if (p_editor->m_unk0x5c && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x48.size() > p_index) {
-            g_objectList.m_unk0x00->m_unk0x48[p_index] = p_editor->m_unk0x5c->m_matrix.GetTranslation();
+            MEVector3 position = p_editor->m_unk0x5c->m_matrix.GetTranslation(); // name guessed
+            g_objectList.m_unk0x00->m_unk0x48[p_index] = position;
         }
         p_editor->m_unk0x34 = true;
     }
@@ -400,6 +401,14 @@ static inline void TransformEditorItem(CLevelEditor* p_editor, CItemSourceEntry*
         p_editor->UpdateNearestDistance();
     }
     p_editor->m_unk0x34 = true;
+}
+
+static inline void CycleMode(undefined4& p_mode) // name guessed
+{
+    p_mode++;
+    if ((int) p_mode >= 3) {
+        p_mode = 0;
+    }
 }
 
 static inline float EditorStep(int p_negativeKey) // name guessed
@@ -607,19 +616,19 @@ int CLevelEditor::UpdateMusic()
 
         if (g_keyboard->IsKeyDown(VK_TAB)) {
             if (!g_keyboard->IsKeyDown(VK_SHIFT)) {
-                if ((int) ++g_unk0x522e6c->m_unk0x3a0 >= 3) {
-                    g_unk0x522e6c->m_unk0x3a0 = 0;
+                CycleMode(g_unk0x522e6c->m_unk0x3a0);
+            }
+            else if (g_unk0x522fa0) {
+                if (g_unk0x522fa1) {
+                    g_unk0x522fa0 = false;
+                    g_unk0x522fa1 = false;
+                }
+                else {
+                    g_unk0x522fa1 = true;
                 }
             }
-            else if (!g_unk0x522fa0) {
-                g_unk0x522fa0 = true;
-                g_unk0x522fa1 = false;
-            }
-            else if (!g_unk0x522fa1) {
-                g_unk0x522fa1 = true;
-            }
             else {
-                g_unk0x522fa0 = false;
+                g_unk0x522fa0 = true;
                 g_unk0x522fa1 = false;
             }
         }
@@ -869,9 +878,10 @@ int CLevelEditor::UpdateMusic()
                         for (int i = LevelSource()->m_unk0x08.size(); i < 6; i++) {
                             AppendEditorPoint(LevelSource()->m_unk0x08, point);
                         }
-                        MESize2 p(point.m_unk0x00.m_x, point.m_unk0x00.m_y);
-                        MESize2 d(point.m_unk0x08.m_x, point.m_unk0x08.m_y);
-                        LevelSource()->m_unk0x08[0].m_unk0x00 = point.m_unk0x00;
+                        // The second point is the direction; both use the two-float layout.
+                        const MESize2& p = (const MESize2&) point.m_unk0x00;
+                        const MESize2& d = (const MESize2&) point.m_unk0x08;
+                        LevelSource()->m_unk0x08[0].m_unk0x00 = MEVector2(p);
                         LevelSource()->m_unk0x08[1].m_unk0x00 = MEVector2(p + d.Perpendicular() * 10.0f);
                         LevelSource()->m_unk0x08[2].m_unk0x00 = MEVector2(p + d * -18.0f);
                         LevelSource()->m_unk0x08[3].m_unk0x00 = MEVector2(p + d * -18.0f + d.Perpendicular() * 10.0f);
@@ -886,7 +896,8 @@ int CLevelEditor::UpdateMusic()
                         AppendEditorPoint(LevelSource()->m_unk0x08, point);
                     }
                     m_unk0x30 = LevelSource()->m_unk0x08.size() - 1;
-                    m_unk0x28 = m_unk0x2c = -1;
+                    m_unk0x28 = -1;
+                    m_unk0x2c = -1;
                     m_unk0x35 = true;
                 }
             }
@@ -944,7 +955,8 @@ int CLevelEditor::UpdateMusic()
                         type = 5;
                     }
                     g_objectList.m_unk0x04->m_pickups.push_back(new CPickUpControl(transform, type));
-                    m_unk0x30 = m_unk0x28 = -1;
+                    m_unk0x30 = -1;
+                    m_unk0x28 = -1;
                     m_unk0x2c = g_objectList.m_unk0x04->m_pickups.size() - 1;
                     // The world uses the same one-pointer getter as the pickup (0x0042bc20).
                     ((MERefPtr<MEWorld>&) g_world)->AddChild(g_objectList.m_unk0x04->m_pickups.back());
@@ -959,12 +971,14 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x2c = -1;
                 }
                 else if (FindPickup(&index)) {
-                    m_unk0x30 = m_unk0x28 = -1;
+                    m_unk0x30 = -1;
+                    m_unk0x28 = -1;
                     m_unk0x2c = index;
                 }
                 else if (FindPoint(&index)) {
                     m_unk0x30 = index;
-                    m_unk0x28 = m_unk0x2c = -1;
+                    m_unk0x28 = -1;
+                    m_unk0x2c = -1;
                 }
             }
             else if (g_unk0x5226d4->GetButtonState(1)) {
@@ -1057,14 +1071,17 @@ int CLevelEditor::UpdateMusic()
     ((MERefPtr<MEWorld>&) g_world)->VTable0x08();
     g_unk0x522e6c->VTable0x0c(0.1f, g_editorFarPlane, FUN_degToRad(90.0f));
     ((MERefPtr<MEWorld>&) g_world)->VTable0x48(
-        g_objectList.m_unk0x04 ? g_objectList.m_unk0x04->m_fog : MEWorldUnk0xb0(0));
+        !g_objectList.m_unk0x04 ? MEWorldUnk0xb0(0) : g_objectList.m_unk0x04->m_fog);
     g_unk0x522e6c->VTable0x08(NULL);
 
     MECameraControl* camera = !m_unk0x18 && m_unk0x60 && !g_keyboard->IsKeyDown('Z') ? m_unk0x60 : m_unk0x5c;
     camera->SetView();
     MEAudioManager* manager = GetAudioManager();
     manager->GetListener()->UpdateFromTransform(*camera->GetMatrixPtr());
-    MEControl* target = camera->GetUnk0xa0() ? camera->GetUnk0xa0() : camera;
+    MEControl* target = camera;
+    if (camera->GetUnk0xa0()) {
+        target = camera->GetUnk0xa0();
+    }
     MEVector3* velocity = target->GetUnk0x94Ptr();
     GetAudioManager()->GetListener()->SetVelocity(*velocity);
     GetAudioManager()->Update();
@@ -1939,7 +1956,10 @@ bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk
 // FUNCTION: GRACHTEN 0x0042af80
 bool CLevelEditor::PickPointXZ(MEVector2* p_point, MEVector2* p_unk, bool p_unk2)
 {
-    MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
+    MEVector3 point; // name guessed
+    point.m_x = 0.0f;
+    point.m_y = 0.0f;
+    point.m_z = 0.0f;
     if (FUN_0042ad20(&point, p_unk, p_unk2)) {
         *p_point = MEVector2(point.m_x, point.m_z);
         return true;
