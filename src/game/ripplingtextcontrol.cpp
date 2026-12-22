@@ -103,9 +103,6 @@ static const float g_rippleMaxStretch = 1.0f;
 // Ripples the children: each gets a transform waved by the game time and the
 // time since it was made, the children farther along spread over 0.03 each,
 // and slot 0x08 is run on them. names guessed
-// 96.68%: the original adds the iterator before reloading the index at the
-// end of the loop body; ours adds it in the for header, which moves the
-// instruction one slot and the jump target with it.
 // FUNCTION: GRACHTEN 0x0044d2c0
 void CRipplingTextControl::VTable0x08()
 {

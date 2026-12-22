@@ -7,9 +7,8 @@
 
 // Makes a small window first, then centres it at the configured size, or at
 // the screen's size when that is smaller.
-// 93%: the original keeps the screen's height in ecx and tests the width and
-// the height with opposite jumps; ternaries, if statements and both orders of
-// the comparison were tried.
+// The configured width and height are read into locals before the comparison:
+// that gives the two tests their opposite jumps (docs/COMPILER.md).
 // FUNCTION: GRACHTEN 0x0040ca60
 CMainWindow::CMainWindow()
 {

@@ -42,8 +42,8 @@ MEModelChoice* MEModelChoiceList::Pick()
     return &m_choices[i];
 }
 
-// 99%: the original's linker folded the vector<MERefPtr<...> >::insert copies
-// into one (0x0044d570), so the call goes to the MEControl copy there.
+// The original's linker folded the vector<MERefPtr<...> >::insert copies into
+// one (0x0044d570), so the call goes to the MEControl copy there.
 // FUNCTION: GRACHTEN 0x00481c00
 MEModel::MEModel()
 {
@@ -56,7 +56,7 @@ MEModel::MEModel()
 }
 
 // The name is made lower case before it is searched for ".MEO" in capitals.
-// 99%: the same folded insert as the constructor above.
+// The insert is the same folded copy as in the constructor above.
 // FUNCTION: GRACHTEN 0x00481d50
 MEModel::MEModel(const CString& p_file)
 {

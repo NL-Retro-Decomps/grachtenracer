@@ -240,7 +240,6 @@ void CTextBoxControl::SetHighlight(int p_index)
 // GLOBAL: GRACHTEN 0x004ed9b4
 static const float g_titleScale = 0.003125f; // name guessed
 
-// 99.01%: std::string::npos is not claimed, so its load stays an offset.
 // FUNCTION: GRACHTEN 0x00450330
 void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
 {

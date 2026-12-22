@@ -291,24 +291,7 @@ static inline float GetFar(const ME3DAPI* p_api) { return p_api->m_far; }       
 static inline float GetFovX(const ME3DAPI* p_api) { return p_api->m_fovX; }     // name guessed
 static inline float GetUnk0x40(const ME3DAPI* p_api) { return p_api->m_unk0x40; } // name guessed
 
-// Keeps the projection in m_unk0x3e4, for FUN_00479090 to put it back.
-// The original passes the API in ecx, as a member function would. name guessed
-// FUNCTION: GRACHTEN 0x00479030
-void __fastcall KeepProjection(ME3DAPI* p_api) // name guessed
-{
-    ME3DProjection projection; // name guessed
-    projection.m_mode = p_api->m_projection;
-    projection.m_near = GetNear(p_api);
-    projection.m_far = GetFar(p_api);
-    if (projection.m_mode == 1) {
-        projection.m_fov = GetFovX(p_api);
-        ProjectionSet(p_api).FUN_0047b100(projection);
-    }
-    else if (projection.m_mode == 0) {
-        projection.m_fov = GetUnk0x40(p_api);
-        ProjectionSet(p_api).FUN_0047b100(projection);
-    }
-}
+void __fastcall KeepProjection(ME3DAPI* p_api); // defined at its address, below. name guessed
 
 // FUNCTION: GRACHTEN 0x00478ce0
 void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
@@ -369,6 +352,25 @@ void ME3DAPI::FUN_00478f60()
 static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set) // name guessed
 {
     return *(const ME3DProjection*) (End(p_set) - 1).GetEntry();
+}
+
+// Keeps the projection in m_unk0x3e4, for FUN_00479090 to put it back.
+// The original passes the API in ecx, as a member function would. name guessed
+// FUNCTION: GRACHTEN 0x00479030
+void __fastcall KeepProjection(ME3DAPI* p_api) // name guessed
+{
+    ME3DProjection projection; // name guessed
+    projection.m_mode = p_api->m_projection;
+    projection.m_near = GetNear(p_api);
+    projection.m_far = GetFar(p_api);
+    if (projection.m_mode == 1) {
+        projection.m_fov = GetFovX(p_api);
+        ProjectionSet(p_api).FUN_0047b100(projection);
+    }
+    else if (projection.m_mode == 0) {
+        projection.m_fov = GetUnk0x40(p_api);
+        ProjectionSet(p_api).FUN_0047b100(projection);
+    }
 }
 
 // Restore the projection saved by KeepProjection and remove it from the

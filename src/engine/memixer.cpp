@@ -8,8 +8,7 @@ DECOMP_SIZE_ASSERT(MEMixerLine, 0x158)
 // GLOBAL: GRACHTEN 0x0050ee68
 DWORD g_mixerLines[] = {0x100b, MIXERLINE_COMPONENTTYPE_SRC_WAVEOUT, MIXERLINE_COMPONENTTYPE_SRC_COMPACTDISC};
 
-// 99%: the original multiplies the size for new by 4 with lea into edx; ours
-// shifts ecx.
+// The original multiplies the size for new by 4 with lea into edx.
 // FUNCTION: GRACHTEN 0x00471a40
 bool MEMixerLine::Open(DWORD p_destination, DWORD p_source, DWORD p_controlType)
 {

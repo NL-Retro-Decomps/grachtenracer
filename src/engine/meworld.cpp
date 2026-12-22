@@ -67,9 +67,8 @@ void MEWorld::VTable0x0c()
     MEContainerControl::VTable0x0c();
 }
 
-// 95.88%: only the calls differ. The original's linker kept one copy of the
-// vector<T*> helpers for every pointer type (annotated as the MEAudioSource
-// ones in engine/audio/meaudio.h); ours keeps a copy per type.
+// The original's linker kept one copy of the vector<T*> helpers for every
+// pointer type (annotated as the MEAudioSource ones in engine/audio/meaudio.h).
 // FUNCTION: GRACHTEN 0x0047e7e0
 void MEWorld::AddLight(MELight* p_light)
 {
@@ -88,7 +87,6 @@ bool MEWorld::RemoveLight(MELight* p_light)
     return false;
 }
 
-// 95.88%, as AddLight.
 // FUNCTION: GRACHTEN 0x0047ea00
 void MEWorld::AddNavigator(MENavigator* p_navigator)
 {

@@ -47,8 +47,7 @@ public:
     // FUNCTION: GRACHTEN 0x00483ab0
     // MEDirectionalLight::`scalar deleting destructor'
 
-    // Only a jump to ~MELight. The original pads it with nops to 16 bytes, and
-    // reccmp counts those, so it cannot reach 100%.
+    // Only a jump to ~MELight, padded with nops to 16 bytes.
     // FUNCTION: GRACHTEN 0x00483ad0
     // MEDirectionalLight::~MEDirectionalLight
 

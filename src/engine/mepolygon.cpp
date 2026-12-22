@@ -59,8 +59,8 @@ struct CClippedPolygon { // SIZE 0x2d4
 DECOMP_SIZE_ASSERT(CClippedVertex, 0x24)
 DECOMP_SIZE_ASSERT(CClippedPolygon, 0x2d4)
 
-// The guard byte for the first use of Clip's static polygon (0x00523c00, which
-// has no symbol in our PDB to annotate).
+// The guard byte for the first use of Clip's static polygon. The polygon
+// itself starts at 0x00523c00 and has no symbol in our PDB to annotate.
 // GLOBAL: GRACHTEN 0x00523ed4
 // ?$S41@?P@??Clip@MEPolygon@@QAE_NABUMEPlane@@@Z@4EA
 

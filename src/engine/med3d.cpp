@@ -804,10 +804,6 @@ HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context
     return DDENUMRET_OK;
 }
 
-// 95.51%: the original holds the window in edx and the vtable in edi at
-// SetCooperativeLevel; ours swaps them. Writing the flags as a ternary,
-// an if/else, a separate variable or with a local copy of m_ddraw did not
-// change it.
 // The render and texture stage states the constructor starts with, and
 // warnings in the log for what the device can't do. names guessed
 // FUNCTION: GRACHTEN 0x00491bb0

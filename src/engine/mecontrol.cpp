@@ -98,9 +98,8 @@ void MEControl::VTable0x38(MENavigator* p_navigator)
     m_navigator = p_navigator;
 }
 
-// 95.88% at most: only the calls differ. The original's linker kept one
-// copy of the vector<T*> helpers for every pointer type (annotated as the
-// MEAudioSource ones in engine/audio/meaudio.h); ours keeps a copy per type.
+// The original's linker kept one copy of the vector<T*> helpers for every
+// pointer type (annotated as the MEAudioSource ones in engine/audio/meaudio.h).
 // FUNCTION: GRACHTEN 0x0047e000
 void MEControl::FUN_0047e000(MELight* p_light)
 {
@@ -109,9 +108,8 @@ void MEControl::FUN_0047e000(MELight* p_light)
     }
 }
 
-// 98%: only the call differs. The original's linker kept one copy of
-// vector<MERefPtr<...> >::insert for every element type (annotated as the
-// MEControl one, 0x0044d570); ours keeps a copy per type.
+// The original's linker kept one copy of vector<MERefPtr<...> >::insert for
+// every element type (annotated as the MEControl one, 0x0044d570).
 // FUNCTION: GRACHTEN 0x0047e1c0
 void MEControl::AddObserver(MEControlObserver* p_observer)
 {

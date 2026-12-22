@@ -366,7 +366,7 @@ static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_valu
 // constructor is a call): VC6's inline budget. SetIndex and the bool chains
 // in the seams keep the share of all four sites in that window; the msvc6t
 // plan of this file shows it.
-// 40.7%. Still different: the register allocation and the stack slots, and
+// Not matching yet. Still different: the register allocation and the stack slots, and
 // the blend loops: the exe indexes the cells as [2][8][8] and computes the
 // current cell's address in each step.
 // FUNCTION: GRACHTEN 0x004540f0
@@ -1121,8 +1121,7 @@ bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
 // The block's corners are where the level asks: a block with water counts
 // when one of them lies in a sector the level draws. A record without
 // links counts too. names guessed
-// 84.5%. Still different: eax and edx swap in the corner tests, and the
-// push_back's insert folds into another vector's in the exe.
+// The push_back's insert folds into another vector's in the exe.
 // FUNCTION: GRACHTEN 0x00457460
 void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node)
 {
@@ -1346,7 +1345,7 @@ static inline int Blend(int p_previous, int p_current, int p_phase)
 // around it, each blended between its two generations by how far the current
 // step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
 // 0 outside the grid. names guessed
-// 49.2%. Still different: the exe gives each FindBuffer lookup its own stack
+// Not matching yet. Still different: the exe gives each FindBuffer lookup its own stack
 // slots and keeps the phase in the parameter's slot; ours shares them.
 // FUNCTION: GRACHTEN 0x00457c60
 float CWaterControl::FUN_00457c60(const MEVector3& p_position)

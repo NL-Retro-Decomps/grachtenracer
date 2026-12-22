@@ -1096,7 +1096,7 @@ void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
 }
 
 // A time in seconds as minutes, seconds and hundredths. names guessed
-// 39.02%: the original keeps an ebp frame and converts each floor to int with
+// Not matching yet: the original keeps an ebp frame and converts each floor to int with
 // frndint/fistp; ours uses esp and __ftol.
 // FUNCTION: GRACHTEN 0x00448cd0
 CString CInGameInfoControl::FormatTime(float p_seconds)
