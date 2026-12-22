@@ -9,6 +9,22 @@
 #include "objectlist.h"
 #include "pickup.h"
 
+// Collect inlines these three constructors. The editor calls them out of line.
+// FUNCTION: GRACHTEN 0x00427f20
+CTurboPickUp::CTurboPickUp() : CPickUp(0)
+{
+}
+
+// FUNCTION: GRACHTEN 0x00427f70
+CJumpPickUp::CJumpPickUp() : CPickUp(4)
+{
+}
+
+// FUNCTION: GRACHTEN 0x00427f90
+CMissilePickUp::CMissilePickUp() : CPickUp(2)
+{
+}
+
 // FUNCTION: GRACHTEN 0x00463d50
 CPickUpControl::CPickUpControl(const METransform& p_matrix, int p_type) :
     MEModelControl(METransform(), NULL), m_type(p_type), m_unk0xc4(0)

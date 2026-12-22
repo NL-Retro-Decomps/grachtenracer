@@ -153,12 +153,3 @@ bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_
 MESpringEnd::MESpringEnd(const MEVector3& p_point) : m_control(NULL), m_point(p_point)
 {
 }
-
-// Delete in the stage destructor is inlined. The editor uses the out-of-line
-// scalar deleting destructor at 0x00428060. Name guessed.
-#pragma inline_depth(0)
-void FUN_water_area_holder(CWaterArea* p_area) // name guessed
-{
-    p_area->~CWaterArea();
-}
-#pragma inline_depth()

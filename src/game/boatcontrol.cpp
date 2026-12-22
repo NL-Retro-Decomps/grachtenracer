@@ -117,11 +117,6 @@ static inline CGame* Game()
     return g_game;
 }
 
-static inline MECameraControl* CameraControlOf(CBoatControl* p_object)
-{
-    return (MECameraControl*) p_object;
-}
-
 static inline MEAudioSource* BoatSound(CBoatControl* p_boat, const char* p_name)
 {
     return AudioManager()->Get3DSource(p_name, AsObject(p_boat));
@@ -163,10 +158,7 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
     delete m_turbo;
     m_turbo = BoatSound(this, "Media/Boats/Turboloop.wav");
 
-    // The two getters are MEControl's, claimed in engine/mecameracontrol.cpp
-    // as MECameraControl's; the cast reaches them.
-    MECameraControl* control = CameraControlOf(this); // name guessed
-    MEParticleSystem* jet = MECreateEffect(*control->GetMatrixPtr() * METransform(m_unk0x104), *(CThreeDwords*) control->GetUnk0x94Ptr(), "Media\\Boats\\EngineJet.iff"); // name guessed
+    MEParticleSystem* jet = MECreateEffect(*GetMatrixPtr() * METransform(m_unk0x104), *(CThreeDwords*) GetUnk0x94Ptr(), "Media\\Boats\\EngineJet.iff"); // name guessed
     if (JetOf(this) != jet) {
         if (JetOf(this)) {
             JetOf(this)->ReleaseCount();

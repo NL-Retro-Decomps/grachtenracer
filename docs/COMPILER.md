@@ -418,6 +418,12 @@ into EAX. Storing the packed colour in the struct kept the window in EDI instead
 `PlaceBoat` (0x0042b0b0), the inline column setter and XZ conversion also affect how far
 VC6 inlines the file destructor on a failed open (2026-12-21).
 
+In `CLevelEditor::UpdateMusic` (0x004247f0), choosing between two `METransform` temporaries
+before multiplying the matrix accounts for another 48 bytes in the stack frame. Declaring
+the selection index at function scope brings the frame to 0x3cc. Reset the inline depth
+before returning to keep the shared file dialog cleanup intact. The frame update itself
+is still partial (2026-12-22).
+
 ### A `default: break;` can merge the ends of switch cases
 
 In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares
