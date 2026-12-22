@@ -41,10 +41,23 @@ static inline CCanalBoundsNode* NewNode() // name guessed
     return new CCanalBoundsNode;
 }
 
+// The position list releases its buffer directly in LoadText. Iterating
+// through the allocator lets VC6 drop the empty MEVector3 destruction loop.
+namespace std {
+template <>
+inline vector<MEVector3>::~vector()
+{
+    for (iterator it = _First; it != _Last; ++it) {
+        allocator.destroy(it);
+    }
+    allocator.deallocate(_First, _First ? _End - _First : 0);
+    _End = _Last = _First = NULL;
+}
+}
+
 // The editor's bounds.txt contains the positions followed by polygons
 // indexing them. The original expects valid indices and at least one polygon.
-// VC6 still calls the position vector's _Destroy on the way out, where the
-// original inlines it. Names guessed.
+// Names guessed.
 // FUNCTION: GRACHTEN 0x0043ba40
 bool CCanalBounds::LoadText(const char* p_path)
 {
