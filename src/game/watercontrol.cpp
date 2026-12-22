@@ -86,8 +86,8 @@ void CWaterBuffer::Stir(int p_strength)
             else {
                 height = 0;
             }
-            m_data->Previous()[y * 8 + x] = height;
-            m_data->Current()[y * 8 + x] = height;
+            m_data->Previous()[y][x] = height;
+            m_data->Current()[y][x] = height;
         }
     }
     for (int i = 0; i < 2; i++) {
@@ -108,7 +108,7 @@ signed char g_waterDamping[256];
 // name guessed
 static inline signed char* PreviousCells(CWaterBuffer* p_buffer)
 {
-    return p_buffer && p_buffer->m_data ? p_buffer->m_data->Previous() : g_calmCells;
+    return p_buffer && p_buffer->m_data ? p_buffer->m_data->Previous()[0] : g_calmCells;
 }
 
 // name guessed
@@ -161,8 +161,8 @@ void CWaterBuffer::Update()
     CWaterBuffer* upRight = RightCorner(up, right ? right->m_neighbours[2] : NULL); // name guessed
     CWaterBuffer* downRight = RightCorner(down, right ? right->m_neighbours[3] : NULL); // name guessed
 
-    signed char* cur = m_data->Current();
-    signed char* prev = m_data->Previous();
+    signed char* cur = m_data->Current()[0];
+    signed char* prev = m_data->Previous()[0];
     signed char* l = PreviousCells(left);
     signed char* r = PreviousCells(right);
     signed char* u = PreviousCells(up);
@@ -306,9 +306,11 @@ void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
 
 // A cell's height between its two generations, p_phase out of 256 of the
 // way to the current one. name guessed
-static inline signed char BlendCell(CWaterCells* p_cells, int p_index, int p_phase)
+static inline signed char BlendCell(CWaterCells* p_cells, int p_x, int p_y, int p_phase)
 {
-    return (p_cells->Current()[p_index] * p_phase + p_cells->Previous()[p_index] * (256 - p_phase)) >> 8;
+    int current = p_cells->Current()[p_y][p_x];   // name guessed
+    int previous = p_cells->Previous()[p_y][p_x]; // name guessed
+    return (previous * (256 - p_phase) + current * p_phase) >> 8;
 }
 
 // One vertex of the water at grid point p_x, p_z with height p_height: the
@@ -395,30 +397,30 @@ void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices,
     if (cells) {
         for (y = 0; y < 8; y++) {
             for (x = 0; x < 8; x++) {
-                heights[y][x] = BlendCell(cells, y * 8 + x, p_phase);
+                heights[y][x] = BlendCell(cells, x, y, p_phase);
             }
         }
     }
     if (right) {
         for (y = 0; y < 8; y++) {
-            heights[y][8] = BlendCell(right, y * 8, p_phase);
+            heights[y][8] = BlendCell(right, 0, y, p_phase);
         }
         for (y = 0; y < 8; y += rightStep) {
-            heights[y][9] = BlendCell(right, y * 8 + 1, p_phase);
+            heights[y][9] = BlendCell(right, 1, y, p_phase);
         }
     }
     if (lower) {
         for (x = 0; x < 8; x++) {
-            heights[8][x] = BlendCell(lower, x, p_phase);
+            heights[8][x] = BlendCell(lower, x, 0, p_phase);
         }
         for (x = 0; x < 8; x += lowerStep) {
-            heights[9][x] = BlendCell(lower, x + 8, p_phase);
+            heights[9][x] = BlendCell(lower, x, 1, p_phase);
         }
     }
     if (corner) {
-        heights[8][8] = BlendCell(corner, 0, p_phase);
-        heights[8][9] = BlendCell(corner, 1, p_phase);
-        heights[9][8] = BlendCell(corner, 8, p_phase);
+        heights[8][8] = BlendCell(corner, 0, 0, p_phase);
+        heights[8][9] = BlendCell(corner, 1, 0, p_phase);
+        heights[9][8] = BlendCell(corner, 0, 1, p_phase);
     }
 
     // The block's own grid.
@@ -1193,7 +1195,7 @@ static inline signed char* CellOf(CWaterBuffer* p_buffer, int p_x, int p_y, int 
         return NULL;
     }
     CWaterCells* cells = p_buffer->m_data; // name guessed
-    return &cells->m_cells[p_generation == 0 ? cells->m_current : 1 - cells->m_current][p_y * 8 + p_x];
+    return &cells->m_cells[p_generation == 0 ? cells->m_current : 1 - cells->m_current][p_y][p_x];
 }
 
 // Makes a splash at p_position: its height (y, clamped to a signed byte)
@@ -1225,7 +1227,7 @@ void CWaterControl::FUN_004576c0(const MEVector3& p_position)
             for (int generation = 0; generation < 2; generation++) { // name guessed
                 CWaterCells* cells = buffer->m_data; // name guessed
                 if (cells && ((buffer->m_unk0x14[y] >> x) & 1)) {
-                    signed char* cell = &cells->m_cells[generation == 0 ? cells->m_current : 1 - cells->m_current][y * 8 + x]; // name guessed
+                    signed char* cell = &cells->m_cells[generation == 0 ? cells->m_current : 1 - cells->m_current][y][x]; // name guessed
                     if (cell) {
                         *cell = ((1.0f - fx) * strength + *cell * fx) * (1.0f - fy);
                     }
@@ -1293,8 +1295,8 @@ void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
                         int dx = x - i; // name guessed
                         int dy = y - j; // name guessed
                         if (dy * dy + dx * dx <= radiusSq && ((buffer->m_unk0x14[j] >> i) & 1)) {
-                            buffer->m_data->Current()[j * 8 + i] = strength;
-                            buffer->m_data->Previous()[j * 8 + i] = strength;
+                            buffer->m_data->Current()[j][i] = strength;
+                            buffer->m_data->Previous()[j][i] = strength;
                         }
                     }
                 }
@@ -1311,7 +1313,7 @@ static inline signed char* CurrentCell(CWaterBuffer* p_buffer, int p_x, int p_y)
     if (p_buffer == NULL || p_buffer->m_data == NULL) {
         return NULL;
     }
-    return &p_buffer->m_data->Current()[p_y * 8 + p_x];
+    return &p_buffer->m_data->Current()[p_y][p_x];
 }
 
 static inline signed char* PreviousCell(CWaterBuffer* p_buffer, int p_x, int p_y)
@@ -1320,7 +1322,7 @@ static inline signed char* PreviousCell(CWaterBuffer* p_buffer, int p_x, int p_y
     if (p_buffer == NULL || p_buffer->m_data == NULL) {
         return NULL;
     }
-    return &p_buffer->m_data->Previous()[p_y * 8 + p_x];
+    return &p_buffer->m_data->Previous()[p_y][p_x];
 }
 
 // The two generations blended by p_phase, out of 256. name guessed
@@ -1362,7 +1364,7 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 
             int h00; // name guessed
             if (buffer->m_data) {
-                h00 = Blend(buffer->m_data->Previous()[y * 8 + x], buffer->m_data->Current()[y * 8 + x], phase);
+                h00 = Blend(buffer->m_data->Previous()[y][x], buffer->m_data->Current()[y][x], phase);
             }
             else {
                 h00 = 0;
@@ -1371,37 +1373,37 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
             int x10 = x + 1; // name guessed
             int y10 = y;     // name guessed
             CWaterBuffer* b10 = buffer->FindBuffer(&x10, &y10); // name guessed
-            signed char* c10 = (b10 && b10->m_data) ? &b10->m_data->Current()[y10 * 8 + x10] : NULL; // name guessed
+            signed char* c10 = (b10 && b10->m_data) ? &b10->m_data->Current()[y10][x10] : NULL; // name guessed
             int current10 = c10 ? *c10 : 0; // name guessed
 
             int x10p = x + 1; // name guessed
             int y10p = y;     // name guessed
             CWaterBuffer* b10p = buffer->FindBuffer(&x10p, &y10p); // name guessed
-            signed char* p10 = (b10p && b10p->m_data) ? &b10p->m_data->Previous()[y10p * 8 + x10p] : NULL; // name guessed
+            signed char* p10 = (b10p && b10p->m_data) ? &b10p->m_data->Previous()[y10p][x10p] : NULL; // name guessed
             int previous10 = p10 ? *p10 : 0; // name guessed
 
             int x01 = x;     // name guessed
             int y01 = y + 1; // name guessed
             CWaterBuffer* b01 = buffer->FindBuffer(&x01, &y01); // name guessed
-            signed char* c01 = (b01 && b01->m_data) ? &b01->m_data->Current()[y01 * 8 + x01] : NULL; // name guessed
+            signed char* c01 = (b01 && b01->m_data) ? &b01->m_data->Current()[y01][x01] : NULL; // name guessed
             int current01 = c01 ? *c01 : 0; // name guessed
 
             int x01p = x;     // name guessed
             int y01p = y + 1; // name guessed
             CWaterBuffer* b01p = buffer->FindBuffer(&x01p, &y01p); // name guessed
-            signed char* p01 = (b01p && b01p->m_data) ? &b01p->m_data->Previous()[y01p * 8 + x01p] : NULL; // name guessed
+            signed char* p01 = (b01p && b01p->m_data) ? &b01p->m_data->Previous()[y01p][x01p] : NULL; // name guessed
             int previous01 = p01 ? *p01 : 0; // name guessed
 
             int x11 = x + 1; // name guessed
             int y11 = y + 1; // name guessed
             CWaterBuffer* b11 = buffer->FindBuffer(&x11, &y11); // name guessed
-            signed char* c11 = (b11 && b11->m_data) ? &b11->m_data->Current()[y11 * 8 + x11] : NULL; // name guessed
+            signed char* c11 = (b11 && b11->m_data) ? &b11->m_data->Current()[y11][x11] : NULL; // name guessed
             int current11 = c11 ? *c11 : 0; // name guessed
 
             int x11p = x + 1; // name guessed
             int y11p = y + 1; // name guessed
             CWaterBuffer* b11p = buffer->FindBuffer(&x11p, &y11p); // name guessed
-            signed char* p11 = (b11p && b11p->m_data) ? &b11p->m_data->Previous()[y11p * 8 + x11p] : NULL; // name guessed
+            signed char* p11 = (b11p && b11p->m_data) ? &b11p->m_data->Previous()[y11p][x11p] : NULL; // name guessed
             int previous11 = p11 ? *p11 : 0; // name guessed
 
             int h10 = Blend(previous10, current10, phase); // name guessed

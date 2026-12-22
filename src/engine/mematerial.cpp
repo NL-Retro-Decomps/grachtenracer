@@ -437,7 +437,7 @@ void MEMaterial::FUN_00475fc0()
         if (!loaded) {
             loaded = ReadImage(images);
             if (loaded) {
-                MEDebugPrint("Loaded texture %s as a BMP\n", (const char*) m_unk0x20);
+                MEDebugPrint("Loaded texture %s as a BMP\n", m_unk0x20);
             }
         }
         if (loaded) {

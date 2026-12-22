@@ -25,14 +25,15 @@ struct CWaterCells {
     // CWaterCells::`scalar deleting destructor'
     ~CWaterCells() {}
 
-    signed char* Current() { return m_cells[m_current]; }
-    signed char* Previous() { return m_cells[1 - m_current]; }
+    typedef signed char Row[8]; // name guessed
+    Row* Current() { return m_cells[m_current]; }
+    Row* Previous() { return m_cells[1 - m_current]; }
 
     undefined4 m_unk0x00;       // 0x00
     int m_unk0x04;              // 0x04, name guessed: the width in vertices? 0x00454000 counts with it
     int m_unk0x08;              // 0x08, name guessed: the height in vertices?
     int m_current;              // 0x0c, name guessed
-    signed char m_cells[2][64]; // 0x10, name guessed
+    signed char m_cells[2][8][8]; // 0x10, by generation, row and column, name guessed
 };
 
 // Hangs off the nodes ~CWaterControl walks at 0x124 (at node + 0x16) and
