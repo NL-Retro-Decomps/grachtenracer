@@ -1106,6 +1106,10 @@ public:
 
 extern MEWorld* g_world; // name guessed: the world new lights and navigators join
 
+// Releases the current world on exit (currentworld.cpp).
+// TEMPLATE: GRACHTEN 0x0047e4b0
+// $E42
+
 // Their inline destructors call MEWorld.
 #include "engine/melight.h"
 #include "engine/menavigator.h"
