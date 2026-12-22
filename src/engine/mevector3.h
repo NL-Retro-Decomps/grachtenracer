@@ -170,4 +170,7 @@ struct MESphere {
     float m_radius;     // 0x0c
 };
 
+// SYNTHETIC: GRACHTEN 0x00493db0
+// ??0MESphere@@QAE@ABU0@@Z
+
 #endif // MEVECTOR3_H
