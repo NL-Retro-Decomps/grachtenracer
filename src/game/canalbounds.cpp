@@ -426,7 +426,7 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
                 if (facing > -1e-08f) {
                     continue;
                 }
-                t = -(from.Dot(it->m_normal) + it->m_distance) / facing;
+                t = -(it->m_normal.Dot(from) + it->m_distance) / facing;
                 if (t < 0.0f || t > 1.0f) {
                     continue;
                 }

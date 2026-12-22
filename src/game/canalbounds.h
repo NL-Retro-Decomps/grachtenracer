@@ -108,8 +108,11 @@ public:
     // Inside the box and the outline. name guessed
     bool IsInside(const MEVector2& p_point)
     {
-        return p_point.m_x >= m_unk0x00 && p_point.m_x <= m_unk0x08 && p_point.m_y >= m_unk0x04
-            && p_point.m_y <= m_unk0x0c && Contains(p_point);
+        if (p_point.m_x >= m_unk0x00 && p_point.m_x <= m_unk0x08 && p_point.m_y >= m_unk0x04
+            && p_point.m_y <= m_unk0x0c) {
+            return Contains(p_point);
+        }
+        return false;
     }
     void* Delete(int p_flags); // 0x0043ba20, name guessed
 
