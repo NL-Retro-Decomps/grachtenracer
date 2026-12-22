@@ -410,12 +410,6 @@ static inline MEVector3 EditorNormalized(const MEVector3& p_v)
 #pragma inline_depth()
 }
 
-// A start position as a new pair. name guessed
-static inline MESize2 StartCorner(const MESize2& p_corner)
-{
-    return MESize2(p_corner.m_x, p_corner.m_y);
-}
-
 static inline void CycleMode(undefined4& p_mode) // name guessed
 {
     p_mode++;
@@ -935,17 +929,16 @@ int CLevelEditor::UpdateMusic()
                             AppendEditorPoint(LevelSource()->m_unk0x08, point);
                         }
                         // The second point is the direction; both use the two-float layout.
+                        // Three rows 18 apart, two places per row 10 apart. The zero and one factors
+                        // fold away in the code but still decide the stack frame.
                         const MESize2& p = (const MESize2&) point.m_unk0x00;
                         const MESize2& d = (const MESize2&) point.m_unk0x08;
-                        LevelSource()->m_unk0x08[0].m_unk0x00 = MEVector2(StartCorner(p));
-                        LevelSource()->m_unk0x08[1].m_unk0x00 =
-                            (const MEVector2&) StartCorner(StartCorner(p) + d.Perpendicular() * 10.0f);
-                        LevelSource()->m_unk0x08[2].m_unk0x00 = MEVector2(StartCorner(p + d * -18.0f));
-                        LevelSource()->m_unk0x08[3].m_unk0x00 =
-                            (const MEVector2&) StartCorner(StartCorner(p + d * -18.0f) + d.Perpendicular() * 10.0f);
-                        LevelSource()->m_unk0x08[4].m_unk0x00 = MEVector2(StartCorner(p + d * -18.0f * 2.0f));
-                        LevelSource()->m_unk0x08[5].m_unk0x00 =
-                            (const MEVector2&) StartCorner(StartCorner(p + d * -18.0f * 2.0f) + d.Perpendicular() * 10.0f);
+                        LevelSource()->m_unk0x08[0].m_unk0x00 = (const MEVector2&) (p + d * 0.0f + d.Perpendicular() * 0.0f);
+                        LevelSource()->m_unk0x08[1].m_unk0x00 = (const MEVector2&) (p + d * 0.0f + d.Perpendicular() * 10.0f * 1.0f);
+                        LevelSource()->m_unk0x08[2].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 1.0f + d.Perpendicular() * 0.0f);
+                        LevelSource()->m_unk0x08[3].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 1.0f + d.Perpendicular() * 10.0f * 1.0f);
+                        LevelSource()->m_unk0x08[4].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 0.0f);
+                        LevelSource()->m_unk0x08[5].m_unk0x00 = (const MEVector2&) (p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f * 1.0f);
                         for (i = 0; i < 6; i++) {
                             LevelSource()->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
                         }
@@ -953,7 +946,7 @@ int CLevelEditor::UpdateMusic()
                     else {
                         AppendEditorPoint(LevelSource()->m_unk0x08, point);
                     }
-                    m_unk0x30 = LevelSource()->m_unk0x08.size() - 1;
+                    m_unk0x30 = g_objectList.m_unk0x04->m_unk0x08.size() - 1;
                     m_unk0x28 = -1;
                     m_unk0x2c = -1;
                     m_unk0x35 = true;
