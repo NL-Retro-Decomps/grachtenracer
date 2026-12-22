@@ -361,7 +361,8 @@ static inline void StoreView(CLevelEditor* p_editor, int p_key, unsigned int p_i
 // names guessed
 static __forceinline void SplashAt(const MEVector3& p_point, float p_x, float p_z)
 {
-    g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0(MEVector3(p_point.m_x + p_x, p_point.m_y, p_point.m_z + p_z));
+    MEVector3 splash(p_point.m_x + p_x, p_point.m_y, p_point.m_z + p_z);
+    g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0(splash);
 }
 
 // Both the browse keys and the repeat keys add a scenery item at the pick.
@@ -490,7 +491,9 @@ int CLevelEditor::UpdateMusic()
             }
         }
         else if (m_unk0x68) {
-            MEVector3 point = m_unk0x68->m_matrix.GetTranslation() + m_unk0x68->m_matrix.GetAxisZ() * -10.0f;
+            const MEVector3& offset = m_unk0x68->m_matrix.GetAxisZ() * -10.0f;
+            const MEVector3& position = m_unk0x68->m_matrix.GetTranslation();
+            MEVector3 point = position + offset;
             point.m_y = 1000.0f;
             g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0(point);
             SplashAt(point, 0.5f, 0.5f);
