@@ -6,24 +6,6 @@
 
 #include <float.h>
 
-namespace std {
-// The game's newer <xtree> clears the size after setting both sentinels;
-// VC6 SP4's header writes _Size = 0 before them. The set of visited nodes
-// builds its tree with it; the exe folded its constructor into the set of
-// faces' (0x00496a50), which meface.cpp gives the same order.
-template<>
-inline void _Tree<CPathNode*, CPathNode*, set<CPathNode*, less<CPathNode*>, allocator<CPathNode*> >::_Kfn,
-    less<CPathNode*>, allocator<CPathNode*> >::_Init()
-{
-    _Nil = _Buynode(0, _Black);
-    _Isnil(_Nil) = 1;
-    _Left(_Nil) = 0, _Right(_Nil) = 0;
-    _Head = _Buynode(_Nil, _Red);
-    _Lmost() = _Head, _Rmost() = _Head;
-    _Size = 0;
-}
-}
-
 // Name guessed. A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
 // draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
 // engine/meutil.h: adding it there changed the instruction scheduling of
@@ -66,11 +48,6 @@ MEVector2 CPathHit::GetDirection() const
     MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y); // name guessed
     return LegDirection(leg);
 }
-
-// The racer AI calls it at 0x0045bbaa.
-// The nodes a walk over the graph has seen; the graph has cycles. name guessed
-// GLOBAL: GRACHTEN 0x00522260
-std::set<CPathNode*> CPathNode::s_visitedNodes; // name guessed
 
 // FUNCTION: GRACHTEN 0x0045dec0
 void CPathNode::DeleteGraph()
@@ -163,6 +140,7 @@ void CPathNode::FUN_0045e120() // name guessed
     }
 }
 
+// The speed limit behaviour calls this at 0x0045bbaa.
 // FUNCTION: GRACHTEN 0x0045e290
 float CPathNode::GetTurnAngle(int p_edge, int p_next)
 {

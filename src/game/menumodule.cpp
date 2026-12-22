@@ -1,12 +1,4 @@
-#include "engine/meinput.h"
-#include "engine/audio/meaudio.h"
-#include "menu.h"
-#include "hudstyle.h"
-#include "game.h"
-#include "helptextcontrol.h"
-#include "unknowns.h"
-#include "profilelist.h"
-
+#include <afx.h>
 #include <map>
 
 namespace std {
@@ -26,6 +18,29 @@ inline void _Tree<CString, pair<const CString, int>, map<CString, int, less<CStr
     _Size = 0;
 }
 }
+
+// The menu selection table is shared by the menus and the application
+// cleanup. A class static gives it the guarded exit path at 0x00419f50.
+// Names guessed.
+struct CMenuHistory {
+    typedef std::map<CString, int> Items; // name guessed
+    static Items s_items; // name guessed
+};
+
+// The item each menu was on, by the menu's name. names guessed
+// GLOBAL: GRACHTEN 0x005209a8
+CMenuHistory::Items CMenuHistory::s_items; // name guessed
+
+// Parse the selection table before the game headers to keep the separate
+// VC6 exit routine for its map.
+#include "engine/meinput.h"
+#include "engine/audio/meaudio.h"
+#include "menu.h"
+#include "hudstyle.h"
+#include "game.h"
+#include "helptextcontrol.h"
+#include "unknowns.h"
+#include "profilelist.h"
 
 // The menu page's textures, font, sizes and colours. Names guessed.
 
@@ -73,18 +88,6 @@ static MEColor g_disabledColor = MEColor(0x00, 0x00, 0x00);
 
 // GLOBAL: GRACHTEN 0x005209bc
 static MEColor g_titleColor = MEColor(0xb1, 0xcd, 0xff);
-
-// The menu selection table is shared by the menus and the application
-// cleanup. A class static gives it the guarded exit path at 0x00419f50.
-// Names guessed.
-struct CMenuHistory {
-    typedef std::map<CString, int> Items; // name guessed
-    static Items s_items; // name guessed
-};
-
-// The item each menu was on, by the menu's name. names guessed
-// GLOBAL: GRACHTEN 0x005209a8
-CMenuHistory::Items CMenuHistory::s_items; // name guessed
 
 // The struct the colour callback below writes: two unknown dwords and three
 // colours. The real size is not known, only that it reaches 0x14. names guessed

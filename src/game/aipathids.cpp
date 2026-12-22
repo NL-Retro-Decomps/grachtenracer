@@ -1,10 +1,7 @@
+#include <afx.h>
 #include "engine/iffids/meiffid.h"
 
-// One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
-// globals at 0x0052248c down to 0x00522274. Each game source file that included the
-// ID list got its own copy; the initializers here are at 0x0045d4d0-0x0045dd30.
-// Which file this copy belongs to is not known. The names are guesses, and
-// `static` keeps the copies apart.
+// The chunk IDs just before CPathHit and the visited set. Names guessed.
 
 // GLOBAL: GRACHTEN 0x0052248c
 static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
@@ -410,3 +407,29 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x00522274
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
+
+// Keep the route headers after the IDs. The visited set then has its own
+// exit routine without changing the existing chunk initializers.
+#include "aicontroller.h"
+
+namespace std {
+// The game's newer <xtree> clears the size after setting both sentinels;
+// VC6 SP4's header writes _Size = 0 before them. The set of visited nodes
+// builds its tree with it; the exe folded its constructor into the set of
+// faces' (0x00496a50), which meface.cpp gives the same order.
+template<>
+inline void _Tree<CPathNode*, CPathNode*, set<CPathNode*, less<CPathNode*>, allocator<CPathNode*> >::_Kfn,
+    less<CPathNode*>, allocator<CPathNode*> >::_Init()
+{
+    _Nil = _Buynode(0, _Black);
+    _Isnil(_Nil) = 1;
+    _Left(_Nil) = 0, _Right(_Nil) = 0;
+    _Head = _Buynode(_Nil, _Red);
+    _Lmost() = _Head, _Rmost() = _Head;
+    _Size = 0;
+}
+}
+
+// The nodes a walk over the graph has seen; the graph has cycles. name guessed
+// GLOBAL: GRACHTEN 0x00522260
+std::set<CPathNode*> CPathNode::s_visitedNodes; // name guessed
