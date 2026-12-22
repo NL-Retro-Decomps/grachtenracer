@@ -4,10 +4,10 @@
 #include <vector>
 
 #include "decomp.h"
+#include "aicontroller.h" // CPath
 #include "engine/memath.h"
 
 class CBoatControl;
-struct CPath;
 class MEControl;
 
 // One steering value with its weight. The constructor is not inline: the
