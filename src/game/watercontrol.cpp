@@ -1077,7 +1077,7 @@ void CWaterControl::VTable0x0c()
     }
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
-    g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, false);
     int vertex = m_face.m_vertexStart; // name guessed
     int index = m_face.m_start;        // name guessed
     for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {

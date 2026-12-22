@@ -299,7 +299,7 @@ void MEParticleSystem::VTable0x0c()
     g_unk0x522e6c->VTable0x18(cameraMatrix);
 
     MEFace* face = &m_face; // name guessed
-    g_unk0x522e6c->FUN_0047a9d0(face, m_particles.size() * 4, m_particles.size() * 6, 0);
+    g_unk0x522e6c->FUN_0047a9d0(face, m_particles.size() * 4, m_particles.size() * 6, false);
 
     float frameWidth = 1.0f / (float) m_unk0xdc; // name guessed
     float frameHeight = 1.0f / (float) m_unk0xe0; // name guessed

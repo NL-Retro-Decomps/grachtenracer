@@ -86,7 +86,7 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
     }
 #pragma inline_depth()
     g_unk0x522e6c->FUN_00478ce0(1, 1);
-    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, false);
 
     ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
     ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
@@ -121,7 +121,7 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
         ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
     }
 #pragma inline_depth()
-    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, 0);
+    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, false);
 
     p_width *= 0.5f;
     p_height *= 0.5f;

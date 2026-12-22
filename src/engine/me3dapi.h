@@ -806,7 +806,7 @@ public:
     // Gives the face a vertex buffer room for p_vertexCount vertices and an
     // index buffer room for p_indexCount indices, and points the face at the
     // space it took. name guessed
-    void FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk); // 0x0047a9d0, name guessed
+    void FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk); // 0x0047a9d0, name guessed
 
     bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
     undefined m_unk0x05[0x03];  // 0x05

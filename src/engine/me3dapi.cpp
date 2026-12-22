@@ -793,6 +793,13 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     return *this;
 }
 
+// Draws a temporary face of lines. name guessed
+static inline void DrawFaceLines(ME3DAPI* p_api, const MEFace& p_face)
+{
+    int vertexStart = p_face.m_vertexStart; // name guessed
+    p_api->DrawLines(p_face.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face.m_indices, vertexStart, p_face.GetVertexCount(), p_face.m_start, p_face.GetIndexCount());
+}
+
 // Sets the render state from the face's material, or the defaults without
 // one, and draws the face: its normals too when 0x3f8 is set, as lines in
 // wire mode (0x3a0 is 0), else as lines or triangles. names guessed
@@ -821,15 +828,11 @@ void ME3DAPI::FUN_0047a410(MEFace* p_face)
 
     if (m_unk0x3f8 && !p_face->m_unk0x00) {
         MEFace normals = p_face->GetNormalLines(); // name guessed
-        int indexCount = normals.GetIndexCount();
-        int vertexCount = normals.GetVertexCount();
-        DrawLines(normals.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) normals.m_indices, normals.m_vertexStart, vertexCount, normals.m_start, indexCount);
+        DrawFaceLines(this, normals);
     }
     if (m_unk0x3a0 == 0 && !p_face->m_unk0x00) {
         MEFace wire = p_face->GetWireLines(); // name guessed
-        int indexCount = wire.GetIndexCount();
-        int vertexCount = wire.GetVertexCount();
-        DrawLines(wire.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) wire.m_indices, wire.m_vertexStart, vertexCount, wire.m_start, indexCount);
+        DrawFaceLines(this, wire);
     }
     else if (p_face->m_unk0x00) {
         int indexCount = p_face->GetIndexCount();
@@ -871,7 +874,7 @@ void ME3DAPI::FUN_0047a7d0()
 // shared vertex/index buffer pools (sorted by remaining space) and locks the
 // vertex buffer for writing. names guessed
 // FUNCTION: GRACHTEN 0x0047a9d0
-void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, undefined4 p_unk) // name guessed
+void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk) // name guessed
 {
     if (m_unk0x41c.end() - m_unk0x41c.begin() > 1) {
         MERefEntry2* low = m_unk0x41c.begin();    // name guessed
