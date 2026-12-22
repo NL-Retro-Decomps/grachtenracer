@@ -21,6 +21,7 @@
 #include "gameinfo.h" // GetModulePath
 #include "grachtenapp.h"
 #include "mainwindow.h"
+#include "menu.h" // CMenuControlHolder
 #include "objectlist.h"
 #include "level.h" // CLevel, for the VTable0x28 FUN_0042ad20 calls
 #include "waterarea.h" // the waypoints FindWater picks through
@@ -351,6 +352,11 @@ static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEContr
     }
 }
 
+static inline MEVector3 ControlPosition(const MEControl* p_control) // name guessed
+{
+    return p_control->m_matrix.GetTranslation();
+}
+
 // Each number key recalls or saves one BOOK camera position independently.
 // names guessed
 static inline void RecallView(CLevelEditor* p_editor, int p_key, unsigned int p_index)
@@ -365,7 +371,8 @@ static inline void StoreView(CLevelEditor* p_editor, int p_key, unsigned int p_i
 {
     if (g_keyboard->IsKeyDown(p_key)) {
         if (p_editor->m_unk0x5c && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x48.size() > p_index) {
-            MEVector3 position = p_editor->m_unk0x5c->m_matrix.GetTranslation(); // name guessed
+            MECameraControl* camera = p_editor->m_unk0x5c; // name guessed
+            MEVector3 position = camera->m_matrix.GetTranslation(); // name guessed
             g_objectList.m_unk0x00->m_unk0x48[p_index] = position;
         }
         p_editor->m_unk0x34 = true;
@@ -393,6 +400,22 @@ static inline void TransformEditorItem(CLevelEditor* p_editor, CItemSourceEntry*
     p_editor->m_unk0x34 = true;
 }
 
+// name guessed
+static inline MEVector3 EditorNormalized(const MEVector3& p_v)
+{
+#pragma inline_depth(0)
+    float length = sqrt(p_v.LengthSquared());
+    float scale = 1.0f / length;
+    return p_v * scale;
+#pragma inline_depth()
+}
+
+// A start position as a new pair. name guessed
+static inline MESize2 StartCorner(const MESize2& p_corner)
+{
+    return MESize2(p_corner.m_x, p_corner.m_y);
+}
+
 static inline void CycleMode(undefined4& p_mode) // name guessed
 {
     p_mode++;
@@ -416,6 +439,24 @@ static const DWORD g_editorFileFlags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | 
 static inline float EditorStep()
 {
     return (g_keyboard->IsKeyDown(VK_CONTROL) ? 0.01f : 0.05f) * (g_keyboard->IsKeyDown(VK_SHIFT) ? -1 : 1);
+}
+
+// The colour of a light control's light, or white without one. names guessed
+static inline const MEColor& LightColor(MELightControl* p_control)
+{
+    MELight* light = p_control->m_light;
+    const MEColor* color = &light->m_color;
+    if (!light) {
+        color = &g_colorWhite;
+    }
+    return *color;
+}
+
+static inline void SetLightColor(MELightControl* p_control, const MEColor& p_color)
+{
+    if (p_control->m_light) {
+        p_control->m_light->m_color = p_color;
+    }
 }
 
 static inline void AdjustIntensity(MELightControl* p_control) // name guessed
@@ -491,7 +532,7 @@ int CLevelEditor::UpdateMusic()
         }
         else if (m_unk0x68) {
             const MEVector3& offset = m_unk0x68->m_matrix.GetAxisZ() * -10.0f;
-            const MEVector3& position = m_unk0x68->m_matrix.GetTranslation();
+            const MEVector3& position = ControlPosition(m_unk0x68);
             MEVector3 point = position + offset;
             point.m_y = 1000.0f;
             g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0(point);
@@ -796,31 +837,27 @@ int CLevelEditor::UpdateMusic()
 
             if (LevelSource()->m_directionalLight) {
                 if (g_keyboard->IsKeyDown('W')) {
-                    MELight* light = LevelSource()->m_directionalLight->m_light;
-                    color = light ? light->m_color : g_colorWhite;
+                    color = LightColor(g_objectList.m_unk0x04->m_directionalLight);
                     if (PickColor(&color)) {
-                        if (LevelSource()->m_directionalLight->m_light) {
-                            LevelSource()->m_directionalLight->m_light->m_color = color;
-                        }
+                        SetLightColor(g_objectList.m_unk0x04->m_directionalLight, color);
                         g_objectList.m_unk0x00->FUN_0040f210();
                         m_unk0x35 = true;
                     }
                 }
                 else if (g_keyboard->IsKeyDown('S')) {
-                    AdjustIntensity(LevelSource()->m_directionalLight);
+                    AdjustIntensity(g_objectList.m_unk0x04->m_directionalLight);
                     g_objectList.m_unk0x00->FUN_0040f210();
                     m_unk0x35 = true;
                 }
                 else if (g_keyboard->IsKeyDown('X')) {
-                    MEVector3 axis = m_unk0x5c->m_matrix.GetAxisZ();
-#pragma inline_depth(0)
-                    float length = sqrt(axis.LengthSquared());
-                    MEVector3 direction = axis * (1.0f / length);
-#pragma inline_depth()
+                    MEVector3 direction = EditorNormalized(m_unk0x5c->m_matrix.GetAxisZ());
                     if (g_keyboard->IsKeyDown(VK_SHIFT)) {
                         direction = -direction;
                     }
-                    ((MEDirectionalLightControl*) LevelSource()->m_directionalLight.m_ptr)->SetDirection(direction);
+                    // The original calls the smart pointer's operator->, which is one
+                    // function with CMenuControlHolder::Get in the exe.
+                    ((MEDirectionalLightControl*) ((CMenuControlHolder&) g_objectList.m_unk0x04->m_directionalLight)
+                         .Get())->SetDirection(direction);
                     if (LevelSource()->m_lensFlare) {
                         LevelSource()->m_lensFlare->m_direction = direction;
                     }
@@ -831,12 +868,9 @@ int CLevelEditor::UpdateMusic()
 
             if (LevelSource()->m_ambientLight) {
                 if (g_keyboard->IsKeyDown('E')) {
-                    MELight* light = LevelSource()->m_ambientLight->m_light;
-                    color = light ? light->m_color : g_colorWhite;
+                    color = LightColor(LevelSource()->m_ambientLight);
                     if (PickColor(&color)) {
-                        if (LevelSource()->m_ambientLight->m_light) {
-                            LevelSource()->m_ambientLight->m_light->m_color = color;
-                        }
+                        SetLightColor(LevelSource()->m_ambientLight, color);
                         g_objectList.m_unk0x00->FUN_0040f210();
                         m_unk0x35 = true;
                     }
@@ -903,13 +937,15 @@ int CLevelEditor::UpdateMusic()
                         // The second point is the direction; both use the two-float layout.
                         const MESize2& p = (const MESize2&) point.m_unk0x00;
                         const MESize2& d = (const MESize2&) point.m_unk0x08;
-                        LevelSource()->m_unk0x08[0].m_unk0x00 = MEVector2(p);
-                        LevelSource()->m_unk0x08[1].m_unk0x00 = MEVector2(p + d.Perpendicular() * 10.0f);
-                        LevelSource()->m_unk0x08[2].m_unk0x00 = MEVector2(p + d * -18.0f);
-                        LevelSource()->m_unk0x08[3].m_unk0x00 = MEVector2(p + d * -18.0f + d.Perpendicular() * 10.0f);
-                        LevelSource()->m_unk0x08[4].m_unk0x00 = MEVector2(p + d * -18.0f * 2.0f);
+                        LevelSource()->m_unk0x08[0].m_unk0x00 = MEVector2(StartCorner(p));
+                        LevelSource()->m_unk0x08[1].m_unk0x00 =
+                            (const MEVector2&) StartCorner(StartCorner(p) + d.Perpendicular() * 10.0f);
+                        LevelSource()->m_unk0x08[2].m_unk0x00 = MEVector2(StartCorner(p + d * -18.0f));
+                        LevelSource()->m_unk0x08[3].m_unk0x00 =
+                            (const MEVector2&) StartCorner(StartCorner(p + d * -18.0f) + d.Perpendicular() * 10.0f);
+                        LevelSource()->m_unk0x08[4].m_unk0x00 = MEVector2(StartCorner(p + d * -18.0f * 2.0f));
                         LevelSource()->m_unk0x08[5].m_unk0x00 =
-                            MEVector2(p + d * -18.0f * 2.0f + d.Perpendicular() * 10.0f);
+                            (const MEVector2&) StartCorner(StartCorner(p + d * -18.0f * 2.0f) + d.Perpendicular() * 10.0f);
                         for (i = 0; i < 6; i++) {
                             LevelSource()->m_unk0x08[i].m_unk0x08 = point.m_unk0x08;
                         }
@@ -917,7 +953,7 @@ int CLevelEditor::UpdateMusic()
                     else {
                         AppendEditorPoint(LevelSource()->m_unk0x08, point);
                     }
-                    m_unk0x30 = LevelSource()->m_unk0x08.size() - 1;
+                    m_unk0x30 = g_objectList.m_unk0x04->m_unk0x08.size() - 1;
                     m_unk0x28 = -1;
                     m_unk0x2c = -1;
                     m_unk0x35 = true;
@@ -929,16 +965,16 @@ int CLevelEditor::UpdateMusic()
                     MEVector2 direction(0.0f, 0.0f);
                     if (PickPointXZ(&position, &direction, false)) {
                         CWaterArea* area = new CWaterArea(position, direction, 10.0f);
-                        AppendEditorPoint(LevelSource()->m_waypoints, area);
+                        AppendEditorPoint(g_objectList.m_unk0x04->m_waypoints, area);
                         m_unk0x30 = -1;
-                        m_unk0x28 = LevelSource()->m_waypoints.size() - 1;
+                        m_unk0x28 = g_objectList.m_unk0x04->m_waypoints.size() - 1;
                         m_unk0x2c = -1;
                         area->CreateBuoys(false);
                         m_unk0x35 = true;
                     }
                 }
                 else {
-                    std::vector<CWaterArea*>& waypoints = LevelSource()->m_waypoints;
+                    std::vector<CWaterArea*>& waypoints = g_objectList.m_unk0x04->m_waypoints;
                     // Shift+F assumes at least one waypoint, as at 0x0042758c.
                     std::rotate(waypoints.begin(), waypoints.end() - 1, waypoints.end());
                 }
