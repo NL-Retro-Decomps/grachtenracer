@@ -795,11 +795,25 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     return *this;
 }
 
+// The part of a buffer from its first entry up to its end. The original's
+// source is not known, but its code works the index count out through two
+// members like these: with plain ints VC6 picks other registers.
+// Names guessed.
+struct MEBufferRange {
+    MEBufferRange(int p_start, int p_end) : m_start(p_start), m_end(p_end) {}
+    int GetCount() const { return m_end - m_start; }
+
+    int m_start; // 0x00
+    int m_end;   // 0x04
+};
+
 // Draws a temporary face of lines. name guessed
 static inline void DrawFaceLines(ME3DAPI* p_api, const MEFace& p_face)
 {
-    int vertexStart = p_face.m_vertexStart; // name guessed
-    p_api->DrawLines(p_face.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face.m_indices, vertexStart, p_face.GetVertexCount(), p_face.m_start, p_face.GetIndexCount());
+    p_api->DrawLines(
+        p_face.m_vertices, (MEIndexList*) (MEVertexIndexBuffer*) p_face.m_indices, p_face.m_vertexStart, p_face.GetVertexCount(), p_face.m_start,
+        p_face.m_count > 0 ? p_face.m_count : MEBufferRange(p_face.m_start, p_face.m_indices->m_count).GetCount()
+    );
 }
 
 // Sets the render state from the face's material, or the defaults without
