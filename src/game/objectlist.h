@@ -341,18 +341,19 @@ struct CItemSourceEntry { // SIZE 0x44
 // FUNCTION: GRACHTEN 0x0040fe00
 // CItemSourceEntry::~CItemSourceEntry
 
-class CGameInfoParams;
-void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810
-void WriteParamByte(CGameInfoParams& p_params, unsigned char p_value);   // 0x004666d0
-void WriteParamLong(CGameInfoParams& p_params, long p_value);            // 0x00466750
-void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform); // 0x0046b1c0
+class MEIffReader;
+class MEIffWriter;
+void WriteIffString(MEIffWriter& p_writer, const CString& p_value); // 0x00466810
+void WriteIffBool(MEIffWriter& p_writer, unsigned char p_value);   // 0x004666d0
+void WriteIffInt(MEIffWriter& p_writer, long p_value);            // 0x00466750
+void WriteTransform(MEIffWriter& p_writer, const METransform& p_transform); // 0x0046b1c0
 
 // What an STSC chunk holds for one placed object: its two names, its
 // transform, 0x38 and 0x3c. The item source's save (0x0040fe80) inlines the
 // copy in its own file (game/iffids/ids_0040db40.cpp); the stage save
 // (0x00412700) calls the out-of-line ones. names guessed
-void ReadItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry);  // 0x0040e3b0
-void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry); // 0x0040e430
+void ReadItemSourceEntry(MEIffReader& p_reader, CItemSourceEntry* p_entry);  // 0x0040e3b0
+void WriteItemSourceEntry(MEIffWriter& p_writer, CItemSourceEntry* p_entry); // 0x0040e430
 
 // The other object of the list: 0x00 of CObjectList. The loader at 0x00403d00
 // makes it with `new 0x58` and the constructor at 0x0040e620. name guessed

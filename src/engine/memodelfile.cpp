@@ -66,7 +66,7 @@ bool MEModel::LoadFILE(const CString& p_file)
     int blend;                         // name guessed
 
     MEScriptReader reader(p_file, 0, 1); // name guessed
-    if (!reader.m_unk0x00) {
+    if (!reader.m_ok) {
         return false;
     }
 

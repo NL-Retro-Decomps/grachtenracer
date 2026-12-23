@@ -461,16 +461,16 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
         }
     }
 
-    CAppFile file(p_name, true); // name guessed
+    MEIffWriter file(p_name, true);
     if (file.is_open()) {
-        CGameInfoParams& params = *(CGameInfoParams*) &file; // name guessed
-        CGameInfoChunk chunk(params, g_idWTCL, false); // name guessed
-        WriteParamLong(params, m_unk0xa0);
-        WriteParamValue(params, from.m_x);
-        WriteParamValue(params, from.m_y);
-        WriteParamValue(params, to.m_x);
-        WriteParamValue(params, to.m_y);
-        WriteParamBytes(params, bits, bytes);
+        MEIffWriter& writer = file;
+        MEIffWriteChunk chunk(writer, g_idWTCL, false);
+        WriteIffInt(writer, m_unk0xa0);
+        WriteIffFloat(writer, from.m_x);
+        WriteIffFloat(writer, from.m_y);
+        WriteIffFloat(writer, to.m_x);
+        WriteIffFloat(writer, to.m_y);
+        WriteIffBytes(writer, bits, bytes);
         chunk.End();
     }
     delete[] bits;
@@ -482,29 +482,29 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
 // FUNCTION: GRACHTEN 0x00455fe0
 bool CWaterControl::Load(const char* p_name)
 {
-    CGameInfoParams params(p_name); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_name);
+    if (!reader.m_ok) {
         return false;
     }
-    CGameInfoFile chunk(params); // name guessed
-    if (chunk.m_unk0x04.m_id != g_idWTCL.m_id) {
+    MEIffReadChunk chunk(reader);
+    if (chunk.m_id.m_id != g_idWTCL.m_id) {
         return false;
     }
     long size; // name guessed
-    ReadParamLong(params, &size);
+    ReadIffInt(reader, &size);
     if (size != m_unk0xa0) {
         return false;
     }
     MEVector2 from(0.0f, 0.0f); // name guessed
     MEVector2 to(0.0f, 0.0f);   // name guessed
-    ReadParamValue(params, &from.m_x);
-    ReadParamValue(params, &from.m_y);
-    ReadParamValue(params, &to.m_x);
-    ReadParamValue(params, &to.m_y);
+    ReadIffFloat(reader, &from.m_x);
+    ReadIffFloat(reader, &from.m_y);
+    ReadIffFloat(reader, &to.m_x);
+    ReadIffFloat(reader, &to.m_y);
     SetArea(from, to);
     int bytes = m_unk0xa0 * m_unk0xa0 / 8; // name guessed
     unsigned char* bits = new unsigned char[bytes]; // name guessed
-    ReadParamBytes(params, bits, bytes);
+    ReadIffBytes(reader, bits, bytes);
     SetCells(bits);
     delete bits;
     return true;

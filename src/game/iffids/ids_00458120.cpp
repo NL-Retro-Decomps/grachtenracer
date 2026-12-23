@@ -434,10 +434,10 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // The two floats of a point. name guessed
-inline void ReadVector2(CGameInfoParams& p_params, MEVector2* p_out)
+inline void ReadVector2(MEIffReader& p_reader, MEVector2* p_out)
 {
-    ReadParamValue(p_params, &p_out->m_x);
-    ReadParamValue(p_params, &p_out->m_y);
+    ReadIffFloat(p_reader, &p_out->m_x);
+    ReadIffFloat(p_reader, &p_out->m_y);
 }
 
 // Reads a water area: either one WAYP chunk with the position, the size and
@@ -445,46 +445,46 @@ inline void ReadVector2(CGameInfoParams& p_params, MEVector2* p_out)
 // only the position, with a default size and 0x10. Then the area puts its
 // controls and springs in place. names guessed
 // FUNCTION: GRACHTEN 0x004589d0
-void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area) // name guessed
+void ReadWaterArea(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CWaterArea* p_area) // name guessed
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idWAYP.m_id) {
-        ReadVector2(p_params, &p_area->m_position);
-        ReadVector2(p_params, &p_area->m_size);
-        ReadParamValue(p_params, &p_area->m_unk0x10);
+    if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWAYP.m_id) {
+        ReadVector2(p_reader, &p_area->m_position);
+        ReadVector2(p_reader, &p_area->m_size);
+        ReadIffFloat(p_reader, &p_area->m_unk0x10);
         p_area->FUN_004591f0();
     }
-    else if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idWPCL.m_id) {
-        if (p_file.NextChunk()) {
+    else if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWPCL.m_id) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
-                if (chunk.m_unk0x04.m_id == g_idSPHR.m_id) {
-                    ReadVector2(p_params, &p_area->m_position);
+                MEIffReadChunk chunk(p_reader);
+                if (chunk.m_id.m_id == g_idSPHR.m_id) {
+                    ReadVector2(p_reader, &p_area->m_position);
                     p_area->m_unk0x10 = 2.0f;
                     p_area->m_size = MEVector2(0.0f, 1.0f);
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
         p_area->FUN_004591f0();
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a water area as one WAYP chunk: the position, the size and 0x10.
 // names guessed
 // FUNCTION: GRACHTEN 0x00458ad0
-void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area) // name guessed
+void WriteWaterArea(MEIffWriter& p_writer, CWaterArea* p_area) // name guessed
 {
-    CGameInfoChunk chunk(p_params, g_idWAYP, false); // name guessed
-    WriteParamValue(p_params, p_area->m_position.m_x);
-    WriteParamValue(p_params, p_area->m_position.m_y);
-    WriteParamValue(p_params, p_area->m_size.m_x);
-    WriteParamValue(p_params, p_area->m_size.m_y);
-    WriteParamValue(p_params, p_area->m_unk0x10);
+    MEIffWriteChunk chunk(p_writer, g_idWAYP, false);
+    WriteIffFloat(p_writer, p_area->m_position.m_x);
+    WriteIffFloat(p_writer, p_area->m_position.m_y);
+    WriteIffFloat(p_writer, p_area->m_size.m_x);
+    WriteIffFloat(p_writer, p_area->m_size.m_y);
+    WriteIffFloat(p_writer, p_area->m_unk0x10);
     chunk.End();
 }
 
-void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloatingControl* p_control); // 0x004420c0
+void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control); // 0x004420c0
 
 // GLOBAL: GRACHTEN 0x004edabc
 static const float g_buoySpring = 200.0f; // name guessed

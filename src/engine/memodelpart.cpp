@@ -386,19 +386,19 @@ bool MEModelPart::Pick(const MEPickRay& p_ray, MEPick& p_pick)
 
 // Reads an SMDL chunk into p_part: its name and its face. names guessed
 // FUNCTION: GRACHTEN 0x004997d0
-void ReadModelPart(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModelPart* p_part)
+void ReadModelPart(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEModelPart* p_part)
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idSMDL.m_id && p_file.NextChunk()) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idSMDL.m_id && p_chunk.NextChunk()) {
         do {
-            CGameInfoFile chunk(p_params); // name guessed
-            if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
-                ReadParamToken(p_params, p_part->m_unk0x08);
+            MEIffReadChunk chunk(p_reader);
+            if (chunk.m_id.m_id == g_idNAME.m_id) {
+                ReadIffString(p_reader, p_part->m_unk0x08);
             }
-            else if (chunk.m_unk0x04.m_id == g_idMESH.m_id) {
-                ReadFace(p_params, chunk, &p_part->m_face);
+            else if (chunk.m_id.m_id == g_idMESH.m_id) {
+                ReadFace(p_reader, chunk, &p_part->m_face);
             }
             chunk.Close();
-        } while (p_file.NextChunk());
+        } while (p_chunk.NextChunk());
     }
-    p_file.Close();
+    p_chunk.Close();
 }

@@ -459,18 +459,18 @@ void MEParticleSystem::VTable0x0c()
 // reader (ReadParticleSystem, 0x0048a5d0) calls it for the ECOL chunk with the
 // particle system's m_unk0x180 and m_unk0x184. names guessed
 // FUNCTION: GRACHTEN 0x0048aa10
-void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+void ReadEcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     MEColor* p_color, MEColor* p_color2) // name guessed
 {
-    if (p_file.m_unk0x04.m_id == p_id->m_id) {
-        ReadParamByte(p_params, &p_color->m_red);
-        ReadParamByte(p_params, &p_color->m_green);
-        ReadParamByte(p_params, &p_color->m_blue);
-        ReadParamByte(p_params, &p_color->m_alpha);
-        ReadParamByte(p_params, &p_color2->m_red);
-        ReadParamByte(p_params, &p_color2->m_green);
-        ReadParamByte(p_params, &p_color2->m_blue);
-        ReadParamByte(p_params, &p_color2->m_alpha);
+    if (p_chunk.m_id.m_id == p_id->m_id) {
+        ReadIffByte(p_reader, &p_color->m_red);
+        ReadIffByte(p_reader, &p_color->m_green);
+        ReadIffByte(p_reader, &p_color->m_blue);
+        ReadIffByte(p_reader, &p_color->m_alpha);
+        ReadIffByte(p_reader, &p_color2->m_red);
+        ReadIffByte(p_reader, &p_color2->m_green);
+        ReadIffByte(p_reader, &p_color2->m_blue);
+        ReadIffByte(p_reader, &p_color2->m_alpha);
     }
 }
 
@@ -479,20 +479,20 @@ void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffI
 // (ReadParticleSystem, 0x0048a5d0) passes: m_unk0x188, m_unk0x178, m_unk0x17c, m_unk0x18c
 // and m_unk0x190. names guessed
 // FUNCTION: GRACHTEN 0x0048aa80
-void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+void ReadMcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2) // name guessed
 {
-    if (p_file.m_unk0x04.m_id == p_id->m_id) {
-        ReadParamBool(p_params, p_flag);
-        ReadParamByte(p_params, &p_color->m_red);
-        ReadParamByte(p_params, &p_color->m_green);
-        ReadParamByte(p_params, &p_color->m_blue);
-        ReadParamByte(p_params, &p_color->m_alpha);
-        ReadParamByte(p_params, &p_color2->m_red);
-        ReadParamByte(p_params, &p_color2->m_green);
-        ReadParamByte(p_params, &p_color2->m_blue);
-        ReadParamByte(p_params, &p_color2->m_alpha);
-        ReadParamValue(p_params, p_value);
-        ReadParamValue(p_params, p_value2);
+    if (p_chunk.m_id.m_id == p_id->m_id) {
+        ReadIffBool(p_reader, p_flag);
+        ReadIffByte(p_reader, &p_color->m_red);
+        ReadIffByte(p_reader, &p_color->m_green);
+        ReadIffByte(p_reader, &p_color->m_blue);
+        ReadIffByte(p_reader, &p_color->m_alpha);
+        ReadIffByte(p_reader, &p_color2->m_red);
+        ReadIffByte(p_reader, &p_color2->m_green);
+        ReadIffByte(p_reader, &p_color2->m_blue);
+        ReadIffByte(p_reader, &p_color2->m_alpha);
+        ReadIffFloat(p_reader, p_value);
+        ReadIffFloat(p_reader, p_value2);
     }
 }

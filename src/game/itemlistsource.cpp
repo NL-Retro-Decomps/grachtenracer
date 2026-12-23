@@ -473,8 +473,8 @@ CItemListSource::CItemListSource()
 
 extern MEIffID g_pathIdLINK; // 0x00520680, in iffids/ids_00413480.cpp
 void FUN_00408200(float p_progress); // 0x00408200, in grachtenapp.cpp, name guessed
-void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemListSource* p_source); // 0x00411d30, below
-void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed
+void ReadItemListSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemListSource* p_source); // 0x00411d30, below
+void ReadPathNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
 
 // Reads the path graph of the AI boats from the LINK file p_name into
 // *p_out, which stays NULL when the file cannot be read. The early return
@@ -482,19 +482,19 @@ void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNod
 inline void ReadPathFile(const char* p_name, CPathNode** p_out)
 {
     *p_out = NULL;
-    CGameInfoParams params(p_name); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_name);
+    if (!reader.m_ok) {
         return;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params); // name guessed
-    if (file.m_unk0x04.m_id != g_pathIdLINK.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_pathIdLINK.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected link.\n", p_name,
-                     file.m_unk0x04.GetIdString());
+                     root.m_id.GetText());
     }
     else {
-        ReadPathNodeLink(params, file, p_out);
-        file.Close();
+        ReadPathNodeLink(reader, root, p_out);
+        root.Close();
     }
 }
 
@@ -506,17 +506,17 @@ CItemListSource::CItemListSource(const char* p_name)
     : m_unk0x00(p_name), m_unk0x04(1), m_unk0x28(NULL), m_fog(1)
 {
     {
-        CGameInfoParams params(p_name); // name guessed
-        if (params.m_unk0x00) {
-            params.SetRange(FUN_00408200, 0.1f);
-            CGameInfoFile file(params); // name guessed
-            if (file.m_unk0x04.m_id != g_idSTAG.m_id) {
+        MEIffReader reader(p_name);
+        if (reader.m_ok) {
+            reader.SetProgress(FUN_00408200, 0.1f);
+            MEIffReadChunk root(reader);
+            if (root.m_id.m_id != g_idSTAG.m_id) {
                 MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,
-                             file.m_unk0x04.GetIdString(), g_idSTAG.GetIdString());
+                             root.m_id.GetText(), g_idSTAG.GetText());
             }
             else {
-                ReadItemListSource(params, file, this);
-                file.Close();
+                ReadItemListSource(reader, root, this);
+                root.Close();
             }
         }
     }
@@ -721,16 +721,16 @@ static CString& (std::vector<CString>::*const g_listSourceBack)() =
 static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
     &std::vector<CString>::operator[];
 
-void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);              // 0x00458ad0
-void WriteFog(CGameInfoParams& p_params, MEFog* p_fog);                 // 0x00478420
-void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
-void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
+void WriteWaterArea(MEIffWriter& p_writer, CWaterArea* p_area);              // 0x00458ad0
+void WriteFog(MEIffWriter& p_writer, MEFog* p_fog);                 // 0x00478420
+void WriteAmbientLight(MEIffWriter& p_writer, MELightControl* p_control);     // 0x004839d0
+void WriteDirectionalLight(MEIffWriter& p_writer, MELightControl* p_control); // 0x00483840
 
 // Two floats of a point. name guessed
-inline void WriteVector2(CGameInfoParams& p_params, const MEVector2& p_vector)
+inline void WriteVector2(MEIffWriter& p_writer, const MEVector2& p_vector)
 {
-    WriteParamValue(p_params, p_vector.m_x);
-    WriteParamValue(p_params, p_vector.m_y);
+    WriteIffFloat(p_writer, p_vector.m_x);
+    WriteIffFloat(p_writer, p_vector.m_y);
 }
 
 // name guessed
@@ -740,17 +740,17 @@ static inline long PickUpType(MEControl* p_control)
 }
 
 // The three coordinates of a pickup. name guessed
-static inline void WriteVector3(CGameInfoParams& p_params, const MEVector3& p_vector)
+static inline void WriteVector3(MEIffWriter& p_writer, const MEVector3& p_vector)
 {
-    WriteParamValue(p_params, p_vector.m_x);
-    WriteParamValue(p_params, p_vector.m_y);
-    WriteParamValue(p_params, p_vector.m_z);
+    WriteIffFloat(p_writer, p_vector.m_x);
+    WriteIffFloat(p_writer, p_vector.m_y);
+    WriteIffFloat(p_writer, p_vector.m_z);
 }
 
-void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area); // 0x004589d0
-void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFog* p_fog);     // 0x00478390
-void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
-void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
+void ReadWaterArea(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CWaterArea* p_area); // 0x004589d0
+void ReadFog(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFog* p_fog);     // 0x00478390
+void ReadAmbientLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELightControl* p_control); // 0x00483910
+void ReadDirectionalLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDirectionalLightControl* p_control); // 0x00483720
 
 // Small helpers of the reader below. The exe has them all inlined; that there
 // were some shows in which vector insert the inline budget still reached (see
@@ -760,23 +760,23 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
     return p_a.m_id == p_b.m_id;
 }
 
-inline void ReadVector2(CGameInfoParams& p_params, MEVector2& p_vector)
+inline void ReadVector2(MEIffReader& p_reader, MEVector2& p_vector)
 {
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
+    ReadIffFloat(p_reader, &p_vector.m_x);
+    ReadIffFloat(p_reader, &p_vector.m_y);
 }
 
-inline void ReadVector3(CGameInfoParams& p_params, MEVector3& p_vector)
+inline void ReadVector3(MEIffReader& p_reader, MEVector3& p_vector)
 {
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-    ReadParamValue(p_params, &p_vector.m_z);
+    ReadIffFloat(p_reader, &p_vector.m_x);
+    ReadIffFloat(p_reader, &p_vector.m_y);
+    ReadIffFloat(p_reader, &p_vector.m_z);
 }
 
 // A file name, in the form the game uses.
-inline void ReadPath(CGameInfoParams& p_params, CString& p_path)
+inline void ReadPath(MEIffReader& p_reader, CString& p_path)
 {
-    ReadParamToken(p_params, p_path);
+    ReadIffString(p_reader, p_path);
     p_path = MENormalizeName(p_path);
 }
 
@@ -812,85 +812,85 @@ inline void SetFlareDirection(MELensFlareControl* p_flare, MERefPtr<MELightContr
 // points, the waypoints, the pickups, fog, lights, sky and lens flare, the
 // placed objects and the AI files. names guessed
 // FUNCTION: GRACHTEN 0x00411d30
-void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemListSource* p_source) // name guessed
+void ReadItemListSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemListSource* p_source) // name guessed
 {
-    if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_idSTAG)) {
-        if (p_file.NextChunk()) {
+    if (p_chunk.IsGroup() && IsSameId(p_chunk.m_id, g_idSTAG)) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                if (IsSameId(chunk.m_unk0x04, g_idSTRT)) {
+                MEIffReadChunk chunk(p_reader);
+                if (IsSameId(chunk.m_id, g_idSTRT)) {
                     CItemListPoint point; // name guessed
-                    ReadVector2(p_params, point.m_unk0x00);
-                    ReadVector2(p_params, point.m_unk0x08);
+                    ReadVector2(p_reader, point.m_unk0x00);
+                    ReadVector2(p_reader, point.m_unk0x08);
                     p_source->m_unk0x08.push_back(point);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idLAPS)) {
-                    ReadParamLong(p_params, &p_source->m_unk0x04);
+                else if (IsSameId(chunk.m_id, g_idLAPS)) {
+                    ReadIffInt(p_reader, &p_source->m_unk0x04);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idWPCL) || IsSameId(chunk.m_unk0x04, g_idWAYP)) {
+                else if (IsSameId(chunk.m_id, g_idWPCL) || IsSameId(chunk.m_id, g_idWAYP)) {
                     CWaterArea* waypoint = new CWaterArea; // name guessed
-                    ReadWaterArea(p_params, chunk, waypoint);
+                    ReadWaterArea(p_reader, chunk, waypoint);
                     p_source->m_waypoints.push_back(waypoint);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idPKUP)) {
+                else if (IsSameId(chunk.m_id, g_idPKUP)) {
                     long type; // name guessed
                     MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
-                    ReadParamLong(p_params, &type);
-                    ReadVector3(p_params, position);
+                    ReadIffInt(p_reader, &type);
+                    ReadVector3(p_reader, position);
                     CCountedRef pickup = new CPickUpControl(METransform(position), type); // name guessed
                     p_source->m_pickups.push_back((MERefPtr<MEControl>&) pickup);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idFOG)) {
-                    ReadFog(p_params, chunk, &p_source->m_fog);
+                else if (IsSameId(chunk.m_id, g_idFOG)) {
+                    ReadFog(p_reader, chunk, &p_source->m_fog);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idAMBL)) {
+                else if (IsSameId(chunk.m_id, g_idAMBL)) {
                     MERefPtr<MELightControl>& ambient = p_source->m_ambientLight; // name guessed
                     if (ambient) {
                         ambient->VTable0x04();
                         ClearRef(ambient);
                     }
                     AssignRef(ambient, (MELightControl*) new MEAmbientLightControl(g_colorWhite, 1.0f, NULL));
-                    ReadAmbientLight(p_params, chunk, p_source->m_ambientLight);
+                    ReadAmbientLight(p_reader, chunk, p_source->m_ambientLight);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idDIRL)) {
+                else if (IsSameId(chunk.m_id, g_idDIRL)) {
                     if (p_source->m_directionalLight) {
                         p_source->m_directionalLight->VTable0x04();
                         ClearRef(p_source->m_directionalLight);
                     }
                     AssignRef(p_source->m_directionalLight, (MELightControl*) new MEDirectionalLightControl(
                         g_colorWhite, 1.0f, MEVector3(0.0f, 0.0f, 1.0f), NULL));
-                    ReadDirectionalLight(p_params, chunk, (MEDirectionalLightControl*) p_source->m_directionalLight.m_ptr);
+                    ReadDirectionalLight(p_reader, chunk, (MEDirectionalLightControl*) p_source->m_directionalLight.m_ptr);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idSKY)) {
+                else if (IsSameId(chunk.m_id, g_idSKY)) {
                     MERefPtr<MEControl>& sky = p_source->m_skyBox; // name guessed
                     if (sky) {
                         sky->VTable0x04();
                         ClearRef(sky);
                     }
-                    ReadPath(p_params, p_source->m_sky);
+                    ReadPath(p_reader, p_source->m_sky);
                     MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_source->m_sky);
                     AssignRefInline(sky, (MEControl*) new MESkyBoxControl(MEGetFileName(p_source->m_sky), false));
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idLENS)) {
+                else if (IsSameId(chunk.m_id, g_idLENS)) {
                     MERefPtr<MELensFlareControl>& flare = p_source->m_lensFlare; // name guessed
                     if (flare) {
                         flare->VTable0x04();
                         DropRef(flare);
                     }
                     AssignRefInline(flare, (MELensFlareControl*) new MELensFlareControl(MEVector3(0.0f, 0.0f, 1.0f)));
-                    ReadLensFlare(p_params, chunk, p_source->m_lensFlare);
+                    ReadLensFlare(p_reader, chunk, p_source->m_lensFlare);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
+                else if (IsSameId(chunk.m_id, g_idSTSC)) {
                     CItemSourceEntry entry; // name guessed
-                    ReadItemSourceEntry(p_params, &entry);
+                    ReadItemSourceEntry(p_reader, &entry);
                     if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail() && g_objectList.m_unk0x00) {
                         p_source->m_unk0x64.push_back(g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                     }
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idAISC)) {
+                else if (IsSameId(chunk.m_id, g_idAISC)) {
                     CItemListSourceUnk0x78 files; // name guessed
-                    ReadPath(p_params, files.m_unk0x00);
-                    ReadPath(p_params, files.m_unk0x04);
+                    ReadPath(p_reader, files.m_unk0x00);
+                    ReadPath(p_reader, files.m_unk0x04);
                     files.m_unk0x08 = NULL;
                     if (files.m_unk0x0c) {
                         files.m_unk0x0c->ReleaseCount();
@@ -899,11 +899,11 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                     p_source->m_unk0x74.push_back(files);
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
         SetFlareDirection(p_source->m_lensFlare, p_source->m_directionalLight);
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // The compiler's destructor of one element: the vector's out-of-line
@@ -919,59 +919,59 @@ CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
 // objects the item source knows and the AI files. names guessed
 // FUNCTION: GRACHTEN 0x00412700
-void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) // name guessed
+void WriteItemListSource(MEIffWriter& p_writer, CItemListSource* p_source) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idSTAG, true); // name guessed
-    CGameInfoChunk laps(p_params, g_idLAPS, false); // name guessed
-    WriteParamLong(p_params, p_source->m_unk0x04);
+    MEIffWriteChunk group(p_writer, g_idSTAG, true);
+    MEIffWriteChunk laps(p_writer, g_idLAPS, false);
+    WriteIffInt(p_writer, p_source->m_unk0x04);
     laps.End();
     for (int i = 0; i < p_source->m_unk0x08.size(); i++) {
-        CGameInfoChunk chunk(p_params, g_idSTRT, false); // name guessed
-        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x00);
-        WriteVector2(p_params, p_source->m_unk0x08[i].m_unk0x08);
+        MEIffWriteChunk chunk(p_writer, g_idSTRT, false);
+        WriteVector2(p_writer, p_source->m_unk0x08[i].m_unk0x00);
+        WriteVector2(p_writer, p_source->m_unk0x08[i].m_unk0x08);
         chunk.End();
     }
     for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
-        WriteWaterArea(p_params, *waypoint);
+        WriteWaterArea(p_writer, *waypoint);
     }
     for (std::vector<MERefPtr<MEControl> >::iterator pickup = p_source->m_pickups.begin(); pickup != p_source->m_pickups.end(); pickup++) {
-        CGameInfoChunk chunk(p_params, g_idPKUP, false); // name guessed
-        WriteParamLong(p_params, PickUpType(*pickup));
+        MEIffWriteChunk chunk(p_writer, g_idPKUP, false);
+        WriteIffInt(p_writer, PickUpType(*pickup));
         MEVector3 position((*pickup)->m_matrix.m_unk0x00[3], (*pickup)->m_matrix.m_unk0x00[7], (*pickup)->m_matrix.m_unk0x00[11]); // name guessed
-        WriteVector3(p_params, position);
+        WriteVector3(p_writer, position);
         chunk.End();
     }
-    WriteFog(p_params, &p_source->m_fog);
+    WriteFog(p_writer, &p_source->m_fog);
     if (p_source->m_ambientLight) {
-        WriteAmbientLight(p_params, p_source->m_ambientLight);
+        WriteAmbientLight(p_writer, p_source->m_ambientLight);
     }
     if (p_source->m_directionalLight) {
-        WriteDirectionalLight(p_params, p_source->m_directionalLight);
+        WriteDirectionalLight(p_writer, p_source->m_directionalLight);
     }
-    CGameInfoChunk sky(p_params, g_idSKY, false); // name guessed
+    MEIffWriteChunk sky(p_writer, g_idSKY, false);
     CString file = p_source->m_sky; // name guessed
     MakeRelativePath(file, GetModulePath());
-    WriteParamString(p_params, file);
+    WriteIffString(p_writer, file);
     sky.End();
     if (p_source->m_lensFlare) {
-        WriteLensFlare(p_params, p_source->m_lensFlare);
+        WriteLensFlare(p_writer, p_source->m_lensFlare);
     }
     for (std::vector<MEControl*>::iterator control = p_source->m_unk0x64.begin(); control != p_source->m_unk0x64.end(); control++) {
         CItemSourceEntry* entry = g_objectList.m_unk0x00->FindControl(*control); // name guessed
         if (entry) {
-            CGameInfoChunk chunk(p_params, g_idSTSC, false); // name guessed
-            WriteItemSourceEntry(p_params, entry);
+            MEIffWriteChunk chunk(p_writer, g_idSTSC, false);
+            WriteItemSourceEntry(p_writer, entry);
             chunk.End();
         }
     }
     for (std::vector<CItemListSourceUnk0x78>::iterator ai = p_source->m_unk0x74.begin(); ai != p_source->m_unk0x74.end(); ai++) {
-        CGameInfoChunk chunk(p_params, g_idAISC, false); // name guessed
+        MEIffWriteChunk chunk(p_writer, g_idAISC, false);
         CString path = ai->m_unk0x00; // name guessed
         MakeRelativePath(path, GetModulePath());
-        WriteParamString(p_params, path);
+        WriteIffString(p_writer, path);
         path = ai->m_unk0x04;
         MakeRelativePath(path, GetModulePath());
-        WriteParamString(p_params, path);
+        WriteIffString(p_writer, path);
         chunk.End();
     }
     group.End();

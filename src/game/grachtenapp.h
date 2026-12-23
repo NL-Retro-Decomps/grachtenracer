@@ -21,7 +21,7 @@ struct CAppEntry { // SIZE 0x20, name guessed
     unsigned long m_unk0x08;     // 0x08
     // 0x0c..0x0e are copied byte by byte in the entry copy constructor
     // (0x0040a680), so they are bytes, not one dword. name guessed
-    bool m_unk0x0c;              // 0x0c, name guessed: written with WriteParamByte, a bool
+    bool m_unk0x0c;              // 0x0c, name guessed: written with WriteIffBool, a bool
     bool m_unk0x0d;              // 0x0d, name guessed
     bool m_unk0x0e;              // 0x0e, name guessed
     std::vector<CString> m_list; // 0x10, name guessed
@@ -93,7 +93,7 @@ public:
 
     void FUN_0040bc30(); // 0x0040bc30
 
-    std::vector<void*> m_items;    // 0x00, name guessed: CTrackHighScores pointers (FUN_0040c3e0)
+    std::vector<void*> m_items;    // 0x00, name guessed: CTrackHighScores pointers (WriteHighScores)
     unsigned char m_unk0x10;       // 0x10, name guessed
 };
 
@@ -277,7 +277,7 @@ struct CAppLinksHolder : std::map<void*, unsigned long> {
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed
 
-// The save file's link map (CAppFile::m_links) is cleared by its destructor
+// The save file's link map (MEIffWriter::m_links) is cleared by its destructor
 // 0x0040a9e0 with the tree's erase(begin(), end()). Its erase
 // of one node and _Lbound are the dialog map's (the linker shares them), but
 // this tree keeps its own erase of a range and _Erase. CAppLinksHolder

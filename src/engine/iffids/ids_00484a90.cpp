@@ -223,15 +223,15 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x0052331c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
-static inline void ReadFlarePart(CGameInfoParams& p_params, MELensFlarePart& p_part) // name guessed
+static inline void ReadFlarePart(MEIffReader& p_reader, MELensFlarePart& p_part) // name guessed
 {
-    ReadParamValue(p_params, &p_part.m_position);
-    ReadParamValue(p_params, &p_part.m_size);
-    ReadParamByte(p_params, &p_part.m_color.m_red);
-    ReadParamByte(p_params, &p_part.m_color.m_green);
-    ReadParamByte(p_params, &p_part.m_color.m_blue);
-    ReadParamByte(p_params, &p_part.m_color.m_alpha);
-    ReadParamLong(p_params, &p_part.m_unk0x0c);
+    ReadIffFloat(p_reader, &p_part.m_position);
+    ReadIffFloat(p_reader, &p_part.m_size);
+    ReadIffByte(p_reader, &p_part.m_color.m_red);
+    ReadIffByte(p_reader, &p_part.m_color.m_green);
+    ReadIffByte(p_reader, &p_part.m_color.m_blue);
+    ReadIffByte(p_reader, &p_part.m_color.m_alpha);
+    ReadIffInt(p_reader, &p_part.m_unk0x0c);
 }
 
 // Reads a LENS group: its materials replace the flare's textures and each of
@@ -240,9 +240,9 @@ static inline void ReadFlarePart(CGameInfoParams& p_params, MELensFlarePart& p_p
 // Grouping the seven reads in ReadFlarePart keeps the four calls to
 // vector::size in the parts' push_back.
 // FUNCTION: GRACHTEN 0x00485100
-void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare) // name guessed
+void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareControl* p_flare) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idLENS.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idLENS.m_id) {
         std::vector<MERefPtr<MEReferencable> >& textures = p_flare->m_textures; // name guessed
         MERefPtr<MEReferencable>* lastTexture = textures.end(); // name guessed
         MERefPtr<MEReferencable>* firstTexture = textures.begin(); // name guessed
@@ -255,45 +255,45 @@ void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlare
 #pragma inline_depth(0)
         parts.erase(firstPart, lastPart);
 #pragma inline_depth()
-        while (p_file.NextChunk()) {
-            CGameInfoFile chunk(p_params); // name guessed
-            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
+        while (p_chunk.NextChunk()) {
+            MEIffReadChunk chunk(p_reader);
+            if (chunk.m_id.m_id == g_idMATR.m_id) {
                 MERefPtr<MEReferencable> material = new MEMaterial(); // name guessed
-                ReadMaterial(p_params, chunk, (MERefPtr<MEFaceMaterial>*) &material);
+                ReadMaterial(p_reader, chunk, (MERefPtr<MEFaceMaterial>*) &material);
                 ((MEMaterial*) material.m_ptr)->m_disableFog = true;
                 textures.push_back(material);
             }
-            else if (chunk.m_unk0x04.m_id == g_idFLAR.m_id) {
+            else if (chunk.m_id.m_id == g_idFLAR.m_id) {
                 MELensFlarePart part(0.0f, 0.0f, g_colorWhite, 0); // name guessed
-                ReadFlarePart(p_params, part);
+                ReadFlarePart(p_reader, part);
                 parts.push_back(part);
             }
             chunk.Close();
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a lens flare: a LENS group with its materials and one FLAR chunk per
 // part (the position, the size, the colour as red, green, blue and alpha, and
 // 0x0c). names guessed
 // FUNCTION: GRACHTEN 0x004854a0
-void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare) // name guessed
+void WriteLensFlare(MEIffWriter& p_writer, MELensFlareControl* p_flare) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idLENS, true); // name guessed
+    MEIffWriteChunk group(p_writer, g_idLENS, true);
     for (std::vector<MERefPtr<MEReferencable> >::iterator it = p_flare->m_textures.begin(); it != p_flare->m_textures.end(); it++) {
-        WriteMaterial(p_params, (MERefPtr<MEMaterial>*) it);
+        WriteMaterial(p_writer, (MERefPtr<MEMaterial>*) it);
     }
     for (std::vector<MELensFlarePart>::iterator part = p_flare->m_parts.begin(); part != p_flare->m_parts.end(); part++) {
-        CGameInfoChunk chunk(p_params, g_idFLAR, false); // name guessed
-        WriteParamValue(p_params, part->m_position);
-        WriteParamValue(p_params, part->m_size);
+        MEIffWriteChunk chunk(p_writer, g_idFLAR, false);
+        WriteIffFloat(p_writer, part->m_position);
+        WriteIffFloat(p_writer, part->m_size);
         const MEColor& color = part->m_color; // name guessed
-        WriteParamUByte(p_params, color.m_red);
-        WriteParamUByte(p_params, color.m_green);
-        WriteParamUByte(p_params, color.m_blue);
-        WriteParamUByte(p_params, color.m_alpha);
-        WriteParamLong(p_params, part->m_unk0x0c);
+        WriteIffByte(p_writer, color.m_red);
+        WriteIffByte(p_writer, color.m_green);
+        WriteIffByte(p_writer, color.m_blue);
+        WriteIffByte(p_writer, color.m_alpha);
+        WriteIffInt(p_writer, part->m_unk0x0c);
         chunk.End();
     }
     group.End();

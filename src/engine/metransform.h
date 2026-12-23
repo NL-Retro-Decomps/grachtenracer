@@ -55,8 +55,9 @@ public:
     float m_unk0x00[12]; // 0x00
 };
 
-class CGameInfoParams;
-void ReadTransform(CGameInfoParams& p_params, float* p_out); // 0x0046b190, name guessed
-void WriteTransform(CGameInfoParams& p_params, const METransform& p_transform); // 0x0046b1c0, name guessed
+class MEIffReader;
+class MEIffWriter;
+void ReadTransform(MEIffReader& p_reader, float* p_out); // 0x0046b190, name guessed
+void WriteTransform(MEIffWriter& p_writer, const METransform& p_transform); // 0x0046b1c0, name guessed
 
 #endif // METRANSFORM_H

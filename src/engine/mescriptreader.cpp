@@ -85,29 +85,29 @@ MEScriptLine::MEScriptLine(const char* p_line)
     }
 }
 
-// Opens the script p_file; p_write of 1 opens it for writing, anything else
-// for reading. The third argument is not used. Names guessed.
+// Opens the script p_file; p_mode of 1 opens it for writing, anything else
+// for reading. The third argument is not used.
 // FUNCTION: GRACHTEN 0x00488500
 MEScriptReader::MEScriptReader(
     const char* p_file,
-    int p_write,
+    int p_mode,
     int p_unk
     )
-    : m_unk0x00(1),
+    : m_ok(1),
       m_file(NULL),
       m_line(""),
       m_unk0x1b64(""),
-      m_unk0x1b68(p_write)
+      m_mode(p_mode)
 {
     CString name = MENormalizeName(p_file);
-    if (m_unk0x1b68 == 1) {
+    if (m_mode == 1) {
         m_file = fopen(name, "w");
     }
     else {
         m_file = fopen(name, "r");
     }
     if (m_file == NULL) {
-        m_unk0x00 = 0;
+        m_ok = 0;
         CString error("Can't open the file \"");
         error += name;
         error += "\".";

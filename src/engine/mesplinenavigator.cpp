@@ -26,11 +26,11 @@ MESplineNavigator::MESplineNavigator(MEControl* p_control, const char* p_name)
     : MENavigator(p_control), m_speed(1), m_time(0.0f), m_loop(true), m_active(true)
 {
     if (p_name) {
-        CGameInfoParams params(p_name); // name guessed
-        if (params.m_unk0x00) {
+        MEIffReader reader(p_name);
+        if (reader.m_ok) {
             MESpline spline;          // name guessed
-            CGameInfoFile file(params); // name guessed
-            ReadSpline(params, file, &spline);
+            MEIffReadChunk root(reader);
+            ReadSpline(reader, root, &spline);
             m_spline = spline;
             m_time = GetStartTime(m_spline);
         }

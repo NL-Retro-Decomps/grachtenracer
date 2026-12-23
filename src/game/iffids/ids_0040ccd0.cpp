@@ -417,100 +417,100 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // Names guessed.
-static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
                                     CString& p_value)
 {
-    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamToken(p_params, p_value);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffString(p_reader, p_value);
     }
 }
 
 // Names guessed.
-static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
                                     unsigned long& p_value)
 {
-    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamULong(p_params, &p_value);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffULong(p_reader, &p_value);
     }
 }
 
 // Names guessed.
-static inline void ReadProfileField(CGameInfoParams& p_params, const CGameInfoFile& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
                                     bool& p_value)
 {
-    if (p_chunk.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamBool(p_params, &p_value);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffBool(p_reader, &p_value);
     }
 }
 
 // Reads a PLYR profile and appends the names of help texts already seen.
 // Names guessed.
 // FUNCTION: GRACHTEN 0x0040d650
-void ReadProfileEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppEntry& p_entry)
+void ReadProfileEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppEntry& p_entry)
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPLYR.m_id) {
-        while (p_file.NextChunk()) {
-            CGameInfoFile chunk(p_params); // name guessed
-            ReadProfileField(p_params, chunk, g_idNAME, p_entry.m_unk0x04);
-            ReadProfileField(p_params, chunk, g_idCHAM, p_entry.m_unk0x00);
-            ReadProfileField(p_params, chunk, g_idDIFF, p_entry.m_unk0x08);
-            ReadProfileField(p_params, chunk, g_idUJOY, p_entry.m_unk0x0c);
-            ReadProfileField(p_params, chunk, g_idMAPR, p_entry.m_unk0x0d);
-            ReadProfileField(p_params, chunk, g_idEHLP, p_entry.m_unk0x0e);
-            if (chunk.m_unk0x04.m_id == g_idHELP.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPLYR.m_id) {
+        while (p_chunk.NextChunk()) {
+            MEIffReadChunk chunk(p_reader);
+            ReadProfileField(p_reader, chunk, g_idNAME, p_entry.m_unk0x04);
+            ReadProfileField(p_reader, chunk, g_idCHAM, p_entry.m_unk0x00);
+            ReadProfileField(p_reader, chunk, g_idDIFF, p_entry.m_unk0x08);
+            ReadProfileField(p_reader, chunk, g_idUJOY, p_entry.m_unk0x0c);
+            ReadProfileField(p_reader, chunk, g_idMAPR, p_entry.m_unk0x0d);
+            ReadProfileField(p_reader, chunk, g_idEHLP, p_entry.m_unk0x0e);
+            if (chunk.m_id.m_id == g_idHELP.m_id) {
                 while (chunk.NextChunk()) {
                     CString name; // name guessed
-                    ReadParamToken(p_params, name);
+                    ReadIffString(p_reader, name);
                     p_entry.m_list.push_back(name);
                 }
             }
             chunk.Close();
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Writes one profile entry: a PLYR group with its name, championship,
 // difficulty, the joystick and map flags, the help flag and the names of the
 // help texts already seen. names guessed
 // FUNCTION: GRACHTEN 0x0040d920
-void WriteProfileEntry(CGameInfoParams& p_params, CAppEntry& p_entry) // name guessed
+void WriteProfileEntry(MEIffWriter& p_writer, CAppEntry& p_entry) // name guessed
 {
-    CGameInfoChunk player(p_params, g_idPLYR, true); // name guessed
+    MEIffWriteChunk player(p_writer, g_idPLYR, true);
     {
-        CGameInfoChunk chunk(p_params, g_idNAME, false); // name guessed
-        WriteParamString(p_params, p_entry.m_unk0x04);
+        MEIffWriteChunk chunk(p_writer, g_idNAME, false);
+        WriteIffString(p_writer, p_entry.m_unk0x04);
         chunk.End();
     }
     {
-        CGameInfoChunk chunk(p_params, g_idCHAM, false);
-        WriteParamString(p_params, p_entry.m_unk0x00);
+        MEIffWriteChunk chunk(p_writer, g_idCHAM, false);
+        WriteIffString(p_writer, p_entry.m_unk0x00);
         chunk.End();
     }
     {
         int difficulty = p_entry.m_unk0x08; // name guessed
-        CGameInfoChunk chunk(p_params, g_idDIFF, false);
-        WriteParamInt(p_params, difficulty);
+        MEIffWriteChunk chunk(p_writer, g_idDIFF, false);
+        WriteIffULong(p_writer, difficulty);
         chunk.End();
     }
     {
-        CGameInfoChunk chunk(p_params, g_idUJOY, false);
-        WriteParamByte(p_params, p_entry.m_unk0x0c);
+        MEIffWriteChunk chunk(p_writer, g_idUJOY, false);
+        WriteIffBool(p_writer, p_entry.m_unk0x0c);
         chunk.End();
     }
     {
-        CGameInfoChunk chunk(p_params, g_idMAPR, false);
-        WriteParamByte(p_params, p_entry.m_unk0x0d);
+        MEIffWriteChunk chunk(p_writer, g_idMAPR, false);
+        WriteIffBool(p_writer, p_entry.m_unk0x0d);
         chunk.End();
     }
     {
-        CGameInfoChunk chunk(p_params, g_idEHLP, false);
-        WriteParamByte(p_params, p_entry.m_unk0x0e);
+        MEIffWriteChunk chunk(p_writer, g_idEHLP, false);
+        WriteIffBool(p_writer, p_entry.m_unk0x0e);
         chunk.End();
     }
-    CGameInfoChunk help(p_params, g_idHELP, false); // name guessed
+    MEIffWriteChunk help(p_writer, g_idHELP, false);
     for (unsigned int i = 0; i < p_entry.m_list.size(); i++) {
-        WriteParamString(p_params, p_entry.m_list[i]);
+        WriteIffString(p_writer, p_entry.m_list[i]);
     }
     help.End();
     player.End();

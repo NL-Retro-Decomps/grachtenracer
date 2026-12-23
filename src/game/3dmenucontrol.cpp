@@ -28,7 +28,7 @@ CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_
         if (m_unk0x20 != NULL) {
             {
                 MEScriptReader reader(p_file, 0, 1); // name guessed
-                if (!reader.m_unk0x00) {
+                if (!reader.m_ok) {
                     return;
                 }
                 if (m_unk0x1c->Read(reader)) {

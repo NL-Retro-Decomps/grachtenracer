@@ -54,13 +54,13 @@ void CLevel::FUN_0044a750()
 // Reads the name and point from a NAME chunk of NAMES.IFF. Other chunks
 // are left alone. names guessed
 // FUNCTION: GRACHTEN 0x0044e120
-void ReadLevelName(CGameInfoParams& p_params, CGameInfoFile& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
+void ReadLevelName(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
 {
     float* value = &p_entry.m_unk0x04.m_x; // name guessed
-    if (p_chunk.m_unk0x04.m_id == g_idNAME.m_id) {
-        ReadParamToken(p_params, p_entry.m_unk0x00);
-        ReadParamValue(p_params, value++);
-        ReadParamValue(p_params, value);
+    if (p_chunk.m_id.m_id == g_idNAME.m_id) {
+        ReadIffString(p_reader, p_entry.m_unk0x00);
+        ReadIffFloat(p_reader, value++);
+        ReadIffFloat(p_reader, value);
     }
 }
 
@@ -106,14 +106,14 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
     return p_a.m_id == p_b.m_id;
 }
 
-inline const MEIffID& GetChunkId(CGameInfoFile& p_file)
+inline const MEIffID& GetChunkId(MEIffReadChunk& p_chunk)
 {
-    return p_file.m_unk0x04;
+    return p_chunk.m_id;
 }
 
-inline bool IsChunk(CGameInfoFile& p_file, const MEIffID& p_id)
+inline bool IsChunk(MEIffReadChunk& p_chunk, const MEIffID& p_id)
 {
-    return IsSameId(GetChunkId(p_file), p_id);
+    return IsSameId(GetChunkId(p_chunk), p_id);
 }
 
 // Reads a SECT chunk into the sector; the level reader (0x0044b0f0) calls it
@@ -121,39 +121,39 @@ inline bool IsChunk(CGameInfoFile& p_file, const MEIffID& p_id)
 // wall that starts there. An MDL chunk after it is the sector's model, added
 // as a child. name guessed
 // FUNCTION: GRACHTEN 0x0044e3c0
-void ReadSector(CGameInfoParams& p_params, CGameInfoFile& p_file, CSector* p_sector)
+void ReadSector(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CSector* p_sector)
 {
-    if (p_file.m_unk0x10 && IsChunk(p_file, g_sectorIdSECT)) {
-        CGameInfoFile data(p_params); // name guessed
+    if (p_chunk.m_isGroup && IsChunk(p_chunk, g_sectorIdSECT)) {
+        MEIffReadChunk data(p_reader);
         if (IsChunk(data, g_sectorIdSECD)) {
-            ReadParamValue(p_params, p_sector->m_unk0xb4);
+            ReadIffFloat(p_reader, p_sector->m_unk0xb4);
             long count; // name guessed
-            ReadParamLong(p_params, &count);
+            ReadIffInt(p_reader, &count);
             for (int i = 0; i < count; i++) {
                 MESize2 point; // name guessed
-                ReadParamValue(p_params, &point.m_x);
-                ReadParamValue(p_params, &point.m_y);
+                ReadIffFloat(p_reader, &point.m_x);
+                ReadIffFloat(p_reader, &point.m_y);
                 p_sector->m_points.push_back(point);
 
                 CSectorWall wall; // name guessed
-                ReadParamValue(p_params, &wall.m_plane.m_normal.m_x);
-                ReadParamValue(p_params, &wall.m_plane.m_normal.m_y);
-                ReadParamValue(p_params, &wall.m_plane.m_normal.m_z);
-                ReadParamValue(p_params, &wall.m_plane.m_distance);
-                ReadParamBool(p_params, &wall.m_unk0x10);
-                ReadParamLong(p_params, (long*) &wall.m_unk0x14);
+                ReadIffFloat(p_reader, &wall.m_plane.m_normal.m_x);
+                ReadIffFloat(p_reader, &wall.m_plane.m_normal.m_y);
+                ReadIffFloat(p_reader, &wall.m_plane.m_normal.m_z);
+                ReadIffFloat(p_reader, &wall.m_plane.m_distance);
+                ReadIffBool(p_reader, &wall.m_unk0x10);
+                ReadIffInt(p_reader, (long*) &wall.m_unk0x14);
                 p_sector->m_walls.push_back(wall);
             }
         }
         data.Close();
 
-        CGameInfoFile model(p_params); // name guessed
+        MEIffReadChunk model(p_reader);
         if (IsChunk(model, g_sectorIdMDL)) {
             MERefPtr<MEModel> sectorModel = new MEModel(); // name guessed
-            ReadModel(p_params, model, sectorModel);
+            ReadModel(p_reader, model, sectorModel);
             p_sector->AddChild(new MEModelControl(METransform(), sectorModel));
         }
         model.Close();
     }
-    p_file.Close();
+    p_chunk.Close();
 }

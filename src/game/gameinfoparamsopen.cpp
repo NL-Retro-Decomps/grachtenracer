@@ -2,9 +2,9 @@
 #include "engine/meutil.h"
 #include <stdio.h>
 
-static inline void RewindFile(CGameInfoParams& p_params) // name guessed
+static inline void RewindFile(MEIffReader& p_reader)
 {
-    fseek((FILE*) p_params.m_unk0x04, 0, SEEK_SET);
+    fseek(p_reader.m_file, 0, SEEK_SET);
 }
 
 namespace std {
@@ -26,46 +26,46 @@ inline void _Tree<long, pair<const long, void*>, map<long, void*, less<long>, al
 }
 
 // FUNCTION: GRACHTEN 0x00464f20
-CGameInfoParams::CGameInfoParams(const char* p_name)
-    : m_unk0x00(0), m_unk0x0c(1), m_unk0x10(0), m_unk0x14(0)
+MEIffReader::MEIffReader(const char* p_name)
+    : m_ok(0), m_binary(1), m_depth(0), m_inQuotes(0)
 {
-    SetRange(NULL, 0.0f);
+    SetProgress(NULL, 0.0f);
     m_progress = -1.0f;
 
     CString name = MENormalizeName(p_name);
-    m_unk0x04 = (unsigned long) fopen(name, "rb");
-    if (m_unk0x04 == 0) {
+    m_file = fopen(name, "rb");
+    if (m_file == NULL) {
         MEDebugPrint("IFF: %s, unable to open stream.\n", name);
     }
     else {
-        fseek((FILE*) m_unk0x04, 0, SEEK_END);
-        m_unk0x08 = ftell((FILE*) m_unk0x04);
+        fseek(m_file, 0, SEEK_END);
+        m_size = ftell(m_file);
         RewindFile(*this);
-        if ((long) m_unk0x08 < 4) {
-            fclose((FILE*) m_unk0x04);
+        if ((long) m_size < 4) {
+            fclose(m_file);
             MEDebugPrint("IFF: %s, file is too small to be IFF.\n", name);
         }
         else {
-            CGameInfoFile gameInfoFile(*this); // name guessed
-            m_unk0x0c = gameInfoFile.m_unk0x08 + 8 == m_unk0x08;
+            MEIffReadChunk root(*this);
+            m_binary = root.m_size + 8 == m_size;
             RewindFile(*this);
-            m_unk0x00 = 1;
+            m_ok = 1;
         }
     }
 }
 
-// Closes the parameter file if one is open; the m_links map is destroyed by
-// its own member destructor. names guessed
+// Closes the file if one is open; the m_links map is destroyed by
+// its own member destructor.
 // FUNCTION: GRACHTEN 0x00465160
-CGameInfoParams::~CGameInfoParams()
+MEIffReader::~MEIffReader()
 {
-    if (m_unk0x04) {
-        fclose((FILE*) m_unk0x04);
+    if (m_file) {
+        fclose(m_file);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00465230
-void CGameInfoParams::SetRange(CGameInfoProgressFunc p_callback, float p_step)
+void MEIffReader::SetProgress(MEIffProgressFunc p_callback, float p_step)
 {
     m_progressFunc = p_callback;
     m_progressStep = p_step;

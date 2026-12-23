@@ -420,56 +420,55 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x0052002c
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
-void WriteTrackHighScores(CGameInfoParams& p_params, CTrackHighScores* p_track); // 0x0040c8e0, name guessed
+void WriteTrackHighScores(MEIffWriter& p_writer, CTrackHighScores* p_track); // 0x0040c8e0, name guessed
 
-void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrackHighScores* p_track); // 0x0040c580, name guessed
+void ReadTrackHighScores(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CTrackHighScores* p_track); // 0x0040c580, name guessed
 
-// Reads the high-score file that FUN_0040c3e0 writes: a HIGH group with one
+// Reads the high-score file that WriteHighScores writes: a HIGH group with one
 // TRHI chunk per track, each read into a new list that is appended to
 // p_list. names guessed
 // push_back's call to vector<void*>::_Destroy (a bare `ret 8`) goes to the
 // exe's folded copy 0x0040ca20 (see MEMaterial::ReadImage).
 // FUNCTION: GRACHTEN 0x0040c1b0
-void ReadHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppRecord* p_list) // name guessed
+void ReadHighScores(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppRecord* p_list) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idHIGH.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idHIGH.m_id) {
         p_list->m_unk0x10 = true;
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                if (chunk.m_unk0x04.m_id == g_idTRHI.m_id) {
+                MEIffReadChunk chunk(p_reader);
+                if (chunk.m_id.m_id == g_idTRHI.m_id) {
                     void* track = new CTrackHighScores; // name guessed
-                    ReadTrackHighScores(p_params, chunk, (CTrackHighScores*) track);
+                    ReadTrackHighScores(p_reader, chunk, (CTrackHighScores*) track);
                     p_list->m_items.push_back(track);
                 }
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Writes the high-score file: a HIGH group with every track's scores. The
-// file is the CAppFile CGrachtenApp opens; the chunk writer takes it as the
-// same stream as CGameInfoParams. names guessed
+// file is the MEIffWriter CGrachtenApp opens.
 // FUNCTION: GRACHTEN 0x0040c3e0
-void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list)
+void WriteHighScores(MEIffWriter* p_writer, CAppRecord* p_list)
 {
-    CGameInfoParams& params = *(CGameInfoParams*) p_file; // name guessed
-    CGameInfoChunk high(params, g_idHIGH, true); // name guessed
+    MEIffWriter& writer = *(MEIffWriter*) p_writer;
+    MEIffWriteChunk high(writer, g_idHIGH, true);
     for (unsigned int i = 0; i < p_list->m_items.size(); i++) {
-        WriteTrackHighScores(params, (CTrackHighScores*) p_list->m_items[i]);
+        WriteTrackHighScores(writer, (CTrackHighScores*) p_list->m_items[i]);
     }
     high.End();
 }
 
 // Reads one BTIM chunk: the name and the time. name guessed
-inline void ReadHighScoreEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CHighScoreEntry* p_entry)
+inline void ReadHighScoreEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CHighScoreEntry* p_entry)
 {
-    if (p_file.m_unk0x04.m_id == g_idBTIM.m_id) {
-        ReadParamToken(p_params, p_entry->m_name);
-        ReadParamValue(p_params, &p_entry->m_time);
+    if (p_chunk.m_id.m_id == g_idBTIM.m_id) {
+        ReadIffString(p_reader, p_entry->m_name);
+        ReadIffFloat(p_reader, &p_entry->m_time);
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Reads what WriteTrackHighScores writes: the name and the two lists of
@@ -477,24 +476,24 @@ inline void ReadHighScoreEntry(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // The original linker kept one copy of the vector insert for every pointer
 // type, so the two push_back calls go there (see MEWorld::AddLight).
 // FUNCTION: GRACHTEN 0x0040c580
-void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrackHighScores* p_track) // name guessed
+void ReadTrackHighScores(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CTrackHighScores* p_track) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idTRHI.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idTRHI.m_id) {
         p_track->m_unk0x24 = true;
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                if (chunk.m_unk0x04.m_id == g_idNAME.m_id) {
-                    ReadParamToken(p_params, p_track->m_name);
+                MEIffReadChunk chunk(p_reader);
+                if (chunk.m_id.m_id == g_idNAME.m_id) {
+                    ReadIffString(p_reader, p_track->m_name);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idLABE.m_id) {
+                else if (chunk.m_id.m_id == g_idLABE.m_id) {
                     if (chunk.NextChunk()) {
                         do {
-                            CGameInfoFile time(p_params); // name guessed
-                            if (time.m_unk0x04.m_id == g_idBTIM.m_id) {
+                            MEIffReadChunk time(p_reader);
+                            if (time.m_id.m_id == g_idBTIM.m_id) {
                                 CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
                                 if (entry) {
-                                    ReadHighScoreEntry(p_params, time, entry);
+                                    ReadHighScoreEntry(p_reader, time, entry);
                                     p_track->m_unk0x14.push_back(entry);
                                 }
                             }
@@ -503,14 +502,14 @@ void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrac
                     }
                     SortByTime(p_track->m_unk0x14.begin(), p_track->m_unk0x14.end());
                 }
-                else if (chunk.m_unk0x04.m_id == g_idTOBE.m_id) {
+                else if (chunk.m_id.m_id == g_idTOBE.m_id) {
                     if (chunk.NextChunk()) {
                         do {
-                            CGameInfoFile time(p_params); // name guessed
-                            if (time.m_unk0x04.m_id == g_idBTIM.m_id) {
+                            MEIffReadChunk time(p_reader);
+                            if (time.m_id.m_id == g_idBTIM.m_id) {
                                 CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
                                 if (entry) {
-                                    ReadHighScoreEntry(p_params, time, entry);
+                                    ReadHighScoreEntry(p_reader, time, entry);
                                     p_track->m_unk0x04.push_back(entry);
                                 }
                             }
@@ -523,7 +522,7 @@ void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrac
                     p_track->m_unk0x24 = false;
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
 }
@@ -533,29 +532,29 @@ void ReadTrackHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CTrac
 // list the original ends the NAME chunk a second time instead of the list's
 // own group; the code below does the same. names guessed
 // FUNCTION: GRACHTEN 0x0040c8e0
-void WriteTrackHighScores(CGameInfoParams& p_params, CTrackHighScores* p_track) // name guessed
+void WriteTrackHighScores(MEIffWriter& p_writer, CTrackHighScores* p_track) // name guessed
 {
-    CGameInfoChunk track(p_params, g_idTRHI, true); // name guessed
-    CGameInfoChunk name(p_params, g_idNAME, false); // name guessed
-    WriteParamString(p_params, p_track->m_name);
+    MEIffWriteChunk track(p_writer, g_idTRHI, true);
+    MEIffWriteChunk name(p_writer, g_idNAME, false);
+    WriteIffString(p_writer, p_track->m_name);
     name.End();
 
-    CGameInfoChunk labe(p_params, g_idLABE, true); // name guessed
+    MEIffWriteChunk labe(p_writer, g_idLABE, true);
     for (unsigned int i = 0; i < p_track->m_unk0x14.size(); i++) {
         CHighScoreEntry* entry = p_track->m_unk0x14[i]; // name guessed
-        CGameInfoChunk time(p_params, g_idBTIM, false); // name guessed
-        WriteParamString(p_params, entry->m_name);
-        WriteParamValue(p_params, entry->m_time);
+        MEIffWriteChunk time(p_writer, g_idBTIM, false);
+        WriteIffString(p_writer, entry->m_name);
+        WriteIffFloat(p_writer, entry->m_time);
         time.End();
     }
     name.End();
 
-    CGameInfoChunk tobe(p_params, g_idTOBE, true); // name guessed
+    MEIffWriteChunk tobe(p_writer, g_idTOBE, true);
     for (unsigned int j = 0; j < p_track->m_unk0x04.size(); j++) {
         CHighScoreEntry* entry = p_track->m_unk0x04[j]; // name guessed
-        CGameInfoChunk time(p_params, g_idBTIM, false); // name guessed
-        WriteParamString(p_params, entry->m_name);
-        WriteParamValue(p_params, entry->m_time);
+        MEIffWriteChunk time(p_writer, g_idBTIM, false);
+        WriteIffString(p_writer, entry->m_name);
+        WriteIffFloat(p_writer, entry->m_time);
         time.End();
     }
     name.End();

@@ -244,81 +244,81 @@ static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name gu
 // what the DIM, MASS, ELAS and FRIC chunks give and sets the body with it;
 // CDMP goes straight to 0x38 and 0x3c. names guessed
 // FUNCTION: GRACHTEN 0x00493370
-void ReadPhysics(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPhysicsNavigator* p_navigator) // name guessed
+void ReadPhysics(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEPhysicsNavigator* p_navigator) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPHYS.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPHYS.m_id) {
         MEVector3 size = p_navigator->m_size; // name guessed
         MEVector3 friction = p_navigator->m_unk0x20; // name guessed
         float mass = p_navigator->GetMass(); // name guessed
         MEVector3 friction2; // name guessed
         friction2 = p_navigator->m_unk0x2c;
         float elasticity = p_navigator->GetUnk0x1c(); // name guessed
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
-                if (chunk.m_unk0x04.m_id == g_idDIM.m_id) {
-                    ReadParamValue(p_params, &size.m_x);
-                    ReadParamValue(p_params, &size.m_y);
-                    ReadParamValue(p_params, &size.m_z);
+                MEIffReadChunk chunk(p_reader);
+                if (chunk.m_id.m_id == g_idDIM.m_id) {
+                    ReadIffFloat(p_reader, &size.m_x);
+                    ReadIffFloat(p_reader, &size.m_y);
+                    ReadIffFloat(p_reader, &size.m_z);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idMASS.m_id) {
-                    ReadParamValue(p_params, &mass);
+                else if (chunk.m_id.m_id == g_idMASS.m_id) {
+                    ReadIffFloat(p_reader, &mass);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idELAS.m_id) {
-                    ReadParamValue(p_params, &elasticity);
+                else if (chunk.m_id.m_id == g_idELAS.m_id) {
+                    ReadIffFloat(p_reader, &elasticity);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idFRIC.m_id) {
-                    ReadParamValue(p_params, &friction.m_x);
-                    ReadParamValue(p_params, &friction.m_y);
-                    ReadParamValue(p_params, &friction.m_z);
-                    ReadParamValue(p_params, &friction2.m_x);
-                    ReadParamValue(p_params, &friction2.m_y);
-                    ReadParamValue(p_params, &friction2.m_z);
+                else if (chunk.m_id.m_id == g_idFRIC.m_id) {
+                    ReadIffFloat(p_reader, &friction.m_x);
+                    ReadIffFloat(p_reader, &friction.m_y);
+                    ReadIffFloat(p_reader, &friction.m_z);
+                    ReadIffFloat(p_reader, &friction2.m_x);
+                    ReadIffFloat(p_reader, &friction2.m_y);
+                    ReadIffFloat(p_reader, &friction2.m_z);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idCDMP.m_id) {
+                else if (chunk.m_id.m_id == g_idCDMP.m_id) {
                     float damping; // name guessed
                     float damping2; // name guessed
-                    ReadParamValue(p_params, &damping);
-                    ReadParamValue(p_params, &damping2);
+                    ReadIffFloat(p_reader, &damping);
+                    ReadIffFloat(p_reader, &damping2);
                     p_navigator->SetDamping(damping, damping2);
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
         p_navigator->SetBody(size, mass, elasticity, friction, friction2);
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a physics navigator's body: a PHYS group with the box size (DIM), the
 // mass (MASS), 0x1c (ELAS), the two vectors 0x20 and 0x2c (FRIC) and 0x38 and
 // 0x3c (CDMP). names guessed
 // FUNCTION: GRACHTEN 0x00493540
-void WritePhysics(CGameInfoParams& p_params, MEPhysicsNavigator* p_navigator) // name guessed
+void WritePhysics(MEIffWriter& p_writer, MEPhysicsNavigator* p_navigator) // name guessed
 {
-    CGameInfoChunk physics(p_params, g_idPHYS, true); // name guessed
-    CGameInfoChunk dim(p_params, g_idDIM, false); // name guessed
-    WriteParamValue(p_params, p_navigator->m_size.m_x);
-    WriteParamValue(p_params, p_navigator->m_size.m_y);
-    WriteParamValue(p_params, p_navigator->m_size.m_z);
+    MEIffWriteChunk physics(p_writer, g_idPHYS, true);
+    MEIffWriteChunk dim(p_writer, g_idDIM, false);
+    WriteIffFloat(p_writer, p_navigator->m_size.m_x);
+    WriteIffFloat(p_writer, p_navigator->m_size.m_y);
+    WriteIffFloat(p_writer, p_navigator->m_size.m_z);
     dim.End();
-    CGameInfoChunk mass(p_params, g_idMASS, false); // name guessed
-    WriteParamValue(p_params, p_navigator->GetMass());
+    MEIffWriteChunk mass(p_writer, g_idMASS, false);
+    WriteIffFloat(p_writer, p_navigator->GetMass());
     mass.End();
-    CGameInfoChunk elasticity(p_params, g_idELAS, false); // name guessed
-    WriteParamValue(p_params, p_navigator->GetUnk0x1c());
+    MEIffWriteChunk elasticity(p_writer, g_idELAS, false);
+    WriteIffFloat(p_writer, p_navigator->GetUnk0x1c());
     elasticity.End();
-    CGameInfoChunk friction(p_params, g_idFRIC, false); // name guessed
-    WriteParamValue(p_params, p_navigator->m_unk0x20.m_x);
-    WriteParamValue(p_params, p_navigator->m_unk0x20.m_y);
-    WriteParamValue(p_params, p_navigator->m_unk0x20.m_z);
-    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_x);
-    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_y);
-    WriteParamValue(p_params, p_navigator->m_unk0x2c.m_z);
+    MEIffWriteChunk friction(p_writer, g_idFRIC, false);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_x);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_y);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_z);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_x);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_y);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_z);
     friction.End();
-    CGameInfoChunk damping(p_params, g_idCDMP, false); // name guessed
-    WriteParamValue(p_params, p_navigator->m_unk0x38);
-    WriteParamValue(p_params, p_navigator->m_unk0x3c);
+    MEIffWriteChunk damping(p_writer, g_idCDMP, false);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x38);
+    WriteIffFloat(p_writer, p_navigator->m_unk0x3c);
     damping.End();
     physics.End();
 }

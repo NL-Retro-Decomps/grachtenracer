@@ -549,71 +549,71 @@ int MEMaterial::GetBlendMode() const
     }
 }
 
-void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color);
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const bool& p_value);
+void WriteIffColor(MEIffWriter& p_writer, const MEColor& p_color);
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const bool& p_value);
 
 // One chunk with one value. The material save function writes every chunk
 // through these; VC6 inlines all of them there but the last, whose
 // out-of-line copy is 0x00477d50. The values come by reference: the field's
 // address is worked out before the chunk is opened, its value read after.
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const MEColor& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const MEColor& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamColor(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffColor(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const float& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const float& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamValue(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffFloat(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const int& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const int& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamInt(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffULong(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const long& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const long& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamLong(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffInt(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const CString& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const CString& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamString(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffString(p_writer, p_value);
     chunk.End();
 }
 
 // The readers below that ReadMaterial calls out of line.
-void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffFloatIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                       const MEIffID& p_id, float* p_out); // 0x00477cc0
-void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffBoolIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                      const MEIffID& p_id, bool* p_out); // 0x00477cf0
-void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffULongIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                       const MEIffID& p_id, unsigned long* p_out); // 0x00477d20
-void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
+void ReadIffColor(MEIffReader& p_reader, MEColor* p_color); // 0x00477e90
 
 // Conditional readers for colour and texture chunks.
-static inline void ReadParamColorIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+static inline void ReadIffColorIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                                     const MEIffID& p_id, MEColor* p_out)
 {
-    if (p_file.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamColor(p_params, p_out);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffColor(p_reader, p_out);
     }
 }
 
-static inline void ReadParamTokenIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+static inline void ReadIffStringIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                                     const MEIffID& p_id, CString& p_out)
 {
-    if (p_file.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamToken(p_params, p_out);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffString(p_reader, p_out);
     }
 }
 
@@ -625,40 +625,40 @@ static inline void ReadParamTokenIf(CGameInfoParams& p_params, CGameInfoFile& p_
 // Keep ALPH as an explicit comparison. This lets VC6 inline the ATVL
 // reader while keeping the three MEColor constructors as calls.
 // FUNCTION: GRACHTEN 0x00476570
-void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEFaceMaterial>* p_material)
+void ReadMaterial(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEFaceMaterial>* p_material)
 {
-    if (p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idMATR.m_id) {
+    if (p_chunk.IsGroup() && p_chunk.m_id.m_id == g_idMATR.m_id) {
         MEMaterial material;
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
-                ReadParamColorIf(p_params, chunk, g_idACOL, &material.m_ambientColour);
-                ReadParamColorIf(p_params, chunk, g_idDCOL, &material.m_diffuseColour);
-                ReadParamColorIf(p_params, chunk, g_idSCOL, &material.m_specularColour);
-                ReadParamValueIf(p_params, chunk, g_idSLVL, &material.m_specularLevel);
-                ReadParamValueIf(p_params, chunk, g_idGLOS, &material.m_glossiness);
-                ReadParamBoolIf(p_params, chunk, g_idANIT2, &material.m_lighten);
-                ReadParamBoolIf(p_params, chunk, g_idLGT1, &material.m_lightOnce);
-                ReadParamBoolIf(p_params, chunk, g_idLGTA, &material.m_lightOnlyAmbient);
-                ReadParamTokenIf(p_params, chunk, g_idTEX, material.m_textureFilename);
-                ReadParamTokenIf(p_params, chunk, g_idTEXA, material.m_alphaFilename);
-                ReadParamULongIf(p_params, chunk, g_idTEXE, (unsigned long*) &material.m_textureEffect);
-                if (chunk.m_unk0x04.m_id == g_idALPH.m_id) {
-                    ReadParamLong(p_params, &material.m_alpha);
+                MEIffReadChunk chunk(p_reader);
+                ReadIffColorIf(p_reader, chunk, g_idACOL, &material.m_ambientColour);
+                ReadIffColorIf(p_reader, chunk, g_idDCOL, &material.m_diffuseColour);
+                ReadIffColorIf(p_reader, chunk, g_idSCOL, &material.m_specularColour);
+                ReadIffFloatIf(p_reader, chunk, g_idSLVL, &material.m_specularLevel);
+                ReadIffFloatIf(p_reader, chunk, g_idGLOS, &material.m_glossiness);
+                ReadIffBoolIf(p_reader, chunk, g_idANIT2, &material.m_lighten);
+                ReadIffBoolIf(p_reader, chunk, g_idLGT1, &material.m_lightOnce);
+                ReadIffBoolIf(p_reader, chunk, g_idLGTA, &material.m_lightOnlyAmbient);
+                ReadIffStringIf(p_reader, chunk, g_idTEX, material.m_textureFilename);
+                ReadIffStringIf(p_reader, chunk, g_idTEXA, material.m_alphaFilename);
+                ReadIffULongIf(p_reader, chunk, g_idTEXE, (unsigned long*) &material.m_textureEffect);
+                if (chunk.m_id.m_id == g_idALPH.m_id) {
+                    ReadIffInt(p_reader, &material.m_alpha);
                 }
-                ReadParamBoolIf(p_params, chunk, g_idREFL, &material.m_reflectionMapping);
-                ReadParamBoolIf(p_params, chunk, g_idMIPS, &material.m_mipmaps);
-                ReadParamBoolIf(p_params, chunk, g_idZRD, &material.m_depthTest);
-                ReadParamBoolIf(p_params, chunk, g_idZWR, &material.m_depthWrite);
-                ReadParamBoolIf(p_params, chunk, g_idATES, &material.m_alphaTest);
-                ReadParamValueIf(p_params, chunk, g_idATVL, &material.m_alphaTestReference);
+                ReadIffBoolIf(p_reader, chunk, g_idREFL, &material.m_reflectionMapping);
+                ReadIffBoolIf(p_reader, chunk, g_idMIPS, &material.m_mipmaps);
+                ReadIffBoolIf(p_reader, chunk, g_idZRD, &material.m_depthTest);
+                ReadIffBoolIf(p_reader, chunk, g_idZWR, &material.m_depthWrite);
+                ReadIffBoolIf(p_reader, chunk, g_idATES, &material.m_alphaTest);
+                ReadIffFloatIf(p_reader, chunk, g_idATVL, &material.m_alphaTestReference);
 #pragma inline_depth(0)
-                ReadParamULongIf(p_params, chunk, g_idWIND, (unsigned long*) &material.m_winding);
-                ReadParamValueIf(p_params, chunk, g_idSMOO, &material.m_smoothingAngle);
-                ReadParamBoolIf(p_params, chunk, g_idDFOG, &material.m_disableFog);
+                ReadIffULongIf(p_reader, chunk, g_idWIND, (unsigned long*) &material.m_winding);
+                ReadIffFloatIf(p_reader, chunk, g_idSMOO, &material.m_smoothingAngle);
+                ReadIffBoolIf(p_reader, chunk, g_idDFOG, &material.m_disableFog);
 #pragma inline_depth()
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
         if (material.m_textureEffect == 7) {
             material.m_alphaTest = true;
@@ -669,7 +669,7 @@ void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEF
         *p_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
 #pragma inline_depth()
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a material: a MATR group with its colours, the shine, the flags, the
@@ -680,31 +680,31 @@ void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEF
 // that holder is ours, as in MEDebugPrint. Every chunk goes through an inline
 // WriteChunk; VC6 stops inlining at the last one (DFOG).
 // FUNCTION: GRACHTEN 0x004768f0
-void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material)
+void WriteMaterial(MEIffWriter& p_writer, MERefPtr<MEMaterial>* p_material)
 {
     if (p_material->m_ptr) {
-        CGameInfoChunk group(p_params, g_idMATR, true);
-        WriteChunk(p_params, g_idACOL, (*p_material)->m_ambientColour);
-        WriteChunk(p_params, g_idDCOL, (*p_material)->m_diffuseColour);
-        WriteChunk(p_params, g_idSCOL, (*p_material)->m_specularColour);
-        WriteChunk(p_params, g_idSLVL, (*p_material)->m_specularLevel);
-        WriteChunk(p_params, g_idGLOS, (*p_material)->m_glossiness);
-        WriteChunk(p_params, g_idANIT2, (*p_material)->m_lighten);
-        WriteChunk(p_params, g_idLGT1, (*p_material)->m_lightOnce);
-        WriteChunk(p_params, g_idLGTA, (*p_material)->m_lightOnlyAmbient);
-        WriteChunk(p_params, g_idTEX, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_textureFilename));
-        WriteChunk(p_params, g_idTEXA, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_alphaFilename));
-        WriteChunk(p_params, g_idTEXE, (*p_material)->m_textureEffect);
-        WriteChunk(p_params, g_idALPH, (*p_material)->m_alpha);
-        WriteChunk(p_params, g_idREFL, (*p_material)->m_reflectionMapping);
-        WriteChunk(p_params, g_idMIPS, (*p_material)->m_mipmaps);
-        WriteChunk(p_params, g_idZRD, (*p_material)->m_depthTest);
-        WriteChunk(p_params, g_idZWR, (*p_material)->m_depthWrite);
-        WriteChunk(p_params, g_idATES, (*p_material)->m_alphaTest);
-        WriteChunk(p_params, g_idATVL, (*p_material)->m_alphaTestReference);
-        WriteChunk(p_params, g_idWIND, (*p_material)->m_winding);
-        WriteChunk(p_params, g_idSMOO, (*p_material)->m_smoothingAngle);
-        WriteChunk(p_params, g_idDFOG, (*p_material)->m_disableFog);
+        MEIffWriteChunk group(p_writer, g_idMATR, true);
+        WriteChunk(p_writer, g_idACOL, (*p_material)->m_ambientColour);
+        WriteChunk(p_writer, g_idDCOL, (*p_material)->m_diffuseColour);
+        WriteChunk(p_writer, g_idSCOL, (*p_material)->m_specularColour);
+        WriteChunk(p_writer, g_idSLVL, (*p_material)->m_specularLevel);
+        WriteChunk(p_writer, g_idGLOS, (*p_material)->m_glossiness);
+        WriteChunk(p_writer, g_idANIT2, (*p_material)->m_lighten);
+        WriteChunk(p_writer, g_idLGT1, (*p_material)->m_lightOnce);
+        WriteChunk(p_writer, g_idLGTA, (*p_material)->m_lightOnlyAmbient);
+        WriteChunk(p_writer, g_idTEX, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_textureFilename));
+        WriteChunk(p_writer, g_idTEXA, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_alphaFilename));
+        WriteChunk(p_writer, g_idTEXE, (*p_material)->m_textureEffect);
+        WriteChunk(p_writer, g_idALPH, (*p_material)->m_alpha);
+        WriteChunk(p_writer, g_idREFL, (*p_material)->m_reflectionMapping);
+        WriteChunk(p_writer, g_idMIPS, (*p_material)->m_mipmaps);
+        WriteChunk(p_writer, g_idZRD, (*p_material)->m_depthTest);
+        WriteChunk(p_writer, g_idZWR, (*p_material)->m_depthWrite);
+        WriteChunk(p_writer, g_idATES, (*p_material)->m_alphaTest);
+        WriteChunk(p_writer, g_idATVL, (*p_material)->m_alphaTestReference);
+        WriteChunk(p_writer, g_idWIND, (*p_material)->m_winding);
+        WriteChunk(p_writer, g_idSMOO, (*p_material)->m_smoothingAngle);
+        WriteChunk(p_writer, g_idDFOG, (*p_material)->m_disableFog);
         group.End();
     }
 }
@@ -898,36 +898,36 @@ int MEGetTextureMemory()
 // few chunks through these: they read the value only when the file is on the
 // chunk p_id names. The reader calls the three out of line.
 // FUNCTION: GRACHTEN 0x00477cc0
-void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffFloatIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                       const MEIffID& p_id, float* p_out)
 {
-    if (p_file.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamValue(p_params, p_out);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffFloat(p_reader, p_out);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00477cf0
-void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffBoolIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                      const MEIffID& p_id, bool* p_out)
 {
-    if (p_file.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamBool(p_params, p_out);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffBool(p_reader, p_out);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00477d20
-void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadIffULongIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                       const MEIffID& p_id, unsigned long* p_out)
 {
-    if (p_file.m_unk0x04.m_id == p_id.m_id) {
-        ReadParamULong(p_params, p_out);
+    if (p_chunk.m_id.m_id == p_id.m_id) {
+        ReadIffULong(p_reader, p_out);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00477d50
-inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const bool& p_value)
+inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const bool& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false);
-    WriteParamByte(p_params, p_value);
+    MEIffWriteChunk chunk(p_writer, p_id, false);
+    WriteIffBool(p_writer, p_value);
     chunk.End();
 }

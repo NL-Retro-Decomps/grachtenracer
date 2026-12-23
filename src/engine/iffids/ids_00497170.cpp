@@ -222,29 +222,29 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // The reader inlines these two. names guessed
-inline void ReadParamValue(CGameInfoParams& p_params, MEVector3& p_vector)
+inline void ReadIffFloat(MEIffReader& p_reader, MEVector3& p_vector)
 {
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-    ReadParamValue(p_params, &p_vector.m_z);
+    ReadIffFloat(p_reader, &p_vector.m_x);
+    ReadIffFloat(p_reader, &p_vector.m_y);
+    ReadIffFloat(p_reader, &p_vector.m_z);
 }
 
-inline void ReadParamValue(CGameInfoParams& p_params, MEColor& p_color)
+inline void ReadIffFloat(MEIffReader& p_reader, MEColor& p_color)
 {
-    ReadParamByte(p_params, &p_color.m_red);
-    ReadParamByte(p_params, &p_color.m_green);
-    ReadParamByte(p_params, &p_color.m_blue);
-    ReadParamByte(p_params, &p_color.m_alpha);
+    ReadIffByte(p_reader, &p_color.m_red);
+    ReadIffByte(p_reader, &p_color.m_green);
+    ReadIffByte(p_reader, &p_color.m_blue);
+    ReadIffByte(p_reader, &p_color.m_alpha);
 }
 
 // Reads a VTXB chunk into p_buffer: the vertex count, then each vertex as
 // text, or all of them as raw bytes from a binary file. names guessed
 // FUNCTION: GRACHTEN 0x00497710
-void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer) // name guessed
+void ReadVertexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexBuffer>* p_buffer) // name guessed
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idVTXB.m_id) {
+    if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idVTXB.m_id) {
         long count; // name guessed
-        ReadParamLong(p_params, &count);
+        ReadIffInt(p_reader, &count);
         MEVertexBuffer* buffer = MECreateVertexBuffer(count, true); // name guessed
         if (p_buffer->m_ptr != buffer) {
             if (p_buffer->m_ptr) {
@@ -258,34 +258,34 @@ void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr
         }
         if (count > 0) {
             (*p_buffer)->Lock(6);
-            if (!p_params.m_unk0x0c) {
+            if (!p_reader.m_binary) {
                 for (int i = 0; i < count; i++) {
                     MEVertex& vertex = (*p_buffer)->m_vertices[i]; // name guessed
-                    ReadParamValue(p_params, vertex.m_position);
-                    ReadParamValue(p_params, vertex.m_normal);
-                    ReadParamValue(p_params, vertex.m_color);
+                    ReadIffFloat(p_reader, vertex.m_position);
+                    ReadIffFloat(p_reader, vertex.m_normal);
+                    ReadIffFloat(p_reader, vertex.m_color);
                     float* texCoord = vertex.m_texCoord; // name guessed
-                    ReadParamValue(p_params, &texCoord[0]);
-                    ReadParamValue(p_params, &texCoord[1]);
+                    ReadIffFloat(p_reader, &texCoord[0]);
+                    ReadIffFloat(p_reader, &texCoord[1]);
                 }
             }
             else {
-                ReadParamBytes(p_params, (*p_buffer)->m_vertices, count * sizeof(MEVertex));
+                ReadIffBytes(p_reader, (*p_buffer)->m_vertices, count * sizeof(MEVertex));
             }
             (*p_buffer)->Unlock();
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Reads a VTIB chunk into p_buffer: the index count, then the indices as
 // text, or all of them as raw bytes from a binary file. names guessed
 // FUNCTION: GRACHTEN 0x00497af0
-void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
+void ReadIndexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
 {
-    if (!p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idVTIB.m_id) {
+    if (!p_chunk.IsGroup() && p_chunk.m_id.m_id == g_idVTIB.m_id) {
         long count; // name guessed
-        ReadParamLong(p_params, &count);
+        ReadIffInt(p_reader, &count);
         MEVertexIndexBuffer* buffer = new MEVertexIndexBuffer(count); // name guessed
         if (p_buffer->m_ptr != buffer) {
             if (p_buffer->m_ptr) {
@@ -298,15 +298,15 @@ void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<
             }
         }
         if (count > 0) {
-            if (!p_params.m_unk0x0c) {
+            if (!p_reader.m_binary) {
                 for (int i = 0; i < count; i++) {
-                    ReadParamShort(p_params, &(*p_buffer)->IndexAt(i));
+                    ReadIffShort(p_reader, &(*p_buffer)->IndexAt(i));
                 }
             }
             else {
-                ReadParamBytes(p_params, (*p_buffer)->GetIndices(), count * sizeof(WORD));
+                ReadIffBytes(p_reader, (*p_buffer)->GetIndices(), count * sizeof(WORD));
             }
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }

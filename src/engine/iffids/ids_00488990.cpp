@@ -6,9 +6,9 @@
 
 // Reads the settings of a particle system from the chunks of p_file, a PTCL
 // chunk; defined below. name guessed
-void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system); // 0x0048a5d0
+void ReadParticleSystem(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEParticleSystem* p_system); // 0x0048a5d0
 // The reader of the particle system's ECOL chunks (engine/meparticlesystem.cpp).
-void FUN_0048aa10(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+void ReadEcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     MEColor* p_color, MEColor* p_color2);
 
 // One more copy of the chunk-ID list, for the globals at 0x0052365c down to
@@ -234,103 +234,103 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
 {
     MEParticleSystem* p_system = new MEParticleSystem(p_matrix, (const MEVector3&) p_offset);
-    CGameInfoParams params(p_file);
-    if (params.m_unk0x00) {
-        CGameInfoFile file(params);
-        if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idPTCL.m_id) {
-            ReadParticleSystem(params, file, p_system);
+    MEIffReader reader(p_file);
+    if (reader.m_ok) {
+        MEIffReadChunk root(reader);
+        if (root.m_isGroup && root.m_id.m_id == g_idPTCL.m_id) {
+            ReadParticleSystem(reader, root, p_system);
         }
     }
     return p_system;
 }
 
 // Reads a vector from the chunk with the requested ID. name guessed
-static inline void ReadVectorChunk(CGameInfoParams& p_params, CGameInfoFile& p_file,
+static inline void ReadVectorChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                                    const MEIffID* p_id, MEVector3* p_vector)
 {
-    if (p_file.m_unk0x04.m_id == p_id->m_id) {
-        ReadParamValue(p_params, &p_vector->m_x);
-        ReadParamValue(p_params, &p_vector->m_y);
-        ReadParamValue(p_params, &p_vector->m_z);
+    if (p_chunk.m_id.m_id == p_id->m_id) {
+        ReadIffFloat(p_reader, &p_vector->m_x);
+        ReadIffFloat(p_reader, &p_vector->m_y);
+        ReadIffFloat(p_reader, &p_vector->m_z);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0048a5d0
-void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEParticleSystem* p_system) // name guessed
+void ReadParticleSystem(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEParticleSystem* p_system) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idPTCL.m_id && p_file.NextChunk()) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPTCL.m_id && p_chunk.NextChunk()) {
         do {
-            CGameInfoFile chunk(p_params); // name guessed
-            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
-                ReadMaterial(p_params, chunk, &p_system->m_face.m_material);
+            MEIffReadChunk chunk(p_reader);
+            if (chunk.m_id.m_id == g_idMATR.m_id) {
+                ReadMaterial(p_reader, chunk, &p_system->m_face.m_material);
             }
-            if (chunk.m_unk0x04.m_id == g_idTEXF.m_id) {
-                ReadParamLong(p_params, &p_system->m_unk0xdc);
-                ReadParamLong(p_params, &p_system->m_unk0xe0);
+            if (chunk.m_id.m_id == g_idTEXF.m_id) {
+                ReadIffInt(p_reader, &p_system->m_unk0xdc);
+                ReadIffInt(p_reader, &p_system->m_unk0xe0);
             }
-            if (chunk.m_unk0x04.m_id == g_idDEST.m_id) {
-                ReadParamBool(p_params, &p_system->m_unk0xe4);
-                ReadParamValue(p_params, &p_system->m_unk0xe8);
+            if (chunk.m_id.m_id == g_idDEST.m_id) {
+                ReadIffBool(p_reader, &p_system->m_unk0xe4);
+                ReadIffFloat(p_reader, &p_system->m_unk0xe8);
             }
-            if (chunk.m_unk0x04.m_id == g_idEMIS.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0xf0);
+            if (chunk.m_id.m_id == g_idEMIS.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0xf0);
             }
-            if (chunk.m_unk0x04.m_id == g_idLIFE.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0x104);
-                ReadParamValue(p_params, &p_system->m_unk0x108);
+            if (chunk.m_id.m_id == g_idLIFE.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0x104);
+                ReadIffFloat(p_reader, &p_system->m_unk0x108);
             }
-            if (chunk.m_unk0x04.m_id == g_idSPRD.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0xf4);
-                ReadParamValue(p_params, &p_system->m_unk0xf8);
+            if (chunk.m_id.m_id == g_idSPRD.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0xf4);
+                ReadIffFloat(p_reader, &p_system->m_unk0xf8);
             }
-            if (chunk.m_unk0x04.m_id == g_idSPEE.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0x10c);
-                ReadParamValue(p_params, &p_system->m_unk0x110);
+            if (chunk.m_id.m_id == g_idSPEE.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0x10c);
+                ReadIffFloat(p_reader, &p_system->m_unk0x110);
             }
-            if (chunk.m_unk0x04.m_id == g_idPLAN.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0xfc);
-                ReadParamValue(p_params, &p_system->m_unk0x100);
+            if (chunk.m_id.m_id == g_idPLAN.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0xfc);
+                ReadIffFloat(p_reader, &p_system->m_unk0x100);
             }
-            ReadVectorChunk(p_params, chunk, &g_idISPD, &p_system->m_unk0x114);
-            ReadVectorChunk(p_params, chunk, &g_idACCL, &p_system->m_gravity);
-            if (chunk.m_unk0x04.m_id == g_idLINE.m_id) {
-                ReadParamBool(p_params, &p_system->m_unk0x12c);
-                ReadParamValue(p_params, &p_system->m_unk0x130);
+            ReadVectorChunk(p_reader, chunk, &g_idISPD, &p_system->m_unk0x114);
+            ReadVectorChunk(p_reader, chunk, &g_idACCL, &p_system->m_gravity);
+            if (chunk.m_id.m_id == g_idLINE.m_id) {
+                ReadIffBool(p_reader, &p_system->m_unk0x12c);
+                ReadIffFloat(p_reader, &p_system->m_unk0x130);
             }
-            if (chunk.m_unk0x04.m_id == g_idRSPD.m_id) {
-                ReadParamBool(p_params, &p_system->m_unk0x134);
-                ReadParamValue(p_params, &p_system->m_unk0x138);
-                ReadParamValue(p_params, &p_system->m_unk0x13c);
+            if (chunk.m_id.m_id == g_idRSPD.m_id) {
+                ReadIffBool(p_reader, &p_system->m_unk0x134);
+                ReadIffFloat(p_reader, &p_system->m_unk0x138);
+                ReadIffFloat(p_reader, &p_system->m_unk0x13c);
             }
-            if (chunk.m_unk0x04.m_id == g_idANIT.m_id) {
-                ReadParamBool(p_params, &p_system->m_unk0x140);
-                ReadParamBool(p_params, &p_system->m_unk0x141);
-                ReadParamValue(p_params, &p_system->m_unk0x144);
-                ReadParamValue(p_params, &p_system->m_unk0x148);
+            if (chunk.m_id.m_id == g_idANIT.m_id) {
+                ReadIffBool(p_reader, &p_system->m_unk0x140);
+                ReadIffBool(p_reader, &p_system->m_unk0x141);
+                ReadIffFloat(p_reader, &p_system->m_unk0x144);
+                ReadIffFloat(p_reader, &p_system->m_unk0x148);
             }
-            if (chunk.m_unk0x04.m_id == g_idSSZE.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0x14c);
-                ReadParamValue(p_params, &p_system->m_unk0x150);
+            if (chunk.m_id.m_id == g_idSSZE.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0x14c);
+                ReadIffFloat(p_reader, &p_system->m_unk0x150);
             }
-            if (chunk.m_unk0x04.m_id == g_idMSZE.m_id) {
-                ReadParamBool(p_params, &p_system->m_unk0x164);
-                ReadParamValue(p_params, &p_system->m_unk0x154);
-                ReadParamValue(p_params, &p_system->m_unk0x158);
-                ReadParamValue(p_params, &p_system->m_unk0x168);
-                ReadParamValue(p_params, &p_system->m_unk0x16c);
+            if (chunk.m_id.m_id == g_idMSZE.m_id) {
+                ReadIffBool(p_reader, &p_system->m_unk0x164);
+                ReadIffFloat(p_reader, &p_system->m_unk0x154);
+                ReadIffFloat(p_reader, &p_system->m_unk0x158);
+                ReadIffFloat(p_reader, &p_system->m_unk0x168);
+                ReadIffFloat(p_reader, &p_system->m_unk0x16c);
             }
-            if (chunk.m_unk0x04.m_id == g_idESZE.m_id) {
-                ReadParamValue(p_params, &p_system->m_unk0x15c);
-                ReadParamValue(p_params, &p_system->m_unk0x160);
+            if (chunk.m_id.m_id == g_idESZE.m_id) {
+                ReadIffFloat(p_reader, &p_system->m_unk0x15c);
+                ReadIffFloat(p_reader, &p_system->m_unk0x160);
             }
-            if (chunk.m_unk0x04.m_id == g_idSCOL2.m_id) {
-                ReadParamColor(p_params, &p_system->m_unk0x170);
-                ReadParamColor(p_params, &p_system->m_unk0x174);
+            if (chunk.m_id.m_id == g_idSCOL2.m_id) {
+                ReadIffColor(p_reader, &p_system->m_unk0x170);
+                ReadIffColor(p_reader, &p_system->m_unk0x174);
             }
-            FUN_0048aa80(p_params, chunk, &g_idMCOL, &p_system->m_unk0x188, &p_system->m_unk0x178,
+            ReadMcolChunk(p_reader, chunk, &g_idMCOL, &p_system->m_unk0x188, &p_system->m_unk0x178,
                 &p_system->m_unk0x17c, &p_system->m_unk0x18c, &p_system->m_unk0x190);
-            FUN_0048aa10(p_params, chunk, &g_idECOL, &p_system->m_unk0x180, &p_system->m_unk0x184);
+            ReadEcolChunk(p_reader, chunk, &g_idECOL, &p_system->m_unk0x180, &p_system->m_unk0x184);
             chunk.Close();
-        } while (p_file.NextChunk());
+        } while (p_chunk.NextChunk());
     }
 }

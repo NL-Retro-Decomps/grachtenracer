@@ -89,16 +89,16 @@ int METextureInfo::GetMipHeight(int p_level) const
 // Reads one texture's info out of the file's TDBE chunk; it leaves p_info
 // alone when the chunk is not a TDBE. names guessed
 // FUNCTION: GRACHTEN 0x0046eca0
-void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureInfo* p_info)
+void ReadTdbeChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, METextureInfo* p_info)
 {
-    if (p_file.m_unk0x04.m_id == g_idTDBE_tex.m_id) {
-        ReadParamToken(p_params, p_info->m_name);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_format);
-        ReadParamLong(p_params, (long*) &p_info->m_width);
-        ReadParamLong(p_params, (long*) &p_info->m_height);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwLowDateTime);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwHighDateTime);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_offset);
+    if (p_chunk.m_id.m_id == g_idTDBE_tex.m_id) {
+        ReadIffString(p_reader, p_info->m_name);
+        ReadIffULong(p_reader, (unsigned long*) &p_info->m_format);
+        ReadIffInt(p_reader, (long*) &p_info->m_width);
+        ReadIffInt(p_reader, (long*) &p_info->m_height);
+        ReadIffULong(p_reader, (unsigned long*) &p_info->m_time.dwLowDateTime);
+        ReadIffULong(p_reader, (unsigned long*) &p_info->m_time.dwHighDateTime);
+        ReadIffULong(p_reader, (unsigned long*) &p_info->m_offset);
     }
 }
 

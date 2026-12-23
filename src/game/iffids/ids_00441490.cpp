@@ -420,38 +420,38 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 // Reads a floating control: the model named in the NAME chunk, and a new
 // physics navigator for the PHYS group that follows. names guessed
 // FUNCTION: GRACHTEN 0x004420c0
-void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloatingControl* p_control) // name guessed
+void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idFLCL.m_id) {
-        CGameInfoFile name(p_params); // name guessed
-        if (name.m_unk0x04.m_id == g_idNAME.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idFLCL.m_id) {
+        MEIffReadChunk name(p_reader);
+        if (name.m_id.m_id == g_idNAME.m_id) {
             CString file; // name guessed
-            ReadParamToken(p_params, file);
+            ReadIffString(p_reader, file);
             p_control->SetModel(file);
             name.Close();
         }
-        CGameInfoFile physics(p_params); // name guessed
-        if (physics.m_unk0x10 && physics.m_unk0x04.m_id == g_idPHYS.m_id) {
+        MEIffReadChunk physics(p_reader);
+        if (physics.m_isGroup && physics.m_id.m_id == g_idPHYS.m_id) {
             p_control->m_physics = new MEPhysicsNavigator(p_control);
-            ReadPhysics(p_params, physics, p_control->m_physics);
+            ReadPhysics(p_reader, physics, p_control->m_physics);
             physics.Close();
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a floating control: an FLCL group with the file of its model (or an
 // empty name) and, for a physics navigator, its body. names guessed
 // FUNCTION: GRACHTEN 0x004421f0
-void WriteFloatingControl(CGameInfoParams& p_params, CFloatingControl* p_control) // name guessed
+void WriteFloatingControl(MEIffWriter& p_writer, CFloatingControl* p_control) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idFLCL, true); // name guessed
-    CGameInfoChunk name(p_params, g_idNAME, false); // name guessed
-    WriteParamString(p_params, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(""));
+    MEIffWriteChunk group(p_writer, g_idFLCL, true);
+    MEIffWriteChunk name(p_writer, g_idNAME, false);
+    WriteIffString(p_writer, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(""));
     name.End();
     MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_control->m_navigator); // name guessed
     if (navigator) {
-        WritePhysics(p_params, navigator);
+        WritePhysics(p_writer, navigator);
     }
     group.End();
 }
