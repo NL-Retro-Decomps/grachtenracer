@@ -56,7 +56,6 @@ bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_li
 // GLOBAL: GRACHTEN 0x00509fa4
 undefined4 g_nextScreen = SCREEN_INTRO_MOVIE;
 
-DECOMP_SIZE_ASSERT(CTrackList, 0x5c)
 
 // FUNCTION: GRACHTEN 0x00404f30
 CGrachtenApp::CGrachtenApp()
@@ -335,9 +334,9 @@ bool CGrachtenApp::Start()
     if (pInfo == NULL) {
         return false;
     }
-    m_championship = (CTrackList*) pInfo->GetFirstBlock();
-    m_track = pInfo->GetUnk();
-    m_character = (unsigned long) pInfo->GetFirstString();
+    m_championship = pInfo->GetFirstChampionship();
+    m_track = pInfo->GetFirstTrack();
+    m_character = pInfo->GetFirstCharacter();
     m_screen = 0;
 
     OpenScreen(g_nextScreen);
@@ -464,7 +463,7 @@ void CGrachtenApp::SelectProfile(const char* p_name)
 // The first championship is always open. The profile keeps the name of the last
 // one it won; everything up to the one after that is open too.
 // FUNCTION: GRACHTEN 0x00405ee0
-bool CGrachtenApp::IsChampionshipUnlocked(unsigned long p_championship)
+bool CGrachtenApp::IsChampionshipUnlocked(CChampionshipInfo* p_championship)
 {
     CProfile* pEntry;
     if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()) {
@@ -479,15 +478,15 @@ bool CGrachtenApp::IsChampionshipUnlocked(unsigned long p_championship)
         return false;
     }
 
-    int nIndex = pGameInfo->FindIndexByName(pEntry->m_championship);
-    int nFound = pGameInfo->FindValue(p_championship);
+    int nIndex = pGameInfo->FindChampionshipByName(pEntry->m_championship);
+    int nFound = pGameInfo->FindChampionship(p_championship);
     return nFound == 0 || nFound <= nIndex + 1;
 }
 
 // The championship the profile won last says which characters are open. Without
 // one, the game info has a list of its own.
 // FUNCTION: GRACHTEN 0x00405f60
-bool CGrachtenApp::IsCharacterUnlocked(unsigned long p_character)
+bool CGrachtenApp::IsCharacterUnlocked(CCharacterInfo* p_character)
 {
     CProfile* pEntry;
     if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()) {
@@ -502,15 +501,15 @@ bool CGrachtenApp::IsCharacterUnlocked(unsigned long p_character)
         return false;
     }
 
-    std::vector<CGameInfoBlock*>& rBlocks =
-        *(std::vector<CGameInfoBlock*>*) &pGameInfo->m_unk0x00;
-    int nIndex = pGameInfo->FindIndexByName(pEntry->m_championship);
+    std::vector<CChampionshipInfo*>& rBlocks =
+        pGameInfo->GetChampionships();
+    int nIndex = pGameInfo->FindChampionshipByName(pEntry->m_championship);
     if (nIndex >= 0 && rBlocks.begin() != NULL
             && nIndex < rBlocks.size()) {
-        return rBlocks[nIndex]->HasValue(p_character);
+        return rBlocks[nIndex]->IsCharacterUnlocked(p_character);
     }
 
-    return pGameInfo->HasValue(p_character);
+    return pGameInfo->IsCharacterUnlocked(p_character);
 }
 
 // Refills the object list: the player's character with 1 and, with p_opponents,
@@ -519,20 +518,20 @@ bool CGrachtenApp::IsCharacterUnlocked(unsigned long p_character)
 void CGrachtenApp::ChooseRacers(bool p_opponents)
 {
     g_objectList.DropEntries();
-    if (m_character != 0) {
+    if (m_character != NULL) {
         g_objectList.AddEntry(1, m_character);
     }
 
     if (p_opponents) {
         CObjectEntry* pFirst = g_objectList.m_block.m_first;
-        for (unsigned long i = 0; i < m_championship->m_characters.size(); i++) {
+        for (unsigned long i = 0; i < m_championship->GetCharacters().size(); i++) {
             if (pFirst != NULL
                     && (unsigned long) (g_objectList.m_block.m_last - pFirst) >= 6) {
                 break;
             }
-            if (m_character == 0
-                    || (unsigned long) m_championship->m_characters[i] != pFirst->m_unk0x04) {
-                g_objectList.AddEntry(2, (unsigned long) m_championship->m_characters[i]);
+            if (m_character == NULL
+                    || m_championship->GetCharacters()[i] != pFirst->m_character) {
+                g_objectList.AddEntry(2, m_championship->GetCharacters()[i]);
                 pFirst = g_objectList.m_block.m_first;
             }
         }
@@ -645,7 +644,7 @@ void CGrachtenApp::OpenScreen(int p_screen)
         }
         break;
     case SCREEN_SIGHTSEEING_TRACK_MENU:
-        m_championship = (CTrackList*) &GetGameInfo()->m_unk0x20;
+        m_championship = &GetGameInfo()->m_sightseeing;
         m_module = new CTrackMenu;
         if (m_menuMusic) {
             m_menuMusic->Play(true);
@@ -675,7 +674,7 @@ void CGrachtenApp::OpenScreen(int p_screen)
         }
         break;
     case SCREEN_EASTER_EGG_TRACK_MENU:
-        m_championship = (CTrackList*) &GetGameInfo()->m_unk0x8c;
+        m_championship = &GetGameInfo()->m_easterEggs;
         m_module = new CTrackMenu;
         if (m_menuMusic) {
             m_menuMusic->Play(true);
@@ -915,9 +914,9 @@ void CGrachtenApp::HandleChoice(int p_choice)
             OpenScreen(SCREEN_MAIN_MENU);
             break;
         case CHOICE_NEXT_DEMO: {
-            unsigned long value = GetGameInfo()->GetRandomValue();
-            m_championship = (CTrackList*) value;
-            m_track = ((CGameInfoBlock*) value)->GetRandomValue();
+            CChampionshipInfo* championship = GetGameInfo()->GetRandomChampionship();
+            m_championship = championship;
+            m_track = championship->GetRandomTrack();
             OpenScreen(SCREEN_DEMO);
             break;
         }
@@ -1073,12 +1072,12 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
 {
     switch (p_choice) {
     case CHOICE_CHAMPIONSHIP_CHOSEN:
-        m_championship = (CTrackList*) dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
-        m_track = (unsigned long) m_championship->m_entries[0];
+        m_championship = dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
+        m_track = m_championship->GetTracks()[0];
         OpenScreen(SCREEN_CHAMPIONSHIP_CHARACTER_MENU);
         break;
     case CHOICE_CHARACTER_CHOSEN: {
-        m_character = (unsigned long) dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
         ChooseRacers(true);
         // The original clears the first entry's score every time round.
         for (unsigned int i = 0; i < ObjectEntries().size(); i++) {
@@ -1091,11 +1090,11 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
         OpenScreen(SCREEN_CHAMPIONSHIP_MENU);
         break;
     case CHOICE_RACE_DONE: {
-        if ((unsigned long) m_championship->m_entries[m_championship->m_entries.size() - 1] != m_track) {
+        if (m_championship->GetTracks()[m_championship->GetTracks().size() - 1] != m_track) {
             // On to the track that follows this one in the championship.
-            for (unsigned int j = 0; j < m_championship->m_entries.size() - 1; j++) {
-                if ((unsigned long) m_championship->m_entries[j] == m_track) {
-                    m_track = (unsigned long) m_championship->m_entries[j + 1];
+            for (unsigned int j = 0; j < m_championship->GetTracks().size() - 1; j++) {
+                if (m_championship->GetTracks()[j] == m_track) {
+                    m_track = m_championship->GetTracks()[j + 1];
                     OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
                     return;
                 }
@@ -1108,7 +1107,7 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
         break;
     }
     case CHOICE_AWARD_DONE: {
-        CObjectEntry* pActive = g_objectList.FindActive();
+        CObjectEntry* pActive = g_objectList.FindPlayer();
         if (pActive == NULL) {
             OpenScreen(SCREEN_MAIN_MENU);
             break;
@@ -1126,14 +1125,14 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
             break;
         }
         CGameInfo* pInfo = GetGameInfo();
-        int reached = pInfo->FindIndexByName(GetProfile()->m_championship);
-        CTrackList* list = m_championship;
-        int index = pInfo->FindValue((unsigned long) list);
+        int reached = pInfo->FindChampionshipByName(GetProfile()->m_championship);
+        CChampionshipInfo* list = m_championship;
+        int index = pInfo->FindChampionship(list);
         if (index > reached) {
-            CGameInfoBlock* championship = (CGameInfoBlock*) m_championship;
-            GetProfile()->m_championship = championship->m_unk0x00.m_unk0x38;
+            CChampionshipInfo* championship = m_championship;
+            GetProfile()->m_championship = championship->m_info.m_name;
         }
-        if (index == ((std::vector<unsigned long>*) &pInfo->m_unk0x00)->size() - 1) {
+        if (index == pInfo->GetChampionships().size() - 1) {
             OpenScreen(SCREEN_WINNER_MOVIE);
             break;
         }
@@ -1153,11 +1152,11 @@ void CGrachtenApp::HandleSightseeingChoice(int p_choice)
 {
     switch (p_choice) {
     case CHOICE_TRACK_CHOSEN:
-        m_track = (unsigned long) dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
         OpenScreen(SCREEN_SIGHTSEEING_CHARACTER_MENU);
         break;
     case CHOICE_CHARACTER_CHOSEN:
-        m_character = (unsigned long) dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
         ChooseRacers(false);
         OpenScreen(SCREEN_SIGHTSEEING);
         break;
@@ -1177,14 +1176,14 @@ void CGrachtenApp::HandleEasterEggChoice(int p_choice)
 {
     switch (p_choice) {
     case CHOICE_TRACK_CHOSEN:
-        m_track = (unsigned long) dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
         OpenScreen(SCREEN_EASTER_EGG_CHARACTER_MENU);
         break;
     case CHOICE_TRACK_BACK:
         OpenScreen(SCREEN_MAIN_MENU);
         break;
     case CHOICE_CHARACTER_CHOSEN:
-        m_character = (unsigned long) dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
         ChooseRacers(true);
         OpenScreen(SCREEN_EASTER_EGG_RACE);
         break;
@@ -1202,18 +1201,18 @@ void CGrachtenApp::HandleQuickRaceChoice(int p_choice)
 {
     switch (p_choice) {
     case CHOICE_CHAMPIONSHIP_CHOSEN:
-        m_championship = (CTrackList*) dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
+        m_championship = dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
         OpenScreen(SCREEN_QUICK_RACE_TRACK_MENU);
         break;
     case CHOICE_TRACK_CHOSEN:
-        m_track = (unsigned long) dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
         OpenScreen(SCREEN_QUICK_RACE_CHARACTER_MENU);
         break;
     case CHOICE_TRACK_BACK:
         OpenScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU);
         break;
     case CHOICE_CHARACTER_CHOSEN:
-        m_character = (unsigned long) dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
         ChooseRacers(true);
         OpenScreen(SCREEN_QUICK_RACE);
         break;
@@ -1367,46 +1366,42 @@ apply_volume:
     }
 }
 
-
-// Picks a random track block and object of its own whose name at 0x3c is the
-// name of the item source the list holds, and makes the two the championship and the track.
-// When there is no match, a random block and a random value of it do.
+// Picks a random track among those with the scenery that is loaded, so that a
+// demo starts sooner. Without one, any track of any championship.
 // FUNCTION: GRACHTEN 0x00407ce0
 void CGrachtenApp::ChooseDemoTrack()
 {
     if (g_objectList.m_unk0x00 != NULL) {
-        std::vector<CGameInfoPair*> pairs;
-        std::vector<CGameInfoBlock*> slots;
+        std::vector<CTrackInfo*> tracks;
+        std::vector<CChampionshipInfo*> championships;
         unsigned long i;
         unsigned long j;
 
-        for (i = 0; i < (*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00).size(); i++) {
+        for (i = 0; i < GetGameInfo()->GetChampionships().size(); i++) {
             for (j = 0;
-                    j < (*(std::vector<CGameInfoPair*>*)
-                            &(*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]->m_unk0x3c).size();
+                    j < GetGameInfo()->GetChampionships()[i]->GetTracks().size();
                     j++) {
-                CGameInfoPair* pair =
-                    (*(std::vector<CGameInfoPair*>*)
-                        &(*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]->m_unk0x3c)[j];
-                if (pair != NULL && _mbscmp((const unsigned char*) (LPCTSTR) pair->m_unk0x3c,
+                CTrackInfo* track =
+                    GetGameInfo()->GetChampionships()[i]->GetTracks()[j];
+                if (track != NULL && _mbscmp((const unsigned char*) (LPCTSTR) track->m_sceneryFile,
                         (const unsigned char*) (LPCTSTR) g_objectList.m_unk0x00->m_unk0x00) == 0) {
-                    pairs.push_back(pair);
-                    slots.push_back((*(std::vector<CGameInfoBlock*>*) &GetGameInfo()->m_unk0x00)[i]);
+                    tracks.push_back(track);
+                    championships.push_back(GetGameInfo()->GetChampionships()[i]);
                 }
             }
         }
 
-        if (pairs.size() != 0) {
-            unsigned long pick = MERandom((int) pairs.size());
-            m_track = (unsigned long) pairs[pick];
-            m_championship = (CTrackList*) slots[pick];
+        if (tracks.size() != 0) {
+            unsigned long pick = MERandom((int) tracks.size());
+            m_track = tracks[pick];
+            m_championship = championships[pick];
             return;
         }
     }
 
-    unsigned long value = GetGameInfo()->GetRandomValue();
-    m_championship = (CTrackList*) value;
-    m_track = ((CGameInfoBlock*) value)->GetRandomValue();
+    CChampionshipInfo* championship = GetGameInfo()->GetRandomChampionship();
+    m_championship = championship;
+    m_track = championship->GetRandomTrack();
 }
 
 // Setters of the shutter, inlined below.
@@ -1427,7 +1422,7 @@ static inline CShutterControl* ShutterOf(CGrachtenApp* p_app)
 
 // The track block and the track that the caption below names. Each use calls
 // the getter again; a local for the track moves four registers.
-static inline CGameInfoRecord* BlockOf(CGrachtenApp* p_app)
+static inline CGameInfoRecord* ChampionshipOf(CGrachtenApp* p_app)
 {
     return (CGameInfoRecord*) p_app->m_championship;
 }
@@ -1459,10 +1454,10 @@ void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
     m_loadTotal = 0.0f;
     m_loadStep = 1.0f;
     CString caption;
-    CString first = BlockOf(&theApp) ? BlockOf(&theApp)->m_unk0x38 : CString("");
+    CString first = ChampionshipOf(&theApp) ? ChampionshipOf(&theApp)->m_name : CString("");
     CString second = TrackOf(&theApp)
                          ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") +
-                               TrackOf(&theApp)->m_unk0x38
+                               TrackOf(&theApp)->m_name
                          : CString("");
     caption.Format("%s%s", first, second);
     ShutterOf(&theApp)->SetText(caption);

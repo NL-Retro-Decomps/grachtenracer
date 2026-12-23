@@ -154,24 +154,24 @@ void CAwardModule::Open()
         // The winner in the middle, the second on the left, the third on the
         // right, each a driver over a boat. names guessed
         g_world->AddChild(new MEModelControl(
-            METransform(MEVector3(0.0f, 2.68f, 2.8f)), ((CGameInfoWide*) entries[0]->m_unk0x04)->m_unk0x4c
+            METransform(MEVector3(0.0f, 2.68f, 2.8f)), entries[0]->m_character->m_characterModel
         ));
         g_world->AddChild(new CFakeFloatingControl(
-            METransform(MEVector3(0.0f, 0.0f, -2.0f)), ((CGameInfoWide*) entries[0]->m_unk0x04)->m_unk0x00
+            METransform(MEVector3(0.0f, 0.0f, -2.0f)), entries[0]->m_character->m_model
         ));
         g_world->AddChild(new MEModelControl(
-            METransform(MEVector3(-1.07f, 2.187f, 2.8f)), ((CGameInfoWide*) entries[1]->m_unk0x04)->m_unk0x4c
+            METransform(MEVector3(-1.07f, 2.187f, 2.8f)), entries[1]->m_character->m_characterModel
         ));
         g_world->AddChild(new CFakeFloatingControl(
             METransform(MEVector3(0.43633232f, 0.0f, 0.0f), MEVector3(-3.0f, 0.0f, -2.0f)),
-            ((CGameInfoWide*) entries[1]->m_unk0x04)->m_unk0x00
+            entries[1]->m_character->m_model
         ));
         g_world->AddChild(new MEModelControl(
-            METransform(MEVector3(0.99f, 2.19f, 2.81f)), ((CGameInfoWide*) entries[2]->m_unk0x04)->m_unk0x4c
+            METransform(MEVector3(0.99f, 2.19f, 2.81f)), entries[2]->m_character->m_characterModel
         ));
         g_world->AddChild(new CFakeFloatingControl(
             METransform(MEVector3(-0.43633232f, 0.0f, 0.0f), MEVector3(3.0f, 0.0f, -2.0f)),
-            ((CGameInfoWide*) entries[2]->m_unk0x04)->m_unk0x00
+            entries[2]->m_character->m_model
         ));
     }
     ShowResults();
@@ -354,9 +354,9 @@ static inline unsigned int ChampionshipCount(const CKeyDef& p_list)
 // Text for winning the last championship or one of the earlier ones. name guessed
 static inline int ChampionshipText()
 {
-    unsigned long championship = (unsigned long) theApp.m_championship; // name guessed
-    const CKeyDef& championships = GetGameInfo()->m_unk0x00; // name guessed
-    return GetGameInfo()->FindValue(championship) == ChampionshipCount(championships) - 1 ? 0x278e : 0x2778;
+    CChampionshipInfo* championship = theApp.m_championship; // name guessed
+    const CKeyDef& championships = GetGameInfo()->m_championships; // name guessed
+    return GetGameInfo()->FindChampionship(championship) == ChampionshipCount(championships) - 1 ? 0x278e : 0x2778;
 }
 
 // The boats sorted by their points (0x28 of the entry), most first, with the
@@ -404,7 +404,7 @@ void CAwardModule::ShowResults()
     bool won = false; // name guessed, a tie for first place counts
     for (unsigned long i = 0; i < entries.size(); i++) {
         CObjectEntry* entry = entries[i]; // name guessed
-        if (entry->m_unk0x00 == 1 && entry->m_unk0x0c[7] == entries[0]->m_unk0x0c[7]) {
+        if (entry->m_kind == 1 && entry->m_unk0x0c[7] == entries[0]->m_unk0x0c[7]) {
             won = true;
         }
     }
@@ -421,13 +421,13 @@ void CAwardModule::ShowResults()
     for (row = 0; row < 4; row++) {
         if (row < 3) {
             CString name; // name guessed
-            if (entries[row]->m_unk0x00 == 1) {
+            if (entries[row]->m_kind == 1) {
                 if (theApp.GetProfile()) {
                     name.Format("%d. %s", row + 1, (const char*) theApp.GetProfile()->m_name);
                 }
             }
             else {
-                name.Format("%d. %s", row + 1, (const char*) ((CGameInfoRecord*) entries[row]->m_unk0x04)->m_unk0x38);
+                name.Format("%d. %s", row + 1, (const char*) entries[row]->m_character->m_name);
             }
             CString points; // name guessed
             points.Format("%d", entries[row]->m_unk0x0c[7]);

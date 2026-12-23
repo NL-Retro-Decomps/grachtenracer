@@ -1,5 +1,6 @@
-// None of the classes in this file have RTTI (they have no virtual
-// functions), so every name here is a guess.
+// The classes in this file have no virtual functions and so no RTTI. Their
+// names are ours; the chunk IDs and the text of GameInfo.iff show what the
+// fields hold.
 
 #ifndef GAMEINFO_H
 #define GAMEINFO_H
@@ -47,88 +48,71 @@ public:
     unsigned long* m_end;      // 0x0c, name guessed
 };
 
-// One record of the game info: two strings and a transform. name guessed
+// What the championships, the tracks and the characters share: what the menus
+// show of them. GameInfo.iff holds it as NAME and MNOB.
 class CGameInfoRecord { // SIZE 0x3c
 public:
     // FUNCTION: GRACHTEN 0x00402e10
-    CGameInfoRecord() : m_unk0x34(0) {} // name guessed
+    CGameInfoRecord() : m_ok(0) {}
 
     // FUNCTION: GRACHTEN 0x00401d00
-    ~CGameInfoRecord() {} // compiler generated, name guessed
+    ~CGameInfoRecord() {} // compiler generated
 
-    CString m_unk0x00; // 0x00
-    METransform m_unk0x04; // 0x04
-    unsigned char m_unk0x34; // 0x34
-    CString m_unk0x38; // 0x38
+    CString m_model;         // 0x00, the file of the model in the menu
+    METransform m_transform; // 0x04, where it stands
+    unsigned char m_ok;      // 0x34, set for a track that held only known chunks
+    CString m_name;          // 0x38
 };
 
-// A CGameInfoRecord with five more strings behind it. CGameInfo keeps the
-// pointers to these in the vector at 0x10, and ~CGameInfo (0x00401b00)
-// destructs them before operator delete.
-// name guessed
-class CGameInfoStrings : public CGameInfoRecord { // SIZE 0x50
+// One track (GTRK).
+class CTrackInfo : public CGameInfoRecord { // SIZE 0x44
 public:
-    ~CGameInfoStrings(); // 0x00401c70, name guessed
-
-    CString m_unk0x3c; // 0x3c, name guessed
-    CString m_unk0x40; // 0x40, name guessed
-    CString m_unk0x44; // 0x44, name guessed
-    CString m_unk0x48; // 0x48, name guessed
-    CString m_unk0x4c; // 0x4c, name guessed
+    CString m_sceneryFile; // 0x3c, SCFN: the city, media\locations\...\scenery.iff
+    CString m_stageFile;   // 0x40, STFN: the course through it, stage.iff
 };
 
-// A CGameInfoRecord with two more strings: 0x44 bytes. The loader allocates
-// these with operator new (0x00402a25) and puts them in the list behind the
-// first key slot of a CGameInfoBlock; ~CGameInfoBlock deletes them again.
-// name guessed
-class CGameInfoPair : public CGameInfoRecord { // SIZE 0x44
-public: // members name guessed
-    CString m_unk0x3c; // 0x3c
-    CString m_unk0x40; // 0x40
-};
-
-// A CGameInfoRecord with five more strings, a second transform and three
-// dwords at the end that no constructor touches. The loader allocates 0x8c
-// bytes for one (0x00401fef) and pushes the result onto the same list as the
-// CGameInfoStrings objects, so ~CGameInfo destructs them with ~CGameInfoStrings.
-// name guessed
-class CGameInfoWide : public CGameInfoRecord { // SIZE 0x8c
-public: // members name guessed
-    CGameInfoWide(); // 0x00402460, name guessed
-
-    CString m_unk0x3c; // 0x3c
-    CString m_unk0x40; // 0x40
-    CString m_unk0x44; // 0x44
-    CString m_unk0x48; // 0x48
-    CString m_unk0x4c; // 0x4c
-    METransform m_unk0x50; // 0x50
-    unsigned long m_unk0x80; // 0x80
-    unsigned long m_unk0x84; // 0x84
-    unsigned long m_unk0x88; // 0x88
-};
-
-// A record plus three key slots, 0x6c bytes. The loader builds these with
-// operator new (0x0040224d) and keeps the pointers in CGameInfo's list at 0x00.
-// CGameInfo also holds two blocks at 0x20 and 0x8c. Only the block at 0x20
-// builds the first key slot inline. All names guessed.
-class CGameInfoBlock { // SIZE 0x6c
+// One character and the boat that goes with it (GCHR). m_model is the boat.
+class CCharacterInfo : public CGameInfoRecord { // SIZE 0x8c
 public:
-    __forceinline CGameInfoBlock() :
-        m_unk0x3c(), m_unk0x4c(CKeyAllocator()), m_unk0x5c(CKeyAllocator()) {}
-    __forceinline explicit CGameInfoBlock(const CKeyAllocator& p_allocator) :
-        m_unk0x3c(p_allocator), m_unk0x4c(CKeyAllocator()), m_unk0x5c(CKeyAllocator()) {}
+    ~CCharacterInfo(); // 0x00401c70
+    CCharacterInfo();  // 0x00402460
 
-    ~CGameInfoBlock(); // 0x004027b0, name guessed
+    CString m_description1; // 0x3c, DESC: three lines of text
+    CString m_description2; // 0x40
+    CString m_description3; // 0x44
+    CString m_boatFile;     // 0x48, GMOB: the boat's settings.bct
+    CString m_characterModel;         // 0x4c, CHOB
+    METransform m_characterTransform; // 0x50
+    // PROP: what the character menu says of the boat, 0 bad, 1 average, 2 good.
+    unsigned long m_speed;        // 0x80
+    unsigned long m_acceleration; // 0x84
+    unsigned long m_steering;     // 0x88
+};
 
-    // The key slots at 0x3c and 0x5c have the layout of std::vectors of
-    // dwords here (data pointers at +0x04 and +0x08). names guessed
-    bool HasValue(unsigned long p_value); // 0x004028e0, name guessed
-    unsigned long GetRandomValue(); // 0x00402920, name guessed
+// One championship (GCHM): its tracks and who races in it.
+// The two constructors keep the first list inline in one CGameInfo member and
+// a call in the other, as the exe has it.
+class CChampionshipInfo { // SIZE 0x6c
+public:
+    __forceinline CChampionshipInfo() :
+        m_tracks(), m_characters(CKeyAllocator()), m_unlockedCharacters(CKeyAllocator()) {}
+    __forceinline explicit CChampionshipInfo(const CKeyAllocator& p_allocator) :
+        m_tracks(p_allocator), m_characters(CKeyAllocator()), m_unlockedCharacters(CKeyAllocator()) {}
 
-    CGameInfoRecord m_unk0x00; // 0x00
-    CKeyDef m_unk0x3c;         // 0x3c
-    CKeyDef m_unk0x4c;         // 0x4c
-    CKeyDef m_unk0x5c;         // 0x5c
+    ~CChampionshipInfo(); // 0x004027b0, deletes the tracks
+
+    // Whether a player who won this championship may choose the character.
+    bool IsCharacterUnlocked(CCharacterInfo* p_character); // 0x004028e0
+    CTrackInfo* GetRandomTrack(); // 0x00402920
+
+    // The lists as what they hold.
+    std::vector<CTrackInfo*>& GetTracks() { return (std::vector<CTrackInfo*>&) m_tracks; }
+    std::vector<CCharacterInfo*>& GetCharacters() { return (std::vector<CCharacterInfo*>&) m_characters; }
+
+    CGameInfoRecord m_info;       // 0x00
+    CKeyDef m_tracks;             // 0x3c, GTLI
+    CKeyDef m_characters;         // 0x4c, GCLI: the racers
+    CKeyDef m_unlockedCharacters; // 0x5c, GCUL
 };
 
 // One chunk of an IFF file being read. The constructor reads its header, Close()
@@ -216,7 +200,7 @@ extern MEIffID g_idCHOB; // "CHOB"
 // SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34
 // stays 1 only when every chunk in the list was one of those four. name guessed
 void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
-                       CGameInfoPair* p_record); // name guessed
+                       CTrackInfo* p_record); // name guessed
 
 // Gets the share of the file read so far, 0 to 1. name guessed
 typedef void (*MEIFFProgressFunc)(float p_progress);
@@ -264,53 +248,44 @@ public:
 // TEMPLATE: GRACHTEN 0x004650a0
 // ??1?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@std@@QAE@XZ
 
-// Reads Media\GameInfo.iff. name guessed
+// What Media\GameInfo.iff holds: the characters, the championships and the two
+// special ones.
 class CGameInfo { // SIZE 0x10c
 public:
-    CGameInfo(); // 0x00401870
-    ~CGameInfo(); // 0x00401b00, name guessed
+    CGameInfo();  // 0x00401870, reads the file
+    ~CGameInfo(); // 0x00401b00
 
-    // Walks three pointers: the value at m_unk0x00.m_first points to a
-    // pointer, that object's field at 0x40 is a pointer again, and the
-    // dword behind that is returned. What it reads is unknown.
-    unsigned long GetUnk(); // 0x00401df0, name guessed
+    // The first of each, which is what the game starts with. Nothing checks
+    // that there is one.
+    CTrackInfo* GetFirstTrack();               // 0x00401df0
+    CChampionshipInfo* GetFirstChampionship(); // 0x00401e00
+    CCharacterInfo* GetFirstCharacter();       // 0x00401e10
 
-    // The first entry of the list of CGameInfoBlocks at 0x04 and of the list
-    // of CGameInfoStrings at 0x14. Neither load is checked: the list has to
-    // hold something. names guessed
-    CGameInfoBlock* GetFirstBlock(); // 0x00401e00, name guessed
-    CGameInfoStrings* GetFirstString(); // 0x00401e10, name guessed
+    // The place of a championship, or -1.
+    int FindChampionship(CChampionshipInfo* p_championship); // 0x00401e20
+    int FindChampionshipByName(const CString& p_name);       // 0x00401e60
+    CChampionshipInfo* GetRandomChampionship();              // 0x00401eb0
 
-    // These read the lists at 0x00 and 0xfc through the same cast. The
-    // entries of the list at 0x00 are CGameInfoBlock pointers in
-    // FindIndexByName; FindValue and GetRandomValue read them as dwords.
-    // All names guessed.
-    int FindValue(unsigned long p_value); // 0x00401e20, name guessed
-    int FindIndexByName(const CString& p_name); // 0x00401e60, name guessed
-    unsigned long GetRandomValue(); // 0x00401eb0, name guessed
-    bool HasValue(unsigned long p_value); // 0x00401ee0, name guessed
+    // Whether a player who has not won anything yet may choose the character.
+    bool IsCharacterUnlocked(CCharacterInfo* p_character); // 0x00401ee0
 
-    // The menus read the slots as vectors of pointers. Names guessed.
-    CKeyDef m_unk0x00;        // 0x00, the list of CGameInfoBlocks at 0x04
-    CKeyDef m_unk0x10;        // 0x10, the list of CGameInfoStrings at 0x14
-    CGameInfoBlock m_unk0x20; // 0x20
-    CGameInfoBlock m_unk0x8c; // 0x8c
-    unsigned char m_unk0xf8;  // 0xf8
-    CKeyDef m_unk0xfc;        // 0xfc, the other characters read by ReadGameInfo
+    // The lists as what they hold.
+    std::vector<CChampionshipInfo*>& GetChampionships() { return (std::vector<CChampionshipInfo*>&) m_championships; }
+    std::vector<CCharacterInfo*>& GetCharacters() { return (std::vector<CCharacterInfo*>&) m_characters; }
+
+    CKeyDef m_championships;         // 0x00, GCHL
+    CKeyDef m_characters;            // 0x10, GCLI: all of them
+    CChampionshipInfo m_sightseeing; // 0x20, SSEE
+    CChampionshipInfo m_easterEggs;  // 0x8c, EEGG: the hidden tracks
+    unsigned char m_ok;              // 0xf8, the file was read
+    CKeyDef m_unlockedCharacters;    // 0xfc, GCUL
 };
 
-// One entry of the list CGameInfo keeps at 0x00. Only its list of dwords at
-// 0x3c is known; CHighScoreModule walks both lists. name guessed
-struct CGameInfoEntry {
-    undefined m_unk0x00[0x3c];          // 0x00
-    std::vector<undefined4> m_unk0x3c;  // 0x3c
-};
-
-// Makes the one CGameInfo the first time and returns it. name guessed
+// Makes the one CGameInfo the first time and returns it.
 CGameInfo* GetGameInfo(); // 0x00401d50
 
 // Deletes it again and clears the pointer. Called from two places in the
-// game code (0x00405764 and 0x00407b1d). name guessed
+// game code (0x00405764 and 0x00407b1d).
 void DeleteGameInfo(); // 0x00401dc0
 
 // The path of the .exe. name guessed

@@ -149,7 +149,7 @@ void CInGameInfoControl::VTable0x0c()
     if (!m_unk0x198 && entry && g_objectList.m_unk0x04->m_waypoints.size() >= 2) {
         g_3dAPI->PushModelTransform();
         // Aim at the closest point on the line between the two buoys.
-        const METransform& matrix = entry->m_unk0x08->m_matrix;
+        const METransform& matrix = entry->m_boat->m_matrix;
         MEVector2 point = OnWater(matrix);
         CWaterArea* water = g_objectList.m_unk0x04->m_waypoints[entry->m_race.m_waypoint];
         float x = point.m_x - water->m_position.m_x;
@@ -169,7 +169,7 @@ void CInGameInfoControl::VTable0x0c()
         delta.m_x = closest.m_x - point.m_x;
         delta.m_y = closest.m_y - point.m_y;
 
-        MEVector2 heading = -GetHeading(entry->m_unk0x08->m_matrix);
+        MEVector2 heading = -GetHeading(entry->m_boat->m_matrix);
         float distance = sqrt((delta.m_x * delta.m_x) + VectorY(delta) * VectorY(delta));
         float scale = min(1.0f, distance * 0.05f);
         ScaleDirection(delta, 1.0f / distance);

@@ -76,9 +76,9 @@ bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b)
             point.m_x = mark.m_x;
             point.m_y = mark.m_y;
 
-            MEVector3 a = p_a->m_unk0x08.m_ptr->m_matrix.GetPosition(); // name guessed
+            MEVector3 a = p_a->m_boat.m_ptr->m_matrix.GetPosition(); // name guessed
             MEVector2 deltaA = MEVector2(a.m_x, a.m_z) - point; // name guessed
-            MEVector3 b = p_b->m_unk0x08.m_ptr->m_matrix.GetPosition(); // name guessed
+            MEVector3 b = p_b->m_boat.m_ptr->m_matrix.GetPosition(); // name guessed
             MEVector2 deltaB = MEVector2(b.m_x, b.m_z) - point; // name guessed
             if (deltaA.Length() < deltaB.Length()) {
                 return true;
@@ -133,12 +133,12 @@ void CObjectList::DropEntries() // name guessed
     CObjectEntry* pDst = m_block.m_first;
     CObjectEntry* pEnd = m_block.m_last;
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
-        pDst->m_unk0x00 = pSrc->m_unk0x00;
-        pDst->m_unk0x04 = pSrc->m_unk0x04;
-        MERefPtr<MEControl>& destination = pDst->m_unk0x08; // name guessed
-        if (destination.m_ptr != pSrc->m_unk0x08.m_ptr) {
+        pDst->m_kind = pSrc->m_kind;
+        pDst->m_character = pSrc->m_character;
+        MERefPtr<MEControl>& destination = pDst->m_boat; // name guessed
+        if (destination.m_ptr != pSrc->m_boat.m_ptr) {
             destination.Clear();
-            destination.m_ptr = pSrc->m_unk0x08.m_ptr;
+            destination.m_ptr = pSrc->m_boat.m_ptr;
             destination.AddRefHolder();
         }
         pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
@@ -174,41 +174,35 @@ void CObjectList::DropEntries() // name guessed
 // (one entry, at the end) sits at 0x00403f30; push_back keeps it a call here,
 // because the entry has a destructor (docs/COMPILER.md). names guessed
 // FUNCTION: GRACHTEN 0x004033e0
-void CObjectList::AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) // name guessed
+void CObjectList::AddEntry(unsigned long p_kind, CCharacterInfo* p_character) // name guessed
 {
-    if (p_unk0x04 == 0) {
+    if (p_character == NULL) {
         return;
     }
 
-    ((std::vector<CObjectEntry>&) m_unk0x08).push_back(CObjectEntry(p_unk0x00, p_unk0x04));
+    ((std::vector<CObjectEntry>&) m_unk0x08).push_back(CObjectEntry(p_kind, p_character));
 }
 
-// Walks the entries of the block and returns the first one whose dword at
-// 0x00 is 1; NULL when the block is empty or none of them is. The entry size
-// 0x34 comes from CObjectEntry. name guessed
+// The player's entry, or NULL.
 // FUNCTION: GRACHTEN 0x00403490
-CObjectEntry* CObjectList::FindActive() // name guessed
+CObjectEntry* CObjectList::FindPlayer() // name guessed
 {
     for (CObjectEntry* pEntry = m_block.m_first; pEntry != m_block.m_last;
             ++pEntry) {
-        if (pEntry->m_unk0x00 == 1) {
+        if (pEntry->m_kind == 1) {
             return pEntry;
         }
     }
     return NULL;
 }
 
-// Walks the entries of the block and returns the first one whose pointer at
-// 0x08 equals the argument; NULL when the block is empty or none of them is.
-// Same shape as FindActive above, and the callers at 0x00444184 and 0x00444786
-// push a pointer they got from elsewhere.
-// name guessed
+// The entry of a boat, or NULL. The callers pass a control.
 // FUNCTION: GRACHTEN 0x004034b0
-CObjectEntry* CObjectList::FindEntry(unsigned long p_unk0x08) // name guessed
+CObjectEntry* CObjectList::FindEntry(unsigned long p_boat) // name guessed
 {
     for (CObjectEntry* pEntry = m_block.m_first; pEntry != m_block.m_last;
             ++pEntry) {
-        if ((unsigned long) pEntry->m_unk0x08.m_ptr == p_unk0x08) {
+        if ((unsigned long) pEntry->m_boat.m_ptr == p_boat) {
             return pEntry;
         }
     }
@@ -239,14 +233,8 @@ long CObjectList::IndexOfEntry(CObjectEntry* p_entry) // name guessed
     return -1;
 }
 
-// The boat each entry of the block drives: the kind at 0x00 says whether the
-// entry is the player's boat (1) or a computer's (2). For those the pass makes
-// a controller of the right kind, lets the computer's take the point this list
-// keeps for it (through its vtable slot 0x0c), and hands the controller with
-// the model source at 0x04 to the boat's constructor (0x00430be0). The boat
-// then takes the place of whatever the entry held at 0x08; that assignment is
-// the reference counted one of MERefPtr (0x0041b700 shape), so the entry that
-// is replaced loses its reference and the new boat gets one. names guessed
+// Makes a controller for every entry and a boat that takes it, and lets go of
+// the boat the entry had. The computer's controller gets the path to follow.
 // FUNCTION: GRACHTEN 0x00403520
 void CObjectList::MakeBoats() // name guessed
 {
@@ -254,10 +242,10 @@ void CObjectList::MakeBoats() // name guessed
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
         CController* pController;
         std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) m_unk0x08; // name guessed
-        if (entries[i].m_unk0x00 == 1) {
+        if (entries[i].m_kind == 1) {
             pController = new CUserController;
         }
-        else if (entries[i].m_unk0x00 == 2) {
+        else if (entries[i].m_kind == 2) {
             pController = new CRacerAIController;
             CRacerAIController* pAI =
                     dynamic_cast<CRacerAIController*>(pController);
@@ -275,8 +263,8 @@ void CObjectList::MakeBoats() // name guessed
 
         // CGrachtenApp::ChooseRacers takes the entries from m_characters.
         CBoatControl* pBoat = new CBoatControl(
-            ((CGameInfoWide*) entries[i].m_unk0x04)->m_unk0x48, pController);
-        entries[i].m_unk0x08 = pBoat;
+            entries[i].m_character->m_boatFile, pController);
+        entries[i].m_boat = pBoat;
     }
 }
 
@@ -292,7 +280,7 @@ void CObjectList::ReleaseEntries() // name guessed
 {
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
-        MEControl** pRef = &m_block.m_first[i].m_unk0x08.m_ptr;
+        MEControl** pRef = &m_block.m_first[i].m_boat.m_ptr;
         if (*pRef) {
             (*pRef)->Release();
             *pRef = NULL;
@@ -352,9 +340,9 @@ void CObjectList::StartRace() // name guessed
         pPoint = m_unk0x04->m_unk0x08.begin();
     }
 
-    if (g_objectList.FindActive() && g_objectList.FindActive()->m_unk0x08.m_ptr) {
+    if (g_objectList.FindPlayer() && g_objectList.FindPlayer()->m_boat.m_ptr) {
         CUserController* pController = new CUserController;
-        ((CBoatControl*) g_objectList.FindActive()->m_unk0x08.m_ptr)->SetController(pController);
+        ((CBoatControl*) g_objectList.FindPlayer()->m_boat.m_ptr)->SetController(pController);
     }
 
     SortObjectEntries(m_block.m_first, m_block.m_last, EntryLess);
@@ -370,20 +358,20 @@ void CObjectList::StartRace() // name guessed
         GetEntry(i).m_race.m_raceTime = 0.0f;
         GetEntry(i).m_position = MEVector2(0.0f, 0.0f);
 
-        if (GetEntry(i).m_unk0x08.m_ptr) {
-            SetBoatMatrix(GetEntry(i).m_unk0x08, METransform());
-            GetEntry(i).m_unk0x08->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
-            MENavigator* navigator = GetEntry(i).m_unk0x08->m_navigator; // name guessed
+        if (GetEntry(i).m_boat.m_ptr) {
+            SetBoatMatrix(GetEntry(i).m_boat, METransform());
+            GetEntry(i).m_boat->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+            MENavigator* navigator = GetEntry(i).m_boat->m_navigator; // name guessed
             MEPhysicsNavigator* pPhysics = dynamic_cast<MEPhysicsNavigator*>(navigator);
             if (pPhysics) {
                 pPhysics->m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
                 *(CThreeDwords*) &pPhysics->m_spin = CThreeDwords();
             }
-            ((CBoatControl*) GetEntry(i).m_unk0x08.m_ptr)->FUN_00432b30(false);
-            ((CBoatControl*) GetEntry(i).m_unk0x08.m_ptr)->SetUnk0xd0(NULL);
+            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->FUN_00432b30(false);
+            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetUnk0xd0(NULL);
 
             if (m_unk0x04 && m_unk0x04->m_unk0x08.size() != 0) {
-                SetBoatMatrix(GetEntry(i).m_unk0x08, METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform());
+                SetBoatMatrix(GetEntry(i).m_boat, METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform());
                 MEVector3 position = pPoint->GetTransform().GetPosition(); // name guessed
                 GetEntry(i).m_position = MEVector2(position.m_x, position.m_z);
                 pPoint++;
@@ -397,17 +385,17 @@ void CObjectList::StartRace() // name guessed
 
 // The comparator the walk at 0x00403760 uses while it moves through the entry
 // block: it swaps p_a and p_b when this returns true. An entry of the player's
-// kind (the dword at 0x00 is 1, see FindActive) is never moved, the others
+// kind (the player's, 1) is never moved, the others
 // come in the order of the float the boat at 0x08 keeps at 0x124, the larger
 // one first.
 // names guessed
 // FUNCTION: GRACHTEN 0x00403b80
 bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b)
 {
-    return (((CBoatControl*) p_a->m_unk0x08.m_ptr)->GetUnk0x124()
-                    > ((CBoatControl*) p_b->m_unk0x08.m_ptr)->GetUnk0x124()
-            || p_b->m_unk0x00 == 1)
-        && p_a->m_unk0x00 != 1;
+    return (((CBoatControl*) p_a->m_boat.m_ptr)->GetUnk0x124()
+                    > ((CBoatControl*) p_b->m_boat.m_ptr)->GetUnk0x124()
+            || p_b->m_kind == 1)
+        && p_a->m_kind != 1;
 }
 
 // Every entry that holds a boat switches that boat on: FUN_00432b30 (1) is
@@ -419,8 +407,8 @@ void CObjectList::SwitchOnBoats() // name guessed
 {
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
-        if (m_block.m_first[i].m_unk0x08.m_ptr) {
-            ((CBoatControl*) m_block.m_first[i].m_unk0x08.m_ptr)->FUN_00432b30(true);
+        if (m_block.m_first[i].m_boat.m_ptr) {
+            ((CBoatControl*) m_block.m_first[i].m_boat.m_ptr)->FUN_00432b30(true);
         }
     }
 }
@@ -464,12 +452,12 @@ void CObjectList::Reset() // name guessed
     CObjectEntry* pDst = m_block.m_first;
     CObjectEntry* pEnd = m_block.m_last;
     for (CObjectEntry* pSrc = m_block.m_last; pSrc != pEnd; ++pSrc) {
-        pDst->m_unk0x00 = pSrc->m_unk0x00;
-        pDst->m_unk0x04 = pSrc->m_unk0x04;
-        MERefPtr<MEControl>& destination = pDst->m_unk0x08; // name guessed
-        if (destination.m_ptr != pSrc->m_unk0x08.m_ptr) {
+        pDst->m_kind = pSrc->m_kind;
+        pDst->m_character = pSrc->m_character;
+        MERefPtr<MEControl>& destination = pDst->m_boat; // name guessed
+        if (destination.m_ptr != pSrc->m_boat.m_ptr) {
             destination.Clear();
-            destination.m_ptr = pSrc->m_unk0x08.m_ptr;
+            destination.m_ptr = pSrc->m_boat.m_ptr;
             destination.AddRefHolder();
         }
         pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
@@ -552,11 +540,11 @@ static inline void SetLoadStep(float p_step)
 }
 
 // FUNCTION: GRACHTEN 0x00403e90
-void CObjectList::SetSources(unsigned long p_unk) // name guessed
+void CObjectList::SetSources(CTrackInfo* p_track) // name guessed
 {
-    if (p_unk) {
-        SetLoadStep(SetItemSource(*(const CString*) (p_unk + 0x3c)) ? 0.04f : 1.0f);
-        SetListSource(*(const CString*) (p_unk + 0x40));
+    if (p_track) {
+        SetLoadStep(SetItemSource(p_track->m_sceneryFile) ? 0.04f : 1.0f);
+        SetListSource(p_track->m_stageFile);
         theApp.m_loadTotal += theApp.m_loadStep;
     }
 }

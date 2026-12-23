@@ -129,7 +129,7 @@ void CRaceModule::UpdateState()
         if (m_unk0x4c.m_ptr->m_mode == 1) {
             m_unk0x4c.m_ptr->FUN_0044f330(false);
             if (theApp.m_track) {
-                SetText(((CGameInfoRecord*) theApp.m_track)->m_unk0x38, 3.5f);
+                SetText(theApp.m_track->m_name, 3.5f);
             }
             m_unk0x68 = 1.0f;
             m_unk0x6c = 4;
@@ -231,7 +231,7 @@ static inline void SwapEntries(CObjectEntry& p_left, CObjectEntry& p_right)
 // The active boat and its current pickup. names guessed
 static inline CBoatControl* PlayerBoat(CObjectEntry* p_entry)
 {
-    return (CBoatControl*) p_entry->m_unk0x08.m_ptr;
+    return (CBoatControl*) p_entry->m_boat.m_ptr;
 }
 
 // name guessed
@@ -242,9 +242,9 @@ static inline int PlayerPickUp(CObjectEntry* p_entry)
 }
 
 // name guessed
-static inline void* RaceTrack()
+static inline CTrackInfo* RaceTrack()
 {
-    return (void*) theApp.m_track;
+    return theApp.m_track;
 }
 
 // One more inline level here leaves the two-argument vector insert as
@@ -273,8 +273,8 @@ void CRaceModule::UpdateRace()
     }
     long frameTime = g_game->m_frameTime; // name guessed
     float time = frameTime * 0.001f; // name guessed
-    CObjectEntry* player = g_objectList.FindActive(); // name guessed
-    if (player && player->m_unk0x08.m_ptr && m_unk0x88) {
+    CObjectEntry* player = g_objectList.FindPlayer(); // name guessed
+    if (player && player->m_boat.m_ptr && m_unk0x88) {
         if (PlayerBoat(player)->m_unk0xd0 && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
             m_unk0x8c = PlayerPickUp(player);
             NotePickUp();
@@ -313,7 +313,7 @@ void CRaceModule::UpdateRace()
         MEVector2 from; // name guessed
         from.m_x = previous.m_x;
         from.m_y = previous.m_y;
-        MEControl* control = entries[i].m_unk0x08.m_ptr; // name guessed
+        MEControl* control = entries[i].m_boat.m_ptr; // name guessed
 #pragma inline_depth(0)
         MEVector3 position(control->m_matrix.m_unk0x00[3], control->m_matrix.m_unk0x00[7], control->m_matrix.m_unk0x00[11]); // name guessed
 #pragma inline_depth()
@@ -343,13 +343,13 @@ void CRaceModule::UpdateRace()
             }
             CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
             if (info) {
-                void* track = RaceTrack(); // name guessed
+                CTrackInfo* track = RaceTrack(); // name guessed
                 SetLapRecord(info, ((CHighScoreTable&) theApp.m_highScores).IsLapRecord(track, player->m_race.m_lastLap));
             }
             m_unk0x7c->Play(false);
             ((CHighScoreTable&) theApp.m_highScores).AddLapTime(RaceTrack(), player->m_race.m_lastLap, theApp.GetProfile()->m_name);
             if (player->m_race.m_laps == g_objectList.m_unk0x04->m_unk0x04) {
-                FUN_00422da0(player->m_unk0x08.m_ptr);
+                FUN_00422da0(player->m_boat.m_ptr);
                 ((CHighScoreTable&) theApp.m_highScores).AddRaceTime(RaceTrack(), player->m_race.m_raceTime, theApp.GetProfile()->m_name);
                 ShowResultsBox();
                 m_state = 7;
@@ -466,14 +466,14 @@ void CRaceModule::ShowResults()
 {
     for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
         CString name; // name guessed
-        if (g_objectList.m_block.m_first[i].m_unk0x00 == 1) {
+        if (g_objectList.m_block.m_first[i].m_kind == 1) {
             if (theApp.GetProfile()) {
                 name.Format("%d. %s", i + 1, (const char*) theApp.GetProfile()->m_name);
             }
             TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }
         else {
-            name.Format("%d. %s", i + 1, (const char*) ((CGameInfoRecord*) g_objectList.m_block.m_first[i].m_unk0x04)->m_unk0x38);
+            name.Format("%d. %s", i + 1, (const char*) g_objectList.m_block.m_first[i].m_character->m_name);
             TextBoxOf(this)->SetRowColors(i, g_unk0x520a30, g_unk0x520a30);
         }
         CString minutesText;    // name guessed

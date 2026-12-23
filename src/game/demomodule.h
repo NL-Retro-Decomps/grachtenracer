@@ -6,6 +6,8 @@
 
 // The class chain comes from the RTTI. Only the matched slots are declared.
 
+class CTrackInfo;
+
 // VTABLE: GRACHTEN 0x004ed014
 class CDemoModule : public CGameModule {
 public:
@@ -38,7 +40,7 @@ public:
     void UpdateState(); // vtable+0x20
 
     void FUN_0042cff0();                             // 0x0042cff0, shows the next entry of the game info
-    void FUN_0042d090(undefined4 p_unk, int p_page); // 0x0042d090
+    void FUN_0042d090(CTrackInfo* p_track, int p_page); // 0x0042d090
 
     int m_unk0x6c; // 0x6c, an index into the game info's list
     int m_unk0x70; // 0x70, an index into that entry's list

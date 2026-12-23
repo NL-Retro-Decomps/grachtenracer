@@ -11,7 +11,6 @@ extern undefined4 g_skipTextureLevels;
 // GLOBAL: GRACHTEN 0x004eccd8
 static const float g_unk0x4eccd8 = 0.0f;
 
-DECOMP_SIZE_ASSERT(CTrackListEntry, 0x3c)
 
 // The item value the track menu gives every track. name guessed
 
@@ -70,17 +69,17 @@ void CTrackMenu::Open()
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10075 : 10067), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info && page) {
-        CTrackList* trackList = theApp.m_championship; // name guessed
+        CChampionshipInfo* trackList = theApp.m_championship; // name guessed
         if (trackList) {
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-            for (i = 0, id = 1; i < trackList->m_entries.size(); i++, id += 20) {
-                CTrackListEntry* entry = trackList->m_entries[i]; // name guessed
+            for (i = 0, id = 1; i < trackList->GetTracks().size(); i++, id += 20) {
+                CTrackInfo* entry = trackList->GetTracks()[i]; // name guessed
                 if (entry) {
-                    MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                    MEModelControl* model = new MEModelControl(entry->m_transform, entry->m_model); // name guessed
                     m_unk0x3c->AddChild(model);
                     CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(
-                        id, entry->m_unk0x38, ModelName(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
+                        id, entry->m_name, ModelName(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
                     page->AddItem(item);
                 }
             }
@@ -107,11 +106,11 @@ int CTrackMenu::GetChoice()
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
         if (GetGameInfo() && item && theApp.m_championship) {
-            CTrackListEntry* entry = NULL; // name guessed
+            CTrackInfo* entry = NULL; // name guessed
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-            for (i = 0, id = 1; i < theApp.m_championship->m_entries.size(); i++, id += 20) {
-                CTrackListEntry* candidate = theApp.m_championship->m_entries[i]; // name guessed
+            for (i = 0, id = 1; i < theApp.m_championship->GetTracks().size(); i++, id += 20) {
+                CTrackInfo* candidate = theApp.m_championship->GetTracks()[i]; // name guessed
                 if (candidate && item->m_index == id) {
                     entry = candidate;
                     break;
@@ -128,15 +127,15 @@ int CTrackMenu::GetChoice()
 
 // The track the menu points at, or NULL. name guessed
 // FUNCTION: GRACHTEN 0x0041e720
-CTrackListEntry* CTrackMenu::GetSelected() // name guessed
+CTrackInfo* CTrackMenu::GetSelected() // name guessed
 {
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
         if (GetGameInfo() && item && theApp.m_championship) {
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-            for (i = 0, id = 1; i < theApp.m_championship->m_entries.size(); i++, id += 20) {
-                CTrackListEntry* candidate = theApp.m_championship->m_entries[i]; // name guessed
+            for (i = 0, id = 1; i < theApp.m_championship->GetTracks().size(); i++, id += 20) {
+                CTrackInfo* candidate = theApp.m_championship->GetTracks()[i]; // name guessed
                 if (candidate && item->m_index == id) {
                     return candidate;
                 }

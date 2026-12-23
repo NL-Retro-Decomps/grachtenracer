@@ -53,19 +53,21 @@ struct CTrackHighScores { // SIZE unknown
     bool m_ok;                                 // 0x24, cleared when the file holds an unknown chunk
 };
 
+class CTrackInfo; // game/gameinfo.h
+
 // The high scores of all tracks. This is the same object as CHighScores below
-// (theApp.m_highScores), as the race and the high-score screen see it. A key is
-// a CGameInfoRecord; its name says which track.
+// (theApp.m_highScores), as the race and the high-score screen see it. The
+// track's name says which list to use.
 class CHighScoreTable {
 public:
-    CTrackHighScores* GetTrack(void* p_key); // 0x0040ba30, a new one the first time
+    CTrackHighScores* GetTrack(CTrackInfo* p_info); // 0x0040ba30, a new one the first time
 
     // Whether a lap time gets into the track's ten best.
-    bool IsLapRecord(void* p_key, float p_time); // 0x0040bd70
+    bool IsLapRecord(CTrackInfo* p_info, float p_time); // 0x0040bd70
 
     // Both keep the ten best times.
-    void AddLapTime(void* p_key, float p_time, const CString& p_name);  // 0x0040bdd0
-    void AddRaceTime(void* p_key, float p_time, const CString& p_name); // 0x0040bfe0
+    void AddLapTime(CTrackInfo* p_info, float p_time, const CString& p_name);  // 0x0040bdd0
+    void AddRaceTime(CTrackInfo* p_info, float p_time, const CString& p_name); // 0x0040bfe0
 
     std::vector<CTrackHighScores*> m_items; // 0x00
 };
@@ -83,7 +85,8 @@ public:
 };
 
 class MEStereoAudioSource;
-struct CTrackList;
+class CChampionshipInfo; // game/gameinfo.h
+class CCharacterInfo;
 class CModule; // game/module.h
 
 // The game's MFC application. The class chain comes from the RTTI.
@@ -98,9 +101,9 @@ public:
     int ExitInstance();  // 0x00405750, vtable+0x68
 
     int m_screen;                        // 0xc0, a ScreenType (screens.h)
-    CTrackList* m_championship;          // 0xc4, the championship whose tracks are on offer
-    unsigned long m_track;               // 0xc8, the CGameInfoPair of the chosen track
-    unsigned long m_character;           // 0xcc, the CGameInfoWide of the player's character, or 0
+    CChampionshipInfo* m_championship;          // 0xc4, the championship whose tracks are on offer
+    CTrackInfo* m_track;                 // 0xc8, the chosen track
+    CCharacterInfo* m_character;         // 0xcc, the player's, or NULL
     CModule* m_module;                   // 0xd0, the module of the screen, or NULL
     std::vector<CProfile> m_entries;     // 0xd4, the profiles; m_config.m_profile is the current one
     CHighScores m_highScores;            // 0xe4
@@ -131,8 +134,8 @@ public:
     unsigned long GetUsedMemory(); // 0x00405c90, since the start
     CProfile* GetProfile(); // 0x00405cc0, the current one, or NULL
     void SelectProfile(const char* p_name); // 0x00405d00, makes it when there is none
-    bool IsChampionshipUnlocked(unsigned long p_championship); // 0x00405ee0
-    bool IsCharacterUnlocked(unsigned long p_character); // 0x00405f60
+    bool IsChampionshipUnlocked(CChampionshipInfo* p_championship); // 0x00405ee0
+    bool IsCharacterUnlocked(CCharacterInfo* p_character); // 0x00405f60
     // Fills the object list with the player's character and, with p_opponents,
     // others of the championship: six at most.
     void ChooseRacers(bool p_opponents); // 0x00406000

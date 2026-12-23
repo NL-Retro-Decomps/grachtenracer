@@ -41,20 +41,18 @@ int CCharacterMenu::GetBackChoice()
     return CHOICE_CHARACTER_BACK;
 }
 
-// CGameInfo's member at 0x10 has the layout of a vector of pointers.
-// name guessed
-static inline std::vector<CGameInfoStrings*>& GetEntries(CGameInfo* p_info)
+static inline std::vector<CCharacterInfo*>& GetEntries(CGameInfo* p_info)
 {
-    return *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x10;
+    return p_info->GetCharacters();
 }
 
 // names guessed
-static inline CGameInfoStrings* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk0x18::Item* p_item)
+static inline CCharacterInfo* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk0x18::Item* p_item)
 {
     CGameInfo* info; // name guessed
     if (p_menu->m_unk0x18 && (info = GetGameInfo()) != NULL && p_item) {
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
-            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
+            CCharacterInfo* candidate = GetEntries(info)[i]; // name guessed
             if (candidate && p_item->m_index == (int) i) {
                 return candidate;
             }
@@ -67,7 +65,7 @@ static inline CGameInfoStrings* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk
 // or NULL. The menus before this one call it on the character menu.
 // names guessed
 // FUNCTION: GRACHTEN 0x004160a0
-CGameInfoStrings* CCharacterMenu::GetSelectedEntry()
+CCharacterInfo* CCharacterMenu::GetSelectedEntry()
 {
     return FindEntry(this, m_unk0x18->m_unk0x30);
 }
@@ -80,9 +78,9 @@ int CCharacterMenu::GetChoice()
     CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
     CGameInfo* info; // name guessed
     if (item && item->m_active && m_unk0x18 && (info = GetGameInfo()) != NULL) {
-        CGameInfoStrings* entry = NULL; // name guessed
+        CCharacterInfo* entry = NULL; // name guessed
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
-            CGameInfoStrings* candidate = GetEntries(info)[i]; // name guessed
+            CCharacterInfo* candidate = GetEntries(info)[i]; // name guessed
             if (candidate && item->m_index == (int) i) {
                 entry = candidate;
                 break;
@@ -188,19 +186,19 @@ void CCharacterMenu::Open()
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(10068), NULL); // name guessed
     if (info) {
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
-            CGameInfoWide* entry = (CGameInfoWide*) GetEntries(info)[i]; // name guessed
+            CCharacterInfo* entry = GetEntries(info)[i]; // name guessed
             if (entry) {
-                CFakeFloatingControl* boat = new CFakeFloatingControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                CFakeFloatingControl* boat = new CFakeFloatingControl(entry->m_transform, entry->m_model); // name guessed
                 m_unk0x3c->AddChild(boat);
-                MEModelControl* model = new MEModelControl(entry->m_unk0x50, entry->m_unk0x4c); // name guessed
+                MEModelControl* model = new MEModelControl(entry->m_characterTransform, entry->m_characterModel); // name guessed
                 m_unk0x3c->AddChild(model);
-                bool owned = theApp.IsCharacterUnlocked((unsigned long) entry); // name guessed
+                bool owned = theApp.IsCharacterUnlocked(entry); // name guessed
                 if (!owned) {
                     boat->VTable0x34((MEControlCallback) FUN_0041a040);
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
                 }
                 CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item( // name guessed
-                    i, entry->m_unk0x38, ModelName(boat->GetName()), g_characterItemValue, true, NULL, NULL
+                    i, entry->m_name, ModelName(boat->GetName()), g_characterItemValue, true, NULL, NULL
                 );
                 item->m_active = owned;
                 page->AddItem(item);
@@ -328,8 +326,8 @@ void CCharacterMenu::FUN_00416820()
 }
 
 // Fills the box of 0x00416820 for the boat the menu is on: three texts
-// chosen by the entry's numbers at 0x80 to 0x88 in column 3 and the entry's
-// strings at 0x3c to 0x44 in column 5, or "---" in all six when the boat
+// for its speed, acceleration and steering in column 3, and the
+// character's description in column 5, or "---" in all six when the boat
 // cannot be chosen. names guessed
 // FindEntry keeps the two calls to vector::size. Accessing the text box
 // through StatsBox in the first branch also affects how VC6 builds
@@ -338,15 +336,14 @@ void CCharacterMenu::FUN_00416820()
 void CCharacterMenu::FUN_00416c00()
 {
     CMenuModuleUnk0x18::Item* item = m_unk0x18->GetCurrentItem(); // name guessed
-    CGameInfoStrings* entry = FindEntry(this, item); // name guessed
+    CCharacterInfo* entry = FindEntry(this, item); // name guessed
     if (item && item->m_active && entry) {
-        CGameInfoWide* wide = (CGameInfoWide*) entry; // name guessed
-        StatsBox(this)->SetCell(3, 0, std::string(GetText(wide->m_unk0x80)));
-        StatsBox(this)->SetCell(3, 1, std::string(GetText(wide->m_unk0x84)));
-        StatsBox(this)->SetCell(3, 2, std::string(GetText(wide->m_unk0x88)));
-        StatsBox(this)->SetCell(5, 0, std::string(entry->m_unk0x3c));
-        StatsBox(this)->SetCell(5, 1, std::string(entry->m_unk0x40));
-        StatsBox(this)->SetCell(5, 2, std::string(entry->m_unk0x44));
+        StatsBox(this)->SetCell(3, 0, std::string(GetText(entry->m_speed)));
+        StatsBox(this)->SetCell(3, 1, std::string(GetText(entry->m_acceleration)));
+        StatsBox(this)->SetCell(3, 2, std::string(GetText(entry->m_steering)));
+        StatsBox(this)->SetCell(5, 0, std::string(entry->m_description1));
+        StatsBox(this)->SetCell(5, 1, std::string(entry->m_description2));
+        StatsBox(this)->SetCell(5, 2, std::string(entry->m_description3));
     }
     else {
         m_unk0x8c->SetCell(3, 0, std::string("---"));
@@ -359,7 +356,7 @@ void CCharacterMenu::FUN_00416c00()
 }
 
 // One of three texts from the string table, or an empty text. The menu's
-// slot 0x00416c00 asks for it with a number it reads at 0x80 of an entry.
+// slot 0x00416c00 asks for it with the speed, the acceleration and the steering.
 // FUNCTION: GRACHTEN 0x00417240
 CString CCharacterMenu::GetText(int p_index) // name guessed
 {

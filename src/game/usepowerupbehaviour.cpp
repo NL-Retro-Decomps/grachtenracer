@@ -222,7 +222,7 @@ bool CUsePowerupBehaviour::FUN_0045c830(CBoatControl* p_boat, CBehaviourResult& 
     start.m_y = 0.0f;
 
     for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
-        MEControl* other = (MEControl*) entry->m_unk0x08; // name guessed
+        MEControl* other = (MEControl*) entry->m_boat; // name guessed
         if (other == p_boat) {
             continue;
         }
@@ -458,7 +458,7 @@ bool CUsePowerupBehaviour::FUN_0045ce30(CBoatControl* p_boat, CBehaviourResult& 
         }
 
         for (CObjectEntry* entry = FirstEntry(); entry != EndEntry(); entry++) {
-            MEControl* other = (MEControl*) entry->m_unk0x08; // name guessed
+            MEControl* other = (MEControl*) entry->m_boat; // name guessed
             if (other == p_boat) {
                 continue;
             }
@@ -487,15 +487,15 @@ bool CUsePowerupBehaviour::FUN_0045d3b0()
     CObjectEntry* entry = g_objectList.m_block.m_first;
     CObjectEntry* last = g_objectList.m_block.m_last;
     for (; entry != last; entry++) {
-        if (entry->m_unk0x00 == 1) {
-            MEVector3 player = ((MEControl*) entry->m_unk0x08)->m_matrix.GetPosition();
+        if (entry->m_kind == 1) {
+            MEVector3 player = ((MEControl*) entry->m_boat)->m_matrix.GetPosition();
             MEVector3 mine = ((CController*) m_unk0x04)->m_control->m_matrix.GetPosition(); // cast guessed
             if ((player - mine).Length() > 100.0f) {
                 return true;
             }
             return false;
         }
-        if (((CController*) m_unk0x04)->m_control == (MEControl*) entry->m_unk0x08) {
+        if (((CController*) m_unk0x04)->m_control == (MEControl*) entry->m_boat) {
             return false;
         }
     }
