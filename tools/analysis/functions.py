@@ -7,7 +7,7 @@ VC6 puts behind the code (the jump table, and the byte table that picks an entry
 
 Usage: python3 -I functions.py IMAGE [--csv out.csv]
 """
-import struct, sys, os
+import re, struct, sys, os
 from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pe import PE
@@ -15,10 +15,14 @@ import capstone
 from capstone import x86
 
 PAD = (0x90, 0xcc)
+# The prolog of a function with __try: push -1; push <scope table>; push <handler>; mov eax, fs:[0]
+SEH_PROLOG = re.compile(rb'\x6a\xff\x68(....)\x68....\x64\xa1\0\0\0\0', re.S)
 
 
 class Analyzer:
-    def __init__(self, path):
+    def __init__(self, path, try_end=None):
+        """try_end: read the scope tables of __try only for functions below this address
+        (default: all of them)."""
         self.pe = PE(path)
         _, self.tva, self.tsize, rp, rs = self.pe.section('.text')
         self.code = self.pe.raw[rp:rp + rs]
@@ -28,9 +32,36 @@ class Analyzer:
         self.md.skipdata = False
         self.cache = {}
         self.fill_gaps = '--no-fill-gaps' not in sys.argv
+        self.except_blocks = self.read_scope_tables(try_end or self.tend)
 
     def in_text(self, a):
         return self.tva <= a < self.tend
+
+    def read_scope_tables(self, try_end):
+        """Find the __except filters and handlers: {address of the prolog's push -1: [blocks]}.
+
+        Only the scope table points to them, but they are part of the function with the __try:
+        they use its stack frame, and its PDB size includes them. A scope is (enclosing scope,
+        filter, handler). The filter of a __finally is 0; that block is called and is left alone."""
+        tables = {}
+        for m in SEH_PROLOG.finditer(self.code):
+            table = struct.unpack('<I', m[1])[0]
+            if not self.in_text(table):  # C++ exception handling pushes a stub in .text instead
+                tables[self.tva + m.start()] = table
+        out = {}
+        for at, table in tables.items():
+            if at >= try_end:
+                continue
+            blocks, p, n = [], table, 0
+            while p == table or p not in tables.values():
+                outer, filt, handler = (self.pe.u32(p + 4 * k) for k in range(3))
+                if handler is None or not self.in_text(handler) or not (outer == 0xffffffff or outer < n):
+                    break
+                if filt:
+                    blocks += [filt, handler]
+                p, n = p + 12, n + 1
+            out[at] = blocks
+        return out
 
     def insn(self, a):
         if a not in self.cache:
@@ -65,6 +96,8 @@ class Analyzer:
                 if ins is None:
                     break
                 seen.add(a)
+                for t in self.except_blocks.get(a, ()):
+                    blocks.add(t); todo.append(t)
                 nxt = a + ins.size
                 m = ins.mnemonic
                 if m in ('push', 'mov'):
@@ -113,6 +146,8 @@ class Analyzer:
                 # The end of the string "MSWHEEL_ROLLMSG" reads as 0x0047534d, which is padding.
                 if self.in_text(t) and self.boundary(t) and self.code[t - self.tva] not in PAD:
                     pointed.add(t)
+        for blocks in self.except_blocks.values():
+            pointed.difference_update(blocks)
         return s, pointed - s
 
     def boundary(self, a):

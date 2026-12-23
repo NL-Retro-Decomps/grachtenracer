@@ -52,7 +52,7 @@ def main():
                        check=True, capture_output=True)
         vtables = json.load(open(f.name))['vtables']
     entries = [e for v in vtables for e in v['entries']]
-    funcs = Analyzer(img).run(entries)
+    funcs = Analyzer(img, try_end=GAME[1]).run(entries)
     hints = class_hints(vtables)
     purecall = 0x4b747f
     rows, game, lib = [], [0, 0], [0, 0]
