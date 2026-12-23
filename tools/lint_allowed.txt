@@ -2,3 +2,9 @@
 #   src/path/file.cpp: the line, as the lint prints it
 # Only for code the original really wrote this way. Add the reason in the
 # pull request; a maintainer reviews every change to this file (CODEOWNERS).
+#
+# MEGetCPUInfo (0x00472670): the original uses cpuid and orps, which VC6 SP4 cannot
+# generate from C++. Approved by maintainer berobloom on 2026-12-23, for these two
+# places only.
+src/engine/mecpu.cpp: __asm { // MEGetCPUInfo: cpuid block, approved by maintainer berobloom
+src/engine/mecpu.cpp: __asm _emit 0x0f __asm _emit 0x56 __asm _emit 0xc0 // MEGetCPUInfo: orps xmm0, xmm0, approved by maintainer berobloom
