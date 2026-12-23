@@ -653,26 +653,30 @@ struct MEDrawEntry { // SIZE 0x6c
 // TEMPLATE: GRACHTEN 0x0047ae60
 // ??1?$vector@UMEDrawEntry@@V?$allocator@UMEDrawEntry@@@std@@@std@@QAE@XZ
 
-// One of the 8-byte entries ME3DAPI's destructor frees at 0x410: a reference
-// and one unknown dword. The class and both names are guesses.
+// One of the shared vertex buffers in ME3DAPI's list at 0x40c, and how many of
+// its vertices are in use (0x0047a9d0). The class and all names are guesses.
 struct MERefEntry { // SIZE 0x08, name guessed
+    MERefEntry(MEVertexBuffer* p_buffer, int p_used);
+
     // Destroys the entry and frees it when p_flags says so; every caller in
     // the exe passes 0. The shape is the one MEAudioSetting::Delete
     // (0x0041c420) has. name guessed
     void* Delete(int p_flags); // 0x0047c030, name guessed
 
     MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
-    int m_unk0x04;                      // 0x04, name guessed
+    int m_unk0x04;                      // 0x04, name guessed: the vertices in use
 };
 
-// The entries of ME3DAPI's list at 0x41c: the same layout as MERefEntry, but
+// The shared index buffers in ME3DAPI's list at 0x41c: the same layout as MERefEntry, but
 // a type of its own, as the draw sort (0x0047a9d0) swaps them with a second
 // std::swap (0x0047c2a0). That one differs from MERefEntry's only by its
 // exception data; the linker folded the rest of the two types' code. The
 // class and both names are guesses.
 struct MERefEntry2 { // SIZE 0x08, name guessed
+    MERefEntry2(MEVertexIndexBuffer* p_buffer, int p_used);
+
     MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
-    int m_unk0x04;                      // 0x04, name guessed
+    int m_unk0x04;                      // 0x04, name guessed: the indices in use
 };
 
 // std::swap of two entries of the list at 0x41c, which the draw sort
@@ -1030,9 +1034,6 @@ struct geXForm3d { // SIZE 0x30
     float CX, CY, CZ; // 0x18
     geVec3d Translation; // 0x24
 };
-
-void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
-void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
 
 // What MEGenesis's slot 0x38 resets. name guessed
 struct MEGenesisState { // SIZE 0xb0
