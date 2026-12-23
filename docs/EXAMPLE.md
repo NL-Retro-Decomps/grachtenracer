@@ -44,7 +44,7 @@ Things to notice:
 
 - `ecx` is `this`; MSVC passes it in a register for member functions. `[esp + 4]` is the first argument, and `ret 4` removes one 4-byte argument.
 - `0x3f800000` is `1.0f` written as an integer. To decode one in Python: `struct.unpack('<f', bytes.fromhex('0000803f'))`.
-- The member at `0x38` is the volume. Its name is our guess, as are most names in this project. Write `// name guessed` next to a name the exe doesn't confirm.
+- The member at `0x38` is the volume. Its name is ours, as are most names in this project. The code makes this one clear; write `// name guessed` next to a name whose meaning you doubt.
 
 ## 3. Write a first attempt
 

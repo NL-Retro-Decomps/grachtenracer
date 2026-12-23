@@ -12,7 +12,7 @@
 - **`for (int i = ...)` leaks `i`** into the enclosing scope in VC6; don't reuse loop variable names in two loops of one function.
 - **No inline assembly** (`__asm`, `_asm`, `_emit`, `__declspec(naked)`).
 - **Never trust "effective match" blindly**: verify operand order (e.g. `pow(base, exp)`), x87 stack order, and observable behavior.
-- **Mark guesses** with `// name guessed`. Unknown fields: `m_unk0x38`, unknown virtuals: `VTable0x14`, params: `p_foo`.
+- **Names:** put `// name guessed` only on a name whose meaning is in doubt. Unknown fields: `m_unk0x38`, unknown virtuals: `VTable0x14`, params: `p_foo`.
 
 ---
 

@@ -140,7 +140,7 @@ CI keeps building with VC6 and keeps `src/` at 100%, also during the later phase
 
 - The engine edges come first: graphics, sound, input, files and the main loop. The game code follows while the port is being made.
 - An AI assistant proposes names one class at a time, with the evidence from the code. The owner reviews them. Keep these pull requests small: VC6 can give other code after a change in a header, and CI shows that.
-- The docs will say once that all names except the class names from the RTTI are ours. After that, `// name guessed` stays only where the meaning is in doubt. The current rule in AGENTS.md and CONTRIBUTING.md holds until they are changed.
+- Almost all names except the class names from the RTTI are ours; AGENTS.md and CONTRIBUTING.md say so. `// name guessed` stays only where the meaning is in doubt. Existing marks go class by class, when the names are checked.
 - The points scoreboard stays as a hall of fame. Naming and port work get credits and progress bars, no points.
 
 ### Phase 3: the port (M11 and later)
