@@ -1,6 +1,6 @@
 # Grachten Racer decompilation: project plan
 
-Status: updated 2026-11-29. The toolchain, the CI and the website are running; matching has started.
+Status: updated 2026-12-23. All 6465 game functions match 100% (704056 bytes, none `effective`). Section 8 is the plan from here: prove the rest of the exe, name the code, then port the game.
 
 ## 1. What we are working with
 
@@ -27,7 +27,7 @@ Facts taken from `Grachten_Racer.iso` (Davilex, October 2000):
 
 ## 2. Strategy: 100% matching decompilation
 
-The only goal for now: a **complete matching decompilation** of `GrachtenRacer.exe` in C++98, compiled with MSVC 6. A modern port is out of scope until this is finished.
+The first goal was a **complete matching decompilation** of `GrachtenRacer.exe` in C++98, compiled with MSVC 6. Every game function has matched since 2026-12-23. The matching build stays: every later change to `src/` must keep it at 100%.
 
 Contributors write C++ that, when compiled with the original compiler, produces **byte-identical machine code** for each function.
 
@@ -112,26 +112,71 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 | M2 | Inventory and scoring | Every function is listed with its size in `data/functions.csv` (done: 6467 game functions, 702093 bytes). reccmp scores every annotated function and `tools/progress.py` computes byte-weighted progress (done) |
 | M3 | Website v1 | Progress page and scoreboard fed by CI. GitHub login and claims (done) |
 | M4 | Open to contributors | CONTRIBUTING.md, decomp.me instance, a list of starter functions, public announcement (CONTRIBUTING.md, the worked example, AGENTS.md and the starter list are done; decomp.me works with the public site; the announcement is next) |
-| M5 | Engine core | `ME*` math, IFF streams, world and model at 100% |
+| M5 | Engine core | `ME*` math, IFF streams, world and model at 100% (done) |
 | M6 | File format docs | `.iff`, `.meo` and `Texturedb` documented, with Python readers |
-| M7 | Game code | Every game function is at 100% |
-| M8 | Complete | No `effective` functions left. The rebuilt exe is byte-identical to the original (apart from the timestamp and checksum) |
+| M7 | Game code | Every game function is at 100% (done 2026-12-23) |
+| M8 | Complete | No `effective` functions left (done 2026-12-23). The rebuilt exe is byte-identical to the original, apart from the timestamp and checksum (not checked; see section 9) |
+| M9 | Proven | The data matches the original, and our own VC6 build has been played |
+| M10 | Engine edges named | Graphics, sound, input, files and the main loop have real names |
+| M11 | First race in the port | One full race on one track, on Windows and Linux |
 
 M0 to M2 are solo work. Start inviting people once M3 is up; with an empty scoreboard and no build, contributors leave quickly.
 
-## 8. Next concrete steps
+## 8. After 100%: prove, name, port
 
-1. Announce the project (M4).
-2. Match the `ME*` engine core (M5): math, IFF streams, world and model.
-3. Give the extractor real file names from the Wise script, and find out what the 47 MB of the installer that did not unpack holds. Both matter only for the file format work (M6).
+Decided by the owner on 2026-12-23. The goal: people with their own CD can play the game on modern Windows and Linux. By default the port plays and looks like the original; extras such as widescreen are optional and off.
+
+### Phase 1: freeze and prove (M9)
+
+The score covers functions only. It does not cover data (tables, strings, start values), and it does not show that our build runs.
+
+1. Tag the first 100% version `v1.0-matching`.
+2. Compare the data with the original (`tools/reccmp.sh datacmp`) and play our own VC6 build.
+3. Fix what turns up and tag `v1.1`.
+
+CI keeps building with VC6 and keeps `src/` at 100%, also during the later phases.
+
+### Phase 2: names (M10, then alongside the port)
+
+- The engine edges come first: graphics, sound, input, files and the main loop. The game code follows while the port is being made.
+- An AI assistant proposes names one class at a time, with the evidence from the code. The owner reviews them. Keep these pull requests small: VC6 can give other code after a change in a header, and CI shows that.
+- The docs will say once that all names except the class names from the RTTI are ours. After that, `// name guessed` stays only where the meaning is in doubt. The current rule in AGENTS.md and CONTRIBUTING.md holds until they are changed.
+- The points scoreboard stays as a hall of fame. Naming and port work get credits and progress bars, no points.
+
+### Phase 3: the port (M11 and later)
+
+| Subject | Decision |
+|---|---|
+| Place | `port/` in this repository |
+| Code | Builds the files in `src/` as they are. A file that has to change gets its own version in `port/`, which replaces it |
+| Build | CMake, with MSVC and GCC/Clang; CI on Windows and Linux |
+| Libraries | SDL3 for the window, input and sound; SDL_GPU for the picture. A small class replaces MFC's `CString` |
+| Reference picture | The original renderers (Direct3D, OpenGL) in the VC6 build |
+| Program type | 32-bit with x87 maths first. 64-bit with SSE is a later milestone |
+| Settings | A settings file and the game's own menus instead of the MFC dialogs |
+| Game files | Imported from the player's own CD, disc image or installed folder; the CD music becomes sound files. No game files are distributed |
+| Downloads | Ready-made programs without game files, from M11 |
+
+**Checking the port:** a separate VC6 test build, made from `src/` plus a few files outside it, records the input and the boat positions of a race. The port replays them and compares the numbers, with room for small rounding differences. People play it for the rest.
+
+**After M11:** the videos (MPEG-1), all game modes, 64-bit, and the optional extras.
+
+**Risks:**
+- Some matching code depends on VC6 (class sizes, casts, its STL). Expect more replaced files at first.
+- There is no OpenGL step before SDL_GPU, so the first picture takes longer.
+- Publishing programs is a bigger step for the rights (section 6) than publishing source. Look at this again before the first download.
 
 ## 9. Decisions still open
 
 - Are `SoftDrv.dll` and `softdrv2.dll` in scope? Recommendation: not until the exe is done.
 - Is the level editor (`CLevelEditor`) a priority? It is a strong pull for modders.
+- Must the whole exe be byte-identical (M8), or is it enough that all functions and the data match? Byte-identical also needs the original link order and the exact library files.
+- Which pull requests are approved and merged automatically from now on? The owner looks at this later.
+- The file format work (M6) is not finished: the extractor needs the real file names from the Wise script, and about 47 MB of the installer did not unpack.
 
 Decided: the project is "Grachten Racer decomp" at grachtenracer.retrodecomps.nl, under the GitHub organisation NL-Retro-Decomps.
 
 ## 10. Out of scope (for now)
 
-A modern port to another language or platform layer (for example SDL3 with a modern renderer). We come back to this after M8.
+- New content and gameplay, such as new tracks or online play.
+- macOS, phones and the browser. The 64-bit milestone comes first.
