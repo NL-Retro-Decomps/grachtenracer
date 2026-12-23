@@ -161,3 +161,5 @@ enable_testing()
 add_executable(port_tests tests/tests.cpp)
 target_link_libraries(port_tests PRIVATE game)
 add_test(NAME port_tests COMMAND port_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
+# The program itself starts and reads a game folder.
+add_test(NAME list COMMAND grachtenracer --list --game ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
