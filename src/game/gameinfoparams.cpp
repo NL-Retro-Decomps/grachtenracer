@@ -157,18 +157,28 @@ static inline bool CanRead(const CGameInfoParams& p_params) // name guessed
 
 extern MEIffID g_idFORM; // name guessed
 
+// A chunk length and its four bytes. With an array in place of the named bytes
+// VC6 stores them in another order in CGameInfoFile's constructor. names guessed
+union ChunkLength {
+    unsigned long value;
+    struct {
+        unsigned char b0;
+        unsigned char b1;
+        unsigned char b2;
+        unsigned char b3;
+    } bytes;
+};
+
 // Binary IFF chunks store their four-byte length in big-endian order. name guessed
 static inline unsigned long SwapChunkLength(unsigned long p_length)
 {
-    const unsigned char* from = (const unsigned char*) &p_length; // name guessed
-    union {
-        unsigned long value;
-        unsigned char bytes[4];
-    } to; // names guessed
-    to.bytes[0] = from[3];
-    to.bytes[1] = from[2];
-    to.bytes[2] = from[1];
-    to.bytes[3] = from[0];
+    ChunkLength from; // name guessed
+    ChunkLength to;   // name guessed
+    from.value = p_length;
+    to.bytes.b0 = from.bytes.b3;
+    to.bytes.b1 = from.bytes.b2;
+    to.bytes.b2 = from.bytes.b1;
+    to.bytes.b3 = from.bytes.b0;
     return to.value;
 }
 
