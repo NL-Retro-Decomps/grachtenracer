@@ -1,0 +1,46 @@
+FORM GINF {
+	FORM GCLI {
+		FORM LINK {
+			LKID { 7 }
+			FORM GCHR {
+				NAME { "Tester \"One\"" }
+				DESC { "First line," "second line" "" }
+				PROP { 0 1 2 }
+				GMOB { "Media\Boats\Test\settings.bct" }
+				MNOB { 0 0 0 1.5 0 -2.25 "boat.meo" }
+				CHOB { 0 0 0 4 5 6 "character.meo" }
+			}
+		}
+		FORM LINK {
+			LKID { 3 }
+			FORM GCHR { NAME { "Second" } PROP { 2 2 2 } }
+		}
+	}
+	FORM GCUL {
+		FORM LINK { LKID { 7 } }
+	}
+	FORM GCHL {
+		FORM GCHM {
+			NAME { "Test Cup" }
+			MNOB { 0 0 0 1 2 3 "cup.meo" }
+			FORM GTLI {
+				FORM GTRK {
+					NAME { "First track" }
+					SCFN { "media\city\scenery.iff" }
+					STFN { "media\city\1\stage.iff" }
+					MNOB { 0 0 0 7 8 9 "track.meo" }
+				}
+				FORM GTRK { NAME { "Second track" } XXXX { 1 2 3 } }
+			}
+			FORM GCLI { FORM LINK { LKID { 3 } } FORM LINK { LKID { 7 } } }
+			FORM GCUL { FORM LINK { LKID { 3 } } }
+		}
+		FORM GCHM { NAME { "Empty Cup" } }
+	}
+	FORM SSEE {
+		FORM GCHM { NAME { "Sights" } FORM GTLI { FORM GTRK { NAME { "Quiet track" } } } }
+	}
+	FORM EEGG {
+		FORM GCHM { NAME { "Hidden" } }
+	}
+}
