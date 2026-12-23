@@ -320,7 +320,8 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
     float scaleX = p_control->m_matrix.m_unk0x00[0]; // name guessed
     float scaleY = p_control->m_matrix.m_unk0x00[5]; // name guessed
     float scaleZ = p_control->m_matrix.m_unk0x00[10]; // name guessed
-    p_vertex->m_position = MEVector3(p_x * scaleX, p_height * scaleY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
+    float worldY = p_height * scaleY; // name guessed
+    p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
 
     MEVector3 toEye = g_unk0x522e6c->GetCameraPosition() - p_vertex->m_position; // name guessed
     float length = sqrt(toEye.LengthSquared()); // name guessed
@@ -334,8 +335,48 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
     length = sqrt(normal.LengthSquared());
     normal.Scale(1.0f / length);
 
-    float dot = normal.Dot(toEye) * 2; // name guessed
-    MEVector3 reflected = dot * normal - toEye; // name guessed
+    MEVector3 reflected = (normal.Dot(toEye) * 2) * normal - toEye; // name guessed
+    p_vertex->m_texCoord[0] = reflected.m_x;
+    p_vertex->m_texCoord[1] = reflected.m_z;
+
+    float sun = normal.Dot(g_unk0x521cc0); // name guessed
+    float fade = sun < 0.5f ? 1.0f : (1.0f - sun) * 2; // name guessed
+    MEVector3 glare = (sun * 2) * normal - g_unk0x521cc0; // name guessed
+    float shine = glare.Dot(toEye) * fade; // name guessed
+    if (shine > 0.0f) {
+        p_vertex->m_color = g_unk0x521cb8.Scaled((shine + 1.0f) * 0.5f);
+    }
+    else {
+        p_vertex->m_color = g_unk0x521cb8.Scaled(0.5f);
+    }
+}
+
+// The same for the block's own grid; only the grouping of the normal's z
+// differs. That there were two helpers is a guess: the exe multiplies that z
+// by scaleX before scaleY here and the other way round in the three seam
+// expansions, and in every form tried VC6 gave all expansions of one helper
+// the same order. name guessed
+static inline void SetGridVertex(CWaterControl* p_control, int p_right, int p_below, int p_height, int p_z, int p_x, MEVertex* p_vertex)
+{
+    float scaleX = p_control->m_matrix.m_unk0x00[0]; // name guessed
+    float scaleY = p_control->m_matrix.m_unk0x00[5]; // name guessed
+    float scaleZ = p_control->m_matrix.m_unk0x00[10]; // name guessed
+    float worldY = p_height * scaleY; // name guessed
+    p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
+
+    MEVector3 toEye = g_unk0x522e6c->GetCameraPosition() - p_vertex->m_position; // name guessed
+    float length = sqrt(toEye.LengthSquared()); // name guessed
+    toEye.Scale(1.0f / length);
+
+    MEVector3 normal( // name guessed
+        -((p_height - p_right) * scaleZ * scaleY),
+        scaleZ * scaleX,
+        -(((p_height - p_below) * scaleX) * scaleY)
+    );
+    length = sqrt(normal.LengthSquared());
+    normal.Scale(1.0f / length);
+
+    MEVector3 reflected = (normal.Dot(toEye) * 2) * normal - toEye; // name guessed
     p_vertex->m_texCoord[0] = reflected.m_x;
     p_vertex->m_texCoord[1] = reflected.m_z;
 
@@ -354,13 +395,11 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
 // Blends the block's heights and those along the right and lower edges into
 // one grid, then writes the block's vertices and triangles and the seams to
 // the right and lower blocks, which may use a coarser step. names guessed
-// The exe expands SetWaterVertex four times but calls every vector function
-// inside it except the position's constructor and GetPosition (whose own
-// constructor is a call): VC6's inline budget. Cell, IndexAt and the bool
-// chains in the seams keep the share of all four sites in that window; the
-// msvc6t plan of this file shows it.
-// Not matching yet. Still different: the order of the factors and of a few
-// stores in the normal's x and z, at three of the four sites.
+// The exe expands SetGridVertex once and SetWaterVertex three times but calls
+// every vector function inside them except the position's constructor and
+// GetPosition (whose own constructor is a call): VC6's inline budget. Cell,
+// IndexAt and the bool chains in the seams keep the share of all four sites
+// in that window; the msvc6t plan of this file shows it.
 // FUNCTION: GRACHTEN 0x004540f0
 void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
 {
@@ -421,7 +460,7 @@ void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices,
     for (y = 0; y < 8; y += stepY) {
         for (x = 0; x < 8; x += stepX) {
             index = (*p_vertex)++;
-            SetWaterVertex(p_control, heights[y][x + 1], heights[y + 1][x], heights[y][x], m_y + y, m_x + x, &p_vertices->m_vertices[index]);
+            SetGridVertex(p_control, heights[y][x + 1], heights[y + 1][x], heights[y][x], m_y + y, m_x + x, &p_vertices->m_vertices[index]);
         }
     }
     for (y = 0; y < height - 1; y++) {
