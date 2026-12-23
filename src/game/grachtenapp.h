@@ -138,6 +138,10 @@ public:
     bool m_unk0x170;                  // 0x170, name guessed: the mixer mute flag
     HANDLE m_unk0x174;                // 0x174, name guessed: closed by 0x00405750
 
+    // Inline in CMovieModule::VTable0x0c (0x0042d910). Reading m_pMainWnd
+    // directly there loads it after the call's other arguments. name guessed
+    CWnd* GetMainWindow() { return m_pMainWnd; }
+
     bool FUN_00405890(); // 0x00405890, name guessed
     bool FUN_004059e0(); // 0x004059e0, name guessed: opens CAdvancedDlg,
                          // then writes the settings, the scores and the profiles

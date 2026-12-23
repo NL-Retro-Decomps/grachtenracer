@@ -1,10 +1,13 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
 #include "game/menu.h" // CMenuControlHolder
-#include "game/gameinfo.h" // GetModulePath, MakeRelativePath, NormalizePath
+#include "game/gameinfo.h" // GetModulePath, MakeRelativePath
 
 #include <d3d.h> // the DDERR_ and D3DERR_ codes
 #include <direct.h>
+
+// The path in one case with backslashes only. name guessed
+CString NormalizePath(const CString& p_path); // 0x00469a50
 
 static inline void ChangeToParentDirectory(LPCTSTR p_path) // name guessed
 {

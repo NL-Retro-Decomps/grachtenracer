@@ -21,9 +21,7 @@ CMovieModule::~CMovieModule()
 
 // Starts the movie: makes sure the 3D API is a Direct3D one that can show
 // it, then looks for the file on the CD-ROM drives and plays it from the
-// first drive that has it. 96.64%: for MED3D's constructor the original
-// loads the main window before the old API's flag; ours loads the flag
-// first, and a local for the window makes it worse. names guessed
+// first drive that has it. names guessed
 // FUNCTION: GRACHTEN 0x0042d910
 void CMovieModule::VTable0x0c()
 {
@@ -35,7 +33,7 @@ void CMovieModule::VTable0x0c()
         bool unk = g_unk0x522e6c->m_unk0x18; // name guessed
         delete g_unk0x522e6c;
         g_unk0x522e6c = NULL;
-        new MED3D(theApp.m_pMainWnd->m_hWnd, 640, 480, unk, 16, 0, 0);
+        new MED3D(theApp.GetMainWindow()->m_hWnd, 640, 480, unk, 16, 0, 0);
         m_unk0x50 = true;
     }
     DWORD drives = GetLogicalDrives(); // name guessed
