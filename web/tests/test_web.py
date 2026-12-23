@@ -119,6 +119,19 @@ def test_pages_with_data(client):
     assert client.get('/contributors/nobody').status_code == 404
 
 
+def test_only_a_full_match_shows_100_percent(client):
+    scores = {0x402000: (0.9963662790697675, '99.6%'), 0x402010: (0.99999, '99.9%'), 0x402020: (0.29, '29.0%'),
+              0x402030: (0.0, '0.0%'), 0x402040: (1.0, '100%')}
+    extra = [fn(a, 16, 'matched' if m == 1 else 'partial', m) for a, (m, _) in scores.items()]
+    seed(client, extra)
+    page = client.get('/functions').text
+    for address, (_, shown) in scores.items():
+        row = re.search(rf'<tr>(?:(?!</tr>).)*0x{address:08x}.*?</tr>', page, re.S)[0]
+        assert f'<td class="num">{shown}</td>' in row
+        detail = client.get(f'/functions/0x{address:08x}').text
+        assert f'<dt>Match</dt><dd>{shown}</dd>' in detail
+
+
 def test_title_band_shows_the_latest_build_on_every_page(client):
     assert 'No build of main has reported yet' in client.get('/scoreboard').text
     seed(client)

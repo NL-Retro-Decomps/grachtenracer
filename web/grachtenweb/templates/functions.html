@@ -89,7 +89,7 @@
       <td class="name">{{ m.fname(r) }}</td>
       <td class="num">{{ r.size | int }}</td>
       <td>{{ m.status(r.status) }}</td>
-      <td class="num">{% if r.matching is not none %}{{ '%.0f' | format(100 * r.matching) }}%{% endif %}</td>
+      <td class="num">{% if r.matching is not none %}{{ r.matching | match }}{% endif %}</td>
       <td>{{ m.claim_cell(r, full_path) }}</td>
     </tr>
   {% endfor %}

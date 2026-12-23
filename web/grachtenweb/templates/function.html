@@ -10,7 +10,7 @@
   <dl class="facts">
     <div><dt>Status</dt><dd>{{ m.status(f.status) }}</dd></div>
     <div><dt>Size</dt><dd>{{ f.size | int }} bytes</dd></div>
-    <div><dt>Match</dt><dd>{% if f.matching is not none %}{{ '%.1f' | format(100 * f.matching) }}%{% else %}<span class="muted">not annotated yet</span>{% endif %}</dd></div>
+    <div><dt>Match</dt><dd>{% if f.matching is not none %}{{ f.matching | match }}{% else %}<span class="muted">not annotated yet</span>{% endif %}</dd></div>
     <div><dt>Worth</dt><dd>{{ value | int }} points{% if f.size < tiny_size %} <span class="muted">(under {{ tiny_size }} bytes)</span>{% endif %}</dd></div>
     {% if f.best_status != f.status %}<div><dt>Best so far</dt><dd>{{ m.status(f.best_status) }}</dd></div>{% endif %}
   </dl>
@@ -55,7 +55,7 @@
     <tbody>
       {% for c in changes %}
       <tr><td>{{ c.received_at | date }}</td><td>{{ m.status(c.old_status) }}</td><td>{{ m.status(c.new_status) }}</td>
-        <td class="num">{% if c.matching is not none %}{{ '%.1f' | format(100 * c.matching) }}%{% endif %}</td>
+        <td class="num">{% if c.matching is not none %}{{ c.matching | match }}{% endif %}</td>
         <td>{{ m.pr_link(c.pr_number, c.commit_sha) }}</td></tr>
       {% endfor %}
     </tbody>
