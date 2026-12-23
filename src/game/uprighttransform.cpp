@@ -5,6 +5,7 @@
 #include "engine/memath.h" // MEExponent
 #include "engine/metransform.h"
 #include "engine/mevector3.h"
+#include "engine/meround.h"
 
 // In the exe this function is a source file of its own, between the pick-ups
 // and CGameInfoParams; its guard initializer (0x00464cb0) comes before it.
@@ -56,7 +57,7 @@ METransform FUN_00464cd0(const METransform& p_transform)
 // FUNCTION: GRACHTEN 0x00464e20
 void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths)
 {
-    p_minutes = (int) (float) floor(p_time / 60.0);
-    p_seconds = (int) (float) floor(fmod(p_time, 60.0));
-    p_hundredths = (int) (float) (fmod(p_time, 0.99) * 100.0);
+    p_minutes = MERound(floor(p_time / 60.0));
+    p_seconds = MERound(floor(fmod(p_time, 60.0)));
+    p_hundredths = MERound(fmod(p_time, 0.99) * 100.0);
 }
