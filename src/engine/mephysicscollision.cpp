@@ -17,15 +17,18 @@ struct MEContactVector : public MEVector3 {
 // vector constructor and the dot product never fit in a call's share, and
 // the operators are calls from the second branch on. The helpers' sizes
 // count towards that budget, so a change to one can move a call elsewhere.
+// CrossOf's code has to equal Cross (0x00440aa0), which the original calls
+// here. Its unused locals are inline-budget ballast, as in CViewVector: they
+// leave no code, but without them VC6 compiles Bounce differently.
 // All helper names guessed.
 static inline MEVector3 CrossOf(const MEVector3& p_a, const MEVector3& p_b)
 {
-    const MEVector3& a = p_a;
-    const MEVector3& b = p_b;
+    int unusedA = 0;
+    int unusedB = 0;
     return MEVector3(
-        a.m_y * b.m_z - a.m_z * b.m_y,
-        a.m_z * b.m_x - a.m_x * b.m_z,
-        a.m_x * b.m_y - a.m_y * b.m_x
+        p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y,
+        p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z,
+        p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x
     );
 }
 
@@ -54,8 +57,7 @@ static inline void SubtractTurn(MEVector3& p_spin, const MEVector3& p_turn)
 // The contact velocity is relative to the other body, or to the fixed world
 // if the other control has no physics navigator. Only a closing contact loses
 // tangential speed and angular momentum and receives a normal impulse.
-// Names guessed. In the second branch the original still has the impulse in a
-// variable of its own; naming it here moves the slots of both branches.
+// Names guessed.
 // FUNCTION: GRACHTEN 0x00494250
 bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
 {
@@ -69,11 +71,9 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
     if (other) {
         MEVector3 arm = point - PositionOf(m_control);
         MEVector3 otherArm = point - PositionOf(other->m_control);
-        MEVector3 speeds[2] = {
-            m_control->m_unk0x94 + CrossOf(m_spin, arm),
-            other->m_control->m_unk0x94 + CrossOf(other->m_spin, otherArm)
-        }; // name guessed
-        p_velocity = ((const MEContactVector&) speeds[0]) - speeds[1];
+        MEVector3 speed = m_control->m_unk0x94 + CrossOf(m_spin, arm); // name guessed
+        MEVector3 otherSpeed = other->m_control->m_unk0x94 + CrossOf(other->m_spin, otherArm); // name guessed
+        p_velocity = ((const MEContactVector&) speed) - otherSpeed;
         const MEVector3& normal = p_hit.m_unk0x0c; // name guessed
         if (DotOf(normal, p_velocity) < 0.0f) {
             float along = DotOf(normal, m_control->m_unk0x94);
@@ -105,9 +105,9 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
             m_unk0x90.Subtract(m_unk0x90 * m_unk0x3c);
             float strength = DotOf(p_velocity, normal);
             strength *= -(m_unk0x1c + 1.0f);
-            MEVector3 turn = CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm); // name guessed
-            float denominator = DotOf(turn, normal) + m_unk0x40;
-            ApplyImpulseAt(normal * (strength / denominator), p_hit.m_unk0x00);
+            float denominator = DotOf(CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm), normal) + m_unk0x40;
+            MEVector3 impulse = normal * (strength / denominator);
+            ApplyImpulseAt(impulse, p_hit.m_unk0x00);
             bounced = true;
         }
     }
