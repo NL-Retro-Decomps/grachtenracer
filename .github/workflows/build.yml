@@ -64,11 +64,15 @@ jobs:
       - name: Use the runner's temp folder
         run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
 
-      # main for a push; for a pull request or the merge queue, the commit it is
-      # based on, so the scripts that run on the server are main's.
+      # The scripts that run on the server are always main's: the pushed commit
+      # for a push, the queue's base for the merge queue, and main as it is now
+      # for a pull request. Not pull_request.base.sha: GitHub can keep that at
+      # the main of the day the pull request was opened, and with those older
+      # tools the comparison with today's main shows regressions that are not
+      # the pull request's (#1119).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+          ref: ${{ github.event_name == 'pull_request_target' && 'main' || github.event.merge_group.base_sha || github.sha }}
           persist-credentials: false
 
       - name: Check out the pull request
