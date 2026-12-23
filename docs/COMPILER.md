@@ -719,6 +719,13 @@ and types remain guesses.
   old->m_unk0x08;` before three `Get` calls made VC6 keep zero in `edi` (`cmp ebx, edi` instead of `test ebx, ebx`),
   also in a block two thousand instructions later, where a string pointer then took `ebx` as in the exe. If ours tests
   a register with itself where the exe compares with a zero register, look for such a reference nearby (2026-12-23).
+- **A constructor or destructor that differs at one local can mean its member has a class of its own.** The entry in
+  `CLevelEditor::UpdateMusic` (0x004247f0) calls `AddRefHolder` on its null reference and inlines the release.
+  `MERefPtr<MEControl>` with `MERelease` in its destructor and `AddRefHolder` in its default constructor matches there, but
+  made 15 other functions worse. The same two changes in a separate class for `CItemSourceEntry`'s member (`CItemSourceRef`)
+  kept every other score (99.7% to 100%). Only the inline cost differs: `MERelease(m_ptr)` in the destructor costs less
+  budget than `Clear()`. More budget for the whole function did not work, because another site went wrong first. Check
+  which specialization of a template is used before testing changes to it: `MERefPtr<MEControl>` is in mecontrol.h (2026-12-23).
 - **A second load of a pointer member can mean it is written through a reference.** `p_control->m_light` used twice is
   loaded once; with `MELight*& light = p_control->m_light;` for the second use VC6 loads it again, and the control stays
   in its register until then (2026-12-23).

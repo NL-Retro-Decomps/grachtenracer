@@ -465,7 +465,7 @@ void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: mov
 // ReleaseCount (0x00404530). As in itemlistsource.cpp, the count goes up
 // through CRefHolder::AddRefHolder (0x00403f20) or inline. Names guessed.
 template <class T>
-static __forceinline void DropSourceRef(MERefPtr<T>& p_ref)
+static __forceinline void DropSourceRef(T& p_ref) // a MERefPtr or a CItemSourceRef
 {
     if (p_ref.m_ptr) {
         p_ref.m_ptr->ReleaseCount();

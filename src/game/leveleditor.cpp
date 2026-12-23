@@ -341,7 +341,7 @@ static inline void SelectEditorCamera(CLevelEditor* p_editor, int p_mode) // nam
 
 // Replaces the selected item, with the reference counting written out.
 // name guessed
-static inline void SelectItem(MERefPtr<MEControl>& p_ref, const MERefPtr<MEControl>& p_item)
+static inline void SelectItem(MERefPtr<MEControl>& p_ref, const CItemSourceRef& p_item)
 {
     if (p_ref.m_ptr != p_item.m_ptr) {
         p_ref.Clear();

@@ -192,7 +192,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
     bool sound = MEGetExtension(m_unk0x38.back().m_unk0x00).CompareNoCase("wav") == 0; // name guessed
     if (!sound && m_unk0x38.back().m_unk0x38) {
         MEControl* control = new CFakeFloatingControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();
@@ -203,7 +203,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
     }
     else if (sound) {
         MEControl* control = new CAmbientSoundControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();
@@ -214,7 +214,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
     }
     else {
         MEControl* control = new MEModelControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        MERefPtr<MEControl>& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();

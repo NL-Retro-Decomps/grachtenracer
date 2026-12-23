@@ -268,6 +268,66 @@ public:
 // TEMPLATE: GRACHTEN 0x0042bcc0
 // ??A?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEAAVCString@@I@Z
 
+// The reference an entry holds on its control. A MERefPtr<MEControl> whose
+// default constructor also goes through AddRefHolder and whose destructor
+// uses MERelease: CLevelEditor::UpdateMusic (0x004247f0) calls the first and
+// inlines the second for its local entry. Class and member names guessed.
+class CItemSourceRef { // SIZE 0x04
+public:
+    CItemSourceRef() : m_ptr(NULL) { AddRefHolder(); }
+
+    CItemSourceRef(const CItemSourceRef& p_other) : m_ptr(p_other.m_ptr)
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    ~CItemSourceRef() { MERelease(m_ptr); }
+
+    CItemSourceRef& operator=(const CItemSourceRef& p_other)
+    {
+        if (m_ptr != p_other.m_ptr) {
+            Clear();
+            m_ptr = p_other.m_ptr;
+            AddRefHolder();
+        }
+        return *this;
+    }
+
+    CItemSourceRef& operator=(MEControl* p_ptr)
+    {
+        if (m_ptr != p_ptr) {
+            Clear();
+            m_ptr = p_ptr;
+            if (m_ptr) {
+                m_ptr->AddRef();
+            }
+        }
+        return *this;
+    }
+
+    void AddRefHolder()
+    {
+        if (m_ptr) {
+            m_ptr->AddRef();
+        }
+    }
+
+    MEControl* operator->() const { return m_ptr; }
+    operator MEControl*() const { return m_ptr; }
+
+    void Clear()
+    {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
+        }
+    }
+
+    MEControl* m_ptr; // 0x00
+};
+
 // One 0x44-byte entry of the list CItemSource keeps at 0x38: a placed
 // control and what it was made from. name guessed
 struct CItemSourceEntry { // SIZE 0x44
@@ -279,7 +339,7 @@ struct CItemSourceEntry { // SIZE 0x44
     METransform m_unk0x08;         // 0x08, name guessed: where the control is placed
     bool m_unk0x38;                // 0x38
     unsigned long m_unk0x3c;       // 0x3c
-    MERefPtr<MEControl> m_unk0x40; // 0x40, name guessed: the control
+    CItemSourceRef m_unk0x40;      // 0x40, name guessed: the control
 };
 
 // FUNCTION: GRACHTEN 0x0040fe00
