@@ -767,3 +767,19 @@ arguments count as inline calls too, so they change what VC6 still expands befor
 branch that looks empty may have held a plain `TRACE`. `MEMaterial::FUN_00475fc0` went from 58%
 to 100% with this, and three more things it needed: no reference variable for a member, the
 failure branch written before the main work, and the loops written out instead of in helpers.
+
+### A constant choice inside an inline helper keeps two index calculations apart
+
+`cells[1 - current][y][x]` next to `cells[current][y][x]` lets VC6 share one `current * 8` between the two addresses, or
+load `current` twice. The exe loads it once and works out `current * 8` twice. An inline helper that chooses gives that:
+
+```cpp
+static inline int GenerationIndex(int p_current, int p_generation)
+{
+    return p_generation ? 1 - p_current : p_current;
+}
+```
+
+Called with 1 and 0, the choice disappears from the code, but the two indices are no longer merged. The same helper with
+`if` / `return` does not do this. A cast on one index (`short`, `unsigned __int64`) separates them too: use that only to
+test for this cause. Example: `CWaterControl::FUN_00457c60` (0x00457c60, 96.0% to 100%).

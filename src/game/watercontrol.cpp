@@ -1345,6 +1345,13 @@ static inline int PreviousHeight(CWaterBuffer* p_buffer, const int& p_x, int p_y
     return cell ? *cell : 0;
 }
 
+// The index of a generation in m_cells: 0 is the current one, 1 the previous
+// one. names guessed
+static inline int GenerationIndex(int p_current, int p_generation)
+{
+    return p_generation ? 1 - p_current : p_current;
+}
+
 // How far the current step of the ripples has run, out of 256. name guessed
 static inline int RipplePhase(CWaterControl* p_water)
 {
@@ -1362,9 +1369,6 @@ static inline int RipplePhase(CWaterControl* p_water)
 // around it, each blended between its two generations by how far the current
 // step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
 // 0 outside the grid. names guessed
-// Not matching yet. Only the first lookup differs: where the block has cells,
-// the exe loads m_current once, into a register, and keeps the phase on the
-// stack; ours keeps the phase in the register and loads m_current twice.
 // FUNCTION: GRACHTEN 0x00457c60
 float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 {
@@ -1386,7 +1390,9 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 
             int height; // name guessed
             if (buffer->m_data) {
-                height = Blend(buffer->m_data->Previous()[y][x], buffer->m_data->Current()[y][x], phase);
+                CWaterCells* cells = buffer->m_data; // name guessed
+                height = Blend(cells->m_cells[GenerationIndex(cells->m_current, 1)][y][x],
+                               cells->m_cells[GenerationIndex(cells->m_current, 0)][y][x], phase);
             }
             else {
                 height = 0;
