@@ -39,9 +39,6 @@ MEGenesisTexture::~MEGenesisTexture()
     }
 }
 
-// Not matching yet. Only the row loop of the last branch differs: the exe sets
-// y to 0 before it tests the height, as a plain for loop does, but with a plain
-// for loop VC6 gives the level and the level count other registers.
 // FUNCTION: GRACHTEN 0x004b2280
 bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {
@@ -69,9 +66,8 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
             image = p_images[i];
             image->m_pixels[0].m_alpha = 0;
             image->m_hasAlpha = true;
-            MEColor* pixel = p_images[i]->m_pixels; // name guessed
-            MEColor* end = pixel + p_images[i]->m_width * p_images[i]->m_height; // name guessed
-            for (; pixel < end; pixel++) {
+            MEColor* end = p_images[i]->m_pixels + p_images[i]->m_width * p_images[i]->m_height; // name guessed
+            for (MEColor* pixel = p_images[i]->m_pixels; pixel < end; pixel++) { // name guessed
                 pixel->m_alpha = pixel->m_blue;
             }
         }
@@ -148,15 +144,11 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
         for (int level = 0; level < levels; level++) {
             p_images[level]->ToIndexed();
             m_api->m_driver->m_lock(m_handle, level, &bits);
-            if (p_images[level]->m_height > 0) {
-                int y = 0; // name guessed
-                do {
-                    memcpy(
-                        (BYTE*) bits + p_images[level]->m_width * y, p_images[level]->m_indices + p_images[level]->m_width * y,
-                        p_images[level]->m_width
-                    );
-                    y++;
-                } while (y < p_images[level]->m_height);
+            for (int y = 0; y < p_images[level]->m_height; y++) {
+                memcpy(
+                    (BYTE*) bits + p_images[level]->m_width * y, p_images[level]->m_indices + p_images[level]->m_width * y,
+                    p_images[level]->m_width
+                );
             }
             m_api->m_driver->m_unlock(m_handle, level);
             m_unk0x10 += p_images[level]->m_width * p_images[level]->m_height;
