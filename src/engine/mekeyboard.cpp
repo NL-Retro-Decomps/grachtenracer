@@ -4,10 +4,10 @@
 MEKeyboard* g_keyboard;
 
 // GLOBAL: GRACHTEN 0x0050f1cc
-float g_keyStep = 0.1f; // name guessed: how far an arrow key moves the axis
+float g_keyStep = 0.1f; // how far an arrow key moves the axis
 
 // GLOBAL: GRACHTEN 0x0050f1ec
-float g_axisScale = 0.1f; // name guessed: the joystick and the Windows keyboard scale by it
+float g_axisScale = 0.1f; // the joystick and the Windows keyboard scale by it
 
 // FUNCTION: GRACHTEN 0x004731d0
 MEKeyboard::MEKeyboard()

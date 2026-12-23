@@ -149,14 +149,14 @@ void CRaceModule::VTable0x20()
         if (m_unk0x68 <= 0.0f) {
             m_unk0x68 += 1.0f;
             if (--m_unk0x6c == 0) {
-                m_unk0x74->VTable0x24();
-                m_unk0x74->VTable0x2c();
-                m_unk0x74->VTable0x1c(false);
+                m_unk0x74->Stop();
+                m_unk0x74->Rewind();
+                m_unk0x74->Play(false);
             }
             else {
-                m_unk0x70->VTable0x24();
-                m_unk0x70->VTable0x2c();
-                m_unk0x70->VTable0x1c(false);
+                m_unk0x70->Stop();
+                m_unk0x70->Rewind();
+                m_unk0x70->Play(false);
             }
             if (m_unk0x34.m_ptr) {
                 m_unk0x34.m_ptr->SetCountdown(m_unk0x6c);
@@ -345,7 +345,7 @@ void CRaceModule::VTable0x24()
                 void* track = RaceTrack(); // name guessed
                 SetLapRecord(info, ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70(track, player->m_race.m_lastLap));
             }
-            m_unk0x7c->VTable0x1c(false);
+            m_unk0x7c->Play(false);
             ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bdd0(RaceTrack(), player->m_race.m_lastLap, theApp.FUN_00405cc0()->m_unk0x04);
             if (player->m_race.m_laps == g_objectList.m_unk0x04->m_unk0x04) {
                 FUN_00422da0(player->m_unk0x08.m_ptr);
@@ -357,7 +357,7 @@ void CRaceModule::VTable0x24()
         else {
             entries[i].m_race.m_waypoint++;
             if (&entries[i] == player) {
-                m_unk0x78->VTable0x1c(false);
+                m_unk0x78->Play(false);
             }
         }
     }

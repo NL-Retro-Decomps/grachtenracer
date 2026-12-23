@@ -540,7 +540,7 @@ void CMenuModule::VTable0x2c()
     MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);
     MEListener* listener = g_audioManager->GetListener();
     listener->SetPosition(position.m_x, position.m_y, position.m_z);
-    listener->VTable0x08(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
+    listener->SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
     listener->SetVelocity(0.0f, 0.0f, 0.0f);
     g_audioManager->Update();
 }

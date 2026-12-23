@@ -3,9 +3,8 @@
 // The helpers of Aureal's A3D SDK (ia3dutil), compiled into the game. Their
 // messages give the names of A3dCreate and its ppA3d; the rest are guessed.
 
-typedef HRESULT(STDAPICALLTYPE* MEDllRegisterServer)(); // name guessed
+typedef HRESULT(STDAPICALLTYPE* MEDllRegisterServer)();
 
-// name guessed
 inline HRESULT A3dInitialize()
 {
     HRESULT result = CoInitialize(NULL);
@@ -21,9 +20,9 @@ inline HRESULT A3dInitialize()
     return result;
 }
 
-inline HRESULT A3dCreate(GUID* p_driver, IMEA3DDevice** ppA3d, IUnknown* p_outer, DWORD p_features)
+inline HRESULT A3dCreate(GUID* p_driver, IA3d5** ppA3d, IUnknown* p_outer, DWORD p_features)
 {
-    IMEA3DDevice* created = NULL; // name guessed
+    IA3d5* created = NULL;
     if (ppA3d == NULL) {
         OutputDebugString("IA3dUtil::A3dCreate() - ppA3d is NULL.\n");
         return E_POINTER;
@@ -35,7 +34,7 @@ inline HRESULT A3dCreate(GUID* p_driver, IMEA3DDevice** ppA3d, IUnknown* p_outer
         OutputDebugString("IA3dUtil::A3dCreate() - Failed to CoCreate() IA3d interface.\n");
         return result;
     }
-    result = created->VTable0x3c(p_driver, p_features, 0);
+    result = created->Init(p_driver, p_features, 0);
     if (FAILED(result)) {
         created->Release();
         return result;
@@ -48,12 +47,12 @@ inline HRESULT A3dCreate(GUID* p_driver, IMEA3DDevice** ppA3d, IUnknown* p_outer
 // FUNCTION: GRACHTEN 0x004b18e0
 HRESULT A3dRegister()
 {
-    HINSTANCE library = LoadLibrary("a3d.dll"); // name guessed
+    HINSTANCE library = LoadLibrary("a3d.dll");
     if (library == NULL) {
         OutputDebugString("IA3dUtil: Failed to load the A3D.DLL for registration.\n");
         return E_FAIL;
     }
-    MEDllRegisterServer registerServer = (MEDllRegisterServer) GetProcAddress(library, "DllRegisterServer"); // name guessed
+    MEDllRegisterServer registerServer = (MEDllRegisterServer) GetProcAddress(library, "DllRegisterServer");
     if (registerServer == NULL) {
         OutputDebugString("IA3dUtil: Failed to get the DllRegisterServer() procedure address from the A3D.DLL.\n");
         return E_FAIL;
@@ -87,17 +86,17 @@ HRESULT A3dRegister()
 // FUNCTION: GRACHTEN 0x004b19c0
 int A3dDetectHardware()
 {
-    int hardware = 0; // name guessed
+    int hardware = 0;
     A3dInitialize();
-    IMEA3DDevice* device = NULL; // name guessed
+    IA3d5* device = NULL;
     if (FAILED(A3dCreate(NULL, &device, NULL, 0x80))) {
         return 0;
     }
 
-    MEA3DHardwareCaps caps; // name guessed
+    MEA3DHardwareCaps caps;
     memset(&caps, 0, sizeof(caps));
     caps.m_size = sizeof(caps);
-    if (SUCCEEDED(device->VTable0x2c(&caps)) && caps.m_unk0x20 > 0) {
+    if (SUCCEEDED(device->GetHardwareCaps(&caps)) && caps.m_max3DBuffers > 0) {
         if (caps.m_flags | 8) {
             hardware = 1;
         }

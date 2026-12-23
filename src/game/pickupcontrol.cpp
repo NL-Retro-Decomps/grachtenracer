@@ -135,6 +135,6 @@ void CPickUpControl::Collect(CBoatControl* p_boat)
     m_unk0x19 = false;
     CObjectEntry* player = g_objectList.FindActive(); // name guessed
     if (player != NULL && player->m_unk0x08.m_ptr == p_boat) {
-        m_unk0xc0->VTable0x1c(false);
+        m_unk0xc0->Play(false);
     }
 }

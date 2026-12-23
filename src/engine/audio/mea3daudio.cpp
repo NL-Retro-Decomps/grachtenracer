@@ -26,7 +26,7 @@ MEA3DAudioManager::MEA3DAudioManager(HWND p_hwnd, const char* p_configFile)
         delete m_listener;
         m_listener = NULL;
         if (m_device) {
-            m_device->VTable0xa0();
+            m_device->Shutdown();
             m_device = NULL;
         }
     }
@@ -47,24 +47,24 @@ MEA3DAudioManager::~MEA3DAudioManager()
     delete m_listener;
     m_listener = NULL;
     if (m_device) {
-        m_device->VTable0xa0();
+        m_device->Shutdown();
         m_device = NULL;
     }
 }
 
 // FUNCTION: GRACHTEN 0x004a3a40
-void MEA3DAudioManager::VTable0x1c()
+void MEA3DAudioManager::Clear()
 {
     if (m_device) {
-        m_device->VTable0x30();
+        m_device->Clear();
     }
 }
 
 // FUNCTION: GRACHTEN 0x004a3a50
-void MEA3DAudioManager::VTable0x20()
+void MEA3DAudioManager::Flush()
 {
     if (m_device) {
-        m_device->VTable0x34();
+        m_device->Flush();
     }
 }
 
@@ -72,15 +72,15 @@ void MEA3DAudioManager::VTable0x20()
 MEListener* MEA3DAudioManager::GetListener()
 {
     if (!m_listener) {
-        m_listener = new MEA3DListener(m_unk0x3c);
+        m_listener = new MEA3DListener(m_a3dListener);
     }
     return m_listener;
 }
 
 // FUNCTION: GRACHTEN 0x004a3aa0
-void MEA3DAudioManager::VTable0x14(undefined4 p_unk)
+void MEA3DAudioManager::SetNumFallbackSources(DWORD p_count)
 {
-    m_device->VTable0x6c(p_unk);
+    m_device->SetNumFallbackSources(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x004a3ac0
@@ -92,7 +92,7 @@ void MEA3DAudioManager::SetVolume(float p_volume)
     else if (p_volume > 1.0f) {
         p_volume = 1.0f;
     }
-    m_device->VTable0x64(p_volume);
+    m_device->SetOutputGain(p_volume);
     Update();
 }
 
@@ -100,7 +100,7 @@ void MEA3DAudioManager::SetVolume(float p_volume)
 float MEA3DAudioManager::GetVolume()
 {
     float volume;
-    m_device->VTable0x68(&volume);
+    m_device->GetOutputGain(&volume);
     return volume;
 }
 
@@ -121,9 +121,9 @@ ME3DAudioSource* MEA3DAudioManager::Clone3DSource(ME3DAudioSource* p_source, MEO
 }
 
 // FUNCTION: GRACHTEN 0x004a3c60
-MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, bool p_unk)
+MEStereoAudioSource* MEA3DAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, bool p_streamed)
 {
-    return new MEA3DStereoAudioSource(p_name, p_object, p_unk);
+    return new MEA3DStereoAudioSource(p_name, p_object, p_streamed);
 }
 
 // FUNCTION: GRACHTEN 0x004a3cd0
@@ -139,7 +139,7 @@ MEStereoAudioSource* MEA3DAudioManager::CloneStereoSource(MEStereoAudioSource* p
 // FUNCTION: GRACHTEN 0x004a3d90
 HRESULT MEA3DAudioManager::Init(HWND p_hwnd)
 {
-    HRESULT result = S_OK; // name guessed
+    HRESULT result = S_OK;
     try {
         switch (A3dDetectHardware()) {
         case 0:
@@ -178,25 +178,25 @@ HRESULT MEA3DAudioManager::Init(HWND p_hwnd)
             throw "Unable to retrieve the window handle";
         }
 
-        result = m_device->VTable0xa8(0, 0, 0, p_hwnd, 1);
+        result = m_device->InitEx(0, 0, 0, p_hwnd, 1);
         if (FAILED(result)) {
             throw "Failed to Initialize IID_IA3d5 interface";
         }
 
-        result = m_device->QueryInterface(IID_IA3dListener, (void**) &m_unk0x3c);
+        result = m_device->QueryInterface(IID_IA3dListener, (void**) &m_a3dListener);
         if (FAILED(result)) {
             throw "Failed to create listener";
         }
 
-        DWORD bufferLength = 0; // name guessed
-        DWORD unk = 0;          // name guessed
-        result = m_device->VTable0xb4(&bufferLength, &unk);
+        DWORD bufferLength = 0;
+        DWORD unk = 0;
+        result = m_device->GetStreamingProperties(&bufferLength, &unk);
         if (FAILED(result)) {
             throw "Failed to get streaming properties";
         }
         printf("CA3DAudioManager::AudioInit() info - Default streaming buffer length: %d\n", bufferLength);
 
-        result = m_device->VTable0xb8(bufferLength, 1);
+        result = m_device->SetStreamingProperties(bufferLength, 1);
         if (FAILED(result)) {
             MEDebugPrint(
                 "A3DAudio::CA3DAudioManager::AudioInit() warning - Failed to set the streaming properties.  Continuing "
@@ -209,7 +209,7 @@ HRESULT MEA3DAudioManager::Init(HWND p_hwnd)
     }
 
     if (m_device) {
-        m_device->VTable0x5c(1);
+        m_device->SetCoordinateSystem(1);
     }
     return result;
 }

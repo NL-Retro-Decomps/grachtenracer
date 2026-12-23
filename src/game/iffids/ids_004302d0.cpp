@@ -488,7 +488,7 @@ void ReadBoatControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CBoatCont
         if (MEFileExists(name)) {
             p_boat->m_sound = g_audioManager->Get3DSource(name, (MEObject*) p_boat);
             if (p_boat->m_sound) {
-                p_boat->m_sound->VTable0x1c(true);
+                p_boat->m_sound->Play(true);
             }
         }
     }

@@ -87,10 +87,10 @@ void CFloatingControl::VTable0x08()
             }
 
             if (-g_bigSplashSpeed > speed) {
-                m_bigSplash->VTable0x1c(false);
+                m_bigSplash->Play(false);
             }
             else if (-g_splashSpeed > speed) {
-                m_splash->VTable0x1c(false);
+                m_splash->Play(false);
             }
 
             if (-g_splashSpeed > speed) {

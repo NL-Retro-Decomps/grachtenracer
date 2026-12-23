@@ -30,6 +30,6 @@ void MEAudioConfig::CreateManager(HWND p_hwnd, const char* p_configFile)
     }
     if (manager) {
         manager->SetVolume(m_unk0x0c);
-        manager->VTable0x14(m_unk0x04);
+        manager->SetNumFallbackSources(m_unk0x04);
     }
 }

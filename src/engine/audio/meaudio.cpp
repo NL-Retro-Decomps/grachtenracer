@@ -23,9 +23,8 @@ extern MEIffID g_idITEM;
 // Looks like the compiler's `scalar deleting destructor', but the destructor
 // it calls stores no vtable pointer, so the class is not polymorphic. The
 // shape is reproduced with an explicit helper and operator delete.
-// name guessed
 // FUNCTION: GRACHTEN 0x0041c420
-void* MEAudioSetting::Delete(int p_flags) // name guessed
+void* MEAudioSetting::Delete(int p_flags)
 {
     this->MEAudioSetting::~MEAudioSetting();
     if (p_flags & 1) {
@@ -35,7 +34,7 @@ void* MEAudioSetting::Delete(int p_flags) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0042c9c0
-void MEListener::SetVelocity(const MEVector3& p_velocity) // name guessed
+void MEListener::SetVelocity(const MEVector3& p_velocity)
 {
     SetVelocity(p_velocity.m_x, p_velocity.m_y, p_velocity.m_z);
 }
@@ -47,19 +46,19 @@ MEAudioManager::MEAudioManager(const char* p_configFile)
     : m_ready(true), m_listener(NULL), m_muted(false)
 {
     if (p_configFile) {
-        CGameInfoParams params(GetModulePath() + CString("\\") + p_configFile); // name guessed
+        CGameInfoParams params(GetModulePath() + CString("\\") + p_configFile);
         if (params.m_unk0x00) {
-            CGameInfoFile file(params); // name guessed
+            CGameInfoFile file(params);
             if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idAUSS.m_id) {
                 while (file.NextChunk()) {
-                    CGameInfoFile item(params); // name guessed
+                    CGameInfoFile item(params);
                     m_settings.push_back(MEAudioSetting());
-                    MEAudioSetting& setting = m_settings.back(); // name guessed
+                    MEAudioSetting& setting = m_settings.back();
                     if (!item.m_unk0x10 && item.m_unk0x04.m_id == g_idITEM.m_id) {
                         ReadParamToken(params, setting.m_name);
                         setting.m_name = MENormalizeName(setting.m_name);
-                        ReadParamValue(params, &setting.m_unk0x04);
-                        ReadParamValue(params, &setting.m_unk0x08);
+                        ReadParamValue(params, &setting.m_distanceScale);
+                        ReadParamValue(params, &setting.m_dopplerScale);
                     }
                     // The original calls 0x00465b90 twice here. Maybe two
                     // functions with the same body that the linker folded.
@@ -117,7 +116,7 @@ void MEAudioManager::Update()
     m_updateTimer += g_game->m_frameTime;
     if (m_updateTimer > 66) {
         m_updateTimer = 0;
-        VTable0x1c();
+        Clear();
 
         unsigned int i;
         for (i = 0; i < m_sources.size(); i++) {
@@ -126,7 +125,7 @@ void MEAudioManager::Update()
             }
         }
 
-        VTable0x20();
+        Flush();
 
         for (i = 0; i < m_sources.size(); i++) {
             if (m_sources[i] != NULL && m_sources[i]->m_released && !m_sources[i]->IsPlaying()) {
@@ -154,15 +153,14 @@ void MEAudioManager::SetMute(bool p_mute)
 
 // Only Get3DSource reads these two settings. Keep the accessors here so the
 // listener overload does not change the menu files' declaration counts.
-// names guessed
-static inline float GetUnk0x04(const MEAudioSetting& p_setting)
+static inline float GetDistanceScale(const MEAudioSetting& p_setting)
 {
-    return p_setting.m_unk0x04;
+    return p_setting.m_distanceScale;
 }
 
-static inline float GetUnk0x08(const MEAudioSetting& p_setting)
+static inline float GetDopplerScale(const MEAudioSetting& p_setting)
 {
-    return p_setting.m_unk0x08;
+    return p_setting.m_dopplerScale;
 }
 
 // FUNCTION: GRACHTEN 0x00473e20
@@ -185,8 +183,8 @@ ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_obj
     if (source != NULL) {
         for (std::vector<MEAudioSetting>::iterator s = m_settings.begin(); s != m_settings.end(); s++) {
             if (s->m_name == source->GetName()) {
-                source->VTable0x4c(GetUnk0x04(*s));
-                source->VTable0x44(GetUnk0x08(*s));
+                source->SetDistanceScale(GetDistanceScale(*s));
+                source->SetDopplerScale(GetDopplerScale(*s));
                 break;
             }
         }
@@ -196,7 +194,7 @@ ME3DAudioSource* MEAudioManager::Get3DSource(const char* p_name, MEObject* p_obj
 }
 
 // FUNCTION: GRACHTEN 0x00473fe0
-MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObject* p_object, bool p_unk0x0c)
+MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObject* p_object, bool p_streamed)
 {
     MEStereoAudioSource* source = NULL;
 
@@ -209,7 +207,7 @@ MEStereoAudioSource* MEAudioManager::GetStereoSource(const char* p_name, MEObjec
     }
 
     if (source == NULL) {
-        source = CreateStereoSource(p_name, p_object, p_unk0x0c);
+        source = CreateStereoSource(p_name, p_object, p_streamed);
     }
 
     return source;
@@ -221,23 +219,23 @@ MEAudioSource::MEAudioSource(const char* p_name, MEObject* p_object)
 {
     m_name.MakeUpper();
     m_name.Replace('/', '\\');
-    MEAudioManager* manager = g_audioManager; // name guessed
+    MEAudioManager* manager = g_audioManager;
     if (manager != NULL) {
         manager->m_sources.push_back(this);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00474350
-void MEAudioSource::VTable0x2c()
+void MEAudioSource::Rewind()
 {
-    VTable0x28(0);
+    SetPlayTime(0);
 }
 
 // FUNCTION: GRACHTEN 0x00474380
 MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
     : m_object(p_object), m_name(p_source->GetName()), m_released(false)
 {
-    MEAudioManager* manager = g_audioManager; // name guessed
+    MEAudioManager* manager = g_audioManager;
     if (manager != NULL) {
         manager->m_sources.push_back(this);
     }
@@ -246,7 +244,7 @@ MEAudioSource::MEAudioSource(MEAudioSource* p_source, MEObject* p_object)
 // FUNCTION: GRACHTEN 0x004745a0
 MEAudioSource::~MEAudioSource()
 {
-    MEAudioManager* manager = g_audioManager; // name guessed
+    MEAudioManager* manager = g_audioManager;
     if (manager != NULL) {
         for (std::vector<MEAudioSource*>::iterator it = manager->m_sources.begin();
              it != manager->m_sources.end(); it++) {
@@ -300,11 +298,11 @@ void ME3DAudioSource::Update()
 // The listener's position from the transform's fourth column, and its
 // orientation from the third and second columns.
 // FUNCTION: GRACHTEN 0x00474780
-void MEListener::UpdateFromTransform(const METransform& p_transform) // name guessed
+void MEListener::UpdateFromTransform(const METransform& p_transform)
 {
     MEVector3 position = p_transform.GetPosition();
     SetPosition(position.m_x, position.m_y, position.m_z);
     MEVector3 axisZ = p_transform.GetAxisZ();
     MEVector3 axisY(p_transform.m_unk0x00[1], p_transform.m_unk0x00[5], p_transform.m_unk0x00[9]);
-    VTable0x08(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
+    SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
 }

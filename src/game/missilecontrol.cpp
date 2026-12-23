@@ -27,7 +27,7 @@ CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p
         m_unk0xd4 = g_audioManager->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", (MEObject*) this);
         m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
     }
-    m_unk0xd0->VTable0x1c(true);
+    m_unk0xd0->Play(true);
     // The trail assignment keeps the release at 0x00404530 out of line.
     MEControl* trail = new CMissileTrail(); // name guessed
     if (m_unk0xd8.m_ptr != trail) {
@@ -273,8 +273,8 @@ void CMissileControl::FUN_004639a0()
     }
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff"));
     ((CMissileTrail*) m_unk0xd8.m_ptr)->Start();
-    m_unk0xd0->VTable0x24();
-    m_unk0xd4->VTable0x1c(false);
+    m_unk0xd0->Stop();
+    m_unk0xd4->Play(false);
     m_unk0xd4->Release(false);
     m_unk0xd4 = NULL;
     VTable0x04();
