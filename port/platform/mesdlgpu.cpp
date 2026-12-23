@@ -24,8 +24,8 @@ bool MESDLGPUTexture::Create(std::vector<MEImage*>& p_images, const METextureOpt
     // Every level has half the size of the one before.
     int levels = 1;
     while (p_options.m_mipmaps && levels < (int) p_images.size()
-           && p_images[levels]->m_width == std::max(m_width >> levels, 1)
-           && p_images[levels]->m_height == std::max(m_height >> levels, 1)) {
+           && p_images[levels]->m_width == SDL_max(m_width >> levels, 1)
+           && p_images[levels]->m_height == SDL_max(m_height >> levels, 1)) {
         levels++;
     }
     m_texture = m_api->UploadTexture(p_images, levels, &m_memorySize);
@@ -142,8 +142,8 @@ bool MESDLGPU::CreateObjects()
 // The colour and depth textures of a frame, as large as the window.
 bool MESDLGPU::CreateTargets()
 {
-    int width = std::max(m_width, 1);
-    int height = std::max(m_height, 1);
+    int width = SDL_max(m_width, 1);
+    int height = SDL_max(m_height, 1);
     if (m_colorTarget && width == m_targetWidth && height == m_targetHeight) {
         return true;
     }

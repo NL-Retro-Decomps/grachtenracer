@@ -32,6 +32,8 @@
 #include <string.h>
 #include <time.h>
 
+#include <windows.h>
+
 #include "files.h"
 
 namespace std {
@@ -70,6 +72,15 @@ T* _Allocate(ptrdiff_t p_count, T*)
 {
     return (T*) ::operator new((p_count < 0 ? 0 : p_count) * sizeof(T));
 }
+
+#ifdef _MSC_VER
+// GCC still has this one.
+template <class T, class U>
+void _Construct(T* p_dest, const U& p_value)
+{
+    new ((void*) p_dest) T(p_value);
+}
+#endif
 
 // The members with an underscore have the names of VC6's: some files have
 // their own version of one for one type.
@@ -255,7 +266,7 @@ bool operator==(const vc6_vector<T, A>& p_a, const vc6_vector<T, A>& p_b)
 // for our map and set, so nothing calls it: this class is only there to give
 // those versions something to be a version of.
 template <class K, class T, class Kfn, class Pr, class A>
-class _Tree {
+class vc6_tree {
 protected:
     enum _Redbl { _Red, _Black };
     struct _Node;
@@ -277,7 +288,7 @@ protected:
     size_t _Size;
 };
 template <class K, class T, class Kfn, class Pr, class A>
-typename _Tree<K, T, Kfn, Pr, A>::_Nodeptr _Tree<K, T, Kfn, Pr, A>::_Nil;
+typename vc6_tree<K, T, Kfn, Pr, A>::_Nodeptr vc6_tree<K, T, Kfn, Pr, A>::_Nil;
 
 // VC6's map takes an allocator of the mapped type, which today's refuses.
 template <class K, class T, class Pr = less<K>, class A = vc6_allocator<T> >
@@ -308,6 +319,7 @@ typedef vc6_basic_ofstream<char> vc6_ofstream;
 } // namespace std
 
 #define allocator vc6_allocator
+#define _Tree vc6_tree
 #define vector vc6_vector
 #define map vc6_map
 #define set vc6_set

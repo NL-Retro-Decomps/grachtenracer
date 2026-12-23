@@ -66,7 +66,7 @@ private:
 
         int GetKey() const
         {
-            return m_lines | m_depthTest << 1 | m_depthWrite << 2 | m_colour << 3 | m_blendMode << 4 | m_cullMode << 6;
+            return (int) m_lines | m_depthTest << 1 | m_depthWrite << 2 | m_colour << 3 | m_blendMode << 4 | m_cullMode << 6;
         }
     };
 
