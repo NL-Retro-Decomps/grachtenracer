@@ -39,7 +39,7 @@ BOOL CTroubleDlg::OnInitDialog()
     m_directX7.SetWindowText(g_stringTable.GetString(10194));
 
     m_playVideos.SetCheck(!theApp.m_config.GetSkipVideosByte());
-    m_8BitTextures.SetCheck(!theApp.m_config.m_display.m_use8BitTextures);
+    m_8BitTextures.SetCheck(!theApp.m_config.m_display.m_no8BitTextures);
     m_mipMapping.SetCheck(!theApp.m_config.m_display.m_noMipMapping);
     m_directX7.SetCheck(!theApp.m_config.m_useDirectX5);
 
@@ -52,7 +52,7 @@ BOOL CTroubleDlg::OnInitDialog()
 void CTroubleDlg::OnOK()
 {
     theApp.m_config.SetSkipVideos(m_playVideos.GetCheck() == 0);
-    theApp.m_config.m_display.m_use8BitTextures = m_8BitTextures.GetCheck() == 0;
+    theApp.m_config.m_display.m_no8BitTextures = m_8BitTextures.GetCheck() == 0;
     theApp.m_config.m_display.m_noMipMapping = m_mipMapping.GetCheck() == 0;
     theApp.m_config.m_useDirectX5 = m_directX7.GetCheck() == 0;
     CDialog::OnOK();

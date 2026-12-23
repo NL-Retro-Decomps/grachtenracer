@@ -236,7 +236,7 @@ void ReadDisplayConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDispl
         ReadParamBool(p_params, &p_config->m_windowed);
         ReadParamGuid(p_params, &p_config->m_device);
         ReadParamToken(p_params, p_config->m_glLibrary);
-        ReadParamBool(p_params, &p_config->m_use8BitTextures);
+        ReadParamBool(p_params, &p_config->m_no8BitTextures);
         ReadParamBool(p_params, &p_config->m_noMipMapping);
     }
     p_file.Close();
@@ -256,7 +256,7 @@ void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config) //
     WriteParamByte(p_params, p_config->m_windowed);
     WriteParamGuid(p_params, p_config->m_device);
     WriteParamString(p_params, p_config->m_glLibrary);
-    WriteParamByte(p_params, p_config->m_use8BitTextures);
+    WriteParamByte(p_params, p_config->m_no8BitTextures);
     WriteParamByte(p_params, p_config->m_noMipMapping);
     chunk.End();
 }

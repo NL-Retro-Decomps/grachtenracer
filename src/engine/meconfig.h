@@ -29,7 +29,7 @@ struct MEDisplayConfig { // SIZE 0x2c
     bool m_windowed;        // 0x10
     GUID m_device;          // 0x14
     CString m_glLibrary;    // 0x24, "opengl32.dll"
-    bool m_use8BitTextures; // 0x28, to save memory
+    bool m_no8BitTextures; // 0x28, the 16-bit format instead
     bool m_noMipMapping;    // 0x29
 };
 

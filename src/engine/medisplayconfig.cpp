@@ -9,7 +9,7 @@ DECOMP_SIZE_ASSERT(MEDisplayConfig, 0x2c)
 // FUNCTION: GRACHTEN 0x0047c970
 MEDisplayConfig::MEDisplayConfig()
     : m_api(0), m_width(640), m_height(480), m_bitDepth(16), m_windowed(false), m_device(GUID_NULL),
-      m_glLibrary("opengl32.dll"), m_use8BitTextures(false)
+      m_glLibrary("opengl32.dll"), m_no8BitTextures(false)
 {
 }
 
@@ -67,7 +67,7 @@ void MEDisplayConfig::CreateAPI(HWND p_hwnd)
         }
     }
 
-    if (m_use8BitTextures) {
+    if (m_no8BitTextures) {
         g_unk0x522e6c->VTable0x68();
     }
     if (m_noMipMapping) {
