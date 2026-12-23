@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "engine/me3dapi.h"
+#include "engine/meround.h"
 #include "engine/meutil.h"
 #include "engine/mevertexbuffer.h" // MEFace::operator= needs the types it points to
 #include "engine/mematerial.h"
@@ -882,145 +883,123 @@ void ME3DAPI::FUN_0047a7d0()
     EraseDrawEntries(m_drawList);
 }
 
+inline MERefEntry::MERefEntry(MEVertexBuffer* p_buffer, int p_used) : m_unk0x00(p_buffer), m_unk0x04(p_used)
+{
+}
+
+inline MERefEntry2::MERefEntry2(MEVertexIndexBuffer* p_buffer, int p_used) : m_unk0x00(p_buffer), m_unk0x04(p_used)
+{
+}
+
+// How many vertices or indices the buffer of an entry holds. names guessed
+static inline int GetCount(const MERefEntry& p_entry)
+{
+    return ((MEVertexBuffer*) (MEReferencable*) p_entry.m_unk0x00)->m_count;
+}
+
+static inline int GetCount(const MERefEntry2& p_entry)
+{
+    return ((MEVertexIndexBuffer*) (MEReferencable*) p_entry.m_unk0x00)->m_count;
+}
+
+// How many of them are still free. name guessed
+template <class T>
+static inline int GetFree(const T& p_entry)
+{
+    return GetCount(p_entry) - p_entry.m_unk0x04;
+}
+
+// Puts the buffers with the least room first: the bubble sort of
+// BubbleSortDrawEntries, with std::swap. name guessed
+template <class T>
+static inline void BubbleSortBuffers(T* p_first, T* p_last)
+{
+    if (p_last - p_first > 1) {
+        T* low = p_first;     // name guessed
+        T* last = p_last - 1; // name guessed
+        T* high = p_last - 1; // name guessed
+        while (low < high) {
+            T* swapped = NULL; // name guessed
+            T* p;              // name guessed
+            for (p = low; p < high; p++) {
+                if (GetFree(p[1]) < GetFree(p[0])) {
+                    std::swap(p[0], p[1]);
+                    swapped = p;
+                }
+            }
+            high = swapped;
+            swapped = last;
+            for (p = high; p > low; p--) {
+                if (GetFree(p[0]) < GetFree(p[-1])) {
+                    std::swap(p[-1], p[0]);
+                    swapped = p;
+                }
+            }
+            low = swapped;
+        }
+    }
+}
+
+// The size of a new buffer: a tenth more than asked for. name guessed
+static inline int GetBufferSize(int p_count)
+{
+    return MERound(p_count * 1.1f);
+}
+
 // Allocates room for p_vertexCount vertices and p_indexCount indices in the
 // shared vertex/index buffer pools (sorted by remaining space) and locks the
 // vertex buffer for writing. names guessed
 // FUNCTION: GRACHTEN 0x0047a9d0
 void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk) // name guessed
 {
-    if (m_unk0x41c.end() - m_unk0x41c.begin() > 1) {
-        MERefEntry2* low = m_unk0x41c.begin();    // name guessed
-        MERefEntry2* last = m_unk0x41c.end() - 1; // name guessed
-        MERefEntry2* high = last;                 // name guessed
-        while (low < high) {
-            MERefEntry2* swapped = NULL; // name guessed
-            MERefEntry2* p;
-            for (p = low; p < high; p++) {
-                if (((MEVertexIndexBuffer*) p[1].m_unk0x00.m_ptr)->m_count - p[1].m_unk0x04 <
-                    ((MEVertexIndexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04) {
-#pragma inline_depth(0)
-                    std::swap(p[0], p[1]);
-#pragma inline_depth()
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if (((MEVertexIndexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04 <
-                    ((MEVertexIndexBuffer*) p[-1].m_unk0x00.m_ptr)->m_count - p[-1].m_unk0x04) {
-#pragma inline_depth(0)
-                    std::swap(p[-1], p[0]);
-#pragma inline_depth()
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
+    BubbleSortBuffers(m_unk0x41c.begin(), m_unk0x41c.end());
+    BubbleSortBuffers(m_unk0x40c.begin(), m_unk0x40c.end());
 
-    if (m_unk0x40c.end() - m_unk0x40c.begin() > 1) {
-        MERefEntry* low = m_unk0x40c.begin();    // name guessed
-        MERefEntry* last = m_unk0x40c.end() - 1; // name guessed
-        MERefEntry* high = last;                 // name guessed
-        while (low < high) {
-            MERefEntry* swapped = NULL; // name guessed
-            MERefEntry* p;
-            for (p = low; p < high; p++) {
-                if (((MEVertexBuffer*) p[1].m_unk0x00.m_ptr)->m_count - p[1].m_unk0x04 <
-                    ((MEVertexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04) {
-#pragma inline_depth(0)
-                    std::swap(p[0], p[1]);
-#pragma inline_depth()
-                    swapped = p;
-                }
-            }
-            high = swapped;
-            swapped = last;
-            for (p = high; p > low; p--) {
-                if (((MEVertexBuffer*) p[0].m_unk0x00.m_ptr)->m_count - p[0].m_unk0x04 <
-                    ((MEVertexBuffer*) p[-1].m_unk0x00.m_ptr)->m_count - p[-1].m_unk0x04) {
-#pragma inline_depth(0)
-                    std::swap(p[-1], p[0]);
-#pragma inline_depth()
-                    swapped = p;
-                }
-            }
-            low = swapped;
-        }
-    }
-
-    MERefEntry* vbIt = m_unk0x40c.begin(); // name guessed
-    while (vbIt != m_unk0x40c.end()) {
-        if (((MEVertexBuffer*) vbIt->m_unk0x00.m_ptr)->m_count - vbIt->m_unk0x04 >= p_vertexCount) {
+    MERefEntry* vertices = m_unk0x40c.begin(); // name guessed
+    while (vertices != m_unk0x40c.end()) {
+        if (GetFree(*vertices) >= p_vertexCount) {
             break;
         }
-        vbIt++;
+        vertices++;
     }
-    if (vbIt == m_unk0x40c.end()) {
-        int size = (int) (p_vertexCount * 1.1f); // name guessed
+    if (vertices == m_unk0x40c.end()) {
+        int size = GetBufferSize(p_vertexCount); // name guessed
         if (size > 0xffff) {
             size = 0xffff;
         }
         else if (size < 200) {
             size = 200;
         }
-        MERefEntry entry; // name guessed
-        entry.m_unk0x00 = (MEReferencable*) MECreateVertexBuffer(size, true);
-        entry.m_unk0x04 = 0;
-#pragma inline_depth(0)
-        m_unk0x40c.insert(m_unk0x40c.end(), entry);
-#pragma inline_depth()
-        vbIt = m_unk0x40c.end() - 1;
+        m_unk0x40c.push_back(MERefEntry(MECreateVertexBuffer(size, true), 0));
+        vertices = m_unk0x40c.end() - 1;
     }
-
-    if ((MEReferencable*) p_face->m_vertices.m_ptr != vbIt->m_unk0x00.m_ptr) {
-#pragma inline_depth(0)
-        ((MERefPtr<MEReferencable>&) p_face->m_vertices).Clear();
-#pragma inline_depth()
-        p_face->m_vertices.m_ptr = (MEVertexBuffer*) vbIt->m_unk0x00.m_ptr;
-        ((CRefHolder*) &p_face->m_vertices)->AddRefHolder();
-    }
-    p_face->m_vertexStart = vbIt->m_unk0x04;
+    p_face->m_vertices.Assign((MERefPtr<MEVertexBuffer>&) vertices->m_unk0x00);
+    p_face->m_vertexStart = vertices->m_unk0x04;
     p_face->m_vertexCount = p_vertexCount;
-    vbIt->m_unk0x04 += p_vertexCount;
+    vertices->m_unk0x04 += p_vertexCount;
 
-    MERefEntry2* ibIt = m_unk0x41c.begin(); // name guessed
-    while (ibIt != m_unk0x41c.end()) {
-        if (((MEVertexIndexBuffer*) ibIt->m_unk0x00.m_ptr)->m_count - ibIt->m_unk0x04 >= p_indexCount) {
+    MERefEntry2* indices = m_unk0x41c.begin(); // name guessed
+    while (indices != m_unk0x41c.end()) {
+        if (GetFree(*indices) >= p_indexCount) {
             break;
         }
-        ibIt++;
+        indices++;
     }
-    if (ibIt == m_unk0x41c.end()) {
-        int size = (int) (p_indexCount * 1.1f); // name guessed
+    if (indices == m_unk0x41c.end()) {
+        int size = GetBufferSize(p_indexCount); // name guessed
         if (size > 0xffff) {
             size = 0xffff;
         }
         else if (size < 200) {
             size = 200;
         }
-        MERefEntry2 entry; // name guessed
-        entry.m_unk0x00.m_ptr = (MEReferencable*) MECreateIndexBuffer(size);
-        ((CRefHolder*) &entry.m_unk0x00)->AddRefHolder();
-        entry.m_unk0x04 = 0;
-        m_unk0x41c.push_back(entry);
-        ibIt = m_unk0x41c.end() - 1;
+        m_unk0x41c.push_back(MERefEntry2(MECreateIndexBuffer(size), 0));
+        indices = m_unk0x41c.end() - 1;
     }
-
-    if ((MEReferencable*) p_face->m_indices.m_ptr != ibIt->m_unk0x00.m_ptr) {
-        if (p_face->m_indices.m_ptr) {
-            p_face->m_indices.m_ptr->ReleaseCount();
-            p_face->m_indices.m_ptr = NULL;
-        }
-        p_face->m_indices.m_ptr = (MEVertexIndexBuffer*) ibIt->m_unk0x00.m_ptr;
-        if (p_face->m_indices.m_ptr) {
-            p_face->m_indices.m_ptr->AddRef();
-        }
-    }
-    p_face->m_start = ibIt->m_unk0x04;
+    p_face->m_indices.Assign((MERefPtr<MEVertexIndexBuffer>&) indices->m_unk0x00);
+    p_face->m_start = indices->m_unk0x04;
     p_face->m_count = p_indexCount;
-    ibIt->m_unk0x04 += p_indexCount;
+    indices->m_unk0x04 += p_indexCount;
 
     p_face->m_vertices->VTable0x0c((p_face->m_vertexStart != 0 ? 10 : 6) | (p_unk ? 1 : 0));
 }

@@ -4,6 +4,10 @@
 #include "engine/megenesisdrivers.h"
 #include "engine/mevertexbuffer.h"
 
+// In engine/genesis.cpp.
+void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
+void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
+
 // The callback lets the driver point its lightmap data at the engine global. names guessed
 void FUN_004a5580(void* p_data, void* p_unused);
 

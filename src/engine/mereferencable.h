@@ -152,12 +152,8 @@ class MERefPtr<MEReferencable> { // SIZE 0x04
 public:
     MERefPtr() : m_ptr(NULL) {}
 
-    MERefPtr(MEReferencable* p_ptr) : m_ptr(p_ptr)
-    {
-        if (m_ptr) {
-            m_ptr->AddRef();
-        }
-    }
+    // ME3DAPI::FUN_0047a9d0 calls AddRefHolder from here.
+    MERefPtr(MEReferencable* p_ptr) : m_ptr(p_ptr) { AddRefHolder(); }
 
     MERefPtr(const MERefPtr<MEReferencable>& p_other) : m_ptr(p_other.m_ptr)
     {
