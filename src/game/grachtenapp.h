@@ -277,7 +277,7 @@ struct CAppLinksHolder : std::map<void*, unsigned long> {
 // The single instance of the application object. name guessed
 extern CGrachtenApp theApp; // name guessed
 
-// The save file's link map (MEIffWriter::m_links) is cleared by its destructor
+// The save file's link map (MEIFFOStream::m_links) is cleared by its destructor
 // 0x0040a9e0 with the tree's erase(begin(), end()). Its erase
 // of one node and _Lbound are the dialog map's (the linker shares them), but
 // this tree keeps its own erase of a range and _Erase. CAppLinksHolder

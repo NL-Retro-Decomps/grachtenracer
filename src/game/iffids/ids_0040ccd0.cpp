@@ -417,7 +417,7 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // Names guessed.
-static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIFFReader& p_reader, const MEIFFReadChunk& p_chunk, const MEIffID& p_id,
                                     CString& p_value)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -426,7 +426,7 @@ static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk&
 }
 
 // Names guessed.
-static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIFFReader& p_reader, const MEIFFReadChunk& p_chunk, const MEIffID& p_id,
                                     unsigned long& p_value)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -435,7 +435,7 @@ static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk&
 }
 
 // Names guessed.
-static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk& p_chunk, const MEIffID& p_id,
+static inline void ReadProfileField(MEIFFReader& p_reader, const MEIFFReadChunk& p_chunk, const MEIffID& p_id,
                                     bool& p_value)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -446,11 +446,11 @@ static inline void ReadProfileField(MEIffReader& p_reader, const MEIffReadChunk&
 // Reads a PLYR profile and appends the names of help texts already seen.
 // Names guessed.
 // FUNCTION: GRACHTEN 0x0040d650
-void ReadProfileEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppEntry& p_entry)
+void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppEntry& p_entry)
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPLYR.m_id) {
         while (p_chunk.NextChunk()) {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             ReadProfileField(p_reader, chunk, g_idNAME, p_entry.m_unk0x04);
             ReadProfileField(p_reader, chunk, g_idCHAM, p_entry.m_unk0x00);
             ReadProfileField(p_reader, chunk, g_idDIFF, p_entry.m_unk0x08);
@@ -474,41 +474,41 @@ void ReadProfileEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppEntry&
 // difficulty, the joystick and map flags, the help flag and the names of the
 // help texts already seen. names guessed
 // FUNCTION: GRACHTEN 0x0040d920
-void WriteProfileEntry(MEIffWriter& p_writer, CAppEntry& p_entry) // name guessed
+void WriteProfileEntry(MEIFFOStream& p_writer, CAppEntry& p_entry) // name guessed
 {
-    MEIffWriteChunk player(p_writer, g_idPLYR, true);
+    MEIFFWriteChunk player(p_writer, g_idPLYR, true);
     {
-        MEIffWriteChunk chunk(p_writer, g_idNAME, false);
+        MEIFFWriteChunk chunk(p_writer, g_idNAME, false);
         WriteIffString(p_writer, p_entry.m_unk0x04);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idCHAM, false);
+        MEIFFWriteChunk chunk(p_writer, g_idCHAM, false);
         WriteIffString(p_writer, p_entry.m_unk0x00);
         chunk.End();
     }
     {
         int difficulty = p_entry.m_unk0x08; // name guessed
-        MEIffWriteChunk chunk(p_writer, g_idDIFF, false);
+        MEIFFWriteChunk chunk(p_writer, g_idDIFF, false);
         WriteIffULong(p_writer, difficulty);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idUJOY, false);
+        MEIFFWriteChunk chunk(p_writer, g_idUJOY, false);
         WriteIffBool(p_writer, p_entry.m_unk0x0c);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idMAPR, false);
+        MEIFFWriteChunk chunk(p_writer, g_idMAPR, false);
         WriteIffBool(p_writer, p_entry.m_unk0x0d);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idEHLP, false);
+        MEIFFWriteChunk chunk(p_writer, g_idEHLP, false);
         WriteIffBool(p_writer, p_entry.m_unk0x0e);
         chunk.End();
     }
-    MEIffWriteChunk help(p_writer, g_idHELP, false);
+    MEIFFWriteChunk help(p_writer, g_idHELP, false);
     for (unsigned int i = 0; i < p_entry.m_list.size(); i++) {
         WriteIffString(p_writer, p_entry.m_list[i]);
     }

@@ -222,14 +222,14 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // The reader inlines these two. names guessed
-inline void ReadIffFloat(MEIffReader& p_reader, MEVector3& p_vector)
+inline void ReadIffFloat(MEIFFReader& p_reader, MEVector3& p_vector)
 {
     ReadIffFloat(p_reader, &p_vector.m_x);
     ReadIffFloat(p_reader, &p_vector.m_y);
     ReadIffFloat(p_reader, &p_vector.m_z);
 }
 
-inline void ReadIffFloat(MEIffReader& p_reader, MEColor& p_color)
+inline void ReadIffFloat(MEIFFReader& p_reader, MEColor& p_color)
 {
     ReadIffByte(p_reader, &p_color.m_red);
     ReadIffByte(p_reader, &p_color.m_green);
@@ -240,7 +240,7 @@ inline void ReadIffFloat(MEIffReader& p_reader, MEColor& p_color)
 // Reads a VTXB chunk into p_buffer: the vertex count, then each vertex as
 // text, or all of them as raw bytes from a binary file. names guessed
 // FUNCTION: GRACHTEN 0x00497710
-void ReadVertexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexBuffer>* p_buffer) // name guessed
+void ReadVertexBuffer(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEVertexBuffer>* p_buffer) // name guessed
 {
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idVTXB.m_id) {
         long count; // name guessed
@@ -281,7 +281,7 @@ void ReadVertexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<M
 // Reads a VTIB chunk into p_buffer: the index count, then the indices as
 // text, or all of them as raw bytes from a binary file. names guessed
 // FUNCTION: GRACHTEN 0x00497af0
-void ReadIndexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
+void ReadIndexBuffer(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEVertexIndexBuffer>* p_buffer) // name guessed
 {
     if (!p_chunk.IsGroup() && p_chunk.m_id.m_id == g_idVTIB.m_id) {
         long count; // name guessed

@@ -47,9 +47,9 @@ struct MEAudioConfig { // SIZE 0x10
 
 // The readers of the 3DST and AUST chunks, in engine/iffids/ids_0047c510.cpp
 // and engine/iffids/ids_00474ba0.cpp.
-class MEIffReader;
-class MEIffReadChunk;
-void ReadDisplayConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDisplayConfig* p_config); // 0x0047c9d0
-void ReadAudioConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEAudioConfig* p_config);     // 0x00475020
+class MEIFFReader;
+class MEIFFReadChunk;
+void ReadDisplayConfig(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEDisplayConfig* p_config); // 0x0047c9d0
+void ReadAudioConfig(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEAudioConfig* p_config);     // 0x00475020
 
 #endif // MECONFIG_H

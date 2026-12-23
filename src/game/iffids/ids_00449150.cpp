@@ -440,14 +440,14 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // Reads the level file into p_level; false when it can't be read or holds
 // no LVL form. LoadLevel inlines it. name guessed
-static bool ReadLevelFile(CLevel* p_level, const char* p_path, MEIffProgressFunc p_callback, float p_step)
+static bool ReadLevelFile(CLevel* p_level, const char* p_path, MEIFFProgressFunc p_callback, float p_step)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(p_callback, p_step);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_idLVL.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), g_idLVL.GetText());
@@ -469,7 +469,7 @@ static bool ReadLevelFile(CLevel* p_level, const char* p_path, MEIffProgressFunc
 // ReadLevel below is the same either way.
 // FUNCTION: GRACHTEN 0x00449c70
 #pragma inline_depth(7)
-CLevel* LoadLevel(const char* p_path, MEIffProgressFunc p_callback, float p_step)
+CLevel* LoadLevel(const char* p_path, MEIFFProgressFunc p_callback, float p_step)
 {
     MEMaterial::s_textureFolder = (const char*) MEGetFolder(p_path);
     CLevel* level = new CLevel(); // name guessed
@@ -483,11 +483,11 @@ CLevel* LoadLevel(const char* p_path, MEIffProgressFunc p_callback, float p_step
 // Reads the sectors of an LVL form: one CSector for each SECT chunk, added to
 // the level's list. Then the level gets its slot 0x3c call. names guessed
 // FUNCTION: GRACHTEN 0x0044b0f0
-void ReadLevel(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CLevel* p_level)
+void ReadLevel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevel* p_level)
 {
     if (p_chunk.IsGroup() && p_chunk.m_id.m_id == g_idLVL.m_id) {
         while (p_chunk.NextChunk()) {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idSECT.m_id) {
                 CSector* sector = new CSector(); // name guessed
                 ReadSector(p_reader, chunk, sector);

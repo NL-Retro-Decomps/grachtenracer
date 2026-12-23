@@ -110,11 +110,11 @@ public:
     std::set<int> m_unk0xc8;           // 0xc8, name guessed
 };
 
-class MEIffReader;
-class MEIffReadChunk;
-typedef void (*MEIffProgressFunc)(float p_progress);
-void ReadLevel(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CLevel* p_level); // 0x0044b0f0, name guessed
-CLevel* LoadLevel(const char* p_path, MEIffProgressFunc p_callback, float p_step); // 0x00449c70, name guessed
+class MEIFFReader;
+class MEIFFReadChunk;
+typedef void (*MEIFFProgressFunc)(float p_progress);
+void ReadLevel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevel* p_level); // 0x0044b0f0, name guessed
+CLevel* LoadLevel(const char* p_path, MEIFFProgressFunc p_callback, float p_step); // 0x00449c70, name guessed
 
 // TEMPLATE: GRACHTEN 0x00449a10
 // std::set<int,std::less<int>,std::allocator<int> >::~set<int,std::less<int>,std::allocator<int> >

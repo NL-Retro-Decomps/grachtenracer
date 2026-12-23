@@ -9,14 +9,14 @@
 // Names guessed.
 template <class T>
 static inline bool ReadRootChunk(const char* p_path, MEIffID& p_id, T* p_target,
-                                void (*p_read)(MEIffReader&, MEIffReadChunk&, T*))
+                                void (*p_read)(MEIFFReader&, MEIFFReadChunk&, T*))
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != p_id.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), p_id.GetText());

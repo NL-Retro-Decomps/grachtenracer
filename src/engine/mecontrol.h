@@ -670,17 +670,17 @@ public:
 // chunk; the explosions and splashes come from here. name guessed
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file); // 0x0048a500
 
-class MEIffReader;
-class MEIffWriter;
-class MEIffReadChunk;
+class MEIFFReader;
+class MEIFFOStream;
+class MEIFFReadChunk;
 class MEIffID;
 
 // The reader of its MCOL chunks, in engine/meparticlesystem.cpp; the one of
 // its ECOL chunks (0x0048aa10) is only used in that file.
-void ReadMcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
+void ReadMcolChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2);
 // A colour as four bytes, in engine/iffids/ids_004751f0.cpp. name guessed
-void ReadIffColor(MEIffReader& p_reader, MEColor* p_color); // 0x00477e90
+void ReadIffColor(MEIFFReader& p_reader, MEColor* p_color); // 0x00477e90
 
 
 // VTABLE: GRACHTEN 0x004ee968
@@ -823,8 +823,8 @@ public:
 
 // The item list reads and writes this control through the lens flare IFF
 // functions in ids_00484a90.cpp. names guessed
-void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareControl* p_flare); // 0x00485100
-void WriteLensFlare(MEIffWriter& p_writer, MELensFlareControl* p_flare); // 0x004854a0
+void ReadLensFlare(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MELensFlareControl* p_flare); // 0x00485100
+void WriteLensFlare(MEIFFOStream& p_writer, MELensFlareControl* p_flare); // 0x004854a0
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.

@@ -461,10 +461,10 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
         }
     }
 
-    MEIffWriter file(p_name, true);
+    MEIFFOStream file(p_name, true);
     if (file.is_open()) {
-        MEIffWriter& writer = file;
-        MEIffWriteChunk chunk(writer, g_idWTCL, false);
+        MEIFFOStream& writer = file;
+        MEIFFWriteChunk chunk(writer, g_idWTCL, false);
         WriteIffInt(writer, m_unk0xa0);
         WriteIffFloat(writer, from.m_x);
         WriteIffFloat(writer, from.m_y);
@@ -482,11 +482,11 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
 // FUNCTION: GRACHTEN 0x00455fe0
 bool CWaterControl::Load(const char* p_name)
 {
-    MEIffReader reader(p_name);
+    MEIFFReader reader(p_name);
     if (!reader.m_ok) {
         return false;
     }
-    MEIffReadChunk chunk(reader);
+    MEIFFReadChunk chunk(reader);
     if (chunk.m_id.m_id != g_idWTCL.m_id) {
         return false;
     }

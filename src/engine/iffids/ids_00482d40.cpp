@@ -236,7 +236,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // Reads the DIRL group that WriteDirectionalLight writes into the control's
 // light. names guessed
 // FUNCTION: GRACHTEN 0x00483720
-void ReadDirectionalLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDirectionalLightControl* p_control) // name guessed
+void ReadDirectionalLight(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEDirectionalLightControl* p_control) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idDIRL.m_id) {
         MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
@@ -264,11 +264,11 @@ void ReadDirectionalLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDire
 // alpha), the intensity and the direction, the third column of the control's
 // matrix. Other lights write nothing here. names guessed
 // FUNCTION: GRACHTEN 0x00483840
-void WriteDirectionalLight(MEIffWriter& p_writer, MELightControl* p_control) // name guessed
+void WriteDirectionalLight(MEIFFOStream& p_writer, MELightControl* p_control) // name guessed
 {
     MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
     if (light) {
-        MEIffWriteChunk chunk(p_writer, g_idDIRL, true);
+        MEIFFWriteChunk chunk(p_writer, g_idDIRL, true);
         WriteIffByte(p_writer, light->m_color.m_red);
         WriteIffByte(p_writer, light->m_color.m_green);
         WriteIffByte(p_writer, light->m_color.m_blue);
@@ -285,7 +285,7 @@ void WriteDirectionalLight(MEIffWriter& p_writer, MELightControl* p_control) // 
 // Reads the AMBL group that WriteAmbientLight writes: the colour and the
 // intensity. names guessed
 // FUNCTION: GRACHTEN 0x00483910
-void ReadAmbientLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELightControl* p_control) // name guessed
+void ReadAmbientLight(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MELightControl* p_control) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idAMBL.m_id) {
         MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
@@ -307,11 +307,11 @@ void ReadAmbientLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELightCon
 // Saves an ambient light: an AMBL group with the colour and the intensity.
 // names guessed
 // FUNCTION: GRACHTEN 0x004839d0
-void WriteAmbientLight(MEIffWriter& p_writer, MELightControl* p_control) // name guessed
+void WriteAmbientLight(MEIFFOStream& p_writer, MELightControl* p_control) // name guessed
 {
     MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
     if (light) {
-        MEIffWriteChunk chunk(p_writer, g_idAMBL, true);
+        MEIFFWriteChunk chunk(p_writer, g_idAMBL, true);
         WriteIffByte(p_writer, light->m_color.m_red);
         WriteIffByte(p_writer, light->m_color.m_green);
         WriteIffByte(p_writer, light->m_color.m_blue);

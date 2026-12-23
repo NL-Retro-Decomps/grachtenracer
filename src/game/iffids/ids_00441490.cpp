@@ -420,17 +420,17 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 // Reads a floating control: the model named in the NAME chunk, and a new
 // physics navigator for the PHYS group that follows. names guessed
 // FUNCTION: GRACHTEN 0x004420c0
-void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control) // name guessed
+void ReadFloatingControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CFloatingControl* p_control) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idFLCL.m_id) {
-        MEIffReadChunk name(p_reader);
+        MEIFFReadChunk name(p_reader);
         if (name.m_id.m_id == g_idNAME.m_id) {
             CString file; // name guessed
             ReadIffString(p_reader, file);
             p_control->SetModel(file);
             name.Close();
         }
-        MEIffReadChunk physics(p_reader);
+        MEIFFReadChunk physics(p_reader);
         if (physics.m_isGroup && physics.m_id.m_id == g_idPHYS.m_id) {
             p_control->m_physics = new MEPhysicsNavigator(p_control);
             ReadPhysics(p_reader, physics, p_control->m_physics);
@@ -443,10 +443,10 @@ void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloati
 // Saves a floating control: an FLCL group with the file of its model (or an
 // empty name) and, for a physics navigator, its body. names guessed
 // FUNCTION: GRACHTEN 0x004421f0
-void WriteFloatingControl(MEIffWriter& p_writer, CFloatingControl* p_control) // name guessed
+void WriteFloatingControl(MEIFFOStream& p_writer, CFloatingControl* p_control) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_idFLCL, true);
-    MEIffWriteChunk name(p_writer, g_idNAME, false);
+    MEIFFWriteChunk group(p_writer, g_idFLCL, true);
+    MEIFFWriteChunk name(p_writer, g_idNAME, false);
     WriteIffString(p_writer, p_control->GetModel().m_ptr ? p_control->GetModel()->GetFile() : CString(""));
     name.End();
     MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(p_control->m_navigator); // name guessed

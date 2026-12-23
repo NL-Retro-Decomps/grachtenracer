@@ -20,8 +20,8 @@ DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
 DECOMP_SIZE_ASSERT(CGameInfoPair, 0x44)
 DECOMP_SIZE_ASSERT(CGameInfoWide, 0x8c)
 DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
-DECOMP_SIZE_ASSERT(MEIffReadChunk, 0x18)
-DECOMP_SIZE_ASSERT(MEIffReader, 0x38)
+DECOMP_SIZE_ASSERT(MEIFFReadChunk, 0x18)
+DECOMP_SIZE_ASSERT(MEIFFReader, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 
 // The one instance, made by GetGameInfo. name guessed
@@ -29,17 +29,17 @@ DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 CGameInfo* g_gameInfo;
 
 // Defined below, behind ~CGameInfo. name guessed
-void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_info);
+void ReadGameInfo(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CGameInfo* p_info);
 
 // Keep the full path alive until the parameter file closes. Names guessed.
 static inline bool LoadGameInfo(const char* p_path, CGameInfo* p_info)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_idGINF.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), g_idGINF.GetText());
@@ -226,21 +226,21 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
 }
 
 // name guessed
-inline const MEIffID& GetChunkId(MEIffReadChunk& p_chunk)
+inline const MEIffID& GetChunkId(MEIFFReadChunk& p_chunk)
 {
     return p_chunk.m_id;
 }
 
 // name guessed
-inline bool IsChunk(MEIffReadChunk& p_chunk, const MEIffID& p_id)
+inline bool IsChunk(MEIFFReadChunk& p_chunk, const MEIffID& p_id)
 {
     return IsSameId(GetChunkId(p_chunk), p_id);
 }
 
 // Declared here because the loader below calls them first. names guessed
-void ReadGameInfoCharacter(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                            CGameInfoWide* p_record);
-void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                               CGameInfoBlock* p_block);
 
 // The chunks behind GINF, in a fixed order: the characters (GCHR), the second
@@ -249,24 +249,24 @@ void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
 // first time with the record itself, after that with the number alone.
 // names guessed
 // FUNCTION: GRACHTEN 0x00401f20
-void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_info)
+void ReadGameInfo(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CGameInfo* p_info)
 {
     if (p_chunk.m_isGroup && IsChunk(p_chunk, g_idGINF)) {
-        MEIffReadChunk characters(p_reader);
+        MEIFFReadChunk characters(p_reader);
         if (IsChunk(characters, g_idGCLI)) {
             if (characters.NextChunk()) {
                 do {
-                    MEIffReadChunk link(p_reader);
+                    MEIFFReadChunk link(p_reader);
                     if (IsChunk(link, g_idLINK)) {
                         CGameInfoWide* character;
-                        MEIffReadChunk number(p_reader);
+                        MEIFFReadChunk number(p_reader);
                         long id;
                         ReadIffInt(p_reader, &id);
                         number.Close();
                         if (link.NextChunk()) {
                             character = new CGameInfoWide;
                             p_reader.AddLink(id, character);
-                            MEIffReadChunk body(p_reader);
+                            MEIFFReadChunk body(p_reader);
                             ReadGameInfoCharacter(p_reader, body, character);
                             body.Close();
                         }
@@ -282,21 +282,21 @@ void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_i
             characters.Close();
         }
 
-        MEIffReadChunk others(p_reader);
+        MEIFFReadChunk others(p_reader);
         if (IsChunk(others, g_idGCUL)) {
             if (others.NextChunk()) {
                 do {
-                    MEIffReadChunk link(p_reader);
+                    MEIFFReadChunk link(p_reader);
                     if (IsChunk(link, g_idLINK)) {
                         CGameInfoWide* character = NULL;
-                        MEIffReadChunk number(p_reader);
+                        MEIFFReadChunk number(p_reader);
                         long id;
                         ReadIffInt(p_reader, &id);
                         number.Close();
                         if (link.NextChunk()) {
                             character = new CGameInfoWide;
                             p_reader.AddLink(id, character);
-                            MEIffReadChunk body(p_reader);
+                            MEIFFReadChunk body(p_reader);
                             ReadGameInfoCharacter(p_reader, body, character);
                             body.Close();
                         }
@@ -312,11 +312,11 @@ void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_i
             others.Close();
         }
 
-        MEIffReadChunk championships(p_reader);
+        MEIFFReadChunk championships(p_reader);
         if (IsChunk(championships, g_idGCHL)) {
             if (championships.NextChunk()) {
                 do {
-                    MEIffReadChunk chunk(p_reader);
+                    MEIFFReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
                         CGameInfoBlock* block = new CGameInfoBlock(CKeyAllocator());
                         if (block) {
@@ -330,11 +330,11 @@ void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_i
             championships.Close();
         }
 
-        MEIffReadChunk first(p_reader);
+        MEIFFReadChunk first(p_reader);
         if (IsChunk(first, g_idSSEE)) {
             if (first.NextChunk()) {
                 do {
-                    MEIffReadChunk chunk(p_reader);
+                    MEIFFReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
                         ReadGameInfoChampionship(p_reader, chunk, &p_info->m_unk0x20);
                     }
@@ -344,11 +344,11 @@ void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_i
             first.Close();
         }
 
-        MEIffReadChunk second(p_reader);
+        MEIFFReadChunk second(p_reader);
         if (IsChunk(second, g_idEEGG)) {
             if (second.NextChunk()) {
                 do {
-                    MEIffReadChunk chunk(p_reader);
+                    MEIFFReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
                         ReadGameInfoChampionship(p_reader, chunk, &p_info->m_unk0x8c);
                     }
@@ -378,13 +378,13 @@ CGameInfoWide::CGameInfoWide()
 // transform, CHOB for the second one. Like ReadGameInfoTrack, any other chunk
 // clears the byte at 0x34, but nothing sets it first. names guessed
 // FUNCTION: GRACHTEN 0x00402500
-void ReadGameInfoCharacter(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                            CGameInfoWide* p_record) // name guessed
 {
     if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGCHR)) {
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
                     ReadIffString(p_reader, p_record->m_unk0x38);
                 }
@@ -483,7 +483,7 @@ unsigned long CGameInfoBlock::GetRandomValue() // name guessed
 }
 
 // Reads three numbers. name guessed
-inline void ReadIffVector(MEIffReader& p_reader, MEVector3& p_vector)
+inline void ReadIffVector(MEIFFReader& p_reader, MEVector3& p_vector)
 {
     ReadIffFloat(p_reader, &p_vector.m_x);
     ReadIffFloat(p_reader, &p_vector.m_y);
@@ -491,16 +491,16 @@ inline void ReadIffVector(MEIffReader& p_reader, MEVector3& p_vector)
 }
 
 // Reads the number chunk a LINK group starts with. name guessed
-inline void ReadLinkId(MEIffReader& p_reader, long* p_id)
+inline void ReadLinkId(MEIFFReader& p_reader, long* p_id)
 {
-    MEIffReadChunk number(p_reader);
+    MEIFFReadChunk number(p_reader);
     ReadIffInt(p_reader, p_id);
     number.Close();
 }
 
 // Reads one LINK group: the link number, then the character behind it, or
 // nothing when an earlier group already had that number. names guessed
-inline void ReadLinkedCharacter(MEIffReader& p_reader, MEIffReadChunk& p_link,
+inline void ReadLinkedCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_link,
                                 CGameInfoWide*& p_character)
 {
     long id;
@@ -508,7 +508,7 @@ inline void ReadLinkedCharacter(MEIffReader& p_reader, MEIffReadChunk& p_link,
     if (p_link.NextChunk()) {
         p_character = new CGameInfoWide;
         p_reader.AddLink(id, p_character);
-        MEIffReadChunk body(p_reader);
+        MEIFFReadChunk body(p_reader);
         ReadGameInfoCharacter(p_reader, body, p_character);
         body.Close();
     }
@@ -522,20 +522,20 @@ inline void ReadLinkedCharacter(MEIffReader& p_reader, MEIffReadChunk& p_link,
 // string (MNOB), and two lists of linked characters (GCLI and GCUL).
 // names guessed
 // FUNCTION: GRACHTEN 0x00402960
-void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                               CGameInfoBlock* p_block)
 {
     if (p_chunk.IsGroup() && IsChunk(p_chunk, g_idGCHM)) {
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
                     ReadIffString(p_reader, p_block->m_unk0x00.m_unk0x38);
                 }
                 else if (IsChunk(chunk, g_idGTLI)) {
                     if (chunk.NextChunk()) {
                         do {
-                            MEIffReadChunk item(p_reader);
+                            MEIFFReadChunk item(p_reader);
                             if (IsChunk(item, g_idGTRK)) {
                                 CGameInfoPair* track = new CGameInfoPair;
                                 if (track) {
@@ -559,7 +559,7 @@ void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                 else if (IsChunk(chunk, g_idGCLI)) {
                     if (chunk.NextChunk()) {
                         do {
-                            MEIffReadChunk link(p_reader);
+                            MEIFFReadChunk link(p_reader);
                             if (IsChunk(link, g_idLINK)) {
                                 CGameInfoWide* character = NULL;
                                 ReadLinkedCharacter(p_reader, link, character);
@@ -572,7 +572,7 @@ void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                 else if (IsChunk(chunk, g_idGCUL)) {
                     if (chunk.NextChunk()) {
                         do {
-                            MEIffReadChunk link(p_reader);
+                            MEIFFReadChunk link(p_reader);
                             if (IsChunk(link, g_idLINK)) {
                                 CGameInfoWide* character = NULL;
                                 ReadLinkedCharacter(p_reader, link, character);
@@ -599,14 +599,14 @@ void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
 // to be open (the byte at 0x10) and its first chunk has to be GTRK; every way
 // out closes the file again. names guessed
 // FUNCTION: GRACHTEN 0x00402e70
-void ReadGameInfoTrack(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                        CGameInfoPair* p_record)
 {
     if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGTRK)) {
         p_record->m_unk0x34 = 1;
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
                     ReadIffString(p_reader, p_record->m_unk0x38);
                 }

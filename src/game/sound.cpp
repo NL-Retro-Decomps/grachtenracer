@@ -284,13 +284,13 @@ CStringTable::CStringTable()
 // FUNCTION: GRACHTEN 0x0046ce80
 bool CStringTable::Load(const char* p_name)
 {
-    MEIffReader reader(p_name);
+    MEIFFReader reader(p_name);
     if (reader.m_ok) {
-        MEIffReadChunk root(reader);
+        MEIFFReadChunk root(reader);
         if (root.m_isGroup && root.m_id.m_id == g_idLIST.m_id) {
             m_strings.clear();
             while (root.NextChunk()) {
-                MEIffReadChunk item(reader);
+                MEIFFReadChunk item(reader);
                 if (!item.m_isGroup && item.m_id.m_id == g_idITEM.m_id) {
                     long id; // name guessed
                     ReadIffInt(reader, &id);

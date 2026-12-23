@@ -221,7 +221,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // Reads the AUST chunk that WriteAudioConfig writes. name guessed
 // FUNCTION: GRACHTEN 0x00475020
-void ReadAudioConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEAudioConfig* p_config) // name guessed
+void ReadAudioConfig(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEAudioConfig* p_config) // name guessed
 {
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idAUST.m_id) {
         long value; // name guessed
@@ -236,9 +236,9 @@ void ReadAudioConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEAudioConf
 
 // Saves the audio settings as one AUST chunk. names guessed
 // FUNCTION: GRACHTEN 0x00475080
-void WriteAudioConfig(MEIffWriter& p_writer, MEAudioConfig* p_config) // name guessed
+void WriteAudioConfig(MEIFFOStream& p_writer, MEAudioConfig* p_config) // name guessed
 {
-    MEIffWriteChunk chunk(p_writer, g_idAUST, false);
+    MEIFFWriteChunk chunk(p_writer, g_idAUST, false);
     WriteIffInt(p_writer, p_config->m_driver);
     WriteIffInt(p_writer, p_config->m_voices);
     WriteIffFloat(p_writer, p_config->m_musicVolume);

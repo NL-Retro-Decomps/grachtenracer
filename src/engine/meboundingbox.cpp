@@ -3,7 +3,7 @@
 #include "engine/memath.h"
 #include "engine/memodelreader.h"
 
-void ReadIffFloat(MEIffReader& p_reader, float* p_out); // 0x00466120, name guessed
+void ReadIffFloat(MEIFFReader& p_reader, float* p_out); // 0x00466120, name guessed
 
 DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 
@@ -192,7 +192,7 @@ bool MEBoundingBox::Intersects(const MESegment& p_segment, MEVector3* p_point) c
 // Reads a box from the parameter parser: the minimum and maximum of each axis.
 // name guessed
 // FUNCTION: GRACHTEN 0x00481400
-void ReadIffFloat(MEIffReader& p_reader, MEBoundingBox& p_box)
+void ReadIffFloat(MEIFFReader& p_reader, MEBoundingBox& p_box)
 {
     ReadIffFloat(p_reader, &p_box.m_minX);
     ReadIffFloat(p_reader, &p_box.m_maxX);

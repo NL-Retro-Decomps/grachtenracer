@@ -10,7 +10,7 @@
 // A colour as four numbers, the reader that goes with WriteIffColor:
 // red, green, blue and alpha, in that order. name guessed
 // FUNCTION: GRACHTEN 0x00477e90
-void ReadIffColor(MEIffReader& p_reader, MEColor* p_color)
+void ReadIffColor(MEIFFReader& p_reader, MEColor* p_color)
 {
     ReadIffByte(p_reader, &p_color->m_red);
     ReadIffByte(p_reader, &p_color->m_green);
@@ -20,7 +20,7 @@ void ReadIffColor(MEIffReader& p_reader, MEColor* p_color)
 
 // A colour as four numbers: red, green, blue and alpha. name guessed
 // FUNCTION: GRACHTEN 0x00477ed0
-void WriteIffColor(MEIffWriter& p_writer, const MEColor& p_color)
+void WriteIffColor(MEIFFOStream& p_writer, const MEColor& p_color)
 {
     WriteIffByte(p_writer, p_color.m_red);
     WriteIffByte(p_writer, p_color.m_green);
@@ -248,7 +248,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // Reads the FOG chunk that WriteFog writes. name guessed
 // FUNCTION: GRACHTEN 0x00478390
-void ReadFog(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFog* p_fog) // name guessed
+void ReadFog(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEFog* p_fog) // name guessed
 {
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idFOG.m_id) {
         long mode; // name guessed
@@ -269,9 +269,9 @@ void ReadFog(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFog* p_fog) // na
 // Saves the fog settings as one FOG chunk: the mode, the colour as red,
 // green, blue and alpha, and the three distances. names guessed
 // FUNCTION: GRACHTEN 0x00478420
-void WriteFog(MEIffWriter& p_writer, MEFog* p_fog) // name guessed
+void WriteFog(MEIFFOStream& p_writer, MEFog* p_fog) // name guessed
 {
-    MEIffWriteChunk chunk(p_writer, g_idFOG, false);
+    MEIFFWriteChunk chunk(p_writer, g_idFOG, false);
     WriteIffInt(p_writer, p_fog->m_mode);
     WriteIffByte(p_writer, p_fog->m_color.m_red);
     WriteIffByte(p_writer, p_fog->m_color.m_green);

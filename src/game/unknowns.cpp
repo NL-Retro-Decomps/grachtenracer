@@ -447,7 +447,7 @@ extern MEIffID g_splineIdSPLN; // in engine/iffids/ids_004a8be0.cpp, name guesse
 // keys, each with its straight-line flag, time, tension, continuity, bias and
 // values. names guessed
 // FUNCTION: GRACHTEN 0x004a9820
-void ReadSpline(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MESpline* p_spline)
+void ReadSpline(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MESpline* p_spline)
 {
     if (!p_chunk.IsGroup() && p_chunk.m_id.m_id == g_splineIdSPLN.m_id) {
         unsigned char count = 0; // name guessed

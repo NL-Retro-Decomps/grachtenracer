@@ -7,12 +7,13 @@
 #include "decomp.h"
 
 // An IFF file being written: a std::ofstream with a map from the objects
-// written so far to their link IDs. MEIffReader (gameinfo.h) reads the file back.
+// written so far to their link IDs. MEIFFReader (gameinfo.h) reads the file
+// back. The class name is from the RTTI.
 // VTABLE: GRACHTEN 0x004ee388
-class MEIffWriter : public std::ofstream { // SIZE 0xac
+class MEIFFOStream : public std::ofstream { // SIZE 0xac
 public:
-    MEIffWriter(const char* p_path, bool p_binary); // 0x00465440
-    bool IsLinked(void* p_object);                  // 0x00465700
+    MEIFFOStream(const char* p_path, bool p_binary); // 0x00465440
+    bool IsLinked(void* p_object);                   // 0x00465700
     // The link ID of an object: a new one the first time, 0 for NULL.
     unsigned long GetLinkId(void* p_object); // 0x00465760
 
@@ -24,24 +25,24 @@ public:
 
 // Writes the high scores to an open file; see iffids.cpp.
 class CAppRecord;
-void WriteHighScores(MEIffWriter* p_writer, CAppRecord* p_list);
+void WriteHighScores(MEIFFOStream* p_writer, CAppRecord* p_list);
 
 // The table with the offset of the virtual base basic_ios.
 // GLOBAL: GRACHTEN 0x004ee38c
-// MEIffWriter::`vbtable'
+// MEIFFOStream::`vbtable'
 
 // The destructor the compiler makes for a class with a virtual base: it calls
 // the next one and then the basic_ios destructor.
 // SYNTHETIC: GRACHTEN 0x0040a770
-// ??_DMEIffWriter@@QAEXXZ
+// ??_DMEIFFOStream@@QAEXXZ
 
 // SYNTHETIC: GRACHTEN 0x0040a9e0
-// ??1MEIffWriter@@UAE@XZ
+// ??1MEIFFOStream@@UAE@XZ
 
 // SYNTHETIC: GRACHTEN 0x00465610
-// ??_GMEIffWriter@@UAEPAXI@Z
+// ??_GMEIFFOStream@@UAEPAXI@Z
 
-// The link map's destructor. All its callers are functions with an MEIffWriter.
+// The link map's destructor. All its callers are functions with an MEIFFOStream.
 // TEMPLATE: GRACHTEN 0x0040ab60
 // ??1?$_Tree@PAXU?$pair@QAXK@std@@U_Kfn@?$map@PAXKU?$less@PAX@std@@V?$allocator@K@2@@2@U?$less@PAX@2@V?$allocator@K@2@@std@@QAE@XZ
 

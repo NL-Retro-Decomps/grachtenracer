@@ -386,11 +386,11 @@ bool MEModelPart::Pick(const MEPickRay& p_ray, MEPick& p_pick)
 
 // Reads an SMDL chunk into p_part: its name and its face. names guessed
 // FUNCTION: GRACHTEN 0x004997d0
-void ReadModelPart(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEModelPart* p_part)
+void ReadModelPart(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModelPart* p_part)
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idSMDL.m_id && p_chunk.NextChunk()) {
         do {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idNAME.m_id) {
                 ReadIffString(p_reader, p_part->m_unk0x08);
             }

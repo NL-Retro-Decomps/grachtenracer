@@ -419,7 +419,7 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00520d04
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
-void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control); // 0x004420c0
+void ReadFloatingControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CFloatingControl* p_control); // 0x004420c0
 
 // VC6 inlines end() here and calls insert (0x00433160). names guessed
 static inline void AppendAnimation(std::list<CBoatControlAnim>& p_anims, const CBoatControlAnim& p_anim)
@@ -433,7 +433,7 @@ static inline void AppendAnimation(std::list<CBoatControlAnim>& p_anims, const C
 // Reads a boat: the BTCL group that WriteBoatControl writes. The sound is made
 // again from its name when the file is there. names guessed
 // FUNCTION: GRACHTEN 0x00431440
-void ReadBoatControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CBoatControl* p_boat) // name guessed
+void ReadBoatControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CBoatControl* p_boat) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_boatIdBTCL.m_id) {
         CString sound; // name guessed
@@ -442,7 +442,7 @@ void ReadBoatControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CBoatContro
             MEVector3& bow = p_boat->m_unk0x134;
             MEVector3& stern = p_boat->m_unk0x140;
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idMPOS.m_id) {
                     ReadVector(p_reader, &motor);
                     // Only the second MPOS vector calls ReadVector out of line.
@@ -498,9 +498,9 @@ void ReadBoatControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CBoatContro
 // A chunk that holds one string. Inline: the boat's save keeps the string's
 // temporaries until after End(), so the whole chunk is one statement there.
 // name guessed
-inline void WriteStringChunk(MEIffWriter& p_writer, const MEIffID& p_id, const CString& p_string)
+inline void WriteStringChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const CString& p_string)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffString(p_writer, p_string);
     chunk.End();
 }
@@ -509,44 +509,44 @@ inline void WriteStringChunk(MEIffWriter& p_writer, const MEIffID& p_id, const C
 // sound (or an empty name), one ANIM chunk per element of the list at 0x180,
 // and then what every floating control saves. names guessed
 // FUNCTION: GRACHTEN 0x00431740
-void WriteBoatControl(MEIffWriter& p_writer, CBoatControl* p_boat) // name guessed
+void WriteBoatControl(MEIFFOStream& p_writer, CBoatControl* p_boat) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_boatIdBTCL, true);
+    MEIFFWriteChunk group(p_writer, g_boatIdBTCL, true);
     {
-        MEIffWriteChunk chunk(p_writer, g_idMPOS, false);
+        MEIFFWriteChunk chunk(p_writer, g_idMPOS, false);
         WriteVector(p_writer, &p_boat->m_unk0x104);
         WriteVector(p_writer, &p_boat->m_unk0x110);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idSTAN, false);
+        MEIFFWriteChunk chunk(p_writer, g_idSTAN, false);
         WriteIffFloat(p_writer, p_boat->m_unk0x11c);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idMPOW, false);
+        MEIFFWriteChunk chunk(p_writer, g_idMPOW, false);
         WriteIffFloat(p_writer, p_boat->m_unk0x120);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idMAXV, false);
+        MEIFFWriteChunk chunk(p_writer, g_idMAXV, false);
         WriteIffFloat(p_writer, p_boat->m_unk0x124);
         WriteIffFloat(p_writer, p_boat->m_unk0x128);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idBOW, false);
+        MEIFFWriteChunk chunk(p_writer, g_idBOW, false);
         WriteVector(p_writer, &p_boat->m_unk0x134);
         chunk.End();
     }
     {
-        MEIffWriteChunk chunk(p_writer, g_idSTRN, false);
+        MEIFFWriteChunk chunk(p_writer, g_idSTRN, false);
         WriteVector(p_writer, &p_boat->m_unk0x140);
         chunk.End();
     }
     WriteStringChunk(p_writer, g_idMSND, p_boat->m_sound ? p_boat->m_sound->GetName() : CString(""));
     for (std::list<CBoatControlAnim>::iterator it = p_boat->m_anims.begin(); it != p_boat->m_anims.end(); it++) {
-        MEIffWriteChunk chunk(p_writer, g_idANIM, false);
+        MEIFFWriteChunk chunk(p_writer, g_idANIM, false);
         WriteIffString(p_writer, it->m_name);
         WriteIffFloat(p_writer, it->m_position.m_x);
         WriteIffFloat(p_writer, it->m_position.m_y);
@@ -560,7 +560,7 @@ void WriteBoatControl(MEIffWriter& p_writer, CBoatControl* p_boat) // name guess
 }
 
 // FUNCTION: GRACHTEN 0x00433330
-void ReadVector(MEIffReader& p_reader, MEVector3* p_out) // name guessed
+void ReadVector(MEIFFReader& p_reader, MEVector3* p_out) // name guessed
 {
     ReadIffFloat(p_reader, &p_out->m_x);
     ReadIffFloat(p_reader, &p_out->m_y);

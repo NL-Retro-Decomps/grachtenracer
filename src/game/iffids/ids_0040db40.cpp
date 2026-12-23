@@ -426,7 +426,7 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // The STSC fields are shared between the standalone and inline readers.
 // The two names surround the transform. The last field defaults to 2. Names guessed.
-static inline void ReadEntryFields(MEIffReader& p_reader, CItemSourceEntry* p_entry)
+static inline void ReadEntryFields(MEIFFReader& p_reader, CItemSourceEntry* p_entry)
 {
     long unk = 2; // name guessed
     ReadIffString(p_reader, p_entry->m_unk0x00);
@@ -439,7 +439,7 @@ static inline void ReadEntryFields(MEIffReader& p_reader, CItemSourceEntry* p_en
 
 // The standalone reader also clears any previous control reference. Names guessed.
 // FUNCTION: GRACHTEN 0x0040e3b0
-void ReadItemSourceEntry(MEIffReader& p_reader, CItemSourceEntry* p_entry)
+void ReadItemSourceEntry(MEIFFReader& p_reader, CItemSourceEntry* p_entry)
 {
     ReadEntryFields(p_reader, p_entry);
     p_entry->m_unk0x40.Clear();
@@ -449,7 +449,7 @@ void ReadItemSourceEntry(MEIffReader& p_reader, CItemSourceEntry* p_entry)
 // 0x38 and 0x3c. The item source's save inlines this copy (same file); the
 // stage save (0x00412700) calls it. names guessed
 // FUNCTION: GRACHTEN 0x0040e430
-void WriteItemSourceEntry(MEIffWriter& p_writer, CItemSourceEntry* p_entry)
+void WriteItemSourceEntry(MEIFFOStream& p_writer, CItemSourceEntry* p_entry)
 {
     WriteIffString(p_writer, p_entry->m_unk0x00);
     WriteTransform(p_writer, p_entry->m_unk0x08);
@@ -458,7 +458,7 @@ void WriteItemSourceEntry(MEIffWriter& p_writer, CItemSourceEntry* p_entry)
     WriteIffInt(p_writer, p_entry->m_unk0x3c);
 }
 
-void ReadCanalBounds(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
+void ReadCanalBounds(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
 void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 
 // In the entry and water paths VC6 inlines the null check but still calls
@@ -517,12 +517,12 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
 // group. The item source's reader inlines it. names guessed
 static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(FUN_00408200, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_idCBND.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), g_idCBND.GetText());
@@ -534,7 +534,7 @@ static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 }
 
 // Loads the water from the file of the detail setting. name guessed
-inline void ReadWater(MEIffReader& p_reader, CItemSource* p_source, const CString& p_folder)
+inline void ReadWater(MEIFFReader& p_reader, CItemSource* p_source, const CString& p_folder)
 {
     if (p_source->m_unk0x20) {
         p_source->m_unk0x20->VTable0x04();
@@ -569,7 +569,7 @@ inline void ReadWater(MEIffReader& p_reader, CItemSource* p_source, const CStrin
 }
 
 // Group these reads to keep all four size calls in the BOOK insert. Names guessed.
-static inline void ReadBookPoint(MEIffReader& p_reader, MEVector3& p_point)
+static inline void ReadBookPoint(MEIFFReader& p_reader, MEVector3& p_point)
 {
     ReadIffFloat(p_reader, &p_point.m_x);
     ReadIffFloat(p_reader, &p_point.m_y);
@@ -583,7 +583,7 @@ static inline void ReadBookPoint(MEIffReader& p_reader, MEVector3& p_point)
 // Keeping the canal and bridge references live from the loop entry makes
 // VC6 load the GetTickCount pointer on both the entry and the back edge.
 // FUNCTION: GRACHTEN 0x0040f290
-void ReadItemSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemSource* p_source) // name guessed
+void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource* p_source) // name guessed
 {
     theApp.m_loadStep = 0.3f;
     if (p_chunk.IsGroup() && IsSameId(p_chunk.m_id, g_itemSourceIdSCEN)) {
@@ -592,7 +592,7 @@ void ReadItemSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemSource*
             MERefPtr<CCanalBounds>& canal = p_source->m_unk0x10; // name guessed
             MERefPtr<CBridgeBounds>& bridge = p_source->m_unk0x18; // name guessed
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (IsSameId(chunk.m_id, g_idLVFN)) {
                     MERefPtr<CLevel>& level = p_source->m_unk0x08; // name guessed
                     if (level) {
@@ -675,32 +675,32 @@ void ReadItemSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemSource*
 // item list source does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK
 // points. names guessed
 // FUNCTION: GRACHTEN 0x0040fe80
-void WriteItemSource(MEIffWriter& p_writer, CItemSource* p_source) // name guessed
+void WriteItemSource(MEIFFOStream& p_writer, CItemSource* p_source) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_itemSourceIdSCEN, true);
-    MEIffWriteChunk level(p_writer, g_idLVFN, false);
+    MEIFFWriteChunk group(p_writer, g_itemSourceIdSCEN, true);
+    MEIFFWriteChunk level(p_writer, g_idLVFN, false);
     WriteIffString(p_writer, p_source->m_levelFile);
     level.End();
-    MEIffWriteChunk canal(p_writer, g_idCBFN, false);
+    MEIFFWriteChunk canal(p_writer, g_idCBFN, false);
     WriteIffString(p_writer, p_source->m_canalBoundsFile);
     canal.End();
-    MEIffWriteChunk bridge(p_writer, g_idBBFN, false);
+    MEIFFWriteChunk bridge(p_writer, g_idBBFN, false);
     WriteIffString(p_writer, p_source->m_bridgeBoundsFile);
     bridge.End();
-    MEIffWriteChunk water(p_writer, g_idWFN, false);
+    MEIFFWriteChunk water(p_writer, g_idWFN, false);
     WriteIffString(p_writer, p_source->m_waterFile0);
     WriteIffString(p_writer, p_source->m_waterFile1);
     WriteIffString(p_writer, p_source->m_waterFile2);
     water.End();
     for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
         if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00(it->m_unk0x40)) {
-            MEIffWriteChunk chunk(p_writer, g_idSTSC, false);
+            MEIFFWriteChunk chunk(p_writer, g_idSTSC, false);
             WriteItemSourceEntry(p_writer, it);
             chunk.End();
         }
     }
     for (std::vector<MEVector3>::iterator point = p_source->m_unk0x48.begin(); point != p_source->m_unk0x48.end(); point++) {
-        MEIffWriteChunk chunk(p_writer, g_idBOOK, false);
+        MEIFFWriteChunk chunk(p_writer, g_idBOOK, false);
         WriteIffFloat(p_writer, point->m_x);
         WriteIffFloat(p_writer, point->m_y);
         WriteIffFloat(p_writer, point->m_z);

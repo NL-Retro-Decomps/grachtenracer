@@ -8,7 +8,7 @@
 #include "engine/meround.h"
 
 // In the exe this function is a source file of its own, between the pick-ups
-// and MEIffReader; its guard initializer (0x00464cb0) comes before it.
+// and MEIFFReader; its guard initializer (0x00464cb0) comes before it.
 
 // The value through a local copy; it fixes the x87 operand order of a
 // product (docs/COMPILER.md). name guessed

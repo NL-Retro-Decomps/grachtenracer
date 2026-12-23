@@ -579,40 +579,40 @@ int CCanalBounds::JoinPass(std::vector<CCanalBoundsNode*>& p_nodes)
     return joined;
 }
 
-void WriteNodeLink(MEIffWriter& p_writer, CCanalBoundsNode* p_node);
-void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node);
-void ReadNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode** p_out);
+void WriteNodeLink(MEIFFOStream& p_writer, CCanalBoundsNode* p_node);
+void WriteNodeContents(MEIFFOStream& p_writer, CCanalBoundsNode* p_node);
+void ReadNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNode** p_out);
 
 // Two floats. name guessed
-inline void ReadFloatPair(MEIffReader& p_reader, float* p_out)
+inline void ReadFloatPair(MEIFFReader& p_reader, float* p_out)
 {
     ReadIffFloat(p_reader, &p_out[0]);
     ReadIffFloat(p_reader, &p_out[1]);
 }
 
 // Three floats. name guessed
-inline void ReadVector3(MEIffReader& p_reader, MEVector3* p_out)
+inline void ReadVector3(MEIFFReader& p_reader, MEVector3* p_out)
 {
     ReadIffFloat(p_reader, &p_out->m_x);
     ReadIffFloat(p_reader, &p_out->m_y);
     ReadIffFloat(p_reader, &p_out->m_z);
 }
 
-void ReadNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode* p_node);
+void ReadNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNode* p_node);
 
 // Reads the canal bounds that WriteCanalBounds writes: the two corners
 // (PROP), the link to the root and the contents of every node. names guessed
 // FUNCTION: GRACHTEN 0x0043d280
-void ReadCanalBounds(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBounds* p_bounds) // name guessed
+void ReadCanalBounds(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBounds* p_bounds) // name guessed
 {
-    MEIffReadChunk prop(p_reader);
+    MEIFFReadChunk prop(p_reader);
     ReadVector3(p_reader, &p_bounds->m_unk0xb4);
     ReadVector3(p_reader, &p_bounds->m_unk0xc0);
     prop.Close();
-    MEIffReadChunk link(p_reader);
+    MEIFFReadChunk link(p_reader);
     ReadNodeLink(p_reader, link, &p_bounds->m_unk0xb0);
     link.Close();
-    MEIffReadChunk contents(p_reader);
+    MEIFFReadChunk contents(p_reader);
     ReadNodeContents(p_reader, contents, p_bounds->m_unk0xb0);
     contents.Close();
     p_chunk.Close();
@@ -645,27 +645,27 @@ static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& 
 // one chunk per corner with its position (PROP) and the link to the node
 // beyond its edge. Then works out the edges. names guessed
 // FUNCTION: GRACHTEN 0x0043d350
-void ReadNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode* p_node) // name guessed
+void ReadNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNode* p_node) // name guessed
 {
     if (p_node->m_unk0x10) {
-        MEIffReadChunk child(p_reader);
+        MEIFFReadChunk child(p_reader);
         ReadNodeContents(p_reader, child, p_node->m_unk0x10);
         child.Close();
     }
     if (p_node->m_unk0x14) {
-        MEIffReadChunk child(p_reader);
+        MEIFFReadChunk child(p_reader);
         ReadNodeContents(p_reader, child, p_node->m_unk0x14);
         child.Close();
     }
     if (p_chunk.NextChunk()) {
         do {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             p_node->m_points.push_back(CCanalBoundsPoint());
             CCanalBoundsPoint& point = p_node->m_points.back(); // name guessed
-            MEIffReadChunk prop(p_reader);
+            MEIFFReadChunk prop(p_reader);
             ReadFloatPair(p_reader, &point.m_position.m_x);
             prop.Close();
-            MEIffReadChunk link(p_reader);
+            MEIFFReadChunk link(p_reader);
             ReadNodeLink(p_reader, link, &point.m_neighbour);
             link.Close();
             chunk.Close();
@@ -685,10 +685,10 @@ void ReadNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoun
 // Saves the canal bounds: the corners of the box around them (PROP), a link
 // to the tree's root and the contents of every node. names guessed
 // FUNCTION: GRACHTEN 0x0043d5f0
-void WriteCanalBounds(MEIffWriter& p_writer, CCanalBounds* p_bounds) // name guessed
+void WriteCanalBounds(MEIFFOStream& p_writer, CCanalBounds* p_bounds) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_idCBND, true);
-    MEIffWriteChunk prop(p_writer, g_idPROP, false);
+    MEIFFWriteChunk group(p_writer, g_idCBND, true);
+    MEIFFWriteChunk prop(p_writer, g_idPROP, false);
     WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_x);
     WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_y);
     WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_z);
@@ -705,10 +705,10 @@ void WriteCanalBounds(MEIffWriter& p_writer, CCanalBounds* p_bounds) // name gue
 // It and WriteNodeLink call each other; each inlines the other once, so the
 // two out-of-line copies differ. names guessed
 // FUNCTION: GRACHTEN 0x0043d8b0
-void WriteNodePlane(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
+void WriteNodePlane(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_idCPLG, true);
-    MEIffWriteChunk prop(p_writer, g_idPROP, false);
+    MEIFFWriteChunk group(p_writer, g_idCPLG, true);
+    MEIFFWriteChunk prop(p_writer, g_idPROP, false);
     WriteIffFloat(p_writer, p_node->m_box.m_min.m_x);
     WriteIffFloat(p_writer, p_node->m_box.m_min.m_y);
     WriteIffFloat(p_writer, p_node->m_box.m_max.m_x);
@@ -724,9 +724,9 @@ void WriteNodePlane(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name gue
 // node. It calls itself, so the original keeps an out-of-line copy of this
 // inline function too. names guessed
 // FUNCTION: GRACHTEN 0x0043da10
-inline void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
+inline void WriteNodeContents(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_idCPLC, true);
+    MEIFFWriteChunk group(p_writer, g_idCPLC, true);
     if (p_node->m_unk0x10) {
         WriteNodeContents(p_writer, p_node->m_unk0x10);
     }
@@ -734,8 +734,8 @@ inline void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node) /
         WriteNodeContents(p_writer, p_node->m_unk0x14);
     }
     for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
-        MEIffWriteChunk point(p_writer, g_idCPLS, true);
-        MEIffWriteChunk prop(p_writer, g_idPROP, false);
+        MEIFFWriteChunk point(p_writer, g_idCPLS, true);
+        MEIFFWriteChunk prop(p_writer, g_idPROP, false);
         WriteIffFloat(p_writer, it->m_position.m_x);
         WriteIffFloat(p_writer, it->m_position.m_y);
         prop.End();
@@ -750,26 +750,26 @@ inline void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node) /
 // children, read the same way. Without one the ID names a node that was read
 // before. names guessed
 // FUNCTION: GRACHTEN 0x0043e110
-void ReadNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode** p_out) // name guessed
+void ReadNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNode** p_out) // name guessed
 {
     if (p_chunk.m_id.m_id == g_idLINK.m_id) {
         long id; // name guessed
-        MEIffReadChunk lkid(p_reader);
+        MEIFFReadChunk lkid(p_reader);
         ReadIffInt(p_reader, &id);
         lkid.Close();
         if (p_chunk.NextChunk()) {
             *p_out = new CCanalBoundsNode;
             p_reader.AddLink(id, *p_out);
-            MEIffReadChunk plane(p_reader);
+            MEIFFReadChunk plane(p_reader);
             CCanalBoundsNode* node = *p_out; // name guessed
-            MEIffReadChunk prop(p_reader);
+            MEIFFReadChunk prop(p_reader);
             ReadFloatPair(p_reader, &node->m_box.m_min.m_x);
             ReadFloatPair(p_reader, &node->m_box.m_max.m_x);
             prop.Close();
-            MEIffReadChunk first(p_reader);
+            MEIFFReadChunk first(p_reader);
             ReadNodeLink(p_reader, first, &node->m_unk0x10);
             first.Close();
-            MEIffReadChunk second(p_reader);
+            MEIFFReadChunk second(p_reader);
             ReadNodeLink(p_reader, second, &node->m_unk0x14);
             second.Close();
             plane.Close();
@@ -787,12 +787,12 @@ void ReadNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNo
 // WriteNodeLink is already nested inside WriteNodeContents.
 #pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x0043e290
-inline void WriteNodeLink(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
+inline void WriteNodeLink(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    MEIffWriteChunk link(p_writer, g_idLINK, true);
+    MEIFFWriteChunk link(p_writer, g_idLINK, true);
     bool written = p_writer.IsLinked(p_node); // name guessed
     unsigned long id = p_writer.GetLinkId(p_node); // name guessed
-    MEIffWriteChunk lkid(p_writer, g_idLKID, false);
+    MEIFFWriteChunk lkid(p_writer, g_idLKID, false);
     WriteIffInt(p_writer, id);
     lkid.End();
     if (p_node && !written) {

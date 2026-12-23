@@ -549,59 +549,59 @@ int MEMaterial::GetBlendMode() const
     }
 }
 
-void WriteIffColor(MEIffWriter& p_writer, const MEColor& p_color);
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const bool& p_value);
+void WriteIffColor(MEIFFOStream& p_writer, const MEColor& p_color);
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const bool& p_value);
 
 // One chunk with one value. The material save function writes every chunk
 // through these; VC6 inlines all of them there but the last, whose
 // out-of-line copy is 0x00477d50. The values come by reference: the field's
 // address is worked out before the chunk is opened, its value read after.
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const MEColor& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const MEColor& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffColor(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const float& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const float& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffFloat(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const int& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const int& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffULong(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const long& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const long& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffInt(p_writer, p_value);
     chunk.End();
 }
 
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const CString& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const CString& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffString(p_writer, p_value);
     chunk.End();
 }
 
 // The readers below that ReadMaterial calls out of line.
-void ReadIffFloatIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffFloatIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                       const MEIffID& p_id, float* p_out); // 0x00477cc0
-void ReadIffBoolIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffBoolIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                      const MEIffID& p_id, bool* p_out); // 0x00477cf0
-void ReadIffULongIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffULongIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                       const MEIffID& p_id, unsigned long* p_out); // 0x00477d20
-void ReadIffColor(MEIffReader& p_reader, MEColor* p_color); // 0x00477e90
+void ReadIffColor(MEIFFReader& p_reader, MEColor* p_color); // 0x00477e90
 
 // Conditional readers for colour and texture chunks.
-static inline void ReadIffColorIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+static inline void ReadIffColorIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                                     const MEIffID& p_id, MEColor* p_out)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -609,7 +609,7 @@ static inline void ReadIffColorIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk
     }
 }
 
-static inline void ReadIffStringIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+static inline void ReadIffStringIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                                     const MEIffID& p_id, CString& p_out)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -625,13 +625,13 @@ static inline void ReadIffStringIf(MEIffReader& p_reader, MEIffReadChunk& p_chun
 // Keep ALPH as an explicit comparison. This lets VC6 inline the ATVL
 // reader while keeping the three MEColor constructors as calls.
 // FUNCTION: GRACHTEN 0x00476570
-void ReadMaterial(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEFaceMaterial>* p_material)
+void ReadMaterial(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEFaceMaterial>* p_material)
 {
     if (p_chunk.IsGroup() && p_chunk.m_id.m_id == g_idMATR.m_id) {
         MEMaterial material;
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 ReadIffColorIf(p_reader, chunk, g_idACOL, &material.m_ambientColour);
                 ReadIffColorIf(p_reader, chunk, g_idDCOL, &material.m_diffuseColour);
                 ReadIffColorIf(p_reader, chunk, g_idSCOL, &material.m_specularColour);
@@ -680,10 +680,10 @@ void ReadMaterial(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEFac
 // that holder is ours, as in MEDebugPrint. Every chunk goes through an inline
 // WriteChunk; VC6 stops inlining at the last one (DFOG).
 // FUNCTION: GRACHTEN 0x004768f0
-void WriteMaterial(MEIffWriter& p_writer, MERefPtr<MEMaterial>* p_material)
+void WriteMaterial(MEIFFOStream& p_writer, MERefPtr<MEMaterial>* p_material)
 {
     if (p_material->m_ptr) {
-        MEIffWriteChunk group(p_writer, g_idMATR, true);
+        MEIFFWriteChunk group(p_writer, g_idMATR, true);
         WriteChunk(p_writer, g_idACOL, (*p_material)->m_ambientColour);
         WriteChunk(p_writer, g_idDCOL, (*p_material)->m_diffuseColour);
         WriteChunk(p_writer, g_idSCOL, (*p_material)->m_specularColour);
@@ -898,7 +898,7 @@ int MEGetTextureMemory()
 // few chunks through these: they read the value only when the file is on the
 // chunk p_id names. The reader calls the three out of line.
 // FUNCTION: GRACHTEN 0x00477cc0
-void ReadIffFloatIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffFloatIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                       const MEIffID& p_id, float* p_out)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -907,7 +907,7 @@ void ReadIffFloatIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
 }
 
 // FUNCTION: GRACHTEN 0x00477cf0
-void ReadIffBoolIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffBoolIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                      const MEIffID& p_id, bool* p_out)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -916,7 +916,7 @@ void ReadIffBoolIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
 }
 
 // FUNCTION: GRACHTEN 0x00477d20
-void ReadIffULongIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadIffULongIf(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                       const MEIffID& p_id, unsigned long* p_out)
 {
     if (p_chunk.m_id.m_id == p_id.m_id) {
@@ -925,9 +925,9 @@ void ReadIffULongIf(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
 }
 
 // FUNCTION: GRACHTEN 0x00477d50
-inline void WriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, const bool& p_value)
+inline void WriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, const bool& p_value)
 {
-    MEIffWriteChunk chunk(p_writer, p_id, false);
+    MEIFFWriteChunk chunk(p_writer, p_id, false);
     WriteIffBool(p_writer, p_value);
     chunk.End();
 }

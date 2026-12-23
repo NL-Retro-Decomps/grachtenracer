@@ -244,7 +244,7 @@ static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name gu
 // what the DIM, MASS, ELAS and FRIC chunks give and sets the body with it;
 // CDMP goes straight to 0x38 and 0x3c. names guessed
 // FUNCTION: GRACHTEN 0x00493370
-void ReadPhysics(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEPhysicsNavigator* p_navigator) // name guessed
+void ReadPhysics(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEPhysicsNavigator* p_navigator) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPHYS.m_id) {
         MEVector3 size = p_navigator->m_size; // name guessed
@@ -255,7 +255,7 @@ void ReadPhysics(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEPhysicsNaviga
         float elasticity = p_navigator->GetUnk0x1c(); // name guessed
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idDIM.m_id) {
                     ReadIffFloat(p_reader, &size.m_x);
                     ReadIffFloat(p_reader, &size.m_y);
@@ -294,21 +294,21 @@ void ReadPhysics(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEPhysicsNaviga
 // mass (MASS), 0x1c (ELAS), the two vectors 0x20 and 0x2c (FRIC) and 0x38 and
 // 0x3c (CDMP). names guessed
 // FUNCTION: GRACHTEN 0x00493540
-void WritePhysics(MEIffWriter& p_writer, MEPhysicsNavigator* p_navigator) // name guessed
+void WritePhysics(MEIFFOStream& p_writer, MEPhysicsNavigator* p_navigator) // name guessed
 {
-    MEIffWriteChunk physics(p_writer, g_idPHYS, true);
-    MEIffWriteChunk dim(p_writer, g_idDIM, false);
+    MEIFFWriteChunk physics(p_writer, g_idPHYS, true);
+    MEIFFWriteChunk dim(p_writer, g_idDIM, false);
     WriteIffFloat(p_writer, p_navigator->m_size.m_x);
     WriteIffFloat(p_writer, p_navigator->m_size.m_y);
     WriteIffFloat(p_writer, p_navigator->m_size.m_z);
     dim.End();
-    MEIffWriteChunk mass(p_writer, g_idMASS, false);
+    MEIFFWriteChunk mass(p_writer, g_idMASS, false);
     WriteIffFloat(p_writer, p_navigator->GetMass());
     mass.End();
-    MEIffWriteChunk elasticity(p_writer, g_idELAS, false);
+    MEIFFWriteChunk elasticity(p_writer, g_idELAS, false);
     WriteIffFloat(p_writer, p_navigator->GetUnk0x1c());
     elasticity.End();
-    MEIffWriteChunk friction(p_writer, g_idFRIC, false);
+    MEIFFWriteChunk friction(p_writer, g_idFRIC, false);
     WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_x);
     WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_y);
     WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_z);
@@ -316,7 +316,7 @@ void WritePhysics(MEIffWriter& p_writer, MEPhysicsNavigator* p_navigator) // nam
     WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_y);
     WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_z);
     friction.End();
-    MEIffWriteChunk damping(p_writer, g_idCDMP, false);
+    MEIFFWriteChunk damping(p_writer, g_idCDMP, false);
     WriteIffFloat(p_writer, p_navigator->m_unk0x38);
     WriteIffFloat(p_writer, p_navigator->m_unk0x3c);
     damping.End();

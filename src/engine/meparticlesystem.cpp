@@ -459,7 +459,7 @@ void MEParticleSystem::VTable0x0c()
 // reader (ReadParticleSystem, 0x0048a5d0) calls it for the ECOL chunk with the
 // particle system's m_unk0x180 and m_unk0x184. names guessed
 // FUNCTION: GRACHTEN 0x0048aa10
-void ReadEcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
+void ReadEcolChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     MEColor* p_color, MEColor* p_color2) // name guessed
 {
     if (p_chunk.m_id.m_id == p_id->m_id) {
@@ -479,7 +479,7 @@ void ReadEcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID
 // (ReadParticleSystem, 0x0048a5d0) passes: m_unk0x188, m_unk0x178, m_unk0x17c, m_unk0x18c
 // and m_unk0x190. names guessed
 // FUNCTION: GRACHTEN 0x0048aa80
-void ReadMcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
+void ReadMcolChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2) // name guessed
 {
     if (p_chunk.m_id.m_id == p_id->m_id) {

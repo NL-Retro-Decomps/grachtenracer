@@ -26,10 +26,10 @@ MESplineNavigator::MESplineNavigator(MEControl* p_control, const char* p_name)
     : MENavigator(p_control), m_speed(1), m_time(0.0f), m_loop(true), m_active(true)
 {
     if (p_name) {
-        MEIffReader reader(p_name);
+        MEIFFReader reader(p_name);
         if (reader.m_ok) {
             MESpline spline;          // name guessed
-            MEIffReadChunk root(reader);
+            MEIFFReadChunk root(reader);
             ReadSpline(reader, root, &spline);
             m_spline = spline;
             m_time = GetStartTime(m_spline);

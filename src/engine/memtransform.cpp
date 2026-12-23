@@ -8,10 +8,10 @@
 #include "engine/mequaternion.h"
 #include "engine/memath.h"
 
-class MEIffReader;
-class MEIffWriter;
-void WriteIffFloat(MEIffWriter& p_writer, float p_value); // 0x004667d0, name guessed
-void ReadIffFloat(MEIffReader& p_reader, float* p_out); // 0x00466120, name guessed
+class MEIFFReader;
+class MEIFFOStream;
+void WriteIffFloat(MEIFFOStream& p_writer, float p_value); // 0x004667d0, name guessed
+void ReadIffFloat(MEIFFReader& p_reader, float* p_out); // 0x00466120, name guessed
 
 DECOMP_SIZE_ASSERT(METransform, 0x30)
 
@@ -499,7 +499,7 @@ METransform METransform::Interpolate(const METransform& p_other, float p_t) cons
 
 // Reads a transform from its twelve numbers, row by row. name guessed
 // FUNCTION: GRACHTEN 0x0046b190
-void ReadTransform(MEIffReader& p_reader, float* p_out) // name guessed
+void ReadTransform(MEIFFReader& p_reader, float* p_out) // name guessed
 {
     for (int row = 0; row < 3; row++) { // name guessed
         for (int column = 0; column < 4; column++) { // name guessed
@@ -510,7 +510,7 @@ void ReadTransform(MEIffReader& p_reader, float* p_out) // name guessed
 
 // Saves a transform as its twelve numbers, row by row. name guessed
 // FUNCTION: GRACHTEN 0x0046b1c0
-void WriteTransform(MEIffWriter& p_writer, const METransform& p_transform) // name guessed
+void WriteTransform(MEIFFOStream& p_writer, const METransform& p_transform) // name guessed
 {
     for (int row = 0; row < 3; row++) { // name guessed
         for (int column = 0; column < 4; column++) { // name guessed

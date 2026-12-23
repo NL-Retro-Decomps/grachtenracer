@@ -350,12 +350,12 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
 // SPHT group per child, each added to the children after the node's sphere
 // is grown around it. names guessed
 // FUNCTION: GRACHTEN 0x0048f270
-void ReadSphereTree(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEControlUnk0x50* p_node) // name guessed
+void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEControlUnk0x50* p_node) // name guessed
 {
     if (p_chunk.m_id.m_id == g_idSPHT.m_id) {
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idSPHR.m_id) {
                     ReadIffFloat(p_reader, &p_node->m_center.m_x);
                     ReadIffFloat(p_reader, &p_node->m_center.m_y);

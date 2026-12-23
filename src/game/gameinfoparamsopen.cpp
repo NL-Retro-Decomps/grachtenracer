@@ -2,7 +2,7 @@
 #include "engine/meutil.h"
 #include <stdio.h>
 
-static inline void RewindFile(MEIffReader& p_reader)
+static inline void RewindFile(MEIFFReader& p_reader)
 {
     fseek(p_reader.m_file, 0, SEEK_SET);
 }
@@ -26,7 +26,7 @@ inline void _Tree<long, pair<const long, void*>, map<long, void*, less<long>, al
 }
 
 // FUNCTION: GRACHTEN 0x00464f20
-MEIffReader::MEIffReader(const char* p_name)
+MEIFFReader::MEIFFReader(const char* p_name)
     : m_ok(0), m_binary(1), m_depth(0), m_inQuotes(0)
 {
     SetProgress(NULL, 0.0f);
@@ -46,7 +46,7 @@ MEIffReader::MEIffReader(const char* p_name)
             MEDebugPrint("IFF: %s, file is too small to be IFF.\n", name);
         }
         else {
-            MEIffReadChunk root(*this);
+            MEIFFReadChunk root(*this);
             m_binary = root.m_size + 8 == m_size;
             RewindFile(*this);
             m_ok = 1;
@@ -57,7 +57,7 @@ MEIffReader::MEIffReader(const char* p_name)
 // Closes the file if one is open; the m_links map is destroyed by
 // its own member destructor.
 // FUNCTION: GRACHTEN 0x00465160
-MEIffReader::~MEIffReader()
+MEIFFReader::~MEIFFReader()
 {
     if (m_file) {
         fclose(m_file);
@@ -65,7 +65,7 @@ MEIffReader::~MEIffReader()
 }
 
 // FUNCTION: GRACHTEN 0x00465230
-void MEIffReader::SetProgress(MEIffProgressFunc p_callback, float p_step)
+void MEIFFReader::SetProgress(MEIFFProgressFunc p_callback, float p_step)
 {
     m_progressFunc = p_callback;
     m_progressStep = p_step;
