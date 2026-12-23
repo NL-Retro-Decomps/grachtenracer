@@ -1,4 +1,4 @@
-// The temporary from MELoadTexture calls Clear in its destructor.
+// The temporary from MELoadMaterial calls Clear in its destructor.
 #pragma inline_depth(0)
 #include "engine/mereferencable.h"
 #pragma inline_depth()
@@ -30,13 +30,13 @@ static inline void SetIndex(MEVertexIndexBuffer* p_indices, int p_at, int p_valu
 // name guessed
 static inline void SetInfoMaterial(MEMaterial& p_material)
 {
-    p_material.m_unk0x20 = "media\\ingameinfo\\in_game_info.bmp";
-    p_material.m_unk0x24 = "media\\ingameinfo\\in_game_info_alpha.bmp";
-    p_material.m_unk0x39 = false;
-    p_material.m_unk0x3a = false;
-    p_material.m_unk0x28 = 7;
-    p_material.m_unk0x34 = 0;
-    p_material.m_unk0x40 = true;
+    p_material.m_textureFilename = "media\\ingameinfo\\in_game_info.bmp";
+    p_material.m_alphaFilename = "media\\ingameinfo\\in_game_info_alpha.bmp";
+    p_material.m_depthTest = false;
+    p_material.m_depthWrite = false;
+    p_material.m_textureEffect = 7;
+    p_material.m_skipLevels = 0;
+    p_material.m_disableFog = true;
 }
 
 // The three faces all call Clear and AddRefHolder out of line.
@@ -63,10 +63,10 @@ static inline void AssignBufferRef(MERefPtr<MEVertexIndexBuffer>& p_ref, MEVerte
 // name guessed
 static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_loaded)
 {
-    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
+    MERefPtr<MEFaceMaterial>& texture = p_face.m_material; // name guessed
     if (texture.m_ptr != p_loaded.m_ptr) {
         texture.Clear();
-        texture.m_ptr = (MEModelPartUnk0x10*) p_loaded.m_ptr;
+        texture.m_ptr = (MEFaceMaterial*) p_loaded.m_ptr;
         texture.AddRefHolder();
     }
 }
@@ -82,7 +82,7 @@ void CInGameInfoControl::SetUpInfo()
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0xd8, MELoadTexture(material));
+    SetTexture(m_unk0xd8, MELoadMaterial(material));
     AssignBufferRef(m_unk0xd8.m_vertices, MECreateVertexBuffer(g_objectList.GetEntryCount() * 3 + 8, true));
     AssignBufferRef(m_unk0xd8.m_indices, MECreateIndexBuffer(g_objectList.GetEntryCount() * 3 + 0xc));
 
@@ -121,7 +121,7 @@ void CInGameInfoControl::SetUpInfo3()
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0x108, MELoadTexture(material));
+    SetTexture(m_unk0x108, MELoadMaterial(material));
     AssignBufferRef(m_unk0x108.m_vertices, MECreateVertexBuffer(0xb, true));
     AssignBufferRef(m_unk0x108.m_indices, MECreateIndexBuffer(0xf));
 
@@ -152,7 +152,7 @@ void CInGameInfoControl::SetUpInfo2()
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0x138, MELoadTexture(material));
+    SetTexture(m_unk0x138, MELoadMaterial(material));
     AssignBufferRef(m_unk0x138.m_vertices, MECreateVertexBuffer(0x18, true));
     AssignBufferRef(m_unk0x138.m_indices, MECreateIndexBuffer(0x42));
 

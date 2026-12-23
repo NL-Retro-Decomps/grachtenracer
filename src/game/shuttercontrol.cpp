@@ -71,23 +71,23 @@ CShutterControl::CShutterControl() :
     m_mode(3), m_unk0xa4(0.7f), m_unk0xa8(false), m_unk0xac(0.0f), m_unk0xcc(NULL), m_unk0xd0(NULL)
 {
     MEMaterial panel; // name guessed
-    panel.m_unk0x28 = 1;
-    panel.m_unk0x20 = "Media\\Texture\\Main_Logo_Panel.bmp";
-    panel.m_unk0x39 = false;
-    panel.m_unk0x3a = false;
-    panel.m_unk0x34 = 0;
-    panel.m_unk0x40 = true;
-    AssignRefWithHolder(m_unk0xc4, MELoadTexture(panel));
+    panel.m_textureEffect = 1;
+    panel.m_textureFilename = "Media\\Texture\\Main_Logo_Panel.bmp";
+    panel.m_depthTest = false;
+    panel.m_depthWrite = false;
+    panel.m_skipLevels = 0;
+    panel.m_disableFog = true;
+    AssignRefWithHolder(m_unk0xc4, MELoadMaterial(panel));
 
     MEMaterial boat; // name guessed
-    boat.m_unk0x28 = 7;
-    boat.m_unk0x20 = "Media\\Texture\\loadboat.bmp";
-    boat.m_unk0x24 = "Media\\Texture\\loadboat_alpha.bmp";
-    boat.m_unk0x39 = false;
-    boat.m_unk0x3a = false;
-    boat.m_unk0x34 = 0;
-    boat.m_unk0x40 = true;
-    m_unk0xc8 = MELoadTexture(boat);
+    boat.m_textureEffect = 7;
+    boat.m_textureFilename = "Media\\Texture\\loadboat.bmp";
+    boat.m_alphaFilename = "Media\\Texture\\loadboat_alpha.bmp";
+    boat.m_depthTest = false;
+    boat.m_depthWrite = false;
+    boat.m_skipLevels = 0;
+    boat.m_disableFog = true;
+    m_unk0xc8 = MELoadMaterial(boat);
 
     m_unk0xcc = g_audioManager->GetStereoSource("Media\\Menu\\PanelUp.wav", (MEObject*) this, true);
     m_unk0xd0 = g_audioManager->GetStereoSource("Media\\Menu\\PanelDown.wav", (MEObject*) this, true);

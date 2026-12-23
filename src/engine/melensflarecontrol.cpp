@@ -47,17 +47,17 @@ static inline long LastFlareTextureIndex() // name guessed
 void MELensFlareControl::FUN_00485580()
 {
     MEMaterial material; // name guessed
-    material.m_unk0x28 = 2;
+    material.m_textureEffect = 2;
     material.SetColor(g_colorWhite);
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x20 = "Flare1.bmp";
-    material.m_unk0x40 = true;
-    m_textures.push_back(MELoadTexture(material));
-    material.m_unk0x20 = "Flare2.bmp";
-    m_textures.push_back(MELoadTexture(material));
-    material.m_unk0x20 = "Flare3.bmp";
-    m_textures.push_back(MELoadTexture(material));
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_textureFilename = "Flare1.bmp";
+    material.m_disableFog = true;
+    m_textures.push_back(MELoadMaterial(material));
+    material.m_textureFilename = "Flare2.bmp";
+    m_textures.push_back(MELoadMaterial(material));
+    material.m_textureFilename = "Flare3.bmp";
+    m_textures.push_back(MELoadMaterial(material));
     m_parts.push_back(MELensFlarePart(1.2f, 0.2f, MEColor(0, 0, 0xfa), 1));
     m_parts.push_back(MELensFlarePart(0.82f, 0.15f, MEColor(0xc8, 0xc8, 0xc8), 1));
     m_parts.push_back(MELensFlarePart(0.65f, 0.1f, MEColor(0, 0, 0xfa), 2));

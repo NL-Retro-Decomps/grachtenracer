@@ -7,7 +7,7 @@
 #include "engine/mevector3.h"
 #include "library/queue.h"
 
-extern undefined4 g_unk0x522d4c; // engine/mematerial.cpp
+extern undefined4 g_skipTextureLevels; // engine/mematerial.cpp
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -267,8 +267,8 @@ void CMainMenu::VTable0x0c()
 {
     CMenuModule::VTable0x0c();
     m_unk0x44 = 0.7853982f; // pi / 4
-    undefined4 saved = g_unk0x522d4c; // name guessed
-    g_unk0x522d4c = 0;
+    undefined4 saved = g_skipTextureLevels; // name guessed
+    g_skipTextureLevels = 0;
     for (int n = 0; n < sizeof(g_mainMenuItems) / sizeof(g_mainMenuItems[0]); n++) {
         CMainMenuItem& item = g_mainMenuItems[n]; // name guessed
         m_unk0x3c->AddChild(new MEModelControl(METransform(item.m_rotation, item.m_position), item.m_file));
@@ -280,7 +280,7 @@ void CMainMenu::VTable0x0c()
         );
         m_unk0x3c->AddChild(m_unk0x9c);
     }
-    g_unk0x522d4c = saved;
+    g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
         m_unk0x30.m_unk0x00->VTable0x5c(0.003f);

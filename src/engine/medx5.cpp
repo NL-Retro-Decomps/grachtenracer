@@ -824,7 +824,7 @@ bool MEDX5::RestoreSurfaces()
             return false;
         }
     }
-    FUN_00477550();
+    MEReleaseAllTextures();
     result = m_primary->Restore();
     if (MEDX5Failed(result, "Restore primary")) {
         return false;
@@ -837,7 +837,7 @@ bool MEDX5::RestoreSurfaces()
     if (MEDX5Failed(result, "Restore Z")) {
         return false;
     }
-    FUN_00477510();
+    MELoadAllTextures();
     return true;
 }
 

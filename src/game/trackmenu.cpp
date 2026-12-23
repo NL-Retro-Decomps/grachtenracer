@@ -3,7 +3,7 @@
 #include "gameinfo.h"
 #include "sound.h"
 
-extern undefined4 g_unk0x522d4c;
+extern undefined4 g_skipTextureLevels;
 
 // This file's copy of the float every Item is made with; the exe reads it
 // back as a load instead of pushing the literal.
@@ -64,8 +64,8 @@ void CTrackMenu::VTable0x0c()
 {
     CMenuModule::VTable0x0c();
     m_unk0x44 = 0.7853982f; // pi / 4
-    undefined4 saved = g_unk0x522d4c; // name guessed
-    g_unk0x522d4c = 0;
+    undefined4 saved = g_skipTextureLevels; // name guessed
+    g_skipTextureLevels = 0;
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsUnk0x51ff70(6, 7, 8, 9) ? 10075 : 10067), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info && page) {
@@ -85,7 +85,7 @@ void CTrackMenu::VTable0x0c()
             }
         }
     }
-    g_unk0x522d4c = saved;
+    g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
         m_unk0x30.m_unk0x00->VTable0x5c(0.003f);

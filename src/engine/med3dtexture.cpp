@@ -6,7 +6,7 @@
 
 #include <d3d.h>
 
-extern MEColor g_unk0x522d50;
+extern MEColor g_colorKey;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
@@ -28,42 +28,42 @@ MED3DTexture::~MED3DTexture()
 // initializer (g_idMDL in assets/meiffid.cpp). Linking that table first
 // lets reccmp identify the same address on both sides.
 // FUNCTION: GRACHTEN 0x004af920
-bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
+bool MED3DTexture::Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {
-    m_unk0x10 = 0;
-    int levels; // name guessed
+    m_memorySize = 0;
+    int levels;
     if (p_options.m_mipmaps) {
         levels = p_images.size();
     }
     else {
         levels = 1;
     }
-    m_unk0x08 = p_images[0]->m_width;
-    m_unk0x0c = p_images[0]->m_height;
+    m_width = p_images[0]->m_width;
+    m_height = p_images[0]->m_height;
     if (m_api->m_caps.dpcTriCaps.dwTextureCaps & 0x20) {
-        if (m_unk0x08 > m_unk0x0c) {
-            m_unk0x0c = m_unk0x08;
+        if (m_width > m_height) {
+            m_height = m_width;
         }
         else {
-            m_unk0x08 = m_unk0x0c;
+            m_width = m_height;
         }
     }
-    if (m_api->m_caps.dwMinTextureWidth > m_unk0x08) {
-        m_unk0x08 = m_api->m_caps.dwMinTextureWidth;
+    if (m_api->m_caps.dwMinTextureWidth > m_width) {
+        m_width = m_api->m_caps.dwMinTextureWidth;
     }
-    if (m_api->m_caps.dwMinTextureHeight > m_unk0x0c) {
-        m_unk0x0c = m_api->m_caps.dwMinTextureHeight;
+    if (m_api->m_caps.dwMinTextureHeight > m_height) {
+        m_height = m_api->m_caps.dwMinTextureHeight;
     }
 
-    MEDDSurfaceDesc2 desc; // name guessed
+    MEDDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.dwFlags = (levels > 1 ? DDSD_MIPMAPCOUNT : 0) | 0x100000 | DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     desc.ddsCaps.dwCaps = (m_api->m_videoTextures ? 0 : DDSCAPS_SYSTEMMEMORY) |
                           (levels > 1 ? DDSCAPS_MIPMAP | DDSCAPS_COMPLEX : 0) | DDSCAPS_TEXTURE;
     desc.ddsCaps.dwCaps2 = m_api->m_videoTextures ? 0x20000 : 0;
-    desc.dwWidth = m_unk0x08;
-    desc.dwHeight = m_unk0x0c;
+    desc.dwWidth = m_width;
+    desc.dwHeight = m_height;
     desc.dwMipMapCount = levels;
     if (p_options.m_colorKey && !m_api->HasAlphaTest()) {
         desc.ddpfPixelFormat = m_api->m_rgb16;
@@ -79,7 +79,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         desc.ddpfPixelFormat = m_api->m_rgb16;
     }
 
-    // How far each channel is cut down and where it goes. names guessed
+    // How far each channel is cut down and where it goes.
     int redLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRBitMask);
     int redShift = MELowestBit(desc.ddpfPixelFormat.dwRBitMask);
     int greenLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwGBitMask);
@@ -89,9 +89,9 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     int alphaLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
     int alphaShift = MELowestBit(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
 
-    DWORD key = ((g_unk0x522d50.m_alpha >> alphaLoss) << alphaShift) + ((g_unk0x522d50.m_blue >> blueLoss) << blueShift) +
-                ((g_unk0x522d50.m_green >> greenLoss) << greenShift) +
-                ((g_unk0x522d50.m_red >> redLoss) << redShift); // name guessed
+    DWORD key = ((g_colorKey.m_alpha >> alphaLoss) << alphaShift) + ((g_colorKey.m_blue >> blueLoss) << blueShift) +
+                ((g_colorKey.m_green >> greenLoss) << greenShift) +
+                ((g_colorKey.m_red >> redLoss) << redShift);
     desc.ddckCKSrcBlt.dwColorSpaceLowValue = key;
     desc.ddckCKSrcBlt.dwColorSpaceHighValue = key;
 
@@ -99,11 +99,11 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         return false;
     }
 
-    LPDIRECTDRAWPALETTE palette = NULL; // name guessed
+    LPDIRECTDRAWPALETTE palette = NULL;
     if (desc.ddpfPixelFormat.dwRGBBitCount == 8) {
-        PALETTEENTRY entries[256]; // name guessed
+        PALETTEENTRY entries[256];
         for (int i = 0; i < 256; i++) {
-            MEColor color = p_images[0]->m_palette[(BYTE) i]; // name guessed
+            MEColor color = p_images[0]->m_palette[(BYTE) i];
             entries[i].peRed = color.m_red;
             entries[i].peGreen = color.m_green;
             entries[i].peBlue = color.m_blue;
@@ -112,7 +112,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         m_api->m_ddraw->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, entries, &palette, NULL);
     }
 
-    LPDIRECTDRAWSURFACE surface = (LPDIRECTDRAWSURFACE) m_handle; // name guessed
+    LPDIRECTDRAWSURFACE surface = (LPDIRECTDRAWSURFACE) m_handle;
     for (int level = 0; level < levels; level++) {
         if (palette) {
             surface->SetPalette(palette);
@@ -120,7 +120,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         if (!CopyLevel(p_images[level], level, surface)) {
             return false;
         }
-        MEDDSCaps2 caps; // name guessed
+        MEDDSCaps2 caps;
         memset(&caps, 0, sizeof(caps));
         caps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
         if (surface->GetAttachedSurface((LPDDSCAPS) &caps, &surface) >= 0) {
@@ -136,7 +136,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
 // FUNCTION: GRACHTEN 0x004afd10
 bool MED3DTexture::CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* p_surface)
 {
-    MEDDSurfaceDesc2 desc; // name guessed
+    MEDDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.ddpfPixelFormat.dwSize = sizeof(desc.ddpfPixelFormat);
@@ -144,10 +144,10 @@ bool MED3DTexture::CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* 
         return false;
     }
 
-    m_unk0x10 += (desc.ddpfPixelFormat.dwRGBBitCount >> 3) * desc.dwWidth * desc.dwHeight;
+    m_memorySize += (desc.ddpfPixelFormat.dwRGBBitCount >> 3) * desc.dwWidth * desc.dwHeight;
     p_image->Resize(desc.dwWidth, desc.dwHeight);
 
-    // How far each channel is cut down and where it goes. names guessed
+    // How far each channel is cut down and where it goes.
     int redLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRBitMask);
     int redShift = MELowestBit(desc.ddpfPixelFormat.dwRBitMask);
     int greenLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwGBitMask);
@@ -163,8 +163,8 @@ bool MED3DTexture::CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* 
             memcpy((BYTE*) desc.lpSurface + desc.lPitch * y, p_image->m_indices + p_image->m_width * y, desc.dwWidth);
             break;
         case 16: {
-            MEColor* source = p_image->m_pixels + p_image->m_width * y;           // name guessed
-            WORD* target = (WORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
+            MEColor* source = p_image->m_pixels + p_image->m_width * y;
+            WORD* target = (WORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y);
             for (DWORD x = 0; x < desc.dwWidth; x++) {
                 *target++ = ((WORD) (BYTE) (source->m_alpha >> alphaLoss) << alphaShift) +
                             ((WORD) (BYTE) (source->m_green >> greenLoss) << greenShift) +
@@ -175,8 +175,8 @@ bool MED3DTexture::CopyLevel(MEImage* p_image, int p_level, IDirectDrawSurface* 
             break;
         }
         case 32: {
-            MEColor* source = p_image->m_pixels + p_image->m_width * y;             // name guessed
-            DWORD* target = (DWORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
+            MEColor* source = p_image->m_pixels + p_image->m_width * y;
+            DWORD* target = (DWORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y);
             for (DWORD x = 0; x < desc.dwWidth; x++) {
                 *target++ = ((source->m_red >> redLoss) << redShift) + ((source->m_green >> greenLoss) << greenShift) +
                             ((source->m_alpha >> alphaLoss) << alphaShift) +

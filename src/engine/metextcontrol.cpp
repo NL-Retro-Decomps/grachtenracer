@@ -269,15 +269,15 @@ METextControl::METextControl(
     alpha.Replace(".BMP", "_ALPHA.BMP");
     MEMaterial material; // name guessed
     material.SetColor(m_unk0xbc);
-    material.m_unk0x20 = p_font;
-    material.m_unk0x24 = alpha;
-    material.m_unk0x28 = 7;
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x30 = false;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-    m_face.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    material.m_textureFilename = p_font;
+    material.m_alphaFilename = alpha;
+    material.m_textureEffect = 7;
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_mipmaps = false;
+    material.m_skipLevels = 0;
+    material.m_disableFog = true;
+    m_face.m_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
     m_unk0x100 = false;
     FUN_0048c510();
 }
@@ -491,7 +491,7 @@ void METextControl::FUN_0048c510()
     }
 
     float x = starts[0]; // name guessed
-    m_face.m_vertices->VTable0x0c(6);
+    m_face.m_vertices->Lock(6);
     int quad = 0;        // name guessed
     int lineIndex = 0;   // name guessed
     for (i = 0; i < length; i++) {
@@ -536,7 +536,7 @@ void METextControl::FUN_0048c510()
             x += advance + m_unk0xc4;
         }
     }
-    m_face.m_vertices->VTable0x10();
+    m_face.m_vertices->Unlock();
     m_unk0x100 = true;
 }
 

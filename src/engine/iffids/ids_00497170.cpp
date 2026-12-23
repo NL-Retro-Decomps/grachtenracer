@@ -257,7 +257,7 @@ void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr
             }
         }
         if (count > 0) {
-            (*p_buffer)->VTable0x0c(6);
+            (*p_buffer)->Lock(6);
             if (!p_params.m_unk0x0c) {
                 for (int i = 0; i < count; i++) {
                     MEVertex& vertex = (*p_buffer)->m_vertices[i]; // name guessed
@@ -272,7 +272,7 @@ void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr
             else {
                 ReadParamBytes(p_params, (*p_buffer)->m_vertices, count * sizeof(MEVertex));
             }
-            (*p_buffer)->VTable0x10();
+            (*p_buffer)->Unlock();
         }
     }
     p_file.Close();

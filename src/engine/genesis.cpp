@@ -40,9 +40,9 @@ MEGenesisTexture::~MEGenesisTexture()
 }
 
 // FUNCTION: GRACHTEN 0x004b2280
-bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
+bool MEGenesisTexture::Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {
-    m_unk0x10 = 0;
+    m_memorySize = 0;
     void* bits; // name guessed
     int levels; // name guessed
     if (p_options.m_mipmaps) {
@@ -52,10 +52,10 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
     else {
         levels = 1;
     }
-    m_unk0x08 = p_images[0]->m_width;
-    m_unk0x0c = p_images[0]->m_height;
+    m_width = p_images[0]->m_width;
+    m_height = p_images[0]->m_height;
 
-    if (p_options.m_unk0x28 == 2) {
+    if (p_options.m_textureEffect == 2) {
         for (int i = 0; i < levels; i++) {
             p_images[i]->ToRGBA();
             MEImage* image = p_images[i]; // name guessed
@@ -77,7 +77,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
         MEGenesisPixelFormat format; // name guessed
         format.m_format = 7;
         format.m_flags = 0x10002;
-        m_handle = m_api->m_driver->m_createTexture(m_unk0x08, m_unk0x0c, levels, &format);
+        m_handle = m_api->m_driver->m_createTexture(m_width, m_height, levels, &format);
         if (m_handle == 0) {
             return false;
         }
@@ -92,7 +92,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
                 }
             }
             m_api->m_driver->m_unlock(m_handle, i);
-            m_unk0x10 += p_images[i]->m_width * p_images[i]->m_height * 2;
+            m_memorySize += p_images[i]->m_width * p_images[i]->m_height * 2;
         }
         return true;
     }
@@ -100,7 +100,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
         MEGenesisPixelFormat format; // name guessed
         format.m_format = 7;
         format.m_flags = 2;
-        m_handle = m_api->m_driver->m_createTexture(m_unk0x08, m_unk0x0c, levels, &format);
+        m_handle = m_api->m_driver->m_createTexture(m_width, m_height, levels, &format);
         if (m_handle == 0) {
             return false;
         }
@@ -115,7 +115,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
                 }
             }
             m_api->m_driver->m_unlock(m_handle, i);
-            m_unk0x10 += p_images[i]->m_width * p_images[i]->m_height * 2;
+            m_memorySize += p_images[i]->m_width * p_images[i]->m_height * 2;
         }
         return true;
     }
@@ -137,7 +137,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
 
         format.m_format = 1;
         format.m_flags = 2;
-        m_handle = m_api->m_driver->m_createTexture(m_unk0x08, m_unk0x0c, levels, &format);
+        m_handle = m_api->m_driver->m_createTexture(m_width, m_height, levels, &format);
         if (m_handle == 0) {
             return false;
         }
@@ -151,7 +151,7 @@ bool MEGenesisTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextu
                 );
             }
             m_api->m_driver->m_unlock(m_handle, level);
-            m_unk0x10 += p_images[level]->m_width * p_images[level]->m_height;
+            m_memorySize += p_images[level]->m_width * p_images[level]->m_height;
         }
         m_api->m_driver->m_setPalette(m_handle, m_unk0x18);
     }

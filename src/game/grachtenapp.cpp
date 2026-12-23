@@ -10,7 +10,7 @@
 #include "racemodule.h"
 #include "appfile.h"
 #include "shuttercontrol.h"
-#include "engine/mematerial.h" // FUN_004776c0
+#include "engine/mematerial.h" // MEReleaseUnusedMaterials
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
 #include "engine/memixer.h"
@@ -44,7 +44,7 @@ extern MEIffID g_appIdPLYR;
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_3dAPI;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
-extern undefined4 g_unk0x522d4c;
+extern undefined4 g_skipTextureLevels;
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
 // list is not empty, and the last thing it calls. names guessed
@@ -155,7 +155,7 @@ BOOL CGrachtenApp::InitInstance()
     MEInitialize();
     m_unk0x16c = MEGetVolume(2);
     m_unk0x170 = MEIsMuted(2);
-    g_textureCache.m_unk0x00 = GetModulePath() + "\\";
+    g_textureCache.m_rootFolder = GetModulePath() + "\\";
     g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
     SetGameStrings();
     g_stringTable.Load("\\media\\language.iff");
@@ -316,13 +316,13 @@ bool CGrachtenApp::FUN_00405890() // name guessed
 
     switch (m_config.GetTextureDetail()) {
     case 0:
-        g_unk0x522d4c = 2;
+        g_skipTextureLevels = 2;
         break;
     case 1:
-        g_unk0x522d4c = 1;
+        g_skipTextureLevels = 1;
         break;
     case 2:
-        g_unk0x522d4c = 0;
+        g_skipTextureLevels = 0;
         break;
     }
 
@@ -571,7 +571,7 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     delete m_unk0xd0;
     m_unk0xd0 = NULL;
     FUN_0047d020();
-    FUN_004776c0();
+    MEReleaseUnusedMaterials();
     m_unk0xc0 = p_unk;
     switch (p_unk) {
     case 0:

@@ -3,7 +3,7 @@
 // FUNCTION: GRACHTEN 0x004b0070
 MED3DVertexBuffer::MED3DVertexBuffer(MED3D* p_api, int p_count) : MEVertexBuffer(p_count), m_api(p_api), m_buffer(NULL)
 {
-    VTable0x04(p_count);
+    SetCount(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x004b00f0
@@ -15,7 +15,7 @@ MED3DVertexBuffer::~MED3DVertexBuffer()
 }
 
 // FUNCTION: GRACHTEN 0x004b0140
-void MED3DVertexBuffer::VTable0x04(int p_count)
+void MED3DVertexBuffer::SetCount(int p_count)
 {
     if (p_count == 0) {
         if (m_buffer) {
@@ -48,10 +48,10 @@ void MED3DVertexBuffer::VTable0x04(int p_count)
 }
 
 // FUNCTION: GRACHTEN 0x004b0250
-void MED3DVertexBuffer::VTable0x0c(undefined4 p_flags)
+void MED3DVertexBuffer::Lock(undefined4 p_flags)
 {
     DWORD flags = DDLOCK_WAIT;
-    m_unk0x10 = p_flags;
+    m_lockFlags = p_flags;
     if (!(p_flags & 2)) {
         flags |= DDLOCK_READONLY;
     }
@@ -68,14 +68,14 @@ void MED3DVertexBuffer::VTable0x0c(undefined4 p_flags)
 }
 
 // FUNCTION: GRACHTEN 0x004b0290
-void MED3DVertexBuffer::VTable0x10()
+void MED3DVertexBuffer::Unlock()
 {
-    m_unk0x10 = 0;
+    m_lockFlags = 0;
     m_buffer->Unlock();
 }
 
 // FUNCTION: GRACHTEN 0x004b02b0
-void MED3DVertexBuffer::VTable0x08()
+void MED3DVertexBuffer::Optimize()
 {
-    m_buffer->VTable0x1c(m_api->m_device, 0);
+    m_buffer->Optimize(m_api->m_device, 0);
 }

@@ -14,11 +14,12 @@
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
 
-extern MEColor g_unk0x522d50; // meutil.cpp
+extern MEColor g_colorKey; // meutil.cpp
 
-// The default for MEMaterial::m_unk0x34. Its type and name are not known.
+// The m_skipLevels of new materials. CGrachtenApp sets it from the texture
+// detail; the menus use 0.
 // GLOBAL: GRACHTEN 0x00522d4c
-undefined4 g_unk0x522d4c;
+undefined4 g_skipTextureLevels;
 
 // The chunk-ID list, for the globals at 0x00522d30 down to 0x00522c1c. Each
 // source file that included the ID list got its own copy; this file's
@@ -27,217 +28,217 @@ undefined4 g_unk0x522d4c;
 // guesses, and `static` keeps the copies apart.
 
 // GLOBAL: GRACHTEN 0x00522d30
-static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' '); // name guessed
+static MEIffID g_idMDL = mmioFOURCC('M', 'D', 'L', ' ');
 
 // GLOBAL: GRACHTEN 0x00522d2c
-static MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L'); // name guessed
+static MEIffID g_idSMDL = mmioFOURCC('S', 'M', 'D', 'L');
 
 // GLOBAL: GRACHTEN 0x00522d28
-static MEIffID g_idMESH = mmioFOURCC('M', 'E', 'S', 'H'); // name guessed
+static MEIffID g_idMESH = mmioFOURCC('M', 'E', 'S', 'H');
 
 // GLOBAL: GRACHTEN 0x00522d24
-static MEIffID g_idMATR = mmioFOURCC('M', 'A', 'T', 'R'); // name guessed
+static MEIffID g_idMATR = mmioFOURCC('M', 'A', 'T', 'R');
 
 // GLOBAL: GRACHTEN 0x00522d20
-static MEIffID g_idVTXB = mmioFOURCC('V', 'T', 'X', 'B'); // name guessed
+static MEIffID g_idVTXB = mmioFOURCC('V', 'T', 'X', 'B');
 
 // GLOBAL: GRACHTEN 0x00522d1c
-static MEIffID g_idVTIB = mmioFOURCC('V', 'T', 'I', 'B'); // name guessed
+static MEIffID g_idVTIB = mmioFOURCC('V', 'T', 'I', 'B');
 
 // GLOBAL: GRACHTEN 0x00522d18
-static MEIffID g_idSPLN = mmioFOURCC('S', 'P', 'L', 'N'); // name guessed
+static MEIffID g_idSPLN = mmioFOURCC('S', 'P', 'L', 'N');
 
 // GLOBAL: GRACHTEN 0x00522d14
-static MEIffID g_idPHYS = mmioFOURCC('P', 'H', 'Y', 'S'); // name guessed
+static MEIffID g_idPHYS = mmioFOURCC('P', 'H', 'Y', 'S');
 
 // GLOBAL: GRACHTEN 0x00522d10
-static MEIffID g_idFOG = mmioFOURCC('F', 'O', 'G', ' '); // name guessed
+static MEIffID g_idFOG = mmioFOURCC('F', 'O', 'G', ' ');
 
 // GLOBAL: GRACHTEN 0x00522d0c
-static MEIffID g_idAMBL = mmioFOURCC('A', 'M', 'B', 'L'); // name guessed
+static MEIffID g_idAMBL = mmioFOURCC('A', 'M', 'B', 'L');
 
 // GLOBAL: GRACHTEN 0x00522d08
-static MEIffID g_idDIRL = mmioFOURCC('D', 'I', 'R', 'L'); // name guessed
+static MEIffID g_idDIRL = mmioFOURCC('D', 'I', 'R', 'L');
 
 // GLOBAL: GRACHTEN 0x00522d04
-static MEIffID g_idLENS = mmioFOURCC('L', 'E', 'N', 'S'); // name guessed
+static MEIffID g_idLENS = mmioFOURCC('L', 'E', 'N', 'S');
 
 // GLOBAL: GRACHTEN 0x00522d00
-static MEIffID g_id3DST = mmioFOURCC('3', 'D', 'S', 'T'); // name guessed
+static MEIffID g_id3DST = mmioFOURCC('3', 'D', 'S', 'T');
 
 // GLOBAL: GRACHTEN 0x00522cfc
-static MEIffID g_idAUST = mmioFOURCC('A', 'U', 'S', 'T'); // name guessed
+static MEIffID g_idAUST = mmioFOURCC('A', 'U', 'S', 'T');
 
 // GLOBAL: GRACHTEN 0x00522cf8
-static MEIffID g_idAUSS = mmioFOURCC('A', 'U', 'S', 'S'); // name guessed
+static MEIffID g_idAUSS = mmioFOURCC('A', 'U', 'S', 'S');
 
 // GLOBAL: GRACHTEN 0x00522cf4
-static MEIffID g_idPTCL = mmioFOURCC('P', 'T', 'C', 'L'); // name guessed
+static MEIffID g_idPTCL = mmioFOURCC('P', 'T', 'C', 'L');
 
 // GLOBAL: GRACHTEN 0x00522cf0
-static MEIffID g_idTDBE = mmioFOURCC('T', 'D', 'B', 'E'); // name guessed
+static MEIffID g_idTDBE = mmioFOURCC('T', 'D', 'B', 'E');
 
 // GLOBAL: GRACHTEN 0x00522cec
-static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E'); // name guessed
+static MEIffID g_idNAME = mmioFOURCC('N', 'A', 'M', 'E');
 
 // GLOBAL: GRACHTEN 0x00522ce8
-static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T'); // name guessed
+static MEIffID g_idLIST = mmioFOURCC('L', 'I', 'S', 'T');
 
 // GLOBAL: GRACHTEN 0x00522ce4
-static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M'); // name guessed
+static MEIffID g_idITEM = mmioFOURCC('I', 'T', 'E', 'M');
 
 // GLOBAL: GRACHTEN 0x00522ce0
-static MEIffID g_idPROP = mmioFOURCC('P', 'R', 'O', 'P'); // name guessed
+static MEIffID g_idPROP = mmioFOURCC('P', 'R', 'O', 'P');
 
 // GLOBAL: GRACHTEN 0x00522cdc
-static MEIffID g_idACOL = mmioFOURCC('A', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idACOL = mmioFOURCC('A', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522cd8
-static MEIffID g_idDCOL = mmioFOURCC('D', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idDCOL = mmioFOURCC('D', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522cd4
-static MEIffID g_idSCOL = mmioFOURCC('S', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idSCOL = mmioFOURCC('S', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522cd0
-static MEIffID g_idSLVL = mmioFOURCC('S', 'L', 'V', 'L'); // name guessed
+static MEIffID g_idSLVL = mmioFOURCC('S', 'L', 'V', 'L');
 
 // GLOBAL: GRACHTEN 0x00522ccc
-static MEIffID g_idGLOS = mmioFOURCC('G', 'L', 'O', 'S'); // name guessed
+static MEIffID g_idGLOS = mmioFOURCC('G', 'L', 'O', 'S');
 
 // GLOBAL: GRACHTEN 0x00522cc8
-static MEIffID g_idTEX = mmioFOURCC('T', 'E', 'X', ' '); // name guessed
+static MEIffID g_idTEX = mmioFOURCC('T', 'E', 'X', ' ');
 
 // GLOBAL: GRACHTEN 0x00522cc4
-static MEIffID g_idTEXA = mmioFOURCC('T', 'E', 'X', 'A'); // name guessed
+static MEIffID g_idTEXA = mmioFOURCC('T', 'E', 'X', 'A');
 
 // GLOBAL: GRACHTEN 0x00522cc0
-static MEIffID g_idTEXE = mmioFOURCC('T', 'E', 'X', 'E'); // name guessed
+static MEIffID g_idTEXE = mmioFOURCC('T', 'E', 'X', 'E');
 
 // GLOBAL: GRACHTEN 0x00522cbc
-static MEIffID g_idALPH = mmioFOURCC('A', 'L', 'P', 'H'); // name guessed
+static MEIffID g_idALPH = mmioFOURCC('A', 'L', 'P', 'H');
 
 // GLOBAL: GRACHTEN 0x00522cb8
-static MEIffID g_idZRD = mmioFOURCC('Z', 'R', 'D', ' '); // name guessed
+static MEIffID g_idZRD = mmioFOURCC('Z', 'R', 'D', ' ');
 
 // GLOBAL: GRACHTEN 0x00522cb4
-static MEIffID g_idZWR = mmioFOURCC('Z', 'W', 'R', ' '); // name guessed
+static MEIffID g_idZWR = mmioFOURCC('Z', 'W', 'R', ' ');
 
 // GLOBAL: GRACHTEN 0x00522cb0
-static MEIffID g_idSPHR = mmioFOURCC('S', 'P', 'H', 'R'); // name guessed
+static MEIffID g_idSPHR = mmioFOURCC('S', 'P', 'H', 'R');
 
 // GLOBAL: GRACHTEN 0x00522cac
-static MEIffID g_idSPHT = mmioFOURCC('S', 'P', 'H', 'T'); // name guessed
+static MEIffID g_idSPHT = mmioFOURCC('S', 'P', 'H', 'T');
 
 // GLOBAL: GRACHTEN 0x00522ca8
-static MEIffID g_idDIM = mmioFOURCC('D', 'I', 'M', ' '); // name guessed
+static MEIffID g_idDIM = mmioFOURCC('D', 'I', 'M', ' ');
 
 // GLOBAL: GRACHTEN 0x00522ca4
-static MEIffID g_idMASS = mmioFOURCC('M', 'A', 'S', 'S'); // name guessed
+static MEIffID g_idMASS = mmioFOURCC('M', 'A', 'S', 'S');
 
 // GLOBAL: GRACHTEN 0x00522ca0
-static MEIffID g_idELAS = mmioFOURCC('E', 'L', 'A', 'S'); // name guessed
+static MEIffID g_idELAS = mmioFOURCC('E', 'L', 'A', 'S');
 
 // GLOBAL: GRACHTEN 0x00522c9c
-static MEIffID g_idFRIC = mmioFOURCC('F', 'R', 'I', 'C'); // name guessed
+static MEIffID g_idFRIC = mmioFOURCC('F', 'R', 'I', 'C');
 
 // GLOBAL: GRACHTEN 0x00522c98
-static MEIffID g_idCDMP = mmioFOURCC('C', 'D', 'M', 'P'); // name guessed
+static MEIffID g_idCDMP = mmioFOURCC('C', 'D', 'M', 'P');
 
 // GLOBAL: GRACHTEN 0x00522c94
-static MEIffID g_idDMP = mmioFOURCC('D', 'M', 'P', ' '); // name guessed
+static MEIffID g_idDMP = mmioFOURCC('D', 'M', 'P', ' ');
 
 // GLOBAL: GRACHTEN 0x00522c90
-static MEIffID g_idFLAR = mmioFOURCC('F', 'L', 'A', 'R'); // name guessed
+static MEIffID g_idFLAR = mmioFOURCC('F', 'L', 'A', 'R');
 
 // GLOBAL: GRACHTEN 0x00522c8c
-static MEIffID g_idSPRG = mmioFOURCC('S', 'P', 'R', 'G'); // name guessed
+static MEIffID g_idSPRG = mmioFOURCC('S', 'P', 'R', 'G');
 
 // GLOBAL: GRACHTEN 0x00522c88
-static MEIffID g_idDEST = mmioFOURCC('D', 'E', 'S', 'T'); // name guessed
+static MEIffID g_idDEST = mmioFOURCC('D', 'E', 'S', 'T');
 
 // GLOBAL: GRACHTEN 0x00522c84
-static MEIffID g_idEMIS = mmioFOURCC('E', 'M', 'I', 'S'); // name guessed
+static MEIffID g_idEMIS = mmioFOURCC('E', 'M', 'I', 'S');
 
 // GLOBAL: GRACHTEN 0x00522c80
-static MEIffID g_idLIFE = mmioFOURCC('L', 'I', 'F', 'E'); // name guessed
+static MEIffID g_idLIFE = mmioFOURCC('L', 'I', 'F', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c7c
-static MEIffID g_idSPRD = mmioFOURCC('S', 'P', 'R', 'D'); // name guessed
+static MEIffID g_idSPRD = mmioFOURCC('S', 'P', 'R', 'D');
 
 // GLOBAL: GRACHTEN 0x00522c78
-static MEIffID g_idSPEE = mmioFOURCC('S', 'P', 'E', 'E'); // name guessed
+static MEIffID g_idSPEE = mmioFOURCC('S', 'P', 'E', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c74
-static MEIffID g_idPLAN = mmioFOURCC('P', 'L', 'A', 'N'); // name guessed
+static MEIffID g_idPLAN = mmioFOURCC('P', 'L', 'A', 'N');
 
 // GLOBAL: GRACHTEN 0x00522c70
-static MEIffID g_idISPD = mmioFOURCC('I', 'S', 'P', 'D'); // name guessed
+static MEIffID g_idISPD = mmioFOURCC('I', 'S', 'P', 'D');
 
 // GLOBAL: GRACHTEN 0x00522c6c
-static MEIffID g_idACCL = mmioFOURCC('A', 'C', 'C', 'L'); // name guessed
+static MEIffID g_idACCL = mmioFOURCC('A', 'C', 'C', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c68
-static MEIffID g_idLINE = mmioFOURCC('L', 'I', 'N', 'E'); // name guessed
+static MEIffID g_idLINE = mmioFOURCC('L', 'I', 'N', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c64
-static MEIffID g_idRSPD = mmioFOURCC('R', 'S', 'P', 'D'); // name guessed
+static MEIffID g_idRSPD = mmioFOURCC('R', 'S', 'P', 'D');
 
 // GLOBAL: GRACHTEN 0x00522c60
-static MEIffID g_idSSZE = mmioFOURCC('S', 'S', 'Z', 'E'); // name guessed
+static MEIffID g_idSSZE = mmioFOURCC('S', 'S', 'Z', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c5c
-static MEIffID g_idMSZE = mmioFOURCC('M', 'S', 'Z', 'E'); // name guessed
+static MEIffID g_idMSZE = mmioFOURCC('M', 'S', 'Z', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c58
-static MEIffID g_idESZE = mmioFOURCC('E', 'S', 'Z', 'E'); // name guessed
+static MEIffID g_idESZE = mmioFOURCC('E', 'S', 'Z', 'E');
 
 // GLOBAL: GRACHTEN 0x00522c54
-static MEIffID g_idSCOL2 = mmioFOURCC('S', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idSCOL2 = mmioFOURCC('S', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c50
-static MEIffID g_idMCOL = mmioFOURCC('M', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idMCOL = mmioFOURCC('M', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c4c
-static MEIffID g_idECOL = mmioFOURCC('E', 'C', 'O', 'L'); // name guessed
+static MEIffID g_idECOL = mmioFOURCC('E', 'C', 'O', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c48
-static MEIffID g_idANIT = mmioFOURCC('A', 'N', 'I', 'T'); // name guessed
+static MEIffID g_idANIT = mmioFOURCC('A', 'N', 'I', 'T');
 
 // GLOBAL: GRACHTEN 0x00522c44
-static MEIffID g_idANIT2 = mmioFOURCC('A', 'N', 'I', 'T'); // name guessed
+static MEIffID g_idANIT2 = mmioFOURCC('A', 'N', 'I', 'T');
 
 // GLOBAL: GRACHTEN 0x00522c40
-static MEIffID g_idLGT1 = mmioFOURCC('L', 'G', 'T', '1'); // name guessed
+static MEIffID g_idLGT1 = mmioFOURCC('L', 'G', 'T', '1');
 
 // GLOBAL: GRACHTEN 0x00522c3c
-static MEIffID g_idLGTA = mmioFOURCC('L', 'G', 'T', 'A'); // name guessed
+static MEIffID g_idLGTA = mmioFOURCC('L', 'G', 'T', 'A');
 
 // GLOBAL: GRACHTEN 0x00522c38
-static MEIffID g_idREFL = mmioFOURCC('R', 'E', 'F', 'L'); // name guessed
+static MEIffID g_idREFL = mmioFOURCC('R', 'E', 'F', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c34
-static MEIffID g_idMIPS = mmioFOURCC('M', 'I', 'P', 'S'); // name guessed
+static MEIffID g_idMIPS = mmioFOURCC('M', 'I', 'P', 'S');
 
 // GLOBAL: GRACHTEN 0x00522c30
-static MEIffID g_idATES = mmioFOURCC('A', 'T', 'E', 'S'); // name guessed
+static MEIffID g_idATES = mmioFOURCC('A', 'T', 'E', 'S');
 
 // GLOBAL: GRACHTEN 0x00522c2c
-static MEIffID g_idATVL = mmioFOURCC('A', 'T', 'V', 'L'); // name guessed
+static MEIffID g_idATVL = mmioFOURCC('A', 'T', 'V', 'L');
 
 // GLOBAL: GRACHTEN 0x00522c28
-static MEIffID g_idWIND = mmioFOURCC('W', 'I', 'N', 'D'); // name guessed
+static MEIffID g_idWIND = mmioFOURCC('W', 'I', 'N', 'D');
 
 // GLOBAL: GRACHTEN 0x00522c24
-static MEIffID g_idSMOO = mmioFOURCC('S', 'M', 'O', 'O'); // name guessed
+static MEIffID g_idSMOO = mmioFOURCC('S', 'M', 'O', 'O');
 
 // GLOBAL: GRACHTEN 0x00522c20
-static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
+static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G');
 
 // GLOBAL: GRACHTEN 0x00522c1c
-static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
+static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F');
 
-// The folder MELoadTexture looks in; CInGameInfoControl::SetUpMap sets it to
-// the level's folder. name guessed
+// The folder MELoadMaterial looks in; CInGameInfoControl::SetUpMap sets it to
+// the level's folder.
 // GLOBAL: GRACHTEN 0x00522d48
 CString MEMaterial::s_textureFolder = "";
 
@@ -255,60 +256,60 @@ MEMaterial::~MEMaterial()
 // FUNCTION: GRACHTEN 0x004757d0
 void MEMaterial::Reset()
 {
-    m_unk0x08 = g_colorWhite;
-    m_unk0x0c = g_colorWhite;
-    m_unk0x10 = g_colorWhite;
-    m_unk0x14 = 0.0f;
-    m_unk0x18 = 0.0f;
-    m_unk0x1c = true;
-    m_unk0x1d = false;
-    m_unk0x1e = false;
-    m_unk0x20 = "";
-    m_unk0x24 = "";
-    m_unk0x28 = 1;
-    m_unk0x2c = 0;
-    m_unk0x38 = false;
-    m_unk0x30 = true;
-    m_unk0x34 = g_unk0x522d4c;
-    m_unk0x39 = true;
-    m_unk0x3a = true;
-    m_unk0x3b = false;
-    m_unk0x3c = 0.5f;
-    m_unk0x44 = 1;
-    m_unk0x48 = 1.5697963f;
-    m_unk0x40 = false;
-    m_unk0x4c = true;
-    m_unk0x50.Clear();
+    m_ambientColour = g_colorWhite;
+    m_diffuseColour = g_colorWhite;
+    m_specularColour = g_colorWhite;
+    m_specularLevel = 0.0f;
+    m_glossiness = 0.0f;
+    m_lighten = true;
+    m_lightOnce = false;
+    m_lightOnlyAmbient = false;
+    m_textureFilename = "";
+    m_alphaFilename = "";
+    m_textureEffect = 1;
+    m_alpha = 0;
+    m_reflectionMapping = false;
+    m_mipmaps = true;
+    m_skipLevels = g_skipTextureLevels;
+    m_depthTest = true;
+    m_depthWrite = true;
+    m_alphaTest = false;
+    m_alphaTestReference = 0.5f;
+    m_winding = 1;
+    m_smoothingAngle = 1.5697963f;
+    m_disableFog = false;
+    m_ok = true;
+    m_texture.Clear();
 }
 
-// Whether the two materials look the same; the two floats near 0x3c and 0x48
-// only need to be close. name guessed
+// Whether the two materials look the same; m_alphaTestReference and m_smoothingAngle
+// only need to be close.
 // FUNCTION: GRACHTEN 0x00475880
 bool MEMaterial::IsSame(const MEMaterial& p_other) const
 {
-    return m_unk0x08 == p_other.m_unk0x08 && m_unk0x0c == p_other.m_unk0x0c && m_unk0x10 == p_other.m_unk0x10
-        && m_unk0x14 == p_other.m_unk0x14 && m_unk0x18 == p_other.m_unk0x18 && m_unk0x1c == p_other.m_unk0x1c
-        && m_unk0x1d == p_other.m_unk0x1d && m_unk0x1e == p_other.m_unk0x1e
-        && strcmp(m_unk0x20, p_other.m_unk0x20) == 0 && strcmp(m_unk0x24, p_other.m_unk0x24) == 0
-        && m_unk0x28 == p_other.m_unk0x28 && m_unk0x2c == p_other.m_unk0x2c && m_unk0x38 == p_other.m_unk0x38
-        && m_unk0x30 == p_other.m_unk0x30 && m_unk0x34 == p_other.m_unk0x34 && m_unk0x39 == p_other.m_unk0x39
-        && m_unk0x3a == p_other.m_unk0x3a && m_unk0x3b == p_other.m_unk0x3b
-        && MEExponent(m_unk0x3c - p_other.m_unk0x3c) <= -15 && m_unk0x44 == p_other.m_unk0x44
-        && MEExponent(m_unk0x48 - p_other.m_unk0x48) <= -15 && m_unk0x40 == p_other.m_unk0x40;
+    return m_ambientColour == p_other.m_ambientColour && m_diffuseColour == p_other.m_diffuseColour && m_specularColour == p_other.m_specularColour
+        && m_specularLevel == p_other.m_specularLevel && m_glossiness == p_other.m_glossiness && m_lighten == p_other.m_lighten
+        && m_lightOnce == p_other.m_lightOnce && m_lightOnlyAmbient == p_other.m_lightOnlyAmbient
+        && strcmp(m_textureFilename, p_other.m_textureFilename) == 0 && strcmp(m_alphaFilename, p_other.m_alphaFilename) == 0
+        && m_textureEffect == p_other.m_textureEffect && m_alpha == p_other.m_alpha && m_reflectionMapping == p_other.m_reflectionMapping
+        && m_mipmaps == p_other.m_mipmaps && m_skipLevels == p_other.m_skipLevels && m_depthTest == p_other.m_depthTest
+        && m_depthWrite == p_other.m_depthWrite && m_alphaTest == p_other.m_alphaTest
+        && MEExponent(m_alphaTestReference - p_other.m_alphaTestReference) <= -15 && m_winding == p_other.m_winding
+        && MEExponent(m_smoothingAngle - p_other.m_smoothingAngle) <= -15 && m_disableFog == p_other.m_disableFog;
 }
 
 // FUNCTION: GRACHTEN 0x00475a40
 void MEMaterial::SetColor(MEColor p_color)
 {
-    m_unk0x18 = 0.8f;
-    m_unk0x08 = p_color;
-    m_unk0x0c = p_color;
-    m_unk0x14 = 1.0f;
-    m_unk0x10 = MEColor(0xff, 0xff, 0xff);
+    m_glossiness = 0.8f;
+    m_ambientColour = p_color;
+    m_diffuseColour = p_color;
+    m_specularLevel = 1.0f;
+    m_specularColour = MEColor(0xff, 0xff, 0xff);
 }
 
 // The game's texture folder, where a texture is looked for when the folder
-// in MEMaterial::s_textureFolder doesn't have it. name guessed
+// in MEMaterial::s_textureFolder doesn't have it.
 // GLOBAL: GRACHTEN 0x0050f344
 const char* g_texturePath = "Media\\Textures\\";
 
@@ -320,11 +321,11 @@ std::vector<METextureCacheEntry> MEMaterialCache::s_textures;
 
 // The path of the texture p_name: in MEMaterial::s_textureFolder's folder when the file is
 // there or the texture cache knows it, else in the game's texture folder on
-// the same terms, else p_name itself. names guessed
+// the same terms, else p_name itself.
 // FUNCTION: GRACHTEN 0x00475a80
 CString MEFindTexturePath(CString p_name)
 {
-    CString path; // name guessed
+    CString path;
     if (strcmp(p_name, "") == 0) {
         path = "";
     }
@@ -344,18 +345,17 @@ CString MEFindTexturePath(CString p_name)
 
 // Loads the material's image (with the alpha file for format 7), sized up to
 // powers of two, and adds it to p_images; false when it can't be read.
-// name guessed
 // push_back's call to vector<MEImage*>::_Destroy (a bare `ret 8`) goes to
 // the exe's folded copy 0x0040ca20; 0x004a3790 has the same code.
 // FUNCTION: GRACHTEN 0x00475d40
 bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
 {
-    MEImage* image; // name guessed
-    if (m_unk0x28 == 7) {
-        image = new MEImage(m_unk0x20, m_unk0x24);
+    MEImage* image;
+    if (m_textureEffect == 7) {
+        image = new MEImage(m_textureFilename, m_alphaFilename);
     }
     else {
-        image = new MEImage(m_unk0x20);
+        image = new MEImage(m_textureFilename);
     }
     if (!image || !image->m_ok) {
         delete image;
@@ -367,7 +367,7 @@ bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
 }
 
 // Small getters for the texture loader. They count as inline calls, which
-// decides what VC6 still expands there. names guessed
+// decides what VC6 still expands there.
 inline int WidthOf(const MEImage* p_image)
 {
     return p_image->m_width;
@@ -393,22 +393,22 @@ inline bool NoMipmaps()
     return g_3dAPI->m_noMipMapping;
 }
 
-inline int FormatOf(const MEMaterial* p_material)
+inline int EffectOf(const MEMaterial* p_material)
 {
-    return p_material->m_unk0x28;
+    return p_material->m_textureEffect;
 }
 
 inline bool HasThreshold(const MEMaterial* p_material)
 {
-    return p_material->m_unk0x3b;
+    return p_material->m_alphaTest;
 }
 
 inline float ThresholdOf(const MEMaterial* p_material)
 {
-    return p_material->m_unk0x3c;
+    return p_material->m_alphaTestReference;
 }
 
-// Points a reference to another object. name guessed
+// Points a reference to another object.
 inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 {
     if (p_ref.m_ptr != p_ptr) {
@@ -423,46 +423,46 @@ inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 
 // Loads the material's texture unless one for the same files is loaded
 // already: its images come from the texture cache or else from the BMP. Large
-// images are dropped (m_unk0x34 levels, what the 3D API can't hold, and all
+// images are dropped (m_skipLevels levels, what the 3D API can't hold, and all
 // but one without mipmaps), then the colour key or alpha goes in and the 3D API
-// makes the texture. names guessed
+// makes the texture.
 // Both TRACE lines are guesses. The one at the end leaves traces in a release
 // build (docs/COMPILER.md); the first stands for a branch that has no code. Their
 // text and arguments are not known, only that the last one uses GetName().
 // FUNCTION: GRACHTEN 0x00475fc0
-void MEMaterial::FUN_00475fc0()
+void MEMaterial::LoadTexture()
 {
     if (!g_3dAPI) {
         return;
     }
-    if (strcmp(m_unk0x20, "") == 0) {
-        m_unk0x4c = true;
+    if (strcmp(m_textureFilename, "") == 0) {
+        m_ok = true;
         return;
     }
-    m_unk0x50 = MEFindLoadedTexture(m_unk0x20, m_unk0x24, m_unk0x28, m_unk0x34);
-    if (m_unk0x50 == NULL) {
-        std::vector<MEImage*> images;                             // name guessed
-        METextureInfo* info = g_textureCache.Find(m_unk0x20); // name guessed
-        bool loaded = false; // name guessed
+    m_texture = MEFindLoadedTexture(m_textureFilename, m_alphaFilename, m_textureEffect, m_skipLevels);
+    if (m_texture == NULL) {
+        std::vector<MEImage*> images;
+        METextureInfo* info = g_textureCache.Find(m_textureFilename);
+        bool loaded = false;
         if (info) {
             loaded = g_textureCache.Load(info, &images);
         }
         if (loaded) {
-            TRACE("Loaded texture %s from the cache\n", m_unk0x20);
+            TRACE("Loaded texture %s from the cache\n", m_textureFilename);
         }
         else if (ReadImage(images)) {
-            MEDebugPrint("Loaded texture %s as a BMP\n", m_unk0x20);
+            MEDebugPrint("Loaded texture %s as a BMP\n", m_textureFilename);
         }
         else {
-            MEDebugPrint("%s could not load %s.\n", g_3dAPI->GetName(), m_unk0x20);
-            m_unk0x4c = false;
+            MEDebugPrint("%s could not load %s.\n", g_3dAPI->GetName(), m_textureFilename);
+            m_ok = false;
             return;
         }
-        for (int i = 0; i < (int) m_unk0x34; i++) {
+        for (int i = 0; i < (int) m_skipLevels; i++) {
             if (images.size() <= 1) {
                 break;
             }
-            MEImage* first = images[0]; // name guessed
+            MEImage* first = images[0];
             if (WidthOf(first) <= 8 || HeightOf(first) <= 8) {
                 break;
             }
@@ -483,10 +483,10 @@ void MEMaterial::FUN_00475fc0()
             images[0]->Resize(MaxTextureWidth(), MaxTextureHeight());
         }
         for (unsigned int n = 0; n < images.size(); n++) {
-            switch (FormatOf(this)) {
+            switch (EffectOf(this)) {
             case 6:
                 images[n]->ToRGBA();
-                images[n]->SetAlpha(m_unk0x2c);
+                images[n]->SetAlpha(m_alpha);
                 break;
             case 5:
                 images[n]->ToRGBA();
@@ -500,11 +500,11 @@ void MEMaterial::FUN_00475fc0()
         }
         if (HasThreshold(this) && !g_3dAPI->HasAlphaTest()) {
             for (unsigned int m = 0; m < images.size(); m++) {
-                images[m]->ApplyAlphaThreshold((int) (ThresholdOf(this) * 255.0f), g_unk0x522d50);
+                images[m]->ApplyAlphaThreshold((int) (ThresholdOf(this) * 255.0f), g_colorKey);
             }
         }
-        SetRef(m_unk0x50, g_3dAPI->CreateTexture());
-        if (m_unk0x50 == NULL) {
+        SetRef(m_texture, g_3dAPI->CreateTexture());
+        if (m_texture == NULL) {
             while (!images.empty()) {
                 delete images.back();
                 images.back() = NULL;
@@ -513,11 +513,11 @@ void MEMaterial::FUN_00475fc0()
             return;
         }
         // The options are the material itself.
-        if (!((METexture*) (MEReferencable*) m_unk0x50)->VTable0x04(images, (const METextureOptions&) *this)) {
-            delete (MEReferencable*) m_unk0x50;
-            if (m_unk0x50.m_ptr) {
-                m_unk0x50.m_ptr->ReleaseCount();
-                m_unk0x50.m_ptr = NULL;
+        if (!((METexture*) (MEReferencable*) m_texture)->Create(images, (const METextureOptions&) *this)) {
+            delete (MEReferencable*) m_texture;
+            if (m_texture.m_ptr) {
+                m_texture.m_ptr->ReleaseCount();
+                m_texture.m_ptr = NULL;
             }
         }
         while (!images.empty()) {
@@ -525,16 +525,16 @@ void MEMaterial::FUN_00475fc0()
             images.back() = NULL;
             images.pop_back();
         }
-        if (m_unk0x50 != NULL) {
-            TRACE("%s: loaded %s (alpha %s), format %d, maximum %d x %d\n", (const char*) g_3dAPI->GetName(), (const char*) m_unk0x20, (const char*) m_unk0x24, FormatOf(this), MaxTextureWidth(), MaxTextureHeight());
+        if (m_texture != NULL) {
+            TRACE("%s: loaded %s (alpha %s), format %d, maximum %d x %d\n", (const char*) g_3dAPI->GetName(), (const char*) m_textureFilename, (const char*) m_alphaFilename, EffectOf(this), MaxTextureWidth(), MaxTextureHeight());
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x00476530
-int MEMaterial::GetUnk0x28Kind() const
+int MEMaterial::GetBlendMode() const
 {
-    switch (m_unk0x28) {
+    switch (m_textureEffect) {
     case 2:
         return 1;
     case 3:
@@ -556,10 +556,9 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const boo
 // through these; VC6 inlines all of them there but the last, whose
 // out-of-line copy is 0x00477d50. The values come by reference: the field's
 // address is worked out before the chunk is opened, its value read after.
-// names guessed
 inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const MEColor& p_value)
 {
-    CGameInfoChunk chunk(p_params, p_id, false); // name guessed
+    CGameInfoChunk chunk(p_params, p_id, false);
     WriteParamColor(p_params, p_value);
     chunk.End();
 }
@@ -601,7 +600,7 @@ void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
                       const MEIffID& p_id, unsigned long* p_out); // 0x00477d20
 void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
 
-// Conditional readers for colour and texture chunks. Names guessed.
+// Conditional readers for colour and texture chunks.
 static inline void ReadParamColorIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
                                     const MEIffID& p_id, MEColor* p_out)
 {
@@ -619,55 +618,55 @@ static inline void ReadParamTokenIf(CGameInfoParams& p_params, CGameInfoFile& p_
 }
 
 // Reads a MATR chunk: each of its chunks sets one setting of a material, and
-// the reader then looks up the texture for it (MELoadTexture) and puts that
+// the reader then looks up the texture for it (MELoadMaterial) and puts that
 // in p_material. ReadFace (0x004969a0) calls it for the face's material.
 // The exe keeps the three readers defined below and the assignment as
 // calls; the pragmas keep them out of line here too.
 // Keep ALPH as an explicit comparison. This lets VC6 inline the ATVL
-// reader while keeping the three MEColor constructors as calls. Names guessed.
+// reader while keeping the three MEColor constructors as calls.
 // FUNCTION: GRACHTEN 0x00476570
-void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material)
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEFaceMaterial>* p_material)
 {
     if (p_file.IsGroup() && p_file.m_unk0x04.m_id == g_idMATR.m_id) {
-        MEMaterial material; // name guessed
+        MEMaterial material;
         if (p_file.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                ReadParamColorIf(p_params, chunk, g_idACOL, &material.m_unk0x08);
-                ReadParamColorIf(p_params, chunk, g_idDCOL, &material.m_unk0x0c);
-                ReadParamColorIf(p_params, chunk, g_idSCOL, &material.m_unk0x10);
-                ReadParamValueIf(p_params, chunk, g_idSLVL, &material.m_unk0x14);
-                ReadParamValueIf(p_params, chunk, g_idGLOS, &material.m_unk0x18);
-                ReadParamBoolIf(p_params, chunk, g_idANIT2, &material.m_unk0x1c);
-                ReadParamBoolIf(p_params, chunk, g_idLGT1, &material.m_unk0x1d);
-                ReadParamBoolIf(p_params, chunk, g_idLGTA, &material.m_unk0x1e);
-                ReadParamTokenIf(p_params, chunk, g_idTEX, material.m_unk0x20);
-                ReadParamTokenIf(p_params, chunk, g_idTEXA, material.m_unk0x24);
-                ReadParamULongIf(p_params, chunk, g_idTEXE, (unsigned long*) &material.m_unk0x28);
+                CGameInfoFile chunk(p_params);
+                ReadParamColorIf(p_params, chunk, g_idACOL, &material.m_ambientColour);
+                ReadParamColorIf(p_params, chunk, g_idDCOL, &material.m_diffuseColour);
+                ReadParamColorIf(p_params, chunk, g_idSCOL, &material.m_specularColour);
+                ReadParamValueIf(p_params, chunk, g_idSLVL, &material.m_specularLevel);
+                ReadParamValueIf(p_params, chunk, g_idGLOS, &material.m_glossiness);
+                ReadParamBoolIf(p_params, chunk, g_idANIT2, &material.m_lighten);
+                ReadParamBoolIf(p_params, chunk, g_idLGT1, &material.m_lightOnce);
+                ReadParamBoolIf(p_params, chunk, g_idLGTA, &material.m_lightOnlyAmbient);
+                ReadParamTokenIf(p_params, chunk, g_idTEX, material.m_textureFilename);
+                ReadParamTokenIf(p_params, chunk, g_idTEXA, material.m_alphaFilename);
+                ReadParamULongIf(p_params, chunk, g_idTEXE, (unsigned long*) &material.m_textureEffect);
                 if (chunk.m_unk0x04.m_id == g_idALPH.m_id) {
-                    ReadParamLong(p_params, &material.m_unk0x2c);
+                    ReadParamLong(p_params, &material.m_alpha);
                 }
-                ReadParamBoolIf(p_params, chunk, g_idREFL, &material.m_unk0x38);
-                ReadParamBoolIf(p_params, chunk, g_idMIPS, &material.m_unk0x30);
-                ReadParamBoolIf(p_params, chunk, g_idZRD, &material.m_unk0x39);
-                ReadParamBoolIf(p_params, chunk, g_idZWR, &material.m_unk0x3a);
-                ReadParamBoolIf(p_params, chunk, g_idATES, &material.m_unk0x3b);
-                ReadParamValueIf(p_params, chunk, g_idATVL, &material.m_unk0x3c);
+                ReadParamBoolIf(p_params, chunk, g_idREFL, &material.m_reflectionMapping);
+                ReadParamBoolIf(p_params, chunk, g_idMIPS, &material.m_mipmaps);
+                ReadParamBoolIf(p_params, chunk, g_idZRD, &material.m_depthTest);
+                ReadParamBoolIf(p_params, chunk, g_idZWR, &material.m_depthWrite);
+                ReadParamBoolIf(p_params, chunk, g_idATES, &material.m_alphaTest);
+                ReadParamValueIf(p_params, chunk, g_idATVL, &material.m_alphaTestReference);
 #pragma inline_depth(0)
-                ReadParamULongIf(p_params, chunk, g_idWIND, (unsigned long*) &material.m_unk0x44);
-                ReadParamValueIf(p_params, chunk, g_idSMOO, &material.m_unk0x48);
-                ReadParamBoolIf(p_params, chunk, g_idDFOG, &material.m_unk0x40);
+                ReadParamULongIf(p_params, chunk, g_idWIND, (unsigned long*) &material.m_winding);
+                ReadParamValueIf(p_params, chunk, g_idSMOO, &material.m_smoothingAngle);
+                ReadParamBoolIf(p_params, chunk, g_idDFOG, &material.m_disableFog);
 #pragma inline_depth()
                 chunk.Close();
             } while (p_file.NextChunk());
         }
-        if (material.m_unk0x28 == 7) {
-            material.m_unk0x3b = true;
-            material.m_unk0x39 = true;
-            material.m_unk0x3a = true;
+        if (material.m_textureEffect == 7) {
+            material.m_alphaTest = true;
+            material.m_depthTest = true;
+            material.m_depthWrite = true;
         }
 #pragma inline_depth(0)
-        *p_material = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+        *p_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
 #pragma inline_depth()
     }
     p_file.Close();
@@ -679,40 +678,40 @@ void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEM
 // pointer getter (0x0042bc20), shared with CMenuControlHolder::Get and
 // CString's conversion; our linker keeps such copies apart, so the cast to
 // that holder is ours, as in MEDebugPrint. Every chunk goes through an inline
-// WriteChunk; VC6 stops inlining at the last one (DFOG). names guessed
+// WriteChunk; VC6 stops inlining at the last one (DFOG).
 // FUNCTION: GRACHTEN 0x004768f0
-void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material) // name guessed
+void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material)
 {
     if (p_material->m_ptr) {
-        CGameInfoChunk group(p_params, g_idMATR, true); // name guessed
-        WriteChunk(p_params, g_idACOL, (*p_material)->m_unk0x08);
-        WriteChunk(p_params, g_idDCOL, (*p_material)->m_unk0x0c);
-        WriteChunk(p_params, g_idSCOL, (*p_material)->m_unk0x10);
-        WriteChunk(p_params, g_idSLVL, (*p_material)->m_unk0x14);
-        WriteChunk(p_params, g_idGLOS, (*p_material)->m_unk0x18);
-        WriteChunk(p_params, g_idANIT2, (*p_material)->m_unk0x1c);
-        WriteChunk(p_params, g_idLGT1, (*p_material)->m_unk0x1d);
-        WriteChunk(p_params, g_idLGTA, (*p_material)->m_unk0x1e);
-        WriteChunk(p_params, g_idTEX, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_unk0x20));
-        WriteChunk(p_params, g_idTEXA, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_unk0x24));
-        WriteChunk(p_params, g_idTEXE, (*p_material)->m_unk0x28);
-        WriteChunk(p_params, g_idALPH, (*p_material)->m_unk0x2c);
-        WriteChunk(p_params, g_idREFL, (*p_material)->m_unk0x38);
-        WriteChunk(p_params, g_idMIPS, (*p_material)->m_unk0x30);
-        WriteChunk(p_params, g_idZRD, (*p_material)->m_unk0x39);
-        WriteChunk(p_params, g_idZWR, (*p_material)->m_unk0x3a);
-        WriteChunk(p_params, g_idATES, (*p_material)->m_unk0x3b);
-        WriteChunk(p_params, g_idATVL, (*p_material)->m_unk0x3c);
-        WriteChunk(p_params, g_idWIND, (*p_material)->m_unk0x44);
-        WriteChunk(p_params, g_idSMOO, (*p_material)->m_unk0x48);
-        WriteChunk(p_params, g_idDFOG, (*p_material)->m_unk0x40);
+        CGameInfoChunk group(p_params, g_idMATR, true);
+        WriteChunk(p_params, g_idACOL, (*p_material)->m_ambientColour);
+        WriteChunk(p_params, g_idDCOL, (*p_material)->m_diffuseColour);
+        WriteChunk(p_params, g_idSCOL, (*p_material)->m_specularColour);
+        WriteChunk(p_params, g_idSLVL, (*p_material)->m_specularLevel);
+        WriteChunk(p_params, g_idGLOS, (*p_material)->m_glossiness);
+        WriteChunk(p_params, g_idANIT2, (*p_material)->m_lighten);
+        WriteChunk(p_params, g_idLGT1, (*p_material)->m_lightOnce);
+        WriteChunk(p_params, g_idLGTA, (*p_material)->m_lightOnlyAmbient);
+        WriteChunk(p_params, g_idTEX, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_textureFilename));
+        WriteChunk(p_params, g_idTEXA, MEGetFileName(((MEMaterial*) ((CMenuControlHolder*) p_material)->Get())->m_alphaFilename));
+        WriteChunk(p_params, g_idTEXE, (*p_material)->m_textureEffect);
+        WriteChunk(p_params, g_idALPH, (*p_material)->m_alpha);
+        WriteChunk(p_params, g_idREFL, (*p_material)->m_reflectionMapping);
+        WriteChunk(p_params, g_idMIPS, (*p_material)->m_mipmaps);
+        WriteChunk(p_params, g_idZRD, (*p_material)->m_depthTest);
+        WriteChunk(p_params, g_idZWR, (*p_material)->m_depthWrite);
+        WriteChunk(p_params, g_idATES, (*p_material)->m_alphaTest);
+        WriteChunk(p_params, g_idATVL, (*p_material)->m_alphaTestReference);
+        WriteChunk(p_params, g_idWIND, (*p_material)->m_winding);
+        WriteChunk(p_params, g_idSMOO, (*p_material)->m_smoothingAngle);
+        WriteChunk(p_params, g_idDFOG, (*p_material)->m_disableFog);
         group.End();
     }
 }
 
 // A MERefPtr whose parts the loader below calls out of line: the AddRef of its
 // constructor (CRefHolder::AddRefHolder, 0x00403f20). Its operator-> is the
-// folded 0x0042bc20, which CMenuControlHolder::Get has. name guessed
+// folded 0x0042bc20, which CMenuControlHolder::Get has.
 class CMaterialHolder { // SIZE 0x04
 public:
     CMaterialHolder(MEMaterial* p_material) : m_ptr(p_material) { ((CRefHolder*) this)->AddRefHolder(); }
@@ -728,10 +727,10 @@ public:
 
     MEMaterial* GetMaterial() const { return m_ptr; }
 
-    MEMaterial* m_ptr; // 0x00, name guessed
+    MEMaterial* m_ptr; // 0x00
 };
 
-// Small helpers of the loader; the exe has them inlined. names guessed
+// Small helpers of the loader; the exe has them inlined.
 inline MEMaterial* GetLoadedMaterial(int p_index)
 {
     return MEMaterialCache::s_materials[p_index];
@@ -743,15 +742,15 @@ inline void AddLoadedMaterial(const MERefPtr<MEMaterial>& p_material)
 }
 
 // Finds the material in the list of loaded ones, or adds a copy of it with the
-// full paths of its two files and loads its texture. names guessed
+// full paths of its two files and loads its texture.
 // The linker folded the vector's insert with the one for MEControl, and one
 // return drops the copy through MEReferencable::ReleaseCount (0x00404530).
 // FUNCTION: GRACHTEN 0x00476e60
-MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
+MERefPtr<MEReferencable> MELoadMaterial(const MEMaterial& p_material)
 {
-    CMaterialHolder copy(new MEMaterial(p_material)); // name guessed
-    copy.m_ptr->m_unk0x20 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x20));
-    copy.m_ptr->m_unk0x24 = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_unk0x24));
+    CMaterialHolder copy(new MEMaterial(p_material));
+    copy.m_ptr->m_textureFilename = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_textureFilename));
+    copy.m_ptr->m_alphaFilename = MEFindTexturePath(MEGetFileName(((MEMaterial*) ((CMenuControlHolder&) copy).Get())->m_alphaFilename));
 #pragma inline_depth(0) // the exe calls size()
     for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
 #pragma inline_depth()
@@ -759,45 +758,45 @@ MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material)
             return (MEReferencable*) GetLoadedMaterial(i);
         }
     }
-    copy.GetMaterial()->FUN_00475fc0();
+    copy.GetMaterial()->LoadTexture();
     AddLoadedMaterial((MERefPtr<MEMaterial>&) copy);
-    FUN_00477160(copy.GetMaterial());
+    MECacheTexture(copy.GetMaterial());
     return (MEReferencable*) copy.GetMaterial();
 }
 
 // Adds the material's texture to MEMaterialCache::s_textures unless an entry for the same
-// files, format and m_unk0x34 is there already. name guessed
+// files, effect and m_skipLevels is there already.
 // FUNCTION: GRACHTEN 0x00477160
-void FUN_00477160(MEMaterial* p_material)
+void MECacheTexture(MEMaterial* p_material)
 {
-    if (p_material && !p_material->m_unk0x20.IsEmpty() && p_material->m_unk0x50.m_ptr) {
-        MEReferencable* texture = MEFindLoadedTexture(p_material->m_unk0x20, p_material->m_unk0x24, p_material->m_unk0x28, p_material->m_unk0x34); // name guessed
+    if (p_material && !p_material->m_textureFilename.IsEmpty() && p_material->m_texture.m_ptr) {
+        MEReferencable* texture = MEFindLoadedTexture(p_material->m_textureFilename, p_material->m_alphaFilename, p_material->m_textureEffect, p_material->m_skipLevels);
         if (texture == NULL) {
             MEMaterialCache::s_textures.push_back(METextureCacheEntry());
-            MEMaterialCache::s_textures.back().m_name = p_material->m_unk0x20;
-            MEMaterialCache::s_textures.back().m_unk0x04 = p_material->m_unk0x24;
-            MEMaterialCache::s_textures.back().m_unk0x08 = p_material->m_unk0x28;
-            MEMaterialCache::s_textures.back().m_unk0x0c = p_material->m_unk0x34;
-            MEMaterialCache::s_textures.back().m_texture = p_material->m_unk0x50;
+            MEMaterialCache::s_textures.back().m_name = p_material->m_textureFilename;
+            MEMaterialCache::s_textures.back().m_alphaName = p_material->m_alphaFilename;
+            MEMaterialCache::s_textures.back().m_textureEffect = p_material->m_textureEffect;
+            MEMaterialCache::s_textures.back().m_skipLevels = p_material->m_skipLevels;
+            MEMaterialCache::s_textures.back().m_texture = p_material->m_texture;
         }
     }
 }
 
 // The texture already loaded from the files p_name and p_alpha (looked for
-// as MEFindTexturePath does) for the format p_format and p_unk, or NULL. The
-// alpha file counts only for the formats 4 to 6. names guessed
+// as MEFindTexturePath does) for p_textureEffect and p_skipLevels, or NULL. The
+// alpha file counts only for the effects 4 to 6.
 // FUNCTION: GRACHTEN 0x00477350
-MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_format, int p_unk)
+MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_textureEffect, int p_skipLevels)
 {
     if (p_name.IsEmpty()) {
         return NULL;
     }
-    CString name = MEFindTexturePath(MEGetFileName(p_name));    // name guessed
-    CString alpha = MEFindTexturePath(MEGetFileName(p_alpha)); // name guessed
-    for (METextureCacheEntry* entry = MEMaterialCache::s_textures.begin(); entry != MEMaterialCache::s_textures.end(); entry++) { // name guessed
-        bool formatCounts = p_format == 4 || p_format == 5 || p_format == 6; // name guessed
-        if (p_unk == entry->m_unk0x0c && (!formatCounts || p_format == entry->m_unk0x08)
-            && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_unk0x04) == 0) {
+    CString name = MEFindTexturePath(MEGetFileName(p_name));
+    CString alpha = MEFindTexturePath(MEGetFileName(p_alpha));
+    for (METextureCacheEntry* entry = MEMaterialCache::s_textures.begin(); entry != MEMaterialCache::s_textures.end(); entry++) {
+        bool effectCounts = p_textureEffect == 4 || p_textureEffect == 5 || p_textureEffect == 6;
+        if (p_skipLevels == entry->m_skipLevels && (!effectCounts || p_textureEffect == entry->m_textureEffect)
+            && strcmp(name, entry->m_name) == 0 && strcmp(alpha, entry->m_alphaName) == 0) {
             return entry->m_texture;
         }
     }
@@ -805,30 +804,29 @@ MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CStrin
 }
 
 // FUNCTION: GRACHTEN 0x00477510
-void FUN_00477510()
+void MELoadAllTextures()
 {
     for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
-        MEMaterialCache::s_materials[i]->FUN_00475fc0();
-        FUN_00477160(MEMaterialCache::s_materials[i]);
+        MEMaterialCache::s_materials[i]->LoadTexture();
+        MECacheTexture(MEMaterialCache::s_materials[i]);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00477550
-void FUN_00477550()
+void MEReleaseAllTextures()
 {
     MEMaterialCache::s_textures.clear();
     for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
         if (MEMaterialCache::s_materials[i]) {
-            MEMaterialCache::s_materials[i]->m_unk0x50.Clear();
+            MEMaterialCache::s_materials[i]->m_texture.Clear();
         }
     }
 }
 
 // Empties the material and texture lists: each erase copies the empty tail
 // over the head (dead), destroys the elements and moves _Last to _First.
-// name guessed
 // FUNCTION: GRACHTEN 0x004775e0
-void FUN_004775e0()
+void MEClearMaterials()
 {
     MEMaterialCache::s_materials.clear();
     MEMaterialCache::s_textures.clear();
@@ -865,9 +863,9 @@ inline vector<METextureCacheEntry>::iterator vector<METextureCacheEntry>::erase(
 }
 }
 
-// Drop the materials and textures whose only reference belongs to the cache. Name guessed.
+// Drop the materials and textures whose only reference belongs to the cache.
 // FUNCTION: GRACHTEN 0x004776c0
-void FUN_004776c0()
+void MEReleaseUnusedMaterials()
 {
     for (int i = 0; i < (int) MEMaterialCache::s_materials.size(); i++) {
         if (MEMaterialCache::s_materials[i]->m_refCount == 1) {
@@ -884,13 +882,13 @@ void FUN_004776c0()
 }
 
 // FUNCTION: GRACHTEN 0x00477810
-int FUN_00477810()
+int MEGetTextureMemory()
 {
-    int total = 0; // name guessed
+    int total = 0;
     for (int i = 0; i < (int) MEMaterialCache::s_textures.size(); i++) {
-        METexture* texture = (METexture*) (MEReferencable*) MEMaterialCache::s_textures[i].m_texture; // name guessed
+        METexture* texture = (METexture*) (MEReferencable*) MEMaterialCache::s_textures[i].m_texture;
         if (texture) {
-            total += texture->m_unk0x10;
+            total += texture->m_memorySize;
         }
     }
     return total;
@@ -898,10 +896,10 @@ int FUN_00477810()
 
 // The material reader (ReadMaterial, 0x00476570) reads a
 // few chunks through these: they read the value only when the file is on the
-// chunk p_id names. The reader calls the three out of line. names guessed
+// chunk p_id names. The reader calls the three out of line.
 // FUNCTION: GRACHTEN 0x00477cc0
 void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
-                      const MEIffID& p_id, float* p_out) // name guessed
+                      const MEIffID& p_id, float* p_out)
 {
     if (p_file.m_unk0x04.m_id == p_id.m_id) {
         ReadParamValue(p_params, p_out);
@@ -910,7 +908,7 @@ void ReadParamValueIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
 
 // FUNCTION: GRACHTEN 0x00477cf0
 void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
-                     const MEIffID& p_id, bool* p_out) // name guessed
+                     const MEIffID& p_id, bool* p_out)
 {
     if (p_file.m_unk0x04.m_id == p_id.m_id) {
         ReadParamBool(p_params, p_out);
@@ -919,7 +917,7 @@ void ReadParamBoolIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
 
 // FUNCTION: GRACHTEN 0x00477d20
 void ReadParamULongIf(CGameInfoParams& p_params, CGameInfoFile& p_file,
-                      const MEIffID& p_id, unsigned long* p_out) // name guessed
+                      const MEIffID& p_id, unsigned long* p_out)
 {
     if (p_file.m_unk0x04.m_id == p_id.m_id) {
         ReadParamULong(p_params, p_out);

@@ -199,8 +199,8 @@ inline void MERefPtr<MEControlObserver>::AddRefHolder()
 
 
 // The callback slot 0x34 passes on to the children. name guessed
-struct MEModelPartUnk0x10;
-typedef void (*MEControlCallback)(MEModelPartUnk0x10* p_unk);
+struct MEFaceMaterial;
+typedef void (*MEControlCallback)(MEFaceMaterial* p_material);
 
 // GLOBAL: GRACHTEN 0x0050a700
 // ??_R0?AVMEControl@@@8
@@ -828,10 +828,12 @@ void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare); // 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.
 // Reference counted: MEFace holds it through an MERefPtr (see 0x0047a320).
-struct MEModelPartUnk0x10 : public MEReferencable {
+// A face's material: the first part of MEMaterial, as a type of its own that
+// needs no mematerial.h.
+struct MEFaceMaterial : public MEReferencable {
     undefined m_unk0x08[0x14]; // 0x08
-    bool m_unk0x1c;            // 0x1c, MEFace::Light lights the face only when set
-    bool m_unk0x1d;            // 0x1d, MEModel::FUN_00482680 sets it
+    bool m_lighten;            // 0x1c
+    bool m_lightOnce;          // 0x1d
 };
 
 // Its destructor is written out in memodelcontrol.cpp; the compiler's would

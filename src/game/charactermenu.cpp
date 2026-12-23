@@ -11,7 +11,7 @@
 #include "engine/me3dapi.h"
 #include "watercontrol.h"
 
-extern undefined4 g_unk0x522d4c;
+extern undefined4 g_skipTextureLevels;
 
 struct MEColorCallbackData;
 void FUN_0041a040(MEColorCallbackData* p_data); // game/menumodule.cpp
@@ -135,8 +135,8 @@ void CCharacterMenu::VTable0x0c()
 {
     CMenuModule::VTable0x0c();
     m_unk0x44 = 0.7853982f; // pi / 4
-    undefined4 saved = g_unk0x522d4c; // name guessed
-    g_unk0x522d4c = 0;
+    undefined4 saved = g_skipTextureLevels; // name guessed
+    g_skipTextureLevels = 0;
     m_unk0x3c->AddChild(new MEModelControl(METransform(MEVector3(0.0f, -0.629f, 0.0f)), "Media\\Menu\\Boats\\interface_kade.meo"));
 
     if (g_objectList.m_unk0x04) {
@@ -206,7 +206,7 @@ void CCharacterMenu::VTable0x0c()
             }
         }
     }
-    g_unk0x522d4c = saved;
+    g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
         m_unk0x30.m_unk0x00->VTable0x5c(0.003f);

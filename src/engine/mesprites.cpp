@@ -38,12 +38,12 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
     float fNearV = 0.0f; // name guessed
     float fFarV = 1.0f;  // name guessed
     MEMaterial* material = (MEMaterial*) p_texture->m_ptr; // name guessed
-    METexture* texture = material ? (METexture*) material->m_unk0x50.m_ptr : NULL; // name guessed
+    METexture* texture = material ? (METexture*) material->m_texture.m_ptr : NULL; // name guessed
     if (texture) {
-        fNearU = NearTexel(texture->m_unk0x08);
-        fFarU = FarTexel(texture->m_unk0x08);
-        fNearV = NearTexel(texture->m_unk0x0c);
-        fFarV = FarTexel(texture->m_unk0x0c);
+        fNearU = NearTexel(texture->m_width);
+        fFarU = FarTexel(texture->m_width);
+        fNearV = NearTexel(texture->m_height);
+        fFarV = FarTexel(texture->m_height);
     }
     MEVector2 uvScale(fFarU, fFarV); // name guessed
     MEVector2 uvOffset(fNearU, fNearV); // name guessed
@@ -79,10 +79,10 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
 {
     MEFace face; // name guessed
 #pragma inline_depth(0)
-    if (face.m_unk0x04.m_ptr != p_texture->m_ptr) {
-        ((MERefPtr<MEReferencable>*) &face.m_unk0x04)->Clear();
-        ((CRefHolder*) &face.m_unk0x04)->m_unk0x00 = p_texture->m_ptr;
-        ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
+    if (face.m_material.m_ptr != p_texture->m_ptr) {
+        ((MERefPtr<MEReferencable>*) &face.m_material)->Clear();
+        ((CRefHolder*) &face.m_material)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_material)->AddRefHolder();
     }
 #pragma inline_depth()
     g_3dAPI->SetScreenSpace(1, 1);
@@ -115,10 +115,10 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
 
     MEFace face; // name guessed
 #pragma inline_depth(0)
-    if (face.m_unk0x04.m_ptr != p_texture->m_ptr) {
-        ((MERefPtr<MEReferencable>*) &face.m_unk0x04)->Clear();
-        ((CRefHolder*) &face.m_unk0x04)->m_unk0x00 = p_texture->m_ptr;
-        ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
+    if (face.m_material.m_ptr != p_texture->m_ptr) {
+        ((MERefPtr<MEReferencable>*) &face.m_material)->Clear();
+        ((CRefHolder*) &face.m_material)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_material)->AddRefHolder();
     }
 #pragma inline_depth()
     g_3dAPI->AllocateFace(&face, 4, 6, false);

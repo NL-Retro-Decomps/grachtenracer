@@ -3,7 +3,7 @@
 #include "unknowns.h"
 #include "engine/me3dapi.h"
 
-extern undefined4 g_unk0x522d4c;
+extern undefined4 g_skipTextureLevels;
 
 // FUNCTION: GRACHTEN 0x0041d6f0
 CSimpleMenu::CSimpleMenu()
@@ -63,8 +63,8 @@ static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder) // n
 void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries) // name guessed
 {
     m_unk0x8c = p_entries;
-    undefined4 saved = g_unk0x522d4c; // name guessed
-    g_unk0x522d4c = 0;
+    undefined4 saved = g_skipTextureLevels; // name guessed
+    g_skipTextureLevels = 0;
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(p_title), NULL); // name guessed
     for (int i = 0; i < m_unk0x8c.size(); i++) {
         unsigned int count = m_unk0x8c.size(); // name guessed
@@ -74,7 +74,7 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
         m_unk0x3c->AddChild(model);
         page->AddItem(new CMenuModuleUnk0x18::Item(i, m_unk0x8c[i].m_unk0x00, model->GetName(), -1.0f, m_unk0x8c[i].m_unk0x04, NULL, NULL));
     }
-    g_unk0x522d4c = saved;
+    g_skipTextureLevels = saved;
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page);
     m_unk0x18->SetUnk0x10(MEVector3(0.0f, 2.0f, 0.0f));
     FUN_0041b400();

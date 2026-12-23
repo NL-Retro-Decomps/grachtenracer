@@ -67,14 +67,14 @@ void CRipplingTextControl::FUN_0044d010(const char* p_text)
 void CRipplingTextControl::FUN_0044d190(const char* p_image, const char* p_alpha)
 {
     MEMaterial material; // name guessed
-    material.m_unk0x20 = p_image;
-    material.m_unk0x24 = p_alpha ? p_alpha : "";
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-    material.m_unk0x28 = p_alpha ? 7 : 1;
-    m_unk0xb4 = MELoadTexture(material);
+    material.m_textureFilename = p_image;
+    material.m_alphaFilename = p_alpha ? p_alpha : "";
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_skipLevels = 0;
+    material.m_disableFog = true;
+    material.m_textureEffect = p_alpha ? 7 : 1;
+    m_unk0xb4 = MELoadMaterial(material);
 }
 
 // FUNCTION: GRACHTEN 0x0044d2a0
@@ -148,8 +148,8 @@ void CRipplingTextControl::VTable0x0c()
 {
     static const float width = 0.2f; // name guessed
     MEMaterial* material = (MEMaterial*) (MEReferencable*) m_unk0xb4;                // cast guessed
-    METexture* texture = (METexture*) (MEReferencable*) material->m_unk0x50;          // cast guessed
-    float aspect = texture ? (float) (int) texture->m_unk0x08 / (int) texture->m_unk0x0c : 1.0f;
+    METexture* texture = (METexture*) (MEReferencable*) material->m_texture;          // cast guessed
+    float aspect = texture ? (float) (int) texture->m_width / (int) texture->m_height : 1.0f;
     RECT& viewport = g_3dAPI->m_viewport;
     float height = width / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left) * aspect);
     FUN_00498250(0.0f, 1.0f - height, width, height, &m_unk0xb4, &g_colorWhite);

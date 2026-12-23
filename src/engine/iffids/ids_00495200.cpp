@@ -241,11 +241,11 @@ MEPolygon MEFace::GetTriangle(int p_index) const
 {
     MEPolygon triangle; // name guessed
     triangle.m_count = 3;
-    m_vertices->VTable0x0c(1);
+    m_vertices->Lock(1);
     for (int i = 0; i < 3; i++) {
         triangle.m_vertices[i] = VertexAt(m_vertices, GetIndex(m_indices, m_start + p_index * 3 + i));
     }
-    m_vertices->VTable0x10();
+    m_vertices->Unlock();
     return triangle;
 }
 
@@ -258,7 +258,7 @@ void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face)
         do {
             CGameInfoFile chunk(p_params); // name guessed
             if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
-                ReadMaterial(p_params, chunk, &p_face->m_unk0x04);
+                ReadMaterial(p_params, chunk, &p_face->m_material);
             }
             else if (chunk.m_unk0x04.m_id == g_idVTXB.m_id) {
                 ReadVertexBuffer(p_params, chunk, &p_face->m_vertices);

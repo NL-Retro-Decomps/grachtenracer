@@ -93,12 +93,12 @@ void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureIn
 {
     if (p_file.m_unk0x04.m_id == g_idTDBE_tex.m_id) {
         ReadParamToken(p_params, p_info->m_name);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x04);
+        ReadParamULong(p_params, (unsigned long*) &p_info->m_format);
         ReadParamLong(p_params, (long*) &p_info->m_width);
         ReadParamLong(p_params, (long*) &p_info->m_height);
         ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwLowDateTime);
         ReadParamULong(p_params, (unsigned long*) &p_info->m_time.dwHighDateTime);
-        ReadParamULong(p_params, (unsigned long*) &p_info->m_unk0x18);
+        ReadParamULong(p_params, (unsigned long*) &p_info->m_offset);
     }
 }
 
@@ -106,10 +106,10 @@ void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureIn
 // FUNCTION: GRACHTEN 0x0046f0d0
 METextureInfo::METextureInfo()
 {
-    m_unk0x04 = 0;
+    m_format = 0;
     m_width = 0;
     m_height = 0;
-    m_unk0x18 = 0;
+    m_offset = 0;
     memset(&m_time, 0, 8);
 }
 
@@ -117,7 +117,7 @@ METextureInfo::METextureInfo()
 // cache file (Add) learns the ones it didn't know. p_folder ends in a
 // backslash. names guessed
 // FUNCTION: GRACHTEN 0x0046f3f0
-void METextureCache::FUN_0046f3f0(const CString& p_folder)
+void METextureCache::AddBitmaps(const CString& p_folder)
 {
     WIN32_FIND_DATA data; // name guessed
     memset(&data, 0, sizeof(data));
@@ -137,12 +137,12 @@ void METextureCache::FUN_0046f3f0(const CString& p_folder)
     }
 }
 
-// Looks the texture up by its name, relative to m_unk0x00's folder.
+// Looks the texture up by its name, relative to m_rootFolder.
 // FUNCTION: GRACHTEN 0x0046f870
 METextureInfo* METextureCache::Find(const CString& p_name)
 {
     CString name = MENormalizeName(p_name); // name guessed
-    MakeRelativePath(name, m_unk0x00);
+    MakeRelativePath(name, m_rootFolder);
     std::map<CString, METextureInfo>::iterator it = m_textures.find(name); // name guessed
     METextureInfo* info; // name guessed
     if (it == m_textures.end()) {
@@ -169,7 +169,7 @@ void FUN_texture_info_holder(std::vector<METextureInfo>& p_list, const METexture
 // A byte per pixel with a palette, else four. name guessed
 inline int METextureInfo::GetLevelSize(int p_level) const
 {
-    if (m_unk0x04 == 2) {
+    if (m_format == 2) {
         return GetMipWidth(p_level) * GetMipHeight(p_level);
     }
     return GetMipWidth(p_level) * GetMipHeight(p_level) * 4;
@@ -190,7 +190,7 @@ inline int METextureInfo::GetDataSize() const
 {
     int size = 0; // name guessed
     int i;
-    if (m_unk0x04 == 2) {
+    if (m_format == 2) {
         for (i = 0; i < GetMipCount(); i++) {
             size += GetMipWidth(i) * GetMipHeight(i);
         }
@@ -282,22 +282,22 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
     p_info->m_width = image->GetWidth();
     p_info->m_height = image->GetHeight();
     if (hasAlpha) {
-        p_info->m_unk0x04 = 1;
+        p_info->m_format = 1;
     }
     else if (image->m_indices) {
-        p_info->m_unk0x04 = 2;
+        p_info->m_format = 2;
     }
     else {
-        p_info->m_unk0x04 = 0;
+        p_info->m_format = 0;
     }
 
-    FILE* file = fopen(m_unk0x08, "ab"); // name guessed
+    FILE* file = fopen(m_dataPath, "ab"); // name guessed
     if (!file) {
         delete image;
         return false;
     }
     fseek(file, 0, SEEK_END);
-    p_info->m_unk0x18 = ftell(file);
+    p_info->m_offset = ftell(file);
     fseek(file, 0, SEEK_SET);
     int size = p_info->GetDataSize(); // name guessed
     BYTE* data = new BYTE[size];      // name guessed
@@ -305,7 +305,7 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
         int width = p_info->GetMipWidth(i);   // name guessed
         int height = p_info->GetMipHeight(i); // name guessed
         image->Resize(width, height);
-        if (p_info->m_unk0x04 == 2) {
+        if (p_info->m_format == 2) {
             BYTE* dest = data + p_info->GetLevelOffset(i); // name guessed
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
@@ -322,7 +322,7 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
             }
         }
     }
-    if (p_info->m_unk0x04 == 2) {
+    if (p_info->m_format == 2) {
         MEColor* palette = (MEColor*) (data + p_info->GetDataSize() - 256 * sizeof(MEColor)); // name guessed
         for (int j = 0; j < 256; j++) {
             palette[j] = image->m_palette[(BYTE) j];
@@ -332,7 +332,7 @@ bool METextureCache::Add(const CString& p_name, METextureInfo* p_info)
     fclose(file);
     delete[] data;
     delete image;
-    switch (p_info->m_unk0x04) {
+    switch (p_info->m_format) {
     case 0:
         PrintConversion("TexDB: Converting %s to 32-bit RGB\n", p_name);
         break;
@@ -354,12 +354,12 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
     if (!p_info) {
         return false;
     }
-    FILE* file = fopen(m_unk0x08, "rb"); // name guessed
+    FILE* file = fopen(m_dataPath, "rb"); // name guessed
     if (!file) {
         MEDebugPrint("TexDB: Unable to open database.\n");
         return false;
     }
-    if (fseek(file, p_info->m_unk0x18, SEEK_SET) != 0) {
+    if (fseek(file, p_info->m_offset, SEEK_SET) != 0) {
         fclose(file);
         MEDebugPrint("TexDB: Unable to seek to %s.\n", (const char*) p_info->m_name);
         return false;
@@ -381,7 +381,7 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
             return false;
         }
     }
-    if (p_info->m_unk0x04 == 2) {
+    if (p_info->m_format == 2) {
         MEColor* palette = new MEColor[256]; // name guessed
         if (fread(palette, 256 * sizeof(MEColor), 1, file) != 1) {
             while (!levels.empty()) {
@@ -402,7 +402,7 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
     }
     else {
         for (i = 0; i < p_info->GetMipCount(); i++) {
-            p_images->push_back(new MEImage(p_info->GetMipWidth(i), p_info->GetMipHeight(i), (MEColor*) levels[i], p_info->m_unk0x04 == 1));
+            p_images->push_back(new MEImage(p_info->GetMipWidth(i), p_info->GetMipHeight(i), (MEColor*) levels[i], p_info->m_format == 1));
         }
     }
     fclose(file);
@@ -413,9 +413,9 @@ bool METextureCache::Load(METextureInfo* p_info, std::vector<MEImage*>* p_images
 // helpers copy their elements inline. name guessed
 // FUNCTION: GRACHTEN 0x004704b0
 METextureInfo::METextureInfo(const METextureInfo& p_info)
-    : m_name(p_info.m_name), m_unk0x04(p_info.m_unk0x04), m_width(p_info.m_width),
+    : m_name(p_info.m_name), m_format(p_info.m_format), m_width(p_info.m_width),
       m_height(p_info.m_height), m_time(p_info.m_time),
-      m_unk0x18(p_info.m_unk0x18)
+      m_offset(p_info.m_offset)
 {
 }
 
@@ -425,10 +425,10 @@ METextureInfo::METextureInfo(const METextureInfo& p_info)
 METextureInfo& METextureInfo::operator=(const METextureInfo& p_info)
 {
     m_name = p_info.m_name;
-    m_unk0x04 = p_info.m_unk0x04;
+    m_format = p_info.m_format;
     m_width = p_info.m_width;
     m_height = p_info.m_height;
     m_time = p_info.m_time;
-    m_unk0x18 = p_info.m_unk0x18;
+    m_offset = p_info.m_offset;
     return *this;
 }

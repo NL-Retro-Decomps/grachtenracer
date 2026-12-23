@@ -6,12 +6,12 @@
 MEBackground::MEBackground(MEColor p_color, const char* p_texture) : m_color(p_color)
 {
     MEMaterial material;
-    material.m_unk0x20 = p_texture;
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-    m_texture = MELoadTexture(material);
+    material.m_textureFilename = p_texture;
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_skipLevels = 0;
+    material.m_disableFog = true;
+    m_texture = MELoadMaterial(material);
 }
 
 // FUNCTION: GRACHTEN 0x0048afe0

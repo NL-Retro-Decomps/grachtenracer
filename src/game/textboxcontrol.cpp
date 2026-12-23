@@ -94,14 +94,14 @@ CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, con
       m_unk0x124(0.0f), m_unk0x138(false), m_unk0x148(false), m_unk0x14c(-1), m_unk0x150(-1), m_unk0x160(false)
 {
     MEMaterial material; // name guessed
-    material.m_unk0x20 = p_texture;
-    material.m_unk0x24 = p_alpha;
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x28 = 7;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-    m_unk0xd4.m_unk0x04 = (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material);
+    material.m_textureFilename = p_texture;
+    material.m_alphaFilename = p_alpha;
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_textureEffect = 7;
+    material.m_skipLevels = 0;
+    material.m_disableFog = true;
+    m_unk0xd4.m_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
     SetBuffer(m_unk0xd4.m_vertices, MECreateVertexBuffer(24, true));
     SetBuffer(m_unk0xd4.m_indices, MECreateIndexBuffer(60));
 
@@ -571,12 +571,12 @@ static inline bool HighlightShown(CTextBoxControl* p_box)
 // FUNCTION: GRACHTEN 0x00451050
 void CTextBoxControl::UpdateFrame()
 {
-    if (m_unk0xd4.m_vertices.m_ptr && m_unk0xd4.m_unk0x04.m_ptr
-        && ((MEMaterial*) m_unk0xd4.m_unk0x04.m_ptr)->m_unk0x50.m_ptr) {
+    if (m_unk0xd4.m_vertices.m_ptr && m_unk0xd4.m_material.m_ptr
+        && ((MEMaterial*) m_unk0xd4.m_material.m_ptr)->m_texture.m_ptr) {
 
         MEVector2 text = GetTextSize(true);                    // name guessed
         MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
-        m_unk0xd4.m_vertices->VTable0x0c(6);
+        m_unk0xd4.m_vertices->Lock(6);
         int n = 0;     // name guessed
         MEVector3 pos; // name guessed
         pos.m_z = 0.0f;
@@ -636,7 +636,7 @@ void CTextBoxControl::UpdateFrame()
             FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(MEVector3(0.0f, 0.0f, 0.0f) + pos, g_colorWhite, g_unk0x521bf8[2]);
             FrameVertex(m_unk0xd4.m_vertices, n++) = CFrameVertex(pos - MEVector3(0.1f, 0.0f, 0.0f), g_colorWhite, g_unk0x521bf8[3]);
         }
-        m_unk0xd4.m_vertices->VTable0x10();
+        m_unk0xd4.m_vertices->Unlock();
     }
 }
 

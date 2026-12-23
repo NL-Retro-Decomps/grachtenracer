@@ -9,23 +9,23 @@
 
 DECOMP_SIZE_ASSERT(CMissileTrail, 0x118)
 
-// The texture of the trail. The reference MELoadTexture returns goes away at
+// The texture of the trail. The reference MELoadMaterial returns goes away at
 // once, so only the texture cache keeps it. name guessed
 //
 // It comes before the constructor, which inlines it (/Ob2): only then does the
-// constructor both read the texture through the pointer MELoadTexture returns
+// constructor both read the texture through the pointer MELoadMaterial returns
 // (mov edi, [eax]) and clear the copy it releases. A temporary in the
 // constructor gives the first, a named local the second.
 // FUNCTION: GRACHTEN 0x0044bf90
 MEReferencable* LoadMissileTrailTexture() // name guessed
 {
     MEMaterial material; // name guessed
-    material.m_unk0x20 = "missile_trail.bmp";
-    material.m_unk0x28 = 2;
-    material.m_unk0x3a = false;
-    material.m_unk0x44 = 0;
-    material.m_unk0x40 = true;
-    return MELoadTexture(material);
+    material.m_textureFilename = "missile_trail.bmp";
+    material.m_textureEffect = 2;
+    material.m_depthWrite = false;
+    material.m_winding = 0;
+    material.m_disableFog = true;
+    return MELoadMaterial(material);
 }
 
 // FUNCTION: GRACHTEN 0x0044bd50
@@ -33,7 +33,7 @@ CMissileTrail::CMissileTrail() :
     m_unk0xe0(100), m_unk0xe4(1000), m_unk0xe8(0), m_unk0xec(0.2f), m_unk0xf0(2.0f), m_unk0xf4(0), m_unk0xf8(0x7f),
     m_unk0xfc(0), m_unk0x100(false), m_unk0x104(300), m_unk0x10c(0.05f), m_unk0x110(10.0f), m_unk0x114(1.0f)
 {
-    m_unk0xb0.m_unk0x04 = (MEModelPartUnk0x10*) LoadMissileTrailTexture();
+    m_unk0xb0.m_material = (MEFaceMaterial*) LoadMissileTrailTexture();
 }
 
 // The compiler writes this one; it frees the buffer at 0xa4 and destroys

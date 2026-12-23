@@ -159,7 +159,7 @@ void ME3DSWAPI::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int
         m_vertices = (MEVector3*) new CSWPoint[m_vertexCapacity];
     }
 
-    p_buffer->VTable0x0c(1);
+    p_buffer->Lock(1);
     for (int i = 0; i < p_vertexCount; i++) {
         m_vertices[i] = m_modelViewTransform.TransformPoint(GetVertex(p_buffer, p_firstVertex + i).m_position);
     }
@@ -214,6 +214,6 @@ void ME3DSWAPI::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int
         }
         DrawPolygon((MEPolygon*) &polygon);
     }
-    p_buffer->VTable0x10();
+    p_buffer->Unlock();
 }
 

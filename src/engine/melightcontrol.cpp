@@ -13,12 +13,12 @@ MELightControl::MELightControl(MEColor p_color, float p_intensity, const char* p
 {
     if (p_texture) {
         MEMaterial material;
-        material.m_unk0x28 = 2;
+        material.m_textureEffect = 2;
         material.SetColor(p_color);
-        material.m_unk0x20 = p_texture;
-        material.m_unk0x39 = false;
-        material.m_unk0x3a = false;
-        m_texture = MELoadTexture(material);
+        material.m_textureFilename = p_texture;
+        material.m_depthTest = false;
+        material.m_depthWrite = false;
+        m_texture = MELoadMaterial(material);
     }
 }
 

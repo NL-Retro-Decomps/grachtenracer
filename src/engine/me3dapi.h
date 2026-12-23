@@ -47,14 +47,15 @@ inline bool MEDXFailed(HRESULT p_result, const char* p_where)
 class MEImage;
 struct IDirectDrawSurface;
 
-// What a texture is made with; only the mipmap flag is known. name guessed
+// What a texture is made with: the material itself (MEMaterial), of which
+// these are the members the textures use.
 struct METextureOptions {
     undefined m_unk0x00[0x28]; // 0x00
-    int m_unk0x28;             // 0x28, MEGenesisTexture puts the blue channel in alpha when it is 2
+    int m_textureEffect;       // 0x28, MEGenesisTexture puts the blue channel in alpha when it is 2
     undefined m_unk0x2c[0x04]; // 0x2c
-    bool m_mipmaps;            // 0x30, name guessed: every image becomes a level
+    bool m_mipmaps;            // 0x30, every image becomes a level
     undefined m_unk0x31[0x0a]; // 0x31
-    bool m_colorKey;           // 0x3b, name guessed: MEDX5Texture gives the surface a source colour key
+    bool m_colorKey;           // 0x3b, m_alphaTest of the material
 };
 
 // The texture the 3D APIs pass to slot 0x84. The class chain comes from the
@@ -67,20 +68,20 @@ public:
     // METexture::`scalar deleting destructor'
     virtual ~METexture();
     // Makes the texture from p_images: the first one, or all of them as mipmap levels.
-    virtual bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options) = 0; // vtable+0x04
+    virtual bool Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options) = 0; // vtable+0x04
 
     METexture();
 
-    int m_unk0x08;        // 0x08, the width
-    int m_unk0x0c;        // 0x0c, the height
-    undefined4 m_unk0x10; // 0x10, the memory used
+    int m_width;             // 0x08
+    int m_height;            // 0x0c
+    undefined4 m_memorySize; // 0x10, in bytes
 };
 
 // VTABLE: GRACHTEN 0x004ef7b8
 class MED3DTexture : public METexture { // SIZE 0x1c
 public:
     MED3DTexture(MED3D* p_api);
-    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004af920
+    bool Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004af920
     // FUNCTION: GRACHTEN 0x004af8a0
     // MED3DTexture::`scalar deleting destructor'
     virtual ~MED3DTexture();
@@ -97,7 +98,7 @@ public:
 class MEGenesisTexture : public METexture { // SIZE 0x20
 public:
     MEGenesisTexture(MEGenesis* p_api);
-    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b2280
+    bool Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b2280
     // FUNCTION: GRACHTEN 0x004b21f0
     // MEGenesisTexture::`scalar deleting destructor'
     virtual ~MEGenesisTexture();
@@ -112,7 +113,7 @@ public:
 class MEOpenGLTexture : public METexture { // SIZE 0x18
 public:
     MEOpenGLTexture(); // 0x004b5910
-    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b59b0
+    bool Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b59b0
     // FUNCTION: GRACHTEN 0x004b5930
     // MEOpenGLTexture::`scalar deleting destructor'
     virtual ~MEOpenGLTexture();
@@ -124,14 +125,14 @@ public:
 class MEDX5Texture : public METexture { // SIZE 0x20
 public:
     MEDX5Texture(MEDX5* p_api);
-    bool VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b5d30
+    bool Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options); // vtable+0x04, 0x004b5d30
     // FUNCTION: GRACHTEN 0x004b5cb0
     // MEDX5Texture::`scalar deleting destructor'
     virtual ~MEDX5Texture();
 
     undefined4 m_handle; // 0x14, name guessed
 
-    IDirectDrawSurface* m_unk0x18; // 0x18, released by the destructor
+    IDirectDrawSurface* m_surface; // 0x18, released by the destructor
     MEDX5* m_api;         // 0x1c, name guessed
 };
 
@@ -452,13 +453,13 @@ extern MEColor g_colorRed;
 extern MEColor g_colorGreen;
 extern MEColor g_colorCyan;
 // The colour the texture loaders read (engine/meutil.cpp). Name not known.
-extern MEColor g_unk0x522d50;
+extern MEColor g_colorKey;
 
 // Up to 20 planes; ME3DAPI keeps two of them, probably the view frustum before
 // and after the camera transform. Name guessed.
 // The functions are in engine/meplanelist.cpp.
 // What ME3DAPI::DrawFace draws; the sky box keeps one per side. name guessed
-struct MEModelPartUnk0x10;
+struct MEFaceMaterial;
 class MEBoundingBox;
 struct MEFace { // SIZE 0x30
     MEFace();
@@ -468,32 +469,32 @@ struct MEFace { // SIZE 0x30
 
     // The number of indices it draws: the count when one is set, else the
     // rest of the index buffer from the start. Only GetWireLines
-    // (engine/meface.cpp) keeps a call to it. name guessed
+    // (engine/meface.cpp) keeps a call to it.
     // FUNCTION: GRACHTEN 0x00496730
     int GetIndexCount() const { return m_count > 0 ? m_count : m_indices->m_count - m_start; }
 
-    MEBoundingBox GetBox() const; // name guessed: around the vertices it draws; in engine/meface.cpp
-    int GetVertexCount() const;   // name guessed: as GetIndexCount; inline, defined after MEVertexBuffer
-    void FlipWinding();           // name guessed: swaps the first and last index of each triangle
-    const MEVector3& GetCenter(); // name guessed: the average of the vertices it draws, worked out once
+    MEBoundingBox GetBox() const; // around the vertices it draws; in engine/meface.cpp
+    int GetVertexCount() const;   // as GetIndexCount; inline, defined after MEVertexBuffer
+    void FlipWinding();           // swaps the first and last index of each triangle
+    const MEVector3& GetCenter(); // the average of the vertices it draws, worked out once
     // Gives every vertex of the face a texture coordinate worked out from
-    // p_position and an opaque black colour. name guessed
-    void FUN_00495f00(const MEVector3& p_position); // name guessed
-    void Light(undefined4 p_unk); // name guessed: sets the vertex colours from the world's lights
-    MEPolygon GetTriangle(int p_index) const; // name guessed: the three corners of one triangle
-    MEFace GetNormalLines() const;           // name guessed: lines from each vertex along its normal
-    MEFace GetWireLines() const;             // 0x00496430, name guessed: the edges of its triangles as lines
+    // p_position, the eye, so that the texture looks like a reflection.
+    void MapReflection(const MEVector3& p_position); // 0x00495f00
+    void Light(undefined4 p_unk);                    // sets the vertex colours from the world's lights
+    MEPolygon GetTriangle(int p_index) const;        // the three corners of one triangle
+    MEFace GetNormalLines() const;                   // lines from each vertex along its normal
+    MEFace GetWireLines() const;                     // 0x00496430, the edges of its triangles as lines
 
-    bool m_unk0x00;                            // 0x00
-    MERefPtr<MEModelPartUnk0x10> m_unk0x04;    // 0x04, nothing is drawn without it; MEModelControl::VTable0x34 passes it to the callback
-    MERefPtr<MEVertexBuffer> m_vertices;       // 0x08, name guessed
-    int m_vertexStart;                         // 0x0c, name guessed
-    int m_vertexCount;                         // 0x10, name guessed: as m_count, 0 or less means the rest of the buffer
-    MERefPtr<MEVertexIndexBuffer> m_indices;   // 0x14, name guessed
-    int m_start;                               // 0x18, name guessed
-    int m_count;                               // 0x1c, name guessed
-    bool m_unk0x20;                            // 0x20, set once GetCenter has filled m_unk0x24
-    MEVector3 m_unk0x24;                       // 0x24, the centre GetCenter keeps
+    bool m_isLines;                          // 0x00, lines in place of triangles
+    MERefPtr<MEFaceMaterial> m_material;     // 0x04
+    MERefPtr<MEVertexBuffer> m_vertices;     // 0x08
+    int m_vertexStart;                       // 0x0c
+    int m_vertexCount;                       // 0x10, as m_count, 0 or less means the rest of the buffer
+    MERefPtr<MEVertexIndexBuffer> m_indices; // 0x14
+    int m_start;                             // 0x18
+    int m_count;                             // 0x1c
+    bool m_hasCenter;                        // 0x20
+    MEVector3 m_center;                      // 0x24, filled by GetCenter
 };
 
 // GetAllFaces's static set (engine/meface.cpp), its guard, and the members of
@@ -570,7 +571,7 @@ struct MEFace { // SIZE 0x30
 class CGameInfoParams;
 class CGameInfoFile;
 class MEVertexIndexBuffer;
-void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEModelPartUnk0x10>* p_material); // in engine/iffids/ids_004751f0.cpp
+void ReadMaterial(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEFaceMaterial>* p_material); // in engine/iffids/ids_004751f0.cpp
 void ReadVertexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadIndexBuffer(CGameInfoParams& p_params, CGameInfoFile& p_file, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
 void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
@@ -806,7 +807,7 @@ public:
     // Gives the face a vertex buffer room for p_vertexCount vertices and an
     // index buffer room for p_indexCount indices, and points the face at the
     // space it took.
-    void AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk); // 0x0047a9d0
+    void AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_read); // 0x0047a9d0
 
     bool m_ok;                           // 0x04, false when starting the API or showing the picture failed
     undefined m_unk0x05[0x03];           // 0x05

@@ -16,7 +16,7 @@ DECOMP_SIZE_ASSERT(MEVertexIndexBuffer, 0x10)
 // FUNCTION: GRACHTEN 0x004978a0
 MEDefVertexBuffer::MEDefVertexBuffer(int p_count) : MEVertexBuffer(p_count)
 {
-    VTable0x04(p_count);
+    SetCount(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x00497a50
@@ -47,24 +47,24 @@ void MEVertexIndexBuffer::SetCount(int p_count)
 }
 
 // FUNCTION: GRACHTEN 0x00497c10
-MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
+MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_allowDefault)
 {
-    if (g_3dAPI == NULL && p_unk) {
+    if (g_3dAPI == NULL && p_allowDefault) {
         return new MEDefVertexBuffer(p_count);
     }
     return g_3dAPI->CreateVertexBuffer(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x00497cc0
-MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk)
+MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_allowDefault)
 {
     int count = p_source->m_count;
-    MEVertexBuffer* copy = MECreateVertexBuffer(count, p_unk);
-    p_source->VTable0x0c(1);
-    copy->VTable0x0c(6);
+    MEVertexBuffer* copy = MECreateVertexBuffer(count, p_allowDefault);
+    p_source->Lock(1);
+    copy->Lock(6);
     memcpy(copy->m_vertices, p_source->m_vertices, p_source->m_count * sizeof(MEVertex));
-    copy->VTable0x10();
-    p_source->VTable0x10();
+    copy->Unlock();
+    p_source->Unlock();
     return copy;
 }
 

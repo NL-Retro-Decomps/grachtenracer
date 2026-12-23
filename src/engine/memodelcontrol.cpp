@@ -230,7 +230,7 @@ void MEModelControl::VTable0x34(MEControlCallback p_callback)
 {
     if (m_model) {
         for (int i = 0; i < m_model->GetPartCount(); i++) {
-            p_callback(m_model->GetPart(i)->m_face.m_unk0x04);
+            p_callback(m_model->GetPart(i)->m_face.m_material);
         }
     }
 }

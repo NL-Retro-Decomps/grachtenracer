@@ -196,7 +196,7 @@ int MEModel::FUN_00482630() // the number of triangles?
 void MEModel::FUN_00482680(undefined4 p_unk)
 {
     for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
-        (*it)->m_face.m_unk0x04->m_unk0x1d = true;
+        (*it)->m_face.m_material->m_lightOnce = true;
         (*it)->m_unk0x9c = false;
     }
 }

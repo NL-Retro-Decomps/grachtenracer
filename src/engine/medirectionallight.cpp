@@ -87,16 +87,16 @@ static inline int GetLastVertex(const MEFace* p_face)
     return start + p_face->GetVertexCount() - 1;
 }
 
-// The face's material. MEModelPartUnk0x10 has MEMaterial's layout. name guessed
+// The face's material. MEFaceMaterial has MEMaterial's layout. name guessed
 static inline MEMaterial* GetMaterial(const MEFace* p_face)
 {
-    return (MEMaterial*) p_face->m_unk0x04.operator->();
+    return (MEMaterial*) p_face->m_material.operator->();
 }
 
 // name guessed
 static inline const MEColor& DiffuseColor(const MEFace* p_face)
 {
-    return GetMaterial(p_face)->m_unk0x0c;
+    return GetMaterial(p_face)->m_diffuseColour;
 }
 
 // Lights the face's vertices from the light's direction: the diffuse colour
@@ -105,7 +105,7 @@ static inline const MEColor& DiffuseColor(const MEFace* p_face)
 // FUNCTION: GRACHTEN 0x00483ae0
 void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
-    if (m_control->m_unk0x19 && !GetMaterial(p_face)->m_unk0x1e) {
+    if (m_control->m_unk0x19 && !GetMaterial(p_face)->m_lightOnlyAmbient) {
         METransform view = GetModelTransform(g_3dAPI); // name guessed
         view.FUN_0046a9b0();
         MEVector3 direction = view.RotateVector(GetLightDirection(m_control)); // name guessed
@@ -121,7 +121,7 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 
         MEColor diffuse = ScaleColor(Modulate(DiffuseColor(p_face), m_color), m_intensity); // name guessed
         MEMaterial* material = GetMaterial(p_face); // name guessed
-        MEColor specular = ScaleColor(ScaleColor(Modulate(material->m_unk0x10, m_color), m_intensity), material->m_unk0x14); // name guessed
+        MEColor specular = ScaleColor(ScaleColor(Modulate(material->m_specularColour, m_color), m_intensity), material->m_specularLevel); // name guessed
 
         for (int i = p_face->m_vertexStart; i < p_face->GetVertexCount(); i++) {
             MEVertex& vertex = p_face->m_vertices->m_vertices[i];
@@ -129,8 +129,8 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
             if (cosine > 0.0f) {
                 vertex.m_color.Add(ScaleColor(diffuse, cosine));
             }
-            if (cosine > GetMaterial(p_face)->m_unk0x18) {
-                vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18)));
+            if (cosine > GetMaterial(p_face)->m_glossiness) {
+                vertex.m_color.Add(ScaleColor(specular, (cosine - GetMaterial(p_face)->m_glossiness) / (1.0f - GetMaterial(p_face)->m_glossiness)));
             }
         }
     }
@@ -154,7 +154,7 @@ static inline MEVector3 LightPosition(const MEControl* p_control)
 // FUNCTION: GRACHTEN 0x00484030
 void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
-    if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_unk0x1e) {
+    if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_lightOnlyAmbient) {
         MEVector3 center = GetPartBox(p_part).m_center; // name guessed
         center = GetModelTransform(g_3dAPI).TransformPoint(center);
         MEVector3 toLight = LightPosition(m_control) - center; // name guessed
@@ -169,11 +169,11 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 
         float falloff = ((m_unk0x14 - distance) / m_unk0x14); // name guessed
         MEMaterial* material = GetMaterial(p_face); // name guessed
-        MEColor diffuse = ScaleColor(Modulate(material->m_unk0x0c, ScaleColor(m_color, m_intensity)), falloff); // name guessed
+        MEColor diffuse = ScaleColor(Modulate(material->m_diffuseColour, ScaleColor(m_color, m_intensity)), falloff); // name guessed
 
         material = GetMaterial(p_face);
-        const MEColor& highlight = material->m_unk0x10; // name guessed
-        MEColor specular = ScaleColor(ScaleColor(Modulate(highlight, ScaleColor(m_color, m_intensity)), falloff), material->m_unk0x14); // name guessed
+        const MEColor& highlight = material->m_specularColour; // name guessed
+        MEColor specular = ScaleColor(ScaleColor(Modulate(highlight, ScaleColor(m_color, m_intensity)), falloff), material->m_specularLevel); // name guessed
 
         for (int i = p_face->m_vertexStart; i <= GetLastVertex(p_face); i++) {
             MEVertex& vertex = p_face->m_vertices->m_vertices[i];
@@ -181,8 +181,8 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
             if (cosine > 0.0f) {
                 vertex.m_color.Add(ScaleColor(diffuse, cosine));
             }
-            if (cosine > GetMaterial(p_face)->m_unk0x18) {
-                float factor = (cosine - GetMaterial(p_face)->m_unk0x18) / (1.0f - GetMaterial(p_face)->m_unk0x18); // name guessed
+            if (cosine > GetMaterial(p_face)->m_glossiness) {
+                float factor = (cosine - GetMaterial(p_face)->m_glossiness) / (1.0f - GetMaterial(p_face)->m_glossiness); // name guessed
                 // Only this last colour has its constructor inlined, red first.
                 int red = specular.m_red * factor; // name guessed
                 int green = specular.m_green * factor; // name guessed
@@ -207,8 +207,8 @@ void MEAmbientLight::VTable0x08(MEFace* p_face, undefined4 p_b)
         light.m_red = m_color.m_red * intensity;
         light.m_green = m_color.m_green * intensity;
         light.m_blue = m_color.m_blue * intensity;
-        // The material's colour; MEModelPartUnk0x10 has MEMaterial's layout.
-        const MEColor& material = *(const MEColor*) p_face->m_unk0x04->m_unk0x08; // name guessed
+        // The material's colour; MEFaceMaterial has MEMaterial's layout.
+        const MEColor& material = *(const MEColor*) p_face->m_material->m_unk0x08; // name guessed
         int blue = material.m_blue * light.m_blue / 255;    // name guessed
         int green = material.m_green * light.m_green / 255; // name guessed
         int red = material.m_red * light.m_red / 255;       // name guessed
