@@ -321,19 +321,19 @@ int CAwardModule::UpdateMusic()
     }
     g_game->Update();
     g_world->VTable0x08();
-    g_unk0x522e6c->VTable0x20(g_unk0x522e6c->m_unk0x3a4.m_color);
-    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x20, m_unk0x24);
-    g_world->VTable0x48(MEWorldUnk0xb0(1));
-    g_unk0x522e6c->VTable0x08(NULL);
+    g_3dAPI->Clear(g_3dAPI->m_fog.m_color);
+    g_3dAPI->SetPerspective(0.1f, m_unk0x20, m_unk0x24);
+    g_world->SetFog(MEFog(1));
+    g_3dAPI->SetViewport(NULL);
     const METransform& camera = m_unk0x2c; // name guessed
     METransform view = camera;             // name guessed
     view.FUN_0046a9b0();
-    g_unk0x522e6c->VTable0x14(view);
-    if (g_unk0x522e6c->VTable0x38()) {
+    g_3dAPI->SetViewTransform(view);
+    if (g_3dAPI->BeginScene()) {
         g_world->VTable0x0c();
-        g_unk0x522e6c->VTable0x3c();
+        g_3dAPI->EndScene();
     }
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->Flip();
     MEVector3 position = camera.GetPosition();
     MEVector3 axisZ = camera.GetAxisZ();
     MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);
@@ -381,7 +381,7 @@ void CAwardModule::ShowResults()
     title->m_unk0x139 = g_unk0x520ca8;
     title->m_unk0x13d = g_unk0x520ca8;
     SetLineSpace(m_unk0x74, g_lineSpace);
-    SetBoxBorder(m_unk0x74, g_unk0x522e6c->m_viewport, g_border);
+    SetBoxBorder(m_unk0x74, g_3dAPI->m_viewport, g_border);
     m_unk0x74->SetTitle(std::string(g_stringTable.GetString(0x2776)), false);
     m_unk0x74->AddColumn(0.01f, 0, false);
     m_unk0x74->AddColumn(0.18f, 0, false);
@@ -446,7 +446,7 @@ void CAwardModule::ShowResults()
     m_unk0x78 = new CTextBoxControl(
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_unk0x520cb8, g_unk0x520cb8
     );
-    SetBoxBorder(m_unk0x78, g_unk0x522e6c->m_viewport, g_border);
+    SetBoxBorder(m_unk0x78, g_3dAPI->m_viewport, g_border);
     m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);
     m_unk0x78->AddColumn(0.5f, 2, true);
     m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);

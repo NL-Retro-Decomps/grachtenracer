@@ -61,8 +61,8 @@ MEDX5::MEDX5(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_dept
 
     ResetTransforms();
     SetRenderStates();
-    FUN_00478f30();
-    m_unk0x04 = true;
+    Initialize();
+    m_ok = true;
 }
 
 // FUNCTION: GRACHTEN 0x004a6b30
@@ -72,7 +72,7 @@ CString MEDX5::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x004a6b60
-bool MEDX5::VTable0x60()
+bool MEDX5::HasAlphaTest()
 {
     return (m_deviceDesc.dpcTriCaps.dwAlphaCmpCaps & 7) != 0;
 }
@@ -94,7 +94,7 @@ void MEDX5::ReleaseDC(HDC p_dc)
 // FUNCTION: GRACHTEN 0x004a6bd0
 MEDX5::~MEDX5()
 {
-    FUN_00478f60();
+    Shutdown();
     FUN_004a6c30();
 }
 
@@ -135,7 +135,7 @@ void MEDX5::FUN_004a6c30()
         m_ddraw->Release();
         m_ddraw = NULL;
     }
-    m_unk0x04 = false;
+    m_ok = false;
 }
 
 // The interface IDs the game links in itself.
@@ -154,12 +154,12 @@ bool MEDX5::CreateDirectDraw(GUID* p_driver)
         return false;
     }
     HWND hwnd = m_hwnd; // name guessed
-    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
+    DWORD flags = m_windowed ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
     if (MEDX5Failed(m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
         return false;
     }
-    if (!m_unk0x18) {
-        if (MEDX5Failed(m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14), "SetDisplayMode")) {
+    if (!m_windowed) {
+        if (MEDX5Failed(m_ddraw->SetDisplayMode(m_width, m_height, m_bitDepth), "SetDisplayMode")) {
             return false;
         }
     }
@@ -531,7 +531,7 @@ HRESULT WINAPI MEDX5Find32BitAlphaFormat(DDSURFACEDESC* p_desc, void* p_context)
 bool MEDX5::CreateSurfaces()
 {
     DDSURFACEDESC desc; // name guessed
-    if (!m_unk0x18) {
+    if (!m_windowed) {
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(desc);
         desc.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
@@ -632,8 +632,8 @@ bool MEDX5::FindTextureFormats()
     MEDebugPrint("DX5: RGB32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb32.dwRBitMask, m_rgb32.dwGBitMask, m_rgb32.dwBBitMask, m_rgb32.dwRGBAlphaBitMask);
     MEDebugPrint("DX5: RGBA32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba32.dwRBitMask, m_rgba32.dwGBitMask, m_rgba32.dwBBitMask, m_rgba32.dwRGBAlphaBitMask);
 
-    m_unk0x390 = m_deviceDesc.dwMaxTextureWidth;
-    m_unk0x394 = m_deviceDesc.dwMaxTextureHeight;
+    m_maxTextureWidth = m_deviceDesc.dwMaxTextureWidth;
+    m_maxTextureHeight = m_deviceDesc.dwMaxTextureHeight;
     return true;
 }
 
@@ -783,12 +783,12 @@ void MEDX5::SetRenderStates()
     }
     m_device->VTable0x5c(0x09, 2); // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
     m_device->VTable0x5c(0x08, 3); // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
-    if (!VTable0x60()) {
+    if (!HasAlphaTest()) {
         MEDebugPrint("DX5: No alpha test supported, using color keying instead.\n");
     }
-    m_device->VTable0x5c(0x0f, VTable0x60() != FALSE); // D3DRENDERSTATE_ALPHATESTENABLE
+    m_device->VTable0x5c(0x0f, HasAlphaTest() != FALSE); // D3DRENDERSTATE_ALPHATESTENABLE
     m_device->VTable0x5c(0x19, 8);                     // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
-    if (!VTable0x60() && !(bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
+    if (!HasAlphaTest() && !(bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DX5: Color keying and alpha test not supported, things will look really weird.\n");
     }
     m_device->VTable0x5c(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
@@ -813,13 +813,13 @@ bool MEDX5::RestoreSurfaces()
     MEDebugPrint("DX5: Resources lost, restoring everything.\n");
     ShowWindow(m_hwnd, SW_SHOWNORMAL);
     HWND hwnd = m_hwnd; // name guessed
-    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
+    DWORD flags = m_windowed ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
     HRESULT result = m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT);
     if (MEDX5Failed(result, "SetCooperativeLevel")) {
         return false;
     }
-    if (!m_unk0x18) {
-        result = m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14);
+    if (!m_windowed) {
+        result = m_ddraw->SetDisplayMode(m_width, m_height, m_bitDepth);
         if (MEDX5Failed(result, "SetDisplayMode")) {
             return false;
         }
@@ -842,7 +842,7 @@ bool MEDX5::RestoreSurfaces()
 }
 
 // FUNCTION: GRACHTEN 0x004a8290
-void MEDX5::VTable0x28()
+void MEDX5::ClearDepth()
 {
     if (m_zbuffer) {
         RECT rect;
@@ -855,7 +855,7 @@ void MEDX5::VTable0x28()
 }
 
 // FUNCTION: GRACHTEN 0x004a8300
-void MEDX5::VTable0x20(const MEColor& p_color)
+void MEDX5::Clear(const MEColor& p_color)
 {
     if (m_surface) {
         RECT rect;
@@ -868,7 +868,7 @@ void MEDX5::VTable0x20(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a8370
-void MEDX5::VTable0x24(const MEColor& p_color)
+void MEDX5::ClearViewport(const MEColor& p_color)
 {
     if (m_surface) {
         RECT rect;
@@ -881,12 +881,12 @@ void MEDX5::VTable0x24(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a83e0
-bool MEDX5::VTable0x44(bool p_unk)
+bool MEDX5::SetDialogMode(bool p_on)
 {
-    if (m_unk0x18) {
+    if (m_windowed) {
         return true;
     }
-    if (p_unk) {
+    if (p_on) {
         MEDX5Failed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
         return true;
     }
@@ -894,9 +894,9 @@ bool MEDX5::VTable0x44(bool p_unk)
 }
 
 // FUNCTION: GRACHTEN 0x004a8440
-bool MEDX5::VTable0x38()
+bool MEDX5::BeginScene()
 {
-    ME3DAPI::VTable0x38();
+    ME3DAPI::BeginScene();
     if (FAILED(m_device->VTable0x28())) {
         if (!RestoreSurfaces()) {
             return false;
@@ -909,20 +909,20 @@ bool MEDX5::VTable0x38()
 }
 
 // FUNCTION: GRACHTEN 0x004a84a0
-bool MEDX5::VTable0x3c()
+bool MEDX5::EndScene()
 {
-    ME3DAPI::VTable0x3c();
+    ME3DAPI::EndScene();
     return !MEDX5Failed(m_device->VTable0x2c(), "EndScene");
 }
 
 // FUNCTION: GRACHTEN 0x004a8500
-void MEDX5::VTable0x40()
+void MEDX5::Flip()
 {
-    if (m_unk0x18) {
-        if (m_unk0x398) {
+    if (m_windowed) {
+        if (m_targetDC) {
             HDC dc = GetDC();
             BitBlt(
-                m_unk0x398 ? m_unk0x398 : m_hdc,
+                m_targetDC ? m_targetDC : m_hdc,
                 m_viewport.left,
                 m_viewport.top,
                 m_viewport.right - m_viewport.left,
@@ -969,14 +969,14 @@ METexture* MEDX5::CreateTexture()
 }
 
 // FUNCTION: GRACHTEN 0x004a8710
-void MEDX5::VTable0x74(bool p_a, bool p_b)
+void MEDX5::SetDepthMode(bool p_test, bool p_write)
 {
-    m_device->VTable0x5c(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
-    m_device->VTable0x5c(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+    m_device->VTable0x5c(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->VTable0x5c(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
 }
 
 // FUNCTION: GRACHTEN 0x004a8750
-void MEDX5::VTable0x78(int p_mode)
+void MEDX5::SetBlendMode(int p_mode)
 {
     // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
     switch (p_mode) {
@@ -1007,10 +1007,10 @@ void MEDX5::SetTexture(METexture* p_texture)
 }
 
 // FUNCTION: GRACHTEN 0x004a8800
-void MEDX5::VTable0x7c(bool p_on, float p_ref)
+void MEDX5::SetAlphaTest(bool p_on, float p_ref)
 {
     if (p_on) {
-        if (VTable0x60()) {
+        if (HasAlphaTest()) {
             if (p_ref < 0.0f) {
                 p_ref = 0.0f;
             }
@@ -1025,7 +1025,7 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
         }
     }
     else {
-        if (VTable0x60()) {
+        if (HasAlphaTest()) {
             m_device->VTable0x5c(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
         else if ((bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
@@ -1036,7 +1036,7 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
 
 // The fog and the line are empty in the exe: their slots hold functions with
 // only a `ret 4`. The cull mode is the empty one of ME3DSWAPI.
-void MEDX5::VTable0x88(const MEWorldUnk0xb0& p_fog)
+void MEDX5::ApplyFog(const MEFog& p_fog)
 {
 }
 

@@ -12,8 +12,8 @@ POINT g_polygonPoints[16]; // name guessed: DrawPolygon's corners; the 16 is a g
 // FUNCTION: GRACHTEN 0x004a4ad0
 MEGDI::MEGDI(HWND p_hwnd) : ME3DSWAPI(p_hwnd, 0, 0, 1, false), m_dc(NULL), m_bitmap(NULL), m_oldBitmap(NULL)
 {
-    m_dc = CreateCompatibleDC(m_unk0x398 ? m_unk0x398 : m_hdc);
-    FUN_00478f30();
+    m_dc = CreateCompatibleDC(m_targetDC ? m_targetDC : m_hdc);
+    Initialize();
 }
 
 // FUNCTION: GRACHTEN 0x004a4d10
@@ -31,7 +31,7 @@ HDC MEGDI::GetDC()
 // FUNCTION: GRACHTEN 0x004a4d70
 MEGDI::~MEGDI()
 {
-    FUN_00478f60();
+    Shutdown();
     if (m_oldBitmap) {
         SelectObject(m_dc, m_oldBitmap);
     }
@@ -71,7 +71,7 @@ void MEGDI::DrawLine(MEVertex* p_vertices)
 }
 
 // FUNCTION: GRACHTEN 0x004a5040
-void MEGDI::VTable0x20(const MEColor& p_color)
+void MEGDI::Clear(const MEColor& p_color)
 {
     CBrush brush(RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
     RECT rect;
@@ -83,17 +83,17 @@ void MEGDI::VTable0x20(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a50f0
-void MEGDI::VTable0x24(const MEColor& p_color)
+void MEGDI::ClearViewport(const MEColor& p_color)
 {
     CBrush brush(RGB(p_color.m_red, p_color.m_green, p_color.m_blue));
     FillRect(m_dc, &m_viewport, brush);
 }
 
 // FUNCTION: GRACHTEN 0x004a5180
-void MEGDI::VTable0x40()
+void MEGDI::Flip()
 {
-    m_unk0x04 = BitBlt(
-                    m_unk0x398 ? m_unk0x398 : m_hdc,
+    m_ok = BitBlt(
+                    m_targetDC ? m_targetDC : m_hdc,
                     m_viewport.left,
                     m_viewport.top,
                     m_viewport.right - m_viewport.left,
@@ -106,29 +106,29 @@ void MEGDI::VTable0x40()
 }
 
 // FUNCTION: GRACHTEN 0x004a51d0
-void MEGDI::VTable0x5c()
+void MEGDI::UpdateSize()
 {
-    ME3DAPI::VTable0x5c();
+    ME3DAPI::UpdateSize();
     if (m_oldBitmap) {
         SelectObject(m_dc, m_oldBitmap);
     }
     if (m_bitmap) {
         DeleteObject(m_bitmap);
     }
-    m_bitmap = CreateCompatibleBitmap(m_unk0x398 ? m_unk0x398 : m_hdc, m_width, m_height);
+    m_bitmap = CreateCompatibleBitmap(m_targetDC ? m_targetDC : m_hdc, m_width, m_height);
     m_oldBitmap = SelectObject(m_dc, m_bitmap);
 }
 
 // Empty in the exe.
-void MEGDI::VTable0x28()
+void MEGDI::ClearDepth()
 {
 }
 
-void MEGDI::VTable0x74(bool p_a, bool p_b)
+void MEGDI::SetDepthMode(bool p_test, bool p_write)
 {
 }
 
-void MEGDI::VTable0x78(int p_mode)
+void MEGDI::SetBlendMode(int p_mode)
 {
 }
 

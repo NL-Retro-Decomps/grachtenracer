@@ -119,9 +119,9 @@ bool CLevelEditor::VTable0x08()
     CString text("Quit this excellent editor?"); // name guessed
     g_game->SetPaused(true);
     g_activeInput->SetActive(false);
-    g_unk0x522e6c->VTable0x44(true);
+    g_3dAPI->SetDialogMode(true);
     bool quit = AskYesNo(theApp.m_pMainWnd, text); // name guessed
-    g_unk0x522e6c->VTable0x44(false);
+    g_3dAPI->SetDialogMode(false);
     g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
@@ -245,7 +245,7 @@ void CLevelEditor::VTable0x10()
             CString text("Save changes to scenery?"); // name guessed
             g_game->SetPaused(true);
             g_activeInput->SetActive(false);
-            g_unk0x522e6c->VTable0x44(true);
+            g_3dAPI->SetDialogMode(true);
             save = AskYesNo(theApp.m_pMainWnd, text);
 #pragma inline_depth(0)
             Resume();
@@ -417,11 +417,11 @@ static inline MEVector3 EditorNormalized(const MEVector3& p_v)
 #pragma inline_depth()
 }
 
-static inline void CycleMode(ME3DAPI* p_api) // name guessed
+static inline void CycleDrawMode(ME3DAPI* p_api) // name guessed
 {
-    p_api->m_unk0x3a0++;
-    if ((int) p_api->m_unk0x3a0 >= 3) {
-        p_api->m_unk0x3a0 = 0;
+    p_api->m_drawMode++;
+    if ((int) p_api->m_drawMode >= 3) {
+        p_api->m_drawMode = 0;
     }
 }
 
@@ -675,7 +675,7 @@ int CLevelEditor::UpdateMusic()
 
         if (g_keyboard->IsKeyDown(VK_TAB)) {
             if (!g_keyboard->IsKeyDown(VK_SHIFT)) {
-                CycleMode(g_unk0x522e6c);
+                CycleDrawMode(g_3dAPI);
             }
             else if (g_unk0x522fa0) {
                 if (g_unk0x522fa1) {
@@ -1159,15 +1159,15 @@ int CLevelEditor::UpdateMusic()
         }
     }
 
-    if (!g_unk0x522e6c->VTable0x38()) {
+    if (!g_3dAPI->BeginScene()) {
         return 0x17;
     }
-    g_unk0x522e6c->VTable0x20(g_unk0x522e6c->GetUnk0x3a4Ptr()->m_color);
+    g_3dAPI->Clear(g_3dAPI->GetFog()->m_color);
     ((MERefPtr<MEWorld>&) g_world)->VTable0x08();
-    g_unk0x522e6c->VTable0x0c(0.1f, g_editorFarPlane, FUN_degToRad(90.0f));
-    ((MERefPtr<MEWorld>&) g_world)->VTable0x48(
-        !g_objectList.m_unk0x04 ? MEWorldUnk0xb0(0) : g_objectList.m_unk0x04->m_fog);
-    g_unk0x522e6c->VTable0x08(NULL);
+    g_3dAPI->SetPerspective(0.1f, g_editorFarPlane, FUN_degToRad(90.0f));
+    ((MERefPtr<MEWorld>&) g_world)->SetFog(
+        !g_objectList.m_unk0x04 ? MEFog(0) : g_objectList.m_unk0x04->m_fog);
+    g_3dAPI->SetViewport(NULL);
 
     MECameraControl* camera = !m_unk0x18 && m_unk0x60 && !g_keyboard->IsKeyDown('Z') ? m_unk0x60 : m_unk0x5c;
     camera->SetView();
@@ -1177,7 +1177,7 @@ int CLevelEditor::UpdateMusic()
     GetAudioManager()->GetListener()->SetVelocity(*velocity);
     GetAudioManager()->Update();
 
-    METransform pointer = *g_unk0x522e6c->GetCameraTransform();
+    METransform pointer = *g_3dAPI->GetCameraTransform();
     pointer.MoveForward(1.0f);
     pointer.FUN_0046a4d0(MEVector3(0.0f, 0.0f, 0.0f));
     m_unk0x64->SetMatrix(pointer);
@@ -1186,9 +1186,9 @@ int CLevelEditor::UpdateMusic()
     }
     ((MERefPtr<MEWorld>&) g_world)->VTable0x0c();
     Draw();
-    g_unk0x522e6c->VTable0x3c();
+    g_3dAPI->EndScene();
     DrawInfo();
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->Flip();
     return result;
 #pragma inline_depth()
 }
@@ -1236,7 +1236,7 @@ static inline float EditorAmount(float p_fraction)
 // FUNCTION: GRACHTEN 0x00428080
 void CLevelEditor::Draw()
 {
-    g_unk0x522e6c->FUN_00479850();
+    g_3dAPI->PushModelTransform();
     if (m_unk0x18 == 1) {
         MEControl* selected = m_unk0x50; // name guessed
         if (selected) {
@@ -1250,7 +1250,7 @@ void CLevelEditor::Draw()
             // These three vector constructors are out of line in the box path.
 #pragma inline_depth(0)
             MEVector3 offset(-position.m_x, -position.m_y, -position.m_z); // name guessed
-            g_unk0x522e6c->VTable0x18(matrix * METransform(offset));
+            g_3dAPI->SetModelTransform(matrix * METransform(offset));
             FUN_0048dd80(
                 &MEVector3(box.m_minX, box.m_minY, box.m_minZ),
                 &MEVector3(box.m_maxX, box.m_maxY, box.m_maxZ),
@@ -1271,7 +1271,7 @@ void CLevelEditor::Draw()
 
             const std::vector<CItemListPoint>& points = g_objectList.m_unk0x04->m_unk0x08; // name guessed
             transform = METransform(MEVector3(points[i].m_unk0x00.m_x, 0.0f, points[i].m_unk0x00.m_y)) * transform;
-            g_unk0x522e6c->VTable0x18(transform);
+            g_3dAPI->SetModelTransform(transform);
             ((MEModel*) m_unk0x74[min(i, 5)].m_ptr)->FUN_00482420();
         }
         if (m_unk0x28 != -1 && m_unk0x70) {
@@ -1288,14 +1288,14 @@ void CLevelEditor::Draw()
 
             float span = g_objectList.m_unk0x04->m_waypoints[index]->m_unk0x10; // name guessed
             span += g_waypointMargin * 2.0f;
-            g_unk0x522e6c->VTable0x18(
+            g_3dAPI->SetModelTransform(
                 METransform(EditorXZ(g_objectList.m_unk0x04->m_waypoints[index]->m_position)) * transform *
                 METransform(span, 1.0f, 1.0f)
             );
             ((MEModel*) m_unk0x70.m_ptr)->FUN_00482420();
         }
     }
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->PopModelTransform();
 }
 
 // Small getters DrawInfo reads through. The original keeps the destructors of
@@ -1303,7 +1303,7 @@ void CLevelEditor::Draw()
 // them. names guessed
 static inline ME3DAPI* GetDrawAPI()
 {
-    return g_unk0x522e6c;
+    return g_3dAPI;
 }
 
 static inline int GetFrameTime(const CGame* p_game)
@@ -1925,11 +1925,11 @@ bool CLevelEditor::FindPickup(int* p_index)
 // FUNCTION: GRACHTEN 0x0042a730
 bool CLevelEditor::FindWater(int* p_index) // name guessed
 {
-    float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+    float x = (g_3dAPI->m_viewport.right + g_3dAPI->m_viewport.left) / 2;
     int screenX = x; // name guessed
-    float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
-    MELine line = g_unk0x522e6c->Unproject(screenX, y);
-    line.Transform(g_unk0x522e6c->m_unk0x300);
+    float y = (g_3dAPI->m_viewport.bottom + g_3dAPI->m_viewport.top) / 2;
+    MELine line = g_3dAPI->Unproject(screenX, y);
+    line.Transform(g_3dAPI->m_cameraTransform);
     MEVector3 to = line.m_origin + line.m_direction * 1000.0f;
     MEVector3 from = line.m_origin;
     *p_index = 0;
@@ -1951,11 +1951,11 @@ bool CLevelEditor::FindWater(int* p_index) // name guessed
 // FUNCTION: GRACHTEN 0x0042a910
 bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
 {
-    float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+    float x = (g_3dAPI->m_viewport.right + g_3dAPI->m_viewport.left) / 2;
     int screenX = x; // name guessed
-    float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
-    MELine line = g_unk0x522e6c->Unproject(screenX, y);
-    line.Transform(g_unk0x522e6c->m_unk0x300);
+    float y = (g_3dAPI->m_viewport.bottom + g_3dAPI->m_viewport.top) / 2;
+    MELine line = g_3dAPI->Unproject(screenX, y);
+    line.Transform(g_3dAPI->m_cameraTransform);
     MEVector3 to = line.m_origin + line.m_direction * 1000.0f;
     MEVector3 from = line.m_origin;
     for (std::vector<CItemSourceEntry>::iterator it = g_objectList.m_unk0x00->m_unk0x38.begin();
@@ -1990,11 +1990,11 @@ bool CLevelEditor::FindItem(MERefPtr<MEControl>* p_item) // name guessed
 bool CLevelEditor::FUN_0042ab20(CEditorPick* p_pick)
 {
     if (g_objectList.m_unk0x00 != NULL && g_objectList.m_unk0x00->m_unk0x10 != NULL) {
-        float x = (g_unk0x522e6c->m_viewport.right + g_unk0x522e6c->m_viewport.left) / 2;
+        float x = (g_3dAPI->m_viewport.right + g_3dAPI->m_viewport.left) / 2;
         int screenX = x; // name guessed
-        float y = (g_unk0x522e6c->m_viewport.bottom + g_unk0x522e6c->m_viewport.top) / 2;
-        MELine line = g_unk0x522e6c->Unproject(screenX, y);
-        line.Transform(g_unk0x522e6c->m_unk0x300);
+        float y = (g_3dAPI->m_viewport.bottom + g_3dAPI->m_viewport.top) / 2;
+        MELine line = g_3dAPI->Unproject(screenX, y);
+        line.Transform(g_3dAPI->m_cameraTransform);
         MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
         MEPlane plane(MEVector3(0.0f, 1.0f, 0.0f), 0.0f);
         if (MEIntersectPlane(plane, line, &point)) {
@@ -2033,11 +2033,11 @@ bool CLevelEditor::FUN_0042ad20(MEVector3* p_point, MEVector2* p_unk, bool p_unk
         int screenX, screenY; // names guessed
         {
             MEVector2 center; // name guessed
-            screenX = g_unk0x522e6c->GetViewportCenter(&center)->m_x;
-            screenY = g_unk0x522e6c->GetViewportCenter(&center)->m_y;
+            screenX = g_3dAPI->GetViewportCenter(&center)->m_x;
+            screenY = g_3dAPI->GetViewportCenter(&center)->m_y;
         }
-        MELine line = g_unk0x522e6c->Unproject(screenX, screenY);
-        line.Transform(g_unk0x522e6c->m_unk0x300);
+        MELine line = g_3dAPI->Unproject(screenX, screenY);
+        line.Transform(g_3dAPI->m_cameraTransform);
         // The exe builds these through the out-of-line copy constructor
         // (0x00419e20) and the vector operators (0x0041f070, 0x00415a20);
         // inline_depth(0) keeps VC6 from inlining them here. See also
@@ -2178,9 +2178,9 @@ bool CLevelEditor::Ask(const CString& p_question)
 {
     g_game->SetPaused(true);
     g_activeInput->SetActive(false);
-    g_unk0x522e6c->VTable0x44(true);
+    g_3dAPI->SetDialogMode(true);
     bool yes = AskYesNo(theApp.m_pMainWnd, p_question); // name guessed
-    g_unk0x522e6c->VTable0x44(false);
+    g_3dAPI->SetDialogMode(false);
     g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
@@ -2202,7 +2202,7 @@ bool CLevelEditor::PickColor(MEColor* p_color)
     bool picked = false; // name guessed
     g_game->SetPaused(true);
     g_activeInput->SetActive(false);
-    g_unk0x522e6c->VTable0x44(true);
+    g_3dAPI->SetDialogMode(true);
     CLevelEditorColorArgs args; // name guessed
     args.m_parent = theApp.m_pMainWnd;
     args.m_color = p_color;
@@ -2215,7 +2215,7 @@ bool CLevelEditor::PickColor(MEColor* p_color)
         p_color->m_blue = GetBValue(color);
         picked = true;
     }
-    g_unk0x522e6c->VTable0x44(false);
+    g_3dAPI->SetDialogMode(false);
     g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
@@ -2241,7 +2241,7 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
 {
     g_game->SetPaused(true);
     g_activeInput->SetActive(false);
-    g_unk0x522e6c->VTable0x44(true);
+    g_3dAPI->SetDialogMode(true);
     CString folder = MEGetFolder(*p_path); // name guessed
     *p_path = MEGetFileName(*p_path);
     CLevelEditorBrowseArgs args = GetBrowseArgs(p_path, p_filter, theApp.m_pMainWnd); // name guessed
@@ -2249,13 +2249,13 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
     dialog.m_ofn.lpstrInitialDir = folder;
     if (dialog.DoModal() == IDOK) {
         *p_path = dialog.GetPathName();
-        g_unk0x522e6c->VTable0x44(false);
+        g_3dAPI->SetDialogMode(false);
         g_activeInput->SetActive(true);
         g_game->SetPaused(false);
         m_unk0x1c = 250;
         return true;
     }
-    g_unk0x522e6c->VTable0x44(false);
+    g_3dAPI->SetDialogMode(false);
     g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
@@ -2267,13 +2267,13 @@ void CLevelEditor::Suspend() // name guessed
 {
     g_game->SetPaused(true);
     g_activeInput->SetActive(false);
-    g_unk0x522e6c->VTable0x44(true);
+    g_3dAPI->SetDialogMode(true);
 }
 
 // FUNCTION: GRACHTEN 0x0042b890
 void CLevelEditor::Resume() // name guessed
 {
-    g_unk0x522e6c->VTable0x44(false);
+    g_3dAPI->SetDialogMode(false);
     g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;

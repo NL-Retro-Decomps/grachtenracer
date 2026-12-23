@@ -60,7 +60,7 @@ BOOL MEMovie::Open(const char* p_file)
 {
     CString file = MENormalizeName(p_file);
 
-    MED3D* d3d = dynamic_cast<MED3D*>(g_unk0x522e6c);
+    MED3D* d3d = dynamic_cast<MED3D*>(g_3dAPI);
     if (d3d == NULL) {
         return FALSE;
     }
@@ -173,9 +173,9 @@ BOOL MEMovie::Update()
         return FALSE;
     }
 
-    RECT screen = {0, 0, g_unk0x522e6c->m_width, g_unk0x522e6c->m_height};
+    RECT screen = {0, 0, g_3dAPI->m_width, g_3dAPI->m_height};
     LPDIRECTDRAWSURFACE backBuffer = NULL;
-    if (FAILED(((MED3D*) g_unk0x522e6c)->m_surface->QueryInterface(IID_IDirectDrawSurface4, (LPVOID*) &backBuffer))) {
+    if (FAILED(((MED3D*) g_3dAPI)->m_surface->QueryInterface(IID_IDirectDrawSurface4, (LPVOID*) &backBuffer))) {
         m_playing = FALSE;
         return FALSE;
     }
@@ -188,7 +188,7 @@ BOOL MEMovie::Update()
         backBuffer = NULL;
     }
 
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->Flip();
     return TRUE;
 }
 

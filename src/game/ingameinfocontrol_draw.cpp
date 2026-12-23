@@ -126,16 +126,16 @@ void CInGameInfoControl::VTable0x0c()
         m_viewRange = 0.35f;
     }
 
-    g_unk0x522e6c->FUN_00478ce0(true, false);
+    g_3dAPI->SetScreenSpace(true, false);
     UpdateMapQuad();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0xa8);
+    g_3dAPI->DrawFaceNow(&m_unk0xa8);
     UpdateMapMarkers();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0xd8);
+    g_3dAPI->DrawFaceNow(&m_unk0xd8);
     UpdateGauges();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0x108);
+    g_3dAPI->DrawFaceNow(&m_unk0x108);
     UpdateCountdown();
-    g_unk0x522e6c->FUN_0047a410(&m_unk0x138);
-    g_unk0x522e6c->FUN_00478ce0(false, true);
+    g_3dAPI->DrawFaceNow(&m_unk0x138);
+    g_3dAPI->SetScreenSpace(false, true);
 
     if (!m_unk0x198) {
         PlaceTexts();
@@ -147,7 +147,7 @@ void CInGameInfoControl::VTable0x0c()
     }
 
     if (!m_unk0x198 && entry && g_objectList.m_unk0x04->m_waypoints.size() >= 2) {
-        g_unk0x522e6c->FUN_00479850();
+        g_3dAPI->PushModelTransform();
         // Aim at the closest point on the line between the two buoys.
         const METransform& matrix = entry->m_unk0x08->m_matrix;
         MEVector2 point = OnWater(matrix);
@@ -179,8 +179,8 @@ void CInGameInfoControl::VTable0x0c()
         boat.Transpose();
         METransform toward;
         SetDirection(toward, delta);
-        const METransform& camera = g_unk0x522e6c->m_unk0x300;
-        g_unk0x522e6c->VTable0x18(
+        const METransform& camera = g_3dAPI->m_cameraTransform;
+        g_3dAPI->SetModelTransform(
             camera * METransform(MEVector3(0.0f, 2.0f, 4.0f))
                 * boat * toward * METransform(scale * m_unk0x1c4)
         );
@@ -192,10 +192,10 @@ void CInGameInfoControl::VTable0x0c()
         MEColor color(0, 0xff, 0);
         color.Lerp(MEColor(0xff, 0, 0), amount);
         SetModelColor(color);
-        KeepProjection(g_unk0x522e6c);
-        g_unk0x522e6c->VTable0x0c(1.0f, 100.0f, 1.5707964f);
+        KeepProjection(g_3dAPI);
+        g_3dAPI->SetPerspective(1.0f, 100.0f, 1.5707964f);
         ((MEModel*) m_unk0x174.m_ptr)->FUN_00482420();
-        g_unk0x522e6c->FUN_00479090();
-        g_unk0x522e6c->FUN_00479870();
+        g_3dAPI->RestoreProjection();
+        g_3dAPI->PopModelTransform();
     }
 }

@@ -242,8 +242,8 @@ void CGameModule::VTable0x0c()
     }
     m_unk0x20.m_ptr->m_unk0x19 = false;
 
-    g_unk0x522e6c->VTable0x08(NULL);
-    g_world->VTable0x48(!g_objectList.m_unk0x04 ? MEWorldUnk0xb0(0) : g_objectList.m_unk0x04->m_fog);
+    g_3dAPI->SetViewport(NULL);
+    g_world->SetFog(!g_objectList.m_unk0x04 ? MEFog(0) : g_objectList.m_unk0x04->m_fog);
     MEReadInput();
     g_game->SetPaused(false);
     g_game->Update();
@@ -339,7 +339,7 @@ int CGameModule::UpdateMusic()
     }
 
     g_world->VTable0x08();
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->Flip();
 
     METransform listenerMatrix = m_unk0x3c->m_matrix; // name guessed
     CThreeDwords zAxis(listenerMatrix.m_unk0x00[2], listenerMatrix.m_unk0x00[6], listenerMatrix.m_unk0x00[10]); // name guessed
@@ -350,12 +350,12 @@ int CGameModule::UpdateMusic()
     g_audioManager->GetListener()->SetVelocity(velocity->m_x, velocity->m_y, velocity->m_z);
     g_audioManager->Update();
 
-    if (!g_unk0x522e6c->VTable0x38()) {
+    if (!g_3dAPI->BeginScene()) {
         return 0x13;
     }
 
-    g_unk0x522e6c->VTable0x28();
-    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x40, m_unk0x3c->VTable0x48());
+    g_3dAPI->ClearDepth();
+    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x3c->VTable0x48());
     m_unk0x3c->SetView();
     g_world->VTable0x0c();
 
@@ -373,7 +373,7 @@ int CGameModule::UpdateMusic()
         m_unk0x20->VTable0x0c();
     }
 
-    g_unk0x522e6c->VTable0x3c();
+    g_3dAPI->EndScene();
     g_game->SetPaused(m_unk0x18);
     return m_unk0x38;
 }
@@ -508,7 +508,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
     title->m_unk0x139 = g_textColorLight;
     title->m_unk0x13d = g_textColorLight;
     SetLineSpace(m_unk0x28.m_ptr, g_lineSpace);
-    SetBoxBorder(m_unk0x28.m_ptr, g_unk0x522e6c->m_viewport, g_border);
+    SetBoxBorder(m_unk0x28.m_ptr, g_3dAPI->m_viewport, g_border);
     if (p_unk) {
         m_unk0x28.m_ptr->FUN_00450070();
     }
@@ -528,7 +528,7 @@ void CGameModule::FUN_00420b90(bool p_unk)
             PauseBoxOf(this)->AddRef();
         }
     }
-    SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
+    SetBoxBorder(PauseBoxOf(this), g_3dAPI->m_viewport, g_border);
     PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
     PauseBoxOf(this)->AddColumn(0.1f, 2, true);
     PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
@@ -575,7 +575,7 @@ void CGameModule::TogglePause()
             ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
         }
 #pragma inline_depth()
-        SetBoxBorder(PauseBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
+        SetBoxBorder(PauseBoxOf(this), g_3dAPI->m_viewport, g_border);
         PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
         PauseBoxOf(this)->AddColumn(0.5f, 2, true);
         PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
@@ -676,7 +676,7 @@ void CGameModule::FUN_00421300(bool p_show)
         highlight->m_unk0x160 = true;
         highlight->m_unk0x161 = g_textColorLight;
         SetLineSpace(KeyBoxOf(this), g_lineSpace);
-        SetBoxBorder(KeyBoxOf(this), g_unk0x522e6c->m_viewport, g_border);
+        SetBoxBorder(KeyBoxOf(this), g_3dAPI->m_viewport, g_border);
         KeyBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
         KeyBoxOf(this)->AddColumn(0.3f, 2, true);
         KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);

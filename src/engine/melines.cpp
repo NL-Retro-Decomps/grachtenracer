@@ -11,7 +11,7 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name gues
 {
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 2, 2, false);
+    g_3dAPI->AllocateFace(&face, 2, 2, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = *p_a;
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = *p_b;
     face.m_vertices->SetColor(*p_color, face.m_vertexStart,
@@ -21,7 +21,7 @@ void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name gues
         face.m_vertexCount > 0 ? face.m_vertexCount : face.m_vertices->m_count - face.m_vertexStart);
     face.m_indices->m_indices[face.m_start] = 0;
     face.m_indices->m_indices[face.m_start + 1] = 1;
-    g_unk0x522e6c->DrawFaceOnce(&face);
+    g_3dAPI->DrawFaceOnce(&face);
 }
 
 // Only the count accessor and the constructor in Cross need to stay
@@ -63,7 +63,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 {
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 8, 24, false);
+    g_3dAPI->AllocateFace(&face, 8, 24, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = MEVector3(p_min->m_x, p_min->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = MEVector3(p_max->m_x, p_min->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 2].m_position = MEVector3(p_max->m_x, p_min->m_y, p_max->m_z);
@@ -97,7 +97,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
     face.m_indices->m_indices[face.m_start + 21] = 6;
     face.m_indices->m_indices[face.m_start + 22] = 3;
     face.m_indices->m_indices[face.m_start + 23] = 7;
-    g_unk0x522e6c->DrawFaceOnce(&face);
+    g_3dAPI->DrawFaceOnce(&face);
 }
 
 // A circle of 32 edges around p_center, at right angles to p_axis, and the
@@ -114,7 +114,7 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
     v.Scale(p_radius);
     MEFace face;
     face.m_unk0x00 = true;
-    g_unk0x522e6c->FUN_0047a9d0(&face, 36, 68, false);
+    g_3dAPI->AllocateFace(&face, 36, 68, false);
     int i;
     for (i = 0; i < 32; i++) {
         float angle = i * (2.0f * 3.1415927f / 32.0f); // name guessed
@@ -134,7 +134,7 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
     face.m_indices->m_indices[face.m_start + 65] = 33;
     face.m_indices->m_indices[face.m_start + 66] = 34;
     face.m_indices->m_indices[face.m_start + 67] = 35;
-    g_unk0x522e6c->DrawFaceOnce(&face);
+    g_3dAPI->DrawFaceOnce(&face);
 }
 
 // Draws the node's sphere as three circles at right angles to each other

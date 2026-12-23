@@ -10,7 +10,7 @@
 DECOMP_SIZE_ASSERT(MEControlUnk0x50, 0x20)
 
 // GLOBAL: GRACHTEN 0x00522e6c
-ME3DAPI* g_unk0x522e6c; // name guessed: the 3D API in use
+ME3DAPI* g_3dAPI; // name guessed: the 3D API in use
 
 // GLOBAL: GRACHTEN 0x00522fa0
 bool g_unk0x522fa0; // name guessed: the tree draw is enabled
@@ -144,10 +144,10 @@ void MEControl::VTable0x40(undefined4 p_unk)
 void MEControl::VTable0x0c()
 {
     if (g_unk0x522fa0) {
-        g_unk0x522e6c->FUN_00479850();
-        g_unk0x522e6c->VTable0x18(m_matrix);
+        g_3dAPI->PushModelTransform();
+        g_3dAPI->SetModelTransform(m_matrix);
         FUN_0048e640((MEControlUnk0x50*) &m_unk0x40, &g_colorWhite, g_unk0x522fa1);
-        g_unk0x522e6c->FUN_00479870();
+        g_3dAPI->PopModelTransform();
     }
 }
 

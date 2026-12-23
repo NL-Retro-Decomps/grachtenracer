@@ -7,9 +7,9 @@ float g_mouseScale = 0.01f;
 // FUNCTION: GRACHTEN 0x00486f70
 MEWindowsMouse::MEWindowsMouse(HWND p_hwnd) : m_hwnd(p_hwnd)
 {
-    if (g_unk0x522e6c && !g_unk0x522e6c->m_unk0x18) {
-        m_centerX = g_unk0x522e6c->m_width / 2;
-        m_centerY = g_unk0x522e6c->m_height / 2;
+    if (g_3dAPI && !g_3dAPI->m_windowed) {
+        m_centerX = g_3dAPI->m_width / 2;
+        m_centerY = g_3dAPI->m_height / 2;
     }
     else {
         RECT rect;
@@ -127,9 +127,9 @@ bool MEWindowsMouse::SetActive(bool p_active)
     }
     if (p_active) {
         SetCapture(m_hwnd);
-        if (g_unk0x522e6c && !g_unk0x522e6c->m_unk0x18) {
-            m_centerX = g_unk0x522e6c->m_width / 2;
-            m_centerY = g_unk0x522e6c->m_height / 2;
+        if (g_3dAPI && !g_3dAPI->m_windowed) {
+            m_centerX = g_3dAPI->m_width / 2;
+            m_centerY = g_3dAPI->m_height / 2;
         }
         else {
             RECT rect;

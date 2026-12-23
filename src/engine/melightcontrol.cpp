@@ -70,7 +70,7 @@ CString MEDirectionalLightControl::GetName()
 // FUNCTION: GRACHTEN 0x00483530
 MEVector3 MEDirectionalLightControl::VTable0x44()
 {
-    return g_unk0x522e6c->m_unk0x300.GetPosition() + m_matrix.GetAxisZ() * 100.0f;
+    return g_3dAPI->m_cameraTransform.GetPosition() + m_matrix.GetAxisZ() * 100.0f;
 }
 
 // FUNCTION: GRACHTEN 0x00483650

@@ -248,7 +248,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // Reads the FOG chunk that WriteFog writes. name guessed
 // FUNCTION: GRACHTEN 0x00478390
-void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog) // name guessed
+void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFog* p_fog) // name guessed
 {
     if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idFOG.m_id) {
         long mode; // name guessed
@@ -269,7 +269,7 @@ void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p
 // Saves the fog settings as one FOG chunk: the mode, the colour as red,
 // green, blue and alpha, and the three distances. names guessed
 // FUNCTION: GRACHTEN 0x00478420
-void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog) // name guessed
+void WriteFog(CGameInfoParams& p_params, MEFog* p_fog) // name guessed
 {
     CGameInfoChunk chunk(p_params, g_idFOG, false); // name guessed
     WriteParamLong(p_params, p_fog->m_mode);

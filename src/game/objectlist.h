@@ -240,7 +240,7 @@ public:
     MERefPtr<MELensFlareControl> m_lensFlare; // 0x44, name guessed
     MERefPtr<MELightControl> m_ambientLight; // 0x48, name guessed
     MERefPtr<MELightControl> m_directionalLight; // 0x4c, name guessed: the character menu puts its choice here (0x00416790)
-    MEWorldUnk0xb0 m_fog; // 0x50, name guessed
+    MEFog m_fog; // 0x50, name guessed
     // Controls of the level whose STSC chunks the stage save writes, when the
     // item source knows them. name guessed
     std::vector<MEControl*> m_unk0x64; // 0x64

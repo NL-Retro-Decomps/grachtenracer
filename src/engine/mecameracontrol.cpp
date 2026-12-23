@@ -37,5 +37,5 @@ void MECameraControl::SetView()
 {
     METransform view = m_matrix;
     view.FUN_0046a9b0();
-    g_unk0x522e6c->VTable0x14(view);
+    g_3dAPI->SetViewTransform(view);
 }

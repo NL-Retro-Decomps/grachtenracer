@@ -28,11 +28,11 @@ void CMovieModule::VTable0x0c()
     if (theApp.m_config.GetSkipVideosByte()) {
         return;
     }
-    MED3D* api = dynamic_cast<MED3D*>(g_unk0x522e6c); // name guessed
+    MED3D* api = dynamic_cast<MED3D*>(g_3dAPI); // name guessed
     if (!api || !api->m_unk0x42c) {
-        bool unk = g_unk0x522e6c->m_unk0x18; // name guessed
-        delete g_unk0x522e6c;
-        g_unk0x522e6c = NULL;
+        bool unk = g_3dAPI->m_windowed; // name guessed
+        delete g_3dAPI;
+        g_3dAPI = NULL;
         new MED3D(theApp.GetMainWindow()->m_hWnd, 640, 480, unk, 16, 0, 0);
         m_unk0x50 = true;
     }
@@ -62,8 +62,8 @@ void CMovieModule::VTable0x10()
     if (!theApp.m_config.GetSkipVideosByte()) {
         m_movie.Close();
         if (m_unk0x50) {
-            delete g_unk0x522e6c;
-            g_unk0x522e6c = NULL;
+            delete g_3dAPI;
+            g_3dAPI = NULL;
             theApp.m_config.m_display.CreateAPI(theApp.m_pMainWnd->m_hWnd);
         }
     }

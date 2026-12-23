@@ -380,17 +380,17 @@ inline int HeightOf(const MEImage* p_image)
 
 inline int MaxTextureWidth()
 {
-    return g_unk0x522e6c->m_unk0x390;
+    return g_3dAPI->m_maxTextureWidth;
 }
 
 inline int MaxTextureHeight()
 {
-    return g_unk0x522e6c->m_unk0x394;
+    return g_3dAPI->m_maxTextureHeight;
 }
 
 inline bool NoMipmaps()
 {
-    return g_unk0x522e6c->m_unk0x3b8;
+    return g_3dAPI->m_noMipMapping;
 }
 
 inline int FormatOf(const MEMaterial* p_material)
@@ -432,7 +432,7 @@ inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 // FUNCTION: GRACHTEN 0x00475fc0
 void MEMaterial::FUN_00475fc0()
 {
-    if (!g_unk0x522e6c) {
+    if (!g_3dAPI) {
         return;
     }
     if (strcmp(m_unk0x20, "") == 0) {
@@ -454,7 +454,7 @@ void MEMaterial::FUN_00475fc0()
             MEDebugPrint("Loaded texture %s as a BMP\n", m_unk0x20);
         }
         else {
-            MEDebugPrint("%s could not load %s.\n", g_unk0x522e6c->GetName(), m_unk0x20);
+            MEDebugPrint("%s could not load %s.\n", g_3dAPI->GetName(), m_unk0x20);
             m_unk0x4c = false;
             return;
         }
@@ -469,7 +469,7 @@ void MEMaterial::FUN_00475fc0()
             delete first;
             images.erase(images.begin());
         }
-        while (images.size() > 1 && (WidthOf(images[0]) > g_unk0x522e6c->m_unk0x390 || HeightOf(images[0]) > g_unk0x522e6c->m_unk0x394)) {
+        while (images.size() > 1 && (WidthOf(images[0]) > g_3dAPI->m_maxTextureWidth || HeightOf(images[0]) > g_3dAPI->m_maxTextureHeight)) {
             delete images[0];
             images.erase(images.begin());
         }
@@ -479,7 +479,7 @@ void MEMaterial::FUN_00475fc0()
             }
             images.erase(images.begin() + 1, images.end());
         }
-        if (images.size() == 1 && (WidthOf(images[0]) > g_unk0x522e6c->m_unk0x390 || HeightOf(images[0]) > g_unk0x522e6c->m_unk0x394)) {
+        if (images.size() == 1 && (WidthOf(images[0]) > g_3dAPI->m_maxTextureWidth || HeightOf(images[0]) > g_3dAPI->m_maxTextureHeight)) {
             images[0]->Resize(MaxTextureWidth(), MaxTextureHeight());
         }
         for (unsigned int n = 0; n < images.size(); n++) {
@@ -498,12 +498,12 @@ void MEMaterial::FUN_00475fc0()
                 break;
             }
         }
-        if (HasThreshold(this) && !g_unk0x522e6c->VTable0x60()) {
+        if (HasThreshold(this) && !g_3dAPI->HasAlphaTest()) {
             for (unsigned int m = 0; m < images.size(); m++) {
                 images[m]->ApplyAlphaThreshold((int) (ThresholdOf(this) * 255.0f), g_unk0x522d50);
             }
         }
-        SetRef(m_unk0x50, g_unk0x522e6c->CreateTexture());
+        SetRef(m_unk0x50, g_3dAPI->CreateTexture());
         if (m_unk0x50 == NULL) {
             while (!images.empty()) {
                 delete images.back();
@@ -526,7 +526,7 @@ void MEMaterial::FUN_00475fc0()
             images.pop_back();
         }
         if (m_unk0x50 != NULL) {
-            TRACE("%s: loaded %s (alpha %s), format %d, maximum %d x %d\n", (const char*) g_unk0x522e6c->GetName(), (const char*) m_unk0x20, (const char*) m_unk0x24, FormatOf(this), MaxTextureWidth(), MaxTextureHeight());
+            TRACE("%s: loaded %s (alpha %s), format %d, maximum %d x %d\n", (const char*) g_3dAPI->GetName(), (const char*) m_unk0x20, (const char*) m_unk0x24, FormatOf(this), MaxTextureWidth(), MaxTextureHeight());
         }
     }
 }

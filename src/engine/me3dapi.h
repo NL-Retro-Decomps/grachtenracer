@@ -418,15 +418,15 @@ public:
 
 // The fog settings the world keeps at 0xb0. Slot 0x30 of the 3D APIs takes
 // them; MEOpenGL's slot 0x88 hands them to OpenGL.
-struct MEWorldUnk0xb0 { // name guessed
+struct MEFog {
     // MEWorld's constructor shows these defaults: exponential fog in a light
     // blue. The colour is built on the stack and copied in as one dword,
     // which a by-value default argument gives and an initializer does not.
-    // ME3DAPI's member at 0x3a4 starts with them too. names guessed
+    // ME3DAPI's member at 0x3a4 starts with them too.
     // The out-of-line copy of the default constructor, called by the level
     // editor with its own five arguments.
     // FUNCTION: GRACHTEN 0x0042c870
-    MEWorldUnk0xb0(
+    MEFog(
         int p_mode = 2,
         MEColor p_color = MEColor(0x90, 0x9f, 0xdf),
         float p_start = 0.0f,
@@ -437,11 +437,11 @@ struct MEWorldUnk0xb0 { // name guessed
     {
     }
 
-    int m_mode;           // 0x00, name guessed: 0 off, 1 linear, 2 and 3 exponential
-    MEColor m_color;      // 0x04, name guessed
-    float m_start;        // 0x08, name guessed: ME3DAPI::VTable0x30 keeps it from 0.01 to 0.99, and below m_end
-    float m_end;          // 0x0c, name guessed
-    float m_density;      // 0x10, name guessed
+    int m_mode;           // 0x00, 0 off, 1 linear, 2 and 3 exponential
+    MEColor m_color;      // 0x04
+    float m_start;        // 0x08, ME3DAPI::SetFog keeps it from 0.01 to 0.99, and below m_end
+    float m_end;          // 0x0c
+    float m_density;      // 0x10
 };
 
 // The colour constants of engine/mecolor.cpp that other files use (blue,
@@ -589,36 +589,36 @@ struct MEPlaneList { // SIZE 0x144
     MEPlane m_planes[20];  // 0x04
 };
 
-// The projection kept by FUN_00478ce0. m_fov holds m_fovX in mode 1
+// The projection kept by SetScreenSpace. m_fov holds m_fovX in mode 1
 // and m_unk0x40 in mode 0. Names guessed.
-struct ME3DProjection { // SIZE 0x10, name guessed
-    int m_mode;   // 0x00, name guessed
-    float m_near; // 0x04, name guessed
-    float m_far;  // 0x08, name guessed
-    float m_fov;  // 0x0c, name guessed
+struct ME3DProjection { // SIZE 0x10
+    int m_mode;   // 0x00
+    float m_near; // 0x04
+    float m_far;  // 0x08
+    float m_fov;  // 0x0c
 };
 
-// The transform arrays a 3D API draws through; see ME3DAPI::m_matrixSet.
+// The transform arrays a 3D API draws through; see ME3DAPI::m_modelStack.
 // names guessed
 struct ME3DMatrixSet { // SIZE 0x14
     ME3DMatrixSet();
     ~ME3DMatrixSet();
 
     // Frees every transform array and the pointer array itself, and resets
-    // the count. name guessed
-    void FreeArrays(); // 0x0047b4f0, name guessed
+    // the count.
+    void FreeArrays(); // 0x0047b4f0
 
     // Both forms of push_back in the game's newer std::deque.
-    void FUN_0047aee0(METransform& p_transform); // 0x0047aee0, name guessed
-    void FUN_0047b100(const ME3DProjection& p_projection); // 0x0047b100, name guessed
+    void AddTransform(METransform& p_transform);            // 0x0047aee0
+    void AddProjection(const ME3DProjection& p_projection); // 0x0047b100
 
     // The three sets copy an empty allocator byte. The element type of
     // the third set differs from the first two (see METransformQuery).
-    std::allocator<void> m_allocator;       // 0x00, name and type guessed
-    METransform** m_arrays;                 // 0x04, name guessed: 85 transforms or 256 projections per block
-    unsigned int m_count;                  // 0x08, name guessed
-    unsigned int m_unk0x0c;                // 0x0c
-    unsigned int m_unk0x10;                // 0x10
+    std::allocator<void> m_allocator; // 0x00, name and type guessed
+    METransform** m_arrays;           // 0x04, 85 transforms or 256 projections per block
+    unsigned int m_count;             // 0x08
+    unsigned int m_first;             // 0x0c
+    unsigned int m_size;              // 0x10
 };
 
 // One of the entries ME3DAPI keeps at 0x3fc: a face to draw with its
@@ -631,9 +631,9 @@ struct MEDrawEntry { // SIZE 0x6c
     // FUNCTION: GRACHTEN 0x0047c010
     // MEDrawEntry::`scalar deleting destructor'
 
-    MEFace m_face;           // 0x00, name guessed
-    METransform m_transform; // 0x30, name guessed
-    MEVector3 m_position;    // 0x60, name guessed
+    MEFace m_face;           // 0x00
+    METransform m_transform; // 0x30
+    MEVector3 m_position;    // 0x60
 };
 
 // The viewport and end-of-frame paths both call the list's element destroy.
@@ -655,16 +655,16 @@ struct MEDrawEntry { // SIZE 0x6c
 
 // One of the shared vertex buffers in ME3DAPI's list at 0x40c, and how many of
 // its vertices are in use (0x0047a9d0). The class and all names are guesses.
-struct MERefEntry { // SIZE 0x08, name guessed
+struct MERefEntry { // SIZE 0x08
     MERefEntry(MEVertexBuffer* p_buffer, int p_used);
 
     // Destroys the entry and frees it when p_flags says so; every caller in
     // the exe passes 0. The shape is the one MEAudioSetting::Delete
-    // (0x0041c420) has. name guessed
-    void* Delete(int p_flags); // 0x0047c030, name guessed
+    // (0x0041c420) has.
+    void* Delete(int p_flags); // 0x0047c030
 
-    MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
-    int m_unk0x04;                      // 0x04, name guessed: the vertices in use
+    MERefPtr<MEReferencable> m_buffer; // 0x00
+    int m_used;                        // 0x04, the vertices in use
 };
 
 // The shared index buffers in ME3DAPI's list at 0x41c: the same layout as MERefEntry, but
@@ -672,11 +672,11 @@ struct MERefEntry { // SIZE 0x08, name guessed
 // std::swap (0x0047c2a0). That one differs from MERefEntry's only by its
 // exception data; the linker folded the rest of the two types' code. The
 // class and both names are guesses.
-struct MERefEntry2 { // SIZE 0x08, name guessed
+struct MERefEntry2 { // SIZE 0x08
     MERefEntry2(MEVertexIndexBuffer* p_buffer, int p_used);
 
-    MERefPtr<MEReferencable> m_unk0x00; // 0x00, name guessed
-    int m_unk0x04;                      // 0x04, name guessed: the indices in use
+    MERefPtr<MEReferencable> m_buffer; // 0x00
+    int m_used;                        // 0x04, the indices in use
 };
 
 // std::swap of two entries of the list at 0x41c, which the draw sort
@@ -702,7 +702,7 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // TEMPLATE: GRACHTEN 0x0047bc00
 // ?_Ucopy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEPAUMERefEntry@@PBU3@0PAU3@@Z
 
-// The list's insert, which FUN_0047a9d0 calls per entry; kept out of line by
+// The list's insert, which AllocateFace calls per entry; kept out of line by
 // FUN_ref_entry_list_holder in me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047b950
 // ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEXPAUMERefEntry@@IABU3@@Z
@@ -721,176 +721,172 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // VTABLE: GRACHTEN 0x004ee4d0
 class ME3DAPI {
 public:
-    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth); // 0x004784a0, names guessed
+    ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth); // 0x004784a0
     // FUNCTION: GRACHTEN 0x00478960
     // ME3DAPI::`scalar deleting destructor'
     virtual ~ME3DAPI();
-    virtual CString GetName() = 0;                        // vtable+0x04, name guessed
-    virtual void VTable0x08(const RECT* p_viewport);      // vtable+0x08, draws the queued entries and sets the viewport; p_viewport name guessed
-    virtual void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c
-    virtual void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, p_near and p_far names guessed
-    virtual void VTable0x14(const METransform& p_view);   // vtable+0x14, name guessed: takes the inverted camera matrix
+    virtual CString GetName() = 0;                                              // vtable+0x04
+    virtual void SetViewport(const RECT* p_viewport);                           // vtable+0x08, draws the queued entries; NULL is the whole screen
+    virtual void SetPerspective(float p_near, float p_far, float p_fovX);       // vtable+0x0c, p_fovX is the horizontal angle
+    virtual void SetOrthographic(float p_near, float p_far, float p_halfWidth); // vtable+0x10, p_halfWidth from the middle of the view to its side
+    virtual void SetViewTransform(const METransform& p_view);                   // vtable+0x14, from world to camera space
     // The subclasses' overrides inline this one.
     // FUNCTION: GRACHTEN 0x00478910
-    virtual void VTable0x18(const METransform& p_transform) // vtable+0x18
+    virtual void SetModelTransform(const METransform& p_transform) // vtable+0x18
     {
-        m_unk0x330 = p_transform;
-        m_unk0x360 = p_transform;
-        m_unk0x360.FUN_0046a9b0();
+        m_modelTransform = p_transform;
+        m_inverseModelTransform = p_transform;
+        m_inverseModelTransform.FUN_0046a9b0();
     }
-    virtual void VTable0x1c();                            // vtable+0x1c, runs 0x38, 0x20, 0x3c and 0x40 twice
-    virtual void VTable0x20(const MEColor& p_color) = 0;  // vtable+0x20, clears the screen to the colour
-    virtual void VTable0x24(const MEColor& p_color) = 0;  // vtable+0x24, clears the viewport
-    virtual void VTable0x28() = 0;                        // vtable+0x28, clears the depth buffer
-    virtual void VTable0x2c(HDC p_dc);                    // vtable+0x2c
-    virtual void VTable0x30(const MEWorldUnk0xb0& p_value); // vtable+0x30
-    virtual METexture* CreateTexture();                   // vtable+0x34, name guessed
-    virtual bool VTable0x38();                            // vtable+0x38
-    virtual bool VTable0x3c();                            // vtable+0x3c
-    virtual void VTable0x40() = 0;                        // vtable+0x40, OpenGL swaps the buffers here
+    virtual void ClearBuffers();                            // vtable+0x1c, two black frames, one for each buffer
+    virtual void Clear(const MEColor& p_color) = 0;         // vtable+0x20, the whole screen
+    virtual void ClearViewport(const MEColor& p_color) = 0; // vtable+0x24
+    virtual void ClearDepth() = 0;                          // vtable+0x28
+    virtual void SetTargetDC(HDC p_dc);                     // vtable+0x2c, shows the picture there instead of in the window's
+    virtual void SetFog(const MEFog& p_fog);                // vtable+0x30, keeps it for the faces that DrawFaceNow draws
+    virtual METexture* CreateTexture();                     // vtable+0x34
+    virtual bool BeginScene();                              // vtable+0x38
+    virtual bool EndScene();                                // vtable+0x3c, draws the queued entries
+    virtual void Flip() = 0;                                // vtable+0x40, shows the picture
 
     // Out-of-line accessors of the members below; CLevelEditor calls them.
-    MEVector2* GetViewportCenter(MEVector2* p_out); // 0x0042c8a0, name guessed: writes the viewport's centre to p_out and returns it
-    METransform* GetCameraTransform();   // 0x0042c8e0, name guessed
-    MEWorldUnk0xb0* GetUnk0x3a4Ptr();    // 0x0042c8f0, name guessed
-    MEVector3 GetCameraPosition();       // 0x004580f0, name guessed: the position of m_unk0x300, the camera's
-    virtual bool VTable0x44(bool p_unk);                  // vtable+0x44
-    virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
-    virtual void DrawLine(const MEVector2& p_from, const MEVector2& p_to, const MEColor& p_color); // vtable+0x4c, name guessed
-    virtual void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, fills a rectangle
-    virtual void DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color); // vtable+0x54, name guessed
-    virtual MEColor GetPixel(int p_x, int p_y);           // vtable+0x58, name guessed
-    virtual void VTable0x5c();                            // vtable+0x5c, reads the window size
-    virtual bool VTable0x60();                            // vtable+0x60
-    virtual MEVertexBuffer* CreateVertexBuffer(int p_count) = 0; // vtable+0x64, name guessed
-    virtual void VTable0x68();                            // vtable+0x68
-    virtual HDC GetDC() = 0;                              // vtable+0x6c, name guessed
-    virtual void ReleaseDC(HDC p_dc);                     // vtable+0x70, name guessed
-    virtual void VTable0x74(bool p_a, bool p_b) = 0;      // vtable+0x74
-    virtual void VTable0x78(int p_mode) = 0;              // vtable+0x78
-    virtual void VTable0x7c(bool p_on, float p_ref) = 0;  // vtable+0x7c, alpha test
-    virtual void VTable0x80(int p_mode) = 0;              // vtable+0x80
-    virtual void SetTexture(METexture* p_texture) = 0;    // vtable+0x84, name guessed
-    virtual void VTable0x88(const MEWorldUnk0xb0& p_fog) = 0; // vtable+0x88, sets the fog
-    virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0;     // vtable+0x8c, name guessed
-    virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90, name guessed
+    MEVector2* GetViewportCenter(MEVector2* p_out);                        // 0x0042c8a0, writes it to p_out and returns that
+    METransform* GetCameraTransform();                                     // 0x0042c8e0
+    MEFog* GetFog();                                                       // 0x0042c8f0
+    MEVector3 GetCameraPosition();                                         // 0x004580f0
+    virtual bool SetDialogMode(bool p_on);                                 // vtable+0x44, on: Windows dialogs can show over a full screen picture
+    virtual void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48
+    virtual void DrawLine(const MEVector2& p_from, const MEVector2& p_to, const MEColor& p_color); // vtable+0x4c
+    virtual void FillRectangle(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50
+    virtual void DrawString(const MEVector2& p_pos, const char* p_text, const MEColor& p_color); // vtable+0x54
+    virtual MEColor GetPixel(int p_x, int p_y);                            // vtable+0x58
+    virtual void UpdateSize();                                             // vtable+0x5c, reads the window size
+    virtual bool HasAlphaTest();                                           // vtable+0x60
+    virtual MEVertexBuffer* CreateVertexBuffer(int p_count) = 0;           // vtable+0x64
+    virtual void Disable8BitTextures();                                    // vtable+0x68, the 16-bit format instead
+    virtual HDC GetDC() = 0;                                               // vtable+0x6c
+    virtual void ReleaseDC(HDC p_dc);                                      // vtable+0x70
+    virtual void SetDepthMode(bool p_test, bool p_write) = 0;              // vtable+0x74, tests and writes the depth buffer
+    virtual void SetBlendMode(int p_mode) = 0;                             // vtable+0x78, 0 none, 1 add, 2 darken, 3 alpha
+    virtual void SetAlphaTest(bool p_on, float p_ref) = 0;                 // vtable+0x7c, on: draws only pixels with at least this alpha
+    virtual void SetCullMode(int p_mode) = 0;                              // vtable+0x80, 0 none, 1 and 2 one of the two sides
+    virtual void SetTexture(METexture* p_texture) = 0;                     // vtable+0x84
+    virtual void ApplyFog(const MEFog& p_fog) = 0;                         // vtable+0x88, sets it on the device
+    virtual void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x8c
+    virtual void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount) = 0; // vtable+0x90
 
     // Switches drawing to the screen's own space, flat and from 0 to 1, and
     // back: p_on keeps the projection and both matrices and sets the flat
-    // ones; off puts them back. p_aspect keeps the window's aspect. names
-    // guessed. FUN_00479090 puts the projection kept in m_unk0x3e4 back.
-    void FUN_00478ce0(bool p_on, bool p_aspect);
-    void FUN_00479090();
-    void FUN_0047a7d0();
+    // ones; off puts them back. p_aspect keeps the window's aspect.
+    // RestoreProjection puts the projection kept in m_projectionStack back.
+    void SetScreenSpace(bool p_on, bool p_aspect);
+    void RestoreProjection(); // 0x00479090
+    void DrawQueue();         // 0x0047a7d0, draws and empties m_drawList
 
-    // Name guessed. The overrides of slot 0x14 start with it.
+    // The overrides of SetViewTransform start with it.
     void SetView(const METransform& p_view)
     {
-        FUN_0047a7d0();
-        m_unk0x2d0 = p_view;
-        m_unk0x300 = p_view;
-        m_unk0x300.FUN_0046a9b0();
-        m_unk0x18c = m_unk0x48;
-        m_unk0x18c.Transform(m_unk0x300);
+        DrawQueue();
+        m_viewTransform = p_view;
+        m_cameraTransform = p_view;
+        m_cameraTransform.FUN_0046a9b0();
+        m_worldClipPlanes = m_clipPlanes;
+        m_worldClipPlanes.Transform(m_cameraTransform);
     }
-    void FUN_00478f30(); // 0x00478f30, the subclasses call it when they are set up
-    void FUN_0047a410(MEFace* p_face);   // name guessed: DrawFace, sets the material state and draws the face
-    void UpdateClipPlanes();              // 0x004798f0, name guessed: the frustum planes from the projection
-    void FUN_00478f60(); // 0x00478f60, the subclasses call it when they are destroyed
-    void FUN_00479850(); // 0x00479850
-    MEVector2 Project(const MEVector3& p_point); // name guessed: a point in camera space to the screen
-    MELine Unproject(int p_x, int p_y);          // name guessed: a point on the screen to a line in camera space
-    void FUN_00479870(); // 0x00479870
-    void DrawFace(MEFace* p_face); // name guessed
-    void DrawFaceOnce(MEFace* p_face); // name guessed: draws it, then drops its buffers
+    void Initialize();                           // 0x00478f30, the subclasses call it when they are set up
+    void DrawFaceNow(MEFace* p_face);            // 0x0047a410, sets the material state and draws the face
+    void UpdateClipPlanes();                     // 0x004798f0
+    void Shutdown();                             // 0x00478f60, the subclasses call it when they are destroyed
+    void PushModelTransform();                   // 0x00479850
+    MEVector2 Project(const MEVector3& p_point); // a point in camera space to the screen
+    MELine Unproject(int p_x, int p_y);          // a point on the screen to a line in camera space
+    void PopModelTransform();                    // 0x00479870
+    void DrawFace(MEFace* p_face);               // now, or later when it blends
+    void DrawFaceOnce(MEFace* p_face);           // draws it, then drops its buffers
     // Gives the face a vertex buffer room for p_vertexCount vertices and an
     // index buffer room for p_indexCount indices, and points the face at the
-    // space it took. name guessed
-    void FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk); // 0x0047a9d0, name guessed
+    // space it took.
+    void AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk); // 0x0047a9d0
 
-    bool m_unk0x04;             // 0x04, slot 0x40 of MEGDI keeps whether the copy worked
-    undefined m_unk0x05[0x03];  // 0x05
-    HWND m_hwnd;                // 0x08, name guessed: GetClientRect reads it
-    int m_width;                // 0x0c, name guessed
-    int m_height;               // 0x10, name guessed
-    undefined4 m_unk0x14;       // 0x14
-    bool m_unk0x18;             // 0x18, slot 0x5c reads the window size only when set
-    RECT m_viewport;            // 0x1c, name guessed: OpenGL's glViewport uses it
-    int m_projection;           // 0x2c, name guessed: 1 perspective, else orthographic
-    float m_near;               // 0x30, name guessed: of the last projection
-    float m_far;                // 0x34, name guessed
-    float m_fovX;               // 0x38, name guessed: MED3D's projection takes the tangent of half of it
-    float m_fovY;               // 0x3c, name guessed
-    float m_unk0x40;            // 0x40, MED3D's projection divides 1 by it
-    float m_unk0x44;            // 0x44
-    MEPlaneList m_unk0x48;      // 0x48
-    MEPlaneList m_unk0x18c;     // 0x18c, m_unk0x48 turned by the camera; slot 0x14 sets it
-    METransform m_unk0x2d0;     // 0x2d0, ME3DSWAPI's slot 0x18 multiplies by it
-    METransform m_unk0x300;     // 0x300, its position is the camera's (MEDirectionalLightControl::VTable0x44)
-    METransform m_unk0x330;     // 0x330
-    METransform m_unk0x360;     // 0x360
-    int m_unk0x390;             // 0x390, MED3D copies its 0x4e0 here; OpenGL's largest texture size
-    int m_unk0x394;             // 0x394, MED3D copies its 0x4e4 here; OpenGL's largest texture size
-    HDC m_unk0x398;             // 0x398, set by slot 0x2c; OpenGL prefers it to m_hdc
-    HDC m_hdc;                  // 0x39c, name guessed
-    undefined4 m_unk0x3a0;      // 0x3a0
-    MEWorldUnk0xb0 m_unk0x3a4;  // 0x3a4, set by slot 0x30
-    bool m_unk0x3b8;            // 0x3b8, when set a texture gets its first image only
+    bool m_ok;                           // 0x04, false when starting the API or showing the picture failed
+    undefined m_unk0x05[0x03];           // 0x05
+    HWND m_hwnd;                         // 0x08
+    int m_width;                         // 0x0c
+    int m_height;                        // 0x10
+    undefined4 m_bitDepth;               // 0x14
+    bool m_windowed;                     // 0x18
+    RECT m_viewport;                     // 0x1c
+    int m_projection;                    // 0x2c, 1 perspective, 0 orthographic
+    float m_near;                        // 0x30
+    float m_far;                         // 0x34
+    float m_fovX;                        // 0x38
+    float m_fovY;                        // 0x3c
+    float m_halfWidth;                   // 0x40, of an orthographic view
+    float m_halfHeight;                  // 0x44
+    MEPlaneList m_clipPlanes;            // 0x48, in camera space
+    MEPlaneList m_worldClipPlanes;       // 0x18c, the same planes in world space
+    METransform m_viewTransform;         // 0x2d0, from world to camera space
+    METransform m_cameraTransform;       // 0x300, its inverse: where the camera is
+    METransform m_modelTransform;        // 0x330, from model to world space
+    METransform m_inverseModelTransform; // 0x360
+    int m_maxTextureWidth;               // 0x390
+    int m_maxTextureHeight;              // 0x394
+    HDC m_targetDC;                      // 0x398, NULL for m_hdc
+    HDC m_hdc;                           // 0x39c, the window's
+    undefined4 m_drawMode;               // 0x3a0, 0 wire frame, 1 without textures, 2 normal
+    MEFog m_fog;                         // 0x3a4
+    bool m_noMipMapping;                 // 0x3b8, when set a texture gets its first image only
 
-    // What FUN_00479870 picks a transform from: m_arrays points at m_count
-    // arrays of 85 transforms each, and the two counters at 0x0c and 0x10 say
-    // which of them is next. All names guessed.
-    ME3DMatrixSet m_matrixSet;  // 0x3bc, name guessed
-    ME3DMatrixSet m_unk0x3d0;   // 0x3d0, name guessed: two more sets like 0x3bc; ~ME3DAPI frees them
-    ME3DMatrixSet m_unk0x3e4;   // 0x3e4
-    bool m_unk0x3f8;            // 0x3f8, name guessed: slot FUN_0047a410 also draws the normals when set
-    undefined m_unk0x3f9[0x03]; // 0x3f9
-    std::vector<MEDrawEntry> m_drawList; // 0x3fc, name guessed: slot 0x08 draws them far to near
+    // Stacks that keep a transform or projection while another one is used.
+    ME3DMatrixSet m_modelStack;          // 0x3bc
+    ME3DMatrixSet m_viewStack;           // 0x3d0
+    ME3DMatrixSet m_projectionStack;     // 0x3e4
+    bool m_drawNormals;                  // 0x3f8
+    undefined m_unk0x3f9[0x03];          // 0x3f9
+    std::vector<MEDrawEntry> m_drawList; // 0x3fc, blended faces, drawn far to near
 
-    // FUN_00478f60 empties the two entry lists and ~ME3DAPI (0x00478980)
-    // frees them. A VC6 vector is 16 bytes, so the first entry of the
-    // list at 0x40c sits at 0x410 and the one at 0x41c at 0x420. Names guessed.
-    std::vector<MERefEntry> m_unk0x40c; // 0x40c, name guessed
-    std::vector<MERefEntry2> m_unk0x41c; // 0x41c, name guessed
+    // The buffers AllocateFace shares between faces.
+    std::vector<MERefEntry> m_vertexPool; // 0x40c
+    std::vector<MERefEntry2> m_indexPool; // 0x41c
 };
 
 // VTABLE: GRACHTEN 0x004ef7fc
 class ME3DSWAPI : public ME3DAPI {
 public:
-    ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth);
+    ME3DSWAPI(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth);
     // FUNCTION: GRACHTEN 0x004b1b70
     // ME3DSWAPI::`scalar deleting destructor'
     virtual ~ME3DSWAPI();
-    void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c
-    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10
-    MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
-    void VTable0x14(const METransform& p_view);       // vtable+0x14
-    void VTable0x18(const METransform& p_transform);  // vtable+0x18
-    void VTable0x7c(bool p_on, float p_ref);          // vtable+0x7c, empty in the exe
-    void VTable0x80(int p_mode);                      // vtable+0x80, empty in the exe
-    void VTable0x88(const MEWorldUnk0xb0& p_fog);     // vtable+0x88, empty in the exe
+    void SetPerspective(float p_near, float p_far, float p_fovX);       // vtable+0x0c
+    void SetOrthographic(float p_near, float p_far, float p_halfWidth); // vtable+0x10
+    MEVertexBuffer* CreateVertexBuffer(int p_count);                    // vtable+0x64
+    void SetViewTransform(const METransform& p_view);                   // vtable+0x14
+    void SetModelTransform(const METransform& p_transform);             // vtable+0x18
+    void SetAlphaTest(bool p_on, float p_ref);                          // vtable+0x7c, empty in the exe
+    void SetCullMode(int p_mode);                                       // vtable+0x80, empty in the exe
+    void ApplyFog(const MEFog& p_fog);                                  // vtable+0x88, empty in the exe
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x8c, does nothing here
-    void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
-    virtual void DrawPolygon(MEPolygon* p_polygon) = 0;   // vtable+0x94, name guessed: fills it
-    virtual void DrawLine(MEVertex* p_vertices) = 0;      // vtable+0x98, name guessed: from the first vertex to the second
+    void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90
+    virtual void DrawPolygon(MEPolygon* p_polygon) = 0;                 // vtable+0x94, fills it
+    virtual void DrawLine(MEVertex* p_vertices) = 0;                    // vtable+0x98, from the first vertex to the second
 
-    void SetProjection(); // name guessed: fills m_scaleX to m_depthOffset from the projection
+    void SetProjection(); // fills m_scaleX to m_depthOffset from the projection
 
-    METransform m_unk0x42c;     // 0x42c, m_unk0x2d0 times the transform
-    float m_scaleX;             // 0x45c, name guessed
-    float m_centerX;            // 0x460, name guessed
-    float m_scaleY;             // 0x464, name guessed: negative, the screen's y goes down
-    float m_centerY;            // 0x468, name guessed
-    float m_depthScale;         // 0x46c, name guessed: the far plane lands at g_maxDepth
-    float m_depthOffset;        // 0x470, name guessed
-    int m_unk0x474;             // 0x474, name guessed: how many m_unk0x478 has room for
-    MEVector3* m_unk0x478;      // 0x478, name guessed: the vertices DrawTriangles has moved by m_unk0x42c; deleted by the destructor
+    METransform m_modelViewTransform; // 0x42c, m_viewTransform times the transform
+    float m_scaleX;                   // 0x45c
+    float m_centerX;                  // 0x460
+    float m_scaleY;                   // 0x464, negative, the screen's y goes down
+    float m_centerY;                  // 0x468
+    float m_depthScale;               // 0x46c, the far plane lands at g_maxDepth
+    float m_depthOffset;              // 0x470
+    int m_vertexCapacity;             // 0x474, how many m_vertices has room for
+    MEVector3* m_vertices;            // 0x478, the vertices DrawTriangles has moved by m_modelViewTransform; deleted by the destructor
 };
 
 // VTABLE: GRACHTEN 0x004eea5c
 class MED3D : public ME3DAPI {
 public:
-    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device); // names guessed
+    MED3D(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver, GUID* p_device); // names guessed
     // FUNCTION: GRACHTEN 0x0048ff10
     // MED3D::`scalar deleting destructor'
     virtual ~MED3D();
@@ -902,33 +898,33 @@ public:
     bool CreateZBuffer();                // name guessed
     bool RestoreSurfaces(); // name guessed: after a lost surface
     void FUN_004921e0(const METransform& p_transform, float* p_matrix); // makes a 4x4 Direct3D matrix
-    void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c, also sets the projection
-    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, also sets the projection
-    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
-    void VTable0x40(); // vtable+0x40, shows the back buffer
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, sets the fog
-    bool VTable0x38();          // vtable+0x38, begins the scene
-    bool VTable0x3c();          // vtable+0x3c, ends the scene
-    bool VTable0x44(bool p_unk); // vtable+0x44
+    void SetPerspective(float p_near, float p_far, float p_fovX); // vtable+0x0c, also sets the projection
+    void SetOrthographic(float p_near, float p_far, float p_halfWidth); // vtable+0x10, also sets the projection
+    void SetAlphaTest(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
+    void Flip(); // vtable+0x40, shows the back buffer
+    void ApplyFog(const MEFog& p_fog); // vtable+0x88, sets the fog
+    bool BeginScene();          // vtable+0x38, begins the scene
+    bool EndScene();          // vtable+0x3c, ends the scene
+    bool SetDialogMode(bool p_on); // vtable+0x44
     CString GetName();         // vtable+0x04
     METexture* CreateTexture(); // vtable+0x34, name guessed
-    bool VTable0x60();         // vtable+0x60
+    bool HasAlphaTest();         // vtable+0x60
     void SetDefaultStates();   // 0x00491bb0, name guessed: the constructor's render and texture stage states
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     HDC GetDC();               // vtable+0x6c, name guessed
     void ReleaseDC(HDC p_dc);  // vtable+0x70, name guessed
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
-    void VTable0x68();         // vtable+0x68
+    void Disable8BitTextures();         // vtable+0x68
     bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones
-    void VTable0x08(const RECT* p_viewport);         // vtable+0x08, also sets the viewport
-    void VTable0x14(const METransform& p_view);      // vtable+0x14
-    void VTable0x18(const METransform& p_transform); // vtable+0x18, also hands it to the device
-    void VTable0x20(const MEColor& p_color);         // vtable+0x20, clears the screen to the colour
-    void VTable0x24(const MEColor& p_color); // vtable+0x24, clears the viewport to the colour
-    void VTable0x28();                   // vtable+0x28, clears the depth buffer
-    void VTable0x74(bool p_a, bool p_b); // vtable+0x74, Z function and Z writes
-    void VTable0x78(int p_mode);         // vtable+0x78, blend mode
-    void VTable0x80(int p_mode);         // vtable+0x80, cull mode
+    void SetViewport(const RECT* p_viewport);         // vtable+0x08, also sets the viewport
+    void SetViewTransform(const METransform& p_view);      // vtable+0x14
+    void SetModelTransform(const METransform& p_transform); // vtable+0x18, also hands it to the device
+    void Clear(const MEColor& p_color);         // vtable+0x20, clears the screen to the colour
+    void ClearViewport(const MEColor& p_color); // vtable+0x24, clears the viewport to the colour
+    void ClearDepth();                   // vtable+0x28, clears the depth buffer
+    void SetDepthMode(bool p_test, bool p_write); // vtable+0x74, Z function and Z writes
+    void SetBlendMode(int p_mode);         // vtable+0x78, blend mode
+    void SetCullMode(int p_mode);         // vtable+0x80, cull mode
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
 
@@ -961,13 +957,13 @@ public:
     // MEGDI::`scalar deleting destructor'
     virtual ~MEGDI();
     CString GetName(); // vtable+0x04
-    void VTable0x20(const MEColor& p_color); // vtable+0x20, fills the back buffer with the colour
-    void VTable0x24(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
-    void VTable0x40(); // vtable+0x40, copies the back buffer to the window
-    void VTable0x5c(); // vtable+0x5c, also makes a new back buffer of the window's size
-    void VTable0x28(); // vtable+0x28, empty in the exe
-    void VTable0x74(bool p_a, bool p_b); // vtable+0x74, empty in the exe
-    void VTable0x78(int p_mode); // vtable+0x78, empty in the exe
+    void Clear(const MEColor& p_color); // vtable+0x20, fills the back buffer with the colour
+    void ClearViewport(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
+    void Flip(); // vtable+0x40, copies the back buffer to the window
+    void UpdateSize(); // vtable+0x5c, also makes a new back buffer of the window's size
+    void ClearDepth(); // vtable+0x28, empty in the exe
+    void SetDepthMode(bool p_test, bool p_write); // vtable+0x74, empty in the exe
+    void SetBlendMode(int p_mode); // vtable+0x78, empty in the exe
     void SetTexture(METexture* p_texture); // vtable+0x84, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
     void DrawLine(MEVertex* p_vertices);   // vtable+0x98
@@ -1055,18 +1051,18 @@ public:
     virtual ~MEGenesis();
     CString GetName();                     // vtable+0x04
     METexture* CreateTexture();            // vtable+0x34, name guessed
-    bool VTable0x38();                     // vtable+0x38, resets the state and the viewport
-    void VTable0x40();                     // vtable+0x40
-    void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
-    void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
-    void VTable0x20(const MEColor& p_color); // vtable+0x20, empty in the exe
-    void VTable0x24(const MEColor& p_color); // vtable+0x24, empty in the exe
-    void VTable0x28();                     // vtable+0x28, empty in the exe
+    bool BeginScene();                     // vtable+0x38, resets the state and the viewport
+    void Flip();                     // vtable+0x40
+    void SetDepthMode(bool p_test, bool p_write);   // vtable+0x74, clears flag 4 / 8 when true
+    void SetBlendMode(BOOL p_on);            // vtable+0x78, sets flag 1
+    void Clear(const MEColor& p_color); // vtable+0x20, empty in the exe
+    void ClearViewport(const MEColor& p_color); // vtable+0x24, empty in the exe
+    void ClearDepth();                     // vtable+0x28, empty in the exe
     HDC GetDC();                           // vtable+0x6c, folded with MEOpenGL's
-    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, empty in the exe
-    void VTable0x80(int p_mode);           // vtable+0x80, empty in the exe
+    void SetAlphaTest(bool p_on, float p_ref); // vtable+0x7c, empty in the exe
+    void SetCullMode(int p_mode);           // vtable+0x80, empty in the exe
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, empty in the exe
+    void ApplyFog(const MEFog& p_fog); // vtable+0x88, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
     void DrawLine(MEVertex* p_vertices);   // vtable+0x98, empty in the exe
 
@@ -1085,30 +1081,30 @@ public:
     // MEOpenGL::`scalar deleting destructor'
     virtual ~MEOpenGL();
     CString GetName();                                     // vtable+0x04
-    void VTable0x08(const RECT* p_viewport);               // vtable+0x08, also sets the viewport
-    void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c, also sets a perspective projection
-    void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, also sets an orthographic projection
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88
-    void VTable0x14(const METransform& p_view);            // vtable+0x14
-    void VTable0x18(const METransform& p_transform);       // vtable+0x18, also loads the model-view matrix
-    void VTable0x20(const MEColor& p_color);               // vtable+0x20
-    void VTable0x24(const MEColor& p_color);               // vtable+0x24, clears the viewport
-    void VTable0x28();                                     // vtable+0x28, clears the depth buffer
+    void SetViewport(const RECT* p_viewport);               // vtable+0x08, also sets the viewport
+    void SetPerspective(float p_near, float p_far, float p_fovX); // vtable+0x0c, also sets a perspective projection
+    void SetOrthographic(float p_near, float p_far, float p_halfWidth); // vtable+0x10, also sets an orthographic projection
+    void ApplyFog(const MEFog& p_fog); // vtable+0x88
+    void SetViewTransform(const METransform& p_view);            // vtable+0x14
+    void SetModelTransform(const METransform& p_transform);       // vtable+0x18, also loads the model-view matrix
+    void Clear(const MEColor& p_color);               // vtable+0x20
+    void ClearViewport(const MEColor& p_color);               // vtable+0x24, clears the viewport
+    void ClearDepth();                                     // vtable+0x28, clears the depth buffer
     METexture* CreateTexture();                            // vtable+0x34, name guessed
-    bool VTable0x3c();                                     // vtable+0x3c
-    void VTable0x40();                                     // vtable+0x40, swaps the buffers
+    bool EndScene();                                     // vtable+0x3c
+    void Flip();                                     // vtable+0x40, swaps the buffers
     void SetPixel(const MEVector2& p_pos, const MEColor& p_color); // vtable+0x48, name guessed
-    void VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, clears to black
+    void FillRectangle(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color); // vtable+0x50, clears to black
     MEVertexBuffer* CreateVertexBuffer(int p_count);  // vtable+0x64, name guessed
     // vtable+0x6c, name guessed. MEGenesis uses the same function. Inline:
     // the constructor inlines it.
     // FUNCTION: GRACHTEN 0x004a5c30
-    HDC GetDC() { return m_unk0x398 ? m_unk0x398 : m_hdc; }
-    bool SetFullscreen(); // name guessed: the display to m_width x m_height at m_unk0x14 bits, the window over all of it
-    void VTable0x74(bool p_a, bool p_b);                   // vtable+0x74, depth test and depth writes
-    void VTable0x78(int p_mode);                           // vtable+0x78, blend mode
-    void VTable0x7c(bool p_on, float p_ref);               // vtable+0x7c, alpha test
-    void VTable0x80(int p_mode);                           // vtable+0x80, face culling
+    HDC GetDC() { return m_targetDC ? m_targetDC : m_hdc; }
+    bool SetFullscreen(); // name guessed: the display to m_width x m_height at m_bitDepth bits, the window over all of it
+    void SetDepthMode(bool p_test, bool p_write);                   // vtable+0x74, depth test and depth writes
+    void SetBlendMode(int p_mode);                           // vtable+0x78, blend mode
+    void SetAlphaTest(bool p_on, float p_ref);               // vtable+0x7c, alpha test
+    void SetCullMode(int p_mode);                           // vtable+0x80, face culling
     void SetTexture(METexture* p_texture);                 // vtable+0x84, name guessed
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);     // vtable+0x8c, name guessed
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
@@ -1117,7 +1113,7 @@ public:
 };
 
 // The 3D API in use. name guessed
-extern ME3DAPI* g_unk0x522e6c;
+extern ME3DAPI* g_3dAPI;
 
 // std::fill_n over dwords, called from GrowMap in me3dstack.cpp.
 // The element type is a guess. name guessed

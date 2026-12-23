@@ -470,7 +470,7 @@ void MEPhysicsNavigator::VTable0x04()
             // MERay and MEControlUnk0x50 have one layout and may be one class.
             MEControlUnk0x50 tree = m_control->m_unk0x40; // name guessed
             tree.TransformTree(ControlOf(this)->m_matrix);
-            bool inView = !m_unk0x111 || tree.IsInside(g_unk0x522e6c->m_unk0x18c); // name guessed
+            bool inView = !m_unk0x111 || tree.IsInside(g_3dAPI->m_worldClipPlanes); // name guessed
             CBodyHit body;               // name guessed
             MEHit& hit = (MEHit&) body; // name guessed
             bool collided = false; // name guessed

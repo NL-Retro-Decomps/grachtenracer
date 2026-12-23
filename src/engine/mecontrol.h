@@ -501,16 +501,16 @@ public:
     void VTable0x08();                       // vtable+0x08, updates the navigators, the children and the lights
     void VTable0x0c();                       // vtable+0x0c
     CString GetName();                      // vtable+0x24
-    virtual void VTable0x48(MEWorldUnk0xb0 p_value); // vtable+0x48, MEWorld's own slot: the game module calls it through the vtable
+    virtual void SetFog(MEFog p_fog); // vtable+0x48, MEWorld's own slot: the game module calls it through the vtable
 
-    MEWorldUnk0xb0 GetUnk0xb0() { return m_unk0xb0; } // name guessed
+    MEFog GetFog() { return m_fog; }
 
     void AddLight(MELight* p_light);                // name guessed
     bool RemoveLight(MELight* p_light);             // name guessed: false when it was not there
     void AddNavigator(MENavigator* p_navigator);    // name guessed
     bool RemoveNavigator(MENavigator* p_navigator); // name guessed: false when it was not there
 
-    MEWorldUnk0xb0 m_unk0xb0;   // 0xb0
+    MEFog m_fog;   // 0xb0
     int GetLightCount() { return m_lights.size(); } // name guessed
     MELight* GetLight(int p_index) { return m_lights[p_index]; } // name guessed
 
@@ -772,7 +772,7 @@ public:
     float m_unk0xc4;            // 0xc4
     float m_unk0xc8;            // 0xc8, a fifth of the constructor's fourth argument
     undefined4 m_unk0xcc;       // 0xcc
-    MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::FUN_0047a410
+    MEFace m_face;              // 0xd0, name guessed: handed to ME3DAPI::DrawFaceNow
     bool m_unk0x100;            // 0x100, the text is drawn only when set
     bool m_unk0x101;            // 0x101, slot 0x0c calls 0x0048c510 first when set
     undefined m_unk0x102[0x02]; // 0x102

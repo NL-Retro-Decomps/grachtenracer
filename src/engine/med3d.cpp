@@ -9,8 +9,8 @@
 #include "engine/mevertexbuffer.h"
 
 // FUNCTION: GRACHTEN 0x0048fc90
-MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth, GUID* p_driver, GUID* p_device)
-    : ME3DAPI(p_hwnd, p_width, p_height, p_unk0x18, p_depth),
+MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver, GUID* p_device)
+    : ME3DAPI(p_hwnd, p_width, p_height, p_windowed, p_depth),
       m_unk0x42c(p_driver == NULL), m_videoTextures(false), m_hardware(false),
       m_ddraw(NULL), m_primary(NULL), m_surface(NULL), m_zbuffer(NULL), m_d3d(NULL), m_device(NULL)
 {
@@ -23,7 +23,7 @@ MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth
     memset(&m_caps, 0, sizeof(m_caps));
 
     MEDebugPrint("DIRECTX: Create width = %d, height = %d, bpp = %d, windowed = %d\n",
-                 p_width, p_height, p_depth, p_unk0x18);
+                 p_width, p_height, p_depth, p_windowed);
     if (!IsDirectDraw7Available()) {
         MEDebugPrint("DIRECTX: DirectX 7.0 is not installed\n");
         FUN_0048ff90();
@@ -33,7 +33,7 @@ MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth
     if (CreateDirectDraw(p_driver) && CreateSurfaces() && CreateDevice(p_device) &&
         CreateZBuffer() && FindTextureFormats()) {
         SetDefaultStates();
-        FUN_00478f30();
+        Initialize();
     }
     else {
         FUN_0048ff90();
@@ -48,7 +48,7 @@ CString MED3D::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0048fec0
-bool MED3D::VTable0x60()
+bool MED3D::HasAlphaTest()
 {
     return (m_caps.dpcTriCaps.dwAlphaCmpCaps & 7) != 0;
 }
@@ -70,7 +70,7 @@ void MED3D::ReleaseDC(HDC p_dc)
 // FUNCTION: GRACHTEN 0x0048ff30
 MED3D::~MED3D()
 {
-    FUN_00478f60();
+    Shutdown();
     FUN_0048ff90();
 }
 
@@ -110,7 +110,7 @@ void MED3D::FUN_0048ff90()
         m_ddraw->Release();
         m_ddraw = NULL;
     }
-    m_unk0x04 = false;
+    m_ok = false;
 }
 
 // DDRAW.H of Visual C++ 6.0 is DirectX 5's: it has neither DirectDraw 7's
@@ -187,12 +187,12 @@ bool MED3D::CreateDirectDraw(GUID* p_driver)
     MEDebugPrint("DIRECTX: WHQL Level: %d.\n", identifier.dwWHQLLevel);
 
     HWND hwnd = m_hwnd; // name guessed
-    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
+    DWORD flags = m_windowed ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE; // name guessed
     if (MEDXFailed(m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT), "SetCooperativeLevel")) {
         return false;
     }
-    if (!m_unk0x18) {
-        if (MEDXFailed(m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14, 0, 0), "SetDisplayMode")) {
+    if (!m_windowed) {
+        if (MEDXFailed(m_ddraw->SetDisplayMode(m_width, m_height, m_bitDepth, 0, 0), "SetDisplayMode")) {
             return false;
         }
     }
@@ -205,7 +205,7 @@ bool MED3D::CreateDirectDraw(GUID* p_driver)
 bool MED3D::CreateSurfaces()
 {
     MEDDSurfaceDesc2 desc; // name guessed
-    if (!m_unk0x18) {
+    if (!m_windowed) {
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(desc);
         desc.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
@@ -542,7 +542,7 @@ bool MED3D::CreateZBuffer()
         desc.ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY;
     }
     desc.ddsCaps.dwCaps |= DDSCAPS_ZBUFFER;
-    desc.ddpfPixelFormat.dwZBufferBitDepth = m_unk0x14;
+    desc.ddpfPixelFormat.dwZBufferBitDepth = m_bitDepth;
     desc.dwWidth = m_width;
     desc.dwHeight = m_height;
     if (m_d3d->EnumZBufferFormats(m_deviceGuid, MEFindZBufferFormat, &desc.ddpfPixelFormat) < 0 ||
@@ -643,8 +643,8 @@ bool MED3D::FindTextureFormats()
     MEDebugPrint("DIRECTX: RGB32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgb32.dwRBitMask, m_rgb32.dwGBitMask, m_rgb32.dwBBitMask, m_rgb32.dwRGBAlphaBitMask);
     MEDebugPrint("DIRECTX: RGBA32 -> R: %08x, G: %08x, B: %08x, A: %08x\n", m_rgba32.dwRBitMask, m_rgba32.dwGBitMask, m_rgba32.dwBBitMask, m_rgba32.dwRGBAlphaBitMask);
 
-    m_unk0x390 = m_caps.dwMaxTextureWidth;
-    m_unk0x394 = m_caps.dwMaxTextureHeight;
+    m_maxTextureWidth = m_caps.dwMaxTextureWidth;
+    m_maxTextureHeight = m_caps.dwMaxTextureHeight;
     return true;
 }
 
@@ -831,12 +831,12 @@ void MED3D::SetDefaultStates()
     m_device->VTable0x50(0x23, 0); // D3DRENDERSTATE_FOGTABLEMODE
     m_device->VTable0x50(0x30, 0); // D3DRENDERSTATE_RANGEFOGENABLE
     m_device->VTable0x50(0x16, 3); // D3DRENDERSTATE_CULLMODE: D3DCULL_CCW
-    if (!VTable0x60()) {
+    if (!HasAlphaTest()) {
         MEDebugPrint("DIRECTX: No alpha test supported, using color keying instead.\n");
     }
-    m_device->VTable0x50(0x0f, VTable0x60() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
+    m_device->VTable0x50(0x0f, HasAlphaTest() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
     m_device->VTable0x50(0x19, 8);            // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
-    if (!VTable0x60() && !(bool) ((m_caps.dwDevCaps >> 10) & 1)) {
+    if (!HasAlphaTest() && !(bool) ((m_caps.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DIRECTX: Color keying and alpha test not supported, things will look really weird.\n");
     }
     m_device->VTable0x50(0x90, 0); // D3DRENDERSTATE_COLORKEYBLENDENABLE
@@ -899,13 +899,13 @@ bool MED3D::RestoreSurfaces()
     MEDebugPrint("DIRECTX: Resources lost, restoring everything.\n");
     ShowWindow(m_hwnd, SW_SHOWNORMAL);
     HWND hwnd = m_hwnd; // name guessed
-    DWORD flags = m_unk0x18 ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
+    DWORD flags = m_windowed ? DDSCL_NORMAL : DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE;
     HRESULT result = m_ddraw->SetCooperativeLevel(hwnd, flags | DDSCL_ALLOWREBOOT);
     if (MEDXFailed(result, "SetCooperativeLevel")) {
         return false;
     }
-    if (!m_unk0x18) {
-        result = m_ddraw->SetDisplayMode(m_width, m_height, m_unk0x14, 0, 0);
+    if (!m_windowed) {
+        result = m_ddraw->SetDisplayMode(m_width, m_height, m_bitDepth, 0, 0);
         if (MEDXFailed(result, "SetDisplayMode")) {
             return false;
         }
@@ -932,15 +932,15 @@ MEVertexBuffer* MED3D::CreateVertexBuffer(int p_count)
 }
 
 // FUNCTION: GRACHTEN 0x00492140
-void MED3D::VTable0x68()
+void MED3D::Disable8BitTextures()
 {
     m_rgb8 = m_rgb16;
 }
 
 // FUNCTION: GRACHTEN 0x00492160
-void MED3D::VTable0x08(const RECT* p_viewport)
+void MED3D::SetViewport(const RECT* p_viewport)
 {
-    ME3DAPI::VTable0x08(p_viewport);
+    ME3DAPI::SetViewport(p_viewport);
     MED3DViewport viewport;
     viewport.m_x = m_viewport.left;
     viewport.m_y = m_viewport.top;
@@ -964,9 +964,9 @@ void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
 }
 
 // FUNCTION: GRACHTEN 0x00492280
-void MED3D::VTable0x0c(float p_near, float p_far, float p_c)
+void MED3D::SetPerspective(float p_near, float p_far, float p_fovX)
 {
-    ME3DAPI::VTable0x0c(p_near, p_far, p_c);
+    ME3DAPI::SetPerspective(p_near, p_far, p_fovX);
     float q = p_far / (p_far - p_near);
     float matrix[4][4];
     matrix[0][0] = 1.0 / tan(m_fovX * 0.5f);
@@ -989,16 +989,16 @@ void MED3D::VTable0x0c(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x00492360
-void MED3D::VTable0x10(float p_near, float p_far, float p_c)
+void MED3D::SetOrthographic(float p_near, float p_far, float p_halfWidth)
 {
-    ME3DAPI::VTable0x10(p_near, p_far, p_c);
+    ME3DAPI::SetOrthographic(p_near, p_far, p_halfWidth);
     float matrix[4][4];
-    matrix[0][0] = 1.0f / m_unk0x40;
+    matrix[0][0] = 1.0f / m_halfWidth;
     matrix[0][1] = 0.0f;
     matrix[0][2] = 0.0f;
     matrix[0][3] = 0.0f;
     matrix[1][0] = 0.0f;
-    matrix[1][1] = 1.0f / m_unk0x44;
+    matrix[1][1] = 1.0f / m_halfHeight;
     matrix[1][2] = 0.0f;
     matrix[1][3] = 0.0f;
     matrix[2][0] = 0.0f;
@@ -1014,7 +1014,7 @@ void MED3D::VTable0x10(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x00492440
-void MED3D::VTable0x14(const METransform& p_view)
+void MED3D::SetViewTransform(const METransform& p_view)
 {
     SetView(p_view);
     float matrix[16];
@@ -1023,16 +1023,16 @@ void MED3D::VTable0x14(const METransform& p_view)
 }
 
 // FUNCTION: GRACHTEN 0x004924d0
-void MED3D::VTable0x18(const METransform& p_transform)
+void MED3D::SetModelTransform(const METransform& p_transform)
 {
-    ME3DAPI::VTable0x18(p_transform);
+    ME3DAPI::SetModelTransform(p_transform);
     float matrix[16];
     FUN_004921e0(p_transform, matrix);
     m_device->VTable0x2c(1, matrix); // D3DTRANSFORMSTATE_WORLD
 }
 
 // FUNCTION: GRACHTEN 0x00492530
-void MED3D::VTable0x28()
+void MED3D::ClearDepth()
 {
     if (m_zbuffer) {
         RECT rect;
@@ -1045,7 +1045,7 @@ void MED3D::VTable0x28()
 }
 
 // FUNCTION: GRACHTEN 0x004925a0
-void MED3D::VTable0x20(const MEColor& p_color)
+void MED3D::Clear(const MEColor& p_color)
 {
     if (m_surface) {
         RECT rect;
@@ -1060,7 +1060,7 @@ void MED3D::VTable0x20(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x00492620
-void MED3D::VTable0x24(const MEColor& p_color)
+void MED3D::ClearViewport(const MEColor& p_color)
 {
     if (m_surface) {
         RECT rect;
@@ -1075,12 +1075,12 @@ void MED3D::VTable0x24(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004926a0
-bool MED3D::VTable0x44(bool p_unk)
+bool MED3D::SetDialogMode(bool p_on)
 {
-    if (m_unk0x18) {
+    if (m_windowed) {
         return true;
     }
-    if (p_unk) {
+    if (p_on) {
         MEDXFailed(m_ddraw->FlipToGDISurface(), "FlipToGDISurface");
         return true;
     }
@@ -1088,9 +1088,9 @@ bool MED3D::VTable0x44(bool p_unk)
 }
 
 // FUNCTION: GRACHTEN 0x00492700
-bool MED3D::VTable0x38()
+bool MED3D::BeginScene()
 {
-    ME3DAPI::VTable0x38();
+    ME3DAPI::BeginScene();
     if (FAILED(m_device->VTable0x14())) {
         if (!RestoreSurfaces()) {
             return false;
@@ -1103,20 +1103,20 @@ bool MED3D::VTable0x38()
 }
 
 // FUNCTION: GRACHTEN 0x00492760
-bool MED3D::VTable0x3c()
+bool MED3D::EndScene()
 {
-    ME3DAPI::VTable0x3c();
+    ME3DAPI::EndScene();
     return !MEDXFailed(m_device->VTable0x18(), "EndScene");
 }
 
 // FUNCTION: GRACHTEN 0x004927c0
-void MED3D::VTable0x40()
+void MED3D::Flip()
 {
-    if (m_unk0x18) {
-        if (m_unk0x398) {
+    if (m_windowed) {
+        if (m_targetDC) {
             HDC dc = GetDC();
             BitBlt(
-                m_unk0x398 ? m_unk0x398 : m_hdc,
+                m_targetDC ? m_targetDC : m_hdc,
                 m_viewport.left,
                 m_viewport.top,
                 m_viewport.right - m_viewport.left,
@@ -1209,14 +1209,14 @@ void MED3D::SetTexture(METexture* p_texture)
 }
 
 // FUNCTION: GRACHTEN 0x00492a60
-void MED3D::VTable0x74(bool p_a, bool p_b)
+void MED3D::SetDepthMode(bool p_test, bool p_write)
 {
-    m_device->VTable0x50(0x17, p_a ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
-    m_device->VTable0x50(0x0e, p_b);         // D3DRENDERSTATE_ZWRITEENABLE
+    m_device->VTable0x50(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->VTable0x50(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
 }
 
 // FUNCTION: GRACHTEN 0x00492aa0
-void MED3D::VTable0x78(int p_mode)
+void MED3D::SetBlendMode(int p_mode)
 {
     // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
     switch (p_mode) {
@@ -1236,7 +1236,7 @@ void MED3D::VTable0x78(int p_mode)
 }
 
 // FUNCTION: GRACHTEN 0x00492b20
-void MED3D::VTable0x80(int p_mode)
+void MED3D::SetCullMode(int p_mode)
 {
     // D3DRENDERSTATE_CULLMODE: D3DCULL_NONE, D3DCULL_CCW, D3DCULL_CW
     switch (p_mode) {
@@ -1253,10 +1253,10 @@ void MED3D::VTable0x80(int p_mode)
 }
 
 // FUNCTION: GRACHTEN 0x00492b70
-void MED3D::VTable0x7c(bool p_on, float p_ref)
+void MED3D::SetAlphaTest(bool p_on, float p_ref)
 {
     if (p_on) {
-        if (VTable0x60()) {
+        if (HasAlphaTest()) {
             if (p_ref < 0.0f) {
                 p_ref = 0.0f;
             }
@@ -1271,7 +1271,7 @@ void MED3D::VTable0x7c(bool p_on, float p_ref)
         }
     }
     else {
-        if (VTable0x60()) {
+        if (HasAlphaTest()) {
             m_device->VTable0x50(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
         else if ((bool) ((m_caps.dwDevCaps >> 10) & 1)) {
@@ -1281,7 +1281,7 @@ void MED3D::VTable0x7c(bool p_on, float p_ref)
 }
 
 // FUNCTION: GRACHTEN 0x00492c60
-void MED3D::VTable0x88(const MEWorldUnk0xb0& p_fog)
+void MED3D::ApplyFog(const MEFog& p_fog)
 {
     if (p_fog.m_mode) {
         float start = (m_far - m_near) * p_fog.m_start + m_near;

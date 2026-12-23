@@ -262,7 +262,7 @@ void CMenuModule::ShowPage()
     highlight->m_unk0x160 = true;
     highlight->m_unk0x161 = g_titleColor;
     SetLineSpace(box, g_lineSpace);
-    SetPageBorder(box, g_unk0x522e6c->m_viewport);
+    SetPageBorder(box, g_3dAPI->m_viewport);
     box->AddColumn(g_columnWidth, 2, true);
     box->SetTitle(std::string(PageTitle(m_unk0x18->GetPage())), true);
     for (int i = 0; i < m_unk0x18->GetPage()->Count(); i++) {
@@ -514,14 +514,14 @@ void CMenuModule::VTable0x2c()
 {
     g_game->Update();
     g_world->VTable0x08();
-    g_unk0x522e6c->VTable0x20(g_colorBlack);
-    g_unk0x522e6c->VTable0x0c(0.1f, m_unk0x40, m_unk0x44);
-    g_world->VTable0x48(MEWorldUnk0xb0(1));
-    g_unk0x522e6c->VTable0x08(NULL);
+    g_3dAPI->Clear(g_colorBlack);
+    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x44);
+    g_world->SetFog(MEFog(1));
+    g_3dAPI->SetViewport(NULL);
     const METransform& camera = m_unk0x4c; // name guessed
     METransform view = camera;
     view.FUN_0046a9b0();
-    g_unk0x522e6c->VTable0x14(view);
+    g_3dAPI->SetViewTransform(view);
     if (m_unk0x38) {
         // The exe builds the direction with the out-of-line three-float
         // constructor (0x00413490, CThreeDwords) and normalises it with
@@ -531,10 +531,10 @@ void CMenuModule::VTable0x2c()
         ((MEDirectionalLightControl*) ((CMenuControlHolder&) m_unk0x38).Get())->SetDirection(
             camera.TransformPoint(((MEVector3*) &CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
     }
-    g_unk0x522e6c->VTable0x38();
+    g_3dAPI->BeginScene();
     g_world->VTable0x0c();
-    g_unk0x522e6c->VTable0x3c();
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->EndScene();
+    g_3dAPI->Flip();
     MEVector3 position = camera.GetPosition();
     MEVector3 axisZ = camera.GetAxisZ();
     MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);

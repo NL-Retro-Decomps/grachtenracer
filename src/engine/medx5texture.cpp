@@ -58,7 +58,7 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE;
-    if (p_options.m_colorKey && !m_api->VTable0x60()) {
+    if (p_options.m_colorKey && !m_api->HasAlphaTest()) {
         desc.ddpfPixelFormat = m_api->m_rgb16;
         desc.dwFlags |= DDSD_CKSRCBLT;
     }

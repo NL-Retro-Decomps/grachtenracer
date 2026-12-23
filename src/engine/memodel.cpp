@@ -154,8 +154,8 @@ void MEModel::FUN_00482420()
 {
     if (m_unk0x08) {
         MESphere bounds(m_box);
-        bounds.Transform(g_unk0x522e6c->m_unk0x330);
-        if (bounds.IsInside(g_unk0x522e6c->m_unk0x18c)) {
+        bounds.Transform(g_3dAPI->m_modelTransform);
+        if (bounds.IsInside(g_3dAPI->m_worldClipPlanes)) {
             for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
                 (*it)->FUN_004992f0();
             }

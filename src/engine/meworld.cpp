@@ -23,9 +23,9 @@ CString MEWorld::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0047e610
-void MEWorld::VTable0x48(MEWorldUnk0xb0 p_value)
+void MEWorld::SetFog(MEFog p_fog)
 {
-    m_unk0xb0 = p_value;
+    m_fog = p_fog;
 }
 
 // FUNCTION: GRACHTEN 0x0047e650
@@ -63,7 +63,7 @@ void MEWorld::VTable0x08()
 // FUNCTION: GRACHTEN 0x0047e7a0
 void MEWorld::VTable0x0c()
 {
-    g_unk0x522e6c->VTable0x30(GetUnk0xb0());
+    g_3dAPI->SetFog(GetFog());
     MEContainerControl::VTable0x0c();
 }
 

@@ -28,17 +28,17 @@ static inline MEVector2 FlatDirection(const METransform& p_camera)
 // FUNCTION: GRACHTEN 0x0044a750
 void CLevel::FUN_0044a750()
 {
-    MEVector2 direction = FlatDirection(g_unk0x522e6c->m_unk0x300); // name guessed
+    MEVector2 direction = FlatDirection(g_3dAPI->m_cameraTransform); // name guessed
     float scale = 1.0f / (float) sqrt(direction.LengthSquared()); // name guessed
     direction.m_x *= CopyValue(scale);
     direction.m_y *= scale;
 
     // The original keeps two copies of the far distance across both rotations.
-    float farClip = g_unk0x522e6c->m_far; // name guessed
-    float range = g_unk0x522e6c->m_far; // name guessed
-    float fov = g_unk0x522e6c->m_fovX; // name guessed
+    float farClip = g_3dAPI->m_far; // name guessed
+    float range = g_3dAPI->m_far; // name guessed
+    float fov = g_3dAPI->m_fovX; // name guessed
     CLevelView view; // name guessed
-    const METransform& camera = g_unk0x522e6c->m_unk0x300; // name guessed
+    const METransform& camera = g_3dAPI->m_cameraTransform; // name guessed
     {
         CCameraVector eye(camera.m_unk0x00[3], camera.m_unk0x00[7], camera.m_unk0x00[11]); // name guessed
         view.m_origin = Flat(eye);

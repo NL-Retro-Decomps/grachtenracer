@@ -257,8 +257,8 @@ void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
     MEVector2 pB = Difference(p_target->m_position, Shift(normal, p_target->m_width)); // name guessed
     MEVector2 pC = Offset(m_position, m_width * normal); // name guessed
     MEVector2 pD = Offset(p_target->m_position, p_target->m_width * normal); // name guessed
-    g_unk0x522e6c->FUN_00479850();
-    g_unk0x522e6c->VTable0x18(METransform());
+    g_3dAPI->PushModelTransform();
+    g_3dAPI->SetModelTransform(METransform());
     {
         MEVector3 vB(pB.m_x, 0.0f, pB.m_y); // name guessed
         MEVector3 vA(pA.m_x, 0.0f, pA.m_y); // name guessed
@@ -272,7 +272,7 @@ void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
 #pragma inline_depth()
         FUN_0048dc40(&vC, &vD, &g_colorWhite);
     }
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->PopModelTransform();
 }
 
 // FUNCTION: GRACHTEN 0x0045e980

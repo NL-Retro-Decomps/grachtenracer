@@ -72,8 +72,8 @@ void CMainWindow::OnPaint() // name guessed
 // FUNCTION: GRACHTEN 0x0040cc00
 void CMainWindow::OnMove(int x, int y) // name guessed
 {
-    if (g_unk0x522e6c != NULL) {
-        g_unk0x522e6c->VTable0x5c();
+    if (g_3dAPI != NULL) {
+        g_3dAPI->UpdateSize();
     }
 }
 
