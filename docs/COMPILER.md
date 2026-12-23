@@ -436,6 +436,11 @@ the selection index at function scope brings the frame to 0x3cc. Reset the inlin
 before returning to keep the shared file dialog cleanup intact. The frame update itself
 is still partial (2026-12-22).
 
+The early return can matter without a second cleanup in the exe. `CItemListSource::FUN_004119e0` (0x004119e0) stores
+the exception state -1 twice after the inlined `ReadPathFile`. With the helper's body inside `if (params.m_unk0x00) { }`
+VC6 loads -1 into `ebp` once (`or ebp, 0xffffffff`) and stores that; with `if (!params.m_unk0x00) { return; }` it writes
+the constant both times, as the exe does. The rest of the code is the same, so try this when only a shared constant differs.
+
 ### A `default: break;` can merge the ends of switch cases
 
 In `CGrachtenApp::FUN_004060b0` each case makes a module, stores it and breaks. The original shares

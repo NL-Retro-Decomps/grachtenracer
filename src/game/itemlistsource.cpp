@@ -476,22 +476,24 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
 void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed
 
 // Reads the path graph of the AI boats from the LINK file p_name into
-// *p_out, which stays NULL when the file cannot be read. names guessed
+// *p_out, which stays NULL when the file cannot be read. The early return
+// decides how 0x004119e0 stores its exception states. names guessed
 inline void ReadPathFile(const char* p_name, CPathNode** p_out)
 {
     *p_out = NULL;
     CGameInfoParams params(p_name); // name guessed
-    if (params.m_unk0x00) {
-        params.SetRange(NULL, 0.1f);
-        CGameInfoFile file(params); // name guessed
-        if (file.m_unk0x04.m_id != g_pathIdLINK.m_id) {
-            MEDebugPrint("ERROR: %s, unexpected chunk %s, expected link.\n", p_name,
-                         file.m_unk0x04.GetIdString());
-        }
-        else {
-            ReadPathNodeLink(params, file, p_out);
-            file.Close();
-        }
+    if (!params.m_unk0x00) {
+        return;
+    }
+    params.SetRange(NULL, 0.1f);
+    CGameInfoFile file(params); // name guessed
+    if (file.m_unk0x04.m_id != g_pathIdLINK.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected link.\n", p_name,
+                     file.m_unk0x04.GetIdString());
+    }
+    else {
+        ReadPathNodeLink(params, file, p_out);
+        file.Close();
     }
 }
 
@@ -641,8 +643,6 @@ static inline MEVector3 WorldPosition(const MEVector2& p_point)
 
 // Adds the stage to the world and puts each AI boat at the start of its
 // path. The last waypoint marks the finish. Names guessed.
-// VC6 shares -1 in ebp between the two exception state stores after reading
-// the path and creating the boat. The original stores it directly both times.
 // FUNCTION: GRACHTEN 0x004119e0
 void CItemListSource::FUN_004119e0()
 {
