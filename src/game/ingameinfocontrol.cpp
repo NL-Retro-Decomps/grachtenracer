@@ -190,7 +190,7 @@ extern const float g_initialCountdown; // name guessed, defined in ingameinfocon
 // FUNCTION: GRACHTEN 0x00443c40
 CInGameInfoControl::CInGameInfoControl()
     : m_unk0xa0(NULL), m_waypoint(0.0f, 0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
-      m_unk0x199(theApp.FUN_00405cc0()->m_unk0x0d), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
+      m_unk0x199(theApp.GetProfile()->m_rotateMap), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
       m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_initialCountdown), m_unk0x1bc(1),
       m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_frameSize(0.0f, 0.0f)
 {

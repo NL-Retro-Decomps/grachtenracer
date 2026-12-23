@@ -3,6 +3,7 @@
 #include "engine/mecontrol.h"
 #include "engine/meinput.h"
 #include "game.h"
+#include "screens.h"
 
 // FUNCTION: GRACHTEN 0x0042f900
 CStaticCreditsModule::CStaticCreditsModule() : m_unk0x1c(false)
@@ -10,7 +11,7 @@ CStaticCreditsModule::CStaticCreditsModule() : m_unk0x1c(false)
 }
 
 // FUNCTION: GRACHTEN 0x0042f9b0
-void CStaticCreditsModule::VTable0x0c()
+void CStaticCreditsModule::Open()
 {
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
@@ -28,7 +29,7 @@ void CStaticCreditsModule::VTable0x0c()
 }
 
 // FUNCTION: GRACHTEN 0x0042fb00
-void CStaticCreditsModule::VTable0x10()
+void CStaticCreditsModule::Close()
 {
     if (g_world) {
         g_world->Release();
@@ -37,9 +38,9 @@ void CStaticCreditsModule::VTable0x10()
 }
 
 // FUNCTION: GRACHTEN 0x0042fb30
-int CStaticCreditsModule::UpdateMusic()
+int CStaticCreditsModule::Update()
 {
-    CModule::UpdateMusic();
+    CModule::Update();
     g_game->Update();
     g_world->VTable0x08();
     g_3dAPI->BeginScene();
@@ -53,10 +54,10 @@ int CStaticCreditsModule::UpdateMusic()
         m_unk0x1c = true;
     }
     if (g_keyboard->m_keysHeld[VK_CONTROL] && g_keyboard->m_keysHeld[VK_MENU] && g_keyboard->m_keysHeld['L'] && g_keyboard->m_keysHeld['B']) {
-        return 21;
+        return CHOICE_MOVING_CREDITS;
     }
     if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x18->m_mode != 2 && m_unk0x18->m_mode != 3) {
         m_unk0x18->FUN_0044f2b0();
     }
-    return m_unk0x18->m_mode == 3 ? 22 : 0;
+    return m_unk0x18->m_mode == 3 ? CHOICE_CREDITS_DONE : 0;
 }

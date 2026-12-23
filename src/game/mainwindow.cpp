@@ -46,7 +46,7 @@ LRESULT CMainWindow::WindowProc(UINT p_message, WPARAM p_wParam, LPARAM p_lParam
 {
     if (p_message == WM_SYSCOMMAND) {
         UINT command = p_wParam & 0xfff0;
-        if ((command == SC_SCREENSAVE || command == SC_MONITORPOWER) && theApp.m_unk0x154) {
+        if ((command == SC_SCREENSAVE || command == SC_MONITORPOWER) && theApp.m_active) {
             return 0;
         }
     }
@@ -80,7 +80,7 @@ void CMainWindow::OnMove(int x, int y) // name guessed
 // FUNCTION: GRACHTEN 0x0040cc20
 void CMainWindow::OnClose() // name guessed
 {
-    if (theApp.FUN_00405c60()) {
+    if (theApp.TryClose()) {
         CFrameWnd::OnClose();
     }
 }
@@ -90,7 +90,7 @@ void CMainWindow::OnClose() // name guessed
 // FUNCTION: GRACHTEN 0x0040cc40
 void CMainWindow::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized) // name guessed
 {
-    theApp.FUN_00405c20(nState != WA_INACTIVE && bMinimized != TRUE && !::IsIconic(m_hWnd));
+    theApp.SetActive(nState != WA_INACTIVE && bMinimized != TRUE && !::IsIconic(m_hWnd));
 }
 
 // A key goes to the edit control that is being typed into, if any, and then

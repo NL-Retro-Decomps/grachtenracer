@@ -17,6 +17,7 @@
 #include "aicontroller.h"
 #include "library/newxstring.h"
 #include "boxlayout.h"
+#include "screens.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -33,13 +34,13 @@ CRaceModule::CRaceModule() : m_unk0x70(NULL), m_unk0x74(NULL), m_unk0x78(NULL), 
 }
 
 // FUNCTION: GRACHTEN 0x00421710
-CString CRaceModule::VTable0x18()
+CString CRaceModule::GetName()
 {
     return "QuickGame";
 }
 
 // FUNCTION: GRACHTEN 0x00421740
-undefined4 CRaceModule::VTable0x1c()
+undefined4 CRaceModule::GetHelpTextId()
 {
     return 0x2733;
 }
@@ -52,7 +53,7 @@ CRaceModule::~CRaceModule()
 // The module drops its four controls and lets go of the counted object at
 // 0x80 after calling its slot 0x04. name guessed
 // FUNCTION: GRACHTEN 0x004217f0
-void CRaceModule::VTable0x10()
+void CRaceModule::Close()
 {
     delete m_unk0x74;
     m_unk0x74 = NULL;
@@ -66,19 +67,19 @@ void CRaceModule::VTable0x10()
         m_unk0x80->VTable0x04();
         m_unk0x80.Clear();
     }
-    CGameModule::VTable0x10();
+    CGameModule::Close();
 }
 
 // Loads the race's four sounds, sets up the game and puts an empty text in
 // the middle of the screen. names guessed
 // FUNCTION: GRACHTEN 0x00421880
-void CRaceModule::VTable0x0c()
+void CRaceModule::Open()
 {
     m_unk0x70 = g_audioManager->GetStereoSource("Media\\Countdown.wav", NULL, false);
     m_unk0x74 = g_audioManager->GetStereoSource("Media\\Go!.wav", NULL, false);
     m_unk0x78 = g_audioManager->GetStereoSource("Media\\Waypoint.wav", NULL, false);
     m_unk0x7c = g_audioManager->GetStereoSource("Media\\Lap.wav", NULL, false);
-    CGameModule::VTable0x0c();
+    CGameModule::Open();
 
     m_unk0x80 = new METextControl(
         0.5f,
@@ -96,7 +97,7 @@ void CRaceModule::VTable0x0c()
     m_unk0x84 = 0;
     g_world->AddChild(m_unk0x80);
 
-    if (theApp.FUN_00405cc0() && !theApp.FUN_00405cc0()->FUN_0040d5f0("PickUp")) {
+    if (theApp.GetProfile() && !theApp.GetProfile()->KnowsHelp("PickUp")) {
         m_unk0x88 = true;
     }
     else {
@@ -117,22 +118,22 @@ static bool g_pauseKeyHeld;
 // The rest are the game module's. The middle text then counts down its
 // own time. names guessed
 // FUNCTION: GRACHTEN 0x00421a40
-void CRaceModule::VTable0x20()
+void CRaceModule::UpdateState()
 {
     float time = min(0.5f, g_game->m_frameTime * 0.001f); // name guessed
-    switch (m_unk0x44) {
+    switch (m_state) {
     case 1:
         if (m_unk0x18) {
             TogglePause();
         }
         if (m_unk0x4c.m_ptr->m_mode == 1) {
             m_unk0x4c.m_ptr->FUN_0044f330(false);
-            if (theApp.m_unk0xc8[0]) {
-                SetText(((CGameInfoRecord*) theApp.m_unk0xc8[0])->m_unk0x38, 3.5f);
+            if (theApp.m_track) {
+                SetText(((CGameInfoRecord*) theApp.m_track)->m_unk0x38, 3.5f);
             }
             m_unk0x68 = 1.0f;
             m_unk0x6c = 4;
-            m_unk0x44 = 6;
+            m_state = 6;
         }
         break;
     case 6:
@@ -167,7 +168,7 @@ void CRaceModule::VTable0x20()
                 m_unk0x34.m_ptr->m_unk0x190 = true;
             }
             g_objectList.SwitchOnBoats();
-            m_unk0x44 = 2;
+            m_state = 2;
         }
         break;
     case 7:
@@ -178,7 +179,7 @@ void CRaceModule::VTable0x20()
             if (!m_unk0x64) {
                 m_unk0x4c.m_ptr->FUN_0044f2b0();
                 m_unk0x4c.m_ptr->FUN_0044f330(false);
-                m_unk0x44 = 8;
+                m_state = 8;
             }
             m_unk0x64 = true;
         }
@@ -186,16 +187,16 @@ void CRaceModule::VTable0x20()
             m_unk0x64 = false;
         }
         ShowResults();
-        VTable0x24();
+        UpdateRace();
         break;
     case 8:
         if (m_unk0x4c.m_ptr->m_mode == 3) {
-            m_unk0x38 = 0x10;
-            m_unk0x44 = 5;
+            m_choice = CHOICE_RACE_DONE;
+            m_state = 5;
         }
         break;
     default:
-        CGameModule::VTable0x20();
+        CGameModule::UpdateState();
         break;
     }
     if (m_unk0x84 >= 0.0f && !m_unk0x18) {
@@ -243,14 +244,14 @@ static inline int PlayerPickUp(CObjectEntry* p_entry)
 // name guessed
 static inline void* RaceTrack()
 {
-    return (void*) theApp.m_unk0xc8[0];
+    return (void*) theApp.m_track;
 }
 
 // One more inline level here leaves the two-argument vector insert as
 // a call. ShowHelp inlines it down to the three-argument insert. Name guessed.
 static inline void NotePickUp()
 {
-    AddToList(theApp.FUN_00405cc0(), "PickUp");
+    AddToList(theApp.GetProfile(), "PickUp");
 }
 
 // names guessed
@@ -265,7 +266,7 @@ static inline void SetLapRecord(CInGameInfoControl* p_info, bool p_record)
 // waypoints and laps, keeps the player's lap records and ends the race after
 // the last lap, and then sorts the entries into the race order. Names guessed.
 // FUNCTION: GRACHTEN 0x00421d50
-void CRaceModule::VTable0x24()
+void CRaceModule::UpdateRace()
 {
     if (g_objectList.m_unk0x04->m_waypoints.size() < 2) {
         return;
@@ -335,7 +336,7 @@ void CRaceModule::VTable0x24()
             if (&entries[i] != player) {
                 continue;
             }
-            if (theApp.FUN_00405cc0()->m_unk0x0e && player->m_race.m_laps != g_objectList.m_unk0x04->m_unk0x04) {
+            if (theApp.GetProfile()->m_extraHelp && player->m_race.m_laps != g_objectList.m_unk0x04->m_unk0x04) {
                 CString text; // name guessed
                 text.Format("%s %d", g_stringTable.GetString(0x2719), (int) player->m_race.m_laps + 1);
                 SetText(text, 2.0f);
@@ -343,15 +344,15 @@ void CRaceModule::VTable0x24()
             CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
             if (info) {
                 void* track = RaceTrack(); // name guessed
-                SetLapRecord(info, ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bd70(track, player->m_race.m_lastLap));
+                SetLapRecord(info, ((CHighScoreTable&) theApp.m_highScores).IsLapRecord(track, player->m_race.m_lastLap));
             }
             m_unk0x7c->Play(false);
-            ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bdd0(RaceTrack(), player->m_race.m_lastLap, theApp.FUN_00405cc0()->m_unk0x04);
+            ((CHighScoreTable&) theApp.m_highScores).AddLapTime(RaceTrack(), player->m_race.m_lastLap, theApp.GetProfile()->m_name);
             if (player->m_race.m_laps == g_objectList.m_unk0x04->m_unk0x04) {
                 FUN_00422da0(player->m_unk0x08.m_ptr);
-                ((CHighScoreTable&) theApp.m_unk0xe4).FUN_0040bfe0(RaceTrack(), player->m_race.m_raceTime, theApp.FUN_00405cc0()->m_unk0x04);
+                ((CHighScoreTable&) theApp.m_highScores).AddRaceTime(RaceTrack(), player->m_race.m_raceTime, theApp.GetProfile()->m_name);
                 ShowResultsBox();
-                m_unk0x44 = 7;
+                m_state = 7;
             }
         }
         else {
@@ -390,7 +391,7 @@ void CRaceModule::VTable0x24()
         }
     }
 #pragma inline_depth(0)
-    CGameModule::VTable0x24();
+    CGameModule::UpdateRace();
 #pragma inline_depth()
 }
 
@@ -466,8 +467,8 @@ void CRaceModule::ShowResults()
     for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
         CString name; // name guessed
         if (g_objectList.m_block.m_first[i].m_unk0x00 == 1) {
-            if (theApp.FUN_00405cc0()) {
-                name.Format("%d. %s", i + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
+            if (theApp.GetProfile()) {
+                name.Format("%d. %s", i + 1, (const char*) theApp.GetProfile()->m_name);
             }
             TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }

@@ -20,6 +20,7 @@
 #include <vector>
 #include "pointsort.h"
 #include "boxlayout.h"
+#include "screens.h"
 
 // This file's copies of constants that several files define the same way.
 // What they are for is not known yet.
@@ -46,18 +47,18 @@ static const float g_border = 0.00625f;
 
 // FUNCTION: GRACHTEN 0x0042dbf0
 CAwardModule::CAwardModule()
-    : m_unk0x20(150.0f), m_unk0x24(1.5707964f), m_unk0x28(0), m_unk0x5c(0), m_unk0x64(NULL), m_unk0x70(false)
+    : m_unk0x20(150.0f), m_unk0x24(1.5707964f), m_choice(0), m_state(0), m_unk0x64(NULL), m_unk0x70(false)
 {
 }
 
 // FUNCTION: GRACHTEN 0x0042dc70
-CString CAwardModule::VTable0x18()
+CString CAwardModule::GetName()
 {
     return "Award";
 }
 
 // FUNCTION: GRACHTEN 0x0042dca0
-undefined4 CAwardModule::VTable0x1c()
+undefined4 CAwardModule::GetHelpTextId()
 {
     return 0x2737;
 }
@@ -74,9 +75,9 @@ static inline void CollectEntries(std::vector<CObjectEntry*>& p_entries)
 // a camera on a spline, and the first three boats with their drivers on the
 // stand, sorted by their points the way ShowResults sorts them. names guessed
 // FUNCTION: GRACHTEN 0x0042ddd0
-void CAwardModule::VTable0x0c()
+void CAwardModule::Open()
 {
-    m_unk0x5c = 1;
+    m_state = 1;
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
         if (g_world) {
@@ -177,7 +178,7 @@ void CAwardModule::VTable0x0c()
 }
 
 // FUNCTION: GRACHTEN 0x0042e840
-void CAwardModule::VTable0x10()
+void CAwardModule::Close()
 {
     if (m_unk0x74) {
         m_unk0x74->VTable0x04();
@@ -205,14 +206,13 @@ static inline void ShowResultBoxes(CAwardModule* p_module, bool p_show)
     p_module->m_unk0x74->m_unk0x19 = p_show;
 }
 
-// Goes to another state; state 7 ends the module (0x28 is what UpdateMusic
-// returns). names guessed
+// Goes to another state; state 7 ends the module. names guessed
 inline void CAwardModule::SetState(int p_state)
 {
-    if (m_unk0x5c != p_state) {
-        m_unk0x5c = p_state;
+    if (m_state != p_state) {
+        m_state = p_state;
         if (p_state == 7) {
-            m_unk0x28 = 0x18;
+            m_choice = CHOICE_AWARD_DONE;
         }
     }
 }
@@ -223,12 +223,12 @@ inline void CAwardModule::SetState(int p_state)
 // space or return closes again), 6 waits for the shutter to close and 7
 // leaves. names guessed
 // FUNCTION: GRACHTEN 0x0042e8e0
-void CAwardModule::FUN_0042e8e0()
+void CAwardModule::UpdateState()
 {
     if (g_activeInput && g_keyboard) {
         MEReadInput();
     }
-    switch (m_unk0x5c) {
+    switch (m_state) {
     case 1:
         g_game->Update();
         g_game->Update();
@@ -274,9 +274,9 @@ void CAwardModule::FUN_0042e8e0()
         else {
             m_unk0x70 = false;
         }
-        if (g_keyboard->IsKeyDown(VK_F1) && !VTable0x18().IsEmpty()) {
+        if (g_keyboard->IsKeyDown(VK_F1) && !GetName().IsEmpty()) {
             ShowResultBoxes(this, false);
-            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+            CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
             if (m_unk0x6c.m_ptr != help) {
                 if (m_unk0x6c.m_ptr) {
                     m_unk0x6c.m_ptr->ReleaseCount();
@@ -309,11 +309,11 @@ extern const double g_unk0x4ecac8;
 // boat at 0x1c, the world drawn in the default fog, and the audio listener
 // moved with the camera. names guessed
 // FUNCTION: GRACHTEN 0x0042ebe0
-int CAwardModule::UpdateMusic()
+int CAwardModule::Update()
 {
-    CModule::UpdateMusic();
-    m_unk0x28 = 0;
-    FUN_0042e8e0();
+    CModule::Update();
+    m_choice = 0;
+    UpdateState();
     unsigned int time = g_game->m_time; // name guessed
     if (m_unk0x1c) {
         m_unk0x2c = ((MEControl*) m_unk0x1c.m_ptr)->m_matrix;
@@ -342,7 +342,7 @@ int CAwardModule::UpdateMusic()
     listener->SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
     listener->SetVelocity(0.0f, 0.0f, 0.0f);
     g_audioManager->Update();
-    return m_unk0x28;
+    return m_choice;
 }
 
 // Number of championships in the first list in CGameInfo. names guessed
@@ -354,7 +354,7 @@ static inline unsigned int ChampionshipCount(const CKeyDef& p_list)
 // Text for winning the last championship or one of the earlier ones. name guessed
 static inline int ChampionshipText()
 {
-    unsigned long championship = (unsigned long) theApp.m_unk0xc4; // name guessed
+    unsigned long championship = (unsigned long) theApp.m_championship; // name guessed
     const CKeyDef& championships = GetGameInfo()->m_unk0x00; // name guessed
     return GetGameInfo()->FindValue(championship) == ChampionshipCount(championships) - 1 ? 0x278e : 0x2778;
 }
@@ -422,8 +422,8 @@ void CAwardModule::ShowResults()
         if (row < 3) {
             CString name; // name guessed
             if (entries[row]->m_unk0x00 == 1) {
-                if (theApp.FUN_00405cc0()) {
-                    name.Format("%d. %s", row + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
+                if (theApp.GetProfile()) {
+                    name.Format("%d. %s", row + 1, (const char*) theApp.GetProfile()->m_name);
                 }
             }
             else {

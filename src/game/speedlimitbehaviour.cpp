@@ -64,8 +64,8 @@ void CSpeedLimitBehaviour::VTable0x04(CBehaviourResult& p_result)
     float limit = 0.0f; // name guessed
     if (direction.Dot(here.GetDirection()) >= 0.0f) {
         float difficulty = 1.0f; // name guessed: from the app entry's 0x08, 0 to 2
-        if (theApp.FUN_00405cc0()) {
-            switch (theApp.FUN_00405cc0()->m_unk0x08) {
+        if (theApp.GetProfile()) {
+            switch (theApp.GetProfile()->m_difficulty) {
             case 0:
                 difficulty = 0.6f;
                 break;

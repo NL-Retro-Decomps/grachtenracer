@@ -1,32 +1,33 @@
 #include "menu.h"
 #include "grachtenapp.h"
 #include "sound.h"
+#include "screens.h"
 
 // FUNCTION: GRACHTEN 0x00406b30
-CString CControlsMenu::VTable0x18()
+CString CControlsMenu::GetName()
 {
     return "ControlsMenu";
 }
 
 // FUNCTION: GRACHTEN 0x00406b60
-undefined4 CControlsMenu::VTable0x1c()
+undefined4 CControlsMenu::GetHelpTextId()
 {
     return 0x273f;
 }
 
 // FUNCTION: GRACHTEN 0x00406b70
-int CControlsMenu::VTable0x24()
+int CControlsMenu::GetBackChoice()
 {
-    return 0x8d;
+    return CHOICE_CONTROLS_BACK;
 }
 
 // The joystick entry can only be picked when there is a joystick.
 // FUNCTION: GRACHTEN 0x004173c0
-void CControlsMenu::VTable0x0c()
+void CControlsMenu::Open()
 {
-    CSimpleMenu::VTable0x0c();
+    CSimpleMenu::Open();
     std::vector<CSimpleMenuEntry> entries; // name guessed
-    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10156), true, "Media/Menu/Options/Controls_Keyboard.meo", 0x8e));
-    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10157), theApp.HasJoystick(), "Media/Menu/Options/Controls_Joystick.meo", 0x8f));
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10156), true, "Media/Menu/Options/Controls_Keyboard.meo", CHOICE_KEYBOARD));
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10157), theApp.HasJoystick(), "Media/Menu/Options/Controls_Joystick.meo", CHOICE_JOYSTICK));
     SetEntries(10155, entries);
 }

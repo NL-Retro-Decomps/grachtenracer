@@ -6,7 +6,7 @@
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520460 down to 0x00520248. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0040ccd0-0x0040d530.
-// The initializers end right before CAppEntry's constructor (0x0040d540),
+// The initializers end right before CProfile's constructor (0x0040d540),
 // so this copy belongs to the profile entry's source file. Its reader and
 // writer are below. The rest is still in game/grachtenapp.cpp. The names
 // are guesses, and `static` keeps the copies apart.
@@ -446,17 +446,17 @@ static inline void ReadProfileField(MEIFFReader& p_reader, const MEIFFReadChunk&
 // Reads a PLYR profile and appends the names of help texts already seen.
 // Names guessed.
 // FUNCTION: GRACHTEN 0x0040d650
-void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppEntry& p_entry)
+void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CProfile& p_entry)
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPLYR.m_id) {
         while (p_chunk.NextChunk()) {
             MEIFFReadChunk chunk(p_reader);
-            ReadProfileField(p_reader, chunk, g_idNAME, p_entry.m_unk0x04);
-            ReadProfileField(p_reader, chunk, g_idCHAM, p_entry.m_unk0x00);
-            ReadProfileField(p_reader, chunk, g_idDIFF, p_entry.m_unk0x08);
-            ReadProfileField(p_reader, chunk, g_idUJOY, p_entry.m_unk0x0c);
-            ReadProfileField(p_reader, chunk, g_idMAPR, p_entry.m_unk0x0d);
-            ReadProfileField(p_reader, chunk, g_idEHLP, p_entry.m_unk0x0e);
+            ReadProfileField(p_reader, chunk, g_idNAME, p_entry.m_name);
+            ReadProfileField(p_reader, chunk, g_idCHAM, p_entry.m_championship);
+            ReadProfileField(p_reader, chunk, g_idDIFF, p_entry.m_difficulty);
+            ReadProfileField(p_reader, chunk, g_idUJOY, p_entry.m_useJoystick);
+            ReadProfileField(p_reader, chunk, g_idMAPR, p_entry.m_rotateMap);
+            ReadProfileField(p_reader, chunk, g_idEHLP, p_entry.m_extraHelp);
             if (chunk.m_id.m_id == g_idHELP.m_id) {
                 while (chunk.NextChunk()) {
                     CString name; // name guessed
@@ -474,38 +474,38 @@ void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppEntry&
 // difficulty, the joystick and map flags, the help flag and the names of the
 // help texts already seen. names guessed
 // FUNCTION: GRACHTEN 0x0040d920
-void WriteProfileEntry(MEIFFOStream& p_writer, CAppEntry& p_entry) // name guessed
+void WriteProfileEntry(MEIFFOStream& p_writer, CProfile& p_entry) // name guessed
 {
     MEIFFWriteChunk player(p_writer, g_idPLYR, true);
     {
         MEIFFWriteChunk chunk(p_writer, g_idNAME, false);
-        WriteIffString(p_writer, p_entry.m_unk0x04);
+        WriteIffString(p_writer, p_entry.m_name);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idCHAM, false);
-        WriteIffString(p_writer, p_entry.m_unk0x00);
+        WriteIffString(p_writer, p_entry.m_championship);
         chunk.End();
     }
     {
-        int difficulty = p_entry.m_unk0x08; // name guessed
+        int difficulty = p_entry.m_difficulty; // name guessed
         MEIFFWriteChunk chunk(p_writer, g_idDIFF, false);
         WriteIffULong(p_writer, difficulty);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idUJOY, false);
-        WriteIffBool(p_writer, p_entry.m_unk0x0c);
+        WriteIffBool(p_writer, p_entry.m_useJoystick);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idMAPR, false);
-        WriteIffBool(p_writer, p_entry.m_unk0x0d);
+        WriteIffBool(p_writer, p_entry.m_rotateMap);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idEHLP, false);
-        WriteIffBool(p_writer, p_entry.m_unk0x0e);
+        WriteIffBool(p_writer, p_entry.m_extraHelp);
         chunk.End();
     }
     MEIFFWriteChunk help(p_writer, g_idHELP, false);

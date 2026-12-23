@@ -21,50 +21,50 @@ public:
     virtual ~CGameModule();
 
     // FUNCTION: GRACHTEN 0x0041f160
-    void VTable0x04(bool p_active) // vtable+0x04, pauses the game while the window is inactive
+    void OnActivate(bool p_active) // vtable+0x04, pauses the game while the window is inactive
     {
         if (g_game) {
             g_game->SetPaused(!p_active);
         }
     }
 
-    void VTable0x0c();               // vtable+0x0c, sets up the world for a race
-    void VTable0x10();               // vtable+0x10, takes the race down again
-    int UpdateMusic();               // vtable+0x14, advances and renders a frame of the race
-    CString VTable0x18();          // vtable+0x18
-    undefined4 VTable0x1c();       // vtable+0x1c
-    virtual void VTable0x20();     // vtable+0x20
+    void Open();                // vtable+0x0c, sets up the world for a race
+    void Close();               // vtable+0x10, takes the race down again
+    int Update();               // vtable+0x14, advances and renders a frame of the race
+    CString GetName();          // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    virtual void UpdateState(); // vtable+0x20
     // Shared empty method at 0x004b58e0, annotated in engine/audio/menullaudio.h.
-    virtual void VTable0x24() {}   // vtable+0x24, overridden by CRaceModule
+    virtual void UpdateRace() {}   // vtable+0x24, overridden by CRaceModule
 
-    void ShowHelp(bool p_show); // 0x00421160, name guessed
-    void TogglePause();         // 0x00420eb0, name guessed
-    void FUN_00420b90(bool p_unk); // 0x00420b90, name guessed
-    void FUN_00420920();        // 0x00420920, name guessed: the arrow keys move the text box's highlight
-    void HandleKeys();          // 0x004209b0, name guessed: pause, exit, help and debug text
+    void ShowHelp(bool p_show);     // 0x00421160, name guessed
+    void TogglePause();             // 0x00420eb0, name guessed
+    void FUN_00420b90(bool p_unk);  // 0x00420b90, name guessed
+    void FUN_00420920();            // 0x00420920, name guessed: the arrow keys move the text box's highlight
+    void HandleKeys();              // 0x004209b0, name guessed: pause, exit, help and debug text
     void FUN_00421300(bool p_show); // 0x00421300, name guessed: shows or removes a question with two answers
-    void FUN_0041ff40();        // 0x0041ff40, name guessed: loads the effects and power-up models ahead
-    void FUN_00420130();        // 0x00420130, name guessed: loads the power-ups' sounds ahead
+    void FUN_0041ff40();            // 0x0041ff40, name guessed: loads the effects and power-up models ahead
+    void FUN_00420130();            // 0x00420130, name guessed: loads the power-ups' sounds ahead
 
-    bool m_unk0x18;             // 0x18, set while paused or showing help or the exit question
-    bool m_unk0x19;             // 0x19, CDemoModule clears it
-    bool m_unk0x1a;             // 0x1a, set while the help text is shown
-    bool m_unk0x1b;             // 0x1b, set while FUN_00421300's question is shown
-    bool m_unk0x1c;             // 0x1c, CDemoModule clears it
-    undefined m_unk0x1d[0x03];  // 0x1d
-    MERefPtr<MEControl> m_unk0x20; // 0x20, name guessed: a small red text in the corner, reference counted
-    MERefPtr<MEControl> m_unk0x24; // 0x24, name guessed: the help text, reference counted
-    MERefPtr<CTextBoxControl> m_unk0x28; // 0x28, name guessed: a second text box, reference counted
-    MERefPtr<CTextBoxControl> m_unk0x2c; // 0x2c, name guessed: the pause box, reference counted
-    MERefPtr<CTextBoxControl> m_unk0x30; // 0x30, name guessed: the text box the keys work on
+    bool m_unk0x18;                         // 0x18, set while paused or showing help or the exit question
+    bool m_unk0x19;                         // 0x19, CDemoModule clears it
+    bool m_unk0x1a;                         // 0x1a, set while the help text is shown
+    bool m_unk0x1b;                         // 0x1b, set while FUN_00421300's question is shown
+    bool m_unk0x1c;                         // 0x1c, CDemoModule clears it
+    undefined m_unk0x1d[0x03];              // 0x1d
+    MERefPtr<MEControl> m_unk0x20;          // 0x20, name guessed: a small red text in the corner, reference counted
+    MERefPtr<MEControl> m_unk0x24;          // 0x24, name guessed: the help text, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x28;    // 0x28, name guessed: a second text box, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x2c;    // 0x2c, name guessed: the pause box, reference counted
+    MERefPtr<CTextBoxControl> m_unk0x30;    // 0x30, name guessed: the text box the keys work on
     MERefPtr<CInGameInfoControl> m_unk0x34; // 0x34, reference counted
-    int m_unk0x38;              // 0x38, CDemoModule sets 0x1a here
-    MERefPtr<MECameraControl> m_unk0x3c; // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
-    float m_unk0x40;            // 0x40, name guessed: 100, 150 or 200 by the game setting at 0x44
-    int m_unk0x44;              // 0x44, a state; CDemoModule knows 2, 5 and 6
-    undefined4 m_unk0x48;       // 0x48
-    MERefPtr<CShutterControl> m_unk0x4c; // 0x4c, name guessed
-    std::vector<MEAudioSource*> m_unk0x50; // 0x50, name guessed: the power-ups' sounds, loaded ahead
+    int m_choice;                           // 0x38, CDemoModule sets 0x1a here
+    MERefPtr<MECameraControl> m_unk0x3c;    // 0x3c, the camera: CDemoModule puts a CDirectorCamera here
+    float m_unk0x40;                        // 0x40, name guessed: 100, 150 or 200 by the game setting at 0x44
+    int m_state;                            // 0x44, a state; CDemoModule knows 2, 5 and 6
+    undefined4 m_unk0x48;                   // 0x48
+    MERefPtr<CShutterControl> m_unk0x4c;    // 0x4c, name guessed
+    std::vector<MEAudioSource*> m_unk0x50;  // 0x50, name guessed: the power-ups' sounds, loaded ahead
 };
 
 // VTABLE: GRACHTEN 0x004ece6c
@@ -74,31 +74,31 @@ public:
     // FUNCTION: GRACHTEN 0x00421750
     // CRaceModule::`scalar deleting destructor'
     virtual ~CRaceModule();
-    void VTable0x0c(); // vtable+0x0c
-    void VTable0x10(); // vtable+0x10
-    CString VTable0x18(); // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    void VTable0x20(); // vtable+0x20, the countdown, the race and the results
-    void VTable0x24(); // vtable+0x24, the laps, the waypoints and the order of the boats
-    void FUN_00422da0(MEControl* p_boat); // 0x00422da0: an AI controller takes the player's boat over at the finish
+    void Open();                                        // vtable+0x0c
+    void Close();                                       // vtable+0x10
+    CString GetName();                                  // vtable+0x18
+    undefined4 GetHelpTextId();                         // vtable+0x1c
+    void UpdateState();                                 // vtable+0x20, the countdown, the race and the results
+    void UpdateRace();                                  // vtable+0x24, the laps, the waypoints and the order of the boats
+    void FUN_00422da0(MEControl* p_boat);               // 0x00422da0: an AI controller takes the player's boat over at the finish
     void SetText(const CString& p_text, float p_value); // 0x00421ce0, name guessed
-    void ShowResultsBox(); // 0x00422790, name guessed: the director camera and the box ShowResults fills
-    void ShowResults(); // 0x00422980, name guessed: fills the second text box with the boats' places and times
+    void ShowResultsBox();                              // 0x00422790, name guessed: the director camera and the box ShowResults fills
+    void ShowResults();                                 // 0x00422980, name guessed: fills the second text box with the boats' places and times
 
-    undefined m_unk0x60[0x04];      // 0x60
-    bool m_unk0x64;                 // 0x64, name guessed: a key was down while the results were shown
-    undefined m_unk0x65[0x03];      // 0x65
-    float m_unk0x68;                // 0x68, name guessed: seconds to the next countdown beep
-    int m_unk0x6c;                  // 0x6c, name guessed: the countdown, from 4
-    MEStereoAudioSource* m_unk0x70; // 0x70, name guessed: Media\Countdown.wav
-    MEStereoAudioSource* m_unk0x74; // 0x74, name guessed: Media\Go!.wav
-    MEStereoAudioSource* m_unk0x78; // 0x78, name guessed: Media\Waypoint.wav
-    MEStereoAudioSource* m_unk0x7c; // 0x7c, name guessed: Media\Lap.wav
+    undefined m_unk0x60[0x04];         // 0x60
+    bool m_unk0x64;                    // 0x64, name guessed: a key was down while the results were shown
+    undefined m_unk0x65[0x03];         // 0x65
+    float m_unk0x68;                   // 0x68, name guessed: seconds to the next countdown beep
+    int m_unk0x6c;                     // 0x6c, name guessed: the countdown, from 4
+    MEStereoAudioSource* m_unk0x70;    // 0x70, name guessed: Media\Countdown.wav
+    MEStereoAudioSource* m_unk0x74;    // 0x74, name guessed: Media\Go!.wav
+    MEStereoAudioSource* m_unk0x78;    // 0x78, name guessed: Media\Waypoint.wav
+    MEStereoAudioSource* m_unk0x7c;    // 0x7c, name guessed: Media\Lap.wav
     MERefPtr<METextControl> m_unk0x80; // 0x80, name guessed: a text in the middle of the screen
-    float m_unk0x84;                // 0x84, name guessed: seconds the middle text stays
-    bool m_unk0x88;                 // 0x88, true when the profile has the "PickUp" setting off
-    bool m_unk0x89;                 // 0x89
-    int m_unk0x8c;                  // 0x8c
+    float m_unk0x84;                   // 0x84, name guessed: seconds the middle text stays
+    bool m_unk0x88;                    // 0x88, true when the profile has the "PickUp" setting off
+    bool m_unk0x89;                    // 0x89
+    int m_unk0x8c;                     // 0x8c
 };
 
 // VTABLE: GRACHTEN 0x004ecd94
@@ -108,9 +108,9 @@ public:
     // FUNCTION: GRACHTEN 0x0041f1c0
     // CChampionshipRaceModule::`scalar deleting destructor'
     virtual ~CChampionshipRaceModule();
-    CString VTable0x18();    // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    void VTable0x20();       // vtable+0x20, the championship's results
+    CString GetName();          // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    void UpdateState();         // vtable+0x20, the championship's results
 
     void ShowStandings(); // 0x0041f360, name guessed: the boats by their points, in the text box
 };

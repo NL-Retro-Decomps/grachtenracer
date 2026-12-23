@@ -44,7 +44,7 @@ void FUN_itemsource_entryvector_holder()
 // The SCEN chunk ID, in game/iffids/ids_0040db40.cpp. name guessed
 extern MEIffID g_itemSourceIdSCEN;
 
-void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
+void ShowLoadProgress(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
 
 // The first and last assignments in the file constructor keep the call
@@ -73,7 +73,7 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
 
     MEIFFReader reader(p_name);
     if (reader.m_ok) {
-        reader.SetProgress(FUN_00408200, 0.02f);
+        reader.SetProgress(ShowLoadProgress, 0.02f);
         MEIFFReadChunk root(reader);
         if (root.m_id.m_id != g_itemSourceIdSCEN.m_id) {
             MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,

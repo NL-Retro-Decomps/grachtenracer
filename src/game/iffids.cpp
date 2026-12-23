@@ -430,7 +430,7 @@ void ReadTrackHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CTrackH
 // push_back's call to vector<void*>::_Destroy (a bare `ret 8`) goes to the
 // exe's folded copy 0x0040ca20 (see MEMaterial::ReadImage).
 // FUNCTION: GRACHTEN 0x0040c1b0
-void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppRecord* p_list) // name guessed
+void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CHighScores* p_list) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idHIGH.m_id) {
         p_list->m_unk0x10 = true;
@@ -451,7 +451,7 @@ void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppRecord* 
 // Writes the high-score file: a HIGH group with every track's scores. The
 // file is the MEIFFOStream CGrachtenApp opens.
 // FUNCTION: GRACHTEN 0x0040c3e0
-void WriteHighScores(MEIFFOStream* p_writer, CAppRecord* p_list)
+void WriteHighScores(MEIFFOStream* p_writer, CHighScores* p_list)
 {
     MEIFFOStream& writer = *(MEIFFOStream*) p_writer;
     MEIFFWriteChunk high(writer, g_idHIGH, true);
@@ -479,7 +479,7 @@ inline void ReadHighScoreEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, C
 void ReadTrackHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CTrackHighScores* p_track) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idTRHI.m_id) {
-        p_track->m_unk0x24 = true;
+        p_track->m_ok = true;
         if (p_chunk.NextChunk()) {
             do {
                 MEIFFReadChunk chunk(p_reader);
@@ -494,13 +494,13 @@ void ReadTrackHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CTrackH
                                 CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
                                 if (entry) {
                                     ReadHighScoreEntry(p_reader, time, entry);
-                                    p_track->m_unk0x14.push_back(entry);
+                                    p_track->m_lapTimes.push_back(entry);
                                 }
                             }
                             time.Close();
                         } while (chunk.NextChunk());
                     }
-                    SortByTime(p_track->m_unk0x14.begin(), p_track->m_unk0x14.end());
+                    SortByTime(p_track->m_lapTimes.begin(), p_track->m_lapTimes.end());
                 }
                 else if (chunk.m_id.m_id == g_idTOBE.m_id) {
                     if (chunk.NextChunk()) {
@@ -510,16 +510,16 @@ void ReadTrackHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CTrackH
                                 CHighScoreEntry* entry = new CHighScoreEntry; // name guessed
                                 if (entry) {
                                     ReadHighScoreEntry(p_reader, time, entry);
-                                    p_track->m_unk0x04.push_back(entry);
+                                    p_track->m_raceTimes.push_back(entry);
                                 }
                             }
                             time.Close();
                         } while (chunk.NextChunk());
                     }
-                    SortByTime(p_track->m_unk0x04.begin(), p_track->m_unk0x04.end());
+                    SortByTime(p_track->m_raceTimes.begin(), p_track->m_raceTimes.end());
                 }
                 else {
-                    p_track->m_unk0x24 = false;
+                    p_track->m_ok = false;
                 }
                 chunk.Close();
             } while (p_chunk.NextChunk());
@@ -540,8 +540,8 @@ void WriteTrackHighScores(MEIFFOStream& p_writer, CTrackHighScores* p_track) // 
     name.End();
 
     MEIFFWriteChunk labe(p_writer, g_idLABE, true);
-    for (unsigned int i = 0; i < p_track->m_unk0x14.size(); i++) {
-        CHighScoreEntry* entry = p_track->m_unk0x14[i]; // name guessed
+    for (unsigned int i = 0; i < p_track->m_lapTimes.size(); i++) {
+        CHighScoreEntry* entry = p_track->m_lapTimes[i]; // name guessed
         MEIFFWriteChunk time(p_writer, g_idBTIM, false);
         WriteIffString(p_writer, entry->m_name);
         WriteIffFloat(p_writer, entry->m_time);
@@ -550,8 +550,8 @@ void WriteTrackHighScores(MEIFFOStream& p_writer, CTrackHighScores* p_track) // 
     name.End();
 
     MEIFFWriteChunk tobe(p_writer, g_idTOBE, true);
-    for (unsigned int j = 0; j < p_track->m_unk0x04.size(); j++) {
-        CHighScoreEntry* entry = p_track->m_unk0x04[j]; // name guessed
+    for (unsigned int j = 0; j < p_track->m_raceTimes.size(); j++) {
+        CHighScoreEntry* entry = p_track->m_raceTimes[j]; // name guessed
         MEIFFWriteChunk time(p_writer, g_idBTIM, false);
         WriteIffString(p_writer, entry->m_name);
         WriteIffFloat(p_writer, entry->m_time);

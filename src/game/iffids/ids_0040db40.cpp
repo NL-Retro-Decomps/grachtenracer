@@ -459,7 +459,7 @@ void WriteItemSourceEntry(MEIFFOStream& p_writer, CItemSourceEntry* p_entry)
 }
 
 void ReadCanalBounds(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
-void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
+void ShowLoadProgress(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 
 // In the entry and water paths VC6 inlines the null check but still calls
 // ReleaseCount (0x00404530). As in itemlistsource.cpp, the count goes up
@@ -521,7 +521,7 @@ static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
     if (!reader.m_ok) {
         return false;
     }
-    reader.SetProgress(FUN_00408200, 0.1f);
+    reader.SetProgress(ShowLoadProgress, 0.1f);
     MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_idCBND.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
@@ -602,7 +602,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                     ReadIffString(p_reader, p_source->m_levelFile);
                     DWORD start = GetTickCount(); // name guessed
                     theApp.m_loadStep = 0.6f;
-                    AssignRef(level, LoadLevel(folder + p_source->m_levelFile, FUN_00408200, 0.01f));
+                    AssignRef(level, LoadLevel(folder + p_source->m_levelFile, ShowLoadProgress, 0.01f));
                     level->FUN_00449ec0(MEGetFolder(p_source->m_levelFile) + "\\NAMES.IFF");
                     theApp.m_loadTotal += theApp.m_loadStep;
                     theApp.m_loadStep = 0.3f;

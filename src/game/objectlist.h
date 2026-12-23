@@ -220,7 +220,7 @@ public:
 
     // The compiler's `scalar deleting destructor' for this class without a
     // vtable: VC6 makes one for a `delete` it does not inline
-    // (CLevelEditor::VTable0x10).
+    // (CLevelEditor::Close).
     // SYNTHETIC: GRACHTEN 0x004247d0
     // CItemListSource::`scalar deleting destructor'
     // True when p_control is one of the controls of the vector at 0x64. The
@@ -266,7 +266,7 @@ public:
 
 // The reference an entry holds on its control. A MERefPtr<MEControl> whose
 // default constructor also goes through AddRefHolder and whose destructor
-// uses MERelease: CLevelEditor::UpdateMusic (0x004247f0) calls the first and
+// uses MERelease: CLevelEditor::Update (0x004247f0) calls the first and
 // inlines the second for its local entry. Class and member names guessed.
 class CItemSourceRef { // SIZE 0x04
 public:

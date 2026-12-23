@@ -6,6 +6,7 @@
 #include "gameconfig.h"
 #include "grachtenapp.h"
 #include "mainwindow.h"
+#include "screens.h"
 
 DECOMP_SIZE_ASSERT(CMovieModule, 0x54)
 
@@ -23,7 +24,7 @@ CMovieModule::~CMovieModule()
 // it, then looks for the file on the CD-ROM drives and plays it from the
 // first drive that has it. names guessed
 // FUNCTION: GRACHTEN 0x0042d910
-void CMovieModule::VTable0x0c()
+void CMovieModule::Open()
 {
     if (theApp.m_config.GetSkipVideosByte()) {
         return;
@@ -57,7 +58,7 @@ void CMovieModule::VTable0x0c()
 // The video is over when the settings say so, when the stream is gone or
 // when a key is pressed. Member and return values name guessed
 // FUNCTION: GRACHTEN 0x0042da90
-void CMovieModule::VTable0x10()
+void CMovieModule::Close()
 {
     if (!theApp.m_config.GetSkipVideosByte()) {
         m_movie.Close();
@@ -70,18 +71,18 @@ void CMovieModule::VTable0x10()
 }
 
 // FUNCTION: GRACHTEN 0x0042dae0
-int CMovieModule::UpdateMusic()
+int CMovieModule::Update()
 {
     if (theApp.m_config.GetSkipVideosByte()) {
-        return 0x19;
+        return CHOICE_MOVIE_DONE;
     }
     m_movie.Update();
     if (m_movie.m_playing == 0) {
-        return 0x19;
+        return CHOICE_MOVIE_DONE;
     }
     MEReadInput();
     if (g_keyboard && (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x1b) || g_keyboard->IsKeyDown(0x0d))) {
-        return 0x19;
+        return CHOICE_MOVIE_DONE;
     }
     return 0;
 }

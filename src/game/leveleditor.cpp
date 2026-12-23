@@ -114,7 +114,7 @@ inline bool AskYesNo(CWnd* p_window, const char* p_text)
 }
 
 // FUNCTION: GRACHTEN 0x00423f70
-bool CLevelEditor::VTable0x08()
+bool CLevelEditor::CanClose()
 {
     CString text("Quit this excellent editor?"); // name guessed
     g_game->SetPaused(true);
@@ -146,7 +146,7 @@ static inline CItemListSource*& LevelSource()
 // first assignment calls ReleaseCount as the exe does (once per line it
 // overspent the second).
 // FUNCTION: GRACHTEN 0x00424160
-void CLevelEditor::VTable0x0c()
+void CLevelEditor::Open()
 {
     g_textureCache.Rebuild();
     g_game->SetPaused(true);
@@ -200,7 +200,7 @@ void CLevelEditor::VTable0x0c()
 // single statements keeps those calls. The two camera stores also use other
 // registers.
 // FUNCTION: GRACHTEN 0x00424580
-void CLevelEditor::VTable0x10()
+void CLevelEditor::Close()
 {
     m_unk0x60->VTable0x44(NULL);
     m_unk0x5c->SetUnk0xa4(true);
@@ -538,9 +538,9 @@ static inline void EditorOffset(MEVector3& p_offset, int p_negativeKey, float p_
 // The editor handles the keyboard and mouse before updating and drawing
 // the world. The splash key also works during the delay. Names guessed.
 // FUNCTION: GRACHTEN 0x004247f0
-int CLevelEditor::UpdateMusic()
+int CLevelEditor::Update()
 {
-    CModule::UpdateMusic();
+    CModule::Update();
     int result = 0;
     CEditorPick pick(0);
     MEColor color;
@@ -578,7 +578,7 @@ int CLevelEditor::UpdateMusic()
     else {
         m_unk0x1c = 250;
         if (g_keyboard->IsKeyDown(VK_ESCAPE)) {
-            if (VTable0x08()) {
+            if (CanClose()) {
                 result = 0x17;
             }
         }
@@ -2337,7 +2337,7 @@ MEAudioManager* GetAudioManager() // name guessed
 }
 
 // The exe folds this with CGameModule's, which has the same body.
-void CLevelEditor::VTable0x04(bool p_active)
+void CLevelEditor::OnActivate(bool p_active)
 {
     if (g_game) {
         g_game->SetPaused(!p_active);

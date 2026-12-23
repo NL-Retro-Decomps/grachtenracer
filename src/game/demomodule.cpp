@@ -6,6 +6,7 @@
 #include "gameinfo.h"
 #include "grachtenapp.h"
 #include "sound.h"
+#include "screens.h"
 #include "engine/meinput.h"
 
 // This file's copies of constants that several files define the same way.
@@ -29,13 +30,13 @@ CDemoModule::~CDemoModule()
 }
 
 // FUNCTION: GRACHTEN 0x0042cd20
-void CDemoModule::VTable0x10()
+void CDemoModule::Close()
 {
-    CGameModule::VTable0x10();
-    CAppEntry* p_entry = theApp.FUN_00405cc0(); // name guessed
+    CGameModule::Close();
+    CProfile* p_entry = theApp.GetProfile(); // name guessed
     if (p_entry != NULL) {
-        p_entry = theApp.FUN_00405cc0();
-        p_entry->m_unk0x08 = m_unk0x60; // meaning guessed
+        p_entry = theApp.GetProfile();
+        p_entry->m_difficulty = m_unk0x60; // meaning guessed
     }
 }
 
@@ -43,9 +44,9 @@ void CDemoModule::VTable0x10()
 // with the player's setting at 0x08 of the app entry switched to 2 (kept in
 // m_unk0x60 to put back later).
 // FUNCTION: GRACHTEN 0x0042cd50
-void CDemoModule::VTable0x0c()
+void CDemoModule::Open()
 {
-    CGameModule::VTable0x0c();
+    CGameModule::Open();
     m_unk0x4c.m_ptr->FUN_0044f330(false);
     m_unk0x1c = false;
     m_unk0x19 = false;
@@ -75,9 +76,9 @@ void CDemoModule::VTable0x0c()
             m_unk0x34.m_ptr = NULL;
         }
     }
-    if (theApp.FUN_00405cc0()) {
-        m_unk0x60 = theApp.FUN_00405cc0()->m_unk0x08;
-        theApp.FUN_00405cc0()->m_unk0x08 = 2;
+    if (theApp.GetProfile()) {
+        m_unk0x60 = theApp.GetProfile()->m_difficulty;
+        theApp.GetProfile()->m_difficulty = 2;
     }
     else {
         m_unk0x60 = 1;
@@ -87,38 +88,38 @@ void CDemoModule::VTable0x0c()
 }
 
 // FUNCTION: GRACHTEN 0x0042ce80
-void CDemoModule::VTable0x20()
+void CDemoModule::UpdateState()
 {
-    switch (m_unk0x44) {
+    switch (m_state) {
     case 2:
         if (m_unk0x64 > 0) {
             m_unk0x68 += g_game->m_frameTime;
             if (m_unk0x68 > m_unk0x64) {
                 m_unk0x4c.m_ptr->FUN_0044f2b0();
-                m_unk0x44 = 6;
+                m_state = 6;
                 return;
             }
         }
         break;
     case 6:
         if (m_unk0x4c.m_ptr->m_mode == 3) {
-            m_unk0x38 = 0x1a;
-            m_unk0x44 = 5;
+            m_choice = CHOICE_NEXT_DEMO;
+            m_state = 5;
             return;
         }
         break;
     }
-    CGameModule::VTable0x20();
+    CGameModule::UpdateState();
 }
 
 // CGameModule's title and string ID are undone: the exe's table has
 // CModule's two here again.
-CString CDemoModule::VTable0x18()
+CString CDemoModule::GetName()
 {
     return "";
 }
 
-undefined4 CDemoModule::VTable0x1c()
+undefined4 CDemoModule::GetHelpTextId()
 {
     return 0;
 }

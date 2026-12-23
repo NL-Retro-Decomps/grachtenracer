@@ -206,7 +206,7 @@ bool CGameInfo::HasValue(unsigned long p_value) // name guessed
 }
 
 // More chunk IDs from engine/assets/meiffid.cpp. They are declared here and not in
-// gameinfo.h because extra lines there move registers in CTrackMenu::VTable0x0c
+// gameinfo.h because extra lines there move registers in CTrackMenu::Open
 // (0x0041e3a0). names guessed
 extern MEIffID g_idGTLI; // "GTLI"
 extern MEIffID g_idGCLI; // "GCLI"

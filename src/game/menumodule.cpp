@@ -115,7 +115,7 @@ void FUN_0041a040(MEColorCallbackData* p_data)
 // FUNCTION: GRACHTEN 0x0041a0a0
 CMenuModule::CMenuModule() :
     m_unk0x18(NULL), m_unk0x1c(0), m_unk0x20(0), m_unk0x3c(0), m_unk0x40(200.0f), m_unk0x44(1.5707964f),
-    m_unk0x48(0), m_unk0x7c(0), m_unk0x80(0), m_unk0x84(0.0f), m_unk0x88(false), m_unk0x89(false),
+    m_choice(0), m_state(0), m_unk0x80(0), m_unk0x84(0.0f), m_unk0x88(false), m_unk0x89(false),
     m_unk0x8a(false), m_unk0x8b(false)
 {
 }
@@ -130,7 +130,7 @@ CMenuModule::~CMenuModule()
 }
 
 // FUNCTION: GRACHTEN 0x0041a310
-void CMenuModule::VTable0x10()
+void CMenuModule::Close()
 {
     delete m_unk0x18;
     m_unk0x18 = NULL;
@@ -144,9 +144,9 @@ static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 }
 
 // FUNCTION: GRACHTEN 0x0041a360
-void CMenuModule::VTable0x0c()
+void CMenuModule::Open()
 {
-    m_unk0x7c = 1;
+    m_state = 1;
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
         if (g_world) {
@@ -286,7 +286,7 @@ void CMenuModule::ShowPage()
 // FUNCTION: GRACHTEN 0x0041a9e0
 void CMenuModule::SetState(int p_state) // name guessed
 {
-    if (p_state == m_unk0x7c) {
+    if (p_state == m_state) {
         return;
     }
     switch (p_state) {
@@ -298,8 +298,8 @@ void CMenuModule::SetState(int p_state) // name guessed
                 m_unk0x28.m_ptr = NULL;
             }
         }
-        if (!VTable0x18().IsEmpty() && m_unk0x24 == NULL) {
-            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+        if (!GetName().IsEmpty() && m_unk0x24 == NULL) {
+            CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
             if (m_unk0x24 != help) {
                 if (m_unk0x24) {
                     m_unk0x24->ReleaseCount();
@@ -324,17 +324,17 @@ void CMenuModule::SetState(int p_state) // name guessed
         m_unk0x80 = g_game->m_time;
         break;
     }
-    m_unk0x7c = p_state;
+    m_state = p_state;
 }
 
 // FUNCTION: GRACHTEN 0x0041ab50
-int CMenuModule::UpdateMusic()
+int CMenuModule::Update()
 {
-    CModule::UpdateMusic();
-    if (m_unk0x7c == 3) {
-        m_unk0x48 = VTable0x20();
+    CModule::Update();
+    if (m_state == 3) {
+        m_choice = HandleKeys();
     }
-    if (m_unk0x7c == 2 && g_activeInput && g_keyboard && m_unk0x18) {
+    if (m_state == 2 && g_activeInput && g_keyboard && m_unk0x18) {
         MEReadInput();
         if (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x0d)) {
             m_unk0x8a = true;
@@ -346,12 +346,12 @@ int CMenuModule::UpdateMusic()
     }
     FUN_0041ae20();
     m_unk0x18->FUN_00414ce0();
-    if (m_unk0x7c == 3) {
-        m_unk0x48 = VTable0x28();
+    if (m_state == 3) {
+        m_choice = GetChoice();
     }
-    VTable0x2c();
-    if (m_unk0x7c == 7) {
-        return m_unk0x48;
+    Animate();
+    if (m_state == 7) {
+        return m_choice;
     }
     return 0;
 }
@@ -360,14 +360,14 @@ int CMenuModule::UpdateMusic()
 // here makes VC6 load it into edx, so name the table in a local to get the
 // same instruction.
 // FUNCTION: GRACHTEN 0x0041ac00
-int CMenuModule::VTable0x20()
+int CMenuModule::HandleKeys()
 {
     if (g_activeInput && g_keyboard && m_unk0x18) {
         MEReadInput();
         if (m_unk0x84 > 0.0f) {
             m_unk0x84 -= g_game->m_frameTime * 0.001f;
         }
-        if (g_keyboard->IsKeyDown(VK_F1) && !VTable0x18().IsEmpty()) {
+        if (g_keyboard->IsKeyDown(VK_F1) && !GetName().IsEmpty()) {
             SetState(2);
         }
         if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
@@ -425,13 +425,13 @@ int CMenuModule::VTable0x20()
 // FUNCTION: GRACHTEN 0x0041ae20
 void CMenuModule::FUN_0041ae20()
 {
-    switch (m_unk0x7c) {
+    switch (m_state) {
     case 1:
         g_game->Update();
         g_game->Update();
-        if (VTable0x18().CompareNoCase("MainMenu") == 0 && theApp.FUN_00405cc0()
-            && !theApp.FUN_00405cc0()->FUN_0040d5f0(VTable0x18())) {
-            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+        if (GetName().CompareNoCase("MainMenu") == 0 && theApp.GetProfile()
+            && !theApp.GetProfile()->KnowsHelp(GetName())) {
+            CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
             if (m_unk0x24 != help) {
                 if (m_unk0x24) {
                     m_unk0x24->ReleaseCount();
@@ -446,9 +446,9 @@ void CMenuModule::FUN_0041ae20()
         break;
     case 4:
         if (m_unk0x2c->m_mode == 1) {
-            if (VTable0x18().CompareNoCase("MainMenu") == 0 && theApp.FUN_00405cc0()
-            && !theApp.FUN_00405cc0()->FUN_0040d5f0(VTable0x18())) {
-                AddToList(theApp.FUN_00405cc0(), VTable0x18());
+            if (GetName().CompareNoCase("MainMenu") == 0 && theApp.GetProfile()
+            && !theApp.GetProfile()->KnowsHelp(GetName())) {
+                AddToList(theApp.GetProfile(), GetName());
                 SetState(2);
             }
             else {
@@ -481,7 +481,7 @@ void CMenuModule::FUN_0041ae20()
 
 // Shows which item of the page is the current one in the text box.
 // FUNCTION: GRACHTEN 0x0041b150
-int CMenuModule::VTable0x28()
+int CMenuModule::GetChoice()
 {
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* current = m_unk0x18->GetCurrentItem(); // name guessed
@@ -510,7 +510,7 @@ int CMenuModule::VTable0x28()
 // screen and sets the projection, points the menu's light away from the
 // camera, and moves the audio listener with the camera. names guessed
 // FUNCTION: GRACHTEN 0x0041b200
-void CMenuModule::VTable0x2c()
+void CMenuModule::Animate()
 {
     g_game->Update();
     g_world->VTable0x08();
@@ -550,7 +550,7 @@ void CMenuModule::VTable0x2c()
 // FUNCTION: GRACHTEN 0x0041b400
 void CMenuModule::FUN_0041b400() // name guessed
 {
-    CMenuHistory::Items::iterator it = CMenuHistory::s_items.find(VTable0x18()); // name guessed
+    CMenuHistory::Items::iterator it = CMenuHistory::s_items.find(GetName()); // name guessed
     CMenuModuleUnk0x18* menu = m_unk0x18; // name guessed
     if (menu && it != CMenuHistory::s_items.end()) {
         menu->m_unk0x24 = it->second; // name guessed
@@ -564,13 +564,13 @@ void CMenuModule::FUN_0041b4c0()
 {
     if (m_unk0x18) {
         int item = m_unk0x18->m_unk0x24; // name guessed
-        CMenuHistory::s_items[VTable0x18()] = item;
+        CMenuHistory::s_items[GetName()] = item;
     }
 }
 
 // Forgets the remembered items; the app calls it when it ends. name guessed
 // FUNCTION: GRACHTEN 0x0041b560
-void FUN_0041b560()
+void ClearMenuHistory()
 {
     CMenuHistory::s_items.erase(CMenuHistory::s_items.begin(), CMenuHistory::s_items.end());
     CMenuHistory::s_items.clear();

@@ -423,18 +423,18 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x0051fc90
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
-void WriteProfileEntry(MEIFFOStream& p_writer, CAppEntry& p_entry); // 0x0040d920, name guessed
+void WriteProfileEntry(MEIFFOStream& p_writer, CProfile& p_entry); // 0x0040d920, name guessed
 
 // Saves the profiles: a LIST group with every entry. name guessed
 // FUNCTION: GRACHTEN 0x00409fa0
-bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_list)
+bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_list)
 {
     MEIFFOStream writer(p_path, p_binary);
     if (!writer.good()) {
         return false;
     }
     MEIFFWriteChunk list(writer, g_appIdLIST, true);
-    for (std::vector<CAppEntry>::iterator it = p_list->begin(); it != p_list->end(); it++) {
+    for (std::vector<CProfile>::iterator it = p_list->begin(); it != p_list->end(); it++) {
         WriteProfileEntry(writer, *it);
     }
     list.End();

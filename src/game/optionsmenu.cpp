@@ -2,23 +2,24 @@
 #include "gameconfig.h"
 #include "grachtenapp.h"
 #include "sound.h"
+#include "screens.h"
 
 // FUNCTION: GRACHTEN 0x00406a40
-CString COptionsMenu::VTable0x18()
+CString COptionsMenu::GetName()
 {
     return "OptionsMenu";
 }
 
 // FUNCTION: GRACHTEN 0x00406a70
-undefined4 COptionsMenu::VTable0x1c()
+undefined4 COptionsMenu::GetHelpTextId()
 {
     return 0x2739;
 }
 
 // FUNCTION: GRACHTEN 0x00406a80
-int COptionsMenu::VTable0x24()
+int COptionsMenu::GetBackChoice()
 {
-    return 0x23;
+    return CHOICE_OPTIONS_BACK;
 }
 
 // The two volumes. Without these inline functions VC6 has budget left to
@@ -38,19 +39,19 @@ inline float GetEffectsVolume()
 // and effects volumes in five steps, and the two entries that lead on.
 // names guessed
 // FUNCTION: GRACHTEN 0x0041cad0
-void COptionsMenu::VTable0x0c()
+void COptionsMenu::Open()
 {
-    CSimpleMenu::VTable0x0c();
+    CSimpleMenu::Open();
 
     CString profile = g_stringTable.GetString(10138); // name guessed
-    if (theApp.FUN_00405cc0()) {
-        profile += theApp.FUN_00405cc0()->m_unk0x04;
+    if (theApp.GetProfile()) {
+        profile += theApp.GetProfile()->m_name;
     }
 
     CString difficulty = g_stringTable.GetString(10139); // name guessed
     CString difficultyModel;                              // name guessed
-    if (theApp.FUN_00405cc0()) {
-        switch (theApp.FUN_00405cc0()->m_unk0x08) {
+    if (theApp.GetProfile()) {
+        switch (theApp.GetProfile()->m_difficulty) {
         case 0:
             difficulty += g_stringTable.GetString(10152);
             difficultyModel = "Media/Menu/Options/Difficulty_Easy.meo";
@@ -67,13 +68,13 @@ void COptionsMenu::VTable0x0c()
     }
 
     CString controls = g_stringTable.GetString(10140); // name guessed
-    controls += theApp.FUN_00408280() ? g_stringTable.GetString(10157) : g_stringTable.GetString(10156);
+    controls += theApp.UsesJoystick() ? g_stringTable.GetString(10157) : g_stringTable.GetString(10156);
 
     CString rotateMap = g_stringTable.GetString(10141); // name guessed
-    rotateMap += g_stringTable.GetString(theApp.FUN_00405cc0()->m_unk0x0d ? 2 : 3);
+    rotateMap += g_stringTable.GetString(theApp.GetProfile()->m_rotateMap ? 2 : 3);
 
     CString extraHelp = g_stringTable.GetString(10142); // name guessed
-    extraHelp += g_stringTable.GetString(theApp.FUN_00405cc0()->m_unk0x0e ? 2 : 3);
+    extraHelp += g_stringTable.GetString(theApp.GetProfile()->m_extraHelp ? 2 : 3);
 
     CString cdVolume = g_stringTable.GetString(10143); // name guessed
     CString cdModel;                                    // name guessed
@@ -128,14 +129,14 @@ void COptionsMenu::VTable0x0c()
     }
 
     std::vector<CSimpleMenuEntry> entries; // name guessed
-    entries.push_back(CSimpleMenuEntry(profile, true, "Media/Menu/Options/Profile.meo", 0x1b));
-    entries.push_back(CSimpleMenuEntry(difficulty, true, difficultyModel, 0x1c));
-    entries.push_back(CSimpleMenuEntry(controls, true, "Media/Menu/Options/Controls.meo", 0x1d));
-    entries.push_back(CSimpleMenuEntry(rotateMap, true, "Media/Menu/Options/RotateMap.meo", 0x1e));
-    entries.push_back(CSimpleMenuEntry(extraHelp, true, "Media/Menu/Options/ExtraHelp.meo", 0x1f));
-    entries.push_back(CSimpleMenuEntry(cdVolume, true, cdModel, 0x20));
-    entries.push_back(CSimpleMenuEntry(sfxVolume, true, sfxModel, 0x21));
-    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10145), true, "Media/Menu/Options/Advanced.meo", 0x22));
-    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10146), true, "Media/Menu/Main/Exit.meo", 0x23));
+    entries.push_back(CSimpleMenuEntry(profile, true, "Media/Menu/Options/Profile.meo", CHOICE_PROFILE));
+    entries.push_back(CSimpleMenuEntry(difficulty, true, difficultyModel, CHOICE_DIFFICULTY));
+    entries.push_back(CSimpleMenuEntry(controls, true, "Media/Menu/Options/Controls.meo", CHOICE_CONTROLS));
+    entries.push_back(CSimpleMenuEntry(rotateMap, true, "Media/Menu/Options/RotateMap.meo", CHOICE_ROTATE_MAP));
+    entries.push_back(CSimpleMenuEntry(extraHelp, true, "Media/Menu/Options/ExtraHelp.meo", CHOICE_EXTRA_HELP));
+    entries.push_back(CSimpleMenuEntry(cdVolume, true, cdModel, CHOICE_MUSIC_VOLUME));
+    entries.push_back(CSimpleMenuEntry(sfxVolume, true, sfxModel, CHOICE_EFFECTS_VOLUME));
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10145), true, "Media/Menu/Options/Advanced.meo", CHOICE_ADVANCED));
+    entries.push_back(CSimpleMenuEntry(g_stringTable.GetString(10146), true, "Media/Menu/Main/Exit.meo", CHOICE_OPTIONS_BACK));
     SetEntries(10137, entries);
 }

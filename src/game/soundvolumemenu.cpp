@@ -2,23 +2,24 @@
 #include "grachtenapp.h" // theApp.m_config
 #include "gameconfig.h"
 #include "sound.h"
+#include "screens.h"
 
 // FUNCTION: GRACHTEN 0x00406b80
-CString CSoundVolumeMenu::VTable0x18()
+CString CSoundVolumeMenu::GetName()
 {
     return "SoundVolumeMenu";
 }
 
 // FUNCTION: GRACHTEN 0x00406bb0
-undefined4 CSoundVolumeMenu::VTable0x1c()
+undefined4 CSoundVolumeMenu::GetHelpTextId()
 {
     return 0x2741;
 }
 
 // FUNCTION: GRACHTEN 0x00406bc0
-int CSoundVolumeMenu::VTable0x24()
+int CSoundVolumeMenu::GetBackChoice()
 {
-    return 0x95;
+    return CHOICE_VOLUME_BACK;
 }
 
 // The two volumes, as in optionsmenu.cpp. names guessed
@@ -59,39 +60,39 @@ inline int GetVolumeItem(float p_volume)
 // GetVolumeItem add the inline calls after the entries that bring the share
 // of the second and third push_back below insert's size.
 // FUNCTION: GRACHTEN 0x0041ddc0
-void CSoundVolumeMenu::VTable0x0c()
+void CSoundVolumeMenu::Open()
 {
-    CSimpleMenu::VTable0x0c();
+    CSimpleMenu::Open();
     std::vector<CSimpleMenuEntry> entries; // name guessed
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10160),
         true,
         m_unk0x9c ? "Media/Menu/Options/Sound_CD_Softest.meo" : "Media/Menu/Options/Sound_SFX_Softest.meo",
-        0x90
+        CHOICE_VOLUME_20
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10161),
         true,
         m_unk0x9c ? "Media/Menu/Options/Sound_CD_Soft.meo" : "Media/Menu/Options/Sound_SFX_Soft.meo",
-        0x91
+        CHOICE_VOLUME_40
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10162),
         true,
         m_unk0x9c ? "Media/Menu/Options/Sound_CD_Medium.meo" : "Media/Menu/Options/Sound_SFX_Medium.meo",
-        0x92
+        CHOICE_VOLUME_60
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10163),
         true,
         m_unk0x9c ? "Media/Menu/Options/Sound_CD_Loud.meo" : "Media/Menu/Options/Sound_SFX_Loud.meo",
-        0x93
+        CHOICE_VOLUME_80
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10164),
         true,
         m_unk0x9c ? "Media/Menu/Options/Sound_CD_Loudest.meo" : "Media/Menu/Options/Sound_SFX_Loudest.meo",
-        0x94
+        CHOICE_VOLUME_100
     ));
     SetEntries(m_unk0x9c ? 10158 : 10159, entries);
 

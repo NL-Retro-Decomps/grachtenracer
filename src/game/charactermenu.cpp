@@ -10,6 +10,7 @@
 #include "hudstyle.h"
 #include "engine/me3dapi.h"
 #include "watercontrol.h"
+#include "screens.h"
 
 extern undefined4 g_skipTextureLevels;
 
@@ -23,21 +24,21 @@ CCharacterMenu::CCharacterMenu() : m_unk0x90(0)
 }
 
 // FUNCTION: GRACHTEN 0x00415f90
-CString CCharacterMenu::VTable0x18()
+CString CCharacterMenu::GetName()
 {
     return "CharMenu";
 }
 
 // FUNCTION: GRACHTEN 0x00415fc0
-undefined4 CCharacterMenu::VTable0x1c()
+undefined4 CCharacterMenu::GetHelpTextId()
 {
     return 0x2729;
 }
 
 // FUNCTION: GRACHTEN 0x00415fd0
-int CCharacterMenu::VTable0x24()
+int CCharacterMenu::GetBackChoice()
 {
-    return 15;
+    return CHOICE_CHARACTER_BACK;
 }
 
 // CGameInfo's member at 0x10 has the layout of a vector of pointers.
@@ -72,9 +73,9 @@ CGameInfoStrings* CCharacterMenu::GetSelectedEntry()
 }
 
 // FUNCTION: GRACHTEN 0x004160f0
-int CCharacterMenu::VTable0x28()
+int CCharacterMenu::GetChoice()
 {
-    CMenuModule::VTable0x28();
+    CMenuModule::GetChoice();
     FUN_00416c00();
     CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
     CGameInfo* info; // name guessed
@@ -90,7 +91,7 @@ int CCharacterMenu::VTable0x28()
         if (entry) {
             SetState(6);
             m_unk0x2c->FUN_0044f330(true);
-            return 14;
+            return CHOICE_CHARACTER_CHOSEN;
         }
     }
     return 0;
@@ -100,19 +101,19 @@ int CCharacterMenu::VTable0x28()
 static const float g_characterItemValue = 0.0f; // name guessed
 
 // The double the boat rocks by, kept in this file's constant pool by the
-// exe's linker. CAwardModule::UpdateMusic bobs its camera by it too.
+// exe's linker. CAwardModule::Update bobs its camera by it too.
 // GLOBAL: GRACHTEN 0x004ecac8
 extern const double g_unk0x4ecac8 = 0.05;
 
 // FUNCTION: GRACHTEN 0x00416170
-void CCharacterMenu::VTable0x2c()
+void CCharacterMenu::Animate()
 {
     float time = g_game->m_time * 0.001f; // name guessed: in seconds
     if (m_unk0x30.m_unk0x00) {
         m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
     m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * g_unk0x4ecac8, 0.0f));
-    CMenuModule::VTable0x2c();
+    CMenuModule::Animate();
 }
 
 // As in championshipmenu.cpp, register the temporary for cleanup before
@@ -131,9 +132,9 @@ static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 // Build the quay, the water in front of it, and one boat with its own
 // model for each entry. Boats the profile lacks are drawn dark. names guessed
 // FUNCTION: GRACHTEN 0x004161f0
-void CCharacterMenu::VTable0x0c()
+void CCharacterMenu::Open()
 {
-    CMenuModule::VTable0x0c();
+    CMenuModule::Open();
     m_unk0x44 = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
@@ -193,7 +194,7 @@ void CCharacterMenu::VTable0x0c()
                 m_unk0x3c->AddChild(boat);
                 MEModelControl* model = new MEModelControl(entry->m_unk0x50, entry->m_unk0x4c); // name guessed
                 m_unk0x3c->AddChild(model);
-                bool owned = theApp.FUN_00405f60((unsigned long) entry); // name guessed
+                bool owned = theApp.IsCharacterUnlocked((unsigned long) entry); // name guessed
                 if (!owned) {
                     boat->VTable0x34((MEControlCallback) FUN_0041a040);
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
@@ -233,7 +234,7 @@ void CMenuModuleUnk0x18::SetUnk0x10(MEVector3 p_value)
 }
 
 // FUNCTION: GRACHTEN 0x00416790
-void CCharacterMenu::VTable0x10()
+void CCharacterMenu::Close()
 {
     FUN_0041b4c0();
     delete g_objectList.m_unk0x00;
@@ -242,7 +243,7 @@ void CCharacterMenu::VTable0x10()
     if (g_objectList.m_unk0x04) {
         g_objectList.m_unk0x04->m_directionalLight = m_unk0x94;
     }
-    CMenuModule::VTable0x10();
+    CMenuModule::Close();
 }
 
 // name guessed

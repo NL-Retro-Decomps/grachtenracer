@@ -273,7 +273,7 @@ void CObjectList::MakeBoats() // name guessed
             continue;
         }
 
-        // CGrachtenApp::FUN_00406000 takes the entries from m_characters.
+        // CGrachtenApp::ChooseRacers takes the entries from m_characters.
         CBoatControl* pBoat = new CBoatControl(
             ((CGameInfoWide*) entries[i].m_unk0x04)->m_unk0x48, pController);
         entries[i].m_unk0x08 = pBoat;

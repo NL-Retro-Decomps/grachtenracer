@@ -21,17 +21,17 @@ public:
     // the unwind code call this copy.
     // FUNCTION: GRACHTEN 0x0041a150
     // CModule::~CModule
-    virtual ~CModule() {}                  // vtable+0x00
-    virtual void VTable0x04(bool) {}       // vtable+0x04, the window became active or inactive
-    virtual bool VTable0x08(); // vtable+0x08
-    virtual void VTable0x0c() = 0;         // vtable+0x0c
-    virtual void VTable0x10() = 0;         // vtable+0x10
-    virtual int UpdateMusic();             // vtable+0x14
-    virtual CString VTable0x18();          // vtable+0x18
-    virtual undefined4 VTable0x1c(); // vtable+0x1c
+    virtual ~CModule() {}               // vtable+0x00
+    virtual void OnActivate(bool) {}    // vtable+0x04, the window became active or inactive
+    virtual bool CanClose();            // vtable+0x08, whether the window may close
+    virtual void Open() = 0;            // vtable+0x0c, builds the world and shows it
+    virtual void Close() = 0;           // vtable+0x10, takes it down again
+    virtual int Update();               // vtable+0x14, one frame; a ChoiceType (screens.h) when it is done, else 0
+    virtual CString GetName();          // vtable+0x18, what the profile and the menus remember it by
+    virtual undefined4 GetHelpTextId(); // vtable+0x1c, the string with its help text
 
-    void PlayRandomTrack(); // name guessed
-    void GetDebugText(CString& p_text); // name guessed: the frame rate and texture memory line
+    void PlayRandomTrack();
+    void GetDebugText(CString& p_text); // the frame rate and texture memory line
 
     CMusic m_music;          // 0x04
     int m_track;             // 0x10
@@ -49,14 +49,14 @@ public:
     // FUNCTION: GRACHTEN 0x0041c590
     // CNewProfileMenu::~CNewProfileMenu
 
-    void VTable0x0c(); // vtable+0x0c, builds the menu's world
+    void Open(); // vtable+0x0c, builds the menu's world
 
     MERefPtr<CTextBoxControl> m_unk0x18; // 0x18, name guessed: the box with the title above the name
     MERefPtr<CEditControl> m_unk0x1c;   // 0x1c, name guessed: where the name is typed
     MERefPtr<CShutterControl> m_unk0x20; // 0x20
     bool m_unk0x24;            // 0x24
-    void VTable0x10(); // vtable+0x10, releases the world
-    int UpdateMusic(); // vtable+0x14, also runs and draws the world
+    void Close(); // vtable+0x10, releases the world
+    int Update(); // vtable+0x14, also runs and draws the world
 };
 
 // VTABLE: GRACHTEN 0x004ed104
@@ -72,9 +72,9 @@ public:
 
     MERefPtr<CShutterControl> m_unk0x18; // 0x18
     bool m_unk0x1c;                     // 0x1c
-    void VTable0x0c(); // vtable+0x0c, builds the credits world
-    void VTable0x10(); // vtable+0x10, releases the world
-    int UpdateMusic(); // vtable+0x14, also runs and draws the world
+    void Open(); // vtable+0x0c, builds the credits world
+    void Close(); // vtable+0x10, releases the world
+    int Update(); // vtable+0x14, also runs and draws the world
 };
 
 // SYNTHETIC: GRACHTEN 0x0041a190

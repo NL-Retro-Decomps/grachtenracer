@@ -25,7 +25,7 @@ bool CUserController::VTable0x08(int p_unk) // name guessed
 // FUNCTION: GRACHTEN 0x0045a050
 void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4)
 {
-    if (theApp.FUN_00408280()) {
+    if (theApp.UsesJoystick()) {
         g_axisScale = 1.0f;
         g_joystick->Read();
         *p_throttle = -g_joystick->m_y;

@@ -19,21 +19,21 @@ CHighScoreModule::~CHighScoreModule()
 }
 
 // FUNCTION: GRACHTEN 0x0042cfb0
-void CHighScoreModule::VTable0x0c()
+void CHighScoreModule::Open()
 {
-    CDemoModule::VTable0x0c();
+    CDemoModule::Open();
 }
 
 
 // FUNCTION: GRACHTEN 0x0042cfc0
-void CHighScoreModule::VTable0x20()
+void CHighScoreModule::UpdateState()
 {
     m_unk0x78 -= g_game->m_frameTime;
     if (m_unk0x78 <= 0) {
         m_unk0x78 = 5000;
         FUN_0042cff0();
     }
-    CDemoModule::VTable0x20();
+    CDemoModule::UpdateState();
 }
 
 // CGameInfo's member at 0x00 has the layout of a vector of entries. name guessed
@@ -73,10 +73,10 @@ void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths);
 // The row colour, defined in demomodule.cpp. name guessed
 extern MEColor g_unk0x520ca0;
 
-// theApp's member at 0xe4 is the high-score table (0x51ff94). name guessed
+// theApp.m_highScores as the table it is.
 static inline CHighScoreTable& GetHighScoreTable()
 {
-    return (CHighScoreTable&) theApp.m_unk0xe4;
+    return (CHighScoreTable&) theApp.m_highScores;
 }
 
 // The module's text box. name guessed
@@ -120,7 +120,7 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
     if (m_unk0x2c) {
         m_unk0x2c->SetUnk0x19(false);
     }
-    CTrackHighScores* scores = GetHighScoreTable().FUN_0040ba30((void*) p_unk); // name guessed
+    CTrackHighScores* scores = GetHighScoreTable().GetTrack((void*) p_unk); // name guessed
     if (scores) {
         CString title; // name guessed
         title.Format(" %s / %s ", (const char*) ((CGameInfoRecord*) p_unk)->m_unk0x38, p_page == 0 ? g_stringTable.GetString(0x2774) : g_stringTable.GetString(0x2775));
@@ -137,10 +137,10 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
 
         int count; // name guessed
         if (p_page == 0) {
-            count = scores->m_unk0x14.size();
+            count = scores->m_lapTimes.size();
         }
         else {
-            count = scores->m_unk0x04.size();
+            count = scores->m_raceTimes.size();
         }
         for (int i = 0; i < 10; i++) {
             CString name;           // name guessed
@@ -151,12 +151,12 @@ void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
             place.Format("%d.", i + 1);
             if (i < count) {
                 if (p_page == 0) {
-                    name.Format("%s", (const char*) scores->m_unk0x14[i]->m_name);
-                    FormatTime(scores->m_unk0x14, i, minutesText, secondsText, hundredthsText);
+                    name.Format("%s", (const char*) scores->m_lapTimes[i]->m_name);
+                    FormatTime(scores->m_lapTimes, i, minutesText, secondsText, hundredthsText);
                 }
                 else {
-                    name.Format("%s", (const char*) scores->m_unk0x04[i]->m_name);
-                    FormatTime(scores->m_unk0x04, i, minutesText, secondsText, hundredthsText);
+                    name.Format("%s", (const char*) scores->m_raceTimes[i]->m_name);
+                    FormatTime(scores->m_raceTimes, i, minutesText, secondsText, hundredthsText);
                 }
             }
             else {
