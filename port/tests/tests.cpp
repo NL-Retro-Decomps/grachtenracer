@@ -4,6 +4,9 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "engine/mecontrol.h"
+#include "engine/meround.h"
+#include "engine/mevertexbuffer.h"
 #include "files.h"
 #include "game/appfile.h"
 #include "game/gameinfo.h"
@@ -48,6 +51,95 @@ static void TestString()
     CHECK(text.GetLength() == 5);
     CHECK("a" + CString("b") + "c" + 'd' == "abcd");
     CHECK(CString((const char*) NULL).IsEmpty());
+}
+
+// src/ has a check of the size of every class; port/src/decomp.h turns them off,
+// as today's maps and streams have other sizes. The code reads and copies these
+// as plain memory, so they have to be what they were.
+static void TestSizes()
+{
+    CHECK(sizeof(void*) == 4);
+    CHECK(sizeof(MEColor) == 0x04);
+    CHECK(sizeof(MEVector2) == 0x08);
+    CHECK(sizeof(MEVector3) == 0x0c);
+    CHECK(sizeof(METransform) == 0x30);
+    CHECK(sizeof(MEVertex) == 0x24);
+    CHECK(sizeof(MEFace) == 0x30);
+    CHECK(sizeof(MEBoundingBox) == 0x28);
+    CHECK(sizeof(std::vector<int>) == 0x10);
+    CHECK(sizeof(MERefPtr<MEReferencable>) == 0x04);
+}
+
+struct Counted {
+    static int s_count;
+    CString m_text;
+    Counted(const char* p_text = "") : m_text(p_text) { s_count++; }
+    Counted(const Counted& p_other) : m_text(p_other.m_text) { s_count++; }
+    ~Counted() { s_count--; }
+};
+int Counted::s_count;
+
+// The containers of compat/vc6.h.
+static void TestContainers()
+{
+    {
+        std::vector<Counted> list;
+        CHECK(list.empty() && list.size() == 0 && list.begin() == list.end());
+        for (int i = 0; i < 20; i++) {
+            CString text;
+            text.Format("%d", i);
+            list.push_back(Counted(text));
+        }
+        CHECK(list.size() == 20 && Counted::s_count == 20 && list[13].m_text == "13");
+        list.erase(list.begin() + 13);
+        CHECK(list.size() == 19 && Counted::s_count == 19 && list[13].m_text == "14");
+        // An element of the list itself, while the list moves to a larger place.
+        for (int j = 0; j < 50; j++) {
+            list.insert(list.begin(), list[18]);
+        }
+        CHECK(list.size() == 69 && Counted::s_count == 69);
+        std::vector<Counted> copy(list);
+        copy = list;
+        copy.erase(copy.begin() + 1, copy.end());
+        CHECK(copy.size() == 1 && Counted::s_count == 70);
+        copy.clear();
+        CHECK(copy.empty() && Counted::s_count == 69);
+        copy.insert(copy.end(), 3, Counted("x"));
+        CHECK(copy.size() == 3 && copy[2].m_text == "x");
+    }
+    CHECK(Counted::s_count == 0);
+
+    std::map<CString, int> names;
+    names["b"] = 2;
+    names["a"] = 1;
+    CHECK(names.size() == 2 && names.find("a")->second == 1 && names.find("c") == names.end());
+    CHECK(!names.insert(std::pair<CString, int>("a", 9)).second && names["a"] == 1);
+}
+
+static void TestRounding()
+{
+    // To the nearest one, and to the even one from halfway, as the 387 does.
+    CHECK(MERound(2.4f) == 2 && MERound(2.6f) == 3 && MERound(-2.6f) == -3);
+    CHECK(MERound(0.5f) == 0 && MERound(1.5f) == 2 && MERound(2.5f) == 2 && MERound(-1.5f) == -2);
+}
+
+static void TestBinaryFile()
+{
+    bool thrown = false;
+    TRY {
+        CFile file("C:\\Media\\nothing.bin", CFile::modeRead);
+    }
+    CATCH (CFileException, e) {
+        thrown = true;
+    }
+    END_CATCH
+    CHECK(thrown);
+
+    CFile file("C:\\MEDIA\\GAMEINFO.IFF", CFile::modeRead);
+    char text[4];
+    CHECK(file.GetLength() > 4 && file.Read(text, 4) == 4 && memcmp(text, "FORM", 4) == 0);
+    CHECK(file.Seek(1, CFile::begin) == 1 && file.Read(text, 3) == 3 && memcmp(text, "ORM", 3) == 0);
+    CHECK(file.Seek(0, CFile::end) == (LONG) file.GetLength() && file.Read(text, 4) == 0);
 }
 
 static void TestFiles()
@@ -165,7 +257,11 @@ int main(int argc, char* argv[])
         return 2;
     }
     PortSetGameFolder(argv[1]);
+    TestSizes();
     TestString();
+    TestContainers();
+    TestRounding();
+    TestBinaryFile();
     TestFiles();
     TestGameInfo();
     TestWriting(false);

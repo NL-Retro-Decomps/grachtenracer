@@ -327,7 +327,8 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
     }
     bool found = false; // name guessed
     MEHit hit;          // name guessed
-    for (unsigned int k = 0; k < m_children.size(); k++) {
+    unsigned int k;
+    for (k = 0; k < m_children.size(); k++) {
         if (m_children[k].Collide(p_other, p_matrix, &hit)) {
             if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
                 *p_hit = hit;

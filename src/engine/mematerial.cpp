@@ -666,7 +666,7 @@ void ReadMaterial(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEFac
             material.m_depthWrite = true;
         }
 #pragma inline_depth(0)
-        *p_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
+        *p_material = (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material);
 #pragma inline_depth()
     }
     p_chunk.Close();

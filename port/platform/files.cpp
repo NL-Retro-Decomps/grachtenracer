@@ -1,5 +1,6 @@
 #include "files.h"
 
+#include <chrono>
 #include <ctype.h>
 #include <filesystem>
 #include <vector>
@@ -96,8 +97,23 @@ std::string PortPathToWrite(const char* p_path)
     return Resolve(p_path, true, path) ? path.string() : "";
 }
 
+unsigned long long PortGetFileTime(const char* p_path)
+{
+    fs::path path;
+    std::error_code error;
+    if (!Resolve(p_path, false, path)) {
+        return 0;
+    }
+    fs::file_time_type time = fs::last_write_time(path, error);
+    if (error) {
+        return 0;
+    }
+    // Counted from the oldest time there can be, so it is never below 0.
+    return std::chrono::duration_cast<std::chrono::seconds>(time - fs::file_time_type::min()).count();
+}
+
 FILE* PortOpenFile(const char* p_path, const char* p_mode)
 {
-    std::string path = PortFindFile(p_path);
+    std::string path = p_mode[0] == 'r' ? PortFindFile(p_path) : PortPathToWrite(p_path);
     return path.empty() ? NULL : fopen(path.c_str(), p_mode);
 }

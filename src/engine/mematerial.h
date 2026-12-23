@@ -115,7 +115,6 @@ public:
     MEMaterial* m_ptr; // 0x00, name guessed
 };
 
-template <>
 inline void MERefPtr<MEMaterial>::AddRefHolder()
 {
     if (m_ptr) {

@@ -224,7 +224,7 @@ int CString::Delete(int p_index, int p_count)
     return GetLength();
 }
 
-void CString::Format(const char* p_format, ...)
+void CString::FormatText(const char* p_format, ...)
 {
     va_list args;
     va_start(args, p_format);

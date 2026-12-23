@@ -2,6 +2,7 @@
 
 #include <stdarg.h>
 
+#include "engine/me3dapi.h"
 #include "files.h"
 #include "game/gameinfo.h" // GetModulePath
 
@@ -9,7 +10,7 @@
 // What the port doesn't use yet is not here.
 
 // The path in one case with backslashes only.
-static CString NormalizePath(const CString& p_path)
+CString NormalizePath(const CString& p_path)
 {
     CString path = p_path;
     path.MakeUpper();
@@ -44,6 +45,58 @@ CString MENormalizeName(CString p_name)
     return NormalizePath(path);
 }
 
+CString MEGetFolder(CString p_path)
+{
+    for (int i = p_path.GetLength() - 1; i >= 0; i--) {
+        char c = p_path[i];
+        if (c == '\\' || c == ':' || c == '/') {
+            return p_path.Left(i + 1);
+        }
+    }
+    return p_path;
+}
+
+CString MEGetFileName(CString p_path)
+{
+    int start = 0;
+    int length = p_path.GetLength();
+    const char* text = p_path;
+    for (int i = 0; i < length; i++) {
+        if (text[i] == '\\' || text[i] == ':' || text[i] == '/') {
+            start = i + 1;
+        }
+    }
+    if (start > 0) {
+        return p_path.Right(length - start);
+    }
+    return p_path;
+}
+
+// Normalizes the path and strips the base folder at the start.
+void MakeRelativePath(CString& p_path, const CString& p_base)
+{
+    CString base = p_base;
+    base = NormalizePath(base);
+    if (!base.IsEmpty() && base[base.GetLength() - 1] != '\\') {
+        base += '\\';
+    }
+    p_path = NormalizePath(p_path);
+    int pos = p_path.Find(base);
+    if (pos == 0) {
+        p_path = p_path.Right(p_path.GetLength() - base.GetLength());
+    }
+}
+
+FILETIME MEGetFileTime(const char* p_path)
+{
+    // Only used to see which of two files is newer.
+    uint64_t seconds = PortGetFileTime(MENormalizeName(p_path));
+    FILETIME time;
+    time.dwLowDateTime = (DWORD) seconds;
+    time.dwHighDateTime = (DWORD) (seconds >> 32);
+    return time;
+}
+
 bool MEFileExists(const char* p_path)
 {
     return !PortFindFile(MENormalizeName(p_path)).empty();
@@ -57,3 +110,6 @@ void MEDebugPrint(const char* p_format, ...)
     vfprintf(stderr, p_format, args);
     va_end(args);
 }
+
+// Pixels of this colour in an image are see-through.
+MEColor g_colorKey(0x7a, 0xa1, 0xb3);

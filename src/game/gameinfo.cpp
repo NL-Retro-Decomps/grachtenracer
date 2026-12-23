@@ -208,6 +208,8 @@ extern MEIffID g_idGCHM; // "GCHM"
 extern MEIffID g_idSSEE; // "SSEE"
 extern MEIffID g_idEEGG; // "EEGG"
 extern MEIffID g_idLINK; // "LINK"
+extern MEIffID g_idNAME; // "NAME"
+extern MEIffID g_idPROP; // "PROP"
 
 // Compare a chunk's ID. The loaders below need small inline helpers like these:
 // they use up inline budget, which is what keeps vector::insert a call there.

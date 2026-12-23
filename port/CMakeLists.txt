@@ -21,30 +21,115 @@ include(cmake/sources.cmake)
 # Files of src/ that build as they are, or that port/src/ has its own version of.
 game_sources(GAME_SOURCES
     engine/assets/meiffid.cpp
+    engine/audio/meaudio.cpp
+    engine/currentworld.cpp
     engine/iffids/ids_00464ef0.cpp
-    engine/mequaternion.cpp
+    engine/iffids/ids_0046b210.cpp
+    engine/iffids/ids_0046e5c0.cpp
+    engine/iffids/ids_00473420.cpp
+    engine/iffids/ids_00474ba0.cpp
+    engine/iffids/ids_00477f10.cpp
+    engine/iffids/ids_0047c510.cpp
+    engine/iffids/ids_0047ec40.cpp
+    engine/iffids/ids_004816c0.cpp
+    engine/iffids/ids_00482d40.cpp
+    engine/iffids/ids_00484a90.cpp
+    engine/iffids/ids_00488990.cpp
+    engine/iffids/ids_0048e740.cpp
+    engine/iffids/ids_00492d70.cpp
+    engine/iffids/ids_00495200.cpp
+    engine/iffids/ids_00497170.cpp
+    engine/iffids/ids_004a8be0.cpp
+    engine/iffids/ids_004acbe0.cpp
+    engine/me3dapi.cpp
+    engine/me3dstack.cpp
+    engine/me3dswapi.cpp
+    engine/meambientlightcontrol.cpp
+    engine/mebackground.cpp
+    engine/meboundingbox.cpp
+    engine/mecameracontrol.cpp
+    engine/mecameratarget.cpp
+    engine/mecolor.cpp
+    engine/mecontainercontrol.cpp
+    engine/mecontrol.cpp
+    engine/medefvertexbuffer.cpp
+    engine/medirectionallight.cpp
+    engine/meface.cpp
+    engine/mefacebuilder.cpp
+    engine/mefile.cpp
+    engine/megravityactuator.cpp
+    engine/meimage.cpp
+    engine/melensflarecontrol.cpp
+    engine/melight.cpp
+    engine/melightcontrol.cpp
+    engine/meline.cpp
+    engine/melines.cpp
+    engine/mematerial.cpp
+    engine/memath.cpp
+    engine/memodel.cpp
+    engine/memodelcontrol.cpp
+    engine/memodelfile.cpp
+    engine/memodellist.cpp
+    engine/memodelloader.cpp
+    engine/memodelpart.cpp
     engine/memtransform.cpp
+    engine/menavigator.cpp
+    engine/mephysicscollision.cpp
+    engine/mephysicsnavigator.cpp
     engine/meplane.cpp
+    engine/meplanelist.cpp
+    engine/mepointlightcontrol.cpp
+    engine/mepolygon.cpp
+    engine/mequaternion.cpp
+    engine/mereferencable.cpp
+    engine/mescriptreader.cpp
+    engine/meskyboxcontrol.cpp
+    engine/mesphere.cpp
+    engine/mesplinenavigator.cpp
+    engine/mespringactuator.cpp
+    engine/mesprites.cpp
+    engine/metexture.cpp
+    engine/metextureinfo.cpp
+    engine/metexturelist.cpp
     engine/metransformaxes.cpp
     engine/meutil.cpp
-    engine/memath.cpp
+    engine/mevector2.cpp
+    engine/mevector3.cpp
+    engine/mevertexindexbuffer.cpp
+    engine/meworld.cpp
+    engine/unknown_004a89e0.cpp
     game/gameinfo.cpp
     game/gameinfoparams.cpp
     game/gameinfoparamsopen.cpp
+    game/game.cpp
+    game/keydef.cpp
+    game/unknowns.cpp
 )
 
-add_library(game STATIC ${GAME_SOURCES} compat/cstring.cpp platform/files.cpp)
+# Finds the game's files. It has no game code in it, so it is built without
+# compat/vc6.h, which the standard <filesystem> can't be read after.
+add_library(files STATIC platform/files.cpp)
+
+add_library(game STATIC ${GAME_SOURCES}
+    compat/cfile.cpp
+    compat/cstring.cpp
+    compat/standins.cpp
+    platform/mesdlgpu.cpp
+)
 target_include_directories(game PUBLIC ${GAME_TREE} compat platform)
 if(NOT WIN32)
     target_include_directories(game PUBLIC compat/linux)
+    target_sources(game PRIVATE compat/linux/windows.cpp)
 endif()
 if(MSVC)
     # x87 maths, like the original.
-    target_compile_options(game PUBLIC /arch:IA32 /fp:precise)
+    target_compile_options(game PUBLIC /arch:IA32 /fp:precise /FI${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h)
     target_compile_definitions(game PUBLIC _CRT_SECURE_NO_WARNINGS)
 else()
     # The original reads one type as another in many places.
-    target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing -Wno-unknown-pragmas -Wno-unused-result)
+    target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing
+        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h>"
+        -Wno-unknown-pragmas -Wno-unused-result)
 endif()
 
 # SDL3: the installed one if there is one for 32-bit programs, else its source.
@@ -67,8 +152,10 @@ else()
     FetchContent_MakeAvailable(SDL3)
 endif()
 
+target_link_libraries(game PUBLIC files SDL3::SDL3)
+
 add_executable(grachtenracer main.cpp)
-target_link_libraries(grachtenracer PRIVATE game SDL3::SDL3)
+target_link_libraries(grachtenracer PRIVATE game)
 
 enable_testing()
 add_executable(port_tests tests/tests.cpp)
