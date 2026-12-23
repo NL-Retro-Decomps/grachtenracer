@@ -775,6 +775,10 @@ other number means a declared function without a body. To sort the mismatches of
 compare the code behind both addresses: that day 338 of them had the same instructions apart from
 addresses (folded functions), and most of the others lay past the end of the exe's table.
 
+The score and CI do not see whether the program starts either. Until 2026-12-23 a placeholder
+`WinMain` in `src/` returned 0 and took the place of MFC's, so the built exe did nothing. MFC's
+own `WinMain` (`nafxcw.lib`) is the one the exe has.
+
 ### A TRACE leaves traces in a release build
 
 In a release build MFC defines `TRACE` as `1 ? (void)0 : ::AfxTrace`. The call is gone, but not
