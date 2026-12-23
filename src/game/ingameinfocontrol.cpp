@@ -204,9 +204,9 @@ CInGameInfoControl::CInGameInfoControl()
     MEModel* model = (MEModel*) m_unk0x174.m_ptr; // name guessed
     model->Transform(METransform(0.5f, 0.75f, 0.75f));
     for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x1c = false;
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x39 = false;
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_unk0x04.m_ptr)->m_unk0x3a = false;
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_lighten = false;
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthTest = false;
+        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthWrite = false;
     }
 }
 
@@ -391,7 +391,7 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 // Textures then come from the level's folder. names guessed
 // Initialize the two material flags before setting m_unk0x28.
 // VC6 keeps these stores in that order while setting up the
-// MELoadTexture call.
+// MELoadMaterial call.
 // FUNCTION: GRACHTEN 0x004450b0
 void CInGameInfoControl::SetUpMap()
 {
@@ -408,13 +408,13 @@ void CInGameInfoControl::SetUpMap()
     MEMaterial::s_textureFolder = (const char*) MEGetFolder(folder);
 
     MEMaterial material; // name guessed
-    material.m_unk0x20 = "in_game_kaart.bmp";
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x28 = 1;
-    material.m_unk0x34 = 0;
-    material.m_unk0x40 = true;
-    SetRef(m_unk0xa8.m_unk0x04, (MERefPtr<MEModelPartUnk0x10>&) MELoadTexture(material));
+    material.m_textureFilename = "in_game_kaart.bmp";
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_textureEffect = 1;
+    material.m_skipLevels = 0;
+    material.m_disableFog = true;
+    SetRef(m_unk0xa8.m_material, (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material));
     SetRef(m_unk0xa8.m_vertices, MECreateVertexBuffer(4, true));
     SetRef(m_unk0xa8.m_indices, MECreateIndexBuffer(6));
     m_unk0xa8.m_indices->m_indices[0] = 0;
@@ -506,7 +506,7 @@ void CInGameInfoControl::UpdateMapQuad()
     corners[2] = (row0 + row1) * m_viewRange * 0.5f + center;
     corners[3] = (-row0 + row1) * m_viewRange * 0.5f + center;
 
-    m_unk0xa8.m_vertices->VTable0x0c(6);
+    m_unk0xa8.m_vertices->Lock(6);
     const float& left = m_viewPosition.m_x; // name guessed
     const float& top = m_viewPosition.m_y; // name guessed
     memcpy(
@@ -525,7 +525,7 @@ void CInGameInfoControl::UpdateMapQuad()
         MEVector3(left, m_viewSize.m_y + top, 0.0f),
         g_colorWhite, (const MEVector2&) corners[3]
     );
-    m_unk0xa8.m_vertices->VTable0x10();
+    m_unk0xa8.m_vertices->Unlock();
 }
 
 // The pickup icons in texture order and the range of the speedometer.
@@ -627,7 +627,7 @@ static inline CObjectEntry* EntryAt(unsigned long p_offset)
 // FUNCTION: GRACHTEN 0x004460a0
 void CInGameInfoControl::UpdateMapMarkers()
 {
-    m_unk0xd8.m_vertices->VTable0x0c(6);
+    m_unk0xd8.m_vertices->Lock(6);
     const float& left = m_mapPosition.m_x;
     const float& top = m_mapPosition.m_y;
     memcpy(&MapVertex(m_unk0xd8.m_vertices, 0),
@@ -722,7 +722,7 @@ void CInGameInfoControl::UpdateMapMarkers()
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
             &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
     }
-    m_unk0xd8.m_vertices->VTable0x10();
+    m_unk0xd8.m_vertices->Unlock();
 }
 
 // The speedometer needle, the pickup icon and the player's map arrow.
@@ -730,7 +730,7 @@ void CInGameInfoControl::UpdateMapMarkers()
 // FUNCTION: GRACHTEN 0x00447100
 void CInGameInfoControl::UpdateGauges()
 {
-    m_unk0x108.m_vertices->VTable0x0c(6);
+    m_unk0x108.m_vertices->Lock(6);
     std::vector<MESize2> points;
     points.resize(4);
     float angle = 0.0f;
@@ -833,7 +833,7 @@ void CInGameInfoControl::UpdateGauges()
         memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
             &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
     }
-    m_unk0x108.m_vertices->VTable0x10();
+    m_unk0x108.m_vertices->Unlock();
 }
 
 // The text sizes' aspect: the heights divided by it give the widths. The exe
@@ -864,7 +864,7 @@ static inline const MESize2& PickupOrigin()
 // FUNCTION: GRACHTEN 0x00447cf0
 void CInGameInfoControl::UpdateCountdown()
 {
-    m_unk0x138.m_vertices->VTable0x0c(6);
+    m_unk0x138.m_vertices->Lock(6);
 
     std::vector<MESize2> corners;
     corners.resize(4);
@@ -980,7 +980,7 @@ void CInGameInfoControl::UpdateCountdown()
                 MEVertex(MEVector3(frameX, frameY, 0.0f), g_colorWhite, g_mapFrameUV[row * 4 + column]);
         }
     }
-    m_unk0x138.m_vertices->VTable0x10();
+    m_unk0x138.m_vertices->Unlock();
 }
 
 // As in shuttercontrol.cpp, pass the control last so VC6 keeps it in EDI
@@ -1027,7 +1027,7 @@ void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 {
     for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
         MEFace& face = ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face; // name guessed
-        face.m_vertices->VTable0x0c(3);
+        face.m_vertices->Lock(3);
         for (int j = 0; j < face.m_vertices->m_count; j++) {
             if (face.m_vertices->m_vertices[j].m_position.m_z > 0.0f) {
                 face.m_vertices->m_vertices[j].m_color = p_color;
@@ -1036,7 +1036,7 @@ void CInGameInfoControl::SetModelColor(const MEColor& p_color)
                 face.m_vertices->m_vertices[j].m_color = MEColor(p_color.m_red * 0.5f, p_color.m_green * 0.5f, p_color.m_blue * 0.5f);
             }
         }
-        face.m_vertices->VTable0x10();
+        face.m_vertices->Unlock();
     }
 }
 

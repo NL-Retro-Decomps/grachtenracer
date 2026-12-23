@@ -45,11 +45,11 @@ static inline bool ReadTextureList(const char* p_path, std::vector<METextureInfo
 // FUNCTION: GRACHTEN 0x0046ed10
 bool METextureCache::LoadIndex(const CString& p_indexPath, const CString& p_dataPath)
 {
-    m_unk0x04 = MENormalizeName(p_indexPath);
-    m_unk0x08 = MENormalizeName(p_dataPath);
+    m_indexPath = MENormalizeName(p_indexPath);
+    m_dataPath = MENormalizeName(p_dataPath);
     m_textures.clear();
     std::vector<METextureInfo> infos;
-    ReadTextureList(m_unk0x04, infos);
+    ReadTextureList(m_indexPath, infos);
     for (std::vector<METextureInfo>::iterator it = infos.begin(); it != infos.end(); ++it) {
         m_textures.insert(std::pair<CString, METextureInfo>(it->m_name, *it));
     }
@@ -61,12 +61,12 @@ static inline void WriteTdbeChunk(CGameInfoParams& p_params, const METextureInfo
 {
     CGameInfoChunk entry(p_params, g_idTDBE_tex, false);
     WriteParamString(p_params, p_info.m_name);
-    WriteParamInt(p_params, p_info.m_unk0x04);
+    WriteParamInt(p_params, p_info.m_format);
     WriteParamLong(p_params, p_info.m_width);
     WriteParamLong(p_params, p_info.m_height);
     WriteParamInt(p_params, p_info.m_time.dwLowDateTime);
     WriteParamInt(p_params, p_info.m_time.dwHighDateTime);
-    WriteParamInt(p_params, p_info.m_unk0x18);
+    WriteParamInt(p_params, p_info.m_offset);
     entry.End();
 }
 
@@ -89,21 +89,21 @@ static inline bool SaveTextureList(const char* p_path, bool p_binary, const std:
 // On entering the editor, rescan the folders and save the index in name order.
 // Names guessed.
 // FUNCTION: GRACHTEN 0x0046f1a0
-void METextureCache::FUN_0046f1a0()
+void METextureCache::Rebuild()
 {
     AddFolder("");
     std::vector<METextureInfo> infos;
     for (std::map<CString, METextureInfo>::iterator it = m_textures.begin(); it != m_textures.end(); it++) {
         infos.push_back((*it).second);
     }
-    SaveTextureList(m_unk0x04, false, infos);
+    SaveTextureList(m_indexPath, false, infos);
 }
 
 // Puts the bitmaps of every subfolder in the cache. Compiling this apart
 // from the bitmap scan keeps the exception state around FindFirstFile
 // in both scans (see docs/COMPILER.md). Names guessed.
 // FUNCTION: GRACHTEN 0x0046f680
-void METextureCache::FUN_0046f680(const CString& p_folder)
+void METextureCache::AddSubfolders(const CString& p_folder)
 {
     WIN32_FIND_DATA data; // name guessed
     memset(&data, 0, sizeof(data));

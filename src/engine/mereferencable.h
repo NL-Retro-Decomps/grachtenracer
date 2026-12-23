@@ -37,7 +37,7 @@ public:
     int m_refCount; // 0x04, name guessed
 };
 
-// The compiler's copy constructor, which MELoadTexture (0x00476e60) calls out
+// The compiler's copy constructor, which MELoadMaterial (0x00476e60) calls out
 // of line. name guessed
 // SYNTHETIC: GRACHTEN 0x00477140
 // ??0MEReferencable@@QAE@ABV0@@Z
@@ -223,7 +223,7 @@ inline void MERefPtr<MEReferencable>::AddRefHolder()
 // TEMPLATE: GRACHTEN 0x0042bc10
 // ??0?$MERefPtr@VMEReferencable@@@@QAE@XZ
 
-// The copy constructor, called by MEMaterial's (inlined into MELoadTexture,
+// The copy constructor, called by MEMaterial's (inlined into MELoadMaterial,
 // 0x00476e60).
 // TEMPLATE: GRACHTEN 0x0047c280
 // ??0?$MERefPtr@VMEReferencable@@@@QAE@ABV0@@Z

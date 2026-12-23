@@ -21,10 +21,10 @@ static inline MEVector2& TexCoordOf(MEVertex& p_vertex)
     return *(MEVector2*) p_vertex.m_texCoord;
 }
 
-// The texture a loaded material holds (MELoadTexture). name guessed
+// The texture a loaded material holds (MELoadMaterial). name guessed
 static inline METexture* TextureOf(MEMaterial* p_material)
 {
-    const MERefPtr<MEReferencable>& texture = p_material->m_unk0x50; // name guessed
+    const MERefPtr<MEReferencable>& texture = p_material->m_texture; // name guessed
     return (METexture*) (MEReferencable*) texture;
 }
 
@@ -32,22 +32,22 @@ static inline METexture* TextureOf(MEMaterial* p_material)
 // coordinates. names guessed
 static inline float NearU(const METexture& p_texture)
 {
-    return 0.5f / p_texture.m_unk0x08;
+    return 0.5f / p_texture.m_width;
 }
 
 static inline float NearV(const METexture& p_texture)
 {
-    return 0.5f / p_texture.m_unk0x0c;
+    return 0.5f / p_texture.m_height;
 }
 
 static inline float FarU(const METexture& p_texture)
 {
-    return (p_texture.m_unk0x08 - 0.5f) / p_texture.m_unk0x08;
+    return (p_texture.m_width - 0.5f) / p_texture.m_width;
 }
 
 static inline float FarV(const METexture& p_texture)
 {
-    return (p_texture.m_unk0x0c - 0.5f) / p_texture.m_unk0x0c;
+    return (p_texture.m_height - 0.5f) / p_texture.m_height;
 }
 
 // Puts p_texture on the face: the reference changes through the out-of-line
@@ -55,13 +55,13 @@ static inline float FarV(const METexture& p_texture)
 // (0x00403f20). name guessed
 static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_texture)
 {
-    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
-    if (texture.m_ptr != (MEModelPartUnk0x10*) p_texture.m_ptr) {
+    MERefPtr<MEFaceMaterial>& texture = p_face.m_material; // name guessed
+    if (texture.m_ptr != (MEFaceMaterial*) p_texture.m_ptr) {
         if (texture.m_ptr) {
             texture.m_ptr->ReleaseCount();
             texture.m_ptr = NULL;
         }
-        texture.m_ptr = (MEModelPartUnk0x10*) p_texture.m_ptr;
+        texture.m_ptr = (MEFaceMaterial*) p_texture.m_ptr;
         ((CRefHolder*) &texture)->AddRefHolder();
     }
 }
@@ -84,11 +84,11 @@ MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_withBottom)
         name.Replace(g_skyBoxSides[i], "");
     }
     MEMaterial material; // name guessed
-    material.m_unk0x39 = false;
-    material.m_unk0x3a = false;
-    material.m_unk0x1c = false;
-    material.m_unk0x30 = false;
-    material.m_unk0x40 = true;
+    material.m_depthTest = false;
+    material.m_depthWrite = false;
+    material.m_lighten = false;
+    material.m_mipmaps = false;
+    material.m_disableFog = true;
     MEVertex corners[8]; // name guessed
     corners[0].m_position = MEVector3(-g_skyBoxSize, -g_skyBoxSize, g_skyBoxSize);
     corners[1].m_position = MEVector3(g_skyBoxSize, -g_skyBoxSize, g_skyBoxSize);
@@ -141,10 +141,10 @@ MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_withBottom)
             d = 2;
             break;
         }
-        material.m_unk0x20 = name + g_skyBoxSides[side];
-        SetTexture(m_faces[side], MELoadTexture(material));
-        MEMaterial* loaded = (MEMaterial*) (MEReferencable*) m_faces[side].m_unk0x04.m_ptr; // name guessed
-        if (loaded->m_unk0x50) {
+        material.m_textureFilename = name + g_skyBoxSides[side];
+        SetTexture(m_faces[side], MELoadMaterial(material));
+        MEMaterial* loaded = (MEMaterial*) (MEReferencable*) m_faces[side].m_material.m_ptr; // name guessed
+        if (loaded->m_texture) {
             TexCoordOf(corners[a]) = MEVector2(NearU(*TextureOf(loaded)), FarV(*TextureOf(loaded)));
             TexCoordOf(corners[b]) = MEVector2(NearU(*TextureOf(loaded)), NearV(*TextureOf(loaded)));
             TexCoordOf(corners[c]) = MEVector2(FarU(*TextureOf(loaded)), NearV(*TextureOf(loaded)));

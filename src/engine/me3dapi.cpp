@@ -327,8 +327,8 @@ void ME3DAPI::Initialize()
     SetViewport(0);
     UpdateSize();
     ClearBuffers();
-    FUN_00477510();
-    FUN_004968b0();
+    MELoadAllTextures();
+    MERestoreVertexBuffers();
 }
 
 // FUNCTION: GRACHTEN 0x00478f60
@@ -336,8 +336,8 @@ void ME3DAPI::Shutdown()
 {
     m_vertexPool.clear();
     m_indexPool.clear();
-    FUN_004967c0();
-    FUN_00477550();
+    MESaveVertexBuffers();
+    MEReleaseAllTextures();
 }
 
 static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set)
@@ -731,7 +731,7 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
 // MEFace keeps its material at 0x04 under the part type; ours casts it.
 inline MEMaterial* FaceMaterial(MEFace* p_face)
 {
-    return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
+    return (MEMaterial*) (MEFaceMaterial*) p_face->m_material;
 }
 
 static inline const METransform& GetModelTransform(const ME3DAPI* p_api)
@@ -744,7 +744,7 @@ static inline const METransform& GetModelTransform(const ME3DAPI* p_api)
 // FUNCTION: GRACHTEN 0x0047a170
 void ME3DAPI::DrawFace(MEFace* p_face)
 {
-    if (FaceMaterial(p_face) != NULL && FaceMaterial(p_face)->GetUnk0x28Kind()) {
+    if (FaceMaterial(p_face) != NULL && FaceMaterial(p_face)->GetBlendMode()) {
         m_drawList.push_back(MEDrawEntry());
         m_drawList.back().m_face = *p_face;
         m_drawList.back().m_transform = GetModelTransform(this);
@@ -765,9 +765,9 @@ MEDrawEntry::~MEDrawEntry()
 // FUNCTION: GRACHTEN 0x0047a320
 MEFace& MEFace::operator=(const MEFace& p_other)
 {
-    m_unk0x00 = p_other.m_unk0x00;
+    m_isLines = p_other.m_isLines;
 #pragma inline_depth(2) // SwapDrawEntries calls the assignment. DrawFace expands it.
-    m_unk0x04.Assign(p_other.m_unk0x04);
+    m_material.Assign(p_other.m_material);
 #pragma inline_depth()
     m_vertices = p_other.m_vertices;
     m_vertexStart = p_other.m_vertexStart;
@@ -775,8 +775,8 @@ MEFace& MEFace::operator=(const MEFace& p_other)
     m_indices = p_other.m_indices;
     m_start = p_other.m_start;
     m_count = p_other.m_count;
-    m_unk0x20 = p_other.m_unk0x20;
-    m_unk0x24 = p_other.m_unk0x24;
+    m_hasCenter = p_other.m_hasCenter;
+    m_center = p_other.m_center;
     return *this;
 }
 
@@ -810,12 +810,12 @@ void ME3DAPI::DrawFaceNow(MEFace* p_face)
         return;
     }
     if (FaceMaterial(p_face) != NULL) {
-        SetCullMode(FaceMaterial(p_face)->m_unk0x44);
-        SetTexture(m_drawMode == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_unk0x50 : NULL);
-        SetDepthMode(FaceMaterial(p_face)->m_unk0x39, FaceMaterial(p_face)->m_unk0x3a);
-        SetBlendMode(FaceMaterial(p_face)->GetUnk0x28Kind());
-        SetAlphaTest(FaceMaterial(p_face)->m_unk0x3b && FaceMaterial(p_face)->GetUnk0x28Kind() == 3, FaceMaterial(p_face)->m_unk0x3c);
-        ApplyFog(FaceMaterial(p_face)->m_unk0x40 ? MEFog(0) : m_fog);
+        SetCullMode(FaceMaterial(p_face)->m_winding);
+        SetTexture(m_drawMode == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_texture : NULL);
+        SetDepthMode(FaceMaterial(p_face)->m_depthTest, FaceMaterial(p_face)->m_depthWrite);
+        SetBlendMode(FaceMaterial(p_face)->GetBlendMode());
+        SetAlphaTest(FaceMaterial(p_face)->m_alphaTest && FaceMaterial(p_face)->GetBlendMode() == 3, FaceMaterial(p_face)->m_alphaTestReference);
+        ApplyFog(FaceMaterial(p_face)->m_disableFog ? MEFog(0) : m_fog);
     }
     else {
         SetCullMode(1);
@@ -826,15 +826,15 @@ void ME3DAPI::DrawFaceNow(MEFace* p_face)
         ApplyFog(m_fog);
     }
 
-    if (m_drawNormals && !p_face->m_unk0x00) {
+    if (m_drawNormals && !p_face->m_isLines) {
         MEFace normals = p_face->GetNormalLines();
         DrawFaceLines(this, normals);
     }
-    if (m_drawMode == 0 && !p_face->m_unk0x00) {
+    if (m_drawMode == 0 && !p_face->m_isLines) {
         MEFace wire = p_face->GetWireLines();
         DrawFaceLines(this, wire);
     }
-    else if (p_face->m_unk0x00) {
+    else if (p_face->m_isLines) {
         int indexCount = p_face->GetIndexCount();
         int indexStart = p_face->m_start;
         int vertexCount = p_face->GetVertexCount();
@@ -937,7 +937,7 @@ static inline int GetBufferSize(int p_count)
 // shared vertex/index buffer pools (sorted by remaining space) and locks the
 // vertex buffer for writing.
 // FUNCTION: GRACHTEN 0x0047a9d0
-void ME3DAPI::AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk)
+void ME3DAPI::AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_read)
 {
     BubbleSortBuffers(m_indexPool.begin(), m_indexPool.end());
     BubbleSortBuffers(m_vertexPool.begin(), m_vertexPool.end());
@@ -988,13 +988,13 @@ void ME3DAPI::AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, 
     p_face->m_count = p_indexCount;
     indices->m_used += p_indexCount;
 
-    p_face->m_vertices->VTable0x0c((p_face->m_vertexStart != 0 ? 10 : 6) | (p_unk ? 1 : 0));
+    p_face->m_vertices->Lock((p_face->m_vertexStart != 0 ? 10 : 6) | (p_read ? 1 : 0));
 }
 
 // FUNCTION: GRACHTEN 0x0047ad60
 void ME3DAPI::DrawFaceOnce(MEFace* p_face)
 {
-    p_face->m_vertices->VTable0x10();
+    p_face->m_vertices->Unlock();
     DrawFace(p_face);
     p_face->m_vertices = NULL;
     p_face->m_indices = NULL;

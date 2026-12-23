@@ -7,13 +7,13 @@ DECOMP_SIZE_ASSERT(MEVertex, 0x24)
 // FUNCTION: GRACHTEN 0x004b5b50
 MEOpenGLVertexBuffer::MEOpenGLVertexBuffer(int p_count) : MEDefVertexBuffer(p_count)
 {
-    VTable0x04(p_count);
+    SetCount(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x004b5be0
-void MEOpenGLVertexBuffer::VTable0x0c(undefined4 p_flags)
+void MEOpenGLVertexBuffer::Lock(undefined4 p_flags)
 {
-    m_unk0x10 = p_flags;
+    m_lockFlags = p_flags;
     if (!(p_flags & 4)) {
         for (int i = 0; i < m_count; i++) {
             MEVertex* vertex = &m_vertices[i];
@@ -23,11 +23,11 @@ void MEOpenGLVertexBuffer::VTable0x0c(undefined4 p_flags)
 }
 
 // FUNCTION: GRACHTEN 0x004b5c20
-void MEOpenGLVertexBuffer::VTable0x10()
+void MEOpenGLVertexBuffer::Unlock()
 {
     for (int i = 0; i < m_count; i++) {
         MEVertex* vertex = &m_vertices[i];
         std::swap(vertex->m_color.m_red, vertex->m_color.m_blue);
     }
-    m_unk0x10 = 0;
+    m_lockFlags = 0;
 }

@@ -723,13 +723,13 @@ void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)
 // out-of-line MEReferencable::ReleaseCount (0x00404530). name guessed
 static inline void SetFaceTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_texture)
 {
-    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
-    if (texture.m_ptr != (MEModelPartUnk0x10*) p_texture.m_ptr) {
+    MERefPtr<MEFaceMaterial>& texture = p_face.m_material; // name guessed
+    if (texture.m_ptr != (MEFaceMaterial*) p_texture.m_ptr) {
         if (texture.m_ptr) {
             texture.m_ptr->ReleaseCount();
             texture.m_ptr = NULL;
         }
-        texture.m_ptr = (MEModelPartUnk0x10*) p_texture.m_ptr;
+        texture.m_ptr = (MEFaceMaterial*) p_texture.m_ptr;
         if (texture.m_ptr) {
             texture.m_ptr->AddRef();
         }
@@ -745,8 +745,8 @@ static inline void SetFaceTexture(MEFace& p_face, const MERefPtr<MEReferencable>
 void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 {
     MEMaterial material; // name guessed
-    material.m_unk0x20 = "cloud2.bmp";
-    SetFaceTexture(m_face, MELoadTexture(material));
+    material.m_textureFilename = "cloud2.bmp";
+    SetFaceTexture(m_face, MELoadMaterial(material));
 
     float width = p_max.m_x - p_min.m_x;  // name guessed
     float height = p_max.m_y - p_min.m_y; // name guessed

@@ -262,7 +262,7 @@ void ReadParticleSystem(CGameInfoParams& p_params, CGameInfoFile& p_file, MEPart
         do {
             CGameInfoFile chunk(p_params); // name guessed
             if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
-                ReadMaterial(p_params, chunk, &p_system->m_face.m_unk0x04);
+                ReadMaterial(p_params, chunk, &p_system->m_face.m_material);
             }
             if (chunk.m_unk0x04.m_id == g_idTEXF.m_id) {
                 ReadParamLong(p_params, &p_system->m_unk0xdc);

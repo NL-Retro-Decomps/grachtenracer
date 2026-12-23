@@ -20,7 +20,7 @@ void CModule::GetDebugText(CString& p_text)
 {
     int frameTime = g_game->m_averageFrameTime; // name guessed
     theApp.FUN_00405c90();
-    p_text.Format("FPS %.2f, TMEM %d", 1000.0f / frameTime, FUN_00477810());
+    p_text.Format("FPS %.2f, TMEM %d", 1000.0f / frameTime, MEGetTextureMemory());
 }
 
 // The exe folds these two with other functions that have the same code.

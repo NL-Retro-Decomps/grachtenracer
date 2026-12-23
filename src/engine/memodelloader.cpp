@@ -34,8 +34,8 @@ static inline MEColor ReadColour(MEScriptReader& p_reader)
 // Changing a face's material calls ReleaseCount and inlines AddRef. Name guessed.
 static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_loaded)
 {
-    MEModelPartUnk0x10* material = (MEModelPartUnk0x10*) (MEReferencable*) p_loaded; // name guessed
-    MERefPtr<MEModelPartUnk0x10>& texture = p_face.m_unk0x04; // name guessed
+    MEFaceMaterial* material = (MEFaceMaterial*) (MEReferencable*) p_loaded; // name guessed
+    MERefPtr<MEFaceMaterial>& texture = p_face.m_material; // name guessed
     if (texture.m_ptr != material) {
         if (texture.m_ptr) {
             texture.m_ptr->ReleaseCount();
@@ -112,100 +112,100 @@ bool MEModel::LoadME00(const CString& p_file)
         }
         else if (word == "Material" && words == 1) {
             MEMaterial material; // name guessed
-            material.m_unk0x39 = true;
-            material.m_unk0x3a = true;
+            material.m_depthTest = true;
+            material.m_depthWrite = true;
             reader.NextLine();
             while (reader.m_line.m_wordCount > 0) {
                 CString key = reader.GetWord(0); // name guessed
                 if (key == "AmbientColour") {
-                    material.m_unk0x08 = ReadColour(reader);
+                    material.m_ambientColour = ReadColour(reader);
                 }
                 else if (key == "DiffuseColour") {
-                    material.m_unk0x0c = ReadColour(reader);
+                    material.m_diffuseColour = ReadColour(reader);
                 }
                 else if (key == "SpecularColour") {
-                    material.m_unk0x10 = ReadColour(reader);
+                    material.m_specularColour = ReadColour(reader);
                 }
                 else if (key == "SpecularLevel") {
-                    material.m_unk0x14 = reader.GetFloat(1);
+                    material.m_specularLevel = reader.GetFloat(1);
                 }
                 else if (key == "Glossiness") {
-                    material.m_unk0x18 = reader.GetFloat(1);
+                    material.m_glossiness = reader.GetFloat(1);
                 }
                 else if (key == "TextureFilename") {
-                    material.m_unk0x20 = reader.GetWord(1);
+                    material.m_textureFilename = reader.GetWord(1);
                 }
                 else if (key == "AlphaFilename") {
-                    material.m_unk0x24 = reader.GetWord(1);
+                    material.m_alphaFilename = reader.GetWord(1);
                 }
                 else if (key == "Alpha") {
-                    material.m_unk0x2c = reader.GetInt(1);
+                    material.m_alpha = reader.GetInt(1);
                 }
                 else if (key == "EnableAlphaTest") {
-                    material.m_unk0x3b = reader.IsOn(1);
-                    if (material.m_unk0x3b) {
-                        material.m_unk0x39 = true;
-                        material.m_unk0x3a = true;
+                    material.m_alphaTest = reader.IsOn(1);
+                    if (material.m_alphaTest) {
+                        material.m_depthTest = true;
+                        material.m_depthWrite = true;
                     }
                 }
                 else if (key == "AlphaTestReferenceValue") {
-                    material.m_unk0x3c = reader.GetFloat(1);
+                    material.m_alphaTestReference = reader.GetFloat(1);
                 }
                 else if (key == "Lighten") {
-                    material.m_unk0x1c = reader.IsOn(1);
+                    material.m_lighten = reader.IsOn(1);
                 }
                 else if (key == "LightOnce") {
-                    material.m_unk0x1d = reader.IsOn(1);
+                    material.m_lightOnce = reader.IsOn(1);
                 }
                 else if (key == "LightOnlyAmbient") {
-                    material.m_unk0x1e = reader.IsOn(1);
+                    material.m_lightOnlyAmbient = reader.IsOn(1);
                 }
                 else if (key == "TextureEffect") {
                     CString effect = reader.GetWord(1); // name guessed
                     if (effect == "None") {
-                        material.m_unk0x28 = 1;
+                        material.m_textureEffect = 1;
                     }
                     else if (effect == "Additive") {
-                        material.m_unk0x28 = 2;
+                        material.m_textureEffect = 2;
                     }
                     else if (effect == "Subtractive") {
-                        material.m_unk0x28 = 3;
+                        material.m_textureEffect = 3;
                     }
                     else if (effect == "TransparentBlack") {
-                        material.m_unk0x28 = 4;
+                        material.m_textureEffect = 4;
                     }
                     else if (effect == "TransparentWhite") {
-                        material.m_unk0x28 = 5;
+                        material.m_textureEffect = 5;
                     }
                     else if (effect == "Transparent") {
-                        material.m_unk0x28 = 6;
+                        material.m_textureEffect = 6;
                     }
                     else if (effect == "Alpha") {
-                        material.m_unk0x28 = 7;
+                        material.m_textureEffect = 7;
                     }
-                    if (effect != "None" && !material.m_unk0x3b) {
-                        material.m_unk0x39 = true;
-                        material.m_unk0x3a = false;
+                    if (effect != "None" && !material.m_alphaTest) {
+                        material.m_depthTest = true;
+                        material.m_depthWrite = false;
                     }
                 }
                 else if (key == "ReflectionMapping") {
-                    material.m_unk0x38 = true;
+                    material.m_reflectionMapping = true;
                 }
                 else if (key == "SmoothingAngle") {
-                    material.m_unk0x48 = reader.GetFloat(1);
+                    material.m_smoothingAngle = reader.GetFloat(1);
                 }
                 reader.NextLine();
             }
-            if (material.m_unk0x28 == 7) {
-                material.m_unk0x3b = true;
-                material.m_unk0x39 = true;
-                material.m_unk0x3a = true;
+            if (material.m_textureEffect == 7) {
+                material.m_alphaTest = true;
+                material.m_depthTest = true;
+                material.m_depthWrite = true;
             }
             materials.push_back(material);
         }
         else if (word == "Material" && words == 2 && part != NULL) {
             int index = reader.GetInt(1); // name guessed
-            SetTexture(part->m_face, MELoadTexture(materials[index]));
+            SetTexture(part->m_face, MELoadMaterial(materials[index]));
         }
         else if (word == "Vertices") {
             int count = reader.GetInt(1); // name guessed
@@ -233,7 +233,7 @@ bool MEModel::LoadME00(const CString& p_file)
             int count = reader.GetInt(1); // name guessed
             if (count > 0) {
                 MEFaceBuilder builder(&part->m_face); // name guessed
-                builder.m_unk0x0c = cos(((MEMaterial*) (MEReferencable*) part->m_face.m_unk0x04)->m_unk0x48);
+                builder.m_smoothingCosine = cos(((MEMaterial*) (MEReferencable*) part->m_face.m_material)->m_smoothingAngle);
                 for (int i = 0; i < count; i++) {
                     reader.NextLine();
                     int corners = reader.GetInt(0); // name guessed

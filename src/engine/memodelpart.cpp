@@ -254,7 +254,7 @@ void MEModelPart::UpdateBounds() // name guessed
     if (m_unk0x3c.size() == 0) {
         return;
     }
-    m_face.m_vertices->VTable0x0c(1);
+    m_face.m_vertices->Lock(1);
     for (int i = 0; i < m_unk0x3c.size(); i++) {
         for (int v = m_face.m_vertexStart; v < m_face.GetVertexCount(); v++) {
             point = m_unk0x3c[i].m_transform.TransformPoint(m_face.m_vertices->m_vertices[v].m_position);
@@ -265,7 +265,7 @@ void MEModelPart::UpdateBounds() // name guessed
             }
         }
     }
-    m_face.m_vertices->VTable0x10();
+    m_face.m_vertices->Unlock();
 }
 
 // FUNCTION: GRACHTEN 0x004990a0
@@ -321,14 +321,13 @@ void MEModelPart::FUN_004992f0()
     if (sphere.IsInside(g_3dAPI->m_worldClipPlanes)) {
         g_3dAPI->PushModelTransform();
         g_3dAPI->SetModelTransform(combined);
-        // The object m_unk0x04 points at is larger than MEModelPartUnk0x10 so
-        // far; the byte at 0x38 is not decompiled yet.
-        if (((undefined*)m_face.m_unk0x04.m_ptr)[0x38]) {
+        // The byte is the material's m_reflectionMapping.
+        if (((undefined*)m_face.m_material.m_ptr)[0x38]) {
             MEVector3 point = g_3dAPI->m_cameraTransform.GetPosition();
             point = g_3dAPI->m_inverseModelTransform.TransformPoint(point);
-            m_face.FUN_00495f00(point);
+            m_face.MapReflection(point);
         }
-        if (!g_unk0x523bf8 && (m_face.m_unk0x04.m_ptr->m_unk0x1d == 0 || !m_unk0x9c)) {
+        if (!g_unk0x523bf8 && (m_face.m_material.m_ptr->m_lightOnce == 0 || !m_unk0x9c)) {
             m_face.Light((undefined4)this);
             m_unk0x9c = true;
         }

@@ -44,7 +44,7 @@ void MEShutdown()
         g_world->ReleaseCount();
         g_world = NULL;
     }
-    FUN_004775e0();
+    MEClearMaterials();
     FUN_0047cfa0();
     delete g_3dAPI;
     delete g_mouse;
@@ -63,7 +63,7 @@ void MEShutdown3D()
         g_world->Release();
         g_world = NULL;
     }
-    FUN_004775e0();
+    MEClearMaterials();
     FUN_0047cfa0();
     delete g_3dAPI;
 }

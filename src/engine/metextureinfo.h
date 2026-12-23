@@ -13,23 +13,23 @@ class MEImage;
 // 0x0046eca0 reads it from a stream. The struct name and all member names are
 // guesses.
 struct METextureInfo { // SIZE 0x1c
-    METextureInfo(); // 0x0046f0d0, name guessed
-    METextureInfo(const METextureInfo& p_info); // 0x004704b0, name guessed
-    METextureInfo& operator=(const METextureInfo& p_info); // 0x004715f0, name guessed
+    METextureInfo();                                       // 0x0046f0d0
+    METextureInfo(const METextureInfo& p_info);            // 0x004704b0
+    METextureInfo& operator=(const METextureInfo& p_info); // 0x004715f0
 
-    int GetMipCount() const;               // name guessed
-    int GetMipWidth(int p_level) const;    // name guessed
-    int GetMipHeight(int p_level) const;   // name guessed
-    int GetLevelSize(int p_level) const;   // name guessed: in bytes, in the cache file
-    int GetLevelOffset(int p_level) const; // name guessed: from the texture's first level
-    int GetDataSize() const;               // name guessed: all levels, and the palette
+    int GetMipCount() const;
+    int GetMipWidth(int p_level) const;
+    int GetMipHeight(int p_level) const;
+    int GetLevelSize(int p_level) const;   // in bytes, in the cache file
+    int GetLevelOffset(int p_level) const; // from the texture's first level
+    int GetDataSize() const;               // all levels, and the palette
 
-    CString m_name;       // 0x00, name guessed
-    undefined4 m_unk0x04; // 0x04, 2 for a palette texture, 1 for one with alpha
-    int m_width;          // 0x08, name guessed
-    int m_height;         // 0x0c, name guessed
-    FILETIME m_time;      // 0x10, name guessed: when the bitmap was last written
-    undefined4 m_unk0x18; // 0x18, where its levels start in the cache file
+    CString m_name;      // 0x00
+    undefined4 m_format; // 0x04, 0 plain colours, 1 with alpha, 2 with a palette
+    int m_width;         // 0x08
+    int m_height;        // 0x0c
+    FILETIME m_time;     // 0x10, when the bitmap was last written
+    undefined4 m_offset; // 0x18, where its levels start in the cache file
 };
 
 // The texture cache (g_textureCache, 0x00522810): what it knows about each
@@ -38,24 +38,24 @@ struct METextureInfo { // SIZE 0x1c
 class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
-    bool LoadIndex(const CString& p_indexPath, const CString& p_dataPath); // name guessed
-    void FUN_0046f1a0(); // the level editor scans the texture folders and writes the index
-    void FUN_0046f3f0(const CString& p_folder); // 0x0046f3f0, name guessed: adds the folder's bitmaps
-    void FUN_0046f680(const CString& p_folder); // 0x0046f680, name guessed: adds the bitmaps of the folders below
-    // Adds the bitmaps of a folder and of the folders below it. name guessed
+    bool LoadIndex(const CString& p_indexPath, const CString& p_dataPath);
+    void Rebuild();                              // 0x0046f1a0, the level editor scans the texture folders and writes the index
+    void AddBitmaps(const CString& p_folder);    // 0x0046f3f0, adds the folder's bitmaps
+    void AddSubfolders(const CString& p_folder); // 0x0046f680, adds the bitmaps of the folders below
+    // Adds the bitmaps of a folder and of the folders below it.
     void AddFolder(const CString& p_folder)
     {
-        FUN_0046f3f0(p_folder);
-        FUN_0046f680(p_folder);
+        AddBitmaps(p_folder);
+        AddSubfolders(p_folder);
     }
-    METextureInfo* Find(const CString& p_name); // 0x0046f870, name guessed: NULL when the cache doesn't know the texture
-    bool Add(const CString& p_name, METextureInfo* p_info); // 0x0046f960, name guessed: puts a bitmap in the cache file
-    bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, name guessed: the texture's images from the cache file
+    METextureInfo* Find(const CString& p_name);                        // 0x0046f870, NULL when the cache doesn't know the texture
+    bool Add(const CString& p_name, METextureInfo* p_info);            // 0x0046f960, puts a bitmap in the cache file
+    bool Load(METextureInfo* p_info, std::vector<MEImage*>* p_images); // 0x00470020, the texture's images from the cache file
 
-    CString m_unk0x00; // 0x00
-    CString m_unk0x04; // 0x04, path to TextureDB.idx
-    CString m_unk0x08; // 0x08, path to TextureDB.dat
-    std::map<CString, METextureInfo> m_textures; // 0x0c, name guessed
+    CString m_rootFolder;                        // 0x00, the names are relative to it
+    CString m_indexPath;                         // 0x04, of TextureDB.idx
+    CString m_dataPath;                          // 0x08, of TextureDB.dat
+    std::map<CString, METextureInfo> m_textures; // 0x0c
 };
 
 extern METextureCache g_textureCache; // name guessed

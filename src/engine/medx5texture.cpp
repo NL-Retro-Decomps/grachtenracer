@@ -7,7 +7,7 @@
 
 #include <d3d.h>
 
-extern MEColor g_unk0x522d50;
+extern MEColor g_colorKey;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
@@ -16,45 +16,45 @@ bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 extern "C" const GUID IID_IDirect3DTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 
 // FUNCTION: GRACHTEN 0x004b5c80
-MEDX5Texture::MEDX5Texture(MEDX5* p_api) : m_unk0x18(NULL), m_api(p_api)
+MEDX5Texture::MEDX5Texture(MEDX5* p_api) : m_surface(NULL), m_api(p_api)
 {
 }
 
 // FUNCTION: GRACHTEN 0x004b5cd0
 MEDX5Texture::~MEDX5Texture()
 {
-    if (m_unk0x18) {
-        m_unk0x18->Release();
-        m_unk0x18 = NULL;
+    if (m_surface) {
+        m_surface->Release();
+        m_surface = NULL;
     }
 }
 
 // FUNCTION: GRACHTEN 0x004b5d30
-bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
+bool MEDX5Texture::Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {
-    m_unk0x10 = 0;
+    m_memorySize = 0;
     MEImage* image = p_images[0]; // name guessed
-    m_unk0x08 = image->m_width;
-    m_unk0x0c = image->m_height;
+    m_width = image->m_width;
+    m_height = image->m_height;
     if (m_api->m_deviceDesc.dpcTriCaps.dwTextureCaps & 0x20) {
-        if (m_unk0x08 > m_unk0x0c) {
-            m_unk0x0c = m_unk0x08;
+        if (m_width > m_height) {
+            m_height = m_width;
         }
         else {
-            m_unk0x08 = m_unk0x0c;
+            m_width = m_height;
         }
     }
-    if (m_api->m_deviceDesc.dwMinTextureWidth > m_unk0x08) {
-        m_unk0x08 = m_api->m_deviceDesc.dwMinTextureWidth;
+    if (m_api->m_deviceDesc.dwMinTextureWidth > m_width) {
+        m_width = m_api->m_deviceDesc.dwMinTextureWidth;
     }
-    if (m_api->m_deviceDesc.dwMinTextureHeight > m_unk0x0c) {
-        m_unk0x0c = m_api->m_deviceDesc.dwMinTextureHeight;
+    if (m_api->m_deviceDesc.dwMinTextureHeight > m_height) {
+        m_height = m_api->m_deviceDesc.dwMinTextureHeight;
     }
 
     DDSURFACEDESC desc; // name guessed
     memset(&desc, 0, sizeof(desc));
-    desc.dwWidth = m_unk0x08;
-    desc.dwHeight = m_unk0x0c;
+    desc.dwWidth = m_width;
+    desc.dwHeight = m_height;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE;
@@ -82,13 +82,13 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     int alphaLoss = 8 - MECountBits(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
     int alphaShift = MELowestBit(desc.ddpfPixelFormat.dwRGBAlphaBitMask);
 
-    DWORD key = ((g_unk0x522d50.m_red >> redLoss) << redShift) + ((g_unk0x522d50.m_green >> greenLoss) << greenShift) +
-                ((g_unk0x522d50.m_blue >> blueLoss) << blueShift) +
-                ((g_unk0x522d50.m_alpha >> alphaLoss) << alphaShift); // name guessed
+    DWORD key = ((g_colorKey.m_red >> redLoss) << redShift) + ((g_colorKey.m_green >> greenLoss) << greenShift) +
+                ((g_colorKey.m_blue >> blueLoss) << blueShift) +
+                ((g_colorKey.m_alpha >> alphaLoss) << alphaShift); // name guessed
     desc.ddckCKSrcBlt.dwColorSpaceLowValue = key;
     desc.ddckCKSrcBlt.dwColorSpaceHighValue = key;
 
-    if (m_api->m_ddraw->CreateSurface(&desc, &m_unk0x18, NULL) < 0) {
+    if (m_api->m_ddraw->CreateSurface(&desc, &m_surface, NULL) < 0) {
         return false;
     }
 
@@ -103,11 +103,11 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         }
         LPDIRECTDRAWPALETTE palette = NULL; // name guessed
         m_api->m_ddraw->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, entries, &palette, NULL);
-        m_unk0x18->SetPalette(palette);
+        m_surface->SetPalette(palette);
         palette->Release();
     }
 
-    LPDIRECTDRAWSURFACE surface = m_unk0x18; // name guessed
+    LPDIRECTDRAWSURFACE surface = m_surface; // name guessed
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.ddpfPixelFormat.dwSize = sizeof(desc.ddpfPixelFormat);
@@ -115,18 +115,18 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         return false;
     }
 
-    int width = m_unk0x08; // name guessed
-    m_unk0x10 = width * m_unk0x0c * (desc.ddpfPixelFormat.dwRGBBitCount >> 3);
-    image->Resize(width, m_unk0x0c);
-    for (int y = 0; y < m_unk0x0c; y++) {
+    int width = m_width; // name guessed
+    m_memorySize = width * m_height * (desc.ddpfPixelFormat.dwRGBBitCount >> 3);
+    image->Resize(width, m_height);
+    for (int y = 0; y < m_height; y++) {
         switch (desc.ddpfPixelFormat.dwRGBBitCount) {
         case 8:
-            memcpy((BYTE*) desc.lpSurface + desc.lPitch * y, image->m_indices + image->m_width * y, m_unk0x08);
+            memcpy((BYTE*) desc.lpSurface + desc.lPitch * y, image->m_indices + image->m_width * y, m_width);
             break;
         case 16: {
             MEColor* source = image->m_pixels + image->m_width * y;              // name guessed
             WORD* target = (WORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
-            for (int x = 0; x < m_unk0x08; x++) {
+            for (int x = 0; x < m_width; x++) {
                 *target++ = ((WORD) (BYTE) (source->m_alpha >> alphaLoss) << alphaShift) +
                             ((WORD) (BYTE) (source->m_green >> greenLoss) << greenShift) +
                             ((WORD) (BYTE) (source->m_red >> redLoss) << redShift) +
@@ -138,7 +138,7 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         case 32: {
             MEColor* source = image->m_pixels + image->m_width * y;                // name guessed
             DWORD* target = (DWORD*) ((BYTE*) desc.lpSurface + desc.lPitch * y); // name guessed
-            for (int x = 0; x < m_unk0x08; x++) {
+            for (int x = 0; x < m_width; x++) {
                 *target++ = ((source->m_red >> redLoss) << redShift) + ((source->m_green >> greenLoss) << greenShift) +
                             ((source->m_alpha >> alphaLoss) << alphaShift) +
                             ((source->m_blue >> blueLoss) << blueShift);
@@ -149,9 +149,9 @@ bool MEDX5Texture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
         }
     }
 
-    m_unk0x18->Unlock(NULL);
+    m_surface->Unlock(NULL);
     LPDIRECT3DTEXTURE2 texture; // name guessed
-    m_unk0x18->QueryInterface(IID_IDirect3DTexture2, (void**) &texture);
+    m_surface->QueryInterface(IID_IDirect3DTexture2, (void**) &texture);
     texture->GetHandle((LPDIRECT3DDEVICE2) m_api->m_device, (D3DTEXTUREHANDLE*) &m_handle);
     texture->Release();
     return true;

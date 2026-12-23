@@ -910,12 +910,12 @@ bool MED3D::RestoreSurfaces()
             return false;
         }
     }
-    FUN_00477550();
+    MEReleaseAllTextures();
     result = m_ddraw->RestoreAllSurfaces();
     if (MEDXFailed(result, "RestoreAllSurfaces")) {
         return false;
     }
-    FUN_00477510();
+    MELoadAllTextures();
     return true;
 }
 

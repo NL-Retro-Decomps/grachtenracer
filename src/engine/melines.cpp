@@ -10,7 +10,7 @@
 void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name guessed
 {
     MEFace face;
-    face.m_unk0x00 = true;
+    face.m_isLines = true;
     g_3dAPI->AllocateFace(&face, 2, 2, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = *p_a;
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = *p_b;
@@ -62,7 +62,7 @@ static __forceinline void SetLineAttributes(MEFace& p_face, const MEColor& p_col
 void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name guessed
 {
     MEFace face;
-    face.m_unk0x00 = true;
+    face.m_isLines = true;
     g_3dAPI->AllocateFace(&face, 8, 24, false);
     face.m_vertices->m_vertices[face.m_vertexStart].m_position = MEVector3(p_min->m_x, p_min->m_y, p_min->m_z);
     face.m_vertices->m_vertices[face.m_vertexStart + 1].m_position = MEVector3(p_max->m_x, p_min->m_y, p_min->m_z);
@@ -113,7 +113,7 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
     u.Scale(p_radius);
     v.Scale(p_radius);
     MEFace face;
-    face.m_unk0x00 = true;
+    face.m_isLines = true;
     g_3dAPI->AllocateFace(&face, 36, 68, false);
     int i;
     for (i = 0; i < 32; i++) {

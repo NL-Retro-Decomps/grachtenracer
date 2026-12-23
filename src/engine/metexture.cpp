@@ -6,7 +6,7 @@
 
 #include <d3d.h>
 
-extern MEColor g_unk0x522d50;
+extern MEColor g_colorKey;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
@@ -17,7 +17,7 @@ DECOMP_SIZE_ASSERT(MEOpenGLTexture, 0x18)
 DECOMP_SIZE_ASSERT(MEDX5Texture, 0x20)
 
 // FUNCTION: GRACHTEN 0x004b62b0
-METexture::METexture() : m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0)
+METexture::METexture() : m_width(0), m_height(0), m_memorySize(0)
 {
 }
 

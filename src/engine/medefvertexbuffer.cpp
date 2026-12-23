@@ -3,20 +3,20 @@
 // FUNCTION: GRACHTEN 0x004975d0
 void MEVertexBuffer::Transform(const METransform& p_matrix)
 {
-    VTable0x0c(3);
+    Lock(3);
     for (int i = 0; i < m_count; i++) {
-        MEVector3& position = m_vertices[i].m_position; // name guessed
+        MEVector3& position = m_vertices[i].m_position;
         position = p_matrix.TransformPoint(m_vertices[i].m_position);
     }
-    VTable0x10();
+    Unlock();
 }
 
 // FUNCTION: GRACHTEN 0x00497630
 void MEVertexBuffer::SetNormal(const MEVector3& p_normal, int p_start, int p_count)
 {
-    bool locked = m_unk0x10 != 0; // name guessed
+    bool locked = m_lockFlags != 0;
     if (!locked) {
-        VTable0x0c(2);
+        Lock(2);
     }
     if (p_count <= 0) {
         p_count = m_count - p_start;
@@ -25,16 +25,16 @@ void MEVertexBuffer::SetNormal(const MEVector3& p_normal, int p_start, int p_cou
         m_vertices[i].m_normal = p_normal;
     }
     if (!locked) {
-        VTable0x10();
+        Unlock();
     }
 }
 
 // FUNCTION: GRACHTEN 0x004976b0
 void MEVertexBuffer::SetColor(const MEColor& p_color, int p_start, int p_count)
 {
-    bool locked = m_unk0x10 != 0; // name guessed
+    bool locked = m_lockFlags != 0;
     if (!locked) {
-        VTable0x0c(2);
+        Lock(2);
     }
     if (p_count <= 0) {
         p_count = m_count - p_start;
@@ -43,20 +43,20 @@ void MEVertexBuffer::SetColor(const MEColor& p_color, int p_start, int p_count)
         m_vertices[i].m_color = p_color;
     }
     if (!locked) {
-        VTable0x10();
+        Unlock();
     }
 }
 
 // FUNCTION: GRACHTEN 0x00497900
-void MEDefVertexBuffer::VTable0x0c(undefined4 p_unk)
+void MEDefVertexBuffer::Lock(undefined4 p_flags)
 {
-    m_unk0x10 = p_unk;
+    m_lockFlags = p_flags;
 }
 
 // FUNCTION: GRACHTEN 0x00497910
-void MEDefVertexBuffer::VTable0x10()
+void MEDefVertexBuffer::Unlock()
 {
-    m_unk0x10 = 0;
+    m_lockFlags = 0;
 }
 
 // FUNCTION: GRACHTEN 0x00497940
@@ -66,14 +66,14 @@ MEDefVertexBuffer::~MEDefVertexBuffer()
 }
 
 // FUNCTION: GRACHTEN 0x00497960
-void MEDefVertexBuffer::VTable0x04(int p_count)
+void MEDefVertexBuffer::SetCount(int p_count)
 {
     if (!p_count) {
         delete[] m_vertices;
         m_vertices = NULL;
     }
     else {
-        MEVertex* vertices = new MEVertex[p_count]; // name guessed
+        MEVertex* vertices = new MEVertex[p_count];
         if (m_vertices) {
             memcpy(vertices, m_vertices, (m_count < p_count ? m_count : p_count) * sizeof(MEVertex));
             delete[] m_vertices;

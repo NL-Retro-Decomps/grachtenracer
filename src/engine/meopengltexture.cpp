@@ -6,7 +6,7 @@
 
 #include <d3d.h>
 
-extern MEColor g_unk0x522d50;
+extern MEColor g_colorKey;
 bool MEDX5CheckResult(HRESULT p_result, const char* p_function);
 bool MED3DCheckResult(HRESULT p_result, const char* p_function);
 
@@ -24,18 +24,18 @@ MEOpenGLTexture::~MEOpenGLTexture()
 }
 
 // FUNCTION: GRACHTEN 0x004b59b0
-bool MEOpenGLTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
+bool MEOpenGLTexture::Create(std::vector<MEImage*>& p_images, const METextureOptions& p_options)
 {
     int levels = 0; // name guessed
-    m_unk0x10 = 0;
+    m_memorySize = 0;
     if (p_options.m_mipmaps) {
         levels = p_images.size();
     }
     else {
         levels = 1;
     }
-    m_unk0x08 = p_images[0]->m_width;
-    m_unk0x0c = p_images[0]->m_height;
+    m_width = p_images[0]->m_width;
+    m_height = p_images[0]->m_height;
     g_glGenTextures(1, (GLuint*) &m_handle);
     g_glBindTexture(GL_TEXTURE_2D, m_handle);
     g_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -53,7 +53,7 @@ bool MEOpenGLTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextur
             GL_TEXTURE_2D, i, image->m_hasAlpha ? GL_RGBA16 : GL_RGB16, image->m_width, image->m_height, 0,
             GL_BGRA_EXT, GL_UNSIGNED_BYTE, image->m_pixels
         );
-        m_unk0x10 += image->m_width * image->m_height * 2;
+        m_memorySize += image->m_width * image->m_height * 2;
     }
     return true;
 }

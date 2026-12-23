@@ -8,7 +8,7 @@
 
 // One vertex of the buffers. name guessed
 struct MEVertex { // SIZE 0x24
-    // The shape comes from the new[] in MEDefVertexBuffer::VTable0x04; the
+    // The shape comes from the new[] in MEDefVertexBuffer::SetCount; the
     // exe also keeps one out-of-line copy (0x0044e9a0), which the sky box
     // control's corners are built with.
     // FUNCTION: GRACHTEN 0x0044e9a0
@@ -62,36 +62,36 @@ public:
     // Empty and out of line: the linker folded it into the shared empty
     // function 0x004b58e0 (engine/audio/menullaudio.h), which the sky box calls.
     ~MEFaceBuilder();
-    void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // name guessed: gives the corners the face's normal
-    void AddVertex(const MEVertex& p_vertex); // name guessed: adds the normal to a matching vertex or appends a new one
-    void Reserve(int p_count); // name guessed: doubles a buffer that has no room for p_count more
-    void Finish(); // name guessed: gives the buffers their final sizes and normalizes the normals
+    void AddTriangle(MEVertex& p_a, MEVertex& p_b, MEVertex& p_c); // gives the corners the face's normal
+    void AddVertex(const MEVertex& p_vertex);                      // adds the normal to a matching vertex or appends a new one
+    void Reserve(int p_count);                                     // doubles a buffer that has no room for p_count more
+    void Finish();                                                 // gives the buffers their final sizes and normalizes the normals
 
-    MEFace* m_face;    // 0x00, name guessed
-    int m_vertexCount; // 0x04, name guessed
-    int m_indexCount;  // 0x08, name guessed
-    float m_unk0x0c;   // 0x0c, the cosine of just under a right angle
+    MEFace* m_face;          // 0x00
+    int m_vertexCount;       // 0x04
+    int m_indexCount;        // 0x08
+    float m_smoothingCosine; // 0x0c, corners at a smaller angle share a vertex; just under a right angle by default
 };
 
 class MEVertexBuffer : public MEReferencable {
 public:
-    MEVertexBuffer(int p_count) : m_count(p_count), m_vertices(NULL), m_unk0x10(0) {}
+    MEVertexBuffer(int p_count) : m_count(p_count), m_vertices(NULL), m_lockFlags(0) {}
 
-    virtual void VTable0x04(int p_count) = 0;       // vtable+0x04, makes room for the vertices
-    virtual void VTable0x08() = 0;                  // vtable+0x08
-    virtual void VTable0x0c(undefined4 p_flags) = 0; // vtable+0x0c, Direct3D locks the buffer here
-    virtual void VTable0x10() = 0;                  // vtable+0x10, and unlocks it here
+    virtual void SetCount(int p_count) = 0;    // vtable+0x04, keeps the vertices that still fit
+    virtual void Optimize() = 0;               // vtable+0x08
+    virtual void Lock(undefined4 p_flags) = 0; // vtable+0x0c, before m_vertices is used; p_flags: 1 read, 2 write, 4 drop the old contents, 8 only write vertices not drawn yet
+    virtual void Unlock() = 0;                 // vtable+0x10
 
     // The functions are in engine/medefvertexbuffer.cpp. Names guessed. The
     // two setters work on p_count vertices from p_start, or on the rest of
     // the buffer when p_count is 0 or less.
     void SetNormal(const MEVector3& p_normal, int p_start, int p_count);
     void SetColor(const MEColor& p_color, int p_start, int p_count);
-    void Transform(const METransform& p_matrix); // name guessed: moves every position by the matrix
+    void Transform(const METransform& p_matrix); // moves every position by the matrix
 
-    int m_count;          // 0x08, name guessed
-    MEVertex* m_vertices; // 0x0c, name guessed
-    undefined4 m_unk0x10; // 0x10, flags: OpenGL swaps red and blue unless bit 4 is set
+    int m_count;            // 0x08
+    MEVertex* m_vertices;   // 0x0c
+    undefined4 m_lockFlags; // 0x10, 0 when it is not locked
 };
 
 // VTABLE: GRACHTEN 0x004eeb14
@@ -101,10 +101,10 @@ public:
     // FUNCTION: GRACHTEN 0x00497920
     // MEDefVertexBuffer::`scalar deleting destructor'
     virtual ~MEDefVertexBuffer();
-    void VTable0x04(int p_count);   // vtable+0x04
-    void VTable0x08() {}            // vtable+0x08
-    void VTable0x0c(undefined4 p_unk); // vtable+0x0c
-    void VTable0x10();              // vtable+0x10
+    void SetCount(int p_count);   // vtable+0x04
+    void Optimize() {}            // vtable+0x08
+    void Lock(undefined4 p_flags); // vtable+0x0c
+    void Unlock();              // vtable+0x10
 };
 
 // VTABLE: GRACHTEN 0x004ef8b4
@@ -118,8 +118,8 @@ public:
     // FUNCTION: GRACHTEN 0x004b5bd0
     // MEOpenGLVertexBuffer::~MEOpenGLVertexBuffer
 
-    void VTable0x0c(undefined4 p_flags); // vtable+0x0c
-    void VTable0x10();                   // vtable+0x10
+    void Lock(undefined4 p_flags); // vtable+0x0c
+    void Unlock();                   // vtable+0x10
 };
 
 // The Direct3D vertex buffer object behind MED3DVertexBuffer. Only the called
@@ -127,9 +127,9 @@ public:
 struct IMED3DVertexBuffer : public IUnknown { // name guessed
     virtual HRESULT __stdcall Lock(DWORD p_flags, LPVOID* p_data, LPDWORD p_size) = 0; // vtable+0x0c
     virtual HRESULT __stdcall Unlock() = 0;                                          // vtable+0x10
-    virtual HRESULT __stdcall VTable0x14() = 0;                                      // vtable+0x14
-    virtual HRESULT __stdcall VTable0x18() = 0;                                      // vtable+0x18
-    virtual HRESULT __stdcall VTable0x1c(IMED3DDevice* p_device, undefined4 p_unk) = 0; // vtable+0x1c
+    virtual HRESULT __stdcall ProcessVertices() = 0;                                      // vtable+0x14
+    virtual HRESULT __stdcall GetVertexBufferDesc() = 0;                                      // vtable+0x18
+    virtual HRESULT __stdcall Optimize(IMED3DDevice* p_device, undefined4 p_flags) = 0; // vtable+0x1c
 };
 
 // VTABLE: GRACHTEN 0x004ef7c4
@@ -139,21 +139,21 @@ public:
     // FUNCTION: GRACHTEN 0x004b00d0
     // MED3DVertexBuffer::`scalar deleting destructor'
     virtual ~MED3DVertexBuffer();
-    void VTable0x04(int p_count);      // vtable+0x04
-    void VTable0x08();                 // vtable+0x08
-    void VTable0x0c(undefined4 p_flags); // vtable+0x0c
-    void VTable0x10();                 // vtable+0x10
+    void SetCount(int p_count);      // vtable+0x04
+    void Optimize();                 // vtable+0x08
+    void Lock(undefined4 p_flags); // vtable+0x0c
+    void Unlock();                 // vtable+0x10
 
     MED3D* m_api;                    // 0x14, name guessed
     IMED3DVertexBuffer* m_buffer;    // 0x18, name guessed
 };
 
 // A vertex buffer of the current 3D API, or a plain one when there is none
-// and p_unk is set. names guessed
-MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk);
+// and p_allowDefault is set.
+MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_allowDefault);
 
 // A new buffer with the same vertices. names guessed
-MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_unk);
+MEVertexBuffer* MECopyVertexBuffer(MEVertexBuffer* p_source, bool p_allowDefault);
 
 // Inline here, where the buffer is complete. VC6 inlines it in
 // engine/meface.cpp; the wire box (0x0048dd80) calls this copy.

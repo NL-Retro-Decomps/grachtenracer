@@ -241,7 +241,7 @@ bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
 // A colour constant (red 0x7a, green 0xa1, blue 0xb3) of the file that holds
 // 0x00477510; the material code at 0x00475fc0 reads it. Name not known.
 // GLOBAL: GRACHTEN 0x00522d50
-MEColor g_unk0x522d50(0x7a, 0xa1, 0xb3);
+MEColor g_colorKey(0x7a, 0xa1, 0xb3);
 
 // The text of a DirectDraw or Direct3D error code, for the debug output of
 // the drivers (MED3D, MEDX5). NULL for DD_OK. name guessed

@@ -148,7 +148,7 @@ static inline CItemListSource*& LevelSource()
 // FUNCTION: GRACHTEN 0x00424160
 void CLevelEditor::VTable0x0c()
 {
-    g_textureCache.FUN_0046f1a0();
+    g_textureCache.Rebuild();
     g_game->SetPaused(true);
     g_objectList.Reset();
     m_unk0x20 = theApp.m_config.GetSceneryDetail();

@@ -14,44 +14,44 @@ class MEImage;
 // SIZE 0x54
 class MEMaterial : public MEReferencable {
 public:
-    static CString s_textureFolder; // name guessed, the first folder searched for a texture
+    static CString s_textureFolder; // the first folder searched for a texture
 
     MEMaterial();
     // FUNCTION: GRACHTEN 0x00475730
     // MEMaterial::`scalar deleting destructor'
     virtual ~MEMaterial();
 
-    void Reset();                  // name guessed: back to white and the defaults
-    bool IsSame(const MEMaterial& p_other) const; // name guessed
-    void SetColor(MEColor p_color); // name guessed: sets 0x08 and 0x0c, white for 0x10
-    int GetUnk0x28Kind() const;    // name guessed: 1, 2 or 3 for m_unk0x28 from 2 to 7, else 0
-    bool ReadImage(std::vector<MEImage*>& p_images); // 0x00475d40, name guessed
-    void FUN_00475fc0();           // 0x00475fc0, loads the texture
+    void Reset(); // back to white and the defaults
+    bool IsSame(const MEMaterial& p_other) const;
+    void SetColor(MEColor p_color);                  // the ambient and diffuse colour; white highlights
+    int GetBlendMode() const;                        // for ME3DAPI::SetBlendMode
+    bool ReadImage(std::vector<MEImage*>& p_images); // 0x00475d40
+    void LoadTexture();                              // 0x00475fc0, fills m_texture
 
-    MEColor m_unk0x08;                    // 0x08
-    MEColor m_unk0x0c;                    // 0x0c
-    MEColor m_unk0x10;                    // 0x10
-    float m_unk0x14;                      // 0x14
-    float m_unk0x18;                      // 0x18
-    bool m_unk0x1c;                       // 0x1c
-    bool m_unk0x1d;                       // 0x1d
-    bool m_unk0x1e;                       // 0x1e
-    CString m_unk0x20;                    // 0x20
-    CString m_unk0x24;                    // 0x24
-    int m_unk0x28;                        // 0x28
-    long m_unk0x2c;                       // 0x2c, saved through WriteParamLong (ALPH)
-    bool m_unk0x30;                       // 0x30
-    undefined4 m_unk0x34;                 // 0x34
-    bool m_unk0x38;                       // 0x38
-    bool m_unk0x39;                       // 0x39
-    bool m_unk0x3a;                       // 0x3a
-    bool m_unk0x3b;                       // 0x3b
-    float m_unk0x3c;                      // 0x3c
-    bool m_unk0x40;                       // 0x40
-    int m_unk0x44;                        // 0x44
-    float m_unk0x48;                      // 0x48
-    bool m_unk0x4c;                       // 0x4c
-    MERefPtr<MEReferencable> m_unk0x50;   // 0x50
+    MEColor m_ambientColour;            // 0x08
+    MEColor m_diffuseColour;            // 0x0c
+    MEColor m_specularColour;           // 0x10
+    float m_specularLevel;              // 0x14
+    float m_glossiness;                 // 0x18
+    bool m_lighten;                     // 0x1c, the lights of the world change its colour
+    bool m_lightOnce;                   // 0x1d, the light is worked out once and kept
+    bool m_lightOnlyAmbient;            // 0x1e
+    CString m_textureFilename;          // 0x20
+    CString m_alphaFilename;            // 0x24
+    int m_textureEffect;                // 0x28, 1 none, 2 additive, 3 subtractive, 4 black is transparent, 5 white is, 6 all by m_alpha, 7 by the alpha file
+    long m_alpha;                       // 0x2c
+    bool m_mipmaps;                     // 0x30
+    undefined4 m_skipLevels;            // 0x34, how many of the largest mipmap levels to leave out
+    bool m_reflectionMapping;           // 0x38, MEFace::MapReflection places the texture
+    bool m_depthTest;                   // 0x39
+    bool m_depthWrite;                  // 0x3a
+    bool m_alphaTest;                   // 0x3b
+    float m_alphaTestReference;         // 0x3c
+    bool m_disableFog;                  // 0x40
+    int m_winding;                      // 0x44, for ME3DAPI::SetCullMode
+    float m_smoothingAngle;             // 0x48
+    bool m_ok;                          // 0x4c, false when the texture could not be loaded
+    MERefPtr<MEReferencable> m_texture; // 0x50, a METexture
 };
 
 template <>
@@ -157,10 +157,10 @@ inline void MERefPtr<MEMaterial>::AddRefHolder()
 class CGameInfoParams;
 void WriteMaterial(CGameInfoParams& p_params, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
-CString MEFindTexturePath(CString p_name); // 0x00475a80, name guessed
-MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_format, int p_unk); // 0x00477350, name guessed
-MERefPtr<MEReferencable> MELoadTexture(const MEMaterial& p_material); // name guessed: finds or loads the texture the material names
-void FUN_00477160(MEMaterial* p_material); // name guessed, loads the material's textures
+CString MEFindTexturePath(CString p_name); // 0x00475a80
+MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_textureEffect, int p_skipLevels); // 0x00477350
+MERefPtr<MEReferencable> MELoadMaterial(const MEMaterial& p_material); // 0x00476e60, the loaded material that is the same, or a new one
+void MECacheTexture(MEMaterial* p_material); // 0x00477160, adds its texture to s_textures
 
 // VC6 guards the destructor of the shared texture folder with bit zero.
 // GLOBAL: GRACHTEN 0x00522c19
@@ -178,7 +178,7 @@ void FUN_00477160(MEMaterial* p_material); // name guessed, loads the material's
 // $E355
 
 // One loaded texture. Its assignment and destructor are the compiler's. Name
-// and fields guessed; MELoadTexture fills them.
+// and fields guessed; MELoadMaterial fills them.
 // SYNTHETIC: GRACHTEN 0x00477e10
 // METextureCacheEntry::operator=
 
@@ -196,20 +196,20 @@ void FUN_00477160(MEMaterial* p_material); // name guessed, loads the material's
 
 struct METextureCacheEntry { // SIZE 0x14
     CString m_name;                     // 0x00
-    CString m_unk0x04;                  // 0x04
-    int m_unk0x08;                      // 0x08
-    int m_unk0x0c;                      // 0x0c
+    CString m_alphaName;                // 0x04
+    int m_textureEffect;                // 0x08
+    int m_skipLevels;                   // 0x0c
     MERefPtr<MEReferencable> m_texture; // 0x10
 };
 
-// The material and texture lists used by MELoadTexture. Names guessed.
-class MEMaterialCache { // name guessed
+// The material and texture lists used by MELoadMaterial.
+class MEMaterialCache {
 public:
-    static std::vector<MERefPtr<MEMaterial> > s_materials; // name guessed
-    static std::vector<METextureCacheEntry> s_textures; // name guessed
+    static std::vector<MERefPtr<MEMaterial> > s_materials;
+    static std::vector<METextureCacheEntry> s_textures;
 };
 
-void FUN_004776c0(); // name guessed: drops the materials and textures only the caches hold
-int FUN_00477810(); // name guessed: adds up m_unk0x10 (the memory size?) of every cached texture
+void MEReleaseUnusedMaterials(); // 0x004776c0, those only the lists still hold
+int MEGetTextureMemory(); // 0x00477810, in bytes
 
 #endif // MEMATERIAL_H

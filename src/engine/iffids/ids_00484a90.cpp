@@ -259,8 +259,8 @@ void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlare
             CGameInfoFile chunk(p_params); // name guessed
             if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
                 MERefPtr<MEReferencable> material = new MEMaterial(); // name guessed
-                ReadMaterial(p_params, chunk, (MERefPtr<MEModelPartUnk0x10>*) &material);
-                ((MEMaterial*) material.m_ptr)->m_unk0x40 = true;
+                ReadMaterial(p_params, chunk, (MERefPtr<MEFaceMaterial>*) &material);
+                ((MEMaterial*) material.m_ptr)->m_disableFog = true;
                 textures.push_back(material);
             }
             else if (chunk.m_unk0x04.m_id == g_idFLAR.m_id) {

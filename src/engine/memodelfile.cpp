@@ -127,8 +127,8 @@ bool MEModel::LoadFILE(const CString& p_file)
                     blend = 7;
                 }
                 MEMaterial material; // name guessed
-                material.m_unk0x20 = name;
-                material.m_unk0x28 = blend;
+                material.m_textureFilename = name;
+                material.m_textureEffect = blend;
                 textures.push_back(material);
             }
         }
@@ -184,13 +184,13 @@ bool MEModel::LoadFILE(const CString& p_file)
                         MEMaterial material; // name guessed
                         material.SetColor(colours[colour]);
                         if (texture != -1) {
-                            material.m_unk0x20 = textures[texture].m_unk0x20;
-                            material.m_unk0x28 = textures[texture].m_unk0x28;
+                            material.m_textureFilename = textures[texture].m_textureFilename;
+                            material.m_textureEffect = textures[texture].m_textureEffect;
                         }
-                        material.m_unk0x48 = smoothAngle;
-                        material.m_unk0x1c = smooth;
-                        MERefPtr<MEReferencable> loaded = MELoadTexture(material); // name guessed
-                        part->m_face.m_unk0x04 = (MEModelPartUnk0x10*) (MEReferencable*) loaded;
+                        material.m_smoothingAngle = smoothAngle;
+                        material.m_lighten = smooth;
+                        MERefPtr<MEReferencable> loaded = MELoadMaterial(material); // name guessed
+                        part->m_face.m_material = (MEFaceMaterial*) (MEReferencable*) loaded;
                     }
                     MEVertex vertex[20]; // name guessed
                     for (j = 0; j < corners; j++) {
@@ -228,7 +228,7 @@ bool MEModel::LoadFILE(const CString& p_file)
             }
         }
         else if (word == "Shading") {
-            if (part != NULL && part->m_face.m_unk0x04 != NULL) {
+            if (part != NULL && part->m_face.m_material != NULL) {
                 CString mode = reader.GetWord(1); // name guessed
                 SetShading(mode, smooth, smoothAngle);
             }
