@@ -29,7 +29,7 @@ void CMovieModule::VTable0x0c()
         return;
     }
     MED3D* api = dynamic_cast<MED3D*>(g_3dAPI); // name guessed
-    if (!api || !api->m_unk0x42c) {
+    if (!api || !api->m_primaryDriver) {
         bool unk = g_3dAPI->m_windowed; // name guessed
         delete g_3dAPI;
         g_3dAPI = NULL;

@@ -246,7 +246,7 @@ MEColor g_colorKey(0x7a, 0xa1, 0xb3);
 // The text of a DirectDraw or Direct3D error code, for the debug output of
 // the drivers (MED3D, MEDX5). NULL for DD_OK. name guessed
 // FUNCTION: GRACHTEN 0x004af0f0
-const char* FUN_004af0f0(HRESULT p_result)
+const char* MEGetDirectXErrorText(HRESULT p_result)
 {
     const char* text = NULL; // name guessed
     switch (p_result) {

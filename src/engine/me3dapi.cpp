@@ -29,7 +29,7 @@ inline MEDrawEntry* copy(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawEntry*
 }
 
 // VC6's clear is erase(begin(), end()). The tail to copy is empty, but
-// the exe retains the loop and calls _Destroy in slots 0x08 and 0x3c.
+// the exe retains the loop and calls _Destroy in SetViewport and EndScene.
 template <>
 inline void vector<MEDrawEntry>::clear()
 {
@@ -465,7 +465,7 @@ void ME3DAPI::SetPerspective(float p_near, float p_far, float p_fovX)
     UpdateClipPlanes();
 }
 
-// Sets an orthographic projection: draws the queue as slot 0x0c does, keeps
+// Sets an orthographic projection: draws the queue as SetPerspective does, keeps
 // the distances, half the width of the view and half its height.
 // FUNCTION: GRACHTEN 0x004793f0
 void ME3DAPI::SetOrthographic(float p_near, float p_far, float p_halfWidth)
@@ -637,7 +637,7 @@ bool ME3DAPI::BeginScene()
     return true;
 }
 
-// The far-to-near draw of slot 0x08 (0x00478b70) without the viewport: it
+// The far-to-near draw of SetViewport (0x00478b70) without the viewport: it
 // empties the draw list, zeroes the 0x04 field of every entry in the two
 // lists at 0x40c and 0x41c, and returns true.
 // FUNCTION: GRACHTEN 0x00479d50
@@ -739,7 +739,7 @@ static inline const METransform& GetModelTransform(const ME3DAPI* p_api)
     return p_api->m_modelTransform;
 }
 
-// A face whose material blends is kept for later: slot 0x08 draws the list
+// A face whose material blends is kept for later: SetViewport draws the list
 // far to near. Every other face is drawn now.
 // FUNCTION: GRACHTEN 0x0047a170
 void ME3DAPI::DrawFace(MEFace* p_face)
@@ -848,8 +848,8 @@ void ME3DAPI::DrawFaceNow(MEFace* p_face)
     }
 }
 
-// The order of slot 0x08's sort: the entry farther from the camera comes
-// first. Slot 0x0c's bubble sort calls it out of line.
+// The order of SetViewport's sort: the entry farther from the camera comes
+// first. SetPerspective's bubble sort calls it out of line.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047a720
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)

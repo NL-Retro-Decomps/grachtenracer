@@ -31,7 +31,7 @@ void CGameConfig::SetDefaults()
     EnumerateDevices();
     if (GetFirstDriver() != NULL) {
         for (DdDeviceData* device = GetFirstDriver()->m_firstDevice; device != NULL; device = device->m_next) {
-            if (device->m_unk0x114 != 0) {
+            if (device->m_hardware != 0) {
                 hardware = true;
                 break;
             }
