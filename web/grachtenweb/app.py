@@ -84,6 +84,13 @@ def fmt_pct(part, whole, digits=None) -> str:
     return f'{v:.{digits}f}%'
 
 
+def fmt_match(matching: float) -> str:
+    """A function's score with one decimal, rounded down: only a full match shows 100%."""
+    if matching >= 1:
+        return '100%'
+    return f'{min(math.floor(1000 * matching + 1e-6) / 10, 99.9):.1f}%'
+
+
 def fmt_date(text) -> str:
     return clock.parse(text).strftime('%-d %b %Y') if text else ''
 
@@ -208,7 +215,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     app.mount('/static', StaticFiles(directory=HERE / 'static'), name='static')
     templates = Jinja2Templates(directory=HERE / 'templates')
     env = templates.env
-    env.filters.update(int=fmt_int, points=fmt_points, date=fmt_date, datetime=fmt_datetime,
+    env.filters.update(int=fmt_int, match=fmt_match, points=fmt_points, date=fmt_date, datetime=fmt_datetime,
                        hexaddr=hexaddr, days_left=days_left, scoped=scoped)
     env.globals.update(pct=fmt_pct, label=function_label, label_title=label_title, avatar=avatar, status_labels=STATUS_LABELS,
                        statuses=scoring.STATUSES, starter_query=queries.STARTER_QUERY, settings=settings, claim_days=claims.CLAIM_DAYS,
