@@ -1413,6 +1413,9 @@
 // LIBRARY: GRACHTEN 0x004b9510
 // _strncmp
 
+// LIBRARY: GRACHTEN 0x004b9550
+// __except_handler3
+
 // LIBRARY: GRACHTEN 0x004b98c4
 // _atol
 
