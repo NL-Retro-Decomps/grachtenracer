@@ -2,12 +2,14 @@
 // fireworks rise from the canal and burst over the houses, dancers come up from the bottom, and a banner names the
 // checkpoint and everyone who helped (copied from the Milestones list on the page), while their avatars bounce
 // along the bottom of the window. 100% gets a longer show. The browser remembers the highest checkpoint it has
-// seen; a first visit celebrates the latest one, so every newcomer sees a show once.
+// seen; a first visit celebrates the latest one, so every newcomer sees a show once. Once the game is at 100%,
+// every visit gets the finale.
 // Fireworks and sound are the grind machine's (grind/webui/fx/fx.js), in the site's colours: the bangs are made
 // here with Web Audio, with one of the cheering clips (/static/sounds/solved/) at random.
 // Two visitor switches, both on until the visitor turns them off: Fireworks (fireworks and avatars) and Sound.
-// Browsers only play sound after a click on the page: until then the banner offers "Play with sound", and the
-// first click or key anywhere starts the sound of a show that is running.
+// The Sound switch starts and stops the music for as long as the banner is open; closing the banner ends it all.
+// Browsers can hold sound back until the visitor has clicked: then the banner offers "Play with sound", and the
+// first click or key anywhere (the Sound switch too, which then stays on) starts it.
 // Under `python -m grachtenweb sim` a dev panel adds buttons to reach each checkpoint, and the page reloads
 // when a template, style or script changes.
 (() => {
@@ -20,7 +22,7 @@
   let soundOn = localStorage.getItem(SOUND) !== 'off';
 
   // ---- fireworks: shells rise from the canal and burst over the houses
-  let canvas, g, parts = [], shells = [], running = false, last = 0, stopShow = null;
+  let canvas, g, parts = [], shells = [], running = false, last = 0, stopShow = null, dancersEnd = 0;
   const KINDS = ['peony', 'chrysanthemum', 'willow', 'ring', 'double', 'palm', 'crossette', 'glitter', 'multi'];
   const G = .12;
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -177,8 +179,8 @@
 
   function stopFireworks() {
     if (stopShow) { stopShow(); stopShow = null; }
+    clearTimeout(dancersEnd);
     parts = []; shells = [];
-    stopSounds();
     const d = document.querySelector('.ms-dancers');
     if (d) d.remove();
   }
@@ -189,7 +191,7 @@
   const loud = () => soundOn && ctx && ctx.state === 'running';
   function audio() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    ctx.resume();                  // always: right after a suspend() the state still says 'running'
     return ctx;
   }
   function noiseBuffer(c, secs) {
@@ -277,17 +279,45 @@
     v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.06, t + .4); v.gain.linearRampToValueAtTime(0, t + secs);
     hp.connect(v); noise(c, t, secs + .05).connect(hp);
   }
-  // one of the cheering clips at random; it returns the <audio>, or null when there are none
-  function cheer() {
+  // the music: one of the cheering clips at random, while the banner is open and the Sound switch is on
+  function startMusic() {
+    if (!soundOn || clip || !document.querySelector('.ms-banner')) return;
+    audio();
     const l = data.sounds || [];
-    if (!l.length) return null;
-    clip = new Audio(pick(l));
-    clip.volume = .8;
-    clip.play().catch(() => {});
-    return clip;
+    if (!l.length) return;
+    const c = clip = new Audio(pick(l));
+    c.volume = .8;
+    c.onended = () => { if (clip === c) clip = null; };
+    c.play().then(() => { if (clip === c) stopWaiting(); }, e => {
+      if (clip !== c) return;                      // stopped in the meantime
+      clip = null;
+      if (e.name === 'NotAllowedError') waitForClick();
+    });
   }
   function stopSounds() {
-    if (clip) { clip.pause(); clip.src = ''; clip = null; }
+    stopWaiting();
+    if (clip) { const c = clip; clip = null; c.pause(); c.src = ''; }
+    if (ctx) ctx.suspend();                        // cuts off the bangs that are still echoing
+  }
+  // the browser held the sound back: the banner offers "Play with sound", and the first click or key anywhere on the
+  // page starts it too.
+  // The Sound switch and Close do their own work.
+  let waiting = false;
+  function waitForClick() {
+    waiting = true;
+    addEventListener('pointerup', unlock, true); addEventListener('keydown', unlock, true);
+    const button = document.querySelector('.ms-loud');
+    if (button) button.hidden = false;
+  }
+  function stopWaiting() {
+    waiting = false;
+    removeEventListener('pointerup', unlock, true); removeEventListener('keydown', unlock, true);
+    const button = document.querySelector('.ms-loud');
+    if (button) button.hidden = true;
+  }
+  function unlock(e) {
+    if (ss.contains(e.target) || (e.target.closest && e.target.closest('.ms-close'))) return;
+    startMusic();
   }
 
   // ---- the dancers: the avatars of the checkpoint's people, bouncing along the bottom of the window, most points
@@ -357,46 +387,25 @@
       p.textContent = `Also passed since your last visit: ${alsoPassed.map(a => a + '%').join(', ')}.`;
       b.querySelector('.ms-body').append(p);
     }
-    const close = () => { b.remove(); stopFireworks(); removeEventListener('keydown', onKey); };
+    const close = () => { b.remove(); stopFireworks(); stopSounds(); removeEventListener('keydown', onKey); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     b.querySelector('.ms-close').onclick = close;
-    b.querySelector('.ms-loud').onclick = () => { audio(); setSound(true); play(at); };
-    b.dataset.at = at;
+    b.querySelector('.ms-loud').onclick = startMusic;
     addEventListener('keydown', onKey);
     document.body.append(b);
   }
 
-  // the show itself: fireworks and dancers (when the animation is on) and the cheer (when sound is on and allowed);
-  // the clip decides how long it lasts, 7 s without one, and 100% never ends before 20 s
+  // the show itself: fireworks and dancers (when the animation is on) and the music (when sound is on); 30 s with
+  // sound, about a clip's length, without it 7 s, or 20 s for 100%
   function play(at) {
     stopFireworks();
-    const finale = at === 100;
-    let secs = finale ? 20 : 7;
-    const loudBtn = document.querySelector('.ms-banner .ms-loud');
-    if (soundOn) {
-      audio();
-      const allowed = ctx.state === 'running' || (navigator.userActivation && navigator.userActivation.isActive);
-      if (allowed && cheer()) secs = Math.max(secs, 30);
-      else if (loudBtn) { loudBtn.hidden = false; waitForClick(); }
-    }
-    if (loudBtn && (!soundOn || clip)) loudBtn.hidden = !!clip;
-    if (effectsOn) { stopShow = show(secs, finale); dancers(at); }
-    const myClip = clip;
-    const done = () => { if (clip === myClip) { const d = document.querySelector('.ms-dancers'); if (d) d.remove(); } };
-    if (myClip) myClip.addEventListener('ended', done);
-    setTimeout(done, (secs + 3) * 1000);
-  }
-
-  // the browser held the sound back: the first click or key on the page lets it, and the show still running gets
-  // its sound from then on (the bangs at once, the cheer from the start)
-  function waitForClick() {
-    const go = e => {
-      removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true);
-      if (!soundOn || !document.querySelector('.ms-banner') || (e.target.closest && e.target.closest('.ms-loud, .ms-close, .ms-switch'))) return;
-      audio();
-      if (!clip && cheer()) { const b = document.querySelector('.ms-banner .ms-loud'); if (b) b.hidden = true; }
-    };
-    addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+    stopSounds();
+    const finale = at === 100, secs = soundOn ? 30 : finale ? 20 : 7;
+    startMusic();
+    if (!effectsOn) return;
+    stopShow = show(secs, finale);
+    dancers(at);
+    dancersEnd = setTimeout(() => { const d = document.querySelector('.ms-dancers'); if (d) d.remove(); }, (secs + 3) * 1000);
   }
 
   function celebrate(at, alsoPassed) {
@@ -427,9 +436,9 @@
     soundOn = on;
     localStorage.setItem(SOUND, on ? 'on' : 'off');
     ss.setAttribute('aria-checked', String(on));
-    if (on) audio(); else stopSounds();
+    if (on) startMusic(); else stopSounds();
   }
-  ss.onclick = () => setSound(!soundOn);
+  ss.onclick = () => { if (waiting) startMusic(); else setSound(!soundOn); };
   if (controls) controls.append(sw, ss);
   setEffects(effectsOn);
   ss.setAttribute('aria-checked', String(soundOn));
@@ -437,7 +446,7 @@
   // ---- what this browser has seen
   const seenText = localStorage.getItem(SEEN);
   const seen = seenText === null ? -1 : Number(seenText) || 0;
-  if (top > seen) {                                // a first visit celebrates the latest checkpoint
+  if (top > seen || top === 100) {                 // a first visit celebrates the latest checkpoint, 100% every visit
     celebrate(top, seenText === null ? [] : reached.filter(a => a > seen && a < top));
     localStorage.setItem(SEEN, String(top));
   }
