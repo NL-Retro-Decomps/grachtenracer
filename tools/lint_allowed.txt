@@ -12,3 +12,8 @@ src/engine/mecpu.cpp: __asm _emit 0x0f __asm _emit 0x56 __asm _emit 0xc0 // MEGe
 # MEReadTimeStamp (0x00472f40): the original uses cpuid and rdtsc, which VC6 SP4 cannot
 # generate from C++. Approved by maintainer berobloom on 2026-12-23, for this block only.
 src/engine/mecpu.cpp: __asm { // MEReadTimeStamp: cpuid and rdtsc, approved by maintainer berobloom
+#
+# MERound (src/engine/meround.h): seven functions round a float with fld, frndint,
+# fistp, which VC6 SP4 cannot generate from C++ (a cast calls _ftol). For this one
+# helper only.
+src/engine/meround.h: __asm { // MERound: fld, frndint, fistp
