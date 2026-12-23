@@ -1,0 +1,61 @@
+name: Port
+
+# Builds the port (port/) on Linux and Windows and runs its tests, so that a
+# change in src/ or port/ that breaks it is noticed.
+#
+# Runs on GitHub's own machines, not on the project's server: the port needs no
+# game or compiler files. pull_request, not pull_request_target: code from a fork
+# gets a read-only token and no secrets.
+#
+# This check is not required for merging. The matching build (build.yml) decides
+# what goes in src/; if a change there breaks the port, the port adapts.
+
+on:
+  push:
+    branches: [main]
+    paths: ['port/**', 'src/**', '.github/workflows/port.yml']
+  pull_request:
+    paths: ['port/**', 'src/**', '.github/workflows/port.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: port-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: port
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The packages port/README.md names.
+      - name: Install the 32-bit compiler and libraries
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y cmake g++-multilib pkg-config libx11-dev:i386 libxext-dev:i386 \
+              libxcursor-dev:i386 libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386
+      - run: cmake --preset linux
+      - run: cmake --build --preset linux -j 4
+      - run: ctest --preset linux
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: port
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset windows
+      - run: cmake --build --preset windows --parallel 4
+      - run: ctest --preset windows

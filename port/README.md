@@ -38,7 +38,8 @@ Vulkan driver for 32-bit programs (on Ubuntu `mesa-vulkan-drivers:i386`, or the
 
 ## Build on Windows
 
-This has not been tried yet. The preset is for Visual Studio 2022:
+You need Visual Studio 2022 with C++, and CMake (it comes with Visual Studio).
+In a "Developer Command Prompt", in this folder:
 
 ```bat
 cmake --preset windows
