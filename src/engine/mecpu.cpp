@@ -358,16 +358,34 @@ unsigned int MEGetCPUSpeed()
     return g_cpuSpeed;
 }
 
-// The original reads the time stamp counter with cpuid and rdtsc inside a
-// __try block. That needs inline assembly, which this project does not use,
-// so it stays a stub. name guessed
-#pragma auto_inline(off) // a stub: the original's body is too big to inline
-// STUB: GRACHTEN 0x00472f40
+// The low half of the CPU's time stamp counter, or 0 on a CPU without one. The
+// cpuid makes the CPU finish earlier instructions first.
+//
+// INLINE ASSEMBLY EXCEPTION: this project does not allow inline assembly. The
+// maintainer (berobloom) explicitly approved it on 2026-12-23 for this block,
+// on the condition that the original really used it. It must have: VC6 SP4 has
+// no intrinsic for cpuid or rdtsc (C4163), and nothing in C++ would clear ebx,
+// ecx and edx here. tools/lint_allowed.txt lists the line. names guessed
+// FUNCTION: GRACHTEN 0x00472f40
 unsigned int MEReadTimeStamp()
 {
-    return 0;
+    unsigned int cycles;
+    __try {
+        __asm { // MEReadTimeStamp: cpuid and rdtsc, approved by maintainer berobloom
+            xor eax, eax
+            xor ebx, ebx
+            xor ecx, ecx
+            xor edx, edx
+            cpuid
+            rdtsc
+            mov cycles, eax
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0;
+    }
+    return cycles;
 }
-#pragma auto_inline(on)
 
 // The `__except` filter of the __try block in MEReadTimeStamp. The scope
 // table at 0x004ee410 points at it; the filter is the compiler's own copy
