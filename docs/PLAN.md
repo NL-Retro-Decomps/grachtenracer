@@ -8,7 +8,7 @@ Facts taken from `Grachten_Racer.iso` (Davilex, October 2000):
 
 | Item | Finding |
 |---|---|
-| Installer | `Setup.EXE`, a Wise installer (77 MB). It unpacks with a simple deflate+CRC32 scanner; no Windows needed. |
+| Installer | `Setup.EXE`, a Wise installer (77 MB). `tools/extract/wise_extract.py` unpacks its 392 game files with their names; no Windows needed. |
 | Main binary | `GrachtenRacer.exe`, 1.34 MB, built 2000-10-13, image base `0x400000`, SHA-1 `47095d93715433ebafb8e2f585716186d070ff32` |
 | `.text` size | `0xEA942` (about 940 KB of code, including statically linked MFC, CRT and STL) |
 | Compiler | MSVC 6.0 (linker 6.0). The Rich header shows about 181 C++ objects built with C2 build 8799 (the game code) and older builds for library objects. The exact service pack has to be confirmed by compiling test functions. |
@@ -21,7 +21,7 @@ Facts taken from `Grachten_Racer.iso` (Davilex, October 2000):
 **Why this target is a good fit:** the engine is a single small exe from one compiler, RTTI gives class names, and there is a shipped level editor (`CLevelEditor`). LEGO Island (isledecomp) worked under the same conditions: MSVC, Win32, DirectX, one exe, no symbols.
 
 **Not yet known:**
-- About 47 MB of the installer did not unpack as deflate streams (probably stored data). This needs checking before asset tooling.
+- ~~About 47 MB of the installer did not unpack as deflate streams.~~ Done: it is `Media\Texturedb.dat`, 103 MB unpacked. `wise_scan.py` skips streams above 64 MB.
 - ~~The exact VC6 service pack and compiler flags.~~ Done: VC6 Pro SP4, `/O2 /GX /GR /MT`. See [COMPILER.md](COMPILER.md).
 - Whether other releases exist (patches, a demo, other languages). A second build helps a lot with matching.
 
@@ -172,7 +172,7 @@ CI keeps building with VC6 and keeps `src/` at 100%, also during the later phase
 - Is the level editor (`CLevelEditor`) a priority? It is a strong pull for modders.
 - Must the whole exe be byte-identical (M8), or is it enough that all functions and the data match? Byte-identical also needs the original link order and the exact library files.
 - Which pull requests are approved and merged automatically from now on? The owner looks at this later.
-- The file format work (M6) is not finished: the extractor needs the real file names from the Wise script, and about 47 MB of the installer did not unpack.
+- The file format work (M6) is not finished: `.iff`, `.meo` and `Texturedb` are not documented yet. The files themselves unpack with their names.
 
 Decided: the project is "Grachten Racer decomp" at grachtenracer.retrodecomps.nl, under the GitHub organisation NL-Retro-Decomps.
 
