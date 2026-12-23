@@ -11,7 +11,9 @@
 // probably the destructor; only the matched slots are declared.
 
 // The DirectInput objects behind MEDirectInputJoystick, called through their
-// vtables. Only the called slots have names.
+// vtables. The names are those of the DirectX SDK (IDirectInput,
+// IDirectInputDevice2, IDirectInputEffect); the slots that the game does not
+// call are declared without their parameters.
 struct IMEDirectInputEffect;
 struct MEDeviceInstance;
 
@@ -20,28 +22,28 @@ struct MEDeviceInstance;
 #define ME_DIDFT_OPTIONAL 0x80000000
 
 struct IMEDirectInputDevice : public IUnknown { // name guessed
-    virtual HRESULT __stdcall VTable0x0c() = 0; // vtable+0x0c
-    virtual HRESULT __stdcall VTable0x10() = 0; // vtable+0x10
-    virtual HRESULT __stdcall VTable0x14() = 0; // vtable+0x14
+    virtual HRESULT __stdcall GetCapabilities() = 0; // vtable+0x0c
+    virtual HRESULT __stdcall EnumObjects() = 0; // vtable+0x10
+    virtual HRESULT __stdcall GetProperty() = 0; // vtable+0x14
     virtual HRESULT __stdcall SetProperty(REFGUID p_property, const void* p_header) = 0; // vtable+0x18
     virtual HRESULT __stdcall Acquire() = 0;    // vtable+0x1c
     virtual HRESULT __stdcall Unacquire() = 0;  // vtable+0x20
-    virtual HRESULT __stdcall GetState(DWORD p_size, void* p_state) = 0; // vtable+0x24
+    virtual HRESULT __stdcall GetDeviceState(DWORD p_size, void* p_state) = 0; // vtable+0x24
     virtual HRESULT __stdcall GetDeviceData(DWORD p_size, void* p_data, DWORD* p_count, DWORD p_flags) = 0; // vtable+0x28
     virtual HRESULT __stdcall SetDataFormat(const void* p_format) = 0; // vtable+0x2c
-    virtual HRESULT __stdcall VTable0x30() = 0; // vtable+0x30
+    virtual HRESULT __stdcall SetEventNotification() = 0; // vtable+0x30
     virtual HRESULT __stdcall SetCooperativeLevel(HWND p_hwnd, DWORD p_flags) = 0; // vtable+0x34
-    virtual HRESULT __stdcall VTable0x38() = 0; // vtable+0x38
-    virtual HRESULT __stdcall VTable0x3c() = 0; // vtable+0x3c
-    virtual HRESULT __stdcall VTable0x40() = 0; // vtable+0x40
-    virtual HRESULT __stdcall VTable0x44() = 0; // vtable+0x44
+    virtual HRESULT __stdcall GetObjectInfo() = 0; // vtable+0x38
+    virtual HRESULT __stdcall GetDeviceInfo() = 0; // vtable+0x3c
+    virtual HRESULT __stdcall RunControlPanel() = 0; // vtable+0x40
+    virtual HRESULT __stdcall Initialize() = 0;                          // vtable+0x44
     virtual HRESULT __stdcall CreateEffect(REFGUID p_guid, const void* p_effect, IMEDirectInputEffect** p_out, IUnknown* p_outer) = 0; // vtable+0x48
-    virtual HRESULT __stdcall VTable0x4c() = 0; // vtable+0x4c
-    virtual HRESULT __stdcall VTable0x50() = 0; // vtable+0x50
-    virtual HRESULT __stdcall VTable0x54() = 0; // vtable+0x54
-    virtual HRESULT __stdcall VTable0x58() = 0; // vtable+0x58
-    virtual HRESULT __stdcall VTable0x5c() = 0; // vtable+0x5c
-    virtual HRESULT __stdcall VTable0x60() = 0; // vtable+0x60
+    virtual HRESULT __stdcall EnumEffects() = 0; // vtable+0x4c
+    virtual HRESULT __stdcall GetEffectInfo() = 0; // vtable+0x50
+    virtual HRESULT __stdcall GetForceFeedbackState() = 0; // vtable+0x54
+    virtual HRESULT __stdcall SendForceFeedbackCommand() = 0; // vtable+0x58
+    virtual HRESULT __stdcall EnumCreatedEffectObjects() = 0; // vtable+0x5c
+    virtual HRESULT __stdcall Escape() = 0; // vtable+0x60
     virtual HRESULT __stdcall Poll() = 0;       // vtable+0x64
 };
 
@@ -60,7 +62,10 @@ struct MEDeviceInstance {
 struct MEJoystickState {
     LONG m_x;                     // 0x00
     LONG m_y;                     // 0x04
-    LONG m_unk0x08[10];           // 0x08
+    LONG m_z;                     // 0x08
+    LONG m_rotation[3];           // 0x0c
+    LONG m_sliders[2];            // 0x18
+    DWORD m_povs[4];              // 0x20, the hat switches
     unsigned char m_buttons[32];  // 0x30
 };
 
@@ -73,9 +78,9 @@ struct MEMouseState {
 };
 
 struct IMEDirectInputEffect : public IUnknown { // name guessed
-    virtual HRESULT __stdcall VTable0x0c() = 0;                          // vtable+0x0c
-    virtual HRESULT __stdcall VTable0x10() = 0;                          // vtable+0x10
-    virtual HRESULT __stdcall VTable0x14() = 0;                          // vtable+0x14
+    virtual HRESULT __stdcall Initialize() = 0;                          // vtable+0x0c
+    virtual HRESULT __stdcall GetEffectGuid() = 0;                       // vtable+0x10
+    virtual HRESULT __stdcall GetParameters() = 0;                       // vtable+0x14
     virtual HRESULT __stdcall SetParameters(const void* p_effect, DWORD p_flags) = 0; // vtable+0x18
     virtual HRESULT __stdcall Start(DWORD p_iterations, DWORD p_flags) = 0; // vtable+0x1c
 };
@@ -100,21 +105,22 @@ public:
     }
 
     virtual CString GetName() = 0;             // vtable+0x04, name guessed
-    virtual bool VTable0x08() = 0;             // vtable+0x08, reads the device
-    virtual bool VTable0x0c(bool p_on) = 0;    // vtable+0x0c
-    virtual void VTable0x10() = 0;             // vtable+0x10
+    virtual bool Read() = 0;                   // vtable+0x08, name guessed: gets the new state
+    virtual bool SetActive(bool p_active) = 0; // vtable+0x0c, name guessed: takes or releases the device
+    virtual void Clear() = 0;                  // vtable+0x10, name guessed: forgets the state
 
-    bool m_unk0x04;            // 0x04
+    bool m_available;          // 0x04, name guessed: false when the device could not be opened
     float m_x;                 // 0x08, name guessed: -0.1 to 0.1 on the keyboard
     float m_y;                 // 0x0c, name guessed
     unsigned char m_buttons[32]; // 0x10, name guessed
 };
 
 // The device that has the input; its destructor clears it. name guessed
-extern MEInputDevice* g_unk0x5226d4;
+extern MEInputDevice* g_activeInput;
 
 // In engine/meinputsystem.cpp. name guessed
 bool MEReadInput();
+bool MEClearInput(); // name guessed
 
 bool MEInitialize(); // name guessed
 
@@ -130,15 +136,15 @@ public:
     // FUNCTION: GRACHTEN 0x00473250
     // MEKeyboard::`scalar deleting destructor'
     virtual ~MEKeyboard();
-    bool VTable0x08(); // vtable+0x08, turns the arrow keys into m_x and m_y
+    bool Read();                    // vtable+0x08, turns the arrow keys into m_x and m_y
 
     // The level editor calls IsKeyDown out of line after handling the camera keys. Name guessed.
     // FUNCTION: GRACHTEN 0x0042ca00
-    bool IsKeyDown(int p_key) { return m_unk0x130[p_key]; } // name guessed
-    void VTable0x10(); // vtable+0x10, clears both key tables
+    bool IsKeyDown(int p_key) { return m_keysPressed[p_key]; } // name guessed
+    void Clear();                   // vtable+0x10, clears both key tables
 
-    unsigned char m_unk0x30[0x100];  // 0x30
-    bool m_unk0x130[0x100];          // 0x130
+    unsigned char m_keysHeld[0x100]; // 0x30, name guessed: down now
+    bool m_keysPressed[0x100];       // 0x130, name guessed: down now, or pressed since the last read
 };
 
 // VTABLE: GRACHTEN 0x004ee438
@@ -148,7 +154,7 @@ public:
     // FUNCTION: GRACHTEN 0x004733c0
     // MEJoystick::`scalar deleting destructor'
     virtual ~MEJoystick();
-    virtual bool VTable0x14(float p_x, float p_y); // vtable+0x14, pushes the stick with force feedback
+    virtual bool SetForce(float p_x, float p_y); // vtable+0x14, name guessed: pushes the stick with force feedback
 };
 
 // VTABLE: GRACHTEN 0x004ee3dc
@@ -160,7 +166,7 @@ public:
     virtual ~MEMouse();
     virtual void GetPosition(MEVector2& p_pos) = 0; // vtable+0x14, name guessed: the cursor relative to the window
 
-    undefined4 m_unk0x30; // 0x30
+    DWORD m_lastReadTime; // 0x30, name guessed: the mice read at most once per 20 ms
 };
 
 // The one keyboard, joystick and mouse: a new one deletes the old one.
@@ -186,9 +192,9 @@ public:
     // MEWindowsKeyboard::`scalar deleting destructor'
     virtual ~MEWindowsKeyboard();
     CString GetName();             // vtable+0x04
-    bool VTable0x08();             // vtable+0x08, reads all keys
-    bool VTable0x0c(bool p_on);    // vtable+0x0c
-    void VTable0x10();             // vtable+0x10, reads all keys once and drops the result
+    bool Read();                    // vtable+0x08, reads all keys
+    bool SetActive(bool p_active);  // vtable+0x0c
+    void Clear();                   // vtable+0x10, reads all keys once and drops the result
 };
 
 // VTABLE: GRACHTEN 0x004ee888
@@ -198,10 +204,10 @@ public:
     // FUNCTION: GRACHTEN 0x00486db0
     // MEWindowsJoystick::`scalar deleting destructor'
     virtual ~MEWindowsJoystick();
-    bool VTable0x08();                 // vtable+0x08, reads the joystick
-    bool VTable0x0c(bool p_on);        // vtable+0x0c
+    bool Read();                    // vtable+0x08, reads the joystick
+    bool SetActive(bool p_active);  // vtable+0x0c
     CString GetName(); // vtable+0x04
-    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
+    void Clear() {}                 // vtable+0x10, empty: the linker folded it into 0x00403030
 
     JOYCAPS m_caps;     // 0x30, name guessed
     UINT m_id;          // 0x1c4, name guessed: the joystick number
@@ -216,9 +222,9 @@ public:
     // MEWindowsMouse::`scalar deleting destructor'
     virtual ~MEWindowsMouse();
     CString GetName(); // vtable+0x04
-    bool VTable0x08(); // vtable+0x08, reads the cursor and puts it back near the middle
-    bool VTable0x0c(bool p_on); // vtable+0x0c, hides and captures the cursor, or shows and frees it
-    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
+    bool Read();                    // vtable+0x08, reads the cursor and puts it back near the middle
+    bool SetActive(bool p_active);  // vtable+0x0c, hides and captures the cursor, or shows and frees it
+    void Clear() {}                 // vtable+0x10, empty: the linker folded it into 0x00403030
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
     HWND m_hwnd;     // 0x34, name guessed
@@ -236,8 +242,8 @@ public:
     // MEDirectInputKeyboard::`scalar deleting destructor'
     virtual ~MEDirectInputKeyboard();
     CString GetName(); // vtable+0x04
-    bool VTable0x08(); // vtable+0x08, reads the keys
-    bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
+    bool Read();                    // vtable+0x08, reads the keys
+    bool SetActive(bool p_active);  // vtable+0x0c, acquires or releases the device
 
     bool Init(bool p_exclusive); // name guessed: makes the device
 
@@ -256,10 +262,10 @@ public:
     // MEDirectInputJoystick::`scalar deleting destructor'
     virtual ~MEDirectInputJoystick();
     CString GetName(); // vtable+0x04
-    bool VTable0x08(); // vtable+0x08, reads the device
-    bool VTable0x0c(bool p_on); // vtable+0x0c, acquires or releases the device
-    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
-    bool VTable0x14(float p_x, float p_y); // vtable+0x14
+    bool Read();                    // vtable+0x08, reads the device
+    bool SetActive(bool p_active);  // vtable+0x0c, acquires or releases the device
+    void Clear() {}                 // vtable+0x10, empty: the linker folded it into 0x00403030
+    bool SetForce(float p_x, float p_y); // vtable+0x14
 
     bool Init(bool p_exclusive); // name guessed: finds and sets up the device
     bool CheckResult(HRESULT p_result, const char* p_function); // name guessed
@@ -283,9 +289,9 @@ public:
     // MEDirectInputMouse::`scalar deleting destructor'
     virtual ~MEDirectInputMouse();
     CString GetName(); // vtable+0x04
-    bool VTable0x08();                  // vtable+0x08, reads the device
-    bool VTable0x0c(bool p_on);         // vtable+0x0c, acquires or releases the device
-    void VTable0x10() {} // vtable+0x10, empty: the linker folded it into 0x00403030
+    bool Read();                    // vtable+0x08, reads the device
+    bool SetActive(bool p_active);  // vtable+0x0c, acquires or releases the device
+    void Clear() {}                 // vtable+0x10, empty: the linker folded it into 0x00403030
     void GetPosition(MEVector2& p_pos); // vtable+0x14
 
     bool Init(bool p_exclusive);                                // name guessed: makes the device

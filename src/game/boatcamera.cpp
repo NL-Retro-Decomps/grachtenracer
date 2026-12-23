@@ -118,15 +118,15 @@ void CBoatCamera::VTable0x08()
         return;
     }
 
-    if (g_unk0x5226d4 && m_unk0xa4) {
-        if (g_unk0x5226d4->m_buttons[0]) {
-            m_unk0xac += g_unk0x5226d4->m_x;
+    if (g_activeInput && m_unk0xa4) {
+        if (g_activeInput->m_buttons[0]) {
+            m_unk0xac += g_activeInput->m_x;
             ClampInPlace(m_unk0xac, -2.0f, 50.0f);
-            m_unk0xb0 += g_unk0x5226d4->m_y;
+            m_unk0xb0 += g_activeInput->m_y;
             ClampInPlace(m_unk0xb0, 0.0f, 50.0f);
         }
-        else if (g_unk0x5226d4->m_buttons[1]) {
-            m_unk0xb4 += g_unk0x5226d4->m_y * 0.2f;
+        else if (g_activeInput->m_buttons[1]) {
+            m_unk0xb4 += g_activeInput->m_y * 0.2f;
             ClampInPlace(m_unk0xb4, -1.5707964f, 1.5707964f);
         }
     }

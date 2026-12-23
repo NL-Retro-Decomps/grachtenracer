@@ -118,11 +118,11 @@ bool CLevelEditor::VTable0x08()
 {
     CString text("Quit this excellent editor?"); // name guessed
     g_game->SetPaused(true);
-    g_unk0x5226d4->VTable0x0c(false);
+    g_activeInput->SetActive(false);
     g_unk0x522e6c->VTable0x44(true);
     bool quit = AskYesNo(theApp.m_pMainWnd, text); // name guessed
     g_unk0x522e6c->VTable0x44(false);
-    g_unk0x5226d4->VTable0x0c(true);
+    g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return quit;
@@ -244,7 +244,7 @@ void CLevelEditor::VTable0x10()
         {
             CString text("Save changes to scenery?"); // name guessed
             g_game->SetPaused(true);
-            g_unk0x5226d4->VTable0x0c(false);
+            g_activeInput->SetActive(false);
             g_unk0x522e6c->VTable0x44(true);
             save = AskYesNo(theApp.m_pMainWnd, text);
 #pragma inline_depth(0)
@@ -817,11 +817,11 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x34 = true;
                 }
             }
-            else if (g_unk0x5226d4->GetButtonState(0)) {
+            else if (g_activeInput->GetButtonState(0)) {
                 FindItem(&m_unk0x50);
                 UpdateNearestDistance();
             }
-            else if (g_unk0x5226d4->GetButtonState(1) && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
+            else if (g_activeInput->GetButtonState(1) && (old = g_objectList.m_unk0x00->FindControl(m_unk0x50))) {
                 if (m_unk0x50 && PickScenery(this, transform)) {
                     const METransform& matrix = old->m_unk0x08; // name guessed
                     MEVector3 axis(matrix.Get(0, 0), matrix.Get(1, 0), matrix.Get(2, 0));
@@ -1058,7 +1058,7 @@ int CLevelEditor::UpdateMusic()
                 }
             }
 
-            if (g_unk0x5226d4->GetButtonState(0)) {
+            if (g_activeInput->GetButtonState(0)) {
                 int index;
                 if (FindWater(&index)) {
                     m_unk0x30 = -1;
@@ -1076,7 +1076,7 @@ int CLevelEditor::UpdateMusic()
                     m_unk0x2c = -1;
                 }
             }
-            else if (g_unk0x5226d4->GetButtonState(1)) {
+            else if (g_activeInput->GetButtonState(1)) {
                 if (m_unk0x30 != -1) {
                     CItemListPoint point;
                     if (PickPointXZ(&point.m_unk0x00, &point.m_unk0x08, false)) {
@@ -2177,11 +2177,11 @@ void CLevelEditor::PlaceBoat(const MEVector2* p_point, const MEVector2* p_direct
 bool CLevelEditor::Ask(const CString& p_question)
 {
     g_game->SetPaused(true);
-    g_unk0x5226d4->VTable0x0c(false);
+    g_activeInput->SetActive(false);
     g_unk0x522e6c->VTable0x44(true);
     bool yes = AskYesNo(theApp.m_pMainWnd, p_question); // name guessed
     g_unk0x522e6c->VTable0x44(false);
-    g_unk0x5226d4->VTable0x0c(true);
+    g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return yes;
@@ -2201,7 +2201,7 @@ bool CLevelEditor::PickColor(MEColor* p_color)
 {
     bool picked = false; // name guessed
     g_game->SetPaused(true);
-    g_unk0x5226d4->VTable0x0c(false);
+    g_activeInput->SetActive(false);
     g_unk0x522e6c->VTable0x44(true);
     CLevelEditorColorArgs args; // name guessed
     args.m_parent = theApp.m_pMainWnd;
@@ -2216,7 +2216,7 @@ bool CLevelEditor::PickColor(MEColor* p_color)
         picked = true;
     }
     g_unk0x522e6c->VTable0x44(false);
-    g_unk0x5226d4->VTable0x0c(true);
+    g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return picked;
@@ -2240,7 +2240,7 @@ inline CLevelEditorBrowseArgs GetBrowseArgs(CString* p_path, const CString* p_fi
 bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
 {
     g_game->SetPaused(true);
-    g_unk0x5226d4->VTable0x0c(false);
+    g_activeInput->SetActive(false);
     g_unk0x522e6c->VTable0x44(true);
     CString folder = MEGetFolder(*p_path); // name guessed
     *p_path = MEGetFileName(*p_path);
@@ -2250,13 +2250,13 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
     if (dialog.DoModal() == IDOK) {
         *p_path = dialog.GetPathName();
         g_unk0x522e6c->VTable0x44(false);
-        g_unk0x5226d4->VTable0x0c(true);
+        g_activeInput->SetActive(true);
         g_game->SetPaused(false);
         m_unk0x1c = 250;
         return true;
     }
     g_unk0x522e6c->VTable0x44(false);
-    g_unk0x5226d4->VTable0x0c(true);
+    g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
     return false;
@@ -2266,7 +2266,7 @@ bool CLevelEditor::BrowseFile(CString* p_path, const CString* p_filter)
 void CLevelEditor::Suspend() // name guessed
 {
     g_game->SetPaused(true);
-    g_unk0x5226d4->VTable0x0c(false);
+    g_activeInput->SetActive(false);
     g_unk0x522e6c->VTable0x44(true);
 }
 
@@ -2274,7 +2274,7 @@ void CLevelEditor::Suspend() // name guessed
 void CLevelEditor::Resume() // name guessed
 {
     g_unk0x522e6c->VTable0x44(false);
-    g_unk0x5226d4->VTable0x0c(true);
+    g_activeInput->SetActive(true);
     g_game->SetPaused(false);
     m_unk0x1c = 250;
 }

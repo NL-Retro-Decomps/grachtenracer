@@ -8,7 +8,7 @@
 // FUNCTION: GRACHTEN 0x00420920
 void CGameModule::FUN_00420920()
 {
-    if (g_unk0x5226d4 && g_keyboard) {
+    if (g_activeInput && g_keyboard) {
         if (g_keyboard->IsKeyDown(VK_UP)) {
             m_unk0x30.m_ptr->SetHighlight(0);
         }

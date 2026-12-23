@@ -334,7 +334,7 @@ int CMenuModule::UpdateMusic()
     if (m_unk0x7c == 3) {
         m_unk0x48 = VTable0x20();
     }
-    if (m_unk0x7c == 2 && g_unk0x5226d4 && g_keyboard && m_unk0x18) {
+    if (m_unk0x7c == 2 && g_activeInput && g_keyboard && m_unk0x18) {
         MEReadInput();
         if (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x0d)) {
             m_unk0x8a = true;
@@ -362,7 +362,7 @@ int CMenuModule::UpdateMusic()
 // FUNCTION: GRACHTEN 0x0041ac00
 int CMenuModule::VTable0x20()
 {
-    if (g_unk0x5226d4 && g_keyboard && m_unk0x18) {
+    if (g_activeInput && g_keyboard && m_unk0x18) {
         MEReadInput();
         if (m_unk0x84 > 0.0f) {
             m_unk0x84 -= g_game->m_frameTime * 0.001f;

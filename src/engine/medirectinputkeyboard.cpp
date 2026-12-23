@@ -29,7 +29,7 @@ typedef HRESULT(WINAPI* MEDirectInputCreateProc)(HINSTANCE, DWORD, IMEDirectInpu
 MEDirectInputKeyboard::MEDirectInputKeyboard(HWND p_hwnd, HINSTANCE p_instance, bool p_exclusive)
     : m_library(NULL), m_input(NULL), m_device(NULL), m_hwnd(p_hwnd)
 {
-    MEKeyboard::VTable0x10();
+    MEKeyboard::Clear();
     m_library = LoadLibrary("DINPUT.DLL");
     if (m_library) {
         MEDirectInputCreateProc create = (MEDirectInputCreateProc) GetProcAddress(m_library, "DirectInputCreateA");
@@ -55,7 +55,7 @@ MEDirectInputKeyboard::MEDirectInputKeyboard(HWND p_hwnd, HINSTANCE p_instance, 
             }
         }
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // FUNCTION: GRACHTEN 0x00487440
@@ -80,7 +80,7 @@ MEDirectInputKeyboard::~MEDirectInputKeyboard()
         FreeLibrary(m_library);
         m_library = NULL;
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // FUNCTION: GRACHTEN 0x00487530
@@ -114,14 +114,14 @@ bool MEDirectInputKeyboard::Init(bool p_exclusive)
 }
 
 // FUNCTION: GRACHTEN 0x00487600
-bool MEDirectInputKeyboard::VTable0x0c(bool p_on)
+bool MEDirectInputKeyboard::SetActive(bool p_active)
 {
     // The original has this check the wrong way round: it only goes on
     // without a device, and then calls through the null pointer.
     if (m_device) {
         return false;
     }
-    if (p_on) {
+    if (p_active) {
         m_result = m_device->Acquire();
         if (FAILED(m_result)) {
             return false;
@@ -137,9 +137,9 @@ bool MEDirectInputKeyboard::VTable0x0c(bool p_on)
 }
 
 // FUNCTION: GRACHTEN 0x00487640
-bool MEDirectInputKeyboard::VTable0x08()
+bool MEDirectInputKeyboard::Read()
 {
-    VTable0x10();
+    Clear();
     if (!m_device) {
         return false;
     }
@@ -157,24 +157,24 @@ bool MEDirectInputKeyboard::VTable0x08()
     for (DWORD i = 0; i < count; i++) {
         DIDEVICEOBJECTDATA& entry = data[i];
         if (entry.dwData & 0x80) {
-            m_unk0x130[entry.dwOfs] = true;
+            m_keysPressed[entry.dwOfs] = true;
         }
     }
 
     unsigned char state[256];
-    m_result = m_device->GetState(sizeof(state), state);
+    m_result = m_device->GetDeviceState(sizeof(state), state);
     if (FAILED(m_result)) {
         m_device->Acquire();
-        m_result = m_device->GetState(sizeof(state), state);
+        m_result = m_device->GetDeviceState(sizeof(state), state);
         if (FAILED(m_result)) {
             return false;
         }
     }
     for (int key = 0; key < 256; key++) {
-        m_unk0x30[key] = state[key] >> 7;
-        if (m_unk0x30[key]) {
-            m_unk0x130[key] = true;
+        m_keysHeld[key] = state[key] >> 7;
+        if (m_keysHeld[key]) {
+            m_keysPressed[key] = true;
         }
     }
-    return MEKeyboard::VTable0x08();
+    return MEKeyboard::Read();
 }
