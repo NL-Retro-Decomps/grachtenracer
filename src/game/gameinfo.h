@@ -309,9 +309,6 @@ struct CGameInfoEntry {
     std::vector<undefined4> m_unk0x3c;  // 0x3c
 };
 
-// The one CGameInfo, made by GetGameInfo. name guessed
-extern CGameInfo* g_gameInfo;
-
 // Makes the one CGameInfo the first time and returns it. name guessed
 CGameInfo* GetGameInfo(); // 0x00401d50
 
@@ -324,8 +321,6 @@ CString GetModulePath(); // 0x00469ae0
 
 // Makes p_path relative to the folder p_base. name guessed
 void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, name guessed
-// The path in one case with backslashes only. name guessed
-CString NormalizePath(const CString& p_path); // 0x00469a50, name guessed
 
 // The iostream inserter for text and the check it starts with, instantiated
 // from VC6's <ostream> by the writers in gameinfoparams.cpp.
