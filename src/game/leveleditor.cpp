@@ -292,7 +292,7 @@ void CLevelEditor::VTable0x10()
 extern bool g_unk0x522fa0;
 extern bool g_unk0x522fa1;
 extern MEIffID g_editorIdFLCL;
-void ReadFloatingControl(CGameInfoParams& p_params, CGameInfoFile& p_file, CFloatingControl* p_control);
+void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control);
 float FUN_degToRad(float p_degrees);
 MEAudioManager* GetAudioManager();
 inline float EditorMax(float p_a, float p_b);
@@ -1609,29 +1609,29 @@ static inline void DropWater()
     }
 }
 
-void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
+void WriteItemSource(MEIffWriter& p_writer, CItemSource* p_source); // 0x0040fe80, in game/iffids/ids_0040db40.cpp
 
 // Writes the scenery to a file. name guessed
 inline bool SaveItemSource(const char* p_path, bool p_binary, CItemSource* p_object)
 {
-    CAppFile file(p_path, p_binary); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    WriteItemSource((CGameInfoParams&) file, p_object);
+    WriteItemSource(writer, p_object);
     return true;
 }
 
-void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds); // 0x0043d5f0, in game/iffids/ids_0043adc0.cpp
+void WriteCanalBounds(MEIffWriter& p_writer, CCanalBounds* p_bounds); // 0x0043d5f0, in game/iffids/ids_0043adc0.cpp
 
 // Writes the canal bounds to a file. name guessed
 inline bool SaveCanalBounds(const char* p_path, bool p_binary, CCanalBounds* p_bounds)
 {
-    CAppFile file(p_path, p_binary); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    WriteCanalBounds((CGameInfoParams&) file, p_bounds);
+    WriteCanalBounds(writer, p_bounds);
     // The successful write calls the complete destructor at 0x0040a770.
 #pragma inline_depth(0)
     return true;
@@ -1812,16 +1812,16 @@ void CLevelEditor::LoadStage()
     Resume();
 }
 
-void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source); // 0x00412700, in game/itemlistsource.cpp
+void WriteItemListSource(MEIffWriter& p_writer, CItemListSource* p_source); // 0x00412700, in game/itemlistsource.cpp
 
 // Writes the stage to a file. name guessed
 inline bool SaveItemListSource(const char* p_path, bool p_binary, CItemListSource* p_object)
 {
-    CAppFile file(p_path, p_binary); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    WriteItemListSource((CGameInfoParams&) file, p_object);
+    WriteItemListSource(writer, p_object);
     return true;
 }
 
@@ -2109,16 +2109,16 @@ bool CLevelEditor::PickTransform(METransform* p_transform, bool p_unk)
     return false;
 }
 
-void WriteBoatControl(CGameInfoParams& p_params, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
+void WriteBoatControl(MEIffWriter& p_writer, CBoatControl* p_boat); // 0x00431740, in game/iffids/ids_004302d0.cpp
 
 // Writes the boat to a file. name guessed
 inline bool SaveBoatControl(const char* p_path, bool p_binary, CBoatControl* p_object)
 {
-    CAppFile file(p_path, p_binary); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    WriteBoatControl((CGameInfoParams&) file, p_object);
+    WriteBoatControl(writer, p_object);
     // As in SaveCanalBounds, call the complete file destructor on success.
 #pragma inline_depth(0)
     return true;

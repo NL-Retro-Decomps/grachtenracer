@@ -19,7 +19,7 @@ public:
     MEIffID() {}
     MEIffID(unsigned long p_id) : m_id(p_id) {}
 
-    CString GetIdString(); // 0x00403040, name guessed
+    CString GetText(); // 0x00403040, name guessed
 
     unsigned long m_id; // 0x00
 };
@@ -131,74 +131,72 @@ public:
     CKeyDef m_unk0x5c;         // 0x5c
 };
 
-// The object that walks the file (a stack object in the loader).
-// name guessed
-class CGameInfoParams;
-class CGameInfoFile { // SIZE 0x18
+// One chunk of an IFF file being read. The constructor reads its header, Close()
+// moves past its end. A group (FORM) holds more chunks: NextChunk().
+class MEIffReader;
+class MEIffWriter;
+class MEIffReadChunk { // SIZE 0x18
 public:
-    CGameInfoFile(CGameInfoParams& p_params); // 0x004658a0, name guessed
+    MEIffReadChunk(MEIffReader& p_reader); // 0x004658a0
 
-    void Close(); // 0x00465b90, name guessed
+    void Close(); // 0x00465b90
 
     // Moves to the next chunk of the file; false when the file has no more
-    // chunks. name guessed
-    bool NextChunk(); // 0x00465a50, name guessed
+    // chunks.
+    bool NextChunk(); // 0x00465a50
 
-    // Member names guessed.
-    CGameInfoParams* m_unk0x00; // 0x00, the parser
-    MEIffID m_unk0x04;          // 0x04, the chunk ID or the ID following FORM
-    long m_unk0x08;             // 0x08, binary chunk size
-    long m_unk0x0c;             // 0x0c, file position of the size field
-    unsigned char m_unk0x10;    // 0x10, set for a FORM group
-    int m_unk0x14;              // 0x14, brace depth before opening the chunk
+    MEIffReader* m_reader;   // 0x00
+    MEIffID m_id;            // 0x04, the chunk ID or the ID following FORM
+    long m_size;             // 0x08, binary chunk size
+    long m_sizePosition;     // 0x0c, file position of the size field
+    unsigned char m_isGroup; // 0x10, set for a FORM group
+    int m_outerDepth;        // 0x14, brace depth before opening the chunk
 
-    CGameInfoParams* GetParams() { return m_unk0x00; } // name guessed
-    unsigned char IsGroup() { return m_unk0x10; } // name guessed
+    MEIffReader* GetReader() { return m_reader; }
+    unsigned char IsGroup() { return m_isGroup; }
 };
 
-// The parameter readers. ReadParamToken replaces p_out with the next
-// quoted string or length-prefixed binary string. Names guessed.
-void ReadParamBool(CGameInfoParams& p_params, bool* p_out); // 0x00465f70, name guessed
-void ReadParamByte(CGameInfoParams& p_params, unsigned char* p_out); // 0x00465fc0, name guessed
-void ReadParamShort(CGameInfoParams& p_params, unsigned short* p_out); // 0x00466010, name guessed
-void ReadParamLong(CGameInfoParams& p_params, long* p_out); // 0x00466060, name guessed
-void ReadParamSignedLong(CGameInfoParams& p_params, long* p_out); // 0x004660a0, name guessed
-void ReadParamULong(CGameInfoParams& p_params, unsigned long* p_out); // 0x004660e0, name guessed
-// p_size raw bytes; only from a binary file. name guessed
-void ReadParamBytes(CGameInfoParams& p_params, void* p_out, int p_size); // 0x004666a0
-void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
-void ReadParamToken(CGameInfoParams& p_params, CString& p_out); // 0x00466160, name guessed
-void ReadParamGuid(CGameInfoParams& p_params, GUID* p_out); // 0x00466540, name guessed
+// Read one value from a chunk: as text, or as raw bytes from a binary file.
+// ReadIffString takes a quoted string, or one with its length in front.
+void ReadIffBool(MEIffReader& p_reader, bool* p_out); // 0x00465f70
+void ReadIffByte(MEIffReader& p_reader, unsigned char* p_out); // 0x00465fc0
+void ReadIffShort(MEIffReader& p_reader, unsigned short* p_out); // 0x00466010
+void ReadIffInt(MEIffReader& p_reader, long* p_out); // 0x00466060
+void ReadIffLong(MEIffReader& p_reader, long* p_out); // 0x004660a0
+void ReadIffULong(MEIffReader& p_reader, unsigned long* p_out); // 0x004660e0
+// p_size raw bytes; only from a binary file.
+void ReadIffBytes(MEIffReader& p_reader, void* p_out, int p_size); // 0x004666a0
+void ReadIffFloat(MEIffReader& p_reader, float* p_out); // 0x00466120
+void ReadIffString(MEIffReader& p_reader, CString& p_out); // 0x00466160
+void ReadIffGuid(MEIffReader& p_reader, GUID* p_out); // 0x00466540
 
-// The writer that goes with ReadParamValue: the value as text, or its four
-// bytes when the flag at 0x58 is set. name guessed
-void WriteParamValue(CGameInfoParams& p_params, float p_value); // 0x004667d0, name guessed
+// Write one value, the counterparts of the readers: as text, or as raw bytes
+// to a binary file.
+void WriteIffFloat(MEIffWriter& p_writer, float p_value); // 0x004667d0
 
-// The other writers of the same kind, as text or raw when the flag at 0x58 is
-// set. names guessed
-void WriteParamByte(CGameInfoParams& p_params, bool p_value); // 0x004666d0, name guessed: writes a bool
-void WriteParamUByte(CGameInfoParams& p_params, unsigned char p_value); // 0x00466710, name guessed: as a number
-void WriteParamLong(CGameInfoParams& p_params, long p_value); // 0x00466750, name guessed
-void WriteParamInt(CGameInfoParams& p_params, unsigned long p_value); // 0x00466790, name guessed: unsigned
+void WriteIffBool(MEIffWriter& p_writer, bool p_value); // 0x004666d0
+void WriteIffByte(MEIffWriter& p_writer, unsigned char p_value); // 0x00466710
+void WriteIffInt(MEIffWriter& p_writer, long p_value); // 0x00466750
+void WriteIffULong(MEIffWriter& p_writer, unsigned long p_value); // 0x00466790
 
-void WriteParamString(CGameInfoParams& p_params, const CString& p_value); // 0x00466810, name guessed
-void WriteParamGuid(CGameInfoParams& p_params, const GUID& p_value); // 0x00466990, name guessed: as text or 16 bytes
-void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size); // 0x00466af0, name guessed: only to a binary file
+void WriteIffString(MEIffWriter& p_writer, const CString& p_value); // 0x00466810
+void WriteIffGuid(MEIffWriter& p_writer, const GUID& p_value); // 0x00466990, as text or 16 bytes
+void WriteIffBytes(MEIffWriter& p_writer, const void* p_data, int p_size); // 0x00466af0, only to a binary file
 
-// One chunk of a file being written, the counterpart of CGameInfoFile: the
+// One chunk of a file being written, the counterpart of MEIffReadChunk: the
 // constructor opens the chunk and writes its ID. End() closes the text
-// block or fills in the reserved binary length. The save functions build one as a local per chunk and
-// call End() themselves; no destructor runs. names guessed
-class CGameInfoChunk { // SIZE 0x28, name guessed
+// block or fills in the reserved binary length. The save functions build one as a
+// local per chunk and call End() themselves; no destructor runs.
+class MEIffWriteChunk { // SIZE 0x28
 public:
-    CGameInfoChunk(CGameInfoParams& p_params, const MEIffID& p_id, bool p_group); // 0x00465c10, name guessed
-    void End(); // 0x00465d80, name guessed
+    MEIffWriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, bool p_group); // 0x00465c10
+    void End();                                                                // 0x00465d80
 
-    CGameInfoParams* m_unk0x00; // 0x00
-    MEIffID m_unk0x04;          // 0x04, the chunk ID
-    std::streampos m_sizePosition; // 0x08, name guessed: reserved binary length
-    bool m_unk0x20;             // 0x20, p_group
-    undefined m_unk0x21[0x07];  // 0x21
+    MEIffWriter* m_writer;         // 0x00
+    MEIffID m_id;                  // 0x04, the chunk ID
+    std::streampos m_sizePosition; // 0x08, reserved binary length
+    bool m_isGroup;                // 0x20
+    undefined m_unk0x21[0x07];     // 0x21
 };
 
 // The chunk IDs the game info file holds; they live with the other IDs in
@@ -217,41 +215,40 @@ extern MEIffID g_idCHOB; // "CHOB"
 // Reads the track chunk (GTRK) of the game info file into p_record: the NAME,
 // SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34
 // stays 1 only when every chunk in the list was one of those four. name guessed
-void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoTrack(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                        CGameInfoPair* p_record); // name guessed
 
 // Gets the share of the file read so far, 0 to 1. name guessed
-typedef void (*CGameInfoProgressFunc)(float p_progress);
+typedef void (*MEIffProgressFunc)(float p_progress);
 
-// The parse helper built from the file name (a stack object). name guessed
-class CGameInfoParams { // SIZE 0x38
+// An IFF file being read, as text or binary. MEIffWriter (appfile.h) writes one.
+class MEIffReader { // SIZE 0x38
 public:
-    CGameInfoParams(const char* p_name); // 0x00464f20, name guessed
-    ~CGameInfoParams(); // 0x00465160
+    MEIffReader(const char* p_name); // 0x00464f20
+    ~MEIffReader();                  // 0x00465160
 
-    void SetRange(CGameInfoProgressFunc p_callback, float p_step); // 0x00465230, name guessed
+    void SetProgress(MEIffProgressFunc p_callback, float p_step); // 0x00465230
 
     // One character of a text file, and putting one back; both keep the brace
-    // depth and the quote flag up to date. names guessed
-    char GetChar();            // 0x00465250, name guessed
-    void UngetChar(char p_c);  // 0x004652a0, name guessed
+    // depth and the quote flag up to date.
+    char GetChar();           // 0x00465250
+    void UngetChar(char p_c); // 0x004652a0
 
     // For reading: remembers which object a link ID stands for, and finds it
-    // again (NULL for 0). names guessed
-    void AddLink(long p_id, void* p_object); // 0x00465300, name guessed
-    void* FindLink(long p_id);               // 0x004653d0, name guessed
+    // again (NULL for 0).
+    void AddLink(long p_id, void* p_object); // 0x00465300
+    void* FindLink(long p_id);               // 0x004653d0
 
-    unsigned char m_unk0x00; // 0x00
-    unsigned long m_unk0x04; // 0x04
-    unsigned long m_unk0x08; // 0x08
-    unsigned char m_unk0x0c; // 0x0c, set for a binary file: ReadParamValue
-                             // then reads raw bytes instead of "%g"
-    int m_unk0x10;           // 0x10, brace depth; Close() counts { and } in it
-    unsigned char m_unk0x14; // 0x14, set inside a quoted string, name guessed
-    std::map<long, void*> m_links; // 0x18, name guessed: the objects read so far by link ID
-    CGameInfoProgressFunc m_progressFunc; // 0x2c, set by SetRange, name guessed
-    float m_progressStep;    // 0x30, set by SetRange: the least change reported, name guessed
-    float m_progress;        // 0x34, the share last reported, name guessed
+    unsigned char m_ok;               // 0x00, false when the file could not be opened or is too small
+    FILE* m_file;                     // 0x04
+    unsigned long m_size;             // 0x08, of the file in bytes
+    unsigned char m_binary;           // 0x0c
+    int m_depth;                      // 0x10, brace depth; Close() counts { and } in it
+    unsigned char m_inQuotes;         // 0x14, set inside a quoted string
+    std::map<long, void*> m_links;    // 0x18, the objects read so far by link ID
+    MEIffProgressFunc m_progressFunc; // 0x2c, set by SetProgress
+    float m_progressStep;             // 0x30, set by SetProgress: the least change reported
+    float m_progress;                 // 0x34, the share last reported
 };
 
 // The insert AddLink's std::map calls out of line. name guessed
@@ -262,7 +259,7 @@ public:
 // TEMPLATE: GRACHTEN 0x00467ac0
 // ?_Erase@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAEXPAU_Node@12@@Z
 
-// The map's destructor, out of line: CGameInfoParams' constructor unwinds
+// The map's destructor, out of line: MEIffReader's constructor unwinds
 // m_links through it. name guessed
 // TEMPLATE: GRACHTEN 0x004650a0
 // ??1?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@std@@QAE@XZ

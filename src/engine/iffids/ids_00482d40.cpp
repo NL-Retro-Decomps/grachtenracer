@@ -236,48 +236,48 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // Reads the DIRL group that WriteDirectionalLight writes into the control's
 // light. names guessed
 // FUNCTION: GRACHTEN 0x00483720
-void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control) // name guessed
+void ReadDirectionalLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDirectionalLightControl* p_control) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idDIRL.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idDIRL.m_id) {
         MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
         if (light) {
             MEColor color;                            // name guessed
             MEVector3 direction(0.0f, 0.0f, 0.0f);    // name guessed
             float intensity;                          // name guessed
-            ReadParamByte(p_params, &color.m_red);
-            ReadParamByte(p_params, &color.m_green);
-            ReadParamByte(p_params, &color.m_blue);
-            ReadParamByte(p_params, &color.m_alpha);
-            ReadParamValue(p_params, &intensity);
-            ReadParamValue(p_params, &direction.m_x);
-            ReadParamValue(p_params, &direction.m_y);
-            ReadParamValue(p_params, &direction.m_z);
+            ReadIffByte(p_reader, &color.m_red);
+            ReadIffByte(p_reader, &color.m_green);
+            ReadIffByte(p_reader, &color.m_blue);
+            ReadIffByte(p_reader, &color.m_alpha);
+            ReadIffFloat(p_reader, &intensity);
+            ReadIffFloat(p_reader, &direction.m_x);
+            ReadIffFloat(p_reader, &direction.m_y);
+            ReadIffFloat(p_reader, &direction.m_z);
             light->m_color = color;
             light->SetIntensity(intensity);
             p_control->SetDirection(direction);
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves a directional light: a DIRL group with the colour (red, green, blue,
 // alpha), the intensity and the direction, the third column of the control's
 // matrix. Other lights write nothing here. names guessed
 // FUNCTION: GRACHTEN 0x00483840
-void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control) // name guessed
+void WriteDirectionalLight(MEIffWriter& p_writer, MELightControl* p_control) // name guessed
 {
     MEDirectionalLight* light = dynamic_cast<MEDirectionalLight*>(p_control->m_light); // name guessed
     if (light) {
-        CGameInfoChunk chunk(p_params, g_idDIRL, true); // name guessed
-        WriteParamUByte(p_params, light->m_color.m_red);
-        WriteParamUByte(p_params, light->m_color.m_green);
-        WriteParamUByte(p_params, light->m_color.m_blue);
-        WriteParamUByte(p_params, light->m_color.m_alpha);
-        WriteParamValue(p_params, light->GetIntensity());
+        MEIffWriteChunk chunk(p_writer, g_idDIRL, true);
+        WriteIffByte(p_writer, light->m_color.m_red);
+        WriteIffByte(p_writer, light->m_color.m_green);
+        WriteIffByte(p_writer, light->m_color.m_blue);
+        WriteIffByte(p_writer, light->m_color.m_alpha);
+        WriteIffFloat(p_writer, light->GetIntensity());
         MEVector3 direction = light->m_control->m_matrix.GetAxisZ(); // name guessed
-        WriteParamValue(p_params, direction.m_x);
-        WriteParamValue(p_params, direction.m_y);
-        WriteParamValue(p_params, direction.m_z);
+        WriteIffFloat(p_writer, direction.m_x);
+        WriteIffFloat(p_writer, direction.m_y);
+        WriteIffFloat(p_writer, direction.m_z);
         chunk.End();
     }
 }
@@ -285,38 +285,38 @@ void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control)
 // Reads the AMBL group that WriteAmbientLight writes: the colour and the
 // intensity. names guessed
 // FUNCTION: GRACHTEN 0x00483910
-void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control) // name guessed
+void ReadAmbientLight(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELightControl* p_control) // name guessed
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idAMBL.m_id) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idAMBL.m_id) {
         MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
         if (light) {
             MEColor color;                            // name guessed
             float intensity;                          // name guessed
-            ReadParamByte(p_params, &color.m_red);
-            ReadParamByte(p_params, &color.m_green);
-            ReadParamByte(p_params, &color.m_blue);
-            ReadParamByte(p_params, &color.m_alpha);
-            ReadParamValue(p_params, &intensity);
+            ReadIffByte(p_reader, &color.m_red);
+            ReadIffByte(p_reader, &color.m_green);
+            ReadIffByte(p_reader, &color.m_blue);
+            ReadIffByte(p_reader, &color.m_alpha);
+            ReadIffFloat(p_reader, &intensity);
             light->m_color = color;
             light->SetIntensity(intensity);
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves an ambient light: an AMBL group with the colour and the intensity.
 // names guessed
 // FUNCTION: GRACHTEN 0x004839d0
-void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control) // name guessed
+void WriteAmbientLight(MEIffWriter& p_writer, MELightControl* p_control) // name guessed
 {
     MEAmbientLight* light = dynamic_cast<MEAmbientLight*>(p_control->m_light); // name guessed
     if (light) {
-        CGameInfoChunk chunk(p_params, g_idAMBL, true); // name guessed
-        WriteParamUByte(p_params, light->m_color.m_red);
-        WriteParamUByte(p_params, light->m_color.m_green);
-        WriteParamUByte(p_params, light->m_color.m_blue);
-        WriteParamUByte(p_params, light->m_color.m_alpha);
-        WriteParamValue(p_params, light->GetIntensity());
+        MEIffWriteChunk chunk(p_writer, g_idAMBL, true);
+        WriteIffByte(p_writer, light->m_color.m_red);
+        WriteIffByte(p_writer, light->m_color.m_green);
+        WriteIffByte(p_writer, light->m_color.m_blue);
+        WriteIffByte(p_writer, light->m_color.m_alpha);
+        WriteIffFloat(p_writer, light->GetIntensity());
         chunk.End();
     }
 }

@@ -68,19 +68,19 @@ extern MEIffID g_boatIdBTCL;
 // The constructor inlines it. names guessed
 static bool ReadBoatFile(CBoatControl* p_boat, const char* p_path)
 {
-    CGameInfoParams params(p_path); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return false;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params); // name guessed
-    if (file.m_unk0x04.m_id != g_boatIdBTCL.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_boatIdBTCL.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                     file.m_unk0x04.GetIdString(), g_boatIdBTCL.GetIdString());
+                     root.m_id.GetText(), g_boatIdBTCL.GetText());
         return false;
     }
-    ReadBoatControl(params, file, p_boat);
-    file.Close();
+    ReadBoatControl(reader, root, p_boat);
+    root.Close();
     return true;
 }
 
@@ -838,9 +838,9 @@ void CBoatControl::UpdateWake()
 }
 
 // FUNCTION: GRACHTEN 0x00433360
-void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name guessed
+void WriteVector(MEIffWriter& p_writer, const MEVector3* p_vector) // name guessed
 {
-    WriteParamValue(p_params, p_vector->m_x);
-    WriteParamValue(p_params, p_vector->m_y);
-    WriteParamValue(p_params, p_vector->m_z);
+    WriteIffFloat(p_writer, p_vector->m_x);
+    WriteIffFloat(p_writer, p_vector->m_y);
+    WriteIffFloat(p_writer, p_vector->m_z);
 }

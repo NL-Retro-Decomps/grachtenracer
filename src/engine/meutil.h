@@ -38,9 +38,9 @@ const char* MEGetDirectXErrorText(HRESULT p_result);
 // Name guessed. Prints the text of GetLastError.
 void MEPrintLastError();
 
-// 0x00469f20, names guessed. Searches CD-ROM drives for p_path and copies
+// 0x00469f20. Searches CD-ROM drives for p_path and copies
 // the first full path into p_out, or an empty string if none was found.
-bool FUN_00469f20(CString& p_path, CString& p_out);
+bool MEFindOnCD(CString& p_path, CString& p_out);
 
 // Name guessed. MEControl::VTable0x0c calls it between pushing and popping
 // the 3D API's transform: draws the sphere tree at p_node, see the function.

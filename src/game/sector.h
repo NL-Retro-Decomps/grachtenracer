@@ -46,8 +46,8 @@ public:
     std::vector<CSectorWall> m_walls;  // 0xfc, name guessed
 };
 
-class CGameInfoParams;
-class CGameInfoFile;
-void ReadSector(CGameInfoParams& p_params, CGameInfoFile& p_file, CSector* p_sector); // 0x0044e3c0, name guessed
+class MEIffReader;
+class MEIffReadChunk;
+void ReadSector(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CSector* p_sector); // 0x0044e3c0, name guessed
 
 #endif // SECTOR_H

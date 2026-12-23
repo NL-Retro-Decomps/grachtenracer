@@ -2,7 +2,7 @@
 #include "engine/metwodwords.h"
 #include "menu.h" // CMenuControlHolder
 #include "aicontroller.h" // CPathHit
-#include "gameinfo.h" // the ReadParam functions, for the key loader
+#include "gameinfo.h" // the ReadIff functions, for the key loader
 
 DECOMP_SIZE_ASSERT(CRefHolder, 0x04)
 DECOMP_SIZE_ASSERT(CTwoDwords, 0x08)
@@ -447,35 +447,35 @@ extern MEIffID g_splineIdSPLN; // in engine/iffids/ids_004a8be0.cpp, name guesse
 // keys, each with its straight-line flag, time, tension, continuity, bias and
 // values. names guessed
 // FUNCTION: GRACHTEN 0x004a9820
-void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_spline)
+void ReadSpline(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MESpline* p_spline)
 {
-    if (!p_file.IsGroup() && p_file.m_unk0x04.m_id == g_splineIdSPLN.m_id) {
+    if (!p_chunk.IsGroup() && p_chunk.m_id.m_id == g_splineIdSPLN.m_id) {
         unsigned char count = 0; // name guessed
-        ReadParamByte(p_params, &count);
+        ReadIffByte(p_reader, &count);
         *p_spline = MESpline(count);
         unsigned char unknown;   // name guessed: read and not used
-        ReadParamByte(p_params, &unknown);
+        ReadIffByte(p_reader, &unknown);
         unsigned short keys = 0; // name guessed
-        ReadParamShort(p_params, &keys);
+        ReadIffShort(p_reader, &keys);
         for (int i = 0; i < keys; i++) {
             CEntryBufferEntry key; // name guessed
             unsigned char straight; // name guessed
-            ReadParamByte(p_params, &straight);
+            ReadIffByte(p_reader, &straight);
             key.m_unk0x00 = straight != 0;
-            ReadParamValue(p_params, &key.m_unk0x04);
-            ReadParamValue(p_params, &key.m_tension);
-            ReadParamValue(p_params, &key.m_continuity);
-            ReadParamValue(p_params, &key.m_bias);
+            ReadIffFloat(p_reader, &key.m_unk0x04);
+            ReadIffFloat(p_reader, &key.m_tension);
+            ReadIffFloat(p_reader, &key.m_continuity);
+            ReadIffFloat(p_reader, &key.m_bias);
             AddKey(p_spline, key);
             int last = p_spline->m_keys.GetCount() - 1; // name guessed
             for (int j = 0; j < (int) p_spline->m_values.size(); j++) {
                 float value; // name guessed
-                ReadParamValue(p_params, &value);
+                ReadIffFloat(p_reader, &value);
                 SetKeyValue(p_spline, last, j, value);
             }
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // ReadSpline calls this assignment and MESpline::operator= inlines it.

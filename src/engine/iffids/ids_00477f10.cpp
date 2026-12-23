@@ -1,31 +1,31 @@
 #include "game/gameinfo.h"
 #include "engine/me3dapi.h"
-#include "engine/mecontrol.h" // ReadParamColor
+#include "engine/mecontrol.h" // ReadIffColor
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
 #pragma hdrstop
 
 // The colour reader and writer come before this file's ID list, right after
 // its guard initializer (0x00477e70); the material reader and save function
 // and the particle reader call them.
-// A colour as four numbers, the reader that goes with WriteParamColor:
+// A colour as four numbers, the reader that goes with WriteIffColor:
 // red, green, blue and alpha, in that order. name guessed
 // FUNCTION: GRACHTEN 0x00477e90
-void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color) // name guessed
+void ReadIffColor(MEIffReader& p_reader, MEColor* p_color)
 {
-    ReadParamByte(p_params, &p_color->m_red);
-    ReadParamByte(p_params, &p_color->m_green);
-    ReadParamByte(p_params, &p_color->m_blue);
-    ReadParamByte(p_params, &p_color->m_alpha);
+    ReadIffByte(p_reader, &p_color->m_red);
+    ReadIffByte(p_reader, &p_color->m_green);
+    ReadIffByte(p_reader, &p_color->m_blue);
+    ReadIffByte(p_reader, &p_color->m_alpha);
 }
 
 // A colour as four numbers: red, green, blue and alpha. name guessed
 // FUNCTION: GRACHTEN 0x00477ed0
-void WriteParamColor(CGameInfoParams& p_params, const MEColor& p_color) // name guessed
+void WriteIffColor(MEIffWriter& p_writer, const MEColor& p_color)
 {
-    WriteParamUByte(p_params, p_color.m_red);
-    WriteParamUByte(p_params, p_color.m_green);
-    WriteParamUByte(p_params, p_color.m_blue);
-    WriteParamUByte(p_params, p_color.m_alpha);
+    WriteIffByte(p_writer, p_color.m_red);
+    WriteIffByte(p_writer, p_color.m_green);
+    WriteIffByte(p_writer, p_color.m_blue);
+    WriteIffByte(p_writer, p_color.m_alpha);
 }
 
 // One more copy of the chunk-ID list, for the globals at 0x00522e68 down to
@@ -248,37 +248,37 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // Reads the FOG chunk that WriteFog writes. name guessed
 // FUNCTION: GRACHTEN 0x00478390
-void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFog* p_fog) // name guessed
+void ReadFog(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFog* p_fog) // name guessed
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idFOG.m_id) {
+    if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idFOG.m_id) {
         long mode; // name guessed
-        ReadParamLong(p_params, &mode);
+        ReadIffInt(p_reader, &mode);
         p_fog->m_mode = mode;
         MEColor& color = p_fog->m_color; // name guessed
-        ReadParamByte(p_params, &color.m_red);
-        ReadParamByte(p_params, &color.m_green);
-        ReadParamByte(p_params, &color.m_blue);
-        ReadParamByte(p_params, &color.m_alpha);
-        ReadParamValue(p_params, &p_fog->m_start);
-        ReadParamValue(p_params, &p_fog->m_end);
-        ReadParamValue(p_params, &p_fog->m_density);
+        ReadIffByte(p_reader, &color.m_red);
+        ReadIffByte(p_reader, &color.m_green);
+        ReadIffByte(p_reader, &color.m_blue);
+        ReadIffByte(p_reader, &color.m_alpha);
+        ReadIffFloat(p_reader, &p_fog->m_start);
+        ReadIffFloat(p_reader, &p_fog->m_end);
+        ReadIffFloat(p_reader, &p_fog->m_density);
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves the fog settings as one FOG chunk: the mode, the colour as red,
 // green, blue and alpha, and the three distances. names guessed
 // FUNCTION: GRACHTEN 0x00478420
-void WriteFog(CGameInfoParams& p_params, MEFog* p_fog) // name guessed
+void WriteFog(MEIffWriter& p_writer, MEFog* p_fog) // name guessed
 {
-    CGameInfoChunk chunk(p_params, g_idFOG, false); // name guessed
-    WriteParamLong(p_params, p_fog->m_mode);
-    WriteParamUByte(p_params, p_fog->m_color.m_red);
-    WriteParamUByte(p_params, p_fog->m_color.m_green);
-    WriteParamUByte(p_params, p_fog->m_color.m_blue);
-    WriteParamUByte(p_params, p_fog->m_color.m_alpha);
-    WriteParamValue(p_params, p_fog->m_start);
-    WriteParamValue(p_params, p_fog->m_end);
-    WriteParamValue(p_params, p_fog->m_density);
+    MEIffWriteChunk chunk(p_writer, g_idFOG, false);
+    WriteIffInt(p_writer, p_fog->m_mode);
+    WriteIffByte(p_writer, p_fog->m_color.m_red);
+    WriteIffByte(p_writer, p_fog->m_color.m_green);
+    WriteIffByte(p_writer, p_fog->m_color.m_blue);
+    WriteIffByte(p_writer, p_fog->m_color.m_alpha);
+    WriteIffFloat(p_writer, p_fog->m_start);
+    WriteIffFloat(p_writer, p_fog->m_end);
+    WriteIffFloat(p_writer, p_fog->m_density);
     chunk.End();
 }

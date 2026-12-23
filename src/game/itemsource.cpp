@@ -45,7 +45,7 @@ void FUN_itemsource_entryvector_holder()
 extern MEIffID g_itemSourceIdSCEN;
 
 void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
-void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
+void ReadItemSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
 
 // The first and last assignments in the file constructor keep the call
 // to ReleaseCount (0x00404530). name guessed
@@ -71,17 +71,17 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
     m_unk0x34 = new CWaterActuator();
     SetSourceRef(m_unk0x04, new MEContainerControl());
 
-    CGameInfoParams params(p_name); // name guessed
-    if (params.m_unk0x00) {
-        params.SetRange(FUN_00408200, 0.02f);
-        CGameInfoFile file(params); // name guessed
-        if (file.m_unk0x04.m_id != g_itemSourceIdSCEN.m_id) {
+    MEIffReader reader(p_name);
+    if (reader.m_ok) {
+        reader.SetProgress(FUN_00408200, 0.02f);
+        MEIffReadChunk root(reader);
+        if (root.m_id.m_id != g_itemSourceIdSCEN.m_id) {
             MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,
-                         file.m_unk0x04.GetIdString(), g_itemSourceIdSCEN.GetIdString());
+                         root.m_id.GetText(), g_itemSourceIdSCEN.GetText());
         }
         else {
-            ReadItemSource(params, file, this);
-            file.Close();
+            ReadItemSource(reader, root, this);
+            root.Close();
         }
     }
 }

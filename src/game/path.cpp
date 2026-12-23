@@ -187,36 +187,36 @@ void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
     }
 }
 
-void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out); // 0x00413370, name guessed
+void ReadPathNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
 
 // Reads a waypoint's contents: its four floats (PROP), then one chunk per
 // edge with the edge's float and the link to the waypoint it leads to.
 // names guessed
 // FUNCTION: GRACHTEN 0x0045e520
-void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode* p_node) // name guessed
+void ReadPathNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode* p_node) // name guessed
 {
-    CGameInfoFile prop(p_params); // name guessed
-    ReadParamValue(p_params, &p_node->m_position.m_x);
-    ReadParamValue(p_params, &p_node->m_position.m_y);
-    ReadParamValue(p_params, &p_node->m_width);
-    ReadParamValue(p_params, &p_node->m_unk0x0c);
+    MEIffReadChunk prop(p_reader);
+    ReadIffFloat(p_reader, &p_node->m_position.m_x);
+    ReadIffFloat(p_reader, &p_node->m_position.m_y);
+    ReadIffFloat(p_reader, &p_node->m_width);
+    ReadIffFloat(p_reader, &p_node->m_unk0x0c);
     prop.Close();
-    if (p_file.NextChunk()) {
+    if (p_chunk.NextChunk()) {
         do {
-            CGameInfoFile chunk(p_params); // name guessed
+            MEIffReadChunk chunk(p_reader);
             p_node->m_edges.push_back(CPathEdge());
             CPathEdge& edge = p_node->m_edges.back(); // name guessed
-            CGameInfoFile value(p_params); // name guessed
-            ReadParamValue(p_params, &edge.m_unk0x00);
+            MEIffReadChunk value(p_reader);
+            ReadIffFloat(p_reader, &edge.m_unk0x00);
             value.Close();
-            CGameInfoFile link(p_params); // name guessed
-            ReadPathNodeLink(p_params, link, &edge.m_target);
+            MEIffReadChunk link(p_reader);
+            ReadPathNodeLink(p_reader, link, &edge.m_target);
             link.Close();
             chunk.Close();
             chunk.Close();
-        } while (p_file.NextChunk());
+        } while (p_chunk.NextChunk());
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // FUNCTION: GRACHTEN 0x0045e630

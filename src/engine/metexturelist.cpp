@@ -9,29 +9,29 @@
 extern MEIffID g_idLIST_tex;
 extern MEIffID g_idTDBE_tex;
 
-void ReadTdbeChunk(CGameInfoParams& p_params, CGameInfoFile& p_file, METextureInfo* p_info); // name guessed
+void ReadTdbeChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, METextureInfo* p_info); // name guessed
 
 // Read the entries up to the first unexpected chunk. Names guessed.
 static inline bool ReadTextureList(const char* p_path, std::vector<METextureInfo>& p_list)
 {
     p_list.clear();
-    CGameInfoParams params(p_path);
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return false;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile list(params);
-    if (list.m_unk0x04.m_id != g_idLIST_tex.m_id) {
-        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path, list.m_unk0x04.GetIdString());
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk list(reader);
+    if (list.m_id.m_id != g_idLIST_tex.m_id) {
+        MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path, list.m_id.GetText());
         return false;
     }
     while (list.NextChunk()) {
-        CGameInfoFile chunk(params);
+        MEIffReadChunk chunk(reader);
         METextureInfo info;
-        ReadTdbeChunk(params, chunk, &info);
-        if (chunk.m_unk0x04.m_id != g_idTDBE_tex.m_id) {
+        ReadTdbeChunk(reader, chunk, &info);
+        if (chunk.m_id.m_id != g_idTDBE_tex.m_id) {
             MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                         chunk.m_unk0x04.GetIdString(), g_idTDBE_tex.GetIdString());
+                         chunk.m_id.GetText(), g_idTDBE_tex.GetText());
             return false;
         }
         p_list.push_back(info);
@@ -57,30 +57,29 @@ bool METextureCache::LoadIndex(const CString& p_indexPath, const CString& p_data
 }
 
 // The same fields as ReadTdbeChunk, one chunk per texture. Names guessed.
-static inline void WriteTdbeChunk(CGameInfoParams& p_params, const METextureInfo& p_info)
+static inline void WriteTdbeChunk(MEIffWriter& p_writer, const METextureInfo& p_info)
 {
-    CGameInfoChunk entry(p_params, g_idTDBE_tex, false);
-    WriteParamString(p_params, p_info.m_name);
-    WriteParamInt(p_params, p_info.m_format);
-    WriteParamLong(p_params, p_info.m_width);
-    WriteParamLong(p_params, p_info.m_height);
-    WriteParamInt(p_params, p_info.m_time.dwLowDateTime);
-    WriteParamInt(p_params, p_info.m_time.dwHighDateTime);
-    WriteParamInt(p_params, p_info.m_offset);
+    MEIffWriteChunk entry(p_writer, g_idTDBE_tex, false);
+    WriteIffString(p_writer, p_info.m_name);
+    WriteIffULong(p_writer, p_info.m_format);
+    WriteIffInt(p_writer, p_info.m_width);
+    WriteIffInt(p_writer, p_info.m_height);
+    WriteIffULong(p_writer, p_info.m_time.dwLowDateTime);
+    WriteIffULong(p_writer, p_info.m_time.dwHighDateTime);
+    WriteIffULong(p_writer, p_info.m_offset);
     entry.End();
 }
 
 // Names guessed.
 static inline bool SaveTextureList(const char* p_path, bool p_binary, const std::vector<METextureInfo>& p_list)
 {
-    CAppFile file(p_path, p_binary);
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    CGameInfoParams& params = (CGameInfoParams&) file;
-    CGameInfoChunk list(params, g_idLIST_tex, true);
+    MEIffWriteChunk list(writer, g_idLIST_tex, true);
     for (std::vector<METextureInfo>::const_iterator it = p_list.begin(); it != p_list.end(); ++it) {
-        WriteTdbeChunk(params, *it);
+        WriteTdbeChunk(writer, *it);
     }
     list.End();
     return true;

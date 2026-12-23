@@ -65,7 +65,7 @@ private:
 // TEMPLATE: GRACHTEN 0x0046d860
 // ?erase@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocatoe1ee8fa4
 
-// _Lbound; the linker shares it with CGameInfoParams's link map
+// _Lbound; the linker shares it with MEIffReader's link map
 // TEMPLATE: GRACHTEN 0x0046e180
 // ?_Lbound@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$alloca89735c53
 

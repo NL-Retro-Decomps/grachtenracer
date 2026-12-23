@@ -33,8 +33,8 @@ void FUN_0041b560(); // in menumodule.cpp
 void MEDeleteLog(); // 0x00469df0, name guessed
 void MEDebugCPUInfo(); // 0x00472fc0, name guessed
 void SetGameStrings(); // 0x00413530, name guessed
-void ReadHighScores(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppRecord* p_list); // name guessed
-void ReadProfileEntry(CGameInfoParams& p_params, CGameInfoFile& p_file, CAppEntry& p_entry); // name guessed
+void ReadHighScores(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppRecord* p_list); // name guessed
+void ReadProfileEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppEntry& p_entry); // name guessed
 
 // The app's copy of the IDs in game/meiffid.cpp. names guessed
 extern MEIffID g_appIdHIGH;
@@ -48,8 +48,8 @@ extern undefined4 g_skipTextureLevels;
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
 // list is not empty, and the last thing it calls. names guessed
-bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list);
-bool FUN_00409fa0(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_list); // in meiffid.cpp
+bool SaveHighScores(const char* p_path, bool p_binary, CAppRecord* p_list);
+bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CAppEntry>* p_list); // in meiffid.cpp
 
 // FUN_00405890 passes this to FUN_004060b0, then sets it to 1.
 // GLOBAL: GRACHTEN 0x00509fa4
@@ -77,19 +77,19 @@ DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
 // names guessed
 static inline void LoadHighScores(const char* p_path, CAppRecord& p_scores)
 {
-    CGameInfoParams params(p_path);
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params);
-    if (file.m_unk0x04.m_id != g_appIdHIGH.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_appIdHIGH.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                     file.m_unk0x04.GetIdString(), g_appIdHIGH.GetIdString());
+                     root.m_id.GetText(), g_appIdHIGH.GetText());
         return;
     }
-    ReadHighScores(params, file, &p_scores);
-    file.Close();
+    ReadHighScores(reader, root, &p_scores);
+    root.Close();
 }
 
 // Keep the entries read before an unexpected chunk, as in ReadLevelNames.
@@ -97,24 +97,24 @@ static inline void LoadHighScores(const char* p_path, CAppRecord& p_scores)
 static inline void LoadProfiles(const char* p_path, std::vector<CAppEntry>& p_entries)
 {
     p_entries.clear();
-    CGameInfoParams params(p_path);
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params);
-    if (file.m_unk0x04.m_id != g_appIdLIST.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_appIdLIST.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path,
-                     file.m_unk0x04.GetIdString());
+                     root.m_id.GetText());
         return;
     }
-    while (file.NextChunk()) {
-        CGameInfoFile chunk(params);
+    while (root.NextChunk()) {
+        MEIffReadChunk chunk(reader);
         CAppEntry entry;
-        ReadProfileEntry(params, chunk, entry);
-        if (chunk.m_unk0x04.m_id != g_appIdPLYR.m_id) {
+        ReadProfileEntry(reader, chunk, entry);
+        if (chunk.m_id.m_id != g_appIdPLYR.m_id) {
             MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                         chunk.m_unk0x04.GetIdString(), g_appIdPLYR.GetIdString());
+                         chunk.m_id.GetText(), g_appIdPLYR.GetText());
             return;
         }
         p_entries.push_back(entry);
@@ -182,10 +182,10 @@ BOOL CGrachtenApp::InitInstance()
 #pragma inline_depth(0)
         if (m_unk0xe4.m_items.size() != 0) {
             m_unk0xe4.FUN_0040bc30();
-            FUN_00408ad0("\\highscore.iff", false, &m_unk0xe4);
+            SaveHighScores("\\highscore.iff", false, &m_unk0xe4);
         }
         if (m_entries.size() != 0) {
-            FUN_00409fa0("\\profile.iff", false, &m_entries);
+            SaveProfiles("\\profile.iff", false, &m_entries);
         }
 #pragma inline_depth()
         int show = m_nCmdShow;
@@ -267,11 +267,11 @@ int CGrachtenApp::ExitInstance()
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         pRec->FUN_0040bc30();
-        FUN_00408ad0("\\highscore.iff", false, pRec);
+        SaveHighScores("\\highscore.iff", false, pRec);
     }
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
     if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
-        FUN_00409fa0("\\profile.iff", false, pProfiles);
+        SaveProfiles("\\profile.iff", false, pProfiles);
     }
 
     MESetVolume(2, m_unk0x16c);
@@ -367,11 +367,11 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (!pRec->m_items.empty()) {
         pRec->FUN_0040bc30();
-        CAppFile aFile("\\highscore.iff", false); // name guessed
+        MEIffWriter aFile("\\highscore.iff", false);
         if (aFile.rdstate() == std::ios::goodbit) {
-            FUN_0040c3e0(&aFile, pRec);
+            WriteHighScores(&aFile, pRec);
         }
-// The original calls CAppFile's destructor here; /Ob2 would inline it.
+// The original calls MEIffWriter's destructor here; /Ob2 would inline it.
 #pragma inline_depth(0)
     }
 #pragma inline_depth()
@@ -379,7 +379,7 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
 #pragma inline_depth(0)
     if (pProfiles->size() != 0) {
-        FUN_00409fa0("\\profile.iff", false, pProfiles);
+        SaveProfiles("\\profile.iff", false, pProfiles);
     }
 #pragma inline_depth()
 
@@ -1258,11 +1258,11 @@ void CGrachtenApp::FUN_00407940(int p_id) // name guessed
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         pRec->FUN_0040bc30();
-        FUN_00408ad0("\\highscore.iff", false, pRec);
+        SaveHighScores("\\highscore.iff", false, pRec);
     }
     std::vector<CAppEntry>* pProfiles = &m_entries; // name guessed
     if (pProfiles->begin() != NULL && pProfiles->end() - pProfiles->begin() != 0) {
-        FUN_00409fa0("\\profile.iff", false, pProfiles);
+        SaveProfiles("\\profile.iff", false, pProfiles);
     }
 
     switch (p_id) {
@@ -1566,11 +1566,11 @@ bool CGrachtenApp::FUN_00408400() // name guessed
     bool ok; // name guessed
     {
         CString name("MEDIA\\BLAZEMGR.idx"); // name guessed
-        ok = FUN_00469f20(name, idxPath) & 1;
+        ok = MEFindOnCD(name, idxPath) & 1;
     }
     {
         CString name("MEDIA\\BLAZEMGR.dat"); // name guessed
-        ok = ok & FUN_00469f20(name, datPath);
+        ok = ok & MEFindOnCD(name, datPath);
     }
     ok = ok & MEFileExists(idxPath);
     ok = ok & MEFileExists(datPath);
@@ -1580,13 +1580,13 @@ bool CGrachtenApp::FUN_00408400() // name guessed
 #pragma auto_inline(off) // the original's body is too big to inline
 // Saves the high scores. name guessed
 // FUNCTION: GRACHTEN 0x00408ad0
-bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
+bool SaveHighScores(const char* p_path, bool p_binary, CAppRecord* p_list)
 {
-    CAppFile file(p_path, p_binary); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, p_binary);
+    if (!writer.good()) {
         return false;
     }
-    FUN_0040c3e0(&file, p_list);
+    WriteHighScores(&writer, p_list);
     return true;
 }
 #pragma auto_inline(on)

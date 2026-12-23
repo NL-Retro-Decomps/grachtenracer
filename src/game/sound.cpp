@@ -284,22 +284,22 @@ CStringTable::CStringTable()
 // FUNCTION: GRACHTEN 0x0046ce80
 bool CStringTable::Load(const char* p_name)
 {
-    CGameInfoParams params(p_name);
-    if (params.m_unk0x00) {
-        CGameInfoFile file(params); // name guessed
-        if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idLIST.m_id) {
+    MEIffReader reader(p_name);
+    if (reader.m_ok) {
+        MEIffReadChunk root(reader);
+        if (root.m_isGroup && root.m_id.m_id == g_idLIST.m_id) {
             m_strings.clear();
-            while (file.NextChunk()) {
-                CGameInfoFile item(params); // name guessed
-                if (!item.m_unk0x10 && item.m_unk0x04.m_id == g_idITEM.m_id) {
+            while (root.NextChunk()) {
+                MEIffReadChunk item(reader);
+                if (!item.m_isGroup && item.m_id.m_id == g_idITEM.m_id) {
                     long id; // name guessed
-                    ReadParamLong(params, &id);
+                    ReadIffInt(reader, &id);
                     CString text; // name guessed
-                    ReadParamToken(params, text);
+                    ReadIffString(reader, text);
                     SetString(id, text);
                 }
             }
-            file.Close();
+            root.Close();
             return true;
         }
     }

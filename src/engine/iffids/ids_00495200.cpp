@@ -252,21 +252,21 @@ MEPolygon MEFace::GetTriangle(int p_index) const
 // Reads a MESH chunk into p_face: its material, vertices and indices.
 // names guessed
 // FUNCTION: GRACHTEN 0x004969a0
-void ReadFace(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFace* p_face)
+void ReadFace(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFace* p_face)
 {
-    if (p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idMESH.m_id && p_file.NextChunk()) {
+    if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idMESH.m_id && p_chunk.NextChunk()) {
         do {
-            CGameInfoFile chunk(p_params); // name guessed
-            if (chunk.m_unk0x04.m_id == g_idMATR.m_id) {
-                ReadMaterial(p_params, chunk, &p_face->m_material);
+            MEIffReadChunk chunk(p_reader);
+            if (chunk.m_id.m_id == g_idMATR.m_id) {
+                ReadMaterial(p_reader, chunk, &p_face->m_material);
             }
-            else if (chunk.m_unk0x04.m_id == g_idVTXB.m_id) {
-                ReadVertexBuffer(p_params, chunk, &p_face->m_vertices);
+            else if (chunk.m_id.m_id == g_idVTXB.m_id) {
+                ReadVertexBuffer(p_reader, chunk, &p_face->m_vertices);
             }
-            else if (chunk.m_unk0x04.m_id == g_idVTIB.m_id) {
-                ReadIndexBuffer(p_params, chunk, &p_face->m_indices);
+            else if (chunk.m_id.m_id == g_idVTIB.m_id) {
+                ReadIndexBuffer(p_reader, chunk, &p_face->m_indices);
             }
             chunk.Close();
-        } while (p_file.NextChunk());
+        } while (p_chunk.NextChunk());
     }
 }

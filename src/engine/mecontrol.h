@@ -670,16 +670,17 @@ public:
 // chunk; the explosions and splashes come from here. name guessed
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file); // 0x0048a500
 
-class CGameInfoParams;
-class CGameInfoFile;
+class MEIffReader;
+class MEIffWriter;
+class MEIffReadChunk;
 class MEIffID;
 
 // The reader of its MCOL chunks, in engine/meparticlesystem.cpp; the one of
 // its ECOL chunks (0x0048aa10) is only used in that file.
-void FUN_0048aa80(CGameInfoParams& p_params, CGameInfoFile& p_file, const MEIffID* p_id, // name guessed
+void ReadMcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     bool* p_flag, MEColor* p_color, MEColor* p_color2, float* p_value, float* p_value2);
 // A colour as four bytes, in engine/iffids/ids_004751f0.cpp. name guessed
-void ReadParamColor(CGameInfoParams& p_params, MEColor* p_color); // 0x00477e90
+void ReadIffColor(MEIffReader& p_reader, MEColor* p_color); // 0x00477e90
 
 
 // VTABLE: GRACHTEN 0x004ee968
@@ -794,7 +795,7 @@ struct MELensFlarePart { // SIZE 0x10
     float m_position;     // 0x00, name guessed: the game passes -0.95
     float m_size;         // 0x04, name guessed
     MEColor m_color;      // 0x08, name guessed
-    long m_unk0x0c;       // 0x0c, saved through WriteParamLong
+    long m_unk0x0c;       // 0x0c, saved through WriteIffInt
 };
 
 // VTABLE: GRACHTEN 0x004ee7d4
@@ -822,8 +823,8 @@ public:
 
 // The item list reads and writes this control through the lens flare IFF
 // functions in ids_00484a90.cpp. names guessed
-void ReadLensFlare(CGameInfoParams& p_params, CGameInfoFile& p_file, MELensFlareControl* p_flare); // 0x00485100
-void WriteLensFlare(CGameInfoParams& p_params, MELensFlareControl* p_flare); // 0x004854a0
+void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareControl* p_flare); // 0x00485100
+void WriteLensFlare(MEIffWriter& p_writer, MELensFlareControl* p_flare); // 0x004854a0
 
 // One part of an MEModel. name guessed
 // What a model part points to at 0x10. Class name not known yet.

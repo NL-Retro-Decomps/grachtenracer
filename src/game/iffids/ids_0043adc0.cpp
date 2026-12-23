@@ -579,43 +579,43 @@ int CCanalBounds::JoinPass(std::vector<CCanalBoundsNode*>& p_nodes)
     return joined;
 }
 
-void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
-void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_node);
-void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode** p_out);
+void WriteNodeLink(MEIffWriter& p_writer, CCanalBoundsNode* p_node);
+void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node);
+void ReadNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode** p_out);
 
 // Two floats. name guessed
-inline void ReadFloatPair(CGameInfoParams& p_params, float* p_out)
+inline void ReadFloatPair(MEIffReader& p_reader, float* p_out)
 {
-    ReadParamValue(p_params, &p_out[0]);
-    ReadParamValue(p_params, &p_out[1]);
+    ReadIffFloat(p_reader, &p_out[0]);
+    ReadIffFloat(p_reader, &p_out[1]);
 }
 
 // Three floats. name guessed
-inline void ReadVector3(CGameInfoParams& p_params, MEVector3* p_out)
+inline void ReadVector3(MEIffReader& p_reader, MEVector3* p_out)
 {
-    ReadParamValue(p_params, &p_out->m_x);
-    ReadParamValue(p_params, &p_out->m_y);
-    ReadParamValue(p_params, &p_out->m_z);
+    ReadIffFloat(p_reader, &p_out->m_x);
+    ReadIffFloat(p_reader, &p_out->m_y);
+    ReadIffFloat(p_reader, &p_out->m_z);
 }
 
-void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node);
+void ReadNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode* p_node);
 
 // Reads the canal bounds that WriteCanalBounds writes: the two corners
 // (PROP), the link to the root and the contents of every node. names guessed
 // FUNCTION: GRACHTEN 0x0043d280
-void ReadCanalBounds(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds* p_bounds) // name guessed
+void ReadCanalBounds(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBounds* p_bounds) // name guessed
 {
-    CGameInfoFile prop(p_params); // name guessed
-    ReadVector3(p_params, &p_bounds->m_unk0xb4);
-    ReadVector3(p_params, &p_bounds->m_unk0xc0);
+    MEIffReadChunk prop(p_reader);
+    ReadVector3(p_reader, &p_bounds->m_unk0xb4);
+    ReadVector3(p_reader, &p_bounds->m_unk0xc0);
     prop.Close();
-    CGameInfoFile link(p_params); // name guessed
-    ReadNodeLink(p_params, link, &p_bounds->m_unk0xb0);
+    MEIffReadChunk link(p_reader);
+    ReadNodeLink(p_reader, link, &p_bounds->m_unk0xb0);
     link.Close();
-    CGameInfoFile contents(p_params); // name guessed
-    ReadNodeContents(p_params, contents, p_bounds->m_unk0xb0);
+    MEIffReadChunk contents(p_reader);
+    ReadNodeContents(p_reader, contents, p_bounds->m_unk0xb0);
     contents.Close();
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // name guessed
@@ -645,32 +645,32 @@ static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& 
 // one chunk per corner with its position (PROP) and the link to the node
 // beyond its edge. Then works out the edges. names guessed
 // FUNCTION: GRACHTEN 0x0043d350
-void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode* p_node) // name guessed
+void ReadNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode* p_node) // name guessed
 {
     if (p_node->m_unk0x10) {
-        CGameInfoFile child(p_params); // name guessed
-        ReadNodeContents(p_params, child, p_node->m_unk0x10);
+        MEIffReadChunk child(p_reader);
+        ReadNodeContents(p_reader, child, p_node->m_unk0x10);
         child.Close();
     }
     if (p_node->m_unk0x14) {
-        CGameInfoFile child(p_params); // name guessed
-        ReadNodeContents(p_params, child, p_node->m_unk0x14);
+        MEIffReadChunk child(p_reader);
+        ReadNodeContents(p_reader, child, p_node->m_unk0x14);
         child.Close();
     }
-    if (p_file.NextChunk()) {
+    if (p_chunk.NextChunk()) {
         do {
-            CGameInfoFile chunk(p_params); // name guessed
+            MEIffReadChunk chunk(p_reader);
             p_node->m_points.push_back(CCanalBoundsPoint());
             CCanalBoundsPoint& point = p_node->m_points.back(); // name guessed
-            CGameInfoFile prop(p_params); // name guessed
-            ReadFloatPair(p_params, &point.m_position.m_x);
+            MEIffReadChunk prop(p_reader);
+            ReadFloatPair(p_reader, &point.m_position.m_x);
             prop.Close();
-            CGameInfoFile link(p_params); // name guessed
-            ReadNodeLink(p_params, link, &point.m_neighbour);
+            MEIffReadChunk link(p_reader);
+            ReadNodeLink(p_reader, link, &point.m_neighbour);
             link.Close();
             chunk.Close();
             chunk.Close();
-        } while (p_file.NextChunk());
+        } while (p_chunk.NextChunk());
     }
     for (unsigned int i = 0; i < p_node->m_points.size(); i++) {
         CCanalBoundsPoint& corner = p_node->m_points[i]; // name guessed
@@ -685,19 +685,19 @@ void ReadNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBo
 // Saves the canal bounds: the corners of the box around them (PROP), a link
 // to the tree's root and the contents of every node. names guessed
 // FUNCTION: GRACHTEN 0x0043d5f0
-void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name guessed
+void WriteCanalBounds(MEIffWriter& p_writer, CCanalBounds* p_bounds) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idCBND, true); // name guessed
-    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
-    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_x);
-    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_y);
-    WriteParamValue(p_params, p_bounds->m_unk0xb4.m_z);
-    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_x);
-    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_y);
-    WriteParamValue(p_params, p_bounds->m_unk0xc0.m_z);
+    MEIffWriteChunk group(p_writer, g_idCBND, true);
+    MEIffWriteChunk prop(p_writer, g_idPROP, false);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_x);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_y);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_z);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_x);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_y);
+    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_z);
     prop.End();
-    WriteNodeLink(p_params, p_bounds->m_unk0xb0);
-    WriteNodeContents(p_params, p_bounds->m_unk0xb0);
+    WriteNodeLink(p_writer, p_bounds->m_unk0xb0);
+    WriteNodeContents(p_writer, p_bounds->m_unk0xb0);
     group.End();
 }
 
@@ -705,17 +705,17 @@ void WriteCanalBounds(CGameInfoParams& p_params, CCanalBounds* p_bounds) // name
 // It and WriteNodeLink call each other; each inlines the other once, so the
 // two out-of-line copies differ. names guessed
 // FUNCTION: GRACHTEN 0x0043d8b0
-void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+void WriteNodePlane(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idCPLG, true); // name guessed
-    CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
-    WriteParamValue(p_params, p_node->m_box.m_min.m_x);
-    WriteParamValue(p_params, p_node->m_box.m_min.m_y);
-    WriteParamValue(p_params, p_node->m_box.m_max.m_x);
-    WriteParamValue(p_params, p_node->m_box.m_max.m_y);
+    MEIffWriteChunk group(p_writer, g_idCPLG, true);
+    MEIffWriteChunk prop(p_writer, g_idPROP, false);
+    WriteIffFloat(p_writer, p_node->m_box.m_min.m_x);
+    WriteIffFloat(p_writer, p_node->m_box.m_min.m_y);
+    WriteIffFloat(p_writer, p_node->m_box.m_max.m_x);
+    WriteIffFloat(p_writer, p_node->m_box.m_max.m_y);
     prop.End();
-    WriteNodeLink(p_params, p_node->m_unk0x10);
-    WriteNodeLink(p_params, p_node->m_unk0x14);
+    WriteNodeLink(p_writer, p_node->m_unk0x10);
+    WriteNodeLink(p_writer, p_node->m_unk0x14);
     group.End();
 }
 
@@ -724,22 +724,22 @@ void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name
 // node. It calls itself, so the original keeps an out-of-line copy of this
 // inline function too. names guessed
 // FUNCTION: GRACHTEN 0x0043da10
-inline void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+inline void WriteNodeContents(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    CGameInfoChunk group(p_params, g_idCPLC, true); // name guessed
+    MEIffWriteChunk group(p_writer, g_idCPLC, true);
     if (p_node->m_unk0x10) {
-        WriteNodeContents(p_params, p_node->m_unk0x10);
+        WriteNodeContents(p_writer, p_node->m_unk0x10);
     }
     if (p_node->m_unk0x14) {
-        WriteNodeContents(p_params, p_node->m_unk0x14);
+        WriteNodeContents(p_writer, p_node->m_unk0x14);
     }
     for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
-        CGameInfoChunk point(p_params, g_idCPLS, true); // name guessed
-        CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
-        WriteParamValue(p_params, it->m_position.m_x);
-        WriteParamValue(p_params, it->m_position.m_y);
+        MEIffWriteChunk point(p_writer, g_idCPLS, true);
+        MEIffWriteChunk prop(p_writer, g_idPROP, false);
+        WriteIffFloat(p_writer, it->m_position.m_x);
+        WriteIffFloat(p_writer, it->m_position.m_y);
         prop.End();
-        WriteNodeLink(p_params, it->m_neighbour);
+        WriteNodeLink(p_writer, it->m_neighbour);
         point.End();
     }
     group.End();
@@ -750,35 +750,35 @@ inline void WriteNodeContents(CGameInfoParams& p_params, CCanalBoundsNode* p_nod
 // children, read the same way. Without one the ID names a node that was read
 // before. names guessed
 // FUNCTION: GRACHTEN 0x0043e110
-void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBoundsNode** p_out) // name guessed
+void ReadNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBoundsNode** p_out) // name guessed
 {
-    if (p_file.m_unk0x04.m_id == g_idLINK.m_id) {
+    if (p_chunk.m_id.m_id == g_idLINK.m_id) {
         long id; // name guessed
-        CGameInfoFile lkid(p_params); // name guessed
-        ReadParamLong(p_params, &id);
+        MEIffReadChunk lkid(p_reader);
+        ReadIffInt(p_reader, &id);
         lkid.Close();
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             *p_out = new CCanalBoundsNode;
-            p_params.AddLink(id, *p_out);
-            CGameInfoFile plane(p_params); // name guessed
+            p_reader.AddLink(id, *p_out);
+            MEIffReadChunk plane(p_reader);
             CCanalBoundsNode* node = *p_out; // name guessed
-            CGameInfoFile prop(p_params); // name guessed
-            ReadFloatPair(p_params, &node->m_box.m_min.m_x);
-            ReadFloatPair(p_params, &node->m_box.m_max.m_x);
+            MEIffReadChunk prop(p_reader);
+            ReadFloatPair(p_reader, &node->m_box.m_min.m_x);
+            ReadFloatPair(p_reader, &node->m_box.m_max.m_x);
             prop.Close();
-            CGameInfoFile first(p_params); // name guessed
-            ReadNodeLink(p_params, first, &node->m_unk0x10);
+            MEIffReadChunk first(p_reader);
+            ReadNodeLink(p_reader, first, &node->m_unk0x10);
             first.Close();
-            CGameInfoFile second(p_params); // name guessed
-            ReadNodeLink(p_params, second, &node->m_unk0x14);
+            MEIffReadChunk second(p_reader);
+            ReadNodeLink(p_reader, second, &node->m_unk0x14);
             second.Close();
             plane.Close();
         }
         else {
-            *p_out = (CCanalBoundsNode*) p_params.FindLink(id);
+            *p_out = (CCanalBoundsNode*) p_reader.FindLink(id);
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // A LINK chunk with the node's link ID (LKID); the first time a node is
@@ -787,16 +787,16 @@ void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds
 // WriteNodeLink is already nested inside WriteNodeContents.
 #pragma inline_depth(2)
 // FUNCTION: GRACHTEN 0x0043e290
-inline void WriteNodeLink(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name guessed
+inline void WriteNodeLink(MEIffWriter& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
-    CGameInfoChunk link(p_params, g_idLINK, true); // name guessed
-    bool written = ((CAppFile&) p_params).IsLinked(p_node); // name guessed
-    unsigned long id = ((CAppFile&) p_params).GetLinkId(p_node); // name guessed
-    CGameInfoChunk lkid(p_params, g_idLKID, false); // name guessed
-    WriteParamLong(p_params, id);
+    MEIffWriteChunk link(p_writer, g_idLINK, true);
+    bool written = p_writer.IsLinked(p_node); // name guessed
+    unsigned long id = p_writer.GetLinkId(p_node); // name guessed
+    MEIffWriteChunk lkid(p_writer, g_idLKID, false);
+    WriteIffInt(p_writer, id);
     lkid.End();
     if (p_node && !written) {
-        WriteNodePlane(p_params, p_node);
+        WriteNodePlane(p_writer, p_node);
     }
     link.End();
 }

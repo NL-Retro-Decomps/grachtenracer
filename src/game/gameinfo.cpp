@@ -20,8 +20,8 @@ DECOMP_SIZE_ASSERT(CGameInfoStrings, 0x50)
 DECOMP_SIZE_ASSERT(CGameInfoPair, 0x44)
 DECOMP_SIZE_ASSERT(CGameInfoWide, 0x8c)
 DECOMP_SIZE_ASSERT(CGameInfoBlock, 0x6c)
-DECOMP_SIZE_ASSERT(CGameInfoFile, 0x18)
-DECOMP_SIZE_ASSERT(CGameInfoParams, 0x38)
+DECOMP_SIZE_ASSERT(MEIffReadChunk, 0x18)
+DECOMP_SIZE_ASSERT(MEIffReader, 0x38)
 DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 
 // The one instance, made by GetGameInfo. name guessed
@@ -29,24 +29,24 @@ DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 CGameInfo* g_gameInfo;
 
 // Defined below, behind ~CGameInfo. name guessed
-void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p_info);
+void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_info);
 
 // Keep the full path alive until the parameter file closes. Names guessed.
 static inline bool LoadGameInfo(const char* p_path, CGameInfo* p_info)
 {
-    CGameInfoParams params(p_path);
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return false;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params);
-    if (file.m_unk0x04.m_id != g_idGINF.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_idGINF.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                     file.m_unk0x04.GetIdString(), g_idGINF.GetIdString());
+                     root.m_id.GetText(), g_idGINF.GetText());
         return false;
     }
-    ReadGameInfo(params, file, p_info);
-    file.Close();
+    ReadGameInfo(reader, root, p_info);
+    root.Close();
     return true;
 }
 
@@ -226,21 +226,21 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
 }
 
 // name guessed
-inline const MEIffID& GetChunkId(CGameInfoFile& p_file)
+inline const MEIffID& GetChunkId(MEIffReadChunk& p_chunk)
 {
-    return p_file.m_unk0x04;
+    return p_chunk.m_id;
 }
 
 // name guessed
-inline bool IsChunk(CGameInfoFile& p_file, const MEIffID& p_id)
+inline bool IsChunk(MEIffReadChunk& p_chunk, const MEIffID& p_id)
 {
-    return IsSameId(GetChunkId(p_file), p_id);
+    return IsSameId(GetChunkId(p_chunk), p_id);
 }
 
 // Declared here because the loader below calls them first. names guessed
-void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoCharacter(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                            CGameInfoWide* p_record);
-void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                               CGameInfoBlock* p_block);
 
 // The chunks behind GINF, in a fixed order: the characters (GCHR), the second
@@ -249,29 +249,29 @@ void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // first time with the record itself, after that with the number alone.
 // names guessed
 // FUNCTION: GRACHTEN 0x00401f20
-void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p_info)
+void ReadGameInfo(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CGameInfo* p_info)
 {
-    if (p_file.m_unk0x10 && IsChunk(p_file, g_idGINF)) {
-        CGameInfoFile characters(p_params);
+    if (p_chunk.m_isGroup && IsChunk(p_chunk, g_idGINF)) {
+        MEIffReadChunk characters(p_reader);
         if (IsChunk(characters, g_idGCLI)) {
             if (characters.NextChunk()) {
                 do {
-                    CGameInfoFile link(p_params);
+                    MEIffReadChunk link(p_reader);
                     if (IsChunk(link, g_idLINK)) {
                         CGameInfoWide* character;
-                        CGameInfoFile number(p_params);
+                        MEIffReadChunk number(p_reader);
                         long id;
-                        ReadParamLong(p_params, &id);
+                        ReadIffInt(p_reader, &id);
                         number.Close();
                         if (link.NextChunk()) {
                             character = new CGameInfoWide;
-                            p_params.AddLink(id, character);
-                            CGameInfoFile body(p_params);
-                            ReadGameInfoCharacter(p_params, body, character);
+                            p_reader.AddLink(id, character);
+                            MEIffReadChunk body(p_reader);
+                            ReadGameInfoCharacter(p_reader, body, character);
                             body.Close();
                         }
                         else {
-                            character = (CGameInfoWide*) p_params.FindLink(id);
+                            character = (CGameInfoWide*) p_reader.FindLink(id);
                         }
                         link.Close();
                         ((std::vector<CGameInfoWide*>&) p_info->m_unk0x10).push_back(character);
@@ -282,26 +282,26 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
             characters.Close();
         }
 
-        CGameInfoFile others(p_params);
+        MEIffReadChunk others(p_reader);
         if (IsChunk(others, g_idGCUL)) {
             if (others.NextChunk()) {
                 do {
-                    CGameInfoFile link(p_params);
+                    MEIffReadChunk link(p_reader);
                     if (IsChunk(link, g_idLINK)) {
                         CGameInfoWide* character = NULL;
-                        CGameInfoFile number(p_params);
+                        MEIffReadChunk number(p_reader);
                         long id;
-                        ReadParamLong(p_params, &id);
+                        ReadIffInt(p_reader, &id);
                         number.Close();
                         if (link.NextChunk()) {
                             character = new CGameInfoWide;
-                            p_params.AddLink(id, character);
-                            CGameInfoFile body(p_params);
-                            ReadGameInfoCharacter(p_params, body, character);
+                            p_reader.AddLink(id, character);
+                            MEIffReadChunk body(p_reader);
+                            ReadGameInfoCharacter(p_reader, body, character);
                             body.Close();
                         }
                         else {
-                            character = (CGameInfoWide*) p_params.FindLink(id);
+                            character = (CGameInfoWide*) p_reader.FindLink(id);
                         }
                         link.Close();
                         ((std::vector<CGameInfoWide*>&) p_info->m_unk0xfc).push_back(character);
@@ -312,15 +312,15 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
             others.Close();
         }
 
-        CGameInfoFile championships(p_params);
+        MEIffReadChunk championships(p_reader);
         if (IsChunk(championships, g_idGCHL)) {
             if (championships.NextChunk()) {
                 do {
-                    CGameInfoFile chunk(p_params);
+                    MEIffReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
                         CGameInfoBlock* block = new CGameInfoBlock(CKeyAllocator());
                         if (block) {
-                            ReadGameInfoChampionship(p_params, chunk, block);
+                            ReadGameInfoChampionship(p_reader, chunk, block);
                             ((std::vector<CGameInfoBlock*>&) p_info->m_unk0x00).push_back(block);
                         }
                     }
@@ -330,13 +330,13 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
             championships.Close();
         }
 
-        CGameInfoFile first(p_params);
+        MEIffReadChunk first(p_reader);
         if (IsChunk(first, g_idSSEE)) {
             if (first.NextChunk()) {
                 do {
-                    CGameInfoFile chunk(p_params);
+                    MEIffReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
-                        ReadGameInfoChampionship(p_params, chunk, &p_info->m_unk0x20);
+                        ReadGameInfoChampionship(p_reader, chunk, &p_info->m_unk0x20);
                     }
                     chunk.Close();
                 } while (first.NextChunk());
@@ -344,13 +344,13 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
             first.Close();
         }
 
-        CGameInfoFile second(p_params);
+        MEIffReadChunk second(p_reader);
         if (IsChunk(second, g_idEEGG)) {
             if (second.NextChunk()) {
                 do {
-                    CGameInfoFile chunk(p_params);
+                    MEIffReadChunk chunk(p_reader);
                     if (IsChunk(chunk, g_idGCHM)) {
-                        ReadGameInfoChampionship(p_params, chunk, &p_info->m_unk0x8c);
+                        ReadGameInfoChampionship(p_reader, chunk, &p_info->m_unk0x8c);
                     }
                     chunk.Close();
                 } while (second.NextChunk());
@@ -361,7 +361,7 @@ void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p
     else {
         p_info->m_unk0xf8 = 0;
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // The loader builds these with operator new (0x00401fef); the base class's
@@ -378,65 +378,65 @@ CGameInfoWide::CGameInfoWide()
 // transform, CHOB for the second one. Like ReadGameInfoTrack, any other chunk
 // clears the byte at 0x34, but nothing sets it first. names guessed
 // FUNCTION: GRACHTEN 0x00402500
-void ReadGameInfoCharacter(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoCharacter(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                            CGameInfoWide* p_record) // name guessed
 {
-    if (p_file.m_unk0x10 != 0 && IsChunk(p_file, g_idGCHR)) {
-        if (p_file.NextChunk()) {
+    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGCHR)) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
+                MEIffReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
-                    ReadParamToken(p_params, p_record->m_unk0x38);
+                    ReadIffString(p_reader, p_record->m_unk0x38);
                 }
                 else if (IsChunk(chunk, g_idDESC)) {
-                    ReadParamToken(p_params, p_record->m_unk0x3c);
-                    ReadParamToken(p_params, p_record->m_unk0x40);
-                    ReadParamToken(p_params, p_record->m_unk0x44);
+                    ReadIffString(p_reader, p_record->m_unk0x3c);
+                    ReadIffString(p_reader, p_record->m_unk0x40);
+                    ReadIffString(p_reader, p_record->m_unk0x44);
                 }
                 else if (IsChunk(chunk, g_idPROP)) {
                     long value; // name guessed
-                    ReadParamLong(p_params, &value);
+                    ReadIffInt(p_reader, &value);
                     p_record->m_unk0x80 = value;
-                    ReadParamLong(p_params, &value);
+                    ReadIffInt(p_reader, &value);
                     p_record->m_unk0x84 = value;
-                    ReadParamLong(p_params, &value);
+                    ReadIffInt(p_reader, &value);
                     p_record->m_unk0x88 = value;
                 }
                 else if (IsChunk(chunk, g_idGMOB)) {
-                    ReadParamToken(p_params, p_record->m_unk0x48);
+                    ReadIffString(p_reader, p_record->m_unk0x48);
                 }
                 else if (IsChunk(chunk, g_idMNOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
                     MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
-                    ReadParamValue(p_params, &rotation.m_x);
-                    ReadParamValue(p_params, &rotation.m_y);
-                    ReadParamValue(p_params, &rotation.m_z);
-                    ReadParamValue(p_params, &position.m_x);
-                    ReadParamValue(p_params, &position.m_y);
-                    ReadParamValue(p_params, &position.m_z);
+                    ReadIffFloat(p_reader, &rotation.m_x);
+                    ReadIffFloat(p_reader, &rotation.m_y);
+                    ReadIffFloat(p_reader, &rotation.m_z);
+                    ReadIffFloat(p_reader, &position.m_x);
+                    ReadIffFloat(p_reader, &position.m_y);
+                    ReadIffFloat(p_reader, &position.m_z);
                     p_record->m_unk0x04 = METransform(rotation, position);
-                    ReadParamToken(p_params, p_record->m_unk0x00);
+                    ReadIffString(p_reader, p_record->m_unk0x00);
                 }
                 else if (IsChunk(chunk, g_idCHOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
                     MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
-                    ReadParamValue(p_params, &rotation.m_x);
-                    ReadParamValue(p_params, &rotation.m_y);
-                    ReadParamValue(p_params, &rotation.m_z);
-                    ReadParamValue(p_params, &position.m_x);
-                    ReadParamValue(p_params, &position.m_y);
-                    ReadParamValue(p_params, &position.m_z);
+                    ReadIffFloat(p_reader, &rotation.m_x);
+                    ReadIffFloat(p_reader, &rotation.m_y);
+                    ReadIffFloat(p_reader, &rotation.m_z);
+                    ReadIffFloat(p_reader, &position.m_x);
+                    ReadIffFloat(p_reader, &position.m_y);
+                    ReadIffFloat(p_reader, &position.m_z);
                     p_record->m_unk0x50 = METransform(rotation, position);
-                    ReadParamToken(p_params, p_record->m_unk0x4c);
+                    ReadIffString(p_reader, p_record->m_unk0x4c);
                 }
                 else {
                     p_record->m_unk0x34 = 0;
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Deletes the records behind the first key slot (the first key slot holds the
@@ -483,37 +483,37 @@ unsigned long CGameInfoBlock::GetRandomValue() // name guessed
 }
 
 // Reads three numbers. name guessed
-inline void ReadParamVector(CGameInfoParams& p_params, MEVector3& p_vector)
+inline void ReadIffVector(MEIffReader& p_reader, MEVector3& p_vector)
 {
-    ReadParamValue(p_params, &p_vector.m_x);
-    ReadParamValue(p_params, &p_vector.m_y);
-    ReadParamValue(p_params, &p_vector.m_z);
+    ReadIffFloat(p_reader, &p_vector.m_x);
+    ReadIffFloat(p_reader, &p_vector.m_y);
+    ReadIffFloat(p_reader, &p_vector.m_z);
 }
 
 // Reads the number chunk a LINK group starts with. name guessed
-inline void ReadLinkId(CGameInfoParams& p_params, long* p_id)
+inline void ReadLinkId(MEIffReader& p_reader, long* p_id)
 {
-    CGameInfoFile number(p_params);
-    ReadParamLong(p_params, p_id);
+    MEIffReadChunk number(p_reader);
+    ReadIffInt(p_reader, p_id);
     number.Close();
 }
 
 // Reads one LINK group: the link number, then the character behind it, or
 // nothing when an earlier group already had that number. names guessed
-inline void ReadLinkedCharacter(CGameInfoParams& p_params, CGameInfoFile& p_link,
+inline void ReadLinkedCharacter(MEIffReader& p_reader, MEIffReadChunk& p_link,
                                 CGameInfoWide*& p_character)
 {
     long id;
-    ReadLinkId(p_params, &id);
+    ReadLinkId(p_reader, &id);
     if (p_link.NextChunk()) {
         p_character = new CGameInfoWide;
-        p_params.AddLink(id, p_character);
-        CGameInfoFile body(p_params);
-        ReadGameInfoCharacter(p_params, body, p_character);
+        p_reader.AddLink(id, p_character);
+        MEIffReadChunk body(p_reader);
+        ReadGameInfoCharacter(p_reader, body, p_character);
         body.Close();
     }
     else {
-        p_character = (CGameInfoWide*) p_params.FindLink(id);
+        p_character = (CGameInfoWide*) p_reader.FindLink(id);
     }
     p_link.Close();
 }
@@ -522,24 +522,24 @@ inline void ReadLinkedCharacter(CGameInfoParams& p_params, CGameInfoFile& p_link
 // string (MNOB), and two lists of linked characters (GCLI and GCUL).
 // names guessed
 // FUNCTION: GRACHTEN 0x00402960
-void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoChampionship(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                               CGameInfoBlock* p_block)
 {
-    if (p_file.IsGroup() && IsChunk(p_file, g_idGCHM)) {
-        if (p_file.NextChunk()) {
+    if (p_chunk.IsGroup() && IsChunk(p_chunk, g_idGCHM)) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
+                MEIffReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
-                    ReadParamToken(p_params, p_block->m_unk0x00.m_unk0x38);
+                    ReadIffString(p_reader, p_block->m_unk0x00.m_unk0x38);
                 }
                 else if (IsChunk(chunk, g_idGTLI)) {
                     if (chunk.NextChunk()) {
                         do {
-                            CGameInfoFile item(p_params);
+                            MEIffReadChunk item(p_reader);
                             if (IsChunk(item, g_idGTRK)) {
                                 CGameInfoPair* track = new CGameInfoPair;
                                 if (track) {
-                                    ReadGameInfoTrack(p_params, item, track);
+                                    ReadGameInfoTrack(p_reader, item, track);
                                     ((std::vector<CGameInfoPair*>&) p_block->m_unk0x3c).push_back(track);
                                 }
                             }
@@ -550,19 +550,19 @@ void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
                 else if (IsChunk(chunk, g_idMNOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f); // name guessed
                     MEVector3 position(0.0f, 0.0f, 0.0f); // name guessed
-                    ReadParamVector(p_params, rotation);
-                    ReadParamVector(p_params, position);
+                    ReadIffVector(p_reader, rotation);
+                    ReadIffVector(p_reader, position);
                     p_block->m_unk0x00.m_unk0x04.FUN_0046a4d0(rotation);
                     p_block->m_unk0x00.m_unk0x04.SetPosition(position);
-                    ReadParamToken(p_params, p_block->m_unk0x00.m_unk0x00);
+                    ReadIffString(p_reader, p_block->m_unk0x00.m_unk0x00);
                 }
                 else if (IsChunk(chunk, g_idGCLI)) {
                     if (chunk.NextChunk()) {
                         do {
-                            CGameInfoFile link(p_params);
+                            MEIffReadChunk link(p_reader);
                             if (IsChunk(link, g_idLINK)) {
                                 CGameInfoWide* character = NULL;
-                                ReadLinkedCharacter(p_params, link, character);
+                                ReadLinkedCharacter(p_reader, link, character);
                                 ((std::vector<CGameInfoWide*>&) p_block->m_unk0x4c).push_back(character);
                             }
                             link.Close();
@@ -572,10 +572,10 @@ void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
                 else if (IsChunk(chunk, g_idGCUL)) {
                     if (chunk.NextChunk()) {
                         do {
-                            CGameInfoFile link(p_params);
+                            MEIffReadChunk link(p_reader);
                             if (IsChunk(link, g_idLINK)) {
                                 CGameInfoWide* character = NULL;
-                                ReadLinkedCharacter(p_params, link, character);
+                                ReadLinkedCharacter(p_reader, link, character);
                                 ((std::vector<CGameInfoWide*>&) p_block->m_unk0x5c).push_back(character);
                             }
                             link.Close();
@@ -583,13 +583,13 @@ void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
                     }
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
     else {
         p_block->m_unk0x00.m_unk0x34 = 0;
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // The chunk list behind a GTRK chunk, read into p_record: the NAME, SCFN and
@@ -599,43 +599,43 @@ void ReadGameInfoChampionship(CGameInfoParams& p_params, CGameInfoFile& p_file,
 // to be open (the byte at 0x10) and its first chunk has to be GTRK; every way
 // out closes the file again. names guessed
 // FUNCTION: GRACHTEN 0x00402e70
-void ReadGameInfoTrack(CGameInfoParams& p_params, CGameInfoFile& p_file,
+void ReadGameInfoTrack(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
                        CGameInfoPair* p_record)
 {
-    if (p_file.m_unk0x10 != 0 && IsChunk(p_file, g_idGTRK)) {
+    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGTRK)) {
         p_record->m_unk0x34 = 1;
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params);
+                MEIffReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
-                    ReadParamToken(p_params, p_record->m_unk0x38);
+                    ReadIffString(p_reader, p_record->m_unk0x38);
                 }
                 else if (IsChunk(chunk, g_idMNOB)) {
                     float rgValues[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-                    ReadParamValue(p_params, &rgValues[0]);
-                    ReadParamValue(p_params, &rgValues[1]);
-                    ReadParamValue(p_params, &rgValues[2]);
-                    ReadParamValue(p_params, &rgValues[3]);
-                    ReadParamValue(p_params, &rgValues[4]);
-                    ReadParamValue(p_params, &rgValues[5]);
+                    ReadIffFloat(p_reader, &rgValues[0]);
+                    ReadIffFloat(p_reader, &rgValues[1]);
+                    ReadIffFloat(p_reader, &rgValues[2]);
+                    ReadIffFloat(p_reader, &rgValues[3]);
+                    ReadIffFloat(p_reader, &rgValues[4]);
+                    ReadIffFloat(p_reader, &rgValues[5]);
                     p_record->m_unk0x04.FUN_0046a4d0(*(MEVector3*) &rgValues[0]);
                     p_record->m_unk0x04.SetPosition(*(MEVector3*) &rgValues[3]);
-                    ReadParamToken(p_params, p_record->m_unk0x00);
+                    ReadIffString(p_reader, p_record->m_unk0x00);
                 }
                 else if (IsChunk(chunk, g_idSCFN)) {
-                    ReadParamToken(p_params, p_record->m_unk0x3c);
+                    ReadIffString(p_reader, p_record->m_unk0x3c);
                 }
                 else if (IsChunk(chunk, g_idSTFN)) {
-                    ReadParamToken(p_params, p_record->m_unk0x40);
+                    ReadIffString(p_reader, p_record->m_unk0x40);
                 }
                 else {
                     p_record->m_unk0x34 = 0;
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // VC6 drops the empty loop but keeps the iterator's initial value. Only
@@ -656,7 +656,7 @@ inline CKeyDef::~CKeyDef()
 // the inline CString::operator+=(char) from AFX.INL (0x004d7425), which calls
 // ConcatInPlace with the character's stack address. names guessed
 // FUNCTION: GRACHTEN 0x00403040
-CString MEIffID::GetIdString()
+CString MEIffID::GetText()
 {
     CString strId;
     strId += (char) m_id;

@@ -3,7 +3,7 @@
 #include "engine/memath.h"
 #include "engine/memodelreader.h"
 
-void ReadParamValue(CGameInfoParams& p_params, float* p_out); // 0x00466120, name guessed
+void ReadIffFloat(MEIffReader& p_reader, float* p_out); // 0x00466120, name guessed
 
 DECOMP_SIZE_ASSERT(MEBoundingBox, 0x28)
 
@@ -192,13 +192,13 @@ bool MEBoundingBox::Intersects(const MESegment& p_segment, MEVector3* p_point) c
 // Reads a box from the parameter parser: the minimum and maximum of each axis.
 // name guessed
 // FUNCTION: GRACHTEN 0x00481400
-void ReadParamValue(CGameInfoParams& p_params, MEBoundingBox& p_box)
+void ReadIffFloat(MEIffReader& p_reader, MEBoundingBox& p_box)
 {
-    ReadParamValue(p_params, &p_box.m_minX);
-    ReadParamValue(p_params, &p_box.m_maxX);
-    ReadParamValue(p_params, &p_box.m_minY);
-    ReadParamValue(p_params, &p_box.m_maxY);
-    ReadParamValue(p_params, &p_box.m_minZ);
-    ReadParamValue(p_params, &p_box.m_maxZ);
+    ReadIffFloat(p_reader, &p_box.m_minX);
+    ReadIffFloat(p_reader, &p_box.m_maxX);
+    ReadIffFloat(p_reader, &p_box.m_minY);
+    ReadIffFloat(p_reader, &p_box.m_maxY);
+    ReadIffFloat(p_reader, &p_box.m_minZ);
+    ReadIffFloat(p_reader, &p_box.m_maxZ);
     p_box.UpdateSphere();
 }

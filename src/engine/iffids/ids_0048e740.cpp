@@ -350,27 +350,27 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
 // SPHT group per child, each added to the children after the node's sphere
 // is grown around it. names guessed
 // FUNCTION: GRACHTEN 0x0048f270
-void ReadSphereTree(CGameInfoParams& p_params, CGameInfoFile& p_file, MEControlUnk0x50* p_node) // name guessed
+void ReadSphereTree(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEControlUnk0x50* p_node) // name guessed
 {
-    if (p_file.m_unk0x04.m_id == g_idSPHT.m_id) {
-        if (p_file.NextChunk()) {
+    if (p_chunk.m_id.m_id == g_idSPHT.m_id) {
+        if (p_chunk.NextChunk()) {
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                if (chunk.m_unk0x04.m_id == g_idSPHR.m_id) {
-                    ReadParamValue(p_params, &p_node->m_center.m_x);
-                    ReadParamValue(p_params, &p_node->m_center.m_y);
-                    ReadParamValue(p_params, &p_node->m_center.m_z);
-                    ReadParamValue(p_params, &p_node->m_radius);
+                MEIffReadChunk chunk(p_reader);
+                if (chunk.m_id.m_id == g_idSPHR.m_id) {
+                    ReadIffFloat(p_reader, &p_node->m_center.m_x);
+                    ReadIffFloat(p_reader, &p_node->m_center.m_y);
+                    ReadIffFloat(p_reader, &p_node->m_center.m_z);
+                    ReadIffFloat(p_reader, &p_node->m_radius);
                 }
-                else if (chunk.m_unk0x04.m_id == g_idSPHT.m_id) {
+                else if (chunk.m_id.m_id == g_idSPHT.m_id) {
                     MEControlUnk0x50 child; // name guessed
-                    ReadSphereTree(p_params, chunk, &child);
+                    ReadSphereTree(p_reader, chunk, &child);
                     p_node->m_children.push_back(child);
                     p_node->Grow();
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }

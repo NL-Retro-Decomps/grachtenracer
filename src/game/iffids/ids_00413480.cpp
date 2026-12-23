@@ -9,29 +9,29 @@
 // GLOBAL: GRACHTEN 0x00520680
 MEIffID g_pathIdLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed: the item list source's constructor checks it
 
-void ReadPathNodeContents(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode* p_node); // 0x0045e520, name guessed
+void ReadPathNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode* p_node); // 0x0045e520, name guessed
 
 // Reads a LINK chunk to a waypoint: the waypoint's ID (LKID), then, the
 // first time the file names it, the waypoint itself, registered under that
 // ID. Later links only name the ID. names guessed
 // FUNCTION: GRACHTEN 0x00413370
-void ReadPathNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CPathNode** p_out) // name guessed
+void ReadPathNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode** p_out) // name guessed
 {
-    if (p_file.m_unk0x04.m_id == g_pathIdLINK.m_id) {
+    if (p_chunk.m_id.m_id == g_pathIdLINK.m_id) {
         long id; // name guessed
-        CGameInfoFile lkid(p_params); // name guessed
-        ReadParamLong(p_params, &id);
+        MEIffReadChunk lkid(p_reader);
+        ReadIffInt(p_reader, &id);
         lkid.Close();
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             *p_out = new CPathNode;
-            p_params.AddLink(id, *p_out);
-            CGameInfoFile contents(p_params); // name guessed
-            ReadPathNodeContents(p_params, contents, *p_out);
+            p_reader.AddLink(id, *p_out);
+            MEIffReadChunk contents(p_reader);
+            ReadPathNodeContents(p_reader, contents, *p_out);
             contents.Close();
         }
         else {
-            *p_out = (CPathNode*) p_params.FindLink(id);
+            *p_out = (CPathNode*) p_reader.FindLink(id);
         }
     }
-    p_file.Close();
+    p_chunk.Close();
 }

@@ -46,19 +46,19 @@ MEAudioManager::MEAudioManager(const char* p_configFile)
     : m_ready(true), m_listener(NULL), m_muted(false)
 {
     if (p_configFile) {
-        CGameInfoParams params(GetModulePath() + CString("\\") + p_configFile);
-        if (params.m_unk0x00) {
-            CGameInfoFile file(params);
-            if (file.m_unk0x10 && file.m_unk0x04.m_id == g_idAUSS.m_id) {
-                while (file.NextChunk()) {
-                    CGameInfoFile item(params);
+        MEIffReader reader(GetModulePath() + CString("\\") + p_configFile);
+        if (reader.m_ok) {
+            MEIffReadChunk root(reader);
+            if (root.m_isGroup && root.m_id.m_id == g_idAUSS.m_id) {
+                while (root.NextChunk()) {
+                    MEIffReadChunk item(reader);
                     m_settings.push_back(MEAudioSetting());
                     MEAudioSetting& setting = m_settings.back();
-                    if (!item.m_unk0x10 && item.m_unk0x04.m_id == g_idITEM.m_id) {
-                        ReadParamToken(params, setting.m_name);
+                    if (!item.m_isGroup && item.m_id.m_id == g_idITEM.m_id) {
+                        ReadIffString(reader, setting.m_name);
                         setting.m_name = MENormalizeName(setting.m_name);
-                        ReadParamValue(params, &setting.m_distanceScale);
-                        ReadParamValue(params, &setting.m_dopplerScale);
+                        ReadIffFloat(reader, &setting.m_distanceScale);
+                        ReadIffFloat(reader, &setting.m_dopplerScale);
                     }
                     // The original calls 0x00465b90 twice here. Maybe two
                     // functions with the same body that the linker folded.

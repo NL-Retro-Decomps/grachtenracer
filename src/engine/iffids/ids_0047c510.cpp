@@ -224,39 +224,39 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // Reads the 3DST chunk that WriteDisplayConfig writes. The API goes through a
 // local, the other numbers are read in place. name guessed
 // FUNCTION: GRACHTEN 0x0047c9d0
-void ReadDisplayConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDisplayConfig* p_config) // name guessed
+void ReadDisplayConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDisplayConfig* p_config) // name guessed
 {
-    if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_id3DST.m_id) {
+    if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_id3DST.m_id) {
         long api; // name guessed
-        ReadParamLong(p_params, &api);
+        ReadIffInt(p_reader, &api);
         p_config->m_api = api;
-        ReadParamLong(p_params, (long*) &p_config->m_width);
-        ReadParamLong(p_params, (long*) &p_config->m_height);
-        ReadParamLong(p_params, (long*) &p_config->m_bitDepth);
-        ReadParamBool(p_params, &p_config->m_windowed);
-        ReadParamGuid(p_params, &p_config->m_device);
-        ReadParamToken(p_params, p_config->m_glLibrary);
-        ReadParamBool(p_params, &p_config->m_no8BitTextures);
-        ReadParamBool(p_params, &p_config->m_noMipMapping);
+        ReadIffInt(p_reader, (long*) &p_config->m_width);
+        ReadIffInt(p_reader, (long*) &p_config->m_height);
+        ReadIffInt(p_reader, (long*) &p_config->m_bitDepth);
+        ReadIffBool(p_reader, &p_config->m_windowed);
+        ReadIffGuid(p_reader, &p_config->m_device);
+        ReadIffString(p_reader, p_config->m_glLibrary);
+        ReadIffBool(p_reader, &p_config->m_no8BitTextures);
+        ReadIffBool(p_reader, &p_config->m_noMipMapping);
     }
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves the display settings as one 3DST chunk: the API, the screen mode, the
 // flag at 0x10, the device, the OpenGL library and the two flags at 0x28.
 // names guessed
 // FUNCTION: GRACHTEN 0x0047ca70
-void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config) // name guessed
+void WriteDisplayConfig(MEIffWriter& p_writer, MEDisplayConfig* p_config) // name guessed
 {
-    CGameInfoChunk chunk(p_params, g_id3DST, false); // name guessed
-    WriteParamLong(p_params, p_config->m_api);
-    WriteParamLong(p_params, p_config->m_width);
-    WriteParamLong(p_params, p_config->m_height);
-    WriteParamLong(p_params, p_config->m_bitDepth);
-    WriteParamByte(p_params, p_config->m_windowed);
-    WriteParamGuid(p_params, p_config->m_device);
-    WriteParamString(p_params, p_config->m_glLibrary);
-    WriteParamByte(p_params, p_config->m_no8BitTextures);
-    WriteParamByte(p_params, p_config->m_noMipMapping);
+    MEIffWriteChunk chunk(p_writer, g_id3DST, false);
+    WriteIffInt(p_writer, p_config->m_api);
+    WriteIffInt(p_writer, p_config->m_width);
+    WriteIffInt(p_writer, p_config->m_height);
+    WriteIffInt(p_writer, p_config->m_bitDepth);
+    WriteIffBool(p_writer, p_config->m_windowed);
+    WriteIffGuid(p_writer, p_config->m_device);
+    WriteIffString(p_writer, p_config->m_glLibrary);
+    WriteIffBool(p_writer, p_config->m_no8BitTextures);
+    WriteIffBool(p_writer, p_config->m_noMipMapping);
     chunk.End();
 }

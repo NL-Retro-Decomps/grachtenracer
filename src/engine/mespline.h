@@ -188,11 +188,11 @@ public:
     std::vector<float> m_values; // 0x14, name guessed: one per value of a key
 };
 
-class CGameInfoParams;
-class CGameInfoFile;
+class MEIffReader;
+class MEIffReadChunk;
 
 // Reads a spline chunk (SPLN): the value count, the keys and their values.
 // In game/unknowns.cpp. 0x004a9820, name guessed
-void ReadSpline(CGameInfoParams& p_params, CGameInfoFile& p_file, MESpline* p_spline);
+void ReadSpline(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MESpline* p_spline);
 
 #endif // MESPLINE_H

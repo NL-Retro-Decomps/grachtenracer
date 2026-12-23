@@ -426,22 +426,22 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // The STSC fields are shared between the standalone and inline readers.
 // The two names surround the transform. The last field defaults to 2. Names guessed.
-static inline void ReadEntryFields(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+static inline void ReadEntryFields(MEIffReader& p_reader, CItemSourceEntry* p_entry)
 {
     long unk = 2; // name guessed
-    ReadParamToken(p_params, p_entry->m_unk0x00);
-    ReadTransform(p_params, (float*) &p_entry->m_unk0x08);
-    ReadParamToken(p_params, p_entry->m_unk0x04);
-    ReadParamBool(p_params, &p_entry->m_unk0x38);
-    ReadParamLong(p_params, &unk);
+    ReadIffString(p_reader, p_entry->m_unk0x00);
+    ReadTransform(p_reader, (float*) &p_entry->m_unk0x08);
+    ReadIffString(p_reader, p_entry->m_unk0x04);
+    ReadIffBool(p_reader, &p_entry->m_unk0x38);
+    ReadIffInt(p_reader, &unk);
     p_entry->m_unk0x3c = unk;
 }
 
 // The standalone reader also clears any previous control reference. Names guessed.
 // FUNCTION: GRACHTEN 0x0040e3b0
-void ReadItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+void ReadItemSourceEntry(MEIffReader& p_reader, CItemSourceEntry* p_entry)
 {
-    ReadEntryFields(p_params, p_entry);
+    ReadEntryFields(p_reader, p_entry);
     p_entry->m_unk0x40.Clear();
 }
 
@@ -449,16 +449,16 @@ void ReadItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
 // 0x38 and 0x3c. The item source's save inlines this copy (same file); the
 // stage save (0x00412700) calls it. names guessed
 // FUNCTION: GRACHTEN 0x0040e430
-void WriteItemSourceEntry(CGameInfoParams& p_params, CItemSourceEntry* p_entry)
+void WriteItemSourceEntry(MEIffWriter& p_writer, CItemSourceEntry* p_entry)
 {
-    WriteParamString(p_params, p_entry->m_unk0x00);
-    WriteTransform(p_params, p_entry->m_unk0x08);
-    WriteParamString(p_params, p_entry->m_unk0x04);
-    WriteParamByte(p_params, p_entry->m_unk0x38);
-    WriteParamLong(p_params, p_entry->m_unk0x3c);
+    WriteIffString(p_writer, p_entry->m_unk0x00);
+    WriteTransform(p_writer, p_entry->m_unk0x08);
+    WriteIffString(p_writer, p_entry->m_unk0x04);
+    WriteIffBool(p_writer, p_entry->m_unk0x38);
+    WriteIffInt(p_writer, p_entry->m_unk0x3c);
 }
 
-void ReadCanalBounds(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
+void ReadCanalBounds(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
 void FUN_00408200(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
 
 // In the entry and water paths VC6 inlines the null check but still calls
@@ -517,32 +517,32 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
 // group. The item source's reader inlines it. names guessed
 static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 {
-    CGameInfoParams params(p_path); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return false;
     }
-    params.SetRange(FUN_00408200, 0.1f);
-    CGameInfoFile file(params); // name guessed
-    if (file.m_unk0x04.m_id != g_idCBND.m_id) {
+    reader.SetProgress(FUN_00408200, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_idCBND.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                     file.m_unk0x04.GetIdString(), g_idCBND.GetIdString());
+                     root.m_id.GetText(), g_idCBND.GetText());
         return false;
     }
-    ReadCanalBounds(params, file, p_bounds);
-    file.Close();
+    ReadCanalBounds(reader, root, p_bounds);
+    root.Close();
     return true;
 }
 
 // Loads the water from the file of the detail setting. name guessed
-inline void ReadWater(CGameInfoParams& p_params, CItemSource* p_source, const CString& p_folder)
+inline void ReadWater(MEIffReader& p_reader, CItemSource* p_source, const CString& p_folder)
 {
     if (p_source->m_unk0x20) {
         p_source->m_unk0x20->VTable0x04();
         ClearRef(p_source->m_unk0x20);
     }
-    ReadParamToken(p_params, p_source->m_waterFile0);
-    ReadParamToken(p_params, p_source->m_waterFile1);
-    ReadParamToken(p_params, p_source->m_waterFile2);
+    ReadIffString(p_reader, p_source->m_waterFile0);
+    ReadIffString(p_reader, p_source->m_waterFile1);
+    ReadIffString(p_reader, p_source->m_waterFile2);
     int quality = theApp.m_config.GetWaterDetail(); // name guessed
     DWORD start = GetTickCount(); // name guessed
     AssignRefInline(p_source->m_unk0x20, new CWaterControl());
@@ -569,11 +569,11 @@ inline void ReadWater(CGameInfoParams& p_params, CItemSource* p_source, const CS
 }
 
 // Group these reads to keep all four size calls in the BOOK insert. Names guessed.
-static inline void ReadBookPoint(CGameInfoParams& p_params, MEVector3& p_point)
+static inline void ReadBookPoint(MEIffReader& p_reader, MEVector3& p_point)
 {
-    ReadParamValue(p_params, &p_point.m_x);
-    ReadParamValue(p_params, &p_point.m_y);
-    ReadParamValue(p_params, &p_point.m_z);
+    ReadIffFloat(p_reader, &p_point.m_x);
+    ReadIffFloat(p_reader, &p_point.m_y);
+    ReadIffFloat(p_reader, &p_point.m_z);
 }
 
 // Reads what WriteItemSource writes: loads the level, the canal and bridge
@@ -583,23 +583,23 @@ static inline void ReadBookPoint(CGameInfoParams& p_params, MEVector3& p_point)
 // Keeping the canal and bridge references live from the loop entry makes
 // VC6 load the GetTickCount pointer on both the entry and the back edge.
 // FUNCTION: GRACHTEN 0x0040f290
-void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSource* p_source) // name guessed
+void ReadItemSource(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CItemSource* p_source) // name guessed
 {
     theApp.m_loadStep = 0.3f;
-    if (p_file.IsGroup() && IsSameId(p_file.m_unk0x04, g_itemSourceIdSCEN)) {
+    if (p_chunk.IsGroup() && IsSameId(p_chunk.m_id, g_itemSourceIdSCEN)) {
         CString folder = GetModulePath() + CString("\\"); // name guessed
-        if (p_file.NextChunk()) {
+        if (p_chunk.NextChunk()) {
             MERefPtr<CCanalBounds>& canal = p_source->m_unk0x10; // name guessed
             MERefPtr<CBridgeBounds>& bridge = p_source->m_unk0x18; // name guessed
             do {
-                CGameInfoFile chunk(p_params); // name guessed
-                if (IsSameId(chunk.m_unk0x04, g_idLVFN)) {
+                MEIffReadChunk chunk(p_reader);
+                if (IsSameId(chunk.m_id, g_idLVFN)) {
                     MERefPtr<CLevel>& level = p_source->m_unk0x08; // name guessed
                     if (level) {
                         level->VTable0x04();
                         ClearRef(level);
                     }
-                    ReadParamToken(p_params, p_source->m_levelFile);
+                    ReadIffString(p_reader, p_source->m_levelFile);
                     DWORD start = GetTickCount(); // name guessed
                     theApp.m_loadStep = 0.6f;
                     AssignRef(level, LoadLevel(folder + p_source->m_levelFile, FUN_00408200, 0.01f));
@@ -608,12 +608,12 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     theApp.m_loadStep = 0.3f;
                     MEDebugPrint("Loading of level took: %d ms\n", GetTickCount() - start);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idCBFN)) {
+                else if (IsSameId(chunk.m_id, g_idCBFN)) {
                     if (canal) {
                         canal->VTable0x04();
                         ClearRef(canal);
                     }
-                    ReadParamToken(p_params, p_source->m_canalBoundsFile);
+                    ReadIffString(p_reader, p_source->m_canalBoundsFile);
                     DWORD start = GetTickCount(); // name guessed
                     theApp.m_loadStep = 0.06f;
                     AssignRef(canal, new CCanalBounds());
@@ -628,12 +628,12 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     theApp.m_loadStep = 0.3f;
                     MEDebugPrint("Loading of canal bounds took: %d ms\n", GetTickCount() - start);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idBBFN)) {
+                else if (IsSameId(chunk.m_id, g_idBBFN)) {
                     if (bridge) {
                         bridge->VTable0x04();
                         ClearRef(bridge);
                     }
-                    ReadParamToken(p_params, p_source->m_bridgeBoundsFile);
+                    ReadIffString(p_reader, p_source->m_bridgeBoundsFile);
                     DWORD start = GetTickCount(); // name guessed
                     AssignRef(bridge, new CBridgeBounds());
                     if (!bridge->Load(folder + p_source->m_bridgeBoundsFile)) {
@@ -644,30 +644,30 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     }
                     MEDebugPrint("Loading of bridge bounds took: %d ms\n", GetTickCount() - start);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idWFN)) {
-                    ReadWater(p_params, p_source, folder);
+                else if (IsSameId(chunk.m_id, g_idWFN)) {
+                    ReadWater(p_reader, p_source, folder);
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
+                else if (IsSameId(chunk.m_id, g_idSTSC)) {
                     if (theApp.m_config.GetSceneryDetail() != 3) {
                         CItemSourceEntry entry; // name guessed
-                        ReadEntryFields(p_params, &entry);
+                        ReadEntryFields(p_reader, &entry);
                         DropSourceRef(entry.m_unk0x40);
                         if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail()) {
                             p_source->AddEntry(entry);
                         }
                     }
                 }
-                else if (IsSameId(chunk.m_unk0x04, g_idBOOK)) {
+                else if (IsSameId(chunk.m_id, g_idBOOK)) {
                     MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
-                    ReadBookPoint(p_params, point);
+                    ReadBookPoint(p_reader, point);
                     p_source->m_unk0x48.push_back(point);
                 }
                 chunk.Close();
-            } while (p_file.NextChunk());
+            } while (p_chunk.NextChunk());
         }
     }
     theApp.m_loadTotal += theApp.m_loadStep;
-    p_file.Close();
+    p_chunk.Close();
 }
 
 // Saves an item source as a SCEN group: the level, canal bounds and bridge
@@ -675,35 +675,35 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
 // item list source does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK
 // points. names guessed
 // FUNCTION: GRACHTEN 0x0040fe80
-void WriteItemSource(CGameInfoParams& p_params, CItemSource* p_source) // name guessed
+void WriteItemSource(MEIffWriter& p_writer, CItemSource* p_source) // name guessed
 {
-    CGameInfoChunk group(p_params, g_itemSourceIdSCEN, true); // name guessed
-    CGameInfoChunk level(p_params, g_idLVFN, false); // name guessed
-    WriteParamString(p_params, p_source->m_levelFile);
+    MEIffWriteChunk group(p_writer, g_itemSourceIdSCEN, true);
+    MEIffWriteChunk level(p_writer, g_idLVFN, false);
+    WriteIffString(p_writer, p_source->m_levelFile);
     level.End();
-    CGameInfoChunk canal(p_params, g_idCBFN, false); // name guessed
-    WriteParamString(p_params, p_source->m_canalBoundsFile);
+    MEIffWriteChunk canal(p_writer, g_idCBFN, false);
+    WriteIffString(p_writer, p_source->m_canalBoundsFile);
     canal.End();
-    CGameInfoChunk bridge(p_params, g_idBBFN, false); // name guessed
-    WriteParamString(p_params, p_source->m_bridgeBoundsFile);
+    MEIffWriteChunk bridge(p_writer, g_idBBFN, false);
+    WriteIffString(p_writer, p_source->m_bridgeBoundsFile);
     bridge.End();
-    CGameInfoChunk water(p_params, g_idWFN, false); // name guessed
-    WriteParamString(p_params, p_source->m_waterFile0);
-    WriteParamString(p_params, p_source->m_waterFile1);
-    WriteParamString(p_params, p_source->m_waterFile2);
+    MEIffWriteChunk water(p_writer, g_idWFN, false);
+    WriteIffString(p_writer, p_source->m_waterFile0);
+    WriteIffString(p_writer, p_source->m_waterFile1);
+    WriteIffString(p_writer, p_source->m_waterFile2);
     water.End();
     for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
         if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00(it->m_unk0x40)) {
-            CGameInfoChunk chunk(p_params, g_idSTSC, false); // name guessed
-            WriteItemSourceEntry(p_params, it);
+            MEIffWriteChunk chunk(p_writer, g_idSTSC, false);
+            WriteItemSourceEntry(p_writer, it);
             chunk.End();
         }
     }
     for (std::vector<MEVector3>::iterator point = p_source->m_unk0x48.begin(); point != p_source->m_unk0x48.end(); point++) {
-        CGameInfoChunk chunk(p_params, g_idBOOK, false);
-        WriteParamValue(p_params, point->m_x);
-        WriteParamValue(p_params, point->m_y);
-        WriteParamValue(p_params, point->m_z);
+        MEIffWriteChunk chunk(p_writer, g_idBOOK, false);
+        WriteIffFloat(p_writer, point->m_x);
+        WriteIffFloat(p_writer, point->m_y);
+        WriteIffFloat(p_writer, point->m_z);
         chunk.End();
     }
     group.End();

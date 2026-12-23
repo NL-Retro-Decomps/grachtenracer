@@ -29,31 +29,31 @@ static inline CSector* SectorForPoint(CLevel* p_level, const MEVector2& p_point)
 // The level file's own chunk IDs from iffids/ids_00449150.cpp. Names guessed.
 extern MEIffID g_levelIdLIST;
 extern MEIffID g_levelIdNAME;
-void ReadLevelName(CGameInfoParams& p_params, CGameInfoFile& p_chunk, CLevelUnk0x0c& p_entry); // 0x0044e120, name guessed
+void ReadLevelName(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CLevelUnk0x0c& p_entry); // 0x0044e120, name guessed
 
 static inline void ReadLevelNames(const char* p_path, std::vector<CLevelUnk0x0c>& p_names) // name guessed
 {
     p_names.clear();
-    CGameInfoParams params(p_path); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return;
     }
-    params.SetRange(NULL, 0.1f);
-    CGameInfoFile file(params); // name guessed
-    if (file.m_unk0x04.m_id != g_levelIdLIST.m_id) {
+    reader.SetProgress(NULL, 0.1f);
+    MEIffReadChunk root(reader);
+    if (root.m_id.m_id != g_levelIdLIST.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path,
-                     file.m_unk0x04.GetIdString());
+                     root.m_id.GetText());
         return;
     }
-    while (file.NextChunk()) {
-        CGameInfoFile chunk(params); // name guessed
+    while (root.NextChunk()) {
+        MEIffReadChunk chunk(reader);
 #pragma inline_depth(0)
         CLevelUnk0x0c entry; // name guessed
 #pragma inline_depth()
-        ReadLevelName(params, chunk, entry);
-        if (chunk.m_unk0x04.m_id != g_levelIdNAME.m_id) {
+        ReadLevelName(reader, chunk, entry);
+        if (chunk.m_id.m_id != g_levelIdNAME.m_id) {
             MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
-                         chunk.m_unk0x04.GetIdString(), g_levelIdNAME.GetIdString());
+                         chunk.m_id.GetText(), g_levelIdNAME.GetText());
             return;
         }
         p_names.push_back(entry);

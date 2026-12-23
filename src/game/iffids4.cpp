@@ -227,37 +227,37 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // FUNCTION: GRACHTEN 0x00461e10
 bool CGameConfig::Load(const char* p_path)
 {
-    CGameInfoParams params(p_path); // name guessed
-    if (!params.m_unk0x00) {
+    MEIffReader reader(p_path);
+    if (!reader.m_ok) {
         return false;
     }
 
-    CGameInfoFile display(params); // name guessed
-    if (display.m_unk0x04.m_id != g_id3DST.m_id) {
+    MEIffReadChunk display(reader);
+    if (display.m_id.m_id != g_id3DST.m_id) {
         return false;
     }
-    ReadDisplayConfig(params, display, &m_display);
+    ReadDisplayConfig(reader, display, &m_display);
     display.Close();
 
-    CGameInfoFile audio(params); // name guessed
-    if (audio.m_unk0x04.m_id != g_idAUST.m_id) {
+    MEIffReadChunk audio(reader);
+    if (audio.m_id.m_id != g_idAUST.m_id) {
         return false;
     }
-    ReadAudioConfig(params, audio, &m_audio);
+    ReadAudioConfig(reader, audio, &m_audio);
     audio.Close();
 
-    CGameInfoFile props(params); // name guessed
-    if (props.m_unk0x04.m_id != g_idPROP.m_id) {
+    MEIffReadChunk props(reader);
+    if (props.m_id.m_id != g_idPROP.m_id) {
         return false;
     }
-    ReadParamLong(params, (long*) &m_profile);
-    ReadParamULong(params, (unsigned long*) &m_viewDistance);
-    ReadParamULong(params, (unsigned long*) &m_effects);
-    ReadParamULong(params, (unsigned long*) &m_sceneryDetail);
-    ReadParamULong(params, (unsigned long*) &m_waterDetail);
-    ReadParamULong(params, (unsigned long*) &m_textureDetail);
-    ReadParamBool(params, &m_skipVideos);
-    ReadParamBool(params, &m_useDirectX5);
+    ReadIffInt(reader, (long*) &m_profile);
+    ReadIffULong(reader, (unsigned long*) &m_viewDistance);
+    ReadIffULong(reader, (unsigned long*) &m_effects);
+    ReadIffULong(reader, (unsigned long*) &m_sceneryDetail);
+    ReadIffULong(reader, (unsigned long*) &m_waterDetail);
+    ReadIffULong(reader, (unsigned long*) &m_textureDetail);
+    ReadIffBool(reader, &m_skipVideos);
+    ReadIffBool(reader, &m_useDirectX5);
     props.Close();
 
     if (m_useDirectX5) {
@@ -274,29 +274,28 @@ bool CGameConfig::Load(const char* p_path)
 }
 
 // Names guessed.
-void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config); // 0x0047ca70
-void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config);     // 0x00475080
+void WriteDisplayConfig(MEIffWriter& p_writer, MEDisplayConfig* p_config); // 0x0047ca70
+void WriteAudioConfig(MEIffWriter& p_writer, MEAudioConfig* p_config);     // 0x00475080
 
 // Writes what Load reads. CGrachtenApp passes "\GrachtenRacer.cfg". names guessed
 // FUNCTION: GRACHTEN 0x00462020
 bool CGameConfig::Save(const char* p_path)
 {
-    CAppFile file(p_path, false); // name guessed
-    if (!file.good()) {
+    MEIffWriter writer(p_path, false);
+    if (!writer.good()) {
         return false;
     }
-    CGameInfoParams& params = (CGameInfoParams&) file; // name guessed
-    WriteDisplayConfig(params, &m_display);
-    WriteAudioConfig(params, &m_audio);
-    CGameInfoChunk props(params, g_idPROP, false); // name guessed
-    WriteParamLong(params, m_profile);
-    WriteParamInt(params, m_viewDistance);
-    WriteParamInt(params, m_effects);
-    WriteParamInt(params, m_sceneryDetail);
-    WriteParamInt(params, m_waterDetail);
-    WriteParamInt(params, m_textureDetail);
-    WriteParamByte(params, m_skipVideos);
-    WriteParamByte(params, m_useDirectX5);
+    WriteDisplayConfig(writer, &m_display);
+    WriteAudioConfig(writer, &m_audio);
+    MEIffWriteChunk props(writer, g_idPROP, false);
+    WriteIffInt(writer, m_profile);
+    WriteIffULong(writer, m_viewDistance);
+    WriteIffULong(writer, m_effects);
+    WriteIffULong(writer, m_sceneryDetail);
+    WriteIffULong(writer, m_waterDetail);
+    WriteIffULong(writer, m_textureDetail);
+    WriteIffBool(writer, m_skipVideos);
+    WriteIffBool(writer, m_useDirectX5);
     props.End();
     return true;
 }

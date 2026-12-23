@@ -218,7 +218,7 @@ void MEPrintLastError() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00469f20
-bool FUN_00469f20(CString& p_path, CString& p_out) // name guessed
+bool MEFindOnCD(CString& p_path, CString& p_out)
 {
     DWORD drives = GetLogicalDrives(); // name guessed
     for (int i = 0; i < 26; i++) {

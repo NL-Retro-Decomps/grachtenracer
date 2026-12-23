@@ -83,7 +83,7 @@ bool MEModel::LoadME00(const CString& p_file)
     std::vector<MEMaterial> materials; // name guessed
 
     MEScriptReader reader(p_file, 0, 1); // name guessed
-    if (!reader.m_unk0x00) {
+    if (!reader.m_ok) {
         return false;
     }
 
