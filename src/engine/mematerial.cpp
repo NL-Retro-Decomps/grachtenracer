@@ -933,13 +933,3 @@ inline void WriteChunk(CGameInfoParams& p_params, const MEIffID& p_id, const boo
     WriteParamByte(p_params, p_value);
     chunk.End();
 }
-
-// MELoadTexture (0x004775e0, not decompiled yet) adds its entries to
-// MEMaterialCache::s_textures; the exe keeps that list's insert (0x00477920) and the entry's
-// copy (0x00477d90) out of line. name guessed
-#pragma inline_depth(0)
-void FUN_texture_vector_holder(const METextureCacheEntry& p_entry) // name guessed
-{
-    MEMaterialCache::s_textures.insert(MEMaterialCache::s_textures.end(), 2, p_entry);
-}
-#pragma inline_depth()

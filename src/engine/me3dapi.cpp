@@ -53,10 +53,6 @@ float FUN_degToRad(float p_degrees) // name guessed
     return p_degrees * 0.017453292f;
 }
 
-// Nothing decompiled calls the helper yet; taking its address keeps the
-// build emitting it. name guessed
-static float (*const g_degToRadFunc)(float) = &FUN_degToRad;
-
 // The centre of the viewport, written to p_out and returned; the level
 // editor's picking (0x0042ad20) unprojects around it.
 // name guessed
@@ -1116,9 +1112,8 @@ int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
 }
 
 // Gives every entry in [p_first, p_last) the reference and number of
-// p_value; the reference's count drops or rises by one. The caller
-// (0x0047b330, not decompiled yet) uses it to fill a vector of entries.
-// name guessed
+// p_value; the reference's count drops or rises by one. 0x0047b330 uses it to
+// fill a vector of entries. name guessed
 // FUNCTION: GRACHTEN 0x0047bd70
 void AssignRefEntries(MERefEntry* p_first, MERefEntry* p_last, const MERefEntry& p_value) // name guessed
 {
@@ -1130,8 +1125,7 @@ void AssignRefEntries(MERefEntry* p_first, MERefEntry* p_last, const MERefEntry&
 
 // Copies [p_first, p_last) backwards so the last entry ends at p_result - 1,
 // and returns where the copy started; the entries keep their references.
-// The caller (0x0047b330, not decompiled yet) shifts a vector of entries down
-// by one. name guessed
+// 0x0047b330 shifts a vector of entries down by one with it. name guessed
 // FUNCTION: GRACHTEN 0x0047bdd0
 MERefEntry* AssignRefEntriesBackward(MERefEntry* p_first, MERefEntry* p_last, MERefEntry* p_result) // name guessed
 {
@@ -1184,49 +1178,13 @@ void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
 #pragma auto_inline(on)
 
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
-// construct 0x0047bed0 (claimed in the header) per element; the holder at the
-// end keeps that out of line. name guessed
+// construct 0x0047bed0 (claimed in the header) per element; the holder below
+// keeps that out of line. name guessed
 #pragma inline_depth(0)
 void FUN_ref_entry_list_holder(std::vector<MERefEntry>& p_list, const MERefEntry& p_entry) // name guessed
 {
     p_list.insert(p_list.end(), p_entry);
     p_list.insert(p_list.end(), 2, p_entry);
-}
-#pragma inline_depth()
-
-// The same list's _Ucopy (0x0047bc00, claimed in the header), which the
-// insert and the erase call per range; depth 0 keeps it out of line. The
-// derived class is only there so the protected _Ucopy can be named.
-// name guessed
-struct CMERefEntryVectorHolder : std::vector<MERefEntry> {
-    static void Keep(const MERefEntry& p_entry); // name guessed
-};
-
-#pragma inline_depth(0)
-void CMERefEntryVectorHolder::Keep(const MERefEntry& p_entry) // name guessed
-{
-    CMERefEntryVectorHolder v;
-    if (v.size() == 0) {
-        v._Ucopy(v.begin(), v.end(), v.begin());
-    }
-}
-#pragma inline_depth()
-
-// std::swap for MERefEntry (0x0047c380, claimed in the header), which the
-// draw sort (0x0047a9d0, a stub) calls out of line; depth 0 keeps the call.
-// name guessed
-#pragma inline_depth(0)
-void FUN_ref_entry_swap_holder(MERefEntry& p_a, MERefEntry& p_b) // name guessed
-{
-    std::swap(p_a, p_b);
-}
-#pragma inline_depth()
-
-// The same for the list at 0x41c (0x0047c2a0). name guessed
-#pragma inline_depth(0)
-void FUN_ref_entry2_swap_holder(MERefEntry2& p_a, MERefEntry2& p_b) // name guessed
-{
-    std::swap(p_a, p_b);
 }
 #pragma inline_depth()
 

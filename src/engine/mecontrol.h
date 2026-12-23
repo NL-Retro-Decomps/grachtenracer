@@ -209,8 +209,7 @@ typedef void (*MEControlCallback)(MEModelPartUnk0x10* p_unk);
 // SIZE 0xa0
 class MEControl : public MEReferencable {
 public:
-    // The slots declared pure are not decompiled yet; in the original they
-    // have bodies. The empty inline ones are shared one-instruction functions.
+    // The empty inline slots are shared one-instruction functions.
     MEControl();
     MEControl(const METransform& p_matrix, const MEVector3& p_unk);
     // FUNCTION: GRACHTEN 0x0047dd50
@@ -244,7 +243,7 @@ public:
     bool m_unk0x18;              // 0x18, MEModelControl::VTable0x08 only works when it is set
     bool m_unk0x19;              // 0x19, MEContainerControl::VTable0x18 only counts children where it is set
     undefined m_unk0x1a[0x02];   // 0x1a
-    void FUN_0047e000(MELight* p_light); // not decompiled yet
+    void FUN_0047e000(MELight* p_light);
     std::vector<MELight*> GetOwnLights() const; // name guessed: a copy of m_ownLights
 
     MENavigator* m_navigator;    // 0x1c, name guessed: deleted when another one replaces it
@@ -876,13 +875,12 @@ struct MEModelPart {
 };
 
 // The size of the transform list above. The exe keeps it out of line
-// (0x00419250, called by the menu's scene builder and by MEModel::Load);
-// the holder in memodelpart.cpp keeps the copy in our build. names guessed
+// (0x00419250, called by the menu's scene builder and by MEModel::Load).
+// names guessed
 // TEMPLATE: GRACHTEN 0x00419250
 // std::vector<MEModelPartUnk0x3c,std::allocator<MEModelPartUnk0x3c> >::size
 
-// Its two inserts, its erase and the helpers they call; see the holders in
-// memodelpart.cpp. names guessed
+// Its two inserts, its erase and the helpers they call. names guessed
 // TEMPLATE: GRACHTEN 0x00419040
 // ?insert@?$vector@UMEModelPartUnk0x3c@@V?$allocator@UMEModelPartUnk0x3c@@@std@@@std@@QAEPAUMEModelPartUnk0x3c@@PAU3@ABU3@@Z
 
@@ -940,7 +938,7 @@ public:
     void FUN_00482680(undefined4 p_unk); // marks every part; the argument is not used
     bool Load(const CString& p_file);    // 0x004826b0, name guessed
     // The two other formats Load knows, by the first four bytes of the file
-    // (ME00, FILE). Not decompiled yet. names guessed
+    // (ME00, FILE). names guessed
     bool LoadME00(const CString& p_file); // 0x004ad040
     bool LoadFILE(const CString& p_file); // 0x004ab070
     void Transform(METransform p_matrix); // name guessed: moves every part
@@ -1098,7 +1096,7 @@ public:
     void FUN_0047f530(); // updates the point lights
     void SetModel(const char* p_model); // 0x0047f760, name guessed
     void SetModel(MERefPtr<MEModel> p_model); // 0x0047f630, name guessed
-    void FUN_0047f230(); // not decompiled yet: makes the point lights of the model's choice lists
+    void FUN_0047f230(); // makes the point lights of the model's choice lists
 
     // Returns an MERefPtr, so VC6 does not inline it: the floating control's
     // save function has its own copy. name guessed
@@ -1139,7 +1137,7 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 
 // The insert and push_back of lists of control references and the helpers
 // they call;
-// see the holder at the end of game/itemlistsource.cpp. names guessed
+// names guessed
 // TEMPLATE: GRACHTEN 0x00412ce0
 // ?insert@?$vector@V?$MERefPtr@VMEControl@@@@V?$allocator@V?$MERefPtr@VMEControl@@@@@std@@@std@@QAEPAV?$MERefPtr@VMEControl@@@@PAV3@ABV3@@Z
 
@@ -1169,14 +1167,14 @@ extern MEWorld* g_world; // name guessed: the world new lights and navigators jo
 // ?_Ucopy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEPAUMEControlUnk0x50@@PBU3@0PAU3@@Z
 
 // The destroy loop of the same node list, kept out of line by the exe; see
-// the holder at the end of mecontrol.cpp.
+// CNodeListDestroyHolder in mecontrol.cpp.
 // TEMPLATE: GRACHTEN 0x0042c2c0
 // ?_Destroy@?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@IAEXPAUMEControlUnk0x50@@0@Z
 
 // The copy constructor of the same node list: the level editor's object code
 // (0x004284b0) and the physics step (0x004936b0) copy MEControl's
 // m_unk0x40.m_children
-// through it; see the holder at the end of mecontrol.cpp. names guessed
+// through it. names guessed
 // TEMPLATE: GRACHTEN 0x0042bba0
 // ??0?$vector@UMEControlUnk0x50@@V?$allocator@UMEControlUnk0x50@@@std@@@std@@QAE@ABV01@@Z
 

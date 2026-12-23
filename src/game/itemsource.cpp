@@ -30,10 +30,9 @@ CItemSource::CItemSource()
 }
 
 // The exe keeps one copy of the entry block's vector destructor (0x00403ee0)
-// and nothing in it calls it. Until a real vector member is decompiled, this
-// call on a zeroed block of memory (which frees nothing) is what keeps that
-// one copy in the build; inline_depth(0) stops it being expanded away here.
-// name guessed
+// and nothing in it calls it. This call on a zeroed block of memory (which
+// frees nothing) keeps that copy in the build; inline_depth(0) stops it being
+// expanded away here. name guessed
 #pragma inline_depth(0)
 void FUN_itemsource_entryvector_holder()
 {
