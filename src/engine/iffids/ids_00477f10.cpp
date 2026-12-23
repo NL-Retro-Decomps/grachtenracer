@@ -2,6 +2,7 @@
 #include "engine/me3dapi.h"
 #include "engine/mecontrol.h" // ReadParamColor
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // The colour reader and writer come before this file's ID list, right after
 // its guard initializer (0x00477e70); the material reader and save function

@@ -136,8 +136,6 @@ static inline bool CutPolygon(MEPolygon& p_polygon, const MEPlane& p_plane)
 
 // Keeps the part of the polygon in front of p_plane: false when nothing, or
 // less than a triangle, is left. names guessed
-// The last two differing lines point just before the static, into the chunk IDs
-// of memodelpart.cpp, which our build puts in another order (docs/COMPILER.md).
 #pragma auto_inline(off) // ClipAll calls it
 // FUNCTION: GRACHTEN 0x00499ed0
 bool MEPolygon::Clip(const MEPlane& p_plane)

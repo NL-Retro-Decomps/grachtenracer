@@ -3,6 +3,7 @@
 #include "sound.h"
 
 #include <mmsystem.h> // mmioFOURCC
+#pragma hdrstop
 
 namespace std {
 // The game's newer <xtree> clears the size after setting both sentinels;

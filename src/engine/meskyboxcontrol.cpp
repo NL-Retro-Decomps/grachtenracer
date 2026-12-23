@@ -3,6 +3,7 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mematerial.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+#pragma hdrstop
 
 // The names of the six sides; the constructor takes them off the texture's
 // name and puts each back on for its side. name guessed

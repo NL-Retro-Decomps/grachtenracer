@@ -1,4 +1,5 @@
 #include <set>
+#pragma hdrstop
 
 namespace std {
 // The game's newer <xtree> clears the size after setting both sentinels.

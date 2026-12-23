@@ -4,6 +4,7 @@
 #include "engine/methreedwords.h"
 
 #include <mmsystem.h>
+#pragma hdrstop
 
 // FUNCTION: GRACHTEN 0x00404520
 CThreeDwords::CThreeDwords() : // name guessed

@@ -1,5 +1,6 @@
 #include "engine/me3dapi.h"
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // The exe keeps these three operations at the start of the level editor's
 // code, right after its guarded initializer. names guessed

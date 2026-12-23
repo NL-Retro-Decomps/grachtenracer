@@ -1,6 +1,7 @@
 #include "game/gameinfo.h"
 #include "game/grachtenapp.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520460 down to 0x00520248. Each game source file that included the

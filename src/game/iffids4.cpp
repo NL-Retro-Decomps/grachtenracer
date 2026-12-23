@@ -3,6 +3,7 @@
 #include "appfile.h"
 
 #include <mmsystem.h>
+#pragma hdrstop
 
 // The fourth copy of the chunk-ID list, at 0x005225a4 down to 0x00522490.
 // Its initializers sit after the setup dialogs (0x00461940-0x00461d90), and

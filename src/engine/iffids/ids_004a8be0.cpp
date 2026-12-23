@@ -1,6 +1,7 @@
 #include "engine/mesplinenavigator.h" // MESpline
 #include "game/gameinfo.h" // MEIffID
 #include <mmsystem.h>
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x00524718 down to
 // 0x00524604. Each source file that included the ID list got its own copy; the

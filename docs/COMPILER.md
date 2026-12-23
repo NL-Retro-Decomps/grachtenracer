@@ -567,11 +567,17 @@ and types remain guesses.
   `?s_polygon@?1??CutPolygon@@...` and its guard byte, and both can be annotated (97.57% to 99.03%). There the edge
   split is written out in both branches and the comparison of the end points is a small helper: that leaves the
   static polygon's normal and colour constructors calls (0x00404520, 0x0043ad70), as in the exe.
-- **The chunk-ID lists probably came from a precompiled header.** VC6 places a file's uninitialized globals in an order that
-  depends on their names, not on how they are declared (`static`, `const`, global: same order). In the exe all 37 ID lists
-  lie in exact reverse order of their initializers. A probe gives that order only when the list comes out of a
-  precompiled header (`/Yc`, then `/Yu`). Our build has no precompiled headers, so an operand just before the next
-  file's data names another ID: the last two lines of `MEPolygon::Clip`, `[edx*4 + g_idVTIB]` in the exe.
+- **Precompiled headers decide the order of a file's globals.** VC6 normally places uninitialized globals in an order
+  that depends on their names. In a file that uses a precompiled header (`/Yu`), the globals after it lie in reverse
+  order of definition, whatever the header contains. All 37 chunk-ID lists in the exe lie that way, so those files used
+  one. A `#pragma hdrstop` after the includes makes the build do the same for that file. Rules found with it:
+  - Put the ID list after the pragma. Before it, VC6 drops every ID the file does not use, with its initializer. The
+    same goes for `<iostream>`, whose stream initializers are lost.
+  - A global that lies after the list in the exe is defined before it: `g_unk0x523bf8` in `memodelpart.cpp`. That
+    put `g_idVTIB` in the right place for `MEPolygon::Clip` (0x00499ed0, 99.03% to 100%).
+  - It also changes some code: `MESkyBoxControl::MESkyBoxControl` (0x00486370) went from 95.1% to 96.2%, but
+    `CMainMenu::VTable0x0c` (0x004189b0) and `MEGDI::DrawLine` (0x004a4f60) got worse, and `mainmenu.cpp` crashes the
+    compiler when `deque.h` is before the pragma. So set it per file and run the full check.
 - **Solve the budget backwards from the calls the exe keeps.** `CTorpedoControl::VTable0x08` (0x00464790) calls the
   constructor of the ray's vector, calls `_Destroy` at the first exit and inlines it at the second. Written out as
   inequalities (a site gets the budget left / the sites still to come), that fixes both the budget left at the ray and

@@ -2,6 +2,7 @@
 #include "engine/mevertexbuffer.h"
 #include "engine/mevertexindexbuffer.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x00523adc down to
 // 0x005239c8. Each source file that included the ID list got its own copy; the

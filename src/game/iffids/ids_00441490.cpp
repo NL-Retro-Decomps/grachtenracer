@@ -2,6 +2,7 @@
 #include "game/boatcontrol.h"
 #include "engine/menavigator.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x005215b8 down to 0x005213a0. Each game source file that included the

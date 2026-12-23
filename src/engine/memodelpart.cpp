@@ -5,6 +5,10 @@
 #include "engine/mepickray.h"
 #include "game/gameinfo.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
+
+// GLOBAL: GRACHTEN 0x00523bf8
+bool g_unk0x523bf8; // name guessed: gates MEFace::Light in FUN_004992f0
 
 // This file's copy of the chunk-ID list, at 0x00523bf4 down to 0x00523ae0. Its
 // initializers (0x004989e0-0x00498e30) end where the functions below start.
@@ -301,9 +305,6 @@ METransform MEModelPart::GetTransform() const
     }
     return m_unk0x3c[i].m_transform;
 }
-
-// GLOBAL: GRACHTEN 0x00523bf8
-bool g_unk0x523bf8; // name guessed: gates MEFace::Light in FUN_004992f0
 
 // Draws the part when the sphere of the box at 0x74, turned by the part's
 // transform, lies inside the view planes at 0x18c of the 3D API. names guessed

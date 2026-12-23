@@ -9,6 +9,7 @@
 #include "game/menu.h" // CMenuControlHolder
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 DECOMP_SIZE_ASSERT(MEMaterial, 0x54)
 DECOMP_SIZE_ASSERT(METextureCacheEntry, 0x14)
