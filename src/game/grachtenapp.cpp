@@ -1445,6 +1445,18 @@ static inline CShutterControl* ShutterOf(CGrachtenApp* p_app) // name guessed
     return (CShutterControl*) (MEReferencable*) p_app->m_unk0x168;
 }
 
+// The track block and the track that the caption below names. Each use calls
+// the getter again; a local for the track moves four registers.
+static inline CGameInfoRecord* BlockOf(CGrachtenApp* p_app) // name guessed
+{
+    return (CGameInfoRecord*) p_app->m_unk0xc4;
+}
+
+static inline CGameInfoRecord* TrackOf(CGrachtenApp* p_app) // name guessed
+{
+    return (CGameInfoRecord*) p_app->m_unk0xc8[0];
+}
+
 // Puts a new shutter in place and sets its caption: the name of the track
 // block at 0xc4, then ", ", string 10008, ": " and the name of the one at 0xc8
 // when there is one. names guessed
@@ -1467,11 +1479,10 @@ void CGrachtenApp::FUN_00407ec0(bool p_unk1, bool p_unk2)
     m_loadTotal = 0.0f;
     m_loadStep = 1.0f;
     CString caption; // name guessed
-    CGameInfoRecord* block = (CGameInfoRecord*) theApp.m_unk0xc4; // name guessed
-    CString first = block ? block->m_unk0x38 : CString(""); // name guessed
-    CGameInfoRecord* track = (CGameInfoRecord*) theApp.m_unk0xc8[0]; // name guessed
-    CString second = track
-                         ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") + track->m_unk0x38
+    CString first = BlockOf(&theApp) ? BlockOf(&theApp)->m_unk0x38 : CString(""); // name guessed
+    CString second = TrackOf(&theApp)
+                         ? CString(", ") + CString(g_stringTable.GetString(10008)) + CString(": ") +
+                               TrackOf(&theApp)->m_unk0x38
                          : CString(""); // name guessed
     caption.Format("%s%s", first, second);
     ShutterOf(&theApp)->SetText(caption);
