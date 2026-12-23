@@ -14,7 +14,7 @@ class MESplineNavigator;
 // VTABLE: GRACHTEN 0x004ed0e0
 class CAwardModule : public CModule {
 public:
-    CAwardModule(); // not decompiled yet
+    CAwardModule();
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x0042dcb0
     // CAwardModule::`scalar deleting destructor'

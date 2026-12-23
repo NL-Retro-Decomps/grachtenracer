@@ -171,15 +171,13 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
     MERefPtr<MEControl> m_unk0x0c; // 0x0c, released by the compiler's destructor (0x00412680)
 
     // The compiler's destructor, written out of line in game/
-    // itemlistsource.cpp so that the holders there do not each emit their own
-    // copy under `#pragma inline_depth(0)`. name guessed
+    // itemlistsource.cpp. name guessed
     ~CItemListSourceUnk0x78(); // 0x00412680
 };
 
 // The compiler's `scalar deleting destructor' for this class without a vtable:
 // the item source's destructor (0x00411620) calls it with 0 for every element,
-// and VC6 makes one for a destructor call it does not inline; the holder at the
-// end of game/itemlistsource.cpp keeps the copy in the build. name guessed
+// and VC6 makes one for a destructor call it does not inline. name guessed
 // SYNTHETIC: GRACHTEN 0x00413350
 // CItemListSourceUnk0x78::`scalar deleting destructor'
 
@@ -199,8 +197,7 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // ?insert@?$vector@UCItemListPoint@@V?$allocator@UCItemListPoint@@@std@@@std@@QAEXPAUCItemListPoint@@IABU3@@Z
 
 // The insert of CItemListSource's AI list with the element copy it calls and
-// the list's out-of-line destructor; see the holder at the end of
-// game/itemlistsource.cpp. names guessed
+// the list's out-of-line destructor. names guessed
 
 // TEMPLATE: GRACHTEN 0x00412e70
 // ?insert@?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAEXPAUCItemListSourceUnk0x78@@IABU3@@Z
@@ -209,8 +206,7 @@ struct CItemListSourceUnk0x78 { // SIZE 0x10
 // ?_Construct@std@@YAXPAUCItemListSourceUnk0x78@@ABU2@@Z
 
 // The AI list vector's out-of-line destructor. Nothing calls it: the item
-// source's destructor (0x00411620) inlines the same loop. The holder at the
-// end of game/itemlistsource.cpp keeps the copy in the build.
+// source's destructor (0x00411620) inlines the same loop.
 // TEMPLATE: GRACHTEN 0x00412ab0
 // ??1?$vector@UCItemListSourceUnk0x78@@V?$allocator@UCItemListSourceUnk0x78@@@std@@@std@@QAE@XZ
 
@@ -560,10 +556,7 @@ extern CObjectList g_objectList;
 
 // The out-of-line members of the two vectors above that the item source keeps:
 // the entry vector's _Destroy, size, _Ucopy and _Ufill, the point vector's
-// _Ucopy and _Ufill, and the two std::_Construct the loops call. The callers
-// (the loader's insert at 0x00410090 and the point vector's users) are not
-// decompiled yet; the holders in objectlist.cpp keep these copies in the
-// build. names guessed
+// _Ucopy and _Ufill, and the two std::_Construct the loops call. names guessed
 
 // TEMPLATE: GRACHTEN 0x00410280
 // std::vector<CItemSourceEntry,std::allocator<CItemSourceEntry> >::_Destroy

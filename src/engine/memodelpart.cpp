@@ -403,35 +403,3 @@ void ReadModelPart(CGameInfoParams& p_params, CGameInfoFile& p_file, MEModelPart
     }
     p_file.Close();
 }
-
-// The holder below is not in the exe, names guessed. The exe keeps the
-// transform list of MEModelPart (the vector at 0x3c) out of line: its size
-// at 0x00419250, called by the menu's scene builder (0x00418197 and the
-// like) and by MEModel::Load (through 0x004ad040); those callers are not
-// decompiled yet. Keep turns the inline depth off for one statement, which
-// keeps the call as a call and makes VC6 emit the member; the derived class
-// is only there so the protected _Destroy can be named. Delete all of it
-// once the callers are decompiled.
-struct CModelPartVectorHolder : std::vector<MEModelPartUnk0x3c> {
-    static void Keep(); // name guessed
-};
-
-#pragma inline_depth(0)
-void CModelPartVectorHolder::Keep() // name guessed
-{
-    CModelPartVectorHolder v;
-    if (v.size() == 0) {
-        v._Destroy(v.begin(), v.end());
-    }
-}
-
-// The scene builder and the model loader also insert into and erase from
-// such lists; the exe keeps both inserts and the erase out of line
-// (0x00419040, 0x00419570, 0x00419280).
-void FUN_transform_list_holder(std::vector<MEModelPartUnk0x3c>& p_list, const MEModelPartUnk0x3c& p_entry) // name guessed
-{
-    p_list.insert(p_list.end(), p_entry);
-    p_list.insert(p_list.end(), 2, p_entry);
-    p_list.erase(p_list.begin(), p_list.end());
-}
-#pragma inline_depth()

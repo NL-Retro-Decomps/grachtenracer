@@ -707,15 +707,6 @@ void CTextBoxControl::FUN_00451880()
     }
 }
 
-// The out-of-line destructor of the line lists at 0x188 (0x00451c80, claimed
-// in the header), which the constructor's unwind code calls. name guessed
-#pragma inline_depth(0)
-void FUN_text_box_lines_dtor_holder(std::vector<std::vector<CTextBoxLine> >* p_lines) // name guessed
-{
-    p_lines->~vector();
-}
-#pragma inline_depth()
-
 // METextControl's distance, which the exe folds this with.
 float CTextBoxControl::VTable0x1c()
 {

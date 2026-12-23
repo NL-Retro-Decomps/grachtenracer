@@ -712,8 +712,8 @@ void CBoatControl::SetUnk0xd0(CPickUp* p_pickUp) // name guessed
     m_unk0xd0 = p_pickUp;
 }
 
-// The boat's transform with its tilt taken out (0x00464cd0, not decompiled
-// yet; it sits in a file of its own). name guessed
+// The boat's transform with its tilt taken out (0x00464cd0; it sits in a
+// file of its own). name guessed
 METransform FUN_00464cd0(const METransform& p_transform);
 
 // How far the jet tilts up, in degrees. name guessed
@@ -837,19 +837,6 @@ void CBoatControl::UpdateWake()
     }
 }
 
-// The exe has an out-of-line copy of std::list<CBoatControlAnim>'s
-// destructor (0x00433100) that nothing calls; this build emits it as well.
-// The boat's destructor (0x004311c0) walks the list with the iterator's
-// out-of-line post-increment (0x00433230), which this unused call keeps the
-// build emitting. name guessed
-#pragma inline_depth(0)
-void FUN_anims_iterator_holder(std::list<CBoatControlAnim>& p_list) // name guessed
-{
-    std::list<CBoatControlAnim>::iterator it = p_list.begin();
-    it++;
-}
-#pragma inline_depth()
-
 // FUNCTION: GRACHTEN 0x00433360
 void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name guessed
 {
@@ -857,22 +844,3 @@ void WriteVector(CGameInfoParams& p_params, const MEVector3* p_vector) // name g
     WriteParamValue(p_params, p_vector->m_y);
     WriteParamValue(p_params, p_vector->m_z);
 }
-
-
-
-// The boat's constructor (0x00430be0) inlines the m_anims list constructor,
-// which calls std::list<CBoatControlAnim>::_Buynode (0x004331c0) out of line
-// for the sentinel node, with both default arguments pushed as zero. Nothing
-// in the decompiled code calls it yet; this unused call keeps the build
-// emitting that copy. The derived class is only there so the protected member
-// can be named. names guessed
-struct CBoatAnimListHolder : std::list<CBoatControlAnim> { // name guessed
-    void KeepNode(); // name guessed
-};
-
-#pragma inline_depth(0)
-void CBoatAnimListHolder::KeepNode() // name guessed
-{
-    _Buynode();
-}
-#pragma inline_depth()

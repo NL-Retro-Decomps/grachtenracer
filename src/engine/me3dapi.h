@@ -383,8 +383,7 @@ inline MEVector2 operator*(float p_scale, const MEVector2& p_vector)
 class MEColor { // SIZE 0x04
 public:
     // Opaque black; MEImage::ToRGBA's new[] shows the four stores. The exe
-    // keeps this constructor out of line (0x0043ad70); the holder in
-    // mecolor.cpp keeps the build emitting that copy.
+    // keeps this constructor out of line (0x0043ad70).
     // FUNCTION: GRACHTEN 0x0043ad70
     MEColor()
     {
@@ -677,13 +676,11 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 };
 
 // std::swap of two entries of the list at 0x41c, which the draw sort
-// (0x0047a9d0) calls; kept out of line by the holder at the end of
-// me3dapi.cpp.
+// (0x0047a9d0) calls.
 // TEMPLATE: GRACHTEN 0x0047c2a0
 // ?swap@std@@YAXAAUMERefEntry2@@0@Z
 
-// std::swap of two entries, which the draw sort (0x0047a9d0) calls; kept out
-// of line by the holder at the end of me3dapi.cpp.
+// std::swap of two entries, which the draw sort (0x0047a9d0) calls.
 // TEMPLATE: GRACHTEN 0x0047c380
 // ?swap@std@@YAXAAUMERefEntry@@0@Z
 
@@ -692,18 +689,17 @@ struct MERefEntry2 { // SIZE 0x08, name guessed
 // ??1?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAE@XZ
 
 // The element's construct, which the vector's insert, erase, _Ucopy and
-// _Ufill call per element; kept out of line by the holder at the end of
+// _Ufill call per element; kept out of line by FUN_ref_entry_list_holder in
 // me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047bed0
 // ?_Construct@std@@YAXPAUMERefEntry@@ABU2@@Z
 
-// The list's _Ucopy, which the insert and the erase call per range; kept out
-// of line by the holder at the end of me3dapi.cpp.
+// The list's _Ucopy, which the insert and the erase call per range.
 // TEMPLATE: GRACHTEN 0x0047bc00
 // ?_Ucopy@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@IAEPAUMERefEntry@@PBU3@0PAU3@@Z
 
-// The list's insert, which FUN_0047a9d0 (a stub so far) calls per entry; kept
-// out of line by the holder at the end of me3dapi.cpp.
+// The list's insert, which FUN_0047a9d0 calls per entry; kept out of line by
+// FUN_ref_entry_list_holder in me3dapi.cpp.
 // TEMPLATE: GRACHTEN 0x0047b950
 // ?insert@?$vector@UMERefEntry@@V?$allocator@UMERefEntry@@@std@@@std@@QAEXPAUMERefEntry@@IABU3@@Z
 
@@ -901,7 +897,7 @@ public:
     bool CreateDevice(GUID* p_device);   // name guessed: also prints the device caps
     bool CreateZBuffer();                // name guessed
     bool RestoreSurfaces(); // name guessed: after a lost surface
-    void FUN_004921e0(const METransform& p_transform, float* p_matrix); // not decompiled yet; makes a 4x4 Direct3D matrix
+    void FUN_004921e0(const METransform& p_transform, float* p_matrix); // makes a 4x4 Direct3D matrix
     void VTable0x0c(float p_near, float p_far, float p_c); // vtable+0x0c, also sets the projection
     void VTable0x10(float p_near, float p_far, float p_c); // vtable+0x10, also sets the projection
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
@@ -1052,7 +1048,7 @@ struct MEGenesisState { // SIZE 0xb0
 // VTABLE: GRACHTEN 0x004eefb0
 class MEGenesis : public ME3DSWAPI {
 public:
-    MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed); // 0x004a52a0, not decompiled yet; names guessed
+    MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed); // 0x004a52a0; names guessed
     // FUNCTION: GRACHTEN 0x004a55a0
     // MEGenesis::`scalar deleting destructor'
     virtual ~MEGenesis();

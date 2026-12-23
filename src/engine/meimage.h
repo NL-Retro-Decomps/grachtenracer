@@ -18,7 +18,7 @@ public:
     ~MEImage();
 
     bool Load(const char* p_file, bool p_alpha); // name guessed: p_alpha reads the file into the alpha channel
-    void ToRGBA();                               // 0x004a3150, not decompiled yet
+    void ToRGBA();                               // 0x004a3150
     void ToIndexed();                            // name guessed: a fixed 3-3-2 palette
     void SetAlpha(int p_alpha);                 // name guessed
     void SetColorKey(const MEColor& p_key);      // name guessed: pixels of that colour become clear

@@ -53,8 +53,7 @@ public:
 
 MEReferencable* LoadMissileTrailTexture(); // 0x0044bf90, name guessed
 
-// The insert (0x0044cbb0) and its helpers; see the holder at the end of
-// missiletrail.cpp.
+// The insert (0x0044cbb0) and its helpers.
 // TEMPLATE: GRACHTEN 0x0044cbb0
 // ?insert@?$vector@UCMissileTrailPoint@@V?$allocator@UCMissileTrailPoint@@@std@@@std@@QAEPAUCMissileTrailPoint@@PAU3@ABU3@@Z
 

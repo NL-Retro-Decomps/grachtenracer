@@ -186,8 +186,7 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // The big dialog function (0x0049afc0) keeps its lists in a map from an int
 // to mode items: operator[] builds the pair (0x0049e450) and calls insert,
-// and the map is destroyed at the end. Kept out of line by the holders at
-// the end of mevideodialog.cpp. names guessed
+// and the map is destroyed at the end. names guessed
 // TEMPLATE: GRACHTEN 0x0049e450
 // ??0?$pair@$$CBHV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@@std@@QAE@ABHABV?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@1@@Z
 
@@ -226,10 +225,9 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // The capacity of the mode items' list and the size of the device entries'
 // list. The exe keeps them out of line (0x0049d980 and 0x0049e040, called
-// by the list builders around 0x0049b260 and the insert at 0x0049de40); the
-// holders in mevideodialog.cpp keep the copies in our build. The decorated
-// name for the capacity, because vector has a second overload that takes a
-// size. names guessed
+// by the list builders around 0x0049b260 and the insert at 0x0049de40). The
+// decorated name for the capacity, because vector has a second overload that
+// takes a size. names guessed
 // TEMPLATE: GRACHTEN 0x0049d980
 // ?capacity@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QBEIXZ
 
@@ -244,8 +242,7 @@ struct MEVideoListEntry { // SIZE 0x18
 
 // BEGIN video list claims
 // The video list builders resize the lists of the dialog; the exe keeps the
-// resizes and the helpers they call out of line. See the holder at the end of
-// mevideodialog.cpp. names guessed
+// resizes and the helpers they call out of line. names guessed
 // TEMPLATE: GRACHTEN 0x0049d9a0
 // ?insert@?$vector@UMEVideoListItem@@V?$allocator@UMEVideoListItem@@@std@@@std@@QAEPAUMEVideoListItem@@PAU3@ABU3@@Z
 
@@ -407,7 +404,7 @@ public:
     void FUN_0049cd90(); // applies the settings?
     void AddDirect3DEntry(); // 0x0049afc0, name guessed: the Direct3D 7 devices and their modes
     void AddOpenGLEntry();   // 0x0049b860, name guessed
-    void FUN_0049be40();     // not decompiled yet: bit 4 of the constructor
+    void FUN_0049be40();     // bit 4 of the constructor
     void AddSoftwareEntry(); // 0x0049c380, name guessed
 
     // Puts the names of a list in combo box p_id. name guessed

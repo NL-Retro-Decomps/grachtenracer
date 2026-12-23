@@ -709,11 +709,9 @@ bool CItemListSource::FUN_00411d00(MEControl* p_control)
     return false;
 }
 
-// Nothing decompiled calls back() of the vector<CString> at 0x2c of
-// CItemListSource yet; its only call sits in the stubbed
-// CLevelEditor::VTable0x14. Taking the member's address instantiates the
-// out-of-line copy the original obj kept (docs/COMPILER.md). Delete this
-// holder once that method is decompiled.
+// back() of the vector<CString> at 0x2c of CItemListSource: taking the
+// address instantiates the out-of-line copy the original obj kept
+// (docs/COMPILER.md). name guessed
 static CString& (std::vector<CString>::*const g_listSourceBack)() =
     &std::vector<CString>::back;
 
@@ -911,9 +909,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
 // The compiler's destructor of one element: the vector's out-of-line
 // destructor (0x00412ab0) calls it once per element, and the item source's
 // destructor (0x00411620) calls the element's scalar deleting destructor
-// (0x00413350), which calls this. It is written out of line so that the
-// holders at the end of this file do not make the build emit a copy of their
-// own under `#pragma inline_depth(0)`. names guessed
+// (0x00413350), which calls this. names guessed
 // FUNCTION: GRACHTEN 0x00412680
 CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
 {
@@ -980,30 +976,3 @@ void WriteItemListSource(CGameInfoParams& p_params, CItemListSource* p_source) /
     }
     group.End();
 }
-
-// The exe keeps the AI list's out-of-line destructor (0x00412ab0), though
-// nothing calls it. This unused function makes the build emit it. name guessed
-#pragma inline_depth(0)
-void FUN_ai_list_dtor_holder(std::vector<CItemListSourceUnk0x78>* p_list) // name guessed
-{
-    p_list->~vector();
-}
-
-// The exe also keeps the elements' scalar deleting destructor (0x00413350):
-// the item source's destructor (0x00411620) calls it with 0 for every element
-// of the list. This unused destructor call keeps the copy in the build; remove
-// it once that destructor is decompiled. name guessed
-void FUN_ai_list_entry_holder(CItemListSourceUnk0x78* p_entry) // name guessed
-{
-    p_entry->~CItemListSourceUnk0x78();
-}
-#pragma inline_depth()
-
-// An engine loader (0x00485580) also adds to a list of control references; the
-// exe keeps push_back (0x0042bce0) and the helpers they call out of line. name guessed
-#pragma inline_depth(0)
-void FUN_control_list_holder(std::vector<MERefPtr<MEControl> >& p_list, const MERefPtr<MEControl>& p_control) // name guessed
-{
-    p_list.push_back(p_control);
-}
-#pragma inline_depth()

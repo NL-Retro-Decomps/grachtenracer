@@ -544,16 +544,14 @@
 // template code compiled into the game's objects, the rest is LIBCMT/LIBCP.
 
 // basic_streambuf's _Init: aims the six buffer pointers at the object's own
-// _Gbeg/_Gnext/_Gcnt/_Pbeg/_Pnext/_Pcnt members and zeroes them. The
-// CSbInitHolder in gameinfo.cpp takes its address to keep this copy in the
-// build; a filebuf-shaped stream constructor calls it.
+// _Gbeg/_Gnext/_Gcnt/_Pbeg/_Pnext/_Pcnt members and zeroes them. A
+// filebuf-shaped stream constructor calls it.
 // TEMPLATE: GRACHTEN 0x00409b10
 // ?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ
 
 // basic_filebuf's close: closes the file with fclose, then runs _Init(0,
 // _Closefl) (the streambuf _Init above inlined into it) and returns this or
-// 0. The CSbCloseHolder in gameinfo.cpp takes its address to keep this copy
-// in the build; the game's stream destructors call it.
+// 0. The game's stream destructors call it.
 // TEMPLATE: GRACHTEN 0x00409b70
 // ?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@XZ
 
@@ -589,8 +587,7 @@
 // TEMPLATE: GRACHTEN 0x0040b080
 // ??0locale@std@@QAE@XZ
 
-// std::locale's destructor: if (_Ptr != 0) delete _Ptr->_Decref();. The
-// locale local of FUN_0040b080_holder in gameinfo.cpp emits it; the exe's
+// std::locale's destructor: if (_Ptr != 0) delete _Ptr->_Decref();. The exe's
 // stream destructors and the CRT's locale code call it.
 // TEMPLATE: GRACHTEN 0x0040b0d0
 // ??1locale@std@@QAE@XZ

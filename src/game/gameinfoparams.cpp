@@ -724,11 +724,3 @@ void WriteParamBytes(CGameInfoParams& p_params, const void* p_data, int p_size)
         ((CGameInfoStream*) &p_params)->write((const char*) p_data, p_size);
     }
 }
-
-// Keeps the ostream's put (0x00467650, claimed above) in the build. name guessed
-#pragma inline_depth(0)
-void FUN_game_info_put_holder(CGameInfoStream& p_stream, char p_char) // name guessed
-{
-    p_stream.put(p_char);
-}
-#pragma inline_depth()

@@ -544,17 +544,7 @@ void CObjectList::SetListSource(const char* p_name) // name guessed
 // 0.04 when the item source was replaced and 1.0 when the name was the one it
 // already had.
 // names guessed
-// What still differs (2026-12-03, best of five tries): the original picks the
-// step with the FPU - `je / fld [0.04] / jmp / fld [1.0] / fstp [theApp + 0x164]' -
-// where our build stores the two values as immediates (`mov [theApp + 0x164],
-// 0x3d23d70a; jne; mov [theApp + 0x164], 0x3f800000'). Named `static const float'
-// constants instead of literals make it two `mov reg, [const]' copies (74.51%),
-// an if/else does the same, and a pointer, a reference, a template, a local
-// float, an array of the two floats and inlined float-returning helpers all
-// fold back to the immediates (build/night_probe_step*.cpp). Only a `return'
-// of a float literal makes VC6 load a constant pool entry (`fld [const]'), so
-// the original's step is most likely the value of a helper that returned it;
-// that helper is not known.
+
 // Sets the share of the loading bar the next step fills. name guessed
 static inline void SetLoadStep(float p_step)
 {
@@ -570,51 +560,3 @@ void CObjectList::SetSources(unsigned long p_unk) // name guessed
         theApp.m_loadTotal += theApp.m_loadStep;
     }
 }
-
-// The holders below are not in the exe, names guessed. The exe keeps these
-// vector members out of line (the entry vector's _Destroy, size, _Ucopy and
-// _Ufill at 0x00410280 to 0x00410320, the point vector's _Ucopy and _Ufill at
-// 0x00410350 and 0x00410390, and the two std::_Construct the loops call at
-// 0x00410510 and 0x004105a0), and the loader's insert into the entry vector
-// (0x00410090) with the copies it calls; the functions that call them are
-// not decompiled yet. The Keep functions below call the members with the inline
-// depth turned off, which keeps the calls as calls and VC6 emits what it
-// calls; the derived classes are
-// only there so the protected _Destroy/_Ucopy/_Ufill can be named. The two
-// std::_Construct pointers take the address of the instantiation, which VC6
-// does not inline either (docs/COMPILER.md). Delete all of it once the
-// callers are decompiled.
-struct CItemSourceVectorHolder : std::vector<CItemSourceEntry> {
-    static void Keep(); // name guessed
-};
-
-struct CPointVectorHolder : std::vector<MEVector3> {
-    static void Keep(); // name guessed
-};
-
-#pragma inline_depth(0)
-void CItemSourceVectorHolder::Keep() // name guessed
-{
-    CItemSourceVectorHolder v;
-    v._Destroy(v.begin(), v.end());
-    v._Ucopy(v.begin(), v.end(), v.begin());
-    v._Ufill(v.begin(), 0, *v.begin());
-    if (v.size() == 0) {
-        v._Destroy(v.begin(), v.end());
-    }
-    v.insert(v.end(), *v.begin());
-}
-
-void CPointVectorHolder::Keep() // name guessed
-{
-    CPointVectorHolder v;
-    v._Ucopy(v.begin(), v.end(), v.begin());
-    v._Ufill(v.begin(), 0, *v.begin());
-}
-#pragma inline_depth()
-
-static void (*const g_constructEntry)(CItemSourceEntry*, const CItemSourceEntry&) =
-    &std::_Construct<CItemSourceEntry, CItemSourceEntry>;
-
-static void (*const g_constructPoint)(MEVector3*, const MEVector3&) =
-    &std::_Construct<MEVector3, MEVector3>;

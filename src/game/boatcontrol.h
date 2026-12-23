@@ -77,12 +77,12 @@ struct CBoatControlAnim { // SIZE 0x20
 
 // The list's node allocator: the boat's constructor (0x00430be0, which inlines
 // the list constructor) calls it for the sentinel node, with both default
-// arguments pushed as zero; see the holder in boatcontrol.cpp. names guessed
+// arguments pushed as zero. names guessed
 // TEMPLATE: GRACHTEN 0x004331c0
 // ?_Buynode@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z
 
 // The iterator's post-increment, which the boat's destructor (0x004311c0)
-// calls; see the clear holder in boatcontrol.cpp. name guessed
+// calls. name guessed
 // TEMPLATE: GRACHTEN 0x00433230
 // ??Eiterator@?$list@UCBoatControlAnim@@V?$allocator@UCBoatControlAnim@@@std@@@std@@QAE?AV012@H@Z
 

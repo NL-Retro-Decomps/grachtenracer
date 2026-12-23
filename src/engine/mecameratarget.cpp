@@ -10,13 +10,3 @@ float MECameraControl::VTable0x48()
 {
     return m_unk0xa8;
 }
-
-// Keeps the copy of operator* in this object, where the exe has it; the
-// pairing of the initializers of this file and the camera file before it
-// depends on that. name guessed
-#pragma inline_depth(0)
-MEVector3 FUN_vector_scale_holder(const MEVector3& p_vector) // name guessed
-{
-    return p_vector * 2.0f;
-}
-#pragma inline_depth()
