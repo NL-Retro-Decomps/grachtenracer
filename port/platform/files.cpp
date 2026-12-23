@@ -1,0 +1,103 @@
+#include "files.h"
+
+#include <ctype.h>
+#include <filesystem>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+static fs::path g_gameFolder;
+
+void PortSetGameFolder(const std::string& p_folder)
+{
+    g_gameFolder = fs::u8path(p_folder);
+}
+
+static bool SameName(const std::string& p_a, const std::string& p_b)
+{
+    if (p_a.size() != p_b.size()) {
+        return false;
+    }
+    for (size_t i = 0; i < p_a.size(); i++) {
+        if (tolower((unsigned char) p_a[i]) != tolower((unsigned char) p_b[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The entry of a folder with this name: spelled the same, or else in another case.
+static bool FindEntry(fs::path& p_folder, const std::string& p_name)
+{
+    std::error_code error;
+    if (fs::exists(p_folder / p_name, error)) {
+        p_folder /= p_name;
+        return true;
+    }
+    for (fs::directory_iterator it(p_folder, error), end; !error && it != end; it.increment(error)) {
+        if (SameName(it->path().filename().string(), p_name)) {
+            p_folder = it->path();
+            return true;
+        }
+    }
+    return false;
+}
+
+static std::vector<std::string> SplitPath(const char* p_path)
+{
+    if (toupper((unsigned char) p_path[0]) == 'C' && p_path[1] == ':') {
+        p_path += 2;
+    }
+    std::vector<std::string> names(1);
+    for (; *p_path; p_path++) {
+        if (*p_path == '/' || *p_path == '\\') {
+            names.push_back("");
+        }
+        else {
+            names.back() += *p_path;
+        }
+    }
+    return names;
+}
+
+// Follows p_path from the game's folder. False when a part of it isn't there;
+// p_newFile lets that be the last part.
+static bool Resolve(const char* p_path, bool p_newFile, fs::path& p_result)
+{
+    p_result = g_gameFolder;
+    std::vector<std::string> names = SplitPath(p_path);
+    for (size_t i = 0; i < names.size(); i++) {
+        if (names[i].empty() || names[i] == ".") {
+            continue;
+        }
+        // No name in the game's data leaves its folder.
+        if (names[i] == "..") {
+            return false;
+        }
+        if (!FindEntry(p_result, names[i])) {
+            if (!p_newFile || i + 1 != names.size()) {
+                return false;
+            }
+            p_result /= names[i];
+        }
+    }
+    return true;
+}
+
+std::string PortFindFile(const char* p_path)
+{
+    fs::path path;
+    return Resolve(p_path, false, path) ? path.string() : "";
+}
+
+std::string PortPathToWrite(const char* p_path)
+{
+    fs::path path;
+    return Resolve(p_path, true, path) ? path.string() : "";
+}
+
+FILE* PortOpenFile(const char* p_path, const char* p_mode)
+{
+    std::string path = PortFindFile(p_path);
+    return path.empty() ? NULL : fopen(path.c_str(), p_mode);
+}

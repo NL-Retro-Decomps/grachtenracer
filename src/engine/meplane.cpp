@@ -2,7 +2,6 @@
 
 #include "engine/mevector3.h"
 #include "engine/metransform.h"
-#include "engine/me3dapi.h"
 
 // FUNCTION: GRACHTEN 0x00497e40
 MEPlane::MEPlane(const MEVector3& p_a, const MEVector3& p_b, const MEVector3& p_c) : m_normal(0.0f, 0.0f, 0.0f)

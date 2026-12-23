@@ -204,7 +204,6 @@ public:
     MEReferencable* m_ptr; // 0x00, name guessed
 };
 
-template <>
 inline void MERefPtr<MEReferencable>::AddRefHolder()
 {
     if (m_ptr) {
