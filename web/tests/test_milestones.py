@@ -38,6 +38,19 @@ def test_checkpoints_count_matched_bytes_and_their_stretch(client, settings):
     assert 'erin' not in {p['login'] for m in ms for p in m['people']}
 
 
+def test_the_finish_names_everyone_who_helped(client, settings):
+    build(client, 1, 0)
+    build(client, 2, 5, contributors=('alice',))
+    build(client, 3, 8, contributors=('bob',))
+    build(client, 4, 10, contributors=('carol',))                 # 90% and 100% at once
+    conn = db.connect(settings.db_path)
+    ms = {m['at']: m['people'] for m in queries.milestones(conn)}
+    assert [p['login'] for p in ms[90]] == ['carol']
+    assert [p['login'] for p in ms[100]] == ['alice', 'bob', 'carol']      # most points first
+    assert {p['login']: p['points'] for p in ms[100]} == \
+        {p['login']: round(p['points'], 1) for p in queries.scoreboard(conn)}
+
+
 def test_home_page_shows_the_milestones(client):
     build(client, 1, 2, contributors=('alice', 'bob'))
     page = client.get('/').text
