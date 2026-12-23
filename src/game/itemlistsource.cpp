@@ -472,7 +472,7 @@ CItemListSource::CItemListSource()
 }
 
 extern MEIffID g_pathIdLINK; // 0x00520680, in iffids/ids_00413480.cpp
-void FUN_00408200(float p_progress); // 0x00408200, in grachtenapp.cpp, name guessed
+void ShowLoadProgress(float p_progress); // 0x00408200, in grachtenapp.cpp, name guessed
 void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemListSource* p_source); // 0x00411d30, below
 void ReadPathNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
 
@@ -508,7 +508,7 @@ CItemListSource::CItemListSource(const char* p_name)
     {
         MEIFFReader reader(p_name);
         if (reader.m_ok) {
-            reader.SetProgress(FUN_00408200, 0.1f);
+            reader.SetProgress(ShowLoadProgress, 0.1f);
             MEIFFReadChunk root(reader);
             if (root.m_id.m_id != g_idSTAG.m_id) {
                 MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_name,

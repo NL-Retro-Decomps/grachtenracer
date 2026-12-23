@@ -7,6 +7,7 @@
 #include "textboxcontrol.h"
 #include "sound.h"
 #include "unknowns.h"
+#include "screens.h"
 
 // The two text sizes, row and title colours, and the inset of the name field.
 
@@ -87,7 +88,7 @@ static inline void PlaceBox(CTextBoxControl* p_box, const MEVector2& p_position)
 // Builds the menu's world: the background, a text box with the title and,
 // on top of it, the field the name is typed in, and the shutter. names guessed
 // FUNCTION: GRACHTEN 0x0041c640
-void CNewProfileMenu::VTable0x0c()
+void CNewProfileMenu::Open()
 {
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
@@ -159,8 +160,8 @@ void CNewProfileMenu::VTable0x0c()
     MenuWorld()->AddChild(m_unk0x20);
 }
 
-// The same code as CStaticCreditsModule::VTable0x10 (0x0042fb00); the linker kept that copy.
-void CNewProfileMenu::VTable0x10()
+// The same code as CStaticCreditsModule::Close (0x0042fb00); the linker kept that copy.
+void CNewProfileMenu::Close()
 {
     if (g_world) {
         g_world->Release();
@@ -169,9 +170,9 @@ void CNewProfileMenu::VTable0x10()
 }
 
 // FUNCTION: GRACHTEN 0x0041c9e0
-int CNewProfileMenu::UpdateMusic()
+int CNewProfileMenu::Update()
 {
-    CModule::UpdateMusic();
+    CModule::Update();
     g_game->Update();
     g_world->VTable0x08();
     g_3dAPI->BeginScene();
@@ -183,14 +184,14 @@ int CNewProfileMenu::UpdateMusic()
         m_unk0x24 = true;
     }
     if (m_unk0x1c->m_unk0x114) {
-        theApp.FUN_00405d00(m_unk0x1c->m_unk0x10c);
+        theApp.SelectProfile(m_unk0x1c->m_unk0x10c);
     }
     if (m_unk0x1c->IsClosed()) {
         if (m_unk0x20->m_mode != 2 && m_unk0x20->m_mode != 3) {
             m_unk0x20->FUN_0044f2b0();
         }
         else if (m_unk0x20->m_mode == 3) {
-            return m_unk0x1c->m_unk0x114 ? 0x8c : 0x8b;
+            return m_unk0x1c->m_unk0x114 ? CHOICE_NEW_PROFILE_DONE : CHOICE_NEW_PROFILE_BACK;
         }
     }
     return 0;

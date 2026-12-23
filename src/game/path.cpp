@@ -9,7 +9,7 @@
 // Name guessed. A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
 // draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
 // engine/meutil.h: adding it there changed the instruction scheduling of
-// CTrackMenu::VTable0x0c in other files (a regression), so it stays local.
+// CTrackMenu::Open in other files (a regression), so it stays local.
 void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color); // 0x0048dc40
 
 DECOMP_SIZE_ASSERT(CPathPosition, 0x1c)

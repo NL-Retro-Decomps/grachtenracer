@@ -9,22 +9,19 @@
 #include "engine/mereferencable.h"
 #include "gameconfig.h"
 
-// One entry of the array at CGrachtenApp+0xd4: two CStrings and a list of
-// CStrings. The entry size (0x20) follows from the shifts in 0x00408570.
-// name guessed
-struct CAppEntry { // SIZE 0x20, name guessed
-    CAppEntry();                 // 0x0040d540, name guessed
-    CAppEntry(const char* p_name); // 0x0040d580, name guessed
-    bool FUN_0040d5f0(const CString& p_name); // 0x0040d5f0
-    CString m_unk0x00;           // 0x00, name guessed
-    CString m_unk0x04;           // 0x04, name guessed
-    unsigned long m_unk0x08;     // 0x08
-    // 0x0c..0x0e are copied byte by byte in the entry copy constructor
-    // (0x0040a680), so they are bytes, not one dword. name guessed
-    bool m_unk0x0c;              // 0x0c, name guessed: written with WriteIffBool, a bool
-    bool m_unk0x0d;              // 0x0d, name guessed
-    bool m_unk0x0e;              // 0x0e, name guessed
-    std::vector<CString> m_list; // 0x10, name guessed
+// A player's profile: a name with settings and progress of its own. The file
+// is \profile.iff.
+struct CProfile { // SIZE 0x20
+    CProfile();                                // 0x0040d540
+    CProfile(const char* p_name);              // 0x0040d580
+    bool KnowsHelp(const CString& p_name);     // 0x0040d5f0
+    CString m_championship;                    // 0x00, the furthest championship won
+    CString m_name;                            // 0x04
+    unsigned long m_difficulty;                // 0x08, 0 easy, 1 medium, 2 hard
+    bool m_useJoystick;                        // 0x0c
+    bool m_rotateMap;                          // 0x0d
+    bool m_extraHelp;                          // 0x0e, show a help text the first time
+    std::vector<CString> m_list;               // 0x10, the help texts already shown
 };
 
 // The insert that push_back on an entry's string list expands to.
@@ -34,72 +31,60 @@ struct CAppEntry { // SIZE 0x20, name guessed
 // The implicit destructor of one entry; _Destroy and the CGrachtenApp
 // destructor use it.
 // SYNTHETIC: GRACHTEN 0x00405e50
-// CAppEntry::~CAppEntry
+// CProfile::~CProfile
 
-
-// The list at CGrachtenApp+0xe4. Its constructor 0x0040b960 stores a garbage
-// byte at +0x00, then three null pointers and one zero byte: that is an
-// inlined std::vector default constructor (the byte is VC6's copy of the
-// empty allocator member, the same byte CGrachtenApp+0xd4 gets) plus one more
-// member. The destructor 0x0040b980 frees what the pointers point at, and
-// 0x004057d1 tests it as `m_items.end() - m_items.begin() != 0' for a four
-// byte element. name guessed
 // One time in a track's high-score list: the player's name and the time.
-// Only the two members the save code reads are known. names guessed
-struct CHighScoreEntry { // SIZE 0x08, name guessed
+struct CHighScoreEntry { // SIZE 0x08
     CHighScoreEntry() : m_name("") { m_time = 0.0f; }
-    CHighScoreEntry(CString p_name, float p_time); // 0x0040bf80, name guessed
+    CHighScoreEntry(CString p_name, float p_time); // 0x0040bf80
 
-    CString m_name; // 0x00, name guessed
-    float m_time;   // 0x04, name guessed
+    CString m_name; // 0x00
+    float m_time;   // 0x04
 };
 
 // The high scores of one track, as the high-score file stores them: the
 // track's name and two lists, saved as TOBE (0x04) and LABE (0x14).
-// names guessed
-struct CTrackHighScores { // SIZE unknown, name guessed
-    ~CTrackHighScores(); // 0x0040c440, name guessed: deletes the entries of both lists
+struct CTrackHighScores { // SIZE unknown
+    ~CTrackHighScores(); // 0x0040c440, deletes the entries of both lists
 
-    CString m_name;                              // 0x00, name guessed
-    std::vector<CHighScoreEntry*> m_unk0x04;     // 0x04, saved as TOBE
-    std::vector<CHighScoreEntry*> m_unk0x14;     // 0x14, saved as LABE
-    bool m_unk0x24;                              // 0x24, cleared when the file holds an unknown chunk
+    CString m_name;                            // 0x00
+    std::vector<CHighScoreEntry*> m_raceTimes; // 0x04, saved as TOBE
+    std::vector<CHighScoreEntry*> m_lapTimes;  // 0x14, saved as LABE
+    bool m_ok;                                 // 0x24, cleared when the file holds an unknown chunk
 };
 
-// The global at 0x51ff94 that the high-score code calls into: the tracks'
-// high-score lists, found or made by name. The callers pass a key whose
-// name sits at 0x38. name guessed
-class CHighScoreTable { // name guessed
+// The high scores of all tracks. This is the same object as CHighScores below
+// (theApp.m_highScores), as the race and the high-score screen see it. A key is
+// a CGameInfoRecord; its name says which track.
+class CHighScoreTable {
 public:
-    // The list of one track; makes it when the name is not in m_items yet.
-    // 0x0040ba30 names it after the key and appends the new list.
-    CTrackHighScores* FUN_0040ba30(void* p_key); // 0x0040ba30, name guessed
+    CTrackHighScores* GetTrack(void* p_key); // 0x0040ba30, a new one the first time
 
-    // True when the last of a track's at least ten entries is not below
-    // p_time. 0x0040bd70, name guessed
-    bool FUN_0040bd70(void* p_key, float p_time); // name guessed
+    // Whether a lap time gets into the track's ten best.
+    bool IsLapRecord(void* p_key, float p_time); // 0x0040bd70
 
-    // Add a lap time and a race time with the player's name. names guessed
-    void FUN_0040bdd0(void* p_key, float p_time, const CString& p_name); // 0x0040bdd0
-    void FUN_0040bfe0(void* p_key, float p_time, const CString& p_name); // 0x0040bfe0
+    // Both keep the ten best times.
+    void AddLapTime(void* p_key, float p_time, const CString& p_name);  // 0x0040bdd0
+    void AddRaceTime(void* p_key, float p_time, const CString& p_name); // 0x0040bfe0
 
-    std::vector<CTrackHighScores*> m_items; // 0x00, name guessed
+    std::vector<CTrackHighScores*> m_items; // 0x00
 };
 
-class CAppRecord { // SIZE 0x14, name guessed
+// The high scores as the application keeps them. The file is \highscore.iff.
+class CHighScores { // SIZE 0x14
 public:
-    CAppRecord();  // 0x0040b960
-    ~CAppRecord(); // 0x0040b980, name guessed
+    CHighScores();  // 0x0040b960
+    ~CHighScores(); // 0x0040b980
 
-    void FUN_0040bc30(); // 0x0040bc30
+    void Sort(); // 0x0040bc30, both lists of every track by time
 
-    std::vector<void*> m_items;    // 0x00, name guessed: CTrackHighScores pointers (WriteHighScores)
-    unsigned char m_unk0x10;       // 0x10, name guessed
+    std::vector<void*> m_items; // 0x00, CTrackHighScores pointers
+    unsigned char m_unk0x10;    // 0x10
 };
 
 class MEStereoAudioSource;
 struct CTrackList;
-class CModule; // the base of the class at +0xd0; see game/module.h
+class CModule; // game/module.h
 
 // The game's MFC application. The class chain comes from the RTTI.
 // The original class does not declare a destructor: 0x00404df0 does not
@@ -112,118 +97,118 @@ public:
     BOOL InitInstance(); // 0x00405030, vtable+0x50
     int ExitInstance();  // 0x00405750, vtable+0x68
 
-    // Member names guessed; the layout comes from the destructor 0x00404df0
-    // and from the entry array used by 0x00408570 and its callers.
-    // The menus choose their slot 0x1c value from it (2 to 5, and 6 to 9).
-    // Meaning not known yet.
-    int m_unk0xc0;                    // 0xc0
-    CTrackList* m_unk0xc4;            // 0xc4, the track menu reads its tracks from it
-    unsigned long m_unk0xc8[2];       // 0xc8, two dwords we do not know
-    CModule* m_unk0xd0;               // 0xd0, the module that is on screen; NULL to start
-                                      // with, name guessed
-    std::vector<CAppEntry> m_entries; // 0xd4, name guessed
-    CAppRecord m_unk0xe4;             // 0xe4, name guessed
-    CGameConfig m_config;             // 0xf8, name guessed: the game's settings
-    bool m_unk0x154;                  // 0x154, name guessed: 1 to start with; while set, the main window
-                                      // refuses the screen saver and monitor power-off
-    unsigned long m_unk0x158;         // 0x158, name guessed: from GlobalMemoryStatus
-    MEStereoAudioSource* m_unk0x15c;  // 0x15c, name guessed: the menu music
-    // What the loader adds to the total at the next stage (0.3 and 0.6 in the
-    // loader at 0x0040f290, 1.0 and 0.04 in CObjectList::SetSources), and the
-    // total itself, which moves the shutter while a level loads (0x00408200).
-    float m_loadTotal;                // 0x160, name guessed
-    float m_loadStep;                 // 0x164, name guessed: 1.0 to start with
-    MERefPtr<MEReferencable> m_unk0x168; // 0x168, name guessed
-    float m_unk0x16c;                 // 0x16c, name guessed: the mixer volume
-    bool m_unk0x170;                  // 0x170, name guessed: the mixer mute flag
-    HANDLE m_unk0x174;                // 0x174, name guessed: closed by 0x00405750
+    int m_screen;                        // 0xc0, a ScreenType (screens.h)
+    CTrackList* m_championship;          // 0xc4, the championship whose tracks are on offer
+    unsigned long m_track;               // 0xc8, the CGameInfoPair of the chosen track
+    unsigned long m_character;           // 0xcc, the CGameInfoWide of the player's character, or 0
+    CModule* m_module;                   // 0xd0, the module of the screen, or NULL
+    std::vector<CProfile> m_entries;     // 0xd4, the profiles; m_config.m_profile is the current one
+    CHighScores m_highScores;            // 0xe4
+    CGameConfig m_config;                // 0xf8
+    bool m_active;                       // 0x154, the window is active: the game runs and keeps the
+                                         // screen saver and the monitor's power saving away
+    unsigned long m_freeMemory;          // 0x158, free memory when the game started
+    MEStereoAudioSource* m_menuMusic;    // 0x15c
+    // How far loading is. ShowLoadProgress shows m_loadStep times the progress
+    // of the file being read, plus m_loadTotal.
+    float m_loadTotal;                   // 0x160
+    float m_loadStep;                    // 0x164
+    MERefPtr<MEReferencable> m_loadShutter; // 0x168, a CShutterControl, while a level loads
+    float m_savedVolume;                 // 0x16c, of the CD music; ExitInstance puts both back
+    bool m_savedMuted;                   // 0x170
+    HANDLE m_semaphore;                  // 0x174, lets a second copy of the game find this one
 
-    // Inline in CMovieModule::VTable0x0c (0x0042d910). Reading m_pMainWnd
-    // directly there loads it after the call's other arguments. name guessed
+    // Inline in CMovieModule::Open (0x0042d910). Reading m_pMainWnd
+    // directly there loads it after the call's other arguments.
     CWnd* GetMainWindow() { return m_pMainWnd; }
 
-    bool FUN_00405890(); // 0x00405890, name guessed
-    bool FUN_004059e0(); // 0x004059e0, name guessed: opens CAdvancedDlg,
-                         // then writes the settings, the scores and the profiles
-    void FUN_00405c20(bool p_flag); // 0x00405c20, name guessed
-    bool FUN_00405c60(); // 0x00405c60, name guessed
-    unsigned long FUN_00405c90(); // 0x00405c90, name guessed: memory used since start-up
-    CAppEntry* FUN_00405cc0(); // 0x00405cc0, name guessed: the current profile
-    void FUN_00405d00(const char* p_name); // 0x00405d00; CNewProfileMenu passes the new name
-    bool FUN_00405ee0(unsigned long p_value); // 0x00405ee0, name guessed
-    bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
-    void FUN_00406000(bool p_flag); // 0x00406000, name guessed
-    void FUN_004060b0(int p_unk); // 0x004060b0, name guessed: closes the module at 0xd0 and opens another
-    void FUN_00406f40(int p_id); // 0x00406f40, name guessed: dispatch a choice from the current module
-    void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
-    void FUN_004073b0(int p_id); // 0x004073b0, name guessed: the championship menus' choice
-    void FUN_00407690(int p_id); // 0x00407690, name guessed: as FUN_00407830 for other menus
-    void FUN_00407760(int p_id); // 0x00407760, name guessed: as FUN_00407830 for other menus
-    void FUN_00407830(int p_id); // 0x00407830, name guessed: records the menu choice and opens the next module
-    void FUN_00407940(int p_id); // 0x00407940, name guessed: the options menus' choice
-    void FUN_00407bc0(int p_id); // 0x00407bc0, name guessed: the CD music volume menu's choice
-    void FUN_00407c50(int p_id); // 0x00407c50, name guessed: the sound volume menu's choice
-    void FUN_00407ce0(); // 0x00407ce0, name guessed: reloads the track at 0xc4
-    void FUN_00407ec0(bool p_unk1, bool p_unk2); // 0x00407ec0, name guessed: sets up the loading shutter
-    bool HasJoystick();        // 0x00408260, name guessed
-    bool FUN_00408280();       // 0x00408280, name guessed: whether the current profile allows the joystick
-    void FUN_00408300();       // 0x00408300, name guessed: reads the player name from the registry
-    bool FUN_00408400();       // 0x00408400, name guessed: checks the Blaze manager files are present
+    // The devices, the 3D API, the sound and the first screen; false when it fails.
+    bool Start(); // 0x00405890
+    // Opens CAdvancedDlg, then writes the settings, the scores and the profiles.
+    bool ShowAdvancedDialog(); // 0x004059e0
+    void SetActive(bool p_active); // 0x00405c20
+    bool TryClose(); // 0x00405c60, false when the module wants to stay
+    unsigned long GetUsedMemory(); // 0x00405c90, since the start
+    CProfile* GetProfile(); // 0x00405cc0, the current one, or NULL
+    void SelectProfile(const char* p_name); // 0x00405d00, makes it when there is none
+    bool IsChampionshipUnlocked(unsigned long p_championship); // 0x00405ee0
+    bool IsCharacterUnlocked(unsigned long p_character); // 0x00405f60
+    // Fills the object list with the player's character and, with p_opponents,
+    // others of the championship: six at most.
+    void ChooseRacers(bool p_opponents); // 0x00406000
+    void OpenScreen(int p_screen); // 0x004060b0, closes the old one first
+    // What a module's Update returned (a ChoiceType), by the kind of screen.
+    void HandleChoice(int p_choice); // 0x00406f40
+    void HandleMainMenuChoice(int p_choice); // 0x004072b0
+    void HandleChampionshipChoice(int p_choice); // 0x004073b0
+    void HandleSightseeingChoice(int p_choice); // 0x00407690
+    void HandleEasterEggChoice(int p_choice); // 0x00407760
+    void HandleQuickRaceChoice(int p_choice); // 0x00407830
+    void HandleOptionsChoice(int p_choice); // 0x00407940
+    void HandleMusicVolumeChoice(int p_choice); // 0x00407bc0
+    void HandleEffectsVolumeChoice(int p_choice); // 0x00407c50
+    // A track in the level that is loaded, or else any track.
+    void ChooseDemoTrack(); // 0x00407ce0
+    void MakeLoadShutter(bool p_unk1, bool p_unk2); // 0x00407ec0, with the names of what loads
+    bool HasJoystick(); // 0x00408260
+    bool UsesJoystick(); // 0x00408280, there is one and the profile wants it
+    void ChooseFirstProfile(); // 0x00408300, named after the registered owner
+    bool IsCDPresent(); // 0x00408400, looks for the BLAZEMGR files on the CD
 };
 
-// The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
+// The std::vector<CString> destructor; ~vector<CProfile> and the entry
 // cleanup use it.
 // TEMPLATE: GRACHTEN 0x004084f0
 // ??1?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAE@XZ
 
-// The std::vector<CAppEntry> destructor of m_entries.
+// The std::vector<CProfile> destructor of m_entries.
 // TEMPLATE: GRACHTEN 0x00408530
-// ??1?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAE@XZ
+// ??1?$vector@UCProfile@@V?$allocator@UCProfile@@@std@@@std@@QAE@XZ
 
 // m_entries.insert(_Where, _X); one entry, reallocation grown by size().
 // TEMPLATE: GRACHTEN 0x00408590
-// ?insert@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEPAUCAppEntry@@PAU3@ABU3@@Z
+// ?insert@?$vector@UCProfile@@V?$allocator@UCProfile@@@std@@@std@@QAEPAUCProfile@@PAU3@ABU3@@Z
 
 // Destroys a range of entries; insert calls it when it reallocates.
 // TEMPLATE: GRACHTEN 0x00408720
-// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Destroy
+// std::vector<CProfile,std::allocator<CProfile> >::_Destroy
 
 // m_entries.insert(_Where, _M, _X); several entries.
 // TEMPLATE: GRACHTEN 0x00408760
-// ?insert@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEXPAUCAppEntry@@IABU3@@Z
+// ?insert@?$vector@UCProfile@@V?$allocator@UCProfile@@@std@@@std@@QAEXPAUCProfile@@IABU3@@Z
 
 // m_entries.size(); the insert above calls it to grow the storage.
 // TEMPLATE: GRACHTEN 0x00408570
-// ?size@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QBEIXZ
+// ?size@?$vector@UCProfile@@V?$allocator@UCProfile@@@std@@@std@@QBEIXZ
 
 // TEMPLATE: GRACHTEN 0x0040a680
-// ?_Construct@std@@YAXPAUCAppEntry@@ABU2@@Z
+// ?_Construct@std@@YAXPAUCProfile@@ABU2@@Z
 
 // Copy-constructs a range of entries; insert calls it.
 // TEMPLATE: GRACHTEN 0x00408a60
-// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Ucopy
+// std::vector<CProfile,std::allocator<CProfile> >::_Ucopy
 
 // Copy-constructs N copies of one entry; insert calls it.
 // TEMPLATE: GRACHTEN 0x00408aa0
-// std::vector<CAppEntry,std::allocator<CAppEntry> >::_Ufill
+// std::vector<CProfile,std::allocator<CProfile> >::_Ufill
 
 // Shared copies the insert above calls.
 // TEMPLATE: GRACHTEN 0x0040a1b0
-// ?fill@std@@YAXPAUCAppEntry@@0ABU2@@Z
+// ?fill@std@@YAXPAUCProfile@@0ABU2@@Z
 
 // TEMPLATE: GRACHTEN 0x0040a430
-// ?copy_backward@std@@YAPAUCAppEntry@@PAU2@00@Z
+// ?copy_backward@std@@YAPAUCProfile@@PAU2@00@Z
 
 // The range erase of m_entries: copies [last, end) down to first, destroys
 // the tail and returns first. InitInstance calls it through clear().
 // TEMPLATE: GRACHTEN 0x0040aec0
-// ?erase@?$vector@UCAppEntry@@V?$allocator@UCAppEntry@@@std@@@std@@QAEPAUCAppEntry@@PAU3@0@Z
+// ?erase@?$vector@UCProfile@@V?$allocator@UCProfile@@@std@@@std@@QAEPAUCProfile@@PAU3@0@Z
 
-// CAppEntry's implicit assignment operator, used by fill and insert.
+// CProfile's implicit assignment operator, used by fill and insert.
 // SYNTHETIC: GRACHTEN 0x0040a7b0
-// CAppEntry::operator=
+// CProfile::operator=
 
-// std::vector<CString>::operator=, used by CAppEntry::operator=.
+// std::vector<CString>::operator=, used by CProfile::operator=.
 // TEMPLATE: GRACHTEN 0x0040ac10
 // ??4?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEAAV01@ABV01@@Z
 
@@ -238,7 +223,7 @@ public:
 // SYNTHETIC: GRACHTEN 0x00408750
 // std::allocator<CString>::destroy
 
-// Shared CString helpers called by the CAppEntry copy and assignment code.
+// Shared CString helpers called by the CProfile copy and assignment code.
 // SYNTHETIC: GRACHTEN 0x0040a790
 // ??_GCString@@QAEPAXI@Z
 
@@ -254,7 +239,7 @@ public:
 // TEMPLATE: GRACHTEN 0x0044b240
 // ?size@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QBEIXZ
 
-// The single-element insert used by CRaceModule::VTable0x24 and its helpers.
+// The single-element insert used by CRaceModule::UpdateRace and its helpers.
 // TEMPLATE: GRACHTEN 0x00423020
 // ?insert@?$vector@VCString@@V?$allocator@VCString@@@std@@@std@@QAEPAVCString@@PAV3@ABV3@@Z
 
@@ -268,14 +253,14 @@ public:
 // ?copy_backward@std@@YAPAVCString@@PAV2@00@Z
 
 // Nothing uses this class, but without its declaration VC6 picks other registers
-// in CChampionshipMenu::VTable0x0c (0x00415b70) and CTrackMenu::VTable0x0c
+// in CChampionshipMenu::Open (0x00415b70) and CTrackMenu::Open
 // (0x0041e3a0): both drop to an effective match. So the declaration stays.
 struct CAppLinksHolder : std::map<void*, unsigned long> {
     void Keep(); // name guessed
 };
 
-// The single instance of the application object. name guessed
-extern CGrachtenApp theApp; // name guessed
+// The single instance of the application object.
+extern CGrachtenApp theApp;
 
 // The save file's link map (MEIFFOStream::m_links) is cleared by its destructor
 // 0x0040a9e0 with the tree's erase(begin(), end()). Its erase

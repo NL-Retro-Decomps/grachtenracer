@@ -27,13 +27,13 @@ CChampionshipRaceModule::CChampionshipRaceModule()
 }
 
 // FUNCTION: GRACHTEN 0x0041f180
-CString CChampionshipRaceModule::VTable0x18()
+CString CChampionshipRaceModule::GetName()
 {
     return "ChampGame";
 }
 
 // FUNCTION: GRACHTEN 0x0041f1b0
-undefined4 CChampionshipRaceModule::VTable0x1c()
+undefined4 CChampionshipRaceModule::GetHelpTextId()
 {
     return 0x2735;
 }
@@ -46,9 +46,9 @@ CChampionshipRaceModule::~CChampionshipRaceModule()
 // The championship's results: state 7 shows them and waits for a key to show
 // the standings, state 9 moves on to the shutter. names guessed
 // FUNCTION: GRACHTEN 0x0041f1f0
-void CChampionshipRaceModule::VTable0x20()
+void CChampionshipRaceModule::UpdateState()
 {
-    switch (m_unk0x44) {
+    switch (m_state) {
     case 7:
         m_unk0x34->m_unk0x190 = false;
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
@@ -62,7 +62,7 @@ void CChampionshipRaceModule::VTable0x20()
                     g_objectList.GetEntry(2).m_unk0x0c[7] += 1;
                 }
                 ShowStandings();
-                m_unk0x44 = 9;
+                m_state = 9;
                 break;
             }
             m_unk0x64 = true;
@@ -71,7 +71,7 @@ void CChampionshipRaceModule::VTable0x20()
             m_unk0x64 = false;
         }
         ShowResults();
-        VTable0x24();
+        UpdateRace();
         break;
     case 9:
         m_unk0x34->m_unk0x190 = false;
@@ -83,20 +83,20 @@ void CChampionshipRaceModule::VTable0x20()
             if (!m_unk0x64) {
                 m_unk0x64 = true;
                 m_unk0x4c->FUN_0044f2b0();
-                CTrackList* tracks = theApp.m_unk0xc4; // name guessed
+                CTrackList* tracks = theApp.m_championship; // name guessed
                 bool last = false; // name guessed: the championship's last track
                 if (tracks) {
-                    last = tracks->m_entries.back() == (CTrackListEntry*) theApp.m_unk0xc8[0];
+                    last = tracks->m_entries.back() == (CTrackListEntry*) theApp.m_track;
                 }
                 m_unk0x4c->FUN_0044f330(!last);
-                m_unk0x44 = 8;
+                m_state = 8;
             }
             m_unk0x64 = true;
         }
-        VTable0x24();
+        UpdateRace();
         break;
     default:
-        CRaceModule::VTable0x20();
+        CRaceModule::UpdateState();
         break;
     }
 }
@@ -131,8 +131,8 @@ void CChampionshipRaceModule::ShowStandings()
         TextBoxOf(this)->AddRow(g_unk0x520a00, g_unk0x520a00, true);
         CString name; // name guessed
         if (entries[i]->m_unk0x00 == 1) {
-            if (theApp.FUN_00405cc0()) {
-                name.Format("%d. %s", i + 1, (const char*) theApp.FUN_00405cc0()->m_unk0x04);
+            if (theApp.GetProfile()) {
+                name.Format("%d. %s", i + 1, (const char*) theApp.GetProfile()->m_name);
             }
             TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }

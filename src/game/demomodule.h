@@ -13,16 +13,16 @@ public:
     // CDemoModule::`scalar deleting destructor'
     CDemoModule();
     virtual ~CDemoModule();
-    void VTable0x0c(); // vtable+0x0c, 0x0042cd50
-    void VTable0x10(); // vtable+0x10, 0x0042cd20
-    void VTable0x20(); // vtable+0x20, 0x0042ce80
+    void Open();        // vtable+0x0c, 0x0042cd50
+    void Close();       // vtable+0x10, 0x0042cd20
+    void UpdateState(); // vtable+0x20, 0x0042ce80
     // CGameModule's title and string ID are undone: the exe's table has
     // CModule's two here again.
-    CString VTable0x18();  // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
+    CString GetName();          // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
 
     undefined4 m_unk0x60; // 0x60
-    int m_unk0x64;        // 0x64, milliseconds before slot 0x20 closes the shutter
+    int m_unk0x64;        // 0x64, milliseconds before UpdateState closes the shutter
     int m_unk0x68;        // 0x68, milliseconds counted so far
 };
 
@@ -33,17 +33,17 @@ public:
     // CHighScoreModule::`scalar deleting destructor'
     CHighScoreModule();
     virtual ~CHighScoreModule();
-    void VTable0x0c(); // vtable+0x0c
-    void VTable0x10(); // vtable+0x10, the same as the base's
-    void VTable0x20(); // vtable+0x20
+    void Open();        // vtable+0x0c
+    void Close();       // vtable+0x10, the same as the base's
+    void UpdateState(); // vtable+0x20
 
-    void FUN_0042cff0(); // 0x0042cff0, shows the next entry of the game info
+    void FUN_0042cff0();                             // 0x0042cff0, shows the next entry of the game info
     void FUN_0042d090(undefined4 p_unk, int p_page); // 0x0042d090
 
-    int m_unk0x6c;             // 0x6c, an index into the game info's list
-    int m_unk0x70;             // 0x70, an index into that entry's list
-    int m_unk0x74;             // 0x74, 0 or 1
-    int m_unk0x78;             // 0x78, milliseconds left; counts down from 5000
+    int m_unk0x6c; // 0x6c, an index into the game info's list
+    int m_unk0x70; // 0x70, an index into that entry's list
+    int m_unk0x74; // 0x74, 0 or 1
+    int m_unk0x78; // 0x78, milliseconds left; counts down from 5000
 };
 
 // VTABLE: GRACHTEN 0x004ecfe8
@@ -54,9 +54,9 @@ public:
     // CCreditsModule::`scalar deleting destructor'
     virtual ~CCreditsModule();
 
-    void VTable0x0c(); // vtable+0x0c
-    void VTable0x10(); // vtable+0x10, the same as the base's
-    void VTable0x20(); // vtable+0x20, shows the next line every 7 seconds
+    void Open();        // vtable+0x0c
+    void Close();       // vtable+0x10, the same as the base's
+    void UpdateState(); // vtable+0x20, shows the next line every 7 seconds
 
     CRipplingTextControl* m_unk0x6c; // 0x6c, released by the destructor
     int m_unk0x70;                   // 0x70, 0 or 1: which logo is shown

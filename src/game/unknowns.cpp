@@ -122,7 +122,7 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
     return this;
 }
 
-// 0x00408570 turned out to be std::vector<CAppEntry>::size: the matched
+// 0x00408570 turned out to be std::vector<CProfile>::size: the matched
 // insert at 0x00408590 calls it. It is claimed in grachtenapp.h.
 
 // The copy that passing one by value makes.

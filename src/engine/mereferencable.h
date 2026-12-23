@@ -91,7 +91,7 @@ public:
         return *this;
     }
 
-    // The shape comes from CStaticCreditsModule::VTable0x0c.
+    // The shape comes from CStaticCreditsModule::Open.
     MERefPtr<T>& operator=(T* p_ptr)
     {
         if (m_ptr != p_ptr) {

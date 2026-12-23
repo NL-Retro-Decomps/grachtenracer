@@ -19,6 +19,7 @@
 #include "boatcontrol.h"
 #include "boxlayout.h"
 #include "menu.h"
+#include "screens.h"
 #include "engine/meround.h"
 
 // As in the canal reader, walking the allocator directly changes how
@@ -70,8 +71,8 @@ static const float g_unk0x4ece0c = 200.0f; // name guessed
 // FUNCTION: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
     : m_unk0x18(false), m_unk0x19(true), m_unk0x1a(false), m_unk0x1b(false), m_unk0x1c(true), m_unk0x20(),
-      m_unk0x24(), m_unk0x28(), m_unk0x2c(), m_unk0x30(), m_unk0x34(), m_unk0x38(0),
-      m_unk0x3c(), m_unk0x44(5), m_unk0x4c()
+      m_unk0x24(), m_unk0x28(), m_unk0x2c(), m_unk0x30(), m_unk0x34(), m_choice(0),
+      m_unk0x3c(), m_state(5), m_unk0x4c()
 {
     switch (theApp.m_config.GetViewDistance()) {
     case 1:
@@ -87,13 +88,13 @@ CGameModule::CGameModule()
 }
 
 // FUNCTION: GRACHTEN 0x0041f940
-CString CGameModule::VTable0x18()
+CString CGameModule::GetName()
 {
     return "SightGame";
 }
 
 // FUNCTION: GRACHTEN 0x0041f970
-undefined4 CGameModule::VTable0x1c()
+undefined4 CGameModule::GetHelpTextId()
 {
     return 0x2731;
 }
@@ -110,7 +111,7 @@ CGameModule::~CGameModule()
 // camera and the shutter out of the world, drops the boats and the world.
 // names guessed
 // FUNCTION: GRACHTEN 0x0041faf0
-void CGameModule::VTable0x10()
+void CGameModule::Close()
 {
     for (unsigned long i = 0; i < m_unk0x50.size(); i++) {
         delete m_unk0x50[i];
@@ -154,11 +155,11 @@ void CGameModule::VTable0x10()
 // level's fog (or a default without fog) and starts the clock again.
 // names guessed
 // FUNCTION: GRACHTEN 0x0041fbf0
-void CGameModule::VTable0x0c()
+void CGameModule::Open()
 {
     g_game->SetPaused(true);
-    m_unk0x44 = 0;
-    m_unk0x38 = 0;
+    m_state = 0;
+    m_choice = 0;
 
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
@@ -316,7 +317,7 @@ static inline void MoveAlong(METransform& p_matrix, const CThreeDwords& p_axis, 
 // 3D audio listener and renders the scene plus optional debug overlay.
 // names guessed
 // FUNCTION: GRACHTEN 0x00420470
-int CGameModule::UpdateMusic()
+int CGameModule::Update()
 {
     g_game->Update();
     MEReadInput();
@@ -332,10 +333,10 @@ int CGameModule::UpdateMusic()
         HandleKeys();
     }
 
-    m_unk0x38 = 0;
-    CModule::UpdateMusic();
+    m_choice = 0;
+    CModule::Update();
     if (!m_unk0x1a) {
-        VTable0x20();
+        UpdateState();
     }
 
     g_world->VTable0x08();
@@ -351,7 +352,7 @@ int CGameModule::UpdateMusic()
     g_audioManager->Update();
 
     if (!g_3dAPI->BeginScene()) {
-        return 0x13;
+        return CHOICE_QUIT;
     }
 
     g_3dAPI->ClearDepth();
@@ -375,16 +376,16 @@ int CGameModule::UpdateMusic()
 
     g_3dAPI->EndScene();
     g_game->SetPaused(m_unk0x18);
-    return m_unk0x38;
+    return m_choice;
 }
 
 // Start the race with the camera and display following the active boat,
 // or the first boat if none is active. The shutter separates the start,
 // the race itself (slot 0x24), a restart and leaving the race. Names guessed.
 // FUNCTION: GRACHTEN 0x00420770
-void CGameModule::VTable0x20()
+void CGameModule::UpdateState()
 {
-    switch (m_unk0x44) {
+    switch (m_state) {
     case 0:
         if (m_unk0x18) {
             TogglePause();
@@ -418,7 +419,7 @@ void CGameModule::VTable0x20()
         g_game->Update();
         g_game->Update();
         m_unk0x4c.m_ptr->FUN_0044f290();
-        m_unk0x44 = 1;
+        m_state = 1;
         PlayRandomTrack();
         break;
     case 1:
@@ -431,18 +432,18 @@ void CGameModule::VTable0x20()
             if (m_unk0x34.m_ptr) {
                 m_unk0x34.m_ptr->m_unk0x190 = true;
             }
-            m_unk0x44 = 2;
+            m_state = 2;
         }
         break;
     case 2:
-        VTable0x24();
+        UpdateRace();
         break;
     case 3:
         if (m_unk0x18) {
             TogglePause();
         }
         if (m_unk0x4c.m_ptr->m_mode == 3) {
-            m_unk0x44 = 0;
+            m_state = 0;
         }
         break;
     case 4:
@@ -450,8 +451,8 @@ void CGameModule::VTable0x20()
             TogglePause();
         }
         if (m_unk0x4c.m_ptr->m_mode == 3) {
-            m_unk0x38 = 0x13;
-            m_unk0x44 = 5;
+            m_choice = CHOICE_QUIT;
+            m_state = 5;
         }
         break;
     }
@@ -609,11 +610,11 @@ void CGameModule::TogglePause()
 void CGameModule::ShowHelp(bool p_show)
 {
     if (p_show) {
-        if (!VTable0x18().IsEmpty()) {
-            if (theApp.FUN_00405cc0()) {
-                AddToList(theApp.FUN_00405cc0(), VTable0x18());
+        if (!GetName().IsEmpty()) {
+            if (theApp.GetProfile()) {
+                AddToList(theApp.GetProfile(), GetName());
             }
-            CHelpTextControl* help = new CHelpTextControl(VTable0x1c()); // name guessed
+            CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
             if (m_unk0x24.m_ptr != help) {
                 if (m_unk0x24.m_ptr) {
                     m_unk0x24.m_ptr->ReleaseCount();

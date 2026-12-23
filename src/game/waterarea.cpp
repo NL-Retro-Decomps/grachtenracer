@@ -25,7 +25,7 @@ CWaterArea::~CWaterArea()
 }
 
 // The four accessors are only called from the level editor's big slot
-// (CLevelEditor::UpdateMusic), which keeps them out of line: their copies sit
+// (CLevelEditor::Update), which keeps them out of line: their copies sit
 // after it, at 0x00427ec0. They were probably inline in the class.
 
 // FUNCTION: GRACHTEN 0x00427ec0

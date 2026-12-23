@@ -19,7 +19,7 @@ void CGameModule::FUN_00420920()
             if (m_unk0x30.m_ptr->m_unk0x14c == 0) {
                 m_unk0x4c.m_ptr->FUN_0044f2b0();
                 m_unk0x4c.m_ptr->FUN_0044f330(false);
-                m_unk0x44 = 4;
+                m_state = 4;
             }
             FUN_00421300(false);
         }
@@ -71,7 +71,7 @@ void CGameModule::HandleKeys()
     delay = 0.3f;
 
     if ((g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_TAB) || g_keyboard->IsKeyDown(VK_PAUSE)) && !g_pauseDown) {
-        if (m_unk0x44 == 2 && m_unk0x19) {
+        if (m_state == 2 && m_unk0x19) {
             TogglePause();
             g_pauseDown = true;
         }
@@ -80,7 +80,7 @@ void CGameModule::HandleKeys()
         g_pauseDown = g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_PAUSE) || g_keyboard->IsKeyDown(VK_TAB);
     }
 
-    if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x44 == 2 && !g_escapeDown) {
+    if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_state == 2 && !g_escapeDown) {
         if (!m_unk0x18) {
             if (m_unk0x1c) {
                 FUN_00421300(true);
@@ -88,7 +88,7 @@ void CGameModule::HandleKeys()
             else {
                 m_unk0x4c.m_ptr->FUN_0044f2b0();
                 m_unk0x4c.m_ptr->FUN_0044f330(false);
-                m_unk0x44 = 4;
+                m_state = 4;
             }
         }
         else {

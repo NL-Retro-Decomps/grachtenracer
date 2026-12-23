@@ -13,9 +13,9 @@ public:
     // FUNCTION: GRACHTEN 0x0042d880
     // CMovieModule::`scalar deleting destructor'
     virtual ~CMovieModule();
-    void VTable0x0c(); // vtable+0x0c, starts the movie
-    void VTable0x10(); // vtable+0x10
-    int UpdateMusic(); // vtable+0x14, returns 0x19 to end the movie
+    void Open();  // vtable+0x0c, starts the movie
+    void Close(); // vtable+0x10
+    int Update(); // vtable+0x14
 
     CString m_file;  // 0x18, name guessed
     MEMovie m_movie; // 0x1c, name guessed

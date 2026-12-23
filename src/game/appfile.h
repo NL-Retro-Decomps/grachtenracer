@@ -24,8 +24,8 @@ public:
 };
 
 // Writes the high scores to an open file; see iffids.cpp.
-class CAppRecord;
-void WriteHighScores(MEIFFOStream* p_writer, CAppRecord* p_list);
+class CHighScores;
+void WriteHighScores(MEIFFOStream* p_writer, CHighScores* p_list);
 
 // The table with the offset of the virtual base basic_ios.
 // GLOBAL: GRACHTEN 0x004ee38c

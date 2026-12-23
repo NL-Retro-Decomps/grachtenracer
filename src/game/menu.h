@@ -79,7 +79,7 @@ public:
     // The main menu's: reads the pages from a .mnu file. name guessed
     CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, const char* p_file); // 0x004146c0
     ~CMenuModuleUnk0x18();
-    void FUN_00414ce0();   // CMenuModule::UpdateMusic runs it every frame; tilts the camera's zoom with its angle
+    void FUN_00414ce0();   // CMenuModule::Update runs it every frame; tilts the camera's zoom with its angle
     void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
     void Previous();       // name guessed: the item before, or the last one
     void Next();           // name guessed: the item after, or the first one
@@ -163,41 +163,41 @@ public:
     // FUNCTION: GRACHTEN 0x0041a1b0
     // CMenuModule::`scalar deleting destructor'
     virtual ~CMenuModule();
-    void VTable0x10();              // vtable+0x10, frees 0x18 and 0x30
-    virtual void VTable0x0c();      // vtable+0x0c, builds the menu's world
-    int UpdateMusic();              // vtable+0x14, also reads the input and runs the menu
-    virtual int VTable0x20();       // vtable+0x20, the result goes to 0x48; moves through the menu with the keys
-    virtual int VTable0x24() = 0;   // vtable+0x24
-    virtual int VTable0x28();       // vtable+0x28
-    virtual void VTable0x2c();      // vtable+0x2c
+    void Close();                    // vtable+0x10, frees 0x18 and 0x30
+    virtual void Open();             // vtable+0x0c, builds the menu's world
+    int Update();                    // vtable+0x14, also reads the input and runs the menu
+    virtual int HandleKeys();        // vtable+0x20, the result goes to 0x48; moves through the menu with the keys
+    virtual int GetBackChoice() = 0; // vtable+0x24
+    virtual int GetChoice();         // vtable+0x28
+    virtual void Animate();          // vtable+0x2c
 
-    void SetState(int p_state);    // name guessed: what leaving the old state and entering the new one takes
-    void FUN_0041b400();           // 0x0041b400
-    void FUN_0041b4c0();           // 0x0041b4c0
-    void FUN_0041ae20();           // 0x0041ae20
-    void ShowPage();               // 0x0041a6c0, name guessed
+    void SetState(int p_state); // name guessed: what leaving the old state and entering the new one takes
+    void FUN_0041b400();        // 0x0041b400
+    void FUN_0041b4c0();        // 0x0041b4c0
+    void FUN_0041ae20();        // 0x0041ae20
+    void ShowPage();            // 0x0041a6c0, name guessed
 
-    CMenuModuleUnk0x18* m_unk0x18;      // 0x18
-    undefined4 m_unk0x1c;               // 0x1c
+    CMenuModuleUnk0x18* m_unk0x18;       // 0x18
+    undefined4 m_unk0x1c;                // 0x1c
     CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page ShowPage last showed
-    MERefPtr<MEControl> m_unk0x24;      // 0x24, name guessed: the help text (a CHelpTextControl) in state 2
+    MERefPtr<MEControl> m_unk0x24;       // 0x24, name guessed: the help text (a CHelpTextControl) in state 2
     MERefPtr<CTextBoxControl> m_unk0x28; // 0x28, the current page's text box
     MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
-    CMenuControlHolder m_unk0x30;       // 0x30, name guessed: the menu's camera
-    MERefPtr<MEReferencable> m_unk0x34; // 0x34
-    MERefPtr<MEReferencable> m_unk0x38; // 0x38
-    MEContainerControl* m_unk0x3c;      // 0x3c, name guessed: what the menu pages hang in
-    float m_unk0x40;                    // 0x40, 200 at first
-    float m_unk0x44;                    // 0x44, pi / 2 at first
-    int m_unk0x48;                      // 0x48, slot 0x14 returns it in state 7
-    METransform m_unk0x4c;              // 0x4c, slot 0x2c copies 0x30's matrix here
-    int m_unk0x7c;                      // 0x7c, a state: 2, 3 and 7 are known
-    undefined4 m_unk0x80;               // 0x80
-    float m_unk0x84;                    // 0x84, name guessed: seconds until a held arrow key repeats
-    bool m_unk0x88;                     // 0x88, name guessed: right or down is held
-    bool m_unk0x89;                     // 0x89, name guessed: left or up is held
-    bool m_unk0x8a;                     // 0x8a, name guessed: return or space is held
-    bool m_unk0x8b;                     // 0x8b, name guessed: escape is held
+    CMenuControlHolder m_unk0x30;        // 0x30, name guessed: the menu's camera
+    MERefPtr<MEReferencable> m_unk0x34;  // 0x34
+    MERefPtr<MEReferencable> m_unk0x38;  // 0x38
+    MEContainerControl* m_unk0x3c;       // 0x3c, name guessed: what the menu pages hang in
+    float m_unk0x40;                     // 0x40, 200 at first
+    float m_unk0x44;                     // 0x44, pi / 2 at first
+    int m_choice;                        // 0x48, Update returns it in state 7
+    METransform m_unk0x4c;               // 0x4c, Animate copies 0x30's matrix here
+    int m_state;                         // 0x7c, 2 help text, 3 choosing, 7 done
+    undefined4 m_unk0x80;                // 0x80
+    float m_unk0x84;                     // 0x84, name guessed: seconds until a held arrow key repeats
+    bool m_unk0x88;                      // 0x88, name guessed: right or down is held
+    bool m_unk0x89;                      // 0x89, name guessed: left or up is held
+    bool m_unk0x8a;                      // 0x8a, name guessed: return or space is held
+    bool m_unk0x8b;                      // 0x8b, name guessed: escape is held
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
@@ -211,11 +211,11 @@ public:
     // FUNCTION: GRACHTEN 0x0041d750
     // CSimpleMenu::~CSimpleMenu
 
-    void VTable0x0c(); // vtable+0x0c, puts the menu's model on the camera
+    void Open(); // vtable+0x0c, puts the menu's model on the camera
     void SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries); // 0x0041d8b0, name guessed
-    int VTable0x28();  // vtable+0x28
-    void VTable0x10(); // vtable+0x10
-    void VTable0x2c(); // vtable+0x2c
+    int GetChoice();  // vtable+0x28
+    void Close(); // vtable+0x10
+    void Animate(); // vtable+0x2c
 
     // The menu items. A VC6 vector keeps its first pointer four bytes into
     // the object, so _First/_Last/_End land at 0x90, 0x94 and 0x98.
@@ -270,13 +270,13 @@ public:
     // FUNCTION: GRACHTEN 0x00415b40
     // CChampionshipMenu::`scalar deleting destructor'
     virtual ~CChampionshipMenu();
-    void VTable0x0c();       // vtable+0x0c, builds the menu's world
-    CString VTable0x18();    // vtable+0x18
-    void VTable0x10();       // vtable+0x10
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
-    int VTable0x28();        // vtable+0x28
-    void VTable0x2c();       // vtable+0x2c
+    void Open();       // vtable+0x0c, builds the menu's world
+    CString GetName();    // vtable+0x18
+    void Close();       // vtable+0x10
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
+    int GetChoice();        // vtable+0x28
+    void Animate();       // vtable+0x2c
 
     CGameInfoStrings* GetSelected(); // name guessed: the championship the menu points at
 };
@@ -296,13 +296,13 @@ struct CTrackListEntry { // SIZE 0x3c
 class CTrackMenu : public CMenuModule {
 public:
     CTrackMenu();
-    void VTable0x0c();       // vtable+0x0c, builds the menu's world
-    CString VTable0x18();    // vtable+0x18
-    void VTable0x10();       // vtable+0x10
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
-    int VTable0x28();        // vtable+0x28, starts the chosen track
-    void VTable0x2c();       // vtable+0x2c
+    void Open();       // vtable+0x0c, builds the menu's world
+    CString GetName();    // vtable+0x18
+    void Close();       // vtable+0x10
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
+    int GetChoice();        // vtable+0x28, starts the chosen track
+    void Animate();       // vtable+0x2c
     CTrackListEntry* GetSelected(); // 0x0041e720, name guessed: the track the menu points at
 
     undefined4 m_unk0x8c; // 0x8c
@@ -351,14 +351,14 @@ struct CMainMenuItem { // SIZE 0x20
 class CMainMenu : public CMenuModule {
 public:
     CMainMenu();
-    CString VTable0x18();    // vtable+0x18
-    void VTable0x0c();       // vtable+0x0c, builds the menu's world and names its pages
-    void VTable0x10();       // vtable+0x10
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
-    int VTable0x20();        // vtable+0x20, just calls CMenuModule::VTable0x20
-    int VTable0x28();        // vtable+0x28, picks the next module from the chosen item
-    void VTable0x2c();       // vtable+0x2c, animates the models before drawing the menu
+    CString GetName();    // vtable+0x18
+    void Open();       // vtable+0x0c, builds the menu's world and names its pages
+    void Close();       // vtable+0x10
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
+    int HandleKeys();        // vtable+0x20, just calls CMenuModule::HandleKeys
+    int GetChoice();        // vtable+0x28, picks the next module from the chosen item
+    void Animate();       // vtable+0x2c, animates the models before drawing the menu
     int GetItemId(const CString& p_name); // 0x00418ee0, name guessed
 
     float m_unk0x8c;           // 0x8c, starts at 3.5
@@ -386,15 +386,15 @@ public:
     // FUNCTION: GRACHTEN 0x00416000
     // CCharacterMenu::~CCharacterMenu
 
-    CString VTable0x18();    // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
-    int VTable0x28();        // vtable+0x28
-    void VTable0x2c();       // vtable+0x2c, bobs the camera up and down
+    CString GetName();    // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
+    int GetChoice();        // vtable+0x28
+    void Animate();       // vtable+0x2c, bobs the camera up and down
     CGameInfoStrings* GetSelectedEntry(); // 0x004160a0, name guessed
 
-    void VTable0x0c();       // vtable+0x0c, builds the quay with the boats to choose from
-    void VTable0x10();       // vtable+0x10, hands the chosen item source and character to g_objectList
+    void Open();       // vtable+0x0c, builds the quay with the boats to choose from
+    void Close();       // vtable+0x10, hands the chosen item source and character to g_objectList
 
     void FUN_00416820(); // 0x00416820
     void FUN_00416c00(); // 0x00416c00
@@ -414,10 +414,10 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406d90
     // CProfileMenu::~CProfileMenu
-    void VTable0x0c();         // vtable+0x0c, "new profile" and the saved profiles
-    CString VTable0x18();      // vtable+0x18
-    undefined4 VTable0x1c();   // vtable+0x1c
-    int VTable0x24();          // vtable+0x24
+    void Open();         // vtable+0x0c, "new profile" and the saved profiles
+    CString GetName();      // vtable+0x18
+    undefined4 GetHelpTextId();   // vtable+0x1c
+    int GetBackChoice();          // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ec724
@@ -432,10 +432,10 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406d00
     // COptionsMenu::~COptionsMenu
-    void VTable0x0c();       // vtable+0x0c, the nine options with their current settings
-    CString VTable0x18();    // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
+    void Open();       // vtable+0x0c, the nine options with their current settings
+    CString GetName();    // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ec6bc
@@ -447,10 +447,10 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406e20
     // CDifficultyMenu::~CDifficultyMenu
-    void VTable0x0c();          // vtable+0x0c, the three difficulties
-    CString VTable0x18();       // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
+    void Open();          // vtable+0x0c, the three difficulties
+    CString GetName();       // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ec688
@@ -462,10 +462,10 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406eb0
     // CControlsMenu::~CControlsMenu
-    void VTable0x0c();            // vtable+0x0c, keyboard and joystick
-    CString VTable0x18();     // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
+    void Open();            // vtable+0x0c, keyboard and joystick
+    CString GetName();     // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
 };
 
 // VTABLE: GRACHTEN 0x004ec654
@@ -477,19 +477,18 @@ public:
 
     // FUNCTION: GRACHTEN 0x00406bf0
     // CSoundVolumeMenu::~CSoundVolumeMenu
-    void VTable0x0c();           // vtable+0x0c, five volumes, the current one chosen
-    CString VTable0x18();        // vtable+0x18
-    undefined4 VTable0x1c(); // vtable+0x1c
-    int VTable0x24();        // vtable+0x24
+    void Open();           // vtable+0x0c, five volumes, the current one chosen
+    CString GetName();        // vtable+0x18
+    undefined4 GetHelpTextId(); // vtable+0x1c
+    int GetBackChoice();        // vtable+0x24
 
     bool m_unk0x9c; // 0x9c, name guessed: set for the CD music, clear for the sound effects
 };
 
-// Both CChampionshipMenu and CTrackMenu choose their slot 0x1c value from
-// CGrachtenApp's member at 0xc0 (2 to 5, and 6 to 9).
-inline bool IsUnk0x51ff70(int p_a, int p_b, int p_c, int p_d) // name guessed
+// Whether the application shows one of four screens.
+inline bool IsOnScreen(int p_a, int p_b, int p_c, int p_d)
 {
-    return theApp.m_unk0xc0 == p_a || theApp.m_unk0xc0 == p_b || theApp.m_unk0xc0 == p_c || theApp.m_unk0xc0 == p_d;
+    return theApp.m_screen == p_a || theApp.m_screen == p_b || theApp.m_screen == p_c || theApp.m_screen == p_d;
 }
 
 // The members of CMenuHistory::s_items in menumodule.cpp. Names guessed.

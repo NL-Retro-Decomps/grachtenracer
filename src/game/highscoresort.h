@@ -3,13 +3,13 @@
 
 // The sort of the high-score lists, in a header of its own: grachtenapp.h
 // would bring it into the menus' files, and any new name there moves a load
-// in CTrackMenu::VTable0x0c and CChampionshipMenu::VTable0x0c.
+// in CTrackMenu::Open and CChampionshipMenu::Open.
 
 #include "grachtenapp.h"
 
 // Sorts a high-score list by time, fastest first: a shaker sort that runs
 // up and down between the last swaps. ReadTrackHighScores (0x0040c580)
-// and CAppRecord::FUN_0040bc30 inline it. names guessed
+// and CHighScores::Sort inline it. names guessed
 inline void SortByTime(CHighScoreEntry** p_first, CHighScoreEntry** p_end) // name guessed
 {
     if (p_end - p_first > 1) {

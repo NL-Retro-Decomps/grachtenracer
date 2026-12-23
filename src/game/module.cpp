@@ -4,7 +4,7 @@
 #include "engine/mematerial.h"
 
 // FUNCTION: GRACHTEN 0x0041a160
-CString CModule::VTable0x18()
+CString CModule::GetName()
 {
     // STRING: GRACHTEN 0x00520028
     return "";
@@ -19,17 +19,17 @@ CModule::CModule() : m_track(-1), m_lastTime(g_game->m_time)
 void CModule::GetDebugText(CString& p_text)
 {
     int frameTime = g_game->m_averageFrameTime; // name guessed
-    theApp.FUN_00405c90();
+    theApp.GetUsedMemory();
     p_text.Format("FPS %.2f, TMEM %d", 1000.0f / frameTime, MEGetTextureMemory());
 }
 
 // The exe folds these two with other functions that have the same code.
-bool CModule::VTable0x08()
+bool CModule::CanClose()
 {
     return true;
 }
 
-undefined4 CModule::VTable0x1c()
+undefined4 CModule::GetHelpTextId()
 {
     return 0;
 }

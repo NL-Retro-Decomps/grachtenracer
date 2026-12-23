@@ -3,6 +3,7 @@
 #include "grachtenapp.h" // theApp.m_config
 #include "gameconfig.h"
 #include "sound.h"
+#include "screens.h"
 #include "engine/methreedwords.h"
 #include "engine/mevector3.h"
 #include "library/queue.h"
@@ -55,54 +56,54 @@ CMainMenu::CMainMenu() :
 }
 
 // FUNCTION: GRACHTEN 0x00417dd0
-CString CMainMenu::VTable0x18()
+CString CMainMenu::GetName()
 {
     return "MainMenu";
 }
 
 // FUNCTION: GRACHTEN 0x00417e00
-undefined4 CMainMenu::VTable0x1c()
+undefined4 CMainMenu::GetHelpTextId()
 {
     return 0x272b;
 }
 
 // FUNCTION: GRACHTEN 0x00417e10
-int CMainMenu::VTable0x24()
+int CMainMenu::GetBackChoice()
 {
-    return 9;
+    return CHOICE_EXIT;
 }
 
 // FUNCTION: GRACHTEN 0x00417e30
-int CMainMenu::VTable0x28()
+int CMainMenu::GetChoice()
 {
-    CMenuModule::VTable0x28();
+    CMenuModule::GetChoice();
     if (m_unk0xa0 > 120.0f) {
         SetState(5);
-        return 8;
+        return CHOICE_DEMO;
     }
     if (m_unk0x18 && m_unk0x18->m_unk0x30) {
         switch (m_unk0x18->m_unk0x30->m_index) {
         case 101:
             SetState(6);
-            return 1;
+            return CHOICE_CHAMPIONSHIP;
         case 102:
             SetState(6);
-            return 2;
+            return CHOICE_QUICK_RACE;
         case 201:
             SetState(6);
-            return 3;
+            return CHOICE_SIGHTSEEING;
         case 401:
             SetState(6);
-            return 5;
+            return CHOICE_HIGH_SCORES;
         case 501:
             SetState(6);
-            return 4;
+            return CHOICE_OPTIONS;
         case 801:
             SetState(6);
-            return 7;
+            return CHOICE_CREDITS;
         case 701:
             SetState(5);
-            return 9;
+            return CHOICE_EXIT;
         case 702:
             m_unk0x18->GoBack();
             break;
@@ -142,7 +143,7 @@ static inline void SetLayerTransform(MEModelPart* p_part, const METransform& p_t
 // the demo. The credits and options use each other's base rotations.
 // names guessed
 // FUNCTION: GRACHTEN 0x00417f20
-void CMainMenu::VTable0x2c()
+void CMainMenu::Animate()
 {
     float time = fmod(g_game->GetTime() * 0.001f, g_menuPeriod); // name guessed
     int frameTime = g_game->m_frameTime; // name guessed
@@ -243,7 +244,7 @@ void CMainMenu::VTable0x2c()
     if (m_unk0x30.m_unk0x00) {
         m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
-    CMenuModule::VTable0x2c();
+    CMenuModule::Animate();
 }
 
 // name guessed
@@ -263,9 +264,9 @@ static inline const CString& PageTitle(const CMenuModuleUnk0x18::Page* p_page)
 // Then it walks the menu's pages and gives every page and item whose name
 // GetItemId knows the text of that string. names guessed
 // FUNCTION: GRACHTEN 0x004189b0
-void CMainMenu::VTable0x0c()
+void CMainMenu::Open()
 {
-    CMenuModule::VTable0x0c();
+    CMenuModule::Open();
     m_unk0x44 = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
@@ -358,18 +359,18 @@ int CMainMenu::GetItemId(const CString& p_name)
     return 1;
 }
 
-// The original slot jumps to CMenuModule::VTable0x20 (0x0041ac00); the
+// The original slot jumps to CMenuModule::HandleKeys (0x0041ac00); the
 // linker folded the CMainMenu copy into the base function, leaving a jump.
 // Calling the base the same way makes VC6 jump there too.
 // FUNCTION: GRACHTEN 0x00419030
-int CMainMenu::VTable0x20()
+int CMainMenu::HandleKeys()
 {
-    return CMenuModule::VTable0x20();
+    return CMenuModule::HandleKeys();
 }
 
-// The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.
-void CMainMenu::VTable0x10()
+// The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.
+void CMainMenu::Close()
 {
     FUN_0041b4c0();
-    CMenuModule::VTable0x10();
+    CMenuModule::Close();
 }

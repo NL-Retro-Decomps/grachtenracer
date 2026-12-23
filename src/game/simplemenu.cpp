@@ -12,9 +12,9 @@ CSimpleMenu::CSimpleMenu()
 }
 
 // FUNCTION: GRACHTEN 0x0041d7e0
-int CSimpleMenu::VTable0x28()
+int CSimpleMenu::GetChoice()
 {
-    CMenuModule::VTable0x28();
+    CMenuModule::GetChoice();
     CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30;
     if (item && item->m_active) {
         SetState(6);
@@ -24,18 +24,18 @@ int CSimpleMenu::VTable0x28()
 }
 
 // FUNCTION: GRACHTEN 0x0041d820
-void CSimpleMenu::VTable0x2c()
+void CSimpleMenu::Animate()
 {
     m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
-    CMenuModule::VTable0x2c();
+    CMenuModule::Animate();
 }
 
 // CMenuModule's slot runs first; then the menu's model (2 units up) is put
 // on the camera and made visible.
 // FUNCTION: GRACHTEN 0x0041d840
-void CSimpleMenu::VTable0x0c()
+void CSimpleMenu::Open()
 {
-    CMenuModule::VTable0x0c();
+    CMenuModule::Open();
     m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
     MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
     p_control->VTable0x50(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
@@ -44,11 +44,11 @@ void CSimpleMenu::VTable0x0c()
     m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
 }
 
-// The same code as CTrackMenu::VTable0x10 (0x0041e350); the linker kept that copy.
-void CSimpleMenu::VTable0x10()
+// The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.
+void CSimpleMenu::Close()
 {
     FUN_0041b4c0();
-    CMenuModule::VTable0x10();
+    CMenuModule::Close();
 }
 
 static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder) // name guessed

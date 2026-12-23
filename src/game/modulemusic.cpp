@@ -23,7 +23,7 @@ void CModule::PlayRandomTrack() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0042f820
-int CModule::UpdateMusic()
+int CModule::Update()
 {
     if (m_track >= 0 && g_game->m_time - m_lastTime > 5000) {
         if (!m_music.IsPlaying()) {

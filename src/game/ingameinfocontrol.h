@@ -67,7 +67,7 @@ public:
     MESize2 m_mapPosition;       // 0x180, name guessed: where the map is drawn
     MESize2 m_mapSize;           // 0x188, name guessed
     // The countdown's number, or "Go" (2.0 at 0x1b8) once it is over.
-    // Inlined into CRaceModule::VTable0x20. names guessed
+    // Inlined into CRaceModule::UpdateState. names guessed
     void SetCountdown(int p_count)
     {
         if (p_count < 1) {
@@ -79,7 +79,7 @@ public:
         }
     }
 
-    bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::VTable0x20)
+    bool m_unk0x190;             // 0x190, name guessed: set when the race runs (CRaceModule::UpdateState)
     undefined m_unk0x191[0x03];  // 0x191
     float m_unk0x194;            // 0x194, name guessed: HUD slide-in progress (0 to 1)
     bool m_unk0x198;             // 0x198, CGameModule sets it while the game is paused

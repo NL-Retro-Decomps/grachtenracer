@@ -2,6 +2,7 @@
 
 #include "gameinfo.h"
 #include "sound.h"
+#include "screens.h"
 
 extern undefined4 g_skipTextureLevels;
 
@@ -20,28 +21,28 @@ CTrackMenu::CTrackMenu() : m_unk0x8c(0)
 }
 
 // FUNCTION: GRACHTEN 0x0041e2b0
-CString CTrackMenu::VTable0x18()
+CString CTrackMenu::GetName()
 {
-    return IsUnk0x51ff70(6, 7, 8, 9) ? "TrackMenu" : "SightTrackMenu";
+    return IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? "TrackMenu" : "SightTrackMenu";
 }
 
 // FUNCTION: GRACHTEN 0x0041e310
-undefined4 CTrackMenu::VTable0x1c()
+undefined4 CTrackMenu::GetHelpTextId()
 {
-    return IsUnk0x51ff70(6, 7, 8, 9) ? 0x272d : 0x272f;
+    return IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 0x272d : 0x272f;
 }
 
 // FUNCTION: GRACHTEN 0x0041e350
-void CTrackMenu::VTable0x10()
+void CTrackMenu::Close()
 {
     FUN_0041b4c0();
-    CMenuModule::VTable0x10();
+    CMenuModule::Close();
 }
 
 // FUNCTION: GRACHTEN 0x0041e370
-int CTrackMenu::VTable0x24()
+int CTrackMenu::GetBackChoice()
 {
-    return 13;
+    return CHOICE_TRACK_BACK;
 }
 
 // name guessed
@@ -60,16 +61,16 @@ static inline const CString& ModelName(const CString& p_name) // name guessed
 // Builds the menu's world: the camera's angle, one page with a model per
 // track and the menu control that shows it. name guessed
 // FUNCTION: GRACHTEN 0x0041e3a0
-void CTrackMenu::VTable0x0c()
+void CTrackMenu::Open()
 {
-    CMenuModule::VTable0x0c();
+    CMenuModule::Open();
     m_unk0x44 = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
-    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsUnk0x51ff70(6, 7, 8, 9) ? 10075 : 10067), NULL); // name guessed
+    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10075 : 10067), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info && page) {
-        CTrackList* trackList = theApp.m_unk0xc4; // name guessed
+        CTrackList* trackList = theApp.m_championship; // name guessed
         if (trackList) {
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
@@ -100,17 +101,17 @@ void CTrackMenu::VTable0x0c()
 }
 
 // FUNCTION: GRACHTEN 0x0041e6a0
-int CTrackMenu::VTable0x28()
+int CTrackMenu::GetChoice()
 {
-    CMenuModule::VTable0x28();
+    CMenuModule::GetChoice();
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
-        if (GetGameInfo() && item && theApp.m_unk0xc4) {
+        if (GetGameInfo() && item && theApp.m_championship) {
             CTrackListEntry* entry = NULL; // name guessed
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-            for (i = 0, id = 1; i < theApp.m_unk0xc4->m_entries.size(); i++, id += 20) {
-                CTrackListEntry* candidate = theApp.m_unk0xc4->m_entries[i]; // name guessed
+            for (i = 0, id = 1; i < theApp.m_championship->m_entries.size(); i++, id += 20) {
+                CTrackListEntry* candidate = theApp.m_championship->m_entries[i]; // name guessed
                 if (candidate && item->m_index == id) {
                     entry = candidate;
                     break;
@@ -118,7 +119,7 @@ int CTrackMenu::VTable0x28()
             }
             if (entry) {
                 SetState(6);
-                return 12;
+                return CHOICE_TRACK_CHOSEN;
             }
         }
     }
@@ -131,11 +132,11 @@ CTrackListEntry* CTrackMenu::GetSelected() // name guessed
 {
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
-        if (GetGameInfo() && item && theApp.m_unk0xc4) {
+        if (GetGameInfo() && item && theApp.m_championship) {
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
-            for (i = 0, id = 1; i < theApp.m_unk0xc4->m_entries.size(); i++, id += 20) {
-                CTrackListEntry* candidate = theApp.m_unk0xc4->m_entries[i]; // name guessed
+            for (i = 0, id = 1; i < theApp.m_championship->m_entries.size(); i++, id += 20) {
+                CTrackListEntry* candidate = theApp.m_championship->m_entries[i]; // name guessed
                 if (candidate && item->m_index == id) {
                     return candidate;
                 }
@@ -146,10 +147,10 @@ CTrackListEntry* CTrackMenu::GetSelected() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0041e780
-void CTrackMenu::VTable0x2c()
+void CTrackMenu::Animate()
 {
     if (m_unk0x30.m_unk0x00) {
         m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
     }
-    CMenuModule::VTable0x2c();
+    CMenuModule::Animate();
 }

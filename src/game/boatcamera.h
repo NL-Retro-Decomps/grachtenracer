@@ -13,7 +13,7 @@ public:
     // SYNTHETIC: GRACHTEN 0x0042c9a0
     // CBoatCamera::~CBoatCamera
 
-    // Inline: CLevelEditor::VTable0x0c builds one with this body.
+    // Inline: CLevelEditor::Open builds one with this body.
     CBoatCamera() : MECameraControl(NULL), m_unk0xac(7.0f), m_unk0xb0(2.0f), m_unk0xb4(0.0f), m_unk0xb8(0.0f), m_unk0xbc(0.0f) {}
     void VTable0x08();                    // vtable+0x08, follows the boat; the mouse turns and moves it
     CString GetName();                    // vtable+0x24
