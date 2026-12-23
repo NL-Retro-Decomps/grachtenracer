@@ -995,7 +995,7 @@ static inline void SetTextMatrix(const METransform& p_matrix, MEControl* p_contr
 // FUNCTION: GRACHTEN 0x00448650
 void CInGameInfoControl::PlaceTexts()
 {
-    const RECT& viewport = g_unk0x522e6c->m_viewport; // name guessed
+    const RECT& viewport = g_3dAPI->m_viewport; // name guessed
     METransform aspect( // name guessed
         1.0f, 1.0f / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left)), 1.0f
     );

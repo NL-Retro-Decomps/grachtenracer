@@ -323,7 +323,7 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
     float worldY = p_height * scaleY; // name guessed
     p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
 
-    MEVector3 toEye = g_unk0x522e6c->GetCameraPosition() - p_vertex->m_position; // name guessed
+    MEVector3 toEye = g_3dAPI->GetCameraPosition() - p_vertex->m_position; // name guessed
     float length = sqrt(toEye.LengthSquared()); // name guessed
     toEye.Scale(1.0f / length);
 
@@ -364,7 +364,7 @@ static inline void SetGridVertex(CWaterControl* p_control, int p_right, int p_be
     float worldY = p_height * scaleY; // name guessed
     p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
 
-    MEVector3 toEye = g_unk0x522e6c->GetCameraPosition() - p_vertex->m_position; // name guessed
+    MEVector3 toEye = g_3dAPI->GetCameraPosition() - p_vertex->m_position; // name guessed
     float length = sqrt(toEye.LengthSquared()); // name guessed
     toEye.Scale(1.0f / length);
 
@@ -1042,10 +1042,10 @@ void CWaterControl::VTable0x0c()
     }
     int phase = (now - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
 
-    MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
-    const MEPlaneList& planes = g_unk0x522e6c->m_unk0x18c;     // name guessed
-    METransform view = g_unk0x522e6c->m_unk0x2d0 * m_matrix;    // name guessed
-    float cellSize = (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) * m_unk0xac; // name guessed
+    MEVector3 eye = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
+    const MEPlaneList& planes = g_3dAPI->m_worldClipPlanes;     // name guessed
+    METransform view = g_3dAPI->m_viewTransform * m_matrix;    // name guessed
+    float cellSize = (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top) * m_unk0xac; // name guessed
     CollectVisible(eye, planes, m_unk0x124);
     if (m_unk0x13c.size() == 0) {
         return;
@@ -1069,9 +1069,9 @@ void CWaterControl::VTable0x0c()
         MEVector3 corner(node->m_x, 0.0f, node->m_y);     // name guessed
         MEVector3 right(node->m_x + 8, 0.0f, node->m_y);  // name guessed
         MEVector3 below(node->m_x, 0.0f, node->m_y + 8);  // name guessed
-        MEVector2 origin = g_unk0x522e6c->Project(view.TransformPoint(corner));         // name guessed
-        MEVector2 across = EdgeBetween(g_unk0x522e6c->Project(view.TransformPoint(right)), origin); // name guessed
-        MEVector2 down = EdgeBetween(g_unk0x522e6c->Project(view.TransformPoint(below)), origin);   // name guessed
+        MEVector2 origin = g_3dAPI->Project(view.TransformPoint(corner));         // name guessed
+        MEVector2 across = EdgeBetween(g_3dAPI->Project(view.TransformPoint(right)), origin); // name guessed
+        MEVector2 down = EdgeBetween(g_3dAPI->Project(view.TransformPoint(below)), origin);   // name guessed
         CWaterCells* oldGrid = buffer->m_data; // name guessed
         if (!oldGrid) {
             CWaterNode** end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
@@ -1113,16 +1113,16 @@ void CWaterControl::VTable0x0c()
     for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
         (*it)->CountVertices(&vertices, &indices);
     }
-    g_unk0x522e6c->FUN_00479850();
-    g_unk0x522e6c->VTable0x18(METransform());
-    g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, false);
+    g_3dAPI->PushModelTransform();
+    g_3dAPI->SetModelTransform(METransform());
+    g_3dAPI->AllocateFace(&m_face, vertices, indices, false);
     int vertex = m_face.m_vertexStart; // name guessed
     int index = m_face.m_start;        // name guessed
     for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
         (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
     }
-    g_unk0x522e6c->DrawFaceOnce(&m_face);
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->DrawFaceOnce(&m_face);
+    g_3dAPI->PopModelTransform();
     m_unk0x13c.clear();
 }
 
@@ -1138,8 +1138,8 @@ bool IsOlder(CWaterNode* p_a, CWaterNode* p_b) // name guessed
 // FUNCTION: GRACHTEN 0x004573b0
 bool IsNearer(CWaterNode* p_a, CWaterNode* p_b)
 {
-    MEVector3 a = p_a->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
-    MEVector3 b = p_b->m_center - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 a = p_a->m_center - g_3dAPI->m_cameraTransform.GetPosition(); // name guessed
+    MEVector3 b = p_b->m_center - g_3dAPI->m_cameraTransform.GetPosition(); // name guessed
     return a.LengthSquared() < b.LengthSquared();
 }
 

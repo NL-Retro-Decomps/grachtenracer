@@ -85,8 +85,8 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
         ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
     }
 #pragma inline_depth()
-    g_unk0x522e6c->FUN_00478ce0(1, 1);
-    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, false);
+    g_3dAPI->SetScreenSpace(1, 1);
+    g_3dAPI->AllocateFace(&face, 4, 6, false);
 
     ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
     ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
@@ -98,8 +98,8 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
     face.m_indices->m_indices[face.m_start + 3] = 1;
     face.m_indices->m_indices[face.m_start + 4] = 2;
     face.m_indices->m_indices[face.m_start + 5] = 3;
-    g_unk0x522e6c->DrawFaceOnce(&face);
-    g_unk0x522e6c->FUN_00478ce0(0, 1);
+    g_3dAPI->DrawFaceOnce(&face);
+    g_3dAPI->SetScreenSpace(0, 1);
 }
 
 // A square of p_width by p_height facing the camera at p_position, with the
@@ -108,10 +108,10 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
 // FUNCTION: GRACHTEN 0x00498640
 void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
-    g_unk0x522e6c->FUN_00479850();
-    METransform transform = g_unk0x522e6c->m_unk0x300; // name guessed
+    g_3dAPI->PushModelTransform();
+    METransform transform = g_3dAPI->m_cameraTransform; // name guessed
     transform.SetPosition(p_position);
-    g_unk0x522e6c->VTable0x18(transform);
+    g_3dAPI->SetModelTransform(transform);
 
     MEFace face; // name guessed
 #pragma inline_depth(0)
@@ -121,7 +121,7 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
         ((CRefHolder*) &face.m_unk0x04)->AddRefHolder();
     }
 #pragma inline_depth()
-    g_unk0x522e6c->FUN_0047a9d0(&face, 4, 6, false);
+    g_3dAPI->AllocateFace(&face, 4, 6, false);
 
     p_width *= 0.5f;
     p_height *= 0.5f;
@@ -135,6 +135,6 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
     face.m_indices->m_indices[face.m_start + 3] = 1;
     face.m_indices->m_indices[face.m_start + 4] = 2;
     face.m_indices->m_indices[face.m_start + 5] = 3;
-    g_unk0x522e6c->DrawFace(&face);
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->DrawFace(&face);
+    g_3dAPI->PopModelTransform();
 }

@@ -21,7 +21,7 @@ public:
 
     static float ScreenAspect() // name guessed
     {
-        const RECT& viewport = g_unk0x522e6c->m_viewport;
+        const RECT& viewport = g_3dAPI->m_viewport;
         return (float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left);
     }
 

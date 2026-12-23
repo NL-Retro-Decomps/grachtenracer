@@ -257,8 +257,8 @@ METextControl::METextControl(
     m_unk0xc8(p_unk3 * 0.2f), m_unk0xcc(p_unk10), m_unk0x104(0.0f), m_unk0x108(0)
 {
     if (m_unk0xb8 == 0.0f) {
-        m_unk0xb8 = (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left) * m_unk0xb4 /
-                    (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top);
+        m_unk0xb8 = (g_3dAPI->m_viewport.right - g_3dAPI->m_viewport.left) * m_unk0xb4 /
+                    (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top);
     }
     #pragma inline_depth(0)
     m_font = MEGetFont(p_font);
@@ -300,10 +300,10 @@ void METextControl::VTable0x0c()
         FUN_0048c510();
     }
     if (m_unk0x100) {
-        g_unk0x522e6c->FUN_00478ce0(1, 1);
-        g_unk0x522e6c->VTable0x18(m_matrix);
-        g_unk0x522e6c->FUN_0047a410(&m_face);
-        g_unk0x522e6c->FUN_00478ce0(0, 1);
+        g_3dAPI->SetScreenSpace(1, 1);
+        g_3dAPI->SetModelTransform(m_matrix);
+        g_3dAPI->DrawFaceNow(&m_face);
+        g_3dAPI->SetScreenSpace(0, 1);
     }
 }
 

@@ -155,14 +155,14 @@ void CMissileTrail::VTable0x0c()
             }
         }
         CTrailSphere sphere((const CThreeDwords&) center, sqrt(radius)); // name guessed
-        if (!((MESphere&) sphere).IsInside(g_unk0x522e6c->m_unk0x18c)) {
+        if (!((MESphere&) sphere).IsInside(g_3dAPI->m_worldClipPlanes)) {
             return;
         }
     }
 
-    g_unk0x522e6c->FUN_00479850();
-    g_unk0x522e6c->VTable0x18(METransform());
-    g_unk0x522e6c->FUN_0047a9d0(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, false);
+    g_3dAPI->PushModelTransform();
+    g_3dAPI->SetModelTransform(METransform());
+    g_3dAPI->AllocateFace(&m_unk0xb0, m_points.size() * 2, (m_points.size() - 1) * 6, false);
     for (unsigned int n = 0; n < m_points.size(); n++) { // name guessed
         int age = now - m_points[n].m_time; // name guessed
         std::vector<CMissileTrailPoint>::iterator points = m_points.begin(); // name guessed
@@ -172,7 +172,7 @@ void CMissileTrail::VTable0x0c()
         MEVector3 side; // name guessed
         BYTE shade;     // name guessed
         if (n != m_points.size() - 1) {
-            MEVector3 eye = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+            MEVector3 eye = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
             MEVector3 toEye = eye - points[n].m_position; // name guessed
             MEVector3 along = m_points[n + 1].m_position - m_points[n].m_position; // name guessed
             side = toEye.Cross(along);
@@ -220,8 +220,8 @@ void CMissileTrail::VTable0x0c()
         m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 4] = m * 2 + 3;
         m_unk0xb0.m_indices->m_indices[m * 6 + m_unk0xb0.m_start + 5] = m * 2 + 2;
     }
-    g_unk0x522e6c->DrawFaceOnce(&m_unk0xb0);
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->DrawFaceOnce(&m_unk0xb0);
+    g_3dAPI->PopModelTransform();
 }
 
 // The same number as MEParticleSystem::VTable0x1c; the linker folds the two

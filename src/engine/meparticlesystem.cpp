@@ -327,16 +327,16 @@ void MEParticleSystem::VTable0x0c()
     }
 
     CParticleSphere sphere((const CThreeDwords&) center, sqrt(maxDistSq)); // name guessed
-    if (!((MESphere&) sphere).IsInside(g_unk0x522e6c->m_unk0x18c)) {
+    if (!((MESphere&) sphere).IsInside(g_3dAPI->m_worldClipPlanes)) {
         return;
     }
 
-    METransform cameraMatrix = g_unk0x522e6c->m_unk0x300; // name guessed
-    g_unk0x522e6c->FUN_00479850();
-    g_unk0x522e6c->VTable0x18(cameraMatrix);
+    METransform cameraMatrix = g_3dAPI->m_cameraTransform; // name guessed
+    g_3dAPI->PushModelTransform();
+    g_3dAPI->SetModelTransform(cameraMatrix);
 
     MEFace* face = &m_face; // name guessed
-    g_unk0x522e6c->FUN_0047a9d0(face, m_particles.size() * 4, m_particles.size() * 6, false);
+    g_3dAPI->AllocateFace(face, m_particles.size() * 4, m_particles.size() * 6, false);
 
     int totalFrames = m_unk0xdc * m_unk0xe0; // name guessed
     float frameWidth = 1.0f / (float) m_unk0xdc; // name guessed
@@ -384,7 +384,7 @@ void MEParticleSystem::VTable0x0c()
 
         if (!m_unk0x12c) {
             if (!m_unk0x134) {
-                p2 = p1 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position);
+                p2 = p1 = g_3dAPI->m_viewTransform.TransformPoint(it->m_position);
                 p1.m_y += halfSize;
                 p2.m_y -= halfSize;
                 side = MEVector2(halfSize, 0.0f);
@@ -392,7 +392,7 @@ void MEParticleSystem::VTable0x0c()
             else {
                 float c = cos(it->m_unk0x1c); // name guessed
                 float s = sin(it->m_unk0x1c); // name guessed
-                p2 = p1 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position);
+                p2 = p1 = g_3dAPI->m_viewTransform.TransformPoint(it->m_position);
                 p1.m_x += c * halfSize;
                 p1.m_y += s * halfSize;
                 p2.m_x -= c * halfSize;
@@ -401,11 +401,11 @@ void MEParticleSystem::VTable0x0c()
             }
         }
         else {
-            p1 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(it->m_position);
+            p1 = g_3dAPI->m_viewTransform.TransformPoint(it->m_position);
             CThreeDwords halfGravity(m_gravity.m_x * 0.5f, m_gravity.m_y * 0.5f, m_gravity.m_z * 0.5f); // name guessed
             MEVector3 prevPos = (it->m_position - it->m_velocity * m_unk0x130) +
                                 ((const MEVector3&) halfGravity) * m_unk0x130 * m_unk0x130; // name guessed
-            p2 = g_unk0x522e6c->m_unk0x2d0.TransformPoint(prevPos);
+            p2 = g_3dAPI->m_viewTransform.TransformPoint(prevPos);
             side = Perpendicular(Subtracted(ToScreen(p2), ToScreen(p1)));
             float lenSq = side.m_y * side.m_y + side.m_x * side.m_x; // name guessed
             if (MEExponent(lenSq) <= -15) {
@@ -450,8 +450,8 @@ void MEParticleSystem::VTable0x0c()
         indexOffset += 6;
     }
 
-    g_unk0x522e6c->DrawFaceOnce(face);
-    g_unk0x522e6c->FUN_00479870();
+    g_3dAPI->DrawFaceOnce(face);
+    g_3dAPI->PopModelTransform();
 }
 
 // When the chunk the file is on is the one p_id names, reads two more colours

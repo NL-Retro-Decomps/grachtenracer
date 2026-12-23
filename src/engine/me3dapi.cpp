@@ -30,7 +30,6 @@ inline MEDrawEntry* copy(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawEntry*
 
 // VC6's clear is erase(begin(), end()). The tail to copy is empty, but
 // the exe retains the loop and calls _Destroy in slots 0x08 and 0x3c.
-// Names guessed.
 template <>
 inline void vector<MEDrawEntry>::clear()
 {
@@ -47,62 +46,60 @@ inline void vector<MEDrawEntry>::clear()
 // The level editor's picking converts 90 degrees with this helper (the call
 // at 0x00427cc6 sits in the stubbed CLevelEditor::VTable0x14, too big to
 // inline it); the literal is the constant the inline sites load at
-// 0x004ecfe0. name guessed
+// 0x004ecfe0.
 // FUNCTION: GRACHTEN 0x0042c860
-float FUN_degToRad(float p_degrees) // name guessed
+float FUN_degToRad(float p_degrees)
 {
     return p_degrees * 0.017453292f;
 }
 
 // The centre of the viewport, written to p_out and returned; the level
 // editor's picking (0x0042ad20) unprojects around it.
-// name guessed
 // FUNCTION: GRACHTEN 0x0042c8a0
 MEVector2* ME3DAPI::GetViewportCenter(MEVector2* p_out)
 {
-    float centerY = (m_viewport.bottom + m_viewport.top) / 2; // name guessed
-    int centerX = (m_viewport.right + m_viewport.left) / 2;   // name guessed
+    float centerY = (m_viewport.bottom + m_viewport.top) / 2;
+    int centerX = (m_viewport.right + m_viewport.left) / 2;
     p_out->m_x = centerX;
     p_out->m_y = centerY;
     return p_out;
 }
 
 // FUNCTION: GRACHTEN 0x0042c8e0
-METransform* ME3DAPI::GetCameraTransform() // name guessed
+METransform* ME3DAPI::GetCameraTransform()
 {
-    return &m_unk0x300;
+    return &m_cameraTransform;
 }
 
 // FUNCTION: GRACHTEN 0x0042c8f0
-MEWorldUnk0xb0* ME3DAPI::GetUnk0x3a4Ptr() // name guessed
+MEFog* ME3DAPI::GetFog()
 {
-    return &m_unk0x3a4;
+    return &m_fog;
 }
 
 // The camera's position: the translation of the inverted view matrix at 0x300.
-// name guessed
 // FUNCTION: GRACHTEN 0x004580f0
-MEVector3 ME3DAPI::GetCameraPosition() // name guessed
+MEVector3 ME3DAPI::GetCameraPosition()
 {
-    return m_unk0x300.GetPosition();
+    return m_cameraTransform.GetPosition();
 }
 
 inline ME3DMatrixSet::ME3DMatrixSet()
-    : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_unk0x0c(0), m_unk0x10(0)
+    : m_allocator(std::allocator<void>()), m_arrays(NULL), m_count(0), m_first(0), m_size(0)
 {
 }
 
-// Drop the last transform or projection as in deque::pop_back. name guessed
+// Drop the last transform or projection as in deque::pop_back.
 static inline void PopBack(ME3DMatrixSet& p_set)
 {
-    if (p_set.m_unk0x10 != 0 && --p_set.m_unk0x10 == 0) {
-        p_set.m_unk0x0c = 0;
+    if (p_set.m_size != 0 && --p_set.m_size == 0) {
+        p_set.m_first = 0;
     }
 }
 
 ME3DMatrixSet::~ME3DMatrixSet()
 {
-    while (m_unk0x10 != 0) {
+    while (m_size != 0) {
         PopBack(*this);
     }
     FreeArrays();
@@ -110,35 +107,35 @@ ME3DMatrixSet::~ME3DMatrixSet()
 
 // Keeps the window, its size and settings, takes the window's device
 // context and becomes the current 3D API. With p_unk0x18 the size comes from
-// the window itself. names guessed
+// the window itself.
 // FUNCTION: GRACHTEN 0x004784a0
-ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_unk0x18, int p_depth)
-    : m_unk0x04(true), m_hwnd(p_hwnd), m_width(p_width), m_height(p_height), m_unk0x14(p_depth),
-      m_unk0x18(p_unk0x18), m_unk0x390(256), m_unk0x394(256), m_unk0x398(NULL), m_unk0x3a0(2),
-      m_unk0x3a4(0), m_unk0x3b8(false), m_unk0x3f8(false)
+ME3DAPI::ME3DAPI(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth)
+    : m_ok(true), m_hwnd(p_hwnd), m_width(p_width), m_height(p_height), m_bitDepth(p_depth),
+      m_windowed(p_windowed), m_maxTextureWidth(256), m_maxTextureHeight(256), m_targetDC(NULL), m_drawMode(2),
+      m_fog(0), m_noMipMapping(false), m_drawNormals(false)
 {
     m_hdc = ::GetDC(m_hwnd);
-    if (m_unk0x18) {
-        RECT rect; // name guessed
+    if (m_windowed) {
+        RECT rect;
         GetClientRect(m_hwnd, &rect);
         m_width = rect.right - rect.left;
         m_height = rect.bottom - rect.top;
     }
-    g_unk0x522e6c = this;
+    g_3dAPI = this;
 }
 
 // The overrides call SetView themselves. This one also inlines the draw
 // list flush before replacing the camera transform.
 // FUNCTION: GRACHTEN 0x004786c0
-void ME3DAPI::VTable0x14(const METransform& p_view)
+void ME3DAPI::SetViewTransform(const METransform& p_view)
 {
     SetView(p_view);
 }
 
 // FUNCTION: GRACHTEN 0x00478950
-void ME3DAPI::VTable0x2c(HDC p_dc)
+void ME3DAPI::SetTargetDC(HDC p_dc)
 {
-    m_unk0x398 = p_dc;
+    m_targetDC = p_dc;
 }
 
 // Gives the device context back; the members free the draw list, the two
@@ -147,13 +144,13 @@ void ME3DAPI::VTable0x2c(HDC p_dc)
 ME3DAPI::~ME3DAPI()
 {
     ::ReleaseDC(m_hwnd, m_hdc);
-    g_unk0x522e6c = NULL;
+    g_3dAPI = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00478b30
-void ME3DAPI::VTable0x5c()
+void ME3DAPI::UpdateSize()
 {
-    if (m_unk0x18) {
+    if (m_windowed) {
         RECT rect;
         GetClientRect(m_hwnd, &rect);
         m_width = rect.right - rect.left;
@@ -161,7 +158,6 @@ void ME3DAPI::VTable0x5c()
     }
 }
 
-// name guessed
 inline void Clamp(LONG& p_value, LONG p_min, LONG p_max)
 {
     if (p_value < p_min) {
@@ -173,31 +169,29 @@ inline void Clamp(LONG& p_value, LONG p_min, LONG p_max)
 }
 
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b);
-void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b); // name guessed
-typedef bool (*MEDrawCompare)(const MEDrawEntry&, const MEDrawEntry&); // name guessed
-void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare); // name guessed
+void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b);
+typedef bool (*MEDrawCompare)(const MEDrawEntry&, const MEDrawEntry&);
+void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare);
 
 // Erasing the full range in a view or projection setter inlines the
-// vector's destruction loop. name guessed
+// vector's destruction loop.
 static inline void EraseDrawEntries(std::vector<MEDrawEntry>& p_list)
 {
     p_list.erase(p_list.begin(), p_list.end());
 }
 
-// name guessed
 static inline void DrawEntries(ME3DAPI* p_api)
 {
     for (MEDrawEntry* entry = p_api->m_drawList.begin(); entry != p_api->m_drawList.end(); entry++) {
-        p_api->VTable0x18(entry->m_transform);
-        p_api->FUN_0047a410(&entry->m_face);
+        p_api->SetModelTransform(entry->m_transform);
+        p_api->DrawFaceNow(&entry->m_face);
     }
 }
 
 // Draws the queued entries from far to near, empties the queue and sets the
 // viewport: the whole screen without p_viewport, kept inside the screen.
-// names guessed
 // FUNCTION: GRACHTEN 0x00478b70
-void ME3DAPI::VTable0x08(const RECT* p_viewport)
+void ME3DAPI::SetViewport(const RECT* p_viewport)
 {
     SortDrawEntries(m_drawList.begin(), m_drawList.end(), MEIsFarther);
     DrawEntries(this);
@@ -219,83 +213,83 @@ void ME3DAPI::VTable0x08(const RECT* p_viewport)
 }
 
 // FUNCTION: GRACHTEN 0x00478cb0
-void ME3DAPI::VTable0x1c()
+void ME3DAPI::ClearBuffers()
 {
     for (int i = 0; i < 2; i++) {
-        VTable0x38();
-        VTable0x20(g_colorBlack);
-        VTable0x3c();
-        VTable0x40();
+        BeginScene();
+        Clear(g_colorBlack);
+        EndScene();
+        Flip();
     }
 }
 
 // The position used to look up a matrix or a projection.
-struct METransformQuery { // SIZE 0x08, name guessed
+struct METransformQuery { // SIZE 0x08
     const METransform& operator*() const
     {
-        unsigned int array = m_index / 85;          // name guessed: 85 transforms per array
-        unsigned int offset = m_index - array * 85; // name guessed: the transform in the array
+        unsigned int array = m_index / 85;          // 85 transforms per array
+        unsigned int offset = m_index - array * 85; // the transform in the array
         if (m_set->m_count <= array) {
             array -= m_set->m_count;
         }
         return m_set->m_arrays[array][offset];
     }
 
-    const METransform* Get() const; // 0x0047b530, name guessed
-    const char* GetEntry() const;   // 0x0047b570, name guessed
+    const METransform* Get() const; // 0x0047b530
+    const char* GetEntry() const;   // 0x0047b570
 
-    unsigned int m_index; // 0x00, name guessed
-    ME3DMatrixSet* m_set; // 0x04, name guessed
+    unsigned int m_index; // 0x00
+    ME3DMatrixSet* m_set; // 0x04
 };
 
 DECOMP_SIZE_ASSERT(METransformQuery, 0x08)
 
 // Keeping the iterator arithmetic in a derived class makes VC6 inline
-// just the last two subtractions in FUN_00479090, as in the original.
-struct ME3DStackIterator : public METransformQuery { // SIZE 0x08, name guessed
-    ME3DStackIterator(unsigned int p_index, ME3DMatrixSet* p_set) // names guessed
+// just the last two subtractions in RestoreProjection, as in the original.
+struct ME3DStackIterator : public METransformQuery { // SIZE 0x08
+    ME3DStackIterator(unsigned int p_index, ME3DMatrixSet* p_set)
     {
         m_index = p_index;
         m_set = p_set;
     }
 
-    ME3DStackIterator operator-(int p_count) const; // 0x0047b5a0, parameter name guessed
+    ME3DStackIterator operator-(int p_count) const; // 0x0047b5a0
 };
 
 DECOMP_SIZE_ASSERT(ME3DStackIterator, 0x08)
 
 // The last transform of the set, as the newer deque's back(): the end,
-// one step back. name guessed
-static inline ME3DStackIterator End(ME3DMatrixSet& p_set) // name guessed
+// one step back.
+static inline ME3DStackIterator End(ME3DMatrixSet& p_set)
 {
-    return ME3DStackIterator(p_set.m_unk0x10 + p_set.m_unk0x0c, &p_set);
+    return ME3DStackIterator(p_set.m_size + p_set.m_first, &p_set);
 }
 
-static inline const METransform& Back(ME3DMatrixSet& p_set) // name guessed
+static inline const METransform& Back(ME3DMatrixSet& p_set)
 {
     return *(End(p_set) - 1).Get();
 }
 
-static inline ME3DMatrixSet& ProjectionSet(ME3DAPI* p_api) // name guessed
+static inline ME3DMatrixSet& ProjectionSet(ME3DAPI* p_api)
 {
-    return p_api->m_unk0x3e4;
+    return p_api->m_projectionStack;
 }
 
 // The projection's floats are read through these: the exe copies them on
-// the FPU. names guessed
-static inline float GetNear(const ME3DAPI* p_api) { return p_api->m_near; }     // name guessed
-static inline float GetFar(const ME3DAPI* p_api) { return p_api->m_far; }       // name guessed
-static inline float GetFovX(const ME3DAPI* p_api) { return p_api->m_fovX; }     // name guessed
-static inline float GetUnk0x40(const ME3DAPI* p_api) { return p_api->m_unk0x40; } // name guessed
+// the FPU.
+static inline float GetNear(const ME3DAPI* p_api) { return p_api->m_near; }
+static inline float GetFar(const ME3DAPI* p_api) { return p_api->m_far; }
+static inline float GetFovX(const ME3DAPI* p_api) { return p_api->m_fovX; }
+static inline float GetHalfWidth(const ME3DAPI* p_api) { return p_api->m_halfWidth; }
 
-void __fastcall KeepProjection(ME3DAPI* p_api); // defined at its address, below. name guessed
+void __fastcall KeepProjection(ME3DAPI* p_api); // defined at its address, below.
 
 // FUNCTION: GRACHTEN 0x00478ce0
-void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
+void ME3DAPI::SetScreenSpace(bool p_on, bool p_aspect)
 {
     if (p_on) {
-        METransform view; // name guessed
-        float y;          // name guessed
+        METransform view;
+        float y;
         if (p_aspect) {
             y = -((float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left));
         }
@@ -305,85 +299,85 @@ void ME3DAPI::FUN_00478ce0(bool p_on, bool p_aspect)
         view = METransform(1.0f, y, 1.0f);
         view.SetPosition(MEVector3(-0.5f, (float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left) * 0.5f, 0.5f));
 
-        KeepProjection(g_unk0x522e6c);
-        g_unk0x522e6c->m_unk0x3d0.FUN_0047aee0(g_unk0x522e6c->m_unk0x2d0);
-        g_unk0x522e6c->m_matrixSet.FUN_0047aee0(g_unk0x522e6c->m_unk0x330);
-        g_unk0x522e6c->VTable0x10(0.0f, 1.0f, 0.5f);
-        g_unk0x522e6c->VTable0x14(view);
-        g_unk0x522e6c->VTable0x18(METransform());
+        KeepProjection(g_3dAPI);
+        g_3dAPI->m_viewStack.AddTransform(g_3dAPI->m_viewTransform);
+        g_3dAPI->m_modelStack.AddTransform(g_3dAPI->m_modelTransform);
+        g_3dAPI->SetOrthographic(0.0f, 1.0f, 0.5f);
+        g_3dAPI->SetViewTransform(view);
+        g_3dAPI->SetModelTransform(METransform());
     }
     else {
-        g_unk0x522e6c->FUN_00479090();
-        ME3DAPI* api = g_unk0x522e6c; // name guessed
-        if (api->m_unk0x3d0.m_unk0x10 != 0) {
-            api->VTable0x14(Back(api->m_unk0x3d0));
-            PopBack(api->m_unk0x3d0);
+        g_3dAPI->RestoreProjection();
+        ME3DAPI* api = g_3dAPI;
+        if (api->m_viewStack.m_size != 0) {
+            api->SetViewTransform(Back(api->m_viewStack));
+            PopBack(api->m_viewStack);
         }
-        api = g_unk0x522e6c;
-        if (api->m_matrixSet.m_unk0x10 != 0) {
-            api->VTable0x18(Back(api->m_matrixSet));
-            PopBack(api->m_matrixSet);
+        api = g_3dAPI;
+        if (api->m_modelStack.m_size != 0) {
+            api->SetModelTransform(Back(api->m_modelStack));
+            PopBack(api->m_modelStack);
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x00478f30
-void ME3DAPI::FUN_00478f30()
+void ME3DAPI::Initialize()
 {
-    VTable0x08(0);
-    VTable0x5c();
-    VTable0x1c();
+    SetViewport(0);
+    UpdateSize();
+    ClearBuffers();
     FUN_00477510();
     FUN_004968b0();
 }
 
 // FUNCTION: GRACHTEN 0x00478f60
-void ME3DAPI::FUN_00478f60()
+void ME3DAPI::Shutdown()
 {
-    m_unk0x40c.clear();
-    m_unk0x41c.clear();
+    m_vertexPool.clear();
+    m_indexPool.clear();
     FUN_004967c0();
     FUN_00477550();
 }
 
-static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set) // name guessed
+static inline const ME3DProjection& LastProjection(ME3DMatrixSet& p_set)
 {
     return *(const ME3DProjection*) (End(p_set) - 1).GetEntry();
 }
 
-// Keeps the projection in m_unk0x3e4, for FUN_00479090 to put it back.
-// The original passes the API in ecx, as a member function would. name guessed
+// Keeps the projection in m_projectionStack, for RestoreProjection to put it back.
+// The original passes the API in ecx, as a member function would.
 // FUNCTION: GRACHTEN 0x00479030
-void __fastcall KeepProjection(ME3DAPI* p_api) // name guessed
+void __fastcall KeepProjection(ME3DAPI* p_api)
 {
-    ME3DProjection projection; // name guessed
+    ME3DProjection projection;
     projection.m_mode = p_api->m_projection;
     projection.m_near = GetNear(p_api);
     projection.m_far = GetFar(p_api);
     if (projection.m_mode == 1) {
         projection.m_fov = GetFovX(p_api);
-        ProjectionSet(p_api).FUN_0047b100(projection);
+        ProjectionSet(p_api).AddProjection(projection);
     }
     else if (projection.m_mode == 0) {
-        projection.m_fov = GetUnk0x40(p_api);
-        ProjectionSet(p_api).FUN_0047b100(projection);
+        projection.m_fov = GetHalfWidth(p_api);
+        ProjectionSet(p_api).AddProjection(projection);
     }
 }
 
 // Restore the projection saved by KeepProjection and remove it from the
-// stack. The original looks up the last entry for each field. Names guessed.
+// stack. The original looks up the last entry for each field.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x00479090
-void ME3DAPI::FUN_00479090()
+void ME3DAPI::RestoreProjection()
 {
-    if (m_unk0x3e4.m_unk0x10 != 0) {
+    if (m_projectionStack.m_size != 0) {
         if (LastProjection(ProjectionSet(this)).m_mode == 1) {
-            VTable0x0c(LastProjection(ProjectionSet(this)).m_near,
+            SetPerspective(LastProjection(ProjectionSet(this)).m_near,
                        LastProjection(ProjectionSet(this)).m_far,
                        LastProjection(ProjectionSet(this)).m_fov);
         }
         else if (LastProjection(ProjectionSet(this)).m_mode == 0) {
-            VTable0x10(LastProjection(ProjectionSet(this)).m_near,
+            SetOrthographic(LastProjection(ProjectionSet(this)).m_near,
                        LastProjection(ProjectionSet(this)).m_far,
                        LastProjection(ProjectionSet(this)).m_fov);
         }
@@ -394,29 +388,28 @@ void ME3DAPI::FUN_00479090()
 
 // The forward pass during a view change expands MEIsFarther, keeping the
 // first camera position in a local and calling the vector operations.
-// Names guessed.
 #pragma inline_depth(0)
 static inline bool FartherFromView(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 {
-    MEVector3 position = g_unk0x522e6c->m_unk0x300.GetTranslation();
+    MEVector3 position = g_3dAPI->m_cameraTransform.GetTranslation();
     float distance = p_a.m_position.Difference(position).LengthSquared();
-    return distance > p_b.m_position.Difference(g_unk0x522e6c->GetCameraPosition()).LengthSquared();
+    return distance > p_b.m_position.Difference(g_3dAPI->GetCameraPosition()).LengthSquared();
 }
 #pragma inline_depth()
 
 // Each pass stops at the last swap of the previous pass. Both comparisons
 // order the entries from far to near. Only the forward one is expanded
-// during a view change. Names guessed.
+// during a view change.
 static inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last,
                                          MEDrawCompare p_forward, MEDrawCompare p_backward)
 {
     if (p_last - p_first > 1) {
-        MEDrawEntry* low = p_first;     // name guessed
-        MEDrawEntry* last = p_last - 1; // name guessed
-        MEDrawEntry* high = p_last - 1; // name guessed
+        MEDrawEntry* low = p_first;
+        MEDrawEntry* last = p_last - 1;
+        MEDrawEntry* high = p_last - 1;
         while (low < high) {
-            MEDrawEntry* swapped = NULL; // name guessed
-            MEDrawEntry* entry;          // name guessed
+            MEDrawEntry* swapped = NULL;
+            MEDrawEntry* entry;
             for (entry = low; entry < high; entry++) {
                 if (p_forward(entry[1], entry[0])) {
                     SwapDrawEntries(entry[0], entry[1]);
@@ -437,20 +430,18 @@ static inline void BubbleSortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_la
 }
 
 // At this depth erase() calls the scalar deleting destructor (0x0047c010)
-// with a zero flag in both projection setters. name guessed
+// with a zero flag in both projection setters.
 static inline void ClearDrawList(ME3DAPI* p_api)
 {
     EraseDrawEntries(p_api->m_drawList);
 }
 
-// name guessed
 static inline void DrawSortedEntries(ME3DAPI* p_api)
 {
     DrawEntries(p_api);
     ClearDrawList(p_api);
 }
 
-// name guessed
 static inline void FlushDrawList(ME3DAPI* p_api)
 {
     BubbleSortDrawEntries(p_api->m_drawList.begin(), p_api->m_drawList.end(), MEIsFarther, MEIsFarther);
@@ -461,9 +452,8 @@ static inline void FlushDrawList(ME3DAPI* p_api)
 // (sorted here by a bubble sort that runs both ways), empties the queue,
 // keeps the distances and the horizontal angle p_fovX, works out the
 // vertical angle from the viewport, and updates the clip planes.
-// names guessed
 // FUNCTION: GRACHTEN 0x00479240
-void ME3DAPI::VTable0x0c(float p_near, float p_far, float p_fovX)
+void ME3DAPI::SetPerspective(float p_near, float p_far, float p_fovX)
 {
     FlushDrawList(this);
 
@@ -476,29 +466,29 @@ void ME3DAPI::VTable0x0c(float p_near, float p_far, float p_fovX)
 }
 
 // Sets an orthographic projection: draws the queue as slot 0x0c does, keeps
-// the distances and p_c, and the height of the view at 0x44. names guessed
+// the distances, half the width of the view and half its height.
 // FUNCTION: GRACHTEN 0x004793f0
-void ME3DAPI::VTable0x10(float p_near, float p_far, float p_c)
+void ME3DAPI::SetOrthographic(float p_near, float p_far, float p_halfWidth)
 {
     FlushDrawList(this);
 
     m_near = p_near;
     m_far = p_far;
     m_projection = 0;
-    m_unk0x40 = p_c;
-    m_unk0x44 = (float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left) * p_c;
+    m_halfWidth = p_halfWidth;
+    m_halfHeight = (float) (m_viewport.bottom - m_viewport.top) / (m_viewport.right - m_viewport.left) * p_halfWidth;
     UpdateClipPlanes();
 }
 
-// Project a camera-space point onto the viewport. Names guessed.
+// Project a camera-space point onto the viewport.
 // FUNCTION: GRACHTEN 0x00479590
 MEVector2 ME3DAPI::Project(const MEVector3& p_point)
 {
     if (m_projection == 0) {
         float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
         float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;
-        const float& x = halfWidth + halfWidth * p_point.m_x / m_unk0x40;
-        float y = halfHeight - halfHeight * p_point.m_y / m_unk0x44;
+        const float& x = halfWidth + halfWidth * p_point.m_x / m_halfWidth;
+        float y = halfHeight - halfHeight * p_point.m_y / m_halfHeight;
         return MEVector2(x, y);
     }
     float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
@@ -516,8 +506,8 @@ MEVector2 ME3DAPI::Project(const MEVector3& p_point)
 // FUNCTION: GRACHTEN 0x00479660
 MELine ME3DAPI::Unproject(int p_x, int p_y)
 {
-    int halfWidth = (m_viewport.right - m_viewport.left) / 2;   // name guessed
-    int halfHeight = (m_viewport.bottom - m_viewport.top) / 2;  // name guessed
+    int halfWidth = (m_viewport.right - m_viewport.left) / 2;
+    int halfHeight = (m_viewport.bottom - m_viewport.top) / 2;
     p_x -= (m_viewport.right + m_viewport.left) / 2;
     p_y = (m_viewport.bottom + m_viewport.top) / 2 - p_y;
     if (p_x < -halfWidth) {
@@ -533,9 +523,9 @@ MELine ME3DAPI::Unproject(int p_x, int p_y)
         p_y = halfHeight;
     }
 
-    MELine line; // name guessed
+    MELine line;
     if (m_projection == 0) {
-        line.m_origin = MEVector3(p_x * m_unk0x40 / halfWidth, p_y * m_unk0x44 / halfHeight, 0.0f);
+        line.m_origin = MEVector3(p_x * m_halfWidth / halfWidth, p_y * m_halfHeight / halfHeight, 0.0f);
         line.m_direction = MEVector3(0.0f, 0.0f, 1.0f);
     }
     else {
@@ -547,29 +537,29 @@ MELine ME3DAPI::Unproject(int p_x, int p_y)
 }
 
 // FUNCTION: GRACHTEN 0x00479850
-void ME3DAPI::FUN_00479850()
+void ME3DAPI::PushModelTransform()
 {
-    m_matrixSet.FUN_0047aee0(m_unk0x330);
+    m_modelStack.AddTransform(m_modelTransform);
 }
 
-// Restore the last model transform saved by FUN_00479850 and pop it.
+// Restore the last model transform saved by PushModelTransform and pop it.
 // FUNCTION: GRACHTEN 0x00479870
-void ME3DAPI::FUN_00479870()
+void ME3DAPI::PopModelTransform()
 {
-    if (m_matrixSet.m_unk0x10 != 0) {
-        VTable0x18(*(End(m_matrixSet) - 1));
-        PopBack(m_matrixSet);
+    if (m_modelStack.m_size != 0) {
+        SetModelTransform(*(End(m_modelStack) - 1));
+        PopBack(m_modelStack);
     }
 }
 
 // The planes of the view volume: the sides through the corners of the
 // viewport, seen from the eye in a perspective projection and straight on in
-// an orthographic one, then the near and the far plane. m_unk0x18c gets them
-// turned by the camera. names guessed
+// an orthographic one, then the near and the far plane. m_worldClipPlanes gets them
+// turned by the camera.
 // The corner vectors are built in the original's one class: an inline zeroing
 // default constructor, used as the view corner's normal. The unused locals
 // are inline-budget ballast: they vanish, but VC6 counts their IL, and they
-// leave the exe's inlined/called constructor cut-off where it is. name guessed
+// leave the exe's inlined/called constructor cut-off where it is.
 struct CViewVector { // SIZE 0x0c
     CViewVector()
     {
@@ -591,7 +581,7 @@ struct CViewVector { // SIZE 0x0c
 };
 
 // A corner of the view volume, with MEVertex's layout. The casts rely on the
-// vector types being plain floats. names guessed
+// vector types being plain floats.
 struct CViewCorner { // SIZE 0x24
     CViewCorner(const CViewVector& p_position) : m_position(p_position)
     {
@@ -613,36 +603,36 @@ DECOMP_SIZE_ASSERT(CViewCorner, 0x24)
 // FUNCTION: GRACHTEN 0x004798f0
 void ME3DAPI::UpdateClipPlanes()
 {
-    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;   // name guessed
-    float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;  // name guessed
-    float distance = halfWidth / tan(m_fovX * 0.5f);                 // name guessed
+    float halfWidth = (m_viewport.right - m_viewport.left) * 0.5f;
+    float halfHeight = (m_viewport.bottom - m_viewport.top) * 0.5f;
+    float distance = halfWidth / tan(m_fovX * 0.5f);
     if (m_projection == 1) {
-        MEPolygon corners; // name guessed
+        MEPolygon corners;
         corners.m_count = 0;
         corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, -halfHeight, distance)));
         corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, halfHeight, distance)));
         corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, halfHeight, distance)));
         corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, -halfHeight, distance)));
-        m_unk0x48 = MEPlaneList(corners, true);
+        m_clipPlanes = MEPlaneList(corners, true);
     }
     else {
-        MEPolygon corners; // name guessed
+        MEPolygon corners;
         corners.m_count = 0;
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_unk0x40, -m_unk0x44, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_unk0x40, m_unk0x44, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_unk0x40, m_unk0x44, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_unk0x40, -m_unk0x44, 0.0f)));
-        m_unk0x48 = MEPlaneList(corners, false);
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_halfWidth, -m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_halfWidth, m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_halfWidth, m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_halfWidth, -m_halfHeight, 0.0f)));
+        m_clipPlanes = MEPlaneList(corners, false);
     }
-    m_unk0x48.Add(MEPlane((const MEVector3&) CThreeDwords(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
-    m_unk0x48.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), (const MEVector3&) CThreeDwords(0.0f, 0.0f, -1.0f)));
-    m_unk0x18c = m_unk0x48;
-    m_unk0x18c.Transform(m_unk0x300);
+    m_clipPlanes.Add(MEPlane((const MEVector3&) CThreeDwords(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
+    m_clipPlanes.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), (const MEVector3&) CThreeDwords(0.0f, 0.0f, -1.0f)));
+    m_worldClipPlanes = m_clipPlanes;
+    m_worldClipPlanes.Transform(m_cameraTransform);
 }
 #pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x00479d40
-bool ME3DAPI::VTable0x38()
+bool ME3DAPI::BeginScene()
 {
     return true;
 }
@@ -651,43 +641,43 @@ bool ME3DAPI::VTable0x38()
 // empties the draw list, zeroes the 0x04 field of every entry in the two
 // lists at 0x40c and 0x41c, and returns true.
 // FUNCTION: GRACHTEN 0x00479d50
-bool ME3DAPI::VTable0x3c()
+bool ME3DAPI::EndScene()
 {
     SortDrawEntries(m_drawList.begin(), m_drawList.end(), MEIsFarther);
     DrawEntries(this);
     m_drawList.clear();
-    for (MERefEntry* ref = m_unk0x40c.begin(); ref != m_unk0x40c.end(); ref++) {
-        ref->m_unk0x04 = 0;
+    for (MERefEntry* ref = m_vertexPool.begin(); ref != m_vertexPool.end(); ref++) {
+        ref->m_used = 0;
     }
-    for (MERefEntry2* ref2 = m_unk0x41c.begin(); ref2 != m_unk0x41c.end(); ref2++) {
-        ref2->m_unk0x04 = 0;
+    for (MERefEntry2* ref2 = m_indexPool.begin(); ref2 != m_indexPool.end(); ref2++) {
+        ref2->m_used = 0;
     }
     return true;
 }
 
 // FUNCTION: GRACHTEN 0x00479e30
-void ME3DAPI::VTable0x30(const MEWorldUnk0xb0& p_value)
+void ME3DAPI::SetFog(const MEFog& p_fog)
 {
-    m_unk0x3a4 = p_value;
-    if (m_unk0x3a4.m_end < m_unk0x3a4.m_start) {
-        std::swap(m_unk0x3a4.m_start, m_unk0x3a4.m_end);
+    m_fog = p_fog;
+    if (m_fog.m_end < m_fog.m_start) {
+        std::swap(m_fog.m_start, m_fog.m_end);
     }
-    if (m_unk0x3a4.m_start < 0.01f) {
-        m_unk0x3a4.m_start = 0.01f;
+    if (m_fog.m_start < 0.01f) {
+        m_fog.m_start = 0.01f;
     }
-    else if (m_unk0x3a4.m_start > 0.99f) {
-        m_unk0x3a4.m_start = 0.99f;
+    else if (m_fog.m_start > 0.99f) {
+        m_fog.m_start = 0.99f;
     }
-    if (m_unk0x3a4.m_end < 0.01f) {
-        m_unk0x3a4.m_end = 0.01f;
+    if (m_fog.m_end < 0.01f) {
+        m_fog.m_end = 0.01f;
     }
-    else if (m_unk0x3a4.m_end > 0.99f) {
-        m_unk0x3a4.m_end = 0.99f;
+    else if (m_fog.m_end > 0.99f) {
+        m_fog.m_end = 0.99f;
     }
 }
 
 // FUNCTION: GRACHTEN 0x00479ef0
-void ME3DAPI::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color)
+void ME3DAPI::FillRectangle(const MEVector2& p_min, const MEVector2& p_max, const MEColor& p_color)
 {
     HDC dc = GetDC();
     RECT rect;
@@ -739,31 +729,29 @@ void ME3DAPI::DrawString(const MEVector2& p_pos, const char* p_text, const MECol
 }
 
 // MEFace keeps its material at 0x04 under the part type; ours casts it.
-// name guessed
 inline MEMaterial* FaceMaterial(MEFace* p_face)
 {
     return (MEMaterial*) (MEModelPartUnk0x10*) p_face->m_unk0x04;
 }
 
-// name guessed
-static inline const METransform& GetUnk0x330(const ME3DAPI* p_api)
+static inline const METransform& GetModelTransform(const ME3DAPI* p_api)
 {
-    return p_api->m_unk0x330;
+    return p_api->m_modelTransform;
 }
 
 // A face whose material blends is kept for later: slot 0x08 draws the list
-// far to near. Every other face is drawn now. names guessed
+// far to near. Every other face is drawn now.
 // FUNCTION: GRACHTEN 0x0047a170
 void ME3DAPI::DrawFace(MEFace* p_face)
 {
     if (FaceMaterial(p_face) != NULL && FaceMaterial(p_face)->GetUnk0x28Kind()) {
         m_drawList.push_back(MEDrawEntry());
         m_drawList.back().m_face = *p_face;
-        m_drawList.back().m_transform = GetUnk0x330(this);
-        m_drawList.back().m_position = GetUnk0x330(this).TransformPoint(p_face->GetCenter());
+        m_drawList.back().m_transform = GetModelTransform(this);
+        m_drawList.back().m_position = GetModelTransform(this).TransformPoint(p_face->GetCenter());
     }
     else {
-        FUN_0047a410(p_face);
+        DrawFaceNow(p_face);
     }
 }
 
@@ -795,7 +783,6 @@ MEFace& MEFace::operator=(const MEFace& p_other)
 // The part of a buffer from its first entry up to its end. The original's
 // source is not known, but its code works the index count out through two
 // members like these: with plain ints VC6 picks other registers.
-// Names guessed.
 struct MEBufferRange {
     MEBufferRange(int p_start, int p_end) : m_start(p_start), m_end(p_end) {}
     int GetCount() const { return m_end - m_start; }
@@ -804,7 +791,7 @@ struct MEBufferRange {
     int m_end;   // 0x04
 };
 
-// Draws a temporary face of lines. name guessed
+// Draws a temporary face of lines.
 static inline void DrawFaceLines(ME3DAPI* p_api, const MEFace& p_face)
 {
     p_api->DrawLines(
@@ -814,37 +801,37 @@ static inline void DrawFaceLines(ME3DAPI* p_api, const MEFace& p_face)
 }
 
 // Sets the render state from the face's material, or the defaults without
-// one, and draws the face: its normals too when 0x3f8 is set, as lines in
-// wire mode (0x3a0 is 0), else as lines or triangles. names guessed
+// one, and draws the face: its normals too when m_drawNormals is set, as lines in
+// wire mode (m_drawMode is 0), else as lines or triangles.
 // FUNCTION: GRACHTEN 0x0047a410
-void ME3DAPI::FUN_0047a410(MEFace* p_face)
+void ME3DAPI::DrawFaceNow(MEFace* p_face)
 {
     if (p_face->m_vertices == NULL || p_face->m_vertices->m_count <= 0 || p_face->m_indices == NULL || p_face->m_indices->m_count <= 0) {
         return;
     }
     if (FaceMaterial(p_face) != NULL) {
-        VTable0x80(FaceMaterial(p_face)->m_unk0x44);
-        SetTexture(m_unk0x3a0 == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_unk0x50 : NULL);
-        VTable0x74(FaceMaterial(p_face)->m_unk0x39, FaceMaterial(p_face)->m_unk0x3a);
-        VTable0x78(FaceMaterial(p_face)->GetUnk0x28Kind());
-        VTable0x7c(FaceMaterial(p_face)->m_unk0x3b && FaceMaterial(p_face)->GetUnk0x28Kind() == 3, FaceMaterial(p_face)->m_unk0x3c);
-        VTable0x88(FaceMaterial(p_face)->m_unk0x40 ? MEWorldUnk0xb0(0) : m_unk0x3a4);
+        SetCullMode(FaceMaterial(p_face)->m_unk0x44);
+        SetTexture(m_drawMode == 2 ? (METexture*) (MEReferencable*) FaceMaterial(p_face)->m_unk0x50 : NULL);
+        SetDepthMode(FaceMaterial(p_face)->m_unk0x39, FaceMaterial(p_face)->m_unk0x3a);
+        SetBlendMode(FaceMaterial(p_face)->GetUnk0x28Kind());
+        SetAlphaTest(FaceMaterial(p_face)->m_unk0x3b && FaceMaterial(p_face)->GetUnk0x28Kind() == 3, FaceMaterial(p_face)->m_unk0x3c);
+        ApplyFog(FaceMaterial(p_face)->m_unk0x40 ? MEFog(0) : m_fog);
     }
     else {
-        VTable0x80(1);
+        SetCullMode(1);
         SetTexture(NULL);
-        VTable0x74(true, true);
-        VTable0x78(0);
-        VTable0x7c(false, 0);
-        VTable0x88(m_unk0x3a4);
+        SetDepthMode(true, true);
+        SetBlendMode(0);
+        SetAlphaTest(false, 0);
+        ApplyFog(m_fog);
     }
 
-    if (m_unk0x3f8 && !p_face->m_unk0x00) {
-        MEFace normals = p_face->GetNormalLines(); // name guessed
+    if (m_drawNormals && !p_face->m_unk0x00) {
+        MEFace normals = p_face->GetNormalLines();
         DrawFaceLines(this, normals);
     }
-    if (m_unk0x3a0 == 0 && !p_face->m_unk0x00) {
-        MEFace wire = p_face->GetWireLines(); // name guessed
+    if (m_drawMode == 0 && !p_face->m_unk0x00) {
+        MEFace wire = p_face->GetWireLines();
         DrawFaceLines(this, wire);
     }
     else if (p_face->m_unk0x00) {
@@ -862,65 +849,65 @@ void ME3DAPI::FUN_0047a410(MEFace* p_face)
 }
 
 // The order of slot 0x08's sort: the entry farther from the camera comes
-// first. Slot 0x0c's bubble sort calls it out of line. name guessed
+// first. Slot 0x0c's bubble sort calls it out of line.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047a720
 bool MEIsFarther(const MEDrawEntry& p_a, const MEDrawEntry& p_b)
 {
-    MEVector3 a = p_a.m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
-    MEVector3 b = p_b.m_position - g_unk0x522e6c->m_unk0x300.GetPosition(); // name guessed
+    MEVector3 a = p_a.m_position - g_3dAPI->m_cameraTransform.GetPosition();
+    MEVector3 b = p_b.m_position - g_3dAPI->m_cameraTransform.GetPosition();
     return a.LengthSquared() > b.LengthSquared();
 }
 #pragma auto_inline(on)
 
 // Draws the queue before changing the view. Here erase() calls MEFace's
-// assignment and MEDrawEntry's plain destructor. name guessed
+// assignment and MEDrawEntry's plain destructor.
 // FUNCTION: GRACHTEN 0x0047a7d0
-void ME3DAPI::FUN_0047a7d0()
+void ME3DAPI::DrawQueue()
 {
     BubbleSortDrawEntries(m_drawList.begin(), m_drawList.end(), FartherFromView, MEIsFarther);
     DrawEntries(this);
     EraseDrawEntries(m_drawList);
 }
 
-inline MERefEntry::MERefEntry(MEVertexBuffer* p_buffer, int p_used) : m_unk0x00(p_buffer), m_unk0x04(p_used)
+inline MERefEntry::MERefEntry(MEVertexBuffer* p_buffer, int p_used) : m_buffer(p_buffer), m_used(p_used)
 {
 }
 
-inline MERefEntry2::MERefEntry2(MEVertexIndexBuffer* p_buffer, int p_used) : m_unk0x00(p_buffer), m_unk0x04(p_used)
+inline MERefEntry2::MERefEntry2(MEVertexIndexBuffer* p_buffer, int p_used) : m_buffer(p_buffer), m_used(p_used)
 {
 }
 
-// How many vertices or indices the buffer of an entry holds. names guessed
+// How many vertices or indices the buffer of an entry holds.
 static inline int GetCount(const MERefEntry& p_entry)
 {
-    return ((MEVertexBuffer*) (MEReferencable*) p_entry.m_unk0x00)->m_count;
+    return ((MEVertexBuffer*) (MEReferencable*) p_entry.m_buffer)->m_count;
 }
 
 static inline int GetCount(const MERefEntry2& p_entry)
 {
-    return ((MEVertexIndexBuffer*) (MEReferencable*) p_entry.m_unk0x00)->m_count;
+    return ((MEVertexIndexBuffer*) (MEReferencable*) p_entry.m_buffer)->m_count;
 }
 
-// How many of them are still free. name guessed
+// How many of them are still free.
 template <class T>
 static inline int GetFree(const T& p_entry)
 {
-    return GetCount(p_entry) - p_entry.m_unk0x04;
+    return GetCount(p_entry) - p_entry.m_used;
 }
 
 // Puts the buffers with the least room first: the bubble sort of
-// BubbleSortDrawEntries, with std::swap. name guessed
+// BubbleSortDrawEntries, with std::swap.
 template <class T>
 static inline void BubbleSortBuffers(T* p_first, T* p_last)
 {
     if (p_last - p_first > 1) {
-        T* low = p_first;     // name guessed
-        T* last = p_last - 1; // name guessed
-        T* high = p_last - 1; // name guessed
+        T* low = p_first;
+        T* last = p_last - 1;
+        T* high = p_last - 1;
         while (low < high) {
-            T* swapped = NULL; // name guessed
-            T* p;              // name guessed
+            T* swapped = NULL;
+            T* p;
             for (p = low; p < high; p++) {
                 if (GetFree(p[1]) < GetFree(p[0])) {
                     std::swap(p[0], p[1]);
@@ -940,7 +927,7 @@ static inline void BubbleSortBuffers(T* p_first, T* p_last)
     }
 }
 
-// The size of a new buffer: a tenth more than asked for. name guessed
+// The size of a new buffer: a tenth more than asked for.
 static inline int GetBufferSize(int p_count)
 {
     return MERound(p_count * 1.1f);
@@ -948,58 +935,58 @@ static inline int GetBufferSize(int p_count)
 
 // Allocates room for p_vertexCount vertices and p_indexCount indices in the
 // shared vertex/index buffer pools (sorted by remaining space) and locks the
-// vertex buffer for writing. names guessed
+// vertex buffer for writing.
 // FUNCTION: GRACHTEN 0x0047a9d0
-void ME3DAPI::FUN_0047a9d0(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk) // name guessed
+void ME3DAPI::AllocateFace(MEFace* p_face, int p_vertexCount, int p_indexCount, bool p_unk)
 {
-    BubbleSortBuffers(m_unk0x41c.begin(), m_unk0x41c.end());
-    BubbleSortBuffers(m_unk0x40c.begin(), m_unk0x40c.end());
+    BubbleSortBuffers(m_indexPool.begin(), m_indexPool.end());
+    BubbleSortBuffers(m_vertexPool.begin(), m_vertexPool.end());
 
-    MERefEntry* vertices = m_unk0x40c.begin(); // name guessed
-    while (vertices != m_unk0x40c.end()) {
+    MERefEntry* vertices = m_vertexPool.begin();
+    while (vertices != m_vertexPool.end()) {
         if (GetFree(*vertices) >= p_vertexCount) {
             break;
         }
         vertices++;
     }
-    if (vertices == m_unk0x40c.end()) {
-        int size = GetBufferSize(p_vertexCount); // name guessed
+    if (vertices == m_vertexPool.end()) {
+        int size = GetBufferSize(p_vertexCount);
         if (size > 0xffff) {
             size = 0xffff;
         }
         else if (size < 200) {
             size = 200;
         }
-        m_unk0x40c.push_back(MERefEntry(MECreateVertexBuffer(size, true), 0));
-        vertices = m_unk0x40c.end() - 1;
+        m_vertexPool.push_back(MERefEntry(MECreateVertexBuffer(size, true), 0));
+        vertices = m_vertexPool.end() - 1;
     }
-    p_face->m_vertices.Assign((MERefPtr<MEVertexBuffer>&) vertices->m_unk0x00);
-    p_face->m_vertexStart = vertices->m_unk0x04;
+    p_face->m_vertices.Assign((MERefPtr<MEVertexBuffer>&) vertices->m_buffer);
+    p_face->m_vertexStart = vertices->m_used;
     p_face->m_vertexCount = p_vertexCount;
-    vertices->m_unk0x04 += p_vertexCount;
+    vertices->m_used += p_vertexCount;
 
-    MERefEntry2* indices = m_unk0x41c.begin(); // name guessed
-    while (indices != m_unk0x41c.end()) {
+    MERefEntry2* indices = m_indexPool.begin();
+    while (indices != m_indexPool.end()) {
         if (GetFree(*indices) >= p_indexCount) {
             break;
         }
         indices++;
     }
-    if (indices == m_unk0x41c.end()) {
-        int size = GetBufferSize(p_indexCount); // name guessed
+    if (indices == m_indexPool.end()) {
+        int size = GetBufferSize(p_indexCount);
         if (size > 0xffff) {
             size = 0xffff;
         }
         else if (size < 200) {
             size = 200;
         }
-        m_unk0x41c.push_back(MERefEntry2(MECreateIndexBuffer(size), 0));
-        indices = m_unk0x41c.end() - 1;
+        m_indexPool.push_back(MERefEntry2(MECreateIndexBuffer(size), 0));
+        indices = m_indexPool.end() - 1;
     }
-    p_face->m_indices.Assign((MERefPtr<MEVertexIndexBuffer>&) indices->m_unk0x00);
-    p_face->m_start = indices->m_unk0x04;
+    p_face->m_indices.Assign((MERefPtr<MEVertexIndexBuffer>&) indices->m_buffer);
+    p_face->m_start = indices->m_used;
     p_face->m_count = p_indexCount;
-    indices->m_unk0x04 += p_indexCount;
+    indices->m_used += p_indexCount;
 
     p_face->m_vertices->VTable0x0c((p_face->m_vertexStart != 0 ? 10 : 6) | (p_unk ? 1 : 0));
 }
@@ -1014,12 +1001,12 @@ void ME3DAPI::DrawFaceOnce(MEFace* p_face)
 }
 
 // Frees every transform array and the pointer array itself. ~ME3DAPI
-// calls it out of line for each of its three sets. name guessed
+// calls it out of line for each of its three sets.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047b4f0
-void ME3DMatrixSet::FreeArrays() // name guessed
+void ME3DMatrixSet::FreeArrays()
 {
-    unsigned int count = m_count; // name guessed
+    unsigned int count = m_count;
     while (count > 0) {
         --count;
         ::operator delete(m_arrays[count]);
@@ -1031,8 +1018,8 @@ void ME3DMatrixSet::FreeArrays() // name guessed
 #pragma auto_inline(on)
 
 // The transform of m_index in the set, wrapping the array number by the
-// set's count once: the newer deque iterator's operator*. FUN_00478ce0
-// calls it out of line. name guessed
+// set's count once: the newer deque iterator's operator*. SetScreenSpace
+// calls it out of line.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047b530
 const METransform* METransformQuery::Get() const
@@ -1041,12 +1028,12 @@ const METransform* METransformQuery::Get() const
 }
 
 // The same query as Get for sets whose arrays hold 256 projections
-// of 16 bytes each. Name guessed.
+// of 16 bytes each.
 // FUNCTION: GRACHTEN 0x0047b570
-const char* METransformQuery::GetEntry() const // name guessed
+const char* METransformQuery::GetEntry() const
 {
-    unsigned int array = m_index >> 8;          // name guessed: 256 entries per array
-    unsigned int entry = m_index - (array << 8); // name guessed: the entry in the array
+    unsigned int array = m_index >> 8;          // 256 entries per array
+    unsigned int entry = m_index - (array << 8); // the entry in the array
     if (m_set->m_count <= array) {
         array -= m_set->m_count;
     }
@@ -1057,16 +1044,16 @@ const char* METransformQuery::GetEntry() const // name guessed
 // FUNCTION: GRACHTEN 0x0047b5a0
 ME3DStackIterator ME3DStackIterator::operator-(int p_count) const
 {
-    ME3DStackIterator it = *this; // name guessed
+    ME3DStackIterator it = *this;
     it.m_index -= p_count;
     return it;
 }
 
 // Sorts the queued entries from far to near: bubble passes forward and back,
-// each only as far as the last swap of the pass before. names guessed
+// each only as far as the last swap of the pass before.
 #pragma auto_inline(off)
 // FUNCTION: GRACHTEN 0x0047bc70
-void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare) // name guessed
+void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_compare)
 {
     BubbleSortDrawEntries(p_first, p_last, p_compare, p_compare);
 }
@@ -1074,12 +1061,12 @@ void SortDrawEntries(MEDrawEntry* p_first, MEDrawEntry* p_last, MEDrawCompare p_
 
 // Copies [p_first, p_last) to p_dest and returns where the copy ends; the
 // callers (ten of them, e.g. 0x00401b6f and 0x004193c2) shift and fill arrays
-// of dwords with it. The element type is a guess. name guessed
+// of dwords with it. The element type is a guess.
 // FUNCTION: GRACHTEN 0x0047bd20
-int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
+int* CopyInts(int* p_first, int* p_last, int* p_dest)
 {
     if (p_first != p_last) {
-        int* it = p_dest; // name guessed
+        int* it = p_dest;
         do {
             *it = *p_first;
             p_first++;
@@ -1092,27 +1079,27 @@ int* CopyInts(int* p_first, int* p_last, int* p_dest) // name guessed
 
 // Gives every entry in [p_first, p_last) the reference and number of
 // p_value; the reference's count drops or rises by one. 0x0047b330 uses it to
-// fill a vector of entries. name guessed
+// fill a vector of entries.
 // FUNCTION: GRACHTEN 0x0047bd70
-void AssignRefEntries(MERefEntry* p_first, MERefEntry* p_last, const MERefEntry& p_value) // name guessed
+void AssignRefEntries(MERefEntry* p_first, MERefEntry* p_last, const MERefEntry& p_value)
 {
     for (; p_first != p_last; p_first++) {
-        p_first->m_unk0x00 = p_value.m_unk0x00;
-        p_first->m_unk0x04 = p_value.m_unk0x04;
+        p_first->m_buffer = p_value.m_buffer;
+        p_first->m_used = p_value.m_used;
     }
 }
 
 // Copies [p_first, p_last) backwards so the last entry ends at p_result - 1,
 // and returns where the copy started; the entries keep their references.
-// 0x0047b330 shifts a vector of entries down by one with it. name guessed
+// 0x0047b330 shifts a vector of entries down by one with it.
 // FUNCTION: GRACHTEN 0x0047bdd0
-MERefEntry* AssignRefEntriesBackward(MERefEntry* p_first, MERefEntry* p_last, MERefEntry* p_result) // name guessed
+MERefEntry* AssignRefEntriesBackward(MERefEntry* p_first, MERefEntry* p_last, MERefEntry* p_result)
 {
     while (p_first != p_last) {
         --p_last;
         p_result--;
-        p_result->m_unk0x00 = p_last->m_unk0x00;
-        p_result->m_unk0x04 = p_last->m_unk0x04;
+        p_result->m_buffer = p_last->m_buffer;
+        p_result->m_used = p_last->m_used;
     }
     return p_result;
 }
@@ -1132,12 +1119,12 @@ MEDrawEntry& MEDrawEntry::operator=(const MEDrawEntry& p_other)
 // destructor's code calls this helper instead; every caller in the exe passes
 // 0. The shape is the one MEAudioSetting::Delete (0x0041c420) has, and the
 // pragma keeps the Clear call out of line as in CObjectList::DropEntries
-// (0x00403300). name guessed
+// (0x00403300).
 // FUNCTION: GRACHTEN 0x0047c030
-void* MERefEntry::Delete(int p_flags) // name guessed
+void* MERefEntry::Delete(int p_flags)
 {
 #pragma inline_depth(0)
-    m_unk0x00.Clear();
+    m_buffer.Clear();
 #pragma inline_depth()
     if (p_flags & 1) {
         operator delete(this);
@@ -1145,12 +1132,12 @@ void* MERefEntry::Delete(int p_flags) // name guessed
     return this;
 }
 
-// The swap SortDrawEntries uses: a copy and two assignments. name guessed
+// The swap SortDrawEntries uses: a copy and two assignments.
 #pragma auto_inline(off) // the sort calls it
 // FUNCTION: GRACHTEN 0x0047c050
-void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
+void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b)
 {
-    MEDrawEntry entry = p_a; // name guessed
+    MEDrawEntry entry = p_a;
     p_a = p_b;
     p_b = entry;
 }
@@ -1158,9 +1145,9 @@ void SwapDrawEntries(MEDrawEntry& p_a, MEDrawEntry& p_b) // name guessed
 
 // The MERefEntry list's inserts (0x0047b950 and its family), which call the element's
 // construct 0x0047bed0 (claimed in the header) per element; the holder below
-// keeps that out of line. name guessed
+// keeps that out of line.
 #pragma inline_depth(0)
-void FUN_ref_entry_list_holder(std::vector<MERefEntry>& p_list, const MERefEntry& p_entry) // name guessed
+void FUN_ref_entry_list_holder(std::vector<MERefEntry>& p_list, const MERefEntry& p_entry)
 {
     p_list.insert(p_list.end(), p_entry);
     p_list.insert(p_list.end(), 2, p_entry);
@@ -1174,17 +1161,17 @@ METexture* ME3DAPI::CreateTexture()
     return NULL;
 }
 
-bool ME3DAPI::VTable0x44(bool p_unk)
+bool ME3DAPI::SetDialogMode(bool p_on)
 {
     return false;
 }
 
-bool ME3DAPI::VTable0x60()
+bool ME3DAPI::HasAlphaTest()
 {
     return true;
 }
 
-void ME3DAPI::VTable0x68()
+void ME3DAPI::Disable8BitTextures()
 {
 }
 

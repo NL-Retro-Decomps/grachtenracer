@@ -43,7 +43,7 @@ MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
         HWND m_hwnd;              // 0x610
     };
 
-    m_unk0x04 = false;
+    m_ok = false;
     if (!MEGetCPUInfo(0x17) && !MEGetCPUInfo(0x1a)) {
         MEDebugPrint("GENESIS: No MMX or 3DNOW detected\n");
         return;
@@ -105,8 +105,8 @@ MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
     if (!((MEGenesisDriverMore*) m_driver)->m_init(&data)) {
         return;
     }
-    m_unk0x04 = true;
-    FUN_00478f30();
+    m_ok = true;
+    Initialize();
 }
 
 // FUNCTION: GRACHTEN 0x004a5550
@@ -130,7 +130,7 @@ void FUN_004a5580(void* p_data, void* p_unused)
 // FUNCTION: GRACHTEN 0x004a55c0
 MEGenesis::~MEGenesis()
 {
-    FUN_00478f60();
+    Shutdown();
     if (m_driver) {
         m_driver->m_unk0x24();
     }
@@ -142,15 +142,15 @@ MEGenesis::~MEGenesis()
 }
 
 // FUNCTION: GRACHTEN 0x004a5650
-void MEGenesis::VTable0x40()
+void MEGenesis::Flip()
 {
     m_driver->m_unk0x5c();
 }
 
 // FUNCTION: GRACHTEN 0x004a5660
-bool MEGenesis::VTable0x38()
+bool MEGenesis::BeginScene()
 {
-    ME3DAPI::VTable0x38();
+    ME3DAPI::BeginScene();
     memset(&m_state, 0, sizeof(m_state));
     geXForm3d_SetIdentity(&m_state.m_xform);
     geVec3d_Set(&m_state.m_unk0x60, 0.0f, 0.0f, 1.0f);
@@ -171,15 +171,15 @@ METexture* MEGenesis::CreateTexture()
 }
 
 // FUNCTION: GRACHTEN 0x004a5750
-void MEGenesis::VTable0x74(bool p_a, bool p_b)
+void MEGenesis::SetDepthMode(bool p_test, bool p_write)
 {
-    if (p_a) {
+    if (p_test) {
         m_flags &= ~4;
     }
     else {
         m_flags |= 4;
     }
-    if (p_b) {
+    if (p_write) {
         m_flags &= ~8;
     }
     else {
@@ -188,7 +188,7 @@ void MEGenesis::VTable0x74(bool p_a, bool p_b)
 }
 
 // FUNCTION: GRACHTEN 0x004a5790
-void MEGenesis::VTable0x78(BOOL p_on)
+void MEGenesis::SetBlendMode(BOOL p_on)
 {
     if (p_on) {
         m_flags |= 1;
@@ -233,15 +233,15 @@ void MEGenesis::DrawPolygon(MEPolygon* p_polygon)
 }
 
 // Empty in the exe.
-void MEGenesis::VTable0x20(const MEColor& p_color)
+void MEGenesis::Clear(const MEColor& p_color)
 {
 }
 
-void MEGenesis::VTable0x24(const MEColor& p_color)
+void MEGenesis::ClearViewport(const MEColor& p_color)
 {
 }
 
-void MEGenesis::VTable0x28()
+void MEGenesis::ClearDepth()
 {
 }
 
@@ -252,17 +252,17 @@ void MEGenesis::DrawLine(MEVertex* p_vertices)
 // The exe folds this with MEOpenGL's.
 HDC MEGenesis::GetDC()
 {
-    return m_unk0x398 ? m_unk0x398 : m_hdc;
+    return m_targetDC ? m_targetDC : m_hdc;
 }
 // No alpha test, cull mode or fog in software: empty in the exe too.
-void MEGenesis::VTable0x7c(bool p_on, float p_ref)
+void MEGenesis::SetAlphaTest(bool p_on, float p_ref)
 {
 }
 
-void MEGenesis::VTable0x80(int p_mode)
+void MEGenesis::SetCullMode(int p_mode)
 {
 }
 
-void MEGenesis::VTable0x88(const MEWorldUnk0xb0& p_fog)
+void MEGenesis::ApplyFog(const MEFog& p_fog)
 {
 }

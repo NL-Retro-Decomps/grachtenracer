@@ -307,7 +307,7 @@ void CCharacterMenu::FUN_00416820()
     }
 #pragma inline_depth()
     box->m_unk0x124 = -0.003f;
-    SetStatsBorder(box, g_unk0x522e6c->m_viewport);
+    SetStatsBorder(box, g_3dAPI->m_viewport);
     box->AddColumn(0.019f, 0, false);
     box->AddColumn(0.1425f, 0, false);
     box->AddColumn(0.019f, 0, false);

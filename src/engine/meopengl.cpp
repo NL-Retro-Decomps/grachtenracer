@@ -19,15 +19,15 @@ MEOpenGL::MEOpenGL(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int 
         p_windowed
     );
     _putenv("FX_GLIDE_NO_SPLASH=1");
-    if (!m_unk0x18) {
-        m_unk0x04 = SetFullscreen();
-        if (!m_unk0x04) {
+    if (!m_windowed) {
+        m_ok = SetFullscreen();
+        if (!m_ok) {
             MEDebugPrint("OPENGL: Unable to switch resolution.\n");
             return;
         }
     }
-    m_unk0x04 = MELoadOpenGL(p_library);
-    if (!m_unk0x04) {
+    m_ok = MELoadOpenGL(p_library);
+    if (!m_ok) {
         MEDebugPrint("OPENGL: Unable to load OpenGL DLL.\n");
         return;
     }
@@ -44,14 +44,14 @@ MEOpenGL::MEOpenGL(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int 
     if (!g_SetPixelFormat(GetDC(), index, &format)) {
         MEPrintLastError();
         MEDebugPrint("OPENGL: Unable to execute SetPixelFormat.\n");
-        m_unk0x04 = false;
+        m_ok = false;
         return;
     }
     m_context = g_wglCreateContext(GetDC());
     if (!m_context) {
         MEPrintLastError();
         MEDebugPrint("OPENGL: Unable to execute wglCreateContext.\n");
-        m_unk0x04 = false;
+        m_ok = false;
         return;
     }
     g_wglMakeCurrent(GetDC(), m_context);
@@ -68,9 +68,9 @@ MEOpenGL::MEOpenGL(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int 
     g_glEnableClientState(GL_VERTEX_ARRAY);
     g_glEnableClientState(GL_COLOR_ARRAY);
     g_glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_unk0x390);
-    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_unk0x394);
-    FUN_00478f30();
+    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_maxTextureWidth);
+    g_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_maxTextureHeight);
+    Initialize();
 }
 
 // FUNCTION: GRACHTEN 0x004a5c00
@@ -84,7 +84,7 @@ CString MEOpenGL::GetName()
 // FUNCTION: GRACHTEN 0x004a5c70
 MEOpenGL::~MEOpenGL()
 {
-    FUN_00478f60();
+    Shutdown();
     if (m_context) {
         g_wglDeleteContext(m_context);
         g_wglMakeCurrent(NULL, NULL);
@@ -100,7 +100,7 @@ bool MEOpenGL::SetFullscreen()
     memset(&mode, 0, sizeof(mode));
     mode.dmSize = sizeof(mode);
     mode.dmDriverExtra = 0;
-    mode.dmBitsPerPel = m_unk0x14;
+    mode.dmBitsPerPel = m_bitDepth;
     mode.dmPelsWidth = m_width;
     mode.dmPelsHeight = m_height;
     mode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
@@ -133,9 +133,9 @@ MEVertexBuffer* MEOpenGL::CreateVertexBuffer(int p_count)
 }
 
 // FUNCTION: GRACHTEN 0x004a5eb0
-void MEOpenGL::VTable0x08(const RECT* p_viewport)
+void MEOpenGL::SetViewport(const RECT* p_viewport)
 {
-    ME3DAPI::VTable0x08(p_viewport);
+    ME3DAPI::SetViewport(p_viewport);
     g_glViewport(
         m_viewport.left,
         m_height - m_viewport.bottom,
@@ -145,9 +145,9 @@ void MEOpenGL::VTable0x08(const RECT* p_viewport)
 }
 
 // FUNCTION: GRACHTEN 0x004a5ef0
-void MEOpenGL::VTable0x0c(float p_near, float p_far, float p_c)
+void MEOpenGL::SetPerspective(float p_near, float p_far, float p_fovX)
 {
-    ME3DAPI::VTable0x0c(p_near, p_far, p_c);
+    ME3DAPI::SetPerspective(p_near, p_far, p_fovX);
     GLfloat width = tan(m_fovX * 0.5f) * p_near;
     GLdouble zNear = p_near;
     GLfloat height = tan(m_fovY * 0.5f) * zNear;
@@ -176,12 +176,12 @@ void MEOpenGL::VTable0x0c(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x004a6030
-void MEOpenGL::VTable0x10(float p_near, float p_far, float p_c)
+void MEOpenGL::SetOrthographic(float p_near, float p_far, float p_halfWidth)
 {
-    ME3DAPI::VTable0x10(p_near, p_far, p_c);
+    ME3DAPI::SetOrthographic(p_near, p_far, p_halfWidth);
     g_glMatrixMode(GL_PROJECTION);
     g_glLoadIdentity();
-    g_glOrtho(-m_unk0x40, m_unk0x40, -m_unk0x44, m_unk0x44, p_near, p_far);
+    g_glOrtho(-m_halfWidth, m_halfWidth, -m_halfHeight, m_halfHeight, p_near, p_far);
     // Flip z: OpenGL looks down -z.
     GLfloat flip[16];
     flip[0] = 1.0f;
@@ -204,10 +204,10 @@ void MEOpenGL::VTable0x10(float p_near, float p_far, float p_c)
 }
 
 // FUNCTION: GRACHTEN 0x004a6140
-void MEOpenGL::VTable0x14(const METransform& p_view)
+void MEOpenGL::SetViewTransform(const METransform& p_view)
 {
     SetView(p_view);
-    VTable0x18(m_unk0x330);
+    SetModelTransform(m_modelTransform);
 }
 
 // Convert the three rows to a column-major OpenGL matrix. names guessed
@@ -225,11 +225,11 @@ static inline void ToGLMatrix(const METransform& p_transform, float* p_matrix)
 }
 
 // FUNCTION: GRACHTEN 0x004a61b0
-void MEOpenGL::VTable0x18(const METransform& p_transform)
+void MEOpenGL::SetModelTransform(const METransform& p_transform)
 {
-    ME3DAPI::VTable0x18(p_transform);
+    ME3DAPI::SetModelTransform(p_transform);
     float matrix[16];
-    ToGLMatrix(m_unk0x2d0 * p_transform, matrix);
+    ToGLMatrix(m_viewTransform * p_transform, matrix);
     g_glMatrixMode(GL_MODELVIEW);
     g_glLoadMatrixf(matrix);
 }
@@ -264,7 +264,7 @@ void MEOpenGL::SetPixel(const MEVector2& p_pos, const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a6380
-void MEOpenGL::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const MEColor&)
+void MEOpenGL::FillRectangle(const MEVector2& p_min, const MEVector2& p_max, const MEColor&)
 {
     g_glEnable(GL_SCISSOR_TEST);
     g_glScissor(
@@ -279,7 +279,7 @@ void MEOpenGL::VTable0x50(const MEVector2& p_min, const MEVector2& p_max, const 
 }
 
 // FUNCTION: GRACHTEN 0x004a6400
-void MEOpenGL::VTable0x20(const MEColor& p_color)
+void MEOpenGL::Clear(const MEColor& p_color)
 {
     g_glDepthMask(GL_TRUE);
     g_glClearColor(p_color.m_red * (1.0 / 255.0), p_color.m_green * (1.0 / 255.0), p_color.m_blue * (1.0 / 255.0), 0);
@@ -288,7 +288,7 @@ void MEOpenGL::VTable0x20(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a6480
-void MEOpenGL::VTable0x28()
+void MEOpenGL::ClearDepth()
 {
     g_glDepthMask(GL_TRUE);
     g_glClearDepth(1.0);
@@ -296,7 +296,7 @@ void MEOpenGL::VTable0x28()
 }
 
 // FUNCTION: GRACHTEN 0x004a64b0
-void MEOpenGL::VTable0x24(const MEColor& p_color)
+void MEOpenGL::ClearViewport(const MEColor& p_color)
 {
     g_glEnable(GL_SCISSOR_TEST);
     g_glScissor(
@@ -313,15 +313,15 @@ void MEOpenGL::VTable0x24(const MEColor& p_color)
 }
 
 // FUNCTION: GRACHTEN 0x004a6560
-void MEOpenGL::VTable0x40()
+void MEOpenGL::Flip()
 {
-    g_SwapBuffers(m_unk0x398 ? m_unk0x398 : m_hdc);
+    g_SwapBuffers(m_targetDC ? m_targetDC : m_hdc);
 }
 
 // FUNCTION: GRACHTEN 0x004a6580
-bool MEOpenGL::VTable0x3c()
+bool MEOpenGL::EndScene()
 {
-    ME3DAPI::VTable0x3c();
+    ME3DAPI::EndScene();
     return true;
 }
 
@@ -338,14 +338,14 @@ void MEOpenGL::SetTexture(METexture* p_texture)
 }
 
 // FUNCTION: GRACHTEN 0x004a65d0
-void MEOpenGL::VTable0x74(bool p_a, bool p_b)
+void MEOpenGL::SetDepthMode(bool p_test, bool p_write)
 {
-    g_glDepthMask(p_b);
-    g_glDepthFunc(p_a ? GL_LEQUAL : GL_ALWAYS);
+    g_glDepthMask(p_write);
+    g_glDepthFunc(p_test ? GL_LEQUAL : GL_ALWAYS);
 }
 
 // FUNCTION: GRACHTEN 0x004a6600
-void MEOpenGL::VTable0x78(int p_mode)
+void MEOpenGL::SetBlendMode(int p_mode)
 {
     switch (p_mode) {
     case 0:
@@ -364,7 +364,7 @@ void MEOpenGL::VTable0x78(int p_mode)
 }
 
 // FUNCTION: GRACHTEN 0x004a6660
-void MEOpenGL::VTable0x7c(bool p_on, float p_ref)
+void MEOpenGL::SetAlphaTest(bool p_on, float p_ref)
 {
     if (!p_on) {
         g_glDisable(GL_ALPHA_TEST);
@@ -381,7 +381,7 @@ void MEOpenGL::VTable0x7c(bool p_on, float p_ref)
 }
 
 // FUNCTION: GRACHTEN 0x004a66d0
-void MEOpenGL::VTable0x80(int p_mode)
+void MEOpenGL::SetCullMode(int p_mode)
 {
     switch (p_mode) {
     case 0:
@@ -399,7 +399,7 @@ void MEOpenGL::VTable0x80(int p_mode)
 }
 
 // FUNCTION: GRACHTEN 0x004a6720
-void MEOpenGL::VTable0x88(const MEWorldUnk0xb0& p_fog)
+void MEOpenGL::ApplyFog(const MEFog& p_fog)
 {
     if (p_fog.m_mode) {
         g_glEnable(GL_FOG);

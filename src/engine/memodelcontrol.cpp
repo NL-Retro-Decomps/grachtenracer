@@ -11,7 +11,7 @@ DECOMP_SIZE_ASSERT(MEPickRay, 0x24);
 float MEModelControl::VTable0x1c()
 {
     MEVector3 position = m_matrix.GetPosition();
-    return (position - g_unk0x522e6c->m_unk0x300.GetPosition()).Length();
+    return (position - g_3dAPI->m_cameraTransform.GetPosition()).Length();
 }
 
 // FUNCTION: GRACHTEN 0x00410670
@@ -187,8 +187,8 @@ void MEModelControl::VTable0x0c()
 {
     MEControl::VTable0x0c();
     if (m_unk0x18 && m_model) {
-        g_unk0x522e6c->FUN_00479850();
-        g_unk0x522e6c->VTable0x18(m_matrix);
+        g_3dAPI->PushModelTransform();
+        g_3dAPI->SetModelTransform(m_matrix);
         MEModel* model = m_model;
         int frame = m_frame;
         if (model->m_frameCount > 0) {
@@ -200,7 +200,7 @@ void MEModelControl::VTable0x0c()
             }
         }
         m_model->FUN_00482420();
-        g_unk0x522e6c->FUN_00479870();
+        g_3dAPI->PopModelTransform();
     }
 }
 

@@ -49,10 +49,10 @@ void MEVertexIndexBuffer::SetCount(int p_count)
 // FUNCTION: GRACHTEN 0x00497c10
 MEVertexBuffer* MECreateVertexBuffer(int p_count, bool p_unk)
 {
-    if (g_unk0x522e6c == NULL && p_unk) {
+    if (g_3dAPI == NULL && p_unk) {
         return new MEDefVertexBuffer(p_count);
     }
-    return g_unk0x522e6c->CreateVertexBuffer(p_count);
+    return g_3dAPI->CreateVertexBuffer(p_count);
 }
 
 // FUNCTION: GRACHTEN 0x00497cc0

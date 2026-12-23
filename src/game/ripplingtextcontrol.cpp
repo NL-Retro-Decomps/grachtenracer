@@ -150,7 +150,7 @@ void CRipplingTextControl::VTable0x0c()
     MEMaterial* material = (MEMaterial*) (MEReferencable*) m_unk0xb4;                // cast guessed
     METexture* texture = (METexture*) (MEReferencable*) material->m_unk0x50;          // cast guessed
     float aspect = texture ? (float) (int) texture->m_unk0x08 / (int) texture->m_unk0x0c : 1.0f;
-    RECT& viewport = g_unk0x522e6c->m_viewport;
+    RECT& viewport = g_3dAPI->m_viewport;
     float height = width / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left) * aspect);
     FUN_00498250(0.0f, 1.0f - height, width, height, &m_unk0xb4, &g_colorWhite);
 

@@ -118,7 +118,7 @@ void CNewProfileMenu::VTable0x0c()
     colors->m_unk0x139 = g_unk0x5209e8;
     colors->m_unk0x13d = g_unk0x5209e8;
     SetLineSpace(TitleBox(this), g_lineSpace);
-    SetBoxBorder(TitleBox(this), g_unk0x522e6c->m_viewport);
+    SetBoxBorder(TitleBox(this), g_3dAPI->m_viewport);
     TitleBox(this)->SetTitle(std::string(g_stringTable.GetString(0x27a6)), false);
     TitleBox(this)->AddColumn(0.5f, 0, false);
     TitleBox(this)->AddRow(g_unk0x5209ec, g_unk0x5209ec, true);
@@ -174,10 +174,10 @@ int CNewProfileMenu::UpdateMusic()
     CModule::UpdateMusic();
     g_game->Update();
     g_world->VTable0x08();
-    g_unk0x522e6c->VTable0x38();
+    g_3dAPI->BeginScene();
     g_world->VTable0x0c();
-    g_unk0x522e6c->VTable0x3c();
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->EndScene();
+    g_3dAPI->Flip();
     if (!m_unk0x24) {
         m_unk0x20->FUN_0044f290();
         m_unk0x24 = true;

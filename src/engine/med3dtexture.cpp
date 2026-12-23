@@ -65,7 +65,7 @@ bool MED3DTexture::VTable0x04(std::vector<MEImage*>& p_images, const METextureOp
     desc.dwWidth = m_unk0x08;
     desc.dwHeight = m_unk0x0c;
     desc.dwMipMapCount = levels;
-    if (p_options.m_colorKey && !m_api->VTable0x60()) {
+    if (p_options.m_colorKey && !m_api->HasAlphaTest()) {
         desc.ddpfPixelFormat = m_api->m_rgb16;
         desc.dwFlags |= DDSD_CKSRCBLT;
     }

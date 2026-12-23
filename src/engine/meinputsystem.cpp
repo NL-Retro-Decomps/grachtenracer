@@ -46,7 +46,7 @@ void MEShutdown()
     }
     FUN_004775e0();
     FUN_0047cfa0();
-    delete g_unk0x522e6c;
+    delete g_3dAPI;
     delete g_mouse;
     delete g_joystick;
     delete g_keyboard;
@@ -65,7 +65,7 @@ void MEShutdown3D()
     }
     FUN_004775e0();
     FUN_0047cfa0();
-    delete g_unk0x522e6c;
+    delete g_3dAPI;
 }
 
 // FUNCTION: GRACHTEN 0x004725d0

@@ -42,7 +42,7 @@ extern MEIffID g_appIdLIST;
 extern MEIffID g_appIdPLYR;
 
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
-extern ME3DAPI* g_unk0x522e6c;
+extern ME3DAPI* g_3dAPI;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
 extern undefined4 g_unk0x522d4c;
 
@@ -310,7 +310,7 @@ bool CGrachtenApp::FUN_00405890() // name guessed
     }
 
     m_config.m_display.CreateAPI(m_pMainWnd->m_hWnd);
-    if (!g_unk0x522e6c->m_unk0x04) {
+    if (!g_3dAPI->m_ok) {
         return false;
     }
 
@@ -1494,10 +1494,10 @@ void FUN_00408200(float p_progress) // name guessed
     if (theApp.m_unk0x168.m_ptr) {
         ((CShutterControl*) theApp.m_unk0x168.m_ptr)->m_unk0xac = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
         ((CShutterControl*) theApp.m_unk0x168.m_ptr)->VTable0x08();
-        g_unk0x522e6c->VTable0x38();
+        g_3dAPI->BeginScene();
         ((CShutterControl*) theApp.m_unk0x168.m_ptr)->VTable0x0c();
-        g_unk0x522e6c->VTable0x3c();
-        g_unk0x522e6c->VTable0x40();
+        g_3dAPI->EndScene();
+        g_3dAPI->Flip();
     }
 }
 

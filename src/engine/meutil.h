@@ -51,7 +51,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color); // 0x00
 void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
 void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
 
-// Arguments not known yet. ME3DAPI::FUN_00478f30 calls both after setting up
+// Arguments not known yet. ME3DAPI::Initialize calls both after setting up
 // the API; the first walks a vector at 0x522d3c.
 void FUN_00477510();
 void FUN_00477550(); // empties the material list
@@ -59,6 +59,6 @@ void FUN_004775e0(); // 0x004775e0, empties the material and texture lists
 void FUN_0047cfa0(); // empties the model list
 void FUN_0047d020(); // drops the models only the list holds
 void FUN_004968b0();
-void FUN_004967c0(); // 0x004967c0, name guessed: ME3DAPI::FUN_00478f60 calls it
+void FUN_004967c0(); // 0x004967c0, name guessed: ME3DAPI::Shutdown calls it
 
 #endif // MEUTIL_H

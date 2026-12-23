@@ -61,14 +61,14 @@ static inline MEBoundingBox GetPartBox(undefined4 p_part)
 // The API's matrices at 0x330 and 0x360 (the second is the first, inverted),
 // read through getters as GetCameraTransform (0x0042c8e0) reads 0x300.
 // names guessed
-static inline const METransform& GetUnk0x330(const ME3DAPI* p_api)
+static inline const METransform& GetModelTransform(const ME3DAPI* p_api)
 {
-    return p_api->m_unk0x330;
+    return p_api->m_modelTransform;
 }
 
-static inline const METransform& GetUnk0x360(const ME3DAPI* p_api)
+static inline const METransform& GetInverseModelTransform(const ME3DAPI* p_api)
 {
-    return p_api->m_unk0x360;
+    return p_api->m_inverseModelTransform;
 }
 
 // The camera's position. The exe calls GetPosition's out-of-line copy
@@ -76,7 +76,7 @@ static inline const METransform& GetUnk0x360(const ME3DAPI* p_api)
 // name guessed
 static inline MEVector3 GetCameraPosition()
 {
-    return g_unk0x522e6c->m_unk0x300.GetTranslation();
+    return g_3dAPI->m_cameraTransform.GetTranslation();
 }
 
 // The index of the face's last vertex, through GetVertexCount (0x00484680).
@@ -106,16 +106,16 @@ static inline const MEColor& DiffuseColor(const MEFace* p_face)
 void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
     if (m_control->m_unk0x19 && !GetMaterial(p_face)->m_unk0x1e) {
-        METransform view = GetUnk0x330(g_unk0x522e6c); // name guessed
+        METransform view = GetModelTransform(g_3dAPI); // name guessed
         view.FUN_0046a9b0();
         MEVector3 direction = view.RotateVector(GetLightDirection(m_control)); // name guessed
         Normalize(direction);
 
         MEBoundingBox box = GetPartBox(p_part);   // name guessed
         MEVector3 center = box.m_center; // name guessed
-        center = GetUnk0x330(g_unk0x522e6c).TransformPoint(center);
+        center = GetModelTransform(g_3dAPI).TransformPoint(center);
         MEVector3 toCamera = GetCameraPosition() - center; // name guessed
-        toCamera = GetUnk0x360(g_unk0x522e6c).RotateVector(toCamera);
+        toCamera = GetInverseModelTransform(g_3dAPI).RotateVector(toCamera);
         MEVector3 eye = toCamera; // name guessed: worked out, but not used
         Normalize(eye);
 
@@ -156,7 +156,7 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 {
     if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_unk0x1e) {
         MEVector3 center = GetPartBox(p_part).m_center; // name guessed
-        center = GetUnk0x330(g_unk0x522e6c).TransformPoint(center);
+        center = GetModelTransform(g_3dAPI).TransformPoint(center);
         MEVector3 toLight = LightPosition(m_control) - center; // name guessed
 
         float distance = toLight.Length(); // name guessed
@@ -164,7 +164,7 @@ void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
             return;
         }
 
-        toLight = GetUnk0x360(g_unk0x522e6c).FUN_0046b030().TransformPoint(toLight);
+        toLight = GetInverseModelTransform(g_3dAPI).FUN_0046b030().TransformPoint(toLight);
         NormalizePoint(toLight);
 
         float falloff = ((m_unk0x14 - distance) / m_unk0x14); // name guessed

@@ -314,26 +314,26 @@ void MEModelPart::FUN_004992f0()
     if (!m_unk0x00) {
         return;
     }
-    const METransform& base = g_unk0x522e6c->m_unk0x330; // name guessed
+    const METransform& base = g_3dAPI->m_modelTransform; // name guessed
     METransform combined = base * GetTransform();
     MESphere sphere(m_unk0x74);
     sphere.Transform(combined);
-    if (sphere.IsInside(g_unk0x522e6c->m_unk0x18c)) {
-        g_unk0x522e6c->FUN_00479850();
-        g_unk0x522e6c->VTable0x18(combined);
+    if (sphere.IsInside(g_3dAPI->m_worldClipPlanes)) {
+        g_3dAPI->PushModelTransform();
+        g_3dAPI->SetModelTransform(combined);
         // The object m_unk0x04 points at is larger than MEModelPartUnk0x10 so
         // far; the byte at 0x38 is not decompiled yet.
         if (((undefined*)m_face.m_unk0x04.m_ptr)[0x38]) {
-            MEVector3 point = g_unk0x522e6c->m_unk0x300.GetPosition();
-            point = g_unk0x522e6c->m_unk0x360.TransformPoint(point);
+            MEVector3 point = g_3dAPI->m_cameraTransform.GetPosition();
+            point = g_3dAPI->m_inverseModelTransform.TransformPoint(point);
             m_face.FUN_00495f00(point);
         }
         if (!g_unk0x523bf8 && (m_face.m_unk0x04.m_ptr->m_unk0x1d == 0 || !m_unk0x9c)) {
             m_face.Light((undefined4)this);
             m_unk0x9c = true;
         }
-        g_unk0x522e6c->DrawFace(&m_face);
-        g_unk0x522e6c->FUN_00479870();
+        g_3dAPI->DrawFace(&m_face);
+        g_3dAPI->PopModelTransform();
     }
 }
 

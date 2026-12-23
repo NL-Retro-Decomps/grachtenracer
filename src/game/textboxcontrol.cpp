@@ -468,10 +468,10 @@ void CTextBoxControl::VTable0x0c()
     if (m_unk0xb0 || m_unk0x148) {
         UpdateFrame();
     }
-    g_unk0x522e6c->FUN_00478ce0(1, 1);
-    g_unk0x522e6c->VTable0x18(matrix);
-    g_unk0x522e6c->DrawFace(&m_unk0xd4);
-    g_unk0x522e6c->FUN_00478ce0(0, 1);
+    g_3dAPI->SetScreenSpace(1, 1);
+    g_3dAPI->SetModelTransform(matrix);
+    g_3dAPI->DrawFace(&m_unk0xd4);
+    g_3dAPI->SetScreenSpace(0, 1);
     if (m_unk0xb0 || (m_unk0x148 && m_unk0x160)) {
         FUN_00451880();
     }

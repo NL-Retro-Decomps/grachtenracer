@@ -722,7 +722,7 @@ static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
     &std::vector<CString>::operator[];
 
 void WriteWaterArea(CGameInfoParams& p_params, CWaterArea* p_area);              // 0x00458ad0
-void WriteFog(CGameInfoParams& p_params, MEWorldUnk0xb0* p_fog);                 // 0x00478420
+void WriteFog(CGameInfoParams& p_params, MEFog* p_fog);                 // 0x00478420
 void WriteAmbientLight(CGameInfoParams& p_params, MELightControl* p_control);     // 0x004839d0
 void WriteDirectionalLight(CGameInfoParams& p_params, MELightControl* p_control); // 0x00483840
 
@@ -748,7 +748,7 @@ static inline void WriteVector3(CGameInfoParams& p_params, const MEVector3& p_ve
 }
 
 void ReadWaterArea(CGameInfoParams& p_params, CGameInfoFile& p_file, CWaterArea* p_area); // 0x004589d0
-void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEWorldUnk0xb0* p_fog);     // 0x00478390
+void ReadFog(CGameInfoParams& p_params, CGameInfoFile& p_file, MEFog* p_fog);     // 0x00478390
 void ReadAmbientLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MELightControl* p_control); // 0x00483910
 void ReadDirectionalLight(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDirectionalLightControl* p_control); // 0x00483720
 

@@ -13,7 +13,7 @@ MEPointLightControl::MEPointLightControl(MEColor p_color, float p_intensity, MEV
 float MEPointLightControl::VTable0x1c()
 {
     MEVector3 position = m_matrix.GetPosition();
-    return (position - g_unk0x522e6c->m_unk0x300.GetPosition()).Length();
+    return (position - g_3dAPI->m_cameraTransform.GetPosition()).Length();
 }
 
 // FUNCTION: GRACHTEN 0x0047f4e0

@@ -42,11 +42,11 @@ int CStaticCreditsModule::UpdateMusic()
     CModule::UpdateMusic();
     g_game->Update();
     g_world->VTable0x08();
-    g_unk0x522e6c->VTable0x38();
-    g_unk0x522e6c->VTable0x20(g_colorBlack);
+    g_3dAPI->BeginScene();
+    g_3dAPI->Clear(g_colorBlack);
     g_world->VTable0x0c();
-    g_unk0x522e6c->VTable0x3c();
-    g_unk0x522e6c->VTable0x40();
+    g_3dAPI->EndScene();
+    g_3dAPI->Flip();
     MEReadInput();
     if (!m_unk0x1c) {
         m_unk0x18->FUN_0044f290();

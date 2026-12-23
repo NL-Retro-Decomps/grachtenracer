@@ -95,7 +95,7 @@ DECOMP_SIZE_ASSERT(CFlarePick, 0x24)
 static inline MEVector3 FlareLocation(const MEVector3& p_direction)
 {
     MEVector3 offset(p_direction.m_x * 1000.0f, p_direction.m_y * 1000.0f, p_direction.m_z * 1000.0f); // name guessed
-    MEVector3 camera = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+    MEVector3 camera = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
     return MEVector3(camera.m_x + offset.m_x, camera.m_y + offset.m_y, camera.m_z + offset.m_z);
 }
 #pragma inline_depth()
@@ -117,30 +117,30 @@ static inline int GetProjection(const ME3DAPI* p_api) // name guessed
 // FUNCTION: GRACHTEN 0x00485a60
 void MELensFlareControl::VTable0x0c()
 {
-    if (GetProjection(g_unk0x522e6c) != 1) {
+    if (GetProjection(g_3dAPI) != 1) {
         return;
     }
     if (m_unk0xd0) {
         // Something between the camera and the light hides the flare.
         CFlarePick pick; // name guessed
         MEVector3 to = FlareLocation(m_direction); // name guessed
-        MEVector3 from = g_unk0x522e6c->m_unk0x300.GetTranslation(); // name guessed
+        MEVector3 from = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
         if (g_world->VTable0x28(from, to, (MEPick&) pick)) {
             return;
         }
     }
 
     MEVector3 light = FlareLocation(m_direction); // name guessed
-    light = g_unk0x522e6c->m_unk0x2d0.TransformPoint(light);
-    MEVector2 screen = g_unk0x522e6c->Project(light); // name guessed
+    light = g_3dAPI->m_viewTransform.TransformPoint(light);
+    MEVector2 screen = g_3dAPI->Project(light); // name guessed
     if (light.m_z <= 0.0f || screen.m_x <= 0.0f) {
         return;
     }
-    float width = g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left; // name guessed
+    float width = g_3dAPI->m_viewport.right - g_3dAPI->m_viewport.left; // name guessed
     if (screen.m_x >= width || screen.m_y <= 0.0f) {
         return;
     }
-    int height = g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top; // name guessed
+    int height = g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top; // name guessed
     if (screen.m_y >= height) {
         return;
     }
@@ -154,8 +154,8 @@ void MELensFlareControl::VTable0x0c()
         }
         float scaleX = 1.0f; // name guessed
         float scaleY = 1.0f; // name guessed
-        float aspect = (float) (g_unk0x522e6c->m_viewport.bottom - g_unk0x522e6c->m_viewport.top) /
-                       (g_unk0x522e6c->m_viewport.right - g_unk0x522e6c->m_viewport.left); // name guessed
+        float aspect = (float) (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top) /
+                       (g_3dAPI->m_viewport.right - g_3dAPI->m_viewport.left); // name guessed
         if (aspect > 1.0f) {
             scaleY = aspect;
         }
