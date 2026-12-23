@@ -866,6 +866,9 @@ public:
     MEVertexBuffer* CreateVertexBuffer(int p_count); // vtable+0x64, name guessed
     void VTable0x14(const METransform& p_view);       // vtable+0x14
     void VTable0x18(const METransform& p_transform);  // vtable+0x18
+    void VTable0x7c(bool p_on, float p_ref);          // vtable+0x7c, empty in the exe
+    void VTable0x80(int p_mode);                      // vtable+0x80, empty in the exe
+    void VTable0x88(const MEWorldUnk0xb0& p_fog);     // vtable+0x88, empty in the exe
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x8c, does nothing here
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount); // vtable+0x90, name guessed
     virtual void DrawPolygon(MEPolygon* p_polygon) = 0;   // vtable+0x94, name guessed: fills it
@@ -965,10 +968,7 @@ public:
     void VTable0x28(); // vtable+0x28, empty in the exe
     void VTable0x74(bool p_a, bool p_b); // vtable+0x74, empty in the exe
     void VTable0x78(int p_mode); // vtable+0x78, empty in the exe
-    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, empty in the exe
-    void VTable0x80(int p_mode); // vtable+0x80, empty in the exe
     void SetTexture(METexture* p_texture); // vtable+0x84, empty in the exe
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
     void DrawLine(MEVertex* p_vertices);   // vtable+0x98
     HDC GetDC();       // vtable+0x6c, name guessed

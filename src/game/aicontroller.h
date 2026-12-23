@@ -178,9 +178,9 @@ public:
     // CController::`scalar deleting destructor'
     virtual ~CController() {}                    // vtable+0x00
     // Fills in the throttle, the steering and two switches for the boat.
-    // The base class has none: the exe's slot holds _purecall. names guessed
+    // The base class has neither: the exe has _purecall in both slots. names guessed
     virtual void VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4) = 0; // vtable+0x04
-    virtual bool VTable0x08(int p_unk);          // vtable+0x08
+    virtual bool VTable0x08(int p_unk) = 0;      // vtable+0x08
 
     CController(); // 0x0045a020
 
