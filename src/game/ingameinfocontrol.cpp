@@ -1114,3 +1114,9 @@ MESize2 MESize2::operator-() const
 {
     return MESize2(-m_x, -m_y);
 }
+
+// METextControl's distance, which the exe folds this with.
+float CInGameInfoControl::VTable0x1c()
+{
+    return -10999.0f;
+}

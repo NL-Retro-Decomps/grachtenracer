@@ -22,3 +22,14 @@ void CModule::GetDebugText(CString& p_text)
     theApp.FUN_00405c90();
     p_text.Format("FPS %.2f, TMEM %d", 1000.0f / frameTime, FUN_00477810());
 }
+
+// The exe folds these two with other functions that have the same code.
+bool CModule::VTable0x08()
+{
+    return true;
+}
+
+undefined4 CModule::VTable0x1c()
+{
+    return 0;
+}

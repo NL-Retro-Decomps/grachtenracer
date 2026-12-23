@@ -40,6 +40,7 @@ public:
     // FUNCTION: GRACHTEN 0x00424060
     // CLevelEditor::~CLevelEditor
 
+    void VTable0x04(bool p_active); // vtable+0x04, pauses the game while the window is inactive
     bool VTable0x08(); // vtable+0x08, asks whether to quit
     void VTable0x0c(); // vtable+0x0c, builds the cameras, the pointer and the marker models
     void VTable0x10(); // vtable+0x10, offers to save and lets go of everything

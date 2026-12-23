@@ -110,3 +110,15 @@ void CDemoModule::VTable0x20()
     }
     CGameModule::VTable0x20();
 }
+
+// CGameModule's title and string ID are undone: the exe's table has
+// CModule's two here again.
+CString CDemoModule::VTable0x18()
+{
+    return "";
+}
+
+undefined4 CDemoModule::VTable0x1c()
+{
+    return 0;
+}

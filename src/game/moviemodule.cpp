@@ -72,7 +72,7 @@ void CMovieModule::VTable0x10()
 }
 
 // FUNCTION: GRACHTEN 0x0042dae0
-int CMovieModule::VTable0x14()
+int CMovieModule::UpdateMusic()
 {
     if (theApp.m_config.GetUnk0x58Byte()) {
         return 0x19;

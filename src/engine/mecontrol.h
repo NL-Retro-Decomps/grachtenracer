@@ -351,6 +351,7 @@ public:
     // MECameraControl::`scalar deleting destructor'
     virtual ~MECameraControl();
     void VTable0x08();                    // vtable+0x08
+    void VTable0x0c();                  // vtable+0x0c, a camera draws nothing
     // The subclasses' overrides inline this one.
     // FUNCTION: GRACHTEN 0x0041f0a0
     virtual void VTable0x44(MEControl* p_target) // vtable+0x44, holds a reference to it
@@ -368,7 +369,7 @@ public:
         }
     }
     virtual float VTable0x48();           // vtable+0x48
-
+    virtual bool VTable0x4c();            // vtable+0x4c, true; name guessed
 
     void SetView(); // name guessed: hands the inverted matrix to the 3D API
 
@@ -428,7 +429,6 @@ public:
     virtual ~MEPivotFocusCam();
     CString GetName();                  // vtable+0x24
     void VTable0x08();                  // vtable+0x08, name guessed: turns towards the target angles
-    virtual bool VTable0x4c(); // vtable+0x4c, name guessed
     virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk); // vtable+0x50, name guessed: sets the point it looks at
     virtual void VTable0x54(float p_unk, bool p_both); // vtable+0x54
     virtual void VTable0x58(CThreeDwords p_unk, bool p_now); // vtable+0x58, p_now name guessed

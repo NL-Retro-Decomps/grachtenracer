@@ -140,3 +140,9 @@ void CHelpTextControl::VTable0x0c()
     m_unk0xa0->VTable0x0c();
     m_unk0xa4->VTable0x0c();
 }
+
+// METextControl's distance, which the exe folds this with.
+float CHelpTextControl::VTable0x1c()
+{
+    return -10999.0f;
+}

@@ -15,7 +15,7 @@ public:
     virtual ~CMovieModule();
     void VTable0x0c(); // vtable+0x0c, starts the movie
     void VTable0x10(); // vtable+0x10
-    int VTable0x14();  // vtable+0x14, returns 0x19 to end the movie
+    int UpdateMusic(); // vtable+0x14, returns 0x19 to end the movie
 
     CString m_file;  // 0x18, name guessed
     MEMovie m_movie; // 0x1c, name guessed
