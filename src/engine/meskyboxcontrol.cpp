@@ -24,7 +24,8 @@ static inline MEVector2& TexCoordOf(MEVertex& p_vertex)
 // The texture a loaded material holds (MELoadTexture). name guessed
 static inline METexture* TextureOf(MEMaterial* p_material)
 {
-    return (METexture*) (MEReferencable*) p_material->m_unk0x50;
+    const MERefPtr<MEReferencable>& texture = p_material->m_unk0x50; // name guessed
+    return (METexture*) (MEReferencable*) texture;
 }
 
 // The first and last texel centres across p_texture, as texture
