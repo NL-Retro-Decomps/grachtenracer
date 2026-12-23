@@ -461,9 +461,11 @@ static inline void SortNodes(std::vector<CCanalBoundsNode*>& p_nodes)
     }
 }
 
-static inline CCanalBoundsNode* NewNode() // name guessed
+// The same as size(), through the iterators. In LoadText's loop over the nodes
+// VC6 then loads the end before the start, as the exe does. name guessed
+static inline unsigned int CountNodes(const std::vector<CCanalBoundsNode*>& p_nodes)
 {
-    return new CCanalBoundsNode;
+    return p_nodes.begin() == NULL ? 0 : p_nodes.end() - p_nodes.begin();
 }
 
 // The position list releases its buffer directly in LoadText. Iterating
@@ -505,7 +507,7 @@ bool CCanalBounds::LoadText(const char* p_path)
     int nodeCount;
     file >> nodeCount;
     for (int j = 0; j < nodeCount; j++) {
-        CCanalBoundsNode* node = NewNode();
+        CCanalBoundsNode* node = new CCanalBoundsNode;
         int pointCount;
         file >> pointCount;
         for (int k = 0; k < pointCount; k++) {
@@ -513,25 +515,25 @@ bool CCanalBounds::LoadText(const char* p_path)
             file >> index;
             node->AddPoint(CCanalBoundsPoint(positions[index]));
         }
-        if (m_unk0xb4.m_x > node->m_unk0x00) {
-            m_unk0xb4.m_x = node->m_unk0x00;
+        if (m_unk0xb4.m_x > node->m_box.m_min.m_x) {
+            m_unk0xb4.m_x = node->m_box.m_min.m_x;
         }
-        if (m_unk0xb4.m_z > node->m_unk0x04) {
-            m_unk0xb4.m_z = node->m_unk0x04;
+        if (m_unk0xb4.m_z > node->m_box.m_min.m_y) {
+            m_unk0xb4.m_z = node->m_box.m_min.m_y;
         }
-        if (m_unk0xc0.m_x < node->m_unk0x08) {
-            m_unk0xc0.m_x = node->m_unk0x08;
+        if (m_unk0xc0.m_x < node->m_box.m_max.m_x) {
+            m_unk0xc0.m_x = node->m_box.m_max.m_x;
         }
-        if (m_unk0xc0.m_z < node->m_unk0x0c) {
-            m_unk0xc0.m_z = node->m_unk0x0c;
+        if (m_unk0xc0.m_z < node->m_box.m_max.m_y) {
+            m_unk0xc0.m_z = node->m_box.m_max.m_y;
         }
         nodes.push_back(node);
     }
 
     while (JoinPass(nodes) > 0) {
     }
-    for (unsigned int a = 0; a < nodes.size(); a++) {
-        for (unsigned int b = a + 1; b < nodes.size(); b++) {
+    for (unsigned int a = 0; a < CountNodes(nodes); a++) {
+        for (unsigned int b = a + 1; b < CountNodes(nodes); b++) {
             LinkNodes(nodes[a], nodes[b]);
         }
     }
@@ -707,10 +709,10 @@ void WriteNodePlane(CGameInfoParams& p_params, CCanalBoundsNode* p_node) // name
 {
     CGameInfoChunk group(p_params, g_idCPLG, true); // name guessed
     CGameInfoChunk prop(p_params, g_idPROP, false); // name guessed
-    WriteParamValue(p_params, p_node->m_unk0x00);
-    WriteParamValue(p_params, p_node->m_unk0x04);
-    WriteParamValue(p_params, p_node->m_unk0x08);
-    WriteParamValue(p_params, p_node->m_unk0x0c);
+    WriteParamValue(p_params, p_node->m_box.m_min.m_x);
+    WriteParamValue(p_params, p_node->m_box.m_min.m_y);
+    WriteParamValue(p_params, p_node->m_box.m_max.m_x);
+    WriteParamValue(p_params, p_node->m_box.m_max.m_y);
     prop.End();
     WriteNodeLink(p_params, p_node->m_unk0x10);
     WriteNodeLink(p_params, p_node->m_unk0x14);
@@ -761,8 +763,8 @@ void ReadNodeLink(CGameInfoParams& p_params, CGameInfoFile& p_file, CCanalBounds
             CGameInfoFile plane(p_params); // name guessed
             CCanalBoundsNode* node = *p_out; // name guessed
             CGameInfoFile prop(p_params); // name guessed
-            ReadFloatPair(p_params, &node->m_unk0x00);
-            ReadFloatPair(p_params, &node->m_unk0x08);
+            ReadFloatPair(p_params, &node->m_box.m_min.m_x);
+            ReadFloatPair(p_params, &node->m_box.m_max.m_x);
             prop.Close();
             CGameInfoFile first(p_params); // name guessed
             ReadNodeLink(p_params, first, &node->m_unk0x10);
