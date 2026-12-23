@@ -71,7 +71,7 @@ A diff of a few lines that won't close (statement order, parentheses, a float ex
 Conventions:
 
 - Unknown members are named after their offset (`m_unk0x38`), unknown virtual functions after their vtable slot (`VTable0x14`), parameters start with `p_`.
-- A name you made up gets `// name guessed`, so others know it can change. Class names come from the RTTI in the exe; most other names are guesses.
+- Class names come from the RTTI in the exe. Almost all other names are ours, chosen from what the code does, and can still change. Write `// name guessed` only next to a name whose meaning is in doubt. Older code has it on almost every name; remove it when you have checked what the name stands for.
 - Classes get `// VTABLE:` and `// SIZE` comments, and a `DECOMP_SIZE_ASSERT` in the `.cpp` file.
 - Write C++ the way a developer in 2000 would have. No inline assembly: CI rejects `__asm`, `_emit` and `__declspec(naked)`, because pasting the original bytes would match without decompiling anything.
 

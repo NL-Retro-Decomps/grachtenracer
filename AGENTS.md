@@ -36,9 +36,13 @@ not enough: the instructions must be the same.
 5. **Do not make another function worse.** CI fails a pull request in which any
    function scores lower than on `main`. Run the full check before the pull
    request, especially after changing a shared header.
-6. **Mark guesses.** Class names come from the RTTI in the exe. Almost every other
-   name (members, methods, parameters) is a guess: put `// name guessed` next to
-   it. Never present a guessed name as the original.
+6. **Be honest about names.** Class names come from the RTTI in the exe. Almost every
+   other name (members, methods, parameters, globals) is ours, chosen from what the
+   code does. That needs no mark. Put `// name guessed` only next to a name whose
+   meaning is in doubt; if you can't tell at all, keep the offset name
+   (`m_unk0x38`). Never present one of our names as the original.
+   Older code has the mark on almost every name. Remove one only when you have
+   checked the meaning of that name in the code.
 
 ## Set up and check
 
@@ -169,7 +173,7 @@ Help the person open a pull request from their fork against `main`. Keep it to
 one class or a few related functions. The description should say:
 
 - which functions, and the result for each (100% or effective),
-- which names are guessed and anything the person is unsure about,
+- which new names are in doubt and anything else the person is unsure about,
 - **that an AI assistant helped.** This is the project's rule. AI help is
   welcome; the person must have run the comparison themselves and be able to
   answer review questions about the change.
