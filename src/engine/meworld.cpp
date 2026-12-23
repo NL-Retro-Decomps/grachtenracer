@@ -63,7 +63,7 @@ void MEWorld::VTable0x08()
 // FUNCTION: GRACHTEN 0x0047e7a0
 void MEWorld::VTable0x0c()
 {
-    g_3dAPI->SetFog(GetUnk0xb0());
+    g_3dAPI->SetFog(GetFog());
     MEContainerControl::VTable0x0c();
 }
 

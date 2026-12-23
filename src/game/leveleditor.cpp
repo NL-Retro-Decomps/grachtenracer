@@ -1165,7 +1165,7 @@ int CLevelEditor::UpdateMusic()
     g_3dAPI->Clear(g_3dAPI->GetFog()->m_color);
     ((MERefPtr<MEWorld>&) g_world)->VTable0x08();
     g_3dAPI->SetPerspective(0.1f, g_editorFarPlane, FUN_degToRad(90.0f));
-    ((MERefPtr<MEWorld>&) g_world)->VTable0x48(
+    ((MERefPtr<MEWorld>&) g_world)->SetFog(
         !g_objectList.m_unk0x04 ? MEFog(0) : g_objectList.m_unk0x04->m_fog);
     g_3dAPI->SetViewport(NULL);
 
