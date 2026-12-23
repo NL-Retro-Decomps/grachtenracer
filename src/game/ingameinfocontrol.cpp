@@ -19,6 +19,7 @@ extern MEColor g_colorYellow; // name guessed, defined in engine/mecolor.cpp
 #include "engine/mevertexindexbuffer.h"
 #include "objectlist.h"
 #include "unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
+#include "engine/meround.h"
 
 DECOMP_SIZE_ASSERT(CInGameInfoControl, 0x1fc)
 
@@ -1101,9 +1102,9 @@ void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
 // FUNCTION: GRACHTEN 0x00448cd0
 CString CInGameInfoControl::FormatTime(float p_seconds)
 {
-    int minutes = (int) (float) floor(p_seconds / 60.0);              // name guessed
-    int seconds = (int) (float) floor(fmod(p_seconds, 60.0));         // name guessed
-    int hundredths = (int) (float) (fmod(p_seconds, 0.99) * 100.0); // name guessed
+    int minutes = MERound(floor(p_seconds / 60.0));              // name guessed
+    int seconds = MERound(floor(fmod(p_seconds, 60.0)));         // name guessed
+    int hundredths = MERound(fmod(p_seconds, 0.99) * 100.0); // name guessed
     CString text; // name guessed
     text.Format("%.2d:%.2d.%.2d", minutes, seconds, hundredths);
     return text;
