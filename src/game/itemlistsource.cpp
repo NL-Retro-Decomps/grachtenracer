@@ -687,7 +687,7 @@ void CItemListSource::FUN_004119e0()
         }
     }
     g_world->AddChild(m_skyBox);
-    if (theApp.m_config.GetUnk0x48()) {
+    if (theApp.m_config.GetEffects()) {
         g_world->AddChild(m_lensFlare);
     }
     g_world->AddChild(m_ambientLight);
@@ -883,7 +883,7 @@ void ReadItemListSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemL
                 else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
                     CItemSourceEntry entry; // name guessed
                     ReadItemSourceEntry(p_params, &entry);
-                    if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetUnk0x4c() && g_objectList.m_unk0x00) {
+                    if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail() && g_objectList.m_unk0x00) {
                         p_source->m_unk0x64.push_back(g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
                     }
                 }

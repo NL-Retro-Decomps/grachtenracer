@@ -151,8 +151,8 @@ void CLevelEditor::VTable0x0c()
     g_textureCache.FUN_0046f1a0();
     g_game->SetPaused(true);
     g_objectList.Reset();
-    m_unk0x20 = theApp.m_config.GetUnk0x4c();
-    theApp.m_config.SetUnk0x4c(2);
+    m_unk0x20 = theApp.m_config.GetSceneryDetail();
+    theApp.m_config.SetSceneryDetail(2);
 
     MEWorld* world = new MEWorld(); // name guessed
     if (g_world != world) {
@@ -284,7 +284,7 @@ void CLevelEditor::VTable0x10()
         m_unk0x60->VTable0x04();
         m_unk0x60 = NULL;
     }
-    theApp.m_config.SetUnk0x4c(m_unk0x20);
+    theApp.m_config.SetSceneryDetail(m_unk0x20);
 }
 
 // The editor switches between test driving (0), scenery (1) and the stage (2).

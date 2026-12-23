@@ -5,7 +5,7 @@
 DECOMP_SIZE_ASSERT(MEAudioConfig, 0x10)
 
 // FUNCTION: GRACHTEN 0x00475000
-MEAudioConfig::MEAudioConfig() : m_unk0x00(1), m_unk0x04(12), m_unk0x08(1.0f), m_unk0x0c(1.0f)
+MEAudioConfig::MEAudioConfig() : m_driver(1), m_voices(12), m_musicVolume(1.0f), m_effectsVolume(1.0f)
 {
 }
 
@@ -13,7 +13,7 @@ MEAudioConfig::MEAudioConfig() : m_unk0x00(1), m_unk0x04(12), m_unk0x08(1.0f), m
 void MEAudioConfig::CreateManager(HWND p_hwnd, const char* p_configFile)
 {
     MEAudioManager* manager;
-    switch (m_unk0x00) {
+    switch (m_driver) {
     case 0:
         manager = new MENullAudioManager(p_hwnd, p_configFile);
         break;
@@ -29,7 +29,7 @@ void MEAudioConfig::CreateManager(HWND p_hwnd, const char* p_configFile)
         manager = new MENullAudioManager(p_hwnd, p_configFile);
     }
     if (manager) {
-        manager->SetVolume(m_unk0x0c);
-        manager->SetNumFallbackSources(m_unk0x04);
+        manager->SetVolume(m_effectsVolume);
+        manager->SetNumFallbackSources(m_voices);
     }
 }

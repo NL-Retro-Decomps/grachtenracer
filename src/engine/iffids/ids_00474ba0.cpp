@@ -226,10 +226,10 @@ void ReadAudioConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEAudioCo
     if (!p_file.m_unk0x10 && p_file.m_unk0x04.m_id == g_idAUST.m_id) {
         long value; // name guessed
         ReadParamLong(p_params, &value);
-        p_config->m_unk0x00 = value;
-        ReadParamLong(p_params, (long*) &p_config->m_unk0x04);
-        ReadParamValue(p_params, &p_config->m_unk0x08);
-        ReadParamValue(p_params, &p_config->m_unk0x0c);
+        p_config->m_driver = value;
+        ReadParamLong(p_params, (long*) &p_config->m_voices);
+        ReadParamValue(p_params, &p_config->m_musicVolume);
+        ReadParamValue(p_params, &p_config->m_effectsVolume);
     }
     p_file.Close();
 }
@@ -239,9 +239,9 @@ void ReadAudioConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEAudioCo
 void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config) // name guessed
 {
     CGameInfoChunk chunk(p_params, g_idAUST, false); // name guessed
-    WriteParamLong(p_params, p_config->m_unk0x00);
-    WriteParamLong(p_params, p_config->m_unk0x04);
-    WriteParamValue(p_params, p_config->m_unk0x08);
-    WriteParamValue(p_params, p_config->m_unk0x0c);
+    WriteParamLong(p_params, p_config->m_driver);
+    WriteParamLong(p_params, p_config->m_voices);
+    WriteParamValue(p_params, p_config->m_musicVolume);
+    WriteParamValue(p_params, p_config->m_effectsVolume);
     chunk.End();
 }

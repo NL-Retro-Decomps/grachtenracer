@@ -25,12 +25,12 @@ int COptionsMenu::VTable0x24()
 // inline one more vector size() in the last push_back below. names guessed
 inline float GetMusicVolume()
 {
-    return theApp.m_config.m_audio.m_unk0x08;
+    return theApp.m_config.m_audio.m_musicVolume;
 }
 
 inline float GetEffectsVolume()
 {
-    return theApp.m_config.m_audio.m_unk0x0c;
+    return theApp.m_config.m_audio.m_effectsVolume;
 }
 
 // The options, each with its current setting after the text: the profile's

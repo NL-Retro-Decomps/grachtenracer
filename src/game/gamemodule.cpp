@@ -73,7 +73,7 @@ CGameModule::CGameModule()
       m_unk0x24(), m_unk0x28(), m_unk0x2c(), m_unk0x30(), m_unk0x34(), m_unk0x38(0),
       m_unk0x3c(), m_unk0x44(5), m_unk0x4c()
 {
-    switch (theApp.m_config.GetUnk0x44()) {
+    switch (theApp.m_config.GetViewDistance()) {
     case 1:
         m_unk0x40 = g_unk0x4ece10;
         break;

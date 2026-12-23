@@ -23,20 +23,20 @@ inline void _Tree<HWND, pair<HWND__* const, MEDialog*>, map<HWND, MEDialog*, les
 }
 
 // Every open dialog by its window; the window procedure hands the messages
-// to the dialog it finds here. name guessed
+// to the dialog it finds here.
 // GLOBAL: GRACHTEN 0x005248e0
-std::map<HWND, MEDialog*> MEDialog::s_dialogs; // name guessed
+std::map<HWND, MEDialog*> MEDialog::s_dialogs;
 
-LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // name guessed
+LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
 
 // Registers the window class, opens a window of the size asked for in the
-// middle of the work area and gives it the dialog font. names guessed
+// middle of the work area and gives it the dialog font.
 // FUNCTION: GRACHTEN 0x004b0400
 MEDialog::MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title)
     : m_hwnd(NULL), m_font(NULL), m_done(false), m_result(0)
 {
     InitCommonControls();
-    WNDCLASSA windowClass; // name guessed
+    WNDCLASSA windowClass;
     memset(&windowClass, 0, sizeof(windowClass));
     windowClass.style = CS_HREDRAW | CS_VREDRAW;
     windowClass.lpfnWndProc = MEDialogWindowProc;
@@ -45,10 +45,10 @@ MEDialog::MEDialog(HWND p_parent, int p_width, int p_height, const char* p_title
     windowClass.hbrBackground = (HBRUSH) (COLOR_MENU + 1);
     windowClass.lpszClassName = "MEDialog";
     RegisterClassA(&windowClass);
-    RECT area; // name guessed
+    RECT area;
     SystemParametersInfoA(SPI_GETWORKAREA, 0, &area, 1);
-    int x = area.left + (area.right - area.left - p_width) / 2;  // name guessed
-    int y = area.top + (area.bottom - area.top - p_height) / 2; // name guessed
+    int x = area.left + (area.right - area.left - p_width) / 2;
+    int y = area.top + (area.bottom - area.top - p_height) / 2;
     m_hwnd = CreateWindowExA(
         0,
         "MEDialog",
@@ -313,11 +313,11 @@ int MEDialog::Run()
     return m_result;
 }
 
-// The window procedure of every dialog. name guessed
+// The window procedure of every dialog.
 // FUNCTION: GRACHTEN 0x004b0d90
 LRESULT CALLBACK MEDialogWindowProc(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
-    std::map<HWND, MEDialog*>::iterator it = MEDialog::s_dialogs.find(p_hwnd); // name guessed
+    std::map<HWND, MEDialog*>::iterator it = MEDialog::s_dialogs.find(p_hwnd);
     if (it != MEDialog::s_dialogs.end()) {
         return MEDialog::HandleMessage((*it).second, p_hwnd, p_msg, p_wParam, p_lParam);
     }
@@ -334,22 +334,22 @@ LRESULT CALLBACK MEDialog::HandleMessage(MEDialog* p_dialog, HWND p_hwnd, UINT p
             switch (HIWORD(p_wParam)) {
             case CBN_SELCHANGE:
                 if (GetWindowLongA(control, GWL_USERDATA) == c_comboBox) {
-                    p_dialog->VTable0x08(GetDlgCtrlID(control));
+                    p_dialog->OnComboBox(GetDlgCtrlID(control));
                 }
                 break;
             case BN_CLICKED:
                 if (GetWindowLongA(control, GWL_USERDATA) == c_checkBox) {
-                    p_dialog->VTable0x0c(LOWORD(p_wParam));
+                    p_dialog->OnCheckBox(LOWORD(p_wParam));
                 }
                 else if (GetWindowLongA(control, GWL_USERDATA) == c_button) {
-                    p_dialog->VTable0x04(LOWORD(p_wParam));
+                    p_dialog->OnButton(LOWORD(p_wParam));
                 }
                 break;
             }
             // No break: a command also goes through the slider check.
         case WM_HSCROLL:
             if (GetWindowLongA(control, GWL_USERDATA) == c_slider) {
-                p_dialog->VTable0x10(GetDlgCtrlID(control));
+                p_dialog->OnSlider(GetDlgCtrlID(control));
             }
             break;
         }
@@ -365,7 +365,7 @@ void MEDialog::End(int p_result)
 }
 
 // FUNCTION: GRACHTEN 0x004b0f00
-void MEDialog::VTable0x08(int p_id)
+void MEDialog::OnComboBox(int p_id)
 {
     HWND item = GetDlgItem(m_hwnd, p_id);
     if (item) {
@@ -374,7 +374,7 @@ void MEDialog::VTable0x08(int p_id)
 }
 
 // FUNCTION: GRACHTEN 0x004b0f30
-void MEDialog::VTable0x10(int p_id)
+void MEDialog::OnSlider(int p_id)
 {
     HWND item = GetDlgItem(m_hwnd, p_id);
     if (item) {
