@@ -21,6 +21,7 @@ Neither is in this repository, and we don't link to downloads: the game and the 
 Requirements: Wine (32-bit), Python 3.10+, 7-Zip.
 
 1. Put `GrachtenRacer.exe` from your own copy in `orig/` (SHA-1 `47095d93715433ebafb8e2f585716186d070ff32`).
+   No installed game? `python3 -I tools/extract/wise_extract.py Setup.EXE ../game` unpacks the `Setup.EXE` from your CD into a new folder, exe included, without running it. Choose a folder outside the repository.
 2. Set up Visual C++ 6.0 Professional + SP4 in `toolchain/vs6sp4/` (see [docs/COMPILER.md](docs/COMPILER.md)).
 3. Install reccmp:
    ```sh
