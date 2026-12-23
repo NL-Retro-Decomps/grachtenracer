@@ -229,12 +229,19 @@ void CInGameInfoControl::SetTarget(MEControl* p_target) // name guessed
     m_unk0x1b4 = -1;
 }
 
+// Gives both halves of a text the same color. name guessed
+static inline void SetTextColor(METextControl* p_text, const MEColor& p_color)
+{
+    p_text->SetColors(p_color, p_color);
+}
+
 // Updates HUD animations, waypoint smoothing, arrow scale, lap/position
 // texts and the current canal sector name. names guessed
 // FUNCTION: GRACHTEN 0x004440d0
 void CInGameInfoControl::VTable0x08()
 {
-    float dt = g_game->m_frameTime * 0.001f; // name guessed
+    int frameTime = g_game->m_frameTime; // name guessed
+    float dt = frameTime * 0.001f; // name guessed
     if (m_unk0x1b8 < g_initialCountdown) {
         m_unk0x1b8 += dt;
     }
@@ -250,8 +257,9 @@ void CInGameInfoControl::VTable0x08()
         float t = min(1.0f, dt * 5.0f); // name guessed
         const MEVector2& target = g_objectList.m_unk0x04->m_waypoints[entry->m_unk0x0c[4]]->m_position; // name guessed
         MESize2 diff(target.m_x - m_waypoint.m_x, target.m_y - m_waypoint.m_y); // name guessed
-        m_waypoint.m_x += diff.m_x * t;
-        m_waypoint.m_y += diff.m_y * t;
+        MESize2 step = diff * t; // name guessed
+        m_waypoint.m_x += step.m_x;
+        m_waypoint.m_y += step.m_y;
     }
     else {
         m_waypoint = MESize2(0.0f, 0.0f);
@@ -281,12 +289,16 @@ void CInGameInfoControl::VTable0x08()
         if (m_unk0x1a8 > 0.0f) {
             m_unk0x1a8 -= dt;
             ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_unk0x0c[2]));
-            if (*(float*) &entry->m_unk0x0c[2] == *(float*) &entry->m_unk0x0c[3] && (((int) (m_unk0x1a8 * 4.0f)) & 1) == 0) {
-                MEColor flashColor = m_unk0x1a4 ? g_colorWhite : g_colorRed; // name guessed
-                ((METextControl*) m_unk0x168.m_ptr)->SetColors(flashColor, flashColor);
+            if (*(float*) &entry->m_unk0x0c[2] == *(float*) &entry->m_unk0x0c[3] && (MERound(m_unk0x1a8 * 4.0f) & 1) == 0) {
+                if (m_unk0x1a4) {
+                    SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorWhite);
+                }
+                else {
+                    SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorRed);
+                }
             }
             else {
-                ((METextControl*) m_unk0x168.m_ptr)->SetColors(g_colorBlack, g_colorBlack);
+                SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorBlack);
             }
             text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_unk0x0c[0] + 1, g_objectList.m_unk0x04->m_unk0x04);
             ((METextControl*) ((CMenuControlHolder&) m_unk0x16c).Get())->SetText(text);
@@ -300,15 +312,15 @@ void CInGameInfoControl::VTable0x08()
                 m_unk0x1b4 = place;
                 changed = true;
             }
-            if (m_unk0x1ac <= 0.0f) {
+            if (m_unk0x1ac > 0.0f) {
+                m_unk0x1ac -= dt;
+            }
+            else {
                 m_unk0x1b0++;
                 if (m_unk0x1b0 > 1) {
                     m_unk0x1b0 = 0;
                 }
                 changed = true;
-            }
-            else {
-                m_unk0x1ac -= dt;
             }
             if (changed) {
                 switch (m_unk0x1b0) {
@@ -329,7 +341,7 @@ void CInGameInfoControl::VTable0x08()
     if (m_unk0xa4 && m_unk0x170 && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x08) {
         ((METextControl*) ((CMenuControlHolder&) m_unk0x170).Get())->SetText(
             ((CLevel*) ((CMenuControlHolder&) g_objectList.m_unk0x00->m_unk0x08).Get())->GetSectorName(
-                ((MELightControl*) (MEControl*) m_unk0xa4)->VTable0x44()
+                ((MELightControl*) (MEControl*) m_unk0xa4)->MELightControl::VTable0x44()
             )
         );
     }
