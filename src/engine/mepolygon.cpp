@@ -59,26 +59,85 @@ struct CClippedPolygon { // SIZE 0x2d4
 DECOMP_SIZE_ASSERT(CClippedVertex, 0x24)
 DECOMP_SIZE_ASSERT(CClippedPolygon, 0x2d4)
 
-// The guard byte for the first use of Clip's static polygon. The polygon
-// itself starts at 0x00523c00 and has no symbol in our PDB to annotate.
-// GLOBAL: GRACHTEN 0x00523ed4
-// ?$S41@?P@??Clip@MEPolygon@@QAE_NABUMEPlane@@@Z@4EA
+// The polygon CutPolygon builds, and the guard byte for its first use. VC6 names
+// a function's static in the PDB only when that function is file-local and
+// inlined, so these have names while CutPolygon is a function of its own.
+// GLOBAL: GRACHTEN 0x00523c00
+// ?s_polygon@?1??CutPolygon@@YA_NAAUMEPolygon@@ABUMEPlane@@@Z@4UCClippedPolygon@@A
 
-// Adds the corner where the edge crosses the plane. As a helper it takes the
-// inline budget that leaves the static's constructors calls. names guessed
-static inline void AddSplit(MEPolygon& p_polygon, const MEPlane& p_plane, const MEVertex& p_from, const MEVertex& p_to)
+// GLOBAL: GRACHTEN 0x00523ed4
+// ?$S41@?1??CutPolygon@@YA_NAAUMEPolygon@@ABUMEPlane@@@Z@4EA
+
+// name guessed
+static inline bool SamePoint(const MEVector3& p_a, const MEVector3& p_b)
 {
-    if (p_polygon.m_count < 19) {
-        MESplitEdge(p_plane, p_from, p_to, &p_polygon.m_vertices[p_polygon.m_count]);
-        p_polygon.m_count++;
+    return p_a.m_x == p_b.m_x && p_a.m_y == p_b.m_y && p_a.m_z == p_b.m_z;
+}
+
+// Replaces the polygon by its part in front of p_plane: false when less than a
+// triangle is left. Each edge that crosses the plane gives the corner where it
+// does (MESplitEdge). The corners are added here and not with AddVertex: with
+// more calls to inline, VC6 expands less of the static's constructor. names
+// guessed
+static inline bool CutPolygon(MEPolygon& p_polygon, const MEPlane& p_plane)
+{
+    static CClippedPolygon s_polygon; // name guessed
+    MEPolygon& clipped = (MEPolygon&) s_polygon; // name guessed
+    int i; // name guessed
+    clipped.m_count = 0;
+    if (g_inFront[0]) {
+        if (clipped.m_count < 20) {
+            clipped.m_vertices[clipped.m_count] = p_polygon.m_vertices[0];
+            clipped.m_count++;
+        }
     }
+    for (i = 1; i <= p_polygon.m_count; i++) {
+        if (g_inFront[i - 1]) {
+            if (g_inFront[i]) {
+                if (clipped.m_count < 20) {
+                    clipped.m_vertices[clipped.m_count] = p_polygon.m_vertices[i];
+                    clipped.m_count++;
+                }
+            }
+            else {
+                if (clipped.m_count < 19) {
+                    MESplitEdge(p_plane, p_polygon.m_vertices[i - 1], p_polygon.m_vertices[i], &clipped.m_vertices[clipped.m_count]);
+                    clipped.m_count++;
+                }
+            }
+        }
+        else if (g_inFront[i]) {
+            if (clipped.m_count < 19) {
+                MESplitEdge(p_plane, p_polygon.m_vertices[i - 1], p_polygon.m_vertices[i], &clipped.m_vertices[clipped.m_count]);
+                clipped.m_count++;
+            }
+            if (clipped.m_count < 20) {
+                clipped.m_vertices[clipped.m_count] = p_polygon.m_vertices[i];
+                clipped.m_count++;
+            }
+        }
+    }
+    if (clipped.m_count > 2) {
+        const MEVector3& first = clipped.m_vertices[0].m_position;                    // name guessed
+        const MEVector3& last = clipped.m_vertices[clipped.m_count - 1].m_position; // name guessed
+        if (SamePoint(first, last)) {
+            clipped.m_count--;
+        }
+    }
+    if (clipped.m_count < 3) {
+        return false;
+    }
+    p_polygon.m_count = clipped.m_count;
+    for (i = 0; i < p_polygon.m_count; i++) {
+        p_polygon.m_vertices[i] = (const MEVertex&) s_polygon.m_vertices[i];
+    }
+    return true;
 }
 
 // Keeps the part of the polygon in front of p_plane: false when nothing, or
-// less than a triangle, is left. Each edge that crosses the plane gives the
-// corner where it does (MESplitEdge). names guessed
-// The instructions are the exe's; what still differs are operands that point
-// into the static, which reccmp cannot name on our side.
+// less than a triangle, is left. names guessed
+// The last two differing lines point just before the static, into the chunk IDs
+// of memodelpart.cpp, which our build puts in another order (docs/COMPILER.md).
 #pragma auto_inline(off) // ClipAll calls it
 // FUNCTION: GRACHTEN 0x00499ed0
 bool MEPolygon::Clip(const MEPlane& p_plane)
@@ -100,40 +159,7 @@ bool MEPolygon::Clip(const MEPlane& p_plane)
         return false;
     }
     if (inFront != m_count) {
-        static CClippedPolygon s_polygon; // name guessed
-        MEPolygon& clipped = (MEPolygon&) s_polygon; // name guessed
-        clipped.m_count = 0;
-        if (g_inFront[0]) {
-            clipped.AddVertex(m_vertices[0]);
-        }
-        for (i = 1; i <= m_count; i++) {
-            if (g_inFront[i - 1]) {
-                if (g_inFront[i]) {
-                    clipped.AddVertex(m_vertices[i]);
-                }
-                else {
-                    AddSplit(clipped, p_plane, m_vertices[i - 1], m_vertices[i]);
-                }
-            }
-            else if (g_inFront[i]) {
-                AddSplit(clipped, p_plane, m_vertices[i - 1], m_vertices[i]);
-                clipped.AddVertex(m_vertices[i]);
-            }
-        }
-        if (clipped.m_count > 2) {
-            const MEVector3& first = clipped.m_vertices[0].m_position;                    // name guessed
-            const MEVector3& last = clipped.m_vertices[clipped.m_count - 1].m_position; // name guessed
-            if (first.m_x == last.m_x && first.m_y == last.m_y && first.m_z == last.m_z) {
-                clipped.m_count--;
-            }
-        }
-        if (clipped.m_count < 3) {
-            return false;
-        }
-        m_count = clipped.m_count;
-        for (i = 0; i < m_count; i++) {
-            m_vertices[i] = (const MEVertex&) s_polygon.m_vertices[i];
-        }
+        return CutPolygon(*this, p_plane);
     }
     return true;
 }

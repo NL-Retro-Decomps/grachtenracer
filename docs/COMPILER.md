@@ -561,9 +561,17 @@ and types remain guesses.
 - **A long run of member stores: move statements, not only neighbours.** VC6 groups stores that share a constant
   register and schedules the rest around them, so one misplaced `m_x = 0.1f;` moves many lines. Moving single
   statements anywhere in the block took `MEParticleSystem::FUN_00489260` from 84.6% to 100%.
-- **Code written twice may have been an inline helper, and that moves the inline budget.** In `MEPolygon::Clip`
-  (0x00499ed0) the edge split stands in two branches. As one `static inline` helper it uses the budget that
-  leaves the static polygon's normal and colour constructors calls (0x00404520, 0x0043ad70), as in the exe.
+- **A function's static has a name in the PDB only when the function is file-local and inlined.** VC6 leaves out the
+  statics of an ordinary function, so reccmp cannot name operands that point into them. With the cutting part of
+  `MEPolygon::Clip` (0x00499ed0) in a `static inline` function of its own, the PDB has
+  `?s_polygon@?1??CutPolygon@@...` and its guard byte, and both can be annotated (97.57% to 99.03%). There the edge
+  split is written out in both branches and the comparison of the end points is a small helper: that leaves the
+  static polygon's normal and colour constructors calls (0x00404520, 0x0043ad70), as in the exe.
+- **The chunk-ID lists probably came from a precompiled header.** VC6 places a file's uninitialized globals in an order that
+  depends on their names, not on how they are declared (`static`, `const`, global: same order). In the exe all 37 ID lists
+  lie in exact reverse order of their initializers. A probe gives that order only when the list comes out of a
+  precompiled header (`/Yc`, then `/Yu`). Our build has no precompiled headers, so an operand just before the next
+  file's data names another ID: the last two lines of `MEPolygon::Clip`, `[edx*4 + g_idVTIB]` in the exe.
 - **Solve the budget backwards from the calls the exe keeps.** `CTorpedoControl::VTable0x08` (0x00464790) calls the
   constructor of the ray's vector, calls `_Destroy` at the first exit and inlines it at the second. Written out as
   inequalities (a site gets the budget left / the sites still to come), that fixes both the budget left at the ray and
