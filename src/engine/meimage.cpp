@@ -215,7 +215,7 @@ bool MEImage::Load(const char* p_file, bool p_alpha)
 }
 
 // FUNCTION: GRACHTEN 0x004a2c80
-void MEImage::SetAlpha(BYTE p_alpha)
+void MEImage::SetAlpha(int p_alpha)
 {
     ToRGBA();
     for (int i = m_height * m_width - 1; i >= 0; i--) {
