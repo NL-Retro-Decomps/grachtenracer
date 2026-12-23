@@ -8,7 +8,8 @@
 // register allocation in the track and championship menus. Names guessed.
 inline void AddToList(CAppEntry* p_entry, const CString& p_name)
 {
-    if (!p_entry->FUN_0040d5f0(p_name)) {
+    bool known = p_entry->FUN_0040d5f0(p_name);
+    if (!known) {
         p_entry->m_list.push_back(p_name);
     }
 }

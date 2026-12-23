@@ -236,7 +236,8 @@ static inline CBoatControl* PlayerBoat(CObjectEntry* p_entry)
 // name guessed
 static inline int PlayerPickUp(CObjectEntry* p_entry)
 {
-    return PlayerBoat(p_entry)->m_unk0xd0->m_unk0x08;
+    const CPickUp* pickup = PlayerBoat(p_entry)->m_unk0xd0; // name guessed
+    return pickup->m_unk0x08;
 }
 
 // name guessed
@@ -274,9 +275,7 @@ void CRaceModule::VTable0x24()
     CObjectEntry* player = g_objectList.FindActive(); // name guessed
     if (player && player->m_unk0x08.m_ptr && m_unk0x88) {
         if (PlayerBoat(player)->m_unk0xd0 && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
-            const CPickUp* pickup = PlayerBoat(player)->m_unk0xd0; // name guessed
-            int kind = pickup->m_unk0x08; // name guessed
-            m_unk0x8c = kind;
+            m_unk0x8c = PlayerPickUp(player);
             NotePickUp();
             switch (m_unk0x8c) {
             case 0:
