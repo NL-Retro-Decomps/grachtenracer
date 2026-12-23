@@ -543,7 +543,7 @@ inline void ReadWater(CGameInfoParams& p_params, CItemSource* p_source, const CS
     ReadParamToken(p_params, p_source->m_waterFile0);
     ReadParamToken(p_params, p_source->m_waterFile1);
     ReadParamToken(p_params, p_source->m_waterFile2);
-    int quality = theApp.m_config.GetUnk0x50(); // name guessed
+    int quality = theApp.m_config.GetWaterDetail(); // name guessed
     DWORD start = GetTickCount(); // name guessed
     AssignRefInline(p_source->m_unk0x20, new CWaterControl());
     p_source->m_unk0x20->SetQuality(quality);
@@ -648,11 +648,11 @@ void ReadItemSource(CGameInfoParams& p_params, CGameInfoFile& p_file, CItemSourc
                     ReadWater(p_params, p_source, folder);
                 }
                 else if (IsSameId(chunk.m_unk0x04, g_idSTSC)) {
-                    if (theApp.m_config.GetUnk0x4c() != 3) {
+                    if (theApp.m_config.GetSceneryDetail() != 3) {
                         CItemSourceEntry entry; // name guessed
                         ReadEntryFields(p_params, &entry);
                         DropSourceRef(entry.m_unk0x40);
-                        if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetUnk0x4c()) {
+                        if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail()) {
                             p_source->AddEntry(entry);
                         }
                     }

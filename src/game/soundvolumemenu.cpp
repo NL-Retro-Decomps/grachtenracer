@@ -24,12 +24,12 @@ int CSoundVolumeMenu::VTable0x24()
 // The two volumes, as in optionsmenu.cpp. names guessed
 inline float GetMusicVolume()
 {
-    return theApp.m_config.m_audio.m_unk0x08;
+    return theApp.m_config.m_audio.m_musicVolume;
 }
 
 inline float GetEffectsVolume()
 {
-    return theApp.m_config.m_audio.m_unk0x0c;
+    return theApp.m_config.m_audio.m_effectsVolume;
 }
 
 // The entry of the five nearest to a volume. name guessed

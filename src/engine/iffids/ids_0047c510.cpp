@@ -233,11 +233,11 @@ void ReadDisplayConfig(CGameInfoParams& p_params, CGameInfoFile& p_file, MEDispl
         ReadParamLong(p_params, (long*) &p_config->m_width);
         ReadParamLong(p_params, (long*) &p_config->m_height);
         ReadParamLong(p_params, (long*) &p_config->m_bitDepth);
-        ReadParamBool(p_params, &p_config->m_unk0x10);
+        ReadParamBool(p_params, &p_config->m_windowed);
         ReadParamGuid(p_params, &p_config->m_device);
         ReadParamToken(p_params, p_config->m_glLibrary);
-        ReadParamBool(p_params, &p_config->m_unk0x28);
-        ReadParamBool(p_params, &p_config->m_unk0x29);
+        ReadParamBool(p_params, &p_config->m_use8BitTextures);
+        ReadParamBool(p_params, &p_config->m_noMipMapping);
     }
     p_file.Close();
 }
@@ -253,10 +253,10 @@ void WriteDisplayConfig(CGameInfoParams& p_params, MEDisplayConfig* p_config) //
     WriteParamLong(p_params, p_config->m_width);
     WriteParamLong(p_params, p_config->m_height);
     WriteParamLong(p_params, p_config->m_bitDepth);
-    WriteParamByte(p_params, p_config->m_unk0x10);
+    WriteParamByte(p_params, p_config->m_windowed);
     WriteParamGuid(p_params, p_config->m_device);
     WriteParamString(p_params, p_config->m_glLibrary);
-    WriteParamByte(p_params, p_config->m_unk0x28);
-    WriteParamByte(p_params, p_config->m_unk0x29);
+    WriteParamByte(p_params, p_config->m_use8BitTextures);
+    WriteParamByte(p_params, p_config->m_noMipMapping);
     chunk.End();
 }

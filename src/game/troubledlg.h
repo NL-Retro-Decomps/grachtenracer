@@ -12,7 +12,7 @@
 // SIZE 0x200
 class CTroubleDlg : public CDialog {
 public:
-    CTroubleDlg(CWnd* p_parent = NULL); // p_parent name guessed
+    CTroubleDlg(CWnd* p_parent = NULL);
 
     // FUNCTION: GRACHTEN 0x00462610
     // CTroubleDlg::`scalar deleting destructor'
@@ -23,13 +23,13 @@ protected:
     void OnOK();                              // vtable+0xc4
 
 public:
-    CButton m_unk0x5c;  // 0x5c, IDOK
-    CButton m_unk0x98;  // 0x98, IDCANCEL
-    CStatic m_unk0xd4;  // 0xd4
-    CButton m_unk0x110; // 0x110
-    CButton m_unk0x14c; // 0x14c
-    CButton m_unk0x188; // 0x188
-    CButton m_unk0x1c4; // 0x1c4
+    CButton m_ok;           // 0x5c, IDOK
+    CButton m_cancel;       // 0x98, IDCANCEL
+    CStatic m_text;         // 0xd4
+    CButton m_directX7;     // 0x110
+    CButton m_mipMapping;   // 0x14c
+    CButton m_playVideos;   // 0x188
+    CButton m_8BitTextures; // 0x1c4
 
     DECLARE_MESSAGE_MAP()
 };

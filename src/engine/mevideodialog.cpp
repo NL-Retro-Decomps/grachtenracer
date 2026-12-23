@@ -27,14 +27,13 @@ inline void _Tree<int, pair<const int, vector<MEVideoListItem> >, map<int, vecto
 }
 }
 
-// Control IDs of the dialog. names guessed
+// Control IDs of the dialog.
 static const int IDOK_VIDEO = 0x3f3;
 static const int IDCANCEL_VIDEO = 0x3f4;
 
 // The order of the items of one list; the dialog sorts them with it.
-// names guessed
 // FUNCTION: GRACHTEN 0x0049a550
-bool MEVideoListItem::operator<(const MEVideoListItem& p_other) const // name guessed
+bool MEVideoListItem::operator<(const MEVideoListItem& p_other) const
 {
     if (m_width == p_other.m_width) {
         return m_height < p_other.m_height;
@@ -42,41 +41,41 @@ bool MEVideoListItem::operator<(const MEVideoListItem& p_other) const // name gu
     return m_width < p_other.m_width;
 }
 
-// Whether two items of a list are the same mode. name guessed
+// Whether two items of a list are the same mode.
 // FUNCTION: GRACHTEN 0x0049a580
-bool MEVideoListItem::operator==(const MEVideoListItem& p_other) const // name guessed
+bool MEVideoListItem::operator==(const MEVideoListItem& p_other) const
 {
     return m_width == p_other.m_width && m_height == p_other.m_height;
 }
 
-// The name of one bit depth, as the dialog's list of depths shows it. name guessed
+// The name of one bit depth, as the dialog's list of depths shows it.
 // FUNCTION: GRACHTEN 0x0049a5b0
-MEVideoListUnk0x18::MEVideoListUnk0x18(int p_bits) // name guessed
+MEVideoListDepth::MEVideoListDepth(int p_bits)
     : m_bits(p_bits)
 {
     switch (p_bits) {
     case 8:
-        m_unk0x00 = g_stringTable.GetString(113);
+        m_name = g_stringTable.GetString(113);
         break;
     case 15:
-        m_unk0x00 = g_stringTable.GetString(114);
+        m_name = g_stringTable.GetString(114);
         break;
     case 16:
-        m_unk0x00 = g_stringTable.GetString(115);
+        m_name = g_stringTable.GetString(115);
         break;
     case 24:
-        m_unk0x00 = g_stringTable.GetString(116);
+        m_name = g_stringTable.GetString(116);
         break;
     case 32:
-        m_unk0x00 = g_stringTable.GetString(117);
+        m_name = g_stringTable.GetString(117);
         break;
     default:
-        m_unk0x00.Format(g_stringTable.GetString(118), p_bits);
+        m_name.Format(g_stringTable.GetString(118), p_bits);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0049a6b0
-int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
+int MEVideoListDepth::FindItem(int p_width, int p_height)
 {
     unsigned int i;
     for (i = 0; i < m_items.size(); i++) {
@@ -93,23 +92,23 @@ int MEVideoListUnk0x18::FindItem(int p_width, int p_height)
 }
 
 // FUNCTION: GRACHTEN 0x0049a760
-MEVideoListUnk0x2c::MEVideoListUnk0x2c(const char* p_name, bool p_unk0x04, const GUID& p_device, const char* p_unk0x18)
-    : m_unk0x00(p_name), m_unk0x04(p_unk0x04), m_device(p_device), m_unk0x18(p_unk0x18)
+MEVideoListDevice::MEVideoListDevice(const char* p_name, bool p_canBeWindowed, const GUID& p_device, const char* p_glLibrary)
+    : m_name(p_name), m_canBeWindowed(p_canBeWindowed), m_device(p_device), m_glLibrary(p_glLibrary)
 {
 }
 
 // FUNCTION: GRACHTEN 0x0049a7f0
-MEVideoListEntry::MEVideoListEntry(int p_id, const char* p_name) : m_unk0x00(p_name), m_unk0x04(p_id)
+MEVideoListEntry::MEVideoListEntry(int p_api, const char* p_name) : m_name(p_name), m_api(p_api)
 {
 }
 
 // Collects the devices and modes the bits of p_apis ask for, drops the
-// lists that came out empty, and builds the controls. names guessed
+// lists that came out empty, and builds the controls.
 // FUNCTION: GRACHTEN 0x0049a820
 MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
-    : MEDialog(p_parent, 300, 330, g_stringTable.GetString(100)), m_unk0x50(0), m_unk0x54(0), m_unk0x58(0), m_unk0x5c(0)
+    : MEDialog(p_parent, 300, 330, g_stringTable.GetString(100)), m_entryIndex(0), m_deviceIndex(0), m_depthIndex(0), m_modeIndex(0)
 {
-    CWaitCursor wait; // name guessed
+    CWaitCursor wait;
     if ((p_apis & 1) && MED3D::IsDirectDraw7Available()) {
         AddDirect3DEntry();
     }
@@ -117,16 +116,16 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
         AddOpenGLEntry();
     }
     if (p_apis & 4) {
-        FUN_0049be40();
+        AddSoftwareEntry();
     }
     if (p_apis & 8) {
-        AddSoftwareEntry();
+        AddGDIEntry();
     }
 
     for (unsigned int i = 0; i < m_list.size(); i++) {
-        std::vector<MEVideoListUnk0x2c>& devices = m_list[i].m_unk0x08; // name guessed
+        std::vector<MEVideoListDevice>& devices = m_list[i].m_devices;
         for (unsigned int j = 0; j < devices.size(); j++) {
-            std::vector<MEVideoListUnk0x18>& depths = devices[j].m_unk0x1c; // name guessed
+            std::vector<MEVideoListDepth>& depths = devices[j].m_depths;
             for (unsigned int k = 0; k < depths.size(); k++) {
                 if (depths[k].m_items.size() == 0) {
                     depths.erase(depths.begin() + k);
@@ -145,18 +144,18 @@ MEVideoDialog::MEVideoDialog(HWND p_parent, int p_apis)
     }
 
     // Each row has an 18-pixel label above its control.
-    int y = 15; // name guessed
+    int y = 15;
     CreateLabel(0x3e8, 15, y, 270, 18, false, g_stringTable.GetString(101));
     CreateComboBox(0x3e9, 15, y + 18, 270, 100);
     FillNames(0x3e9, m_list);
     y += 48;
     CreateLabel(0x3ea, 15, y, 270, 18, false, g_stringTable.GetString(102));
     CreateComboBox(0x3eb, 15, y + 18, 270, 100);
-    FillNames(0x3eb, m_list[0].m_unk0x08);
+    FillNames(0x3eb, m_list[0].m_devices);
     y += 48;
     CreateLabel(0x3ed, 15, y, 270, 18, false, g_stringTable.GetString(103));
     CreateComboBox(0x3ee, 15, y + 18, 270, 100);
-    FillNames(0x3ee, m_list[0].m_unk0x08[0].m_unk0x1c);
+    FillNames(0x3ee, m_list[0].m_devices[0].m_depths);
     y += 48;
     CreateLabel(0x3ef, 15, y, 270, 18, false, g_stringTable.GetString(104));
     CreateSlider(0x3f0, 15, y + 18, 270, 30);
@@ -173,21 +172,20 @@ MEVideoDialog::~MEVideoDialog()
 {
 }
 
-void SortVideoDepths(MEVideoListUnk0x18* p_first, MEVideoListUnk0x18* p_last); // below, name guessed
+void SortVideoDepths(MEVideoListDepth* p_first, MEVideoListDepth* p_last); // below
 
 // Sorts the sizes of one depth the way SortVideoDepths sorts the depths.
-// name guessed
 inline void SortVideoItems(MEVideoListItem* p_first, MEVideoListItem* p_last)
 {
     if (p_last - p_first <= 1) {
         return;
     }
-    MEVideoListItem* first = p_first;   // name guessed
-    MEVideoListItem* last = p_last - 1; // name guessed
-    MEVideoListItem* high = p_last - 1; // name guessed
+    MEVideoListItem* first = p_first;
+    MEVideoListItem* last = p_last - 1;
+    MEVideoListItem* high = p_last - 1;
     while (first < high) {
-        MEVideoListItem* swap = NULL; // name guessed
-        MEVideoListItem* it;          // name guessed
+        MEVideoListItem* swap = NULL;
+        MEVideoListItem* it;
         for (it = first; it < high; it++) {
             if (it[1] < it[0]) {
                 std::swap(it[0], it[1]);
@@ -208,39 +206,39 @@ inline void SortVideoItems(MEVideoListItem* p_first, MEVideoListItem* p_last)
 
 // Adds entry 0 to the list: one device per DirectDraw driver, with the sizes
 // of the modes its Direct3D 7 devices offer, by bit depth and sorted; the
-// device's check box is set when one of them is hardware. names guessed
+// device's check box is set when one of them is hardware.
 // FUNCTION: GRACHTEN 0x0049afc0
 void MEVideoDialog::AddDirect3DEntry()
 {
-    MEVideoListEntry entry(0, g_stringTable.GetString(0x6a)); // name guessed
+    MEVideoListEntry entry(0, g_stringTable.GetString(0x6a));
     EnumerateDevices();
-    for (DdDriverData* driver = GetFirstDriver(); driver; driver = driver->m_next) { // name guessed
-        const GUID* guid = driver->m_pGUID ? driver->m_pGUID : &GUID_NULL; // name guessed
-        MEVideoListUnk0x2c device(driver->m_description, false, *guid, ""); // name guessed
-        std::map<int, std::vector<MEVideoListItem> > modes; // name guessed
-        for (DdDeviceData* d3d = driver->m_firstDevice; d3d; d3d = d3d->m_next) { // name guessed
+    for (DdDriverData* driver = GetFirstDriver(); driver; driver = driver->m_next) {
+        const GUID* guid = driver->m_pGUID ? driver->m_pGUID : &GUID_NULL;
+        MEVideoListDevice device(driver->m_description, false, *guid, "");
+        std::map<int, std::vector<MEVideoListItem> > modes;
+        for (DdDeviceData* d3d = driver->m_firstDevice; d3d; d3d = d3d->m_next) {
             if (!d3d->m_unk0x114) {
                 continue;
             }
             if (d3d->m_unk0x118) {
-                device.m_unk0x04 = true;
+                device.m_canBeWindowed = true;
             }
-            for (DdModeData* mode = d3d->m_firstMode; mode; mode = mode->m_next) { // name guessed
-                std::vector<MEVideoListItem>& items = modes[mode->m_desc.ddpfPixelFormat.dwRGBBitCount]; // name guessed
-                MEVideoListItem item(mode->m_desc.dwWidth, mode->m_desc.dwHeight); // name guessed
+            for (DdModeData* mode = d3d->m_firstMode; mode; mode = mode->m_next) {
+                std::vector<MEVideoListItem>& items = modes[mode->m_desc.ddpfPixelFormat.dwRGBBitCount];
+                MEVideoListItem item(mode->m_desc.dwWidth, mode->m_desc.dwHeight);
                 if (std::find(items.begin(), items.end(), item) == items.end()) {
                     items.push_back(item);
                 }
             }
         }
-        for (std::map<int, std::vector<MEVideoListItem> >::iterator it = modes.begin(); it != modes.end(); ++it) { // name guessed
-            MEVideoListUnk0x18 depth((*it).first); // name guessed
+        for (std::map<int, std::vector<MEVideoListItem> >::iterator it = modes.begin(); it != modes.end(); ++it) {
+            MEVideoListDepth depth((*it).first);
             depth.m_items = (*it).second;
             SortVideoItems(depth.m_items.begin(), depth.m_items.end());
-            device.m_unk0x1c.push_back(depth);
+            device.m_depths.push_back(depth);
         }
-        SortVideoDepths(device.m_unk0x1c.begin(), device.m_unk0x1c.end());
-        entry.m_unk0x08.push_back(device);
+        SortVideoDepths(device.m_depths.begin(), device.m_depths.end());
+        entry.m_devices.push_back(device);
     }
     FreeDriverList();
     m_list.push_back(entry);
@@ -248,50 +246,50 @@ void MEVideoDialog::AddDirect3DEntry()
 
 // Adds entry 2 to the list: the system's OpenGL (opengl32.dll) in 16 and
 // 32 bits and the 3dfx one (3dfxogl.dll) in 16 bits, each from 320 by 240
-// to 1280 by 1024. names guessed
+// to 1280 by 1024.
 // FUNCTION: GRACHTEN 0x0049b860
 void MEVideoDialog::AddOpenGLEntry()
 {
-    std::vector<MEVideoListItem> items; // name guessed
+    std::vector<MEVideoListItem> items;
     items.push_back(MEVideoListItem(320, 240));
     items.push_back(MEVideoListItem(640, 480));
     items.push_back(MEVideoListItem(800, 600));
     items.push_back(MEVideoListItem(1024, 768));
     items.push_back(MEVideoListItem(1280, 1024));
-    std::vector<MEVideoListUnk0x18> depths; // name guessed
-    depths.push_back(MEVideoListUnk0x18(16));
+    std::vector<MEVideoListDepth> depths;
+    depths.push_back(MEVideoListDepth(16));
     depths.back().m_items = items;
-    depths.push_back(MEVideoListUnk0x18(32));
+    depths.push_back(MEVideoListDepth(32));
     depths.back().m_items = items;
-    std::vector<MEVideoListUnk0x2c> devices; // name guessed
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6f), true, GUID_NULL, "opengl32.dll"));
-    devices.back().m_unk0x1c = depths;
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x70), false, GUID_NULL, "3dfxogl.dll"));
+    std::vector<MEVideoListDevice> devices;
+    devices.push_back(MEVideoListDevice(g_stringTable.GetString(0x6f), true, GUID_NULL, "opengl32.dll"));
+    devices.back().m_depths = depths;
+    devices.push_back(MEVideoListDevice(g_stringTable.GetString(0x70), false, GUID_NULL, "3dfxogl.dll"));
     depths.pop_back();
-    devices.back().m_unk0x1c = depths;
-    MEVideoListEntry entry(2, g_stringTable.GetString(0x6b)); // name guessed
-    entry.m_unk0x08 = devices;
+    devices.back().m_depths = depths;
+    MEVideoListEntry entry(2, g_stringTable.GetString(0x6b));
+    entry.m_devices = devices;
     m_list.push_back(entry);
 }
 
 // Bit 4 of the constructor's p_apis: entry 3, the Genesis software drivers,
 // with every screen size their sub-drivers offer in 16 bits. A mode of -1 by
 // -1 means the driver can draw in a window; then 320 by 240 stands in when
-// there is no other size. names guessed
+// there is no other size.
 // FUNCTION: GRACHTEN 0x0049be40
-void MEVideoDialog::FUN_0049be40()
+void MEVideoDialog::AddSoftwareEntry()
 {
-    bool windowed = false; // name guessed
-    MEGenesisDriverList drivers; // name guessed
+    bool windowed = false;
+    MEGenesisDriverList drivers;
     drivers.Load("SoftDrv2.dll");
     drivers.Load("SoftDrv.dll");
-    std::vector<MEVideoListItem> items; // name guessed
+    std::vector<MEVideoListItem> items;
     for (std::list<MEGenesisDriverInfo*>::iterator driver = drivers.m_drivers.begin(); driver != drivers.m_drivers.end(); driver++) {
         for (std::list<MEGenesisMode*>::iterator it = (*driver)->m_modes.begin(); it != (*driver)->m_modes.end(); it++) {
             if ((*it)->m_width == -1 && (*it)->m_height == -1) {
                 windowed = true;
             } else {
-                MEVideoListItem item((*it)->m_width, (*it)->m_height); // name guessed
+                MEVideoListItem item((*it)->m_width, (*it)->m_height);
                 if (std::find(items.begin(), items.end(), item) == items.end()) {
                     items.push_back(item);
                 }
@@ -301,28 +299,28 @@ void MEVideoDialog::FUN_0049be40()
     if (items.empty() && windowed) {
         items.push_back(MEVideoListItem(320, 240));
     }
-    std::vector<MEVideoListUnk0x18> depths; // name guessed
-    depths.push_back(MEVideoListUnk0x18(16));
+    std::vector<MEVideoListDepth> depths;
+    depths.push_back(MEVideoListDepth(16));
     depths.back().m_items = items;
-    std::vector<MEVideoListUnk0x2c> devices; // name guessed
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), windowed, GUID_NULL, ""));
-    devices.back().m_unk0x1c = depths;
-    MEVideoListEntry entry(3, g_stringTable.GetString(0x6c)); // name guessed
-    entry.m_unk0x08 = devices;
+    std::vector<MEVideoListDevice> devices;
+    devices.push_back(MEVideoListDevice(g_stringTable.GetString(0x6e), windowed, GUID_NULL, ""));
+    devices.back().m_depths = depths;
+    MEVideoListEntry entry(3, g_stringTable.GetString(0x6c));
+    entry.m_devices = devices;
     m_list.push_back(entry);
 }
 
-// Prefer the requested bit depth, then 16, then the first entry. Names guessed.
-static inline int FindDepth(const MEVideoListUnk0x2c* p_mode, int p_bits)
+// Prefer the requested bit depth, then 16, then the first entry.
+static inline int FindDepth(const MEVideoListDevice* p_mode, int p_bits)
 {
     unsigned int i;
-    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
-        if (p_mode->m_unk0x1c[i].m_bits == p_bits) {
+    for (i = 0; i < p_mode->m_depths.size(); i++) {
+        if (p_mode->m_depths[i].m_bits == p_bits) {
             return i;
         }
     }
-    for (i = 0; i < p_mode->m_unk0x1c.size(); i++) {
-        if (p_mode->m_unk0x1c[i].m_bits == 16) {
+    for (i = 0; i < p_mode->m_depths.size(); i++) {
+        if (p_mode->m_depths[i].m_bits == 16) {
             return i;
         }
     }
@@ -336,72 +334,72 @@ inline MEVideoListItem::MEVideoListItem(int p_width, int p_height) : m_width(p_w
 
 // Adds entry 4 to the list: one device without a GUID, named by text 0x6e,
 // that draws in 16 bits at 320 by 240, 640 by 480 and 800 by 600. The
-// constructor calls it. names guessed
+// constructor calls it.
 // FUNCTION: GRACHTEN 0x0049c380
-void MEVideoDialog::AddSoftwareEntry()
+void MEVideoDialog::AddGDIEntry()
 {
-    std::vector<MEVideoListItem> items; // name guessed
+    std::vector<MEVideoListItem> items;
     items.push_back(MEVideoListItem(320, 240));
     items.push_back(MEVideoListItem(640, 480));
     items.push_back(MEVideoListItem(800, 600));
-    std::vector<MEVideoListUnk0x18> depths; // name guessed
-    depths.push_back(MEVideoListUnk0x18(16));
+    std::vector<MEVideoListDepth> depths;
+    depths.push_back(MEVideoListDepth(16));
     depths.back().m_items = items;
-    std::vector<MEVideoListUnk0x2c> devices; // name guessed
-    devices.push_back(MEVideoListUnk0x2c(g_stringTable.GetString(0x6e), true, GUID_NULL, ""));
-    devices.back().m_unk0x1c = depths;
-    MEVideoListEntry entry(4, g_stringTable.GetString(0x6d)); // name guessed
-    entry.m_unk0x08 = devices;
+    std::vector<MEVideoListDevice> devices;
+    devices.push_back(MEVideoListDevice(g_stringTable.GetString(0x6e), true, GUID_NULL, ""));
+    devices.back().m_depths = depths;
+    MEVideoListEntry entry(4, g_stringTable.GetString(0x6d));
+    entry.m_devices = devices;
     m_list.push_back(entry);
 }
 
 // A list changed: fills the lists below it, keeping the depth and the screen
 // size of the old choice where it can (else 16 bits and 640 by 480), and
-// moves the slider. names guessed
+// moves the slider.
 // FUNCTION: GRACHTEN 0x0049c7f0
-void MEVideoDialog::VTable0x08(int p_id)
+void MEVideoDialog::OnComboBox(int p_id)
 {
-    MEVideoListEntry* entry = &m_list[m_unk0x50];            // name guessed
-    MEVideoListUnk0x2c* mode = &entry->m_unk0x08[m_unk0x54]; // name guessed
-    MEVideoListUnk0x18* depth = &mode->m_unk0x1c[m_unk0x58]; // name guessed
-    MEVideoListItem* item = &depth->m_items[m_unk0x5c];      // name guessed
+    MEVideoListEntry* entry = &m_list[m_entryIndex];
+    MEVideoListDevice* mode = &entry->m_devices[m_deviceIndex];
+    MEVideoListDepth* depth = &mode->m_depths[m_depthIndex];
+    MEVideoListItem* item = &depth->m_items[m_modeIndex];
 
     switch (p_id) {
     case 0x3e9:
-        m_unk0x50 = GetComboSelection(0x3e9);
-        entry = &m_list[m_unk0x50];
-        FillNames(0x3eb, entry->m_unk0x08);
+        m_entryIndex = GetComboSelection(0x3e9);
+        entry = &m_list[m_entryIndex];
+        FillNames(0x3eb, entry->m_devices);
         // fall through
     case 0x3eb: {
-        m_unk0x54 = GetComboSelection(0x3eb);
-        mode = &entry->m_unk0x08[m_unk0x54];
-        FillNames(0x3ee, mode->m_unk0x1c);
+        m_deviceIndex = GetComboSelection(0x3eb);
+        mode = &entry->m_devices[m_deviceIndex];
+        FillNames(0x3ee, mode->m_depths);
         SetComboSelection(0x3ee, FindDepth(mode, depth->m_bits));
-        EnableItem(0x3f2, mode->m_unk0x04);
-        VTable0x0c(0x3f2);
+        EnableItem(0x3f2, mode->m_canBeWindowed);
+        OnCheckBox(0x3f2);
     }
         // fall through
     case 0x3ee:
-        m_unk0x58 = GetComboSelection(0x3ee);
-        depth = &mode->m_unk0x1c[m_unk0x58];
+        m_depthIndex = GetComboSelection(0x3ee);
+        depth = &mode->m_depths[m_depthIndex];
         SetupSlider(0x3f0, 0, depth->m_items.size() - 1, 1);
         SetSliderPos(0x3f0, depth->FindItem(item->m_width, item->m_height));
-        VTable0x10(0x3f0);
+        OnSlider(0x3f0);
         break;
     }
 }
 
 // FUNCTION: GRACHTEN 0x0049c9e0
-void MEVideoDialog::VTable0x10(int p_id)
+void MEVideoDialog::OnSlider(int p_id)
 {
     if (p_id == 0x3f0) {
-        m_unk0x5c = GetSliderPos(0x3f0);
-        SetItemText(0x3f1, m_list[m_unk0x50].m_unk0x08[m_unk0x54].m_unk0x1c[m_unk0x58].m_items[m_unk0x5c].m_name);
+        m_modeIndex = GetSliderPos(0x3f0);
+        SetItemText(0x3f1, m_list[m_entryIndex].m_devices[m_deviceIndex].m_depths[m_depthIndex].m_items[m_modeIndex].m_name);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0049ca40
-void MEVideoDialog::VTable0x0c(int p_id)
+void MEVideoDialog::OnCheckBox(int p_id)
 {
     if (p_id == 0x3f2) {
         bool checked = IsItemEnabled(0x3f2) && IsChecked(0x3f2);
@@ -412,11 +410,11 @@ void MEVideoDialog::VTable0x0c(int p_id)
 }
 
 // FUNCTION: GRACHTEN 0x0049cab0
-void MEVideoDialog::VTable0x04(int p_id)
+void MEVideoDialog::OnButton(int p_id)
 {
     switch (p_id) {
     case IDOK_VIDEO:
-        FUN_0049cd90();
+        KeepChoices();
         End(1);
         break;
     case IDCANCEL_VIDEO:
@@ -426,7 +424,7 @@ void MEVideoDialog::VTable0x04(int p_id)
 }
 
 // Restore each combo selection before filling the one below it. The wait
-// cursor ends before the dialog's message loop starts. Local names guessed.
+// cursor ends before the dialog's message loop starts.
 // FUNCTION: GRACHTEN 0x0049cae0
 int MEVideoDialog::Run()
 {
@@ -435,50 +433,50 @@ int MEVideoDialog::Run()
         SetComboSelection(0x3e9, 0);
         unsigned int i;
         for (i = 0; i < m_list.size(); i++) {
-            if (m_list[i].m_unk0x04 == m_config.m_api) {
+            if (m_list[i].m_api == m_config.m_api) {
                 SetComboSelection(0x3e9, i);
                 break;
             }
         }
-        VTable0x08(0x3e9);
+        OnComboBox(0x3e9);
 
         MEVideoListEntry* entry = &m_list[GetComboSelection(0x3e9)];
         SetComboSelection(0x3eb, 0);
-        for (i = 0; i < entry->m_unk0x08.size(); i++) {
-            if (entry->m_unk0x08[i].m_device == m_config.m_device &&
-                entry->m_unk0x08[i].m_unk0x18 == m_config.m_glLibrary) {
+        for (i = 0; i < entry->m_devices.size(); i++) {
+            if (entry->m_devices[i].m_device == m_config.m_device &&
+                entry->m_devices[i].m_glLibrary == m_config.m_glLibrary) {
                 SetComboSelection(0x3eb, i);
                 break;
             }
         }
-        VTable0x08(0x3eb);
+        OnComboBox(0x3eb);
 
-        MEVideoListUnk0x2c* mode = &entry->m_unk0x08[GetComboSelection(0x3eb)];
+        MEVideoListDevice* mode = &entry->m_devices[GetComboSelection(0x3eb)];
         SetComboSelection(0x3ee, FindDepth(mode, m_config.m_bitDepth));
-        VTable0x08(0x3ee);
+        OnComboBox(0x3ee);
 
-        MEVideoListUnk0x18* depth = &mode->m_unk0x1c[GetComboSelection(0x3ee)];
+        MEVideoListDepth* depth = &mode->m_depths[GetComboSelection(0x3ee)];
         SetSliderPos(0x3f0, depth->FindItem(m_config.m_width, m_config.m_height));
-        VTable0x10(0x3f0);
-        SetCheck(0x3f2, m_config.m_unk0x10);
-        VTable0x0c(0x3f2);
+        OnSlider(0x3f0);
+        SetCheck(0x3f2, m_config.m_windowed);
+        OnCheckBox(0x3f2);
     }
     return MEDialog::Run();
 }
 
 // Copies the mode the sliders point at into the dialog's display config; the
-// check box 0x3f2 asks for the standard 640 by 480 mode. names guessed
+// check box 0x3f2 asks for the standard 640 by 480 mode.
 // FUNCTION: GRACHTEN 0x0049cd90
-void MEVideoDialog::FUN_0049cd90()
+void MEVideoDialog::KeepChoices()
 {
-    MEVideoListEntry* entry = &m_list[m_unk0x50];            // name guessed
-    MEVideoListUnk0x2c* mode = &entry->m_unk0x08[m_unk0x54]; // name guessed
-    MEVideoListUnk0x18* depth = &mode->m_unk0x1c[m_unk0x58]; // name guessed
-    MEVideoListItem* item = &depth->m_items[m_unk0x5c];      // name guessed
+    MEVideoListEntry* entry = &m_list[m_entryIndex];
+    MEVideoListDevice* mode = &entry->m_devices[m_deviceIndex];
+    MEVideoListDepth* depth = &mode->m_depths[m_depthIndex];
+    MEVideoListItem* item = &depth->m_items[m_modeIndex];
 
-    m_config.m_api = entry->m_unk0x04;
-    m_config.m_unk0x10 = mode->m_unk0x04 && IsChecked(0x3f2);  // name guessed
-    if (m_config.m_unk0x10) {
+    m_config.m_api = entry->m_api;
+    m_config.m_windowed = mode->m_canBeWindowed && IsChecked(0x3f2);
+    if (m_config.m_windowed) {
         m_config.m_width = 640;
         m_config.m_height = 480;
     } else {
@@ -486,24 +484,24 @@ void MEVideoDialog::FUN_0049cd90()
         m_config.m_height = item->m_height;
     }
     m_config.m_bitDepth = depth->m_bits;
-    m_config.m_device = mode->m_device;                      // name guessed
-    m_config.m_glLibrary = mode->m_unk0x18;
+    m_config.m_device = mode->m_device;
+    m_config.m_glLibrary = mode->m_glLibrary;
 }
 
 // Sorts the depth entries by their bit count: bubble passes forward and back,
 // each only as far as the last swap of the pass before. The big dialog
-// function at 0x0049afc0 calls it. names guessed
+// function at 0x0049afc0 calls it.
 // FUNCTION: GRACHTEN 0x0049ee70
-void SortVideoDepths(MEVideoListUnk0x18* p_first, MEVideoListUnk0x18* p_last) // name guessed
+void SortVideoDepths(MEVideoListDepth* p_first, MEVideoListDepth* p_last)
 {
     if (p_last - p_first <= 1) {
         return;
     }
-    MEVideoListUnk0x18* last = p_last - 1; // name guessed
-    MEVideoListUnk0x18* high = p_last - 1; // name guessed
+    MEVideoListDepth* last = p_last - 1;
+    MEVideoListDepth* high = p_last - 1;
     while (p_first < high) {
-        MEVideoListUnk0x18* swap = NULL; // name guessed
-        MEVideoListUnk0x18* it;          // name guessed
+        MEVideoListDepth* swap = NULL;
+        MEVideoListDepth* it;
         for (it = p_first; it < high; it++) {
             if (it[1].m_bits < it[0].m_bits) {
                 std::swap(it[0], it[1]);

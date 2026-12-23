@@ -250,17 +250,17 @@ bool CGameConfig::Load(const char* p_path)
     if (props.m_unk0x04.m_id != g_idPROP.m_id) {
         return false;
     }
-    ReadParamLong(params, (long*) &m_unk0x3c);
-    ReadParamULong(params, (unsigned long*) &m_unk0x44);
-    ReadParamULong(params, (unsigned long*) &m_unk0x48);
-    ReadParamULong(params, (unsigned long*) &m_unk0x4c);
-    ReadParamULong(params, (unsigned long*) &m_unk0x50);
-    ReadParamULong(params, (unsigned long*) &m_unk0x54);
-    ReadParamBool(params, &m_unk0x58);
-    ReadParamBool(params, &m_unk0x40);
+    ReadParamLong(params, (long*) &m_profile);
+    ReadParamULong(params, (unsigned long*) &m_viewDistance);
+    ReadParamULong(params, (unsigned long*) &m_effects);
+    ReadParamULong(params, (unsigned long*) &m_sceneryDetail);
+    ReadParamULong(params, (unsigned long*) &m_waterDetail);
+    ReadParamULong(params, (unsigned long*) &m_textureDetail);
+    ReadParamBool(params, &m_skipVideos);
+    ReadParamBool(params, &m_useDirectX5);
     props.Close();
 
-    if (m_unk0x40) {
+    if (m_useDirectX5) {
         if (m_display.m_api == 0) {
             m_display.m_api = 1;
         }
@@ -279,7 +279,7 @@ void WriteAudioConfig(CGameInfoParams& p_params, MEAudioConfig* p_config);     /
 
 // Writes what Load reads. CGrachtenApp passes "\GrachtenRacer.cfg". names guessed
 // FUNCTION: GRACHTEN 0x00462020
-bool CGameConfig::FUN_00462020(const char* p_path)
+bool CGameConfig::Save(const char* p_path)
 {
     CAppFile file(p_path, false); // name guessed
     if (!file.good()) {
@@ -289,14 +289,14 @@ bool CGameConfig::FUN_00462020(const char* p_path)
     WriteDisplayConfig(params, &m_display);
     WriteAudioConfig(params, &m_audio);
     CGameInfoChunk props(params, g_idPROP, false); // name guessed
-    WriteParamLong(params, m_unk0x3c);
-    WriteParamInt(params, m_unk0x44);
-    WriteParamInt(params, m_unk0x48);
-    WriteParamInt(params, m_unk0x4c);
-    WriteParamInt(params, m_unk0x50);
-    WriteParamInt(params, m_unk0x54);
-    WriteParamByte(params, m_unk0x58);
-    WriteParamByte(params, m_unk0x40);
+    WriteParamLong(params, m_profile);
+    WriteParamInt(params, m_viewDistance);
+    WriteParamInt(params, m_effects);
+    WriteParamInt(params, m_sceneryDetail);
+    WriteParamInt(params, m_waterDetail);
+    WriteParamInt(params, m_textureDetail);
+    WriteParamByte(params, m_skipVideos);
+    WriteParamByte(params, m_useDirectX5);
     props.End();
     return true;
 }

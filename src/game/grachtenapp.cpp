@@ -177,7 +177,7 @@ BOOL CGrachtenApp::InitInstance()
         CAdvancedDlg dialog(m_pMainWnd);
         dialog.DoModal();
         m_config.UpdateAPI();
-        m_config.FUN_00462020("\\GrachtenRacer.cfg");
+        m_config.Save("\\GrachtenRacer.cfg");
         // Keep both size() calls out of line, as in the original.
 #pragma inline_depth(0)
         if (m_unk0xe4.m_items.size() != 0) {
@@ -263,7 +263,7 @@ int CGrachtenApp::ExitInstance()
         g_keyboard->SetActive(false);
     }
 
-    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+    m_config.Save("\\GrachtenRacer.cfg");
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         pRec->FUN_0040bc30();
@@ -314,7 +314,7 @@ bool CGrachtenApp::FUN_00405890() // name guessed
         return false;
     }
 
-    switch (m_config.GetUnk0x54()) {
+    switch (m_config.GetTextureDetail()) {
     case 0:
         g_unk0x522d4c = 2;
         break;
@@ -332,7 +332,7 @@ bool CGrachtenApp::FUN_00405890() // name guessed
     }
     m_unk0x15c = g_audioManager->GetStereoSource(
         "Media\\Menu\\MenuMusicLoop.wav", NULL, true);
-    MESetVolume(2, m_config.m_audio.m_unk0x08);
+    MESetVolume(2, m_config.m_audio.m_musicVolume);
     MESetMuted(2, false);
 
     CGameInfo* pInfo = GetGameInfo(); // name guessed
@@ -362,7 +362,7 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     bool bOk = (aDlg.DoModal() == IDOK); // name guessed
 
     m_config.UpdateAPI();
-    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+    m_config.Save("\\GrachtenRacer.cfg");
 
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (!pRec->m_items.empty()) {
@@ -436,14 +436,14 @@ unsigned long CGrachtenApp::FUN_00405c90() // name guessed
 // GLOBAL: GRACHTEN 0x0051feb0
 CGrachtenApp theApp;
 
-// The profile the game is playing: CGameConfig::m_unk0x3c holds the index of
+// The profile the game is playing: CGameConfig::m_profile holds the index of
 // the entry in m_entries, -1 when there is none. Out of range gives NULL.
 // name guessed
 // FUNCTION: GRACHTEN 0x00405cc0
 CAppEntry* CGrachtenApp::FUN_00405cc0() // name guessed
 {
-    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
-        return &m_entries[m_config.m_unk0x3c];
+    if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()) {
+        return &m_entries[m_config.m_profile];
     }
     return NULL;
 }
@@ -458,13 +458,13 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
     CString name = CString(p_name).Left(15); // name guessed
     for (int i = 0; i < m_entries.size(); i++) {
         if (_stricmp(m_entries[i].m_unk0x04, name) == 0) { // name guessed
-            m_config.m_unk0x3c = i;
+            m_config.m_profile = i;
             return;
         }
     }
 
     m_entries.push_back(CAppEntry(name));
-    m_config.m_unk0x3c = m_entries.size() - 1;
+    m_config.m_profile = m_entries.size() - 1;
 }
 
 // The first CString of the current profile names a CGameInfoBlock; the
@@ -476,8 +476,8 @@ void CGrachtenApp::FUN_00405d00(const char* p_name)
 bool CGrachtenApp::FUN_00405ee0(unsigned long p_value) // name guessed
 {
     CAppEntry* pEntry; // name guessed
-    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
-        pEntry = &m_entries[m_config.m_unk0x3c];
+    if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()) {
+        pEntry = &m_entries[m_config.m_profile];
     }
     else {
         pEntry = NULL;
@@ -500,8 +500,8 @@ bool CGrachtenApp::FUN_00405ee0(unsigned long p_value) // name guessed
 bool CGrachtenApp::FUN_00405f60(unsigned long p_value) // name guessed
 {
     CAppEntry* pEntry; // name guessed
-    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()) {
-        pEntry = &m_entries[m_config.m_unk0x3c];
+    if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()) {
+        pEntry = &m_entries[m_config.m_profile];
     }
     else {
         pEntry = NULL;
@@ -856,8 +856,8 @@ static inline unsigned int ProfileCount(const CGrachtenApp* p_app) // name guess
 
 static inline CAppEntry* CurrentProfile(CGrachtenApp* p_app) // name guessed
 {
-    return p_app->m_config.m_unk0x3c >= 0 && p_app->m_config.m_unk0x3c < ProfileCount(p_app)
-        ? &p_app->m_entries[p_app->m_config.m_unk0x3c] : NULL;
+    return p_app->m_config.m_profile >= 0 && p_app->m_config.m_profile < ProfileCount(p_app)
+        ? &p_app->m_entries[p_app->m_config.m_profile] : NULL;
 }
 
 // Dispatch a nonzero choice from the current module. The profile, difficulty
@@ -1254,7 +1254,7 @@ void CGrachtenApp::FUN_00407830(int p_id) // name guessed
 // FUNCTION: GRACHTEN 0x00407940
 void CGrachtenApp::FUN_00407940(int p_id) // name guessed
 {
-    m_config.FUN_00462020("\\GrachtenRacer.cfg");
+    m_config.Save("\\GrachtenRacer.cfg");
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (m_unk0xe4.m_items.begin() != NULL && pRec->m_items.end() - m_unk0xe4.m_items.begin() != 0) {
         pRec->FUN_0040bc30();
@@ -1328,19 +1328,19 @@ void CGrachtenApp::FUN_00407bc0(int p_id) // name guessed
 {
     switch (p_id) {
     case 0x90:
-        m_config.m_audio.m_unk0x08 = 0.2f;
+        m_config.m_audio.m_musicVolume = 0.2f;
         break;
     case 0x91:
-        m_config.m_audio.m_unk0x08 = 0.4f;
+        m_config.m_audio.m_musicVolume = 0.4f;
         break;
     case 0x92:
-        m_config.m_audio.m_unk0x08 = 0.6f;
+        m_config.m_audio.m_musicVolume = 0.6f;
         break;
     case 0x93:
-        m_config.m_audio.m_unk0x08 = 0.8f;
+        m_config.m_audio.m_musicVolume = 0.8f;
         break;
     case 0x94:
-        m_config.m_audio.m_unk0x08 = 1.0f;
+        m_config.m_audio.m_musicVolume = 1.0f;
         break;
     case 0x95:
         break;
@@ -1349,7 +1349,7 @@ void CGrachtenApp::FUN_00407bc0(int p_id) // name guessed
     }
     FUN_004060b0(0x17);
 apply_volume:
-    MESetVolume(2, m_config.m_audio.m_unk0x08);
+    MESetVolume(2, m_config.m_audio.m_musicVolume);
 }
 
 // The sound volume menu (menu 29) hands over the choice the same way; a known
@@ -1360,19 +1360,19 @@ void CGrachtenApp::FUN_00407c50(int p_id) // name guessed
 {
     switch (p_id) {
     case 0x90:
-        m_config.m_audio.m_unk0x0c = 0.2f;
+        m_config.m_audio.m_effectsVolume = 0.2f;
         break;
     case 0x91:
-        m_config.m_audio.m_unk0x0c = 0.4f;
+        m_config.m_audio.m_effectsVolume = 0.4f;
         break;
     case 0x92:
-        m_config.m_audio.m_unk0x0c = 0.6f;
+        m_config.m_audio.m_effectsVolume = 0.6f;
         break;
     case 0x93:
-        m_config.m_audio.m_unk0x0c = 0.8f;
+        m_config.m_audio.m_effectsVolume = 0.8f;
         break;
     case 0x94:
-        m_config.m_audio.m_unk0x0c = 1.0f;
+        m_config.m_audio.m_effectsVolume = 1.0f;
         break;
     case 0x95:
         break;
@@ -1382,7 +1382,7 @@ void CGrachtenApp::FUN_00407c50(int p_id) // name guessed
     FUN_004060b0(0x17);
 apply_volume:
     if (g_audioManager != NULL) {
-        g_audioManager->SetVolume(m_config.m_audio.m_unk0x0c);
+        g_audioManager->SetVolume(m_config.m_audio.m_effectsVolume);
     }
 }
 
@@ -1515,10 +1515,10 @@ bool CGrachtenApp::HasJoystick() // name guessed
 // FUNCTION: GRACHTEN 0x00408280
 bool CGrachtenApp::FUN_00408280() // name guessed
 {
-    return m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
-            && &m_entries[m_config.m_unk0x3c] != NULL
-            && (m_config.m_unk0x3c < m_entries.size()
-                ? &m_entries[m_config.m_unk0x3c] : NULL)->m_unk0x0c
+    return m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()
+            && &m_entries[m_config.m_profile] != NULL
+            && (m_config.m_profile < m_entries.size()
+                ? &m_entries[m_config.m_profile] : NULL)->m_unk0x0c
             && HasJoystick();
 }
 
@@ -1533,8 +1533,8 @@ void CGrachtenApp::FUN_00408300() // name guessed
     DWORD nType = 0; // name guessed
     char aName[0x100]; // name guessed
 
-    if (m_config.m_unk0x3c >= 0 && m_config.m_unk0x3c < m_entries.size()
-            ? &m_entries[m_config.m_unk0x3c] : NULL) {
+    if (m_config.m_profile >= 0 && m_config.m_profile < m_entries.size()
+            ? &m_entries[m_config.m_profile] : NULL) {
         return;
     }
 

@@ -273,7 +273,7 @@ void CMainMenu::VTable0x0c()
         CMainMenuItem& item = g_mainMenuItems[n]; // name guessed
         m_unk0x3c->AddChild(new MEModelControl(METransform(item.m_rotation, item.m_position), item.m_file));
     }
-    if (!theApp.m_config.m_display.HasNoAPI()) {
+    if (!theApp.m_config.m_display.IsSoftwareMode()) {
         m_unk0x9c = MECreateEffect(
             METransform(g_mainMenuItems[3].m_rotation, g_mainMenuItems[3].m_position), (const CThreeDwords&) g_unk0x5208a0,
             "Media\\Menu\\Main\\Champagne.iff"

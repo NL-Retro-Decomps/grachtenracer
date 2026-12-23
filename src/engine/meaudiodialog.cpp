@@ -7,12 +7,12 @@
 
 // FUNCTION: GRACHTEN 0x004a1160
 MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent, int p_devices) :
-    MEDialog(p_parent, 300, 335, g_stringTable.GetString(200)), m_unk0x48(NULL)
+    MEDialog(p_parent, 300, 335, g_stringTable.GetString(200)), m_testSound(NULL)
 {
-    CWaitCursor wait; // name guessed
-    m_unk0x34 = p_track;
-    m_unk0x38 = p_testSound;
-    std::vector<MEAudioDialogEntry>* entries = &m_entries; // name guessed
+    CWaitCursor wait;
+    m_track = p_track;
+    m_testSoundFile = p_testSound;
+    std::vector<MEAudioDialogEntry>* entries = &m_entries;
     if (p_devices & 1) {
         entries->push_back(MEAudioDialogEntry(g_stringTable.GetString(205), 0));
     }
@@ -22,9 +22,9 @@ MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent
     CreateLabel(0x3e8, 15, 15, 270, 18, false, g_stringTable.GetString(201));
     CreateComboBox(0x3e9, 15, 33, 270, 100);
     {
-        std::vector<const char*> names; // name guessed
+        std::vector<const char*> names;
         for (std::vector<MEAudioDialogEntry>::iterator it = entries->begin(); it != entries->end(); it++) {
-            names.push_back(it->m_unk0x00);
+            names.push_back(it->m_name);
         }
         FillComboBox(0x3e9, names);
     }
@@ -47,42 +47,42 @@ MEAudioDialog::MEAudioDialog(int p_track, const char* p_testSound, HWND p_parent
 // FUNCTION: GRACHTEN 0x004a1550
 MEAudioDialog::~MEAudioDialog()
 {
-    delete m_unk0x48;
-    m_unk0x48 = NULL;
+    delete m_testSound;
+    m_testSound = NULL;
     MEDeleteAudioManager();
 }
 
 // FUNCTION: GRACHTEN 0x004a1610
-void MEAudioDialog::VTable0x08(int p_id)
+void MEAudioDialog::OnComboBox(int p_id)
 {
-    m_config.m_unk0x00 = m_entries[GetComboSelection(0x3e9)].m_unk0x04;
-    m_config.m_unk0x04 = GetSliderPos(0x3eb);
-    m_config.m_unk0x08 = GetSliderPos(0x3ee) * 0.01f;
-    m_config.m_unk0x0c = GetSliderPos(0x3f1) * 0.01f;
+    m_config.m_driver = m_entries[GetComboSelection(0x3e9)].m_driver;
+    m_config.m_voices = GetSliderPos(0x3eb);
+    m_config.m_musicVolume = GetSliderPos(0x3ee) * 0.01f;
+    m_config.m_effectsVolume = GetSliderPos(0x3f1) * 0.01f;
     if (p_id == 0x3e9) {
-        bool silent = m_entries[GetComboSelection(0x3e9)].m_unk0x04 == 0; // name guessed
+        bool silent = m_entries[GetComboSelection(0x3e9)].m_driver == 0;
         EnableItem(0x3eb, !silent);
         EnableItem(0x3ec, !silent);
         EnableItem(0x3f1, !silent);
         EnableItem(0x3f2, !silent);
-        delete m_unk0x48;
-        m_unk0x48 = NULL;
+        delete m_testSound;
+        m_testSound = NULL;
         MEDeleteAudioManager();
         m_config.CreateManager(m_hwnd, NULL);
     }
 }
 
 // A slider moved: shows its value under it, sets the CD volume for slider
-// 0x3ee, and plays the test sound at the volume of slider 0x3f1. names guessed
+// 0x3ee, and plays the test sound at the volume of slider 0x3f1.
 // FUNCTION: GRACHTEN 0x004a1710
-void MEAudioDialog::VTable0x10(int p_id)
+void MEAudioDialog::OnSlider(int p_id)
 {
-    CString text; // name guessed
-    const MEAudioDialogEntry* entries = m_entries.begin(); // name guessed
-    m_config.m_unk0x00 = entries[GetComboSelection(0x3e9)].m_unk0x04;
-    m_config.m_unk0x04 = GetSliderPos(0x3eb);
-    m_config.m_unk0x08 = GetSliderPos(0x3ee) * 0.01f;
-    m_config.m_unk0x0c = GetSliderPos(0x3f1) * 0.01f;
+    CString text;
+    const MEAudioDialogEntry* entries = m_entries.begin();
+    m_config.m_driver = entries[GetComboSelection(0x3e9)].m_driver;
+    m_config.m_voices = GetSliderPos(0x3eb);
+    m_config.m_musicVolume = GetSliderPos(0x3ee) * 0.01f;
+    m_config.m_effectsVolume = GetSliderPos(0x3f1) * 0.01f;
     switch (p_id) {
     case 0x3eb:
         text.Format(g_stringTable.GetString(208), GetSliderPos(0x3eb));
@@ -91,35 +91,35 @@ void MEAudioDialog::VTable0x10(int p_id)
     case 0x3ee:
         text.Format(g_stringTable.GetString(207), GetSliderPos(0x3ee));
         SetItemText(0x3ef, text);
-        MESetVolume(2, m_config.m_unk0x08);
+        MESetVolume(2, m_config.m_musicVolume);
         break;
     case 0x3f1:
         text.Format(g_stringTable.GetString(207), GetSliderPos(0x3f1));
         SetItemText(0x3f2, text);
         if (!g_audioManager) {
-            HWND hwnd = m_hwnd; // name guessed
+            HWND hwnd = m_hwnd;
             m_config.CreateManager(hwnd, NULL);
         }
-        if (!m_unk0x48 || !m_unk0x48->IsPlaying()) {
-            delete m_unk0x48;
-            m_unk0x48 = NULL;
-            m_unk0x48 = g_audioManager->GetStereoSource(m_unk0x38, NULL, false);
-            m_unk0x48->Play(false);
+        if (!m_testSound || !m_testSound->IsPlaying()) {
+            delete m_testSound;
+            m_testSound = NULL;
+            m_testSound = g_audioManager->GetStereoSource(m_testSoundFile, NULL, false);
+            m_testSound->Play(false);
         }
-        g_audioManager->SetVolume(m_config.m_unk0x0c);
+        g_audioManager->SetVolume(m_config.m_effectsVolume);
         break;
     }
 }
 
 // FUNCTION: GRACHTEN 0x004a1920
-void MEAudioDialog::VTable0x04(int p_id)
+void MEAudioDialog::OnButton(int p_id)
 {
     switch (p_id) {
     case 0x3f3:
-        m_config.m_unk0x00 = m_entries[GetComboSelection(0x3e9)].m_unk0x04;
-        m_config.m_unk0x04 = GetSliderPos(0x3eb);
-        m_config.m_unk0x08 = GetSliderPos(0x3ee) * 0.01f;
-        m_config.m_unk0x0c = GetSliderPos(0x3f1) * 0.01f;
+        m_config.m_driver = m_entries[GetComboSelection(0x3e9)].m_driver;
+        m_config.m_voices = GetSliderPos(0x3eb);
+        m_config.m_musicVolume = GetSliderPos(0x3ee) * 0.01f;
+        m_config.m_effectsVolume = GetSliderPos(0x3f1) * 0.01f;
         End(1);
         break;
     case 0x3f4:
@@ -133,33 +133,33 @@ void MEAudioDialog::VTable0x04(int p_id)
 // FUNCTION: GRACHTEN 0x004a19b0
 int MEAudioDialog::Run()
 {
-    float volume = MEGetVolume(2); // name guessed
-    bool muted = MEIsMuted(2);     // name guessed
+    float volume = MEGetVolume(2);
+    bool muted = MEIsMuted(2);
     {
-        CWaitCursor wait; // name guessed
+        CWaitCursor wait;
         MEDeleteAudioManager();
-        MESetVolume(2, m_config.m_unk0x08);
+        MESetVolume(2, m_config.m_musicVolume);
         MESetMuted(2, false);
-        m_music.Load(m_unk0x34);
+        m_music.Load(m_track);
         m_music.Play();
         SetComboSelection(0x3e9, 0);
         for (unsigned int i = 0; i < m_entries.size(); i++) {
-            if (m_entries[i].m_unk0x04 == m_config.m_unk0x00) {
+            if (m_entries[i].m_driver == m_config.m_driver) {
                 SetComboSelection(0x3e9, i);
                 break;
             }
         }
-        SetSliderPos(0x3eb, m_config.m_unk0x04);
-        SetSliderPos(0x3ee, m_config.m_unk0x08 * 100.0f);
-        SetSliderPos(0x3f1, m_config.m_unk0x0c * 100.0f);
-        VTable0x08(0x3e9);
-        VTable0x10(0x3eb);
-        VTable0x10(0x3ee);
-        VTable0x10(0x3f1);
+        SetSliderPos(0x3eb, m_config.m_voices);
+        SetSliderPos(0x3ee, m_config.m_musicVolume * 100.0f);
+        SetSliderPos(0x3f1, m_config.m_effectsVolume * 100.0f);
+        OnComboBox(0x3e9);
+        OnSlider(0x3eb);
+        OnSlider(0x3ee);
+        OnSlider(0x3f1);
     }
-    int result = MEDialog::Run(); // name guessed
+    int result = MEDialog::Run();
     {
-        CWaitCursor wait; // name guessed
+        CWaitCursor wait;
         m_music.Stop();
         MESetVolume(2, volume);
         MESetMuted(2, muted);
