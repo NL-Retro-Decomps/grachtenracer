@@ -10,6 +10,7 @@
 #include "engine/menavigator.h"
 #include "engine/memath.h"
 #include "engine/meinput.h"
+#include "engine/meround.h"
 #include "engine/meutil.h"
 #include "engine/metextureinfo.h"
 #include "appfile.h"
@@ -1297,18 +1298,59 @@ void CLevelEditor::Draw()
     g_unk0x522e6c->FUN_00479870();
 }
 
+// Small getters DrawInfo reads through. The original keeps the destructors of
+// the two bounds copies as calls, which needs this many inline calls after
+// them. names guessed
+static inline ME3DAPI* GetDrawAPI()
+{
+    return g_unk0x522e6c;
+}
+
+static inline int GetFrameTime(const CGame* p_game)
+{
+    return p_game->m_averageFrameTime;
+}
+
+// Reads the light through a reference to the member, like AdjustIntensity.
+static inline float GetLightIntensity(MELightControl* p_control)
+{
+    MELight*& light = p_control->m_light; // name guessed
+    return light ? light->m_intensity : 0.0f;
+}
+
+static inline float GetXAngle(const METransform* p_matrix)
+{
+    MEVector3 angles; // name guessed
+    p_matrix->GetAngles(&angles);
+    return angles.m_x;
+}
+
+static inline float GetYAngle(const METransform* p_matrix)
+{
+    MEVector3 angles; // name guessed
+    p_matrix->GetAngles(&angles);
+    return angles.m_y;
+}
+
+static inline float GetZAngle(const METransform* p_matrix)
+{
+    MEVector3 angles; // name guessed
+    p_matrix->GetAngles(&angles);
+    return angles.m_z;
+}
+
 // Draws the editor's on-screen status text: mode banner, FPS, detail level,
 // camera position, and mode-specific details (stage lights/fog/laps/selection,
 // scenery object info, or test boat speed). The original converts the camera
-// x and z to integers via an inline frndint/fistp helper. names guessed
+// x and z to integers with MERound. names guessed
 // FUNCTION: GRACHTEN 0x004284b0
 void CLevelEditor::DrawInfo()
 {
     CString text; // name guessed
     MEColor color(0xff, 0xff, 0, 0xff); // name guessed
     CString fpsText; // name guessed
-    if (g_game->m_averageFrameTime != 0) {
-        fpsText.Format("   (FPS %.1f)", 1000.0f / (float) g_game->m_averageFrameTime);
+    if (GetFrameTime(g_game) != 0) {
+        fpsText.Format("   (FPS %.1f)", 1000.0f / GetFrameTime(g_game));
     }
 
     CString detailText = "   (Detail Bug)"; // name guessed
@@ -1323,38 +1365,28 @@ void CLevelEditor::DrawInfo()
     }
 
     switch (m_unk0x18) {
-    case 0:
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Test)" + fpsText + detailText, color);
-        break;
     case 1:
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Scenery)" + fpsText + detailText, color);
+        GetDrawAPI()->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Scenery)" + fpsText + detailText, color);
         break;
     case 2:
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Stage)" + fpsText + detailText, color);
+        GetDrawAPI()->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Stage)" + fpsText + detailText, color);
         break;
-    }
-
-    MEVector3 camPos; // name guessed
-    if (m_unk0x18 == 0 && m_unk0x60) {
-        camPos = m_unk0x60->m_matrix.GetTranslation();
-    }
-    else {
-        camPos = m_unk0x5c->m_matrix.GetTranslation();
-    }
-    text.Format("Camera position: (%d, %d)", (int) camPos.m_x, (int) camPos.m_z);
-    g_unk0x522e6c->DrawString(MEVector2(10.0f, 30.0f), text, color);
-
-    color = MEColor(0xff, 0, 0, 0xff);
-    int y = 60; // name guessed
-    switch (m_unk0x18) {
     case 0:
-        if (m_unk0x68) {
-            MEVector3 vel = m_unk0x68->m_unk0x94 - MEVector3(0.0f, 0.0f, 0.0f); // name guessed
-            text.Format("%.1f km/h", vel.Length() * 3.6f);
-            g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
-            y += 15;
-        }
+        GetDrawAPI()->DrawString(MEVector2(10.0f, 15.0f), "E D I T O R   M O D E   (Test)" + fpsText + detailText, color);
         break;
+    }
+
+    {
+        MEVector3 camPos = m_unk0x18 == 0 && m_unk0x60 // name guessed
+                               ? ControlPosition(m_unk0x60)
+                               : ControlPosition(m_unk0x5c);
+        text.Format("Camera position: (%d, %d)", MERound(camPos.m_x), MERound(camPos.m_z));
+        GetDrawAPI()->DrawString(MEVector2(10.0f, 30.0f), text, color);
+    }
+
+    int y = 60; // name guessed
+    color = MEColor(0xff, 0, 0, 0xff);
+    switch (m_unk0x18) {
     case 1:
         if (m_unk0x50) {
             CItemSourceEntry* entry = g_objectList.m_unk0x00->FindControl(m_unk0x50); // name guessed
@@ -1372,13 +1404,13 @@ void CLevelEditor::DrawInfo()
                     break;
                 }
                 text.Format("Object detail level: %s", (LPCTSTR) level);
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
                 text.Format("Distance to nearest: %f", m_unk0x54);
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
                 if (g_objectList.m_unk0x04->FUN_00411d00(m_unk0x50)) {
-                    g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), "Object is stage-specific!", color);
+                    GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), "Object is stage-specific!", color);
                     y += 15;
                 }
             }
@@ -1388,8 +1420,8 @@ void CLevelEditor::DrawInfo()
         if (g_objectList.m_unk0x04) {
             if (g_objectList.m_unk0x04->m_ambientLight) {
                 MELightControl* ambient = g_objectList.m_unk0x04->m_ambientLight; // name guessed
-                MEColor lightColor = ambient->m_light ? ambient->m_light->m_color : g_colorWhite; // name guessed
-                float intensity = ambient->m_light ? ambient->m_light->m_intensity : 0.0f; // name guessed
+                MEColor lightColor = LightColor(ambient); // name guessed
+                float intensity = GetLightIntensity(ambient); // name guessed
                 text.Format(
                     "Ambient light (%d %d %d) %.3f",
                     lightColor.m_red,
@@ -1397,13 +1429,13 @@ void CLevelEditor::DrawInfo()
                     lightColor.m_blue,
                     intensity
                 );
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
             }
             if (g_objectList.m_unk0x04->m_directionalLight) {
                 MELightControl* directional = g_objectList.m_unk0x04->m_directionalLight; // name guessed
-                MEColor lightColor = directional->m_light ? directional->m_light->m_color : g_colorWhite; // name guessed
-                float intensity = directional->m_light ? directional->m_light->m_intensity : 0.0f; // name guessed
+                MEColor lightColor = LightColor(directional); // name guessed
+                float intensity = GetLightIntensity(directional); // name guessed
                 text.Format(
                     "Directional light (%d %d %d) %.3f",
                     lightColor.m_red,
@@ -1411,7 +1443,7 @@ void CLevelEditor::DrawInfo()
                     lightColor.m_blue,
                     intensity
                 );
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
             }
             text.Format(
@@ -1422,50 +1454,60 @@ void CLevelEditor::DrawInfo()
                 g_objectList.m_unk0x04->m_fog.m_start,
                 g_objectList.m_unk0x04->m_fog.m_end
             );
-            g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+            GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
             y += 15;
             text.Format("Lap count %d", g_objectList.m_unk0x04->m_unk0x04);
-            g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+            GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
             y += 15;
             if (m_unk0x28 != -1) {
                 MEControl* leftControl = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->m_unk0x1c; // name guessed
                 MEControlUnk0x50 leftTree = leftControl->m_unk0x40; // name guessed
-                leftTree.TransformTree(leftControl->m_matrix);
+                leftTree.TransformTree(*leftControl->GetMatrixPtr());
                 bool leftColliding = g_world->VTable0x30((MERay*) &leftTree, NULL, leftControl); // name guessed
 
                 MEControl* rightControl = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->m_unk0x20; // name guessed
                 MEControlUnk0x50 rightTree = rightControl->m_unk0x40; // name guessed
-                rightTree.TransformTree(rightControl->m_matrix);
+                rightTree.TransformTree(*rightControl->GetMatrixPtr());
                 bool rightColliding = g_world->VTable0x30((MERay*) &rightTree, NULL, rightControl); // name guessed
 
-                CWaterArea* waypoint = g_objectList.m_unk0x04->m_waypoints[m_unk0x28]; // name guessed
                 text.Format(
                     "Waypoint %d (%.3f, %.3f) width %.3f",
                     m_unk0x28 + 1,
-                    waypoint->m_position.m_x,
-                    waypoint->m_position.m_y,
-                    waypoint->m_unk0x10
+                    g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->m_position.m_x,
+                    g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->m_position.m_y,
+                    g_objectList.m_unk0x04->m_waypoints[m_unk0x28]->m_unk0x10
                 );
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
                 text.Format(
                     "Left %s - Right %s",
                     leftColliding ? "colliding" : "not colliding",
                     rightColliding ? "colliding" : "not colliding"
                 );
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
             }
             else if (m_unk0x2c != -1) {
-                text.Format("Pick up type %s", (LPCTSTR) g_objectList.m_unk0x04->m_pickups[m_unk0x2c]->GetName());
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                text.Format("Pick up type %s", g_objectList.m_unk0x04->m_pickups[m_unk0x2c]->GetName());
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
             }
             else if (m_unk0x30 != -1) {
                 text.Format("Start position for boat number %d", m_unk0x30 + 1);
-                g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+                GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
                 y += 15;
             }
+        }
+        break;
+    case 0:
+        if (m_unk0x68) {
+            // The speed without its vertical part, in km/h.
+            text.Format(
+                "%.1f km/h",
+                (m_unk0x68->m_unk0x94 - MEVector3(0.0f, 1.0f, 0.0f) * m_unk0x68->m_unk0x94.m_y).Length() * 3.6f
+            );
+            GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
+            y += 15;
         }
         break;
     }
@@ -1473,29 +1515,21 @@ void CLevelEditor::DrawInfo()
     y += 15;
     if (m_unk0x18 == 1 && m_unk0x50) {
         color = MEColor(0, 0xff, 0, 0xff);
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), m_unk0x50->GetName(), color);
+        MEControl* control = m_unk0x50; // name guessed
+        GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), control->GetName(), color);
         y += 15;
-        text.Format(
-            "Position %f %f %f",
-            m_unk0x50->m_matrix.m_unk0x00[3],
-            m_unk0x50->m_matrix.m_unk0x00[7],
-            m_unk0x50->m_matrix.m_unk0x00[11]
-        );
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+        METransform* matrix = control->GetMatrixPtr(); // name guessed
+        MEVector3 pos = matrix->GetPosition(); // name guessed
+        text.Format("Position %f %f %f", pos.m_x, pos.m_y, pos.m_z);
+        GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
         y += 15;
-        MEVector3 rotX; // name guessed
-        MEVector3 rotY; // name guessed
-        MEVector3 rotZ; // name guessed
-        m_unk0x50->m_matrix.GetAngles(&rotZ);
-        m_unk0x50->m_matrix.GetAngles(&rotY);
-        m_unk0x50->m_matrix.GetAngles(&rotX);
         text.Format(
             "Rotation %f %f %f",
-            rotX.m_x * (180.0f / 3.1415927f),
-            rotY.m_y * (180.0f / 3.1415927f),
-            rotZ.m_z * (180.0f / 3.1415927f)
+            GetXAngle(matrix) * (180.0f / 3.1415927f),
+            GetYAngle(matrix) * (180.0f / 3.1415927f),
+            GetZAngle(matrix) * (180.0f / 3.1415927f)
         );
-        g_unk0x522e6c->DrawString(MEVector2(10.0f, (float) y), text, color);
+        GetDrawAPI()->DrawString(MEVector2(10.0f, (float) y), text, color);
     }
 }
 
