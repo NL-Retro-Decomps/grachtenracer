@@ -76,6 +76,20 @@ void ME3DSWAPI::SetProjection()
     }
 }
 
+// No alpha test, cull mode or fog in software: empty in the exe too. The
+// linker folded them with other functions that only return.
+void ME3DSWAPI::VTable0x7c(bool p_on, float p_ref)
+{
+}
+
+void ME3DSWAPI::VTable0x80(int p_mode)
+{
+}
+
+void ME3DSWAPI::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+}
+
 // FUNCTION: GRACHTEN 0x004b1cf0
 void ME3DSWAPI::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {

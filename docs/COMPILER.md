@@ -759,10 +759,18 @@ a body show up as `(no match)`, and the link counts them as unresolved externals
 `tools/reccmp.sh datacmp` compares global values (it pairs file statics that share a
 name in the wrong order, so check those by hand).
 
-Give such a missing virtual its body in a `.cpp` file. Adding it inline to a shared header
-changed code elsewhere: declaring the empty `0x7c`/`0x80`/`0x88` overrides on `ME3DSWAPI` in
-`me3dapi.h` turned `CTrackMenu::VTable0x0c` (0x0041e3a0) from 100% into an effective match,
-so they are declared on `MEGDI` and `MEGenesis` only.
+Give such a missing virtual its body in a `.cpp` file, and make it pure when the exe's slot holds
+`_purecall`. A new declaration in a shared header can change code elsewhere (C1's counter, mod 64,
+above). Adding the empty `0x7c`/`0x80`/`0x88` overrides to `ME3DSWAPI` in `me3dapi.h` turned
+`CTrackMenu::VTable0x0c` (0x0041e3a0) from 100% into an effective match. Taking the same three
+out of `MEGDI` brings the count back to where it was, and the menu to 100%. Whether the original
+`MEGDI` and `MEGenesis` inherit them or repeat them is not known: folding gives both the same
+addresses.
+
+The build prints how many externals the link could not resolve. It is 0 since 2026-12-23, so any
+other number means a declared function without a body. To sort the mismatches of `reccmp.sh vtable`,
+compare the code behind both addresses: that day 338 of them had the same instructions apart from
+addresses (folded functions), and most of the others lay past the end of the exe's table.
 
 ### A TRACE leaves traces in a release build
 

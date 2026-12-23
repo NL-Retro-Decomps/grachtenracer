@@ -103,10 +103,9 @@ public:
     bool CreateViewport();  // name guessed
     bool CreateSurfaces();  // name guessed: the primary surface and the one drawn to
     void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, alpha test, or colour keying without it
-    void VTable0x80(int p_mode);              // vtable+0x80, not decompiled yet
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon);   // vtable+0x94
-    void DrawLine(MEVertex* p_vertices);      // vtable+0x98, not decompiled yet
+    void DrawLine(MEVertex* p_vertices);      // vtable+0x98, empty in the exe
     bool FindTextureFormats(); // name guessed: asks the device and fills in the missing ones
     bool VTable0x38();           // vtable+0x38, begins the scene
     bool VTable0x3c();           // vtable+0x3c, ends the scene

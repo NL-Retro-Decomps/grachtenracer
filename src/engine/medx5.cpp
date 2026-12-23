@@ -1034,6 +1034,16 @@ void MEDX5::VTable0x7c(bool p_on, float p_ref)
     }
 }
 
+// The fog and the line are empty in the exe: their slots hold functions with
+// only a `ret 4`. The cull mode is the empty one of ME3DSWAPI.
+void MEDX5::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+}
+
+void MEDX5::DrawLine(MEVertex* p_vertices)
+{
+}
+
 // A transformed and lit vertex, D3DTLVERTEX's layout. name guessed
 struct MEDX5Vertex {
     float m_x;          // 0x00

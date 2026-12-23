@@ -56,7 +56,6 @@ void MEGDI::DrawPolygon(MEPolygon* p_polygon)
     SelectObject(m_dc, oldPen);
 }
 
-
 // FUNCTION: GRACHTEN 0x004a4f60
 void MEGDI::DrawLine(MEVertex* p_vertices)
 {
@@ -134,17 +133,5 @@ void MEGDI::VTable0x78(int p_mode)
 }
 
 void MEGDI::SetTexture(METexture* p_texture)
-{
-}
-// No alpha test, cull mode or fog in software: empty in the exe too.
-void MEGDI::VTable0x7c(bool p_on, float p_ref)
-{
-}
-
-void MEGDI::VTable0x80(int p_mode)
-{
-}
-
-void MEGDI::VTable0x88(const MEWorldUnk0xb0& p_fog)
 {
 }
