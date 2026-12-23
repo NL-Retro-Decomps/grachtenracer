@@ -38,6 +38,7 @@ def winpath(p):
     return 'Z:' + str(Path(p).resolve()).replace('/', '\\')
 
 
+HDRSTOP_RE = re.compile(r'^\s*#\s*pragma\s+hdrstop', re.M)
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 
 
@@ -66,7 +67,22 @@ def compile_one(cpp):
     # which would force one compile at a time.
     cmd = [str(MSVC), 'CL', '/c', *flags, '/I' + winpath(SRC), '/I' + winpath(BUILD / 'include'),
            '/Fd' + winpath(obj.with_suffix('.pdb')), '/Fo' + winpath(obj), winpath(cpp)]
+    pch = []
+    if HDRSTOP_RE.search(cpp.read_text(errors='replace')):
+        # The part up to `#pragma hdrstop` goes through a precompiled header:
+        # /Yc writes it (that object is not linked), /Yu compiles the rest with it.
+        # The globals after it then lie in reverse order, as in the exe
+        # (docs/COMPILER.md, "Precompiled headers decide the order of a file's globals").
+        pch = [obj.with_suffix('.pch'), obj.with_suffix('.pchobj')]
+        fp = '/Fp' + winpath(pch[0])
+        make = [*cmd[:-2], '/Fo' + winpath(pch[1]), '/Yc', fp, cmd[-1]]
+        r = subprocess.run(make, capture_output=True, text=True)
+        if r.returncode:
+            return None, f'{rel} (precompiled header):\n{r.stdout}{r.stderr}', True
+        cmd = [*cmd[:-1], '/Yu', fp, cmd[-1]]
     r = subprocess.run(cmd, capture_output=True, text=True)
+    for f in pch:
+        f.unlink(missing_ok=True)
     out = '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if l.strip() and l.strip() != cpp.name)
     if r.returncode:
         return None, f'{rel}:\n{out}', True
