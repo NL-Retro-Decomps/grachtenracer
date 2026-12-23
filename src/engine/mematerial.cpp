@@ -366,28 +366,49 @@ bool MEMaterial::ReadImage(std::vector<MEImage*>& p_images)
     return true;
 }
 
-// Deletes the last image of the list and takes it out. name guessed
-inline void DeleteLastImage(std::vector<MEImage*>& p_images)
+// Small getters for the texture loader. They count as inline calls, which
+// decides what VC6 still expands there. names guessed
+inline int WidthOf(const MEImage* p_image)
 {
-    delete p_images.back();
-    p_images.back() = NULL;
-    p_images.pop_back();
+    return p_image->m_width;
 }
 
-// Takes the first image out of the list. name guessed
-inline void RemoveFirstImage(std::vector<MEImage*>& p_images)
+inline int HeightOf(const MEImage* p_image)
 {
-    p_images.erase(p_images.begin());
+    return p_image->m_height;
 }
 
-// Takes all but the first image out of the list. name guessed
-inline void RemoveMipmaps(std::vector<MEImage*>& p_images)
+inline int MaxTextureWidth()
 {
-    p_images.erase(p_images.begin() + 1, p_images.end());
+    return g_unk0x522e6c->m_unk0x390;
 }
 
-// Points a reference to another object. The lines written out in the loader below
-// give other registers. name guessed
+inline int MaxTextureHeight()
+{
+    return g_unk0x522e6c->m_unk0x394;
+}
+
+inline bool NoMipmaps()
+{
+    return g_unk0x522e6c->m_unk0x3b8;
+}
+
+inline int FormatOf(const MEMaterial* p_material)
+{
+    return p_material->m_unk0x28;
+}
+
+inline bool HasThreshold(const MEMaterial* p_material)
+{
+    return p_material->m_unk0x3b;
+}
+
+inline float ThresholdOf(const MEMaterial* p_material)
+{
+    return p_material->m_unk0x3c;
+}
+
+// Points a reference to another object. name guessed
 inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 {
     if (p_ref.m_ptr != p_ptr) {
@@ -405,12 +426,9 @@ inline void SetRef(MERefPtr<MEReferencable>& p_ref, MEReferencable* p_ptr)
 // images are dropped (m_unk0x34 levels, what the 3D API can't hold, and all
 // but one without mipmaps), then the colour key or alpha goes in and the 3D API
 // makes the texture. names guessed
-// The erases go through helpers to spend the inline budget the way the exe
-// does: there the first two erases expand but call std::copy (0x0047bd20) and
-// the third inlines it. Ours still calls the first erase and the third copy,
-// and inlines MERefPtr's Clear, which the exe calls for the loaded texture.
-// The exe also sets a stack slot to 0 at the start and to the texture at the
-// end and never reads it; that moves `this' to another register.
+// Both TRACE lines are guesses. The one at the end leaves traces in a release
+// build (docs/COMPILER.md); the first stands for a branch that has no code. Their
+// text and arguments are not known, only that the last one uses GetName().
 // FUNCTION: GRACHTEN 0x00475fc0
 void MEMaterial::FUN_00475fc0()
 {
@@ -421,93 +439,94 @@ void MEMaterial::FUN_00475fc0()
         m_unk0x4c = true;
         return;
     }
-    MERefPtr<MEReferencable>& texture = m_unk0x50; // name guessed
-    {
-        const MERefPtr<MEReferencable>& found = MEFindLoadedTexture(m_unk0x20, m_unk0x24, m_unk0x28, m_unk0x34); // name guessed
-        if (texture.m_ptr != found.m_ptr) {
-            texture.Clear();
-            texture.m_ptr = found.m_ptr;
-            ((CRefHolder*) &texture)->AddRefHolder();
-        }
-    }
-    if (texture.m_ptr == NULL) {
+    m_unk0x50 = MEFindLoadedTexture(m_unk0x20, m_unk0x24, m_unk0x28, m_unk0x34);
+    if (m_unk0x50 == NULL) {
         std::vector<MEImage*> images;                             // name guessed
-        METextureInfo* info = g_textureCache.Find(m_unk0x20);     // name guessed
-        bool loaded = info && g_textureCache.Load(info, &images); // name guessed
-        if (!loaded) {
-            loaded = ReadImage(images);
-            if (loaded) {
-                MEDebugPrint("Loaded texture %s as a BMP\n", m_unk0x20);
-            }
+        METextureInfo* info = g_textureCache.Find(m_unk0x20); // name guessed
+        bool loaded = false; // name guessed
+        if (info) {
+            loaded = g_textureCache.Load(info, &images);
         }
         if (loaded) {
-            for (int i = 0; i < (int) m_unk0x34; i++) {
-                if (images.size() <= 1) {
-                    break;
-                }
-                MEImage* first = images[0]; // name guessed
-                if (first->m_width <= 8 || first->m_height <= 8) {
-                    break;
-                }
-                delete first;
-                RemoveFirstImage(images);
-            }
-            while (images.size() > 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
-                delete images[0];
-                RemoveFirstImage(images);
-            }
-            if (g_unk0x522e6c->m_unk0x3b8 && images.size() > 1) {
-                for (unsigned int j = 1; j < images.size(); j++) {
-                    delete images[j];
-                }
-                RemoveMipmaps(images);
-            }
-            if (images.size() == 1 && (images[0]->m_width > g_unk0x522e6c->m_unk0x390 || images[0]->m_height > g_unk0x522e6c->m_unk0x394)) {
-                images[0]->Resize(g_unk0x522e6c->m_unk0x390, g_unk0x522e6c->m_unk0x394);
-            }
-            for (unsigned int n = 0; n < images.size(); n++) {
-                switch (m_unk0x28) {
-                case 6:
-                    images[n]->ToRGBA();
-                    images[n]->SetAlpha((BYTE) m_unk0x2c);
-                    break;
-                case 5:
-                    images[n]->ToRGBA();
-                    images[n]->SetColorKey(g_colorWhite);
-                    break;
-                case 4:
-                    images[n]->ToRGBA();
-                    images[n]->SetColorKey(g_colorBlack);
-                    break;
-                }
-            }
-            if (m_unk0x3b && !g_unk0x522e6c->VTable0x60()) {
-                for (unsigned int m = 0; m < images.size(); m++) {
-                    images[m]->ApplyAlphaThreshold((int) (m_unk0x3c * 255.0f), g_unk0x522d50);
-                }
-            }
-            SetRef(texture, g_unk0x522e6c->CreateTexture());
-            if (texture.m_ptr == NULL) {
-                while (!images.empty()) {
-                    DeleteLastImage(images);
-                }
-                return;
-            }
-            // The options are the material itself.
-            if (!((METexture*) texture.m_ptr)->VTable0x04(images, (const METextureOptions&) *this)) {
-                delete texture.m_ptr;
-                if (texture.m_ptr) {
-                    texture.m_ptr->ReleaseCount();
-                    texture.m_ptr = NULL;
-                }
-            }
-            while (!images.empty()) {
-                DeleteLastImage(images);
-            }
+            TRACE("Loaded texture %s from the cache\n", m_unk0x20);
+        }
+        else if (ReadImage(images)) {
+            MEDebugPrint("Loaded texture %s as a BMP\n", m_unk0x20);
         }
         else {
-            MEDebugPrint("%s could not load %s.\n", (const char*) g_unk0x522e6c->GetName(), (const char*) m_unk0x20);
+            MEDebugPrint("%s could not load %s.\n", g_unk0x522e6c->GetName(), m_unk0x20);
             m_unk0x4c = false;
+            return;
+        }
+        for (int i = 0; i < (int) m_unk0x34; i++) {
+            if (images.size() <= 1) {
+                break;
+            }
+            MEImage* first = images[0]; // name guessed
+            if (WidthOf(first) <= 8 || HeightOf(first) <= 8) {
+                break;
+            }
+            delete first;
+            images.erase(images.begin());
+        }
+        while (images.size() > 1 && (WidthOf(images[0]) > g_unk0x522e6c->m_unk0x390 || HeightOf(images[0]) > g_unk0x522e6c->m_unk0x394)) {
+            delete images[0];
+            images.erase(images.begin());
+        }
+        if (NoMipmaps() && images.size() > 1) {
+            for (unsigned int j = 1; j < images.size(); j++) {
+                delete images[j];
+            }
+            images.erase(images.begin() + 1, images.end());
+        }
+        if (images.size() == 1 && (WidthOf(images[0]) > g_unk0x522e6c->m_unk0x390 || HeightOf(images[0]) > g_unk0x522e6c->m_unk0x394)) {
+            images[0]->Resize(MaxTextureWidth(), MaxTextureHeight());
+        }
+        for (unsigned int n = 0; n < images.size(); n++) {
+            switch (FormatOf(this)) {
+            case 6:
+                images[n]->ToRGBA();
+                images[n]->SetAlpha(m_unk0x2c);
+                break;
+            case 5:
+                images[n]->ToRGBA();
+                images[n]->SetColorKey(g_colorWhite);
+                break;
+            case 4:
+                images[n]->ToRGBA();
+                images[n]->SetColorKey(g_colorBlack);
+                break;
+            }
+        }
+        if (HasThreshold(this) && !g_unk0x522e6c->VTable0x60()) {
+            for (unsigned int m = 0; m < images.size(); m++) {
+                images[m]->ApplyAlphaThreshold((int) (ThresholdOf(this) * 255.0f), g_unk0x522d50);
+            }
+        }
+        SetRef(m_unk0x50, g_unk0x522e6c->CreateTexture());
+        if (m_unk0x50 == NULL) {
+            while (!images.empty()) {
+                delete images.back();
+                images.back() = NULL;
+                images.pop_back();
+            }
+            return;
+        }
+        // The options are the material itself.
+        if (!((METexture*) (MEReferencable*) m_unk0x50)->VTable0x04(images, (const METextureOptions&) *this)) {
+            delete (MEReferencable*) m_unk0x50;
+            if (m_unk0x50.m_ptr) {
+                m_unk0x50.m_ptr->ReleaseCount();
+                m_unk0x50.m_ptr = NULL;
+            }
+        }
+        while (!images.empty()) {
+            delete images.back();
+            images.back() = NULL;
+            images.pop_back();
+        }
+        if (m_unk0x50 != NULL) {
+            TRACE("%s: loaded %s (alpha %s), format %d, maximum %d x %d\n", (const char*) g_unk0x522e6c->GetName(), (const char*) m_unk0x20, (const char*) m_unk0x24, FormatOf(this), MaxTextureWidth(), MaxTextureHeight());
         }
     }
 }

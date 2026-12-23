@@ -749,3 +749,21 @@ Give such a missing virtual its body in a `.cpp` file. Adding it inline to a sha
 changed code elsewhere: declaring the empty `0x7c`/`0x80`/`0x88` overrides on `ME3DSWAPI` in
 `me3dapi.h` turned `CTrackMenu::VTable0x0c` (0x0041e3a0) from 100% into an effective match,
 so they are declared on `MEGDI` and `MEGenesis` only.
+
+### A TRACE leaves traces in a release build
+
+In a release build MFC defines `TRACE` as `1 ? (void)0 : ::AfxTrace`. The call is gone, but not
+everything around it. `if (m_unk0x50 != NULL) { TRACE("%s\n", (const char*) api->GetName()); }`
+leaves three things, because `GetName()` returns a `CString` that only exists when the call runs:
+
+- a store of 0 to a stack slot at the start of the function (the flag that says whether the
+  temporary exists), which nothing reads;
+- the tested pointer, stored to a slot after the last use and never read;
+- a state in the unwind table with no action.
+
+The extra zero can also give the constant 0 its own register for the whole function. Such stores
+with no reader in the exe are a reason to try a `TRACE` with a temporary, not a dummy local. The
+arguments count as inline calls too, so they change what VC6 still expands before them. An `if`
+branch that looks empty may have held a plain `TRACE`. `MEMaterial::FUN_00475fc0` went from 58%
+to 100% with this, and three more things it needed: no reference variable for a member, the
+failure branch written before the main work, and the loops written out instead of in helpers.
