@@ -1331,14 +1331,15 @@ static inline int Blend(int p_previous, int p_current, int p_phase)
 }
 
 // The height of the cell at p_x, p_y in either generation, 0 where there is
-// none. names guessed
-static inline int CurrentHeight(CWaterBuffer* p_buffer, int p_x, int p_y)
+// none. The column is a reference: the height query then works out x + 1
+// before it copies y, as in the exe. names guessed
+static inline int CurrentHeight(CWaterBuffer* p_buffer, const int& p_x, int p_y)
 {
     signed char* cell = CurrentCell(p_buffer, p_x, p_y); // name guessed
     return cell ? *cell : 0;
 }
 
-static inline int PreviousHeight(CWaterBuffer* p_buffer, int p_x, int p_y)
+static inline int PreviousHeight(CWaterBuffer* p_buffer, const int& p_x, int p_y)
 {
     signed char* cell = PreviousCell(p_buffer, p_x, p_y); // name guessed
     return cell ? *cell : 0;
@@ -1361,8 +1362,9 @@ static inline int RipplePhase(CWaterControl* p_water)
 // around it, each blended between its two generations by how far the current
 // step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
 // 0 outside the grid. names guessed
-// Not matching yet. Still different: where the block has cells, the exe keeps
-// m_current in a register and the phase on the stack; ours does the reverse.
+// Not matching yet. Only the first lookup differs: where the block has cells,
+// the exe loads m_current once, into a register, and keeps the phase on the
+// stack; ours keeps the phase in the register and loads m_current twice.
 // FUNCTION: GRACHTEN 0x00457c60
 float CWaterControl::FUN_00457c60(const MEVector3& p_position)
 {
