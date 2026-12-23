@@ -189,7 +189,6 @@ public:
     MEControlObserver* m_ptr; // 0x00, name guessed
 };
 
-template <>
 inline void MERefPtr<MEControlObserver>::AddRefHolder()
 {
     if (m_ptr) {
@@ -334,7 +333,6 @@ public:
     MEControl* m_ptr; // 0x00, name guessed
 };
 
-template <>
 inline void MERefPtr<MEControl>::AddRefHolder()
 {
     if (m_ptr) {
@@ -1033,7 +1031,6 @@ public:
     MEModel* m_ptr; // 0x00, name guessed
 };
 
-template <>
 inline void MERefPtr<MEModel>::AddRefHolder()
 {
     if (m_ptr) {

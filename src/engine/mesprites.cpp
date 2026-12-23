@@ -88,10 +88,10 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
     g_3dAPI->SetScreenSpace(1, 1);
     g_3dAPI->AllocateFace(&face, 4, 6, false);
 
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x + p_width, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvScale->m_x, p_uvScale->m_y));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) MEVector3(p_x, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(p_uvOffset->m_x, p_uvScale->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_x, p_y, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(p_uvOffset->m_x, p_uvOffset->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_x + p_width, p_y, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(p_uvScale->m_x, p_uvOffset->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_x + p_width, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(p_uvScale->m_x, p_uvScale->m_y));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_x, p_y + p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(p_uvOffset->m_x, p_uvScale->m_y));
     face.m_indices->m_indices[face.m_start] = 0;
     face.m_indices->m_indices[face.m_start + 1] = 1;
     face.m_indices->m_indices[face.m_start + 2] = 3;
@@ -125,10 +125,10 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
 
     p_width *= 0.5f;
     p_height *= 0.5f;
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) MEVector3(-p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(0.0f, 0.0f));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) MEVector3(p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(1.0f, 0.0f));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) MEVector3(p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(1.0f, 1.0f));
-    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) MEVector3(-p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) MEVector2(0.0f, 1.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(-p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(0.0f, 0.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 1] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_width, p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(1.0f, 0.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 2] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(1.0f, 1.0f));
+    ((CSpriteVertex*) face.m_vertices->m_vertices)[face.m_vertexStart + 3] = CSpriteVertex((const CThreeDwords&) (const MEVector3&) MEVector3(-p_width, -p_height, 0.0f), *p_color, (const CTwoDwords&) (const MEVector2&) MEVector2(0.0f, 1.0f));
     face.m_indices->m_indices[face.m_start] = 0;
     face.m_indices->m_indices[face.m_start + 1] = 1;
     face.m_indices->m_indices[face.m_start + 2] = 3;

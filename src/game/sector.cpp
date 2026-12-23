@@ -6,6 +6,8 @@
 
 #include <float.h>
 
+extern MEIffID g_idNAME; // "NAME", in engine/assets/meiffid.cpp
+
 DECOMP_SIZE_ASSERT(CSector, 0x10c)
 
 // The XZ components of a point in the sector plane. Name guessed.

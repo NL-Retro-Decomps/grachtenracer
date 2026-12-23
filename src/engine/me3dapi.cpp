@@ -609,23 +609,23 @@ void ME3DAPI::UpdateClipPlanes()
     if (m_projection == 1) {
         MEPolygon corners;
         corners.m_count = 0;
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, -halfHeight, distance)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-halfWidth, halfHeight, distance)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, halfHeight, distance)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(halfWidth, -halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(-halfWidth, -halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(-halfWidth, halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(halfWidth, halfHeight, distance)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(halfWidth, -halfHeight, distance)));
         m_clipPlanes = MEPlaneList(corners, true);
     }
     else {
         MEPolygon corners;
         corners.m_count = 0;
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_halfWidth, -m_halfHeight, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(-m_halfWidth, m_halfHeight, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_halfWidth, m_halfHeight, 0.0f)));
-        corners.AddVertex((const MEVertex&) CViewCorner(CViewVector(m_halfWidth, -m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(-m_halfWidth, -m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(-m_halfWidth, m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(m_halfWidth, m_halfHeight, 0.0f)));
+        corners.AddVertex((const MEVertex&) (const CViewCorner&) CViewCorner(CViewVector(m_halfWidth, -m_halfHeight, 0.0f)));
         m_clipPlanes = MEPlaneList(corners, false);
     }
-    m_clipPlanes.Add(MEPlane((const MEVector3&) CThreeDwords(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
-    m_clipPlanes.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), (const MEVector3&) CThreeDwords(0.0f, 0.0f, -1.0f)));
+    m_clipPlanes.Add(MEPlane((const MEVector3&) (const CThreeDwords&) CThreeDwords(0.0f, 0.0f, m_near), MEVector3(0.0f, 0.0f, 1.0f)));
+    m_clipPlanes.Add(MEPlane(MEVector3(0.0f, 0.0f, m_far), (const MEVector3&) (const CThreeDwords&) CThreeDwords(0.0f, 0.0f, -1.0f)));
     m_worldClipPlanes = m_clipPlanes;
     m_worldClipPlanes.Transform(m_cameraTransform);
 }

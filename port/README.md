@@ -4,8 +4,10 @@ Grachten Racer as a program for today's Windows and Linux, built from the source
 in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 
 **You can't play it yet.** The program reads `Media/GameInfo.iff` with the game's
-own code, prints the championships, tracks and characters, and opens an empty
-window.
+own code, prints the championships, tracks and characters, and shows their
+boats: the left and right arrow keys go to the next one, Escape stops. The
+original code loads the models and textures and lights them; a new renderer
+draws them with SDL_GPU.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -50,7 +52,9 @@ ctest --preset windows
 |---|---|
 | `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
 | `--list` | print the tracks and characters, without a window |
+| `--boat N` | start with this boat, 1 to 10 |
 | `--frames N` | close the window after N frames, for tests |
+| `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
 
 ## How it is put together
 
@@ -64,19 +68,26 @@ comes from `src/`; a file that can't has a version with the same name in
 | Folder | What is in it |
 |---|---|
 | `src/` | our versions of files of the game |
-| `compat/` | a small `CString` in place of MFC's |
+| `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files |
+| `platform/` | what the port does itself: finding the game's files, and the renderer (`mesdlgpu.cpp`) with its shaders |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 
 Files with a version of their own, and why:
 
 | File | Why |
 |---|---|
-| `game/gameinfo.h`, `game/gameinfo.cpp` | the original copies the layout of VC6's `std::vector`; here they are vectors |
-| `game/gameinfoparams.cpp`, `game/gameinfoparamsopen.cpp` | the original changes the inside of VC6's `std::map` |
-| `engine/memath.cpp` | the original needs the renderer; only the two functions that don't are here |
+| `decomp.h` | without the checks of the class sizes: today's maps and streams have other sizes |
+| `engine/meround.h` | the one piece of assembly in the game, in C++ |
+| `engine/metexture.cpp` | without the textures of the original renderers |
+| `library/*.h` | the original imitates a newer standard library than VC6 had; here they are today's headers |
 | `engine/meutil.cpp` | file names, and the log goes to the terminal |
+
+`compat/standins.cpp` has a few small functions whose own file can't come in yet,
+because the rest of it needs the whole game.
+
+The shaders are in `platform/shaders/`. `compile.sh` there turns them into
+`shaders.h` with `glslangValidator`; only somebody who changes a shader needs it.
 
 The port is 32-bit for now, with the maths of the old x87 processor, like the
 original. 64-bit comes later.

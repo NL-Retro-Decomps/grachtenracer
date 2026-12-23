@@ -147,7 +147,7 @@ inline bool MEModel::FUN_00482300()
 
 // LoadFILE, in another file, calls the inline update above: taking its
 // address keeps the out-of-line copy in this file. name guessed
-static bool (MEModel::*g_modelUpdateBounds)() = &MEModel::FUN_00482300;
+bool (MEModel::*g_modelUpdateBounds)() = &MEModel::FUN_00482300;
 
 // FUNCTION: GRACHTEN 0x00482420
 void MEModel::FUN_00482420()

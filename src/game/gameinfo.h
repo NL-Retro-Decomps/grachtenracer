@@ -186,13 +186,11 @@ public:
 // The chunk IDs the game info file holds; they live with the other IDs in
 // engine/assets/meiffid.cpp. names guessed
 extern MEIffID g_idGTRK; // "GTRK"
-extern MEIffID g_idNAME; // "NAME"
 extern MEIffID g_idMNOB; // "MNOB"
 extern MEIffID g_idSCFN; // "SCFN"
 extern MEIffID g_idSTFN; // "STFN"
 extern MEIffID g_idGCHR; // "GCHR"
 extern MEIffID g_idDESC; // "DESC"
-extern MEIffID g_idPROP; // "PROP"
 extern MEIffID g_idGMOB; // "GMOB"
 extern MEIffID g_idCHOB; // "CHOB"
 

@@ -16,6 +16,9 @@ std::string PortFindFile(const char* p_path);
 // one in its folder. An empty string if there is no such folder.
 std::string PortPathToWrite(const char* p_path);
 
+// When a file of the game was last written, in seconds; 0 when there is none.
+unsigned long long PortGetFileTime(const char* p_path);
+
 // fopen for a file of the game. NULL when there is none.
 FILE* PortOpenFile(const char* p_path, const char* p_mode);
 
