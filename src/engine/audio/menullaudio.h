@@ -13,9 +13,9 @@ public:
     // The linker keeps one copy of this empty function for this slot, the
     // slot at 0x0c and MENull3DAudioSource::SetVelocity.
     // FUNCTION: GRACHTEN 0x004a3890
-    void SetPosition(float p_x, float p_y, float p_z) {}       // vtable+0x04
-    void VTable0x08(float, float, float, float, float, float) {}        // vtable+0x08
-    void SetVelocity(float p_x, float p_y, float p_z) {}       // vtable+0x0c
+    void SetPosition(float p_x, float p_y, float p_z) {} // vtable+0x04
+    void SetOrientation(float p_frontX, float p_frontY, float p_frontZ, float p_upX, float p_upY, float p_upZ) {} // vtable+0x08
+    void SetVelocity(float p_x, float p_y, float p_z) {} // vtable+0x0c
 };
 
 // SYNTHETIC: GRACHTEN 0x004a3840
@@ -40,20 +40,20 @@ public:
     {
     }
 
-    void VTable0x0c(undefined4) {} // vtable+0x0c
-    void VTable0x10(float) {}      // vtable+0x10
-    void VTable0x14(float) {}      // vtable+0x14
+    void SetPriority(float) {} // vtable+0x0c
+    void SetVolume(float) {} // vtable+0x10
+    void SetPitch(float) {} // vtable+0x14
 
     // FUNCTION: GRACHTEN 0x004a3560
-    float VTable0x18() { return -1.0f; } // vtable+0x18
+    float GetPitch() { return -1.0f; } // vtable+0x18
 
-    void VTable0x1c(bool) {}       // vtable+0x1c
+    void Play(bool p_loop) {} // vtable+0x1c
 
     // FUNCTION: GRACHTEN 0x004a3680
     bool IsPlaying() { return false; } // vtable+0x20
 
-    void VTable0x24() {}           // vtable+0x24
-    void VTable0x28(undefined4) {} // vtable+0x28
+    void Stop() {} // vtable+0x24
+    void SetPlayTime(float) {} // vtable+0x28
 
     // FUNCTION: GRACHTEN 0x004a3800
     void SetPosition(float p_x, float p_y, float p_z) // vtable+0x34
@@ -71,14 +71,14 @@ public:
         p_position.m_z = m_position.m_z;
     }
 
-    void VTable0x3c(float, float, float, float, float, float) {} // vtable+0x3c
+    void SetOrientation(float p_frontX, float p_frontY, float p_frontZ, float p_upX, float p_upY, float p_upZ) {} // vtable+0x3c
     void SetVelocity(float p_x, float p_y, float p_z) {} // vtable+0x40
-    void VTable0x44(float) {}                // vtable+0x44
+    void SetDopplerScale(float p_scale) {} // vtable+0x44
 
     // FUNCTION: GRACHTEN 0x004a3570
-    void VTable0x48(undefined4, undefined4, bool) {} // vtable+0x48
+    void SetMinMaxDistance(float p_min, float p_max, bool p_audible) {} // vtable+0x48
 
-    void VTable0x4c(float) {} // vtable+0x4c
+    void SetDistanceScale(float p_scale) {} // vtable+0x4c
 
     MEVector3 m_position; // 0x10
 };
@@ -99,14 +99,14 @@ public:
     MENullStereoAudioSource(const char* p_name, MEObject* p_object) : MEStereoAudioSource(p_name, p_object) {}
     MENullStereoAudioSource(MEAudioSource* p_source, MEObject* p_object) : MEStereoAudioSource(p_source, p_object) {}
 
-    void VTable0x0c(undefined4) {}   // vtable+0x0c
-    void VTable0x10(float) {}        // vtable+0x10
-    void VTable0x14(float) {}        // vtable+0x14
-    float VTable0x18() { return -1.0f; } // vtable+0x18
-    void VTable0x1c(bool) {}         // vtable+0x1c
+    void SetPriority(float) {} // vtable+0x0c
+    void SetVolume(float) {} // vtable+0x10
+    void SetPitch(float) {} // vtable+0x14
+    float GetPitch() { return -1.0f; } // vtable+0x18
+    void Play(bool p_loop) {} // vtable+0x1c
     bool IsPlaying() { return false; } // vtable+0x20
-    void VTable0x24() {}             // vtable+0x24
-    void VTable0x28(undefined4) {}   // vtable+0x28
+    void Stop() {} // vtable+0x24
+    void SetPlayTime(float) {} // vtable+0x28
 
     // FUNCTION: GRACHTEN 0x004a3790
     void SetPan(float, float) {} // vtable+0x34
@@ -125,19 +125,19 @@ public:
     MENullAudioManager(HWND p_hwnd, const char* p_configFile);
     ~MENullAudioManager();
 
-    CString GetName();                // vtable+0x04
-    MEListener* GetListener();        // vtable+0x08
-    void SetVolume(float p_volume);   // vtable+0x0c
-    float GetVolume();                // vtable+0x10
-    void VTable0x14(undefined4) {}    // vtable+0x14
+    CString GetName(); // vtable+0x04
+    MEListener* GetListener(); // vtable+0x08
+    void SetVolume(float p_volume); // vtable+0x0c
+    float GetVolume(); // vtable+0x10
+    void SetNumFallbackSources(DWORD p_count) {} // vtable+0x14
     // The linker keeps one copy of this empty function for many classes.
     // FUNCTION: GRACHTEN 0x004b58e0
-    void VTable0x1c() {}              // vtable+0x1c
-    void VTable0x20() {}              // vtable+0x20
-    ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object);           // vtable+0x24
-    ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object);     // vtable+0x28
-    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool); // vtable+0x2c
-    MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object);   // vtable+0x30
+    void Clear() {} // vtable+0x1c
+    void Flush() {} // vtable+0x20
+    ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object); // vtable+0x24
+    ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object); // vtable+0x28
+    MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool p_streamed); // vtable+0x2c
+    MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object); // vtable+0x30
 
     float m_volume; // 0x38
 };

@@ -30,7 +30,7 @@ void CAmbientSoundControl::VTable0x08()
     if (m_sound && !m_sound->IsPlaying()) {
         m_wait -= g_game->m_frameTime;
         if (m_wait < 0) {
-            m_sound->VTable0x1c(false);
+            m_sound->Play(false);
             m_wait = MERandom(m_randomWait) + m_minWait;
         }
     }

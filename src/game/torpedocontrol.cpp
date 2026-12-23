@@ -31,7 +31,7 @@ CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner
 {
     m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
     m_unk0xcc = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
-    m_unk0xcc->VTable0x1c(true);
+    m_unk0xcc->Play(true);
     m_velocity = LaunchVelocity(p_owner);
     m_unk0xd4 = new CMissileTrail();
     m_unk0xd4->FUN_0044c040(m_matrix.GetPosition());
@@ -153,8 +153,8 @@ void CTorpedoControl::Explode() // name guessed
     MEVector3 position = m_matrix.GetPosition(); // name guessed
     g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff"));
-    m_unk0xcc->VTable0x24();
-    m_unk0xd0->VTable0x1c(false);
+    m_unk0xcc->Stop();
+    m_unk0xd0->Play(false);
     m_unk0xd0->Release(false);
     m_unk0xd0 = NULL;
     m_unk0xd4->Start();

@@ -150,7 +150,7 @@ void CShutterControl::FUN_0044f290() // name guessed
 {
     m_mode = 0;
     if (m_unk0xcc != NULL) {
-        m_unk0xcc->VTable0x1c(false);
+        m_unk0xcc->Play(false);
     }
 }
 
@@ -159,7 +159,7 @@ void CShutterControl::FUN_0044f2b0() // name guessed
 {
     m_mode = 2;
     if (m_unk0xd0 != NULL) {
-        m_unk0xd0->VTable0x1c(false);
+        m_unk0xd0->Play(false);
     }
 }
 

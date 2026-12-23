@@ -170,7 +170,7 @@ void CItemSource::FUN_0040eae0() // name guessed
         if (control) {
             control->m_unk0xb8 = true;
             if (control->m_sound) {
-                control->m_sound->VTable0x1c(false);
+                control->m_sound->Play(false);
             }
         }
     }
@@ -310,10 +310,10 @@ void CItemSource::EnableAmbientSounds(bool p_enable)
             control->m_unk0xb8 = p_enable;
             if (control->m_sound) {
                 if (p_enable) {
-                    control->m_sound->VTable0x1c(false);
+                    control->m_sound->Play(false);
                 }
                 else {
-                    control->m_sound->VTable0x24();
+                    control->m_sound->Stop();
                 }
             }
         }

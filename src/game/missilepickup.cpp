@@ -24,7 +24,7 @@ void CMissilePickUp::Use(CBoat* p_boat)
 {
     if (!IsUsedUp()) {
         ME3DAudioSource* source = g_audioManager->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", (MEObject*) p_boat);
-        source->VTable0x1c(false);
+        source->Play(false);
         source->Release(true);
         MEVector3 side = SideAxis(p_boat->m_matrix); // name guessed
         METransform matrix = p_boat->m_matrix;

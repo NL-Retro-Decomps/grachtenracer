@@ -104,7 +104,7 @@ void MEAudioDialog::VTable0x10(int p_id)
             delete m_unk0x48;
             m_unk0x48 = NULL;
             m_unk0x48 = g_audioManager->GetStereoSource(m_unk0x38, NULL, false);
-            m_unk0x48->VTable0x1c(false);
+            m_unk0x48->Play(false);
         }
         g_audioManager->SetVolume(m_config.m_unk0x0c);
         break;

@@ -95,7 +95,7 @@ void MEDirectInputMouse::GetPosition(MEVector2& p_pos)
 }
 
 // As a helper with an if, the level is computed in eax, as in the exe; with ?:
-// VC6 takes ecx. name guessed
+// VC6 takes ecx.
 static inline DWORD CooperativeLevel(bool p_exclusive)
 {
     if (p_exclusive) {

@@ -273,7 +273,7 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
             if (sound == NULL) {
                 return;
             }
-            sound->VTable0x10(min(1.0f, ((speed - g_softBumpSpeed) / (g_hardBumpSpeed - g_softBumpSpeed) + 1.0f) * 0.5f));
+            sound->SetVolume(min(1.0f, ((speed - g_softBumpSpeed) / (g_hardBumpSpeed - g_softBumpSpeed) + 1.0f) * 0.5f));
         }
         else {
 #pragma inline_depth(0)
@@ -289,18 +289,18 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
             if (sound == NULL) {
                 return;
             }
-            sound->VTable0x10(min(1.0f, ((speed - g_hardBumpSpeed) / (g_loudestBumpSpeed - g_hardBumpSpeed) + 1.0f) * 0.5f));
+            sound->SetVolume(min(1.0f, ((speed - g_hardBumpSpeed) / (g_loudestBumpSpeed - g_hardBumpSpeed) + 1.0f) * 0.5f));
         }
-        sound->VTable0x24();
-        sound->VTable0x2c();
-        sound->VTable0x1c(false);
+        sound->Stop();
+        sound->Rewind();
+        sound->Play(false);
     }
     else {
         MEVector3 slide = p_hit.m_unk0x0c * speed + p_velocity; // name guessed
         float length = slide.Length();                            // name guessed
         if (length > g_scrapeSpeed) {
-            m_scrape->VTable0x10(min(1.0f, (length - g_scrapeSpeed) / g_loudestScrapeSpeed));
-            m_scrape->VTable0x1c(true);
+            m_scrape->SetVolume(min(1.0f, (length - g_scrapeSpeed) / g_loudestScrapeSpeed));
+            m_scrape->Play(true);
             m_unk0xfc = g_scrapeTime;
         }
     }
@@ -462,42 +462,42 @@ void CBoatControl::VTable0x08()
     // Each ramp reads the pitch twice. Keep both virtual calls in the expression.
     if (m_sound) {
         if (running) {
-            m_sound->VTable0x10(1.0f);
+            m_sound->SetVolume(1.0f);
         }
         else {
-            m_sound->VTable0x10(0.5f);
+            m_sound->SetVolume(0.5f);
         }
         if (m_unk0x154) {
             if (running) {
                 if (m_inWater) {
-                    m_sound->VTable0x14(MERandomFloat(0.05f) + speed * 1.45f + 0.5f);
+                    m_sound->SetPitch(MERandomFloat(0.05f) + speed * 1.45f + 0.5f);
                 }
                 else {
-                    m_sound->VTable0x14(2.0f);
+                    m_sound->SetPitch(2.0f);
                 }
             }
             else {
-                m_sound->VTable0x14(m_sound->VTable0x18() - (m_sound->VTable0x18() - 0.5f) * dt * 0.8f);
+                m_sound->SetPitch(m_sound->GetPitch() - (m_sound->GetPitch() - 0.5f) * dt * 0.8f);
             }
         }
         else if (running) {
-            float pitch = (2.0f - m_sound->VTable0x18()) * dt * 2.0f + m_sound->VTable0x18();
-            m_sound->VTable0x14(min(2.0f, pitch));
+            float pitch = (2.0f - m_sound->GetPitch()) * dt * 2.0f + m_sound->GetPitch();
+            m_sound->SetPitch(min(2.0f, pitch));
         }
         else {
-            float pitch = m_sound->VTable0x18() - (m_sound->VTable0x18() - 0.5f) * dt * 2.5f;
-            m_sound->VTable0x14(max(0.5f, pitch));
+            float pitch = m_sound->GetPitch() - (m_sound->GetPitch() - 0.5f) * dt * 2.5f;
+            m_sound->SetPitch(max(0.5f, pitch));
         }
     }
     if (m_turbo) {
         if (m_turboTime > 0.0f) {
-            m_turbo->VTable0x1c(true);
-            m_turbo->VTable0x14((2.0f - m_turbo->VTable0x18()) * dt * 0.8f + m_turbo->VTable0x18());
+            m_turbo->Play(true);
+            m_turbo->SetPitch((2.0f - m_turbo->GetPitch()) * dt * 0.8f + m_turbo->GetPitch());
         }
         else {
-            m_turbo->VTable0x14(m_turbo->VTable0x18() - (m_turbo->VTable0x18() - 0.5f) * dt * 0.8f);
-            if (m_turbo->VTable0x18() < 0.6f) {
-                m_turbo->VTable0x24();
+            m_turbo->SetPitch(m_turbo->GetPitch() - (m_turbo->GetPitch() - 0.5f) * dt * 0.8f);
+            if (m_turbo->GetPitch() < 0.6f) {
+                m_turbo->Stop();
             }
         }
     }
@@ -506,7 +506,7 @@ void CBoatControl::VTable0x08()
             m_unk0xfc -= dt;
         }
         else {
-            m_scrape->VTable0x24();
+            m_scrape->Stop();
         }
     }
 

@@ -18,13 +18,13 @@ class MEStereoAudioSource;
 
 // Per-sound settings read from the audio configuration file.
 struct MEAudioSetting {
-    MEAudioSetting() : m_unk0x04(1.0f), m_unk0x08(1.0f) {}
+    MEAudioSetting() : m_distanceScale(1.0f), m_dopplerScale(1.0f) {}
 
-    void* Delete(int p_flags); // 0x0041c420, name guessed
+    void* Delete(int p_flags); // 0x0041c420
 
     CString m_name;  // 0x00
-    float m_unk0x04; // 0x04, passed to ME3DAudioSource::VTable0x4c
-    float m_unk0x08; // 0x08, passed to ME3DAudioSource::VTable0x44
+    float m_distanceScale; // 0x04
+    float m_dopplerScale;  // 0x08
 };
 
 // SYNTHETIC: GRACHTEN 0x00473b30
@@ -35,25 +35,25 @@ struct MEAudioSetting {
 class MEAudioManager {
 public:
     MEAudioManager(const char* p_configFile);
-    virtual ~MEAudioManager();                                                            // vtable+0x00
-    virtual CString GetName() = 0;                                                        // vtable+0x04
-    virtual MEListener* GetListener() = 0;                                                // vtable+0x08
-    virtual void SetVolume(float p_volume) = 0;                                           // vtable+0x0c
-    virtual float GetVolume() = 0;                                                        // vtable+0x10
-    virtual void VTable0x14(undefined4) = 0;                                              // vtable+0x14
-    virtual void Update();                                                                // vtable+0x18
-    virtual void VTable0x1c() = 0;                                                        // vtable+0x1c
-    virtual void VTable0x20() = 0;                                                        // vtable+0x20
-    virtual ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object) = 0;  // vtable+0x24
+    virtual ~MEAudioManager(); // vtable+0x00
+    virtual CString GetName() = 0; // vtable+0x04
+    virtual MEListener* GetListener() = 0; // vtable+0x08
+    virtual void SetVolume(float p_volume) = 0; // vtable+0x0c
+    virtual float GetVolume() = 0; // vtable+0x10
+    virtual void SetNumFallbackSources(DWORD p_count) = 0; // vtable+0x14
+    virtual void Update(); // vtable+0x18
+    virtual void Clear() = 0; // vtable+0x1c
+    virtual void Flush() = 0; // vtable+0x20
+    virtual ME3DAudioSource* Create3DSource(const char* p_name, MEObject* p_object) = 0; // vtable+0x24
     virtual ME3DAudioSource* Clone3DSource(ME3DAudioSource* p_source, MEObject* p_object) = 0; // vtable+0x28
-    virtual MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool) = 0; // vtable+0x2c
+    virtual MEStereoAudioSource* CreateStereoSource(const char* p_name, MEObject* p_object, bool p_streamed) = 0; // vtable+0x2c
     virtual MEStereoAudioSource* CloneStereoSource(MEStereoAudioSource* p_source, MEObject* p_object) = 0; // vtable+0x30
 
     void DeleteSources();
 
     void SetMute(bool p_mute);
     ME3DAudioSource* Get3DSource(const char* p_name, MEObject* p_object);
-    MEStereoAudioSource* GetStereoSource(const char* p_name, MEObject* p_object, bool p_unk0x0c);
+    MEStereoAudioSource* GetStereoSource(const char* p_name, MEObject* p_object, bool p_streamed);
 
     bool m_ready;                             // 0x04, false when the device failed to start
     std::vector<MEAudioSource*> m_sources;    // 0x08
@@ -85,22 +85,22 @@ public:
     MEAudioSource(MEAudioSource* p_source, MEObject* p_object);
     // SYNTHETIC: GRACHTEN 0x00474360
     // MEAudioSource::`scalar deleting destructor'
-    virtual ~MEAudioSource();                 // vtable+0x00
+    virtual ~MEAudioSource(); // vtable+0x00
     virtual bool SetName(const char* p_name); // vtable+0x04
 
     // FUNCTION: GRACHTEN 0x004822a0
     virtual CString GetName() { return m_name; } // vtable+0x08
 
-    virtual void VTable0x0c(undefined4) = 0; // vtable+0x0c
-    virtual void VTable0x10(float p_volume) = 0; // vtable+0x10, p_volume name guessed: 0 to 1, CBoatControl passes it
-    virtual void VTable0x14(float p_pitch) = 0; // vtable+0x14, name guessed: engine and turbo pitch
-    virtual float VTable0x18() = 0;          // vtable+0x18
-    virtual void VTable0x1c(bool) = 0;       // vtable+0x1c
-    virtual bool IsPlaying() = 0;            // vtable+0x20
-    virtual void VTable0x24() = 0;           // vtable+0x24
-    virtual void VTable0x28(undefined4) = 0; // vtable+0x28
-    virtual void VTable0x2c();               // vtable+0x2c
-    virtual void Update() = 0;               // vtable+0x30
+    virtual void SetPriority(float p_priority) = 0; // vtable+0x0c
+    virtual void SetVolume(float p_volume) = 0; // vtable+0x10, 0 to 1
+    virtual void SetPitch(float p_pitch) = 0; // vtable+0x14, engine and turbo pitch
+    virtual float GetPitch() = 0; // vtable+0x18
+    virtual void Play(bool p_loop) = 0; // vtable+0x1c
+    virtual bool IsPlaying() = 0; // vtable+0x20
+    virtual void Stop() = 0; // vtable+0x24
+    virtual void SetPlayTime(float p_seconds) = 0; // vtable+0x28
+    virtual void Rewind(); // vtable+0x2c
+    virtual void Update() = 0; // vtable+0x30
 
     void Release(bool p_keepObject);
 
@@ -121,8 +121,8 @@ public:
 
     ~MEStereoAudioSource() {}
 
-    void Update() {}                                   // vtable+0x30
-    virtual void SetPan(float p_left, float p_right) = 0; // vtable+0x34, name guessed: both 0 to 1
+    void Update() {} // vtable+0x30
+    virtual void SetPan(float p_left, float p_right) = 0; // vtable+0x34, both 0 to 1
 };
 
 // SYNTHETIC: GRACHTEN 0x004a3760
@@ -143,14 +143,14 @@ public:
 
     ~ME3DAudioSource() {}
 
-    void Update();                                                    // vtable+0x30
-    virtual void SetPosition(float p_x, float p_y, float p_z) = 0;               // vtable+0x34
-    virtual void GetPosition(MEVector3& p_position) = 0;              // vtable+0x38
-    virtual void VTable0x3c(float, float, float, float, float, float) = 0;                // vtable+0x3c
-    virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;               // vtable+0x40
-    virtual void VTable0x44(float) = 0;                               // vtable+0x44
-    virtual void VTable0x48(undefined4, undefined4, bool) = 0;        // vtable+0x48
-    virtual void VTable0x4c(float) = 0;                               // vtable+0x4c
+    void Update(); // vtable+0x30
+    virtual void SetPosition(float p_x, float p_y, float p_z) = 0; // vtable+0x34
+    virtual void GetPosition(MEVector3& p_position) = 0; // vtable+0x38
+    virtual void SetOrientation(float p_frontX, float p_frontY, float p_frontZ, float p_upX, float p_upY, float p_upZ) = 0; // vtable+0x3c
+    virtual void SetVelocity(float p_x, float p_y, float p_z) = 0; // vtable+0x40
+    virtual void SetDopplerScale(float p_scale) = 0; // vtable+0x44
+    virtual void SetMinMaxDistance(float p_min, float p_max, bool p_audible) = 0; // vtable+0x48, p_audible: still heard beyond p_max
+    virtual void SetDistanceScale(float p_scale) = 0; // vtable+0x4c
 };
 
 // SYNTHETIC: GRACHTEN 0x004a37d0
@@ -163,13 +163,13 @@ public:
 // SIZE 0x04
 class MEListener {
 public:
-    virtual ~MEListener() {}                               // vtable+0x00
-    virtual void SetPosition(float p_x, float p_y, float p_z) = 0;    // vtable+0x04
-    virtual void VTable0x08(float, float, float, float, float, float) = 0;     // vtable+0x08
-    virtual void SetVelocity(float p_x, float p_y, float p_z) = 0;    // vtable+0x0c
+    virtual ~MEListener() {} // vtable+0x00
+    virtual void SetPosition(float p_x, float p_y, float p_z) = 0; // vtable+0x04
+    virtual void SetOrientation(float p_frontX, float p_frontY, float p_frontZ, float p_upX, float p_upY, float p_upZ) = 0; // vtable+0x08
+    virtual void SetVelocity(float p_x, float p_y, float p_z) = 0; // vtable+0x0c
 
-    void SetVelocity(const MEVector3& p_velocity);         // 0x0042c9c0, name guessed
-    void UpdateFromTransform(const METransform& p_transform); // 0x00474780, name guessed: position and the z and y axes
+    void SetVelocity(const MEVector3& p_velocity);         // 0x0042c9c0
+    void UpdateFromTransform(const METransform& p_transform); // 0x00474780, position and the z and y axes
 };
 
 // The out-of-line copy of the inline destructor, kept because the vtable
@@ -197,7 +197,7 @@ public:
 
 extern MEAudioManager* g_audioManager;
 
-void MEDeleteAudioManager(); // name guessed
+void MEDeleteAudioManager();
 
 // TEMPLATE: GRACHTEN 0x0049ce50
 // ??1?$vector@UMEAudioSetting@@V?$allocator@UMEAudioSetting@@@std@@@std@@QAE@XZ

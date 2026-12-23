@@ -4,7 +4,7 @@
 #include <math.h>
 
 // GLOBAL: GRACHTEN 0x004ee8f0
-static const float g_minForce = -10000.0f; // name guessed
+static const float g_minForce = -10000.0f;
 
 // Like the mouse's, the joystick's GUIDs and data format are written out, as
 // the build does not link dinput.lib. GUID_XAxis to GUID_ZAxis are in
@@ -61,7 +61,7 @@ extern "C" const DIDATAFORMAT c_dfDIJoystick = {sizeof(DIDATAFORMAT), sizeof(DIO
 
 // DIEFFECT of DirectInput 6 and later, which ends with dwStartDelay; the game
 // fills in 0x38 bytes. The original leaves dwStartDelay unset.
-struct MEDIEffect { // SIZE 0x38, name guessed
+struct MEDIEffect { // SIZE 0x38
     DWORD dwSize;
     DWORD dwFlags;
     DWORD dwDuration;

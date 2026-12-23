@@ -76,8 +76,8 @@ void MEPivotFocusCam::VTable0x58(CThreeDwords p_unk, bool p_now)
     if (fabs(m_unk0xcc.m_unk0x00 - m_unk0xd8.m_unk0x00) > MEDegToRad(0.5f) ||
         fabs(m_unk0xcc.m_unk0x04 - m_unk0xd8.m_unk0x04) > MEDegToRad(0.5f)) {
         if (m_unk0xec) {
-            m_unk0xec->VTable0x2c();
-            m_unk0xec->VTable0x1c(false);
+            m_unk0xec->Rewind();
+            m_unk0xec->Play(false);
         }
     }
 }

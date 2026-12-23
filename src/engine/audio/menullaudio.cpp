@@ -71,7 +71,7 @@ ME3DAudioSource* MENullAudioManager::Clone3DSource(ME3DAudioSource* p_source, ME
 }
 
 // FUNCTION: GRACHTEN 0x004a3620
-MEStereoAudioSource* MENullAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, bool)
+MEStereoAudioSource* MENullAudioManager::CreateStereoSource(const char* p_name, MEObject* p_object, bool p_streamed)
 {
     return new MENullStereoAudioSource(p_name, p_object);
 }

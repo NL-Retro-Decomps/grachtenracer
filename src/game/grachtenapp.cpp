@@ -576,32 +576,32 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     switch (p_unk) {
     case 0:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         break;
     case 1:
         m_unk0xd0 = new CMainMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 2:
         m_unk0xd0 = new CChampionshipMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 3:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 4:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -619,31 +619,31 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 5:
         m_unk0xd0 = new CAwardModule;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 6:
         m_unk0xd0 = new CChampionshipMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 7:
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 8:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 9:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -661,19 +661,19 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x20;
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 11:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 12:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(true, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -691,19 +691,19 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         m_unk0xc4 = (CTrackList*) &GetGameInfo()->m_unk0x8c;
         m_unk0xd0 = new CTrackMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 14:
         m_unk0xd0 = new CCharacterMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 15:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(false, true);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -720,20 +720,20 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 16:
         m_unk0xd0 = new CLevelEditor;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         break;
     case 17:
         m_unk0xd0 = new CStaticCreditsModule;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 18:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -748,8 +748,8 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         break;
     case 19:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -764,8 +764,8 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
         break;
     case 20:
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         FUN_00407ec0(false, false);
         g_objectList.SetSources(m_unk0xc8[0]);
@@ -790,50 +790,50 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     case 22:
         m_unk0xd0 = new CMovieModule("Media/Movies/Winner.mpg");
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x24();
-            m_unk0x15c->VTable0x2c();
+            m_unk0x15c->Stop();
+            m_unk0x15c->Rewind();
         }
         break;
     case 23:
         m_unk0xd0 = new COptionsMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 24:
         m_unk0xd0 = new CProfileMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 25:
         m_unk0xd0 = new CNewProfileMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 26:
         m_unk0xd0 = new CDifficultyMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 27:
         m_unk0xd0 = new CControlsMenu;
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 28:
         m_unk0xd0 = new CSoundVolumeMenu(true);
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     case 29:
         m_unk0xd0 = new CSoundVolumeMenu(false);
         if (m_unk0x15c) {
-            m_unk0x15c->VTable0x1c(true);
+            m_unk0x15c->Play(true);
         }
         break;
     default:

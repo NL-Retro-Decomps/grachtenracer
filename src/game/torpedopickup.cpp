@@ -21,7 +21,7 @@ void CTorpedoPickUp::Use(CBoat* p_boat)
 {
     if (!IsUsedUp()) {
         ME3DAudioSource* source = g_audioManager->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", (MEObject*) p_boat);
-        source->VTable0x1c(false);
+        source->Play(false);
         source->Release(true);
         g_world->AddChild(new CTorpedoControl(p_boat->m_matrix, p_boat));
     }
