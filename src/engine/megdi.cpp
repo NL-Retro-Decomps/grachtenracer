@@ -119,3 +119,32 @@ void MEGDI::VTable0x5c()
     m_bitmap = CreateCompatibleBitmap(m_unk0x398 ? m_unk0x398 : m_hdc, m_width, m_height);
     m_oldBitmap = SelectObject(m_dc, m_bitmap);
 }
+
+// Empty in the exe.
+void MEGDI::VTable0x28()
+{
+}
+
+void MEGDI::VTable0x74(bool p_a, bool p_b)
+{
+}
+
+void MEGDI::VTable0x78(int p_mode)
+{
+}
+
+void MEGDI::SetTexture(METexture* p_texture)
+{
+}
+// No alpha test, cull mode or fog in software: empty in the exe too.
+void MEGDI::VTable0x7c(bool p_on, float p_ref)
+{
+}
+
+void MEGDI::VTable0x80(int p_mode)
+{
+}
+
+void MEGDI::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+}

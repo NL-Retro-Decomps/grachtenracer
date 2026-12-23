@@ -6,7 +6,7 @@
 #include "engine/methreedwords.h"
 
 // GLOBAL: GRACHTEN 0x004edb10
-static const double g_unk0x4edb10 = 1.0471975511965976; // pi / 3, name guessed
+static const double g_unk0x4edb10 = 60.0 * 0.017453292f; // 60 degrees, name guessed
 
 // GLOBAL: GRACHTEN 0x004edb18
 static const double g_unk0x4edb18 = 55.55555555555556; // 200 km/h in m/s, name guessed

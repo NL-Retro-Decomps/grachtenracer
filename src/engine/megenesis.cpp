@@ -227,3 +227,38 @@ void MEGenesis::DrawPolygon(MEPolygon* p_polygon)
         m_driver->m_renderGouraudPoly(vertices, p_polygon->m_count, m_flags);
     }
 }
+
+// Empty in the exe.
+void MEGenesis::VTable0x20(const MEColor& p_color)
+{
+}
+
+void MEGenesis::VTable0x24(const MEColor& p_color)
+{
+}
+
+void MEGenesis::VTable0x28()
+{
+}
+
+void MEGenesis::DrawLine(MEVertex* p_vertices)
+{
+}
+
+// The exe folds this with MEOpenGL's.
+HDC MEGenesis::GetDC()
+{
+    return m_unk0x398 ? m_unk0x398 : m_hdc;
+}
+// No alpha test, cull mode or fog in software: empty in the exe too.
+void MEGenesis::VTable0x7c(bool p_on, float p_ref)
+{
+}
+
+void MEGenesis::VTable0x80(int p_mode)
+{
+}
+
+void MEGenesis::VTable0x88(const MEWorldUnk0xb0& p_fog)
+{
+}

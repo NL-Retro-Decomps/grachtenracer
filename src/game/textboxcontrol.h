@@ -65,6 +65,7 @@ public:
 
     void VTable0x08(); // vtable+0x08, opens and closes the box and moves the highlight
     void VTable0x0c(); // vtable+0x0c, draws the box and places the text controls
+    float VTable0x1c(); // vtable+0x1c, METextControl's distance
     CString GetName(); // vtable+0x24
     void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
     void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0

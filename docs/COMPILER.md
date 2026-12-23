@@ -729,3 +729,19 @@ and types remain guesses.
   theirs.Difference(mine).Normalized();` before `front.Dot(direction)` fixed it; the call as an argument, or a copy in a
   `MESize2`, does not. To find such a spot, add one `Use(variable);` call at a time in a test copy: when one extra use
   of a variable in one loop puts the registers right, vary only the statements of that loop (2026-12-23).
+
+## What the function score does not see
+
+A class can score 100% on every function and still have a wrong vtable: an override
+that is missing, or one whose name or signature makes it a new slot instead. CI does
+not compare vtables. `tools/reccmp.sh vtable` does; many of its mismatches are only
+folded functions, but a `+` line that carries an original address, or a slot that
+shows another function than the exe has, is worth reading. Declared virtuals without
+a body show up as `(no match)`, and the link counts them as unresolved externals.
+`tools/reccmp.sh datacmp` compares global values (it pairs file statics that share a
+name in the wrong order, so check those by hand).
+
+Give such a missing virtual its body in a `.cpp` file. Adding it inline to a shared header
+changed code elsewhere: declaring the empty `0x7c`/`0x80`/`0x88` overrides on `ME3DSWAPI` in
+`me3dapi.h` turned `CTrackMenu::VTable0x0c` (0x0041e3a0) from 100% into an effective match,
+so they are declared on `MEGDI` and `MEGenesis` only.

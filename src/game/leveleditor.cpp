@@ -2301,3 +2301,11 @@ MEAudioManager* GetAudioManager() // name guessed
 {
     return g_audioManager;
 }
+
+// The exe folds this with CGameModule's, which has the same body.
+void CLevelEditor::VTable0x04(bool p_active)
+{
+    if (g_game) {
+        g_game->SetPaused(!p_active);
+    }
+}

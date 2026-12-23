@@ -23,12 +23,12 @@ public:
     // CModule::~CModule
     virtual ~CModule() {}                  // vtable+0x00
     virtual void VTable0x04(bool) {}       // vtable+0x04, the window became active or inactive
-    virtual bool VTable0x08();             // vtable+0x08
+    virtual bool VTable0x08(); // vtable+0x08
     virtual void VTable0x0c() = 0;         // vtable+0x0c
     virtual void VTable0x10() = 0;         // vtable+0x10
     virtual int UpdateMusic();             // vtable+0x14
     virtual CString VTable0x18();          // vtable+0x18
-    virtual undefined4 VTable0x1c();       // vtable+0x1c
+    virtual undefined4 VTable0x1c(); // vtable+0x1c
 
     void PlayRandomTrack(); // name guessed
     void GetDebugText(CString& p_text); // name guessed: the frame rate and texture memory line

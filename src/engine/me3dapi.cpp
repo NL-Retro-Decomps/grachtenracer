@@ -1215,3 +1215,28 @@ void FUN_ref_entry2_swap_holder(MERefEntry2& p_a, MERefEntry2& p_b) // name gues
     std::swap(p_a, p_b);
 }
 #pragma inline_depth()
+
+// The base renderer's trivial slots. The exe folds each with another
+// function that has the same code.
+METexture* ME3DAPI::CreateTexture()
+{
+    return NULL;
+}
+
+bool ME3DAPI::VTable0x44(bool p_unk)
+{
+    return false;
+}
+
+bool ME3DAPI::VTable0x60()
+{
+    return true;
+}
+
+void ME3DAPI::VTable0x68()
+{
+}
+
+void ME3DAPI::ReleaseDC(HDC p_dc)
+{
+}

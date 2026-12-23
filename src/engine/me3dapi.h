@@ -962,13 +962,13 @@ public:
     void VTable0x24(const MEColor& p_color); // vtable+0x24, fills the viewport with the colour
     void VTable0x40(); // vtable+0x40, copies the back buffer to the window
     void VTable0x5c(); // vtable+0x5c, also makes a new back buffer of the window's size
-    void VTable0x28(); // vtable+0x28, not decompiled yet
-    void VTable0x74(bool p_a, bool p_b); // vtable+0x74, not decompiled yet
-    void VTable0x78(int p_mode); // vtable+0x78, not decompiled yet
-    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, not decompiled yet
-    void VTable0x80(int p_mode); // vtable+0x80, not decompiled yet
-    void SetTexture(METexture* p_texture); // vtable+0x84, not decompiled yet
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
+    void VTable0x28(); // vtable+0x28, empty in the exe
+    void VTable0x74(bool p_a, bool p_b); // vtable+0x74, empty in the exe
+    void VTable0x78(int p_mode); // vtable+0x78, empty in the exe
+    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, empty in the exe
+    void VTable0x80(int p_mode); // vtable+0x80, empty in the exe
+    void SetTexture(METexture* p_texture); // vtable+0x84, empty in the exe
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
     void DrawLine(MEVertex* p_vertices);   // vtable+0x98
     HDC GetDC();       // vtable+0x6c, name guessed
@@ -1062,16 +1062,16 @@ public:
     void VTable0x40();                     // vtable+0x40
     void VTable0x74(bool p_a, bool p_b);   // vtable+0x74, clears flag 4 / 8 when true
     void VTable0x78(BOOL p_on);            // vtable+0x78, sets flag 1
-    void VTable0x20(const MEColor& p_color); // vtable+0x20, not decompiled yet
-    void VTable0x24(const MEColor& p_color); // vtable+0x24, not decompiled yet
-    void VTable0x28();                     // vtable+0x28, not decompiled yet
-    HDC GetDC();                           // vtable+0x6c, not decompiled yet
-    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, not decompiled yet
-    void VTable0x80(int p_mode);           // vtable+0x80, not decompiled yet
+    void VTable0x20(const MEColor& p_color); // vtable+0x20, empty in the exe
+    void VTable0x24(const MEColor& p_color); // vtable+0x24, empty in the exe
+    void VTable0x28();                     // vtable+0x28, empty in the exe
+    HDC GetDC();                           // vtable+0x6c, folded with MEOpenGL's
+    void VTable0x7c(bool p_on, float p_ref); // vtable+0x7c, empty in the exe
+    void VTable0x80(int p_mode);           // vtable+0x80, empty in the exe
     void SetTexture(METexture* p_texture); // vtable+0x84, name guessed
-    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, not decompiled yet
+    void VTable0x88(const MEWorldUnk0xb0& p_fog); // vtable+0x88, empty in the exe
     void DrawPolygon(MEPolygon* p_polygon); // vtable+0x94
-    void DrawLine(MEVertex* p_vertices);   // vtable+0x98, not decompiled yet
+    void DrawLine(MEVertex* p_vertices);   // vtable+0x98, empty in the exe
 
     HMODULE m_library;           // 0x47c, name guessed: freed by the destructor
     MEGenesisDriver* m_driver;   // 0x480, name guessed
