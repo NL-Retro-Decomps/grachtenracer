@@ -79,11 +79,27 @@ inline void allocator<CCanalBoundsPoint>::construct(CCanalBoundsPoint* p_dest, c
 // TEMPLATE: GRACHTEN 0x004a0da0
 // ?insert@?$vector@PAVCCanalBoundsNode@@V?$allocator@PAVCCanalBoundsNode@@@std@@@std@@QAEPAPAVCCanalBoundsNode@@PAPAV3@ABQAV3@@Z
 
+// The box around a node's outline. LoadText needs it to be a class of its own:
+// only then does VC6 inline the node's constructor and still call the vector's.
+// JoinPass copies the corners one by one, not as one block. Names guessed.
+struct CCanalBoundsBox { // SIZE 0x10
+    CCanalBoundsBox() : m_min(0.0f, 0.0f), m_max(0.0f, 0.0f) {}
+    CCanalBoundsBox& operator=(const CCanalBoundsBox& p_other)
+    {
+        m_min = p_other.m_min;
+        m_max = p_other.m_max;
+        return *this;
+    }
+
+    MEVector2 m_min; // 0x00
+    MEVector2 m_max; // 0x08
+};
+
 class CCanalBoundsNode { // SIZE 0x28, name guessed
 public:
-    // The link loader (0x0043e110) builds nodes with `new' (0x28 bytes) and
-    // this inline constructor.
-    __forceinline CCanalBoundsNode();
+    // The link loader (0x0043e110) and LoadText build nodes with `new' (0x28
+    // bytes) and this inline constructor.
+    CCanalBoundsNode() : m_unk0x10(NULL), m_unk0x14(NULL) {}
     // FUNCTION: GRACHTEN 0x0043b630
     ~CCanalBoundsNode()
     {
@@ -108,31 +124,19 @@ public:
     // Inside the box and the outline. name guessed
     bool IsInside(const MEVector2& p_point)
     {
-        if (p_point.m_x >= m_unk0x00 && p_point.m_x <= m_unk0x08 && p_point.m_y >= m_unk0x04
-            && p_point.m_y <= m_unk0x0c) {
+        if (p_point.m_x >= m_box.m_min.m_x && p_point.m_x <= m_box.m_max.m_x && p_point.m_y >= m_box.m_min.m_y
+            && p_point.m_y <= m_box.m_max.m_y) {
             return Contains(p_point);
         }
         return false;
     }
     void* Delete(int p_flags); // 0x0043ba20, name guessed
 
-    float m_unk0x00;                           // 0x00, saved in the CPLG chunk with the next three
-    float m_unk0x04;                           // 0x04
-    float m_unk0x08;                           // 0x08
-    float m_unk0x0c;                           // 0x0c
+    CCanalBoundsBox m_box;                     // 0x00, name guessed: saved in the CPLG chunk
     CCanalBoundsNode* m_unk0x10;               // 0x10, a child
     CCanalBoundsNode* m_unk0x14;               // 0x14, a child
     std::vector<CCanalBoundsPoint> m_points;   // 0x18, name guessed
 };
-
-// LoadText inlines this constructor in NewNode, but calls the vector's
-// constructor. JoinPass inlines both when building its temporary node.
-#pragma inline_depth(2)
-__forceinline CCanalBoundsNode::CCanalBoundsNode() :
-    m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f), m_unk0x10(NULL), m_unk0x14(NULL)
-{
-}
-#pragma inline_depth()
 
 bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b); // name guessed
 

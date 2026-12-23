@@ -10,23 +10,23 @@ void CCanalBoundsNode::AddPoint(const CCanalBoundsPoint& p_point)
 {
     m_points.push_back(p_point);
     if (m_points.size() == 1) {
-        m_unk0x00 = p_point.m_position.m_x;
-        m_unk0x08 = p_point.m_position.m_x;
-        m_unk0x04 = p_point.m_position.m_y;
-        m_unk0x0c = p_point.m_position.m_y;
+        m_box.m_min.m_x = p_point.m_position.m_x;
+        m_box.m_max.m_x = p_point.m_position.m_x;
+        m_box.m_min.m_y = p_point.m_position.m_y;
+        m_box.m_max.m_y = p_point.m_position.m_y;
         return;
     }
-    if (p_point.m_position.m_x < m_unk0x00) {
-        m_unk0x00 = p_point.m_position.m_x;
+    if (p_point.m_position.m_x < m_box.m_min.m_x) {
+        m_box.m_min.m_x = p_point.m_position.m_x;
     }
-    if (p_point.m_position.m_x > m_unk0x08) {
-        m_unk0x08 = p_point.m_position.m_x;
+    if (p_point.m_position.m_x > m_box.m_max.m_x) {
+        m_box.m_max.m_x = p_point.m_position.m_x;
     }
-    if (p_point.m_position.m_y < m_unk0x04) {
-        m_unk0x04 = p_point.m_position.m_y;
+    if (p_point.m_position.m_y < m_box.m_min.m_y) {
+        m_box.m_min.m_y = p_point.m_position.m_y;
     }
-    if (p_point.m_position.m_y > m_unk0x0c) {
-        m_unk0x0c = p_point.m_position.m_y;
+    if (p_point.m_position.m_y > m_box.m_max.m_y) {
+        m_box.m_max.m_y = p_point.m_position.m_y;
     }
 }
 
@@ -102,12 +102,12 @@ static inline int GetExponent(float p_value)
 // FUNCTION: GRACHTEN 0x0043bf30
 bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b) // name guessed
 {
-    float difference = p_a->m_unk0x00 - p_b->m_unk0x00;
+    float difference = p_a->m_box.m_min.m_x - p_b->m_box.m_min.m_x;
     if (difference < 0.0f) {
         return true;
     }
     // Compare the size of the difference through its exponent.
-    return GetExponent(difference) <= -15 && p_a->m_unk0x08 > p_b->m_unk0x08;
+    return GetExponent(difference) <= -15 && p_a->m_box.m_max.m_x > p_b->m_box.m_max.m_x;
 }
 
 // names guessed
@@ -163,10 +163,10 @@ void CCanalBounds::JoinNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b, unsig
         p_out->m_points.push_back(p_b->m_points[p_bStart]);
         p_bStart = (p_bStart + 1) % p_b->m_points.size();
     }
-    p_out->m_unk0x00 = MinFloat(p_a->m_unk0x00, p_b->m_unk0x00);
-    p_out->m_unk0x04 = MinFloat(p_a->m_unk0x04, p_b->m_unk0x04);
-    p_out->m_unk0x08 = MaxFloat(p_a->m_unk0x08, p_b->m_unk0x08);
-    p_out->m_unk0x0c = MaxFloat(p_a->m_unk0x0c, p_b->m_unk0x0c);
+    p_out->m_box.m_min.m_x = MinFloat(p_a->m_box.m_min.m_x, p_b->m_box.m_min.m_x);
+    p_out->m_box.m_min.m_y = MinFloat(p_a->m_box.m_min.m_y, p_b->m_box.m_min.m_y);
+    p_out->m_box.m_max.m_x = MaxFloat(p_a->m_box.m_max.m_x, p_b->m_box.m_max.m_x);
+    p_out->m_box.m_max.m_y = MaxFloat(p_a->m_box.m_max.m_y, p_b->m_box.m_max.m_y);
 }
 
 // Where an edge of p_a is also an edge of p_b (the same corners, the other
@@ -198,7 +198,7 @@ CCanalBoundsNode* CCanalBounds::BuildTree(std::vector<CCanalBoundsNode*>& p_node
     std::vector<CCanalBoundsNode*> inside; // name guessed
     std::vector<CCanalBoundsNode*> outside; // name guessed
     while (!p_nodes.empty()) {
-        if (p_nodes.front()->m_unk0x00 >= root->m_unk0x00 && p_nodes.front()->m_unk0x08 <= root->m_unk0x08) {
+        if (p_nodes.front()->m_box.m_min.m_x >= root->m_box.m_min.m_x && p_nodes.front()->m_box.m_max.m_x <= root->m_box.m_max.m_x) {
             inside.push_back(p_nodes.front());
         }
         else {
@@ -220,9 +220,9 @@ CCanalBoundsNode* CCanalBounds::FindNode(const MEVector2& p_point)
 // FUNCTION: GRACHTEN 0x0043c8a0
 CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVector2& p_point)
 {
-    while (p_node && p_node->m_unk0x00 <= p_point.m_x) {
-        if (p_node->m_unk0x08 >= p_point.m_x) {
-            if (p_point.m_y >= p_node->m_unk0x04 && p_point.m_y <= p_node->m_unk0x0c && p_node->Contains(p_point)) {
+    while (p_node && p_node->m_box.m_min.m_x <= p_point.m_x) {
+        if (p_node->m_box.m_max.m_x >= p_point.m_x) {
+            if (p_point.m_y >= p_node->m_box.m_min.m_y && p_point.m_y <= p_node->m_box.m_max.m_y && p_node->Contains(p_point)) {
                 return p_node;
             }
             CCanalBoundsNode* found = FindNode(p_node->m_unk0x10, p_point); // name guessed
