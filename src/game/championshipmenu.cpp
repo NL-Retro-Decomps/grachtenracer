@@ -67,17 +67,17 @@ void CChampionshipMenu::Open()
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10066 : 10065), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info) {
-        std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &info->m_unk0x00; // name guessed
+        std::vector<CChampionshipInfo*>& entries = info->GetChampionships(); // name guessed
         for (unsigned int i = 0; i < entries.size(); i++) {
-            CGameInfoStrings* entry = entries[i]; // name guessed
+            CChampionshipInfo* entry = entries[i]; // name guessed
             if (entry) {
-                bool owned = theApp.IsChampionshipUnlocked((unsigned long) entry); // name guessed
-                MEModelControl* model = new MEModelControl(entry->m_unk0x04, entry->m_unk0x00); // name guessed
+                bool owned = theApp.IsChampionshipUnlocked(entry); // name guessed
+                MEModelControl* model = new MEModelControl(entry->m_info.m_transform, entry->m_info.m_model); // name guessed
                 m_unk0x3c->AddChild(model);
                 if (!owned) {
                     model->VTable0x34((MEControlCallback) FUN_0041a040);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_unk0x38, ModelName(model->GetName()), g_unk0x4eca58, true, NULL, NULL); // name guessed
+                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_info.m_name, ModelName(model->GetName()), g_unk0x4eca58, true, NULL, NULL); // name guessed
                 item->m_active = owned;
                 page->AddItem(item);
             }
@@ -113,13 +113,11 @@ void CChampionshipMenu::Animate()
     CMenuModule::Animate();
 }
 
-// CGameInfo's member at 0x00 has the layout of a vector of pointers.
-// names guessed
-static inline CGameInfoStrings* FindChampionship(CGameInfo* p_info, int p_index)
+static inline CChampionshipInfo* FindChampionship(CGameInfo* p_info, int p_index)
 {
-    std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &p_info->m_unk0x00;
+    std::vector<CChampionshipInfo*>& entries = p_info->GetChampionships();
     for (unsigned int i = 0; i < entries.size(); i++) {
-        CGameInfoStrings* entry = entries[i];
+        CChampionshipInfo* entry = entries[i];
         if (entry && p_index == (int) i) {
             return entry;
         }
@@ -128,15 +126,15 @@ static inline CGameInfoStrings* FindChampionship(CGameInfo* p_info, int p_index)
 }
 
 // FUNCTION: GRACHTEN 0x00415e70
-CGameInfoStrings* CChampionshipMenu::GetSelected()
+CChampionshipInfo* CChampionshipMenu::GetSelected()
 {
     if (m_unk0x18) {
         CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
         CGameInfo* info = GetGameInfo(); // name guessed
         if (info && item) {
-            std::vector<CGameInfoStrings*>& entries = *(std::vector<CGameInfoStrings*>*) &info->m_unk0x00;
+            std::vector<CChampionshipInfo*>& entries = info->GetChampionships();
             for (unsigned int i = 0; i < entries.size(); i++) {
-                CGameInfoStrings* entry = entries[i]; // name guessed
+                CChampionshipInfo* entry = entries[i]; // name guessed
                 if (entry && item->m_index == (int) i) {
                     return entry;
                 }

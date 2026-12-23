@@ -83,10 +83,10 @@ void CChampionshipRaceModule::UpdateState()
             if (!m_unk0x64) {
                 m_unk0x64 = true;
                 m_unk0x4c->FUN_0044f2b0();
-                CTrackList* tracks = theApp.m_championship; // name guessed
+                CChampionshipInfo* tracks = theApp.m_championship; // name guessed
                 bool last = false; // name guessed: the championship's last track
                 if (tracks) {
-                    last = tracks->m_entries.back() == (CTrackListEntry*) theApp.m_track;
+                    last = tracks->GetTracks().back() == theApp.m_track;
                 }
                 m_unk0x4c->FUN_0044f330(!last);
                 m_state = 8;
@@ -130,14 +130,14 @@ void CChampionshipRaceModule::ShowStandings()
     for (i = 0; i < g_objectList.GetEntryCount(); i++) {
         TextBoxOf(this)->AddRow(g_unk0x520a00, g_unk0x520a00, true);
         CString name; // name guessed
-        if (entries[i]->m_unk0x00 == 1) {
+        if (entries[i]->m_kind == 1) {
             if (theApp.GetProfile()) {
                 name.Format("%d. %s", i + 1, (const char*) theApp.GetProfile()->m_name);
             }
             TextBoxOf(this)->SetRowColors(i, g_colorWhite, g_colorWhite);
         }
         else {
-            name.Format("%d. %s", i + 1, (const char*) ((CGameInfoRecord*) entries[i]->m_unk0x04)->m_unk0x38);
+            name.Format("%d. %s", i + 1, (const char*) entries[i]->m_character->m_name);
             TextBoxOf(this)->SetRowColors(i, g_unk0x520a00, g_unk0x520a00);
         }
         CString points; // name guessed

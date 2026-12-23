@@ -33,25 +33,19 @@ CHighScores::~CHighScores()
     }
 }
 
-// The callers' key keeps the track's name at 0x38; its class is not known.
-static inline const CString& KeyName(void* p_key)
-{
-    return *(const CString*) ((const char*) p_key + 0x38);
-}
-
 // The list of one track: the one named as the key, else a new one with that
 // name, appended.
 // FUNCTION: GRACHTEN 0x0040ba30
-CTrackHighScores* CHighScoreTable::GetTrack(void* p_key)
+CTrackHighScores* CHighScoreTable::GetTrack(CTrackInfo* p_info)
 {
     for (std::vector<CTrackHighScores*>::iterator it = m_items.begin(); it != m_items.end(); it++) {
-        if (_mbscmp((const unsigned char*) (const char*) KeyName(p_key), (const unsigned char*) (const char*) (*it)->m_name) == 0) {
+        if (_mbscmp((const unsigned char*) (const char*) p_info->m_name, (const unsigned char*) (const char*) (*it)->m_name) == 0) {
             return *it;
         }
     }
     CTrackHighScores* scores = new CTrackHighScores;
     if (scores != NULL) {
-        scores->m_name = KeyName(p_key);
+        scores->m_name = p_info->m_name;
         scores->m_ok = true;
         m_items.push_back(scores);
     }
@@ -74,9 +68,9 @@ void CHighScores::Sort()
 // least ten entries and its last entry's time, rounded down, must not be
 // below p_time. The size is read twice, as the source asked for it twice.
 // FUNCTION: GRACHTEN 0x0040bd70
-bool CHighScoreTable::IsLapRecord(void* p_key, float p_time)
+bool CHighScoreTable::IsLapRecord(CTrackInfo* p_info, float p_time)
 {
-    CTrackHighScores* p = GetTrack(p_key);
+    CTrackHighScores* p = GetTrack(p_info);
     if (p == NULL)
         return true;
     if (p->m_lapTimes.size() > 0)
@@ -129,13 +123,13 @@ inline void SortByAddress(CHighScoreEntry** p_first, CHighScoreEntry** p_end)
 // Adds a lap time, the same way as AddRaceTime below does a race time; only
 // the sort differs.
 // FUNCTION: GRACHTEN 0x0040bdd0
-void CHighScoreTable::AddLapTime(void* p_key, float p_time, const CString& p_name)
+void CHighScoreTable::AddLapTime(CTrackInfo* p_info, float p_time, const CString& p_name)
 {
-    CTrackHighScores* p = GetTrack(p_key);
+    CTrackHighScores* p = GetTrack(p_info);
     if (p != NULL && p->m_lapTimes.size() > 0 && p->m_lapTimes.size() >= 10
         && (int) p->m_lapTimes.back()->m_time < p_time)
         return;
-    CTrackHighScores* p_track = GetTrack(p_key);
+    CTrackHighScores* p_track = GetTrack(p_info);
     if (p_track != NULL)
     {
         CHighScoreEntry* p_entry = new CHighScoreEntry(p_name, p_time);
@@ -160,13 +154,13 @@ CHighScoreEntry::CHighScoreEntry(CString p_name, float p_time)
 // Adds a race time to the key's list when it has fewer than ten entries or
 // the time is not slower than the last one's, sorts the list and keeps ten.
 // FUNCTION: GRACHTEN 0x0040bfe0
-void CHighScoreTable::AddRaceTime(void* p_key, float p_time, const CString& p_name)
+void CHighScoreTable::AddRaceTime(CTrackInfo* p_info, float p_time, const CString& p_name)
 {
-    CTrackHighScores* p = GetTrack(p_key);
+    CTrackHighScores* p = GetTrack(p_info);
     if (p != NULL && p->m_raceTimes.size() > 0 && p->m_raceTimes.size() >= 10
         && (int) p->m_raceTimes.back()->m_time < p_time)
         return;
-    CTrackHighScores* p_track = GetTrack(p_key);
+    CTrackHighScores* p_track = GetTrack(p_info);
     if (p_track != NULL)
     {
         CHighScoreEntry* p_entry = new CHighScoreEntry(p_name, p_time);

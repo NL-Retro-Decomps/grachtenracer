@@ -648,14 +648,14 @@ void CInGameInfoControl::UpdateMapMarkers()
     for (; i < g_objectList.GetEntryCount(); i++, offset += sizeof(CObjectEntry)) {
         MESize2 position;
         bool visible = false;
-        if (EntryAt(offset) != player && EntryAt(offset)->m_unk0x08.m_ptr) {
-            MEVector3 world = EntryAt(offset)->m_unk0x08.m_ptr->m_matrix.GetTranslation();
+        if (EntryAt(offset) != player && EntryAt(offset)->m_boat.m_ptr) {
+            MEVector3 world = EntryAt(offset)->m_boat.m_ptr->m_matrix.GetTranslation();
             position = ToMap(world);
             visible = InMapView(*this, position);
         }
         if (visible) {
             SetArrowCorners(points);
-            TurnPoints(points, ArrowHeading(EntryAt(offset)->m_unk0x08.m_ptr->m_matrix));
+            TurnPoints(points, ArrowHeading(EntryAt(offset)->m_boat.m_ptr->m_matrix));
             OffsetPoints(points, position);
             for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
                 ToView(*it);
@@ -868,7 +868,7 @@ void CInGameInfoControl::UpdateCountdown()
 
     std::vector<MESize2> corners;
     corners.resize(4);
-    g_objectList.FindActive(); // The original discards the result.
+    g_objectList.FindPlayer(); // The original discards the result.
     if (m_unk0xa4 && m_unk0xa4->m_unk0xd0 && m_unk0xa4->m_unk0xd0->m_count >= 1) {
         float digit = min(5, m_unk0xa4->m_unk0xd0->m_count - 1);
         for (int i = 0; i < 4; i++) {

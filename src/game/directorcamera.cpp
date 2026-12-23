@@ -105,7 +105,7 @@ void CDirectorCamera::ChangeCamera()
         else {
             count = g_objectList.m_block.m_last - pFirst;
         }
-        MEControl* pControl = (MEControl*) pFirst[MERandom(count)].m_unk0x08; // name guessed
+        MEControl* pControl = (MEControl*) pFirst[MERandom(count)].m_boat; // name guessed
         VTable0x44(pControl);
     }
     else {

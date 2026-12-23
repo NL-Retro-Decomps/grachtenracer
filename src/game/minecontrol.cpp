@@ -42,9 +42,9 @@ void CMineControl::VTable0x08()
         return;
     }
     for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
-        if ((float) age > g_mineArmTime || (MEControl*) entry->m_unk0x08 != m_owner) {
+        if ((float) age > g_mineArmTime || (MEControl*) entry->m_boat != m_owner) {
             MEVector3 position = m_matrix.GetPosition();                               // name guessed
-            MEVector3 boat = ((MEControl*) entry->m_unk0x08)->m_matrix.GetPosition(); // name guessed
+            MEVector3 boat = ((MEControl*) entry->m_boat)->m_matrix.GetPosition(); // name guessed
             if ((position - boat).LengthSquared() < rangeSquared) {
                 Explode();
                 return;

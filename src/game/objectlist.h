@@ -17,6 +17,8 @@ class CBridgeBounds;
 class MEControl;
 struct CPathNode;
 class CWaterArea;
+class CCharacterInfo;
+class CTrackInfo;
 class CPickUpControl;
 class MELensFlareControl;
 class MEActuator;
@@ -49,11 +51,11 @@ public:
     // AddEntry leaves the lap fields for StartRace. The assignment to the
     // smart pointer in the body gives VC6 the unwind state for the insert.
     // Names guessed.
-    CObjectEntry(unsigned long p_unk0x00, unsigned long p_unk0x04) : m_position(0.0f, 0.0f)
+    CObjectEntry(unsigned long p_kind, CCharacterInfo* p_character) : m_position(0.0f, 0.0f)
     {
-        m_unk0x00 = p_unk0x00;
-        m_unk0x04 = p_unk0x04;
-        m_unk0x08 = NULL;
+        m_kind = p_kind;
+        m_character = p_character;
+        m_boat = NULL;
         m_race.m_points = 0;
     }
 
@@ -65,7 +67,7 @@ public:
     // drops the old reference before taking the new one. The dwords at 0x0c
     // to 0x30 travel as they are. names guessed
     CObjectEntry(const CObjectEntry& p_other) :
-        m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_unk0x08(p_other.m_unk0x08)
+        m_kind(p_other.m_kind), m_character(p_other.m_character), m_boat(p_other.m_boat)
     {
         // The copy in _Construct uses fixed offsets for these eight words.
         m_unk0x0c[0] = p_other.m_unk0x0c[0];
@@ -84,9 +86,9 @@ public:
     // FUNCTION: GRACHTEN 0x004042e0
     CObjectEntry& operator=(const CObjectEntry& p_other)
     {
-        m_unk0x00 = p_other.m_unk0x00;
-        m_unk0x04 = p_other.m_unk0x04;
-        m_unk0x08 = p_other.m_unk0x08;
+        m_kind = p_other.m_kind;
+        m_character = p_other.m_character;
+        m_boat = p_other.m_boat;
         m_unk0x0c[0] = p_other.m_unk0x0c[0];
         m_unk0x0c[1] = p_other.m_unk0x0c[1];
         m_unk0x0c[2] = p_other.m_unk0x0c[2];
@@ -99,9 +101,9 @@ public:
         return *this;
     }
 
-    unsigned long m_unk0x00; // 0x00, compared with 1 by 0x00403490
-    unsigned long m_unk0x04; // 0x04, character record read by MakeBoats, name guessed
-    MERefPtr<MEControl> m_unk0x08; // 0x08, the boat from MakeBoats searched for by FindEntry
+    unsigned long m_kind;       // 0x00, 1 the player, 2 the computer
+    CCharacterInfo* m_character;     // 0x04
+    MERefPtr<MEControl> m_boat; // 0x08, the boat MakeBoats made
     // The entry copies move whole words, including before StartRace has
     // set the times. Copying the struct as a whole produces rep movsd.
     union {
@@ -411,7 +413,7 @@ bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403130, name gue
 
 // The comparator the walk at 0x00403760 uses while it moves through the entry
 // block: it swaps p_a and p_b when this returns true. An entry of the player's
-// kind (the dword at 0x00 is 1, see FindActive) is never moved; the others
+// kind (the player's, 1) is never moved; the others
 // come in the order of the float the boat at 0x08 keeps at 0x124, the larger
 // one first. names guessed
 bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b); // 0x00403b80, name guessed
@@ -431,9 +433,9 @@ public:
     {
         CObjectEntry* pLast = m_last;
         for (CObjectEntry* pEntry = m_first; pEntry != pLast; ++pEntry) {
-            if (pEntry->m_unk0x08.m_ptr) {
-                pEntry->m_unk0x08.m_ptr->ReleaseCount();
-                pEntry->m_unk0x08.m_ptr = NULL;
+            if (pEntry->m_boat.m_ptr) {
+                pEntry->m_boat.m_ptr->ReleaseCount();
+                pEntry->m_boat.m_ptr = NULL;
             }
         }
         operator delete((void*) m_first);
@@ -458,30 +460,22 @@ public:
     // Drops the entries of the block. name guessed
     void DropEntries(); // 0x00403300, name guessed
 
-    // Adds one entry with the two arguments at its front to the end of the
-    // block. name guessed
-    void AddEntry(unsigned long p_unk0x00, unsigned long p_unk0x04); // 0x004033e0, name guessed
+    // Adds a racer: 1 the player, 2 the computer. Nothing without a character.
+    void AddEntry(unsigned long p_kind, CCharacterInfo* p_character); // 0x004033e0
 
-    // The first entry whose dword at 0x00 is 1, or NULL when the block has
-    // none. name guessed
-    CObjectEntry* FindActive(); // 0x00403490, name guessed
+    // The player's entry, or NULL.
+    CObjectEntry* FindPlayer(); // 0x00403490
 
-    // The first entry whose pointer at 0x08 is the argument, or NULL when the
-    // block has none. The callers pass a pointer they have just looked up
-    // somewhere else, so this is most likely the reference counted object of
-    // the entry. name guessed
-    CObjectEntry* FindEntry(unsigned long p_unk0x08); // 0x004034b0, name guessed
+    // The entry of a boat, or NULL.
+    CObjectEntry* FindEntry(unsigned long p_boat); // 0x004034b0
 
     // The place of p_entry in the block, or -1 when it is not one of the
     // entries. name guessed
     long IndexOfEntry(CObjectEntry* p_entry); // 0x004034d0, name guessed
 
-    // Walks the entries of the block and gives every entry that asks for one
-    // (the kind at 0x00 is 1 for the player's controller and 2 for the AI's)
-    // a controller of its own and a boat: the controller and the model source
-    // at 0x04 go to the boat's constructor, and the boat takes the place of
-    // whatever the entry held at 0x08, dropping that reference. names guessed
-    void MakeBoats(); // 0x00403520, name guessed
+    // Makes a boat for every entry, with a CUserController for the player and a
+    // CRacerAIController for the computer.
+    void MakeBoats(); // 0x00403520
 
     // Gives every entry back the reference counted object it holds, the same
     // body as ~CObjectEntry (0x004033b0) once per entry. The game module's
@@ -522,11 +516,9 @@ public:
     // pointer to the old one in between. name guessed
     void SetListSource(const char* p_name); // 0x00403e10, name guessed
 
-    // Takes the two source names out of the record at p_unk (the name of the
-    // item source at 0x3c and the list source name at 0x40) and loads them.
-    // The step this adds to the loading total is 0.04 when the item source
-    // changed and 1.0 when it did not. names guessed
-    void SetSources(unsigned long p_unk); // 0x00403e90, name guessed
+    // Loads the scenery and the stage of a track. The step this adds to the
+    // loading total is 0.04 when the scenery changed and 1.0 when it did not.
+    void SetSources(CTrackInfo* p_track); // 0x00403e90
 
     CItemSource* m_unk0x00; // 0x00, deleted by ~CObjectList (0x00403250)
     CItemListSource* m_unk0x04; // 0x04, deleted by ~CObjectList (0x00403250)

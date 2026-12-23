@@ -173,7 +173,7 @@ void CGameModule::Open()
     g_objectList.m_unk0x04->FUN_004119e0();
     g_objectList.MakeBoats();
     for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
-        g_world->AddChild((MEControl*) g_objectList.m_block.m_first[i].m_unk0x08);
+        g_world->AddChild((MEControl*) g_objectList.m_block.m_first[i].m_boat);
     }
 
     CShutterControl* shutter = new CShutterControl(); // name guessed
@@ -363,10 +363,10 @@ int CGameModule::Update()
     if (m_unk0x20->m_unk0x19) {
         CString debugText; // name guessed
         GetDebugText(debugText);
-        CObjectEntry* active = g_objectList.FindActive(); // name guessed
+        CObjectEntry* active = g_objectList.FindPlayer(); // name guessed
         MEVector3 pos = m_unk0x3c->m_matrix.GetPosition(); // name guessed
-        if (active && active->m_unk0x08) {
-            pos = ((MEControl*) active->m_unk0x08)->m_matrix.GetPosition();
+        if (active && active->m_boat) {
+            pos = ((MEControl*) active->m_boat)->m_matrix.GetPosition();
         }
         CString line; // name guessed
         line.Format("%s, pos (%d, %d)", (const char*) debugText, MERound(pos.m_x), MERound(pos.m_z));
@@ -391,17 +391,17 @@ void CGameModule::UpdateState()
             TogglePause();
         }
         g_objectList.StartRace();
-        if (g_objectList.FindActive()) {
-            MEControl* target = (MEControl*) g_objectList.FindActive()->m_unk0x08; // name guessed
+        if (g_objectList.FindPlayer()) {
+            MEControl* target = (MEControl*) g_objectList.FindPlayer()->m_boat; // name guessed
             m_unk0x3c.m_ptr->VTable0x44(target);
             if (m_unk0x34.m_ptr) {
                 m_unk0x34.m_ptr->SetTarget(m_unk0x3c.m_ptr->m_unk0xa0);
             }
         }
         else {
-            m_unk0x3c.m_ptr->VTable0x44((MEControl*) g_objectList.m_block.m_first->m_unk0x08);
+            m_unk0x3c.m_ptr->VTable0x44((MEControl*) g_objectList.m_block.m_first->m_boat);
             if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_unk0x08);
+                m_unk0x34.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
             }
         }
         if (m_unk0x28.m_ptr) {

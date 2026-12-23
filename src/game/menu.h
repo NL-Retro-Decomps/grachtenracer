@@ -14,7 +14,8 @@ class CItemSource;
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
 
-class CGameInfoStrings;
+class CChampionshipInfo;
+class CTrackInfo;
 
 // Held by CMenuModule at 0x18 and deleted with it. The RTTI next to its
 // functions (vtable 0x004eca3c) calls it C3DMenuControl; its slot 0x00 is not
@@ -278,16 +279,7 @@ public:
     int GetChoice();        // vtable+0x28
     void Animate();       // vtable+0x2c
 
-    CGameInfoStrings* GetSelected(); // name guessed: the championship the menu points at
-};
-
-// One track of the track menu: its model's file, its transform and a text.
-// name guessed
-struct CTrackListEntry { // SIZE 0x3c
-    CString m_unk0x00;         // 0x00, name guessed: the model's file
-    METransform m_unk0x04;     // 0x04, name guessed
-    undefined4 m_unk0x34;      // 0x34
-    CString m_unk0x38;         // 0x38, name guessed
+    CChampionshipInfo* GetSelected(); // name guessed: the championship the menu points at
 };
 
 // GLOBAL: GRACHTEN 0x0050a3c8
@@ -303,7 +295,7 @@ public:
     int GetBackChoice();        // vtable+0x24
     int GetChoice();        // vtable+0x28, starts the chosen track
     void Animate();       // vtable+0x2c
-    CTrackListEntry* GetSelected(); // 0x0041e720, name guessed: the track the menu points at
+    CTrackInfo* GetSelected(); // 0x0041e720, name guessed: the track the menu points at
 
     undefined4 m_unk0x8c; // 0x8c
 };
@@ -321,15 +313,7 @@ public:
 // SYNTHETIC: GRACHTEN 0x0041e380
 // CTrackMenu::`scalar deleting destructor'
 
-class CGameInfoWide;
-
-// The first two slots of the selected game info block hold the tracks and
-// the character links read by the loader. Names guessed.
-struct CTrackList { // SIZE 0x5c, prefix only
-    undefined m_unk0x00[0x3c];                 // 0x00
-    std::vector<CTrackListEntry*> m_entries;   // 0x3c, name guessed
-    std::vector<CGameInfoWide*> m_characters; // 0x4c, name guessed
-};
+class CCharacterInfo;
 
 // One of the seven items of the main menu: its number, its turn and place on
 // the circle, and its model (Media\\Menu\\Main\\champion.meo and so on).
@@ -391,7 +375,7 @@ public:
     int GetBackChoice();        // vtable+0x24
     int GetChoice();        // vtable+0x28
     void Animate();       // vtable+0x2c, bobs the camera up and down
-    CGameInfoStrings* GetSelectedEntry(); // 0x004160a0, name guessed
+    CCharacterInfo* GetSelectedEntry(); // 0x004160a0, name guessed
 
     void Open();       // vtable+0x0c, builds the quay with the boats to choose from
     void Close();       // vtable+0x10, hands the chosen item source and character to g_objectList

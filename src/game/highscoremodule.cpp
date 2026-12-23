@@ -36,10 +36,9 @@ void CHighScoreModule::UpdateState()
     CDemoModule::UpdateState();
 }
 
-// CGameInfo's member at 0x00 has the layout of a vector of entries. name guessed
-static inline std::vector<CGameInfoEntry*>& GetEntries(CGameInfo* p_info)
+static inline std::vector<CChampionshipInfo*>& GetEntries(CGameInfo* p_info)
 {
-    return *(std::vector<CGameInfoEntry*>*) &p_info->m_unk0x00;
+    return p_info->GetChampionships();
 }
 
 // FUNCTION: GRACHTEN 0x0042cff0
@@ -47,15 +46,15 @@ void CHighScoreModule::FUN_0042cff0()
 {
     if (GetGameInfo()) {
         int entryIndex = m_unk0x6c;                                  // name guessed
-        CGameInfoEntry* entry = GetEntries(GetGameInfo())[entryIndex]; // name guessed
-        undefined4 value = entry->m_unk0x3c[m_unk0x70];               // name guessed
+        CChampionshipInfo* entry = GetEntries(GetGameInfo())[entryIndex]; // name guessed
+        CTrackInfo* track = entry->GetTracks()[m_unk0x70]; // name guessed
         if (m_unk0x74 == 0) {
             m_unk0x74 = 1;
         }
         else {
             m_unk0x74 = 0;
             m_unk0x70++;
-            if (m_unk0x70 >= entry->m_unk0x3c.size()) {
+            if (m_unk0x70 >= entry->GetTracks().size()) {
                 m_unk0x70 = 0;
                 m_unk0x6c++;
                 if (m_unk0x6c >= GetEntries(GetGameInfo()).size()) {
@@ -63,7 +62,7 @@ void CHighScoreModule::FUN_0042cff0()
                 }
             }
         }
-        FUN_0042d090(value, m_unk0x74);
+        FUN_0042d090(track, m_unk0x74);
     }
 }
 
@@ -114,16 +113,16 @@ static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_le
 // an entry show dashes. names guessed
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042d090
-void CHighScoreModule::FUN_0042d090(undefined4 p_unk, int p_page)
+void CHighScoreModule::FUN_0042d090(CTrackInfo* p_track, int p_page)
 {
     FUN_00420b90(false);
     if (m_unk0x2c) {
         m_unk0x2c->SetUnk0x19(false);
     }
-    CTrackHighScores* scores = GetHighScoreTable().GetTrack((void*) p_unk); // name guessed
+    CTrackHighScores* scores = GetHighScoreTable().GetTrack(p_track); // name guessed
     if (scores) {
         CString title; // name guessed
-        title.Format(" %s / %s ", (const char*) ((CGameInfoRecord*) p_unk)->m_unk0x38, p_page == 0 ? g_stringTable.GetString(0x2774) : g_stringTable.GetString(0x2775));
+        title.Format(" %s / %s ", (const char*) p_track->m_name, p_page == 0 ? g_stringTable.GetString(0x2774) : g_stringTable.GetString(0x2775));
         TextBoxOf(this)->SetTitle(std::string(title), true);
         TextBoxOf(this)->AddColumn(0.05f, 0, false);
         TextBoxOf(this)->AddColumn(0.05f, 1, false);
