@@ -924,13 +924,15 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
 bool IsOlder(CWaterNode* p_a, CWaterNode* p_b); // name guessed
 bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
 
-// Nearest first, back and forth (a cocktail sort). name guessed
-static inline void SortNearestFirst(std::vector<CWaterNode*>& p_nodes)
+// Nearest first, back and forth (a cocktail sort). It takes the two ends of the
+// range: with the vector itself, VC6 gives the end of VTable0x0c other
+// registers. name guessed
+static inline void SortNearestFirst(CWaterNode** p_first, CWaterNode** p_end)
 {
-    if (p_nodes.end() - p_nodes.begin() > 1) {
-        CWaterNode** last = p_nodes.end() - 1; // name guessed
-        CWaterNode** low = p_nodes.begin();    // name guessed
-        CWaterNode** high = p_nodes.end() - 1; // name guessed
+    if (p_end - p_first > 1) {
+        CWaterNode** last = p_end - 1; // name guessed
+        CWaterNode** low = p_first;    // name guessed
+        CWaterNode** high = p_end - 1; // name guessed
         while (low < high) {
             CWaterNode** swapped = NULL; // name guessed
             CWaterNode** p;              // name guessed
@@ -1010,8 +1012,6 @@ static inline MEVector2 EdgeBetween(const MEVector2& p_end, const MEVector2& p_s
     return MEVector2(p_end.m_x - p_start.m_x, p_end.m_y - p_start.m_y);
 }
 
-// Still different in one load: the exe reads m_face.m_vertexStart from the
-// control in the last loop. Read that way here, VC6 keeps it in a register.
 // FUNCTION: GRACHTEN 0x00456b30
 void CWaterControl::VTable0x0c()
 {
@@ -1057,7 +1057,7 @@ void CWaterControl::VTable0x0c()
         BufferOf(*it)->m_data->m_unk0x08 = 1;
     }
 
-    SortNearestFirst(m_unk0x13c);
+    SortNearestFirst(m_unk0x13c.begin(), m_unk0x13c.end());
     SortOldestFirst(m_unk0x14c.begin(), m_unk0x14c.end());
 
     // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
@@ -1116,13 +1116,10 @@ void CWaterControl::VTable0x0c()
     g_unk0x522e6c->FUN_00479850();
     g_unk0x522e6c->VTable0x18(METransform());
     g_unk0x522e6c->FUN_0047a9d0(&m_face, vertices, indices, false);
-    // Reading one member through the pointer keeps the phase in a register, as
-    // in the exe. One load differs: the exe reads this member from the control.
-    const MEFace* face = &m_face; // name guessed
     int vertex = m_face.m_vertexStart; // name guessed
     int index = m_face.m_start;        // name guessed
     for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
-        (*it)->BuildMesh(this, m_face.m_vertices, face->m_vertexStart, &vertex, m_face.m_indices, &index, phase);
+        (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
     }
     g_unk0x522e6c->DrawFaceOnce(&m_face);
     g_unk0x522e6c->FUN_00479870();
