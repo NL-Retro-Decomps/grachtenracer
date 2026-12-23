@@ -19,6 +19,7 @@
 #include "boatcontrol.h"
 #include "boxlayout.h"
 #include "menu.h"
+#include "engine/meround.h"
 
 // As in the canal reader, walking the allocator directly changes how
 // much VC6 can inline in the enclosing destructor. These are non-owning
@@ -304,6 +305,13 @@ void CGameModule::FUN_00420130()
     m_unk0x50.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
 }
 
+// Moves p_matrix over p_distance along p_axis. Names guessed.
+static inline void MoveAlong(METransform& p_matrix, const CThreeDwords& p_axis, float p_distance)
+{
+    CThreeDwords offset(p_axis.m_unk0x00 * p_distance, p_axis.m_unk0x04 * p_distance, p_axis.m_unk0x08 * p_distance); // name guessed
+    p_matrix.Translate((const MEVector3&) offset);
+}
+
 // Advances the race by one frame: reads input, updates music, logic, world,
 // 3D audio listener and renders the scene plus optional debug overlay.
 // names guessed
@@ -335,14 +343,11 @@ int CGameModule::UpdateMusic()
 
     METransform listenerMatrix = m_unk0x3c->m_matrix; // name guessed
     CThreeDwords zAxis(listenerMatrix.m_unk0x00[2], listenerMatrix.m_unk0x00[6], listenerMatrix.m_unk0x00[10]); // name guessed
-    listenerMatrix.Translate((const MEVector3&) CThreeDwords(zAxis.m_unk0x00 * -3.0f, zAxis.m_unk0x04 * -3.0f, zAxis.m_unk0x08 * -3.0f));
+    MoveAlong(listenerMatrix, zAxis, -3.0f);
     g_audioManager->GetListener()->UpdateFromTransform(listenerMatrix);
 
-    MEControl* velControl = m_unk0x3c.m_ptr; // name guessed
-    if (m_unk0x3c->m_unk0xa0) {
-        velControl = m_unk0x3c->m_unk0xa0;
-    }
-    g_audioManager->GetListener()->SetVelocity(velControl->m_unk0x94.m_x, velControl->m_unk0x94.m_y, velControl->m_unk0x94.m_z);
+    MEVector3* velocity = m_unk0x3c->GetUnk0xa0() ? m_unk0x3c->GetUnk0xa0()->GetUnk0x94Ptr() : m_unk0x3c->GetUnk0x94Ptr(); // name guessed
+    g_audioManager->GetListener()->SetVelocity(velocity->m_x, velocity->m_y, velocity->m_z);
     g_audioManager->Update();
 
     if (!g_unk0x522e6c->VTable0x38()) {
@@ -363,7 +368,7 @@ int CGameModule::UpdateMusic()
             pos = ((MEControl*) active->m_unk0x08)->m_matrix.GetPosition();
         }
         CString line; // name guessed
-        line.Format("%s, pos (%d, %d)", (const char*) debugText, (int) pos.m_x, (int) pos.m_z);
+        line.Format("%s, pos (%d, %d)", (const char*) debugText, MERound(pos.m_x), MERound(pos.m_z));
         ((METextControl*) ((CMenuControlHolder&) m_unk0x20).Get())->SetText(line);
         m_unk0x20->VTable0x0c();
     }
