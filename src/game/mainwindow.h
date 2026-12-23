@@ -20,7 +20,7 @@ protected:
     afx_msg void OnPaint();     // guessed name
     afx_msg void OnMove(int x, int y); // guessed name
     afx_msg void OnClose();     // guessed name
-    afx_msg void OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hMenu); // guessed name
+    afx_msg void OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized); // guessed name
     afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags); // guessed name
 
     DECLARE_MESSAGE_MAP()

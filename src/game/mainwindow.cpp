@@ -54,12 +54,12 @@ LRESULT CMainWindow::WindowProc(UINT p_message, WPARAM p_wParam, LPARAM p_lParam
 }
 
 // The window's message map. The exe maps WM_PAINT, WM_MOVE, WM_CLOSE,
-// WM_MENUSELECT and WM_KEYDOWN (entries 0x004ec7e8 up to 0x004ec85c).
+// WM_ACTIVATE and WM_KEYDOWN (entries 0x004ec7e8 up to 0x004ec85c).
 BEGIN_MESSAGE_MAP(CMainWindow, CFrameWnd)
     ON_WM_PAINT()
     ON_WM_MOVE()
     ON_WM_CLOSE()
-    ON_WM_MENUSELECT()
+    ON_WM_ACTIVATE()
     ON_WM_KEYDOWN()
 END_MESSAGE_MAP()
 
@@ -85,13 +85,12 @@ void CMainWindow::OnClose() // name guessed
     }
 }
 
-// Tells the application object that a menu is open while a real item is
-// highlighted, the entry is not a popup (nFlags 1) and the window is not
-// minimised. Passing 0 means the menu was closed. name guessed
+// Tells the application object whether the window is the active one; a
+// minimised window does not count as active. name guessed
 // FUNCTION: GRACHTEN 0x0040cc40
-void CMainWindow::OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hMenu) // name guessed
+void CMainWindow::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized) // name guessed
 {
-    theApp.FUN_00405c20(nItemID != 0 && (UINT) hMenu != 1 && !::IsIconic(m_hWnd));
+    theApp.FUN_00405c20(nState != WA_INACTIVE && bMinimized != TRUE && !::IsIconic(m_hWnd));
 }
 
 // A key goes to the edit control that is being typed into, if any, and then

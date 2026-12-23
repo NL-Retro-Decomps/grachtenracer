@@ -389,8 +389,8 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     return bOk;
 }
 
-// CMainWindow's OnMenuSelect calls this with false when the menu closed and
-// true when it opened. The current module hears about it first; without one,
+// CMainWindow's OnActivate calls this with true when the window becomes active
+// and false when it no longer is. The current module hears about it first; without one,
 // the flag is only stored. name guessed
 // FUNCTION: GRACHTEN 0x00405c20
 void CGrachtenApp::FUN_00405c20(bool p_flag) // name guessed
