@@ -24,7 +24,7 @@ void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m)
 MEGenesisTexture::MEGenesisTexture(MEGenesis* p_api)
 {
     m_handle = 0;
-    m_unk0x18 = 0;
+    m_palette = 0;
     m_api = p_api;
 }
 
@@ -32,10 +32,10 @@ MEGenesisTexture::MEGenesisTexture(MEGenesis* p_api)
 MEGenesisTexture::~MEGenesisTexture()
 {
     if (m_handle) {
-        m_api->m_driver->m_unk0x38(m_handle);
+        m_api->m_driver->m_destroyTexture(m_handle);
     }
-    if (m_unk0x18) {
-        m_api->m_driver->m_unk0x38(m_unk0x18);
+    if (m_palette) {
+        m_api->m_driver->m_destroyTexture(m_palette);
     }
 }
 
@@ -123,17 +123,17 @@ bool MEGenesisTexture::Create(std::vector<MEImage*>& p_images, const METextureOp
         MEGenesisPixelFormat format; // name guessed
         format.m_format = 0xf;
         format.m_flags = 8;
-        m_unk0x18 = m_api->m_driver->m_createTexture(256, 1, 1, &format);
-        if (m_unk0x18 == 0) {
+        m_palette = m_api->m_driver->m_createTexture(256, 1, 1, &format);
+        if (m_palette == 0) {
             return false;
         }
         p_images[0]->ToIndexed();
-        m_api->m_driver->m_lock(m_unk0x18, 0, &bits);
+        m_api->m_driver->m_lock(m_palette, 0, &bits);
         for (int i = 0; i < 256; i++) {
             MEColor color = p_images[0]->m_palette[(BYTE) i]; // name guessed
             ((DWORD*) bits)[i] = (((((color.m_alpha << 8) + color.m_blue) << 8) + color.m_green) << 8) + color.m_red;
         }
-        m_api->m_driver->m_unlock(m_unk0x18, 0);
+        m_api->m_driver->m_unlock(m_palette, 0);
 
         format.m_format = 1;
         format.m_flags = 2;
@@ -153,7 +153,7 @@ bool MEGenesisTexture::Create(std::vector<MEImage*>& p_images, const METextureOp
             m_api->m_driver->m_unlock(m_handle, level);
             m_memorySize += p_images[level]->m_width * p_images[level]->m_height;
         }
-        m_api->m_driver->m_setPalette(m_handle, m_unk0x18);
+        m_api->m_driver->m_setPalette(m_handle, m_palette);
     }
     return true;
 }

@@ -54,7 +54,7 @@ MEDX5::MEDX5(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_dept
     MEDebugPrint("DX5: Create width = %d, height = %d, bpp = %d, windowed = %d\n", p_width, p_height, p_depth, p_windowed);
     if (!CreateDirectDraw(p_driver) || !CreateSurfaces() || !CreateZBuffer() ||
         !CreateDevice() || !CreateViewport() || !FindTextureFormats()) {
-        FUN_004a6c30();
+        ReleaseObjects();
         MEDebugPrint("DX5: Initialization failed.\n");
         return;
     }
@@ -95,11 +95,11 @@ void MEDX5::ReleaseDC(HDC p_dc)
 MEDX5::~MEDX5()
 {
     Shutdown();
-    FUN_004a6c30();
+    ReleaseObjects();
 }
 
 // FUNCTION: GRACHTEN 0x004a6c30
-void MEDX5::FUN_004a6c30()
+void MEDX5::ReleaseObjects()
 {
     if (m_surface && m_zbuffer) {
         m_surface->DeleteAttachedSurface(0, m_zbuffer);
@@ -776,32 +776,32 @@ HRESULT WINAPI MEDX5Find32BitAlphaFormat(DDSURFACEDESC* p_desc, void* p_context)
 void MEDX5::SetRenderStates()
 {
     if (m_deviceDesc.dpcTriCaps.dwRasterCaps & 1) {
-        m_device->VTable0x5c(0x1a, TRUE); // D3DRENDERSTATE_DITHERENABLE
+        m_device->SetRenderState(0x1a, TRUE); // D3DRENDERSTATE_DITHERENABLE
     }
     else {
-        m_device->VTable0x5c(0x1a, FALSE);
+        m_device->SetRenderState(0x1a, FALSE);
     }
-    m_device->VTable0x5c(0x09, 2); // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
-    m_device->VTable0x5c(0x08, 3); // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
+    m_device->SetRenderState(0x09, 2); // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
+    m_device->SetRenderState(0x08, 3); // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
     if (!HasAlphaTest()) {
         MEDebugPrint("DX5: No alpha test supported, using color keying instead.\n");
     }
-    m_device->VTable0x5c(0x0f, HasAlphaTest() != FALSE); // D3DRENDERSTATE_ALPHATESTENABLE
-    m_device->VTable0x5c(0x19, 8);                     // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+    m_device->SetRenderState(0x0f, HasAlphaTest() != FALSE); // D3DRENDERSTATE_ALPHATESTENABLE
+    m_device->SetRenderState(0x19, 8);                     // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
     if (!HasAlphaTest() && !(bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DX5: Color keying and alpha test not supported, things will look really weird.\n");
     }
-    m_device->VTable0x5c(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
-    m_device->VTable0x5c(0x1b, TRUE);  // D3DRENDERSTATE_ALPHABLENDENABLE
-    m_device->VTable0x5c(0x07, TRUE);  // D3DRENDERSTATE_ZENABLE
-    m_device->VTable0x5c(0x2f, 0);     // D3DRENDERSTATE_ZBIAS
+    m_device->SetRenderState(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
+    m_device->SetRenderState(0x1b, TRUE);  // D3DRENDERSTATE_ALPHABLENDENABLE
+    m_device->SetRenderState(0x07, TRUE);  // D3DRENDERSTATE_ZENABLE
+    m_device->SetRenderState(0x2f, 0);     // D3DRENDERSTATE_ZBIAS
     if (!(m_deviceDesc.dpcTriCaps.dwTextureCaps & 1)) {
         MEDebugPrint("DX5: Perspective correct texturing not supported, things will look really weird.\n");
     }
-    m_device->VTable0x5c(0x04, TRUE); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
-    m_device->VTable0x5c(0x15, 2);    // D3DRENDERSTATE_TEXTUREMAPBLEND: D3DTBLEND_MODULATE
-    m_device->VTable0x5c(0x11, 2);    // D3DRENDERSTATE_TEXTUREMAG: D3DFILTER_LINEAR
-    m_device->VTable0x5c(0x12, 2);    // D3DRENDERSTATE_TEXTUREMIN: D3DFILTER_LINEAR
+    m_device->SetRenderState(0x04, TRUE); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
+    m_device->SetRenderState(0x15, 2);    // D3DRENDERSTATE_TEXTUREMAPBLEND: D3DTBLEND_MODULATE
+    m_device->SetRenderState(0x11, 2);    // D3DRENDERSTATE_TEXTUREMAG: D3DFILTER_LINEAR
+    m_device->SetRenderState(0x12, 2);    // D3DRENDERSTATE_TEXTUREMIN: D3DFILTER_LINEAR
     if (m_deviceDesc.dpcTriCaps.dwTextureCaps & 0x20) {
         MEDebugPrint("DX5: Device accepts only square textures, scaling textures, things will look less good.\n");
     }
@@ -850,7 +850,7 @@ void MEDX5::ClearDepth()
         rect.top = m_viewport.top;
         rect.right = m_viewport.right;
         rect.bottom = m_viewport.bottom;
-        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 2), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
+        MEDX5Failed(m_d3dViewport->Clear(1, &rect, 2), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
     }
 }
 
@@ -863,7 +863,7 @@ void MEDX5::Clear(const MEColor& p_color)
         rect.top = 0;
         rect.right = m_width;
         rect.bottom = m_height;
-        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 3), "Clearing Screen"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+        MEDX5Failed(m_d3dViewport->Clear(1, &rect, 3), "Clearing Screen"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
     }
 }
 
@@ -876,7 +876,7 @@ void MEDX5::ClearViewport(const MEColor& p_color)
         rect.top = m_viewport.top;
         rect.right = m_viewport.right;
         rect.bottom = m_viewport.bottom;
-        MEDX5Failed(m_d3dViewport->VTable0x30(1, &rect, 3), "Clearing Viewport"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
+        MEDX5Failed(m_d3dViewport->Clear(1, &rect, 3), "Clearing Viewport"); // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
     }
 }
 
@@ -897,11 +897,11 @@ bool MEDX5::SetDialogMode(bool p_on)
 bool MEDX5::BeginScene()
 {
     ME3DAPI::BeginScene();
-    if (FAILED(m_device->VTable0x28())) {
+    if (FAILED(m_device->BeginScene())) {
         if (!RestoreSurfaces()) {
             return false;
         }
-        if (MEDX5Failed(m_device->VTable0x28(), "BeginScene")) {
+        if (MEDX5Failed(m_device->BeginScene(), "BeginScene")) {
             return false;
         }
     }
@@ -912,7 +912,7 @@ bool MEDX5::BeginScene()
 bool MEDX5::EndScene()
 {
     ME3DAPI::EndScene();
-    return !MEDX5Failed(m_device->VTable0x2c(), "EndScene");
+    return !MEDX5Failed(m_device->EndScene(), "EndScene");
 }
 
 // FUNCTION: GRACHTEN 0x004a8500
@@ -971,8 +971,8 @@ METexture* MEDX5::CreateTexture()
 // FUNCTION: GRACHTEN 0x004a8710
 void MEDX5::SetDepthMode(bool p_test, bool p_write)
 {
-    m_device->VTable0x5c(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
-    m_device->VTable0x5c(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
+    m_device->SetRenderState(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->SetRenderState(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
 }
 
 // FUNCTION: GRACHTEN 0x004a8750
@@ -981,16 +981,16 @@ void MEDX5::SetBlendMode(int p_mode)
     // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
     switch (p_mode) {
     case 1:
-        m_device->VTable0x5c(0x13, 2); // D3DBLEND_ONE
-        m_device->VTable0x5c(0x14, 2); // D3DBLEND_ONE
+        m_device->SetRenderState(0x13, 2); // D3DBLEND_ONE
+        m_device->SetRenderState(0x14, 2); // D3DBLEND_ONE
         break;
     case 2:
-        m_device->VTable0x5c(0x13, 1); // D3DBLEND_ZERO
-        m_device->VTable0x5c(0x14, 4); // D3DBLEND_INVSRCCOLOR
+        m_device->SetRenderState(0x13, 1); // D3DBLEND_ZERO
+        m_device->SetRenderState(0x14, 4); // D3DBLEND_INVSRCCOLOR
         break;
     default:
-        m_device->VTable0x5c(0x13, 5); // D3DBLEND_SRCALPHA
-        m_device->VTable0x5c(0x14, 6); // D3DBLEND_INVSRCALPHA
+        m_device->SetRenderState(0x13, 5); // D3DBLEND_SRCALPHA
+        m_device->SetRenderState(0x14, 6); // D3DBLEND_INVSRCALPHA
         break;
     }
 }
@@ -999,10 +999,10 @@ void MEDX5::SetBlendMode(int p_mode)
 void MEDX5::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
-        m_device->VTable0x5c(1, static_cast<MEDX5Texture*>(p_texture)->m_handle);
+        m_device->SetRenderState(1, static_cast<MEDX5Texture*>(p_texture)->m_handle);
     }
     else {
-        m_device->VTable0x5c(1, 0);
+        m_device->SetRenderState(1, 0);
     }
 }
 
@@ -1017,19 +1017,19 @@ void MEDX5::SetAlphaTest(bool p_on, float p_ref)
             else if (p_ref > 1.0f) {
                 p_ref = 1.0f;
             }
-            m_device->VTable0x5c(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
-            m_device->VTable0x5c(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
+            m_device->SetRenderState(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
+            m_device->SetRenderState(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
         }
         else if ((bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
-            m_device->VTable0x5c(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
+            m_device->SetRenderState(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
     else {
         if (HasAlphaTest()) {
-            m_device->VTable0x5c(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+            m_device->SetRenderState(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
         else if ((bool) ((m_deviceDesc.dwDevCaps >> 10) & 1)) {
-            m_device->VTable0x5c(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
+            m_device->SetRenderState(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
 }
@@ -1110,6 +1110,6 @@ bool MEDX5CheckResult(HRESULT p_result, const char* p_function)
     if (p_result == DD_OK) {
         return false;
     }
-    MEDebugPrint("DX5: Error %x in %s: %s\n", p_result, p_function, FUN_004af0f0(p_result));
+    MEDebugPrint("DX5: Error %x in %s: %s\n", p_result, p_function, MEGetDirectXErrorText(p_result));
     return true;
 }

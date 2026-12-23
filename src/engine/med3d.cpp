@@ -11,7 +11,7 @@
 // FUNCTION: GRACHTEN 0x0048fc90
 MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_depth, GUID* p_driver, GUID* p_device)
     : ME3DAPI(p_hwnd, p_width, p_height, p_windowed, p_depth),
-      m_unk0x42c(p_driver == NULL), m_videoTextures(false), m_hardware(false),
+      m_primaryDriver(p_driver == NULL), m_videoTextures(false), m_hardware(false),
       m_ddraw(NULL), m_primary(NULL), m_surface(NULL), m_zbuffer(NULL), m_d3d(NULL), m_device(NULL)
 {
     memset(&m_deviceGuid, 0, sizeof(m_deviceGuid));
@@ -26,7 +26,7 @@ MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_dept
                  p_width, p_height, p_depth, p_windowed);
     if (!IsDirectDraw7Available()) {
         MEDebugPrint("DIRECTX: DirectX 7.0 is not installed\n");
-        FUN_0048ff90();
+        ReleaseObjects();
         return;
     }
 
@@ -36,7 +36,7 @@ MED3D::MED3D(HWND p_hwnd, int p_width, int p_height, bool p_windowed, int p_dept
         Initialize();
     }
     else {
-        FUN_0048ff90();
+        ReleaseObjects();
         MEDebugPrint("DIRECTX: Initialization failed.\n");
     }
 }
@@ -71,17 +71,17 @@ void MED3D::ReleaseDC(HDC p_dc)
 MED3D::~MED3D()
 {
     Shutdown();
-    FUN_0048ff90();
+    ReleaseObjects();
 }
 
 // FUNCTION: GRACHTEN 0x0048ff90
-void MED3D::FUN_0048ff90()
+void MED3D::ReleaseObjects()
 {
     if (m_surface && m_zbuffer) {
         m_surface->DeleteAttachedSurface(0, m_zbuffer);
     }
     if (m_device) {
-        m_device->VTable0x8c(0, 0);
+        m_device->SetTexture(0, 0);
     }
     if (m_ddraw) {
         m_ddraw->SetCooperativeLevel(NULL, DDSCL_NORMAL);
@@ -809,85 +809,85 @@ HRESULT CALLBACK MEFind32BitAlphaFormat(DDPIXELFORMAT* p_format, void* p_context
 // FUNCTION: GRACHTEN 0x00491bb0
 void MED3D::SetDefaultStates()
 {
-    m_device->VTable0x50(0x88, 1); // D3DRENDERSTATE_CLIPPING
-    m_device->VTable0x50(0x8a, 0); // D3DRENDERSTATE_EXTENTS
-    m_device->VTable0x50(0x98, 0); // D3DRENDERSTATE_CLIPPLANEENABLE
-    m_device->VTable0x50(0x34, 0); // D3DRENDERSTATE_STENCILENABLE
-    m_device->VTable0x50(9, 2);    // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
-    m_device->VTable0x50(8, 3);    // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
-    m_device->VTable0x50(0x21, 0); // D3DRENDERSTATE_STIPPLEDALPHA
-    m_device->VTable0x50(0x8d, 1); // D3DRENDERSTATE_COLORVERTEX
+    m_device->SetRenderState(0x88, 1); // D3DRENDERSTATE_CLIPPING
+    m_device->SetRenderState(0x8a, 0); // D3DRENDERSTATE_EXTENTS
+    m_device->SetRenderState(0x98, 0); // D3DRENDERSTATE_CLIPPLANEENABLE
+    m_device->SetRenderState(0x34, 0); // D3DRENDERSTATE_STENCILENABLE
+    m_device->SetRenderState(9, 2);    // D3DRENDERSTATE_SHADEMODE: D3DSHADE_GOURAUD
+    m_device->SetRenderState(8, 3);    // D3DRENDERSTATE_FILLMODE: D3DFILL_SOLID
+    m_device->SetRenderState(0x21, 0); // D3DRENDERSTATE_STIPPLEDALPHA
+    m_device->SetRenderState(0x8d, 1); // D3DRENDERSTATE_COLORVERTEX
     if (m_caps.dpcTriCaps.dwRasterCaps & 1) {
-        m_device->VTable0x50(0x1a, 1); // D3DRENDERSTATE_DITHERENABLE
+        m_device->SetRenderState(0x1a, 1); // D3DRENDERSTATE_DITHERENABLE
     }
     else {
-        m_device->VTable0x50(0x1a, 0);
+        m_device->SetRenderState(0x1a, 0);
     }
-    m_device->VTable0x50(2, 0);    // D3DRENDERSTATE_ANTIALIAS
-    m_device->VTable0x50(0x28, 0); // D3DRENDERSTATE_EDGEANTIALIAS
-    m_device->VTable0x50(0x97, 0); // D3DRENDERSTATE_VERTEXBLEND
-    m_device->VTable0x50(0x89, 0); // D3DRENDERSTATE_LIGHTING
-    m_device->VTable0x50(0x1c, 0); // D3DRENDERSTATE_FOGENABLE
-    m_device->VTable0x50(0x23, 0); // D3DRENDERSTATE_FOGTABLEMODE
-    m_device->VTable0x50(0x30, 0); // D3DRENDERSTATE_RANGEFOGENABLE
-    m_device->VTable0x50(0x16, 3); // D3DRENDERSTATE_CULLMODE: D3DCULL_CCW
+    m_device->SetRenderState(2, 0);    // D3DRENDERSTATE_ANTIALIAS
+    m_device->SetRenderState(0x28, 0); // D3DRENDERSTATE_EDGEANTIALIAS
+    m_device->SetRenderState(0x97, 0); // D3DRENDERSTATE_VERTEXBLEND
+    m_device->SetRenderState(0x89, 0); // D3DRENDERSTATE_LIGHTING
+    m_device->SetRenderState(0x1c, 0); // D3DRENDERSTATE_FOGENABLE
+    m_device->SetRenderState(0x23, 0); // D3DRENDERSTATE_FOGTABLEMODE
+    m_device->SetRenderState(0x30, 0); // D3DRENDERSTATE_RANGEFOGENABLE
+    m_device->SetRenderState(0x16, 3); // D3DRENDERSTATE_CULLMODE: D3DCULL_CCW
     if (!HasAlphaTest()) {
         MEDebugPrint("DIRECTX: No alpha test supported, using color keying instead.\n");
     }
-    m_device->VTable0x50(0x0f, HasAlphaTest() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
-    m_device->VTable0x50(0x19, 8);            // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+    m_device->SetRenderState(0x0f, HasAlphaTest() ? 1 : 0); // D3DRENDERSTATE_ALPHATESTENABLE
+    m_device->SetRenderState(0x19, 8);            // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
     if (!HasAlphaTest() && !(bool) ((m_caps.dwDevCaps >> 10) & 1)) {
         MEDebugPrint("DIRECTX: Color keying and alpha test not supported, things will look really weird.\n");
     }
-    m_device->VTable0x50(0x90, 0); // D3DRENDERSTATE_COLORKEYBLENDENABLE
-    m_device->VTable0x50(0x29, 0); // D3DRENDERSTATE_COLORKEYENABLE
-    m_device->VTable0x50(0x1b, 1); // D3DRENDERSTATE_ALPHABLENDENABLE
-    m_device->VTable0x50(0x2f, 0); // D3DRENDERSTATE_ZBIAS
+    m_device->SetRenderState(0x90, 0); // D3DRENDERSTATE_COLORKEYBLENDENABLE
+    m_device->SetRenderState(0x29, 0); // D3DRENDERSTATE_COLORKEYENABLE
+    m_device->SetRenderState(0x1b, 1); // D3DRENDERSTATE_ALPHABLENDENABLE
+    m_device->SetRenderState(0x2f, 0); // D3DRENDERSTATE_ZBIAS
     if (!m_zbuffer) {
-        m_device->VTable0x50(7, 0); // D3DRENDERSTATE_ZENABLE: off
+        m_device->SetRenderState(7, 0); // D3DRENDERSTATE_ZENABLE: off
     }
     else if (m_caps.dpcTriCaps.dwRasterCaps & 0x40000) {
-        m_device->VTable0x50(7, 2); // D3DZB_USEW
+        m_device->SetRenderState(7, 2); // D3DZB_USEW
     }
     else {
-        m_device->VTable0x50(7, 1); // D3DZB_TRUE
+        m_device->SetRenderState(7, 1); // D3DZB_TRUE
     }
     if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x4000000) {
-        m_device->VTable0x94(0, 0x10, 5); // D3DTSS_MAGFILTER: anisotropic
+        m_device->SetTextureStageState(0, 0x10, 5); // D3DTSS_MAGFILTER: anisotropic
     }
     else if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x2000000) {
-        m_device->VTable0x94(0, 0x10, 2); // linear
+        m_device->SetTextureStageState(0, 0x10, 2); // linear
     }
     else {
-        m_device->VTable0x94(0, 0x10, 1); // point
+        m_device->SetTextureStageState(0, 0x10, 1); // point
     }
     if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x400) {
-        m_device->VTable0x94(0, 0x11, 3); // D3DTSS_MINFILTER: anisotropic
+        m_device->SetTextureStageState(0, 0x11, 3); // D3DTSS_MINFILTER: anisotropic
     }
     else if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x200) {
-        m_device->VTable0x94(0, 0x11, 2); // linear
+        m_device->SetTextureStageState(0, 0x11, 2); // linear
     }
     else {
-        m_device->VTable0x94(0, 0x11, 1); // point
+        m_device->SetTextureStageState(0, 0x11, 1); // point
     }
     if (m_caps.dpcTriCaps.dwTextureFilterCaps & 0x20) {
-        m_device->VTable0x94(0, 0x12, 3); // D3DTSS_MIPFILTER: linear
+        m_device->SetTextureStageState(0, 0x12, 3); // D3DTSS_MIPFILTER: linear
     }
     else {
-        m_device->VTable0x94(0, 0x12, 2); // point
+        m_device->SetTextureStageState(0, 0x12, 2); // point
     }
-    m_device->VTable0x94(0, 0x0c, 1); // D3DTSS_ADDRESS: D3DTADDRESS_WRAP
-    m_device->VTable0x94(1, 1, 1);    // D3DTSS_COLOROP: D3DTOP_DISABLE, stages 1 to 7
-    m_device->VTable0x94(2, 1, 1);
-    m_device->VTable0x94(3, 1, 1);
-    m_device->VTable0x94(4, 1, 1);
-    m_device->VTable0x94(5, 1, 1);
-    m_device->VTable0x94(6, 1, 1);
-    m_device->VTable0x94(7, 1, 1);
+    m_device->SetTextureStageState(0, 0x0c, 1); // D3DTSS_ADDRESS: D3DTADDRESS_WRAP
+    m_device->SetTextureStageState(1, 1, 1);    // D3DTSS_COLOROP: D3DTOP_DISABLE, stages 1 to 7
+    m_device->SetTextureStageState(2, 1, 1);
+    m_device->SetTextureStageState(3, 1, 1);
+    m_device->SetTextureStageState(4, 1, 1);
+    m_device->SetTextureStageState(5, 1, 1);
+    m_device->SetTextureStageState(6, 1, 1);
+    m_device->SetTextureStageState(7, 1, 1);
     if (!(m_caps.dpcTriCaps.dwTextureCaps & 1)) {
         MEDebugPrint("DIRECTX: Perspective correct texturing not supported, things will look really weird.\n");
     }
-    m_device->VTable0x50(4, 1); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
+    m_device->SetRenderState(4, 1); // D3DRENDERSTATE_TEXTUREPERSPECTIVE
     if (m_caps.dpcTriCaps.dwTextureCaps & 0x20) {
         MEDebugPrint("DIRECTX: Device accepts only square textures, scaling textures, things will look less good.\n");
     }
@@ -948,11 +948,11 @@ void MED3D::SetViewport(const RECT* p_viewport)
     viewport.m_height = m_viewport.bottom - m_viewport.top;
     viewport.m_minZ = 0.0f;
     viewport.m_maxZ = 1.0f;
-    MEDXFailed(m_device->VTable0x34(&viewport), "SetViewPort");
+    MEDXFailed(m_device->SetViewport(&viewport), "SetViewPort");
 }
 
 // FUNCTION: GRACHTEN 0x004921e0
-void MED3D::FUN_004921e0(const METransform& p_transform, float* p_matrix)
+void MED3D::ToD3DMatrix(const METransform& p_transform, float* p_matrix)
 {
     D3DMATRIX matrix(
         p_transform.Get(0, 0), p_transform.Get(1, 0), p_transform.Get(2, 0), 0.0f,
@@ -985,7 +985,7 @@ void MED3D::SetPerspective(float p_near, float p_far, float p_fovX)
     matrix[3][2] = -q * p_near;
     matrix[3][3] = 0.0f;
     matrix[2][3] = 1.0f;
-    m_device->VTable0x2c(3, &matrix[0][0]); // D3DTRANSFORMSTATE_PROJECTION
+    m_device->SetTransform(3, &matrix[0][0]); // D3DTRANSFORMSTATE_PROJECTION
 }
 
 // FUNCTION: GRACHTEN 0x00492360
@@ -1010,7 +1010,7 @@ void MED3D::SetOrthographic(float p_near, float p_far, float p_halfWidth)
     matrix[3][1] = 0.0f;
     matrix[3][2] = -(p_near / depth);
     matrix[3][3] = 1.0f;
-    m_device->VTable0x2c(3, &matrix[0][0]);
+    m_device->SetTransform(3, &matrix[0][0]);
 }
 
 // FUNCTION: GRACHTEN 0x00492440
@@ -1018,8 +1018,8 @@ void MED3D::SetViewTransform(const METransform& p_view)
 {
     SetView(p_view);
     float matrix[16];
-    FUN_004921e0(p_view, matrix);
-    m_device->VTable0x2c(2, matrix); // D3DTRANSFORMSTATE_VIEW
+    ToD3DMatrix(p_view, matrix);
+    m_device->SetTransform(2, matrix); // D3DTRANSFORMSTATE_VIEW
 }
 
 // FUNCTION: GRACHTEN 0x004924d0
@@ -1027,8 +1027,8 @@ void MED3D::SetModelTransform(const METransform& p_transform)
 {
     ME3DAPI::SetModelTransform(p_transform);
     float matrix[16];
-    FUN_004921e0(p_transform, matrix);
-    m_device->VTable0x2c(1, matrix); // D3DTRANSFORMSTATE_WORLD
+    ToD3DMatrix(p_transform, matrix);
+    m_device->SetTransform(1, matrix); // D3DTRANSFORMSTATE_WORLD
 }
 
 // FUNCTION: GRACHTEN 0x00492530
@@ -1040,7 +1040,7 @@ void MED3D::ClearDepth()
         rect.top = m_viewport.top;
         rect.right = m_viewport.right;
         rect.bottom = m_viewport.bottom;
-        MEDXFailed(m_device->VTable0x28(1, &rect, 2, 0, 1.0f, 0), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
+        MEDXFailed(m_device->Clear(1, &rect, 2, 0, 1.0f, 0), "Clearing Z-Buffer"); // D3DCLEAR_ZBUFFER
     }
 }
 
@@ -1055,7 +1055,7 @@ void MED3D::Clear(const MEColor& p_color)
         rect.bottom = m_height;
         DWORD color = *(const DWORD*) &p_color;
         // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
-        MEDXFailed(m_device->VTable0x28(1, &rect, 3, color, 1.0f, 0), "Clearing Screen");
+        MEDXFailed(m_device->Clear(1, &rect, 3, color, 1.0f, 0), "Clearing Screen");
     }
 }
 
@@ -1070,7 +1070,7 @@ void MED3D::ClearViewport(const MEColor& p_color)
         rect.bottom = m_viewport.bottom;
         DWORD color = *(const DWORD*) &p_color;
         // D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER
-        MEDXFailed(m_device->VTable0x28(1, &rect, 3, color, 1.0f, 0), "Clearing Viewport");
+        MEDXFailed(m_device->Clear(1, &rect, 3, color, 1.0f, 0), "Clearing Viewport");
     }
 }
 
@@ -1091,11 +1091,11 @@ bool MED3D::SetDialogMode(bool p_on)
 bool MED3D::BeginScene()
 {
     ME3DAPI::BeginScene();
-    if (FAILED(m_device->VTable0x14())) {
+    if (FAILED(m_device->BeginScene())) {
         if (!RestoreSurfaces()) {
             return false;
         }
-        if (MEDXFailed(m_device->VTable0x14(), "BeginScene")) {
+        if (MEDXFailed(m_device->BeginScene(), "BeginScene")) {
             return false;
         }
     }
@@ -1106,7 +1106,7 @@ bool MED3D::BeginScene()
 bool MED3D::EndScene()
 {
     ME3DAPI::EndScene();
-    return !MEDXFailed(m_device->VTable0x18(), "EndScene");
+    return !MEDXFailed(m_device->EndScene(), "EndScene");
 }
 
 // FUNCTION: GRACHTEN 0x004927c0
@@ -1159,7 +1159,7 @@ void MED3D::Flip()
 // FUNCTION: GRACHTEN 0x00492970
 void MED3D::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
-    m_device->VTable0x80(
+    m_device->DrawIndexedPrimitiveVB(
         2, // D3DPT_LINELIST
         ((MED3DVertexBuffer*) p_buffer)->m_buffer,
         p_firstVertex,
@@ -1173,7 +1173,7 @@ void MED3D::DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_first
 // FUNCTION: GRACHTEN 0x004929b0
 void MED3D::DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount)
 {
-    m_device->VTable0x80(
+    m_device->DrawIndexedPrimitiveVB(
         4, // D3DPT_TRIANGLELIST
         ((MED3DVertexBuffer*) p_buffer)->m_buffer,
         p_firstVertex,
@@ -1193,7 +1193,7 @@ bool MED3DCheckResult(HRESULT p_result, const char* p_function)
     if (p_result == DD_OK) {
         return false;
     }
-    MEDebugPrint("DIRECTX: Error %x in %s: %s\n", p_result, p_function, FUN_004af0f0(p_result));
+    MEDebugPrint("DIRECTX: Error %x in %s: %s\n", p_result, p_function, MEGetDirectXErrorText(p_result));
     return true;
 }
 
@@ -1201,18 +1201,18 @@ bool MED3DCheckResult(HRESULT p_result, const char* p_function)
 void MED3D::SetTexture(METexture* p_texture)
 {
     if (p_texture) {
-        m_device->VTable0x8c(0, static_cast<MED3DTexture*>(p_texture)->m_handle);
+        m_device->SetTexture(0, static_cast<MED3DTexture*>(p_texture)->m_handle);
     }
     else {
-        m_device->VTable0x8c(0, 0);
+        m_device->SetTexture(0, 0);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00492a60
 void MED3D::SetDepthMode(bool p_test, bool p_write)
 {
-    m_device->VTable0x50(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
-    m_device->VTable0x50(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
+    m_device->SetRenderState(0x17, p_test ? 4 : 8); // D3DRENDERSTATE_ZFUNC: D3DCMP_LESSEQUAL or D3DCMP_ALWAYS
+    m_device->SetRenderState(0x0e, p_write);         // D3DRENDERSTATE_ZWRITEENABLE
 }
 
 // FUNCTION: GRACHTEN 0x00492aa0
@@ -1221,16 +1221,16 @@ void MED3D::SetBlendMode(int p_mode)
     // D3DRENDERSTATE_SRCBLEND and D3DRENDERSTATE_DESTBLEND
     switch (p_mode) {
     case 1:
-        m_device->VTable0x50(0x13, 2); // D3DBLEND_ONE
-        m_device->VTable0x50(0x14, 2); // D3DBLEND_ONE
+        m_device->SetRenderState(0x13, 2); // D3DBLEND_ONE
+        m_device->SetRenderState(0x14, 2); // D3DBLEND_ONE
         break;
     case 2:
-        m_device->VTable0x50(0x13, 1); // D3DBLEND_ZERO
-        m_device->VTable0x50(0x14, 4); // D3DBLEND_INVSRCCOLOR
+        m_device->SetRenderState(0x13, 1); // D3DBLEND_ZERO
+        m_device->SetRenderState(0x14, 4); // D3DBLEND_INVSRCCOLOR
         break;
     default:
-        m_device->VTable0x50(0x13, 5); // D3DBLEND_SRCALPHA
-        m_device->VTable0x50(0x14, 6); // D3DBLEND_INVSRCALPHA
+        m_device->SetRenderState(0x13, 5); // D3DBLEND_SRCALPHA
+        m_device->SetRenderState(0x14, 6); // D3DBLEND_INVSRCALPHA
         break;
     }
 }
@@ -1241,13 +1241,13 @@ void MED3D::SetCullMode(int p_mode)
     // D3DRENDERSTATE_CULLMODE: D3DCULL_NONE, D3DCULL_CCW, D3DCULL_CW
     switch (p_mode) {
     case 0:
-        m_device->VTable0x50(0x16, 1);
+        m_device->SetRenderState(0x16, 1);
         break;
     case 1:
-        m_device->VTable0x50(0x16, 3);
+        m_device->SetRenderState(0x16, 3);
         break;
     case 2:
-        m_device->VTable0x50(0x16, 2);
+        m_device->SetRenderState(0x16, 2);
         break;
     }
 }
@@ -1263,19 +1263,19 @@ void MED3D::SetAlphaTest(bool p_on, float p_ref)
             else if (p_ref > 1.0f) {
                 p_ref = 1.0f;
             }
-            m_device->VTable0x50(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
-            m_device->VTable0x50(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
+            m_device->SetRenderState(0x19, 7);                    // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_GREATEREQUAL
+            m_device->SetRenderState(0x18, (DWORD) (p_ref * 255.0f)); // D3DRENDERSTATE_ALPHAREF
         }
         else if ((bool) ((m_caps.dwDevCaps >> 10) & 1)) {
-            m_device->VTable0x50(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
+            m_device->SetRenderState(0x29, TRUE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
     else {
         if (HasAlphaTest()) {
-            m_device->VTable0x50(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
+            m_device->SetRenderState(0x19, 8); // D3DRENDERSTATE_ALPHAFUNC: D3DCMP_ALWAYS
         }
         else if ((bool) ((m_caps.dwDevCaps >> 10) & 1)) {
-            m_device->VTable0x50(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
+            m_device->SetRenderState(0x29, FALSE); // D3DRENDERSTATE_COLORKEYENABLE
         }
     }
 }
@@ -1289,22 +1289,22 @@ void MED3D::ApplyFog(const MEFog& p_fog)
         float density = p_fog.m_density;
         switch (p_fog.m_mode) {
         case 1:
-            m_device->VTable0x50(0x8c, 3); // D3DRENDERSTATE_FOGVERTEXMODE: D3DFOG_LINEAR
+            m_device->SetRenderState(0x8c, 3); // D3DRENDERSTATE_FOGVERTEXMODE: D3DFOG_LINEAR
             break;
         case 2:
-            m_device->VTable0x50(0x8c, 1); // D3DFOG_EXP
+            m_device->SetRenderState(0x8c, 1); // D3DFOG_EXP
             break;
         case 3:
-            m_device->VTable0x50(0x8c, 2); // D3DFOG_EXP2
+            m_device->SetRenderState(0x8c, 2); // D3DFOG_EXP2
             break;
         }
-        m_device->VTable0x50(0x24, *(DWORD*) &start);   // D3DRENDERSTATE_FOGSTART
-        m_device->VTable0x50(0x25, *(DWORD*) &end);     // D3DRENDERSTATE_FOGEND
-        m_device->VTable0x50(0x26, *(DWORD*) &density); // D3DRENDERSTATE_FOGDENSITY
-        m_device->VTable0x50(0x22, *(DWORD*) &p_fog.m_color); // D3DRENDERSTATE_FOGCOLOR
-        m_device->VTable0x50(0x1c, TRUE); // D3DRENDERSTATE_FOGENABLE
+        m_device->SetRenderState(0x24, *(DWORD*) &start);   // D3DRENDERSTATE_FOGSTART
+        m_device->SetRenderState(0x25, *(DWORD*) &end);     // D3DRENDERSTATE_FOGEND
+        m_device->SetRenderState(0x26, *(DWORD*) &density); // D3DRENDERSTATE_FOGDENSITY
+        m_device->SetRenderState(0x22, *(DWORD*) &p_fog.m_color); // D3DRENDERSTATE_FOGCOLOR
+        m_device->SetRenderState(0x1c, TRUE); // D3DRENDERSTATE_FOGENABLE
     }
     else {
-        m_device->VTable0x50(0x1c, FALSE);
+        m_device->SetRenderState(0x1c, FALSE);
     }
 }

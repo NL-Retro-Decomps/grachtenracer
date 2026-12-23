@@ -217,10 +217,10 @@ void MEVideoDialog::AddDirect3DEntry()
         MEVideoListDevice device(driver->m_description, false, *guid, "");
         std::map<int, std::vector<MEVideoListItem> > modes;
         for (DdDeviceData* d3d = driver->m_firstDevice; d3d; d3d = d3d->m_next) {
-            if (!d3d->m_unk0x114) {
+            if (!d3d->m_hardware) {
                 continue;
             }
-            if (d3d->m_unk0x118) {
+            if (d3d->m_canBeWindowed) {
                 device.m_canBeWindowed = true;
             }
             for (DdModeData* mode = d3d->m_firstMode; mode; mode = mode->m_next) {

@@ -33,7 +33,7 @@ CString MEGetExtension(const CString& p_path); // 0x00469880, name guessed: with
 void MEDebugPrint(const char* p_format, ...);
 
 // Name not known. The text of a DirectX error code.
-const char* FUN_004af0f0(HRESULT p_result);
+const char* MEGetDirectXErrorText(HRESULT p_result);
 
 // Name guessed. Prints the text of GetLastError.
 void MEPrintLastError();

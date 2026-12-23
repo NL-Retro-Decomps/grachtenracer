@@ -9,7 +9,7 @@ void __fastcall geVec3d_Set(geVec3d* p_v, float p_x, float p_y, float p_z);
 void __fastcall geXForm3d_SetIdentity(geXForm3d* p_m);
 
 // The callback lets the driver point its lightmap data at the engine global. names guessed
-void FUN_004a5580(void* p_data, void* p_unused);
+void SetUpGenesisLightmap(void* p_data, void* p_unused);
 
 // FUNCTION: GRACHTEN 0x004a52a0
 MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
@@ -89,7 +89,7 @@ MEGenesis::MEGenesis(HWND p_hwnd, int p_width, int p_height, bool p_windowed)
         return;
     }
 
-    ((MEGenesisDriverMore*) m_driver)->m_setupLightmap = FUN_004a5580;
+    ((MEGenesisDriverMore*) m_driver)->m_setupLightmap = SetUpGenesisLightmap;
     ((MEGenesisDriverMore*) m_driver)->m_globalInfo = &m_state;
 
     MEGenesisDriverHookData data;
@@ -121,7 +121,7 @@ char g_unk0x523fb0; // name guessed
 
 // Points the driver lightmap data at the engine global. names guessed
 // FUNCTION: GRACHTEN 0x004a5580
-void FUN_004a5580(void* p_data, void* p_unused)
+void SetUpGenesisLightmap(void* p_data, void* p_unused)
 {
     *(void**) ((char*) p_data + 0x0c) = &g_unk0x523fb0;
     *(void**) ((char*) p_data + 0x10) = 0;
@@ -132,7 +132,7 @@ MEGenesis::~MEGenesis()
 {
     Shutdown();
     if (m_driver) {
-        m_driver->m_unk0x24();
+        m_driver->m_shutdown();
     }
     if (m_library) {
         FreeLibrary(m_library);
@@ -144,7 +144,7 @@ MEGenesis::~MEGenesis()
 // FUNCTION: GRACHTEN 0x004a5650
 void MEGenesis::Flip()
 {
-    m_driver->m_unk0x5c();
+    m_driver->m_endScene();
 }
 
 // FUNCTION: GRACHTEN 0x004a5660
@@ -161,7 +161,7 @@ bool MEGenesis::BeginScene()
     m_state.m_unk0x74[2] = 1.0f;
     m_state.m_unk0x74[3] = 1.0f;
     m_state.m_unk0x74[4] = 1.0f;
-    return m_driver->m_unk0x58(1, 1, &m_viewport) != 0;
+    return m_driver->m_beginScene(1, 1, &m_viewport) != 0;
 }
 
 // FUNCTION: GRACHTEN 0x004a56f0

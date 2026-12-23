@@ -10,7 +10,7 @@
 
 // The device enumeration of the DirectX 7 SDK samples (d3denum.cpp), changed
 // to load DDRAW.DLL itself. The error codes are the sample's D3DENUMERR_*
-// values. All names guessed.
+// values.
 
 #define D3DENUMERR_NODIRECTDRAW 0x81000004
 #define D3DENUMERR_NODEVICES 0x81000003
@@ -24,12 +24,12 @@ typedef HRESULT(WINAPI* DirectDrawCreateExFunc)(GUID*, LPVOID*, REFIID, IUnknown
 // GLOBAL: GRACHTEN 0x00523eec
 DirectDrawCreateExFunc g_directDrawCreateEx;
 
-// The DirectDraw object of the driver being enumerated. name guessed
+// The DirectDraw object of the driver being enumerated.
 // GLOBAL: GRACHTEN 0x00523ef0
 IMEDirectDraw7* g_pDD;
 
 // IDirect3D7 of DirectX 7, which Visual C++ 6.0 does not have; only the slots
-// used here. names guessed
+// used here.
 struct IMEDirect3D7 : public IUnknown {
     virtual HRESULT __stdcall EnumDevices(void* p_callback, void* p_context) = 0; // vtable+0x0c
 };
@@ -54,24 +54,23 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context);
 BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, LPVOID p_context, void* p_monitor);
 
 // The driver list DriverEnumCallback builds, and the driver that fits best.
-// names guessed
 // GLOBAL: GRACHTEN 0x00523ef4
 DdDriverData* g_firstDriver;
 // GLOBAL: GRACHTEN 0x00523ef8
 DdDriverData* g_selectedDriver;
 
 // Frees the driver list DriverEnumCallback built: every mode of every device
-// of every driver, then the devices, then the drivers. name guessed
+// of every driver, then the devices, then the drivers.
 // FUNCTION: GRACHTEN 0x004a1ec0
-void FreeDriverList() // name guessed
+void FreeDriverList()
 {
-    DdDriverData* pDriver = g_firstDriver; // name guessed
+    DdDriverData* pDriver = g_firstDriver;
     while (pDriver != NULL) {
         g_firstDriver = pDriver->m_next;
-        DdDeviceData* pDevice = pDriver->m_firstDevice; // name guessed
+        DdDeviceData* pDevice = pDriver->m_firstDevice;
         while (pDevice != NULL) {
             pDriver->m_firstDevice = pDevice->m_next;
-            DdModeData* pMode = pDevice->m_firstMode; // name guessed
+            DdModeData* pMode = pDevice->m_firstMode;
             while (pMode != NULL) {
                 pDevice->m_firstMode = pMode->m_next;
                 delete pMode;
@@ -85,26 +84,26 @@ void FreeDriverList() // name guessed
     }
 }
 
-// Walks the driver list four times, first asking for a hardware driver with a
-// hardware z-buffer device and then relaxing that; the first device that fits
-// becomes the default. 0x81000003 when the list holds nothing. names guessed
+// Walks the driver list four times: for a hardware device that can draw in a
+// window, then a software one, then both again without the window. The first that
+// fits becomes the default. 0x81000003 when the list holds nothing.
 // FUNCTION: GRACHTEN 0x004a1f40
 HRESULT SelectDefaultDevice()
 {
-    DdDriverData* pFirstDriver = g_firstDriver; // name guessed
-    for (WORD wFlag = 0; wFlag < 4; wFlag++) { // name guessed
-        WORD wFlags = ~wFlag; // name guessed
-        unsigned int hwZBuffer = wFlags & 0x0001; // name guessed
-        unsigned int hardwareOnly = (wFlags >> 1) & 0x0001; // name guessed
+    DdDriverData* pFirstDriver = g_firstDriver;
+    for (WORD wFlag = 0; wFlag < 4; wFlag++) {
+        WORD wFlags = ~wFlag;
+        unsigned int hardware = wFlags & 0x0001;
+        unsigned int windowed = (wFlags >> 1) & 0x0001;
 
         for (DdDriverData* pDriver = pFirstDriver; pDriver != NULL; pDriver = pDriver->m_next) {
-            if (hardwareOnly != 0 && (pDriver->m_unk0x6c & 0x00080000) == 0) {
+            if (windowed != 0 && (pDriver->m_driverCaps2 & 0x00080000) == 0) {
                 continue;
             }
             for (DdDeviceData* pDevice = pDriver->m_firstDevice; pDevice != NULL; pDevice = pDevice->m_next) {
-                if (hwZBuffer == pDevice->m_unk0x114 &&
-                    (hardwareOnly == 0 || pDevice->m_unk0x118 != 0)) {
-                    pDevice->m_unk0x11c = hardwareOnly;
+                if (hardware == pDevice->m_hardware &&
+                    (windowed == 0 || pDevice->m_canBeWindowed != 0)) {
+                    pDevice->m_windowed = windowed;
                     g_selectedDriver = pDriver;
                     pDriver->m_selectedDevice = pDevice;
                     return S_OK;
@@ -146,7 +145,7 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
 {
     MEDebugPrint("DIRECTX: Driver %s (%s)\n", p_name, p_description);
 
-    DdDriverData* pDriver = new DdDriverData; // name guessed
+    DdDriverData* pDriver = new DdDriverData;
     if (pDriver == NULL) {
         return FALSE;
     }
@@ -168,7 +167,7 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
     pDriver->m_helCapsSize = 0x17c;
     g_pDD->GetCaps((LPDDCAPS) &pDriver->m_driverCapsSize, (LPDDCAPS) &pDriver->m_helCapsSize);
 
-    IMEDirect3D7* pD3D = NULL; // name guessed
+    IMEDirect3D7* pD3D = NULL;
     if (FAILED(g_pDD->QueryInterface(IID_IDirect3D7, (void**) &pD3D))) {
         g_pDD->Release();
         return TRUE;
@@ -178,7 +177,7 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
     g_pDD->Release();
 
     if (pDriver->m_firstDevice != NULL) {
-        DdDriverData** ppLink = &g_firstDriver; // name guessed
+        DdDriverData** ppLink = &g_firstDriver;
         while (*ppLink != NULL) {
             ppLink = &(*ppLink)->m_next;
         }
@@ -196,7 +195,7 @@ BOOL WINAPI DriverEnumCallback(GUID* p_guid, LPSTR p_description, LPSTR p_name, 
 // FUNCTION: GRACHTEN 0x004a21b0
 HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDeviceDesc7* p_desc, void* p_context)
 {
-    DdDriverData* pDriver = (DdDriverData*) p_context; // name guessed
+    DdDriverData* pDriver = (DdDriverData*) p_context;
     MEDebugPrint("DIRECTX: Device %s (%s)\n", p_name, p_description);
 
     if (p_desc->deviceGUID == IID_IDirect3DNullDevice) {
@@ -206,33 +205,33 @@ HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDevice
         return D3DENUMRET_OK;
     }
 
-    DWORD dwHardware = p_desc->dwDevCaps & 0x00080000; // name guessed: D3DDEVCAPS_HWRASTERIZATION
+    DWORD dwHardware = p_desc->dwDevCaps & 0x00080000; // D3DDEVCAPS_HWRASTERIZATION
     if (pDriver->m_pGUID != NULL && dwHardware == 0) {
         return D3DENUMRET_OK;
     }
 
-    DdDeviceData* pDevice = new DdDeviceData; // name guessed
+    DdDeviceData* pDevice = new DdDeviceData;
     if (pDevice == NULL) {
         return D3DENUMRET_CANCEL;
     }
     ZeroMemory(pDevice, sizeof(DdDeviceData));
     strncpy(pDevice->m_name, p_name, 39);
     memcpy(&pDevice->m_desc, p_desc, sizeof(MED3DDeviceDesc7));
-    pDevice->m_unk0x114 = dwHardware;
+    pDevice->m_hardware = dwHardware;
     pDriver->m_selectedDevice = pDevice;
 
     g_pDD->EnumDisplayModes(0, NULL, pDevice, (LPDDENUMMODESCALLBACK) ModeEnumCallback);
 
-    MEDDSurfaceDesc2 ddsd; // name guessed
+    MEDDSurfaceDesc2 ddsd;
     ddsd.dwSize = sizeof(ddsd);
     g_pDD->GetDisplayMode((LPDDSURFACEDESC) &ddsd);
 
-    if (pDriver->m_unk0x6c & 0x00080000) {
-        for (DdModeData* pMode = pDevice->m_firstMode; pMode != NULL; pMode = pMode->m_next) { // name guessed
+    if (pDriver->m_driverCaps2 & 0x00080000) {
+        for (DdModeData* pMode = pDevice->m_firstMode; pMode != NULL; pMode = pMode->m_next) {
             if (pMode->m_desc.ddpfPixelFormat.dwRGBBitCount == ddsd.ddpfPixelFormat.dwRGBBitCount) {
-                pDevice->m_unk0x118 = TRUE;
+                pDevice->m_canBeWindowed = TRUE;
                 if (pDriver->m_pGUID == NULL) {
-                    pDevice->m_unk0x11c = TRUE;
+                    pDevice->m_windowed = TRUE;
                 }
                 break;
             }
@@ -240,7 +239,7 @@ HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDevice
     }
 
     if (pDevice->m_firstMode != NULL) {
-        DdDeviceData** ppLink = &pDriver->m_firstDevice; // name guessed
+        DdDeviceData** ppLink = &pDriver->m_firstDevice;
         while (*ppLink != NULL) {
             ppLink = &(*ppLink)->m_next;
         }
@@ -253,11 +252,11 @@ HRESULT WINAPI DeviceEnumCallback(LPSTR p_description, LPSTR p_name, MED3DDevice
 }
 
 // Adds one display mode to the device's list when the device can draw at its
-// depth; 640 x 480 x 16 becomes the selected mode. names guessed
+// depth; 640 x 480 x 16 becomes the selected mode.
 // FUNCTION: GRACHTEN 0x004a2360
 HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
 {
-    DdDeviceData* pDevice = (DdDeviceData*) p_context; // name guessed
+    DdDeviceData* pDevice = (DdDeviceData*) p_context;
     if (p_desc == NULL || pDevice == NULL) {
         return DDENUMRET_CANCEL;
     }
@@ -267,8 +266,8 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
         p_desc->dwHeight,
         p_desc->ddpfPixelFormat.dwRGBBitCount
     );
-    DWORD dwBitDepth = p_desc->ddpfPixelFormat.dwRGBBitCount; // name guessed
-    DWORD dwDeviceDepths = pDevice->m_desc.dwDeviceRenderBitDepth; // name guessed
+    DWORD dwBitDepth = p_desc->ddpfPixelFormat.dwRGBBitCount;
+    DWORD dwDeviceDepths = pDevice->m_desc.dwDeviceRenderBitDepth;
     if (dwBitDepth == 32) {
         if (!(dwDeviceDepths & DDBD_32)) {
             return DDENUMRET_OK;
@@ -288,7 +287,7 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
         return DDENUMRET_OK;
     }
 
-    DdModeData* pMode = new DdModeData; // name guessed
+    DdModeData* pMode = new DdModeData;
     if (pMode == NULL) {
         return DDENUMRET_CANCEL;
     }
@@ -296,7 +295,7 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
     memcpy(&pMode->m_desc, p_desc, sizeof(MEDDSurfaceDesc2));
     sprintf(pMode->m_name, "%ld x %ld x %ld", p_desc->dwWidth, p_desc->dwHeight, dwBitDepth);
 
-    DdModeData** ppLink = &pDevice->m_firstMode; // name guessed
+    DdModeData** ppLink = &pDevice->m_firstMode;
     while (*ppLink != NULL) {
         ppLink = &(*ppLink)->m_next;
     }
@@ -313,9 +312,8 @@ HRESULT WINAPI ModeEnumCallback(MEDDSurfaceDesc2* p_desc, LPVOID p_context)
 
 // The out-of-line getter of the driver list; it was called g_ddrawLibrary
 // before, but EnumerateDevices never stores the DDRAW.DLL handle anywhere.
-// name guessed
 // FUNCTION: GRACHTEN 0x004a24b0
-DdDriverData* GetFirstDriver() // name guessed
+DdDriverData* GetFirstDriver()
 {
     return g_firstDriver;
 }
