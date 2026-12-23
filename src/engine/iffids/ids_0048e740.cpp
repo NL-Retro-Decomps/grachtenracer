@@ -2,6 +2,7 @@
 #include "engine/mecontrol.h"
 #include "engine/memath.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x0052378c down to
 // 0x00523678. Each source file that included the ID list got its own copy; the

@@ -2,6 +2,7 @@
 #include "engine/mecontrol.h"
 #include "engine/me3dapi.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // Reads the settings of a particle system from the chunks of p_file, a PTCL
 // chunk; defined below. name guessed

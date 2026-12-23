@@ -1,6 +1,7 @@
 #include "game/gameinfo.h"
 #include "engine/meconfig.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x00522c00 down to
 // 0x00522aec. Each source file that included the ID list got its own copy; the

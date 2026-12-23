@@ -1,4 +1,5 @@
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00521bec down to 0x005219d4. Each game source file that included the

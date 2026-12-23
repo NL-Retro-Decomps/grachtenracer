@@ -1,4 +1,5 @@
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x005230bc down to
 // 0x00522fa8. Each source file that included the ID list got its own copy; the

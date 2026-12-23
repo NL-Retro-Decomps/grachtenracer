@@ -3,6 +3,7 @@
 #include "engine/audio/meaudio.h"
 #include "engine/meutil.h" // MEFileExists
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00520f1c down to 0x00520d04. Each game source file that included the

@@ -3,6 +3,7 @@
 #include "engine/mematerial.h"
 #include "engine/me3dapi.h" // ReadMaterial
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the chunk-ID list, for the globals at 0x00523430 down to
 // 0x0052331c. Each source file that included the ID list got its own copy; the

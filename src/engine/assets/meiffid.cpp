@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <mmsystem.h>
+#pragma hdrstop
 
 // Class name not known yet (name guessed). A chunk ID of the engine's file
 // format: four letters, the first one in the lowest byte.

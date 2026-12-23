@@ -4,6 +4,7 @@
 #include "highscoresort.h"
 
 #include <mmsystem.h>
+#pragma hdrstop
 
 // The game code compiled the same list of chunk IDs a third time; these
 // globals sit at 0x00520244 down to 0x0052002c. Which .cpp the original

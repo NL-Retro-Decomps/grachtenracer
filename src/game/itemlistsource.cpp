@@ -18,6 +18,7 @@
 #include <math.h>
 #include <mbstring.h> // _mbscmp (0x004b6e4a)
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x0052089c down to 0x00520684. Each game source file that included the

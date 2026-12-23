@@ -1,4 +1,5 @@
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // VC6 declares both stream initializers in <iostream>. The narrow object is
 // constructed first and the wide object follows it. Their destructors are

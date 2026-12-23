@@ -4,6 +4,7 @@
 #include "game/watercontrol.h"
 
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00521394 down to 0x0052117c. Each game source file that included the

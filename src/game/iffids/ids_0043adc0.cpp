@@ -5,6 +5,7 @@
 #include "game/grachtenapp.h"
 #include "game/canalbounds.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // One more copy of the game's chunk-ID list (see game/meiffid.cpp), for the
 // globals at 0x00521168 down to 0x00520f50. Each game source file that included the

@@ -10,6 +10,7 @@
 #include "engine/menavigator.h"
 #include "game/unknowns.h"
 #include <mmsystem.h> // mmioFOURCC; MEIffID comes from gameinfo.h
+#pragma hdrstop
 
 // FUNCTION: GRACHTEN 0x00458080
 MEColor MEColor::Scaled(float p_scale) const

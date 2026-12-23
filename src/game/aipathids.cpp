@@ -1,5 +1,6 @@
 #include <afx.h>
 #include "engine/iffids/meiffid.h"
+#pragma hdrstop
 
 // The chunk IDs just before CPathHit and the visited set. Names guessed.
 
