@@ -1589,11 +1589,3 @@ bool FUN_00408ad0(const char* p_path, bool p_binary, CAppRecord* p_list)
 static std::vector<CString> g_wordList; // name guessed
 // name guessed
 static std::vector<CAppEntry> g_entryList; // name guessed
-
-// See CAppLinksHolder in grachtenapp.h.
-#pragma inline_depth(0)
-void CAppLinksHolder::Keep() // name guessed
-{
-    _Tr.erase(_Tr.begin(), _Tr.end());
-}
-#pragma inline_depth()

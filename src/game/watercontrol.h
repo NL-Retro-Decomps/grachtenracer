@@ -152,7 +152,7 @@ public:
 
     // Adds the blocks below p_node that p_planes can see to m_unk0x13c.
     // names guessed
-    void CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node); // 0x00457460, not decompiled yet
+    void CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_planes, CWaterNode* p_node); // 0x00457460
 
     // Sets the area from the two corners and clears the cells. name guessed
     void FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max); // 0x004561a0, name guessed

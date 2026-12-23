@@ -15,7 +15,7 @@ struct MEFont { // SIZE 0x1011c, name guessed
     MEFont() : m_image(NULL) {}
     MEFont(const char* p_name) : m_unk0x00(p_name), m_image(NULL) {}
     ~MEFont(); // 0x0048bba0
-    void Load(); // 0x0048bfe0, not decompiled yet, name guessed: loads the bitmap and measures the characters
+    void Load(); // 0x0048bfe0, name guessed: loads the bitmap and measures the characters
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
     int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed

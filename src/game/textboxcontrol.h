@@ -166,8 +166,7 @@ public:
 // TEMPLATE: GRACHTEN 0x00451d40
 // ??A?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@QAEAAUCTextBoxLine@@I@Z
 
-// The line lists' destructor; the constructor's unwind code calls it. Kept
-// out of line by the holder at the end of textboxcontrol.cpp.
+// The line lists' destructor; the constructor's unwind code calls it.
 // TEMPLATE: GRACHTEN 0x00451c80
 // ??1?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAE@XZ
 

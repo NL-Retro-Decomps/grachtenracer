@@ -91,7 +91,7 @@ public:
     CAppRecord();  // 0x0040b960
     ~CAppRecord(); // 0x0040b980, name guessed
 
-    void FUN_0040bc30(); // 0x0040bc30, not decompiled yet
+    void FUN_0040bc30(); // 0x0040bc30
 
     std::vector<void*> m_items;    // 0x00, name guessed: CTrackHighScores pointers (FUN_0040c3e0)
     unsigned char m_unk0x10;       // 0x10, name guessed
@@ -267,7 +267,9 @@ public:
 // TEMPLATE: GRACHTEN 0x0040dae0
 // ?copy_backward@std@@YAPAVCString@@PAV2@00@Z
 
-// The derived class is only there so the protected tree can be named.
+// Nothing uses this class, but without its declaration VC6 picks other registers
+// in CChampionshipMenu::VTable0x0c (0x00415b70) and CTrackMenu::VTable0x0c
+// (0x0041e3a0): both drop to an effective match. So the declaration stays.
 struct CAppLinksHolder : std::map<void*, unsigned long> {
     void Keep(); // name guessed
 };

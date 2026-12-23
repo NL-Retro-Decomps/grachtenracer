@@ -31,8 +31,7 @@ public:
         bool Read(class MEScriptReader& p_reader); // 0x00415660, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
-        // The menu file reader's out-of-line copy, with ~Page inlined; see
-        // the holder in 3dmenucontrol.cpp.
+        // The menu file reader's out-of-line copy, with ~Page inlined.
         // FUNCTION: GRACHTEN 0x00415560
         // CMenuModuleUnk0x18::Item::~Item
 
@@ -246,8 +245,7 @@ public:
 // TEMPLATE: GRACHTEN 0x0041d400
 // ?_Destroy@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@IAEXPAUCSimpleMenuEntry@@0@Z
 
-// The capacity, which SetEntries (0x0041d8b0) calls; see the holder in
-// simplemenu.cpp.
+// The capacity, which SetEntries (0x0041d8b0) calls.
 // TEMPLATE: GRACHTEN 0x0041dd30
 // ?capacity@?$vector@UCSimpleMenuEntry@@V?$allocator@UCSimpleMenuEntry@@@std@@@std@@QBEIXZ
 

@@ -181,23 +181,10 @@ bool MEControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit
     return false;
 }
 
-// The level editor's object code (0x004284b0) and the physics step
-// (0x004936b0) copy vector<MEControlUnk0x50> out of line through its copy
-// constructor (0x0042bba0); this unused copy keeps the build emitting that
-// constructor until they are decompiled. names guessed
-#pragma inline_depth(0)
-void FUN_nodeList_copy_holder(const std::vector<MEControlUnk0x50>& p_src) // name guessed
-{
-    std::vector<MEControlUnk0x50> local = p_src; // name guessed
-}
-#pragma inline_depth()
-
 // The exe keeps the destroy loop of the children list out of line
-// (0x0042c2c0): the level editor's object code (0x004284b0) and
-// CTorpedoControl::VTable0x08 (0x00464790) call it and free the buffer
-// themselves; those callers are not decompiled yet. The derived class is only
-// there so the protected _Destroy can be named. Delete all of it once the
-// callers are decompiled. names guessed
+// (0x0042c2c0) and CTorpedoControl::VTable0x08 (0x00464790) calls it. Without
+// this unused call no copy is emitted here. The derived class is only there so
+// the protected _Destroy can be named. names guessed
 struct CNodeListDestroyHolder : std::vector<MEControlUnk0x50> // name guessed
 {
     static void Keep(); // name guessed

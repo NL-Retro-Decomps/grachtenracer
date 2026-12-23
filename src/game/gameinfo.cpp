@@ -4,9 +4,6 @@
 #include "../engine/meutil.h"
 
 #include <mmsystem.h>
-#include <ostream>
-#include <streambuf> // std::basic_streambuf, for CSbInitHolder below
-#include <fstream>   // std::basic_filebuf, for CSbCloseHolder below
 #include <tchar.h>
 
 // A chunk ID of the GINF chunk in Media\GameInfo.iff. name guessed
@@ -30,53 +27,6 @@ DECOMP_SIZE_ASSERT(CGameInfo, 0x10c)
 // The one instance, made by GetGameInfo. name guessed
 // GLOBAL: GRACHTEN 0x0051fc70
 CGameInfo* g_gameInfo;
-
-// The exe keeps an out-of-line copy of std::locale's default constructor
-// (0x0040b080) in the game's code: the shape inlining off gives, with the
-// incref of the global locale inlined into it. The CRT library's copy of the
-// constructor has the opposite shape, so this unused function keeps the
-// game's shape in the build; nothing in the game calls it. name guessed
-#pragma inline_depth(0)
-void FUN_0040b080_holder() // name guessed
-{
-    std::locale loc; // name guessed
-    (void) loc;
-}
-#pragma inline_depth()
-
-// The exe keeps an out-of-line copy of std::basic_streambuf's _Init
-// (0x00409b10): a filebuf-shaped stream constructor calls it. The template's
-// other users inline it away, so this unused function takes its address to
-// keep the game's copy in the build; nothing in the game calls it. name guessed
-class CSbInitHolder : public std::basic_streambuf<char, std::char_traits<char> > { // name guessed
-public:
-    typedef void (CSbInitHolder::*InitFn)(); // name guessed
-    static InitFn GetInit() { return &CSbInitHolder::_Init; }
-};
-
-// name guessed
-CSbInitHolder::InitFn FUN_00409b10_holder() // name guessed
-{
-    return CSbInitHolder::GetInit();
-}
-
-// The exe keeps an out-of-line copy of std::basic_filebuf's close
-// (0x00409b70): it closes the file, runs the streambuf _Init above through
-// _Init(0, _Closefl) and returns this or 0. The template's other users inline
-// it away, so this unused function takes its address to keep the game's copy
-// in the build; nothing in the game calls it. name guessed
-class CSbCloseHolder { // name guessed
-public:
-    typedef std::basic_filebuf<char, std::char_traits<char> > CFbuf; // name guessed
-    typedef CFbuf* (CFbuf::*CloseFn)(); // name guessed
-    static CloseFn GetClose() { return &CFbuf::close; }
-};
-
-// name guessed
-CSbCloseHolder::CloseFn FUN_00409b70_holder() // name guessed
-{
-    return CSbCloseHolder::GetClose();
-}
 
 // Defined below, behind ~CGameInfo. name guessed
 void ReadGameInfo(CGameInfoParams& p_params, CGameInfoFile& p_file, CGameInfo* p_info);

@@ -21,14 +21,11 @@ static float g_unk0x52139c = MEDegToRad(60.0f);
 // GLOBAL: GRACHTEN 0x00521398
 static float g_unk0x521398 = MEDegToRad(30.0f);
 
-// The exe calls the out-of-line copy of MEVector3::operator- (claimed in
-// engine/mevector3.h at 0x00440a70) from the camera math around 0x004408e0,
-// which is not decompiled yet; this holder keeps the copy in the build until
-// then. The copy sits in this file, not in engine/mevector3.cpp: the exe
-// keeps it here, between the locale initializer at 0x00440a50 and the cross
-// product below, and reccmp pairs that initializer with this file's own.
-// Direct call sites in other files inline the operator. Remove it once that
-// code is decompiled. name guessed
+// The exe keeps an out-of-line copy of MEVector3::operator- (claimed in
+// engine/mevector3.h at 0x00440a70) in this file, between the locale
+// initializer at 0x00440a50 and the cross product below. This unused call emits
+// a copy here; without it reccmp no longer pairs the locale initializers at
+// 0x0043fba0 and 0x00440a50. name guessed
 #pragma inline_depth(0)
 MEVector3 FUN_vector_sub_holder(const MEVector3& p_a, const MEVector3& p_b) // name guessed
 {

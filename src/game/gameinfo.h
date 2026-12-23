@@ -349,7 +349,7 @@ void MakeRelativePath(CString& p_path, const CString& p_base); // 0x00469940, na
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@M@Z
 
 // The same ostream's put, called by the original chunk constructor
-// (0x00465c10). The holder in gameinfoparams.cpp keeps it in the build.
+// (0x00465c10).
 // TEMPLATE: GRACHTEN 0x00467650
 // ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
 
