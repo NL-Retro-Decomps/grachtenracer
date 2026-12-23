@@ -3,7 +3,7 @@
 // FUNCTION: GRACHTEN 0x0046c180
 MEMouse::MEMouse()
 {
-    m_unk0x30 = 0;
+    m_lastReadTime = 0;
     if (g_mouse) {
         delete g_mouse;
     }

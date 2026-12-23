@@ -225,7 +225,7 @@ inline void CAwardModule::SetState(int p_state)
 // FUNCTION: GRACHTEN 0x0042e8e0
 void CAwardModule::FUN_0042e8e0()
 {
-    if (g_unk0x5226d4 && g_keyboard) {
+    if (g_activeInput && g_keyboard) {
         MEReadInput();
     }
     switch (m_unk0x5c) {

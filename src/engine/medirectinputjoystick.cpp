@@ -4,7 +4,7 @@
 #include <math.h>
 
 // GLOBAL: GRACHTEN 0x004ee8f0
-static const float g_unk0x4ee8f0 = -10000.0f; // name guessed
+static const float g_minForce = -10000.0f; // name guessed
 
 // Like the mouse's, the joystick's GUIDs and data format are written out, as
 // the build does not link dinput.lib. GUID_XAxis to GUID_ZAxis are in
@@ -118,7 +118,7 @@ MEDirectInputJoystick::MEDirectInputJoystick(HWND p_hwnd, HINSTANCE p_instance, 
             }
         }
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // FUNCTION: GRACHTEN 0x004878e0
@@ -228,7 +228,7 @@ MEDirectInputJoystick::~MEDirectInputJoystick()
         FreeLibrary(m_library);
         m_library = NULL;
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // GLOBAL: GRACHTEN 0x004ef330
@@ -248,15 +248,15 @@ BOOL CALLBACK MEDirectInputJoystick::EnumDevice(const MEDeviceInstance* p_instan
 }
 
 // FUNCTION: GRACHTEN 0x00487c60
-bool MEDirectInputJoystick::VTable0x0c(bool p_on)
+bool MEDirectInputJoystick::SetActive(bool p_active)
 {
-    if (!m_unk0x04) {
+    if (!m_available) {
         return false;
     }
     if (!m_device) {
         return false;
     }
-    if (p_on) {
+    if (p_active) {
         m_device->Acquire();
         if (m_effect) {
             m_effect->Start(1, 0);
@@ -269,9 +269,9 @@ bool MEDirectInputJoystick::VTable0x0c(bool p_on)
 }
 
 // FUNCTION: GRACHTEN 0x00487cb0
-bool MEDirectInputJoystick::VTable0x08()
+bool MEDirectInputJoystick::Read()
 {
-    if (!m_unk0x04) {
+    if (!m_available) {
         return false;
     }
     if (!m_device) {
@@ -283,7 +283,7 @@ bool MEDirectInputJoystick::VTable0x08()
         return false;
     }
     MEJoystickState state;
-    m_result = m_device->GetState(sizeof(state), &state);
+    m_result = m_device->GetDeviceState(sizeof(state), &state);
     if (!CheckResult(m_result, "GetDeviceState")) {
         m_result = m_device->Acquire();
         return false;
@@ -301,22 +301,22 @@ bool MEDirectInputJoystick::VTable0x08()
 // The original's -10000.0f lies right after this class's vtable; naming it
 // here keeps the x87 operands paired without changing the immediate stores.
 // FUNCTION: GRACHTEN 0x00487d90
-bool MEDirectInputJoystick::VTable0x14(float p_x, float p_y)
+bool MEDirectInputJoystick::SetForce(float p_x, float p_y)
 {
-    if (!m_unk0x04 || !m_forceFeedback) {
+    if (!m_available || !m_forceFeedback) {
         return false;
     }
 
     p_x *= 10000.0f;
     p_y *= 10000.0f;
-    if (p_x < g_unk0x4ee8f0) {
+    if (p_x < g_minForce) {
         p_x = -10000.0f;
     }
     else if (p_x > 10000.0f) {
         p_x = 10000.0f;
     }
-    if (p_y < g_unk0x4ee8f0) {
-        p_y = g_unk0x4ee8f0;
+    if (p_y < g_minForce) {
+        p_y = g_minForce;
     }
     else if (p_y > 10000.0f) {
         p_y = 10000.0f;

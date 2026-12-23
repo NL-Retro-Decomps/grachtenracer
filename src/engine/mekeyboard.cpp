@@ -17,8 +17,8 @@ MEKeyboard::MEKeyboard()
     }
     g_keyboard = this;
     for (int i = 0; i < 0x100; i++) {
-        m_unk0x30[i] = 0;
-        m_unk0x130[i] = 0;
+        m_keysHeld[i] = 0;
+        m_keysPressed[i] = 0;
     }
 }
 
@@ -29,16 +29,16 @@ MEKeyboard::~MEKeyboard()
 }
 
 // FUNCTION: GRACHTEN 0x00473290
-void MEKeyboard::VTable0x10()
+void MEKeyboard::Clear()
 {
     for (int i = 0; i < 0x100; i++) {
-        m_unk0x30[i] = 0;
-        m_unk0x130[i] = 0;
+        m_keysHeld[i] = 0;
+        m_keysPressed[i] = 0;
     }
 }
 
 // FUNCTION: GRACHTEN 0x004732c0
-bool MEKeyboard::VTable0x08()
+bool MEKeyboard::Read()
 {
     m_x = 0;
     if (IsKeyDown(VK_LEFT)) {

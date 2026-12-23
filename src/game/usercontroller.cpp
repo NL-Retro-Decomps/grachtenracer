@@ -27,7 +27,7 @@ void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_u
 {
     if (theApp.FUN_00408280()) {
         g_axisScale = 1.0f;
-        g_joystick->VTable0x08();
+        g_joystick->Read();
         *p_throttle = -g_joystick->m_y;
         *p_steering = g_joystick->m_x;
         // Steering without throttle still moves the boat at half speed.

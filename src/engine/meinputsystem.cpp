@@ -69,13 +69,13 @@ void MEShutdown3D()
 }
 
 // FUNCTION: GRACHTEN 0x004725d0
-bool MEInputVTable0x10() // name guessed
+bool MEClearInput() // name guessed
 {
-    if (g_unk0x5226d4) {
-        g_unk0x5226d4->VTable0x10();
+    if (g_activeInput) {
+        g_activeInput->Clear();
     }
-    if (g_unk0x5226d4 != g_keyboard) {
-        g_keyboard->VTable0x10();
+    if (g_activeInput != g_keyboard) {
+        g_keyboard->Clear();
     }
     return true;
 }
@@ -83,11 +83,11 @@ bool MEInputVTable0x10() // name guessed
 // FUNCTION: GRACHTEN 0x00472600
 bool MEReadInput() // name guessed: reads the device with the input and the keyboard
 {
-    if (g_unk0x5226d4) {
-        g_unk0x5226d4->VTable0x08();
+    if (g_activeInput) {
+        g_activeInput->Read();
     }
-    if (g_unk0x5226d4 != g_keyboard) {
-        g_keyboard->VTable0x08();
+    if (g_activeInput != g_keyboard) {
+        g_keyboard->Read();
     }
     return true;
 }

@@ -45,7 +45,6 @@ extern MEIffID g_appIdPLYR;
 extern ME3DAPI* g_unk0x522e6c;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
 extern undefined4 g_unk0x522d4c;
-bool MEInputVTable0x10(); // 0x004725d0, name guessed
 
 // The two saves that CGrachtenApp::ExitInstance (0x00405750) calls when a
 // list is not empty, and the last thing it calls. names guessed
@@ -165,7 +164,7 @@ BOOL CGrachtenApp::InitInstance()
         exit(0);
     }
     CreateInputDevices(0, m_pMainWnd);
-    g_unk0x5226d4 = g_mouse;
+    g_activeInput = g_mouse;
     LoadHighScores("\\highscore.iff", m_unk0xe4);
     LoadProfiles("\\profile.iff", m_entries);
     if (!m_config.Load("\\GrachtenRacer.cfg")) {
@@ -255,13 +254,13 @@ int CGrachtenApp::ExitInstance()
     MEShutdown3D();
     MEDeleteAudioManager();
     if (g_mouse) {
-        g_mouse->VTable0x0c(false);
+        g_mouse->SetActive(false);
     }
     if (g_joystick) {
-        g_joystick->VTable0x0c(false);
+        g_joystick->SetActive(false);
     }
     if (g_keyboard) {
-        g_keyboard->VTable0x0c(false);
+        g_keyboard->SetActive(false);
     }
 
     m_config.FUN_00462020("\\GrachtenRacer.cfg");
@@ -301,13 +300,13 @@ int CGrachtenApp::ExitInstance()
 bool CGrachtenApp::FUN_00405890() // name guessed
 {
     if (g_mouse != NULL) {
-        g_mouse->VTable0x0c(true);
+        g_mouse->SetActive(true);
     }
     if (g_joystick != NULL) {
-        g_joystick->VTable0x0c(true);
+        g_joystick->SetActive(true);
     }
     if (g_keyboard != NULL) {
-        g_keyboard->VTable0x0c(true);
+        g_keyboard->SetActive(true);
     }
 
     m_config.m_display.CreateAPI(m_pMainWnd->m_hWnd);
@@ -840,7 +839,7 @@ void CGrachtenApp::FUN_004060b0(int p_unk)
     default:
         break;
     }
-    MEInputVTable0x10();
+    MEClearInput();
     if (m_unk0xd0) {
         m_unk0xd0->VTable0x0c();
     }
@@ -1304,13 +1303,13 @@ void CGrachtenApp::FUN_00407940(int p_id) // name guessed
         MEShutdown3D();
         MEDeleteAudioManager();
         if (g_mouse) {
-            g_mouse->VTable0x0c(false);
+            g_mouse->SetActive(false);
         }
         if (g_joystick) {
-            g_joystick->VTable0x0c(false);
+            g_joystick->SetActive(false);
         }
         if (g_keyboard) {
-            g_keyboard->VTable0x0c(false);
+            g_keyboard->SetActive(false);
         }
         FUN_004059e0();
         if (!FUN_00405890()) {
@@ -1505,7 +1504,7 @@ void FUN_00408200(float p_progress) // name guessed
 // FUNCTION: GRACHTEN 0x00408260
 bool CGrachtenApp::HasJoystick() // name guessed
 {
-    return g_joystick && g_joystick->m_unk0x04;
+    return g_joystick && g_joystick->m_available;
 }
 
 // The options menu (COptionsMenu::VTable0x0c) and CUserController::VTable0x04

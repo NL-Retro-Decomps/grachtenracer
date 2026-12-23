@@ -12,7 +12,7 @@ MEWindowsJoystick::MEWindowsJoystick()
         m_result = joyGetDevCaps(JOYSTICKID2, &m_caps, sizeof(m_caps));
         if (m_result) {
             MEDebugPrint("Joystick Error %i in Function %s in class \"MEWindowsJoystick\" \n", m_result, "joyGetDevCaps");
-            m_unk0x04 = false;
+            m_available = false;
         }
     }
 }
@@ -29,9 +29,9 @@ MEWindowsJoystick::~MEWindowsJoystick()
 }
 
 // FUNCTION: GRACHTEN 0x00486de0
-bool MEWindowsJoystick::VTable0x08()
+bool MEWindowsJoystick::Read()
 {
-    if (!m_unk0x04) {
+    if (!m_available) {
         return false;
     }
     JOYINFOEX info;
@@ -65,7 +65,7 @@ bool MEWindowsJoystick::VTable0x08()
 }
 
 // FUNCTION: GRACHTEN 0x00486f40
-bool MEWindowsJoystick::VTable0x0c(bool p_on)
+bool MEWindowsJoystick::SetActive(bool p_active)
 {
     return true;
 }

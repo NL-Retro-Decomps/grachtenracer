@@ -14,6 +14,6 @@ bool CreateInputDevices(int p_type, CWnd* p_window) // name guessed
         new MEWindowsJoystick();
         new MEWindowsKeyboard();
     }
-    g_unk0x5226d4 = g_keyboard;
+    g_activeInput = g_keyboard;
     return true;
 }

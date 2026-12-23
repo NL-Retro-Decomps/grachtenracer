@@ -52,7 +52,7 @@ int CStaticCreditsModule::UpdateMusic()
         m_unk0x18->FUN_0044f290();
         m_unk0x1c = true;
     }
-    if (g_keyboard->m_unk0x30[VK_CONTROL] && g_keyboard->m_unk0x30[VK_MENU] && g_keyboard->m_unk0x30['L'] && g_keyboard->m_unk0x30['B']) {
+    if (g_keyboard->m_keysHeld[VK_CONTROL] && g_keyboard->m_keysHeld[VK_MENU] && g_keyboard->m_keysHeld['L'] && g_keyboard->m_keysHeld['B']) {
         return 21;
     }
     if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x18->m_mode != 2 && m_unk0x18->m_mode != 3) {

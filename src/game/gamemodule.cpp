@@ -321,7 +321,7 @@ int CGameModule::UpdateMusic()
     g_game->Update();
     MEReadInput();
     if (m_unk0x1a) {
-        if (g_unk0x5226d4 && g_keyboard && (g_keyboard->m_unk0x130[0x20] || g_keyboard->m_unk0x130[0x0d])) {
+        if (g_activeInput && g_keyboard && (g_keyboard->m_keysPressed[0x20] || g_keyboard->m_keysPressed[0x0d])) {
             ShowHelp(false);
         }
     }

@@ -66,12 +66,12 @@ void MEWindowsMouse::GetPosition(MEVector2& p_pos)
 }
 
 // FUNCTION: GRACHTEN 0x00487120
-bool MEWindowsMouse::VTable0x08()
+bool MEWindowsMouse::Read()
 {
-    if (GetTickCount() - m_unk0x30 < 20) {
+    if (GetTickCount() - m_lastReadTime < 20) {
         return true;
     }
-    m_unk0x30 = GetTickCount();
+    m_lastReadTime = GetTickCount();
     POINT cursor;
     GetCursorPos(&cursor);
     LONG x = cursor.x;
@@ -101,10 +101,10 @@ bool MEWindowsMouse::VTable0x08()
 }
 
 // FUNCTION: GRACHTEN 0x00487200
-bool MEWindowsMouse::VTable0x0c(bool p_on)
+bool MEWindowsMouse::SetActive(bool p_active)
 {
     // Bring the cursor's display count to 0 (shown) or -1 (hidden).
-    bool show = !p_on;
+    bool show = !p_active;
     int count = ShowCursor(show);
     int diff;
     if (show) {
@@ -125,7 +125,7 @@ bool MEWindowsMouse::VTable0x0c(bool p_on)
             }
         }
     }
-    if (p_on) {
+    if (p_active) {
         SetCapture(m_hwnd);
         if (g_unk0x522e6c && !g_unk0x522e6c->m_unk0x18) {
             m_centerX = g_unk0x522e6c->m_width / 2;

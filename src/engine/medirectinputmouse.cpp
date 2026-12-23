@@ -51,7 +51,7 @@ MEDirectInputMouse::MEDirectInputMouse(HWND p_hwnd, HINSTANCE p_instance, bool p
             }
         }
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // FUNCTION: GRACHTEN 0x00488040
@@ -76,7 +76,7 @@ MEDirectInputMouse::~MEDirectInputMouse()
         FreeLibrary(m_library);
         m_library = NULL;
     }
-    m_unk0x04 = false;
+    m_available = false;
 }
 
 // FUNCTION: GRACHTEN 0x00488120
@@ -123,15 +123,15 @@ bool MEDirectInputMouse::Init(bool p_exclusive)
 }
 
 // FUNCTION: GRACHTEN 0x00488210
-bool MEDirectInputMouse::VTable0x0c(bool p_on)
+bool MEDirectInputMouse::SetActive(bool p_active)
 {
-    if (!m_unk0x04) {
+    if (!m_available) {
         return false;
     }
     if (!m_device) {
         return false;
     }
-    if (p_on) {
+    if (p_active) {
         m_device->Acquire();
     }
     else {
@@ -141,20 +141,20 @@ bool MEDirectInputMouse::VTable0x0c(bool p_on)
 }
 
 // FUNCTION: GRACHTEN 0x00488250
-bool MEDirectInputMouse::VTable0x08()
+bool MEDirectInputMouse::Read()
 {
-    if (!m_unk0x04) {
+    if (!m_available) {
         return false;
     }
     if (!m_device) {
         return false;
     }
-    if (GetTickCount() - m_unk0x30 >= 20) {
-        m_unk0x30 = GetTickCount();
+    if (GetTickCount() - m_lastReadTime >= 20) {
+        m_lastReadTime = GetTickCount();
         MEMouseState state;
-        m_result = m_device->GetState(sizeof(state), &state);
+        m_result = m_device->GetDeviceState(sizeof(state), &state);
         if (!CheckResult(m_result, "GetDeviceState")) {
-            VTable0x0c(true);
+            SetActive(true);
             return false;
         }
         m_x = state.m_x * g_mouseScale;
