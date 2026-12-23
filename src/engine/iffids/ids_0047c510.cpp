@@ -224,7 +224,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // Reads the 3DST chunk that WriteDisplayConfig writes. The API goes through a
 // local, the other numbers are read in place. name guessed
 // FUNCTION: GRACHTEN 0x0047c9d0
-void ReadDisplayConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDisplayConfig* p_config) // name guessed
+void ReadDisplayConfig(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEDisplayConfig* p_config) // name guessed
 {
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_id3DST.m_id) {
         long api; // name guessed
@@ -246,9 +246,9 @@ void ReadDisplayConfig(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEDisplay
 // flag at 0x10, the device, the OpenGL library and the two flags at 0x28.
 // names guessed
 // FUNCTION: GRACHTEN 0x0047ca70
-void WriteDisplayConfig(MEIffWriter& p_writer, MEDisplayConfig* p_config) // name guessed
+void WriteDisplayConfig(MEIFFOStream& p_writer, MEDisplayConfig* p_config) // name guessed
 {
-    MEIffWriteChunk chunk(p_writer, g_id3DST, false);
+    MEIFFWriteChunk chunk(p_writer, g_id3DST, false);
     WriteIffInt(p_writer, p_config->m_api);
     WriteIffInt(p_writer, p_config->m_width);
     WriteIffInt(p_writer, p_config->m_height);

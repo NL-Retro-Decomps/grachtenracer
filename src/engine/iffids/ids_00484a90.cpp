@@ -223,7 +223,7 @@ static MEIffID g_idDFOG = mmioFOURCC('D', 'F', 'O', 'G'); // name guessed
 // GLOBAL: GRACHTEN 0x0052331c
 static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
-static inline void ReadFlarePart(MEIffReader& p_reader, MELensFlarePart& p_part) // name guessed
+static inline void ReadFlarePart(MEIFFReader& p_reader, MELensFlarePart& p_part) // name guessed
 {
     ReadIffFloat(p_reader, &p_part.m_position);
     ReadIffFloat(p_reader, &p_part.m_size);
@@ -240,7 +240,7 @@ static inline void ReadFlarePart(MEIffReader& p_reader, MELensFlarePart& p_part)
 // Grouping the seven reads in ReadFlarePart keeps the four calls to
 // vector::size in the parts' push_back.
 // FUNCTION: GRACHTEN 0x00485100
-void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareControl* p_flare) // name guessed
+void ReadLensFlare(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MELensFlareControl* p_flare) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idLENS.m_id) {
         std::vector<MERefPtr<MEReferencable> >& textures = p_flare->m_textures; // name guessed
@@ -256,7 +256,7 @@ void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareCo
         parts.erase(firstPart, lastPart);
 #pragma inline_depth()
         while (p_chunk.NextChunk()) {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idMATR.m_id) {
                 MERefPtr<MEReferencable> material = new MEMaterial(); // name guessed
                 ReadMaterial(p_reader, chunk, (MERefPtr<MEFaceMaterial>*) &material);
@@ -278,14 +278,14 @@ void ReadLensFlare(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MELensFlareCo
 // part (the position, the size, the colour as red, green, blue and alpha, and
 // 0x0c). names guessed
 // FUNCTION: GRACHTEN 0x004854a0
-void WriteLensFlare(MEIffWriter& p_writer, MELensFlareControl* p_flare) // name guessed
+void WriteLensFlare(MEIFFOStream& p_writer, MELensFlareControl* p_flare) // name guessed
 {
-    MEIffWriteChunk group(p_writer, g_idLENS, true);
+    MEIFFWriteChunk group(p_writer, g_idLENS, true);
     for (std::vector<MERefPtr<MEReferencable> >::iterator it = p_flare->m_textures.begin(); it != p_flare->m_textures.end(); it++) {
         WriteMaterial(p_writer, (MERefPtr<MEMaterial>*) it);
     }
     for (std::vector<MELensFlarePart>::iterator part = p_flare->m_parts.begin(); part != p_flare->m_parts.end(); part++) {
-        MEIffWriteChunk chunk(p_writer, g_idFLAR, false);
+        MEIFFWriteChunk chunk(p_writer, g_idFLAR, false);
         WriteIffFloat(p_writer, part->m_position);
         WriteIffFloat(p_writer, part->m_size);
         const MEColor& color = part->m_color; // name guessed

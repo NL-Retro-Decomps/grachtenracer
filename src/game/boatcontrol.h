@@ -34,18 +34,18 @@ public:
 // GLOBAL: GRACHTEN 0x0050dcc0
 // ??_R0?AVCBoatControl@@@8
 
-class MEIffReader;
-class MEIffWriter;
+class MEIFFReader;
+class MEIFFOStream;
 struct MEVector3;
 
 // Reads x, y and z one after the other. The boat's loading code (0x004314ea)
 // calls it. name guessed
-void ReadVector(MEIffReader& p_reader, MEVector3* p_out); // 0x00433330
-void WriteVector(MEIffWriter& p_writer, const MEVector3* p_vector); // 0x00433360, name guessed
-void WriteFloatingControl(MEIffWriter& p_writer, CFloatingControl* p_control); // 0x004421f0, name guessed
-class MEIffReadChunk;
+void ReadVector(MEIFFReader& p_reader, MEVector3* p_out); // 0x00433330
+void WriteVector(MEIFFOStream& p_writer, const MEVector3* p_vector); // 0x00433360, name guessed
+void WriteFloatingControl(MEIFFOStream& p_writer, CFloatingControl* p_control); // 0x004421f0, name guessed
+class MEIFFReadChunk;
 class CBoatControl;
-void ReadBoatControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CBoatControl* p_boat); // 0x00431440, name guessed
+void ReadBoatControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CBoatControl* p_boat); // 0x00431440, name guessed
 
 class MEAudioSource;
 

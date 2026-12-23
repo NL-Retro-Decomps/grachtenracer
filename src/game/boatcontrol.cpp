@@ -68,12 +68,12 @@ extern MEIffID g_boatIdBTCL;
 // The constructor inlines it. names guessed
 static bool ReadBoatFile(CBoatControl* p_boat, const char* p_path)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_boatIdBTCL.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), g_boatIdBTCL.GetText());
@@ -838,7 +838,7 @@ void CBoatControl::UpdateWake()
 }
 
 // FUNCTION: GRACHTEN 0x00433360
-void WriteVector(MEIffWriter& p_writer, const MEVector3* p_vector) // name guessed
+void WriteVector(MEIFFOStream& p_writer, const MEVector3* p_vector) // name guessed
 {
     WriteIffFloat(p_writer, p_vector->m_x);
     WriteIffFloat(p_writer, p_vector->m_y);

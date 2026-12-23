@@ -154,8 +154,8 @@ inline void MERefPtr<MEMaterial>::AddRefHolder()
 // FUNCTION: GRACHTEN 0x004acae0
 // MEMaterial::operator=
 
-class MEIffWriter;
-void WriteMaterial(MEIffWriter& p_writer, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
+class MEIFFOStream;
+void WriteMaterial(MEIFFOStream& p_writer, MERefPtr<MEMaterial>* p_material); // 0x004768f0, name guessed
 
 CString MEFindTexturePath(CString p_name); // 0x00475a80
 MERefPtr<MEReferencable> MEFindLoadedTexture(const CString& p_name, const CString& p_alpha, int p_textureEffect, int p_skipLevels); // 0x00477350

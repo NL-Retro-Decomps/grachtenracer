@@ -89,7 +89,7 @@ int METextureInfo::GetMipHeight(int p_level) const
 // Reads one texture's info out of the file's TDBE chunk; it leaves p_info
 // alone when the chunk is not a TDBE. names guessed
 // FUNCTION: GRACHTEN 0x0046eca0
-void ReadTdbeChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, METextureInfo* p_info)
+void ReadTdbeChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, METextureInfo* p_info)
 {
     if (p_chunk.m_id.m_id == g_idTDBE_tex.m_id) {
         ReadIffString(p_reader, p_info->m_name);

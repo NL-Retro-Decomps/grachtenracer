@@ -133,11 +133,11 @@ public:
 
 // One chunk of an IFF file being read. The constructor reads its header, Close()
 // moves past its end. A group (FORM) holds more chunks: NextChunk().
-class MEIffReader;
-class MEIffWriter;
-class MEIffReadChunk { // SIZE 0x18
+class MEIFFReader;
+class MEIFFOStream;
+class MEIFFReadChunk { // SIZE 0x18
 public:
-    MEIffReadChunk(MEIffReader& p_reader); // 0x004658a0
+    MEIFFReadChunk(MEIFFReader& p_reader); // 0x004658a0
 
     void Close(); // 0x00465b90
 
@@ -145,54 +145,54 @@ public:
     // chunks.
     bool NextChunk(); // 0x00465a50
 
-    MEIffReader* m_reader;   // 0x00
+    MEIFFReader* m_reader;   // 0x00
     MEIffID m_id;            // 0x04, the chunk ID or the ID following FORM
     long m_size;             // 0x08, binary chunk size
     long m_sizePosition;     // 0x0c, file position of the size field
     unsigned char m_isGroup; // 0x10, set for a FORM group
     int m_outerDepth;        // 0x14, brace depth before opening the chunk
 
-    MEIffReader* GetReader() { return m_reader; }
+    MEIFFReader* GetReader() { return m_reader; }
     unsigned char IsGroup() { return m_isGroup; }
 };
 
 // Read one value from a chunk: as text, or as raw bytes from a binary file.
 // ReadIffString takes a quoted string, or one with its length in front.
-void ReadIffBool(MEIffReader& p_reader, bool* p_out); // 0x00465f70
-void ReadIffByte(MEIffReader& p_reader, unsigned char* p_out); // 0x00465fc0
-void ReadIffShort(MEIffReader& p_reader, unsigned short* p_out); // 0x00466010
-void ReadIffInt(MEIffReader& p_reader, long* p_out); // 0x00466060
-void ReadIffLong(MEIffReader& p_reader, long* p_out); // 0x004660a0
-void ReadIffULong(MEIffReader& p_reader, unsigned long* p_out); // 0x004660e0
+void ReadIffBool(MEIFFReader& p_reader, bool* p_out); // 0x00465f70
+void ReadIffByte(MEIFFReader& p_reader, unsigned char* p_out); // 0x00465fc0
+void ReadIffShort(MEIFFReader& p_reader, unsigned short* p_out); // 0x00466010
+void ReadIffInt(MEIFFReader& p_reader, long* p_out); // 0x00466060
+void ReadIffLong(MEIFFReader& p_reader, long* p_out); // 0x004660a0
+void ReadIffULong(MEIFFReader& p_reader, unsigned long* p_out); // 0x004660e0
 // p_size raw bytes; only from a binary file.
-void ReadIffBytes(MEIffReader& p_reader, void* p_out, int p_size); // 0x004666a0
-void ReadIffFloat(MEIffReader& p_reader, float* p_out); // 0x00466120
-void ReadIffString(MEIffReader& p_reader, CString& p_out); // 0x00466160
-void ReadIffGuid(MEIffReader& p_reader, GUID* p_out); // 0x00466540
+void ReadIffBytes(MEIFFReader& p_reader, void* p_out, int p_size); // 0x004666a0
+void ReadIffFloat(MEIFFReader& p_reader, float* p_out); // 0x00466120
+void ReadIffString(MEIFFReader& p_reader, CString& p_out); // 0x00466160
+void ReadIffGuid(MEIFFReader& p_reader, GUID* p_out); // 0x00466540
 
 // Write one value, the counterparts of the readers: as text, or as raw bytes
 // to a binary file.
-void WriteIffFloat(MEIffWriter& p_writer, float p_value); // 0x004667d0
+void WriteIffFloat(MEIFFOStream& p_writer, float p_value); // 0x004667d0
 
-void WriteIffBool(MEIffWriter& p_writer, bool p_value); // 0x004666d0
-void WriteIffByte(MEIffWriter& p_writer, unsigned char p_value); // 0x00466710
-void WriteIffInt(MEIffWriter& p_writer, long p_value); // 0x00466750
-void WriteIffULong(MEIffWriter& p_writer, unsigned long p_value); // 0x00466790
+void WriteIffBool(MEIFFOStream& p_writer, bool p_value); // 0x004666d0
+void WriteIffByte(MEIFFOStream& p_writer, unsigned char p_value); // 0x00466710
+void WriteIffInt(MEIFFOStream& p_writer, long p_value); // 0x00466750
+void WriteIffULong(MEIFFOStream& p_writer, unsigned long p_value); // 0x00466790
 
-void WriteIffString(MEIffWriter& p_writer, const CString& p_value); // 0x00466810
-void WriteIffGuid(MEIffWriter& p_writer, const GUID& p_value); // 0x00466990, as text or 16 bytes
-void WriteIffBytes(MEIffWriter& p_writer, const void* p_data, int p_size); // 0x00466af0, only to a binary file
+void WriteIffString(MEIFFOStream& p_writer, const CString& p_value); // 0x00466810
+void WriteIffGuid(MEIFFOStream& p_writer, const GUID& p_value); // 0x00466990, as text or 16 bytes
+void WriteIffBytes(MEIFFOStream& p_writer, const void* p_data, int p_size); // 0x00466af0, only to a binary file
 
-// One chunk of a file being written, the counterpart of MEIffReadChunk: the
+// One chunk of a file being written, the counterpart of MEIFFReadChunk: the
 // constructor opens the chunk and writes its ID. End() closes the text
 // block or fills in the reserved binary length. The save functions build one as a
 // local per chunk and call End() themselves; no destructor runs.
-class MEIffWriteChunk { // SIZE 0x28
+class MEIFFWriteChunk { // SIZE 0x28
 public:
-    MEIffWriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, bool p_group); // 0x00465c10
+    MEIFFWriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, bool p_group); // 0x00465c10
     void End();                                                                // 0x00465d80
 
-    MEIffWriter* m_writer;         // 0x00
+    MEIFFOStream* m_writer;         // 0x00
     MEIffID m_id;                  // 0x04, the chunk ID
     std::streampos m_sizePosition; // 0x08, reserved binary length
     bool m_isGroup;                // 0x20
@@ -215,19 +215,19 @@ extern MEIffID g_idCHOB; // "CHOB"
 // Reads the track chunk (GTRK) of the game info file into p_record: the NAME,
 // SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34
 // stays 1 only when every chunk in the list was one of those four. name guessed
-void ReadGameInfoTrack(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                        CGameInfoPair* p_record); // name guessed
 
 // Gets the share of the file read so far, 0 to 1. name guessed
-typedef void (*MEIffProgressFunc)(float p_progress);
+typedef void (*MEIFFProgressFunc)(float p_progress);
 
-// An IFF file being read, as text or binary. MEIffWriter (appfile.h) writes one.
-class MEIffReader { // SIZE 0x38
+// An IFF file being read, as text or binary. MEIFFOStream (appfile.h) writes one.
+class MEIFFReader { // SIZE 0x38
 public:
-    MEIffReader(const char* p_name); // 0x00464f20
-    ~MEIffReader();                  // 0x00465160
+    MEIFFReader(const char* p_name); // 0x00464f20
+    ~MEIFFReader();                  // 0x00465160
 
-    void SetProgress(MEIffProgressFunc p_callback, float p_step); // 0x00465230
+    void SetProgress(MEIFFProgressFunc p_callback, float p_step); // 0x00465230
 
     // One character of a text file, and putting one back; both keep the brace
     // depth and the quote flag up to date.
@@ -246,7 +246,7 @@ public:
     int m_depth;                      // 0x10, brace depth; Close() counts { and } in it
     unsigned char m_inQuotes;         // 0x14, set inside a quoted string
     std::map<long, void*> m_links;    // 0x18, the objects read so far by link ID
-    MEIffProgressFunc m_progressFunc; // 0x2c, set by SetProgress
+    MEIFFProgressFunc m_progressFunc; // 0x2c, set by SetProgress
     float m_progressStep;             // 0x30, set by SetProgress: the least change reported
     float m_progress;                 // 0x34, the share last reported
 };
@@ -259,7 +259,7 @@ public:
 // TEMPLATE: GRACHTEN 0x00467ac0
 // ?_Erase@?$_Tree@JU?$pair@$$CBJPAX@std@@U_Kfn@?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@2@U?$less@J@2@V?$allocator@PAX@2@@std@@IAEXPAU_Node@12@@Z
 
-// The map's destructor, out of line: MEIffReader's constructor unwinds
+// The map's destructor, out of line: MEIFFReader's constructor unwinds
 // m_links through it. name guessed
 // TEMPLATE: GRACHTEN 0x004650a0
 // ??1?$map@JPAXU?$less@J@std@@V?$allocator@PAX@2@@std@@QAE@XZ

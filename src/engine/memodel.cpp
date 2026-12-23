@@ -19,7 +19,7 @@ extern MEIffID g_modelIdSMDL;
 extern MEIffID g_modelIdPROP;
 
 // In engine/iffids/ids_0048e740.cpp. name guessed
-void ReadSphereTree(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEControlUnk0x50* p_node); // 0x0048f270
+void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEControlUnk0x50* p_node); // 0x0048f270
 
 // FUNCTION: GRACHTEN 0x00481b20
 MEModelChoice* MEModelChoiceList::Pick()
@@ -245,12 +245,12 @@ bool MEModel::Load(const CString& p_file)
 // Reads the MDL chunk of a model file: the PROP chunk's names, box and frame
 // numbers, and one part for each SMDL group; then the bounds. names guessed
 // FUNCTION: GRACHTEN 0x00482ad0
-void ReadModel(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEModel* p_model)
+void ReadModel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModel* p_model)
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_modelIdMDL.m_id) {
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (!chunk.m_isGroup) {
                     if (chunk.m_id.m_id == g_modelIdPROP.m_id) {
                         ReadIffString(p_reader, p_model->m_name);

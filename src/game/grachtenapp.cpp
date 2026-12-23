@@ -33,8 +33,8 @@ void FUN_0041b560(); // in menumodule.cpp
 void MEDeleteLog(); // 0x00469df0, name guessed
 void MEDebugCPUInfo(); // 0x00472fc0, name guessed
 void SetGameStrings(); // 0x00413530, name guessed
-void ReadHighScores(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppRecord* p_list); // name guessed
-void ReadProfileEntry(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CAppEntry& p_entry); // name guessed
+void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppRecord* p_list); // name guessed
+void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CAppEntry& p_entry); // name guessed
 
 // The app's copy of the IDs in game/meiffid.cpp. names guessed
 extern MEIffID g_appIdHIGH;
@@ -77,12 +77,12 @@ DECOMP_SIZE_ASSERT(CAppRecord, 0x14)
 // names guessed
 static inline void LoadHighScores(const char* p_path, CAppRecord& p_scores)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_appIdHIGH.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected %s.\n", p_path,
                      root.m_id.GetText(), g_appIdHIGH.GetText());
@@ -97,19 +97,19 @@ static inline void LoadHighScores(const char* p_path, CAppRecord& p_scores)
 static inline void LoadProfiles(const char* p_path, std::vector<CAppEntry>& p_entries)
 {
     p_entries.clear();
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk root(reader);
+    MEIFFReadChunk root(reader);
     if (root.m_id.m_id != g_appIdLIST.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path,
                      root.m_id.GetText());
         return;
     }
     while (root.NextChunk()) {
-        MEIffReadChunk chunk(reader);
+        MEIFFReadChunk chunk(reader);
         CAppEntry entry;
         ReadProfileEntry(reader, chunk, entry);
         if (chunk.m_id.m_id != g_appIdPLYR.m_id) {
@@ -367,11 +367,11 @@ bool CGrachtenApp::FUN_004059e0() // name guessed
     CAppRecord* pRec = &m_unk0xe4; // name guessed
     if (!pRec->m_items.empty()) {
         pRec->FUN_0040bc30();
-        MEIffWriter aFile("\\highscore.iff", false);
+        MEIFFOStream aFile("\\highscore.iff", false);
         if (aFile.rdstate() == std::ios::goodbit) {
             WriteHighScores(&aFile, pRec);
         }
-// The original calls MEIffWriter's destructor here; /Ob2 would inline it.
+// The original calls MEIFFOStream's destructor here; /Ob2 would inline it.
 #pragma inline_depth(0)
     }
 #pragma inline_depth()
@@ -1582,7 +1582,7 @@ bool CGrachtenApp::FUN_00408400() // name guessed
 // FUNCTION: GRACHTEN 0x00408ad0
 bool SaveHighScores(const char* p_path, bool p_binary, CAppRecord* p_list)
 {
-    MEIffWriter writer(p_path, p_binary);
+    MEIFFOStream writer(p_path, p_binary);
     if (!writer.good()) {
         return false;
     }

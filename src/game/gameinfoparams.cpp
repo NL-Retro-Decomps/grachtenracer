@@ -10,7 +10,7 @@
 #include <ostream>
 
 namespace std {
-// MEIffWriter's constructor builds the link map inline with the game's newer
+// MEIFFOStream's constructor builds the link map inline with the game's newer
 // <xtree>, which clears the size after setting both sentinels.
 template<>
 inline void _Tree<void*, pair<void* const, unsigned long>, map<void*, unsigned long, less<void*>, allocator<unsigned long> >::_Kfn,
@@ -26,8 +26,8 @@ inline void _Tree<void*, pair<void* const, unsigned long>, map<void*, unsigned l
 }
 
 // Defined below, after their first use.
-void ReadIffId(MEIffReader& p_reader, unsigned long* p_out); // 0x00466360, a chunk ID of four characters
-void WriteIffId(MEIffWriter& p_writer, MEIffID& p_id); // 0x004668f0, as text and a space, or 4 bytes
+void ReadIffId(MEIFFReader& p_reader, unsigned long* p_out); // 0x00466360, a chunk ID of four characters
+void WriteIffId(MEIFFOStream& p_writer, MEIffID& p_id); // 0x004668f0, as text and a space, or 4 bytes
 
 // The readers and writers of the IFF files, a separate block of the exe
 // (0x00464f20 to about 0x00469550) from CGameInfo's (0x00401870 to 0x00403040).
@@ -36,7 +36,7 @@ void WriteIffId(MEIffWriter& p_writer, MEIffID& p_id); // 0x004668f0, as text an
 // iostream inserter std::operator<<(ostream&, const char*), 0x00467fd0.
 
 // FUNCTION: GRACHTEN 0x00465250
-char MEIffReader::GetChar()
+char MEIFFReader::GetChar()
 {
     char c = fgetc(m_file);
     if (m_inQuotes != 0) {
@@ -57,7 +57,7 @@ char MEIffReader::GetChar()
 }
 
 // FUNCTION: GRACHTEN 0x004652a0
-void MEIffReader::UngetChar(char p_c)
+void MEIFFReader::UngetChar(char p_c)
 {
     ungetc(p_c, m_file);
     if (m_inQuotes != 0) {
@@ -77,13 +77,13 @@ void MEIffReader::UngetChar(char p_c)
 }
 
 // FUNCTION: GRACHTEN 0x00465300
-void MEIffReader::AddLink(long p_id, void* p_object)
+void MEIFFReader::AddLink(long p_id, void* p_object)
 {
     m_links.insert(std::make_pair(p_id, p_object));
 }
 
 // FUNCTION: GRACHTEN 0x004653d0
-void* MEIffReader::FindLink(long p_id)
+void* MEIFFReader::FindLink(long p_id)
 {
     if (p_id == 0) {
         return NULL;
@@ -95,13 +95,13 @@ void* MEIffReader::FindLink(long p_id)
     return (*it).second;
 }
 
-DECOMP_SIZE_ASSERT(MEIffWriter, 0xac)
+DECOMP_SIZE_ASSERT(MEIFFOStream, 0xac)
 
 // The path goes to MEDebugPrint as a CString: with a cast to const char* VC6
 // has one inline call more to plan for and no longer inlines basic_ostream's
 // constructor.
 // FUNCTION: GRACHTEN 0x00465440
-MEIffWriter::MEIffWriter(const char* p_path, bool p_binary)
+MEIFFOStream::MEIFFOStream(const char* p_path, bool p_binary)
     : std::basic_ofstream<char, std::char_traits<char> >(MENormalizeName(p_path), (p_binary ? std::ios::binary : 0) | std::ios::out),
       m_binary(p_binary), m_depth(0), m_nextLinkId(1)
 {
@@ -117,19 +117,19 @@ class MEDialog;
 typedef std::map<HWND, MEDialog*> PointerMap;
 DECOMP_SIZE_ASSERT(PointerMap, 0x14)
 
-static inline const PointerMap& GetLinks(const MEIffWriter& p_writer)
+static inline const PointerMap& GetLinks(const MEIFFOStream& p_writer)
 {
     return *(const PointerMap*) &p_writer.m_links;
 }
 
 // FUNCTION: GRACHTEN 0x00465700
-bool MEIffWriter::IsLinked(void* p_object)
+bool MEIFFOStream::IsLinked(void* p_object)
 {
     return GetLinks(*this).find((const HWND&) p_object) != GetLinks(*this).end();
 }
 
 // FUNCTION: GRACHTEN 0x00465760
-unsigned long MEIffWriter::GetLinkId(void* p_object)
+unsigned long MEIFFOStream::GetLinkId(void* p_object)
 {
     if (p_object == NULL) {
         return 0;
@@ -147,7 +147,7 @@ unsigned long MEIffWriter::GetLinkId(void* p_object)
 
 // Keep the two checks together so VC6 tests the parser at the top of
 // each whitespace loop.
-static inline bool CanRead(const MEIffReader& p_reader)
+static inline bool CanRead(const MEIFFReader& p_reader)
 {
     return p_reader.m_ok && !feof(p_reader.m_file);
 }
@@ -155,7 +155,7 @@ static inline bool CanRead(const MEIffReader& p_reader)
 extern MEIffID g_idFORM;
 
 // A chunk length and its four bytes. With an array in place of the named bytes
-// VC6 stores them in another order in MEIffReadChunk's constructor.
+// VC6 stores them in another order in MEIFFReadChunk's constructor.
 union ChunkLength {
     unsigned long value;
     struct {
@@ -181,7 +181,7 @@ static inline unsigned long SwapChunkLength(unsigned long p_length)
 
 // FORM is followed by the group ID.
 // FUNCTION: GRACHTEN 0x004658a0
-MEIffReadChunk::MEIffReadChunk(MEIffReader& p_reader)
+MEIFFReadChunk::MEIFFReadChunk(MEIFFReader& p_reader)
     : m_reader(&p_reader), m_id(0x20202020), // four spaces
       m_size(0), m_isGroup(0), m_outerDepth(p_reader.m_depth)
 {
@@ -191,7 +191,7 @@ MEIffReadChunk::MEIffReadChunk(MEIffReader& p_reader)
             m_isGroup = 1;
             ReadIffId(*GetReader(), &m_id.m_id);
         }
-        MEIffReader* reader = GetReader();
+        MEIFFReader* reader = GetReader();
         while (CanRead(*reader)) {
             char c = reader->GetChar();
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
@@ -217,10 +217,10 @@ MEIffReadChunk::MEIffReadChunk(MEIffReader& p_reader)
 }
 
 // FUNCTION: GRACHTEN 0x00465a50
-bool MEIffReadChunk::NextChunk()
+bool MEIFFReadChunk::NextChunk()
 {
     if (!GetReader()->m_binary) {
-        MEIffReader* reader = GetReader();
+        MEIFFReader* reader = GetReader();
         while (CanRead(*reader)) {
             char c = reader->GetChar();
             if (c == ' ' || c == '\r' || c == '\n' || c == '\t') {
@@ -246,7 +246,7 @@ bool MEIffReadChunk::NextChunk()
 // skipping text between quotes. For a binary file it only seeks past the
 // chunk.
 // FUNCTION: GRACHTEN 0x00465b90
-void MEIffReadChunk::Close()
+void MEIFFReadChunk::Close()
 {
     if (GetReader()->m_binary == 0) {
         while (CanRead(*GetReader()) && GetReader()->m_depth > m_outerDepth) {
@@ -258,16 +258,16 @@ void MEIffReadChunk::Close()
     }
 }
 
-DECOMP_SIZE_ASSERT(MEIffWriteChunk, 0x28)
+DECOMP_SIZE_ASSERT(MEIFFWriteChunk, 0x28)
 
 // The existing writer interface takes a mutable ID but only reads it.
 // FUNCTION: GRACHTEN 0x00465c10
-MEIffWriteChunk::MEIffWriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, bool p_group)
+MEIFFWriteChunk::MEIFFWriteChunk(MEIFFOStream& p_writer, const MEIffID& p_id, bool p_group)
     : m_writer(&p_writer), m_id(p_id), m_sizePosition(0), m_isGroup(p_group)
 {
     MEIffID& id = const_cast<MEIffID&>(p_id);
     if (!m_writer->m_binary) {
-        MEIffWriter* writer = m_writer;
+        MEIFFOStream* writer = m_writer;
         for (int i = 0; i < writer->m_depth; i++) {
             writer->put('\t');
         }
@@ -300,12 +300,12 @@ MEIffWriteChunk::MEIffWriteChunk(MEIffWriter& p_writer, const MEIffID& p_id, boo
 }
 
 // FUNCTION: GRACHTEN 0x00465d80
-void MEIffWriteChunk::End()
+void MEIFFWriteChunk::End()
 {
     if (!m_writer->m_binary) {
         --m_writer->m_depth;
         *m_writer << "\n";
-        MEIffWriter* writer = m_writer;
+        MEIFFOStream* writer = m_writer;
         for (int i = 0; i < writer->m_depth; i++) {
             writer->put('\t');
         }
@@ -330,7 +330,7 @@ void MEIffWriteChunk::End()
 // A flag: one raw byte for a binary file, otherwise a number read with "%d"
 // that is set when it is not 0.
 // FUNCTION: GRACHTEN 0x00465f70
-void ReadIffBool(MEIffReader& p_reader, bool* p_out)
+void ReadIffBool(MEIFFReader& p_reader, bool* p_out)
 {
     if (p_reader.m_binary == 0) {
         int value;
@@ -344,7 +344,7 @@ void ReadIffBool(MEIffReader& p_reader, bool* p_out)
 
 // A byte: the raw byte for a binary file, "%u" otherwise.
 // FUNCTION: GRACHTEN 0x00465fc0
-void ReadIffByte(MEIffReader& p_reader, unsigned char* p_out)
+void ReadIffByte(MEIFFReader& p_reader, unsigned char* p_out)
 {
     if (p_reader.m_binary == 0) {
         unsigned int value;
@@ -358,7 +358,7 @@ void ReadIffByte(MEIffReader& p_reader, unsigned char* p_out)
 
 // A short: the two raw bytes for a binary file, "%u" otherwise.
 // FUNCTION: GRACHTEN 0x00466010
-void ReadIffShort(MEIffReader& p_reader, unsigned short* p_out)
+void ReadIffShort(MEIFFReader& p_reader, unsigned short* p_out)
 {
     if (p_reader.m_binary == 0) {
         unsigned int value;
@@ -374,7 +374,7 @@ void ReadIffShort(MEIffReader& p_reader, unsigned short* p_out)
 // A whole number, the same way: the raw four bytes for a binary file, "%d"
 // otherwise.
 // FUNCTION: GRACHTEN 0x00466060
-void ReadIffInt(MEIffReader& p_reader, long* p_out)
+void ReadIffInt(MEIFFReader& p_reader, long* p_out)
 {
     if (p_reader.m_binary == 0) {
         fscanf(p_reader.m_file, "%d", p_out);
@@ -387,7 +387,7 @@ void ReadIffInt(MEIffReader& p_reader, long* p_out)
 // A signed long, the same way: the raw four bytes for a binary file, "%ld"
 // otherwise.
 // FUNCTION: GRACHTEN 0x004660a0
-void ReadIffLong(MEIffReader& p_reader, long* p_out)
+void ReadIffLong(MEIFFReader& p_reader, long* p_out)
 {
     if (p_reader.m_binary == 0) {
         fscanf(p_reader.m_file, "%ld", p_out);
@@ -400,7 +400,7 @@ void ReadIffLong(MEIffReader& p_reader, long* p_out)
 // An unsigned long, the same way: the raw four bytes for a binary file, "%lu"
 // otherwise.
 // FUNCTION: GRACHTEN 0x004660e0
-void ReadIffULong(MEIffReader& p_reader, unsigned long* p_out)
+void ReadIffULong(MEIFFReader& p_reader, unsigned long* p_out)
 {
     if (p_reader.m_binary == 0) {
         fscanf(p_reader.m_file, "%lu", p_out);
@@ -413,7 +413,7 @@ void ReadIffULong(MEIffReader& p_reader, unsigned long* p_out)
 // One value of a parameter: the four raw bytes when the byte at 0xc says the
 // file is binary, and the text form read with "%g" otherwise.
 // FUNCTION: GRACHTEN 0x00466120
-void ReadIffFloat(MEIffReader& p_reader, float* p_out)
+void ReadIffFloat(MEIFFReader& p_reader, float* p_out)
 {
     if (p_reader.m_binary == 0) {
         fscanf(p_reader.m_file, "%g", p_out);
@@ -426,7 +426,7 @@ void ReadIffFloat(MEIffReader& p_reader, float* p_out)
 // A backslash escapes a quote in a quoted text string.
 // Binary strings start with a two-byte length.
 // FUNCTION: GRACHTEN 0x00466160
-void ReadIffString(MEIffReader& p_reader, CString& p_out)
+void ReadIffString(MEIFFReader& p_reader, CString& p_out)
 {
     if (!p_reader.m_binary) {
         while (CanRead(p_reader)) {
@@ -477,7 +477,7 @@ static inline void ClampInPlace(float& p_value, float p_min, float p_max)
 // after any whitespace, padded with spaces; whitespace or '{' ends it early and
 // is put back.
 // FUNCTION: GRACHTEN 0x00466360
-void ReadIffId(MEIffReader& p_reader, unsigned long* p_out)
+void ReadIffId(MEIFFReader& p_reader, unsigned long* p_out)
 {
     int i = 0;
     if (p_reader.m_progressFunc != NULL) {
@@ -530,7 +530,7 @@ static const char* g_guidFormat = "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%
 // A GUID: its 16 raw bytes for a binary file, otherwise a token in the usual
 // text form.
 // FUNCTION: GRACHTEN 0x00466540
-void ReadIffGuid(MEIffReader& p_reader, GUID* p_out)
+void ReadIffGuid(MEIFFReader& p_reader, GUID* p_out)
 {
     if (p_reader.m_binary == 0) {
         CString text;
@@ -580,7 +580,7 @@ void ReadIffGuid(MEIffReader& p_reader, GUID* p_out)
 }
 
 // FUNCTION: GRACHTEN 0x004666a0
-void ReadIffBytes(MEIffReader& p_reader, void* p_out, int p_size)
+void ReadIffBytes(MEIFFReader& p_reader, void* p_out, int p_size)
 {
     if (p_reader.m_binary) {
         FILE* file = p_reader.m_file;
@@ -589,7 +589,7 @@ void ReadIffBytes(MEIffReader& p_reader, void* p_out, int p_size)
 }
 
 // FUNCTION: GRACHTEN 0x004666d0
-void WriteIffBool(MEIffWriter& p_writer, bool p_value)
+void WriteIffBool(MEIFFOStream& p_writer, bool p_value)
 {
     if (!p_writer.m_binary) {
         p_writer << p_value << " ";
@@ -600,7 +600,7 @@ void WriteIffBool(MEIffWriter& p_writer, bool p_value)
 }
 
 // FUNCTION: GRACHTEN 0x00466710
-void WriteIffByte(MEIffWriter& p_writer, unsigned char p_value)
+void WriteIffByte(MEIFFOStream& p_writer, unsigned char p_value)
 {
     if (!p_writer.m_binary) {
         p_writer << (unsigned int) p_value << " ";
@@ -611,7 +611,7 @@ void WriteIffByte(MEIffWriter& p_writer, unsigned char p_value)
 }
 
 // FUNCTION: GRACHTEN 0x00466750
-void WriteIffInt(MEIffWriter& p_writer, long p_value)
+void WriteIffInt(MEIFFOStream& p_writer, long p_value)
 {
     if (!p_writer.m_binary) {
         p_writer << (int) p_value << " "; // the int inserter
@@ -622,7 +622,7 @@ void WriteIffInt(MEIffWriter& p_writer, long p_value)
 }
 
 // FUNCTION: GRACHTEN 0x00466790
-void WriteIffULong(MEIffWriter& p_writer, unsigned long p_value)
+void WriteIffULong(MEIFFOStream& p_writer, unsigned long p_value)
 {
     if (!p_writer.m_binary) {
         p_writer << p_value << " ";
@@ -633,7 +633,7 @@ void WriteIffULong(MEIffWriter& p_writer, unsigned long p_value)
 }
 
 // FUNCTION: GRACHTEN 0x004667d0
-void WriteIffFloat(MEIffWriter& p_writer, float p_value)
+void WriteIffFloat(MEIFFOStream& p_writer, float p_value)
 {
     if (!p_writer.m_binary) {
         p_writer << p_value << " ";
@@ -646,7 +646,7 @@ void WriteIffFloat(MEIffWriter& p_writer, float p_value)
 // As text the string goes in quotes, with its own quotes escaped; as bytes a
 // 2-byte length comes first.
 // FUNCTION: GRACHTEN 0x00466810
-void WriteIffString(MEIffWriter& p_writer, const CString& p_value)
+void WriteIffString(MEIFFOStream& p_writer, const CString& p_value)
 {
     if (!p_writer.m_binary) {
         CString text(p_value);
@@ -661,7 +661,7 @@ void WriteIffString(MEIffWriter& p_writer, const CString& p_value)
 }
 
 // FUNCTION: GRACHTEN 0x004668f0
-void WriteIffId(MEIffWriter& p_writer, MEIffID& p_id)
+void WriteIffId(MEIFFOStream& p_writer, MEIffID& p_id)
 {
     if (!p_writer.m_binary) {
         p_writer << (LPCTSTR) p_id.GetText() << " ";
@@ -675,7 +675,7 @@ void WriteIffId(MEIffWriter& p_writer, MEIffID& p_id)
 // The GUID's text is written the way WriteIffString writes a string; the
 // original has that code here too, not a call.
 // FUNCTION: GRACHTEN 0x00466990
-void WriteIffGuid(MEIffWriter& p_writer, const GUID& p_value)
+void WriteIffGuid(MEIFFOStream& p_writer, const GUID& p_value)
 {
     if (!p_writer.m_binary) {
         CString text;
@@ -711,7 +711,7 @@ void WriteIffGuid(MEIffWriter& p_writer, const GUID& p_value)
 
 // Raw bytes go only into a binary file; a text file gets nothing.
 // FUNCTION: GRACHTEN 0x00466af0
-void WriteIffBytes(MEIffWriter& p_writer, const void* p_data, int p_size)
+void WriteIffBytes(MEIFFOStream& p_writer, const void* p_data, int p_size)
 {
     if (p_writer.m_binary) {
         p_writer.write((const char*) p_data, p_size);

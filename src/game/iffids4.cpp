@@ -227,26 +227,26 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // FUNCTION: GRACHTEN 0x00461e10
 bool CGameConfig::Load(const char* p_path)
 {
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
 
-    MEIffReadChunk display(reader);
+    MEIFFReadChunk display(reader);
     if (display.m_id.m_id != g_id3DST.m_id) {
         return false;
     }
     ReadDisplayConfig(reader, display, &m_display);
     display.Close();
 
-    MEIffReadChunk audio(reader);
+    MEIFFReadChunk audio(reader);
     if (audio.m_id.m_id != g_idAUST.m_id) {
         return false;
     }
     ReadAudioConfig(reader, audio, &m_audio);
     audio.Close();
 
-    MEIffReadChunk props(reader);
+    MEIFFReadChunk props(reader);
     if (props.m_id.m_id != g_idPROP.m_id) {
         return false;
     }
@@ -274,20 +274,20 @@ bool CGameConfig::Load(const char* p_path)
 }
 
 // Names guessed.
-void WriteDisplayConfig(MEIffWriter& p_writer, MEDisplayConfig* p_config); // 0x0047ca70
-void WriteAudioConfig(MEIffWriter& p_writer, MEAudioConfig* p_config);     // 0x00475080
+void WriteDisplayConfig(MEIFFOStream& p_writer, MEDisplayConfig* p_config); // 0x0047ca70
+void WriteAudioConfig(MEIFFOStream& p_writer, MEAudioConfig* p_config);     // 0x00475080
 
 // Writes what Load reads. CGrachtenApp passes "\GrachtenRacer.cfg". names guessed
 // FUNCTION: GRACHTEN 0x00462020
 bool CGameConfig::Save(const char* p_path)
 {
-    MEIffWriter writer(p_path, false);
+    MEIFFOStream writer(p_path, false);
     if (!writer.good()) {
         return false;
     }
     WriteDisplayConfig(writer, &m_display);
     WriteAudioConfig(writer, &m_audio);
-    MEIffWriteChunk props(writer, g_idPROP, false);
+    MEIFFWriteChunk props(writer, g_idPROP, false);
     WriteIffInt(writer, m_profile);
     WriteIffULong(writer, m_viewDistance);
     WriteIffULong(writer, m_effects);

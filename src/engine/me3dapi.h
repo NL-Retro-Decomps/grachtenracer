@@ -568,15 +568,15 @@ struct MEFace { // SIZE 0x30
 // ?_Distance@std@@YAXViterator@?$_Tree@PAUMEFace@@PAU1@U_Kfn@?$set@PAUMEFace@@U?$less@PAUMEFace@@@std@@V?$allocator@PAUMEFace@@@3@@std@@U?$less@PAUMEFace@@@4@V?$allocator@PAUMEFace@@@4@@1@0AAIUbidirectional_iterator_tag@1@@Z
 
 // The readers of a MESH chunk and the chunks in it. names guessed
-class MEIffReader;
-class MEIffReadChunk;
+class MEIFFReader;
+class MEIFFReadChunk;
 class MEVertexIndexBuffer;
-void ReadMaterial(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEFaceMaterial>* p_material); // in engine/iffids/ids_004751f0.cpp
-void ReadVertexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
-void ReadIndexBuffer(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
-void ReadFace(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
+void ReadMaterial(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEFaceMaterial>* p_material); // in engine/iffids/ids_004751f0.cpp
+void ReadVertexBuffer(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEVertexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadIndexBuffer(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MERefPtr<MEVertexIndexBuffer>* p_buffer); // in engine/iffids/ids_00497170.cpp
+void ReadFace(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEFace* p_face); // in engine/iffids/ids_00495200.cpp
 struct MEModelPart;
-void ReadModelPart(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEModelPart* p_part); // in engine/memodelpart.cpp
+void ReadModelPart(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModelPart* p_part); // in engine/memodelpart.cpp
 
 struct MEPlaneList { // SIZE 0x144
     MEPlaneList() { m_count = 0; }

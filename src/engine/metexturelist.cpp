@@ -9,24 +9,24 @@
 extern MEIffID g_idLIST_tex;
 extern MEIffID g_idTDBE_tex;
 
-void ReadTdbeChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, METextureInfo* p_info); // name guessed
+void ReadTdbeChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, METextureInfo* p_info); // name guessed
 
 // Read the entries up to the first unexpected chunk. Names guessed.
 static inline bool ReadTextureList(const char* p_path, std::vector<METextureInfo>& p_list)
 {
     p_list.clear();
-    MEIffReader reader(p_path);
+    MEIFFReader reader(p_path);
     if (!reader.m_ok) {
         return false;
     }
     reader.SetProgress(NULL, 0.1f);
-    MEIffReadChunk list(reader);
+    MEIFFReadChunk list(reader);
     if (list.m_id.m_id != g_idLIST_tex.m_id) {
         MEDebugPrint("ERROR: %s, unexpected chunk %s, expected a list.\n", p_path, list.m_id.GetText());
         return false;
     }
     while (list.NextChunk()) {
-        MEIffReadChunk chunk(reader);
+        MEIFFReadChunk chunk(reader);
         METextureInfo info;
         ReadTdbeChunk(reader, chunk, &info);
         if (chunk.m_id.m_id != g_idTDBE_tex.m_id) {
@@ -57,9 +57,9 @@ bool METextureCache::LoadIndex(const CString& p_indexPath, const CString& p_data
 }
 
 // The same fields as ReadTdbeChunk, one chunk per texture. Names guessed.
-static inline void WriteTdbeChunk(MEIffWriter& p_writer, const METextureInfo& p_info)
+static inline void WriteTdbeChunk(MEIFFOStream& p_writer, const METextureInfo& p_info)
 {
-    MEIffWriteChunk entry(p_writer, g_idTDBE_tex, false);
+    MEIFFWriteChunk entry(p_writer, g_idTDBE_tex, false);
     WriteIffString(p_writer, p_info.m_name);
     WriteIffULong(p_writer, p_info.m_format);
     WriteIffInt(p_writer, p_info.m_width);
@@ -73,11 +73,11 @@ static inline void WriteTdbeChunk(MEIffWriter& p_writer, const METextureInfo& p_
 // Names guessed.
 static inline bool SaveTextureList(const char* p_path, bool p_binary, const std::vector<METextureInfo>& p_list)
 {
-    MEIffWriter writer(p_path, p_binary);
+    MEIFFOStream writer(p_path, p_binary);
     if (!writer.good()) {
         return false;
     }
-    MEIffWriteChunk list(writer, g_idLIST_tex, true);
+    MEIFFWriteChunk list(writer, g_idLIST_tex, true);
     for (std::vector<METextureInfo>::const_iterator it = p_list.begin(); it != p_list.end(); ++it) {
         WriteTdbeChunk(writer, *it);
     }

@@ -46,8 +46,8 @@ public:
     std::vector<CSectorWall> m_walls;  // 0xfc, name guessed
 };
 
-class MEIffReader;
-class MEIffReadChunk;
-void ReadSector(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CSector* p_sector); // 0x0044e3c0, name guessed
+class MEIFFReader;
+class MEIFFReadChunk;
+void ReadSector(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSector* p_sector); // 0x0044e3c0, name guessed
 
 #endif // SECTOR_H

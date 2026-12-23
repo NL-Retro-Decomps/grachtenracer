@@ -434,7 +434,7 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // The two floats of a point. name guessed
-inline void ReadVector2(MEIffReader& p_reader, MEVector2* p_out)
+inline void ReadVector2(MEIFFReader& p_reader, MEVector2* p_out)
 {
     ReadIffFloat(p_reader, &p_out->m_x);
     ReadIffFloat(p_reader, &p_out->m_y);
@@ -445,7 +445,7 @@ inline void ReadVector2(MEIffReader& p_reader, MEVector2* p_out)
 // only the position, with a default size and 0x10. Then the area puts its
 // controls and springs in place. names guessed
 // FUNCTION: GRACHTEN 0x004589d0
-void ReadWaterArea(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CWaterArea* p_area) // name guessed
+void ReadWaterArea(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CWaterArea* p_area) // name guessed
 {
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWAYP.m_id) {
         ReadVector2(p_reader, &p_area->m_position);
@@ -456,7 +456,7 @@ void ReadWaterArea(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CWaterArea* p
     else if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWPCL.m_id) {
         if (p_chunk.NextChunk()) {
             do {
-                MEIffReadChunk chunk(p_reader);
+                MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idSPHR.m_id) {
                     ReadVector2(p_reader, &p_area->m_position);
                     p_area->m_unk0x10 = 2.0f;
@@ -473,9 +473,9 @@ void ReadWaterArea(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CWaterArea* p
 // Saves a water area as one WAYP chunk: the position, the size and 0x10.
 // names guessed
 // FUNCTION: GRACHTEN 0x00458ad0
-void WriteWaterArea(MEIffWriter& p_writer, CWaterArea* p_area) // name guessed
+void WriteWaterArea(MEIFFOStream& p_writer, CWaterArea* p_area) // name guessed
 {
-    MEIffWriteChunk chunk(p_writer, g_idWAYP, false);
+    MEIFFWriteChunk chunk(p_writer, g_idWAYP, false);
     WriteIffFloat(p_writer, p_area->m_position.m_x);
     WriteIffFloat(p_writer, p_area->m_position.m_y);
     WriteIffFloat(p_writer, p_area->m_size.m_x);
@@ -484,7 +484,7 @@ void WriteWaterArea(MEIffWriter& p_writer, CWaterArea* p_area) // name guessed
     chunk.End();
 }
 
-void ReadFloatingControl(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CFloatingControl* p_control); // 0x004420c0
+void ReadFloatingControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CFloatingControl* p_control); // 0x004420c0
 
 // GLOBAL: GRACHTEN 0x004edabc
 static const float g_buoySpring = 200.0f; // name guessed

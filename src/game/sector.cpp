@@ -54,7 +54,7 @@ void CLevel::FUN_0044a750()
 // Reads the name and point from a NAME chunk of NAMES.IFF. Other chunks
 // are left alone. names guessed
 // FUNCTION: GRACHTEN 0x0044e120
-void ReadLevelName(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
+void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
 {
     float* value = &p_entry.m_unk0x04.m_x; // name guessed
     if (p_chunk.m_id.m_id == g_idNAME.m_id) {
@@ -106,12 +106,12 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
     return p_a.m_id == p_b.m_id;
 }
 
-inline const MEIffID& GetChunkId(MEIffReadChunk& p_chunk)
+inline const MEIffID& GetChunkId(MEIFFReadChunk& p_chunk)
 {
     return p_chunk.m_id;
 }
 
-inline bool IsChunk(MEIffReadChunk& p_chunk, const MEIffID& p_id)
+inline bool IsChunk(MEIFFReadChunk& p_chunk, const MEIffID& p_id)
 {
     return IsSameId(GetChunkId(p_chunk), p_id);
 }
@@ -121,10 +121,10 @@ inline bool IsChunk(MEIffReadChunk& p_chunk, const MEIffID& p_id)
 // wall that starts there. An MDL chunk after it is the sector's model, added
 // as a child. name guessed
 // FUNCTION: GRACHTEN 0x0044e3c0
-void ReadSector(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CSector* p_sector)
+void ReadSector(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSector* p_sector)
 {
     if (p_chunk.m_isGroup && IsChunk(p_chunk, g_sectorIdSECT)) {
-        MEIffReadChunk data(p_reader);
+        MEIFFReadChunk data(p_reader);
         if (IsChunk(data, g_sectorIdSECD)) {
             ReadIffFloat(p_reader, p_sector->m_unk0xb4);
             long count; // name guessed
@@ -147,7 +147,7 @@ void ReadSector(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CSector* p_secto
         }
         data.Close();
 
-        MEIffReadChunk model(p_reader);
+        MEIFFReadChunk model(p_reader);
         if (IsChunk(model, g_sectorIdMDL)) {
             MERefPtr<MEModel> sectorModel = new MEModel(); // name guessed
             ReadModel(p_reader, model, sectorModel);

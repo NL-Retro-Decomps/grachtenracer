@@ -46,12 +46,12 @@ MEAudioManager::MEAudioManager(const char* p_configFile)
     : m_ready(true), m_listener(NULL), m_muted(false)
 {
     if (p_configFile) {
-        MEIffReader reader(GetModulePath() + CString("\\") + p_configFile);
+        MEIFFReader reader(GetModulePath() + CString("\\") + p_configFile);
         if (reader.m_ok) {
-            MEIffReadChunk root(reader);
+            MEIFFReadChunk root(reader);
             if (root.m_isGroup && root.m_id.m_id == g_idAUSS.m_id) {
                 while (root.NextChunk()) {
-                    MEIffReadChunk item(reader);
+                    MEIFFReadChunk item(reader);
                     m_settings.push_back(MEAudioSetting());
                     MEAudioSetting& setting = m_settings.back();
                     if (!item.m_isGroup && item.m_id.m_id == g_idITEM.m_id) {

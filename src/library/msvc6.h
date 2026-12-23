@@ -54,7 +54,7 @@
 // LIBRARY: GRACHTEN 0x004b99b1
 // _fgets
 
-// The game info file is read through these two: MEIffReader' byte at 0x0c
+// The game info file is read through these two: MEIFFReader' byte at 0x0c
 // picks the binary (fread) or the text (fscanf "%g") reader.
 // LIBRARY: GRACHTEN 0x004b9095
 // _fread
@@ -1155,7 +1155,7 @@
 // LIBRARY: GRACHTEN 0x004c985e
 // ?_Init@ios_base@std@@IAEXXZ
 
-// The open MEIffWriter's constructor calls (0x00465440).
+// The open MEIFFOStream's constructor calls (0x00465440).
 // TEMPLATE: GRACHTEN 0x00435250
 // ?open@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@PBDH@Z
 
@@ -1298,7 +1298,7 @@
 // TEMPLATE: GRACHTEN 0x00434c50
 // std::basic_ifstream<char,std::char_traits<char> >::~basic_ifstream<char,std::char_traits<char> >
 
-// MEIffWriter derives from std::ofstream and emits the output stream destructors.
+// MEIFFOStream derives from std::ofstream and emits the output stream destructors.
 // FUNCTION: GRACHTEN 0x00409950
 // std::basic_ostream<char,std::char_traits<char> >::`scalar deleting destructor'
 

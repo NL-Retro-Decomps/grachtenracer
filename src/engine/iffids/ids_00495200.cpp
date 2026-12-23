@@ -252,11 +252,11 @@ MEPolygon MEFace::GetTriangle(int p_index) const
 // Reads a MESH chunk into p_face: its material, vertices and indices.
 // names guessed
 // FUNCTION: GRACHTEN 0x004969a0
-void ReadFace(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEFace* p_face)
+void ReadFace(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEFace* p_face)
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idMESH.m_id && p_chunk.NextChunk()) {
         do {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idMATR.m_id) {
                 ReadMaterial(p_reader, chunk, &p_face->m_material);
             }

@@ -6,9 +6,9 @@
 
 // Reads the settings of a particle system from the chunks of p_file, a PTCL
 // chunk; defined below. name guessed
-void ReadParticleSystem(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEParticleSystem* p_system); // 0x0048a5d0
+void ReadParticleSystem(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEParticleSystem* p_system); // 0x0048a5d0
 // The reader of the particle system's ECOL chunks (engine/meparticlesystem.cpp).
-void ReadEcolChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk, const MEIffID* p_id, // name guessed
+void ReadEcolChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, const MEIffID* p_id, // name guessed
     MEColor* p_color, MEColor* p_color2);
 
 // One more copy of the chunk-ID list, for the globals at 0x0052365c down to
@@ -234,9 +234,9 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_offset, const char* p_file)
 {
     MEParticleSystem* p_system = new MEParticleSystem(p_matrix, (const MEVector3&) p_offset);
-    MEIffReader reader(p_file);
+    MEIFFReader reader(p_file);
     if (reader.m_ok) {
-        MEIffReadChunk root(reader);
+        MEIFFReadChunk root(reader);
         if (root.m_isGroup && root.m_id.m_id == g_idPTCL.m_id) {
             ReadParticleSystem(reader, root, p_system);
         }
@@ -245,7 +245,7 @@ MEParticleSystem* MECreateEffect(const METransform& p_matrix, CThreeDwords p_off
 }
 
 // Reads a vector from the chunk with the requested ID. name guessed
-static inline void ReadVectorChunk(MEIffReader& p_reader, MEIffReadChunk& p_chunk,
+static inline void ReadVectorChunk(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                                    const MEIffID* p_id, MEVector3* p_vector)
 {
     if (p_chunk.m_id.m_id == p_id->m_id) {
@@ -256,11 +256,11 @@ static inline void ReadVectorChunk(MEIffReader& p_reader, MEIffReadChunk& p_chun
 }
 
 // FUNCTION: GRACHTEN 0x0048a5d0
-void ReadParticleSystem(MEIffReader& p_reader, MEIffReadChunk& p_chunk, MEParticleSystem* p_system) // name guessed
+void ReadParticleSystem(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEParticleSystem* p_system) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPTCL.m_id && p_chunk.NextChunk()) {
         do {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idMATR.m_id) {
                 ReadMaterial(p_reader, chunk, &p_system->m_face.m_material);
             }

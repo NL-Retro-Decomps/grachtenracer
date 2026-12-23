@@ -187,15 +187,15 @@ void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
     }
 }
 
-void ReadPathNodeLink(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
+void ReadPathNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
 
 // Reads a waypoint's contents: its four floats (PROP), then one chunk per
 // edge with the edge's float and the link to the waypoint it leads to.
 // names guessed
 // FUNCTION: GRACHTEN 0x0045e520
-void ReadPathNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathNode* p_node) // name guessed
+void ReadPathNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode* p_node) // name guessed
 {
-    MEIffReadChunk prop(p_reader);
+    MEIFFReadChunk prop(p_reader);
     ReadIffFloat(p_reader, &p_node->m_position.m_x);
     ReadIffFloat(p_reader, &p_node->m_position.m_y);
     ReadIffFloat(p_reader, &p_node->m_width);
@@ -203,13 +203,13 @@ void ReadPathNodeContents(MEIffReader& p_reader, MEIffReadChunk& p_chunk, CPathN
     prop.Close();
     if (p_chunk.NextChunk()) {
         do {
-            MEIffReadChunk chunk(p_reader);
+            MEIFFReadChunk chunk(p_reader);
             p_node->m_edges.push_back(CPathEdge());
             CPathEdge& edge = p_node->m_edges.back(); // name guessed
-            MEIffReadChunk value(p_reader);
+            MEIFFReadChunk value(p_reader);
             ReadIffFloat(p_reader, &edge.m_unk0x00);
             value.Close();
-            MEIffReadChunk link(p_reader);
+            MEIFFReadChunk link(p_reader);
             ReadPathNodeLink(p_reader, link, &edge.m_target);
             link.Close();
             chunk.Close();
