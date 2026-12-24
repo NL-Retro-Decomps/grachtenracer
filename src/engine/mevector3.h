@@ -34,7 +34,7 @@ struct MEVector3 {
     // The normalized copy, returned by value; the out-of-line copy is at
     // 0x0041c460 in game/newprofilemenu.cpp. name guessed
     MEVector3 GetNormalized() const; // name guessed
-    // The out-of-line copy is CFixedCamera::VTable0x08's (game/fixedcamera.cpp).
+    // The out-of-line copy is CFixedCamera::Update's (game/fixedcamera.cpp).
     // FUNCTION: GRACHTEN 0x00433310
     float Dot(const MEVector3& p_other) const { return m_x * p_other.m_x + m_y * p_other.m_y + m_z * p_other.m_z; } // name guessed
 

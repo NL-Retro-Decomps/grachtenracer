@@ -83,15 +83,15 @@ METransform MEQuaternion::ToMatrix() const
     float yz = z2 * m_y;  // name guessed
     float zz = z2 * m_z;  // name guessed
     METransform result;
-    result.m_unk0x00[0] = 1.0f - (zz + yy);
-    result.m_unk0x00[1] = xy - wz;
-    result.m_unk0x00[2] = xz + wy;
-    result.m_unk0x00[4] = xy + wz;
-    result.m_unk0x00[5] = 1.0f - (zz + xx);
-    result.m_unk0x00[6] = yz - wx;
-    result.m_unk0x00[8] = xz - wy;
-    result.m_unk0x00[9] = yz + wx;
-    result.m_unk0x00[10] = 1.0f - (yy + xx);
+    result.m_values[0] = 1.0f - (zz + yy);
+    result.m_values[1] = xy - wz;
+    result.m_values[2] = xz + wy;
+    result.m_values[4] = xy + wz;
+    result.m_values[5] = 1.0f - (zz + xx);
+    result.m_values[6] = yz - wx;
+    result.m_values[8] = xz - wy;
+    result.m_values[9] = yz + wx;
+    result.m_values[10] = 1.0f - (yy + xx);
     return result;
 }
 

@@ -459,5 +459,5 @@ void WriteFloatingControl(MEIFFOStream& p_writer, CFloatingControl* p_control) /
 // FUNCTION: GRACHTEN 0x004423c0
 CString MEModel::GetFile()
 {
-    return m_unk0x10;
+    return m_file;
 }

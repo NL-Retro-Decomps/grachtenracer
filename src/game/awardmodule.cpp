@@ -181,11 +181,11 @@ void CAwardModule::Open()
 void CAwardModule::Close()
 {
     if (m_unk0x74) {
-        m_unk0x74->VTable0x04();
+        m_unk0x74->Kill();
         m_unk0x74.Clear();
     }
     if (m_unk0x78) {
-        m_unk0x78->VTable0x04();
+        m_unk0x78->Kill();
         m_unk0x78.Clear();
     }
     delete g_objectList.m_unk0x00;
@@ -202,8 +202,8 @@ static inline CShutterControl* ShutterOf(CAwardModule* p_module)
 // Shows or hides the result box and the line under it. names guessed
 static inline void ShowResultBoxes(CAwardModule* p_module, bool p_show)
 {
-    p_module->m_unk0x78->m_unk0x19 = p_show;
-    p_module->m_unk0x74->m_unk0x19 = p_show;
+    p_module->m_unk0x78->m_visible = p_show;
+    p_module->m_unk0x74->m_visible = p_show;
 }
 
 // Goes to another state; state 7 ends the module. names guessed
@@ -249,7 +249,7 @@ void CAwardModule::UpdateState()
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
             m_unk0x70 = true;
             if (m_unk0x6c) {
-                ((MEControl*) (MEReferencable*) m_unk0x6c)->VTable0x04();
+                ((MEControl*) (MEReferencable*) m_unk0x6c)->Kill();
                 // The exe calls the pointer's helpers here.
 #pragma inline_depth(0)
                 if (m_unk0x6c.m_ptr != NULL) {
@@ -320,23 +320,23 @@ int CAwardModule::Update()
         m_unk0x2c.Translate(MEVector3(0.0f, cos((time * 0.001f) * 0.25) * g_unk0x4ecac8, 0.0f));
     }
     g_game->Update();
-    g_world->VTable0x08();
+    g_world->Update();
     g_3dAPI->Clear(g_3dAPI->m_fog.m_color);
     g_3dAPI->SetPerspective(0.1f, m_unk0x20, m_unk0x24);
     g_world->SetFog(MEFog(1));
     g_3dAPI->SetViewport(NULL);
     const METransform& camera = m_unk0x2c; // name guessed
     METransform view = camera;             // name guessed
-    view.FUN_0046a9b0();
+    view.Invert();
     g_3dAPI->SetViewTransform(view);
     if (g_3dAPI->BeginScene()) {
-        g_world->VTable0x0c();
+        g_world->Draw();
         g_3dAPI->EndScene();
     }
     g_3dAPI->Flip();
     MEVector3 position = camera.GetPosition();
     MEVector3 axisZ = camera.GetAxisZ();
-    MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);
+    MEVector3 axisY(camera.m_values[1], camera.m_values[5], camera.m_values[9]);
     MEListener* listener = g_audioManager->GetListener();
     listener->SetPosition(position.m_x, position.m_y, position.m_z);
     listener->SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
@@ -440,7 +440,7 @@ void CAwardModule::ShowResults()
     m_unk0x74->FUN_00450070();
     float top = 1.0f - m_unk0x74->GetSize().m_y - g_unk0x520cb8.m_y * 0.5f; // name guessed
     PlaceBox(m_unk0x74, MEVector2((1.0f - m_unk0x74->GetSize().m_x) * 0.5f, top));
-    m_unk0x74->m_unk0x19 = false;
+    m_unk0x74->m_visible = false;
     g_world->AddChild(m_unk0x74);
 
     m_unk0x78 = new CTextBoxControl(
@@ -454,6 +454,6 @@ void CAwardModule::ShowResults()
     m_unk0x78->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
     m_unk0x78->SetHighlight(0);
     PlaceBox(m_unk0x78, MEVector2((1.0f - m_unk0x78->GetSize().m_x) * 0.5f, 0.05f));
-    m_unk0x78->m_unk0x19 = false;
+    m_unk0x78->m_visible = false;
     g_world->AddChild(m_unk0x78);
 }

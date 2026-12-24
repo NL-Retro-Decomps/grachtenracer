@@ -228,11 +228,11 @@ bool CUsePowerupBehaviour::UseTorpedo(CBoatControl* p_boat, CBehaviourResult& p_
         }
 
         MEVector3 otherStart = other->m_matrix.GetPosition();
-        MEVector3 otherEnd = other->m_unk0x94 * 3.0f + otherStart;
+        MEVector3 otherEnd = other->m_velocity * 3.0f + otherStart;
         otherEnd.m_y = 0.0f;
         otherStart.m_y = 0.0f;
 
-        float otherRadius = other->m_unk0x40.m_radius * 0.5f;
+        float otherRadius = other->m_sphereTree.m_radius * 0.5f;
         float enter;
         float leave;
         if (!IntersectSweptCircles(
@@ -245,7 +245,7 @@ bool CUsePowerupBehaviour::UseTorpedo(CBoatControl* p_boat, CBehaviourResult& p_
         }
 
         MEVector3 hit = (end - start) * enter + start;
-        if (!g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(start, hit, 0, NULL)) {
+        if (!g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(start, hit, 0, NULL)) {
             p_result.m_usePickUp.m_value = 1.0f;
             p_result.m_usePickUp.m_weight = 1.0f;
             return true;
@@ -268,10 +268,10 @@ bool CUsePowerupBehaviour::UseMissile(CBoatControl* p_boat, CBehaviourResult& p_
     {
         // The original calls LengthSquared and operator* here; /Ob2 would inline them.
 #pragma inline_depth(0)
-        float ownScale = 1.0f / (float) sqrt(p_boat->m_unk0x94.LengthSquared());
-        MEVector3 ownAxis = p_boat->m_unk0x94 * ownScale;
-        float targetScale = 1.0f / (float) sqrt(target->m_unk0x94.LengthSquared());
-        MEVector3 targetAxis = target->m_unk0x94 * targetScale;
+        float ownScale = 1.0f / (float) sqrt(p_boat->m_velocity.LengthSquared());
+        MEVector3 ownAxis = p_boat->m_velocity * ownScale;
+        float targetScale = 1.0f / (float) sqrt(target->m_velocity.LengthSquared());
+        MEVector3 targetAxis = target->m_velocity * targetScale;
 #pragma inline_depth()
         // The inline Dot loads the y and z products in the other order.
         if (targetAxis.m_x * ownAxis.m_x + targetAxis.m_y * ownAxis.m_y + targetAxis.m_z * ownAxis.m_z
@@ -284,7 +284,7 @@ bool CUsePowerupBehaviour::UseMissile(CBoatControl* p_boat, CBehaviourResult& p_
         return false;
     }
 
-    if (g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(p_boat->m_matrix.GetPosition(), target->m_matrix.GetPosition(), 0, NULL)) {
+    if (g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(p_boat->m_matrix.GetPosition(), target->m_matrix.GetPosition(), 0, NULL)) {
         return false;
     }
 
@@ -324,7 +324,7 @@ bool CUsePowerupBehaviour::UseMine(CBoatControl* p_boat, CBehaviourResult& p_res
         MEVector2 right = side * scale; // not used further
     }
 
-    MEVector2 velocity(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z);
+    MEVector2 velocity(p_boat->m_velocity.m_x, p_boat->m_velocity.m_z);
     float speed = velocity.Dot(heading);
     if (speed < 30.0f / 3.6f) {
         return false;
@@ -406,7 +406,7 @@ bool CUsePowerupBehaviour::UseJump(CBoatControl* p_boat, CBehaviourResult& p_res
         MEVector2 heading = Reverse(AxisDirection(OnWater(Column(matrix, 2))));
         AxisDirection(OnWater(Column(matrix, 0))); // The original also normalizes the unused side axis.
 
-        MEVector2 velocity(p_boat->m_unk0x94.m_x, p_boat->m_unk0x94.m_z);
+        MEVector2 velocity(p_boat->m_velocity.m_x, p_boat->m_velocity.m_z);
         if (velocity.Dot(heading) < g_jumpMinSpeed) {
             return false;
         }
@@ -440,7 +440,7 @@ bool CUsePowerupBehaviour::UseJump(CBoatControl* p_boat, CBehaviourResult& p_res
 
         MEVector3 from(position.m_x, 10.0f, position.m_y);
         MEVector3 to(next.m_x, 10.0f, next.m_y);
-        if (g_objectList.m_unk0x00->m_unk0x18->VTable0x2c(from, to, NULL, NULL)) {
+        if (g_objectList.m_unk0x00->m_unk0x18->IntersectsLine(from, to, NULL, NULL)) {
             return false;
         }
 

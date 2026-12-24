@@ -121,7 +121,7 @@ void CGameModule::Close()
         g_objectList.m_unk0x00->EnableAmbientSounds(false);
     }
     if (m_unk0x20.m_ptr) {
-        m_unk0x20.m_ptr->VTable0x04();
+        m_unk0x20.m_ptr->Kill();
         if (m_unk0x20.m_ptr) {
             m_unk0x20.m_ptr->ReleaseCount();
             m_unk0x20.m_ptr = NULL;
@@ -129,21 +129,21 @@ void CGameModule::Close()
         }
     }
     if (m_unk0x34.m_ptr) {
-        m_unk0x34.m_ptr->VTable0x04();
+        m_unk0x34.m_ptr->Kill();
         if (m_unk0x34.m_ptr) {
             m_unk0x34.m_ptr->ReleaseCount();
             m_unk0x34.m_ptr = NULL;
         }
     }
     if (m_unk0x3c.m_ptr) {
-        m_unk0x3c.m_ptr->VTable0x04();
+        m_unk0x3c.m_ptr->Kill();
         if (m_unk0x3c.m_ptr) {
             m_unk0x3c.m_ptr->ReleaseCount();
             m_unk0x3c.m_ptr = NULL;
         }
     }
     if (m_unk0x4c.m_ptr) {
-        m_unk0x4c.m_ptr->VTable0x04();
+        m_unk0x4c.m_ptr->Kill();
         MERelease(m_unk0x4c.m_ptr);
     }
     g_objectList.ReleaseEntries();
@@ -241,7 +241,7 @@ void CGameModule::Open()
             text->AddRef();
         }
     }
-    m_unk0x20.m_ptr->m_unk0x19 = false;
+    m_unk0x20.m_ptr->m_visible = false;
 
     g_3dAPI->SetViewport(NULL);
     g_world->SetFog(!g_objectList.m_unk0x04 ? MEFog(0) : g_objectList.m_unk0x04->m_fog);
@@ -309,7 +309,7 @@ void CGameModule::FUN_00420130()
 // Moves p_matrix over p_distance along p_axis. Names guessed.
 static inline void MoveAlong(METransform& p_matrix, const CThreeDwords& p_axis, float p_distance)
 {
-    CThreeDwords offset(p_axis.m_unk0x00 * p_distance, p_axis.m_unk0x04 * p_distance, p_axis.m_unk0x08 * p_distance); // name guessed
+    CThreeDwords offset(p_axis.m_x * p_distance, p_axis.m_y * p_distance, p_axis.m_z * p_distance); // name guessed
     p_matrix.Translate((const MEVector3&) offset);
 }
 
@@ -339,15 +339,15 @@ int CGameModule::Update()
         UpdateState();
     }
 
-    g_world->VTable0x08();
+    g_world->Update();
     g_3dAPI->Flip();
 
     METransform listenerMatrix = m_unk0x3c->m_matrix; // name guessed
-    CThreeDwords zAxis(listenerMatrix.m_unk0x00[2], listenerMatrix.m_unk0x00[6], listenerMatrix.m_unk0x00[10]); // name guessed
+    CThreeDwords zAxis(listenerMatrix.m_values[2], listenerMatrix.m_values[6], listenerMatrix.m_values[10]);
     MoveAlong(listenerMatrix, zAxis, -3.0f);
     g_audioManager->GetListener()->UpdateFromTransform(listenerMatrix);
 
-    MEVector3* velocity = m_unk0x3c->GetUnk0xa0() ? m_unk0x3c->GetUnk0xa0()->GetUnk0x94Ptr() : m_unk0x3c->GetUnk0x94Ptr(); // name guessed
+    MEVector3* velocity = m_unk0x3c->GetTarget() ? m_unk0x3c->GetTarget()->GetVelocityPtr() : m_unk0x3c->GetVelocityPtr();
     g_audioManager->GetListener()->SetVelocity(velocity->m_x, velocity->m_y, velocity->m_z);
     g_audioManager->Update();
 
@@ -356,11 +356,11 @@ int CGameModule::Update()
     }
 
     g_3dAPI->ClearDepth();
-    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x3c->VTable0x48());
+    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x3c->GetFieldOfView());
     m_unk0x3c->SetView();
-    g_world->VTable0x0c();
+    g_world->Draw();
 
-    if (m_unk0x20->m_unk0x19) {
+    if (m_unk0x20->m_visible) {
         CString debugText; // name guessed
         GetDebugText(debugText);
         CObjectEntry* active = g_objectList.FindPlayer(); // name guessed
@@ -371,7 +371,7 @@ int CGameModule::Update()
         CString line; // name guessed
         line.Format("%s, pos (%d, %d)", (const char*) debugText, MERound(pos.m_x), MERound(pos.m_z));
         ((METextControl*) ((CMenuControlHolder&) m_unk0x20).Get())->SetText(line);
-        m_unk0x20->VTable0x0c();
+        m_unk0x20->Draw();
     }
 
     g_3dAPI->EndScene();
@@ -393,13 +393,13 @@ void CGameModule::UpdateState()
         g_objectList.StartRace();
         if (g_objectList.FindPlayer()) {
             MEControl* target = (MEControl*) g_objectList.FindPlayer()->m_boat; // name guessed
-            m_unk0x3c.m_ptr->VTable0x44(target);
+            m_unk0x3c.m_ptr->SetTarget(target);
             if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->SetTarget(m_unk0x3c.m_ptr->m_unk0xa0);
+                m_unk0x34.m_ptr->SetTarget(m_unk0x3c.m_ptr->m_target);
             }
         }
         else {
-            m_unk0x3c.m_ptr->VTable0x44((MEControl*) g_objectList.m_block.m_first->m_boat);
+            m_unk0x3c.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
             if (m_unk0x34.m_ptr) {
                 m_unk0x34.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
             }
@@ -486,11 +486,11 @@ static inline void PlacePauseBox(const MERefPtr<CTextBoxControl>& p_box, float p
 void CGameModule::FUN_00420b90(bool p_unk)
 {
     if (m_unk0x28.m_ptr) {
-        m_unk0x28.m_ptr->VTable0x04();
+        m_unk0x28.m_ptr->Kill();
         ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
     }
     if (m_unk0x2c.m_ptr) {
-        PauseBoxOf(this)->VTable0x04();
+        PauseBoxOf(this)->Kill();
         ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
     }
     CTextBoxControl* box = new CTextBoxControl( // name guessed
@@ -558,7 +558,7 @@ void CGameModule::TogglePause()
         }
 #pragma inline_depth(0)
         if (m_unk0x2c.m_ptr) {
-            m_unk0x2c.m_ptr->VTable0x04();
+            m_unk0x2c.m_ptr->Kill();
             if (m_unk0x2c.m_ptr) {
                 ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
                 m_unk0x2c.m_ptr = NULL;
@@ -589,7 +589,7 @@ void CGameModule::TogglePause()
         return;
     }
     if (m_unk0x2c.m_ptr) {
-        m_unk0x2c.m_ptr->VTable0x04();
+        m_unk0x2c.m_ptr->Kill();
         if (m_unk0x2c.m_ptr) {
             m_unk0x2c.m_ptr->ReleaseCount();
             m_unk0x2c.m_ptr = NULL;
@@ -633,7 +633,7 @@ void CGameModule::ShowHelp(bool p_show)
         }
     }
     if (m_unk0x24.m_ptr) {
-        m_unk0x24.m_ptr->VTable0x04();
+        m_unk0x24.m_ptr->Kill();
         if (m_unk0x24.m_ptr) {
             m_unk0x24.m_ptr->Release();
             m_unk0x24.m_ptr = NULL;
@@ -699,7 +699,7 @@ void CGameModule::FUN_00421300(bool p_show)
         return;
     }
     if (m_unk0x30.m_ptr) {
-        KeyBoxOf(this)->VTable0x04();
+        KeyBoxOf(this)->Kill();
         if (m_unk0x30.m_ptr) {
             KeyBoxOf(this)->Release();
             m_unk0x30.m_ptr = NULL;

@@ -18,8 +18,8 @@ DECOMP_SIZE_ASSERT(MESpline, 0x24)
 // FUNCTION: GRACHTEN 0x00403f20
 void CRefHolder::AddRefHolder() // name guessed
 {
-    if (m_unk0x00) {
-        m_unk0x00->AddRef();
+    if (m_ptr) {
+        m_ptr->AddRef();
     }
 }
 
@@ -128,7 +128,7 @@ CStreambuf* CStreambuf::setbuf(char* p_buf, int p_n) // name guessed
 // The copy that passing one by value makes.
 // FUNCTION: GRACHTEN 0x00419e20
 CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
-    m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04), m_unk0x08(p_other.m_unk0x08)
+    m_x(p_other.m_x), m_y(p_other.m_y), m_z(p_other.m_z)
 {
 }
 
@@ -137,7 +137,7 @@ CThreeDwords::CThreeDwords(const CThreeDwords& p_other) :
 // FUNCTION: GRACHTEN 0x00419e40
 MEVector3 METransform::GetTranslation() const
 {
-    return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]);
+    return MEVector3(m_values[3], m_values[7], m_values[11]);
 }
 
 // One-instruction pointer getter. The exe links one copy for this and for
@@ -184,7 +184,7 @@ char CNumpunct::do_thousands_sep() const // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0043ad50
-CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_unk0x00(p_other.m_unk0x00), m_unk0x04(p_other.m_unk0x04)
+CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_x(p_other.m_x), m_y(p_other.m_y)
 {
 }
 
@@ -194,14 +194,14 @@ CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_unk0x00(p_other.m_unk0x00)
 // FUNCTION: GRACHTEN 0x00441410
 CRefHolder* CRefHolder::SetRef(MEReferencable* p_ptr) // name guessed
 {
-    if (m_unk0x00 != p_ptr) {
-        if (m_unk0x00) {
-            m_unk0x00->Release();
-            m_unk0x00 = NULL;
+    if (m_ptr != p_ptr) {
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
         }
-        m_unk0x00 = p_ptr;
-        if (m_unk0x00) {
-            m_unk0x00->AddRef();
+        m_ptr = p_ptr;
+        if (m_ptr) {
+            m_ptr->AddRef();
         }
     }
     return this;
@@ -212,9 +212,9 @@ CRefHolder* CRefHolder::SetRef(MEReferencable* p_ptr) // name guessed
 // FUNCTION: GRACHTEN 0x0044d850
 CRefHolder* CRefHolder::ClearRef(int p_flag) // name guessed
 {
-    if (m_unk0x00) {
-        m_unk0x00->Release();
-        m_unk0x00 = NULL;
+    if (m_ptr) {
+        m_ptr->Release();
+        m_ptr = NULL;
     }
     if (p_flag & 1) {
         delete this;
@@ -244,7 +244,7 @@ CPathHit::CPathHit(const CPathHit& p_other) :
 // FUNCTION: GRACHTEN 0x00480740
 inline unsigned int CEntryBuffer::GetCount() const
 {
-    unsigned int count = m_unk0x04 == 0 ? 0 : m_unk0x08 - m_unk0x04; // name guessed
+    unsigned int count = m_first == 0 ? 0 : m_last - m_first;
     return count;
 }
 
@@ -261,7 +261,7 @@ void FUN_0049a150() // name guessed
 // FUNCTION: GRACHTEN 0x004a90a0
 MESpline& MESpline::operator=(const MESpline& p_other)
 {
-    m_unk0x00 = true;
+    m_unsorted = true;
 #pragma inline_depth(1) // ReadSpline calls size() out of line when it inlines this assignment.
     m_values.resize(p_other.m_values.size());
 #pragma inline_depth()
@@ -277,9 +277,9 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last); // 0x00
 // FUNCTION: GRACHTEN 0x004a92d0
 void MESpline::Evaluate(float p_time)
 {
-    if (m_unk0x00) {
-        SortEntries(m_keys.m_unk0x04, m_keys.m_unk0x08);
-        m_unk0x00 = false;
+    if (m_unsorted) {
+        SortEntries(m_keys.m_first, m_keys.m_last);
+        m_unsorted = false;
     }
     int i; // name guessed
     if (m_keys.GetCount() < 1) {
@@ -290,22 +290,22 @@ void MESpline::Evaluate(float p_time)
     }
     if (m_keys.GetCount() < 2) {
         for (i = 0; i < (int) m_values.size(); i++) {
-            m_values[i] = m_keys.m_unk0x04[0].GetValue(i);
+            m_values[i] = m_keys.m_first[0].GetValue(i);
         }
         return;
     }
 
     float end; // name guessed
     if (KeyCount(m_keys) != 0) {
-        const CEntryBufferEntry* first = m_keys.m_unk0x04; // name guessed
+        const CEntryBufferEntry* first = m_keys.m_first;
 #pragma inline_depth(0)
-        end = first[m_keys.GetCount() - 1].m_unk0x04;
+        end = first[m_keys.GetCount() - 1].m_time;
 #pragma inline_depth()
     }
     else {
         end = 0.0f;
     }
-    float start = KeyCount(m_keys) != 0 ? m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
+    float start = KeyCount(m_keys) != 0 ? m_keys.m_first[0].m_time : 0.0f;
     if (p_time < start) {
         p_time = start;
     }
@@ -315,8 +315,8 @@ void MESpline::Evaluate(float p_time)
 
     CEntryBufferEntry* from; // name guessed
     for (i = 0; i < KeyCount(m_keys); i++) {
-        from = &m_keys.m_unk0x04[i];
-        if (i < KeyCount(m_keys) - 1 && m_keys.m_unk0x04[i + 1].m_unk0x04 > p_time) {
+        from = &m_keys.m_first[i];
+        if (i < KeyCount(m_keys) - 1 && m_keys.m_first[i + 1].m_time > p_time) {
             break;
         }
     }
@@ -328,34 +328,34 @@ void MESpline::Evaluate(float p_time)
     if (count - 1 < next) {
         next = count - 1;
     }
-    CEntryBufferEntry* to = &m_keys.m_unk0x04[next]; // name guessed
-    CEntryBufferEntry* before = i > 0 ? &m_keys.m_unk0x04[i - 1] : NULL; // name guessed
-    CEntryBufferEntry* after = i < KeyCount(m_keys) - 2 ? &m_keys.m_unk0x04[i + 2] : NULL; // name guessed
+    CEntryBufferEntry* to = &m_keys.m_first[next];
+    CEntryBufferEntry* before = i > 0 ? &m_keys.m_first[i - 1] : NULL;
+    CEntryBufferEntry* after = i < KeyCount(m_keys) - 2 ? &m_keys.m_first[i + 2] : NULL;
 
-    float span = to->m_unk0x04 - from->m_unk0x04; // name guessed
+    float span = to->m_time - from->m_time;
     if (span == 0.0f) {
         for (i = 0; i < (int) m_values.size(); i++) {
             m_values[i] = from->GetValue(i);
         }
         return;
     }
-    float t = (p_time - from->m_unk0x04) / span; // name guessed
+    float t = (p_time - from->m_time) / span; // name guessed
 
     float fromIn, fromOut, toIn, toOut; // names guessed
     float beforeScale, afterScale; // names guessed
     float weights[4]; // name guessed: to, from, incoming and outgoing
-    if (!to->m_unk0x00) {
+    if (!to->m_linear) {
         const float& continuity = from->m_continuity; // name guessed
         fromOut = (1.0 - from->m_tension) * (1.0 + continuity) * (1.0 + from->m_bias);
         fromIn = (1.0 - from->m_tension) * (1.0 - continuity) * (1.0 - from->m_bias);
         toIn = (1.0 - to->m_tension) * (1.0 - to->m_continuity) * (1.0 + to->m_bias);
         toOut = (1.0 - to->m_tension) * (1.0 + to->m_continuity) * (1.0 - to->m_bias);
         if (before) {
-            float range = to->m_unk0x04 - before->m_unk0x04; // name guessed
+            float range = to->m_time - before->m_time;
             beforeScale = span / (range == 0.0f ? 1.0 : range);
         }
         if (after) {
-            float range = after->m_unk0x04 - from->m_unk0x04; // name guessed
+            float range = after->m_time - from->m_time;
             afterScale = span / (range == 0.0f ? 1.0 : range);
         }
         float t2 = t * t; // name guessed
@@ -367,7 +367,7 @@ void MESpline::Evaluate(float p_time)
         weights[3] = h4 - t2 + t;
         weights[2] = h4;
     }
-    if (to->m_unk0x00) {
+    if (to->m_linear) {
         for (i = 0; i < (int) m_values.size(); i++) {
             m_values[i] = (to->GetValue(i) - from->GetValue(i)) * t + from->GetValue(i);
         }
@@ -410,7 +410,7 @@ static const float g_defaultContinuity = 0.0f;
 static const float g_defaultBias = 0.0f;
 
 inline CEntryBufferEntry::CEntryBufferEntry()
-    : m_unk0x00(false), m_unk0x04(0.0f), m_tension(g_defaultTension), m_continuity(g_defaultContinuity),
+    : m_linear(false), m_time(0.0f), m_tension(g_defaultTension), m_continuity(g_defaultContinuity),
       m_bias(g_defaultBias)
 {
 }
@@ -419,11 +419,11 @@ inline CEntryBufferEntry::CEntryBufferEntry()
 // the next Evaluate. name guessed
 inline void AddKey(MESpline* p_spline, CEntryBufferEntry& p_key)
 {
-    p_spline->m_unk0x00 = true;
+    p_spline->m_unsorted = true;
     CEntryBuffer& keys = p_spline->m_keys; // name guessed
 #pragma inline_depth(1) // ReadSpline keeps the calls to size(), resize() and Insert.
-    p_key.m_unk0x14.resize(p_spline->m_values.size(), 0.0f);
-    CEntryBufferEntry* end = keys.m_unk0x08; // name guessed
+    p_key.m_values.resize(p_spline->m_values.size(), 0.0f);
+    CEntryBufferEntry* end = keys.m_last;
     keys.Insert(end, p_key);
 #pragma inline_depth()
 }
@@ -437,7 +437,7 @@ inline void SetKeyValue(MESpline* p_spline, unsigned int p_key, int p_index, flo
 #pragma inline_depth(1) // The key count expands above, but size() stays a call.
     if (p_index < (int) p_spline->m_values.size()) {
 #pragma inline_depth()
-        p_spline->m_keys.m_unk0x04[p_key].GetValue(p_index) = p_value;
+        p_spline->m_keys.m_first[p_key].GetValue(p_index) = p_value;
     }
 }
 
@@ -461,8 +461,8 @@ void ReadSpline(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MESpline* p_spli
             CEntryBufferEntry key; // name guessed
             unsigned char straight; // name guessed
             ReadIffByte(p_reader, &straight);
-            key.m_unk0x00 = straight != 0;
-            ReadIffFloat(p_reader, &key.m_unk0x04);
+            key.m_linear = straight != 0;
+            ReadIffFloat(p_reader, &key.m_time);
             ReadIffFloat(p_reader, &key.m_tension);
             ReadIffFloat(p_reader, &key.m_continuity);
             ReadIffFloat(p_reader, &key.m_bias);
@@ -488,35 +488,35 @@ inline CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // nam
         // Keep the existing keys.
     }
     else if (p_other.GetCount() <= GetCount()) {
-        CEntryBufferEntry* it = std::copy(p_other.m_unk0x04, p_other.m_unk0x08, m_unk0x04); // name guessed
-        CEntryBufferEntry* last = m_unk0x08; // name guessed
+        CEntryBufferEntry* it = std::copy(p_other.m_first, p_other.m_last, m_first); // name guessed
+        CEntryBufferEntry* last = m_last;
         while (it != last) {
 #pragma inline_depth(0)
             it->Delete(0);
 #pragma inline_depth()
             it++;
         }
-        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        m_last = m_first + p_other.GetCount();
     }
     else if (p_other.GetCount() <= (unsigned int) GetCapacity()) {
         CEntryBufferEntry* middle = p_other.Begin() + GetCount(); // name guessed
         std::copy(p_other.Begin(), middle, Begin());
-        CEntryBufferEntry* last = p_other.m_unk0x08; // name guessed
-        CopyEntries(middle, last, m_unk0x08);
-        m_unk0x08 = m_unk0x04 + p_other.GetCount();
+        CEntryBufferEntry* last = p_other.m_last;
+        CopyEntries(middle, last, m_last);
+        m_last = m_first + p_other.GetCount();
     }
     else {
-        ClearEntries(m_unk0x04, m_unk0x08);
-        operator delete(m_unk0x04);
+        ClearEntries(m_first, m_last);
+        operator delete(m_first);
         int count = (int) p_other.GetCount(); // name guessed
         if (count < 0) {
             count = 0;
         }
-        m_unk0x04 = (CEntryBufferEntry*) operator new(count * sizeof(CEntryBufferEntry));
-        CEntryBufferEntry* last = p_other.m_unk0x08; // name guessed
+        m_first = (CEntryBufferEntry*) operator new(count * sizeof(CEntryBufferEntry));
+        CEntryBufferEntry* last = p_other.m_last;
         CEntryBufferEntry* first = p_other.Begin(); // name guessed
-        m_unk0x08 = CopyEntries(first, last, m_unk0x04);
-        m_unk0x0c = m_unk0x08;
+        m_last = CopyEntries(first, last, m_first);
+        m_end = m_last;
     }
     return *this;
 }
@@ -526,7 +526,7 @@ inline CEntryBuffer& CEntryBuffer::operator=(const CEntryBuffer& p_other) // nam
 // FUNCTION: GRACHTEN 0x004aa270
 int CEntryBuffer::GetCapacity()
 {
-    return m_unk0x04 == 0 ? 0 : m_unk0x0c - m_unk0x04;
+    return m_first == 0 ? 0 : m_end - m_first;
 }
 
 // The allocator's allocate: no storage for a negative count. name guessed
@@ -542,36 +542,36 @@ static inline CEntryBufferEntry* Allocate(int p_count)
 // it. names guessed
 inline void CEntryBuffer::InsertCopies(CEntryBufferEntry* p_pos, unsigned int p_count, const CEntryBufferEntry& p_entry)
 {
-    if ((unsigned int) (m_unk0x0c - m_unk0x08) < p_count) {
+    if ((unsigned int) (m_end - m_last) < p_count) {
         unsigned int count = GetCount() + (p_count < GetCount() ? GetCount() : p_count); // name guessed
         CEntryBufferEntry* storage = Allocate(count); // name guessed
-        CEntryBufferEntry* dest = CopyEntries(m_unk0x04, p_pos, storage); // name guessed
+        CEntryBufferEntry* dest = CopyEntries(m_first, p_pos, storage); // name guessed
         FillEntries(dest, p_count, p_entry);
-        CopyEntries(p_pos, m_unk0x08, dest + p_count);
-        ClearEntries(m_unk0x04, m_unk0x08);
-        operator delete(m_unk0x04);
-        m_unk0x0c = storage + count;
-        m_unk0x08 = storage + GetCount() + p_count;
-        m_unk0x04 = storage;
+        CopyEntries(p_pos, m_last, dest + p_count);
+        ClearEntries(m_first, m_last);
+        operator delete(m_first);
+        m_end = storage + count;
+        m_last = storage + GetCount() + p_count;
+        m_first = storage;
     }
-    else if ((unsigned int) (m_unk0x08 - p_pos) < p_count) {
-        CopyEntries(p_pos, m_unk0x08, p_pos + p_count);
-        FillEntries(m_unk0x08, p_count - (m_unk0x08 - p_pos), p_entry);
-        std::fill(p_pos, m_unk0x08, p_entry);
-        m_unk0x08 += p_count;
+    else if ((unsigned int) (m_last - p_pos) < p_count) {
+        CopyEntries(p_pos, m_last, p_pos + p_count);
+        FillEntries(m_last, p_count - (m_last - p_pos), p_entry);
+        std::fill(p_pos, m_last, p_entry);
+        m_last += p_count;
     }
     else if (0 < p_count) {
-        CopyEntries(m_unk0x08 - p_count, m_unk0x08, m_unk0x08);
-        std::copy_backward(p_pos, m_unk0x08 - p_count, m_unk0x08);
+        CopyEntries(m_last - p_count, m_last, m_last);
+        std::copy_backward(p_pos, m_last - p_count, m_last);
         std::fill(p_pos, p_pos + p_count, p_entry);
-        m_unk0x08 += p_count;
+        m_last += p_count;
     }
 }
 
 // The first entry, the vector's begin(). name guessed
 inline CEntryBufferEntry* CEntryBuffer::Begin() const
 {
-    return m_unk0x04;
+    return m_first;
 }
 
 // The vector insert of one element, as the STL writes it: storage for twice
@@ -642,7 +642,7 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
         CEntryBufferEntry* mark = NULL; // name guessed: the last swap of a pass
         CEntryBufferEntry* it;          // name guessed
         for (it = p_first; it < bound; it++) {
-            if (it[1].m_unk0x04 < it->m_unk0x04) {
+            if (it[1].m_time < it->m_time) {
                 SwapEntries(it, it + 1);
                 mark = it;
             }
@@ -650,7 +650,7 @@ void SortEntries(CEntryBufferEntry* p_first, CEntryBufferEntry* p_last) // name 
         bound = mark;
         mark = last;
         for (it = bound; it > p_first; it--) {
-            if (it->m_unk0x04 < it[-1].m_unk0x04) {
+            if (it->m_time < it[-1].m_time) {
                 SwapEntries(it - 1, it);
                 mark = it;
             }
@@ -696,6 +696,6 @@ void FUN_004b6320() // name guessed
 }
 
 // A camera draws nothing: its slot holds the empty function.
-void MECameraControl::VTable0x0c()
+void MECameraControl::Draw()
 {
 }

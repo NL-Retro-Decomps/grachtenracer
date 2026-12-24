@@ -55,7 +55,7 @@ static inline void NormalizePoint(MEVector3& p_vector)
 // The box of the model part, over all its frames. name guessed
 static inline MEBoundingBox GetPartBox(undefined4 p_part)
 {
-    return ((MEModelPart*) p_part)->m_unk0x4c;
+    return ((MEModelPart*) p_part)->m_box;
 }
 
 // The API's matrices at 0x330 and 0x360 (the second is the first, inverted),
@@ -103,11 +103,11 @@ static inline const MEColor& DiffuseColor(const MEFace* p_face)
 // times the cosine, and above the material's threshold the specular colour
 // too. p_part is the model part the face belongs to.
 // FUNCTION: GRACHTEN 0x00483ae0
-void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
+void MEDirectionalLight::LightFace(MEFace* p_face, undefined4 p_part)
 {
-    if (m_control->m_unk0x19 && !GetMaterial(p_face)->m_lightOnlyAmbient) {
+    if (m_control->m_visible && !GetMaterial(p_face)->m_lightOnlyAmbient) {
         METransform view = GetModelTransform(g_3dAPI); // name guessed
-        view.FUN_0046a9b0();
+        view.Invert();
         MEVector3 direction = view.RotateVector(GetLightDirection(m_control)); // name guessed
         Normalize(direction);
 
@@ -137,7 +137,7 @@ void MEDirectionalLight::VTable0x08(MEFace* p_face, undefined4 p_part)
 }
 
 // FUNCTION: GRACHTEN 0x00484000
-MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_control) : MELight(p_color, p_intensity, p_control), m_unk0x14(50.0f)
+MEPointLight::MEPointLight(MEColor p_color, float p_intensity, MEControl* p_control) : MELight(p_color, p_intensity, p_control), m_range(50.0f)
 {
 }
 
@@ -148,26 +148,26 @@ static inline MEVector3 LightPosition(const MEControl* p_control)
 }
 
 // Lights the face's vertices from the light's position, when the model part
-// is within reach (m_unk0x14): like the directional light, with the colours
+// is within reach (m_range): like the directional light, with the colours
 // fading out towards the edge of the reach. p_part is the model part the face
 // belongs to. names guessed
 // FUNCTION: GRACHTEN 0x00484030
-void MEPointLight::VTable0x08(MEFace* p_face, undefined4 p_part)
+void MEPointLight::LightFace(MEFace* p_face, undefined4 p_part)
 {
-    if (m_control->m_unk0x19 && m_intensity > 0.0f && !GetMaterial(p_face)->m_lightOnlyAmbient) {
+    if (m_control->m_visible && m_intensity > 0.0f && !GetMaterial(p_face)->m_lightOnlyAmbient) {
         MEVector3 center = GetPartBox(p_part).m_center; // name guessed
         center = GetModelTransform(g_3dAPI).TransformPoint(center);
         MEVector3 toLight = LightPosition(m_control) - center; // name guessed
 
         float distance = toLight.Length(); // name guessed
-        if (!(distance <= m_unk0x14)) {
+        if (!(distance <= m_range)) {
             return;
         }
 
-        toLight = GetInverseModelTransform(g_3dAPI).FUN_0046b030().TransformPoint(toLight);
+        toLight = GetInverseModelTransform(g_3dAPI).GetNormalTransform().TransformPoint(toLight);
         NormalizePoint(toLight);
 
-        float falloff = ((m_unk0x14 - distance) / m_unk0x14); // name guessed
+        float falloff = ((m_range - distance) / m_range); // name guessed
         MEMaterial* material = GetMaterial(p_face); // name guessed
         MEColor diffuse = ScaleColor(Modulate(material->m_diffuseColour, ScaleColor(m_color, m_intensity)), falloff); // name guessed
 
@@ -199,9 +199,9 @@ MEAmbientLight::MEAmbientLight(MEColor p_color, float p_intensity, MEControl* p_
 }
 
 // FUNCTION: GRACHTEN 0x004846d0
-void MEAmbientLight::VTable0x08(MEFace* p_face, undefined4 p_b)
+void MEAmbientLight::LightFace(MEFace* p_face, undefined4 p_b)
 {
-    if (m_control->m_unk0x19) {
+    if (m_control->m_visible) {
         float intensity = m_intensity; // name guessed
         MEColor light;                 // name guessed
         light.m_red = m_color.m_red * intensity;

@@ -10,25 +10,25 @@
 // FUNCTION: GRACHTEN 0x0042c790
 void METransform::SetAxisX(const MEVector3& p_axis)
 {
-    m_unk0x00[0] = p_axis.m_x;
-    m_unk0x00[4] = p_axis.m_y;
-    m_unk0x00[8] = p_axis.m_z;
+    m_values[0] = p_axis.m_x;
+    m_values[4] = p_axis.m_y;
+    m_values[8] = p_axis.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0042c7b0
 void METransform::SetAxisY(const MEVector3& p_axis)
 {
-    m_unk0x00[1] = p_axis.m_x;
-    m_unk0x00[5] = p_axis.m_y;
-    m_unk0x00[9] = p_axis.m_z;
+    m_values[1] = p_axis.m_x;
+    m_values[5] = p_axis.m_y;
+    m_values[9] = p_axis.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0042c7d0
 void METransform::SetAxisZ(const MEVector3& p_axis)
 {
-    m_unk0x00[2] = p_axis.m_x;
-    m_unk0x00[6] = p_axis.m_y;
-    m_unk0x00[10] = p_axis.m_z;
+    m_values[2] = p_axis.m_x;
+    m_values[6] = p_axis.m_y;
+    m_values[10] = p_axis.m_z;
 }
 
 // Only the level editor calls it. name guessed
@@ -41,13 +41,13 @@ void METransform::MoveForward(float p_distance)
 // FUNCTION: GRACHTEN 0x0048b6c0
 MEVector3 METransform::GetAxisX() const
 {
-    return MEVector3(m_unk0x00[0], m_unk0x00[4], m_unk0x00[8]);
+    return MEVector3(m_values[0], m_values[4], m_values[8]);
 }
 
 // FUNCTION: GRACHTEN 0x0048b6e0
 MEVector3 METransform::GetAxisY() const
 {
-    return MEVector3(m_unk0x00[1], m_unk0x00[5], m_unk0x00[9]);
+    return MEVector3(m_values[1], m_values[5], m_values[9]);
 }
 
 // FUNCTION: GRACHTEN 0x0048b700

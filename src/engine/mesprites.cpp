@@ -1,13 +1,13 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
-#include "engine/mematerial.h" // MEMaterial::m_unk0x50, the texture 0x00498250 reads
+#include "engine/mematerial.h" // MEMaterial::m_texture
 #include "engine/mevertexbuffer.h"
 #include "engine/methreedwords.h"
 #include "engine/metwodwords.h"
 #include "game/unknowns.h" // CRefHolder::AddRefHolder (0x00403f20)
 
 // 0x00498300 draws the rectangle; it is defined below this function.
-void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
+void MEDrawTexturedRectangle(float p_x, float p_y, float p_width, float p_height,
                   MEVector2* p_uvOffset, MEVector2* p_uvScale,
                   MERefPtr<MEReferencable>* p_texture, MEColor* p_color);
 
@@ -30,7 +30,7 @@ static inline float FarTexel(const int& p_size)
 // its own arguments. Build the far corner before the near one so the U
 // coordinates stay on the FPU stack until both pairs are ready. Names guessed.
 // FUNCTION: GRACHTEN 0x00498250
-void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
+void MEDrawRectangle(float p_x, float p_y, float p_width, float p_height,
                   MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
     float fNearU = 0.0f; // name guessed
@@ -47,7 +47,7 @@ void FUN_00498250(float p_x, float p_y, float p_width, float p_height,
     }
     MEVector2 uvScale(fFarU, fFarV); // name guessed
     MEVector2 uvOffset(fNearU, fNearV); // name guessed
-    FUN_00498300(p_x, p_y, p_width, p_height, &uvOffset, &uvScale, p_texture, p_color);
+    MEDrawTexturedRectangle(p_x, p_y, p_width, p_height, &uvOffset, &uvScale, p_texture, p_color);
 }
 
 // MEVertex's layout, built the way the two sprite functions' inline budgets leave
@@ -69,11 +69,11 @@ struct CSpriteVertex { // SIZE 0x24
 
 DECOMP_SIZE_ASSERT(CSpriteVertex, 0x24)
 
-// Draws the rectangle of FUN_00498250 flat on the screen: p_x, p_y to
+// Draws the rectangle of MEDrawRectangle flat on the screen: p_x, p_y to
 // p_x + p_width, p_y + p_height in p_color, with the texture from p_uvOffset
 // to p_uvScale. names guessed
 // FUNCTION: GRACHTEN 0x00498300
-void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
+void MEDrawTexturedRectangle(float p_x, float p_y, float p_width, float p_height,
                   MEVector2* p_uvOffset, MEVector2* p_uvScale,
                   MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
@@ -81,7 +81,7 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
 #pragma inline_depth(0)
     if (face.m_material.m_ptr != p_texture->m_ptr) {
         ((MERefPtr<MEReferencable>*) &face.m_material)->Clear();
-        ((CRefHolder*) &face.m_material)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_material)->m_ptr = p_texture->m_ptr;
         ((CRefHolder*) &face.m_material)->AddRefHolder();
     }
 #pragma inline_depth()
@@ -106,7 +106,7 @@ void FUN_00498300(float p_x, float p_y, float p_width, float p_height,
 // whole texture on it in p_color: the light controls draw their glow with it.
 // names guessed
 // FUNCTION: GRACHTEN 0x00498640
-void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
+void MEDrawSprite(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color)
 {
     g_3dAPI->PushModelTransform();
     METransform transform = g_3dAPI->m_cameraTransform; // name guessed
@@ -117,7 +117,7 @@ void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, ME
 #pragma inline_depth(0)
     if (face.m_material.m_ptr != p_texture->m_ptr) {
         ((MERefPtr<MEReferencable>*) &face.m_material)->Clear();
-        ((CRefHolder*) &face.m_material)->m_unk0x00 = p_texture->m_ptr;
+        ((CRefHolder*) &face.m_material)->m_ptr = p_texture->m_ptr;
         ((CRefHolder*) &face.m_material)->AddRefHolder();
     }
 #pragma inline_depth()

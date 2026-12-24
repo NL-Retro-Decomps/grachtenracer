@@ -174,9 +174,9 @@ int CNewProfileMenu::Update()
 {
     CModule::Update();
     g_game->Update();
-    g_world->VTable0x08();
+    g_world->Update();
     g_3dAPI->BeginScene();
-    g_world->VTable0x0c();
+    g_world->Draw();
     g_3dAPI->EndScene();
     g_3dAPI->Flip();
     if (!m_unk0x24) {

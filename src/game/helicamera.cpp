@@ -43,28 +43,28 @@ CHeliCamera::~CHeliCamera()
 // DropEntries; the pragma keeps Clear a call and lets the rest inline. names guessed
 #pragma inline_depth(0)
 // FUNCTION: GRACHTEN 0x004424b0
-void CHeliCamera::VTable0x44(MEControl* p_target) // name guessed
+void CHeliCamera::SetTarget(MEControl* p_target)
 {
-    if (m_unk0xa0 != p_target) {
-        ((MERefPtr<MEReferencable>*)&m_unk0xa0)->Clear();
-        ((CRefHolder*)&m_unk0xa0)->m_unk0x00 = p_target;
-        ((CRefHolder*)&m_unk0xa0)->AddRefHolder();
+    if (m_target != p_target) {
+        ((MERefPtr<MEReferencable>*)&m_target)->Clear();
+        ((CRefHolder*)&m_target)->m_ptr = p_target;
+        ((CRefHolder*)&m_target)->AddRefHolder();
     }
 #pragma inline_depth()
-    if (!m_unk0xa0) {
+    if (!m_target) {
         return;
     }
 
     // Above the target, at g_unk0x4ed5b8 high. names guessed
-    METransform matrix = m_unk0xa0->m_matrix; // name guessed
-    MEVector3 eye = MEVector3(matrix.m_unk0x00[3], 0.0f, matrix.m_unk0x00[11])
-        + MEVector3(matrix.m_unk0x00[2], 0.0f, matrix.m_unk0x00[10]) * g_unk0x4ed5bc; // name guessed
+    METransform matrix = m_target->m_matrix; // name guessed
+    MEVector3 eye = MEVector3(matrix.m_values[3], 0.0f, matrix.m_values[11])
+        + MEVector3(matrix.m_values[2], 0.0f, matrix.m_values[10]) * g_unk0x4ed5bc;
     eye.m_y = g_unk0x4ed5b8; // name guessed
     matrix.SetPosition(eye);
     m_matrix = matrix;
     m_velocity = MEVector3(0.0f, 0.0f, 0.0f);
     m_unk0xb8 = true;
-    VTable0x08();
+    Update();
 }
 
 // The camera's numbers. names guessed
@@ -138,15 +138,15 @@ static inline bool IsTinyInline(const MEVector3& p_vector)
 // the target, at most 30 degrees down, and turns there at three times the
 // frame time.
 // FUNCTION: GRACHTEN 0x004425b0
-void CHeliCamera::VTable0x08()
+void CHeliCamera::Update()
 {
-    if (!m_unk0xa0) {
+    if (!m_target) {
         return;
     }
 
     // names guessed
     float frameTime = g_game->m_frameTime * 0.001f;
-    MEVector3 target = m_unk0xa0->m_matrix.GetTranslation();
+    MEVector3 target = m_target->m_matrix.GetTranslation();
     MEVector3 eye = m_matrix.GetTranslation();
     float time = min(g_longestFrame, frameTime);
 
@@ -176,8 +176,8 @@ void CHeliCamera::VTable0x08()
         m_velocity += Scaled(force, step);
 
         float speed = LengthOf(m_velocity);
-        MEControl* control = m_unk0xa0;
-        float limit = LengthOf(control->m_unk0x94) * 1.1f;
+        MEControl* control = m_target;
+        float limit = LengthOf(control->m_velocity) * 1.1f;
         if (speed > limit) {
             m_velocity.Scale(limit / speed);
         }
@@ -207,15 +207,15 @@ void CHeliCamera::VTable0x08()
     MEVector3 side = MEVector3(0.0f, 1.0f, 0.0f).Cross(look); // name guessed
     CCameraVector up = CameraUp(look, side);                  // name guessed
     METransform view;                                         // name guessed
-    view.m_unk0x00[0] = side.m_x;
-    view.m_unk0x00[4] = side.m_y;
-    view.m_unk0x00[8] = side.m_z;
-    view.m_unk0x00[1] = up.m_x;
-    view.m_unk0x00[5] = up.m_y;
-    view.m_unk0x00[9] = up.m_z;
-    view.m_unk0x00[2] = look.m_x;
-    view.m_unk0x00[6] = look.m_y;
-    view.m_unk0x00[10] = look.m_z;
+    view.m_values[0] = side.m_x;
+    view.m_values[4] = side.m_y;
+    view.m_values[8] = side.m_z;
+    view.m_values[1] = up.m_x;
+    view.m_values[5] = up.m_y;
+    view.m_values[9] = up.m_z;
+    view.m_values[2] = look.m_x;
+    view.m_values[6] = look.m_y;
+    view.m_values[10] = look.m_z;
 
     if (m_unk0xb8) {
         view.SetPosition(eye);

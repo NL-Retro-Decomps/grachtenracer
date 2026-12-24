@@ -40,7 +40,7 @@ CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p
             trail->AddRef();
         }
     }
-    MEVector3 position(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]); // name guessed
+    MEVector3 position(m_matrix.m_values[3], m_matrix.m_values[7], m_matrix.m_values[11]);
     ((CMissileTrail*) (MEControl*) m_unk0xd8)->FUN_0044c040(position);
     g_world->AddChild(m_unk0xd8);
 }
@@ -53,7 +53,7 @@ CMissileControl::~CMissileControl()
     delete m_unk0xd0;
     m_unk0xd0 = NULL;
     if (m_unk0xd8) {
-        m_unk0xd8->VTable0x04();
+        m_unk0xd8->Kill();
         m_unk0xd8.Clear();
     }
 }
@@ -66,9 +66,9 @@ MEParticleSystem* CMissileControl::CreateExplosion(const METransform& p_matrix)
 
 // The original clears m_unk0x60 before it loads m_unk0xbc.
 // FUNCTION: GRACHTEN 0x00463210
-void CMissileControl::VTable0x04()
+void CMissileControl::Kill()
 {
-    m_unk0x60 = false;
+    m_alive = false;
     m_unk0xbc.Clear();
     m_unk0xd8.Clear();
 }
@@ -112,17 +112,17 @@ MEVector2 GetGroundPosition(const MEVector3& p_position);
 // ones under inline_depth(0). names guessed
 static inline CThreeDwords PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CThreeDwords AxisXOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+    return CThreeDwords(p_matrix.m_values[0], p_matrix.m_values[4], p_matrix.m_values[8]);
 }
 
 static inline CThreeDwords AxisZOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CThreeDwords(p_matrix.m_values[2], p_matrix.m_values[6], p_matrix.m_values[10]);
 }
 
 static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
@@ -183,29 +183,29 @@ static inline MEVector3 Times(const MEVector3& p_vector, float p_scale)
 // names guessed
 static inline void SetMatrixAxisX(METransform& p_matrix, const MEVector3& p_axis) // name guessed
 {
-    p_matrix.m_unk0x00[0] = p_axis.m_x;
-    p_matrix.m_unk0x00[4] = p_axis.m_y;
-    p_matrix.m_unk0x00[8] = p_axis.m_z;
+    p_matrix.m_values[0] = p_axis.m_x;
+    p_matrix.m_values[4] = p_axis.m_y;
+    p_matrix.m_values[8] = p_axis.m_z;
 }
 
 static inline void SetMatrixAxisY(METransform& p_matrix, const MEVector3& p_axis) // name guessed
 {
-    p_matrix.m_unk0x00[1] = p_axis.m_x;
-    p_matrix.m_unk0x00[5] = p_axis.m_y;
-    p_matrix.m_unk0x00[9] = p_axis.m_z;
+    p_matrix.m_values[1] = p_axis.m_x;
+    p_matrix.m_values[5] = p_axis.m_y;
+    p_matrix.m_values[9] = p_axis.m_z;
 }
 
 static inline void SetMatrixAxisZ(METransform& p_matrix, const MEVector3& p_axis) // name guessed
 {
-    p_matrix.m_unk0x00[2] = p_axis.m_x;
-    p_matrix.m_unk0x00[6] = p_axis.m_y;
-    p_matrix.m_unk0x00[10] = p_axis.m_z;
+    p_matrix.m_values[2] = p_axis.m_x;
+    p_matrix.m_values[6] = p_axis.m_y;
+    p_matrix.m_values[10] = p_axis.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x004633c0
-void CMissileControl::VTable0x08()
+void CMissileControl::Update()
 {
-    MEModelControl::VTable0x08();
+    MEModelControl::Update();
     if (g_game->m_time - m_unk0xb8 > 20000) {
         FUN_004639a0();
         return;
@@ -277,5 +277,5 @@ void CMissileControl::FUN_004639a0()
     m_unk0xd4->Play(false);
     m_unk0xd4->Release(false);
     m_unk0xd4 = NULL;
-    VTable0x04();
+    Kill();
 }

@@ -236,7 +236,7 @@ CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVecto
 }
 
 // FUNCTION: GRACHTEN 0x0043c950
-bool CCanalBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*)
+bool CCanalBounds::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl*)
 {
     return FUN_0043c970(NULL, p_ray, p_hit);
 }
@@ -256,7 +256,7 @@ static inline void ClearVisited(std::vector<CCanalBoundsNode*>& p_nodes) // name
 }
 
 // FUNCTION: GRACHTEN 0x0043c970
-bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit)
+bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit)
 {
     MEVector2 center(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z); // name guessed
     CCanalBoundsNode* node = NULL; // name guessed
@@ -277,9 +277,9 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
         node = FindNode(center);
         if (!node) {
             if (p_hit) {
-                p_hit->m_unk0x00 = p_ray->m_sphere.m_center;
-                p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
-                p_hit->m_unk0x18 = p_ray->m_sphere.m_radius;
+                p_hit->m_point = p_ray->m_sphere.m_center;
+                p_hit->m_normal = MEVector3(0.0f, 0.0f, 0.0f);
+                p_hit->m_depth = p_ray->m_sphere.m_radius;
                 p_hit->m_control = this;
             }
             return true;
@@ -291,7 +291,7 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
     }
     if (p_ray->m_children.size() == 0) {
         if (p_hit) {
-            p_hit->m_unk0x00.m_y = p_ray->m_sphere.m_center.m_y;
+            p_hit->m_point.m_y = p_ray->m_sphere.m_center.m_y;
         }
         return true;
     }
@@ -308,7 +308,7 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p
     MEHit hit;          // name guessed
     for (i = 0; i < p_ray->m_children.size(); i++) {
         if (FUN_0043c970(node, &p_ray->m_children[i], &hit)) {
-            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+            if (!found || hit.m_depth > p_hit->m_depth) {
                 *p_hit = hit;
             }
             found = true;
@@ -350,12 +350,12 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
                 return true;
             }
             float depth = sqrt(p_radiusSquared) - (distance < 0.0f ? 0.0 : sqrt(distance)); // name guessed
-            if (!found || depth > p_hit->m_unk0x18) {
+            if (!found || depth > p_hit->m_depth) {
                 MEVector2 step = along * it->m_direction; // name guessed
                 MEVector2 point(step.m_x + it->m_position.m_x, step.m_y + it->m_position.m_y); // name guessed
-                p_hit->m_unk0x00 = MEVector3(point.m_x, 0.0f, point.m_y);
-                p_hit->m_unk0x0c = MEVector3(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
-                p_hit->m_unk0x18 = depth;
+                p_hit->m_point = MEVector3(point.m_x, 0.0f, point.m_y);
+                p_hit->m_normal = MEVector3(it->m_normal.m_x, 0.0f, it->m_normal.m_y);
+                p_hit->m_depth = depth;
                 p_hit->m_control = this;
             }
             found = true;
@@ -394,7 +394,7 @@ static inline float DotXY(const MEVector2& p_a, const MEVector2& p_b) // name gu
 // when its end lies in a node it reaches; an edge without a node behind it is
 // a wall, and p_hit gets the point where the segment meets it. names guessed
 // FUNCTION: GRACHTEN 0x0043cf30
-bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*)
+bool CCanalBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*)
 {
     MEVector2 from(p_from.m_x, p_from.m_z); // name guessed
     MEVector2 to(p_to.m_x, p_to.m_z);       // name guessed
@@ -407,9 +407,9 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
 #pragma inline_depth()
     if (!node) {
         if (p_hit) {
-            p_hit->m_unk0x00 = p_from;
-            p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
-            p_hit->m_unk0x18 = LengthOf(Difference(p_to, p_from));
+            p_hit->m_point = p_from;
+            p_hit->m_normal = MEVector3(0.0f, 0.0f, 0.0f);
+            p_hit->m_depth = LengthOf(Difference(p_to, p_from));
             p_hit->m_control = this;
         }
         return true;
@@ -440,14 +440,14 @@ bool CCanalBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, ME
             node = it->m_neighbour;
             if (!node) {
                 if (p_hit) {
-                    p_hit->m_unk0x00 = t * Difference(p_to, p_from) + p_from;
+                    p_hit->m_point = t * Difference(p_to, p_from) + p_from;
                     {
 #pragma inline_depth(0)
                         MEVector3 hitNormal(it->m_normal.m_x, 0.0f, it->m_normal.m_y); // name guessed
-                        p_hit->m_unk0x0c = hitNormal;
+                        p_hit->m_normal = hitNormal;
 #pragma inline_depth()
                     }
-                    p_hit->m_unk0x18 = LengthOf(Difference(p_to, p_hit->m_unk0x00));
+                    p_hit->m_depth = LengthOf(Difference(p_to, p_hit->m_point));
                     p_hit->m_control = this;
                 }
                 return true;

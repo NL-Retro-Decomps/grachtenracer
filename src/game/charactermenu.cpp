@@ -194,8 +194,8 @@ void CCharacterMenu::Open()
                 m_unk0x3c->AddChild(model);
                 bool owned = theApp.IsCharacterUnlocked(entry); // name guessed
                 if (!owned) {
-                    boat->VTable0x34((MEControlCallback) FUN_0041a040);
-                    model->VTable0x34((MEControlCallback) FUN_0041a040);
+                    boat->ForEachMaterial((MEControlCallback) FUN_0041a040);
+                    model->ForEachMaterial((MEControlCallback) FUN_0041a040);
                 }
                 CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item( // name guessed
                     i, entry->m_name, ModelName(boat->GetName()), g_characterItemValue, true, NULL, NULL
@@ -208,12 +208,12 @@ void CCharacterMenu::Open()
     g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-        p_control->VTable0x50(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
+        p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-        p_control->VTable0x58(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+        p_control->SetPivot(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page);
     if (m_unk0x18) {

@@ -11,10 +11,10 @@ static const float g_torpedoSpeed = 20.0f; // name guessed
 #pragma inline_depth(1)
 static inline MEVector3 LaunchVelocity(MEControl* p_owner) // name guessed
 {
-    MEVector3 axisZ(p_owner->m_matrix.m_unk0x00[2], p_owner->m_matrix.m_unk0x00[6], p_owner->m_matrix.m_unk0x00[10]); // name guessed
-    float s = -p_owner->m_unk0x94.Dot(axisZ); // name guessed
+    MEVector3 axisZ(p_owner->m_matrix.m_values[2], p_owner->m_matrix.m_values[6], p_owner->m_matrix.m_values[10]);
+    float s = -p_owner->m_velocity.Dot(axisZ); // name guessed
     float speed = (0.0f > s) ? 0.0f : s; // name guessed
-    MEVector3 forward(p_owner->m_matrix.m_unk0x00[2], p_owner->m_matrix.m_unk0x00[6], p_owner->m_matrix.m_unk0x00[10]); // name guessed
+    MEVector3 forward(p_owner->m_matrix.m_values[2], p_owner->m_matrix.m_values[6], p_owner->m_matrix.m_values[10]);
     MEVector3 velocity = forward.Negated() * (g_torpedoSpeed + speed); // name guessed
     velocity.m_y = 0.0f;
     return velocity;
@@ -48,16 +48,16 @@ CTorpedoControl::~CTorpedoControl()
 }
 
 // FUNCTION: GRACHTEN 0x004646a0
-void CTorpedoControl::VTable0x04()
+void CTorpedoControl::Kill()
 {
-    m_unk0x60 = false;
+    m_alive = false;
     m_unk0xd4.Clear();
 }
 
 // FUNCTION: GRACHTEN 0x004646d0
 MEVector3 CTorpedoControl::GetLaunchVelocity(MEControl* p_owner)
 {
-    float speed = -p_owner->m_matrix.GetAxisZ().Dot(p_owner->m_unk0x94); // name guessed
+    float speed = -p_owner->m_matrix.GetAxisZ().Dot(p_owner->m_velocity); // name guessed
     if (0.0f > speed) {
         speed = 0.0f;
     }
@@ -71,7 +71,7 @@ MEParticleSystem* CTorpedoControl::CreateExplosion(const METransform& p_matrix)
     return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff");
 }
 
-// MERay's layout with the centre as CThreeDwords, whose constructors the exe
+// MECollisionTree's layout with the centre as CThreeDwords, whose constructors the exe
 // calls out of line; the blast in racerai.cpp has the same. names guessed
 struct CTorpedoRay { // SIZE 0x20
     CTorpedoRay() : m_radius(0.0f) {}
@@ -88,7 +88,7 @@ static const float g_proximityRadius = 2.0f; // name guessed
 
 static inline CThreeDwords PositionOf(const METransform& p_matrix) // name guessed
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline void SetRadius(CTorpedoRay& p_ray, float p_radius, float p_scale) // name guessed
@@ -108,9 +108,9 @@ static inline MEControl* OwnerOf(const CTorpedoControl* p_torpedo) // name guess
 // cost decides which parts of the ray's construction and destruction VC6
 // leaves as calls. names guessed
 // FUNCTION: GRACHTEN 0x00464790
-void CTorpedoControl::VTable0x08()
+void CTorpedoControl::Update()
 {
-    CFakeFloatingControl::VTable0x08();
+    CFakeFloatingControl::Update();
     if (g_game->GetTime() - m_unk0xbc > 20000) {
         Explode();
     }
@@ -135,7 +135,7 @@ void CTorpedoControl::VTable0x08()
             reach = 1.0f;
         }
         SetRadius(ray, g_proximityRadius, reach);
-        if (g_world->VTable0x30((MERay*) &ray, NULL, OwnerOf(this))) {
+        if (g_world->Collide((MECollisionTree*) &ray, NULL, OwnerOf(this))) {
             Explode();
             return;
         }
@@ -158,5 +158,5 @@ void CTorpedoControl::Explode() // name guessed
     m_unk0xd0->Release(false);
     m_unk0xd0 = NULL;
     m_unk0xd4->Start();
-    VTable0x04();
+    Kill();
 }

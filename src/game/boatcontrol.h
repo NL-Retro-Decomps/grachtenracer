@@ -23,7 +23,7 @@ public:
     // FUNCTION: GRACHTEN 0x00441da0
     // CFloatingControl::`scalar deleting destructor'
     virtual ~CFloatingControl();
-    void VTable0x08(); // vtable+0x08, splashes when the boat lands in the water
+    void Update(); // vtable+0x08, splashes when the boat lands in the water
 
     MEPhysicsNavigator* m_physics; // 0xb8, the loader (0x004420c0) makes it
     ME3DAudioSource* m_splash;     // 0xbc, Splash.wav
@@ -97,18 +97,18 @@ public:
     // FUNCTION: GRACHTEN 0x004311a0
     // CBoatControl::`scalar deleting destructor'
     virtual ~CBoatControl();
-    void VTable0x08(); // vtable+0x08
-    void VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
+    void Update();                                               // vtable+0x08
+    void OnHit(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
     // One physics step: asks the controller every few steps, then pushes the
     // boat along and turns it upright. p_unk is the boat's
     // MEPhysicsNavigator.
-    void VTable0x40(undefined4 p_unk); // vtable+0x40
+    void ApplyForces(undefined4 p_unk); // vtable+0x40
 
     void SetController(CController* p_controller);
     void SetRacing(bool p_on);                   // notes the time it was switched on
     void SetPickUp(CPickUp* p_pickUp);
-    void UpdateJet();  // 0x00432b90, VTable0x08 runs it
-    void UpdateWake(); // 0x00432d40, VTable0x08 runs it
+    void UpdateJet();  // 0x00432b90, Update runs it
+    void UpdateWake(); // 0x00432d40, Update runs it
 
     // The float at 0x124, read through an inline getter: the comparator at
     // 0x00403b80 pushes both values on the FPU stack (fld / fld / fcompp),
@@ -126,7 +126,7 @@ public:
     float m_scrapeTime;                      // 0xfc, set to 0.1 while the boat scrapes
     MEAudioSource* m_turbo;                  // 0x100, Turboloop.wav
     MEVector3 m_motorPosition;               // 0x104, the boat's point tested against the water, where the jet comes out
-    MEVector3 m_pushPosition;                // 0x110, the boat's point the engine pushes at (VTable0x40)
+    MEVector3 m_pushPosition;                // 0x110, the boat's point the engine pushes at (ApplyForces)
     float m_steeringLimit;                   // 0x11c, how far the steering turns the push
     float m_engineForce;                     // 0x120, times the throttle
     float m_topSpeed;                        // 0x124, in m/s: 100 km/h; the start order goes by it (0x00403b80)

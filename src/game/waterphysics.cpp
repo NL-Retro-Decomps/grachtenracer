@@ -131,29 +131,29 @@ void CWaterActuator::Apply(MEPhysicsNavigator* p_navigator)
         MEVector3 position = control->m_matrix.GetTranslation(); // name guessed
         METransform& matrix = control->m_matrix; // name guessed
 #pragma inline_depth(0)
-        MEVector3 axisX(matrix.m_unk0x00[0], matrix.m_unk0x00[4], matrix.m_unk0x00[8]);  // name guessed
-        MEVector3 axisY(matrix.m_unk0x00[1], matrix.m_unk0x00[5], matrix.m_unk0x00[9]);  // name guessed
-        MEVector3 axisZ(matrix.m_unk0x00[2], matrix.m_unk0x00[6], matrix.m_unk0x00[10]); // name guessed
+        MEVector3 axisX(matrix.m_values[0], matrix.m_values[4], matrix.m_values[8]);
+        MEVector3 axisY(matrix.m_values[1], matrix.m_values[5], matrix.m_values[9]);
+        MEVector3 axisZ(matrix.m_values[2], matrix.m_values[6], matrix.m_values[10]);
 #pragma inline_depth()
 
         // The speed along each axis.
-        MEVector3 speed = control->m_unk0x94; // name guessed
-        SubtractDrag(force, Along(axisX, Dot(axisX, speed)) * p_navigator->m_unk0x20.m_x);
-        SubtractDrag(force, Along(axisY, Dot(axisY, speed)) * p_navigator->m_unk0x20.m_y);
-        SubtractDrag(force, Along(axisZ, Dot(axisZ, speed)) * p_navigator->m_unk0x20.m_z);
+        MEVector3 speed = control->m_velocity;
+        SubtractDrag(force, Along(axisX, Dot(axisX, speed)) * p_navigator->m_friction.m_x);
+        SubtractDrag(force, Along(axisY, Dot(axisY, speed)) * p_navigator->m_friction.m_y);
+        SubtractDrag(force, Along(axisZ, Dot(axisZ, speed)) * p_navigator->m_friction.m_z);
         p_navigator->AddForce(force);
 
         // The spin about each axis, as two opposite forces at the ends of another.
 #pragma inline_depth(0)
         MEVector3 spin(p_navigator->m_spin); // name guessed
 #pragma inline_depth()
-        force = Along(axisX, Dot(axisY, spin)) * p_navigator->m_unk0x2c.m_x;
+        force = Along(axisX, Dot(axisY, spin)) * p_navigator->m_friction2.m_x;
         p_navigator->AddForceAt(-force, position + Arm(axisZ, p_navigator->m_size.m_z));
         p_navigator->AddForceAt(force, position - axisZ * p_navigator->m_size.m_z);
-        force = Along(axisZ, Dot(axisX, spin)) * p_navigator->m_unk0x2c.m_y;
+        force = Along(axisZ, Dot(axisX, spin)) * p_navigator->m_friction2.m_y;
         p_navigator->AddForceAt(-force, position + axisY * p_navigator->m_size.m_y);
         p_navigator->AddForceAt(force, position - axisY * p_navigator->m_size.m_y);
-        force = Along(axisY, Dot(axisZ, spin)) * p_navigator->m_unk0x2c.m_z;
+        force = Along(axisY, Dot(axisZ, spin)) * p_navigator->m_friction2.m_z;
         AddOppositeForceAt(p_navigator, force, position + axisX * p_navigator->m_size.m_x);
 #pragma inline_depth(0)
         p_navigator->AddForceAt(force, position.Difference(axisX * p_navigator->m_size.m_x));

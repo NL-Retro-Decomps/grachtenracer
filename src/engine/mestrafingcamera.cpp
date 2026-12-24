@@ -14,12 +14,12 @@ CString MEStrafingCamera::GetName()
 // for them there. names guessed
 static inline CThreeDwords PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CThreeDwords AxisZOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CThreeDwords(p_matrix.m_values[2], p_matrix.m_values[6], p_matrix.m_values[10]);
 }
 
 // Builds the scaled velocity through CThreeDwords' out-of-line constructor
@@ -37,9 +37,9 @@ static inline int ExponentOf(float p_value)
 }
 
 // FUNCTION: GRACHTEN 0x0048b260
-void MEStrafingCamera::VTable0x08()
+void MEStrafingCamera::Update()
 {
-    if (g_activeInput && m_unk0xa4) {
+    if (g_activeInput && m_takesInput) {
         float time = min(g_game->m_frameTime * 0.001f, 0.5f); // name guessed: seconds, at most half of one
         METransform matrix; // name guessed
         m_yaw += g_activeInput->m_x * 0.18849556f;
@@ -47,8 +47,8 @@ void MEStrafingCamera::VTable0x08()
         turn = turn > -1.5707964f - m_pitch ? turn : -1.5707964f - m_pitch;
         turn = turn < 1.5707964f - m_pitch ? turn : 1.5707964f - m_pitch;
         m_pitch += turn;
-        m_unk0xb4 = 0.0f;
-        matrix.FUN_0046a4d0(MEVector3(m_yaw, 0.0f, 0.0f));
+        m_roll = 0.0f;
+        matrix.SetAngles(MEVector3(m_yaw, 0.0f, 0.0f));
         float speed = 6.9444447f; // name guessed: 25 km/h with Shift, 200 without
         if (!g_keyboard->m_keysHeld[VK_SHIFT]) {
             speed = 55.555557f;
@@ -80,11 +80,11 @@ void MEStrafingCamera::VTable0x08()
         matrix = matrix * METransform(MEVector3(0.0f, m_pitch, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
         MEVector3 moved = matrix.GetPosition() - current.GetPosition(); // name guessed
         if (ExponentOf(time) <= -15) {
-            m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+            m_velocity = MEVector3(0.0f, 0.0f, 0.0f);
         }
         else {
             CThreeDwords velocity = ScaledBy(1.0f / time, moved); // name guessed
-            m_unk0x94 = (const MEVector3&) velocity;
+            m_velocity = (const MEVector3&) velocity;
         }
         current = matrix;
     }

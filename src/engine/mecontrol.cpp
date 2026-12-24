@@ -7,16 +7,16 @@
 #include "engine/me3dapi.h"
 #include "engine/meutil.h"
 
-DECOMP_SIZE_ASSERT(MEControlUnk0x50, 0x20)
+DECOMP_SIZE_ASSERT(MESphereTree, 0x20)
 
 // GLOBAL: GRACHTEN 0x00522e6c
 ME3DAPI* g_3dAPI; // name guessed: the 3D API in use
 
 // GLOBAL: GRACHTEN 0x00522fa0
-bool g_unk0x522fa0; // name guessed: the tree draw is enabled
+bool g_drawSphereTrees; // the tree draw is enabled
 
 // GLOBAL: GRACHTEN 0x00522fa1
-bool g_unk0x522fa1; // name guessed: the tree draw mode
+bool g_drawLeavesOnly; // the tree draw mode
 
 // name guessed
 static inline int CompareControlName(const CString& p_name, const CString& p_controlName)
@@ -30,32 +30,32 @@ MEControl* MEControl::FindByName(const CString& p_name)
 }
 
 // FUNCTION: GRACHTEN 0x004134b0
-MEBoundingBox MEControl::VTable0x14()
+MEBoundingBox MEControl::GetBounds()
 {
     return MEBoundingBox();
 }
 
 // FUNCTION: GRACHTEN 0x004134d0
-float MEControl::VTable0x1c()
+float MEControl::GetDrawDepth()
 {
     return 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x004134e0
-bool MEControl::VTable0x28(const MEVector3&, const MEVector3&, MEPick&)
+bool MEControl::Pick(const MEVector3&, const MEVector3&, MEPick&)
 {
     return false;
 }
 
 // FUNCTION: GRACHTEN 0x0047dc80
 MEControl::MEControl()
-    : m_unk0x18(true), m_unk0x19(true), m_navigator(NULL), m_unk0x60(true), m_unk0x94(0.0f, 0.0f, 0.0f)
+    : m_loaded(true), m_visible(true), m_navigator(NULL), m_alive(true), m_velocity(0.0f, 0.0f, 0.0f)
 {
 }
 
 // FUNCTION: GRACHTEN 0x0047dd70
-MEControl::MEControl(const METransform& p_matrix, const MEVector3& p_unk)
-    : m_unk0x18(true), m_unk0x19(true), m_navigator(NULL), m_unk0x60(true), m_matrix(p_matrix), m_unk0x94(p_unk)
+MEControl::MEControl(const METransform& p_matrix, const MEVector3& p_velocity)
+    : m_loaded(true), m_visible(true), m_navigator(NULL), m_alive(true), m_matrix(p_matrix), m_velocity(p_velocity)
 {
 }
 
@@ -83,13 +83,13 @@ MEControl::~MEControl()
         m_unk0x30.back() = NULL;
         m_unk0x30.pop_back();
     }
-    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
-        (*it)->VTable0x0c(this);
+    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_observers.begin(); it != m_observers.end(); it++) {
+        (*it)->OnRemoved(this);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047dfc0
-void MEControl::VTable0x38(MENavigator* p_navigator)
+void MEControl::SetNavigator(MENavigator* p_navigator)
 {
     if (m_navigator && p_navigator != m_navigator) {
         delete m_navigator;
@@ -101,7 +101,7 @@ void MEControl::VTable0x38(MENavigator* p_navigator)
 // The original's linker kept one copy of the vector<T*> helpers for every
 // pointer type (annotated as the MEAudioSource ones in engine/audio/meaudio.h).
 // FUNCTION: GRACHTEN 0x0047e000
-void MEControl::FUN_0047e000(MELight* p_light)
+void MEControl::AddOwnLight(MELight* p_light)
 {
     if (p_light) {
         m_ownLights.push_back(p_light);
@@ -114,8 +114,8 @@ void MEControl::FUN_0047e000(MELight* p_light)
 void MEControl::AddObserver(MEControlObserver* p_observer)
 {
     if (p_observer) {
-        m_unk0x08.push_back(p_observer);
-        p_observer->VTable0x08(this);
+        m_observers.push_back(p_observer);
+        p_observer->OnAdded(this);
     }
 }
 
@@ -123,41 +123,41 @@ void MEControl::AddObserver(MEControlObserver* p_observer)
 bool MEControl::RemoveObserver(MEControlObserver* p_observer)
 {
     std::vector<MERefPtr<MEControlObserver> >::iterator it =
-        std::find(m_unk0x08.begin(), m_unk0x08.end(), p_observer);
-    if (it != m_unk0x08.end()) {
-        (*it)->VTable0x0c(this);
-        m_unk0x08.erase(it);
+        std::find(m_observers.begin(), m_observers.end(), p_observer);
+    if (it != m_observers.end()) {
+        (*it)->OnRemoved(this);
+        m_observers.erase(it);
         return true;
     }
     return false;
 }
 
 // FUNCTION: GRACHTEN 0x0047e330
-void MEControl::VTable0x40(undefined4 p_unk)
+void MEControl::ApplyForces(undefined4 p_navigator)
 {
-    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_unk0x08.begin(); it != m_unk0x08.end(); it++) {
-        (*it)->VTable0x04(p_unk);
+    for (std::vector<MERefPtr<MEControlObserver> >::iterator it = m_observers.begin(); it != m_observers.end(); it++) {
+        (*it)->Apply(p_navigator);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047e360
-void MEControl::VTable0x0c()
+void MEControl::Draw()
 {
-    if (g_unk0x522fa0) {
+    if (g_drawSphereTrees) {
         g_3dAPI->PushModelTransform();
         g_3dAPI->SetModelTransform(m_matrix);
-        FUN_0048e640((MEControlUnk0x50*) &m_unk0x40, &g_colorWhite, g_unk0x522fa1);
+        MEDrawSphereTree((MESphereTree*) &m_sphereTree, &g_colorWhite, g_drawLeavesOnly);
         g_3dAPI->PopModelTransform();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047e3b0
-bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool MEControl::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     if (this != p_skip) {
-        float radius = m_unk0x40.m_radius;
+        float radius = m_sphereTree.m_radius;
         // The node holds the bounding sphere and its child nodes.
-        if (MEExponent(radius) > -15 && p_ray->Collide((const MERay*) &m_unk0x40, &m_matrix, p_hit)) {
+        if (MEExponent(radius) > -15 && p_ray->Collide((const MECollisionTree*) &m_sphereTree, &m_matrix, p_hit)) {
             if (p_hit) {
                 p_hit->m_control = this;
             }
@@ -168,13 +168,13 @@ bool MEControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 }
 
 // FUNCTION: GRACHTEN 0x0047e410
-bool MEControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
+bool MEControl::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
 {
     // The base class has no shape to test against; the checks are left over.
     if (this == p_skip) {
         return false;
     }
-    float radius = m_unk0x40.m_radius;
+    float radius = m_sphereTree.m_radius;
     if (MEExponent(radius) <= -15) {
         return false;
     }
@@ -182,10 +182,10 @@ bool MEControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit
 }
 
 // The exe keeps the destroy loop of the children list out of line
-// (0x0042c2c0) and CTorpedoControl::VTable0x08 (0x00464790) calls it. Without
+// (0x0042c2c0) and CTorpedoControl::Update (0x00464790) calls it. Without
 // this unused call no copy is emitted here. The derived class is only there so
 // the protected _Destroy can be named. names guessed
-struct CNodeListDestroyHolder : std::vector<MEControlUnk0x50> // name guessed
+struct CNodeListDestroyHolder : std::vector<MESphereTree> // name guessed
 {
     static void Keep(); // name guessed
 };

@@ -68,9 +68,9 @@ static const float g_growTime = 0.5f; // seconds it takes to grow back
 // taken it comes back and grows to full size in half a second. It turns about
 // the vertical axis and bobs with the game time.
 // FUNCTION: GRACHTEN 0x00463f50
-void CPickUpControl::VTable0x08()
+void CPickUpControl::Update()
 {
-    if (m_unk0x19) {
+    if (m_visible) {
         for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
             MEVector3 position = m_matrix.GetPosition();
             if (position.Difference(entry->m_boat.m_ptr->m_matrix.GetPosition()).LengthSquared() < 25.0f) {
@@ -84,7 +84,7 @@ void CPickUpControl::VTable0x08()
         }
     }
     else if (g_game->GetTime() - m_takenTime > 5000) {
-        m_unk0x19 = true;
+        m_visible = true;
         m_growTime = g_growTime;
     }
 
@@ -132,7 +132,7 @@ void CPickUpControl::Collect(CBoatControl* p_boat)
     }
     p_boat->SetPickUp(pickUp);
     m_takenTime = g_game->m_time;
-    m_unk0x19 = false;
+    m_visible = false;
     CObjectEntry* player = g_objectList.FindPlayer();
     if (player != NULL && player->m_boat.m_ptr == p_boat) {
         m_sound->Play(false);

@@ -13,7 +13,7 @@ void CMissilePickUp::LoadName()
 // The first column, like GetAxisX but inlined here. Names guessed.
 static inline MEVector3 SideAxis(const METransform& p_matrix)
 {
-    return MEVector3(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+    return MEVector3(p_matrix.m_values[0], p_matrix.m_values[4], p_matrix.m_values[8]);
 }
 
 // Fires two missiles, one from each side of the boat, at the same target.
@@ -28,12 +28,12 @@ void CMissilePickUp::Use(CBoat* p_boat)
         source->Release(true);
         MEVector3 side = SideAxis(p_boat->m_matrix); // name guessed
         METransform matrix = p_boat->m_matrix;
-        const float& y = matrix.m_unk0x00[7];   // name guessed
-        const float& z = matrix.m_unk0x00[11];  // name guessed
+        const float& y = matrix.m_values[7];
+        const float& z = matrix.m_values[11];
         matrix.SetPosition(MEVector3(matrix.Get(0, 3), y, z));
         CBoat* target = CMissileControl::FindTarget(p_boat); // name guessed
-        g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * -2.0f, 4.0f, side.m_z * -2.0f) + p_boat->m_unk0x94, p_boat, target, false));
-        g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * 2.0f, 4.0f, side.m_z * 2.0f) + p_boat->m_unk0x94, p_boat, target, true));
+        g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * -2.0f, 4.0f, side.m_z * -2.0f) + p_boat->m_velocity, p_boat, target, false));
+        g_world->AddChild(new CMissileControl(matrix, MEVector3(side.m_x * 2.0f, 4.0f, side.m_z * 2.0f) + p_boat->m_velocity, p_boat, target, true));
     }
     m_count--;
 }

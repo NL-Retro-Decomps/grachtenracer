@@ -265,71 +265,71 @@ void ReadParticleSystem(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEPartic
                 ReadMaterial(p_reader, chunk, &p_system->m_face.m_material);
             }
             if (chunk.m_id.m_id == g_idTEXF.m_id) {
-                ReadIffInt(p_reader, &p_system->m_unk0xdc);
-                ReadIffInt(p_reader, &p_system->m_unk0xe0);
+                ReadIffInt(p_reader, &p_system->m_columns);
+                ReadIffInt(p_reader, &p_system->m_rows);
             }
             if (chunk.m_id.m_id == g_idDEST.m_id) {
-                ReadIffBool(p_reader, &p_system->m_unk0xe4);
-                ReadIffFloat(p_reader, &p_system->m_unk0xe8);
+                ReadIffBool(p_reader, &p_system->m_dies);
+                ReadIffFloat(p_reader, &p_system->m_timeLeft);
             }
             if (chunk.m_id.m_id == g_idEMIS.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0xf0);
+                ReadIffFloat(p_reader, &p_system->m_rate);
             }
             if (chunk.m_id.m_id == g_idLIFE.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0x104);
-                ReadIffFloat(p_reader, &p_system->m_unk0x108);
+                ReadIffFloat(p_reader, &p_system->m_minLife);
+                ReadIffFloat(p_reader, &p_system->m_maxLife);
             }
             if (chunk.m_id.m_id == g_idSPRD.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0xf4);
-                ReadIffFloat(p_reader, &p_system->m_unk0xf8);
+                ReadIffFloat(p_reader, &p_system->m_minSpread);
+                ReadIffFloat(p_reader, &p_system->m_maxSpread);
             }
             if (chunk.m_id.m_id == g_idSPEE.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0x10c);
-                ReadIffFloat(p_reader, &p_system->m_unk0x110);
+                ReadIffFloat(p_reader, &p_system->m_minSpeed);
+                ReadIffFloat(p_reader, &p_system->m_maxSpeed);
             }
             if (chunk.m_id.m_id == g_idPLAN.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0xfc);
-                ReadIffFloat(p_reader, &p_system->m_unk0x100);
+                ReadIffFloat(p_reader, &p_system->m_planeWidth);
+                ReadIffFloat(p_reader, &p_system->m_planeDepth);
             }
-            ReadVectorChunk(p_reader, chunk, &g_idISPD, &p_system->m_unk0x114);
+            ReadVectorChunk(p_reader, chunk, &g_idISPD, &p_system->m_startVelocity);
             ReadVectorChunk(p_reader, chunk, &g_idACCL, &p_system->m_gravity);
             if (chunk.m_id.m_id == g_idLINE.m_id) {
-                ReadIffBool(p_reader, &p_system->m_unk0x12c);
-                ReadIffFloat(p_reader, &p_system->m_unk0x130);
+                ReadIffBool(p_reader, &p_system->m_streaks);
+                ReadIffFloat(p_reader, &p_system->m_streakTime);
             }
             if (chunk.m_id.m_id == g_idRSPD.m_id) {
-                ReadIffBool(p_reader, &p_system->m_unk0x134);
-                ReadIffFloat(p_reader, &p_system->m_unk0x138);
-                ReadIffFloat(p_reader, &p_system->m_unk0x13c);
+                ReadIffBool(p_reader, &p_system->m_rotates);
+                ReadIffFloat(p_reader, &p_system->m_minSpin);
+                ReadIffFloat(p_reader, &p_system->m_maxSpin);
             }
             if (chunk.m_id.m_id == g_idANIT.m_id) {
-                ReadIffBool(p_reader, &p_system->m_unk0x140);
-                ReadIffBool(p_reader, &p_system->m_unk0x141);
-                ReadIffFloat(p_reader, &p_system->m_unk0x144);
-                ReadIffFloat(p_reader, &p_system->m_unk0x148);
+                ReadIffBool(p_reader, &p_system->m_animated);
+                ReadIffBool(p_reader, &p_system->m_hasFrameSpeed);
+                ReadIffFloat(p_reader, &p_system->m_minFrameSpeed);
+                ReadIffFloat(p_reader, &p_system->m_maxFrameSpeed);
             }
             if (chunk.m_id.m_id == g_idSSZE.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0x14c);
-                ReadIffFloat(p_reader, &p_system->m_unk0x150);
+                ReadIffFloat(p_reader, &p_system->m_minStartSize);
+                ReadIffFloat(p_reader, &p_system->m_maxStartSize);
             }
             if (chunk.m_id.m_id == g_idMSZE.m_id) {
-                ReadIffBool(p_reader, &p_system->m_unk0x164);
-                ReadIffFloat(p_reader, &p_system->m_unk0x154);
-                ReadIffFloat(p_reader, &p_system->m_unk0x158);
-                ReadIffFloat(p_reader, &p_system->m_unk0x168);
-                ReadIffFloat(p_reader, &p_system->m_unk0x16c);
+                ReadIffBool(p_reader, &p_system->m_hasMidSize);
+                ReadIffFloat(p_reader, &p_system->m_minMidSize);
+                ReadIffFloat(p_reader, &p_system->m_maxMidSize);
+                ReadIffFloat(p_reader, &p_system->m_minMidSizeTime);
+                ReadIffFloat(p_reader, &p_system->m_maxMidSizeTime);
             }
             if (chunk.m_id.m_id == g_idESZE.m_id) {
-                ReadIffFloat(p_reader, &p_system->m_unk0x15c);
-                ReadIffFloat(p_reader, &p_system->m_unk0x160);
+                ReadIffFloat(p_reader, &p_system->m_minEndSize);
+                ReadIffFloat(p_reader, &p_system->m_maxEndSize);
             }
             if (chunk.m_id.m_id == g_idSCOL2.m_id) {
-                ReadIffColor(p_reader, &p_system->m_unk0x170);
-                ReadIffColor(p_reader, &p_system->m_unk0x174);
+                ReadIffColor(p_reader, &p_system->m_startColor);
+                ReadIffColor(p_reader, &p_system->m_startColor2);
             }
-            ReadMcolChunk(p_reader, chunk, &g_idMCOL, &p_system->m_unk0x188, &p_system->m_unk0x178,
-                &p_system->m_unk0x17c, &p_system->m_unk0x18c, &p_system->m_unk0x190);
-            ReadEcolChunk(p_reader, chunk, &g_idECOL, &p_system->m_unk0x180, &p_system->m_unk0x184);
+            ReadMcolChunk(p_reader, chunk, &g_idMCOL, &p_system->m_hasMidColor, &p_system->m_midColor,
+                &p_system->m_midColor2, &p_system->m_minMidColorTime, &p_system->m_maxMidColorTime);
+            ReadEcolChunk(p_reader, chunk, &g_idECOL, &p_system->m_endColor, &p_system->m_endColor2);
             chunk.Close();
         } while (p_chunk.NextChunk());
     }

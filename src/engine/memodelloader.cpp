@@ -69,7 +69,7 @@ static inline void ReadMatrix(MEScriptReader& p_reader, METransform& p_matrix)
     int k = 1;
     for (int row = 0; row < 3; row++) {
         for (int column = 0; column < 4; column++) {
-            p_matrix.m_unk0x00[row * 4 + column] = p_reader.GetFloat(k);
+            p_matrix.m_values[row * 4 + column] = p_reader.GetFloat(k);
             k++;
         }
     }
@@ -99,7 +99,7 @@ bool MEModel::LoadME00(const CString& p_file)
         }
         else if (word == "Name") {
             if (part != NULL) {
-                part->m_unk0x08 = (const char*) reader.GetWord(1);
+                part->m_name = (const char*) reader.GetWord(1);
             }
             else {
                 m_name = (const char*) reader.GetWord(1);
@@ -281,7 +281,7 @@ bool MEModel::LoadME00(const CString& p_file)
                 reader.NextLine();
                 float time = reader.GetFloat(0); // name guessed
                 ReadMatrix(reader, matrix);
-                part->m_unk0x3c.push_back(MEModelPartUnk0x3c((int) (time * 1000.0f), matrix));
+                part->m_frames.push_back(MEModelPartFrame((int) (time * 1000.0f), matrix));
             }
         }
         else if (word == "PointLight") {
@@ -306,6 +306,6 @@ bool MEModel::LoadME00(const CString& p_file)
 
     delete[] vertices;
     delete[] texCoords;
-    FUN_00482300();
+    UpdateBounds();
     return true;
 }

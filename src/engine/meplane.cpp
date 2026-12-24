@@ -29,7 +29,7 @@ MEVector3 MEPlane::GetPoint() const
 void MEPlane::Transform(const METransform& p_matrix)
 {
     MEVector3 point = p_matrix.TransformPoint(GetPoint());
-    m_normal = p_matrix.FUN_0046b030().TransformPoint(m_normal);
+    m_normal = p_matrix.GetNormalTransform().TransformPoint(m_normal);
     m_distance = m_normal.m_x * point.m_x + m_normal.m_z * point.m_z + m_normal.m_y * point.m_y;
 }
 

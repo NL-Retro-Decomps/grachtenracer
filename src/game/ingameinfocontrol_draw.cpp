@@ -14,9 +14,9 @@ void __fastcall KeepProjection(ME3DAPI* p_api); // name guessed
 // The columns are right, up and forward. names guessed
 static __forceinline void SetAxis(METransform& p_matrix, int p_column, const MEVector3& p_axis)
 {
-    p_matrix.m_unk0x00[p_column] = p_axis.m_x;
-    p_matrix.m_unk0x00[p_column + 4] = p_axis.m_y;
-    p_matrix.m_unk0x00[p_column + 8] = p_axis.m_z;
+    p_matrix.m_values[p_column] = p_axis.m_x;
+    p_matrix.m_values[p_column + 4] = p_axis.m_y;
+    p_matrix.m_values[p_column + 8] = p_axis.m_z;
 }
 
 static inline void SetDirection(METransform& p_transform, const MEVector2& p_direction)
@@ -36,8 +36,8 @@ static inline void ScaleDirection(MEVector2& p_direction, float p_scale)
 // Project a position onto the X/Z plane. name guessed
 static inline MEVector2 OnWater(const METransform& p_matrix)
 {
-    CThreeDwords p(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
-    return MEVector2(p.m_unk0x00, p.m_unk0x08);
+    CThreeDwords p(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
+    return MEVector2(p.m_x, p.m_z);
 }
 
 // name guessed
@@ -82,9 +82,9 @@ static inline float CopyValue(float p_value)
 static inline MEVector2 GetHeading(const METransform& p_matrix)
 {
     MEVector2 heading; // name guessed
-    heading = MEVector2(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[10]);
+    heading = MEVector2(p_matrix.m_values[2], p_matrix.m_values[10]);
     if (MEExponent(heading.LengthSquared()) <= -15) {
-        heading = MEVector2(p_matrix.m_unk0x00[1], p_matrix.m_unk0x00[9]);
+        heading = MEVector2(p_matrix.m_values[1], p_matrix.m_values[9]);
     }
     float length = sqrt(heading.LengthSquared()); // name guessed
     float scale = 1.0f / length; // name guessed
@@ -96,7 +96,7 @@ static inline MEVector2 GetHeading(const METransform& p_matrix)
 
 // Draw the map and instruments, then the arrow to the next waypoint. names guessed
 // FUNCTION: GRACHTEN 0x00444770
-void CInGameInfoControl::VTable0x0c()
+void CInGameInfoControl::Draw()
 {
     CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL;
     if (m_unk0xa0) {
@@ -139,10 +139,10 @@ void CInGameInfoControl::VTable0x0c()
 
     if (!m_unk0x198) {
         PlaceTexts();
-        ((MEControl*) m_unk0x168.m_ptr)->VTable0x0c();
-        ((MEControl*) m_unk0x16c.m_ptr)->VTable0x0c();
+        ((MEControl*) m_unk0x168.m_ptr)->Draw();
+        ((MEControl*) m_unk0x16c.m_ptr)->Draw();
         if (m_unk0x170.m_ptr && m_unk0x190) {
-            ((MEControl*) m_unk0x170.m_ptr)->VTable0x0c();
+            ((MEControl*) m_unk0x170.m_ptr)->Draw();
         }
     }
 
@@ -194,7 +194,7 @@ void CInGameInfoControl::VTable0x0c()
         SetModelColor(color);
         KeepProjection(g_3dAPI);
         g_3dAPI->SetPerspective(1.0f, 100.0f, 1.5707964f);
-        ((MEModel*) m_unk0x174.m_ptr)->FUN_00482420();
+        ((MEModel*) m_unk0x174.m_ptr)->Draw();
         g_3dAPI->RestoreProjection();
         g_3dAPI->PopModelTransform();
     }

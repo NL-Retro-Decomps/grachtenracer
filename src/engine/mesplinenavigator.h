@@ -7,7 +7,7 @@
 
 // Moves its control along a spline: values 0 to 2 are the position, 3 to 5
 // the rotation angles. Only its own source file uses it, so it has its own
-// header. The members come from VTable0x04 and the constructor; names guessed
+// header. The members come from Update and the constructor; names guessed
 // VTABLE: GRACHTEN 0x004ee6f4
 // SIZE 0x3c
 class MESplineNavigator : public MENavigator {
@@ -20,7 +20,7 @@ public:
 
     // SYNTHETIC: GRACHTEN 0x004801d0
     // MESplineNavigator::`scalar deleting destructor'
-    void VTable0x04(); // vtable+0x04
+    void Update(); // vtable+0x04
 
     int m_speed;       // 0x0c, name guessed: starts at 1, times the frame time
     MESpline m_spline; // 0x10, name guessed

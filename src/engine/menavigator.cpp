@@ -10,7 +10,7 @@ MENavigator::MENavigator(MEControl* p_control) : m_control(p_control), m_world(g
         m_world->AddNavigator(this);
     }
     if (p_control) {
-        p_control->VTable0x38(this);
+        p_control->SetNavigator(this);
     }
 }
 

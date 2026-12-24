@@ -56,7 +56,7 @@ void CSpeedLimitBehaviour::Decide(CBehaviourResult& p_result)
     MEPhysicsNavigator* physics = dynamic_cast<MEPhysicsNavigator*>(boat->m_navigator); // never used
     MEVector2 position = OnWater(boat->m_matrix.GetPosition());
     MEVector2 direction = -Unit(OnWater(boat->m_matrix.GetAxisZ()));
-    float speed = MEVector2(boat->m_unk0x94.m_x, boat->m_unk0x94.m_z).Dot(direction);
+    float speed = MEVector2(boat->m_velocity.m_x, boat->m_velocity.m_z).Dot(direction);
 
     CPathPosition here;
     m_path->FindNearest(position, here);

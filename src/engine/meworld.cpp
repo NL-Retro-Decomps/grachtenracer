@@ -42,17 +42,17 @@ MEWorld::~MEWorld()
 }
 
 // FUNCTION: GRACHTEN 0x0047e730
-void MEWorld::VTable0x08()
+void MEWorld::Update()
 {
     std::vector<MENavigator*>::iterator it;
     for (it = m_navigators.begin(); it != m_navigators.end(); it++) {
-        (*it)->VTable0x04();
+        (*it)->Update();
     }
-    MEContainerControl::VTable0x08();
+    MEContainerControl::Update();
     std::vector<MELight*>::iterator light;
     for (light = m_lights.begin(); light != m_lights.end(); light++) {
         if (*light) {
-            (*light)->VTable0x04();
+            (*light)->Update();
         }
     }
     if (g_audioManager) {
@@ -61,10 +61,10 @@ void MEWorld::VTable0x08()
 }
 
 // FUNCTION: GRACHTEN 0x0047e7a0
-void MEWorld::VTable0x0c()
+void MEWorld::Draw()
 {
     g_3dAPI->SetFog(GetFog());
-    MEContainerControl::VTable0x0c();
+    MEContainerControl::Draw();
 }
 
 // The original's linker kept one copy of the vector<T*> helpers for every

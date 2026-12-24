@@ -108,11 +108,11 @@ struct CTrailSphere {
 // array, the other reads index the vector again. The width is a double: with a
 // float VC6 adds the vertex indices below in the other order.
 // FUNCTION: GRACHTEN 0x0044c2e0
-void CMissileTrail::VTable0x0c()
+void CMissileTrail::Draw()
 {
     int now = g_game->m_time; // name guessed
     if (m_unk0x100 && now - m_unk0x108 > m_unk0x104) {
-        VTable0x04();
+        Kill();
         return;
     }
 
@@ -125,18 +125,18 @@ void CMissileTrail::VTable0x0c()
     }
     if (m_points.size() < 2) {
         if (m_unk0x100) {
-            VTable0x04();
+            Kill();
         }
         return;
     }
 
 #pragma inline_depth(0)
-    float drift = m_unk0x94.LengthSquared(); // name guessed
+    float drift = m_velocity.LengthSquared(); // name guessed
 #pragma inline_depth()
     if (MEExponent(drift) > -15) {
         for (unsigned int j = 0; j < m_points.size(); j++) { // name guessed
             float seconds = (now - m_points[j].m_unk0x10) * 0.001f; // name guessed
-            m_points[j].m_position += m_unk0x94 * seconds;
+            m_points[j].m_position += m_velocity * seconds;
             m_points[j].m_unk0x10 = now;
         }
     }
@@ -224,11 +224,11 @@ void CMissileTrail::VTable0x0c()
     g_3dAPI->PopModelTransform();
 }
 
-// The same number as MEParticleSystem::VTable0x1c; the linker folds the two
+// The same number as MEParticleSystem::GetDrawDepth; the linker folds the two
 // into one copy. Name guessed.
 static const float g_missileTrailUnk0x1c = -10996.0f; // name guessed
 
-float CMissileTrail::VTable0x1c()
+float CMissileTrail::GetDrawDepth()
 {
     return g_missileTrailUnk0x1c;
 }

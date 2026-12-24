@@ -20,8 +20,8 @@ public:
     // MELight::`scalar deleting destructor'
     virtual ~MELight();
 
-    virtual void VTable0x04() {}                          // vtable+0x04
-    virtual void VTable0x08(MEFace* p_face, undefined4) = 0; // vtable+0x08, adds the light to the face's vertex colours
+    virtual void Update() {}                          // vtable+0x04
+    virtual void LightFace(MEFace* p_face, undefined4) = 0; // vtable+0x08, adds the light to the face's vertex colours
 
     void Attach(); // name guessed: adds the light to the current world if it is in none
     void Detach(); // name guessed
@@ -33,9 +33,9 @@ public:
     // The DIRL reader (0x00483720) stores it through the FPU too. name guessed
     void SetIntensity(float p_intensity) { m_intensity = p_intensity; }
 
-    MEColor m_color;      // 0x08, name guessed
-    float m_intensity;    // 0x0c, name guessed: MELightControl::VTable0x0c scales the sprite colour by it
-    MEWorld* m_world;     // 0x10, name guessed
+    MEColor m_color;   // 0x08, name guessed
+    float m_intensity; // 0x0c, name guessed: MELightControl::Draw scales the sprite colour by it
+    MEWorld* m_world;  // 0x10, name guessed
 };
 
 // The three lights have no destructor of their own. Their deleting destructors
@@ -51,7 +51,7 @@ public:
     // FUNCTION: GRACHTEN 0x00483ad0
     // MEDirectionalLight::~MEDirectionalLight
 
-    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
+    void LightFace(MEFace* p_face, undefined4 p_b); // vtable+0x08
 };
 
 // VTABLE: GRACHTEN 0x004ee7b4
@@ -59,9 +59,9 @@ class MEPointLight : public MELight {
 public:
     MEPointLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
-    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
+    void LightFace(MEFace* p_face, undefined4 p_b); // vtable+0x08
 
-    float m_unk0x14; // 0x14
+    float m_range; // 0x14
 };
 
 // VTABLE: GRACHTEN 0x004ee7c4
@@ -69,7 +69,7 @@ class MEAmbientLight : public MELight {
 public:
     MEAmbientLight(MEColor p_color, float p_intensity, MEControl* p_control);
 
-    void VTable0x08(MEFace* p_face, undefined4 p_b); // vtable+0x08
+    void LightFace(MEFace* p_face, undefined4 p_b); // vtable+0x08
 };
 
 // Here and not in mecontrol.h: it needs MEAmbientLight.
@@ -77,7 +77,7 @@ inline MEAmbientLightControl::MEAmbientLightControl(MEColor p_color, float p_int
     : MELightControl(p_color, p_intensity, p_texture)
 {
     m_light = new MEAmbientLight(p_color, p_intensity, this);
-    FUN_0047e000(m_light);
+    AddOwnLight(m_light);
 }
 
 #endif // MELIGHT_H

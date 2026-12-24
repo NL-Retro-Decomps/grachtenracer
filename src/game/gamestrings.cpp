@@ -4,7 +4,7 @@
 // The menus build their camera vectors through this shared constructor.
 // FUNCTION: GRACHTEN 0x00413490
 CThreeDwords::CThreeDwords(float p_x, float p_y, float p_z) : // name guessed
-    m_unk0x00(p_x), m_unk0x04(p_y), m_unk0x08(p_z)
+    m_x(p_x), m_y(p_y), m_z(p_z)
 {
 }
 

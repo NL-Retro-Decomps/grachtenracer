@@ -105,7 +105,7 @@ void CGameModule::HandleKeys()
         ShowHelp(true);
     }
     else if (g_keyboard->IsKeyDown(VK_F11)) {
-        m_unk0x20->m_unk0x19 = !m_unk0x20->m_unk0x19;
+        m_unk0x20->m_visible = !m_unk0x20->m_visible;
     }
     else {
         delay = 0.0f;

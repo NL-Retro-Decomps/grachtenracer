@@ -220,7 +220,7 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 
 // No keys and no values. name guessed
 // FUNCTION: GRACHTEN 0x004a9040
-MESpline::MESpline() : m_unk0x00(false)
+MESpline::MESpline() : m_unsorted(false)
 {
     m_values.clear();
 }

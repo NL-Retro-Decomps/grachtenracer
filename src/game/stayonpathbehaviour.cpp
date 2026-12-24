@@ -50,7 +50,7 @@ void CStayOnPathBehaviour::Decide(CBehaviourResult& p_result)
     MEVector2 position = OnWater(Column(matrix, 3));
     MEVector2 forward = Reverse(AxisDirection(OnWater(Column(matrix, 2))));
     MEVector2 side = Reverse(AxisDirection(OnWater(Column(matrix, 0))));
-    float speed = Along(OnWater(control->m_unk0x94), forward);
+    float speed = Along(OnWater(control->m_velocity), forward);
 
     CPathPosition here(-1);
     m_path->FindNearest(position, here);
@@ -90,7 +90,7 @@ void CStayOnPathBehaviour::Decide(CBehaviourResult& p_result)
             CCameraHit hit;
             MEVector3 end(target.m_x, 0.0f, target.m_y);
             MEVector3 start(position.m_x, 0.0f, position.m_y);
-            if (!g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(start, end, (MEHit*) &hit, NULL)) {
+            if (!g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(start, end, (MEHit*) &hit, NULL)) {
                 break;
             }
         } while (--tries > 0);

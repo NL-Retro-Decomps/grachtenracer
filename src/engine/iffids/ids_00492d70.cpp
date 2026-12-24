@@ -233,26 +233,26 @@ inline double Square(double p_value) // name guessed
 }
 
 // GLOBAL: GRACHTEN 0x00523794
-static float g_unk0x523794 = Square(0.5f); // name guessed
+static float g_restSpeedSquared = Square(0.5f); // name guessed
 
 // Ten degrees in radians, squared. The constant in the exe is only right to
 // the last bit when this is worked out in double, so not with MEDegToRad.
 // GLOBAL: GRACHTEN 0x00523790
-static float g_unk0x523790 = Square(10.0 * 3.14159265358979 / 180.0); // name guessed
+static float g_restSpinSquared = Square(10.0 * 3.14159265358979 / 180.0); // name guessed
 
 // Reads a PHYS group into p_navigator: starts from the body it has, takes
 // what the DIM, MASS, ELAS and FRIC chunks give and sets the body with it;
-// CDMP goes straight to 0x38 and 0x3c. names guessed
+// CDMP goes straight to the two dampings. names guessed
 // FUNCTION: GRACHTEN 0x00493370
 void ReadPhysics(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEPhysicsNavigator* p_navigator) // name guessed
 {
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idPHYS.m_id) {
         MEVector3 size = p_navigator->m_size; // name guessed
-        MEVector3 friction = p_navigator->m_unk0x20; // name guessed
+        MEVector3 friction = p_navigator->m_friction;
         float mass = p_navigator->GetMass(); // name guessed
         MEVector3 friction2; // name guessed
-        friction2 = p_navigator->m_unk0x2c;
-        float elasticity = p_navigator->GetUnk0x1c(); // name guessed
+        friction2 = p_navigator->m_friction2;
+        float elasticity = p_navigator->GetElasticity();
         if (p_chunk.NextChunk()) {
             do {
                 MEIFFReadChunk chunk(p_reader);
@@ -291,8 +291,8 @@ void ReadPhysics(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEPhysicsNaviga
 }
 
 // Saves a physics navigator's body: a PHYS group with the box size (DIM), the
-// mass (MASS), 0x1c (ELAS), the two vectors 0x20 and 0x2c (FRIC) and 0x38 and
-// 0x3c (CDMP). names guessed
+// mass (MASS), the elasticity (ELAS), the friction (FRIC) and the damping
+// (CDMP). names guessed
 // FUNCTION: GRACHTEN 0x00493540
 void WritePhysics(MEIFFOStream& p_writer, MEPhysicsNavigator* p_navigator) // name guessed
 {
@@ -306,24 +306,24 @@ void WritePhysics(MEIFFOStream& p_writer, MEPhysicsNavigator* p_navigator) // na
     WriteIffFloat(p_writer, p_navigator->GetMass());
     mass.End();
     MEIFFWriteChunk elasticity(p_writer, g_idELAS, false);
-    WriteIffFloat(p_writer, p_navigator->GetUnk0x1c());
+    WriteIffFloat(p_writer, p_navigator->GetElasticity());
     elasticity.End();
     MEIFFWriteChunk friction(p_writer, g_idFRIC, false);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_x);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_y);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x20.m_z);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_x);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_y);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x2c.m_z);
+    WriteIffFloat(p_writer, p_navigator->m_friction.m_x);
+    WriteIffFloat(p_writer, p_navigator->m_friction.m_y);
+    WriteIffFloat(p_writer, p_navigator->m_friction.m_z);
+    WriteIffFloat(p_writer, p_navigator->m_friction2.m_x);
+    WriteIffFloat(p_writer, p_navigator->m_friction2.m_y);
+    WriteIffFloat(p_writer, p_navigator->m_friction2.m_z);
     friction.End();
     MEIFFWriteChunk damping(p_writer, g_idCDMP, false);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x38);
-    WriteIffFloat(p_writer, p_navigator->m_unk0x3c);
+    WriteIffFloat(p_writer, p_navigator->m_slideDamping);
+    WriteIffFloat(p_writer, p_navigator->m_spinDamping);
     damping.End();
     physics.End();
 }
 
-// The helpers below are inline, as is FUN_00493df0, whose out-of-line copy
+// The helpers below are inline, as is StopSpin, whose out-of-line copy
 // follows the physics step in the exe: the step expands some of them and
 // calls others, which fixes where VC6's inline budget runs out.
 // The navigator's control. The physics step reads it through a getter each
@@ -353,7 +353,7 @@ static inline MEVector3 Normalized(const MEVector3& p_vector)
 // (0x00413490). name guessed
 static inline CThreeDwords PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline const MEVector3& AsVector(const CThreeDwords& p_vector)
@@ -364,7 +364,7 @@ static inline const MEVector3& AsVector(const CThreeDwords& p_vector)
 // name guessed
 static inline void ZeroVelocity(MEControl* p_control, const CThreeDwords& p_zero)
 {
-    p_control->m_unk0x94 = AsVector(p_zero);
+    p_control->m_velocity = AsVector(p_zero);
 }
 
 // Stops the body: no velocity, no turn, no time left over. The zero vector is
@@ -373,9 +373,9 @@ static inline void Stop(MEPhysicsNavigator* p_navigator)
 {
     ZeroVelocity(p_navigator->m_control, CThreeDwords());
 #pragma inline_depth(0)
-    p_navigator->FUN_00493df0();
+    p_navigator->StopSpin();
 #pragma inline_depth()
-    p_navigator->m_unk0x74 = 0.0f;
+    p_navigator->m_stepTime = 0.0f;
 }
 
 // name guessed
@@ -401,7 +401,7 @@ extern const float g_physicsStep;
 static const float c_maxStep = 0.5f;
 
 // One frame of the body: it moves in steps of 0.02 seconds. Each step the
-// control and the world add their forces (again while m_unk0x110 is set),
+// control and the world add their forces (again while m_repeatForces is set),
 // a body at rest falls asleep, and the body's sphere tree is tested against
 // the world. A hit bounces the body; a body stuck for five seconds and more
 // than 100 steps goes back to where it was last free. names guessed
@@ -410,11 +410,11 @@ static const float c_maxStep = 0.5f;
 // leaves it; the cameras' CCameraHit (game/camerautil.h) is the same. The
 // MEHit* cast relies on both vector types being three floats. names guessed
 struct CBodyHit { // SIZE 0x20
-    CBodyHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+    CBodyHit() : m_point(0.0f, 0.0f, 0.0f), m_depth(0.0f), m_control(NULL) {}
 
-    MEVector3 m_unk0x00;    // 0x00
-    CThreeDwords m_unk0x0c; // 0x0c
-    float m_unk0x18;        // 0x18
+    MEVector3 m_point;    // 0x00
+    CThreeDwords m_normal; // 0x0c
+    float m_depth;        // 0x18
     MEControl* m_control;   // 0x1c
 };
 
@@ -423,105 +423,105 @@ DECOMP_SIZE_ASSERT(CBodyHit, 0x20)
 // Keep the call to each child destructor in the inlined cleanup loop.
 namespace std {
 template <>
-inline void vector<MEControlUnk0x50>::_Destroy(iterator p_first, iterator p_last)
+inline void vector<MESphereTree>::_Destroy(iterator p_first, iterator p_last)
 {
     for (; p_first != p_last; ++p_first) {
 #pragma inline_depth(0)
-        p_first->~MEControlUnk0x50();
+        p_first->~MESphereTree();
 #pragma inline_depth()
     }
 }
 }
 
 // FUNCTION: GRACHTEN 0x004936b0
-void MEPhysicsNavigator::VTable0x04()
+void MEPhysicsNavigator::Update()
 {
     METransform rotation = GetRotation(); // name guessed
     rotation.Transpose();
-    m_unk0x9c = GetRotation() * m_inverseInertia * rotation;
-    m_spin = m_unk0x9c.TransformPoint(m_unk0x90);
+    m_worldInverseInertia = GetRotation() * m_inverseInertia * rotation;
+    m_spin = m_worldInverseInertia.TransformPoint(m_angularMomentum);
 
     int frameTime = g_game->m_frameTime; // name guessed
-    m_unk0x74 += frameTime * 0.001f;
-    if (m_unk0x74 > c_maxStep) {
-        m_unk0x74 = c_maxStep;
+    m_stepTime += frameTime * 0.001f;
+    if (m_stepTime > c_maxStep) {
+        m_stepTime = c_maxStep;
     }
 
-    if (m_unk0x74 >= g_physicsStep) {
+    if (m_stepTime >= g_physicsStep) {
         MEVector3 noForce(0.0f, 0.0f, 0.0f); // name guessed
         MEVector3 noTorque(0.0f, 0.0f, 0.0f); // name guessed
-        while (m_unk0x74 >= g_physicsStep) {
-            m_unk0x74 -= g_physicsStep;
+        while (m_stepTime >= g_physicsStep) {
+            m_stepTime -= g_physicsStep;
             do {
-                m_unk0x110 = false;
+                m_repeatForces = false;
                 m_force = noForce;
                 m_torque = noTorque;
-                ControlOf(this)->VTable0x40((undefined4) this);
-                g_world->VTable0x40((undefined4) this);
-            } while (m_unk0x110);
+                ControlOf(this)->ApplyForces((undefined4) this);
+                g_world->ApplyForces((undefined4) this);
+            } while (m_repeatForces);
 
-            if (m_unk0x112 && Length(m_force) * m_unk0x40 < 0.5f &&
-                ControlOf(this)->m_unk0x94.LengthSquared() < g_unk0x523794 &&
-                m_spin.LengthSquared() < g_unk0x523790) {
+            if (m_canSleep && Length(m_force) * m_inverseMass < 0.5f &&
+                ControlOf(this)->m_velocity.LengthSquared() < g_restSpeedSquared &&
+                m_spin.LengthSquared() < g_restSpinSquared) {
                 Stop(this);
                 return;
             }
 
-            // MERay and MEControlUnk0x50 have one layout and may be one class.
-            MEControlUnk0x50 tree = m_control->m_unk0x40; // name guessed
+            // MECollisionTree and MESphereTree have one layout and may be one class.
+            MESphereTree tree = m_control->m_sphereTree;
             tree.TransformTree(ControlOf(this)->m_matrix);
-            bool inView = !m_unk0x111 || tree.IsInside(g_3dAPI->m_worldClipPlanes); // name guessed
+            bool inView = !m_onlyInView || tree.IsInside(g_3dAPI->m_worldClipPlanes); // name guessed
             CBodyHit body;               // name guessed
             MEHit& hit = (MEHit&) body; // name guessed
             bool collided = false; // name guessed
             if (inView) {
-                collided = g_world->VTable0x30((MERay*) &tree, &hit, ControlOf(this));
+                collided = g_world->Collide((MECollisionTree*) &tree, &hit, ControlOf(this));
             }
             if (collided) {
-                if ((float) (g_game->GetTime() - m_unk0x108) > 5000.0f && (int) m_unk0x10c > 100) {
-                    ControlOf(this)->m_matrix = m_unk0xd8;
-                    // FUN_00493df0 expanded, with the zero vectors out of line.
+                if ((float) (g_game->GetTime() - m_freeTime) > 5000.0f && (int) m_stuckSteps > 100) {
+                    ControlOf(this)->m_matrix = m_freeMatrix;
+                    // StopSpin expanded, with the zero vectors out of line.
                     ZeroVelocity(m_control, CThreeDwords());
-                    *(CThreeDwords*) &m_unk0x90 = CThreeDwords();
+                    *(CThreeDwords*) &m_angularMomentum = CThreeDwords();
                     *(CThreeDwords*) &m_spin = CThreeDwords();
-                    m_unk0x74 = 0.0f;
+                    m_stepTime = 0.0f;
                     unsigned int now = g_game->GetTime(); // name guessed
-                    m_unk0x10c = 0;
-                    m_unk0x108 = now;
+                    m_stuckSteps = 0;
+                    m_freeTime = now;
                 }
                 else {
-                    if (IsTinyNormal(hit.m_unk0x0c)) {
-                        hit.m_unk0x0c = IsTiny(ControlOf(this)->m_unk0x94)
+                    if (IsTinyNormal(hit.m_normal)) {
+                        hit.m_normal = IsTiny(ControlOf(this)->m_velocity)
                             ? MEVector3(0.0f, 0.0f, 1.0f)
-                            : -Normalized(ControlOf(this)->m_unk0x94);
+                            : -Normalized(ControlOf(this)->m_velocity);
                         MEVector3 position = ControlOf(this)->m_matrix.GetTranslation(); // name guessed
-                        hit.m_unk0x00 = position;
-                        hit.m_unk0x18 = ControlOf(this)->m_unk0x94.Length() * g_physicsStep;
+                        hit.m_point = position;
+                        hit.m_depth = ControlOf(this)->m_velocity.Length() * g_physicsStep;
                     }
                     MEVector3 velocity(0.0f, 0.0f, 0.0f); // name guessed
                     if (Bounce(hit, velocity)) {
                         ControlOf(this)->m_matrix.SetPosition(
-                            AsVector(PositionOf(ControlOf(this)->m_matrix)) + hit.m_unk0x0c * hit.m_unk0x18
+                            AsVector(PositionOf(ControlOf(this)->m_matrix)) + hit.m_normal * hit.m_depth
                         );
-                        ControlOf(this)->VTable0x10(hit, velocity);
+                        ControlOf(this)->OnHit(hit, velocity);
                         if (hit.m_control) {
                             MEControl* other = hit.m_control; // name guessed
                             hit.m_control = m_control;
-                            other->VTable0x10(hit, velocity);
+                            other->OnHit(hit, velocity);
                         }
                     }
-                    m_unk0x10c++;
+                    m_stuckSteps++;
                 }
             }
             else {
                 if (inView) {
-                    m_unk0xd8 = ControlOf(this)->m_matrix;
+                    m_freeMatrix = ControlOf(this)->m_matrix;
                 }
                 unsigned int now = g_game->GetTime(); // name guessed
-                m_unk0x10c = 0;
-                m_unk0x108 = now;
+                m_stuckSteps = 0;
+                m_freeTime = now;
             }
-            FUN_00494ad0();
+            Step();
         }
     }
     // Keep the implicit MESphere copy out of line in the tree copy.
@@ -532,8 +532,8 @@ void MEPhysicsNavigator::VTable0x04()
 // The physics step (0x004936b0) expands it in one place, and the copy the
 // other place calls follows that function.
 // FUNCTION: GRACHTEN 0x00493df0
-inline void MEPhysicsNavigator::FUN_00493df0()
+inline void MEPhysicsNavigator::StopSpin()
 {
-    m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
+    m_angularMomentum = MEVector3(0.0f, 0.0f, 0.0f);
     m_spin = MEVector3(0.0f, 0.0f, 0.0f);
 }

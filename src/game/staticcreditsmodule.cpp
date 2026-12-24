@@ -42,10 +42,10 @@ int CStaticCreditsModule::Update()
 {
     CModule::Update();
     g_game->Update();
-    g_world->VTable0x08();
+    g_world->Update();
     g_3dAPI->BeginScene();
     g_3dAPI->Clear(g_colorBlack);
-    g_world->VTable0x0c();
+    g_world->Draw();
     g_3dAPI->EndScene();
     g_3dAPI->Flip();
     MEReadInput();

@@ -8,7 +8,7 @@ DECOMP_SIZE_ASSERT(CBridgeQuadVector, 0x08)
 DECOMP_SIZE_ASSERT(CBridgeQuad, 0x28)
 DECOMP_SIZE_ASSERT(CBridgeSpan, 0x24)
 DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
-DECOMP_SIZE_ASSERT(MERay, 0x20)
+DECOMP_SIZE_ASSERT(MECollisionTree, 0x20)
 
 // FUNCTION: GRACHTEN 0x00433420
 bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
@@ -18,23 +18,23 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
         return false;
     }
     if (p_hit) {
-        p_hit->m_unk0x00 = p_sphere->m_center + MEVector3(0.0f, p_sphere->m_radius - depth, 0.0f);
-        p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
-        p_hit->m_unk0x18 = depth;
+        p_hit->m_point = p_sphere->m_center + MEVector3(0.0f, p_sphere->m_radius - depth, 0.0f);
+        p_hit->m_normal = MEVector3(0.0f, -1.0f, 0.0f);
+        p_hit->m_depth = depth;
     }
     for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
         float inside = MEVector2(p_sphere->m_center.m_x, p_sphere->m_center.m_z).Dot(it->m_normal) + it->m_distance + p_sphere->m_radius; // name guessed
         if (inside < 0.0f) {
             return false;
         }
-        if (p_hit && inside < p_hit->m_unk0x18) {
+        if (p_hit && inside < p_hit->m_depth) {
             float distance = p_sphere->m_radius - inside; // name guessed
             MEVector2 push = distance * it->m_normal; // name guessed
-            p_hit->m_unk0x00 = p_sphere->m_center + MEVector3(push.m_x, 0.0f, push.m_y);
+            p_hit->m_point = p_sphere->m_center + MEVector3(push.m_x, 0.0f, push.m_y);
             MEVector2 normal = -it->m_normal; // name guessed
             MEVector3 hitNormal(normal.m_x, 0.0f, normal.m_y); // name guessed
-        p_hit->m_unk0x0c = hitNormal;
-            p_hit->m_unk0x18 = inside;
+        p_hit->m_normal = hitNormal;
+            p_hit->m_depth = inside;
         }
     }
     return true;
@@ -81,22 +81,22 @@ bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, M
         if (!p_hit) {
             return true;
         }
-        float distance = (p_to - p_hit->m_unk0x00).Length(); // name guessed
-        if (hit && distance <= p_hit->m_unk0x18) {
+        float distance = (p_to - p_hit->m_point).Length(); // name guessed
+        if (hit && distance <= p_hit->m_depth) {
             continue;
         }
         MEVector3 diff = p_to - p_from; // name guessed
 #pragma inline_depth(0) // the exe calls the vector constructor here
         MEVector3 step(diff.m_x * t, diff.m_y * t, diff.m_z * t); // name guessed
         MEVector3 hitPoint(step.m_x + p_from.m_x, step.m_y + p_from.m_y, step.m_z + p_from.m_z); // name guessed
-        p_hit->m_unk0x00 = hitPoint;
+        p_hit->m_point = hitPoint;
 #pragma inline_depth()
         MEVector2 normal = -it->m_normal; // name guessed
 #pragma inline_depth(0)
         MEVector3 hitNormal(normal.m_x, 0.0f, normal.m_y); // name guessed
-        p_hit->m_unk0x0c = hitNormal;
+        p_hit->m_normal = hitNormal;
 #pragma inline_depth()
-        p_hit->m_unk0x18 = distance;
+        p_hit->m_depth = distance;
         hit = true;
     }
     return hit;
@@ -143,9 +143,9 @@ bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, M
         return true;
     }
     CBridgeSpanPoint hit(point, m_height); // name guessed
-    p_hit->m_unk0x00 = hit.GetPosition();
-    p_hit->m_unk0x0c = MEVector3(0.0f, -1.0f, 0.0f);
-    p_hit->m_unk0x18 = (p_to - p_hit->m_unk0x00).Length();
+    p_hit->m_point = hit.GetPosition();
+    p_hit->m_normal = MEVector3(0.0f, -1.0f, 0.0f);
+    p_hit->m_depth = (p_to - p_hit->m_point).Length();
     return true;
 }
 
@@ -190,7 +190,7 @@ static inline float GetSphereRadius(const MESphere& p_sphere) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00434270
-bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool CBridgeBounds::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     bool found = false; // name guessed
     float maxX = GetSphereRadius(p_ray->m_sphere) + p_ray->m_sphere.m_center.m_x; // name guessed
@@ -208,7 +208,7 @@ bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
                 if (!p_hit) {
                     return true;
                 }
-                if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+                if (!found || hit.m_depth > p_hit->m_depth) {
                     *p_hit = hit;
                     p_hit->m_control = this;
                     found = true;
@@ -223,7 +223,7 @@ bool CBridgeBounds::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 // smallest ones give a hit. Without p_hit any hit will do, with it the
 // highest. names guessed
 // FUNCTION: GRACHTEN 0x004343d0
-bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit)
+bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MECollisionTree* p_ray, MEHit* p_hit)
 {
     if (!p_span->FUN_00433420(&p_ray->m_sphere, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
         return false;
@@ -243,7 +243,7 @@ bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit
     MEHit hit;          // name guessed
     for (int j = 0; j < p_ray->m_children.size(); j++) {
         if (FUN_004343d0(p_span, &p_ray->m_children[j], &hit)) {
-            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+            if (!found || hit.m_depth > p_hit->m_depth) {
                 found = true;
                 *p_hit = hit;
             }
@@ -253,7 +253,7 @@ bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit
 }
 
 // FUNCTION: GRACHTEN 0x00434540
-bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
+bool CBridgeBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
 {
     bool found = false; // name guessed
     MEHit hit;          // name guessed
@@ -280,9 +280,9 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
             if (!p_hit) {
                 return true;
             }
-            p_hit->m_unk0x00 = p_from;
-            p_hit->m_unk0x0c = MEVector3(0.0f, 0.0f, 0.0f);
-            p_hit->m_unk0x18 = (p_to - p_from).Length();
+            p_hit->m_point = p_from;
+            p_hit->m_normal = MEVector3(0.0f, 0.0f, 0.0f);
+            p_hit->m_depth = (p_to - p_from).Length();
             p_hit->m_control = this;
             return true;
         }
@@ -290,7 +290,7 @@ bool CBridgeBounds::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, M
             if (!p_hit) {
                 return true;
             }
-            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+            if (!found || hit.m_depth > p_hit->m_depth) {
                 found = true;
                 *p_hit = hit;
                 p_hit->m_control = this;

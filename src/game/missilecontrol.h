@@ -15,8 +15,8 @@ public:
     // FUNCTION: GRACHTEN 0x00463050
     // CMissileControl::`scalar deleting destructor'
     virtual ~CMissileControl();
-    void VTable0x04(); // vtable+0x04, also lets go of the two objects below
-    void VTable0x08(); // vtable+0x08, flies: steers, speeds up, leaves the trail, explodes
+    void Kill();         // vtable+0x04, also lets go of the two objects below
+    void Update();       // vtable+0x08, flies: steers, speeds up, leaves the trail, explodes
     void FUN_004639a0(); // 0x004639a0, name guessed: the explosion
     static MEParticleSystem* CreateExplosion(const METransform& p_matrix); // name guessed: the game module calls it
     static CBoat* FindTarget(MEModelControl* p_boat); // 0x00463270, name guessed; the base lets CBoatControl callers pass too

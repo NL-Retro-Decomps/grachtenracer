@@ -267,7 +267,7 @@
 // LIBRARY: GRACHTEN 0x004b8198
 // __CxxThrowException@8
 
-// MEParticleSystem::VTable0x08 calls it.
+// MEParticleSystem::Update calls it.
 // LIBRARY: GRACHTEN 0x004b81d2
 // _floor
 

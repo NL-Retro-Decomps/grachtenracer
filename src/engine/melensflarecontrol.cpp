@@ -8,17 +8,17 @@ DECOMP_SIZE_ASSERT(MELensFlareControl, 0xd4)
 
 // FUNCTION: GRACHTEN 0x00484ef0
 MELensFlareControl::MELensFlareControl(const MEVector3& p_direction) :
-    m_direction(p_direction), m_unk0xcc(1.0f), m_unk0xd0(false)
+    m_direction(p_direction), m_brightness(1.0f), m_canBeHidden(false)
 {
     float scale = 1.0f / m_direction.Length();
     m_direction.m_x *= scale;
     m_direction.m_y *= scale;
     m_direction.m_z *= scale;
-    FUN_00485580();
+    SetDefaults();
 }
 
 // FUNCTION: GRACHTEN 0x00485000
-float MELensFlareControl::VTable0x1c()
+float MELensFlareControl::GetDrawDepth()
 {
     return -10997.0f;
 }
@@ -44,7 +44,7 @@ static inline long LastFlareTextureIndex() // name guessed
 // The texture list's insert (0x00412ce0) carries the name of the
 // MERefPtr<MEControl> copy the linker folded it with.
 // FUNCTION: GRACHTEN 0x00485580
-void MELensFlareControl::FUN_00485580()
+void MELensFlareControl::SetDefaults()
 {
     MEMaterial material; // name guessed
     material.m_textureEffect = 2;
@@ -71,7 +71,7 @@ void MELensFlareControl::FUN_00485580()
     m_parts.push_back(MELensFlarePart(-0.65f, 0.1f, MEColor(0, 0, 0xfa), 2));
     m_parts.push_back(MELensFlarePart(-0.75f, 0.3f, MEColor(0xc8, 0xc8, 0xc8), 2));
     m_parts.push_back(MELensFlarePart(-0.95f, 0.5f, MEColor(0xc8, 0xc8, 0xc8), LastFlareTextureIndex()));
-    m_unk0xcc = 0.1f;
+    m_brightness = 0.1f;
 }
 
 // MEPick's layout with both vectors built through the out-of-line CThreeDwords
@@ -79,13 +79,13 @@ void MELensFlareControl::FUN_00485580()
 // MEPick& cast relies on both vector types being three floats, as the
 // cameras' CCameraHit does (game/camerautil.h). names guessed
 struct CFlarePick { // SIZE 0x24
-    CFlarePick() : m_unk0x20(0) {}
+    CFlarePick() : m_control(0) {}
 
-    CString m_unk0x00;      // 0x00
-    CString m_unk0x04;      // 0x04
-    CThreeDwords m_unk0x08; // 0x08
-    CThreeDwords m_unk0x14; // 0x14
-    undefined4 m_unk0x20;   // 0x20
+    CString m_modelName;      // 0x00
+    CString m_partName;      // 0x04
+    CThreeDwords m_position; // 0x08
+    CThreeDwords m_localPosition; // 0x14
+    undefined4 m_control;   // 0x20
 };
 
 DECOMP_SIZE_ASSERT(CFlarePick, 0x24)
@@ -115,17 +115,17 @@ static inline int GetProjection(const ME3DAPI* p_api) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00485a60
-void MELensFlareControl::VTable0x0c()
+void MELensFlareControl::Draw()
 {
     if (GetProjection(g_3dAPI) != 1) {
         return;
     }
-    if (m_unk0xd0) {
+    if (m_canBeHidden) {
         // Something between the camera and the light hides the flare.
         CFlarePick pick; // name guessed
         MEVector3 to = FlareLocation(m_direction); // name guessed
         MEVector3 from = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
-        if (g_world->VTable0x28(from, to, (MEPick&) pick)) {
+        if (g_world->Pick(from, to, (MEPick&) pick)) {
             return;
         }
     }
@@ -149,7 +149,7 @@ void MELensFlareControl::VTable0x0c()
     float centerX = screen.m_x / width - 0.5;
     float centerY = screen.m_y / height - 0.5;
     for (unsigned int i = 0; i < m_parts.size(); i++) {
-        if (m_parts[i].m_unk0x0c < 0 || m_parts[i].m_unk0x0c >= m_textures.size()) {
+        if (m_parts[i].m_textureIndex < 0 || m_parts[i].m_textureIndex >= m_textures.size()) {
             continue;
         }
         float scaleX = 1.0f; // name guessed
@@ -164,12 +164,12 @@ void MELensFlareControl::VTable0x0c()
         }
         float x = centerX * m_parts[i].m_position + 0.5 - scaleX * m_parts[i].m_size * 0.5f; // name guessed
         float y = centerY * m_parts[i].m_position + 0.5 - scaleY * m_parts[i].m_size * 0.5f; // name guessed
-        if (m_parts[i].m_unk0x0c >= m_textures.size()) {
+        if (m_parts[i].m_textureIndex >= m_textures.size()) {
             continue;
         }
-        MEColor color = ScaleColor(m_parts[i].m_color, m_unk0xcc); // name guessed
-        FUN_00498250(
-            x, y, scaleX * m_parts[i].m_size, scaleY * m_parts[i].m_size, &m_textures[m_parts[i].m_unk0x0c], &color
+        MEColor color = ScaleColor(m_parts[i].m_color, m_brightness); // name guessed
+        MEDrawRectangle(
+            x, y, scaleX * m_parts[i].m_size, scaleY * m_parts[i].m_size, &m_textures[m_parts[i].m_textureIndex], &color
         );
     }
 }

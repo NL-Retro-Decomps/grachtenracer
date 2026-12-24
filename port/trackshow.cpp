@@ -9,7 +9,7 @@
 
 // The original only makes this camera in its level editor, and has its
 // constructor there (src/game/leveleditor.cpp).
-MEStrafingCamera::MEStrafingCamera() : MECameraControl(NULL), m_yaw(0.0f), m_pitch(0.0f), m_unk0xb4(0.0f)
+MEStrafingCamera::MEStrafingCamera() : MECameraControl(NULL), m_yaw(0.0f), m_pitch(0.0f), m_roll(0.0f)
 {
 }
 
@@ -47,12 +47,12 @@ public:
     {
         g_game->Update();
         MEReadInput();
-        g_world->VTable0x08();
+        g_world->Update();
         g_3dAPI->BeginScene();
         g_3dAPI->Clear(g_world->m_fog.m_color);
-        g_3dAPI->SetPerspective(0.1f, 200.0f, m_camera->VTable0x48()); // the farthest view distance there is
+        g_3dAPI->SetPerspective(0.1f, 200.0f, m_camera->GetFieldOfView()); // the farthest view distance there is
         m_camera->SetView();
-        g_world->VTable0x0c();
+        g_world->Draw();
         g_3dAPI->EndScene();
         g_3dAPI->Flip();
         return true;

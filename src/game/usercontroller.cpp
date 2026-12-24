@@ -108,13 +108,13 @@ void CUserController::PutBackOnPath()
             METransform transform;
             MEVector3 up(0.0f, 1.0f, 0.0f);
             MEVector3 axis = RouteVector(-direction, 0.0f);
-            transform.FUN_0046ac10(place, axis, up);
+            transform.LookAlong(place, axis, up);
             m_control->m_matrix = transform;
 
             MENavigator* base = m_control->m_navigator;
             MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base);
             if (navigator) {
-                navigator->m_unk0x110 = true;
+                navigator->m_repeatForces = true;
             }
         }
     }

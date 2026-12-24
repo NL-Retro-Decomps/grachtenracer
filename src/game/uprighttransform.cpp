@@ -41,15 +41,15 @@ METransform FUN_00464cd0(const METransform& p_transform)
     MEVector3 right = MEVector3(0.0f, 1.0f, 0.0f).Cross(axis); // name guessed
 
     METransform result(p_transform.GetPosition()); // name guessed
-    result.m_unk0x00[0] = right.m_x;
-    result.m_unk0x00[4] = right.m_y;
-    result.m_unk0x00[8] = right.m_z;
-    result.m_unk0x00[1] = 0.0f;
-    result.m_unk0x00[5] = 1.0f;
-    result.m_unk0x00[9] = 0.0f;
-    result.m_unk0x00[2] = axis.m_x;
-    result.m_unk0x00[6] = axis.m_y;
-    result.m_unk0x00[10] = axis.m_z;
+    result.m_values[0] = right.m_x;
+    result.m_values[4] = right.m_y;
+    result.m_values[8] = right.m_z;
+    result.m_values[1] = 0.0f;
+    result.m_values[5] = 1.0f;
+    result.m_values[9] = 0.0f;
+    result.m_values[2] = axis.m_x;
+    result.m_values[6] = axis.m_y;
+    result.m_values[10] = axis.m_z;
     return result;
 }
 

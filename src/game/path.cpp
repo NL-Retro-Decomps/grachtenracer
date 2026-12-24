@@ -10,7 +10,7 @@
 // draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
 // engine/meutil.h: adding it there changed the instruction scheduling of
 // CTrackMenu::Open in other files (a regression), so it stays local.
-void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color); // 0x0048dc40
+void MEDrawLine(MEVector3* p_a, MEVector3* p_b, MEColor* p_color); // 0x0048dc40
 
 DECOMP_SIZE_ASSERT(CPathPosition, 0x1c)
 DECOMP_SIZE_ASSERT(CPath, 0x1c)
@@ -261,7 +261,7 @@ void CPathNode::DrawEdge(int p_edge) // p_edge
     {
         MEVector3 vB(pB.m_x, 0.0f, pB.m_y);
         MEVector3 vA(pA.m_x, 0.0f, pA.m_y);
-        FUN_0048dc40(&vA, &vB, &g_colorWhite);
+        MEDrawLine(&vA, &vB, &g_colorWhite);
     }
     {
         // Only the second line calls the three-float constructor out of line.
@@ -269,7 +269,7 @@ void CPathNode::DrawEdge(int p_edge) // p_edge
         MEVector3 vD(pD.m_x, 0.0f, pD.m_y);
         MEVector3 vC(pC.m_x, 0.0f, pC.m_y);
 #pragma inline_depth()
-        FUN_0048dc40(&vC, &vD, &g_colorWhite);
+        MEDrawLine(&vC, &vD, &g_colorWhite);
     }
     g_3dAPI->PopModelTransform();
 }

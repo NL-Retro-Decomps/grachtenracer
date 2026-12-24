@@ -42,21 +42,21 @@ void MEPrintLastError();
 // the first full path into p_out, or an empty string if none was found.
 bool MEFindOnCD(CString& p_path, CString& p_out);
 
-// Name guessed. MEControl::VTable0x0c calls it between pushing and popping
+// Name guessed. MEControl::Draw calls it between pushing and popping
 // the 3D API's transform: draws the sphere tree at p_node, see the function.
-struct MEControlUnk0x50;
-void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c);
+struct MESphereTree;
+void MEDrawSphereTree(MESphereTree* p_node, MEColor* p_color, bool p_c);
 // Name guessed. The twelve edges of the box from p_min to p_max, drawn once.
-void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color); // 0x0048dd80
-void FUN_00498640(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
-void FUN_00498250(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
+void MEDrawBox(MEVector3* p_min, MEVector3* p_max, MEColor* p_color); // 0x0048dd80
+void MEDrawSprite(const MEVector3& p_position, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a sprite?
+void MEDrawRectangle(float p_x, float p_y, float p_width, float p_height, MERefPtr<MEReferencable>* p_texture, MEColor* p_color); // draws a rectangle?
 
 // Every material's texture, for a 3D API that starts or stops.
 void MELoadAllTextures();    // 0x00477510
 void MEReleaseAllTextures(); // 0x00477550
 void MEClearMaterials(); // 0x004775e0, empties the material and texture lists
-void FUN_0047cfa0(); // empties the model list
-void FUN_0047d020(); // drops the models only the list holds
+void MEClearModels(); // empties the model list
+void MEReleaseUnusedModels(); // drops the models only the list holds
 // Copy the vertices of every face to new buffers, when a 3D API starts and
 // stops. names guessed
 void MERestoreVertexBuffers(); // 0x004968b0

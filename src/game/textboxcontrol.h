@@ -63,12 +63,12 @@ public:
     // FUNCTION: GRACHTEN 0x0044fef0
     // CTextBoxControl::~CTextBoxControl
 
-    void VTable0x08(); // vtable+0x08, opens and closes the box and moves the highlight
-    void VTable0x0c(); // vtable+0x0c, draws the box and places the text controls
-    float VTable0x1c(); // vtable+0x1c, METextControl's distance
-    CString GetName(); // vtable+0x24
-    void FUN_00450070(); // 0x00450070, sets 0xa0 and 0xa4 to 0
-    void FUN_00450080(); // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
+    void Update();        // vtable+0x08, opens and closes the box and moves the highlight
+    void Draw();          // vtable+0x0c, draws the box and places the text controls
+    float GetDrawDepth(); // vtable+0x1c, METextControl's distance
+    CString GetName();    // vtable+0x24
+    void FUN_00450070();  // 0x00450070, sets 0xa0 and 0xa4 to 0
+    void FUN_00450080();  // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);

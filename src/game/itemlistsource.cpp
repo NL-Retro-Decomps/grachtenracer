@@ -443,16 +443,16 @@ METransform CItemListPoint::GetTransform() const
     METransform result;
     {
         MEVector3 axis(-m_unk0x08.m_y, 0.0f, m_unk0x08.m_x); // name guessed
-        result.m_unk0x00[0] = axis.m_x;
-        result.m_unk0x00[4] = axis.m_y;
-        result.m_unk0x00[8] = axis.m_z;
-        result.m_unk0x00[1] = 0.0f;
-        result.m_unk0x00[5] = 1.0f;
-        result.m_unk0x00[9] = 0.0f;
+        result.m_values[0] = axis.m_x;
+        result.m_values[4] = axis.m_y;
+        result.m_values[8] = axis.m_z;
+        result.m_values[1] = 0.0f;
+        result.m_values[5] = 1.0f;
+        result.m_values[9] = 0.0f;
         axis = MEVector3(-m_unk0x08.m_x, 0.0f, -m_unk0x08.m_y);
-        result.m_unk0x00[2] = axis.m_x;
-        result.m_unk0x00[6] = axis.m_y;
-        result.m_unk0x00[10] = axis.m_z;
+        result.m_values[2] = axis.m_x;
+        result.m_values[6] = axis.m_y;
+        result.m_values[10] = axis.m_z;
     }
     result.SetPosition(MEVector3(m_unk0x00.m_x, 0.0f, m_unk0x00.m_y));
     return result;
@@ -554,7 +554,7 @@ template <class T>
 inline void RemoveRef(MERefPtr<T>& p_ref)
 {
     if (p_ref) {
-        p_ref->VTable0x04();
+        p_ref->Kill();
         ClearRef(p_ref);
     }
 }
@@ -598,7 +598,7 @@ CItemListSource::~CItemListSource()
     }
     for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
         if (*pickup) {
-            (*pickup)->VTable0x04();
+            (*pickup)->Kill();
             // Spell out the assignment to NULL so VC6 inlines the waypoint vector's
             // _Destroy below and keeps Clear as a call.
             if (pickup->m_ptr) {
@@ -623,11 +623,11 @@ CItemListSource::~CItemListSource()
     RemoveRef(m_skyBox);
     RemoveRef(m_lensFlare);
     if (m_ambientLight) {
-        m_ambientLight->VTable0x04();
+        m_ambientLight->Kill();
         ClearRef(m_ambientLight);
     }
     if (m_directionalLight) {
-        m_directionalLight->VTable0x04();
+        m_directionalLight->Kill();
         ClearRef(m_directionalLight);
     }
     if (m_unk0x28) {
@@ -675,7 +675,7 @@ void CItemListSource::FUN_004119e0()
                     boat->AddRef();
                 }
             }
-            if (!ai->m_unk0x0c->m_unk0x18) {
+            if (!ai->m_unk0x0c->m_loaded) {
                 MEDebugPrint("CStage: unable to add %s\n", (const char*) ai->m_unk0x00);
             }
         }
@@ -694,7 +694,7 @@ void CItemListSource::FUN_004119e0()
     g_world->AddChild(m_ambientLight);
     g_world->AddChild(m_directionalLight);
     for (pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
-        (*pickup)->VTable0x3c(1);
+        (*pickup)->Relight(1);
     }
 }
 
@@ -847,7 +847,7 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
                 else if (IsSameId(chunk.m_id, g_idAMBL)) {
                     MERefPtr<MELightControl>& ambient = p_source->m_ambientLight; // name guessed
                     if (ambient) {
-                        ambient->VTable0x04();
+                        ambient->Kill();
                         ClearRef(ambient);
                     }
                     AssignRef(ambient, (MELightControl*) new MEAmbientLightControl(g_colorWhite, 1.0f, NULL));
@@ -855,7 +855,7 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
                 }
                 else if (IsSameId(chunk.m_id, g_idDIRL)) {
                     if (p_source->m_directionalLight) {
-                        p_source->m_directionalLight->VTable0x04();
+                        p_source->m_directionalLight->Kill();
                         ClearRef(p_source->m_directionalLight);
                     }
                     AssignRef(p_source->m_directionalLight, (MELightControl*) new MEDirectionalLightControl(
@@ -865,7 +865,7 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
                 else if (IsSameId(chunk.m_id, g_idSKY)) {
                     MERefPtr<MEControl>& sky = p_source->m_skyBox; // name guessed
                     if (sky) {
-                        sky->VTable0x04();
+                        sky->Kill();
                         ClearRef(sky);
                     }
                     ReadPath(p_reader, p_source->m_sky);
@@ -875,7 +875,7 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
                 else if (IsSameId(chunk.m_id, g_idLENS)) {
                     MERefPtr<MELensFlareControl>& flare = p_source->m_lensFlare; // name guessed
                     if (flare) {
-                        flare->VTable0x04();
+                        flare->Kill();
                         DropRef(flare);
                     }
                     AssignRefInline(flare, (MELensFlareControl*) new MELensFlareControl(MEVector3(0.0f, 0.0f, 1.0f)));
@@ -938,7 +938,7 @@ void WriteItemListSource(MEIFFOStream& p_writer, CItemListSource* p_source) // n
     for (std::vector<MERefPtr<MEControl> >::iterator pickup = p_source->m_pickups.begin(); pickup != p_source->m_pickups.end(); pickup++) {
         MEIFFWriteChunk chunk(p_writer, g_idPKUP, false);
         WriteIffInt(p_writer, PickUpType(*pickup));
-        MEVector3 position((*pickup)->m_matrix.m_unk0x00[3], (*pickup)->m_matrix.m_unk0x00[7], (*pickup)->m_matrix.m_unk0x00[11]); // name guessed
+        MEVector3 position((*pickup)->m_matrix.m_values[3], (*pickup)->m_matrix.m_values[7], (*pickup)->m_matrix.m_values[11]);
         WriteVector3(p_writer, position);
         chunk.End();
     }

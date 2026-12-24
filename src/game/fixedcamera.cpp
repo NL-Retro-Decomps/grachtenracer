@@ -96,12 +96,12 @@ static inline MEControl* GetBridgeBounds()
 // at 0x00413490 for their results. Names guessed.
 static inline CCameraVector AxisZOf(const METransform& p_matrix)
 {
-    return CCameraVector(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CCameraVector(p_matrix.m_values[2], p_matrix.m_values[6], p_matrix.m_values[10]);
 }
 
 static inline CCameraVector PositionOf(const METransform& p_matrix)
 {
-    return CCameraVector(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CCameraVector(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CCameraVector CrossOf(const MEVector3& p_a, const MEVector3& p_b)
@@ -118,18 +118,18 @@ static inline CCameraVector Negated(const MEVector3& p_vector)
     return CCameraVector(-p_vector.m_x, -p_vector.m_y, -p_vector.m_z);
 }
 
-// The original inlines MECameraControl::VTable0x44 but calls its pointer
+// The original inlines MECameraControl::SetTarget but calls its pointer
 // assignment (0x00441410). m_unk0xa0 is probably a MERefPtr<MEControl>.
 // FUNCTION: GRACHTEN 0x00440b90
-void CFixedCamera::VTable0x44(MEControl* p_target)
+void CFixedCamera::SetTarget(MEControl* p_target)
 {
-    ((CRefHolder*) &m_unk0xa0)->SetRef(p_target);
-    if (!m_unk0xa0) {
+    ((CRefHolder*) &m_target)->SetRef(p_target);
+    if (!m_target) {
         return;
     }
 
     // Away from the target's heading, level. names guessed
-    CCameraVector back = Negated(AxisZOf(m_unk0xa0->m_matrix));
+    CCameraVector back = Negated(AxisZOf(m_target->m_matrix));
     back.m_y = 0.0f;
     if (IsTiny(back)) {
         back = MEVector3(0.0f, 0.0f, 1.0f);
@@ -138,7 +138,7 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
         NormalizeView(back);
     }
 
-    MEVector3 target = m_unk0xa0->m_matrix.GetPosition(); // name guessed
+    MEVector3 target = m_target->m_matrix.GetPosition(); // name guessed
     target.m_y = g_minHeight;
     MEVector3 direction = // name guessed
         METransform(MEVector3(MERandomFloat(g_unk0x52139c * 2) - g_unk0x52139c, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))
@@ -149,10 +149,10 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
     eye.m_y = height;
 
     CCameraHit hit; // name guessed
-    if (GetCanalBounds()->VTable0x2c(target, eye, (MEHit*) &hit, NULL)) {
+    if (GetCanalBounds()->IntersectsLine(target, eye, (MEHit*) &hit, NULL)) {
         eye = hit.m_unk0x00;
     }
-    if (GetBridgeBounds()->VTable0x2c(target, eye, (MEHit*) &hit, NULL)) {
+    if (GetBridgeBounds()->IntersectsLine(target, eye, (MEHit*) &hit, NULL)) {
         eye = hit.m_unk0x00;
     }
 
@@ -167,19 +167,19 @@ void CFixedCamera::VTable0x44(MEControl* p_target)
     matrix.SetPosition(eye);
     m_matrix = matrix;
     m_unk0xac = true;
-    VTable0x08();
+    Update();
 }
 
 // FUNCTION: GRACHTEN 0x00440f80
-void CFixedCamera::VTable0x08()
+void CFixedCamera::Update()
 {
-    if (!m_unk0xa0) {
+    if (!m_target) {
         return;
     }
 
     // names guessed
     CCameraVector eye = PositionOf(m_matrix);
-    CCameraVector target = PositionOf(m_unk0xa0->m_matrix);
+    CCameraVector target = PositionOf(m_target->m_matrix);
     CCameraVector forward = Difference(target, eye);
     if (IsTiny(forward)) {
         forward = MEVector3(0.0f, 0.0f, 1.0f);
@@ -204,15 +204,15 @@ void CFixedCamera::VTable0x08()
     CCameraVector side = CrossOf(MEVector3(0.0f, 1.0f, 0.0f), forward); // name guessed
     CCameraVector up = CameraUp(forward, side); // name guessed
     METransform view; // name guessed
-    view.m_unk0x00[0] = side.m_x;
-    view.m_unk0x00[4] = side.m_y;
-    view.m_unk0x00[8] = side.m_z;
-    view.m_unk0x00[1] = up.m_x;
-    view.m_unk0x00[5] = up.m_y;
-    view.m_unk0x00[9] = up.m_z;
-    view.m_unk0x00[2] = forward.m_x;
-    view.m_unk0x00[6] = forward.m_y;
-    view.m_unk0x00[10] = forward.m_z;
+    view.m_values[0] = side.m_x;
+    view.m_values[4] = side.m_y;
+    view.m_values[8] = side.m_z;
+    view.m_values[1] = up.m_x;
+    view.m_values[5] = up.m_y;
+    view.m_values[9] = up.m_z;
+    view.m_values[2] = forward.m_x;
+    view.m_values[6] = forward.m_y;
+    view.m_values[10] = forward.m_z;
 
     if (m_unk0xac) {
         view.SetPosition(eye);
@@ -234,9 +234,9 @@ void CFixedCamera::VTable0x08()
     }
 
     CCameraHit hit; // name guessed: built but not used
-    m_unk0xad = !GetCanalBounds()->VTable0x2c(target, eye, NULL, NULL);
+    m_unk0xad = !GetCanalBounds()->IntersectsLine(target, eye, NULL, NULL);
     if (m_unk0xad) {
-        m_unk0xad = !GetBridgeBounds()->VTable0x2c(target, eye, NULL, NULL);
+        m_unk0xad = !GetBridgeBounds()->IntersectsLine(target, eye, NULL, NULL);
     }
     if (m_unk0xad) {
         m_unk0xad = (target - eye).Length() < g_sightDistance;

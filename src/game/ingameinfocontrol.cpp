@@ -238,7 +238,7 @@ static inline void SetTextColor(METextControl* p_text, const MEColor& p_color)
 // Updates HUD animations, waypoint smoothing, arrow scale, lap/position
 // texts and the current canal sector name. names guessed
 // FUNCTION: GRACHTEN 0x004440d0
-void CInGameInfoControl::VTable0x08()
+void CInGameInfoControl::Update()
 {
     int frameTime = g_game->m_frameTime; // name guessed
     float dt = frameTime * 0.001f; // name guessed
@@ -341,7 +341,7 @@ void CInGameInfoControl::VTable0x08()
     if (m_unk0xa4 && m_unk0x170 && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x08) {
         ((METextControl*) ((CMenuControlHolder&) m_unk0x170).Get())->SetText(
             ((CLevel*) ((CMenuControlHolder&) g_objectList.m_unk0x00->m_unk0x08).Get())->GetSectorName(
-                ((MELightControl*) (MEControl*) m_unk0xa4)->MELightControl::VTable0x44()
+                ((MELightControl*) (MEControl*) m_unk0xa4)->MELightControl::GetLightPosition()
             )
         );
     }
@@ -590,9 +590,9 @@ static inline bool InMapView(const CInGameInfoControl& p_info, const MESize2& p_
 static inline MESize2 ArrowHeading(const METransform& p_matrix)
 {
     MEVector2 heading;
-    heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
+    heading = MEVector2(p_matrix.m_values[2], -p_matrix.m_values[10]);
     if (MEExponent(heading.LengthSquared()) <= -15) {
-        heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
+        heading = MEVector2(p_matrix.m_values[1], -p_matrix.m_values[9]);
     }
     float scale = 1.0f / (float) sqrt(heading.LengthSquared());
     // As in MapHeading, the folded zero fixes the order of the x87 operands.
@@ -739,7 +739,7 @@ void CInGameInfoControl::UpdateGauges()
     }
     if (m_unk0xa0) {
         float speed = ((float) sqrt(MEVector2(
-            m_unk0xa0->m_unk0x94.m_x, m_unk0xa0->m_unk0x94.m_z
+            m_unk0xa0->m_velocity.m_x, m_unk0xa0->m_velocity.m_z
         ).LengthSquared()) - g_minSpeed) / (g_maxSpeed - g_minSpeed);
         float needleSpeed;
         if (0.0f > speed) {
@@ -1047,9 +1047,9 @@ void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 MESize2 CInGameInfoControl::MapHeading(const METransform& p_matrix)
 {
     MEVector2 heading; // name guessed
-    heading = MEVector2(p_matrix.m_unk0x00[2], -p_matrix.m_unk0x00[10]);
+    heading = MEVector2(p_matrix.m_values[2], -p_matrix.m_values[10]);
     if (MEExponent(heading.m_x * (heading.m_x + 0.0f) + heading.m_y * heading.m_y) <= -15) {
-        heading = MEVector2(p_matrix.m_unk0x00[1], -p_matrix.m_unk0x00[9]);
+        heading = MEVector2(p_matrix.m_values[1], -p_matrix.m_values[9]);
     }
     float scale = 1.0f / heading.Length(); // name guessed
     heading.m_x = scale * heading.m_x;
@@ -1129,7 +1129,7 @@ MESize2 MESize2::operator-() const
 }
 
 // METextControl's distance, which the exe folds this with.
-float CInGameInfoControl::VTable0x1c()
+float CInGameInfoControl::GetDrawDepth()
 {
     return -10999.0f;
 }

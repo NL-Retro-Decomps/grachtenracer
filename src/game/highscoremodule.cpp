@@ -117,7 +117,7 @@ void CHighScoreModule::FUN_0042d090(CTrackInfo* p_track, int p_page)
 {
     FUN_00420b90(false);
     if (m_unk0x2c) {
-        m_unk0x2c->SetUnk0x19(false);
+        m_unk0x2c->SetVisible(false);
     }
     CTrackHighScores* scores = GetHighScoreTable().GetTrack(p_track); // name guessed
     if (scores) {

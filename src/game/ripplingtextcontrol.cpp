@@ -104,7 +104,7 @@ static const float g_rippleMaxStretch = 1.0f;
 // time since it was made, the children farther along spread over 0.03 each,
 // and slot 0x08 is run on them. names guessed
 // FUNCTION: GRACHTEN 0x0044d2c0
-void CRipplingTextControl::VTable0x08()
+void CRipplingTextControl::Update()
 {
     int now = g_game->m_time;                    // name guessed: milliseconds of game time
     int elapsed = ((now - (int) m_unk0xa0) % 7000); // name guessed: milliseconds into the seven seconds
@@ -133,18 +133,18 @@ void CRipplingTextControl::VTable0x08()
         float b = phase * 1.2f;                  // name guessed
         position.m_y = g_rippleOffsetX + (0.5 * sin(c) + sin(b)) * scale + index * g_rippleSpread;
         matrix.SetPosition(position);
-        matrix.m_unk0x00[0] = 1.0f + (float) (cos(phase) - 0.5 * sin(a)) * scale2 * 0.2f;
-        matrix.m_unk0x00[5] = 1.0f + (float) ((0.5 * cos(c)) + cos(b)) * scale2 * 0.3f;
+        matrix.m_values[0] = 1.0f + (float) (cos(phase) - 0.5 * sin(a)) * scale2 * 0.2f;
+        matrix.m_values[5] = 1.0f + (float) ((0.5 * cos(c)) + cos(b)) * scale2 * 0.3f;
 
         (*it)->m_matrix = matrix;
-        (*it)->VTable0x08();
+        (*it)->Update();
     }
 }
 
 // Draws the material as a strip 0.2 wide in the left edge, its height kept
 // in proportion to the texture, then the children.
 // FUNCTION: GRACHTEN 0x0044d4c0
-void CRipplingTextControl::VTable0x0c()
+void CRipplingTextControl::Draw()
 {
     static const float width = 0.2f; // name guessed
     MEMaterial* material = (MEMaterial*) (MEReferencable*) m_unk0xb4;                // cast guessed
@@ -152,15 +152,15 @@ void CRipplingTextControl::VTable0x0c()
     float aspect = texture ? (float) (int) texture->m_width / (int) texture->m_height : 1.0f;
     RECT& viewport = g_3dAPI->m_viewport;
     float height = width / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left) * aspect);
-    FUN_00498250(0.0f, 1.0f - height, width, height, &m_unk0xb4, &g_colorWhite);
+    MEDrawRectangle(0.0f, 1.0f - height, width, height, &m_unk0xb4, &g_colorWhite);
 
     for (std::vector<MERefPtr<MEControl> >::iterator it = m_unk0xa4.begin(); it != m_unk0xa4.end(); it++) {
-        (*it)->VTable0x0c();
+        (*it)->Draw();
     }
 }
 
 // METextControl's distance, which the exe folds this with.
-float CRipplingTextControl::VTable0x1c()
+float CRipplingTextControl::GetDrawDepth()
 {
     return -10999.0f;
 }

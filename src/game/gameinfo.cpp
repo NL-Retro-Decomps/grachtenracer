@@ -537,7 +537,7 @@ void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     MEVector3 position(0.0f, 0.0f, 0.0f);
                     ReadIffVector(p_reader, rotation);
                     ReadIffVector(p_reader, position);
-                    p_championship->m_info.m_transform.FUN_0046a4d0(rotation);
+                    p_championship->m_info.m_transform.SetAngles(rotation);
                     p_championship->m_info.m_transform.SetPosition(position);
                     ReadIffString(p_reader, p_championship->m_info.m_model);
                 }
@@ -603,7 +603,7 @@ void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     ReadIffFloat(p_reader, &rgValues[3]);
                     ReadIffFloat(p_reader, &rgValues[4]);
                     ReadIffFloat(p_reader, &rgValues[5]);
-                    p_record->m_transform.FUN_0046a4d0(*(MEVector3*) &rgValues[0]);
+                    p_record->m_transform.SetAngles(*(MEVector3*) &rgValues[0]);
                     p_record->m_transform.SetPosition(*(MEVector3*) &rgValues[3]);
                     ReadIffString(p_reader, p_record->m_model);
                 }

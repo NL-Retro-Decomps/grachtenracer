@@ -99,7 +99,7 @@ void CCollisionAvoidanceBehaviour::Decide(CBehaviourResult& p_result)
 static inline float Distance(const MEVector3& p_a, const MEVector3& p_b)
 {
     CThreeDwords difference(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
-    return sqrt(difference.m_unk0x00 * difference.m_unk0x00 + difference.m_unk0x04 * difference.m_unk0x04 + difference.m_unk0x08 * difference.m_unk0x08);
+    return sqrt(difference.m_x * difference.m_x + difference.m_y * difference.m_y + difference.m_z * difference.m_z);
 }
 
 // Casts a ray p_length long from p_position along p_direction turned by
@@ -112,8 +112,8 @@ float CCollisionAvoidanceBehaviour::ProbeWall(const MEVector3& p_position, MEVec
     float result = 0.0f;
     MEVector3 end = p_position + METransform(MEVector3(p_angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(p_direction) * p_length;
     MEHit hit;
-    if (g_objectList.m_unk0x00->m_unk0x10->VTable0x2c(p_position, end, &hit, NULL)) {
-        float distance = Distance(hit.m_unk0x00, p_position);
+    if (g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(p_position, end, &hit, NULL)) {
+        float distance = Distance(hit.m_point, p_position);
         float range = Distance(end, p_position);
         if (distance < p_margin) {
             return 1.0f;

@@ -93,8 +93,8 @@ static inline MEVector2 Reverse(const MEVector2& p_axis)
 #pragma inline_depth(0)
 static inline MEVector3 Column(const METransform& p_matrix, int p_column)
 {
-    return MEVector3(p_matrix.m_unk0x00[p_column], p_matrix.m_unk0x00[4 + p_column],
-                     p_matrix.m_unk0x00[8 + p_column]);
+    return MEVector3(p_matrix.m_values[p_column], p_matrix.m_values[4 + p_column],
+                     p_matrix.m_values[8 + p_column]);
 }
 #pragma inline_depth()
 

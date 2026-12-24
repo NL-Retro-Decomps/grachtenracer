@@ -8,7 +8,7 @@
 
 // FUNCTION: GRACHTEN 0x00404520
 CThreeDwords::CThreeDwords() : // name guessed
-    m_unk0x00(0), m_unk0x04(0), m_unk0x08(0)
+    m_x(0), m_y(0), m_z(0)
 {
 }
 

@@ -147,10 +147,10 @@ public:
     // CBridgeBounds::`scalar deleting destructor'
     virtual ~CBridgeBounds();
     CString GetName(); // vtable+0x24
-    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip); // vtable+0x2c, the farthest hit on the spans
-    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, the highest hit on the spans
+    bool IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip); // vtable+0x2c, the farthest hit on the spans
+    bool Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, the highest hit on the spans
 
-    bool FUN_004343d0(CBridgeSpan* p_span, MERay* p_ray, MEHit* p_hit); // tests one span's quads
+    bool FUN_004343d0(CBridgeSpan* p_span, MECollisionTree* p_ray, MEHit* p_hit); // tests one span's quads
     bool Contains(const MEVector3& p_point); // name guessed: on or under a span, inside its quads
     bool Load(const char* p_path); // 0x00433b70, name guessed: false when the file can't be read
 

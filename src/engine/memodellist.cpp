@@ -62,7 +62,7 @@ static int GtShift() {
 // display config's file ends. names guessed
 
 // GLOBAL: GRACHTEN 0x00522f88
-char g_unk0x522f88; // name guessed
+char g_modelListData;
 
 // Drops every model in the list and frees the list's buffer; the state
 // byte keeps it from running twice. The original manually iterates and
@@ -73,16 +73,16 @@ char g_unk0x522f88; // name guessed
 // $E498
 CModelList::~CModelList() // name guessed
 {
-    char al = g_unk0x522f88;
+    char al = g_modelListData;
     if ((al & 1) != 0) {
         return;
     }
     MERefPtr<MEModel>* first = *(MERefPtr<MEModel>**) ((char*) &g_models + 4); // _First
     MERefPtr<MEModel>* last  = *(MERefPtr<MEModel>**) ((char*) &g_models + 8); // _Last
     MERefPtr<MEModel>* end   = *(MERefPtr<MEModel>**) ((char*) &g_models + 12); // _End
-    char cl = g_unk0x522f88;
+    char cl = g_modelListData;
     cl |= 1;
-    g_unk0x522f88 = cl;
+    g_modelListData = cl;
     if (first == last) {
         goto cleanup;
     }
@@ -146,14 +146,14 @@ vector<MERefPtr<MEModel> >::erase(iterator p_pos)
 
 // Empties the model list. name guessed
 // FUNCTION: GRACHTEN 0x0047cfa0
-void FUN_0047cfa0()
+void MEClearModels()
 {
     g_models.Vec().clear();
 }
 
 // Drops the models nothing but the list holds any more. name guessed
 // FUNCTION: GRACHTEN 0x0047d020
-void FUN_0047d020()
+void MEReleaseUnusedModels()
 {
     for (int i = 0; i < (int) g_models.Vec().size(); i++) {
         if (g_models.Vec()[i]->m_refCount == 1) {

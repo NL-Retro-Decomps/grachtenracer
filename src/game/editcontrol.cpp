@@ -46,7 +46,7 @@ CEditControl::~CEditControl()
 
 // The text gets a cursor when less than half of every 500 ms has passed.
 // FUNCTION: GRACHTEN 0x0043f9f0
-void CEditControl::VTable0x08()
+void CEditControl::Update()
 {
     if (!m_unk0x114 && !m_unk0x115 && g_game->m_time % 500 > 250) {
         SetText(m_unk0x10c + "_");
@@ -56,13 +56,13 @@ void CEditControl::VTable0x08()
     }
 }
 
-// The original slot jumps to METextControl::VTable0x0c (0x0048c4b0); the
+// The original slot jumps to METextControl::Draw (0x0048c4b0); the
 // linker folded the CEditControl copy into the base function, leaving a jump.
 // Calling the base the same way makes VC6 jump there too.
 // FUNCTION: GRACHTEN 0x0043fa70
-void CEditControl::VTable0x0c()
+void CEditControl::Draw()
 {
-    METextControl::VTable0x0c();
+    METextControl::Draw();
 }
 
 // While the text is not accepted or cancelled: Backspace deletes the last

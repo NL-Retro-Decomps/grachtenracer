@@ -525,19 +525,19 @@ void CWaterArea::CreateBuoys(bool p_finish)
     ((CRefHolder*) &m_unk0x14)->SetRef(NULL);
     ((CRefHolder*) &m_unk0x18)->SetRef(NULL);
     if (m_unk0x1c) {
-        m_unk0x1c->VTable0x04();
+        m_unk0x1c->Kill();
         ((CRefHolder*) &m_unk0x1c)->SetRef(NULL);
     }
     if (m_unk0x20) {
-        m_unk0x20->VTable0x04();
+        m_unk0x20->Kill();
         ((CRefHolder*) &m_unk0x20)->SetRef(NULL);
     }
 
     CFloatingControl* buoy = new CFloatingControl(); // name guessed
     const char* name = p_finish ? "Media\\InGameInfo\\finishbuoy.fct" : "Media\\InGameInfo\\leftbuoy.fct"; // name guessed
     ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
-    GetBuoyPhysics(buoy)->m_unk0x111 = true;
-    GetBuoyPhysics(buoy)->m_unk0x112 = true;
+    GetBuoyPhysics(buoy)->m_onlyInView = true;
+    GetBuoyPhysics(buoy)->m_canSleep = true;
     AssignBuoyRef<MEControl>(m_unk0x1c, buoy);
     MESpringActuator* spring = new MESpringActuator( // name guessed
         MESpringEnd(NULL, MEVector3(0.0f, 0.0f, 0.0f)),
@@ -553,8 +553,8 @@ void CWaterArea::CreateBuoys(bool p_finish)
     buoy = new CFloatingControl();
     name = p_finish ? "Media\\InGameInfo\\finishbuoy.fct" : "Media\\InGameInfo\\rightbuoy.fct";
     ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
-    GetBuoyPhysics(buoy)->m_unk0x111 = true;
-    GetBuoyPhysics(buoy)->m_unk0x112 = true;
+    GetBuoyPhysics(buoy)->m_onlyInView = true;
+    GetBuoyPhysics(buoy)->m_canSleep = true;
     AssignBuoyRef<MEControl>(m_unk0x20, buoy);
     ((CRefHolder*) &m_unk0x18)->SetRef(new MESpringActuator(
         MESpringEnd(MEVector3(0.0f, 0.0f, 0.0f)),

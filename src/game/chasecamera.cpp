@@ -56,9 +56,9 @@ CChaseCamera::~CChaseCamera()
 }
 
 // FUNCTION: GRACHTEN 0x0043e5b0
-void CChaseCamera::VTable0x44(MEControl* p_target)
+void CChaseCamera::SetTarget(MEControl* p_target)
 {
-    MECameraControl::VTable0x44(p_target);
+    MECameraControl::SetTarget(p_target);
     m_unk0xb0 = FUN_0043e680();
 }
 
@@ -81,11 +81,11 @@ void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
 // FUNCTION: GRACHTEN 0x0043e680
 MEQuaternion CChaseCamera::FUN_0043e680()
 {
-    if (m_unk0xa0 == NULL) {
+    if (m_target == NULL) {
         return MEQuaternion(0.0f, 0.0f, 0.0f, 1.0f);
     }
 
-    MEVector3 axis = m_unk0xa0->m_matrix.GetAxisZ(); // name guessed
+    MEVector3 axis = m_target->m_matrix.GetAxisZ(); // name guessed
     MEVector3 back(-axis.m_x, 0.0f, -axis.m_z);     // name guessed
     if (MEExponent(back.LengthSquared()) <= -15) {
         back = MEVector3(0.0f, 0.0f, 1.0f);
@@ -100,15 +100,15 @@ MEQuaternion CChaseCamera::FUN_0043e680()
     MEVector3 side = up.Cross(back); // name guessed
 
     METransform matrix; // name guessed
-    matrix.m_unk0x00[0] = side.m_x;
-    matrix.m_unk0x00[4] = side.m_y;
-    matrix.m_unk0x00[8] = side.m_z;
-    matrix.m_unk0x00[1] = up.m_x;
-    matrix.m_unk0x00[5] = up.m_y;
-    matrix.m_unk0x00[9] = up.m_z;
-    matrix.m_unk0x00[2] = back.m_x;
-    matrix.m_unk0x00[6] = back.m_y;
-    matrix.m_unk0x00[10] = back.m_z;
+    matrix.m_values[0] = side.m_x;
+    matrix.m_values[4] = side.m_y;
+    matrix.m_values[8] = side.m_z;
+    matrix.m_values[1] = up.m_x;
+    matrix.m_values[5] = up.m_y;
+    matrix.m_values[9] = up.m_z;
+    matrix.m_values[2] = back.m_x;
+    matrix.m_values[6] = back.m_y;
+    matrix.m_values[10] = back.m_z;
     return MEQuaternion(matrix);
 }
 
@@ -239,11 +239,11 @@ static inline bool IsRational(const MEVector3& p_vector)
 // looks at a point 20 ahead. The keys 1 to 4 choose the distance, 5 or shift
 // look back; with turbo the camera shakes and the view widens. names guessed
 // FUNCTION: GRACHTEN 0x0043e7d0
-void CChaseCamera::VTable0x08()
+void CChaseCamera::Update()
 {
     CCameraHit hit; // name guessed
 
-    if (m_unk0xa0 == NULL) {
+    if (m_target == NULL) {
         return;
     }
 
@@ -264,7 +264,7 @@ void CChaseCamera::VTable0x08()
         lookBack = g_keyboard->IsKeyDown('5') || g_keyboard->IsKeyDown(VK_SHIFT);
     }
 
-    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_unk0xa0); // name guessed
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_target); // name guessed
     bool turbo = boat && boat->m_turboTime > 0.0f;                // name guessed
 
     float time = g_game->m_frameTime * 0.001f; // name guessed
@@ -295,7 +295,7 @@ void CChaseCamera::VTable0x08()
     MEQuaternion rotation = m_unk0xb0.Slerp(heading, distance); // name guessed
     m_unk0xb0 = Normalized(rotation);
 
-    MEVector3 target = m_unk0xa0->m_matrix.GetTranslation(); // name guessed
+    MEVector3 target = m_target->m_matrix.GetTranslation(); // name guessed
     target.m_y = 0.0f;
     METransform matrix = m_unk0xb0.ToMatrix(); // name guessed
     matrix.SetPosition(target);
@@ -304,13 +304,13 @@ void CChaseCamera::VTable0x08()
     float wanted; // name guessed
     {
         float height = // name guessed
-            (PositionOf(m_unk0xa0).m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance;
+            (PositionOf(m_target).m_y + g_targetHeight - g_baseHeight) / g_heightPerDistance;
         MEClamp(height, g_minDistance, g_maxDistance);
         wanted = max(distance, height);
     }
     distance = wanted;
 
-    if (GetCanalBounds()->VTable0x2c(
+    if (GetCanalBounds()->IntersectsLine(
             target,
             matrix.TransformPoint(MEVector3(
                 0.0f,
@@ -325,7 +325,7 @@ void CChaseCamera::VTable0x08()
         distance = min(wanted, sqrt(dz * dz + dx * dx) - g_wallMargin);
     }
 
-    if (GetBridgeBounds()->VTable0x2c(
+    if (GetBridgeBounds()->IntersectsLine(
             target,
             matrix.TransformPoint(MEVector3(
                 0.0f,
@@ -341,7 +341,7 @@ void CChaseCamera::VTable0x08()
     }
 
     float clamped = ClampValue( // name guessed
-        GetBridgeBounds()->VTable0x2c(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), (MEHit*) &hit, NULL)
+        GetBridgeBounds()->IntersectsLine(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), (MEHit*) &hit, NULL)
             ? Min(distance, ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
             : distance,
         g_minDistance,
@@ -392,22 +392,22 @@ void CChaseCamera::VTable0x08()
     }
 
     METransform view; // name guessed
-    view.m_unk0x00[0] = side.m_x;
-    view.m_unk0x00[4] = side.m_y;
-    view.m_unk0x00[8] = side.m_z;
-    view.m_unk0x00[1] = up.m_x;
-    view.m_unk0x00[5] = up.m_y;
-    view.m_unk0x00[9] = up.m_z;
-    view.m_unk0x00[2] = forward.m_x;
-    view.m_unk0x00[6] = forward.m_y;
-    view.m_unk0x00[10] = forward.m_z;
+    view.m_values[0] = side.m_x;
+    view.m_values[4] = side.m_y;
+    view.m_values[8] = side.m_z;
+    view.m_values[1] = up.m_x;
+    view.m_values[5] = up.m_y;
+    view.m_values[9] = up.m_z;
+    view.m_values[2] = forward.m_x;
+    view.m_values[6] = forward.m_y;
+    view.m_values[10] = forward.m_z;
     view.SetPosition(eye);
     m_matrix = view;
 
     m_unk0xc4 += ((turbo ? g_unk0x52116c : g_unk0x521170) - m_unk0xc4) * g_zoomRate * time;
     ClampInPlace(m_unk0xc4, g_unk0x521170, g_unk0x52116c);
 
-    m_unk0xa8 = lookBack ? g_unk0x521170 : m_unk0xc4;
+    m_fieldOfView = lookBack ? g_unk0x521170 : m_unk0xc4;
 }
 
 #pragma auto_inline(off)

@@ -303,6 +303,6 @@ void MEListener::UpdateFromTransform(const METransform& p_transform)
     MEVector3 position = p_transform.GetPosition();
     SetPosition(position.m_x, position.m_y, position.m_z);
     MEVector3 axisZ = p_transform.GetAxisZ();
-    MEVector3 axisY(p_transform.m_unk0x00[1], p_transform.m_unk0x00[5], p_transform.m_unk0x00[9]);
+    MEVector3 axisY(p_transform.m_values[1], p_transform.m_values[5], p_transform.m_values[9]);
     SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);
 }

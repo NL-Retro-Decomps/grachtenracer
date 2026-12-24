@@ -8,7 +8,7 @@
 #pragma hdrstop
 
 // GLOBAL: GRACHTEN 0x00523bf8
-bool g_unk0x523bf8; // name guessed: gates MEFace::Light in FUN_004992f0
+bool g_disableLighting; // gates MEFace::Light in Draw
 
 // This file's copy of the chunk-ID list, at 0x00523bf4 down to 0x00523ae0. Its
 // initializers (0x004989e0-0x00498e30) end where the functions below start.
@@ -231,9 +231,9 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // name guessed
 // FUNCTION: GRACHTEN 0x00498e40
 MEModelPart::MEModelPart(MEModel* p_model) :
-    m_unk0x00(1),
+    m_visible(1),
     m_model(p_model),
-    m_unk0x08("?")
+    m_name("?")
 {
 }
 
@@ -243,25 +243,25 @@ MEModelPart::~MEModelPart()
 }
 
 // Works out the box of the part's vertices through every transform of the
-// list at 0x3c; the box of the vertices as they are stays in m_unk0x74.
+// list m_frames; the box of the vertices as they are stays in m_vertexBox.
 // name guessed
 // FUNCTION: GRACHTEN 0x00498f30
 void MEModelPart::UpdateBounds() // name guessed
 {
-    m_unk0x4c = m_face.GetBox();
-    m_unk0x74 = m_unk0x4c;
+    m_box = m_face.GetBox();
+    m_vertexBox = m_box;
     MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
-    if (m_unk0x3c.size() == 0) {
+    if (m_frames.size() == 0) {
         return;
     }
     m_face.m_vertices->Lock(1);
-    for (int i = 0; i < m_unk0x3c.size(); i++) {
+    for (int i = 0; i < m_frames.size(); i++) {
         for (int v = m_face.m_vertexStart; v < m_face.GetVertexCount(); v++) {
-            point = m_unk0x3c[i].m_transform.TransformPoint(m_face.m_vertices->m_vertices[v].m_position);
+            point = m_frames[i].m_transform.TransformPoint(m_face.m_vertices->m_vertices[v].m_position);
             if (i == 0 && v == m_face.m_vertexStart) {
-                m_unk0x4c = MEBoundingBox(point);
+                m_box = MEBoundingBox(point);
             } else {
-                m_unk0x4c.AddPoint(point);
+                m_box.AddPoint(point);
             }
         }
     }
@@ -271,52 +271,52 @@ void MEModelPart::UpdateBounds() // name guessed
 // FUNCTION: GRACHTEN 0x004990a0
 void MEModelPart::Transform(METransform p_matrix)
 {
-    if (m_unk0x3c.size() == 0) {
+    if (m_frames.size() == 0) {
         m_face.m_vertices->Transform(p_matrix);
         if (p_matrix.Determinant() < 0.0f) {
             m_face.FlipWinding();
         }
         return;
     }
-    for (unsigned int i = 0; i < m_unk0x3c.size(); i++) {
-        m_unk0x3c[i].m_transform = p_matrix * m_unk0x3c[i].m_transform;
+    for (unsigned int i = 0; i < m_frames.size(); i++) {
+        m_frames[i].m_transform = p_matrix * m_frames[i].m_transform;
     }
 }
 
 // FUNCTION: GRACHTEN 0x00499160
 METransform MEModelPart::GetTransform() const
 {
-    if (m_unk0x3c.size() == 0) {
+    if (m_frames.size() == 0) {
         return METransform();
     }
-    if (m_unk0x3c.size() == 1) {
-        return m_unk0x3c[0].m_transform;
+    if (m_frames.size() == 1) {
+        return m_frames[0].m_transform;
     }
     int frame = m_model->m_frame; // name guessed
     if (frame == m_model->m_frameCount) {
-        return m_unk0x3c[m_unk0x3c.size() - 1].m_transform;
+        return m_frames[m_frames.size() - 1].m_transform;
     }
     unsigned int i = 0;
-    while (i < m_unk0x3c.size() && m_unk0x3c[i].m_unk0x00 <= frame) {
+    while (i < m_frames.size() && m_frames[i].m_frame <= frame) {
         i++;
     }
-    if (i >= m_unk0x3c.size()) {
-        i = m_unk0x3c.size() - 1;
+    if (i >= m_frames.size()) {
+        i = m_frames.size() - 1;
     }
-    return m_unk0x3c[i].m_transform;
+    return m_frames[i].m_transform;
 }
 
-// Draws the part when the sphere of the box at 0x74, turned by the part's
+// Draws the part when the sphere of m_vertexBox, turned by the part's
 // transform, lies inside the view planes at 0x18c of the 3D API. names guessed
 // FUNCTION: GRACHTEN 0x004992f0
-void MEModelPart::FUN_004992f0()
+void MEModelPart::Draw()
 {
-    if (!m_unk0x00) {
+    if (!m_visible) {
         return;
     }
     const METransform& base = g_3dAPI->m_modelTransform; // name guessed
     METransform combined = base * GetTransform();
-    MESphere sphere(m_unk0x74);
+    MESphere sphere(m_vertexBox);
     sphere.Transform(combined);
     if (sphere.IsInside(g_3dAPI->m_worldClipPlanes)) {
         g_3dAPI->PushModelTransform();
@@ -327,16 +327,16 @@ void MEModelPart::FUN_004992f0()
             point = g_3dAPI->m_inverseModelTransform.TransformPoint(point);
             m_face.MapReflection(point);
         }
-        if (!g_unk0x523bf8 && (m_face.m_material.m_ptr->m_lightOnce == 0 || !m_unk0x9c)) {
+        if (!g_disableLighting && (m_face.m_material.m_ptr->m_lightOnce == 0 || !m_lit)) {
             m_face.Light((undefined4)this);
-            m_unk0x9c = true;
+            m_lit = true;
         }
         g_3dAPI->DrawFace(&m_face);
         g_3dAPI->PopModelTransform();
     }
 }
 
-// Draws the part through UpdateBounds and always reports success. name guessed
+// Works out the boxes and always reports success; MEModel::UpdateBounds calls it.
 // FUNCTION: GRACHTEN 0x00499450
 bool MEModelPart::FUN_00499450() // name guessed
 {
@@ -345,19 +345,19 @@ bool MEModelPart::FUN_00499450() // name guessed
 }
 
 // Tests the ray against the part's box, then against each triangle, in the
-// part's own space when the list at 0x3c moves it. The nearest hit gives the
+// part's own space when m_frames moves it. The nearest hit gives the
 // model's and the part's names and the point, moved back. names guessed
 // FUNCTION: GRACHTEN 0x00499460
 bool MEModelPart::Pick(const MEPickRay& p_ray, MEPick& p_pick)
 {
     MEVector3 entry(0.0f, 0.0f, 0.0f); // name guessed
-    if (!m_unk0x4c.Intersects(p_ray.GetSegment(), &entry)) {
+    if (!m_box.Intersects(p_ray.GetSegment(), &entry)) {
         return false;
     }
     MEPickRay ray = p_ray; // name guessed
-    if (m_unk0x3c.size() != 0) {
+    if (m_frames.size() != 0) {
         METransform matrix = GetTransform(); // name guessed
-        matrix.FUN_0046a9b0();
+        matrix.Invert();
         MEVector3 from = ray.m_from; // name guessed
         MEVector3 to = ray.m_to;     // name guessed
         ray = MEPickRay(matrix.TransformPoint(from), matrix.TransformPoint(to));
@@ -372,12 +372,12 @@ bool MEModelPart::Pick(const MEPickRay& p_ray, MEPick& p_pick)
             if (!found || distance < best) {
                 best = distance;
                 found = true;
-                p_pick.m_unk0x00 = m_model->m_name;
-                p_pick.m_unk0x04 = m_unk0x08;
-                if (m_unk0x3c.size() != 0) {
+                p_pick.m_modelName = m_model->m_name;
+                p_pick.m_partName = m_name;
+                if (m_frames.size() != 0) {
                     hit = GetTransform().TransformPoint(hit);
                 }
-                p_pick.m_unk0x14 = hit;
+                p_pick.m_localPosition = hit;
             }
         }
     }
@@ -392,7 +392,7 @@ void ReadModelPart(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModelPart* 
         do {
             MEIFFReadChunk chunk(p_reader);
             if (chunk.m_id.m_id == g_idNAME.m_id) {
-                ReadIffString(p_reader, p_part->m_unk0x08);
+                ReadIffString(p_reader, p_part->m_name);
             }
             else if (chunk.m_id.m_id == g_idMESH.m_id) {
                 ReadFace(p_reader, chunk, &p_part->m_face);

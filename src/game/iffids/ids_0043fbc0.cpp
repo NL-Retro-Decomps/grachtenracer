@@ -435,35 +435,35 @@ static inline CWaterControl* GetWater()
 // (0x00413490, engine/methreedwords.h) inside them. names guessed
 static inline CThreeDwords AxisXOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+    return CThreeDwords(p_matrix.m_values[0], p_matrix.m_values[4], p_matrix.m_values[8]);
 }
 
 static inline CThreeDwords AxisZOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CThreeDwords(p_matrix.m_values[2], p_matrix.m_values[6], p_matrix.m_values[10]);
 }
 
 static inline CThreeDwords TranslationOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CThreeDwords Difference(const CThreeDwords& p_a, const CThreeDwords& p_b)
 {
-    return CThreeDwords(p_a.m_unk0x00 - p_b.m_unk0x00, p_a.m_unk0x04 - p_b.m_unk0x04, p_a.m_unk0x08 - p_b.m_unk0x08);
+    return CThreeDwords(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
 }
 
 // The arguments are built right to left. name guessed
 static inline CThreeDwords Moved(const CThreeDwords& p_point, const CThreeDwords& p_offset)
 {
     return CThreeDwords(
-        p_point.m_unk0x00 + p_offset.m_unk0x00, p_point.m_unk0x04 + p_offset.m_unk0x04, p_point.m_unk0x08 + p_offset.m_unk0x08
+        p_point.m_x + p_offset.m_x, p_point.m_y + p_offset.m_y, p_point.m_z + p_offset.m_z
     );
 }
 
 static inline CThreeDwords Scaled(const CThreeDwords& p_vector, float p_scale)
 {
-    return CThreeDwords(p_vector.m_unk0x00 * p_scale, p_vector.m_unk0x04 * p_scale, p_vector.m_unk0x08 * p_scale);
+    return CThreeDwords(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
 }
 
 // These inline, but MEVector3::LengthSquared inside stays a call.
@@ -480,20 +480,20 @@ static inline MEVector3 Normalized(const MEVector3& p_vector)
 // centre to the water, and tilts the axes towards the water's slope.
 // names guessed
 // FUNCTION: GRACHTEN 0x00440540
-void CFakeFloatingControl::VTable0x08()
+void CFakeFloatingControl::Update()
 {
-    MEModelControl::VTable0x08();
+    MEModelControl::Update();
     METransform matrix = m_matrix; // name guessed
 
     CThreeDwords points[3]; // name guessed
     points[0] = TranslationOf(matrix);
-    points[1] = Moved(TranslationOf(matrix), Scaled(AxisXOf(matrix), VTable0x14().m_radius));
-    points[2] = Moved(TranslationOf(matrix), Scaled(AxisZOf(matrix), VTable0x14().m_radius));
+    points[1] = Moved(TranslationOf(matrix), Scaled(AxisXOf(matrix), GetBounds().m_radius));
+    points[2] = Moved(TranslationOf(matrix), Scaled(AxisZOf(matrix), GetBounds().m_radius));
 
     CThreeDwords water[3]; // name guessed: the points moved to the water's height
     for (int i = 0; i < 3; i++) {
         water[i] = points[i];
-        water[i].m_unk0x04 = GetWater()->FUN_00457c60((const MEVector3&) points[i]);
+        water[i].m_y = GetWater()->FUN_00457c60((const MEVector3&) points[i]);
     }
 
     float time = g_game->m_frameTime * 0.001f; // name guessed
@@ -505,7 +505,7 @@ void CFakeFloatingControl::VTable0x08()
         ease = 1.0f;
     }
 
-    matrix.m_unk0x00[7] += (water[0].m_unk0x04 - matrix.m_unk0x00[7]) * ease;
+    matrix.m_values[7] += (water[0].m_y - matrix.m_values[7]) * ease;
     MEVector3 axisX = Normalized((const MEVector3&) (const CThreeDwords&) Moved(
         Scaled((const CThreeDwords&) (const MEVector3&) Normalized((const MEVector3&) (const CThreeDwords&) Difference(water[1], water[0])), ease), Scaled(AxisXOf(matrix), 1.0f - ease)
     )); // name guessed

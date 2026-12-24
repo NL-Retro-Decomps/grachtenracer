@@ -11,7 +11,7 @@ class ME3DAudioSource;
 class CFakeFloatingControl : public MEModelControl {
 public:
     CFakeFloatingControl(METransform p_matrix, const char* p_model); // p_model name guessed
-    void VTable0x08(); // vtable+0x08
+    void Update(); // vtable+0x08
     // The destructor is the compiler's.
     // FUNCTION: GRACHTEN 0x00440430
     // CFakeFloatingControl::`scalar deleting destructor'
@@ -28,8 +28,8 @@ public:
     // FUNCTION: GRACHTEN 0x00464560
     // CTorpedoControl::`scalar deleting destructor'
     virtual ~CTorpedoControl();
-    void VTable0x04(); // vtable+0x04
-    void VTable0x08(); // vtable+0x08: swims on, splashes, tests for a hit
+    void Kill();   // vtable+0x04
+    void Update(); // vtable+0x08: swims on, splashes, tests for a hit
     // name guessed: forwards along the owner's heading, flat, at 20 plus how
     // fast the owner moves backwards
     static MEVector3 GetLaunchVelocity(MEControl* p_owner);

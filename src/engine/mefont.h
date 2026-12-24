@@ -13,19 +13,19 @@ class MEImage;
 // string empty and the three dwords after it 0.
 struct MEFont { // SIZE 0x1011c, name guessed
     MEFont() : m_image(NULL) {}
-    MEFont(const char* p_name) : m_unk0x00(p_name), m_image(NULL) {}
+    MEFont(const char* p_name) : m_name(p_name), m_image(NULL) {}
     ~MEFont(); // 0x0048bba0
     void Load(); // 0x0048bfe0, name guessed: loads the bitmap and measures the characters
     // The width of p_char. A space takes the width of an 'x' and a newline
     // none. name guessed
-    int GetCharWidth(unsigned char p_char); // 0x0048bc20, name guessed
-    int FUN_0048bc50(unsigned char p_first, unsigned char p_second); // 0x0048bc50, name guessed: works out the kerning of a pair
+    int GetCharWidth(unsigned char p_char);                            // 0x0048bc20, name guessed
+    int MeasureKerning(unsigned char p_first, unsigned char p_second); // 0x0048bc50, works out the kerning of a pair
 
-    std::string m_unk0x00;        // 0x00
-    MEImage* m_image;             // 0x10, name guessed: deleted with the font
-    MEFontTexel m_unk0x14;        // 0x14, name guessed: Load sets it from the bitmap's size
-    unsigned char m_widths[0x100];     // 0x1c, name guessed
-    unsigned char m_unk0x11c[0x10000]; // 0x11c
+    std::string m_name;               // 0x00
+    MEImage* m_image;                 // 0x10, name guessed: deleted with the font
+    MEFontTexel m_texel;              // 0x14, Load sets it from the bitmap's size
+    unsigned char m_widths[0x100];    // 0x1c, name guessed
+    unsigned char m_kerning[0x10000]; // 0x11c
 };
 
 // The members of MEGetFont's std::map<CString, MEFont> that the exe has out

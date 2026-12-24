@@ -42,7 +42,7 @@ DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
 // The linker folded the empty virtuals into this copy, just before the
 // object list initializer in the original.
 // FUNCTION: GRACHTEN 0x00403030
-void MEControl::VTable0x08()
+void MEControl::Update()
 {
 }
 
@@ -360,11 +360,11 @@ void CObjectList::StartRace() // name guessed
 
         if (GetEntry(i).m_boat.m_ptr) {
             SetBoatMatrix(GetEntry(i).m_boat, METransform());
-            GetEntry(i).m_boat->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+            GetEntry(i).m_boat->m_velocity = MEVector3(0.0f, 0.0f, 0.0f);
             MENavigator* navigator = GetEntry(i).m_boat->m_navigator; // name guessed
             MEPhysicsNavigator* pPhysics = dynamic_cast<MEPhysicsNavigator*>(navigator);
             if (pPhysics) {
-                pPhysics->m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
+                pPhysics->m_angularMomentum = MEVector3(0.0f, 0.0f, 0.0f);
                 *(CThreeDwords*) &pPhysics->m_spin = CThreeDwords();
             }
             ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetRacing(false);

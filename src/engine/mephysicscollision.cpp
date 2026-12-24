@@ -67,47 +67,47 @@ bool MEPhysicsNavigator::Bounce(const MEHit& p_hit, MEVector3& p_velocity)
         MENavigator* navigator = p_hit.m_control->m_navigator; // name guessed
         other = dynamic_cast<MEPhysicsNavigator*>(navigator);
     }
-    const MEContactVector& point = (const MEContactVector&) p_hit.m_unk0x00; // name guessed
+    const MEContactVector& point = (const MEContactVector&) p_hit.m_point;
     if (other) {
         MEVector3 arm = point - PositionOf(m_control);
         MEVector3 otherArm = point - PositionOf(other->m_control);
-        MEVector3 speed = m_control->m_unk0x94 + CrossOf(m_spin, arm); // name guessed
-        MEVector3 otherSpeed = other->m_control->m_unk0x94 + CrossOf(other->m_spin, otherArm); // name guessed
+        MEVector3 speed = m_control->m_velocity + CrossOf(m_spin, arm); // name guessed
+        MEVector3 otherSpeed = other->m_control->m_velocity + CrossOf(other->m_spin, otherArm); // name guessed
         p_velocity = ((const MEContactVector&) speed) - otherSpeed;
-        const MEVector3& normal = p_hit.m_unk0x0c; // name guessed
+        const MEVector3& normal = p_hit.m_normal;
         if (DotOf(normal, p_velocity) < 0.0f) {
-            float along = DotOf(normal, m_control->m_unk0x94);
-            m_control->m_unk0x94 = ((const MEContactVector&) m_control->m_unk0x94) - (((const MEContactVector&) m_control->m_unk0x94) - normal * along) * m_unk0x38;
-            SubtractTurn(m_unk0x90, m_unk0x90 * m_unk0x3c);
-            along = DotOf(normal, other->m_control->m_unk0x94);
-            other->m_control->m_unk0x94 = ((const MEContactVector&) other->m_control->m_unk0x94) -
-                (((const MEContactVector&) other->m_control->m_unk0x94) - normal * along) * other->m_unk0x38;
-            SubtractTurn(other->m_unk0x90, other->m_unk0x90 * other->m_unk0x3c);
+            float along = DotOf(normal, m_control->m_velocity);
+            m_control->m_velocity = ((const MEContactVector&) m_control->m_velocity) - (((const MEContactVector&) m_control->m_velocity) - normal * along) * m_slideDamping;
+            SubtractTurn(m_angularMomentum, m_angularMomentum * m_spinDamping);
+            along = DotOf(normal, other->m_control->m_velocity);
+            other->m_control->m_velocity = ((const MEContactVector&) other->m_control->m_velocity) -
+                (((const MEContactVector&) other->m_control->m_velocity) - normal * along) * other->m_slideDamping;
+            SubtractTurn(other->m_angularMomentum, other->m_angularMomentum * other->m_spinDamping);
             float strength = DotOf(p_velocity, normal);
-            strength *= -(m_unk0x1c + 1.0f);
-            strength /= (other->m_unk0x40 + m_unk0x40) + DotOf(
-                CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm) +
-                CrossOf(other->m_unk0x9c.TransformPoint(CrossOf(otherArm, normal)), otherArm), normal);
+            strength *= -(m_elasticity + 1.0f);
+            strength /= (other->m_inverseMass + m_inverseMass) + DotOf(
+                CrossOf(m_worldInverseInertia.TransformPoint(CrossOf(arm, normal)), arm) +
+                CrossOf(other->m_worldInverseInertia.TransformPoint(CrossOf(otherArm, normal)), otherArm), normal);
             MEVector3 impulse = normal * strength;
-            ApplyImpulseAt(impulse, p_hit.m_unk0x00);
-            other->ApplyImpulseAt(impulse.Negated(), p_hit.m_unk0x00);
+            ApplyImpulseAt(impulse, p_hit.m_point);
+            other->ApplyImpulseAt(impulse.Negated(), p_hit.m_point);
             bounced = true;
         }
     }
     else {
         MEVector3 arm = point - PositionOf(m_control);
-        p_velocity = ControlOf(this)->m_unk0x94 + CrossOf(m_spin, arm);
-        const MEVector3& normal = p_hit.m_unk0x0c; // name guessed
+        p_velocity = ControlOf(this)->m_velocity + CrossOf(m_spin, arm);
+        const MEVector3& normal = p_hit.m_normal;
         if (DotOf(normal, p_velocity) < 0.0f) {
-            float along = DotOf(normal, ControlOf(this)->m_unk0x94);
-            m_control->m_unk0x94 = ((const MEContactVector&) ControlOf(this)->m_unk0x94) -
-                (((const MEContactVector&) ControlOf(this)->m_unk0x94) - normal * along) * m_unk0x38;
-            m_unk0x90.Subtract(m_unk0x90 * m_unk0x3c);
+            float along = DotOf(normal, ControlOf(this)->m_velocity);
+            m_control->m_velocity = ((const MEContactVector&) ControlOf(this)->m_velocity) -
+                (((const MEContactVector&) ControlOf(this)->m_velocity) - normal * along) * m_slideDamping;
+            m_angularMomentum.Subtract(m_angularMomentum * m_spinDamping);
             float strength = DotOf(p_velocity, normal);
-            strength *= -(m_unk0x1c + 1.0f);
-            float denominator = DotOf(CrossOf(m_unk0x9c.TransformPoint(CrossOf(arm, normal)), arm), normal) + m_unk0x40;
+            strength *= -(m_elasticity + 1.0f);
+            float denominator = DotOf(CrossOf(m_worldInverseInertia.TransformPoint(CrossOf(arm, normal)), arm), normal) + m_inverseMass;
             MEVector3 impulse = normal * (strength / denominator);
-            ApplyImpulseAt(impulse, p_hit.m_unk0x00);
+            ApplyImpulseAt(impulse, p_hit.m_point);
             bounced = true;
         }
     }

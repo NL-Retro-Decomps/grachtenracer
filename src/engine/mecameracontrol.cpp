@@ -11,24 +11,24 @@ inline bool RetainCameraTarget(MEControl* p_target)
 
 // FUNCTION: GRACHTEN 0x0048b100
 MECameraControl::MECameraControl(MEControl* p_target)
-    : m_unk0xa0(p_target), m_unk0xa4(RetainCameraTarget(p_target)), m_unk0xa8(1.5707964f)
+    : m_target(p_target), m_takesInput(RetainCameraTarget(p_target)), m_fieldOfView(1.5707964f)
 {
 }
 
 // FUNCTION: GRACHTEN 0x0048b160
 MECameraControl::~MECameraControl()
 {
-    if (m_unk0xa0) {
-        m_unk0xa0->Release();
-        m_unk0xa0 = NULL;
+    if (m_target) {
+        m_target->Release();
+        m_target = NULL;
     }
 }
 
 // FUNCTION: GRACHTEN 0x0048b1e0
-void MECameraControl::VTable0x08()
+void MECameraControl::Update()
 {
-    if (m_unk0xa0 && !m_unk0xa0->m_unk0x60) {
-        MERelease(m_unk0xa0);
+    if (m_target && !m_target->m_alive) {
+        MERelease(m_target);
     }
 }
 
@@ -36,6 +36,6 @@ void MECameraControl::VTable0x08()
 void MECameraControl::SetView()
 {
     METransform view = m_matrix;
-    view.FUN_0046a9b0();
+    view.Invert();
     g_3dAPI->SetViewTransform(view);
 }

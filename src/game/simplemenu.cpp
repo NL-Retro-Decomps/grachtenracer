@@ -36,12 +36,12 @@ void CSimpleMenu::Animate()
 void CSimpleMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+    m_unk0x30.m_unk0x00->SetSpeed(0.003f);
     MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-    p_control->VTable0x50(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
+    p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
     p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-    p_control->VTable0x58(CThreeDwords(), 1);
-    m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+    p_control->SetPivot(CThreeDwords(), 1);
+    m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
 }
 
 // The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.

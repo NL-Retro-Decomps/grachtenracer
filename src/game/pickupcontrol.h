@@ -15,7 +15,7 @@ public:
     // FUNCTION: GRACHTEN 0x00463e50
     // CPickUpControl::`scalar deleting destructor'
     virtual ~CPickUpControl();
-    void VTable0x08();                  // vtable+0x08, spins, bobs and waits for a boat to take it
+    void Update();                      // vtable+0x08, spins, bobs and waits for a boat to take it
     void Collect(CBoatControl* p_boat); // 0x00464170
 
     int m_type;                   // 0xb8, 0 turbo, 1 torpedo, 2 missile, 3 mines, 4 spring, 5 random

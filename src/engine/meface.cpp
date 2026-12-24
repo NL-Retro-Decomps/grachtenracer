@@ -70,7 +70,7 @@ MEFace::~MEFace()
 // White without lights; else black, and every light of the world adds its
 // part.
 // FUNCTION: GRACHTEN 0x00495a70
-void MEFace::Light(undefined4 p_unk)
+void MEFace::Light(undefined4 p_part)
 {
     if (!m_material.m_ptr->m_lighten) {
         return;
@@ -88,7 +88,7 @@ void MEFace::Light(undefined4 p_unk)
         m_vertices->m_vertices[j].m_color = g_colorBlack;
     }
     for (int k = 0; k < g_world->GetLightCount(); k++) {
-        g_world->GetLight(k)->VTable0x08(this, p_unk);
+        g_world->GetLight(k)->LightFace(this, p_part);
     }
     m_vertices->Unlock();
 }

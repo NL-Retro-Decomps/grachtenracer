@@ -70,19 +70,19 @@ static inline CWaterControl* GetWater()
 }
 
 // FUNCTION: GRACHTEN 0x00441ee0
-void CFloatingControl::VTable0x08()
+void CFloatingControl::Update()
 {
-    MEModelControl::VTable0x08();
+    MEModelControl::Update();
     float time = g_game->m_frameTime * 0.001f; // name guessed
 
     if (m_physics) {
-        CThreeDwords position(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]); // name guessed
+        CThreeDwords position(m_matrix.m_values[3], m_matrix.m_values[7], m_matrix.m_values[11]);
         float water = GetWater()->FUN_00457c60((const MEVector3&) position); // name guessed: the water's height
 
-        if (m_splashDelay <= 0.0f && water >= position.m_unk0x04 && water - position.m_unk0x04 < 1.0f) {
-            float speed = m_unk0x94.m_y; // name guessed
+        if (m_splashDelay <= 0.0f && water >= position.m_y && water - position.m_y < 1.0f) {
+            float speed = m_velocity.m_y;
             if (-g_diveSpeed > speed) {
-                position.m_unk0x04 = water - g_diveDepth;
+                position.m_y = water - g_diveDepth;
                 GetWater()->FUN_004576c0((const MEVector3&) position);
             }
 
@@ -96,7 +96,7 @@ void CFloatingControl::VTable0x08()
             if (-g_splashSpeed > speed) {
                 g_world->AddChild(CreateSplash(
                     METransform(m_matrix.GetPosition()),
-                    (const CThreeDwords&) (const MEVector3&) MEVector3(m_unk0x94.m_x, 0.0f, m_unk0x94.m_z)
+                    (const CThreeDwords&) (const MEVector3&) MEVector3(m_velocity.m_x, 0.0f, m_velocity.m_z)
                 ));
             }
             m_splashDelay = g_splashDelay;

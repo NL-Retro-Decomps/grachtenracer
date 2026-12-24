@@ -45,7 +45,7 @@ void MEShutdown()
         g_world = NULL;
     }
     MEClearMaterials();
-    FUN_0047cfa0();
+    MEClearModels();
     delete g_3dAPI;
     delete g_mouse;
     delete g_joystick;
@@ -64,7 +64,7 @@ void MEShutdown3D()
         g_world = NULL;
     }
     MEClearMaterials();
-    FUN_0047cfa0();
+    MEClearModels();
     delete g_3dAPI;
 }
 

@@ -397,7 +397,7 @@ void CGrachtenApp::OpenScreen(int p_screen)
     }
     delete m_module;
     m_module = NULL;
-    FUN_0047d020();
+    MEReleaseUnusedModels();
     MEReleaseUnusedMaterials();
     m_screen = p_screen;
 
@@ -933,9 +933,9 @@ void ShowLoadProgress(float p_progress)
 {
     if (theApp.m_loadShutter.m_ptr) {
         ((CShutterControl*) theApp.m_loadShutter.m_ptr)->m_unk0xac = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
-        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->VTable0x08();
+        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Update();
         g_3dAPI->BeginScene();
-        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->VTable0x0c();
+        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Draw();
         g_3dAPI->EndScene();
         g_3dAPI->Flip();
     }

@@ -48,9 +48,9 @@ public:
         g_world->AddChild(m_control);
         m_box = m_control->m_model->m_box;
         printf("%s: %s, %d triangles\n", ToUtf8(character->m_name).c_str(), (const char*) character->m_model,
-               m_control->m_model->FUN_00482630());
+               m_control->m_model->GetTriangleCount());
         fflush(stdout);
-        return m_control->m_model->FUN_00482630() > 0;
+        return m_control->m_model->GetTriangleCount() > 0;
     }
 
     bool Draw(float p_seconds)
@@ -71,23 +71,23 @@ public:
         METransform view;
         const MEVector3* rows[3] = {&right, &up, &forward};
         for (int i = 0; i < 3; i++) {
-            view.m_unk0x00[i * 4 + 0] = rows[i]->m_x;
-            view.m_unk0x00[i * 4 + 1] = rows[i]->m_y;
-            view.m_unk0x00[i * 4 + 2] = rows[i]->m_z;
-            view.m_unk0x00[i * 4 + 3] = -rows[i]->Dot(eye);
+            view.m_values[i * 4 + 0] = rows[i]->m_x;
+            view.m_values[i * 4 + 1] = rows[i]->m_y;
+            view.m_values[i * 4 + 2] = rows[i]->m_z;
+            view.m_values[i * 4 + 3] = -rows[i]->Dot(eye);
         }
         // As the menus do it: the light is behind the camera, to the left and
         // below. The direction is the one towards the light.
         MEVector3 light = right * -0.5f + up * -0.25f - forward;
         m_directional->SetDirection(light * (1.0f / light.Length()));
 
-        g_world->VTable0x08();
+        g_world->Update();
         g_3dAPI->BeginScene();
         g_3dAPI->SetViewport(NULL);
         g_3dAPI->Clear(MEColor(23, 69, 92));
         g_3dAPI->SetPerspective(radius * 0.05f, distance + radius * 4.0f, fov);
         g_3dAPI->SetViewTransform(view);
-        g_world->VTable0x0c();
+        g_world->Draw();
         g_3dAPI->EndScene();
         g_3dAPI->Flip();
         return true;
