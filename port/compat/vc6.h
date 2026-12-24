@@ -42,6 +42,7 @@
 
 #include "clock.h"
 #include "files.h"
+#include "widescreen.h"
 
 namespace std {
 

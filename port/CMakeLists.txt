@@ -45,6 +45,34 @@ patch_source(engine/memodelpart.cpp
 patch_source(engine/meface.cpp "inline MEFace::MEFace()" "MEFace::MEFace()")
 patch_source(engine/melightcontrol.cpp "inline MELightControl::~MELightControl()" "MELightControl::~MELightControl()")
 
+# On a wide screen (platform/widescreen.h) a race goes on beside the 4 by 3 screen of the
+# original: the instruments and the map are at the edges, the numbers of the countdown
+# come from there, the sun is still seen there, and so are the houses.
+patch_source(game/ingameinfocontrol_draw.cpp
+    "MESize2(-0.01f, ScreenAspect()" "MESize2(-0.01f - PortSideSpace(), ScreenAspect()")
+patch_source(game/ingameinfocontrol_draw.cpp
+    "- m_frameSize.m_x * 0.5f - 0.01f, m_frame" "- m_frameSize.m_x * 0.5f - 0.01f + PortSideSpace(), m_frame")
+patch_source(game/ingameinfocontrol.cpp
+    "/ g_countdownIn * (width + 0.5f)" "/ g_countdownIn * (width + 0.5f + PortSideSpace())")
+patch_source(game/ingameinfocontrol.cpp
+    "- g_countdownOut) * (width + 0.5f) - width;" "- g_countdownOut) * (width + 0.5f + PortSideSpace()) - width - PortSideSpace();")
+patch_source(game/ingameinfocontrol.cpp
+    "        x = -width;" "        x = -width - PortSideSpace();")
+patch_source(engine/melensflarecontrol.cpp
+    "light.m_z <= 0.0f || screen.m_x <= 0.0f)" "light.m_z <= 0.0f)")
+patch_source(engine/melensflarecontrol.cpp
+    "screen.m_x >= width ||" "screen.m_x <= -width * PortSideSpace() || screen.m_x >= width * (1.0f + PortSideSpace()) ||")
+patch_source(game/sector.cpp
+    "float fov = g_3dAPI->m_fovX;" "float fov = PortWideAngle(g_3dAPI->m_fovX);")
+# The shutter has a picture of 4 by 3, so it gets black sides.
+patch_source(game/shuttercontrol.cpp
+    "FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);"
+    "FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+        if (PortSideSpace() > 0.0f) {
+            FUN_00498250(-PortSideSpace(), position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
+            FUN_00498250(1.0f, position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
+        }")
+
 # The drops of spray get random numbers of their own, see compare/racelog.h.
 patch_source(engine/meparticlesystem.cpp
     "#include \"engine/memath.h\""
@@ -302,6 +330,7 @@ add_library(game STATIC ${GAME_SOURCES}
     platform/mesdlaudio.cpp
     platform/mesdlgpu.cpp
     platform/mesdlinput.cpp
+    platform/widescreen.cpp
 )
 if(MSVC)
     set(SPECIALIZE "/FI${CMAKE_CURRENT_SOURCE_DIR}/compat/specialize.h")

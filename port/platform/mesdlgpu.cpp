@@ -35,7 +35,7 @@ bool MESDLGPUTexture::Create(std::vector<MEImage*>& p_images, const METextureOpt
 MESDLGPU::MESDLGPU(SDL_Window* p_window, HWND p_hwnd)
     : ME3DAPI(p_hwnd, 0, 0, true, 32), m_window(p_window), m_device(NULL), m_vertexShader(NULL), m_fragmentShader(NULL),
       m_sampler(NULL), m_white(NULL), m_colorTarget(NULL), m_depthTarget(NULL),
-      m_depthFormat(SDL_GPU_TEXTUREFORMAT_D32_FLOAT), m_targetWidth(0), m_targetHeight(0), m_vertexBuffer(NULL),
+      m_depthFormat(SDL_GPU_TEXTUREFORMAT_D32_FLOAT), m_targetWidth(0), m_targetHeight(0), m_wide(true), m_vertexBuffer(NULL),
       m_indexBuffer(NULL), m_transferBuffer(NULL), m_vertexBytes(0), m_indexBytes(0), m_transferBytes(0), m_texture(NULL),
       m_alphaTest(0.0f), m_faceFog(0)
 {
@@ -136,14 +136,14 @@ bool MESDLGPU::CreateObjects()
     if (!SDL_GPUTextureSupportsFormat(m_device, m_depthFormat, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)) {
         m_depthFormat = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
     }
-    return m_sampler && m_white && CreateTargets();
+    return m_sampler && m_white && CreateTargets(m_targetWidth, m_targetHeight);
 }
 
 // The colour and depth textures of a frame, as large as the window.
-bool MESDLGPU::CreateTargets()
+bool MESDLGPU::CreateTargets(int p_width, int p_height)
 {
-    int width = SDL_max(m_width, 1);
-    int height = SDL_max(m_height, 1);
+    int width = SDL_max(p_width, 1);
+    int height = SDL_max(p_height, 1);
     if (m_colorTarget && width == m_targetWidth && height == m_targetHeight) {
         return true;
     }
@@ -170,8 +170,33 @@ bool MESDLGPU::CreateTargets()
 void MESDLGPU::UpdateSize()
 {
     ME3DAPI::UpdateSize();
-    if (m_device && !CreateTargets()) {
+    if (m_device && !CreateTargets(m_width, m_height)) {
         Fail("resizing");
+    }
+    // The biggest screen of 4 by 3 in the window.
+    if (m_width * 3 > m_height * 4) {
+        m_width = SDL_max(m_height * 4 / 3, 1);
+    }
+    else {
+        m_height = SDL_max(m_width * 3 / 4, 1);
+    }
+    UpdateSideSpace();
+    SetViewport(NULL); // a race only sets it when it starts
+}
+
+void MESDLGPU::SetWide(bool p_wide)
+{
+    if (p_wide != m_wide) {
+        m_wide = p_wide;
+        UpdateSideSpace();
+    }
+}
+
+void MESDLGPU::UpdateSideSpace()
+{
+    PortSetSideSpace(m_wide && m_width > 0 ? (float) (m_targetWidth - m_width) / (2 * m_width) : 0.0f);
+    if (m_device) {
+        Clear(g_colorBlack); // beside the menus nothing else is drawn
     }
 }
 
@@ -272,6 +297,37 @@ void MESDLGPU::SetViewport(const RECT* p_viewport)
     ME3DAPI::SetViewport(p_viewport);
 }
 
+void MESDLGPU::SetPerspective(float p_near, float p_far, float p_fovX)
+{
+    ME3DAPI::SetPerspective(p_near, p_far, p_fovX);
+    WidenClipPlanes();
+}
+
+void MESDLGPU::SetOrthographic(float p_near, float p_far, float p_halfWidth)
+{
+    ME3DAPI::SetOrthographic(p_near, p_far, p_halfWidth);
+    WidenClipPlanes();
+}
+
+// What is only beside the 4 by 3 screen has to be drawn too.
+void MESDLGPU::WidenClipPlanes()
+{
+    float space = PortSideSpace();
+    if (space <= 0.0f) {
+        return;
+    }
+    RECT viewport = m_viewport;
+    float fov = m_fovX;
+    float halfWidth = m_halfWidth;
+    m_viewport.right += (LONG) ceil((viewport.right - viewport.left) * space * 2.0f);
+    m_fovX = PortWideAngle(fov);
+    m_halfWidth *= 1.0f + 2.0f * space;
+    UpdateClipPlanes();
+    m_viewport = viewport;
+    m_fovX = fov;
+    m_halfWidth = halfWidth;
+}
+
 void MESDLGPU::SetDepthMode(bool p_test, bool p_write)
 {
     m_state.m_depthTest = p_test;
@@ -305,6 +361,11 @@ void MESDLGPU::ApplyFog(const MEFog& p_fog)
 
 void MESDLGPU::Clear(const MEColor& p_color)
 {
+    if (!m_wide && !(p_color == g_colorBlack)) {
+        Clear(g_colorBlack);
+        ClearViewport(p_color);
+        return;
+    }
     // Nothing drawn before it is seen.
     m_commands.clear();
     m_vertices.clear();
@@ -380,9 +441,11 @@ void MESDLGPU::Draw(const PipelineState& p_state, const MEVertex* p_vertices, in
         return;
     }
     command.m_texture = m_texture ? m_texture : m_white;
-    command.m_viewport.x = m_viewport.left;
-    command.m_viewport.y = m_viewport.top;
-    command.m_viewport.w = width;
+    // A wide picture has the 4 by 3 one in its middle.
+    float side = width * PortSideSpace();
+    command.m_viewport.x = (m_targetWidth - m_width) / 2 + m_viewport.left - side;
+    command.m_viewport.y = (m_targetHeight - m_height) / 2 + m_viewport.top;
+    command.m_viewport.w = width + 2.0f * side;
     command.m_viewport.h = height;
     command.m_viewport.max_depth = 1.0f;
 
@@ -400,6 +463,7 @@ void MESDLGPU::Draw(const PipelineState& p_state, const MEVertex* p_vertices, in
         scaleY = 1.0f / m_halfHeight;
         scaleZ = 1.0f / (m_far - m_near);
     }
+    scaleX *= width / command.m_viewport.w;
     moveZ = -scaleZ * m_near;
     METransform modelView = m_viewTransform * m_modelTransform;
     VertexUniforms& uniforms = command.m_vertexUniforms;
