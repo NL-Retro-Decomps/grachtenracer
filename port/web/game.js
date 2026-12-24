@@ -3,11 +3,12 @@
 // stopping, and full screen. index.html next to this file is the plainest page around it.
 //
 //   const game = new GrachtenRacer({log: text => ..., exit: message => ...});
-//   if (!await game.open()) await game.importFolder(files, part => ...);
+//   if (!await game.open()) await game.importFolder(files, part => ...); // or importCD
 //   game.start(fullScreen);
 //
 // The page needs a <canvas id="canvas" width="1" height="1"> that no style gives a size:
-// while the game runs it covers the whole page. After that, load the page again.
+// while the game runs it covers the whole page. After that, load the page again. importCD
+// needs cd.js.
 class GrachtenRacer {
     constructor({base = '', log = () => {}, exit = () => {}} = {}) {
         this.base = base;
@@ -74,21 +75,28 @@ class GrachtenRacer {
                 continue;
             }
             const inside = path.slice(root.length);
-            // The profiles and times too, which the port takes over. The videos aren't played.
-            if (/^(profile\.iff|highscore\.iff|grachtenracer\.cfg)$/i.test(inside) || /^music\/[^/]+\.wav$/i.test(inside)
-                || (/^media\//i.test(inside) && !/^media\/movies\//i.test(inside))) {
-                wanted.push({name: inside.replace(/^media\//i, 'Media/').replace(/^music\//i, 'Music/'), file});
-            }
-        }
-        if (!wanted.some(({name}) => /^media\/texturedb\.dat$/i.test(name))) {
-            throw new Error('That folder has no Media/Texturedb.dat, so it is not the whole game.');
+            wanted.push({name: inside.replace(/^media\//i, 'Media/').replace(/^music\//i, 'Music/'), file});
         }
         await this.copyGame(wanted, progress);
     }
 
-    // files: [{name: 'Media/...', file: a Blob}]
+    // The same from a Setup.EXE, an .iso, or a .cue with its .bin files. Gives the number of
+    // music tracks, which only the last has.
+    async importCD(chosen, progress = () => {}) {
+        const {files, tracks} = await GrachtenCD.open(chosen);
+        await this.copyGame(files, progress);
+        return tracks;
+    }
+
+    // files: [{name: 'Media/...', file}], with the size and arrayBuffer() of a Blob
     async copyGame(files, progress) {
         const {FS} = Module;
+        // The profiles and times too, which the port takes over. The videos aren't played.
+        files = files.filter(({name}) => /^(profile\.iff|highscore\.iff|grachtenracer\.cfg)$/i.test(name)
+            || /^music\/[^/]+\.wav$/i.test(name) || (/^media\//i.test(name) && !/^media\/movies\//i.test(name)));
+        if (!files.some(({name}) => /^media\/texturedb\.dat$/i.test(name))) {
+            throw new Error('There is no Media/Texturedb.dat, so it is not the whole game.');
+        }
         const last = ({name}) => /^media\/gameinfo\.iff$/i.test(name);
         files.sort((a, b) => last(a) - last(b));
         const total = files.reduce((sum, {file}) => sum + file.size, 0);

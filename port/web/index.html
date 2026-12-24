@@ -9,7 +9,10 @@
 <!-- To try the browser version while working on it. The page for players is part of web/. -->
 <h1>Grachten Racer, the port in a browser</h1>
 <p id="status" role="status">Loading the program…</p>
-<p id="pick" hidden><label>The folder of the installed game: <input id="folder" type="file" webkitdirectory></label></p>
+<div id="pick" hidden>
+<p><label>The folder of the installed game: <input id="folder" type="file" webkitdirectory></label></p>
+<p><label>Or Setup.EXE, an .iso, or a .cue with its .bin files: <input id="cd" type="file" multiple></label></p>
+</div>
 <p id="ready" hidden>
 <button id="play" type="button">Play</button>
 <button id="fullscreen" type="button">Play full screen</button>
@@ -17,6 +20,7 @@
 </p>
 <pre id="log"></pre>
 <canvas id="canvas" width="1" height="1" tabindex="-1"></canvas>
+<script src="cd.js"></script>
 <script src="game.js"></script>
 <script src="index.js"></script>
 </body>
