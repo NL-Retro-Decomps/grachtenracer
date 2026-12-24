@@ -21,6 +21,7 @@ class Settings:
     repo: str
     environment: str
     secure_cookies: bool
+    play_dir: Path | None = None  # the browser version of the port; without it there is no Play page
 
     @property
     def login_enabled(self) -> bool:
@@ -54,4 +55,5 @@ def from_env(env=None) -> Settings:
         repo=env.get('GRACHTENWEB_REPO', 'NL-Retro-Decomps/grachtenracer'),
         environment=env.get('GRACHTENWEB_ENV', 'development'),
         secure_cookies=base_url.startswith('https://'),
+        play_dir=Path(env['GRACHTENWEB_PLAY']) if env.get('GRACHTENWEB_PLAY') else None,
     )

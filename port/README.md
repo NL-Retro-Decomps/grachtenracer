@@ -95,8 +95,8 @@ ctest --preset windows
 
 ## Build for a browser
 
-The page for players is still to come. You need [Emscripten](https://emscripten.org) 7.0.5.
-In this folder:
+The page for players is `/play` on the site (`web/`). To build it yourself you need
+[Emscripten](https://emscripten.org) 7.0.5. In this folder:
 
 ```sh
 emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
