@@ -128,7 +128,6 @@ struct IUnknown {
     virtual DWORD Release() = 0;
 };
 
-DWORD GetTickCount(); // milliseconds
 LONG CompareFileTime(const FILETIME* p_a, const FILETIME* p_b);
 
 // Only the level editor looks for files. These find none.

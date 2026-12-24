@@ -96,8 +96,10 @@ ctest --preset windows
 | `--autopilot` | the computer steers your boat too, for tests; saves nothing without `--saves` |
 | `--fly` | fly through the track instead |
 | `--boat N` | show the boats instead, starting with this one, 1 to 10 |
+| `--window 640x480` | how big the window is; 1024x768 without it |
 | `--frames N` | close the window after N frames, for tests |
 | `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
+| `--race-log FILE`, `--keys` | write down a race, to compare it with the original: see [compare/README.md](compare/README.md) |
 
 ## How it is put together
 
@@ -114,7 +116,8 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `compare/` | the comparison of a race with the original |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 
 Files with a version of their own, and why:

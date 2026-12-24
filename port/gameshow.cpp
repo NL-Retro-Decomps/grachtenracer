@@ -1,5 +1,7 @@
 #include "show.h"
 
+#include "clock.h"
+#include "compare/racelog.h"
 #include "game/boatcontrol.h"
 #include "game/editcontrol.h"
 #include "game/gameinfo.h"
@@ -18,8 +20,10 @@ void SaveGame();                // the same
 // a quick race, without the menus.
 class GameShow : public Show {
 public:
-    GameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot)
+    GameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot,
+             const RaceLogOptions* p_raceLog)
         : m_window(p_window), m_info(p_info), m_track(p_track), m_character(p_character), m_autopilot(p_autopilot),
+          m_raceLog(p_raceLog),
           m_screen(-1), m_state(-1), m_laps(0), m_resultTime(0.0f)
     {
     }
@@ -29,6 +33,12 @@ public:
     bool Open()
     {
         theApp.InitInstance();
+        if (m_raceLog) {
+            g_nextScreen = SCREEN_NONE;
+            theApp.Start();
+            PortSetClock(RaceLogTick);
+            return RaceLogBegin(*m_raceLog);
+        }
         if (m_track < 0) {
             return theApp.Start();
         }
@@ -65,6 +75,11 @@ public:
 
     bool Draw(float p_seconds)
     {
+        if (m_raceLog) {
+            RaceLogBeforeFrame();
+            theApp.m_module->Update();
+            return RaceLogAfterFrame();
+        }
         if (!theApp.m_active) {
             SDL_Delay(10);
             return true;
@@ -171,13 +186,15 @@ private:
     int m_track; // -1 for the menus
     int m_character;
     bool m_autopilot;
+    const RaceLogOptions* m_raceLog;
     int m_screen;
     int m_state;
     long m_laps;
     float m_resultTime; // seconds since the finish
 };
 
-Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot)
+Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot,
+                   const RaceLogOptions* p_raceLog)
 {
-    return new GameShow(p_window, p_info, p_track, p_character, p_autopilot);
+    return new GameShow(p_window, p_info, p_track, p_character, p_autopilot, p_raceLog);
 }

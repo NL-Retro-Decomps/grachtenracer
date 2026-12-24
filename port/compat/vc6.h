@@ -40,6 +40,7 @@
 #include <windows.h>
 #undef rad2 // the number of a button in its dialogs, and a variable in the game
 
+#include "clock.h"
 #include "files.h"
 
 namespace std {
@@ -353,5 +354,10 @@ typedef vc6_basic_ifstream<char> vc6_ifstream;
 
 // The game opens its files by the names it knows them under.
 #define fopen PortOpenFile
+
+// The clock and the random numbers are the port's own, so that a race can be repeated.
+#define GetTickCount PortGetTickCount
+#define rand PortRandom
+#define srand PortSetRandomSeed
 
 #endif // PORT_VC6_H
