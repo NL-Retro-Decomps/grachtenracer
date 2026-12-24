@@ -6,9 +6,8 @@ in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 **You can play the game.** The menus, the championship, quick races,
 sightseeing, the high scores, the demo and the credits work. All of that is the
 original code; a new renderer draws it with SDL_GPU
-and a new mixer plays the sounds. Nothing is saved yet: profiles,
-settings and high scores are gone when the program stops. The videos are skipped, and
-"Geavanceerde instellingen" in the options does nothing.
+and a new mixer plays the sounds. The videos are skipped,
+and "Geavanceerde instellingen" in the options does nothing.
 
 In the menus the arrow keys choose, Enter goes on, Escape goes back and F1 explains.
 In a race:
@@ -26,6 +25,18 @@ With `--fly` there is no game but a camera to fly through the track: the arrow k
 and the mouse, Shift to go slower, Ctrl for up and down, Page Up and Page Down for
 the other tracks. With `--boat 1` the program shows the boats of the characters,
 and the left and right arrow keys go to the next one. Escape stops both.
+
+The profiles, the settings and the high scores are saved in a folder of your own, when
+the game is back in its main menu and when it stops:
+
+| System | Folder |
+|---|---|
+| Linux | `~/.local/share/Grachten Racer` |
+| Windows | `%APPDATA%\Grachten Racer` |
+
+They are the same files as the original's (`profile.iff`, `highscore.iff` and
+`GrachtenRacer.cfg`). The first time, the port reads the ones that the original left in
+the game's folder, so you keep your profiles and times. It never changes those.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -78,10 +89,11 @@ ctest --preset windows
 | Option | What it does |
 |---|---|
 | `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
+| `--saves FOLDER` | keep the profiles, settings and high scores in this folder, which has to be there |
 | `--list` | print the tracks and characters, without a window |
 | `--track N` | no menus, only a race on this track, 1 for the first that `--list` prints |
 | `--character N` | with `--track`: race as this character, 1 for the first that `--list` prints |
-| `--autopilot` | the computer steers your boat too, for tests |
+| `--autopilot` | the computer steers your boat too, for tests; saves nothing without `--saves` |
 | `--fly` | fly through the track instead |
 | `--boat N` | show the boats instead, starting with this one, 1 to 10 |
 | `--frames N` | close the window after N frames, for tests |
@@ -119,7 +131,7 @@ Files with a version of their own, and why:
 | `engine/memixer.h` | the volume knobs of Windows; only the one of the music is left |
 | `game/advanceddlg.h` | empty: the MFC dialogs |
 | `game/music.cpp` | the music comes from files, not from the CD |
-| `game/grachtenapp.cpp` | the application object, without MFC and without files |
+| `game/grachtenapp.cpp` | the application object, without MFC |
 | `game/moviemodule.h` | no videos: each one is over at once |
 
 Not in the port: the original's renderers, its DirectInput, A3D and Windows

@@ -11,7 +11,9 @@
 #include "engine/mematerial.h"
 #include "engine/memixer.h"
 #include "engine/meutil.h"
+#include "files.h"
 #include "gameinfo.h"
+#include "appfile.h"
 #include "menu.h"
 #include "moviemodule.h"
 #include "objectlist.h"
@@ -25,11 +27,19 @@
 
 // The port's version of src/game/grachtenapp.cpp: the application object, without
 // MFC. main.cpp does what the original does with Windows; which screen follows which
-// is the same as there. There are no files with the settings, the profiles and the
-// high scores yet.
+// is the same as there.
 
 extern undefined4 g_skipTextureLevels; // engine/mematerial.cpp
 void ClearMenuHistory();               // menumodule.cpp
+void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CHighScores* p_list);
+void WriteHighScores(MEIFFOStream* p_writer, CHighScores* p_list);
+void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CProfile& p_entry);
+bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_list);
+
+// The app's copy of the IDs in game/meiffid.cpp.
+extern MEIffID g_appIdHIGH;
+extern MEIffID g_appIdLIST;
+extern MEIffID g_appIdPLYR;
 
 undefined4 g_nextScreen = SCREEN_INTRO_MOVIE;
 
@@ -48,14 +58,91 @@ unsigned long CGrachtenApp::GetUsedMemory()
 
 CGrachtenApp theApp;
 
-// The settings and the player. The original reads them from its files; the port
-// saves nothing yet.
+static void LoadHighScores(const char* p_path, CHighScores& p_scores)
+{
+    MEIFFReader reader(p_path);
+    if (!reader.m_ok) {
+        return;
+    }
+    MEIFFReadChunk root(reader);
+    if (root.m_id.m_id != g_appIdHIGH.m_id) {
+        MEDebugPrint("ERROR: %s has no high scores in it.\n", p_path);
+        return;
+    }
+    ReadHighScores(reader, root, &p_scores);
+}
+
+static void LoadProfiles(const char* p_path, std::vector<CProfile>& p_entries)
+{
+    p_entries.clear();
+    MEIFFReader reader(p_path);
+    if (!reader.m_ok) {
+        return;
+    }
+    MEIFFReadChunk root(reader);
+    if (root.m_id.m_id != g_appIdLIST.m_id) {
+        MEDebugPrint("ERROR: %s has no profiles in it.\n", p_path);
+        return;
+    }
+    while (root.NextChunk()) {
+        MEIFFReadChunk chunk(reader);
+        CProfile entry;
+        ReadProfileEntry(reader, chunk, entry);
+        if (chunk.m_id.m_id != g_appIdPLYR.m_id) {
+            MEDebugPrint("ERROR: %s has something else than a profile in it.\n", p_path);
+            return;
+        }
+        p_entries.push_back(entry);
+        chunk.Close();
+    }
+}
+
+// The settings, the high scores and the profiles, in the original's three files.
 BOOL CGrachtenApp::InitInstance()
 {
+    LoadHighScores("\\highscore.iff", m_highScores);
+    LoadProfiles("\\profile.iff", m_entries);
     m_config.SetDefaults();
     m_config.SetTextureDetail(2); // the original starts with 1, for the video cards of 2000
+    // Only what the port's menus can change. The rest is about the computer, and the file
+    // may be the original's, with what was best for one of 2000.
+    CGameConfig saved;
+    if (saved.Load("\\GrachtenRacer.cfg")) {
+        m_config.m_profile = saved.m_profile;
+        m_config.m_audio.m_musicVolume = saved.m_audio.m_musicVolume;
+        m_config.m_audio.m_effectsVolume = saved.m_audio.m_effectsVolume;
+    }
     ChooseFirstProfile();
     return TRUE;
+}
+
+// The original does this only at the end. gameshow.cpp also does it at the main menu, so
+// that a crash costs one race at most.
+void SaveGame()
+{
+    if (!PortHasSaveFolder()) {
+        return;
+    }
+    // First under another name: a crash must not leave half a file.
+    const char* temporary = "\\saving.tmp";
+    bool ok = theApp.m_config.Save(temporary) && PortReplaceFile(temporary, "\\GrachtenRacer.cfg");
+    if (!theApp.m_highScores.m_items.empty()) {
+        theApp.m_highScores.Sort();
+        bool written;
+        {
+            MEIFFOStream writer(temporary, false);
+            WriteHighScores(&writer, &theApp.m_highScores);
+            writer.flush();
+            written = writer.good();
+        }
+        ok = written && PortReplaceFile(temporary, "\\highscore.iff") && ok;
+    }
+    if (!theApp.m_entries.empty()) {
+        ok = SaveProfiles(temporary, false, &theApp.m_entries) && PortReplaceFile(temporary, "\\profile.iff") && ok;
+    }
+    if (!ok) {
+        MEDebugPrint("ERROR: the settings, profiles or high scores could not be saved.\n");
+    }
 }
 
 // The original takes the name that the installer asked for.
@@ -89,6 +176,7 @@ int CGrachtenApp::ExitInstance()
     g_objectList.Reset();
     delete m_menuMusic;
     m_menuMusic = NULL;
+    SaveGame();
     ClearMenuHistory();
     return 0;
 }
