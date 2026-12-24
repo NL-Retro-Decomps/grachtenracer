@@ -41,6 +41,10 @@ patch_source(engine/metextcontrol.cpp
 patch_source(engine/memodelpart.cpp
     "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
 
+# Other files use these two as well, so a compiler has to make them.
+patch_source(engine/meface.cpp "inline MEFace::MEFace()" "MEFace::MEFace()")
+patch_source(engine/melightcontrol.cpp "inline MELightControl::~MELightControl()" "MELightControl::~MELightControl()")
+
 # The drops of spray get random numbers of their own, see compare/racelog.h.
 patch_source(engine/meparticlesystem.cpp
     "#include \"engine/memath.h\""
