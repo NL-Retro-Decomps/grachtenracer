@@ -21,6 +21,8 @@ In a race:
 | F1 | help |
 | Escape | asks whether to stop |
 
+Alt+Enter switches full screen on and off, in the menus too.
+
 The window can have any shape. The game was made for screens of 4 by 3. On a wider
 one the menus keep that shape, with black beside them, and a race shows more of the
 canal at both sides, with the instruments and the map at the edges. On a narrower one

@@ -78,6 +78,34 @@ struct Options {
     int m_height;
 };
 
+// Alt+Enter switches full screen on and off. True for a key the game must not get: that
+// Enter would choose something in a menu, and so would its repeats after Alt is up again.
+static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
+{
+    static bool s_held = false;
+    if (p_event.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN) {
+        SDL_HideCursor();
+    }
+    else if (p_event.type == SDL_EVENT_WINDOW_LEAVE_FULLSCREEN) {
+        SDL_ShowCursor();
+    }
+    if ((p_event.type != SDL_EVENT_KEY_DOWN && p_event.type != SDL_EVENT_KEY_UP)
+        || (p_event.key.key != SDLK_RETURN && p_event.key.key != SDLK_KP_ENTER)) {
+        return false;
+    }
+    if (p_event.type == SDL_EVENT_KEY_UP) {
+        s_held = false;
+        return false;
+    }
+    if ((p_event.key.mod & SDL_KMOD_ALT) && !p_event.key.repeat) {
+        s_held = true;
+        if (!SDL_SetWindowFullscreen(p_window, !(SDL_GetWindowFlags(p_window) & SDL_WINDOW_FULLSCREEN))) {
+            fprintf(stderr, "No full screen: %s\n", SDL_GetError());
+        }
+    }
+    return s_held;
+}
+
 static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 {
     SDL_Window* window = SDL_CreateWindow("Grachten Racer", p_options.m_width, p_options.m_height, SDL_WINDOW_RESIZABLE);
@@ -129,6 +157,9 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         for (int frame = 0; running && (p_options.m_frames == 0 || frame < p_options.m_frames); frame++) {
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
+                if (HandleFullScreenKey(window, event)) {
+                    continue;
+                }
                 MEHandleSDLEvent(event);
                 if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
                     api->UpdateSize();
