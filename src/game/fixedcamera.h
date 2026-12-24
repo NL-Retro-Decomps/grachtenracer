@@ -15,9 +15,9 @@ public:
     void Update();                       // vtable+0x08, turns towards the target and checks that it is in sight
     void SetTarget(MEControl* p_target); // vtable+0x44, picks a new random place near the target
 
-    bool m_unk0xac;              // 0xac, true at first
-    bool m_unk0xad;              // 0xad, CDirectorCamera moves on from this camera while it is clear
-    undefined m_unk0xae[0x02];   // 0xae
+    bool m_justPlaced;         // 0xac, true at first
+    bool m_targetInSight;      // 0xad, CDirectorCamera moves on from this camera while it is clear
+    undefined m_unk0xae[0x02]; // 0xae
 };
 
 #endif // FIXEDCAMERA_H

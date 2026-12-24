@@ -180,7 +180,7 @@ int CNewProfileMenu::Update()
     g_3dAPI->EndScene();
     g_3dAPI->Flip();
     if (!m_unk0x24) {
-        m_unk0x20->FUN_0044f290();
+        m_unk0x20->Raise();
         m_unk0x24 = true;
     }
     if (m_unk0x1c->m_unk0x114) {
@@ -188,7 +188,7 @@ int CNewProfileMenu::Update()
     }
     if (m_unk0x1c->IsClosed()) {
         if (m_unk0x20->m_mode != 2 && m_unk0x20->m_mode != 3) {
-            m_unk0x20->FUN_0044f2b0();
+            m_unk0x20->Lower();
         }
         else if (m_unk0x20->m_mode == 3) {
             return m_unk0x1c->m_unk0x114 ? CHOICE_NEW_PROFILE_DONE : CHOICE_NEW_PROFILE_BACK;

@@ -8,11 +8,11 @@
 // second vector (0x00404520). The MEHit* casts rely on VC6 giving both
 // vector types the same layout of three floats. Names guessed.
 struct CCameraHit { // SIZE 0x20
-    MEVector3 m_unk0x00;
-    CThreeDwords m_unk0x0c;
-    float m_unk0x18;
+    MEVector3 m_point;
+    CThreeDwords m_normal;
+    float m_depth;
     MEControl* m_control;
-    CCameraHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x0c(), m_unk0x18(0.0f), m_control(NULL) {}
+    CCameraHit() : m_point(0.0f, 0.0f, 0.0f), m_normal(), m_depth(0.0f), m_control(NULL) {}
 };
 
 // The cameras use MEVector3 with the out-of-line constructor at 0x00413490

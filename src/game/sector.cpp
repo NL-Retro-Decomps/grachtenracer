@@ -28,7 +28,7 @@ static inline MEVector2 FlatDirection(const METransform& p_camera)
 // In level.cpp the pooled -0.5f would move ahead of minecontrol.obj and
 // change the vtable padding that reccmp sees in CMissileControl::FindTarget.
 // FUNCTION: GRACHTEN 0x0044a750
-void CLevel::FUN_0044a750()
+void CLevel::UpdateView()
 {
     MEVector2 direction = FlatDirection(g_3dAPI->m_cameraTransform); // name guessed
     float scale = 1.0f / (float) sqrt(direction.LengthSquared()); // name guessed
@@ -50,17 +50,17 @@ void CLevel::FUN_0044a750()
     view.m_right = Flat(METransform(MEVector3(fov * 0.5f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))
                             .TransformPoint(MEVector3(direction.m_x, 0.0f, direction.m_y)));
     view.m_range = (range * farClip);
-    FUN_0044a970(view);
+    FindVisibleSectors(view);
 }
 
 // Reads the name and point from a NAME chunk of NAMES.IFF. Other chunks
 // are left alone. names guessed
 // FUNCTION: GRACHTEN 0x0044e120
-void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevelUnk0x0c& p_entry) // name guessed
+void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSectorName& p_entry) // name guessed
 {
-    float* value = &p_entry.m_unk0x04.m_x; // name guessed
+    float* value = &p_entry.m_point.m_x; // name guessed
     if (p_chunk.m_id.m_id == g_idNAME.m_id) {
-        ReadIffString(p_reader, p_entry.m_unk0x00);
+        ReadIffString(p_reader, p_entry.m_name);
         ReadIffFloat(p_reader, value++);
         ReadIffFloat(p_reader, value);
     }
@@ -70,8 +70,8 @@ void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevelUnk0x0c
 CSector::CSector()
 {
     // No height limit: the sector reaches from -FLT_MAX to FLT_MAX in y.
-    m_unk0xb4.m_minY = -FLT_MAX;
-    m_unk0xb4.m_maxY = FLT_MAX;
+    m_box.m_minY = -FLT_MAX;
+    m_box.m_maxY = FLT_MAX;
 }
 
 // FUNCTION: GRACHTEN 0x0044e230
@@ -84,7 +84,7 @@ CString CSector::GetName()
 // FUNCTION: GRACHTEN 0x0044e340
 bool CSector::Contains(const MEVector3& p_point)
 {
-    if (!m_unk0xb4.Contains(p_point)) {
+    if (!m_box.Contains(p_point)) {
         return false;
     }
     for (unsigned int i = 0; i < m_walls.size(); i++) {
@@ -128,7 +128,7 @@ void ReadSector(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSector* p_secto
     if (p_chunk.m_isGroup && IsChunk(p_chunk, g_sectorIdSECT)) {
         MEIFFReadChunk data(p_reader);
         if (IsChunk(data, g_sectorIdSECD)) {
-            ReadIffFloat(p_reader, p_sector->m_unk0xb4);
+            ReadIffFloat(p_reader, p_sector->m_box);
             long count; // name guessed
             ReadIffInt(p_reader, &count);
             for (int i = 0; i < count; i++) {
@@ -142,8 +142,8 @@ void ReadSector(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSector* p_secto
                 ReadIffFloat(p_reader, &wall.m_plane.m_normal.m_y);
                 ReadIffFloat(p_reader, &wall.m_plane.m_normal.m_z);
                 ReadIffFloat(p_reader, &wall.m_plane.m_distance);
-                ReadIffBool(p_reader, &wall.m_unk0x10);
-                ReadIffInt(p_reader, (long*) &wall.m_unk0x14);
+                ReadIffBool(p_reader, &wall.m_open);
+                ReadIffInt(p_reader, (long*) &wall.m_neighbour);
                 p_sector->m_walls.push_back(wall);
             }
         }

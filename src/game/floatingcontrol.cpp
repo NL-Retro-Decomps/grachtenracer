@@ -66,7 +66,7 @@ static const float g_splashDelay = 0.5f;
 // place the two registers swap
 static inline CWaterControl* GetWater()
 {
-    return g_objectList.m_unk0x00->m_unk0x20;
+    return g_objectList.m_scenery->m_water;
 }
 
 // FUNCTION: GRACHTEN 0x00441ee0
@@ -77,13 +77,13 @@ void CFloatingControl::Update()
 
     if (m_physics) {
         CThreeDwords position(m_matrix.m_values[3], m_matrix.m_values[7], m_matrix.m_values[11]);
-        float water = GetWater()->FUN_00457c60((const MEVector3&) position); // name guessed: the water's height
+        float water = GetWater()->GetHeight((const MEVector3&) position); // the water's height
 
         if (m_splashDelay <= 0.0f && water >= position.m_y && water - position.m_y < 1.0f) {
             float speed = m_velocity.m_y;
             if (-g_diveSpeed > speed) {
                 position.m_y = water - g_diveDepth;
-                GetWater()->FUN_004576c0((const MEVector3&) position);
+                GetWater()->Splash((const MEVector3&) position);
             }
 
             if (-g_bigSplashSpeed > speed) {

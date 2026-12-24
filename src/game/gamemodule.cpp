@@ -117,8 +117,8 @@ void CGameModule::Close()
         delete m_unk0x50[i];
         m_unk0x50[i] = NULL;
     }
-    if (g_objectList.m_unk0x00) {
-        g_objectList.m_unk0x00->EnableAmbientSounds(false);
+    if (g_objectList.m_scenery) {
+        g_objectList.m_scenery->EnableAmbientSounds(false);
     }
     if (m_unk0x20.m_ptr) {
         m_unk0x20.m_ptr->Kill();
@@ -169,10 +169,10 @@ void CGameModule::Open()
         g_world = world;
         ((CRefHolder*) &g_world)->AddRefHolder();
     }
-    g_objectList.m_unk0x00->FUN_0040eae0();
-    g_objectList.m_unk0x04->FUN_004119e0();
+    g_objectList.m_scenery->AddToWorld();
+    g_objectList.m_stage->AddToWorld();
     g_objectList.MakeBoats();
-    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_allocator).size(); i++) {
         g_world->AddChild((MEControl*) g_objectList.m_block.m_first[i].m_boat);
     }
 
@@ -187,7 +187,7 @@ void CGameModule::Open()
     }
     MEControl* p_shutter = m_unk0x4c.m_ptr;
     g_world->AddChild(p_shutter);
-    m_unk0x4c.m_ptr->FUN_0044f330(true);
+    m_unk0x4c.m_ptr->ShowTexts(true);
 
     MECameraControl* camera = new CChaseCamera(); // name guessed
     if (m_unk0x3c.m_ptr != camera) {
@@ -244,7 +244,7 @@ void CGameModule::Open()
     m_unk0x20.m_ptr->m_visible = false;
 
     g_3dAPI->SetViewport(NULL);
-    g_world->SetFog(!g_objectList.m_unk0x04 ? MEFog(0) : g_objectList.m_unk0x04->m_fog);
+    g_world->SetFog(!g_objectList.m_stage ? MEFog(0) : g_objectList.m_stage->m_fog);
     MEReadInput();
     g_game->SetPaused(false);
     g_game->Update();
@@ -415,10 +415,10 @@ void CGameModule::UpdateState()
         if (m_unk0x34.m_ptr) {
             m_unk0x34.m_ptr->m_unk0x190 = false;
         }
-        m_unk0x4c.m_ptr->FUN_0044f330(true);
+        m_unk0x4c.m_ptr->ShowTexts(true);
         g_game->Update();
         g_game->Update();
-        m_unk0x4c.m_ptr->FUN_0044f290();
+        m_unk0x4c.m_ptr->Raise();
         m_state = 1;
         PlayRandomTrack();
         break;
@@ -427,7 +427,7 @@ void CGameModule::UpdateState()
             TogglePause();
         }
         if (m_unk0x4c.m_ptr->m_mode == 1) {
-            m_unk0x4c.m_ptr->FUN_0044f330(false);
+            m_unk0x4c.m_ptr->ShowTexts(false);
             g_objectList.SwitchOnBoats();
             if (m_unk0x34.m_ptr) {
                 m_unk0x34.m_ptr->m_unk0x190 = true;

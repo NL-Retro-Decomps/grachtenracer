@@ -26,7 +26,7 @@ int CSimpleMenu::GetChoice()
 // FUNCTION: GRACHTEN 0x0041d820
 void CSimpleMenu::Animate()
 {
-    m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
     CMenuModule::Animate();
 }
 
@@ -36,12 +36,12 @@ void CSimpleMenu::Animate()
 void CSimpleMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x30.m_unk0x00->SetSpeed(0.003f);
+    m_unk0x30.m_ptr->SetSpeed(0.003f);
     MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
     p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
     p_control = (MEPivotFocusCam*) m_unk0x30.Get();
     p_control->SetPivot(CThreeDwords(), 1);
-    m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
+    m_unk0x30.m_ptr->SetDistance(0.0f, true);
 }
 
 // The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.
@@ -53,7 +53,7 @@ void CSimpleMenu::Close()
 
 static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder) // name guessed
 {
-    return p_holder.m_unk0x00;
+    return p_holder.m_ptr;
 }
 
 // Takes the entries and builds the menu: one model for every entry, in a
@@ -76,7 +76,7 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
     }
     g_skipTextureLevels = saved;
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page);
-    m_unk0x18->SetUnk0x10(MEVector3(0.0f, 2.0f, 0.0f));
+    m_unk0x18->SetWidth(MEVector3(0.0f, 2.0f, 0.0f));
     FUN_0041b400();
 }
 

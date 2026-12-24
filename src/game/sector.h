@@ -10,8 +10,8 @@
 // name guessed
 struct CSectorWall { // SIZE 0x18
     MEPlane m_plane; // 0x00, name guessed
-    bool m_unk0x10;  // 0x10, the copy (0x0044e950) moves one byte here
-    int m_unk0x14;   // 0x14
+    bool m_open;     // 0x10, the copy (0x0044e950) moves one byte here
+    int m_neighbour; // 0x14
 };
 
 // The insert of CSector's wall list and the element copy it calls, from the
@@ -40,7 +40,7 @@ public:
     bool Contains(const MEVector3& p_point); // name guessed: inside the box and in front of every wall
 
     CString m_name;                    // 0xb0, name guessed
-    MEBoundingBox m_unk0xb4;           // 0xb4
+    MEBoundingBox m_box;               // 0xb4
     std::vector<undefined4> m_unk0xdc; // 0xdc, element type not known yet
     std::vector<MESize2> m_points;     // 0xec, name guessed: the outline, wall i from point i to i + 1
     std::vector<CSectorWall> m_walls;  // 0xfc, name guessed

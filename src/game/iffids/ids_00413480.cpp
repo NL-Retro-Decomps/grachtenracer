@@ -4,10 +4,10 @@
 
 // Another copy of one chunk-ID global, at 0x00520680. Its initializer (0x00413480) sits
 // before the code of our unknowns.cpp.
-// The name is a guess; CItemListSource's constructor (0x00411340) reads it too.
+// The name is a guess; CStage's constructor (0x00411340) reads it too.
 
 // GLOBAL: GRACHTEN 0x00520680
-MEIffID g_pathIdLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed: the item list source's constructor checks it
+MEIffID g_pathIdLINK = mmioFOURCC('L', 'I', 'N', 'K'); // name guessed: the stage's constructor checks it
 
 void ReadPathNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode* p_node); // 0x0045e520, name guessed
 

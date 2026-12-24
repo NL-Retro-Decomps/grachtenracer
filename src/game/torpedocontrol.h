@@ -36,12 +36,12 @@ public:
     static MEParticleSystem* CreateExplosion(const METransform& p_matrix); // name guessed, like the mine's and the missile's
     void Explode(); // name guessed, like the mine's
 
-    MEControl* m_owner;                // 0xb8, name guessed: the boat that fired it
-    unsigned int m_unk0xbc;            // 0xbc, name guessed: g_game's time when it was fired
-    MEVector3 m_velocity;              // 0xc0, name guessed: where it flies
-    ME3DAudioSource* m_unk0xcc;       // 0xcc, name guessed: the sound while it runs; deleted by the destructor
-    ME3DAudioSource* m_unk0xd0;       // 0xd0, name guessed: the explosion sound; deleted by the destructor
-    MERefPtr<CMissileTrail> m_unk0xd4; // 0xd4, name guessed: its trail; released by slot 0x04
+    MEControl* m_owner;              // 0xb8, name guessed: the boat that fired it
+    unsigned int m_launchTime;       // 0xbc, g_game's time when it was fired
+    MEVector3 m_velocity;            // 0xc0, name guessed: where it flies
+    ME3DAudioSource* m_runSound;     // 0xcc, the sound while it runs; deleted by the destructor
+    ME3DAudioSource* m_hitSound;     // 0xd0, the explosion sound; deleted by the destructor
+    MERefPtr<CMissileTrail> m_trail; // 0xd4, its trail; released by slot 0x04
 };
 
 // The mine and the torpedo call this with their blast. in game/racerai.cpp for now

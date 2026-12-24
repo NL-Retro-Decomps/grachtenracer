@@ -99,9 +99,9 @@ void CUserController::PutBackOnPath()
         MEVector3 origin = m_control->m_matrix.GetPosition();
         MEVector2 position(origin.m_x, origin.m_z);
 
-        if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_unk0x28) {
+        if (g_objectList.m_stage && g_objectList.m_stage->m_graph) {
             CPathHit hit;
-            g_objectList.m_unk0x04->m_unk0x28->FindNearest(position, hit);
+            g_objectList.m_stage->m_graph->FindNearest(position, hit);
             MEVector2 nearest = hit.m_point;
             MEVector2 direction = hit.GetDirection();
             MEVector3 place = RouteVector(nearest, 2.0f);

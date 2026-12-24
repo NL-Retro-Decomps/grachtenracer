@@ -60,12 +60,12 @@ public:
     char do_thousands_sep() const;  // 0x00439db0, name guessed
 
     void* m_vptr;         // 0x00
-    unsigned long m_unk0x04; // 0x04, the facet ref count
-    unsigned char* m_unk0x08; // 0x08, the grouping string
+    unsigned long m_Refs; // 0x04, the facet ref count
+    unsigned char* m_Gr;  // 0x08, the grouping string
     char m_Dp;            // 0x0c, decimal point
     char m_Ks;            // 0x0d, thousands separator
-    unsigned char* m_unk0x10; // 0x10, false name
-    unsigned char* m_unk0x14; // 0x14, true name
+    unsigned char* m_Nf;  // 0x10, false name
+    unsigned char* m_Nt;  // 0x14, true name
 };
 
 // The std::basic_streambuf<char, std::char_traits<char>> layout, only the
@@ -88,27 +88,27 @@ public:
 // is not decompiled. names guessed
 class CStreambufUflow { // name guessed
 public:
-    virtual int VTable0x00() = 0; // placeholder, vtable+0x00
-    virtual int VTable0x04(int p_c) = 0; // placeholder, vtable+0x04, the callee xsputn calls with the character
-    virtual int VTable0x08() = 0; // placeholder, vtable+0x08
-    virtual int VTable0x0c() = 0; // placeholder, vtable+0x0c
-    virtual int VTable0x10() = 0; // placeholder, vtable+0x10, the callee uflow calls
+    virtual int DestructorSlot() = 0; // placeholder, vtable+0x00
+    virtual int overflow(int p_c) = 0; // placeholder, vtable+0x04, the callee xsputn calls with the character
+    virtual int pbackfail() = 0; // placeholder, vtable+0x08
+    virtual int showmanyc() = 0; // placeholder, vtable+0x0c
+    virtual int underflow() = 0; // placeholder, vtable+0x10, the callee uflow calls
     virtual int uflow();          // 0x00408d70, name guessed
     virtual int xsgetn(char* p_s, int p_n); // 0x00408da0, name guessed
     virtual int xsputn(const char* p_s, int p_n); // 0x00408e40, name guessed
 
-    unsigned long m_unk0x04; // 0x04
-    unsigned long m_unk0x08; // 0x08
-    unsigned long m_unk0x0c; // 0x0c
-    unsigned long m_unk0x10; // 0x10
-    unsigned long m_unk0x14; // 0x14
-    unsigned long m_unk0x18; // 0x18
-    char** m_unk0x1c;        // 0x1c, name guessed: the get pointer uflow moves
-    char** m_unk0x20;        // 0x20, name guessed: the put pointer xsputn moves
-    unsigned long m_unk0x24; // 0x24
-    unsigned long m_unk0x28; // 0x28
-    int* m_unk0x2c;          // 0x2c, name guessed: a count uflow steps back
-    int* m_unk0x30;          // 0x30, name guessed: a count xsputn steps back
+    unsigned long m_Gfirst;  // 0x04
+    unsigned long m_Pfirst;  // 0x08
+    unsigned long m_IGfirst; // 0x0c
+    unsigned long m_IPfirst; // 0x10
+    unsigned long m_Gnext;   // 0x14
+    unsigned long m_Pnext;   // 0x18
+    char** m_IGnext;         // 0x1c, the get pointer uflow moves
+    char** m_IPnext;         // 0x20, the put pointer xsputn moves
+    unsigned long m_Gcnt;    // 0x24
+    unsigned long m_Pcnt;    // 0x28
+    int* m_IGcnt;            // 0x2c, a count uflow steps back
+    int* m_IPcnt;            // 0x30, a count xsputn steps back
 };
 
 #endif // UNKNOWNS_H

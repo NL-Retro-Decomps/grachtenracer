@@ -450,8 +450,8 @@ void ReadWaterArea(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CWaterArea* p
     if (!p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWAYP.m_id) {
         ReadVector2(p_reader, &p_area->m_position);
         ReadVector2(p_reader, &p_area->m_size);
-        ReadIffFloat(p_reader, &p_area->m_unk0x10);
-        p_area->FUN_004591f0();
+        ReadIffFloat(p_reader, &p_area->m_width);
+        p_area->PlaceBuoys();
     }
     else if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_idWPCL.m_id) {
         if (p_chunk.NextChunk()) {
@@ -459,13 +459,13 @@ void ReadWaterArea(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CWaterArea* p
                 MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idSPHR.m_id) {
                     ReadVector2(p_reader, &p_area->m_position);
-                    p_area->m_unk0x10 = 2.0f;
+                    p_area->m_width = 2.0f;
                     p_area->m_size = MEVector2(0.0f, 1.0f);
                 }
                 chunk.Close();
             } while (p_chunk.NextChunk());
         }
-        p_area->FUN_004591f0();
+        p_area->PlaceBuoys();
     }
     p_chunk.Close();
 }
@@ -480,7 +480,7 @@ void WriteWaterArea(MEIFFOStream& p_writer, CWaterArea* p_area) // name guessed
     WriteIffFloat(p_writer, p_area->m_position.m_y);
     WriteIffFloat(p_writer, p_area->m_size.m_x);
     WriteIffFloat(p_writer, p_area->m_size.m_y);
-    WriteIffFloat(p_writer, p_area->m_unk0x10);
+    WriteIffFloat(p_writer, p_area->m_width);
     chunk.End();
 }
 
@@ -522,15 +522,15 @@ static inline MEPhysicsNavigator* GetBuoyPhysics(CFloatingControl* p_buoy)
 // FUNCTION: GRACHTEN 0x00458c50
 void CWaterArea::CreateBuoys(bool p_finish)
 {
-    ((CRefHolder*) &m_unk0x14)->SetRef(NULL);
-    ((CRefHolder*) &m_unk0x18)->SetRef(NULL);
-    if (m_unk0x1c) {
-        m_unk0x1c->Kill();
-        ((CRefHolder*) &m_unk0x1c)->SetRef(NULL);
+    ((CRefHolder*) &m_firstSpring)->SetRef(NULL);
+    ((CRefHolder*) &m_secondSpring)->SetRef(NULL);
+    if (m_firstBuoy) {
+        m_firstBuoy->Kill();
+        ((CRefHolder*) &m_firstBuoy)->SetRef(NULL);
     }
-    if (m_unk0x20) {
-        m_unk0x20->Kill();
-        ((CRefHolder*) &m_unk0x20)->SetRef(NULL);
+    if (m_secondBuoy) {
+        m_secondBuoy->Kill();
+        ((CRefHolder*) &m_secondBuoy)->SetRef(NULL);
     }
 
     CFloatingControl* buoy = new CFloatingControl(); // name guessed
@@ -538,32 +538,32 @@ void CWaterArea::CreateBuoys(bool p_finish)
     ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
     GetBuoyPhysics(buoy)->m_onlyInView = true;
     GetBuoyPhysics(buoy)->m_canSleep = true;
-    AssignBuoyRef<MEControl>(m_unk0x1c, buoy);
+    AssignBuoyRef<MEControl>(m_firstBuoy, buoy);
     MESpringActuator* spring = new MESpringActuator( // name guessed
         MESpringEnd(NULL, MEVector3(0.0f, 0.0f, 0.0f)),
-        MESpringEnd(m_unk0x1c, MEVector3(0.0f, -1.0f, 0.0f)),
+        MESpringEnd(m_firstBuoy, MEVector3(0.0f, -1.0f, 0.0f)),
         1.0f,
         g_buoySpring,
         g_buoyDamping
     );
-    AssignBuoyRef(m_unk0x14, spring);
-    ObserveBuoy(m_unk0x1c, m_unk0x14);
-    g_world->AddChild(m_unk0x1c);
+    AssignBuoyRef(m_firstSpring, spring);
+    ObserveBuoy(m_firstBuoy, m_firstSpring);
+    g_world->AddChild(m_firstBuoy);
 
     buoy = new CFloatingControl();
     name = p_finish ? "Media\\InGameInfo\\finishbuoy.fct" : "Media\\InGameInfo\\rightbuoy.fct";
     ReadRootChunk(name, g_idFLCL, buoy, ReadFloatingControl);
     GetBuoyPhysics(buoy)->m_onlyInView = true;
     GetBuoyPhysics(buoy)->m_canSleep = true;
-    AssignBuoyRef<MEControl>(m_unk0x20, buoy);
-    ((CRefHolder*) &m_unk0x18)->SetRef(new MESpringActuator(
+    AssignBuoyRef<MEControl>(m_secondBuoy, buoy);
+    ((CRefHolder*) &m_secondSpring)->SetRef(new MESpringActuator(
         MESpringEnd(MEVector3(0.0f, 0.0f, 0.0f)),
-        MESpringEnd(m_unk0x20, MEVector3(0.0f, -1.0f, 0.0f)),
+        MESpringEnd(m_secondBuoy, MEVector3(0.0f, -1.0f, 0.0f)),
         1.0f,
         g_buoySpring,
         g_buoyDamping
     ));
-    ObserveBuoy(m_unk0x20, m_unk0x18);
-    g_world->AddChild(m_unk0x20);
-    FUN_004591f0();
+    ObserveBuoy(m_secondBuoy, m_secondSpring);
+    g_world->AddChild(m_secondBuoy);
+    PlaceBuoys();
 }

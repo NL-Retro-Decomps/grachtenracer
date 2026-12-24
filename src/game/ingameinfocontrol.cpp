@@ -253,9 +253,9 @@ void CInGameInfoControl::Update()
     }
 
     CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL; // name guessed
-    if (entry && (int) entry->m_unk0x0c[4] >= 0 && (unsigned int) entry->m_unk0x0c[4] < g_objectList.m_unk0x04->m_waypoints.size()) {
+    if (entry && (int) entry->m_raceWords[4] >= 0 && (unsigned int) entry->m_raceWords[4] < g_objectList.m_stage->m_waypoints.size()) {
         float t = min(1.0f, dt * 5.0f); // name guessed
-        const MEVector2& target = g_objectList.m_unk0x04->m_waypoints[entry->m_unk0x0c[4]]->m_position; // name guessed
+        const MEVector2& target = g_objectList.m_stage->m_waypoints[entry->m_raceWords[4]]->m_position;
         MESize2 diff(target.m_x - m_waypoint.m_x, target.m_y - m_waypoint.m_y); // name guessed
         MESize2 step = diff * t; // name guessed
         m_waypoint.m_x += step.m_x;
@@ -265,10 +265,10 @@ void CInGameInfoControl::Update()
         m_waypoint = MESize2(0.0f, 0.0f);
     }
 
-    if (entry && g_objectList.m_unk0x04->m_waypoints.size() >= 2 && m_unk0x190) {
-        if (m_unk0x1c0 != (int) entry->m_unk0x0c[4]) {
+    if (entry && g_objectList.m_stage->m_waypoints.size() >= 2 && m_unk0x190) {
+        if (m_unk0x1c0 != (int) entry->m_raceWords[4]) {
             m_unk0x1c4 = 0.25f;
-            m_unk0x1c0 = (int) entry->m_unk0x0c[4];
+            m_unk0x1c0 = (int) entry->m_raceWords[4];
         }
         m_unk0x1c4 = min(1.0f, m_unk0x1c4 + dt * 0.75f);
     }
@@ -284,12 +284,12 @@ void CInGameInfoControl::Update()
         m_unk0x1a0 = max(0.0f, m_unk0x1a0 - dt * 5.0f);
     }
 
-    if (entry && g_objectList.m_unk0x04->m_waypoints.size() != 0) {
+    if (entry && g_objectList.m_stage->m_waypoints.size() != 0) {
         CString text; // name guessed
         if (m_unk0x1a8 > 0.0f) {
             m_unk0x1a8 -= dt;
-            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_unk0x0c[2]));
-            if (*(float*) &entry->m_unk0x0c[2] == *(float*) &entry->m_unk0x0c[3] && (MERound(m_unk0x1a8 * 4.0f) & 1) == 0) {
+            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[2]));
+            if (*(float*) &entry->m_raceWords[2] == *(float*) &entry->m_raceWords[3] && (MERound(m_unk0x1a8 * 4.0f) & 1) == 0) {
                 if (m_unk0x1a4) {
                     SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorWhite);
                 }
@@ -300,12 +300,12 @@ void CInGameInfoControl::Update()
             else {
                 SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorBlack);
             }
-            text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_unk0x0c[0] + 1, g_objectList.m_unk0x04->m_unk0x04);
+            text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_raceWords[0] + 1, g_objectList.m_stage->m_laps);
             ((METextControl*) ((CMenuControlHolder&) m_unk0x16c).Get())->SetText(text);
         }
         else {
             ((METextControl*) m_unk0x168.m_ptr)->SetColors(g_colorBlack, g_colorBlack);
-            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_unk0x0c[6]));
+            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[6]));
             bool changed = false; // name guessed
             int place = g_objectList.IndexOfEntry(entry); // name guessed
             if (place != m_unk0x1b4) {
@@ -325,7 +325,7 @@ void CInGameInfoControl::Update()
             if (changed) {
                 switch (m_unk0x1b0) {
                 case 0:
-                    text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_unk0x0c[0] + 1, g_objectList.m_unk0x04->m_unk0x04);
+                    text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_raceWords[0] + 1, g_objectList.m_stage->m_laps);
                     m_unk0x1ac = 1.0f;
                     break;
                 case 1:
@@ -338,9 +338,9 @@ void CInGameInfoControl::Update()
         }
     }
 
-    if (m_unk0xa4 && m_unk0x170 && g_objectList.m_unk0x00 && g_objectList.m_unk0x00->m_unk0x08) {
+    if (m_unk0xa4 && m_unk0x170 && g_objectList.m_scenery && g_objectList.m_scenery->m_level) {
         ((METextControl*) ((CMenuControlHolder&) m_unk0x170).Get())->SetText(
-            ((CLevel*) ((CMenuControlHolder&) g_objectList.m_unk0x00->m_unk0x08).Get())->GetSectorName(
+            ((CLevel*) ((CMenuControlHolder&) g_objectList.m_scenery->m_level).Get())->GetSectorName(
                 ((MELightControl*) (MEControl*) m_unk0xa4)->MELightControl::GetLightPosition()
             )
         );
@@ -383,7 +383,7 @@ inline void SetRef(MERefPtr<T>& p_ref, const MERefPtr<T>& p_other)
 CString CLevel::GetSectorName(const MEVector3& p_position)
 {
     int index = FindSector(MEVector2(p_position.m_x, p_position.m_z));
-    MEControl* sector = index < 0 ? NULL : (MEControl*) m_unk0xa4[index]; // name guessed
+    MEControl* sector = index < 0 ? NULL : (MEControl*) m_sectors[index];
     return sector != NULL ? sector->GetName() : CString("");
 }
 
@@ -396,11 +396,11 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 void CInGameInfoControl::SetUpMap()
 {
     CString folder; // name guessed
-    if (g_objectList.m_unk0x04) {
-        folder = MEGetFolder(g_objectList.m_unk0x04->m_unk0x00);
+    if (g_objectList.m_stage) {
+        folder = MEGetFolder(g_objectList.m_stage->m_name);
     }
-    else if (g_objectList.m_unk0x00) {
-        folder = MEGetFolder(g_objectList.m_unk0x00->m_unk0x00);
+    else if (g_objectList.m_scenery) {
+        folder = MEGetFolder(g_objectList.m_scenery->m_name);
     }
     else {
         folder = "Media\\Locations\\Amsterdam\\";
@@ -683,7 +683,7 @@ void CInGameInfoControl::UpdateMapMarkers()
     MESize2 waypoint;
     bool show = false;
 #pragma inline_depth(0)
-    if (g_objectList.m_unk0x04->m_waypoints.size()) {
+    if (g_objectList.m_stage->m_waypoints.size()) {
 #pragma inline_depth()
         // Same mapping as ToMap, with the two world coordinates already paired.
         waypoint = MESize2(

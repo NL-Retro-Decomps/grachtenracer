@@ -245,7 +245,7 @@ bool CUsePowerupBehaviour::UseTorpedo(CBoatControl* p_boat, CBehaviourResult& p_
         }
 
         MEVector3 hit = (end - start) * enter + start;
-        if (!g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(start, hit, 0, NULL)) {
+        if (!g_objectList.m_scenery->m_canalBounds->IntersectsLine(start, hit, 0, NULL)) {
             p_result.m_usePickUp.m_value = 1.0f;
             p_result.m_usePickUp.m_weight = 1.0f;
             return true;
@@ -284,7 +284,7 @@ bool CUsePowerupBehaviour::UseMissile(CBoatControl* p_boat, CBehaviourResult& p_
         return false;
     }
 
-    if (g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(p_boat->m_matrix.GetPosition(), target->m_matrix.GetPosition(), 0, NULL)) {
+    if (g_objectList.m_scenery->m_canalBounds->IntersectsLine(p_boat->m_matrix.GetPosition(), target->m_matrix.GetPosition(), 0, NULL)) {
         return false;
     }
 
@@ -440,13 +440,13 @@ bool CUsePowerupBehaviour::UseJump(CBoatControl* p_boat, CBehaviourResult& p_res
 
         MEVector3 from(position.m_x, 10.0f, position.m_y);
         MEVector3 to(next.m_x, 10.0f, next.m_y);
-        if (g_objectList.m_unk0x00->m_unk0x18->IntersectsLine(from, to, NULL, NULL)) {
+        if (g_objectList.m_scenery->m_bridgeBounds->IntersectsLine(from, to, NULL, NULL)) {
             return false;
         }
 
-        for (std::vector<CItemListSourceUnk0x78>::iterator item = g_objectList.m_unk0x04->m_unk0x74.begin();
-             item != g_objectList.m_unk0x04->m_unk0x74.end(); item++) {
-            MEControl* other = item->m_unk0x0c;
+        for (std::vector<CStageBoat>::iterator item = g_objectList.m_stage->m_boats.begin();
+             item != g_objectList.m_stage->m_boats.end(); item++) {
+            MEControl* other = item->m_control;
             if (p_boat == other) {
                 continue;
             }

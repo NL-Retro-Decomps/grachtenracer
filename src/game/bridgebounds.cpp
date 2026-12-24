@@ -11,7 +11,7 @@ DECOMP_SIZE_ASSERT(CBridgeBounds, 0xb0)
 DECOMP_SIZE_ASSERT(MECollisionTree, 0x20)
 
 // FUNCTION: GRACHTEN 0x00433420
-bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
+bool CBridgeSpan::CollideSphere(const MESphere* p_sphere, MEHit* p_hit)
 {
     float depth = p_sphere->m_center.m_y + p_sphere->m_radius - m_height; // name guessed
     if (depth < 0.0f) {
@@ -22,7 +22,7 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
         p_hit->m_normal = MEVector3(0.0f, -1.0f, 0.0f);
         p_hit->m_depth = depth;
     }
-    for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
+    for (std::vector<CBridgeQuad>::iterator it = m_edges.begin(); it != m_edges.end(); it++) {
         float inside = MEVector2(p_sphere->m_center.m_x, p_sphere->m_center.m_z).Dot(it->m_normal) + it->m_distance + p_sphere->m_radius; // name guessed
         if (inside < 0.0f) {
             return false;
@@ -41,14 +41,14 @@ bool CBridgeSpan::FUN_00433420(const MESphere* p_sphere, MEHit* p_hit)
 }
 
 // The segment from p_from to p_to against the span: first coming down through
-// its top (FUN_00433860), then through the side of each quad edge between the
+// its top (IntersectsTop), then through the side of each quad edge between the
 // edge's ends and above the span's height. With p_hit, fills in the hit; the
 // distance it compares and stores is from p_to to the hit found before, as
 // in the exe. names guessed
 // FUNCTION: GRACHTEN 0x004335b0
-bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
+bool CBridgeSpan::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
 {
-    bool hit = FUN_00433860(p_from, p_to, p_hit); // name guessed
+    bool hit = IntersectsTop(p_from, p_to, p_hit);
     if (!p_hit && hit) {
         return true;
     }
@@ -59,7 +59,7 @@ bool CBridgeSpan::FUN_004335b0(const MEVector3& p_from, const MEVector3& p_to, M
     if (MEExponent(lengthSquared) <= -15) {
         return hit;
     }
-    for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
+    for (std::vector<CBridgeQuad>::iterator it = m_edges.begin(); it != m_edges.end(); it++) {
         float approach = it->m_normal.m_y * delta.m_y + it->m_normal.m_x * delta.m_x; // name guessed
         if (approach < 1e-08f) {
             continue;
@@ -118,7 +118,7 @@ struct CBridgeSpanPoint { // SIZE 0x0c, name guessed
 DECOMP_SIZE_ASSERT(CBridgeSpanPoint, 0x0c)
 
 // FUNCTION: GRACHTEN 0x00433860
-bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
+bool CBridgeSpan::IntersectsTop(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit)
 {
     MEVector2 from(p_from.m_x, p_from.m_z); // name guessed
     MEVector2 to(p_to.m_x, p_to.m_z);       // name guessed
@@ -133,7 +133,7 @@ bool CBridgeSpan::FUN_00433860(const MEVector3& p_from, const MEVector3& p_to, M
     MEVector2 delta = to - from; // name guessed
     MEVector2 step(delta.m_x * t, delta.m_y * t); // name guessed
     MEVector2 point(from.m_x + step.m_x, from.m_y + step.m_y); // name guessed
-    for (std::vector<CBridgeQuad>::iterator it = m_unk0x04.begin(); it != m_unk0x04.end(); it++) {
+    for (std::vector<CBridgeQuad>::iterator it = m_edges.begin(); it != m_edges.end(); it++) {
         MEVector2 offset = point - it->m_corner; // name guessed
         if (offset.m_x * it->m_edge.m_y - offset.m_y * it->m_edge.m_x < 0.0f) {
             return false;
@@ -169,11 +169,11 @@ CBridgeBounds::~CBridgeBounds()
 // FUNCTION: GRACHTEN 0x004341b0
 bool CBridgeBounds::Contains(const MEVector3& p_point)
 {
-    std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
-    while (it != m_unk0xa0.end() && p_point.m_x < it->m_min.m_x) {
+    std::vector<CBridgeSpan>::iterator it = m_spans.begin();
+    while (it != m_spans.end() && p_point.m_x < it->m_min.m_x) {
         it++;
     }
-    for (; it != m_unk0xa0.end(); it++) {
+    for (; it != m_spans.end(); it++) {
         if (p_point.m_x <= it->m_max.m_x && p_point.m_z >= it->m_min.m_y && p_point.m_z <= it->m_max.m_y
             && p_point.m_y >= it->m_height) {
             if (it->IsInside(p_point)) {
@@ -198,13 +198,13 @@ bool CBridgeBounds::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_s
     float maxZ = GetSphereRadius(p_ray->m_sphere) + p_ray->m_sphere.m_center.m_z; // name guessed
     float minZ = p_ray->m_sphere.m_center.m_z - p_ray->m_sphere.m_radius; // name guessed
     MEHit hit; // name guessed
-    std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin();
-    while (it != m_unk0xa0.end() && maxX < it->m_min.m_x) {
+    std::vector<CBridgeSpan>::iterator it = m_spans.begin();
+    while (it != m_spans.end() && maxX < it->m_min.m_x) {
         it++;
     }
-    for (; it != m_unk0xa0.end(); it++) {
+    for (; it != m_spans.end(); it++) {
         if (minX <= it->m_max.m_x && maxZ >= it->m_min.m_y && minZ <= it->m_max.m_y) {
-            if (FUN_004343d0(it, p_ray, p_hit ? &hit : NULL)) {
+            if (CollideSpan(it, p_ray, p_hit ? &hit : NULL)) {
                 if (!p_hit) {
                     return true;
                 }
@@ -223,9 +223,9 @@ bool CBridgeBounds::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_s
 // smallest ones give a hit. Without p_hit any hit will do, with it the
 // highest. names guessed
 // FUNCTION: GRACHTEN 0x004343d0
-bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MECollisionTree* p_ray, MEHit* p_hit)
+bool CBridgeBounds::CollideSpan(CBridgeSpan* p_span, MECollisionTree* p_ray, MEHit* p_hit)
 {
-    if (!p_span->FUN_00433420(&p_ray->m_sphere, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
+    if (!p_span->CollideSphere(&p_ray->m_sphere, p_ray->m_children.size() > 0 ? NULL : p_hit)) {
         return false;
     }
     if (p_ray->m_children.empty()) {
@@ -233,7 +233,7 @@ bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MECollisionTree* p_ray, ME
     }
     if (!p_hit) {
         for (int i = 0; i < p_ray->m_children.size(); i++) {
-            if (FUN_004343d0(p_span, &p_ray->m_children[i], NULL)) {
+            if (CollideSpan(p_span, &p_ray->m_children[i], NULL)) {
                 return true;
             }
         }
@@ -242,7 +242,7 @@ bool CBridgeBounds::FUN_004343d0(CBridgeSpan* p_span, MECollisionTree* p_ray, ME
     bool found = false; // name guessed
     MEHit hit;          // name guessed
     for (int j = 0; j < p_ray->m_children.size(); j++) {
-        if (FUN_004343d0(p_span, &p_ray->m_children[j], &hit)) {
+        if (CollideSpan(p_span, &p_ray->m_children[j], &hit)) {
             if (!found || hit.m_depth > p_hit->m_depth) {
                 found = true;
                 *p_hit = hit;
@@ -257,7 +257,7 @@ bool CBridgeBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_t
 {
     bool found = false; // name guessed
     MEHit hit;          // name guessed
-    for (std::vector<CBridgeSpan>::iterator it = m_unk0xa0.begin(); it != m_unk0xa0.end(); it++) {
+    for (std::vector<CBridgeSpan>::iterator it = m_spans.begin(); it != m_spans.end(); it++) {
         if (p_from.m_x < it->m_min.m_x && p_to.m_x < it->m_min.m_x) {
             continue;
         }
@@ -276,7 +276,7 @@ bool CBridgeBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_t
         start.m_center.m_y = p_from.m_y;
         start.m_center.m_z = p_from.m_z;
         start.m_radius = 0.0f;
-        if (it->FUN_00433420(&start, NULL)) {
+        if (it->CollideSphere(&start, NULL)) {
             if (!p_hit) {
                 return true;
             }
@@ -286,7 +286,7 @@ bool CBridgeBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_t
             p_hit->m_control = this;
             return true;
         }
-        if (it->FUN_004335b0(p_from, p_to, p_hit ? &hit : NULL)) {
+        if (it->IntersectsLine(p_from, p_to, p_hit ? &hit : NULL)) {
             if (!p_hit) {
                 return true;
             }

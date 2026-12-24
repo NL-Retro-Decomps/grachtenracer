@@ -311,7 +311,7 @@ static const float g_uprightForce = 5.0f;
 // as in floatingcontrol.cpp
 static inline CWaterControl* GetWater()
 {
-    return g_objectList.m_unk0x00->m_unk0x20;
+    return g_objectList.m_scenery->m_water;
 }
 
 // The step below runs out of VC6's inline budget, as the fixed camera does
@@ -418,7 +418,7 @@ static inline float Height(const MEVector3& p_point)
     return p_point.m_y;
 }
 
-// Update the boat once per frame. The forces are applied in VTable0x40.
+// Update the boat once per frame. The forces are applied in ApplyForces.
 // FUNCTION: GRACHTEN 0x00431c50
 void CBoatControl::Update()
 {
@@ -521,20 +521,20 @@ void CBoatControl::Update()
 
     if (running && m_racing && m_inWater) {
         MEVector3 motor = m_matrix.TransformPoint(m_motorPosition);
-        GetWater()->FUN_004576c0(MEVector3(motor.m_x, motor.m_y - g_motorDepth * speed, motor.m_z));
+        GetWater()->Splash(MEVector3(motor.m_x, motor.m_y - g_motorDepth * speed, motor.m_z));
     }
     const METransform& matrix = m_matrix;
     MEVector3 bow = matrix.TransformPoint(m_bowPosition);
-    float bowWater = GetWater()->FUN_00457c60(bow);
+    float bowWater = GetWater()->GetHeight(bow);
     if (Height(bow) < bowWater && speed > g_bowMinSpeed) {
         bow.m_y += g_bowOffset * direction;
-        GetWater()->FUN_004576c0(bow);
+        GetWater()->Splash(bow);
     }
     MEVector3 stern = matrix.TransformPoint(m_sternPosition);
-    float sternWater = GetWater()->FUN_00457c60(stern);
+    float sternWater = GetWater()->GetHeight(stern);
     if (Height(stern) < sternWater && speed > g_sternMinSpeed) {
         stern.m_y -= g_sternOffset * direction;
-        GetWater()->FUN_004576c0(stern);
+        GetWater()->Splash(stern);
     }
 
     if (m_uprightTime > 0.0f) {
@@ -582,10 +582,10 @@ static inline MEVector3 EngineForce(const MEVector3& p_direction, float p_scale)
 // and the turbo while the bow is in the water, and turning the boat back
 // upright.
 // FUNCTION: GRACHTEN 0x00432400
-void CBoatControl::ApplyForces(undefined4 p_unk)
+void CBoatControl::ApplyForces(undefined4 p_navigator)
 {
-    MEControl::ApplyForces(p_unk);
-    MEPhysicsNavigator* physics = (MEPhysicsNavigator*) p_unk;
+    MEControl::ApplyForces(p_navigator);
+    MEPhysicsNavigator* physics = (MEPhysicsNavigator*) p_navigator;
 
     if (++m_controlDelay > (m_userControlled ? 2 : 5)) {
         float throttle = m_throttle; // the one before
@@ -606,7 +606,7 @@ void CBoatControl::ApplyForces(undefined4 p_unk)
     }
 
     MEVector3 bow = m_matrix.TransformPoint(m_motorPosition);
-    float water = GetWater()->FUN_00457c60(bow); // the water's height there
+    float water = GetWater()->GetHeight(bow); // the water's height there
     m_inWater = bow.m_y < water;
 
     if (m_uprightTime <= 0.0f && m_racing && m_inWater) {
@@ -706,7 +706,7 @@ void CBoatControl::SetPickUp(CPickUp* p_pickUp)
 
 // The boat's transform with its tilt taken out (0x00464cd0; it sits in a
 // file of its own).
-METransform FUN_00464cd0(const METransform& p_transform);
+METransform MakeUpright(const METransform& p_transform);
 
 // How far the jet tilts up, in degrees.
 // GLOBAL: GRACHTEN 0x004ed188
@@ -720,7 +720,7 @@ void CBoatControl::UpdateJet()
 {
     if (m_jet.m_ptr) {
         if (m_throttle > 0.0f && m_matrix.m_values[5] > 0.0f && m_racing && m_inWater) {
-            METransform jet = FUN_00464cd0(m_matrix * METransform(m_motorPosition));
+            METransform jet = MakeUpright(m_matrix * METransform(m_motorPosition));
             MEVector3 position = jet.GetPosition();
             jet.SetPosition(MEVector3(0.0f, 0.0f, 0.0f));
             // The parentheses, as a degrees macro would leave them, change how VC6
@@ -757,7 +757,7 @@ void CBoatControl::UpdateWake()
             m_matrix.m_values[5] <= 0.0f) {
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr) {
-                ((CMissileTrail*) m_wake[0].m_ptr)->Start();
+                ((CMissileTrail*) m_wake[0].m_ptr)->End();
                 if (m_wake[0].m_ptr != NULL) {
                     ((MERefPtr<MEReferencable>*) &m_wake[0])->Clear();
                     m_wake[0].m_ptr = NULL;
@@ -765,7 +765,7 @@ void CBoatControl::UpdateWake()
                 }
             }
             if (m_wake[1].m_ptr) {
-                ((CMissileTrail*) m_wake[1].m_ptr)->Start();
+                ((CMissileTrail*) m_wake[1].m_ptr)->End();
                 if (m_wake[1].m_ptr != NULL) {
                     ((MERefPtr<MEReferencable>*) &m_wake[1])->Clear();
                     m_wake[1].m_ptr = NULL;
@@ -791,7 +791,7 @@ void CBoatControl::UpdateWake()
 #pragma inline_depth()
                 g_world->AddChild(m_wake[0]);
             }
-            ((CMissileTrail*) (MEControl*) m_wake[0])->FUN_0044c040((const MEVector3&) stern);
+            ((CMissileTrail*) (MEControl*) m_wake[0])->AddPoint((const MEVector3&) stern);
             m_wake[0]->m_velocity = drift;
 #pragma inline_depth(0)
             if (m_wake[1].m_ptr == NULL) {
@@ -806,21 +806,21 @@ void CBoatControl::UpdateWake()
                 }
                 g_world->AddChild(m_wake[1].m_ptr);
             }
-            ((CMissileTrail*) m_wake[1].m_ptr)->FUN_0044c040((const MEVector3&) stern);
+            ((CMissileTrail*) m_wake[1].m_ptr)->AddPoint((const MEVector3&) stern);
 #pragma inline_depth()
             m_wake[1].m_ptr->m_velocity = MEVector3(-drift.m_x, 0.0f, -drift.m_z);
         }
         else {
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr) {
-                ((CMissileTrail*) m_wake[0].m_ptr)->Start();
+                ((CMissileTrail*) m_wake[0].m_ptr)->End();
                 if (m_wake[0].m_ptr) {
                     m_wake[0].m_ptr->ReleaseCount();
                     m_wake[0].m_ptr = NULL;
                 }
             }
             if (m_wake[1].m_ptr) {
-                ((CMissileTrail*) m_wake[1].m_ptr)->Start();
+                ((CMissileTrail*) m_wake[1].m_ptr)->End();
 #pragma inline_depth()
                 m_wake[1].Clear();
             }

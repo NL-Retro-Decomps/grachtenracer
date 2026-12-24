@@ -54,32 +54,32 @@ int CStreambuf::underflow() const // name guessed
 // FUNCTION: GRACHTEN 0x00408d70
 int CStreambufUflow::uflow() // name guessed
 {
-    int result = VTable0x10();
+    int result = underflow();
     if (result == -1)
         return result;
-    *m_unk0x2c -= 1;
-    char* p = *m_unk0x1c;
-    *m_unk0x1c = p + 1;
+    *m_IGcnt -= 1;
+    char* p = *m_IGnext;
+    *m_IGnext = p + 1;
     return (unsigned char)*p;
 }
 
 // The xsgetn virtual of the basic_streambuf layout, the VC6 STREAMBF source
-// with gptr()/*_IGnext for m_unk0x1c, egptr() - gptr() (which is *_IGcnt) for
-// m_unk0x2c, _Tr::copy as memcpy and gbump written out. name guessed
+// with gptr()/*_IGnext for m_IGnext, egptr() - gptr() (which is *_IGcnt) for
+// m_IGcnt, _Tr::copy as memcpy and gbump written out. name guessed
 // FUNCTION: GRACHTEN 0x00408da0
 int CStreambufUflow::xsgetn(char* p_s, int p_n) // name guessed
 {
     int _C;
     int _M, _Ns;
     for (_Ns = 0; 0 < p_n; )
-        if (*m_unk0x1c != 0 && 0 < (_M = *m_unk0x2c))
+        if (*m_IGnext != 0 && 0 < (_M = *m_IGcnt))
             {
             if (p_n < _M)
                 _M = p_n;
-            memcpy(p_s, *m_unk0x1c, _M);
+            memcpy(p_s, *m_IGnext, _M);
             p_s += _M, _Ns += _M, p_n -= _M;
-            *m_unk0x2c -= _M;
-            *m_unk0x1c += _M;
+            *m_IGcnt -= _M;
+            *m_IGnext += _M;
             }
         else if (-1 == (_C = uflow()))
             break;
@@ -89,8 +89,8 @@ int CStreambufUflow::xsgetn(char* p_s, int p_n) // name guessed
 }
 
 // The xsputn virtual of the basic_streambuf layout, the VC6 STREAMBF source
-// with pptr()/*_IPnext for m_unk0x20, epptr() - pptr() (which is *_IPcnt) for
-// m_unk0x30, _Tr::copy as memcpy, pbump written out and the overflow virtual
+// with pptr()/*_IPnext for m_IPnext, epptr() - pptr() (which is *_IPcnt) for
+// m_IPcnt, _Tr::copy as memcpy, pbump written out and the overflow virtual
 // at vtable+0x04 taking the character as an unsigned char. name guessed
 // FUNCTION: GRACHTEN 0x00408e40
 int CStreambufUflow::xsputn(const char* p_s, int p_n) // name guessed
@@ -98,16 +98,16 @@ int CStreambufUflow::xsputn(const char* p_s, int p_n) // name guessed
     int _C;
     int _M, _Ns;
     for (_Ns = 0; 0 < p_n; )
-        if (*m_unk0x20 != 0 && 0 < (_M = *m_unk0x30))
+        if (*m_IPnext != 0 && 0 < (_M = *m_IPcnt))
             {
             if (p_n < _M)
                 _M = p_n;
-            memcpy(*m_unk0x20, p_s, _M);
+            memcpy(*m_IPnext, p_s, _M);
             p_s += _M, _Ns += _M, p_n -= _M;
-            *m_unk0x30 -= _M;
-            *m_unk0x20 += _M;
+            *m_IPcnt -= _M;
+            *m_IPnext += _M;
             }
-        else if (-1 == (_C = VTable0x04((unsigned char)*p_s)))
+        else if (-1 == (_C = overflow((unsigned char)*p_s)))
             break;
         else
             ++p_s, ++_Ns, --p_n;
@@ -145,7 +145,7 @@ MEVector3 METransform::GetTranslation() const
 // FUNCTION: GRACHTEN 0x0042bc20
 void* CMenuControlHolder::Get() // name guessed
 {
-    return m_unk0x00;
+    return m_ptr;
 }
 
 
@@ -188,7 +188,7 @@ CTwoDwords::CTwoDwords(const CTwoDwords& p_other) : m_x(p_other.m_x), m_y(p_othe
 {
 }
 
-// The camera controls' VTable0x44 keeps its target behind m_unk0xa0 with
+// The camera controls' SetTarget keeps its target behind m_target with
 // this; the out-of-line copy at 0x00441410 is the one CFixedCamera's override
 // calls. name guessed
 // FUNCTION: GRACHTEN 0x00441410
@@ -237,7 +237,7 @@ CPathHit::CPathHit(const CPathHit& p_other) :
 }
 
 // The number of 0x24-sized entries in the block, 0 when it has no storage.
-// The spline navigator's VTable0x04 (0x00480370) and the loaders around
+// The spline navigator's overflow (0x00480370) and the loaders around
 // 0x004a9040 call it on their blocks. name guessed
 // MESpline::Evaluate inlines it but for one call, where VC6's inline budget
 // ran out.
@@ -252,7 +252,7 @@ inline unsigned int CEntryBuffer::GetCount() const
 // passes to atexit for its static polygon: the polygon's destructor, which
 // has nothing to do. Our build's own copy has a compiler name. name guessed
 // FUNCTION: GRACHTEN 0x0049a150
-void FUN_0049a150() // name guessed
+void DestroyClipPolygon()
 {
 }
 

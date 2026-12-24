@@ -123,10 +123,10 @@ void CAwardModule::Open()
     navigator->m_active = true;
     g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x1c);
 
-    m_unk0x64 = g_objectList.m_unk0x00;
-    g_objectList.m_unk0x00 = new CItemSource();
+    m_unk0x64 = g_objectList.m_scenery;
+    g_objectList.m_scenery = new CScenery();
     CWaterControl* water = new CWaterControl(); // name guessed
-    MERefPtr<CWaterControl>& slot = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+    MERefPtr<CWaterControl>& slot = g_objectList.m_scenery->m_water;
     if (slot.m_ptr != water) {
         if (slot.m_ptr) {
             slot.m_ptr->ReleaseCount();
@@ -135,15 +135,15 @@ void CAwardModule::Open()
         slot.m_ptr = water;
         ((CRefHolder*) &slot)->AddRefHolder();
     }
-    if (CWaterControl* current = g_objectList.m_unk0x00->m_unk0x20) { // name guessed
+    if (CWaterControl* current = g_objectList.m_scenery->m_water) { // name guessed
         current->SetQuality(1);
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa0 = 256;
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa8 = 40;
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa4 = 40;
-        g_objectList.m_unk0x00->m_unk0x20->FUN_00455890();
+        g_objectList.m_scenery->m_water->m_gridSize = 256;
+        g_objectList.m_scenery->m_water->m_detailedCount = 40;
+        g_objectList.m_scenery->m_water->m_cellCount = 40;
+        g_objectList.m_scenery->m_water->FillDampingTable();
         MEVector2 corner(m_unk0x20, m_unk0x20); // name guessed
-        g_objectList.m_unk0x00->m_unk0x20->FUN_004561a0(MEVector2(-m_unk0x20, -m_unk0x20), corner);
-        g_world->AddChild(g_objectList.m_unk0x00->m_unk0x20);
+        g_objectList.m_scenery->m_water->Create(MEVector2(-m_unk0x20, -m_unk0x20), corner);
+        g_world->AddChild(g_objectList.m_scenery->m_water);
     }
 
     if (g_objectList.GetEntryCount() != 0) {
@@ -188,9 +188,9 @@ void CAwardModule::Close()
         m_unk0x78->Kill();
         m_unk0x78.Clear();
     }
-    delete g_objectList.m_unk0x00;
-    g_objectList.m_unk0x00 = NULL;
-    g_objectList.m_unk0x00 = m_unk0x64;
+    delete g_objectList.m_scenery;
+    g_objectList.m_scenery = NULL;
+    g_objectList.m_scenery = m_unk0x64;
 }
 
 // The shutter at 0x18. name guessed
@@ -241,7 +241,7 @@ void CAwardModule::UpdateState()
         }
         else if (ShutterOf(this)->m_mode == 3) {
             if (ShutterOf(this)) {
-                ShutterOf(this)->FUN_0044f290();
+                ShutterOf(this)->Raise();
             }
         }
         break;
@@ -295,7 +295,7 @@ void CAwardModule::UpdateState()
         }
         else if (ShutterOf(this)->m_mode == 1) {
             if (ShutterOf(this)) {
-                ShutterOf(this)->FUN_0044f2b0();
+                ShutterOf(this)->Lower();
             }
         }
         break;
@@ -404,7 +404,7 @@ void CAwardModule::ShowResults()
     bool won = false; // name guessed, a tie for first place counts
     for (unsigned long i = 0; i < entries.size(); i++) {
         CObjectEntry* entry = entries[i]; // name guessed
-        if (entry->m_kind == 1 && entry->m_unk0x0c[7] == entries[0]->m_unk0x0c[7]) {
+        if (entry->m_kind == 1 && entry->m_raceWords[7] == entries[0]->m_raceWords[7]) {
             won = true;
         }
     }
@@ -430,7 +430,7 @@ void CAwardModule::ShowResults()
                 name.Format("%d. %s", row + 1, (const char*) entries[row]->m_character->m_name);
             }
             CString points; // name guessed
-            points.Format("%d", entries[row]->m_unk0x0c[7]);
+            points.Format("%d", entries[row]->m_raceWords[7]);
             m_unk0x74->SetCell(1, row, std::string(name));
             m_unk0x74->SetCell(3, row, std::string(points));
             m_unk0x74->SetCell(5, row, std::string(g_stringTable.GetString(0x2777)));

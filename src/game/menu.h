@@ -9,7 +9,7 @@
 #include "engine/mecontrol.h"
 #include "shuttercontrol.h"
 
-class CItemSource;
+class CScenery;
 
 // The menus are modules. CMenuModule and CSimpleMenu come from the RTTI; their
 // own methods and members are not known yet.
@@ -28,7 +28,7 @@ public:
 
     // SIZE 0x1c
     struct Item {              // name guessed
-        Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
+        Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_width, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
         bool Read(class MEScriptReader& p_reader); // 0x00415660, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
@@ -94,7 +94,7 @@ public:
     virtual void VTable0x04(Item*) {} // vtable+0x04
     virtual void VTable0x08(Item*) {} // vtable+0x08, the argument type is a guess
     virtual void VTable0x0c(Item*) {} // vtable+0x0c
-    void SetUnk0x10(MEVector3 p_value); // 0x00416760, name guessed
+    void SetWidth(MEVector3 p_value); // 0x00416760
     Page* GetUnk0x1c() const { return m_unk0x1c; } // name guessed
 
     bool m_unk0x04;            // 0x04, name guessed: the menu is shown
@@ -136,25 +136,25 @@ struct CSimpleMenuEntry {
 class CMenuControlHolder { // SIZE 0x04, name guessed
 public:
     // CMenuModule's constructor and destructor show both inlined.
-    CMenuControlHolder() : m_unk0x00(NULL) {}
+    CMenuControlHolder() : m_ptr(NULL) {}
     ~CMenuControlHolder()
     {
-        if (m_unk0x00) {
-            m_unk0x00->Release();
-            m_unk0x00 = NULL;
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
         }
     }
 
     void Clear() // name guessed
     {
-        if (m_unk0x00) {
-            m_unk0x00->Release();
-            m_unk0x00 = NULL;
+        if (m_ptr) {
+            m_ptr->Release();
+            m_ptr = NULL;
         }
     }
 
     void* Get();            // 0x0042bc20, name guessed
-    MEPivotFocusCam* m_unk0x00;  // 0x00, name guessed: the menu's camera
+    MEPivotFocusCam* m_ptr; // 0x00, the menu's camera
 };
 
 // VTABLE: GRACHTEN 0x004ecbd0
@@ -378,15 +378,15 @@ public:
     CCharacterInfo* GetSelectedEntry(); // 0x004160a0, name guessed
 
     void Open();       // vtable+0x0c, builds the quay with the boats to choose from
-    void Close();       // vtable+0x10, hands the chosen item source and character to g_objectList
+    void Close();       // vtable+0x10, hands the chosen scenery and character to g_objectList
 
     void FUN_00416820(); // 0x00416820
     void FUN_00416c00(); // 0x00416c00
     CString GetText(int p_index); // name guessed: texts 10072 to 10074
 
     MERefPtr<CTextBoxControl> m_unk0x8c; // 0x8c, name guessed: the box with the boat's three values (0x00416820)
-    CItemSource* m_unk0x90;             // 0x90, becomes g_objectList's item source
-    MERefPtr<MELightControl> m_unk0x94; // 0x94, becomes the stage's directional light (0x00416790)
+    CScenery* m_unk0x90;                 // 0x90, becomes g_objectList's scenery
+    MERefPtr<MELightControl> m_unk0x94;  // 0x94, becomes the stage's directional light (0x00416790)
 };
 
 // VTABLE: GRACHTEN 0x004ec6f0

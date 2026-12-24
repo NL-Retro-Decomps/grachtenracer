@@ -8,51 +8,50 @@
 #include "engine/mematerial.h"
 #include "engine/meutil.h"
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The colours of the texts on the panel.
 
 // GLOBAL: GRACHTEN 0x00521bf4
-static MEColor g_unk0x521bf4 = MEColor(0x7d, 0xff, 0xad);
+static MEColor g_textColor = MEColor(0x7d, 0xff, 0xad);
 
 // GLOBAL: GRACHTEN 0x00521bf0
-static MEColor g_unk0x521bf0 = MEColor(0xb1, 0xff, 0xcd);
+static MEColor g_titleColor = MEColor(0xb1, 0xff, 0xcd);
 
 // GLOBAL: GRACHTEN 0x0050e378
-static const char* g_unk0x50e378 = "Media\\Textures\\Font_Shadow.bmp"; // the font of the texts
+static const char* g_fontFile = "Media\\Textures\\Font_Shadow.bmp"; // the font of the texts
 
 // Where the texts go and how big they are.
 // GLOBAL: GRACHTEN 0x004ed924
-static const float g_unk0x4ed924 = 0.04f;
+static const float g_titleCharWidth = 0.04f;
 
 // GLOBAL: GRACHTEN 0x004ed928
-static const float g_unk0x4ed928 = 0.06f;
+static const float g_titleCharHeight = 0.06f;
 
 // GLOBAL: GRACHTEN 0x004ed92c
-static const float g_unk0x4ed92c = 0.37109375f;
+static const float g_titleX = 0.37109375f;
 
 // GLOBAL: GRACHTEN 0x004ed930
-static const float g_unk0x4ed930 = 0.125f;
+static const float g_titleY = 0.125f;
 
 // GLOBAL: GRACHTEN 0x004ed934
-static const float g_unk0x4ed934 = 0.003f;
+static const float g_charSpacing = 0.003f;
 
 // GLOBAL: GRACHTEN 0x004ed938
-static const float g_unk0x4ed938 = 0.390625f;
+static const float g_nameX = 0.390625f;
 
 // GLOBAL: GRACHTEN 0x004ed93c
-static const float g_unk0x4ed93c = 0.5859375f;
+static const float g_valueX = 0.5859375f;
 
 // GLOBAL: GRACHTEN 0x004ed940
-static const float g_unk0x4ed940 = 0.025f;
+static const float g_charWidth = 0.025f;
 
 // GLOBAL: GRACHTEN 0x004ed944
-static const float g_unk0x4ed944 = 0.05f;
+static const float g_charHeight = 0.05f;
 
 // GLOBAL: GRACHTEN 0x004ed948
-static const float g_unk0x4ed948 = 0.37109375f;
+static const float g_captionX = 0.37109375f;
 
 // GLOBAL: GRACHTEN 0x004ed94c
-static const float g_unk0x4ed94c = 0.578125f;
+static const float g_captionY = 0.578125f;
 
 static inline void AssignRefWithHolder(MERefPtr<MEReferencable>& p_dst, const MERefPtr<MEReferencable>& p_src) // name guessed
 {
@@ -68,7 +67,7 @@ static inline void AssignRefWithHolder(MERefPtr<MEReferencable>& p_dst, const ME
 
 // FUNCTION: GRACHTEN 0x0044ea60
 CShutterControl::CShutterControl() :
-    m_mode(3), m_unk0xa4(0.7f), m_unk0xa8(false), m_unk0xac(0.0f), m_unk0xcc(NULL), m_unk0xd0(NULL)
+    m_mode(3), m_slideTime(0.7f), m_showsBoat(false), m_progress(0.0f), m_upSound(NULL), m_downSound(NULL)
 {
     MEMaterial panel; // name guessed
     panel.m_textureEffect = 1;
@@ -77,7 +76,7 @@ CShutterControl::CShutterControl() :
     panel.m_depthWrite = false;
     panel.m_skipLevels = 0;
     panel.m_disableFog = true;
-    AssignRefWithHolder(m_unk0xc4, MELoadMaterial(panel));
+    AssignRefWithHolder(m_panel, MELoadMaterial(panel));
 
     MEMaterial boat; // name guessed
     boat.m_textureEffect = 7;
@@ -87,16 +86,16 @@ CShutterControl::CShutterControl() :
     boat.m_depthWrite = false;
     boat.m_skipLevels = 0;
     boat.m_disableFog = true;
-    m_unk0xc8 = MELoadMaterial(boat);
+    m_boat = MELoadMaterial(boat);
 
-    m_unk0xcc = g_audioManager->GetStereoSource("Media\\Menu\\PanelUp.wav", (MEObject*) this, true);
-    m_unk0xd0 = g_audioManager->GetStereoSource("Media\\Menu\\PanelDown.wav", (MEObject*) this, true);
+    m_upSound = g_audioManager->GetStereoSource("Media\\Menu\\PanelUp.wav", (MEObject*) this, true);
+    m_downSound = g_audioManager->GetStereoSource("Media\\Menu\\PanelDown.wav", (MEObject*) this, true);
 
-    m_unk0xb4.push_back(new METextControl(
-        g_unk0x4ed92c, g_unk0x4ed930, g_unk0x4ed924, g_unk0x4ed928, g_unk0x4ed934, g_stringTable.GetString(10012),
-        g_unk0x521bf0, g_unk0x50e378, true, true, 0
+    m_texts.push_back(new METextControl(
+        g_titleX, g_titleY, g_titleCharWidth, g_titleCharHeight, g_charSpacing, g_stringTable.GetString(10012),
+        g_titleColor, g_fontFile, true, true, 0
     ));
-    m_unk0xb4.back()->SetVisible(false);
+    m_texts.back()->SetVisible(false);
 
     // Each text is a name and, after a '#', its value. names guessed
     for (int i = 0; i < 8; i++) {
@@ -107,22 +106,22 @@ CShutterControl::CShutterControl() :
             value = name.Right(name.GetLength() - hash - 1);
             name = name.Left(hash);
         }
-        float step = g_unk0x4ed944 * 0.8f;
-        m_unk0xb4.push_back(new METextControl(
-            g_unk0x4ed938, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, name,
-            g_unk0x521bf4, g_unk0x50e378, true, true, 0
+        float step = g_charHeight * 0.8f;
+        m_texts.push_back(new METextControl(
+            g_nameX, i * step + g_titleY + g_titleCharHeight, g_charWidth, g_charHeight, g_charSpacing, name,
+            g_textColor, g_fontFile, true, true, 0
         ));
-        m_unk0xb4.back()->SetVisible(false);
-        m_unk0xb4.push_back(new METextControl(
-            g_unk0x4ed93c, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934,
-            value, g_unk0x521bf4, g_unk0x50e378, true, true, 0
+        m_texts.back()->SetVisible(false);
+        m_texts.push_back(new METextControl(
+            g_valueX, i * step + g_titleY + g_titleCharHeight, g_charWidth, g_charHeight, g_charSpacing,
+            value, g_textColor, g_fontFile, true, true, 0
         ));
-        m_unk0xb4.back()->SetVisible(false);
+        m_texts.back()->SetVisible(false);
     }
 
-    m_unk0xc0 = new METextControl(
-        g_unk0x4ed948, g_unk0x4ed94c, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, "", g_unk0x521bf4,
-        g_unk0x50e378, true, true, 0
+    m_caption = new METextControl(
+        g_captionX, g_captionY, g_charWidth, g_charHeight, g_charSpacing, "", g_textColor,
+        g_fontFile, true, true, 0
     );
 }
 
@@ -135,31 +134,31 @@ CString CShutterControl::GetName()
 // FUNCTION: GRACHTEN 0x0044f140
 CShutterControl::~CShutterControl()
 {
-    if (m_unk0xcc) {
-        m_unk0xcc->Release(false);
-        m_unk0xcc = NULL;
+    if (m_upSound) {
+        m_upSound->Release(false);
+        m_upSound = NULL;
     }
-    if (m_unk0xd0) {
-        m_unk0xd0->Release(false);
-        m_unk0xd0 = NULL;
+    if (m_downSound) {
+        m_downSound->Release(false);
+        m_downSound = NULL;
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044f290
-void CShutterControl::FUN_0044f290() // name guessed
+void CShutterControl::Raise()
 {
     m_mode = 0;
-    if (m_unk0xcc != NULL) {
-        m_unk0xcc->Play(false);
+    if (m_upSound != NULL) {
+        m_upSound->Play(false);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044f2b0
-void CShutterControl::FUN_0044f2b0() // name guessed
+void CShutterControl::Lower()
 {
     m_mode = 2;
-    if (m_unk0xd0 != NULL) {
-        m_unk0xd0->Play(false);
+    if (m_downSound != NULL) {
+        m_downSound->Play(false);
     }
 }
 
@@ -169,34 +168,34 @@ void CShutterControl::FUN_0044f2b0() // name guessed
 // FUNCTION: GRACHTEN 0x0044f2d0
 void CShutterControl::SetText(const CString& p_text)
 {
-    if (m_unk0xc0) {
-        ((METextControl*) ((CMenuControlHolder&) m_unk0xc0).Get())->SetText(p_text);
+    if (m_caption) {
+        ((METextControl*) ((CMenuControlHolder&) m_caption).Get())->SetText(p_text);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044f330
-void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
+void CShutterControl::ShowTexts(bool p_show)
 {
-    for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
-        m_unk0xb4[i]->m_visible = p_unk;
+    for (unsigned int i = 0; i < m_texts.size(); i++) {
+        m_texts[i]->m_visible = p_show;
     }
 }
 
 // Shows the secret level text on the panel's second text control and empties
-// the others; the second one is also switched to p_unk. Does nothing when
-// p_unk is false. names guessed
+// the others; the second one is also switched to p_show. Does nothing when
+// p_show is false. names guessed
 // FUNCTION: GRACHTEN 0x0044f360
-void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
+void CShutterControl::ShowSecretLevel(bool p_show)
 {
-    if (p_unk) {
-        for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
+    if (p_show) {
+        for (unsigned int i = 0; i < m_texts.size(); i++) {
             switch (i) {
             case 1:
-                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[1]).Get())->SetText("You've found the secret level...");
-                m_unk0xb4[1]->m_visible = p_unk;
+                ((METextControl*) ((CMenuControlHolder&) m_texts[1]).Get())->SetText("You've found the secret level...");
+                m_texts[1]->m_visible = p_show;
                 break;
             default:
-                ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[i]).Get())->SetText("");
+                ((METextControl*) ((CMenuControlHolder&) m_texts[i]).Get())->SetText("");
                 break;
             }
         }
@@ -205,16 +204,16 @@ void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
 
 // Where the second sprite goes and how big it is.
 // GLOBAL: GRACHTEN 0x004ed910
-static const float g_unk0x4ed910 = 0.1171875f;
+static const float g_boatStartX = 0.1171875f;
 
 // GLOBAL: GRACHTEN 0x004ed914
-static const float g_unk0x4ed914 = 0.76171875f;
+static const float g_boatEndX = 0.76171875f;
 
 // GLOBAL: GRACHTEN 0x004ed91c
-static const float g_unk0x4ed91c = 0.125f;
+static const float g_boatWidth = 0.125f;
 
 // GLOBAL: GRACHTEN 0x004ed920
-static const float g_unk0x4ed920 = 0.078125f;
+static const float g_boatHeight = 0.078125f;
 
 // As in SetCellMatrix, pass the control last so VC6 keeps it in EDI
 // while constructing the transform.
@@ -229,28 +228,28 @@ void CShutterControl::Draw()
     if (m_mode == 1) {
         return;
     }
-    if (m_unk0xc4) {
+    if (m_panel) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
-        MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+        MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_panel, &g_colorWhite);
     }
-    if (m_unk0xa8 && m_unk0xc8) {
+    if (m_showsBoat && m_boat) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
         MEDrawRectangle(
-            (g_unk0x4ed914 - g_unk0x4ed910) * m_unk0xac + g_unk0x4ed910, position.m_y + 0.72265625f,
-            g_unk0x4ed91c, g_unk0x4ed920, &m_unk0xc8, &g_colorWhite
+            (g_boatEndX - g_boatStartX) * m_progress + g_boatStartX, position.m_y + 0.72265625f,
+            g_boatWidth, g_boatHeight, &m_boat, &g_colorWhite
         );
     }
-    for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
+    for (unsigned int i = 0; i < m_texts.size(); i++) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
         MEVector3 offset(0.0f, position.m_y, 0.0f); // name guessed
-        SetTextMatrix(METransform(offset), m_unk0xb4[i]);
-        if (m_unk0xb4[i]->m_visible) {
-            m_unk0xb4[i]->Draw();
+        SetTextMatrix(METransform(offset), m_texts[i]);
+        if (m_texts[i]->m_visible) {
+            m_texts[i]->Draw();
         }
     }
-    SetTextMatrix(METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f)), m_unk0xc0);
-    if (m_unk0xc0->m_visible) {
-        m_unk0xc0->Draw();
+    SetTextMatrix(METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f)), m_caption);
+    if (m_caption->m_visible) {
+        m_caption->Draw();
     }
 }
 
@@ -274,14 +273,14 @@ void CShutterControl::Update()
         height = 0.0f;
         break;
     case 0:
-        height -= frameTime / (m_unk0xa4 * 1000.0f);
+        height -= frameTime / (m_slideTime * 1000.0f);
         if (height < -1.1f) {
             height = -1.1f;
             m_mode = 1;
         }
         break;
     case 2:
-        height += frameTime / (m_unk0xa4 * 1000.0f);
+        height += frameTime / (m_slideTime * 1000.0f);
         if (height > 0.0f) {
             height = 0.0f;
             m_mode = 3;

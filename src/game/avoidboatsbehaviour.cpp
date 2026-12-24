@@ -49,7 +49,7 @@ static inline float LengthOf(const MEVector3& p_vector)
 #pragma inline_depth()
 
 // The distance to the nearest other control, from the boats in the object
-// list and the controls of the list source; -1 when none is within 2. It
+// list and the controls of the stage; -1 when none is within 2. It
 // also builds twice the boat's vector at 0x94 and never uses it.
 // FUNCTION: GRACHTEN 0x0045a560
 float CAvoidBoatsBehaviour::TimeToNearestCollision(CBoatControl* p_boat)
@@ -70,10 +70,10 @@ float CAvoidBoatsBehaviour::TimeToNearestCollision(CBoatControl* p_boat)
         }
     }
 
-    for (std::vector<CItemListSourceUnk0x78>::iterator item = g_objectList.m_unk0x04->m_unk0x74.begin();
-         item != g_objectList.m_unk0x04->m_unk0x74.end(); item++) {
-        if ((CBoatControl*) (MEControl*) item->m_unk0x0c != p_boat) {
-            float distance = TimeToCollision(p_boat, item->m_unk0x0c);
+    for (std::vector<CStageBoat>::iterator item = g_objectList.m_stage->m_boats.begin();
+         item != g_objectList.m_stage->m_boats.end(); item++) {
+        if ((CBoatControl*) (MEControl*) item->m_control != p_boat) {
+            float distance = TimeToCollision(p_boat, item->m_control);
             if (distance < nearest) {
                 nearest = distance;
             }

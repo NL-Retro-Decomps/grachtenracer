@@ -140,7 +140,7 @@ void CMenuModule::Close()
 // name guessed
 static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 {
-    return p_holder.m_unk0x00;
+    return p_holder.m_ptr;
 }
 
 // FUNCTION: GRACHTEN 0x0041a360
@@ -170,16 +170,16 @@ void CMenuModule::Open()
     g_world->AddChild(m_unk0x3c);
     g_world->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
     MEPivotFocusCam* camera = new MEPivotFocusCam(CThreeDwords(), CThreeDwords(), 0.0f); // name guessed
-    if (m_unk0x30.m_unk0x00 != camera) {
-        if (m_unk0x30.m_unk0x00) {
-            m_unk0x30.m_unk0x00->ReleaseCount();
-            m_unk0x30.m_unk0x00 = NULL;
+    if (m_unk0x30.m_ptr != camera) {
+        if (m_unk0x30.m_ptr) {
+            m_unk0x30.m_ptr->ReleaseCount();
+            m_unk0x30.m_ptr = NULL;
         }
-        m_unk0x30.m_unk0x00 = camera;
+        m_unk0x30.m_ptr = camera;
         ((CRefHolder*) &m_unk0x30)->AddRefHolder();
     }
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
+    if (m_unk0x30.m_ptr) {
+        m_unk0x30.m_ptr->SetSpeed(0.003f);
     }
     g_world->AddChild(MenuCameraOf(m_unk0x30));
     m_unk0x34 = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
@@ -457,7 +457,7 @@ void CMenuModule::FUN_0041ae20()
         }
         else if (m_unk0x2c->m_mode == 3) {
             if (m_unk0x2c) {
-                m_unk0x2c->FUN_0044f290();
+                m_unk0x2c->Raise();
             }
         }
         break;
@@ -472,7 +472,7 @@ void CMenuModule::FUN_0041ae20()
         }
         else if (m_unk0x2c->m_mode == 1) {
             if (m_unk0x2c) {
-                m_unk0x2c->FUN_0044f2b0();
+                m_unk0x2c->Lower();
             }
         }
         break;

@@ -24,11 +24,11 @@ struct CBlastRay { // SIZE 0x20
 };
 
 struct CBlastHit { // SIZE 0x20
-    CBlastHit() : m_point(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+    CBlastHit() : m_point(0.0f, 0.0f, 0.0f), m_depth(0.0f), m_control(NULL) {}
 
     MEVector3 m_point;    // 0x00
     CThreeDwords m_normal; // 0x0c
-    float m_unk0x18;        // 0x18
+    float m_depth;        // 0x18
     MEControl* m_control;   // 0x1c
 };
 

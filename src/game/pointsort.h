@@ -18,7 +18,7 @@ inline void SortByPoints(CObjectEntry** p_first, CObjectEntry** p_end) // name g
             for (p = bottom; p < top; p++) {
                 CObjectEntry* next = p[1]; // name guessed
                 CObjectEntry* entry = p[0]; // name guessed
-                if ((long) next->m_unk0x0c[7] > (long) entry->m_unk0x0c[7]) {
+                if ((long) next->m_raceWords[7] > (long) entry->m_raceWords[7]) {
                     p[0] = next;
                     p[1] = entry;
                     swapped = p;
@@ -29,7 +29,7 @@ inline void SortByPoints(CObjectEntry** p_first, CObjectEntry** p_end) // name g
             for (p = top; p > bottom; p--) {
                 CObjectEntry* previous = p[-1]; // name guessed
                 CObjectEntry* entry = p[0]; // name guessed
-                if ((long) entry->m_unk0x0c[7] > (long) previous->m_unk0x0c[7]) {
+                if ((long) entry->m_raceWords[7] > (long) previous->m_raceWords[7]) {
                     p[-1] = entry;
                     p[0] = previous;
                     swapped = p;

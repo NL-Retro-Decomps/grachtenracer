@@ -427,7 +427,7 @@ CFakeFloatingControl::CFakeFloatingControl(METransform p_matrix, const char* p_m
 // name guessed: as in floatingcontrol.cpp
 static inline CWaterControl* GetWater()
 {
-    return g_objectList.m_unk0x00->m_unk0x20;
+    return g_objectList.m_scenery->m_water;
 }
 
 // The function below runs out of VC6's inline budget, as the boat's step
@@ -493,7 +493,7 @@ void CFakeFloatingControl::Update()
     CThreeDwords water[3]; // name guessed: the points moved to the water's height
     for (int i = 0; i < 3; i++) {
         water[i] = points[i];
-        water[i].m_y = GetWater()->FUN_00457c60((const MEVector3&) points[i]);
+        water[i].m_y = GetWater()->GetHeight((const MEVector3&) points[i]);
     }
 
     float time = g_game->m_frameTime * 0.001f; // name guessed

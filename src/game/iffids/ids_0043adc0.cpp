@@ -515,17 +515,17 @@ bool CCanalBounds::LoadText(const char* p_path)
             file >> index;
             node->AddPoint(CCanalBoundsPoint(positions[index]));
         }
-        if (m_unk0xb4.m_x > node->m_box.m_min.m_x) {
-            m_unk0xb4.m_x = node->m_box.m_min.m_x;
+        if (m_min.m_x > node->m_box.m_min.m_x) {
+            m_min.m_x = node->m_box.m_min.m_x;
         }
-        if (m_unk0xb4.m_z > node->m_box.m_min.m_y) {
-            m_unk0xb4.m_z = node->m_box.m_min.m_y;
+        if (m_min.m_z > node->m_box.m_min.m_y) {
+            m_min.m_z = node->m_box.m_min.m_y;
         }
-        if (m_unk0xc0.m_x < node->m_box.m_max.m_x) {
-            m_unk0xc0.m_x = node->m_box.m_max.m_x;
+        if (m_max.m_x < node->m_box.m_max.m_x) {
+            m_max.m_x = node->m_box.m_max.m_x;
         }
-        if (m_unk0xc0.m_z < node->m_box.m_max.m_y) {
-            m_unk0xc0.m_z = node->m_box.m_max.m_y;
+        if (m_max.m_z < node->m_box.m_max.m_y) {
+            m_max.m_z = node->m_box.m_max.m_y;
         }
         nodes.push_back(node);
     }
@@ -538,7 +538,7 @@ bool CCanalBounds::LoadText(const char* p_path)
         }
     }
     SortNodes(nodes);
-    m_unk0xb0 = BuildTree(nodes);
+    m_root = BuildTree(nodes);
     return true;
 }
 
@@ -606,14 +606,14 @@ void ReadNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoun
 void ReadCanalBounds(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBounds* p_bounds) // name guessed
 {
     MEIFFReadChunk prop(p_reader);
-    ReadVector3(p_reader, &p_bounds->m_unk0xb4);
-    ReadVector3(p_reader, &p_bounds->m_unk0xc0);
+    ReadVector3(p_reader, &p_bounds->m_min);
+    ReadVector3(p_reader, &p_bounds->m_max);
     prop.Close();
     MEIFFReadChunk link(p_reader);
-    ReadNodeLink(p_reader, link, &p_bounds->m_unk0xb0);
+    ReadNodeLink(p_reader, link, &p_bounds->m_root);
     link.Close();
     MEIFFReadChunk contents(p_reader);
-    ReadNodeContents(p_reader, contents, p_bounds->m_unk0xb0);
+    ReadNodeContents(p_reader, contents, p_bounds->m_root);
     contents.Close();
     p_chunk.Close();
 }
@@ -647,14 +647,14 @@ static inline MEVector2 EdgeDirection(const MEVector2& p_from, const MEVector2& 
 // FUNCTION: GRACHTEN 0x0043d350
 void ReadNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNode* p_node) // name guessed
 {
-    if (p_node->m_unk0x10) {
+    if (p_node->m_inside) {
         MEIFFReadChunk child(p_reader);
-        ReadNodeContents(p_reader, child, p_node->m_unk0x10);
+        ReadNodeContents(p_reader, child, p_node->m_inside);
         child.Close();
     }
-    if (p_node->m_unk0x14) {
+    if (p_node->m_outside) {
         MEIFFReadChunk child(p_reader);
-        ReadNodeContents(p_reader, child, p_node->m_unk0x14);
+        ReadNodeContents(p_reader, child, p_node->m_outside);
         child.Close();
     }
     if (p_chunk.NextChunk()) {
@@ -689,15 +689,15 @@ void WriteCanalBounds(MEIFFOStream& p_writer, CCanalBounds* p_bounds) // name gu
 {
     MEIFFWriteChunk group(p_writer, g_idCBND, true);
     MEIFFWriteChunk prop(p_writer, g_idPROP, false);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_x);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_y);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xb4.m_z);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_x);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_y);
-    WriteIffFloat(p_writer, p_bounds->m_unk0xc0.m_z);
+    WriteIffFloat(p_writer, p_bounds->m_min.m_x);
+    WriteIffFloat(p_writer, p_bounds->m_min.m_y);
+    WriteIffFloat(p_writer, p_bounds->m_min.m_z);
+    WriteIffFloat(p_writer, p_bounds->m_max.m_x);
+    WriteIffFloat(p_writer, p_bounds->m_max.m_y);
+    WriteIffFloat(p_writer, p_bounds->m_max.m_z);
     prop.End();
-    WriteNodeLink(p_writer, p_bounds->m_unk0xb0);
-    WriteNodeContents(p_writer, p_bounds->m_unk0xb0);
+    WriteNodeLink(p_writer, p_bounds->m_root);
+    WriteNodeContents(p_writer, p_bounds->m_root);
     group.End();
 }
 
@@ -714,8 +714,8 @@ void WriteNodePlane(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name gu
     WriteIffFloat(p_writer, p_node->m_box.m_max.m_x);
     WriteIffFloat(p_writer, p_node->m_box.m_max.m_y);
     prop.End();
-    WriteNodeLink(p_writer, p_node->m_unk0x10);
-    WriteNodeLink(p_writer, p_node->m_unk0x14);
+    WriteNodeLink(p_writer, p_node->m_inside);
+    WriteNodeLink(p_writer, p_node->m_outside);
     group.End();
 }
 
@@ -727,11 +727,11 @@ void WriteNodePlane(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name gu
 inline void WriteNodeContents(MEIFFOStream& p_writer, CCanalBoundsNode* p_node) // name guessed
 {
     MEIFFWriteChunk group(p_writer, g_idCPLC, true);
-    if (p_node->m_unk0x10) {
-        WriteNodeContents(p_writer, p_node->m_unk0x10);
+    if (p_node->m_inside) {
+        WriteNodeContents(p_writer, p_node->m_inside);
     }
-    if (p_node->m_unk0x14) {
-        WriteNodeContents(p_writer, p_node->m_unk0x14);
+    if (p_node->m_outside) {
+        WriteNodeContents(p_writer, p_node->m_outside);
     }
     for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
         MEIFFWriteChunk point(p_writer, g_idCPLS, true);
@@ -767,10 +767,10 @@ void ReadNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBoundsNo
             ReadFloatPair(p_reader, &node->m_box.m_max.m_x);
             prop.Close();
             MEIFFReadChunk first(p_reader);
-            ReadNodeLink(p_reader, first, &node->m_unk0x10);
+            ReadNodeLink(p_reader, first, &node->m_inside);
             first.Close();
             MEIFFReadChunk second(p_reader);
-            ReadNodeLink(p_reader, second, &node->m_unk0x14);
+            ReadNodeLink(p_reader, second, &node->m_outside);
             second.Close();
             plane.Close();
         }

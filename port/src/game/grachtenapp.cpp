@@ -291,14 +291,14 @@ void CGrachtenApp::ChooseRacers(bool p_opponents)
 }
 
 // The picture that is there while a track loads, with its name.
-void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
+void CGrachtenApp::MakeLoadShutter(bool p_showTexts, bool p_secretLevel)
 {
     CShutterControl* shutter = new CShutterControl();
     m_loadShutter = shutter;
-    shutter->FUN_0044f330(p_unk1);
-    shutter->FUN_0044f360(p_unk2);
-    shutter->m_unk0xa8 = true;
-    shutter->m_unk0xac = 0.0f;
+    shutter->ShowTexts(p_showTexts);
+    shutter->ShowSecretLevel(p_secretLevel);
+    shutter->m_showsBoat = true;
+    shutter->m_progress = 0.0f;
     m_loadTotal = 0.0f;
     m_loadStep = 1.0f;
     CString text = m_championship ? m_championship->m_info.m_name : CString("");
@@ -383,9 +383,9 @@ static void StopMenuMusic()
     }
 }
 
-static void LoadTrack(bool p_unk1, bool p_unk2)
+static void LoadTrack(bool p_showTexts, bool p_secretLevel)
 {
-    theApp.MakeLoadShutter(p_unk1, p_unk2);
+    theApp.MakeLoadShutter(p_showTexts, p_secretLevel);
     g_objectList.SetSources(theApp.m_track);
     theApp.m_loadShutter = NULL;
 }
@@ -662,7 +662,7 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
         ChooseRacers(true);
         // The original clears the first entry's score every time round.
         for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
-            g_objectList.GetEntry(0).m_unk0x0c[7] = 0;
+            g_objectList.GetEntry(0).m_raceWords[7] = 0;
         }
         OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
         break;
@@ -693,10 +693,10 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
             OpenScreen(SCREEN_MAIN_MENU);
             break;
         }
-        int score = (int) pActive->m_unk0x0c[7];
+        int score = (int) pActive->m_raceWords[7];
         bool bWon = true;
         for (unsigned int k = 0; k < g_objectList.GetEntryCount(); k++) {
-            if ((int) g_objectList.GetEntry(k).m_unk0x0c[7] > score) {
+            if ((int) g_objectList.GetEntry(k).m_raceWords[7] > score) {
                 bWon = false;
             }
         }
@@ -896,7 +896,7 @@ apply_volume:
 // any track.
 void CGrachtenApp::ChooseDemoTrack()
 {
-    if (g_objectList.m_unk0x00 != NULL) {
+    if (g_objectList.m_scenery != NULL) {
         std::vector<CTrackInfo*> tracks;
         std::vector<CChampionshipInfo*> championships;
         unsigned long i;
@@ -909,7 +909,7 @@ void CGrachtenApp::ChooseDemoTrack()
                 CTrackInfo* track =
                     GetGameInfo()->GetChampionships()[i]->GetTracks()[j];
                 if (track != NULL && _mbscmp((const unsigned char*) (LPCTSTR) track->m_sceneryFile,
-                        (const unsigned char*) (LPCTSTR) g_objectList.m_unk0x00->m_unk0x00) == 0) {
+                        (const unsigned char*) (LPCTSTR) g_objectList.m_scenery->m_name) == 0) {
                     tracks.push_back(track);
                     championships.push_back(GetGameInfo()->GetChampionships()[i]);
                 }
@@ -932,7 +932,7 @@ void CGrachtenApp::ChooseDemoTrack()
 void ShowLoadProgress(float p_progress)
 {
     if (theApp.m_loadShutter.m_ptr) {
-        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->m_unk0xac = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
+        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->m_progress = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
         ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Update();
         g_3dAPI->BeginScene();
         ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Draw();

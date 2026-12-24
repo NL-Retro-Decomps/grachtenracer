@@ -20,14 +20,14 @@ public:
 
     void ChangeCamera(); // 0x0043f700, name guessed: picks another target and camera
 
-    MERefPtr<CChaseCamera> m_unk0xac;    // 0xac, name guessed: the first of its three cameras
-    MERefPtr<CFixedCamera> m_unk0xb0;    // 0xb0, name guessed: the second
-    MERefPtr<CHeliCamera> m_unk0xb4;     // 0xb4, name guessed: the third
-    int m_unk0xb8;              // 0xb8, which sub camera is in use: 0, 1 or 2
-    unsigned int m_unk0xbc;     // 0xbc, name guessed: when it was picked
-    unsigned int m_unk0xc0;     // 0xc0, name guessed: how long it stays, 9000 at first
-    int m_unk0xc4;              // 0xc4, name guessed: last change of target
-    int m_unk0xc8;              // 0xc8, name guessed: when to pick a new target
+    MERefPtr<CChaseCamera> m_chaseCamera; // 0xac, the first of its three cameras
+    MERefPtr<CFixedCamera> m_fixedCamera; // 0xb0, the second
+    MERefPtr<CHeliCamera> m_heliCamera;   // 0xb4, the third
+    int m_activeCamera;                   // 0xb8, which sub camera is in use: 0, 1 or 2
+    unsigned int m_cameraStart;           // 0xbc, when it was picked
+    unsigned int m_cameraDuration;        // 0xc0, how long it stays, 9000 at first
+    int m_targetStart;                    // 0xc4, last change of target
+    int m_targetDuration;                 // 0xc8, when to pick a new target
 };
 
 #endif // DIRECTORCAMERA_H

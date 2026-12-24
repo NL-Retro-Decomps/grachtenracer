@@ -16,7 +16,7 @@ public:
     void SetTarget(MEControl* p_target); // vtable+0x44, follows the target and flies above it
 
     MEVector3 m_velocity; // 0xac, name guessed
-    bool m_unk0xb8;       // 0xb8, true until the first update places the camera at once
+    bool m_justPlaced;    // 0xb8, true until the first update places the camera at once
 };
 
 #endif // HELICAMERA_H

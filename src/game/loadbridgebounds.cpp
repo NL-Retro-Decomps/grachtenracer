@@ -104,14 +104,14 @@ bool CBridgeBounds::Load(const char* p_path)
         for (int k = 0; k < pointCount; k++) {
             int index;
             file >> index;
-            span.m_unk0x04.push_back(CBridgeQuad(positions[index]));
+            span.m_edges.push_back(CBridgeQuad(positions[index]));
             span.m_height = positions[index].m_y;
         }
-        for (unsigned int n = 0; n < span.m_unk0x04.size(); n++) {
-            CBridgeQuad& quad = span.m_unk0x04[n];
-            quad.m_unk0x08 = span.m_unk0x04[(n + 1) % span.m_unk0x04.size()].m_corner;
-            quad.m_edge = SpanDirection(quad.m_corner, quad.m_unk0x08);
-            quad.m_length = (quad.m_unk0x08 - quad.m_corner).Length();
+        for (unsigned int n = 0; n < span.m_edges.size(); n++) {
+            CBridgeQuad& quad = span.m_edges[n];
+            quad.m_nextCorner = span.m_edges[(n + 1) % span.m_edges.size()].m_corner;
+            quad.m_edge = SpanDirection(quad.m_corner, quad.m_nextCorner);
+            quad.m_length = (quad.m_nextCorner - quad.m_corner).Length();
             quad.m_normal = CBridgeQuadVector(quad.m_edge.m_y, -quad.m_edge.m_x);
             quad.m_distance = -quad.m_corner.Dot(quad.m_normal);
 
@@ -134,8 +134,8 @@ bool CBridgeBounds::Load(const char* p_path)
                 }
             }
         }
-        m_unk0xa0.push_back(span);
+        m_spans.push_back(span);
     }
-    SortSpans(m_unk0xa0.begin(), m_unk0xa0.end());
+    SortSpans(m_spans.begin(), m_spans.end());
     return true;
 }

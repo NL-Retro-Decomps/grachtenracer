@@ -431,29 +431,29 @@ static inline MEVector2 Flat(const MEVector3& p_point)
 // FUNCTION: GRACHTEN 0x00455920
 void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
 {
-    MEVector2 from = Flat(p_bounds->m_unk0xb4); // name guessed
-    MEVector2 to = Flat(p_bounds->m_unk0xc0);   // name guessed
+    MEVector2 from = Flat(p_bounds->m_min); // name guessed
+    MEVector2 to = Flat(p_bounds->m_max);   // name guessed
     from.m_x -= 1.0f;
     to.m_x += 1.0f;
     from.m_y -= 1.0f;
     to.m_y += 1.0f;
     SetArea(from, to);
 
-    int bytes = m_unk0xa0 * m_unk0xa0 / 8; // name guessed
+    int bytes = m_gridSize * m_gridSize / 8; // name guessed
     unsigned char* inside = new unsigned char[bytes]; // name guessed
     int x, y;
-    for (y = 0; y < m_unk0xa0; y++) {
-        for (x = 0; x < m_unk0xa0; x++) {
+    for (y = 0; y < m_gridSize; y++) {
+        for (x = 0; x < m_gridSize; x++) {
             MEVector2 point = Flat(m_matrix.TransformPoint(MEVector3((float) x, 0.0f, (float) y))); // name guessed
-            SetCellAt(inside, m_unk0xa0, x, y, p_bounds->FindNode(point) != NULL);
+            SetCellAt(inside, m_gridSize, x, y, p_bounds->FindNode(point) != NULL);
         }
     }
 
     unsigned char* bits = new unsigned char[bytes]; // name guessed
-    for (y = 0; y < m_unk0xa0; y++) {
-        for (x = 0; x < m_unk0xa0; x++) {
+    for (y = 0; y < m_gridSize; y++) {
+        for (x = 0; x < m_gridSize; x++) {
             SetCellAt(
-                bits, m_unk0xa0, x, y,
+                bits, m_gridSize, x, y,
                 CellAt(inside, x - 1, y - 1) || CellAt(inside, x - 1, y) || CellAt(inside, x - 1, y + 1)
                     || CellAt(inside, x, y - 1) || CellAt(inside, x, y) || CellAt(inside, x, y + 1)
                     || CellAt(inside, x + 1, y - 1) || CellAt(inside, x + 1, y) || CellAt(inside, x + 1, y + 1)
@@ -465,7 +465,7 @@ void CWaterControl::SaveCells(CCanalBounds* p_bounds, const char* p_name)
     if (file.is_open()) {
         MEIFFOStream& writer = file;
         MEIFFWriteChunk chunk(writer, g_idWTCL, false);
-        WriteIffInt(writer, m_unk0xa0);
+        WriteIffInt(writer, m_gridSize);
         WriteIffFloat(writer, from.m_x);
         WriteIffFloat(writer, from.m_y);
         WriteIffFloat(writer, to.m_x);
@@ -492,7 +492,7 @@ bool CWaterControl::Load(const char* p_name)
     }
     long size; // name guessed
     ReadIffInt(reader, &size);
-    if (size != m_unk0xa0) {
+    if (size != m_gridSize) {
         return false;
     }
     MEVector2 from(0.0f, 0.0f); // name guessed
@@ -502,7 +502,7 @@ bool CWaterControl::Load(const char* p_name)
     ReadIffFloat(reader, &to.m_x);
     ReadIffFloat(reader, &to.m_y);
     SetArea(from, to);
-    int bytes = m_unk0xa0 * m_unk0xa0 / 8; // name guessed
+    int bytes = m_gridSize * m_gridSize / 8; // name guessed
     unsigned char* bits = new unsigned char[bytes]; // name guessed
     ReadIffBytes(reader, bits, bytes);
     SetCells(bits);

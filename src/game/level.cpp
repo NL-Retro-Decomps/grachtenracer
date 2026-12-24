@@ -6,7 +6,7 @@
 #include "engine/meutil.h"
 
 DECOMP_SIZE_ASSERT(CLevel, 0xdc)
-DECOMP_SIZE_ASSERT(CLevelUnk0x0c, 0x0c)
+DECOMP_SIZE_ASSERT(CSectorName, 0x0c)
 DECOMP_SIZE_ASSERT(CLevelDirection, 0x08)
 DECOMP_SIZE_ASSERT(CLevelView, 0x1c)
 
@@ -23,15 +23,15 @@ static inline CSector* SectorForPoint(CLevel* p_level, const MEVector2& p_point)
 #pragma inline_depth(2)
     int index = p_level->FindSector(p_point); // name guessed
 #pragma inline_depth()
-    return index < 0 ? NULL : (CSector*) (MEControl*) p_level->m_unk0xa4[index];
+    return index < 0 ? NULL : (CSector*) (MEControl*) p_level->m_sectors[index];
 }
 
 // The level file's own chunk IDs from iffids/ids_00449150.cpp. Names guessed.
 extern MEIffID g_levelIdLIST;
 extern MEIffID g_levelIdNAME;
-void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevelUnk0x0c& p_entry); // 0x0044e120, name guessed
+void ReadLevelName(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CSectorName& p_entry); // 0x0044e120, name guessed
 
-static inline void ReadLevelNames(const char* p_path, std::vector<CLevelUnk0x0c>& p_names) // name guessed
+static inline void ReadLevelNames(const char* p_path, std::vector<CSectorName>& p_names) // name guessed
 {
     p_names.clear();
     MEIFFReader reader(p_path);
@@ -48,7 +48,7 @@ static inline void ReadLevelNames(const char* p_path, std::vector<CLevelUnk0x0c>
     while (root.NextChunk()) {
         MEIFFReadChunk chunk(reader);
 #pragma inline_depth(0)
-        CLevelUnk0x0c entry; // name guessed
+        CSectorName entry; // name guessed
 #pragma inline_depth()
         ReadLevelName(reader, chunk, entry);
         if (chunk.m_id.m_id != g_levelIdNAME.m_id) {
@@ -64,25 +64,25 @@ static inline void ReadLevelNames(const char* p_path, std::vector<CLevelUnk0x0c>
 // Read the names before assigning each to the sector that contains its point.
 // An unexpected chunk ends the list, but earlier names still apply. Names guessed.
 // FUNCTION: GRACHTEN 0x00449ec0
-void CLevel::FUN_00449ec0(const char* p_path)
+void CLevel::ReadNames(const char* p_path)
 {
-    std::vector<CLevelUnk0x0c> names; // name guessed
+    std::vector<CSectorName> names; // name guessed
     ReadLevelNames(p_path, names);
     for (unsigned int i = 0; i < names.size(); i++) {
-        CSector* sector = SectorForPoint(this, names[i].m_unk0x04); // name guessed
+        CSector* sector = SectorForPoint(this, names[i].m_point); // name guessed
         if (sector) {
 #pragma inline_depth(0)
-            sector->SetName(names[i].m_unk0x00);
+            sector->SetName(names[i].m_name);
 #pragma inline_depth()
         }
     }
 }
 
 // A free function between CLevel's functions: the point (x, y) as (x, 0, y).
-// It returns the vector by value: FUN_0044af70's copy of FindSector calls it
+// It returns the vector by value: AddControl's copy of FindSector calls it
 // and passes the returned pointer on. name guessed
 // FUNCTION: GRACHTEN 0x0044a1e0
-MEVector3 FUN_0044a1e0(const MEVector2& p_point) // name guessed
+MEVector3 PointOnGround(const MEVector2& p_point)
 {
     return MEVector3(p_point.m_x, 0.0f, p_point.m_y);
 }
@@ -96,17 +96,17 @@ void CSector::SetName(CString p_name) // name guessed
 // FUNCTION: GRACHTEN 0x0044a270
 void CLevel::Update()
 {
-    for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        m_unk0xa4[*it]->Update();
+    for (std::set<int>::iterator it = m_visibleSectors.begin(); it != m_visibleSectors.end(); it++) { // name guessed
+        m_sectors[*it]->Update();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044a2d0
 void CLevel::Draw()
 {
-    FUN_0044a750();
-    for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        m_unk0xa4[*it]->Draw();
+    UpdateView();
+    for (std::set<int>::iterator it = m_visibleSectors.begin(); it != m_visibleSectors.end(); it++) { // name guessed
+        m_sectors[*it]->Draw();
     }
 }
 
@@ -116,8 +116,8 @@ bool CLevel::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick
     MEPick pick; // name guessed
     float best;  // name guessed
     bool found = false; // name guessed
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        if (m_unk0xa4[i]->Pick(p_from, p_to, pick)) {
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        if (m_sectors[i]->Pick(p_from, p_to, pick)) {
             MEVector3 offset = pick.m_position - p_from; // name guessed
             float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y + offset.m_z * offset.m_z; // name guessed
             if (!found || distance < best) {
@@ -131,7 +131,7 @@ bool CLevel::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick
 }
 
 // Asks the sector the ray starts in, and through it the sectors next to it.
-// m_unk0xc8 keeps the sectors already asked. name guessed
+// m_askedSectors keeps the sectors already asked. name guessed
 // FUNCTION: GRACHTEN 0x0044a4c0
 bool CLevel::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
@@ -139,8 +139,8 @@ bool CLevel::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
     if (sector == -1) {
         return false;
     }
-    m_unk0xc8.clear();
-    if (FUN_0044a600(sector, p_ray, p_hit, p_skip)) {
+    m_askedSectors.clear();
+    if (CollideSector(sector, p_ray, p_hit, p_skip)) {
         return true;
     }
     return false;
@@ -152,21 +152,21 @@ bool CLevel::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 // reference to the vector: indexing sector->m_walls each time, or a reference
 // to the wall, gives other registers (67.4%, 69.9%). name guessed
 // FUNCTION: GRACHTEN 0x0044a600
-bool CLevel::FUN_0044a600(int p_sector, MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool CLevel::CollideSector(int p_sector, MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
-    std::pair<std::set<int>::iterator, bool> result = m_unk0xc8.insert(p_sector); // name guessed
+    std::pair<std::set<int>::iterator, bool> result = m_askedSectors.insert(p_sector); // name guessed
     if (!result.second) {
         return false;
     }
-    CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
+    CSector* sector = (CSector*) (MEControl*) m_sectors[p_sector];
     if (sector->Collide(p_ray, p_hit, p_skip)) {
         return true;
     }
     std::vector<CSectorWall>& walls = sector->m_walls; // name guessed
     for (unsigned int i = 0; i < walls.size(); i++) {
-        if (walls[i].m_unk0x10 && walls[i].m_unk0x14 != -1
+        if (walls[i].m_open && walls[i].m_neighbour != -1
             && MEPlaneDistance(walls[i].m_plane, p_ray->m_sphere.m_center) < p_ray->m_sphere.m_radius + 10.0f
-            && FUN_0044a600(walls[i].m_unk0x14, p_ray, p_hit, p_skip)) {
+            && CollideSector(walls[i].m_neighbour, p_ray, p_hit, p_skip)) {
             return true;
         }
     }
@@ -176,8 +176,8 @@ bool CLevel::FUN_0044a600(int p_sector, MECollisionTree* p_ray, MEHit* p_hit, ME
 // FUNCTION: GRACHTEN 0x0044a710
 void CLevel::ForEachMaterial(MEControlCallback p_callback)
 {
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        m_unk0xa4[i]->ForEachMaterial(p_callback);
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        m_sectors[i]->ForEachMaterial(p_callback);
     }
 }
 
@@ -191,8 +191,8 @@ static inline bool ContainsPoint(CSector* p_sector, const MESize2& p_point)
 // name guessed
 inline int CLevel::FindSectorAt(const MESize2& p_point)
 {
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        if (ContainsPoint((CSector*) (MEControl*) m_unk0xa4[i], p_point)) {
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        if (ContainsPoint((CSector*) (MEControl*) m_sectors[i], p_point)) {
             return i;
         }
     }
@@ -202,29 +202,29 @@ inline int CLevel::FindSectorAt(const MESize2& p_point)
 // Clears the set of sectors to draw, finds the sector the camera is in (the
 // last one, a neighbour of it, or any), and walks what it sees from there.
 // FUNCTION: GRACHTEN 0x0044a970
-void CLevel::FUN_0044a970(const CLevelView& p_view)
+void CLevel::FindVisibleSectors(const CLevelView& p_view)
 {
-    m_unk0xb4.clear();
-    if (m_unk0xa0 < 0
-        || !ContainsPoint((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0], p_view.m_origin)) {
+    m_visibleSectors.clear();
+    if (m_cameraSector < 0
+        || !ContainsPoint((CSector*) (MEControl*) m_sectors[m_cameraSector], p_view.m_origin)) {
         bool found = false; // name guessed
-        if (m_unk0xa0 >= 0) {
-            std::vector<CSectorWall>& walls = ((CSector*) (MEControl*) m_unk0xa4[m_unk0xa0])->m_walls; // name guessed
+        if (m_cameraSector >= 0) {
+            std::vector<CSectorWall>& walls = ((CSector*) (MEControl*) m_sectors[m_cameraSector])->m_walls;
             for (std::vector<CSectorWall>::iterator it = walls.begin(); it != walls.end(); it++) {
-                if (it->m_unk0x14 != -1
-                    && ContainsPoint((CSector*) (MEControl*) m_unk0xa4[it->m_unk0x14], p_view.m_origin)) {
-                    m_unk0xa0 = it->m_unk0x14;
+                if (it->m_neighbour != -1
+                    && ContainsPoint((CSector*) (MEControl*) m_sectors[it->m_neighbour], p_view.m_origin)) {
+                    m_cameraSector = it->m_neighbour;
                     found = true;
                     break;
                 }
             }
         }
         if (!found) {
-            m_unk0xa0 = FindSectorAt(p_view.m_origin);
+            m_cameraSector = FindSectorAt(p_view.m_origin);
         }
     }
-    if (m_unk0xa0 >= 0) {
-        FUN_0044aac0(m_unk0xa0, p_view, 10);
+    if (m_cameraSector >= 0) {
+        MarkVisible(m_cameraSector, p_view, 10);
     }
 }
 
@@ -267,16 +267,16 @@ static inline bool IntersectWall(const MESize2& p_to, const MESize2& p_edge,
 // The two edges meet the wall where s (along the wall) and u (along the
 // edge) say. names guessed
 // FUNCTION: GRACHTEN 0x0044aac0
-void CLevel::FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth)
+void CLevel::MarkVisible(int p_sector, const CLevelView& p_view, int p_depth)
 {
     if (p_depth-- <= 0) {
         return;
     }
-    m_unk0xb4.insert(p_sector);
-    CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
+    m_visibleSectors.insert(p_sector);
+    CSector* sector = (CSector*) (MEControl*) m_sectors[p_sector];
     int count = sector->m_points.size(); // name guessed
     for (int i = 0; i < count; i++) {
-        if (!sector->m_walls[i].m_unk0x10 || sector->m_walls[i].m_unk0x14 == -1) {
+        if (!sector->m_walls[i].m_open || sector->m_walls[i].m_neighbour == -1) {
             continue;
         }
         const MESize2& next = sector->m_points[(i + 1) % count]; // name guessed
@@ -321,7 +321,7 @@ void CLevel::FUN_0044aac0(int p_sector, const CLevelView& p_view, int p_depth)
         if (rightS >= 1.0f) {
             view.m_right = from;
         }
-        FUN_0044aac0(sector->m_walls[i].m_unk0x14, view, p_depth);
+        MarkVisible(sector->m_walls[i].m_neighbour, view, p_depth);
     }
 }
 
@@ -334,21 +334,21 @@ CLevelDirection::CLevelDirection(const CLevelDirection& p_other) : MESize2(p_oth
 // FUNCTION: GRACHTEN 0x0044ae60
 int CLevel::FindSector(const MEVector2& p_point)
 {
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        CSector* sector = (CSector*) (MEControl*) m_unk0xa4[i];
-        if (sector->Contains(FUN_0044a1e0(p_point))) {
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        CSector* sector = (CSector*) (MEControl*) m_sectors[i];
+        if (sector->Contains(PointOnGround(p_point))) {
             return i;
         }
     }
     return -1;
 }
 
-// The same test over the slots in m_unk0xb4 instead of every child. name guessed
+// The same test over the slots in m_visibleSectors instead of every child. name guessed
 // FUNCTION: GRACHTEN 0x0044aed0
-bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
+bool CLevel::IsVisible(const MEVector2& p_point)
 {
-    for (std::set<int>::const_iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        CSector* sector = (CSector*) (MEControl*) m_unk0xa4[*it];
+    for (std::set<int>::const_iterator it = m_visibleSectors.begin(); it != m_visibleSectors.end(); it++) { // name guessed
+        CSector* sector = (CSector*) (MEControl*) m_sectors[*it];
         if (sector->Contains(MEVector3(p_point.m_x, 0.0f, p_point.m_y))) {
             return true;
         }
@@ -359,7 +359,7 @@ bool CLevel::FUN_0044aed0(const MEVector2& p_point) // name guessed
 // Adds p_control to the sector its position is in, or prints that there is
 // none. Name guessed.
 // FUNCTION: GRACHTEN 0x0044af70
-void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
+void CLevel::AddControl(MEControl* p_control)
 {
     if (p_control != NULL) {
         MEVector3 point = p_control->m_matrix.GetPosition(); // name guessed
@@ -380,17 +380,17 @@ void CLevel::FUN_0044af70(MEControl* p_control) // name guessed
 // The children are containers: 0x0047d7a0 is MEContainerControl::RemoveChild,
 // which takes one MEControl* out of its child list. name guessed
 // FUNCTION: GRACHTEN 0x0044b070
-void CLevel::FUN_0044b070(undefined4 p_unk) // name guessed
+void CLevel::RemoveControl(undefined4 p_control)
 {
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        ((MEContainerControl*) (MEControl*) m_unk0xa4[i])->RemoveChild((MEControl*) p_unk);
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        ((MEContainerControl*) (MEControl*) m_sectors[i])->RemoveChild((MEControl*) p_control);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044b0b0
-void CLevel::Relight(undefined4 p_unk)
+void CLevel::Relight(undefined4 p_unused)
 {
-    for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        m_unk0xa4[i]->Relight(p_unk);
+    for (unsigned int i = 0; i < m_sectors.size(); i++) {
+        m_sectors[i]->Relight(p_unused);
     }
 }
