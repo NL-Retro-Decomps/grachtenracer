@@ -41,3 +41,25 @@ round in other places than Visual C++ 6.0. A race makes such a difference bigger
 bigger, as one boat then hits another one just a bit differently. So compare the original
 with itself too, once without and once with `RACE_NUDGE`. The port is right when it
 drifts away as slowly as the original does from itself after a nudge.
+
+## Results of 24 December 2026
+
+The port on Linux, against the original in Wine:
+
+- All 16 tracks, the first 9 seconds (450 frames, the boats leave after 240): the boats are
+  less than 7 mm apart on 13 tracks, and at most 46 cm on the other three. After a nudge of
+  0.1 mm the original is up to 15 cm away from itself.
+- The Amstel for 80 seconds, computer steering: port and original end up in different places,
+  as does the original after a nudge. All boats together cover 9173 m in the port, and 8866
+  to 9266 m in three runs of the original.
+- The Amstel for 22 seconds with the keys: at most 8 m apart; the original after a nudge 46 m
+  and 98 m.
+- The picture at 640x480: the same but for two things. The original draws in 16-bit colour
+  here, and half a pixel further down and to the right, as old versions of Direct3D do.
+
+Not compared: a whole race to the finish, the port on Windows, and the sound (the original
+needs the A3D library for it).
+
+The port gives the drops of spray random numbers of their own. In the original they share
+them with the rest of the race, where one drop a frame too late changed all that followed.
+The test build of the original does the same.
