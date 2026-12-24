@@ -41,6 +41,17 @@ patch_source(engine/metextcontrol.cpp
 patch_source(engine/memodelpart.cpp
     "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
 
+# A damaged file must not keep the game from starting. The original closes one that is
+# too small twice, and never gets to the end of one that was cut off.
+patch_source(game/gameinfoparamsopen.cpp
+    "fclose(m_file);
+            MEDebugPrint" "fclose(m_file);
+            m_file = NULL;
+            MEDebugPrint")
+patch_source(game/gameinfoparams.cpp
+    "return GetReader()->m_depth > m_outerDepth;"
+    "return GetReader()->m_depth > m_outerDepth && CanRead(*GetReader());")
+
 # Typed text comes from SDL, already in letters: gameshow.cpp adds it.
 patch_source(game/editcontrol.cpp
     "ToAscii(p_key, 0, keys, (LPWORD) ch, 0) > 0" "false")

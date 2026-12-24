@@ -8,10 +8,21 @@
 namespace fs = std::filesystem;
 
 static fs::path g_gameFolder;
+static fs::path g_saveFolder; // empty when there is none
 
 void PortSetGameFolder(const std::string& p_folder)
 {
     g_gameFolder = fs::u8path(p_folder);
+}
+
+void PortSetSaveFolder(const std::string& p_folder)
+{
+    g_saveFolder = fs::u8path(p_folder);
+}
+
+bool PortHasSaveFolder()
+{
+    return !g_saveFolder.empty();
 }
 
 static bool SameName(const std::string& p_a, const std::string& p_b)
@@ -61,12 +72,11 @@ static std::vector<std::string> SplitPath(const char* p_path)
     return names;
 }
 
-// Follows p_path from the game's folder. False when a part of it isn't there;
-// p_newFile lets that be the last part.
-static bool Resolve(const char* p_path, bool p_newFile, fs::path& p_result)
+// Follows the names from a folder. False when a part of it isn't there; p_newFile lets
+// that be the last part.
+static bool Follow(const fs::path& p_folder, const std::vector<std::string>& names, bool p_newFile, fs::path& p_result)
 {
-    p_result = g_gameFolder;
-    std::vector<std::string> names = SplitPath(p_path);
+    p_result = p_folder;
     for (size_t i = 0; i < names.size(); i++) {
         if (names[i].empty() || names[i] == ".") {
             continue;
@@ -85,6 +95,21 @@ static bool Resolve(const char* p_path, bool p_newFile, fs::path& p_result)
     return true;
 }
 
+static bool Resolve(const char* p_path, bool p_newFile, fs::path& p_result)
+{
+    std::vector<std::string> names = SplitPath(p_path);
+    size_t folders = 0;
+    for (size_t i = 0; i + 1 < names.size(); i++) {
+        folders += !names[i].empty() && names[i] != ".";
+    }
+    if (PortHasSaveFolder() && folders == 0 && !names.back().empty()) {
+        if (Follow(g_saveFolder, names, p_newFile, p_result)) {
+            return true;
+        }
+    }
+    return Follow(g_gameFolder, names, p_newFile, p_result);
+}
+
 std::string PortFindFile(const char* p_path)
 {
     fs::path path;
@@ -95,6 +120,18 @@ std::string PortPathToWrite(const char* p_path)
 {
     fs::path path;
     return Resolve(p_path, true, path) ? path.string() : "";
+}
+
+bool PortReplaceFile(const char* p_from, const char* p_to)
+{
+    fs::path from;
+    fs::path to;
+    std::error_code error;
+    if (!Resolve(p_from, false, from) || !Resolve(p_to, true, to)) {
+        return false;
+    }
+    fs::rename(from, to, error);
+    return !error;
 }
 
 unsigned long long PortGetFileTime(const char* p_path)

@@ -12,6 +12,7 @@
 #include "text.h"
 
 extern undefined4 g_nextScreen; // game/grachtenapp.cpp
+void SaveGame();                // the same
 
 // The game itself, all of it the original code: the menus and what they lead to. Or only
 // a quick race, without the menus.
@@ -83,6 +84,9 @@ public:
         if (theApp.m_screen != m_screen) {
             m_screen = theApp.m_screen;
             m_state = -1;
+            if (m_screen == SCREEN_MAIN_MENU) {
+                SaveGame();
+            }
             printf("Screen %d\n", m_screen);
             fflush(stdout);
         }

@@ -11,9 +11,16 @@
 #include "game/appfile.h"
 #include "game/bridgebounds.h"
 #include "game/gameinfo.h"
+#include "game/grachtenapp.h"
 #include "mesdlaudio.h"
 #include "mesdlinput.h"
 #include "mixer.h"
+
+// game/meiffid.cpp and game/iffids.cpp
+bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_list);
+void ReadProfileEntry(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CProfile& p_entry);
+void WriteHighScores(MEIFFOStream* p_writer, CHighScores* p_list);
+void ReadHighScores(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CHighScores* p_list);
 
 static int g_failures;
 
@@ -347,6 +354,95 @@ static void TestMixer()
     mixer.RemoveVoice(voice);
 }
 
+// The profiles go to a folder of their own, and are looked for there first.
+static void TestSaveFolder(const char* p_gameFolder)
+{
+    const char* path = "\\Profile.iff";
+    CHECK(!PortHasSaveFolder() && PortFindFile(path).empty());
+    {
+        MEIFFOStream old(path, false); // as the original leaves it
+        CHECK(old.good());
+    }
+    std::string inGame = PortFindFile(path);
+    std::string saves = std::string(p_gameFolder) + "/Media";
+    PortSetSaveFolder(saves);
+    CHECK(PortFindFile(path) == inGame && !inGame.empty());
+    std::vector<CProfile> profiles;
+    CProfile profile("Jo\xe9 \"X\"");
+    profile.m_championship = "Amsterdam";
+    profile.m_difficulty = 2;
+    profiles.push_back(profile);
+    CHECK(SaveProfiles("\\profile.iff", false, &profiles));
+    std::string saved = PortFindFile(path);
+    CHECK(!saved.empty() && saved != inGame);
+    CHECK(!PortFindFile("\\Media\\GameInfo.iff").empty()); // not looked for in the other one
+    CHECK(PortPathToWrite("\\Media\\new.iff").find("Media") != std::string::npos);
+    {
+        MEIFFReader reader(path);
+        MEIFFReadChunk root(reader);
+        CHECK(reader.m_ok && root.NextChunk());
+        MEIFFReadChunk chunk(reader);
+        CProfile read;
+        ReadProfileEntry(reader, chunk, read);
+        CHECK(read.m_name == profile.m_name && read.m_championship == "Amsterdam" && read.m_difficulty == 2);
+        chunk.Close();
+        CHECK(!root.NextChunk());
+    }
+    CHECK(remove(inGame.c_str()) == 0);
+
+    // The start of a file, and an empty one: they end.
+    static const char* const damaged[] = {"FORM LIST {\n\tFORM PLYR {\n\t\tNAME {\n\t\t\t\"Sp", "FORM LIST {\n", ""};
+    for (int i = 0; i < 3; i++) {
+        FILE* file = PortOpenFile("\\new.tmp", "wb");
+        fputs(damaged[i], file);
+        fclose(file);
+        CHECK(PortReplaceFile("\\new.tmp", path) && PortFindFile("\\new.tmp").empty());
+        MEIFFReader reader(path);
+        CHECK((reader.m_ok != 0) == (i != 2));
+        if (reader.m_ok) {
+            MEIFFReadChunk root(reader);
+            int count = 0;
+            while (count < 10 && root.NextChunk()) {
+                MEIFFReadChunk chunk(reader);
+                CProfile read;
+                ReadProfileEntry(reader, chunk, read);
+                chunk.Close();
+                count++;
+            }
+            CHECK(count < 10);
+        }
+    }
+    CHECK(!PortReplaceFile("\\new.tmp", path));
+    CHECK(remove(saved.c_str()) == 0);
+
+    // The times, with the original's lists that are closed twice.
+    CHighScores* scores = new CHighScores;
+    CTrackInfo* track = GetGameInfo()->GetFirstTrack();
+    ((CHighScoreTable*) scores)->AddLapTime(track, 61.5f, "Anita");
+    ((CHighScoreTable*) scores)->AddLapTime(track, 60.25f, "Karl");
+    ((CHighScoreTable*) scores)->AddRaceTime(track, 182.75f, "Olga");
+    scores->Sort();
+    {
+        MEIFFOStream writer("\\highscore.iff", false);
+        WriteHighScores(&writer, scores);
+    }
+    delete scores;
+    scores = new CHighScores;
+    {
+        MEIFFReader reader("\\highscore.iff");
+        MEIFFReadChunk root(reader);
+        ReadHighScores(reader, root, scores);
+    }
+    CHECK(scores->m_items.size() == 1);
+    CTrackHighScores* times = ((CHighScoreTable*) scores)->GetTrack(track);
+    CHECK(scores->m_items.size() == 1 && times->m_lapTimes.size() == 2 && times->m_raceTimes.size() == 1);
+    CHECK(times->m_lapTimes[0]->m_name == "Karl" && times->m_lapTimes[0]->m_time == 60.25f);
+    CHECK(times->m_raceTimes[0]->m_name == "Olga" && times->m_raceTimes[0]->m_time == 182.75f);
+    delete scores;
+    CHECK(remove(PortFindFile("\\highscore.iff").c_str()) == 0);
+    PortSetSaveFolder("");
+}
+
 // A sound of the game around somebody who looks along z.
 static void TestPlaces()
 {
@@ -435,6 +531,7 @@ int main(int argc, char* argv[])
     TestKeyboard();
     TestMixer();
     TestPlaces();
+    TestSaveFolder(argv[1]);
     printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
     return g_failures ? 1 : 0;
 }

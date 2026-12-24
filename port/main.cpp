@@ -162,10 +162,13 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 
 static int Usage()
 {
-    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N [--character N]]\n"
+    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--saves FOLDER] [--list]\n"
+                    "                    [--track N [--character N]]\n"
                     "                    [--fly | --boat N | --autopilot] [--frames N] [--screenshot FILE]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
+                    "  --saves FOLDER where the profiles, settings and high scores are kept\n"
+                    "                 (without it: a folder of your own, see the README)\n"
                     "  --list         print the tracks and characters, without a window\n"
                     "  --track N      no menus: race on this track, 1 for the first of --list\n"
                     "  --character N  and as this character, 1 for the first of --list\n"
@@ -182,12 +185,16 @@ int main(int argc, char* argv[])
 {
     const char* base = SDL_GetBasePath();
     std::string folder = base ? base : ".";
+    std::string saves;
     bool list = false;
     Options options = {0, -1, 0, false, false, -1, ""};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
             folder = argv[++i];
+        }
+        else if (argument == "--saves" && i + 1 < argc) {
+            saves = argv[++i];
         }
         else if (argument == "--list") {
             list = true;
@@ -223,6 +230,17 @@ int main(int argc, char* argv[])
 
     g_showErrors = !list && options.m_frames == 0;
     PortSetGameFolder(folder);
+    // The computer's times are no records, so a test saves nothing unless it is asked to.
+    if (saves.empty() && !list && !options.m_autopilot && options.m_frames == 0) {
+        if (char* own = SDL_GetPrefPath(NULL, "Grachten Racer")) { // also makes it
+            saves = own;
+            SDL_free(own);
+        }
+        else {
+            fprintf(stderr, "Nothing will be saved: %s\n", SDL_GetError());
+        }
+    }
+    PortSetSaveFolder(saves);
     CGameInfo* info = GetGameInfo();
     if (!info->m_ok || info->GetChampionships().empty()) {
         std::string text = "Can't read Media/GameInfo.iff in " + folder
