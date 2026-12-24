@@ -87,6 +87,11 @@ patch_source(game/gamemodule.cpp
     g_3dAPI->SetPerspective(0.1f, PortViewDistance(m_viewDistance), m_camera->GetFieldOfView());")
 patch_source(game/level.cpp
     "MarkVisible(m_cameraSector, p_view, 10);" "MarkVisible(m_cameraSector, p_view, PortSectorDepth(10));")
+# That view has hundreds of blocks of water, and the time of the original's bubble sort goes up
+# with the square of them. This one gives the same order: both keep equal ones as they were.
+patch_source(game/watercontrol.cpp
+    "SortNearestFirst(m_visibleNodes.begin(), m_visibleNodes.end());"
+    "std::stable_sort(m_visibleNodes.begin(), m_visibleNodes.end(), IsNearer);")
 
 # The shutter has a picture of 4 by 3, so it gets black sides.
 patch_source(game/shuttercontrol.cpp
