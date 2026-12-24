@@ -64,7 +64,13 @@ public:
             SetActive(false);
             break;
         case SDL_EVENT_KEY_DOWN:
-            // The name of a new profile. Escape is the game's too: it asks whether to stop.
+            // F5 is the other game, original or enhanced (settings.h), to compare them.
+            // The rest is for the name of a new profile. Escape is the game's too: it asks whether to stop.
+            if (p_event.key.key == SDLK_F5 && !p_event.key.repeat && !m_raceLog
+                && dynamic_cast<CGameModule*>(theApp.m_module)) {
+                g_portSettings.m_enhanced = !g_portSettings.m_enhanced;
+                PortSaveSettings();
+            }
             if (g_activeEdit) {
                 g_activeEdit->OnKeyDown(MEGetVirtualKey(p_event.key.key), 1, 0);
             }

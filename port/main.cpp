@@ -89,38 +89,6 @@ struct Options {
     bool m_window;            // asked for with --window, so don't start in full screen
 };
 
-// Whether the player left the game in full screen. Not in GrachtenRacer.cfg: that has a
-// switch for it, but the original's files all say full screen.
-static const char* g_windowFile = "\\port.cfg";
-
-static bool LoadFullScreen()
-{
-    int fullScreen = 0;
-    if (PortHasSaveFolder()) {
-        if (FILE* file = PortOpenFile(g_windowFile, "r")) {
-            if (fscanf(file, "fullscreen %d", &fullScreen) != 1) {
-                fullScreen = 0;
-            }
-            fclose(file);
-        }
-    }
-    return fullScreen == 1;
-}
-
-static void SaveFullScreen(bool p_fullScreen)
-{
-    if (!PortHasSaveFolder()) {
-        return;
-    }
-    FILE* file = PortOpenFile(g_windowFile, "w");
-    if (!file) {
-        fprintf(stderr, "Full screen will not be remembered.\n");
-        return;
-    }
-    fprintf(file, "fullscreen %d\n", p_fullScreen ? 1 : 0);
-    fclose(file);
-}
-
 // Alt+Enter switches full screen on and off. True for a key the game must not get: that
 // Enter would choose something in a menu, and so would its repeats after Alt is up again.
 static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
@@ -144,7 +112,10 @@ static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
         s_held = true;
         bool fullScreen = !(SDL_GetWindowFlags(p_window) & SDL_WINDOW_FULLSCREEN);
         if (SDL_SetWindowFullscreen(p_window, fullScreen)) {
-            SaveFullScreen(fullScreen);
+            // Not in GrachtenRacer.cfg: that has a switch for it, but the original's files all
+            // say full screen.
+            g_portSettings.m_fullScreen = fullScreen;
+            PortSaveSettings();
         }
         else {
             fprintf(stderr, "No full screen: %s\n", SDL_GetError());
@@ -164,7 +135,7 @@ public:
     // False when there is nothing to play. End has to be called either way.
     bool Begin()
     {
-        bool fullScreen = !m_options.m_window && m_options.m_frames == 0 && LoadFullScreen();
+        bool fullScreen = !m_options.m_window && m_options.m_frames == 0 && g_portSettings.m_fullScreen;
         m_window = SDL_CreateWindow("Grachten Racer", m_options.m_width, m_options.m_height,
                                     SDL_WINDOW_RESIZABLE | WINDOW_FLAGS | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0));
         if (!m_window) {
@@ -417,6 +388,10 @@ int main(int argc, char* argv[])
         }
     }
     PortSetSaveFolder(saves);
+    PortLoadSettings();
+    if (!options.m_raceLog.empty()) {
+        g_portSettings.m_enhanced = false; // that is to compare it with the original
+    }
     CGameInfo* info = GetGameInfo();
     if (!info->m_ok || info->GetChampionships().empty()) {
         std::string text = "Can't read Media/GameInfo.iff in " + folder
