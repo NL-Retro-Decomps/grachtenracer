@@ -38,6 +38,7 @@
 #include <time.h>
 
 #include <windows.h>
+#undef rad2 // the number of a button in its dialogs, and a variable in the game
 
 #include "files.h"
 
