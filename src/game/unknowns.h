@@ -18,18 +18,18 @@ class MEAudioSource; // forward declaration only, the class lives in engine/audi
 // Holds a pointer to a reference counted object at 0x00. name guessed
 class CRefHolder { // SIZE 0x04, name guessed
 public:
-    // AddRef() on the object behind m_unk0x00, if there is one.
+    // AddRef() on the object behind m_ptr, if there is one.
     void AddRefHolder(); // 0x00403f20, name guessed
 
     // Takes one reference on p_ptr and drops the reference on the old object.
     // 0x00441410, name guessed
     CRefHolder* SetRef(MEReferencable* p_ptr);
 
-    // Drops the reference on the object behind m_unk0x00 and, when bit 0 of
+    // Drops the reference on the object behind m_ptr and, when bit 0 of
     // p_flag is set, deletes this too. 0x0044d850, name guessed
     CRefHolder* ClearRef(int p_flag);
 
-    MEReferencable* m_unk0x00; // 0x00, name guessed
+    MEReferencable* m_ptr; // 0x00
 };
 
 // The unidentified array's entries are four trivially copied dwords.

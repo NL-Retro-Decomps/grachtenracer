@@ -87,7 +87,7 @@ bool MEModel::LoadFILE(const CString& p_file)
                 m_name = reader.GetWord(1);
             }
             else {
-                part->m_unk0x08 = (const char*) reader.GetWord(1);
+                part->m_name = (const char*) reader.GetWord(1);
             }
         }
         else if (word == "Scale") {
@@ -219,11 +219,11 @@ bool MEModel::LoadFILE(const CString& p_file)
                     int k = 1;
                     for (int row = 0; row < 3; row++) {
                         for (int column = 0; column < 4; column++) {
-                            matrix.m_unk0x00[row * 4 + column] = reader.GetFloat(k);
+                            matrix.m_values[row * 4 + column] = reader.GetFloat(k);
                             k++;
                         }
                     }
-                    part->m_unk0x3c.push_back(MEModelPartUnk0x3c((int) (time * 1000.0f), matrix));
+                    part->m_frames.push_back(MEModelPartFrame((int) (time * 1000.0f), matrix));
                 }
             }
         }
@@ -239,6 +239,6 @@ bool MEModel::LoadFILE(const CString& p_file)
         Transform(METransform(scale));
     }
 
-    FUN_00482300();
+    UpdateBounds();
     return true;
 }

@@ -32,10 +32,10 @@ static const float g_mineRange = 3.0f; // name guessed
 static const float g_mineArmTime = 2000.0f; // name guessed: milliseconds before the owner's boat sets it off
 
 // FUNCTION: GRACHTEN 0x00462b50
-void CMineControl::VTable0x08()
+void CMineControl::Update()
 {
     float rangeSquared = g_mineRange * g_mineRange; // name guessed
-    CFakeFloatingControl::VTable0x08();
+    CFakeFloatingControl::Update();
     unsigned int age = g_game->m_time - m_dropTime; // name guessed
     if (age > 60000) {
         Explode();
@@ -66,5 +66,5 @@ void CMineControl::Explode() // name guessed
     m_sound->Play(false);
     m_sound->Release(false);
     m_sound = NULL;
-    VTable0x04();
+    Kill();
 }

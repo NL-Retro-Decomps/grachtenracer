@@ -19,7 +19,7 @@ extern MEIffID g_modelIdSMDL;
 extern MEIffID g_modelIdPROP;
 
 // In engine/iffids/ids_0048e740.cpp. name guessed
-void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEControlUnk0x50* p_node); // 0x0048f270
+void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MESphereTree* p_node); // 0x0048f270
 
 // FUNCTION: GRACHTEN 0x00481b20
 MEModelChoice* MEModelChoiceList::Pick()
@@ -47,9 +47,9 @@ MEModelChoice* MEModelChoiceList::Pick()
 // FUNCTION: GRACHTEN 0x00481c00
 MEModel::MEModel()
 {
-    m_unk0x08 = true;
+    m_loaded = true;
     m_name = "Empty";
-    m_unk0x10 = "Empty";
+    m_file = "Empty";
     m_frameCount = 0;
     m_frame = 0;
     g_models.Vec().push_back(MERefPtr<MEModel>(this));
@@ -60,19 +60,19 @@ MEModel::MEModel()
 // FUNCTION: GRACHTEN 0x00481d50
 MEModel::MEModel(const CString& p_file)
 {
-    m_unk0x08 = true;
+    m_loaded = true;
     m_name = "Empty";
-    m_unk0x10 = "Empty";
+    m_file = "Empty";
     m_frameCount = 0;
     m_frame = 0;
-    m_name = m_unk0x10 = MEGetFileName(p_file);
+    m_name = m_file = MEGetFileName(p_file);
     g_models.Vec().push_back(MERefPtr<MEModel>(this));
-    m_unk0x10.MakeUpper();
-    if (m_unk0x10.Find(".MEO") >= 0) {
-        m_unk0x08 = Load(p_file);
+    m_file.MakeUpper();
+    if (m_file.Find(".MEO") >= 0) {
+        m_loaded = Load(p_file);
     }
     else {
-        m_unk0x08 = false;
+        m_loaded = false;
     }
 }
 
@@ -120,14 +120,14 @@ void MEModel::Transform(METransform p_matrix)
 // ReadModel (0x00482ad0) has it expanded, while LoadFILE calls this copy.
 // names guessed
 // FUNCTION: GRACHTEN 0x00482300
-inline bool MEModel::FUN_00482300()
+inline bool MEModel::UpdateBounds()
 {
     m_box = MEBoundingBox();
     std::vector<MEModelPart*>::iterator it;
     for (it = m_parts.begin(); it != m_parts.end(); it++) {
         (*it)->UpdateBounds();
 #pragma inline_depth(1) // ReadModel calls the box copy. This standalone function expands it.
-        MEBoundingBox box = (*it)->m_unk0x4c; // name guessed
+        MEBoundingBox box = (*it)->m_box;
 #pragma inline_depth()
         m_box.Add(box);
     }
@@ -135,7 +135,7 @@ inline bool MEModel::FUN_00482300()
     for (it = m_parts.begin(); it != m_parts.end(); it++) {
         (*it)->FUN_00499450();
         MEModelPart* part = *it; // name guessed
-        int frames = part->m_unk0x3c.size() ? (int) part->m_unk0x3c[part->m_unk0x3c.size() - 1].m_unk0x00 : 0; // name guessed
+        int frames = part->m_frames.size() ? (int) part->m_frames[part->m_frames.size() - 1].m_frame : 0;
         if (frames > m_frameCount) {
             m_frameCount = frames;
         }
@@ -147,17 +147,17 @@ inline bool MEModel::FUN_00482300()
 
 // LoadFILE, in another file, calls the inline update above: taking its
 // address keeps the out-of-line copy in this file. name guessed
-bool (MEModel::*g_modelUpdateBounds)() = &MEModel::FUN_00482300;
+bool (MEModel::*g_modelUpdateBounds)() = &MEModel::UpdateBounds;
 
 // FUNCTION: GRACHTEN 0x00482420
-void MEModel::FUN_00482420()
+void MEModel::Draw()
 {
-    if (m_unk0x08) {
+    if (m_loaded) {
         MESphere bounds(m_box);
         bounds.Transform(g_3dAPI->m_modelTransform);
         if (bounds.IsInside(g_3dAPI->m_worldClipPlanes)) {
             for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
-                (*it)->FUN_004992f0();
+                (*it)->Draw();
             }
         }
     }
@@ -183,7 +183,7 @@ bool MEModel::Pick(const MEPickRay& p_ray, MEPick& p_pick)
 }
 
 // FUNCTION: GRACHTEN 0x00482630
-int MEModel::FUN_00482630() // the number of triangles?
+int MEModel::GetTriangleCount() // the number of triangles?
 {
     int count = 0; // name guessed
     for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
@@ -193,11 +193,11 @@ int MEModel::FUN_00482630() // the number of triangles?
 }
 
 // FUNCTION: GRACHTEN 0x00482680
-void MEModel::FUN_00482680(undefined4 p_unk)
+void MEModel::Relight(undefined4 p_unused)
 {
     for (std::vector<MEModelPart*>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
         (*it)->m_face.m_material->m_lightOnce = true;
-        (*it)->m_unk0x9c = false;
+        (*it)->m_lit = false;
     }
 }
 
@@ -254,7 +254,7 @@ void ReadModel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModel* p_model)
                 if (!chunk.m_isGroup) {
                     if (chunk.m_id.m_id == g_modelIdPROP.m_id) {
                         ReadIffString(p_reader, p_model->m_name);
-                        ReadIffString(p_reader, p_model->m_unk0x10);
+                        ReadIffString(p_reader, p_model->m_file);
                         ReadIffFloat(p_reader, p_model->m_box);
                         ReadIffLong(p_reader, (long*) &p_model->m_frameCount);
                         ReadIffLong(p_reader, (long*) &p_model->m_frame);
@@ -268,7 +268,7 @@ void ReadModel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEModel* p_model)
                 chunk.Close();
             } while (p_chunk.NextChunk());
         }
-        p_model->FUN_00482300();
+        p_model->UpdateBounds();
     }
     p_chunk.Close();
 }

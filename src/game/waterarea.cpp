@@ -110,14 +110,14 @@ void CWaterArea::Destroy()
         m_unk0x18.m_ptr = NULL;
     }
     if (m_unk0x1c) {
-        m_unk0x1c->VTable0x04();
+        m_unk0x1c->Kill();
         if (m_unk0x1c) {
             m_unk0x1c->ReleaseCount();
             m_unk0x1c.m_ptr = NULL;
         }
     }
     if (m_unk0x20) {
-        m_unk0x20->VTable0x04();
+        m_unk0x20->Kill();
         MERelease(m_unk0x20.m_ptr);
     }
 }
@@ -148,10 +148,10 @@ void CWaterArea::FUN_004591f0()
 // FUNCTION: GRACHTEN 0x00459380
 bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
-    if (m_unk0x1c && m_unk0x1c->VTable0x28(p_from, p_to, p_pick)) {
+    if (m_unk0x1c && m_unk0x1c->Pick(p_from, p_to, p_pick)) {
         return true;
     }
-    if (m_unk0x20 && m_unk0x20->VTable0x28(p_from, p_to, p_pick)) {
+    if (m_unk0x20 && m_unk0x20->Pick(p_from, p_to, p_pick)) {
         return true;
     }
     return false;

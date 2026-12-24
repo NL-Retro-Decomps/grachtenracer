@@ -274,10 +274,10 @@ static void TestTransform()
 {
     METransform transform(MEVector3(0.3f, -1.2f, 2.0f), MEVector3(4.0f, 5.0f, 6.0f));
     METransform inverse = transform;
-    CHECK(inverse.FUN_0046a9b0());
+    CHECK(inverse.Invert());
     METransform one = transform * inverse;
     for (int i = 0; i < 12; i++) {
-        CHECK(fabs(one.m_unk0x00[i] - (i % 5 == 0 ? 1.0f : 0.0f)) < 0.0001f);
+        CHECK(fabs(one.m_values[i] - (i % 5 == 0 ? 1.0f : 0.0f)) < 0.0001f);
     }
 }
 

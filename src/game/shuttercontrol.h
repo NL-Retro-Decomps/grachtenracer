@@ -11,12 +11,12 @@ public:
     // CShutterControl::`scalar deleting destructor'
     CShutterControl(); // 0x0044ea60
     virtual ~CShutterControl();
-    void VTable0x08();   // vtable+0x08, moves the shutter
-    void VTable0x0c();   // vtable+0x0c, draws it and the controls on it
-    float VTable0x1c();  // vtable+0x1c
-    CString GetName(); // vtable+0x24
-    void FUN_0044f290(); // 0x0044f290, name guessed: stops and closes
-    void FUN_0044f2b0(); // 0x0044f2b0, name guessed: sets mode 2
+    void Update();        // vtable+0x08, moves the shutter
+    void Draw();          // vtable+0x0c, draws it and the controls on it
+    float GetDrawDepth(); // vtable+0x1c
+    CString GetName();    // vtable+0x24
+    void FUN_0044f290();  // 0x0044f290, name guessed: stops and closes
+    void FUN_0044f2b0();  // 0x0044f2b0, name guessed: sets mode 2
     void SetText(const CString& p_text); // name guessed: passes it on to the text control at 0xc0
     void FUN_0044f330(bool p_unk); // 0x0044f330, name guessed
     void FUN_0044f360(bool p_unk); // 0x0044f360, name guessed: sets the two captions; the first one is the secret level text

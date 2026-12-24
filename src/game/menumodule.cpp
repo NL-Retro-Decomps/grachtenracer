@@ -179,7 +179,7 @@ void CMenuModule::Open()
         ((CRefHolder*) &m_unk0x30)->AddRefHolder();
     }
     if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
     }
     g_world->AddChild(MenuCameraOf(m_unk0x30));
     m_unk0x34 = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
@@ -292,7 +292,7 @@ void CMenuModule::SetState(int p_state) // name guessed
     switch (p_state) {
     case 2:
         if (m_unk0x28) {
-            m_unk0x28->VTable0x04();
+            m_unk0x28->Kill();
             if (m_unk0x28) {
                 m_unk0x28->ReleaseCount();
                 m_unk0x28.m_ptr = NULL;
@@ -315,7 +315,7 @@ void CMenuModule::SetState(int p_state) // name guessed
         break;
     case 3:
         if (m_unk0x24) {
-            m_unk0x24->VTable0x04();
+            m_unk0x24->Kill();
             m_unk0x24.Clear();
         }
         ShowPage();
@@ -513,14 +513,14 @@ int CMenuModule::GetChoice()
 void CMenuModule::Animate()
 {
     g_game->Update();
-    g_world->VTable0x08();
+    g_world->Update();
     g_3dAPI->Clear(g_colorBlack);
     g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x44);
     g_world->SetFog(MEFog(1));
     g_3dAPI->SetViewport(NULL);
     const METransform& camera = m_unk0x4c; // name guessed
     METransform view = camera;
-    view.FUN_0046a9b0();
+    view.Invert();
     g_3dAPI->SetViewTransform(view);
     if (m_unk0x38) {
         // The exe builds the direction with the out-of-line three-float
@@ -532,12 +532,12 @@ void CMenuModule::Animate()
             camera.TransformPoint(((MEVector3*) &(const CThreeDwords&) CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
     }
     g_3dAPI->BeginScene();
-    g_world->VTable0x0c();
+    g_world->Draw();
     g_3dAPI->EndScene();
     g_3dAPI->Flip();
     MEVector3 position = camera.GetPosition();
     MEVector3 axisZ = camera.GetAxisZ();
-    MEVector3 axisY(camera.m_unk0x00[1], camera.m_unk0x00[5], camera.m_unk0x00[9]);
+    MEVector3 axisY(camera.m_values[1], camera.m_values[5], camera.m_values[9]);
     MEListener* listener = g_audioManager->GetListener();
     listener->SetPosition(position.m_x, position.m_y, position.m_z);
     listener->SetOrientation(axisZ.m_x, axisZ.m_y, axisZ.m_z, axisY.m_x, axisY.m_y, axisY.m_z);

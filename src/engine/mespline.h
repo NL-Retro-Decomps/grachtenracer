@@ -16,8 +16,7 @@ public:
     // A key at time 0 with the default tension, continuity and bias; the key
     // loader (0x004a9820) builds one per key. In game/unknowns.cpp. name guessed
     CEntryBufferEntry();
-    // Member destructors only: the vector at 0x14 frees its buffer and
-    // zeroes 0x18, 0x1c and 0x20. name guessed
+    // Member destructors only: the values' vector frees its buffer. name guessed
     // FUNCTION: GRACHTEN 0x004a9b80
     ~CEntryBufferEntry() {}
 
@@ -26,14 +25,14 @@ public:
     // has. 0x004aad70, name guessed
     void* Delete(int p_flags);
 
-    float& GetValue(int p_index) { return m_unk0x14[p_index]; } // name guessed
+    float& GetValue(int p_index) { return m_values[p_index]; }
 
-    char m_unk0x00; // 0x00, name guessed: the entry copy at 0x004aab00 takes it as one byte; a straight line to this key when set (MESpline::Evaluate)
-    float m_unk0x04;         // 0x04, name guessed: the sort at 0x004aa520 orders the entries by this float; the key's time
-    float m_tension;         // 0x08, name guessed: as MESpline::Evaluate uses it
-    float m_continuity;      // 0x0c, name guessed
-    float m_bias;            // 0x10, name guessed
-    std::vector<float> m_unk0x14; // 0x14, name guessed: the key's values
+    char m_linear;               // 0x00, the entry copy at 0x004aab00 takes it as one byte; a straight line to this key when set (MESpline::Evaluate)
+    float m_time;                // 0x04, the sort at 0x004aa520 orders the entries by this float; the key's time
+    float m_tension;             // 0x08, name guessed: as MESpline::Evaluate uses it
+    float m_continuity;          // 0x0c, name guessed
+    float m_bias;                // 0x10, name guessed
+    std::vector<float> m_values; // 0x14, the key's values
 };
 
 // CopyEntries and FillEntries construct each new key with this. names guessed
@@ -73,15 +72,15 @@ public:
 // ?resize@?$vector@MV?$allocator@M@std@@@std@@QAEXIABM@Z
 
 // A hand-written array of CEntryBufferEntry's, like CEntryArray above but
-// with 0x24-sized entries: the first entry at 0x04, one past the last entry
-// at 0x08 and one past the storage at 0x0c. The spline navigator (0x00480370)
+// with 0x24-sized entries: the first entry, one past the last entry
+// and one past the storage. The spline navigator (0x00480370)
 // and the loaders around 0x004a9040 keep their parsed entries in one.
 // name guessed
 class CEntryBuffer { // SIZE 0x10, name guessed
 public:
     // As the vector's constructor: the allocator is copied in. name guessed
     CEntryBuffer(const std::allocator<CEntryBufferEntry>& p_allocator = std::allocator<CEntryBufferEntry>())
-        : m_allocator(p_allocator), m_unk0x04(NULL), m_unk0x08(NULL), m_unk0x0c(NULL)
+        : m_allocator(p_allocator), m_first(NULL), m_last(NULL), m_end(NULL)
     {
     }
     // As the vector's destructor: each entry destroyed in place (its own
@@ -92,11 +91,11 @@ public:
     // FUNCTION: GRACHTEN 0x004a9da0
     ~CEntryBuffer()
     {
-        Destroy(m_unk0x04, m_unk0x08);
-        m_allocator.deallocate(m_unk0x04, m_unk0x0c - m_unk0x04);
-        m_unk0x04 = 0;
-        m_unk0x08 = 0;
-        m_unk0x0c = 0;
+        Destroy(m_first, m_last);
+        m_allocator.deallocate(m_first, m_end - m_first);
+        m_first = 0;
+        m_last = 0;
+        m_end = 0;
     }
 
     // The vector's _Destroy: each entry of [p_first, p_last) destroyed in
@@ -141,16 +140,16 @@ public:
     CEntryBuffer& operator=(const CEntryBuffer& p_other); // 0x004a9de0, name guessed
 
     std::allocator<CEntryBufferEntry> m_allocator; // 0x00, name guessed: empty, as the vector's
-    CEntryBufferEntry* m_unk0x04; // 0x04, name guessed: the first entry
-    CEntryBufferEntry* m_unk0x08; // 0x08, name guessed: one past the last entry
-    CEntryBufferEntry* m_unk0x0c; // 0x0c, name guessed: one past the storage
+    CEntryBufferEntry* m_first;                    // 0x04, the first entry
+    CEntryBufferEntry* m_last;                     // 0x08, one past the last entry
+    CEntryBufferEntry* m_end;                      // 0x0c, one past the storage
 };
 
 // The count expression inlined in the navigator's constructor and Evaluate.
 // The navigator's update calls GetCount (0x00480740) out of line. name guessed
 static inline unsigned int KeyCount(const CEntryBuffer& p_keys)
 {
-    return p_keys.m_unk0x04 == NULL ? 0 : p_keys.m_unk0x08 - p_keys.m_unk0x04;
+    return p_keys.m_first == NULL ? 0 : p_keys.m_last - p_keys.m_first;
 }
 
 // A spline through keys with tension, continuity and bias: Evaluate writes
@@ -163,7 +162,7 @@ public:
     MESpline(); // 0x004a9040, in engine/iffids/ids_004a8be0.cpp
     // p_count values a key; the key loader (0x004a9820) assigns one built
     // with the count it reads and inlines the vector constructor. name guessed
-    __forceinline MESpline(int p_count) : m_unk0x00(false) { m_values.resize(p_count); }
+    __forceinline MESpline(int p_count) : m_unsorted(false) { m_values.resize(p_count); }
     // Member destructors only: m_values first, then the entries and storage
     // of m_keys. name guessed
     // FUNCTION: GRACHTEN 0x004801f0
@@ -182,7 +181,7 @@ public:
         return 0.0f;
     }
 
-    bool m_unk0x00;              // 0x00, name guessed: set when the keys must be sorted again
+    bool m_unsorted;             // 0x00, set when the keys must be sorted again
     undefined m_unk0x01[0x03];   // 0x01
     CEntryBuffer m_keys;         // 0x04, name guessed
     std::vector<float> m_values; // 0x14, name guessed: one per value of a key

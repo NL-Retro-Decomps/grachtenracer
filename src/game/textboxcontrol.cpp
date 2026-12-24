@@ -186,7 +186,7 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
     MESize2 size; // name guessed
     size.m_y = height + (m_unk0x128.size() == 0 ? 0.0f : m_unk0x124 * 2.0f + m_unk0x120);
     if (p_withTitle && m_unk0x138) {
-        width = max(m_unk0x144 ? m_unk0x144->m_unk0x104 : 0.0f, width);
+        width = max(m_unk0x144 ? m_unk0x144->m_width : 0.0f, width);
     }
     size.m_x = width;
     return MEVector2(size);
@@ -248,7 +248,7 @@ void CTextBoxControl::SetTitle(const std::string& p_title, bool p_show)
     m_unk0x128 = p_title;
     m_unk0x138 = p_show;
     if (m_unk0x144) {
-        m_unk0x144->VTable0x04();
+        m_unk0x144->Kill();
         if (m_unk0x144) {
             m_unk0x144->ReleaseCount();
             m_unk0x144.m_ptr = NULL;
@@ -307,11 +307,11 @@ void CTextBoxControl::AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk)
 // Assigns the text control through the out-of-line reference operations. name guessed
 static inline void AssignTextReference(CRefHolder* p_holder, MEReferencable* p_reference)
 {
-    if (p_holder->m_unk0x00 != p_reference) {
-        if (p_holder->m_unk0x00) {
-            p_holder->m_unk0x00->ReleaseCount();
+    if (p_holder->m_ptr != p_reference) {
+        if (p_holder->m_ptr) {
+            p_holder->m_ptr->ReleaseCount();
         }
-        p_holder->m_unk0x00 = p_reference;
+        p_holder->m_ptr = p_reference;
         p_holder->AddRefHolder();
     }
 }
@@ -319,7 +319,7 @@ static inline void AssignTextReference(CRefHolder* p_holder, MEReferencable* p_r
 // The current width of a text control. name guessed
 static inline float GetTextWidth(const METextControl* p_text)
 {
-    return p_text->m_unk0x104;
+    return p_text->m_width;
 }
 
 // Sets a cell's text and updates the column width. name guessed
@@ -349,7 +349,7 @@ void CTextBoxControl::SetCell(int p_column, int p_row, const std::string& p_text
         }
     }
     else if (m_unk0x188[p_column][p_row].m_unk0x10) {
-        m_unk0x188[p_column][p_row].m_unk0x10->VTable0x04();
+        m_unk0x188[p_column][p_row].m_unk0x10->Kill();
         AssignTextReference((CRefHolder*) &m_unk0x188[p_column][p_row].m_unk0x10, NULL);
     }
     if (m_unk0x168[p_column].m_unk0x04) {
@@ -409,7 +409,7 @@ static const float g_closeSpin = 12.566371f;
 static const float g_closeGrow = 0.5f;
 
 // FUNCTION: GRACHTEN 0x00450b40
-void CTextBoxControl::VTable0x08()
+void CTextBoxControl::Update()
 {
     float time; // name guessed: seconds since the last frame
     if (m_unk0xb1) {
@@ -441,7 +441,7 @@ void CTextBoxControl::VTable0x08()
         m_unk0xc0.m_z += g_closeSpin * time;
         m_position.m_y += g_closeGrow * time;
         if (m_unk0xa4 >= g_closeTime) {
-            VTable0x04();
+            Kill();
         }
         break;
     }
@@ -462,7 +462,7 @@ static inline void SetCellMatrix(const METransform& p_matrix, MEControl* p_contr
 }
 
 // FUNCTION: GRACHTEN 0x00450db0
-void CTextBoxControl::VTable0x0c()
+void CTextBoxControl::Draw()
 {
     MEVector2 size = GetTextSize(true) + m_unk0xcc * 2.0f; // name guessed
     METransform matrix = METransform(m_unk0xc0, MEVector3(0.0f, 0.0f, 0.0f)) * METransform(m_unk0xb8.m_x, m_unk0xb8.m_y, 1.0f); // name guessed
@@ -479,13 +479,13 @@ void CTextBoxControl::VTable0x0c()
     }
     if (m_unk0x144) {
         m_unk0x144->m_matrix = matrix;
-        m_unk0x144->VTable0x0c();
+        m_unk0x144->Draw();
     }
     for (unsigned int i = 0; i < m_unk0x178.size(); i++) {
         for (unsigned int j = 0; j < m_unk0x168.size(); j++) {
             if (m_unk0x188[j][i].m_unk0x10) {
                 SetCellMatrix(matrix * METransform(m_unk0x188[j][i].m_unk0x14), m_unk0x188[j][i].m_unk0x10);
-                m_unk0x188[j][i].m_unk0x10->VTable0x0c();
+                m_unk0x188[j][i].m_unk0x10->Draw();
             }
         }
     }
@@ -683,7 +683,7 @@ void CTextBoxControl::FUN_00451880()
         }
         float indent = 0.0f; // name guessed: centres the texts under a wider title
         if (m_unk0x138) {
-            float titleWidth = m_unk0x144 ? (m_unk0x144->m_unk0x104) : 0.0f; // name guessed
+            float titleWidth = m_unk0x144 ? (m_unk0x144->m_width) : 0.0f; // name guessed
             float spare = (titleWidth - GetTextSize(false).m_x) * 0.5f; // name guessed
             indent = max(0.0f, spare);
         }
@@ -710,7 +710,7 @@ void CTextBoxControl::FUN_00451880()
 }
 
 // METextControl's distance, which the exe folds this with.
-float CTextBoxControl::VTable0x1c()
+float CTextBoxControl::GetDrawDepth()
 {
     return -10999.0f;
 }

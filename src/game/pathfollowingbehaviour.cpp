@@ -23,7 +23,7 @@ CPathFollowingBehaviour::CPathFollowingBehaviour(CController* p_controller, CPat
 // it out of line. Helper and parameter
 static inline MEVector3 SideAxis(const METransform& p_matrix)
 {
-    return MEVector3(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+    return MEVector3(p_matrix.m_values[0], p_matrix.m_values[4], p_matrix.m_values[8]);
 }
 
 static inline MEVector2 Difference(const MEVector2& p_a, const MEVector2& p_b)
@@ -62,7 +62,7 @@ void CPathFollowingBehaviour::Decide(CBehaviourResult& p_result)
     MEVector2 position = OnWater(matrix.GetPosition());
     MEVector2 forward = -AxisDirection(OnWater(matrix.GetAxisZ()));
     MEVector2 axis = -AxisDirection(OnWater(SideAxis(matrix)));
-    float speed = Along(OnWater(control->m_unk0x94), forward);
+    float speed = Along(OnWater(control->m_velocity), forward);
 
     CPathPosition here(-1);
     m_path->FindNearest(position, here);

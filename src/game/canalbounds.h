@@ -150,14 +150,14 @@ public:
     // FUNCTION: GRACHTEN 0x0043b930
     // CCanalBounds::`scalar deleting destructor'
     virtual ~CCanalBounds();
-    CString GetName();                                        // vtable+0x24
-    bool VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*); // vtable+0x2c, the wall the segment meets
-    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
+    CString GetName();                                              // vtable+0x24
+    bool IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl*); // vtable+0x2c, the wall the segment meets
+    bool Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl*); // vtable+0x30
     bool LoadText(const char* p_path); // name guessed: bounds.txt in the level editor
 
     // Whether the sphere tree touches the canal's walls; p_node is where to
     // look first. With p_hit, the deepest touch. name guessed
-    bool FUN_0043c970(CCanalBoundsNode* p_node, MERay* p_ray, MEHit* p_hit);
+    bool FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit);
     // The circle against the walls of p_node, and through its open edges the
     // nodes beyond; with p_hit, the deepest touch. name guessed
     bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);

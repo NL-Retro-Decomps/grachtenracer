@@ -23,9 +23,9 @@ CMainMenuItem::CMainMenuItem(int p_id, CMainMenuRotation p_rotation, CThreeDword
     // The two vectors are copied differently in the original: the turn as a
     // whole, the place one value at a time.
     memcpy(&m_rotation, &p_rotation, sizeof(m_rotation));
-    m_position.m_x = p_position.m_unk0x00;
-    m_position.m_y = p_position.m_unk0x04;
-    m_position.m_z = p_position.m_unk0x08;
+    m_position.m_x = p_position.m_x;
+    m_position.m_y = p_position.m_y;
+    m_position.m_z = p_position.m_z;
     m_file = p_file;
 }
 

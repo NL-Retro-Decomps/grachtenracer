@@ -225,34 +225,34 @@ static MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 // distances go through the out-of-line vector constructor at 0x00413490
 // (CThreeDwords, see methreedwords.h). names guessed
 // FUNCTION: GRACHTEN 0x0048eba0
-void MEControlUnk0x50::Grow()
+void MESphereTree::Grow()
 {
     if (m_children.size() == 0) {
         return;
     }
-    MEControlUnk0x50& first = m_children[0]; // name guessed
+    MESphereTree& first = m_children[0]; // name guessed
     MESphere::operator=(first);
     for (int i = 1; i < m_children.size(); i++) {
-        MEControlUnk0x50& child = m_children[i]; // name guessed
+        MESphereTree& child = m_children[i]; // name guessed
         CThreeDwords delta(child.m_center.m_x - m_center.m_x, child.m_center.m_y - m_center.m_y,
                            child.m_center.m_z - m_center.m_z); // name guessed
         // the three squares are written in the order the VC6 per-term float
         // pattern evaluates them (right to left); see docs/COMPILER.md
-        float dist = sqrt(delta.m_unk0x04 * delta.m_unk0x04 + delta.m_unk0x00 * delta.m_unk0x00 +
-                          delta.m_unk0x08 * delta.m_unk0x08); // name guessed
+        float dist = sqrt(delta.m_y * delta.m_y + delta.m_x * delta.m_x +
+                          delta.m_z * delta.m_z); // name guessed
         if (m_radius < dist + child.m_radius) {
             CThreeDwords back(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
                               m_center.m_z - child.m_center.m_z); // name guessed
-            float backDist = sqrt(back.m_unk0x00 * back.m_unk0x00 + back.m_unk0x04 * back.m_unk0x04 +
-                                  back.m_unk0x08 * back.m_unk0x08); // name guessed
+            float backDist = sqrt(back.m_x * back.m_x + back.m_y * back.m_y +
+                                  back.m_z * back.m_z); // name guessed
             if (!(child.m_radius < backDist + m_radius)) {
                 MESphere::operator=(child);
                 continue;
             }
             CThreeDwords back2(m_center.m_x - child.m_center.m_x, m_center.m_y - child.m_center.m_y,
                                m_center.m_z - child.m_center.m_z); // name guessed
-            float dist2 = sqrt(back2.m_unk0x00 * back2.m_unk0x00 + back2.m_unk0x04 * back2.m_unk0x04 +
-                               back2.m_unk0x08 * back2.m_unk0x08); // name guessed
+            float dist2 = sqrt(back2.m_x * back2.m_x + back2.m_y * back2.m_y +
+                               back2.m_z * back2.m_z); // name guessed
             float t = (child.m_radius - m_radius) / (dist2 + dist2) + 0.5f; // name guessed
             m_radius = (child.m_radius + m_radius + dist2) * 0.5f; // name guessed
             m_center = m_center + (child.m_center - m_center) * t; // name guessed
@@ -263,7 +263,7 @@ void MEControlUnk0x50::Grow()
 // Transforms this node's center and every child's center by p_transform.
 // name guessed
 // FUNCTION: GRACHTEN 0x0048edb0
-void MEControlUnk0x50::TransformTree(const METransform& p_transform)
+void MESphereTree::TransformTree(const METransform& p_transform)
 {
     m_center = p_transform.TransformPoint(m_center); // name guessed
     for (int i = 0; i < m_children.size(); i++) {
@@ -273,7 +273,7 @@ void MEControlUnk0x50::TransformTree(const METransform& p_transform)
 
 // Zeroes this node's sphere and drops its children. name guessed
 // FUNCTION: GRACHTEN 0x0048ee10
-void MEControlUnk0x50::Clear() // name guessed
+void MESphereTree::Clear() // name guessed
 {
     m_center = MEVector3(0.0f, 0.0f, 0.0f);
     m_radius = 0.0f;
@@ -284,7 +284,7 @@ void MEControlUnk0x50::Clear() // name guessed
 // leaves touch; otherwise each child of either tree is tried. Without p_hit
 // the first touch is enough. names guessed
 // FUNCTION: GRACHTEN 0x0048eed0
-bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_hit)
+bool MECollisionTree::Collide(const MECollisionTree* p_other, const METransform* p_matrix, MEHit* p_hit)
 {
     MESphere sphere = p_other->m_sphere; // name guessed
     if (p_matrix) {
@@ -306,9 +306,9 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
             else {
                 offset = MEVector3(0.0f, 0.0f, 0.0f);
             }
-            p_hit->m_unk0x00 = sphere.m_center + offset * sphere.m_radius;
-            p_hit->m_unk0x0c = offset;
-            p_hit->m_unk0x18 = sphere.m_radius + m_sphere.m_radius - length;
+            p_hit->m_point = sphere.m_center + offset * sphere.m_radius;
+            p_hit->m_normal = offset;
+            p_hit->m_depth = sphere.m_radius + m_sphere.m_radius - length;
         }
         return true;
     }
@@ -330,7 +330,7 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
     unsigned int k;
     for (k = 0; k < m_children.size(); k++) {
         if (m_children[k].Collide(p_other, p_matrix, &hit)) {
-            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+            if (!found || hit.m_depth > p_hit->m_depth) {
                 *p_hit = hit;
             }
             found = true;
@@ -338,7 +338,7 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
     }
     for (k = 0; k < p_other->m_children.size(); k++) {
         if (Collide(&p_other->m_children[k], p_matrix, &hit)) {
-            if (!found || hit.m_unk0x18 > p_hit->m_unk0x18) {
+            if (!found || hit.m_depth > p_hit->m_depth) {
                 *p_hit = hit;
             }
             found = true;
@@ -351,7 +351,7 @@ bool MERay::Collide(const MERay* p_other, const METransform* p_matrix, MEHit* p_
 // SPHT group per child, each added to the children after the node's sphere
 // is grown around it. names guessed
 // FUNCTION: GRACHTEN 0x0048f270
-void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEControlUnk0x50* p_node) // name guessed
+void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MESphereTree* p_node) // name guessed
 {
     if (p_chunk.m_id.m_id == g_idSPHT.m_id) {
         if (p_chunk.NextChunk()) {
@@ -364,7 +364,7 @@ void ReadSphereTree(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, MEControlUnk
                     ReadIffFloat(p_reader, &p_node->m_radius);
                 }
                 else if (chunk.m_id.m_id == g_idSPHT.m_id) {
-                    MEControlUnk0x50 child; // name guessed
+                    MESphereTree child; // name guessed
                     ReadSphereTree(p_reader, chunk, &child);
                     p_node->m_children.push_back(child);
                     p_node->Grow();

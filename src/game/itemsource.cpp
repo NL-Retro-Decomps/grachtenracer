@@ -124,23 +124,23 @@ static inline MEWorld* GetWorld()
 CItemSource::~CItemSource()
 {
     if (m_unk0x08.m_ptr) {
-        m_unk0x08.m_ptr->VTable0x04();
+        m_unk0x08.m_ptr->Kill();
         SetControlRef(m_unk0x08);
     }
     if (m_unk0x10.m_ptr) {
-        m_unk0x10.m_ptr->VTable0x04();
+        m_unk0x10.m_ptr->Kill();
         m_unk0x10 = NULL;
     }
     if (m_unk0x18.m_ptr) {
-        m_unk0x18.m_ptr->VTable0x04();
+        m_unk0x18.m_ptr->Kill();
         m_unk0x18 = NULL;
     }
     if (m_unk0x20.m_ptr) {
-        m_unk0x20.m_ptr->VTable0x04();
+        m_unk0x20.m_ptr->Kill();
         m_unk0x20 = NULL;
     }
     if (m_unk0x04.m_ptr) {
-        m_unk0x04.m_ptr->VTable0x04();
+        m_unk0x04.m_ptr->Kill();
         m_unk0x04 = NULL;
     }
     if (GetWorld()) {
@@ -175,7 +175,7 @@ void CItemSource::FUN_0040eae0() // name guessed
         }
     }
     if (m_unk0x08) {
-        m_unk0x08->VTable0x3c(1);
+        m_unk0x08->Relight(1);
     }
 }
 
@@ -226,7 +226,7 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
     }
     if (!m_unk0x38.back().m_unk0x04.IsEmpty()) {
         MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (const char*) m_unk0x38.back().m_unk0x04); // name guessed
-        m_unk0x38.back().m_unk0x40->VTable0x38(navigator);
+        m_unk0x38.back().m_unk0x40->SetNavigator(navigator);
         navigator->m_loop = true;
         navigator->m_active = true;
         m_unk0x04->AddChild(m_unk0x38.back().m_unk0x40);
@@ -296,7 +296,7 @@ void CItemSource::RemoveControl(MEControl* p_control) // name guessed
 void CItemSource::FUN_0040f210()
 {
     if (m_unk0x08) {
-        m_unk0x08->VTable0x3c(1);
+        m_unk0x08->Relight(1);
     }
 }
 

@@ -40,17 +40,17 @@ patch_source(game/missilecontrol.cpp
 # The original never sets this flag at first, so whether a new text is laid out
 # once more depends on what was in memory. That is nearly always "yes".
 patch_source(engine/metextcontrol.cpp
-    "m_unk0x104(0.0f), m_unk0x108(0)" "m_unk0x101(true), m_unk0x104(0.0f), m_unk0x108(0)")
+    "m_width(0.0f), m_height(0)" "m_changed(true), m_width(0.0f), m_height(0)")
 
 # The same: whether the part of a model has had its light. Without it some parts
 # would stay unlit, depending on what was in memory.
 patch_source(engine/memodelpart.cpp
-    "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
+    "m_name(\"?\")\n{" "m_name(\"?\")\n{\n    m_lit = false;")
 
 # The same: how fast the camera of the menus turns. The menu reads it before the camera has
 # moved once, and with the wrong thing in memory the camera is nowhere for good.
 patch_source(engine/mepivotfocuscam.cpp
-    "m_unk0xe8(0.001f), m_unk0xec(NULL)" "m_unk0xe4(0.0f), m_unk0xe8(0.001f), m_unk0xec(NULL)")
+    "m_speed(0.001f), m_turnSound(NULL)" "m_turnSpeed(0.0f), m_speed(0.001f), m_turnSound(NULL)")
 
 # Other files use these two as well, so a compiler has to make them.
 patch_source(engine/meface.cpp "inline MEFace::MEFace()" "MEFace::MEFace()")
@@ -77,11 +77,11 @@ patch_source(game/sector.cpp
     "float fov = g_3dAPI->m_fovX;" "float fov = PortWideAngle(g_3dAPI->m_fovX);")
 # The shutter has a picture of 4 by 3, so it gets black sides.
 patch_source(game/shuttercontrol.cpp
-    "FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);"
-    "FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);"
+    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
         if (PortSideSpace() > 0.0f) {
-            FUN_00498250(-PortSideSpace(), position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
-            FUN_00498250(1.0f, position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
+            MEDrawRectangle(-PortSideSpace(), position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
+            MEDrawRectangle(1.0f, position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
         }")
 
 # The drops of spray get random numbers of their own, see compare/racelog.h.

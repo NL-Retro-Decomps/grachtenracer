@@ -13,7 +13,7 @@
 #include "game.h"
 #include <math.h>
 
-// MERay's and MEHit's layouts, with the sphere's centre and the hit's second
+// MECollisionTree's and MEHit's layouts, with the sphere's centre and the hit's second
 // vector built through the out-of-line CThreeDwords constructor (0x00404520),
 // as the blast's inline budget leaves them; the casts rely on both vector
 // types being three floats, as the cameras' CCameraHit (camerautil.h) does.
@@ -49,14 +49,14 @@ void ApplyBlast(const MEVector3& p_position, float p_radius, float p_edge, float
     MEHit& hit = (MEHit&) blastHit;
     for (int i = 0; i < (int) g_world->m_navigators.size(); i++) {
         MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(g_world->m_navigators[i]);
-        if (navigator && navigator->m_control->VTable0x30((MERay*) &blast, &hit, NULL)) {
-            MEVector3 direction = hit.m_unk0x00 - p_position;
+        if (navigator && navigator->m_control->Collide((MECollisionTree*) &blast, &hit, NULL)) {
+            MEVector3 direction = hit.m_point - p_position;
             float distance = direction.Length();
             direction.Scale(1.0f / distance);
             if (distance >= 0.0001 && distance <= p_radius) {
                 float edge = p_edge;
                 MEVector3 impulse = direction * ((edge - p_centre) * (distance / p_radius) + p_centre);
-                MEVector3 point = hit.m_unk0x00 + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f);
+                MEVector3 point = hit.m_point + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f);
                 navigator->ApplyImpulseAt(impulse, point);
             }
         }
@@ -151,7 +151,7 @@ void CRacerAIController::GetInput(float* p_throttle, float* p_steering, bool* p_
     {
         MEVector2 direction = heading * (1.0f / (float) sqrt(heading.Dot(heading)));
         MEVector2 forward(-direction.m_x, -direction.m_y);
-        const MEVector3& velocity = m_control->m_unk0x94;
+        const MEVector3& velocity = m_control->m_velocity;
         MEVector2 speed(velocity.m_x, velocity.m_z);
         if (*p_throttle < 0.0f && speed.Dot(forward) < 3.0f) {
             *p_throttle = 0.2f;
@@ -342,12 +342,12 @@ void CRacerAIController::PutBackOnPath()
     }
     MEVector3 place = RouteVector(target, 2.0f);
     METransform transform;
-    transform.FUN_0046ac10(place, RouteVector(direction, 0.0f), MEVector3(0.0f, 1.0f, 0.0f));
+    transform.LookAlong(place, RouteVector(direction, 0.0f), MEVector3(0.0f, 1.0f, 0.0f));
     m_control->m_matrix = transform;
 
     MENavigator* base = m_control->m_navigator;
     MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base);
     if (navigator) {
-        navigator->m_unk0x110 = true;
+        navigator->m_repeatForces = true;
     }
 }

@@ -19,7 +19,7 @@ void CJumpPickUp::Use(CBoat* p_boat)
         source->Play(false);
         source->Release(true);
         MEPhysicsNavigator* navigator = (MEPhysicsNavigator*) p_boat->m_navigator;
-        navigator->FUN_004940e0(p_boat->m_matrix.TransformPoint(jump));
+        navigator->ApplyImpulse(p_boat->m_matrix.TransformPoint(jump));
     }
     m_count--;
 }

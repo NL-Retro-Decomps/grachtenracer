@@ -64,7 +64,7 @@ void CRaceModule::Close()
     delete m_unk0x7c;
     m_unk0x7c = NULL;
     if (m_unk0x80) {
-        m_unk0x80->VTable0x04();
+        m_unk0x80->Kill();
         m_unk0x80.Clear();
     }
     CGameModule::Close();
@@ -201,10 +201,10 @@ void CRaceModule::UpdateState()
     }
     if (m_unk0x84 >= 0.0f && !m_unk0x18) {
         m_unk0x84 -= time;
-        m_unk0x80->m_unk0x19 = true;
+        m_unk0x80->m_visible = true;
     }
     else {
-        m_unk0x80->m_unk0x19 = false;
+        m_unk0x80->m_visible = false;
     }
 }
 
@@ -315,7 +315,7 @@ void CRaceModule::UpdateRace()
         from.m_y = previous.m_y;
         MEControl* control = entries[i].m_boat.m_ptr; // name guessed
 #pragma inline_depth(0)
-        MEVector3 position(control->m_matrix.m_unk0x00[3], control->m_matrix.m_unk0x00[7], control->m_matrix.m_unk0x00[11]); // name guessed
+        MEVector3 position(control->m_matrix.m_values[3], control->m_matrix.m_values[7], control->m_matrix.m_values[11]);
 #pragma inline_depth()
         MEVector2& current = entries[i].m_position; // name guessed
         current = MEVector2(position.m_x, position.m_z);
@@ -431,14 +431,14 @@ static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
-    MEControl* target = m_unk0x3c.m_ptr->m_unk0xa0; // name guessed
+    MEControl* target = m_unk0x3c.m_ptr->m_target;
     if (m_unk0x3c.m_ptr) {
-        m_unk0x3c.m_ptr->VTable0x04();
+        m_unk0x3c.m_ptr->Kill();
         SetCamera(m_unk0x3c.m_ptr, NULL);
     }
     SetCamera(m_unk0x3c.m_ptr, new CDirectorCamera());
     g_world->AddChild(CameraOf(this));
-    m_unk0x3c.m_ptr->VTable0x44(target);
+    m_unk0x3c.m_ptr->SetTarget(target);
 
     FUN_00420b90(true);
     TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);

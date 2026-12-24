@@ -3,9 +3,9 @@
 #include "engine/meutil.h"
 
 // FUNCTION: GRACHTEN 0x00415a50
-MEVector3 MELightControl::VTable0x44()
+MEVector3 MELightControl::GetLightPosition()
 {
-    return MEVector3(m_matrix.m_unk0x00[3], m_matrix.m_unk0x00[7], m_matrix.m_unk0x00[11]);
+    return MEVector3(m_matrix.m_values[3], m_matrix.m_values[7], m_matrix.m_values[11]);
 }
 
 // FUNCTION: GRACHTEN 0x004831a0
@@ -30,7 +30,7 @@ inline MELightControl::~MELightControl()
 }
 
 // FUNCTION: GRACHTEN 0x00483370
-void MELightControl::VTable0x0c()
+void MELightControl::Draw()
 {
     if (m_texture) {
         float intensity = 1.0f;
@@ -42,7 +42,7 @@ void MELightControl::VTable0x0c()
         color.m_green = g_colorWhite.m_green * intensity;
         color.m_blue = g_colorWhite.m_blue * intensity;
         color.m_alpha = 0xff;
-        FUN_00498640(VTable0x44(), 50.0f, 50.0f, &m_texture, &color);
+        MEDrawSprite(GetLightPosition(), 50.0f, 50.0f, &m_texture, &color);
     }
 }
 
@@ -51,12 +51,12 @@ MEDirectionalLightControl::MEDirectionalLightControl(MEColor p_color, float p_in
     : MELightControl(p_color, p_intensity, p_texture)
 {
     m_light = new MEDirectionalLight(p_color, p_intensity, this);
-    FUN_0047e000(m_light);
+    AddOwnLight(m_light);
     SetDirection(p_direction);
 }
 
 // FUNCTION: GRACHTEN 0x004834f0
-float MEDirectionalLightControl::VTable0x1c()
+float MEDirectionalLightControl::GetDrawDepth()
 {
     return 10001.0f;
 }
@@ -68,7 +68,7 @@ CString MEDirectionalLightControl::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x00483530
-MEVector3 MEDirectionalLightControl::VTable0x44()
+MEVector3 MEDirectionalLightControl::GetLightPosition()
 {
     return g_3dAPI->m_cameraTransform.GetPosition() + m_matrix.GetAxisZ() * 100.0f;
 }
@@ -81,9 +81,9 @@ void MEDirectionalLightControl::SetDirection(MEVector3 p_direction)
     p_direction.m_y *= scale;
     p_direction.m_z *= scale;
     METransform matrix;
-    matrix.m_unk0x00[2] = p_direction.m_x;
-    matrix.m_unk0x00[6] = p_direction.m_y;
-    matrix.m_unk0x00[10] = p_direction.m_z;
+    matrix.m_values[2] = p_direction.m_x;
+    matrix.m_values[6] = p_direction.m_y;
+    matrix.m_values[10] = p_direction.m_z;
     m_matrix = matrix;
 }
 

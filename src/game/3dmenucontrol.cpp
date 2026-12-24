@@ -152,9 +152,9 @@ CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
 class CPivotFocusCamView : public MECameraControl {
 public:
     virtual bool VTable0x4c();
-    virtual void VTable0x50(CThreeDwords p_focus, undefined4 p_unk);
-    virtual void VTable0x54(float p_unk, bool p_both);
-    virtual void VTable0x58(MEVector3 p_unk, bool p_now);
+    virtual void SetFocus(CThreeDwords p_focus, undefined4 p_unk);
+    virtual void SetDistance(float p_unk, bool p_both);
+    virtual void SetPivot(MEVector3 p_unk, bool p_now);
 };
 
 #pragma auto_inline(off) // the exe's constructor (0x00414860) calls this out of line at 0x004148ca;
@@ -172,9 +172,9 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
         if (control) {
             MELightControl* light = (MELightControl*) control; // name guessed
 #pragma inline_depth(0) // the exe calls MEVector3's operator+ out of line (0x00415a20)
-            // Qualified call: the exe calls MELightControl::VTable0x44 directly, so the
+            // Qualified call: the exe calls MELightControl::GetLightPosition directly, so the
             // directional light's override is not used here (see overnight notes).
-            ((CPivotFocusCamView*) m_unk0x0c)->VTable0x58(light->MELightControl::VTable0x44() + m_unk0x10, p_unk);
+            ((CPivotFocusCamView*) m_unk0x0c)->SetPivot(light->MELightControl::GetLightPosition() + m_unk0x10, p_unk);
 #pragma inline_depth()
         }
     }
@@ -187,7 +187,7 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 void CMenuModuleUnk0x18::FUN_00414ce0()
 {
     // The camera's angle from 10 to 35 degrees, as 0 to 1.
-    float fraction = (m_unk0x0c->m_unk0xe4 - 0.17453292f) * 2.2918312f; // name guessed
+    float fraction = (m_unk0x0c->m_turnSpeed - 0.17453292f) * 2.2918312f; // name guessed
     float t; // name guessed
     if (0.0f > fraction) {
         t = 0.0f;
@@ -199,7 +199,7 @@ void CMenuModuleUnk0x18::FUN_00414ce0()
         }
     }
     float offset = m_unk0x2c ? 0.0f : t * -4.0f; // name guessed
-    m_unk0x0c->VTable0x54(m_unk0x28 + offset, m_unk0x2c);
+    m_unk0x0c->SetDistance(m_unk0x28 + offset, m_unk0x2c);
 }
 
 // A page with its title and the item that opens it. The byte the original

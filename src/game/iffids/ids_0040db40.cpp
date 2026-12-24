@@ -537,7 +537,7 @@ static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 inline void ReadWater(MEIFFReader& p_reader, CItemSource* p_source, const CString& p_folder)
 {
     if (p_source->m_unk0x20) {
-        p_source->m_unk0x20->VTable0x04();
+        p_source->m_unk0x20->Kill();
         ClearRef(p_source->m_unk0x20);
     }
     ReadIffString(p_reader, p_source->m_waterFile0);
@@ -561,7 +561,7 @@ inline void ReadWater(MEIFFReader& p_reader, CItemSource* p_source, const CStrin
     }
     if (!loaded) {
         if (p_source->m_unk0x20) {
-            p_source->m_unk0x20->VTable0x04();
+            p_source->m_unk0x20->Kill();
             DropSourceRef(p_source->m_unk0x20);
         }
     }
@@ -596,7 +596,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                 if (IsSameId(chunk.m_id, g_idLVFN)) {
                     MERefPtr<CLevel>& level = p_source->m_unk0x08; // name guessed
                     if (level) {
-                        level->VTable0x04();
+                        level->Kill();
                         ClearRef(level);
                     }
                     ReadIffString(p_reader, p_source->m_levelFile);
@@ -610,7 +610,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                 }
                 else if (IsSameId(chunk.m_id, g_idCBFN)) {
                     if (canal) {
-                        canal->VTable0x04();
+                        canal->Kill();
                         ClearRef(canal);
                     }
                     ReadIffString(p_reader, p_source->m_canalBoundsFile);
@@ -620,7 +620,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                     CCanalBounds* bounds = canal; // name guessed
                     if (!LoadCanalBounds(bounds, folder + p_source->m_canalBoundsFile)) {
                         if (canal) {
-                            canal->VTable0x04();
+                            canal->Kill();
                             ClearRef(canal);
                         }
                     }
@@ -630,7 +630,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                 }
                 else if (IsSameId(chunk.m_id, g_idBBFN)) {
                     if (bridge) {
-                        bridge->VTable0x04();
+                        bridge->Kill();
                         ClearRef(bridge);
                     }
                     ReadIffString(p_reader, p_source->m_bridgeBoundsFile);
@@ -638,7 +638,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                     AssignRef(bridge, new CBridgeBounds());
                     if (!bridge->Load(folder + p_source->m_bridgeBoundsFile)) {
                         if (bridge) {
-                            bridge->VTable0x04();
+                            bridge->Kill();
                             ClearRef(bridge);
                         }
                     }

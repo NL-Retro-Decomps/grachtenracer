@@ -23,13 +23,13 @@ public:
     METransform GetRotation() const;                            // name guessed: the 3x3 part, no position
     float Determinant() const;                                  // name guessed: of the 3x3 part
     void SetCrossMatrix(const MEVector3& p_vector);             // name guessed: m * v is p_vector x v
-    METransform FUN_0046b030() const;                           // the inverted rotation, transposed
+    METransform GetNormalTransform() const;                           // the inverted rotation, transposed
     METransform Interpolate(const METransform& p_other, float p_t) const; // name guessed: the rotation only, through quaternions
     void Orthonormalize();                                      // name guessed: axes of length 1 at right angles
 
     void Translate(const MEVector3& p_offset); // name guessed
-    void FUN_0046a4a0(float p_scale);          // scales all twelve values
-    void FUN_0046a4d0(const MEVector3& p_rotation); // the rotation from three angles, the position kept
+    void Scale(float p_scale);          // scales all twelve values
+    void SetAngles(const MEVector3& p_rotation); // the rotation from three angles, the position kept
     void GetAngles(MEVector3* p_angles) const; // name guessed: the three rotation angles, each from 0 to 2 pi
     bool Transpose();                          // name guessed: transposes the 3x3 part
 
@@ -39,20 +39,20 @@ public:
     void SetAxisZ(const MEVector3& p_axis);        // 0x0042c7d0, name guessed: the third column
     // Builds the rotation from two axes and puts p_position in the fourth
     // column. name guessed
-    void FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up); // 0x0046ac10, name guessed
-    void MoveForward(float p_distance);            // 0x0042c7f0, name guessed: along the third column
-    MEVector3 GetPosition() const { return MEVector3(m_unk0x00[3], m_unk0x00[7], m_unk0x00[11]); } // name guessed
+    void LookAlong(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up); // 0x0046ac10
+    void MoveForward(float p_distance); // 0x0042c7f0, name guessed: along the third column
+    MEVector3 GetPosition() const { return MEVector3(m_values[3], m_values[7], m_values[11]); }
     MEVector3 GetTranslation() const; // 0x00419e40, name guessed: the same as GetPosition, but called
     MEVector3 GetAxisX() const; // name guessed: the first column, in engine/mevector3.cpp
     MEVector3 GetAxisY() const; // name guessed: the second column, in engine/mevector3.cpp
-    MEVector3 GetAxisZ() const { return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]); }    // name guessed: the third column
+    MEVector3 GetAxisZ() const { return MEVector3(m_values[2], m_values[6], m_values[10]); }    // the third column
     MEVector3 GetForward() const; // name guessed: the same as GetAxisZ, but called
-    float Get(int p_row, int p_column) const { return m_unk0x00[p_row * 4 + p_column]; } // name guessed
-    bool FUN_0046a9b0(); // inverts the transform; false when it has no inverse
+    float Get(int p_row, int p_column) const { return m_values[p_row * 4 + p_column]; }
+    bool Invert(); // inverts the transform; false when it has no inverse
     METransform operator*(const METransform& p_other) const;
     METransform operator+(const METransform& p_other) const; // name guessed: value by value
 
-    float m_unk0x00[12]; // 0x00
+    float m_values[12]; // 0x00
 };
 
 class MEIFFReader;

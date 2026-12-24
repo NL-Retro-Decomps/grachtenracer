@@ -25,7 +25,7 @@ CDirectorCamera::CDirectorCamera() :
     m_unk0xb0 = new CFixedCamera();
     m_unk0xb4 = new CHeliCamera();
     ChangeCamera();
-    VTable0x08();
+    Update();
 }
 
 // FUNCTION: GRACHTEN 0x0043f4a0
@@ -45,46 +45,46 @@ CDirectorCamera::~CDirectorCamera()
 #pragma inline_depth(0)
 
 // FUNCTION: GRACHTEN 0x0043f5b0
-void CDirectorCamera::VTable0x44(MEControl* p_target) // name guessed
+void CDirectorCamera::SetTarget(MEControl* p_target)
 {
-    if (m_unk0xa0 != p_target) {
+    if (m_target != p_target) {
         m_unk0xc4 = g_game->m_time;
         m_unk0xc8 = MERandom(5000) + 10000;
     }
-    if (m_unk0xa0 != p_target) {
-        if (m_unk0xa0) {
-            m_unk0xa0->ReleaseCount();
-            m_unk0xa0 = NULL;
+    if (m_target != p_target) {
+        if (m_target) {
+            m_target->ReleaseCount();
+            m_target = NULL;
         }
-        m_unk0xa0 = p_target;
-        ((CRefHolder*)&m_unk0xa0)->AddRefHolder();
+        m_target = p_target;
+        ((CRefHolder*)&m_target)->AddRefHolder();
     }
     // With inlining off the holders' operator-> would be a call; the
     // original reads the pointers directly.
-    m_unk0xac.m_ptr->VTable0x44(m_unk0xa0);
-    m_unk0xb4.m_ptr->VTable0x44(m_unk0xa0);
-    m_unk0xb0.m_ptr->VTable0x44(m_unk0xa0);
+    m_unk0xac.m_ptr->SetTarget(m_target);
+    m_unk0xb4.m_ptr->SetTarget(m_target);
+    m_unk0xb0.m_ptr->SetTarget(m_target);
 }
 
 #pragma inline_depth()
 
 // FUNCTION: GRACHTEN 0x0043f640
-void CDirectorCamera::VTable0x08()
+void CDirectorCamera::Update()
 {
     if (g_game->m_time - m_unk0xbc > m_unk0xc0 || (m_unk0xb8 == 1 && !m_unk0xb0->m_unk0xad)) {
         ChangeCamera();
     }
     switch (m_unk0xb8) {
     case 0:
-        m_unk0xac->VTable0x08();
+        m_unk0xac->Update();
         m_matrix = m_unk0xac->m_matrix;
         break;
     case 1:
-        m_unk0xb0->VTable0x08();
+        m_unk0xb0->Update();
         m_matrix = m_unk0xb0->m_matrix;
         break;
     case 2:
-        m_unk0xb4->VTable0x08();
+        m_unk0xb4->Update();
         m_matrix = m_unk0xb4->m_matrix;
         break;
     }
@@ -96,7 +96,7 @@ void CDirectorCamera::VTable0x08()
 // FUNCTION: GRACHTEN 0x0043f700
 void CDirectorCamera::ChangeCamera()
 {
-    if (m_unk0xa0 == NULL || g_game->m_time - m_unk0xc4 > m_unk0xc8) {
+    if (m_target == NULL || g_game->m_time - m_unk0xc4 > m_unk0xc8) {
         CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
         int count;
         if (pFirst == NULL) {
@@ -106,10 +106,10 @@ void CDirectorCamera::ChangeCamera()
             count = g_objectList.m_block.m_last - pFirst;
         }
         MEControl* pControl = (MEControl*) pFirst[MERandom(count)].m_boat; // name guessed
-        VTable0x44(pControl);
+        SetTarget(pControl);
     }
     else {
-        VTable0x44(m_unk0xa0);
+        SetTarget(m_target);
     }
     int chance = MERandom(100);
     if (chance < 20 && m_unk0xb8 != 0) {

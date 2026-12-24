@@ -94,30 +94,30 @@ void CSector::SetName(CString p_name) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0044a270
-void CLevel::VTable0x08()
+void CLevel::Update()
 {
     for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        m_unk0xa4[*it]->VTable0x08();
+        m_unk0xa4[*it]->Update();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044a2d0
-void CLevel::VTable0x0c()
+void CLevel::Draw()
 {
     FUN_0044a750();
     for (std::set<int>::iterator it = m_unk0xb4.begin(); it != m_unk0xb4.end(); it++) { // name guessed
-        m_unk0xa4[*it]->VTable0x0c();
+        m_unk0xa4[*it]->Draw();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044a330
-bool CLevel::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+bool CLevel::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
     MEPick pick; // name guessed
     float best;  // name guessed
     bool found = false; // name guessed
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        if (m_unk0xa4[i]->VTable0x28(p_from, p_to, pick)) {
+        if (m_unk0xa4[i]->Pick(p_from, p_to, pick)) {
             MEVector3 offset = pick.m_position - p_from; // name guessed
             float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y + offset.m_z * offset.m_z; // name guessed
             if (!found || distance < best) {
@@ -133,7 +133,7 @@ bool CLevel::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& 
 // Asks the sector the ray starts in, and through it the sectors next to it.
 // m_unk0xc8 keeps the sectors already asked. name guessed
 // FUNCTION: GRACHTEN 0x0044a4c0
-bool CLevel::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool CLevel::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     int sector = FindSector(MEVector2(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z)); // name guessed
     if (sector == -1) {
@@ -152,14 +152,14 @@ bool CLevel::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
 // reference to the vector: indexing sector->m_walls each time, or a reference
 // to the wall, gives other registers (67.4%, 69.9%). name guessed
 // FUNCTION: GRACHTEN 0x0044a600
-bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool CLevel::FUN_0044a600(int p_sector, MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     std::pair<std::set<int>::iterator, bool> result = m_unk0xc8.insert(p_sector); // name guessed
     if (!result.second) {
         return false;
     }
     CSector* sector = (CSector*) (MEControl*) m_unk0xa4[p_sector]; // name guessed
-    if (sector->VTable0x30(p_ray, p_hit, p_skip)) {
+    if (sector->Collide(p_ray, p_hit, p_skip)) {
         return true;
     }
     std::vector<CSectorWall>& walls = sector->m_walls; // name guessed
@@ -174,10 +174,10 @@ bool CLevel::FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p
 }
 
 // FUNCTION: GRACHTEN 0x0044a710
-void CLevel::VTable0x34(MEControlCallback p_callback)
+void CLevel::ForEachMaterial(MEControlCallback p_callback)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        m_unk0xa4[i]->VTable0x34(p_callback);
+        m_unk0xa4[i]->ForEachMaterial(p_callback);
     }
 }
 
@@ -388,9 +388,9 @@ void CLevel::FUN_0044b070(undefined4 p_unk) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0044b0b0
-void CLevel::VTable0x3c(undefined4 p_unk)
+void CLevel::Relight(undefined4 p_unk)
 {
     for (unsigned int i = 0; i < m_unk0xa4.size(); i++) {
-        m_unk0xa4[i]->VTable0x3c(p_unk);
+        m_unk0xa4[i]->Relight(p_unk);
     }
 }

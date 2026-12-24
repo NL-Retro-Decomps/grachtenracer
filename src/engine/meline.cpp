@@ -16,5 +16,5 @@ MELine::MELine(const MEVector3& p_from, const MEVector3& p_to) :
 void MELine::Transform(const METransform& p_matrix)
 {
     m_origin = p_matrix.TransformPoint(m_origin);
-    m_direction = p_matrix.FUN_0046b030().TransformPoint(m_direction);
+    m_direction = p_matrix.GetNormalTransform().TransformPoint(m_direction);
 }

@@ -12,9 +12,9 @@ public:
     // FUNCTION: GRACHTEN 0x0043e580
     // CChaseCamera::`scalar deleting destructor'
     virtual ~CChaseCamera();
-    void VTable0x08();                    // vtable+0x08, follows the target
-    CString GetName();                    // vtable+0x24
-    void VTable0x44(MEControl* p_target); // vtable+0x44, also sets 0xb0 from the target
+    void Update();                       // vtable+0x08, follows the target
+    CString GetName();                   // vtable+0x24
+    void SetTarget(MEControl* p_target); // vtable+0x44, also sets 0xb0 from the target
 
     MEQuaternion FUN_0043e680(); // name guessed: the target's heading on the ground, as a rotation
     void FUN_0043e630(float p_unk); // 0x0043e630, name guessed

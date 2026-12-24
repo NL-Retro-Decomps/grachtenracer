@@ -42,7 +42,7 @@ void CLevel::FUN_0044a750()
     CLevelView view; // name guessed
     const METransform& camera = g_3dAPI->m_cameraTransform; // name guessed
     {
-        CCameraVector eye(camera.m_unk0x00[3], camera.m_unk0x00[7], camera.m_unk0x00[11]); // name guessed
+        CCameraVector eye(camera.m_values[3], camera.m_values[7], camera.m_values[11]);
         view.m_origin = Flat(eye);
     }
     view.m_left = Flat(METransform(MEVector3(fov * -0.5f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))

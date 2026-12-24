@@ -15,7 +15,7 @@ MEBackground::MEBackground(MEColor p_color, const char* p_texture) : m_color(p_c
 }
 
 // FUNCTION: GRACHTEN 0x0048afe0
-float MEBackground::VTable0x1c()
+float MEBackground::GetDrawDepth()
 {
     return 10005.0f;
 }
@@ -27,7 +27,7 @@ CString MEBackground::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0048b0b0
-void MEBackground::VTable0x0c()
+void MEBackground::Draw()
 {
-    FUN_00498250(0.0f, 0.0f, 1.0f, 1.0f, &m_texture, &g_colorWhite);
+    MEDrawRectangle(0.0f, 0.0f, 1.0f, 1.0f, &m_texture, &g_colorWhite);
 }

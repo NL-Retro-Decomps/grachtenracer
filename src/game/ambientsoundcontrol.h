@@ -20,13 +20,13 @@ public:
         if (m_sound) {
             m_sound->Play(false);
         }
-        m_unk0x19 = false;
+        m_visible = false;
     }
     // FUNCTION: GRACHTEN 0x0040ef30
     // CAmbientSoundControl::`scalar deleting destructor'
     virtual ~CAmbientSoundControl();
-    void VTable0x08(); // vtable+0x08, plays the sound again after a random wait
-    MEBoundingBox VTable0x14(); // vtable+0x14, a box of 2 x 2 x 2 around the control
+    void Update();             // vtable+0x08, plays the sound again after a random wait
+    MEBoundingBox GetBounds(); // vtable+0x14, a box of 2 x 2 x 2 around the control
     void EnableWithWaits(); // name guessed
 
 

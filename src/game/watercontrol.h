@@ -126,15 +126,15 @@ public:
     // FUNCTION: GRACHTEN 0x00455530
     // CWaterControl::`scalar deleting destructor'
     virtual ~CWaterControl();
-    float VTable0x1c();  // vtable+0x1c
-    CString GetName(); // vtable+0x24
+    float GetDrawDepth(); // vtable+0x1c
+    CString GetName();    // vtable+0x24
 
     // The mine's explosion calls it with the mine's position and 10.0.
     // That the object is a CWaterControl is a guess from where the function
     // lies in the exe.
     void FUN_00457aa0(const MEVector3& p_position, float p_radius); // name guessed
 
-    // CFloatingControl::VTable0x08 calls these with its position: the first
+    // CFloatingControl::Update calls these with its position: the first
     // when a boat drops into the water fast, with the height set 3 below the
     // water; the second gives the water's height there. names guessed
     void FUN_004576c0(const MEVector3& p_position);  // a splash there, name guessed
@@ -148,7 +148,7 @@ public:
     // Draws the water: steps the ripples, sorts the blocks in view by
     // distance, gives the nearest ones grids of heights and builds their
     // mesh. names guessed
-    void VTable0x0c(); // vtable+0x0c
+    void Draw(); // vtable+0x0c
 
     // Adds the blocks below p_node that p_planes can see to m_unk0x13c.
     // names guessed

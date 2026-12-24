@@ -231,7 +231,7 @@ static inline void ReadFlarePart(MEIFFReader& p_reader, MELensFlarePart& p_part)
     ReadIffByte(p_reader, &p_part.m_color.m_green);
     ReadIffByte(p_reader, &p_part.m_color.m_blue);
     ReadIffByte(p_reader, &p_part.m_color.m_alpha);
-    ReadIffInt(p_reader, &p_part.m_unk0x0c);
+    ReadIffInt(p_reader, &p_part.m_textureIndex);
 }
 
 // Reads a LENS group: its materials replace the flare's textures and each of
@@ -293,7 +293,7 @@ void WriteLensFlare(MEIFFOStream& p_writer, MELensFlareControl* p_flare) // name
         WriteIffByte(p_writer, color.m_green);
         WriteIffByte(p_writer, color.m_blue);
         WriteIffByte(p_writer, color.m_alpha);
-        WriteIffInt(p_writer, part->m_unk0x0c);
+        WriteIffInt(p_writer, part->m_textureIndex);
         chunk.End();
     }
     group.End();

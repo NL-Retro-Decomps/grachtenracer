@@ -480,7 +480,7 @@ struct MEFace { // SIZE 0x30
     // Gives every vertex of the face a texture coordinate worked out from
     // p_position, the eye, so that the texture looks like a reflection.
     void MapReflection(const MEVector3& p_position); // 0x00495f00
-    void Light(undefined4 p_unk);                    // sets the vertex colours from the world's lights
+    void Light(undefined4 p_part);                    // sets the vertex colours from the world's lights
     MEPolygon GetTriangle(int p_index) const;        // the three corners of one triangle
     MEFace GetNormalLines() const;                   // lines from each vertex along its normal
     MEFace GetWireLines() const;                     // 0x00496430, the edges of its triangles as lines
@@ -737,7 +737,7 @@ public:
     {
         m_modelTransform = p_transform;
         m_inverseModelTransform = p_transform;
-        m_inverseModelTransform.FUN_0046a9b0();
+        m_inverseModelTransform.Invert();
     }
     virtual void ClearBuffers();                            // vtable+0x1c, two black frames, one for each buffer
     virtual void Clear(const MEColor& p_color) = 0;         // vtable+0x20, the whole screen
@@ -790,7 +790,7 @@ public:
         DrawQueue();
         m_viewTransform = p_view;
         m_cameraTransform = p_view;
-        m_cameraTransform.FUN_0046a9b0();
+        m_cameraTransform.Invert();
         m_worldClipPlanes = m_clipPlanes;
         m_worldClipPlanes.Transform(m_cameraTransform);
     }

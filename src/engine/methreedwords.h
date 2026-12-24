@@ -4,7 +4,7 @@
 //
 // Open question: this may be the same class as MEVector3, with some
 // constructors out of line in the original. The evidence so far:
-// - CFloatingControl::VTable0x08 (0x00441ee0) builds three floats inline and
+// - CFloatingControl::Update (0x00441ee0) builds three floats inline and
 //   passes them by value through the copy constructor 0x00419e20.
 // - CLevelEditor zeroes the same member inline in 0x0042a450 and calls
 //   0x00404520 for it in 0x0042a5a0; MEPivotFocusCam's constructor (0x0041e7d0)
@@ -29,9 +29,9 @@ public:
     CThreeDwords(float p_x, float p_y, float p_z);    // 0x00413490, name guessed
     CThreeDwords(const CThreeDwords& p_other);        // 0x00419e20
 
-    float m_unk0x00; // 0x00
-    float m_unk0x04; // 0x04
-    float m_unk0x08; // 0x08
+    float m_x; // 0x00
+    float m_y; // 0x04
+    float m_z; // 0x08
 };
 
 #endif // METHREEDWORDS_H

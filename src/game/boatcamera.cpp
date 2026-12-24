@@ -13,12 +13,12 @@ CString CBoatCamera::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0042fc30
-void CBoatCamera::VTable0x44(MEControl* p_target)
+void CBoatCamera::SetTarget(MEControl* p_target)
 {
-    MECameraControl::VTable0x44(p_target);
-    if (m_unk0xa0) {
+    MECameraControl::SetTarget(p_target);
+    if (m_target) {
         m_unk0xb8 = FUN_0042fcb0();
-        m_unk0xbc = m_unk0xa0->m_matrix.GetPosition().m_y + m_unk0xb0;
+        m_unk0xbc = m_target->m_matrix.GetPosition().m_y + m_unk0xb0;
     }
 }
 
@@ -31,7 +31,7 @@ static inline int ExponentOf(float p_value)
 // Like GetAxisY, but inlined here. Names guessed.
 static inline MEVector3 AxisY(const METransform& p_matrix)
 {
-    return MEVector3(p_matrix.m_unk0x00[1], p_matrix.m_unk0x00[5], p_matrix.m_unk0x00[9]);
+    return MEVector3(p_matrix.m_values[1], p_matrix.m_values[5], p_matrix.m_values[9]);
 }
 
 // The target's heading, or zero when there is no target. name guessed
@@ -39,8 +39,8 @@ static inline MEVector3 AxisY(const METransform& p_matrix)
 float CBoatCamera::FUN_0042fcb0()
 {
     float angle = 0.0f; // name guessed
-    if (m_unk0xa0) {
-        const METransform& matrix = m_unk0xa0->m_matrix; // name guessed
+    if (m_target) {
+        const METransform& matrix = m_target->m_matrix; // name guessed
         MEVector3 heading(-matrix.GetAxisZ().m_x, 0.0f, -matrix.GetAxisZ().m_z); // name guessed
         if (ExponentOf(heading.LengthSquared()) <= -15) {
             heading = MEVector3(-AxisY(matrix).m_x, 0.0f, -AxisY(matrix).m_z);
@@ -89,16 +89,16 @@ static inline float AbsOf(float p_value)
 // name guessed
 static inline CThreeDwords PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 // How far p_position is from p_previous. name guessed
 static inline CThreeDwords MovedFrom(const MEVector3& p_position, const CThreeDwords& p_previous)
 {
     return CThreeDwords(
-        p_position.m_x - p_previous.m_unk0x00,
-        p_position.m_y - p_previous.m_unk0x04,
-        p_position.m_z - p_previous.m_unk0x08
+        p_position.m_x - p_previous.m_x,
+        p_position.m_y - p_previous.m_y,
+        p_position.m_z - p_previous.m_z
     );
 }
 
@@ -112,13 +112,13 @@ static inline void MoveAlongZ(METransform& p_matrix, float p_distance)
 // The mouse moves the camera while button 0 or 1 is down; the heading follows
 // FUN_0042fcb0 the shorter way round.
 // FUNCTION: GRACHTEN 0x0042fdf0
-void CBoatCamera::VTable0x08()
+void CBoatCamera::Update()
 {
-    if (!m_unk0xa0) {
+    if (!m_target) {
         return;
     }
 
-    if (g_activeInput && m_unk0xa4) {
+    if (g_activeInput && m_takesInput) {
         if (g_activeInput->m_buttons[0]) {
             m_unk0xac += g_activeInput->m_x;
             ClampInPlace(m_unk0xac, -2.0f, 50.0f);
@@ -151,25 +151,25 @@ void CBoatCamera::VTable0x08()
     // names guessed
     MEVector3 forward(cos(m_unk0xb8), 0.0f, sin(m_unk0xb8));
     CThreeDwords side(forward.m_z, 0.0f, -forward.m_x);
-    MEVector3 position = m_unk0xa0->m_matrix.GetTranslation();
+    MEVector3 position = m_target->m_matrix.GetTranslation();
     position.m_y = (position.m_y + m_unk0xb0 - m_unk0xbc) * min(1.0f, g_climbRate * time) + m_unk0xbc;
     m_unk0xbc = position.m_y;
 
     METransform view; // name guessed
-    view.m_unk0x00[0] = side.m_unk0x00;
-    view.m_unk0x00[4] = side.m_unk0x04;
-    view.m_unk0x00[8] = side.m_unk0x08;
-    view.m_unk0x00[1] = 0.0f;
-    view.m_unk0x00[5] = 1.0f;
-    view.m_unk0x00[9] = 0.0f;
-    view.m_unk0x00[2] = forward.m_x;
-    view.m_unk0x00[6] = forward.m_y;
-    view.m_unk0x00[10] = forward.m_z;
+    view.m_values[0] = side.m_x;
+    view.m_values[4] = side.m_y;
+    view.m_values[8] = side.m_z;
+    view.m_values[1] = 0.0f;
+    view.m_values[5] = 1.0f;
+    view.m_values[9] = 0.0f;
+    view.m_values[2] = forward.m_x;
+    view.m_values[6] = forward.m_y;
+    view.m_values[10] = forward.m_z;
     view.SetPosition(position);
     MoveAlongZ(view, -m_unk0xac);
     view = view * METransform(MEVector3(0.0f, m_unk0xb4, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
 
     // The speed, from the move.
-    m_unk0x94 = (1.0f / time) * (const MEVector3&) (const CThreeDwords&) MovedFrom(MEVector3(view.m_unk0x00[3], view.m_unk0x00[7], view.m_unk0x00[11]), PositionOf(m_matrix));
+    m_velocity = (1.0f / time) * (const MEVector3&) (const CThreeDwords&) MovedFrom(MEVector3(view.m_values[3], view.m_values[7], view.m_values[11]), PositionOf(m_matrix));
     m_matrix = view;
 }

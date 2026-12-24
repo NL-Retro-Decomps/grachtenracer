@@ -15,9 +15,9 @@ public:
 
     // Inline: CLevelEditor::Open builds one with this body.
     CBoatCamera() : MECameraControl(NULL), m_unk0xac(7.0f), m_unk0xb0(2.0f), m_unk0xb4(0.0f), m_unk0xb8(0.0f), m_unk0xbc(0.0f) {}
-    void VTable0x08();                    // vtable+0x08, follows the boat; the mouse turns and moves it
-    CString GetName();                    // vtable+0x24
-    void VTable0x44(MEControl* p_target); // vtable+0x44, also sets 0xb8 and 0xbc from the target
+    void Update();                       // vtable+0x08, follows the boat; the mouse turns and moves it
+    CString GetName();                   // vtable+0x24
+    void SetTarget(MEControl* p_target); // vtable+0x44, also sets 0xb8 and 0xbc from the target
 
     float FUN_0042fcb0(); // the target's heading, or zero without a target
 

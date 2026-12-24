@@ -28,12 +28,12 @@ DECOMP_SIZE_ASSERT(MESpringActuator, 0x34)
 MESpringActuator::MESpringActuator(
     const MESpringEnd& p_a,
     const MESpringEnd& p_b,
-    float p_unk0x28,
-    float p_unk0x2c,
-    float p_unk0x30
+    float p_restLength,
+    float p_stiffness,
+    float p_damping
 )
     : m_a(p_a), m_b(p_b),
-      m_unk0x28(p_unk0x28), m_unk0x2c(p_unk0x2c), m_unk0x30(p_unk0x30)
+      m_restLength(p_restLength), m_stiffness(p_stiffness), m_damping(p_damping)
 {
 }
 
@@ -78,8 +78,8 @@ static inline MEVector3 Reversed(const MEVector3& p_vector)
 #pragma inline_depth()
 
 // Pulls the body's end of the spring towards the other end: the force grows
-// with the stretch past the rest length (0x28) times the stiffness (0x2c),
-// less the end's velocity times the damping (0x30). names guessed
+// with the stretch past the rest length times the stiffness,
+// less the end's velocity times the damping. names guessed
 // FUNCTION: GRACHTEN 0x0049a1f0
 void MESpringActuator::Apply(MEPhysicsNavigator* p_navigator)
 {
@@ -94,16 +94,16 @@ void MESpringActuator::Apply(MEPhysicsNavigator* p_navigator)
         direction.m_x *= scale;
         direction.m_y *= scale;
         direction.m_z *= scale;
-        float stretch = length - m_unk0x28; // name guessed
+        float stretch = length - m_restLength;
         if (p_navigator->m_control == m_a.m_control) {
-            MEVector3 force = SpringForce(Pull(m_unk0x2c, direction) * stretch,
-                                          Damping(m_unk0x30, p_navigator->GetVelocityAt(a))); // name guessed
+            MEVector3 force = SpringForce(Pull(m_stiffness, direction) * stretch,
+                                          Damping(m_damping, p_navigator->GetVelocityAt(a))); // name guessed
             p_navigator->AddForceAt(force, a);
         }
         else {
             p_navigator->AddForceAt(
-                Scaled(Scaled(Reversed(direction), m_unk0x2c), stretch)
-                    .Difference(Scaled(p_navigator->GetVelocityAt(b), m_unk0x30)),
+                Scaled(Scaled(Reversed(direction), m_stiffness), stretch)
+                    .Difference(Scaled(p_navigator->GetVelocityAt(b), m_damping)),
                 b
             );
         }
@@ -112,7 +112,7 @@ void MESpringActuator::Apply(MEPhysicsNavigator* p_navigator)
 
 // When one control goes away, move its end to the other end's world position.
 // FUNCTION: GRACHTEN 0x0049a470
-void MESpringActuator::VTable0x0c(MEControl* p_control)
+void MESpringActuator::OnRemoved(MEControl* p_control)
 {
     if (m_a.m_control == p_control) {
         m_a.m_control = NULL;

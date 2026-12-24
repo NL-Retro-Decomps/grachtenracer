@@ -495,7 +495,7 @@ void ReadLevel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevel* p_level)
             }
             chunk.Close();
         }
-        p_level->VTable0x3c(1);
+        p_level->Relight(1);
     }
     p_chunk.Close();
 }

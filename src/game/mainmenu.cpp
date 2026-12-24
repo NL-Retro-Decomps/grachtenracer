@@ -116,7 +116,7 @@ int CMainMenu::GetChoice()
 #pragma inline_depth(0)
 static inline MEVector3 MenuPosition(const METransform& p_matrix)
 {
-    return MEVector3(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return MEVector3(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 #pragma inline_depth()
 
@@ -135,8 +135,8 @@ static inline void SetMenuTransform(MEControl* p_control, const METransform& p_m
 // Replace a layer's key frames with just its current transform. names guessed
 static inline void SetLayerTransform(MEModelPart* p_part, const METransform& p_transform)
 {
-    p_part->m_unk0x3c.clear();
-    p_part->m_unk0x3c.push_back(MEModelPartUnk0x3c(0.0f, p_transform));
+    p_part->m_frames.clear();
+    p_part->m_frames.push_back(MEModelPartFrame(0.0f, p_transform));
 }
 
 // Animates the seven models around the menu and counts idle seconds for
@@ -149,7 +149,7 @@ void CMainMenu::Animate()
     int frameTime = g_game->m_frameTime; // name guessed
     float dt = min(0.5f, frameTime * 0.001f); // name guessed
     if (m_unk0x18 && m_unk0x18->m_unk0x0c) {
-        if (m_unk0x18->m_unk0x0c->FUN_0041ecc0() || m_unk0x18->m_unk0x0c->FUN_0041ec80()) {
+        if (m_unk0x18->m_unk0x0c->IsZooming() || m_unk0x18->m_unk0x0c->IsTurning()) {
             m_unk0xa0 = 0.0f;
         }
         else {
@@ -192,7 +192,7 @@ void CMainMenu::Animate()
     // The game assumes the high score model exists when the champagne is enabled.
     if (m_unk0x9c) {
         SetMenuTransform(m_unk0x9c, control->m_matrix * METransform(g_unk0x5208b0));
-        m_unk0x9c->m_unk0x114 = MEVector3(0.0f, 2.0 * sin(4.0f * time) + 1.0, 0.0f);
+        m_unk0x9c->m_startVelocity = MEVector3(0.0f, 2.0 * sin(4.0f * time) + 1.0, 0.0f);
     }
 
     control = FindMenuModel(m_unk0x3c, "Model \"credits.meo\"");
@@ -284,12 +284,12 @@ void CMainMenu::Open()
     g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-        p_control->VTable0x50(CThreeDwords(0.0f, 0.0f, 0.0f), 1);
+        p_control->SetFocus(CThreeDwords(0.0f, 0.0f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get();
-        p_control->VTable0x58(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+        p_control->SetPivot(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), "Media\\Menu\\Main\\main.mnu");
     if (m_unk0x18) {

@@ -6,18 +6,18 @@
 DECOMP_SIZE_ASSERT(MEPickVector, 0x0c);
 DECOMP_SIZE_ASSERT(MEPickRay, 0x24);
 
-// The same code as MEPointLightControl::VTable0x1c (0x0047f470); the linker
+// The same code as MEPointLightControl::GetDrawDepth (0x0047f470); the linker
 // kept one copy.
-float MEModelControl::VTable0x1c()
+float MEModelControl::GetDrawDepth()
 {
     MEVector3 position = m_matrix.GetPosition();
     return (position - g_3dAPI->m_cameraTransform.GetPosition()).Length();
 }
 
 // FUNCTION: GRACHTEN 0x00410670
-int MEModelControl::VTable0x18()
+int MEModelControl::GetTriangleCount()
 {
-    return m_model->FUN_00482630();
+    return m_model->GetTriangleCount();
 }
 
 // FUNCTION: GRACHTEN 0x00410680
@@ -33,7 +33,7 @@ CString MEModel::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x00433390
-MEBoundingBox MEModelControl::VTable0x14()
+MEBoundingBox MEModelControl::GetBounds()
 {
     MEVector3 position = m_matrix.GetPosition();
     MEBoundingBox box = m_model->m_box; // name guessed
@@ -70,7 +70,7 @@ static inline int GetChoiceListCount(MEModel* p_model)
 
 static inline MEPointLightControl* GetPointLight(MEModelControl* p_control, int p_index)
 {
-    return (MEPointLightControl*) (MEReferencable*) p_control->m_unk0xa4[p_index];
+    return (MEPointLightControl*) (MEReferencable*) p_control->m_pointLights[p_index];
 }
 
 static inline void SetLightColor(MELightControl* p_control, MEColor p_color)
@@ -84,7 +84,7 @@ static inline void SetLightColor(MELightControl* p_control, MEColor p_color)
 // entry's position, colour and strength, and adds it to the world.
 // names guessed
 // FUNCTION: GRACHTEN 0x0047f230
-void MEModelControl::FUN_0047f230()
+void MEModelControl::MakeLights()
 {
     for (int i = 0; i < GetChoiceListCount(m_model); i++) {
         MEModelChoiceList* list = GetChoiceList(m_model, i); // name guessed
@@ -93,16 +93,16 @@ void MEModelControl::FUN_0047f230()
         MEPointLightControl* light = new MEPointLightControl(
             list->m_choices[0].m_color, list->m_choices[0].m_intensity, position, "Explosions\\Light.bmp"
         ); // name guessed
-        m_unk0xa4.push_back(MERefPtr<MEReferencable>(light));
+        m_pointLights.push_back(MERefPtr<MEReferencable>(light));
         g_world->AddChild(light);
     }
 }
 
-#pragma auto_inline(off) // VTable0x08 jumps to the update in the original.
+#pragma auto_inline(off) // Update jumps to the update in the original.
 // FUNCTION: GRACHTEN 0x0047f530
-void MEModelControl::FUN_0047f530()
+void MEModelControl::UpdateLights()
 {
-    for (int i = 0; i < m_unk0xa4.size(); i++) {
+    for (int i = 0; i < m_pointLights.size(); i++) {
         MEModelChoice* choice = GetChoiceList(m_model, i)->Pick(); // name guessed
         METransform matrix = GetPointLight(this, i)->m_matrix; // name guessed
         matrix.SetPosition(m_matrix.TransformPoint(choice->m_position));
@@ -113,24 +113,24 @@ void MEModelControl::FUN_0047f530()
 #pragma auto_inline(on)
 
 // FUNCTION: GRACHTEN 0x0047f610
-void MEModelControl::VTable0x3c(undefined4 p_unk)
+void MEModelControl::Relight(undefined4 p_unused)
 {
     if (m_model) {
-        m_model->FUN_00482680(p_unk);
+        m_model->Relight(p_unused);
     }
 }
 
 // Takes the model: the bounding sphere tree starts empty, the point lights
 // of the old model leave and new ones are made, and the model's tree and
 // draw flag are copied. Without a model the control does not draw. The
-// sphere at 0x40 and the children at 0x50 are one MEControlUnk0x50 here: the
+// sphere and its children are one MESphereTree here: the
 // exe clears it with Clear and assigns the model's tree to it. The release
 // of the old model is written out because the exe calls ReleaseCount there.
 // names guessed
 // FUNCTION: GRACHTEN 0x0047f630
 void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
 {
-    m_unk0x40.Clear();
+    m_sphereTree.Clear();
     MEModel* model = p_model; // name guessed
     if (m_model.m_ptr != model) {
         if (m_model.m_ptr) {
@@ -143,22 +143,22 @@ void MEModelControl::SetModel(MERefPtr<MEModel> p_model)
         }
     }
     if (!m_model) {
-        m_unk0x18 = FALSE;
+        m_loaded = FALSE;
         return;
     }
-    for (int i = 0; i < m_unk0xa4.size(); i++) {
-        ((MEControl*) GetPointLight(this, i))->VTable0x04();
+    for (int i = 0; i < m_pointLights.size(); i++) {
+        ((MEControl*) GetPointLight(this, i))->Kill();
     }
-    std::vector<MERefPtr<MEReferencable> >& lights = m_unk0xa4; // name guessed
+    std::vector<MERefPtr<MEReferencable> >& lights = m_pointLights;
     std::vector<MERefPtr<MEReferencable> >::iterator last = lights.end(); // name guessed
     std::vector<MERefPtr<MEReferencable> >::iterator first = lights.begin(); // name guessed
 #pragma inline_depth(0)
     lights.erase(first, last);
 #pragma inline_depth()
-    FUN_0047f230();
-    m_unk0x40 = m_model->m_sphereTree;
-    bool draw = m_model->m_unk0x08; // name guessed
-    m_unk0x18 = draw;
+    MakeLights();
+    m_sphereTree = m_model->m_sphereTree;
+    bool draw = m_model->m_loaded;
+    m_loaded = draw;
 }
 
 // FUNCTION: GRACHTEN 0x0047f760
@@ -175,18 +175,18 @@ void MEModelControl::SetModel(const char* p_model)
 }
 
 // FUNCTION: GRACHTEN 0x0047f8a0
-void MEModelControl::VTable0x08()
+void MEModelControl::Update()
 {
-    if (m_unk0x18) {
-        FUN_0047f530();
+    if (m_loaded) {
+        UpdateLights();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047f8b0
-void MEModelControl::VTable0x0c()
+void MEModelControl::Draw()
 {
-    MEControl::VTable0x0c();
-    if (m_unk0x18 && m_model) {
+    MEControl::Draw();
+    if (m_loaded && m_model) {
         g_3dAPI->PushModelTransform();
         g_3dAPI->SetModelTransform(m_matrix);
         MEModel* model = m_model;
@@ -199,7 +199,7 @@ void MEModelControl::VTable0x0c()
                 model->m_frame = frame % model->m_frameCount;
             }
         }
-        m_model->FUN_00482420();
+        m_model->Draw();
         g_3dAPI->PopModelTransform();
     }
 }
@@ -207,18 +207,18 @@ void MEModelControl::VTable0x0c()
 // Tests the line from p_from to p_to in the model's own space. A hit gives
 // the point back in world space and this control. Names guessed.
 // FUNCTION: GRACHTEN 0x0047f920
-bool MEModelControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+bool MEModelControl::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
-    if (m_unk0x18) {
+    if (m_loaded) {
         METransform matrix = m_matrix;  // name guessed
         METransform inverse = m_matrix; // name guessed
-        inverse.FUN_0046a9b0();
+        inverse.Invert();
         MEPickRay ray(inverse.TransformPoint(p_from), inverse.TransformPoint(p_to)); // name guessed
         if (m_model->Pick(ray, p_pick)) {
-            MEVector3 hit = p_pick.m_unk0x14; // name guessed
+            MEVector3 hit = p_pick.m_localPosition;
             hit = matrix.TransformPoint(hit);
             p_pick.m_position = hit;
-            p_pick.m_unk0x20 = (undefined4) this;
+            p_pick.m_control = (undefined4) this;
             return true;
         }
     }
@@ -226,7 +226,7 @@ bool MEModelControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, 
 }
 
 // FUNCTION: GRACHTEN 0x0047faf0
-void MEModelControl::VTable0x34(MEControlCallback p_callback)
+void MEModelControl::ForEachMaterial(MEControlCallback p_callback)
 {
     if (m_model) {
         for (int i = 0; i < m_model->GetPartCount(); i++) {

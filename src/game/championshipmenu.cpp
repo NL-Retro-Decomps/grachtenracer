@@ -75,7 +75,7 @@ void CChampionshipMenu::Open()
                 MEModelControl* model = new MEModelControl(entry->m_info.m_transform, entry->m_info.m_model); // name guessed
                 m_unk0x3c->AddChild(model);
                 if (!owned) {
-                    model->VTable0x34((MEControlCallback) FUN_0041a040);
+                    model->ForEachMaterial((MEControlCallback) FUN_0041a040);
                 }
                 CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_info.m_name, ModelName(model->GetName()), g_unk0x4eca58, true, NULL, NULL); // name guessed
                 item->m_active = owned;
@@ -86,12 +86,12 @@ void CChampionshipMenu::Open()
     g_skipTextureLevels = saved;
 
     if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->VTable0x5c(0.003f);
+        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
-        p_control->VTable0x50(CThreeDwords(0.0f, 1.5f, 0.0f), 1);
+        p_control->SetFocus(CThreeDwords(0.0f, 1.5f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
-        p_control->VTable0x58(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->VTable0x54(0.0f, true);
+        p_control->SetPivot(CThreeDwords(), 1);
+        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page); // name guessed
     FUN_0041b400();

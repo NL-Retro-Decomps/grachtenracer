@@ -14,8 +14,8 @@ class MEPhysicsNavigator;
 class MEActuator : public MEReferencable {
 public:
     virtual void Apply(MEPhysicsNavigator* p_navigator) = 0; // vtable+0x04, name guessed
-    virtual void VTable0x08(undefined4) {}                   // vtable+0x08
-    virtual void VTable0x0c(MEControl*) {}                   // vtable+0x0c, the control is going away
+    virtual void OnAdded(undefined4 p_control) {}                   // vtable+0x08
+    virtual void OnRemoved(MEControl*) {}                   // vtable+0x0c, the control is going away
 };
 
 // The compiler's destructor; it only restores the MEReferencable vtable
@@ -54,17 +54,17 @@ struct MESpringEnd {
 // VTABLE: GRACHTEN 0x004eeb44
 class MESpringActuator : public MEActuator { // SIZE 0x34
 public:
-    MESpringActuator(const MESpringEnd& p_a, const MESpringEnd& p_b, float p_unk0x28, float p_unk0x2c, float p_unk0x30);
+    MESpringActuator(const MESpringEnd& p_a, const MESpringEnd& p_b, float p_restLength, float p_stiffness, float p_damping);
     void Apply(MEPhysicsNavigator* p_navigator); // vtable+0x04, name guessed
-    void VTable0x0c(MEControl* p_control);       // vtable+0x0c, detaches a control that goes away
+    void OnRemoved(MEControl* p_control);        // vtable+0x0c, detaches a control that goes away
 
     MEVector3 GetPointB() const; // name guessed
 
-    MESpringEnd m_a;       // 0x08, name guessed
-    MESpringEnd m_b;       // 0x18, name guessed
-    float m_unk0x28;       // 0x28, the game passes 1.0
-    float m_unk0x2c;       // 0x2c
-    float m_unk0x30;       // 0x30
+    MESpringEnd m_a;    // 0x08, name guessed
+    MESpringEnd m_b;    // 0x18, name guessed
+    float m_restLength; // 0x28, the game passes 1.0
+    float m_stiffness;  // 0x2c
+    float m_damping;    // 0x30
 };
 
 #endif // MEACTUATOR_H

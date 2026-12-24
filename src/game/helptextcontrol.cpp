@@ -128,21 +128,21 @@ CHelpTextControl::~CHelpTextControl()
 }
 
 // FUNCTION: GRACHTEN 0x00443450
-void CHelpTextControl::VTable0x08()
+void CHelpTextControl::Update()
 {
-    m_unk0xa0->VTable0x08();
-    m_unk0xa4->VTable0x08();
+    m_unk0xa0->Update();
+    m_unk0xa4->Update();
 }
 
 // FUNCTION: GRACHTEN 0x00443470
-void CHelpTextControl::VTable0x0c()
+void CHelpTextControl::Draw()
 {
-    m_unk0xa0->VTable0x0c();
-    m_unk0xa4->VTable0x0c();
+    m_unk0xa0->Draw();
+    m_unk0xa4->Draw();
 }
 
 // METextControl's distance, which the exe folds this with.
-float CHelpTextControl::VTable0x1c()
+float CHelpTextControl::GetDrawDepth()
 {
     return -10999.0f;
 }

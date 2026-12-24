@@ -15,14 +15,14 @@ void CAmbientSoundControl::EnableWithWaits() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x0040ee60
-MEBoundingBox CAmbientSoundControl::VTable0x14()
+MEBoundingBox CAmbientSoundControl::GetBounds()
 {
     MEVector3 position = m_matrix.GetPosition();
     return MEBoundingBox(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f).Moved(position);
 }
 
 // FUNCTION: GRACHTEN 0x0040eec0
-void CAmbientSoundControl::VTable0x08()
+void CAmbientSoundControl::Update()
 {
     if (!m_unk0xb8) {
         return;
@@ -34,7 +34,7 @@ void CAmbientSoundControl::VTable0x08()
             m_wait = MERandom(m_randomWait) + m_minWait;
         }
     }
-    MEModelControl::VTable0x08();
+    MEModelControl::Update();
 }
 
 // The inlined ~MEModelControl releases the vector's elements through an

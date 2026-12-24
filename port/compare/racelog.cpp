@@ -128,7 +128,7 @@ bool RaceLogAfterFrame()
     if (race->m_state == 2) {
         g_raceFrame++;
         if (!g_steered) {
-            g_objectList.FindPlayer()->m_boat->m_matrix.m_unk0x00[3] += g_options.m_nudge;
+            g_objectList.FindPlayer()->m_boat->m_matrix.m_values[3] += g_options.m_nudge;
         }
         if (!g_steered && !g_options.m_keys) {
             race->FUN_00422da0(g_objectList.FindPlayer()->m_boat);
@@ -152,8 +152,8 @@ bool RaceLogAfterFrame()
             WriteNumber(entry.m_race.m_laps);
             WriteNumber(entry.m_race.m_waypoint);
             Write(&entry.m_race.m_raceTime, 4);
-            Write(&entry.m_boat->m_matrix.m_unk0x00, 48);
-            Write(&entry.m_boat->m_unk0x94, 12);
+            Write(&entry.m_boat->m_matrix.m_values, 48);
+            Write(&entry.m_boat->m_velocity, 12);
         }
     }
     if (g_frame < g_options.m_frames) {

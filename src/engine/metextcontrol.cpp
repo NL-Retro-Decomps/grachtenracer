@@ -33,12 +33,12 @@ DECOMP_SIZE_ASSERT(METextControl, 0x10c)
 
 // The distance the text sits from the camera. What it means is not known.
 // GLOBAL: GRACHTEN 0x004ed4a0
-static const float g_unk0x4ed4a0 = -10999.0f; // name guessed
+static const float g_textDrawDepth = -10999.0f; // name guessed
 
 // FUNCTION: GRACHTEN 0x0044fe90
-float METextControl::VTable0x1c()
+float METextControl::GetDrawDepth()
 {
-    return g_unk0x4ed4a0;
+    return g_textDrawDepth;
 }
 
 // Fonts are kept by their bitmap's name, in capitals and with backslashes;
@@ -144,9 +144,9 @@ inline MEColor GetPixel(const MEImage* p_image, int p_x, int p_y)
 // The kerning of a pair: for each row of the two cells, the rightmost opaque
 // column of p_first and the leftmost one of p_second; the smallest gap over
 // the rows, less the room p_first leaves in its cell, is how far p_second
-// moves left. Kept in the table at 0x11c, at most 0xfe. names guessed
+// moves left. Kept in m_kerning, at most 0xfe. names guessed
 // FUNCTION: GRACHTEN 0x0048bc50
-int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
+int MEFont::MeasureKerning(unsigned char p_first, unsigned char p_second)
 {
     bool ok = m_image->m_ok; // name guessed
     if (ok) {
@@ -193,7 +193,7 @@ int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
             kerning = 0;
         }
         unsigned char stored = kerning > 0xfe ? 0xfe : kerning; // name guessed
-        m_unk0x11c[p_first * 256 + p_second] = stored;
+        m_kerning[p_first * 256 + p_second] = stored;
         return kerning;
     }
     return 0;
@@ -206,16 +206,16 @@ int MEFont::FUN_0048bc50(unsigned char p_first, unsigned char p_second)
 void MEFont::Load()
 {
     if (m_image == NULL) {
-        m_image = MEGetImage(m_unk0x00.c_str(), true);
+        m_image = MEGetImage(m_name.c_str(), true);
     }
     MEFontTexel texel; // name guessed
     texel.m_x = 1.0f / m_image->m_width;
     texel.m_y = 1.0f / m_image->m_height;
-    m_unk0x14 = texel;
+    m_texel = texel;
     // Not a memset: the loop is what makes VC6 set up the pointer to the width
     // after filling the table.
-    for (int i = 0; i < sizeof(m_unk0x11c); i++) {
-        m_unk0x11c[i] = 0xff;
+    for (int i = 0; i < sizeof(m_kerning); i++) {
+        m_kerning[i] = 0xff;
     }
     for (int c = 0; c < 256; c++) {
         int cellWidth = m_image->m_width / 16;   // name guessed
@@ -240,24 +240,24 @@ void MEFont::Load()
 
 // FUNCTION: GRACHTEN 0x0048c130
 METextControl::METextControl(
-    float p_unk0,
-    float p_unk1,
-    float p_unk2,
-    float p_unk3,
-    float p_unk4,
+    float p_x,
+    float p_y,
+    float p_charWidth,
+    float p_charHeight,
+    float p_charSpacing,
     CString p_text,
-    MEColor p_unk6,
+    MEColor p_color,
     const char* p_font, // name guessed: the font's bitmap
-    bool p_unk8,
-    bool p_unk9,
-    undefined4 p_unk10
+    bool p_proportional,
+    bool p_kerning,
+    undefined4 p_alignment
 ) :
-    m_unk0xa0(p_unk8), m_unk0xa1(p_unk9), m_font(NULL), m_text(p_text), m_unk0xac(p_unk0), m_unk0xb0(p_unk1),
-    m_unk0xb4(p_unk2), m_unk0xb8(p_unk3), m_unk0xbc(p_unk6), m_unk0xc0(p_unk6), m_unk0xc4(p_unk4),
-    m_unk0xc8(p_unk3 * 0.2f), m_unk0xcc(p_unk10), m_unk0x104(0.0f), m_unk0x108(0)
+    m_proportional(p_proportional), m_kerning(p_kerning), m_font(NULL), m_text(p_text), m_x(p_x), m_y(p_y),
+    m_charWidth(p_charWidth), m_charHeight(p_charHeight), m_topColor(p_color), m_bottomColor(p_color), m_charSpacing(p_charSpacing),
+    m_lineSpacing(p_charHeight * 0.2f), m_alignment(p_alignment), m_width(0.0f), m_height(0)
 {
-    if (m_unk0xb8 == 0.0f) {
-        m_unk0xb8 = (g_3dAPI->m_viewport.right - g_3dAPI->m_viewport.left) * m_unk0xb4 /
+    if (m_charHeight == 0.0f) {
+        m_charHeight = (g_3dAPI->m_viewport.right - g_3dAPI->m_viewport.left) * m_charWidth /
                     (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top);
     }
     #pragma inline_depth(0)
@@ -268,7 +268,7 @@ METextControl::METextControl(
     alpha.MakeUpper();
     alpha.Replace(".BMP", "_ALPHA.BMP");
     MEMaterial material; // name guessed
-    material.SetColor(m_unk0xbc);
+    material.SetColor(m_topColor);
     material.m_textureFilename = p_font;
     material.m_alphaFilename = alpha;
     material.m_textureEffect = 7;
@@ -278,8 +278,8 @@ METextControl::METextControl(
     material.m_skipLevels = 0;
     material.m_disableFog = true;
     m_face.m_material = (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material);
-    m_unk0x100 = false;
-    FUN_0048c510();
+    m_hasLayout = false;
+    Layout();
 }
 
 // FUNCTION: GRACHTEN 0x0048c3f0
@@ -294,12 +294,12 @@ METextControl::~METextControl()
 }
 
 // FUNCTION: GRACHTEN 0x0048c4b0
-void METextControl::VTable0x0c()
+void METextControl::Draw()
 {
-    if (m_unk0x101) {
-        FUN_0048c510();
+    if (m_changed) {
+        Layout();
     }
-    if (m_unk0x100) {
+    if (m_hasLayout) {
         g_3dAPI->SetScreenSpace(1, 1);
         g_3dAPI->SetModelTransform(m_matrix);
         g_3dAPI->DrawFaceNow(&m_face);
@@ -308,17 +308,17 @@ void METextControl::VTable0x0c()
 }
 
 // How far the second character of a pair moves back towards the first: the
-// table at 0x11c keeps what 0x0048bc50 worked out, 0xff while it is not
+// font's m_kerning keeps what MeasureKerning worked out, 0xff while it is not
 // known yet. name guessed
 inline int GetKerning(MEFont* p_font, unsigned char p_first, unsigned char p_second)
 {
     if (p_first == ' ' || p_first == '\n' || p_second == ' ' || p_second == '\n') {
         return 0;
     }
-    if (p_font->m_unk0x11c[p_first * 0x100 + p_second] != 0xff) {
-        return p_font->m_unk0x11c[p_first * 0x100 + p_second];
+    if (p_font->m_kerning[p_first * 0x100 + p_second] != 0xff) {
+        return p_font->m_kerning[p_first * 0x100 + p_second];
     }
-    return p_font->FUN_0048bc50(p_first, p_second);
+    return p_font->MeasureKerning(p_first, p_second);
 }
 
 // name guessed
@@ -337,7 +337,7 @@ static inline void GetCharCoords(const MEFont* p_font, unsigned char p_char, MEV
     else {
         p_uv = MEVector2(0.0f, 0.0f);
     }
-    p_end = MEVector2(p_uv.m_x + 0.0625f, p_uv.m_y + 0.0625f).Difference(*(const MEVector2*) &p_font->m_unk0x14);
+    p_end = MEVector2(p_uv.m_x + 0.0625f, p_uv.m_y + 0.0625f).Difference(*(const MEVector2*) &p_font->m_texel);
 }
 
 // MEVertex with its texture coordinate copied out of line (0x0043ad50).
@@ -381,15 +381,15 @@ static inline void AppendLine(std::vector<float>& p_lines, const float& p_value)
 #pragma inline_depth()
 }
 
-// Measures the lines, places them by the alignment in m_unk0xcc, and fills
+// Measures the lines, places them by m_alignment, and fills
 // the face's buffers with one quad per character: its corner in the font's
-// 16 by 16 grid of characters, the top colour at m_unk0xbc and the bottom
-// one at m_unk0xc0. names guessed
+// 16 by 16 grid of characters, m_topColor above and m_bottomColor
+// below. names guessed
 // FUNCTION: GRACHTEN 0x0048c510
-void METextControl::FUN_0048c510()
+void METextControl::Layout()
 {
     int length = m_text.GetLength(); // name guessed
-    m_unk0x100 = false;
+    m_hasLayout = false;
     if (!IsFontLoaded(m_font) || !length) {
         return;
     }
@@ -436,56 +436,56 @@ void METextControl::FUN_0048c510()
 
     std::vector<float> widths; // name guessed: of each line
     std::vector<float> starts; // name guessed: where each line starts
-    m_unk0x104 = 0.0f;
-    m_unk0x108 = m_unk0xb8;
+    m_width = 0.0f;
+    m_height = m_charHeight;
     float lineWidth = 0.0f; // name guessed
     for (i = 0; i < length; i++) {
-        float advance = (m_unk0xa0 ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_unk0xb4; // name guessed
-        if (m_unk0xa1 && i != length - 1) {
-            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
+        float advance = (m_proportional ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_charWidth;
+        if (m_kerning && i != length - 1) {
+            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_charWidth;
         }
         if (m_text[i] == '\n') {
-            m_unk0x108 = (m_unk0xc8 + m_unk0x108) + m_unk0xb8;
+            m_height = (m_lineSpacing + m_height) + m_charHeight;
             AppendLine(widths, lineWidth);
-            if (lineWidth > m_unk0x104) {
-                m_unk0x104 = lineWidth;
+            if (lineWidth > m_width) {
+                m_width = lineWidth;
             }
             lineWidth = 0.0f;
         }
         else {
-            lineWidth += advance + m_unk0xc4;
+            lineWidth += advance + m_charSpacing;
         }
     }
     AppendLine(widths, lineWidth);
-    if (lineWidth > m_unk0x104) {
-        m_unk0x104 = lineWidth;
+    if (lineWidth > m_width) {
+        m_width = lineWidth;
     }
 
-    float y = m_unk0xb0; // name guessed
+    float y = m_y;
     unsigned int line;   // name guessed
-    switch (m_unk0xcc) {
+    switch (m_alignment) {
     case 0:
         for (line = 0; line < widths.size(); line++) {
-            AppendLine(starts, m_unk0xac);
+            AppendLine(starts, m_x);
         }
         break;
     case 1:
         for (line = 0; line < widths.size(); line++) {
-            AppendLine(starts, m_unk0xac - widths[line] * 0.5f);
+            AppendLine(starts, m_x - widths[line] * 0.5f);
         }
         break;
     case 2:
-        y = m_unk0xb0 - m_unk0x108 * 0.5f;
+        y = m_y - m_height * 0.5f;
         break;
     case 3:
         for (line = 0; line < widths.size(); line++) {
-            AppendLine(starts, m_unk0xac - widths[line] * 0.5f);
+            AppendLine(starts, m_x - widths[line] * 0.5f);
         }
-        y = m_unk0xb0 - m_unk0x108 * 0.5f;
+        y = m_y - m_height * 0.5f;
         break;
     case 4:
         for (line = 0; line < widths.size(); line++) {
-            AppendLine(starts, m_unk0xac - widths[line]);
+            AppendLine(starts, m_x - widths[line]);
         }
         break;
     }
@@ -495,15 +495,15 @@ void METextControl::FUN_0048c510()
     int quad = 0;        // name guessed
     int lineIndex = 0;   // name guessed
     for (i = 0; i < length; i++) {
-        float advance = (m_unk0xa0 ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_unk0xb4; // name guessed
-        if (m_unk0xa1 && i != length - 1) {
-            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_unk0xb4;
+        float advance = (m_proportional ? (float) m_font->GetCharWidth(m_text[i]) / cellWidth : 1.0f) * m_charWidth;
+        if (m_kerning && i != length - 1) {
+            advance -= (float) GetKerning(m_font, m_text[i], m_text[i + 1]) / cellWidth * m_charWidth;
         }
         if (m_text[i] == ' ') {
-            x += advance + m_unk0xc4;
+            x += advance + m_charSpacing;
         }
         else if (m_text[i] == '\n') {
-            y = (y + m_unk0xc8) + m_unk0xb8;
+            y = (y + m_lineSpacing) + m_charHeight;
             lineIndex++;
             x = starts[lineIndex];
         }
@@ -514,16 +514,16 @@ void METextControl::FUN_0048c510()
 
             int index = quad * 6; // name guessed
             m_face.m_vertices->m_vertices[quad * 4 + 0] = (const MEVertex&) (const METextVertex&) METextVertex(
-                MEVector3(x, y, 0.0f), m_unk0xbc, uv
+                MEVector3(x, y, 0.0f), m_topColor, uv
             );
             m_face.m_vertices->m_vertices[quad * 4 + 1] = (const MEVertex&) (const METextVertex&) METextVertex(
-                MEVector3(x + m_unk0xb4, y, 0.0f), m_unk0xbc, MEVector2(uvEnd.m_x, uv.m_y)
+                MEVector3(x + m_charWidth, y, 0.0f), m_topColor, MEVector2(uvEnd.m_x, uv.m_y)
             );
             m_face.m_vertices->m_vertices[quad * 4 + 2] = (const MEVertex&) (const METextVertex&) METextVertex(
-                MEVector3(x + m_unk0xb4, y + m_unk0xb8, 0.0f), m_unk0xc0, uvEnd
+                MEVector3(x + m_charWidth, y + m_charHeight, 0.0f), m_bottomColor, uvEnd
             );
             m_face.m_vertices->m_vertices[quad * 4 + 3] = (const MEVertex&) (const METextVertexInlineNormal&) METextVertexInlineNormal(
-                MEVector3(x, y + m_unk0xb8, 0.0f), m_unk0xc0, MEVector2(uv.m_x, uvEnd.m_y)
+                MEVector3(x, y + m_charHeight, 0.0f), m_bottomColor, MEVector2(uv.m_x, uvEnd.m_y)
             );
 
             m_face.m_indices->m_indices[index + 0] = quad * 4;
@@ -533,11 +533,11 @@ void METextControl::FUN_0048c510()
             m_face.m_indices->m_indices[index + 4] = quad * 4 + 2;
             m_face.m_indices->m_indices[index + 5] = quad * 4 + 3;
             quad++;
-            x += advance + m_unk0xc4;
+            x += advance + m_charSpacing;
         }
     }
     m_face.m_vertices->Unlock();
-    m_unk0x100 = true;
+    m_hasLayout = true;
 }
 
 
@@ -549,6 +549,6 @@ void METextControl::SetText(CString p_text)
 {
     if (m_text != p_text) {
         m_text = p_text;
-        m_unk0x101 = true;
+        m_changed = true;
     }
 }

@@ -96,7 +96,7 @@ CShutterControl::CShutterControl() :
         g_unk0x4ed92c, g_unk0x4ed930, g_unk0x4ed924, g_unk0x4ed928, g_unk0x4ed934, g_stringTable.GetString(10012),
         g_unk0x521bf0, g_unk0x50e378, true, true, 0
     ));
-    m_unk0xb4.back()->SetUnk0x19(false);
+    m_unk0xb4.back()->SetVisible(false);
 
     // Each text is a name and, after a '#', its value. names guessed
     for (int i = 0; i < 8; i++) {
@@ -112,12 +112,12 @@ CShutterControl::CShutterControl() :
             g_unk0x4ed938, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934, name,
             g_unk0x521bf4, g_unk0x50e378, true, true, 0
         ));
-        m_unk0xb4.back()->SetUnk0x19(false);
+        m_unk0xb4.back()->SetVisible(false);
         m_unk0xb4.push_back(new METextControl(
             g_unk0x4ed93c, i * step + g_unk0x4ed930 + g_unk0x4ed928, g_unk0x4ed940, g_unk0x4ed944, g_unk0x4ed934,
             value, g_unk0x521bf4, g_unk0x50e378, true, true, 0
         ));
-        m_unk0xb4.back()->SetUnk0x19(false);
+        m_unk0xb4.back()->SetVisible(false);
     }
 
     m_unk0xc0 = new METextControl(
@@ -178,7 +178,7 @@ void CShutterControl::SetText(const CString& p_text)
 void CShutterControl::FUN_0044f330(bool p_unk) // name guessed
 {
     for (unsigned int i = 0; i < m_unk0xb4.size(); i++) {
-        m_unk0xb4[i]->m_unk0x19 = p_unk;
+        m_unk0xb4[i]->m_visible = p_unk;
     }
 }
 
@@ -193,7 +193,7 @@ void CShutterControl::FUN_0044f360(bool p_unk) // name guessed
             switch (i) {
             case 1:
                 ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[1]).Get())->SetText("You've found the secret level...");
-                m_unk0xb4[1]->m_unk0x19 = p_unk;
+                m_unk0xb4[1]->m_visible = p_unk;
                 break;
             default:
                 ((METextControl*) ((CMenuControlHolder&) m_unk0xb4[i]).Get())->SetText("");
@@ -224,18 +224,18 @@ static inline void SetTextMatrix(const METransform& p_matrix, MEControl* p_contr
 }
 
 // FUNCTION: GRACHTEN 0x0044f430
-void CShutterControl::VTable0x0c()
+void CShutterControl::Draw()
 {
     if (m_mode == 1) {
         return;
     }
     if (m_unk0xc4) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
-        FUN_00498250(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+        MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
     }
     if (m_unk0xa8 && m_unk0xc8) {
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
-        FUN_00498250(
+        MEDrawRectangle(
             (g_unk0x4ed914 - g_unk0x4ed910) * m_unk0xac + g_unk0x4ed910, position.m_y + 0.72265625f,
             g_unk0x4ed91c, g_unk0x4ed920, &m_unk0xc8, &g_colorWhite
         );
@@ -244,24 +244,24 @@ void CShutterControl::VTable0x0c()
         MEVector3 position = m_matrix.GetTranslation(); // name guessed
         MEVector3 offset(0.0f, position.m_y, 0.0f); // name guessed
         SetTextMatrix(METransform(offset), m_unk0xb4[i]);
-        if (m_unk0xb4[i]->m_unk0x19) {
-            m_unk0xb4[i]->VTable0x0c();
+        if (m_unk0xb4[i]->m_visible) {
+            m_unk0xb4[i]->Draw();
         }
     }
     SetTextMatrix(METransform(MEVector3(0.0f, m_matrix.GetPosition().m_y, 0.0f)), m_unk0xc0);
-    if (m_unk0xc0->m_unk0x19) {
-        m_unk0xc0->VTable0x0c();
+    if (m_unk0xc0->m_visible) {
+        m_unk0xc0->Draw();
     }
 }
 
 // FUNCTION: GRACHTEN 0x0044f5c0
-float CShutterControl::VTable0x1c()
+float CShutterControl::GetDrawDepth()
 {
     return -11000.0f;
 }
 
 // FUNCTION: GRACHTEN 0x0044f5d0
-void CShutterControl::VTable0x08()
+void CShutterControl::Update()
 {
     int frameTime = g_game->m_frameTime; // name guessed
     MEVector3 position = m_matrix.GetPosition(); // name guessed

@@ -20,87 +20,87 @@ DECOMP_SIZE_ASSERT(METransform, 0x30)
 // FUNCTION: GRACHTEN 0x0046a090
 METransform::METransform()
 {
-    m_unk0x00[0] = 1.0f;
-    m_unk0x00[1] = 0.0f;
-    m_unk0x00[2] = 0.0f;
-    m_unk0x00[3] = 0.0f;
-    m_unk0x00[4] = 0.0f;
-    m_unk0x00[5] = 1.0f;
-    m_unk0x00[6] = 0.0f;
-    m_unk0x00[7] = 0.0f;
-    m_unk0x00[8] = 0.0f;
-    m_unk0x00[9] = 0.0f;
-    m_unk0x00[10] = 1.0f;
-    m_unk0x00[11] = 0.0f;
+    m_values[0] = 1.0f;
+    m_values[1] = 0.0f;
+    m_values[2] = 0.0f;
+    m_values[3] = 0.0f;
+    m_values[4] = 0.0f;
+    m_values[5] = 1.0f;
+    m_values[6] = 0.0f;
+    m_values[7] = 0.0f;
+    m_values[8] = 0.0f;
+    m_values[9] = 0.0f;
+    m_values[10] = 1.0f;
+    m_values[11] = 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x0046a0c0
 METransform::METransform(float p_scale)
 {
-    m_unk0x00[0] = p_scale;
-    m_unk0x00[1] = 0.0f;
-    m_unk0x00[2] = 0.0f;
-    m_unk0x00[3] = 0.0f;
-    m_unk0x00[4] = 0.0f;
-    m_unk0x00[5] = p_scale;
-    m_unk0x00[6] = 0.0f;
-    m_unk0x00[7] = 0.0f;
-    m_unk0x00[8] = 0.0f;
-    m_unk0x00[9] = 0.0f;
-    m_unk0x00[10] = p_scale;
-    m_unk0x00[11] = 0.0f;
+    m_values[0] = p_scale;
+    m_values[1] = 0.0f;
+    m_values[2] = 0.0f;
+    m_values[3] = 0.0f;
+    m_values[4] = 0.0f;
+    m_values[5] = p_scale;
+    m_values[6] = 0.0f;
+    m_values[7] = 0.0f;
+    m_values[8] = 0.0f;
+    m_values[9] = 0.0f;
+    m_values[10] = p_scale;
+    m_values[11] = 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x0046a100
 METransform::METransform(float p_x, float p_y, float p_z)
 {
-    m_unk0x00[0] = p_x;
-    m_unk0x00[1] = 0.0f;
-    m_unk0x00[2] = 0.0f;
-    m_unk0x00[3] = 0.0f;
-    m_unk0x00[4] = 0.0f;
-    m_unk0x00[5] = p_y;
-    m_unk0x00[6] = 0.0f;
-    m_unk0x00[7] = 0.0f;
-    m_unk0x00[8] = 0.0f;
-    m_unk0x00[9] = 0.0f;
-    m_unk0x00[10] = p_z;
-    m_unk0x00[11] = 0.0f;
+    m_values[0] = p_x;
+    m_values[1] = 0.0f;
+    m_values[2] = 0.0f;
+    m_values[3] = 0.0f;
+    m_values[4] = 0.0f;
+    m_values[5] = p_y;
+    m_values[6] = 0.0f;
+    m_values[7] = 0.0f;
+    m_values[8] = 0.0f;
+    m_values[9] = 0.0f;
+    m_values[10] = p_z;
+    m_values[11] = 0.0f;
 }
 
 // FUNCTION: GRACHTEN 0x0046a140
 METransform::METransform(const MEVector3& p_rotation, const MEVector3& p_position)
 {
-    FUN_0046a4d0(p_rotation);
-    m_unk0x00[3] = p_position.m_x;
-    m_unk0x00[7] = p_position.m_y;
-    m_unk0x00[11] = p_position.m_z;
+    SetAngles(p_rotation);
+    m_values[3] = p_position.m_x;
+    m_values[7] = p_position.m_y;
+    m_values[11] = p_position.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0046a170
 METransform::METransform(const MEVector3* p_offset, const MEVector3& p_rotation)
 {
-    FUN_0046a4d0(p_rotation);
-    m_unk0x00[3] = m_unk0x00[0] * p_offset->m_x + m_unk0x00[1] * p_offset->m_y + m_unk0x00[2] * p_offset->m_z;
-    m_unk0x00[7] = m_unk0x00[4] * p_offset->m_x + m_unk0x00[5] * p_offset->m_y + m_unk0x00[6] * p_offset->m_z;
-    m_unk0x00[11] = m_unk0x00[8] * p_offset->m_x + m_unk0x00[9] * p_offset->m_y + m_unk0x00[10] * p_offset->m_z;
+    SetAngles(p_rotation);
+    m_values[3] = m_values[0] * p_offset->m_x + m_values[1] * p_offset->m_y + m_values[2] * p_offset->m_z;
+    m_values[7] = m_values[4] * p_offset->m_x + m_values[5] * p_offset->m_y + m_values[6] * p_offset->m_z;
+    m_values[11] = m_values[8] * p_offset->m_x + m_values[9] * p_offset->m_y + m_values[10] * p_offset->m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0046a1d0
 METransform::METransform(const MEVector3& p_position)
 {
-    m_unk0x00[0] = 1.0f;
-    m_unk0x00[1] = 0.0f;
-    m_unk0x00[2] = 0.0f;
-    m_unk0x00[3] = p_position.m_x;
-    m_unk0x00[4] = 0.0f;
-    m_unk0x00[5] = 1.0f;
-    m_unk0x00[6] = 0.0f;
-    m_unk0x00[7] = p_position.m_y;
-    m_unk0x00[8] = 0.0f;
-    m_unk0x00[9] = 0.0f;
-    m_unk0x00[10] = 1.0f;
-    m_unk0x00[11] = p_position.m_z;
+    m_values[0] = 1.0f;
+    m_values[1] = 0.0f;
+    m_values[2] = 0.0f;
+    m_values[3] = p_position.m_x;
+    m_values[4] = 0.0f;
+    m_values[5] = 1.0f;
+    m_values[6] = 0.0f;
+    m_values[7] = p_position.m_y;
+    m_values[8] = 0.0f;
+    m_values[9] = 0.0f;
+    m_values[10] = 1.0f;
+    m_values[11] = p_position.m_z;
 }
 
 // Like GetRotation, the original has the identity constructor inlined here;
@@ -111,7 +111,7 @@ METransform METransform::operator+(const METransform& p_other) const
     METransform result;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 4; j++) {
-            result.m_unk0x00[i * 4 + j] = p_other.m_unk0x00[i * 4 + j] + m_unk0x00[i * 4 + j];
+            result.m_values[i * 4 + j] = p_other.m_values[i * 4 + j] + m_values[i * 4 + j];
         }
     }
     return result;
@@ -120,18 +120,18 @@ METransform METransform::operator+(const METransform& p_other) const
 // FUNCTION: GRACHTEN 0x0046a2d0
 void METransform::Translate(const MEVector3& p_offset)
 {
-    m_unk0x00[3] += p_offset.m_x;
-    m_unk0x00[7] += p_offset.m_y;
-    m_unk0x00[11] += p_offset.m_z;
+    m_values[3] += p_offset.m_x;
+    m_values[7] += p_offset.m_y;
+    m_values[11] += p_offset.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0046a300
 MEVector3 METransform::TransformPoint(const MEVector3& p_point) const
 {
     return MEVector3(
-        m_unk0x00[0] * p_point.m_x + m_unk0x00[1] * p_point.m_y + m_unk0x00[2] * p_point.m_z + m_unk0x00[3],
-        m_unk0x00[4] * p_point.m_x + m_unk0x00[5] * p_point.m_y + m_unk0x00[6] * p_point.m_z + m_unk0x00[7],
-        m_unk0x00[8] * p_point.m_x + m_unk0x00[9] * p_point.m_y + m_unk0x00[10] * p_point.m_z + m_unk0x00[11]
+        m_values[0] * p_point.m_x + m_values[1] * p_point.m_y + m_values[2] * p_point.m_z + m_values[3],
+        m_values[4] * p_point.m_x + m_values[5] * p_point.m_y + m_values[6] * p_point.m_z + m_values[7],
+        m_values[8] * p_point.m_x + m_values[9] * p_point.m_y + m_values[10] * p_point.m_z + m_values[11]
     );
 }
 
@@ -139,9 +139,9 @@ MEVector3 METransform::TransformPoint(const MEVector3& p_point) const
 MEVector3 METransform::RotateVector(const MEVector3& p_vector) const
 {
     return MEVector3(
-        m_unk0x00[0] * p_vector.m_x + m_unk0x00[1] * p_vector.m_y + m_unk0x00[2] * p_vector.m_z,
-        m_unk0x00[4] * p_vector.m_x + m_unk0x00[5] * p_vector.m_y + m_unk0x00[6] * p_vector.m_z,
-        m_unk0x00[8] * p_vector.m_x + m_unk0x00[9] * p_vector.m_y + m_unk0x00[10] * p_vector.m_z
+        m_values[0] * p_vector.m_x + m_values[1] * p_vector.m_y + m_values[2] * p_vector.m_z,
+        m_values[4] * p_vector.m_x + m_values[5] * p_vector.m_y + m_values[6] * p_vector.m_z,
+        m_values[8] * p_vector.m_x + m_values[9] * p_vector.m_y + m_values[10] * p_vector.m_z
     );
 }
 
@@ -153,21 +153,21 @@ METransform METransform::operator*(const METransform& p_other) const
     METransform result;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 4; j++) {
-            result.m_unk0x00[i * 4 + j] = p_other.m_unk0x00[j] * m_unk0x00[i * 4]
-                                        + p_other.m_unk0x00[4 + j] * m_unk0x00[i * 4 + 1]
-                                        + p_other.m_unk0x00[8 + j] * m_unk0x00[i * 4 + 2];
+            result.m_values[i * 4 + j] = p_other.m_values[j] * m_values[i * 4]
+                                        + p_other.m_values[4 + j] * m_values[i * 4 + 1]
+                                        + p_other.m_values[8 + j] * m_values[i * 4 + 2];
         }
-        result.m_unk0x00[i * 4 + 3] += m_unk0x00[i * 4 + 3];
+        result.m_values[i * 4 + 3] += m_values[i * 4 + 3];
     }
     return result;
 }
 
 // FUNCTION: GRACHTEN 0x0046a4a0
-void METransform::FUN_0046a4a0(float p_scale)
+void METransform::Scale(float p_scale)
 {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 4; j++) {
-            m_unk0x00[i * 4 + j] *= p_scale;
+            m_values[i * 4 + j] *= p_scale;
         }
     }
 }
@@ -176,57 +176,57 @@ void METransform::FUN_0046a4a0(float p_scale)
 // shortcut. The shortcuts are not an else-chain: after the first three the
 // z test runs again. The position is left as it is.
 // FUNCTION: GRACHTEN 0x0046a4d0
-void METransform::FUN_0046a4d0(const MEVector3& p_rotation)
+void METransform::SetAngles(const MEVector3& p_rotation)
 {
     if (p_rotation.m_x == 0.0f && p_rotation.m_y == 0.0f && p_rotation.m_z == 0.0f) {
-        m_unk0x00[0] = 1.0f;
-        m_unk0x00[1] = 0.0f;
-        m_unk0x00[2] = 0.0f;
-        m_unk0x00[4] = 0.0f;
-        m_unk0x00[5] = 1.0f;
-        m_unk0x00[6] = 0.0f;
-        m_unk0x00[8] = 0.0f;
-        m_unk0x00[9] = 0.0f;
-        m_unk0x00[10] = 1.0f;
+        m_values[0] = 1.0f;
+        m_values[1] = 0.0f;
+        m_values[2] = 0.0f;
+        m_values[4] = 0.0f;
+        m_values[5] = 1.0f;
+        m_values[6] = 0.0f;
+        m_values[8] = 0.0f;
+        m_values[9] = 0.0f;
+        m_values[10] = 1.0f;
     }
     else if (p_rotation.m_y == 0.0f && p_rotation.m_z == 0.0f) {
         float sine = sin(p_rotation.m_x);   // name guessed
         float cosine = cos(p_rotation.m_x); // name guessed
-        m_unk0x00[0] = cosine;
-        m_unk0x00[1] = 0.0f;
-        m_unk0x00[2] = -sine;
-        m_unk0x00[4] = 0.0f;
-        m_unk0x00[5] = 1.0f;
-        m_unk0x00[6] = 0.0f;
-        m_unk0x00[8] = sine;
-        m_unk0x00[9] = 0.0f;
-        m_unk0x00[10] = cosine;
+        m_values[0] = cosine;
+        m_values[1] = 0.0f;
+        m_values[2] = -sine;
+        m_values[4] = 0.0f;
+        m_values[5] = 1.0f;
+        m_values[6] = 0.0f;
+        m_values[8] = sine;
+        m_values[9] = 0.0f;
+        m_values[10] = cosine;
     }
     else if (p_rotation.m_x == 0.0f && p_rotation.m_z == 0.0f) {
         float sine = sin(p_rotation.m_y);   // name guessed
         float cosine = cos(p_rotation.m_y); // name guessed
-        m_unk0x00[0] = 1.0f;
-        m_unk0x00[1] = 0.0f;
-        m_unk0x00[2] = 0.0f;
-        m_unk0x00[4] = 0.0f;
-        m_unk0x00[5] = cosine;
-        m_unk0x00[6] = sine;
-        m_unk0x00[8] = 0.0f;
-        m_unk0x00[9] = -sine;
-        m_unk0x00[10] = cosine;
+        m_values[0] = 1.0f;
+        m_values[1] = 0.0f;
+        m_values[2] = 0.0f;
+        m_values[4] = 0.0f;
+        m_values[5] = cosine;
+        m_values[6] = sine;
+        m_values[8] = 0.0f;
+        m_values[9] = -sine;
+        m_values[10] = cosine;
     }
     if (p_rotation.m_x == 0.0f && p_rotation.m_y == 0.0f) {
         float sine = sin(p_rotation.m_z);   // name guessed
         float cosine = cos(p_rotation.m_z); // name guessed
-        m_unk0x00[0] = cosine;
-        m_unk0x00[1] = sine;
-        m_unk0x00[2] = 0.0f;
-        m_unk0x00[4] = -sine;
-        m_unk0x00[5] = cosine;
-        m_unk0x00[6] = 0.0f;
-        m_unk0x00[8] = 0.0f;
-        m_unk0x00[9] = 0.0f;
-        m_unk0x00[10] = 1.0f;
+        m_values[0] = cosine;
+        m_values[1] = sine;
+        m_values[2] = 0.0f;
+        m_values[4] = -sine;
+        m_values[5] = cosine;
+        m_values[6] = 0.0f;
+        m_values[8] = 0.0f;
+        m_values[9] = 0.0f;
+        m_values[10] = 1.0f;
     }
     else {
         float sinX = sin(p_rotation.m_x); // name guessed
@@ -235,15 +235,15 @@ void METransform::FUN_0046a4d0(const MEVector3& p_rotation)
         float cosY = cos(p_rotation.m_y); // name guessed
         float sinZ = sin(p_rotation.m_z); // name guessed
         float cosZ = cos(p_rotation.m_z); // name guessed
-        m_unk0x00[0] = cosZ * cosX + sinZ * sinY * sinX;
-        m_unk0x00[1] = sinZ * cosY;
-        m_unk0x00[2] = sinZ * sinY * cosX - cosZ * sinX;
-        m_unk0x00[4] = cosZ * sinY * sinX - sinZ * cosX;
-        m_unk0x00[5] = cosZ * cosY;
-        m_unk0x00[6] = sinZ * sinX + cosZ * sinY * cosX;
-        m_unk0x00[8] = cosY * sinX;
-        m_unk0x00[9] = -sinY;
-        m_unk0x00[10] = cosY * cosX;
+        m_values[0] = cosZ * cosX + sinZ * sinY * sinX;
+        m_values[1] = sinZ * cosY;
+        m_values[2] = sinZ * sinY * cosX - cosZ * sinX;
+        m_values[4] = cosZ * sinY * sinX - sinZ * cosX;
+        m_values[5] = cosZ * cosY;
+        m_values[6] = sinZ * sinX + cosZ * sinY * cosX;
+        m_values[8] = cosY * sinX;
+        m_values[9] = -sinY;
+        m_values[10] = cosY * cosX;
     }
     Transpose();
 }
@@ -254,18 +254,18 @@ void METransform::GetAngles(MEVector3* p_angles) const
     float x; // name guessed
     float y; // name guessed
     float z; // name guessed
-    if (m_unk0x00[8] == 0.0f && m_unk0x00[10] == 0.0f) {
+    if (m_values[8] == 0.0f && m_values[10] == 0.0f) {
         x = 0.0f;
         y = 1.5707964f;
-        if (m_unk0x00[9] >= 0.0f) {
+        if (m_values[9] >= 0.0f) {
             y = -1.5707964f;
         }
-        z = MEAngle(m_unk0x00[0], m_unk0x00[4]);
+        z = MEAngle(m_values[0], m_values[4]);
     }
     else {
-        x = atan2(m_unk0x00[8], m_unk0x00[10]);
-        y = asin(-m_unk0x00[9]);
-        z = atan2(m_unk0x00[1], m_unk0x00[5]);
+        x = atan2(m_values[8], m_values[10]);
+        y = asin(-m_values[9]);
+        z = atan2(m_values[1], m_values[5]);
         while (x < 0.0f) {
             x += 6.2831855f;
         }
@@ -293,9 +293,9 @@ void METransform::GetAngles(MEVector3* p_angles) const
 // FUNCTION: GRACHTEN 0x0046a870
 void METransform::SetPosition(const MEVector3& p_position)
 {
-    m_unk0x00[3] = p_position.m_x;
-    m_unk0x00[7] = p_position.m_y;
-    m_unk0x00[11] = p_position.m_z;
+    m_values[3] = p_position.m_x;
+    m_values[7] = p_position.m_y;
+    m_values[11] = p_position.m_z;
 }
 
 // The 3x3 part of the transform, with the position column left as it is.
@@ -306,7 +306,7 @@ METransform METransform::GetRotation() const // name guessed
     METransform result;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            result.m_unk0x00[i * 4 + j] = m_unk0x00[i * 4 + j];
+            result.m_values[i * 4 + j] = m_values[i * 4 + j];
         }
     }
     return result;
@@ -317,7 +317,7 @@ void METransform::SetRotation(const METransform& p_other)
 {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            m_unk0x00[i * 4 + j] = p_other.m_unk0x00[i * 4 + j];
+            m_values[i * 4 + j] = p_other.m_values[i * 4 + j];
         }
     }
 }
@@ -325,9 +325,9 @@ void METransform::SetRotation(const METransform& p_other)
 // FUNCTION: GRACHTEN 0x0046a980
 bool METransform::Transpose()
 {
-    std::swap(m_unk0x00[1], m_unk0x00[4]);
-    std::swap(m_unk0x00[2], m_unk0x00[8]);
-    std::swap(m_unk0x00[6], m_unk0x00[9]);
+    std::swap(m_values[1], m_values[4]);
+    std::swap(m_values[2], m_values[8]);
+    std::swap(m_values[6], m_values[9]);
     return true;
 }
 
@@ -341,51 +341,51 @@ static inline float CopyValue(float p_value)
 // Inverts the 3x3 part using its adjugate, then applies that inverse to
 // the negated translation. A singular matrix is left unchanged. Names guessed.
 // FUNCTION: GRACHTEN 0x0046a9b0
-bool METransform::FUN_0046a9b0()
+bool METransform::Invert()
 {
     METransform result; // name guessed
-    float m4m9 = m_unk0x00[9] * m_unk0x00[4];   // name guessed
-    float m6m8 = m_unk0x00[6] * m_unk0x00[8];   // name guessed
-    float m5m10 = m_unk0x00[10] * m_unk0x00[5]; // name guessed
-    float m5m8 = CopyValue(m_unk0x00[5]) * m_unk0x00[8]; // name guessed
-    float m4m10 = (m_unk0x00[4] * m_unk0x00[10]); // name guessed
-    float m9m6 = m_unk0x00[6] * m_unk0x00[9];   // name guessed
-    float det = ((m4m9 * m_unk0x00[2]) + m5m10 * m_unk0x00[0]) + m6m8 * m_unk0x00[1] - m5m8 * m_unk0x00[2]
-              - m4m10 * m_unk0x00[1] - m9m6 * m_unk0x00[0]; // name guessed
+    float m4m9 = m_values[9] * m_values[4];
+    float m6m8 = m_values[6] * m_values[8];
+    float m5m10 = m_values[10] * m_values[5];
+    float m5m8 = CopyValue(m_values[5]) * m_values[8];
+    float m4m10 = (m_values[4] * m_values[10]);
+    float m9m6 = m_values[6] * m_values[9];
+    float det = ((m4m9 * m_values[2]) + m5m10 * m_values[0]) + m6m8 * m_values[1] - m5m8 * m_values[2]
+              - m4m10 * m_values[1] - m9m6 * m_values[0];
     if (det == 0.0f) {
         return false;
     }
     float inv = 1.0 / det; // name guessed
-    result.m_unk0x00[0] = (m5m10 - m9m6) * inv;
-    result.m_unk0x00[1] = inv * -(CopyValue(m_unk0x00[10]) * m_unk0x00[1] - m_unk0x00[2] * m_unk0x00[9]);
-    result.m_unk0x00[2] = (m_unk0x00[6] * m_unk0x00[1] - m_unk0x00[5] * m_unk0x00[2]) * inv;
-    result.m_unk0x00[4] = -inv * (m4m10 - m6m8);
-    result.m_unk0x00[5] = (CopyValue(m_unk0x00[10]) * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[8]) * inv;
-    result.m_unk0x00[6] = -inv * (m_unk0x00[6] * m_unk0x00[0] - m_unk0x00[2] * m_unk0x00[4]);
-    result.m_unk0x00[8] = (m4m9 - m5m8) * inv;
-    result.m_unk0x00[9] = -(m_unk0x00[0] * m_unk0x00[9] - CopyValue(m_unk0x00[8]) * m_unk0x00[1]) * inv;
-    result.m_unk0x00[10] = (m_unk0x00[5] * m_unk0x00[0] - m_unk0x00[4] * m_unk0x00[1]) * inv;
+    result.m_values[0] = (m5m10 - m9m6) * inv;
+    result.m_values[1] = inv * -(CopyValue(m_values[10]) * m_values[1] - m_values[2] * m_values[9]);
+    result.m_values[2] = (m_values[6] * m_values[1] - m_values[5] * m_values[2]) * inv;
+    result.m_values[4] = -inv * (m4m10 - m6m8);
+    result.m_values[5] = (CopyValue(m_values[10]) * m_values[0] - m_values[2] * m_values[8]) * inv;
+    result.m_values[6] = -inv * (m_values[6] * m_values[0] - m_values[2] * m_values[4]);
+    result.m_values[8] = (m4m9 - m5m8) * inv;
+    result.m_values[9] = -(m_values[0] * m_values[9] - CopyValue(m_values[8]) * m_values[1]) * inv;
+    result.m_values[10] = (m_values[5] * m_values[0] - m_values[4] * m_values[1]) * inv;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            m_unk0x00[i * 4 + j] = result.m_unk0x00[i * 4 + j];
+            m_values[i * 4 + j] = result.m_values[i * 4 + j];
         }
     }
 
-    float x = -m_unk0x00[3];  // name guessed
-    float y = -m_unk0x00[7];  // name guessed
-    float z = -m_unk0x00[11]; // name guessed
-    m_unk0x00[3] = z * result.m_unk0x00[2] + y * result.m_unk0x00[1] + x * result.m_unk0x00[0];
-    m_unk0x00[7] = z * result.m_unk0x00[6] + y * result.m_unk0x00[5] + x * result.m_unk0x00[4];
-    m_unk0x00[11] = z * result.m_unk0x00[10] + y * result.m_unk0x00[9] + x * result.m_unk0x00[8];
+    float x = -m_values[3];
+    float y = -m_values[7];
+    float z = -m_values[11];
+    m_values[3] = z * result.m_values[2] + y * result.m_values[1] + x * result.m_values[0];
+    m_values[7] = z * result.m_values[6] + y * result.m_values[5] + x * result.m_values[4];
+    m_values[11] = z * result.m_values[10] + y * result.m_values[9] + x * result.m_values[8];
     return true;
 }
 
 // FUNCTION: GRACHTEN 0x0046abd0
 float METransform::Determinant() const
 {
-    return m_unk0x00[8] * m_unk0x00[1] * m_unk0x00[6] + m_unk0x00[2] * m_unk0x00[4] * m_unk0x00[9]
-         + m_unk0x00[10] * m_unk0x00[0] * m_unk0x00[5] - m_unk0x00[8] * m_unk0x00[2] * m_unk0x00[5]
-         - m_unk0x00[10] * m_unk0x00[1] * m_unk0x00[4] - m_unk0x00[0] * m_unk0x00[9] * m_unk0x00[6];
+    return m_values[8] * m_values[1] * m_values[6] + m_values[2] * m_values[4] * m_values[9]
+         + m_values[10] * m_values[0] * m_values[5] - m_values[8] * m_values[2] * m_values[5]
+         - m_values[10] * m_values[1] * m_values[4] - m_values[0] * m_values[9] * m_values[6];
 }
 
 // The normalization keeps LengthSquared and operator* as calls. Name guessed.
@@ -402,11 +402,11 @@ static inline MEVector3 Unit(const MEVector3& p_vector)
 // vectors. The two cross products are left at their computed lengths.
 // names guessed
 // FUNCTION: GRACHTEN 0x0046ac10
-void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up)
+void METransform::LookAlong(const MEVector3& p_position, const MEVector3& p_axis, const MEVector3& p_up)
 {
-    m_unk0x00[3] = p_position.m_x;
-    m_unk0x00[7] = p_position.m_y;
-    m_unk0x00[11] = p_position.m_z;
+    m_values[3] = p_position.m_x;
+    m_values[7] = p_position.m_y;
+    m_values[11] = p_position.m_z;
     // VC6 copies all three components for assignment, but keeps up.x on the FPU.
     MEVector3 axis; // name guessed
     float lengthSquared = (p_axis.m_y * p_axis.m_y + p_axis.m_z * p_axis.m_z) + p_axis.m_x * p_axis.m_x; // name guessed
@@ -423,30 +423,30 @@ void METransform::FUN_0046ac10(const MEVector3& p_position, const MEVector3& p_a
         CopyValue(axis.m_z) * right.m_x - CopyValue(right.m_z) * axis.m_x,
         CopyValue(right.m_y) * axis.m_x - CopyValue(axis.m_y) * right.m_x
     );
-    m_unk0x00[0] = right.m_x;
-    m_unk0x00[4] = right.m_y;
-    m_unk0x00[8] = right.m_z;
-    m_unk0x00[1] = up.m_x;
-    m_unk0x00[5] = up.m_y;
-    m_unk0x00[9] = up.m_z;
+    m_values[0] = right.m_x;
+    m_values[4] = right.m_y;
+    m_values[8] = right.m_z;
+    m_values[1] = up.m_x;
+    m_values[5] = up.m_y;
+    m_values[9] = up.m_z;
     SetAxisZ(axis);
 }
 
 // FUNCTION: GRACHTEN 0x0046ae10
 void METransform::SetCrossMatrix(const MEVector3& p_vector)
 {
-    m_unk0x00[0] = 0.0f;
-    m_unk0x00[1] = -p_vector.m_z;
-    m_unk0x00[2] = p_vector.m_y;
-    m_unk0x00[3] = 0.0f;
-    m_unk0x00[4] = p_vector.m_z;
-    m_unk0x00[5] = 0.0f;
-    m_unk0x00[6] = -p_vector.m_x;
-    m_unk0x00[7] = 0.0f;
-    m_unk0x00[8] = -p_vector.m_y;
-    m_unk0x00[9] = p_vector.m_x;
-    m_unk0x00[10] = 0.0f;
-    m_unk0x00[11] = 0.0f;
+    m_values[0] = 0.0f;
+    m_values[1] = -p_vector.m_z;
+    m_values[2] = p_vector.m_y;
+    m_values[3] = 0.0f;
+    m_values[4] = p_vector.m_z;
+    m_values[5] = 0.0f;
+    m_values[6] = -p_vector.m_x;
+    m_values[7] = 0.0f;
+    m_values[8] = -p_vector.m_y;
+    m_values[9] = p_vector.m_x;
+    m_values[10] = 0.0f;
+    m_values[11] = 0.0f;
 }
 
 // Makes the axes of the rotation length 1 and at right angles again: x keeps
@@ -454,36 +454,36 @@ void METransform::SetCrossMatrix(const MEVector3& p_vector)
 // FUNCTION: GRACHTEN 0x0046ae60
 void METransform::Orthonormalize()
 {
-    MEVector3 x(m_unk0x00[0], m_unk0x00[4], m_unk0x00[8]);
-    MEVector3 y(m_unk0x00[1], m_unk0x00[5], m_unk0x00[9]);
+    MEVector3 x(m_values[0], m_values[4], m_values[8]);
+    MEVector3 y(m_values[1], m_values[5], m_values[9]);
     x.Normalize();
     MEVector3 z;
     z = x.Cross(y);
     z.Normalize();
     y = z.Cross(x);
     y.Normalize();
-    m_unk0x00[0] = x.m_x;
-    m_unk0x00[1] = y.m_x;
-    m_unk0x00[2] = z.m_x;
-    m_unk0x00[4] = x.m_y;
-    m_unk0x00[5] = y.m_y;
-    m_unk0x00[6] = z.m_y;
-    m_unk0x00[8] = x.m_z;
-    m_unk0x00[9] = y.m_z;
-    m_unk0x00[10] = z.m_z;
+    m_values[0] = x.m_x;
+    m_values[1] = y.m_x;
+    m_values[2] = z.m_x;
+    m_values[4] = x.m_y;
+    m_values[5] = y.m_y;
+    m_values[6] = z.m_y;
+    m_values[8] = x.m_z;
+    m_values[9] = y.m_z;
+    m_values[10] = z.m_z;
 }
 
 // FUNCTION: GRACHTEN 0x0046b030
-METransform METransform::FUN_0046b030() const
+METransform METransform::GetNormalTransform() const
 {
     METransform result = *this;
-    result.m_unk0x00[3] = 0.0f;
-    result.m_unk0x00[7] = 0.0f;
-    result.m_unk0x00[11] = 0.0f;
-    result.FUN_0046a9b0();
-    std::swap(result.m_unk0x00[1], result.m_unk0x00[4]);
-    std::swap(result.m_unk0x00[2], result.m_unk0x00[8]);
-    std::swap(result.m_unk0x00[6], result.m_unk0x00[9]);
+    result.m_values[3] = 0.0f;
+    result.m_values[7] = 0.0f;
+    result.m_values[11] = 0.0f;
+    result.Invert();
+    std::swap(result.m_values[1], result.m_values[4]);
+    std::swap(result.m_values[2], result.m_values[8]);
+    std::swap(result.m_values[6], result.m_values[9]);
     return result;
 }
 
@@ -514,7 +514,7 @@ void WriteTransform(MEIFFOStream& p_writer, const METransform& p_transform) // n
 {
     for (int row = 0; row < 3; row++) { // name guessed
         for (int column = 0; column < 4; column++) { // name guessed
-            WriteIffFloat(p_writer, p_transform.m_unk0x00[row * 4 + column]);
+            WriteIffFloat(p_writer, p_transform.m_values[row * 4 + column]);
         }
     }
 }

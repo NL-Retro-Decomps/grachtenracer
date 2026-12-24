@@ -17,7 +17,7 @@ static const float g_avoidTime = 2.0f;
 // The out-of-line vector constructor at 0x00413490, as in the camera files.
 static inline CThreeDwords PositionOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
@@ -55,9 +55,9 @@ static inline float LengthOf(const MEVector3& p_vector)
 float CAvoidBoatsBehaviour::TimeToNearestCollision(CBoatControl* p_boat)
 {
     CThreeDwords unused(
-        g_avoidTime * p_boat->m_unk0x94.m_x,
-        g_avoidTime * p_boat->m_unk0x94.m_y,
-        g_avoidTime * p_boat->m_unk0x94.m_z
+        g_avoidTime * p_boat->m_velocity.m_x,
+        g_avoidTime * p_boat->m_velocity.m_y,
+        g_avoidTime * p_boat->m_velocity.m_z
     );
     float nearest = g_avoidTime + g_avoidTime;
 
@@ -104,7 +104,7 @@ float CAvoidBoatsBehaviour::TimeToCollision(CBoatControl* p_boat, MEControl* p_o
 
     {
         MEVector3 heading = -p_boat->m_matrix.GetAxisZ();
-        MEVector3 boatNext = boatPosition + g_avoidTime * p_boat->m_unk0x94;
+        MEVector3 boatNext = boatPosition + g_avoidTime * p_boat->m_velocity;
         CThreeDwords offset = Difference((const MEVector3&) otherPosition, boatPosition);
         {
             MEVector3 direction = (const MEVector3&) offset / LengthOf((const MEVector3&) offset);
@@ -118,17 +118,17 @@ float CAvoidBoatsBehaviour::TimeToCollision(CBoatControl* p_boat, MEControl* p_o
 
         {
             CThreeDwords otherVelocity(
-                g_avoidTime * p_other->m_unk0x94.m_x,
-                g_avoidTime * p_other->m_unk0x94.m_y,
-                g_avoidTime * p_other->m_unk0x94.m_z
+                g_avoidTime * p_other->m_velocity.m_x,
+                g_avoidTime * p_other->m_velocity.m_y,
+                g_avoidTime * p_other->m_velocity.m_z
             );
             MEVector3 otherNext;
             otherNext.m_x = (((const MEVector3&) otherPosition).m_x + ((const MEVector3&) otherVelocity).m_x);
             otherNext.m_y = (((const MEVector3&) otherVelocity).m_y + ((const MEVector3&) otherPosition).m_y);
             otherNext.m_z = (((const MEVector3&) otherVelocity).m_z + ((const MEVector3&) otherPosition).m_z);
 
-            float boatRadius = p_boat->m_unk0x40.m_radius * 0.5f;
-            float otherRadius = p_other->m_unk0x40.m_radius * 0.5f;
+            float boatRadius = p_boat->m_sphereTree.m_radius * 0.5f;
+            float otherRadius = p_other->m_sphereTree.m_radius * 0.5f;
             float enter;
             float leave;
             if (!IntersectSweptCircles(

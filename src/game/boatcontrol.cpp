@@ -22,7 +22,7 @@ DECOMP_SIZE_ASSERT(CBoatControlAnim, 0x20)
 // FUNCTION: GRACHTEN 0x004302b0
 MEVector3 METransform::GetForward() const
 {
-    return MEVector3(m_unk0x00[2], m_unk0x00[6], m_unk0x00[10]);
+    return MEVector3(m_values[2], m_values[6], m_values[10]);
 }
 
 // Where the points of a boat are, seen from its middle; the bow is at -z.
@@ -156,7 +156,7 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
     delete m_turbo;
     m_turbo = BoatSound(this, "Media/Boats/Turboloop.wav");
 
-    MEParticleSystem* jet = MECreateEffect(*GetMatrixPtr() * METransform(m_motorPosition), *(CThreeDwords*) GetUnk0x94Ptr(), "Media\\Boats\\EngineJet.iff");
+    MEParticleSystem* jet = MECreateEffect(*GetMatrixPtr() * METransform(m_motorPosition), *(CThreeDwords*) GetVelocityPtr(), "Media\\Boats\\EngineJet.iff");
     if (JetOf(this) != jet) {
         if (JetOf(this)) {
             JetOf(this)->ReleaseCount();
@@ -167,10 +167,10 @@ CBoatControl::CBoatControl(const char* p_path, CController* p_controller)
             jet->AddRef();
         }
     }
-    m_jetRate = JetOf(this)->m_unk0xf0;
+    m_jetRate = JetOf(this)->m_rate;
     World()->AddChild(JetOf(this));
 
-    m_unk0x18 = ReadBoatFile(this, p_path);
+    m_loaded = ReadBoatFile(this, p_path);
 }
 
 // Takes a control out of the world and drops the reference; the destructor
@@ -181,7 +181,7 @@ template <class T>
 inline void RemoveControl(MERefPtr<T>& p_control)
 {
     if (p_control.m_ptr) {
-        p_control.m_ptr->VTable0x04();
+        p_control.m_ptr->Kill();
         if (p_control.m_ptr) {
             p_control.m_ptr->ReleaseCount();
             p_control.m_ptr = NULL;
@@ -213,7 +213,7 @@ CBoatControl::~CBoatControl()
     delete m_controller;
     m_controller = NULL;
     if (m_jet.m_ptr) {
-        m_jet.m_ptr->VTable0x04();
+        m_jet.m_ptr->Kill();
         if (m_jet.m_ptr) {
             m_jet.m_ptr->ReleaseCount();
             m_jet.m_ptr = NULL;
@@ -252,9 +252,9 @@ unsigned int g_softBumpIndex = 0;
 // The boat hit something: p_hit's 0x0c is the normal. Fast into it plays one
 // of the bump sounds, louder with the speed; along it plays the scrape.
 // FUNCTION: GRACHTEN 0x004319f0
-void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
+void CBoatControl::OnHit(const MEHit& p_hit, const MEVector3& p_velocity)
 {
-    float speed = -p_hit.m_unk0x0c.Dot(p_velocity);
+    float speed = -p_hit.m_normal.Dot(p_velocity);
     if (speed > g_softBumpSpeed) {
         MEAudioSource* sound;
         if (speed < g_hardBumpSpeed) {
@@ -294,7 +294,7 @@ void CBoatControl::VTable0x10(const MEHit& p_hit, const MEVector3& p_velocity)
         sound->Play(false);
     }
     else {
-        MEVector3 slide = p_hit.m_unk0x0c * speed + p_velocity;
+        MEVector3 slide = p_hit.m_normal * speed + p_velocity;
         float length = slide.Length();
         if (length > g_scrapeSpeed) {
             m_scrape->SetVolume(min(1.0f, (length - g_scrapeSpeed) / g_loudestScrapeSpeed));
@@ -319,17 +319,17 @@ static inline CWaterControl* GetWater()
 // (0x00413490, engine/methreedwords.h) inside them.
 static inline CThreeDwords AxisZOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[2], p_matrix.m_unk0x00[6], p_matrix.m_unk0x00[10]);
+    return CThreeDwords(p_matrix.m_values[2], p_matrix.m_values[6], p_matrix.m_values[10]);
 }
 
 static inline CThreeDwords AxisXOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[0], p_matrix.m_unk0x00[4], p_matrix.m_unk0x00[8]);
+    return CThreeDwords(p_matrix.m_values[0], p_matrix.m_values[4], p_matrix.m_values[8]);
 }
 
 static inline CThreeDwords TranslationOf(const METransform& p_matrix)
 {
-    return CThreeDwords(p_matrix.m_unk0x00[3], p_matrix.m_unk0x00[7], p_matrix.m_unk0x00[11]);
+    return CThreeDwords(p_matrix.m_values[3], p_matrix.m_values[7], p_matrix.m_values[11]);
 }
 
 static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b)
@@ -339,12 +339,12 @@ static inline CThreeDwords Difference(const MEVector3& p_a, const MEVector3& p_b
 
 static inline CThreeDwords Negated(const CThreeDwords& p_vector)
 {
-    return CThreeDwords(-p_vector.m_unk0x00, -p_vector.m_unk0x04, -p_vector.m_unk0x08);
+    return CThreeDwords(-p_vector.m_x, -p_vector.m_y, -p_vector.m_z);
 }
 
 static inline CThreeDwords Scaled(const CThreeDwords& p_vector, float p_scale)
 {
-    return CThreeDwords(p_vector.m_unk0x00 * p_scale, p_vector.m_unk0x04 * p_scale, p_vector.m_unk0x08 * p_scale);
+    return CThreeDwords(p_vector.m_x * p_scale, p_vector.m_y * p_scale, p_vector.m_z * p_scale);
 }
 
 // Copying the outer components by value keeps the scale on the x87 stack
@@ -358,9 +358,9 @@ static inline float CopyValue(float p_value)
 static inline MEVector3 TurboPush(float p_scale, const CThreeDwords& p_heading)
 {
     return MEVector3(
-        CopyValue(p_heading.m_unk0x00) * p_scale,
-        p_heading.m_unk0x04 * p_scale,
-        CopyValue(p_heading.m_unk0x08) * p_scale
+        CopyValue(p_heading.m_x) * p_scale,
+        p_heading.m_y * p_scale,
+        CopyValue(p_heading.m_z) * p_scale
     );
 }
 
@@ -374,8 +374,8 @@ static inline float FlatLength(const MEVector2& p_vector)
 // VC6 loads y and z together, then adds the squares in x, z, y order.
 static inline float DriftLength(const CThreeDwords& p_drift)
 {
-    MEVector2 yz(p_drift.m_unk0x04, p_drift.m_unk0x08);
-    return sqrt(((p_drift.m_unk0x00 * p_drift.m_unk0x00) + yz.m_y * yz.m_y) + yz.m_x * yz.m_x);
+    MEVector2 yz(p_drift.m_y, p_drift.m_z);
+    return sqrt(((p_drift.m_x * p_drift.m_x) + yz.m_y * yz.m_y) + yz.m_x * yz.m_x);
 }
 
 static inline int ExponentOf(float p_value)
@@ -408,9 +408,9 @@ static const float g_uprightTime = 1.0f;
 
 static inline void SetPartTransform(MEModelPart* p_part, const METransform& p_transform)
 {
-    std::vector<MEModelPartUnk0x3c>& frames = p_part->m_unk0x3c;
+    std::vector<MEModelPartFrame>& frames = p_part->m_frames;
     frames.clear();
-    frames.push_back(MEModelPartUnk0x3c(0.0f, p_transform));
+    frames.push_back(MEModelPartFrame(0.0f, p_transform));
 }
 
 static inline float Height(const MEVector3& p_point)
@@ -420,13 +420,13 @@ static inline float Height(const MEVector3& p_point)
 
 // Update the boat once per frame. The forces are applied in VTable0x40.
 // FUNCTION: GRACHTEN 0x00431c50
-void CBoatControl::VTable0x08()
+void CBoatControl::Update()
 {
-    CFloatingControl::VTable0x08();
+    CFloatingControl::Update();
     int frameTime = g_game->m_frameTime;
     float dt = min(0.5f, frameTime * 0.001f);
     bool running = ExponentOf(m_throttle) > -15 && !(m_uprightTime > 0.0f);
-    MEVector3 velocity(m_unk0x94.m_x, 0.0f, m_unk0x94.m_z);
+    MEVector3 velocity(m_velocity.m_x, 0.0f, m_velocity.m_z);
     float factor = velocity.Length() / m_topSpeed;
     float speed = min(1.0f, factor);
     MEVector3 forward = m_matrix.GetAxisZ();
@@ -439,8 +439,8 @@ void CBoatControl::VTable0x08()
     if (m_turboTime > 0.0f) {
         m_turboTime -= dt;
     }
-    if (m_usePickUp && m_pickUp && m_matrix.m_unk0x00[5] > 0.0f &&
-        !(TranslationOf(m_matrix).m_unk0x04 > 1.0f) && g_game->GetTime() - m_lastUseTime > 500) {
+    if (m_usePickUp && m_pickUp && m_matrix.m_values[5] > 0.0f &&
+        !(TranslationOf(m_matrix).m_y > 1.0f) && g_game->GetTime() - m_lastUseTime > 500) {
         // Pick-ups still use the partial boat layout declared in boat.h.
         m_pickUp->Use((CBoat*) this);
         m_lastUseTime = g_game->GetTime();
@@ -541,7 +541,7 @@ void CBoatControl::VTable0x08()
         m_uprightTime -= dt;
     }
     else {
-        MEVector3 up(matrix.m_unk0x00[1], matrix.m_unk0x00[5], matrix.m_unk0x00[9]);
+        MEVector3 up(matrix.m_values[1], matrix.m_values[5], matrix.m_values[9]);
         if (up.Dot(MEVector3(0.0f, -1.0f, 0.0f)) > g_capsized) {
             m_capsizedTime += dt;
             if (m_capsizedTime >= g_capsizeDelay) {
@@ -582,9 +582,9 @@ static inline MEVector3 EngineForce(const MEVector3& p_direction, float p_scale)
 // and the turbo while the bow is in the water, and turning the boat back
 // upright.
 // FUNCTION: GRACHTEN 0x00432400
-void CBoatControl::VTable0x40(undefined4 p_unk)
+void CBoatControl::ApplyForces(undefined4 p_unk)
 {
-    MEControl::VTable0x40(p_unk);
+    MEControl::ApplyForces(p_unk);
     MEPhysicsNavigator* physics = (MEPhysicsNavigator*) p_unk;
 
     if (++m_controlDelay > (m_userControlled ? 2 : 5)) {
@@ -612,23 +612,23 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
     if (m_uprightTime <= 0.0f && m_racing && m_inWater) {
         CThreeDwords heading = AxisZOf(m_matrix);
         MEVector3 push = Normalized(MEVector3(-(m_steering * m_steeringLimit), 0.0f, 1.0f));
-        if (m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_unk0x94) < 0.0f) {
+        if (m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_velocity) < 0.0f) {
             push.m_x = -push.m_x;
         }
-        if ((m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_unk0x94) > 0.0f &&
-             MEVector2(m_unk0x94.m_x, m_unk0x94.m_z).Length() >= m_topSpeed * 0.5f) ||
-            MEVector2(m_unk0x94.m_x, m_unk0x94.m_z).Length() >= m_topSpeed) {
+        if ((m_throttle < 0.0f && DotOf((const MEVector3&) heading, m_velocity) > 0.0f &&
+             MEVector2(m_velocity.m_x, m_velocity.m_z).Length() >= m_topSpeed * 0.5f) ||
+            MEVector2(m_velocity.m_x, m_velocity.m_z).Length() >= m_topSpeed) {
             push.m_z = 0.0f;
         }
 
-        float level = FlatLength(MEVector2(heading.m_unk0x00, heading.m_unk0x08));
+        float level = FlatLength(MEVector2(heading.m_x, heading.m_z));
         MEVector3 engine = m_matrix.TransformPoint(m_pushPosition);
         {
             MEVector3 position = m_matrix.GetTranslation();
             physics->AddForceAt(EngineForce(m_matrix.TransformPoint(push) - position, -m_engineForce) * m_throttle * level, engine);
         }
 
-        if (m_turboTime > 0.0f && m_throttle > 0.0f && ExponentOf(m_throttle) > -15 && m_unk0x94.Length() < m_turboTopSpeed) {
+        if (m_turboTime > 0.0f && m_throttle > 0.0f && ExponentOf(m_throttle) > -15 && m_velocity.Length() < m_turboTopSpeed) {
             physics->AddForceAt(
                 TurboPush(-((physics->GetMass() * m_turboTopSpeed) * level), heading),
                 m_matrix.TransformPoint(MEVector3(m_pushPosition.m_x, 0.0f, m_pushPosition.m_z))
@@ -637,7 +637,7 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
     }
 
     if (m_uprightTime > 0.0f) {
-        const float* m = m_matrix.m_unk0x00;
+        const float* m = m_matrix.m_values;
         MEVector3 side(m[0], m[4], m[8]);
         MEVector3 top;
         {
@@ -663,7 +663,7 @@ void CBoatControl::VTable0x40(undefined4 p_unk)
             physics->AddForceAt(-side * force, bottom);
         }
         else {
-            CThreeDwords drift = Difference(physics->GetVelocityAt(top), m_unk0x94);
+            CThreeDwords drift = Difference(physics->GetVelocityAt(top), m_velocity);
             if (upright > g_uprightEnough && DriftLength(drift) < 1.0f) {
                 m_uprightTime = -1.0f;
             }
@@ -719,7 +719,7 @@ static const float g_jetTilt = 30.0f;
 void CBoatControl::UpdateJet()
 {
     if (m_jet.m_ptr) {
-        if (m_throttle > 0.0f && m_matrix.m_unk0x00[5] > 0.0f && m_racing && m_inWater) {
+        if (m_throttle > 0.0f && m_matrix.m_values[5] > 0.0f && m_racing && m_inWater) {
             METransform jet = FUN_00464cd0(m_matrix * METransform(m_motorPosition));
             MEVector3 position = jet.GetPosition();
             jet.SetPosition(MEVector3(0.0f, 0.0f, 0.0f));
@@ -728,11 +728,11 @@ void CBoatControl::UpdateJet()
             jet = jet * METransform(MEVector3(0.0f, (g_jetTilt * 0.017453292f), 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
             jet.SetPosition(position);
             m_jet.m_ptr->m_matrix = jet;
-            m_jet.m_ptr->m_unk0x94 = m_unk0x94;
-            m_jet.m_ptr->m_unk0xf0 = m_jetRate * m_throttle;
+            m_jet.m_ptr->m_velocity = m_velocity;
+            m_jet.m_ptr->m_rate = m_jetRate * m_throttle;
         }
         else {
-            m_jet.m_ptr->m_unk0xf0 = 0.0f;
+            m_jet.m_ptr->m_rate = 0.0f;
         }
     }
 }
@@ -753,8 +753,8 @@ static inline CThreeDwords SternPosition(const METransform& p_matrix, const MEVe
 void CBoatControl::UpdateWake()
 {
     if (theApp.m_config.GetEffects()) {
-        if (DotOf((const MEVector3&) (const CThreeDwords&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_topSpeed < 0.2 ||
-            m_matrix.m_unk0x00[5] <= 0.0f) {
+        if (DotOf((const MEVector3&) (const CThreeDwords&) Negated(AxisZOf(m_matrix)), m_velocity) / m_topSpeed < 0.2 ||
+            m_matrix.m_values[5] <= 0.0f) {
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr) {
                 ((CMissileTrail*) m_wake[0].m_ptr)->Start();
@@ -776,9 +776,9 @@ void CBoatControl::UpdateWake()
             return;
         }
         CThreeDwords stern = SternPosition(m_matrix, m_bowPosition);
-        if (stern.m_unk0x04 < 1.0f) {
+        if (stern.m_y < 1.0f) {
             MEVector3 drift(
-                AxisXOf(m_matrix).m_unk0x00 * 10.0f, 0.0f, AxisXOf(m_matrix).m_unk0x08 * 10.0f
+                AxisXOf(m_matrix).m_x * 10.0f, 0.0f, AxisXOf(m_matrix).m_z * 10.0f
             );
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr == NULL) {
@@ -792,7 +792,7 @@ void CBoatControl::UpdateWake()
                 g_world->AddChild(m_wake[0]);
             }
             ((CMissileTrail*) (MEControl*) m_wake[0])->FUN_0044c040((const MEVector3&) stern);
-            m_wake[0]->m_unk0x94 = drift;
+            m_wake[0]->m_velocity = drift;
 #pragma inline_depth(0)
             if (m_wake[1].m_ptr == NULL) {
                 MEControl* trail = new CMissileTrail();
@@ -808,7 +808,7 @@ void CBoatControl::UpdateWake()
             }
             ((CMissileTrail*) m_wake[1].m_ptr)->FUN_0044c040((const MEVector3&) stern);
 #pragma inline_depth()
-            m_wake[1].m_ptr->m_unk0x94 = MEVector3(-drift.m_x, 0.0f, -drift.m_z);
+            m_wake[1].m_ptr->m_velocity = MEVector3(-drift.m_x, 0.0f, -drift.m_z);
         }
         else {
 #pragma inline_depth(0)

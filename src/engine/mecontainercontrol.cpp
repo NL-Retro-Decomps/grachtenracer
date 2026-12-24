@@ -2,7 +2,7 @@
 
 #include "engine/mecontrol.h"
 
-// Draw order for the children: the larger slot 0x1c value first. name guessed
+// Draw order for the children: the larger GetDrawDepth first. name guessed
 bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b);
 
 // A bubble sort; the original swaps through 0x0047dba0. name guessed
@@ -20,7 +20,7 @@ CString MEContainerControl::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x0047d2c0
-MEContainerControl::MEContainerControl(const METransform& p_matrix, const MEVector3& p_unk) : MEControl(p_matrix, p_unk)
+MEContainerControl::MEContainerControl(const METransform& p_matrix, const MEVector3& p_velocity) : MEControl(p_matrix, p_velocity)
 {
 }
 
@@ -30,35 +30,35 @@ MEContainerControl::~MEContainerControl()
 }
 
 // FUNCTION: GRACHTEN 0x0047d3b0
-void MEContainerControl::VTable0x0c()
+void MEContainerControl::Draw()
 {
-    MEControl::VTable0x0c();
+    MEControl::Draw();
     MESortControls(m_children.begin(), m_children.end(), MEDrawsBefore);
     for (std::vector<MERefPtr<MEControl> >::iterator it = m_children.begin(); it != m_children.end(); it++) {
-        if ((*it)->m_unk0x19) {
-            (*it)->VTable0x0c();
+        if ((*it)->m_visible) {
+            (*it)->Draw();
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047d410
-int MEContainerControl::VTable0x18()
+int MEContainerControl::GetTriangleCount()
 {
     int count = 0;
     for (std::vector<MERefPtr<MEControl> >::iterator it = m_children.begin(); it != m_children.end(); it++) {
-        if ((*it)->m_unk0x19) {
-            count += (*it)->VTable0x18();
+        if ((*it)->m_visible) {
+            count += (*it)->GetTriangleCount();
         }
     }
     return count;
 }
 
 // FUNCTION: GRACHTEN 0x0047d450
-void MEContainerControl::VTable0x08()
+void MEContainerControl::Update()
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->m_unk0x60) {
-            m_children[i]->VTable0x08();
+        if (m_children[i]->m_alive) {
+            m_children[i]->Update();
         }
         else {
             m_children.erase(m_children.begin() + i);
@@ -68,10 +68,10 @@ void MEContainerControl::VTable0x08()
 }
 
 // FUNCTION: GRACHTEN 0x0047d540
-bool MEContainerControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip)
+bool MEContainerControl::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x30(p_ray, p_hit, p_skip)) {
+        if (m_children[i]->Collide(p_ray, p_hit, p_skip)) {
             return true;
         }
     }
@@ -79,10 +79,10 @@ bool MEContainerControl::VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_ski
 }
 
 // FUNCTION: GRACHTEN 0x0047d5a0
-bool MEContainerControl::VTable0x2c(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
+bool MEContainerControl::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to, MEHit* p_hit, MEControl* p_skip)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x2c(p_from, p_to, p_hit, p_skip)) {
+        if (m_children[i]->IntersectsLine(p_from, p_to, p_hit, p_skip)) {
             return true;
         }
     }
@@ -135,13 +135,13 @@ MEControl* MEContainerControl::FindByName(const CString& p_name)
 }
 
 // FUNCTION: GRACHTEN 0x0047d8b0
-bool MEContainerControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
+bool MEContainerControl::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
     MEPick pick; // name guessed
     float best;  // name guessed
     bool found = false; // name guessed
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        if (m_children[i]->VTable0x28(p_from, p_to, pick)) {
+        if (m_children[i]->Pick(p_from, p_to, pick)) {
             MEVector3 offset = pick.m_position - p_from; // name guessed
             float distance = (offset.m_y * offset.m_y + offset.m_z * offset.m_z) + offset.m_x * offset.m_x; // name guessed
             if (!found || distance < best) {
@@ -158,22 +158,22 @@ bool MEContainerControl::VTable0x28(const MEVector3& p_from, const MEVector3& p_
 bool MEDrawsBefore(const MERefPtr<MEControl>& p_a, const MERefPtr<MEControl>& p_b)
 {
     MEControl* b = p_b.m_ptr;
-    return p_a->VTable0x1c() > b->VTable0x1c();
+    return p_a->GetDrawDepth() > b->GetDrawDepth();
 }
 
 // FUNCTION: GRACHTEN 0x0047da80
-void MEContainerControl::VTable0x3c(undefined4 p_unk)
+void MEContainerControl::Relight(undefined4 p_unused)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        m_children[i]->VTable0x3c(p_unk);
+        m_children[i]->Relight(p_unused);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0047dac0
-void MEContainerControl::VTable0x34(MEControlCallback p_callback)
+void MEContainerControl::ForEachMaterial(MEControlCallback p_callback)
 {
     for (unsigned int i = 0; i < m_children.size(); i++) {
-        m_children[i]->VTable0x34(p_callback);
+        m_children[i]->ForEachMaterial(p_callback);
     }
 }
 

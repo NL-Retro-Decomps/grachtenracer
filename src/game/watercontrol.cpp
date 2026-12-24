@@ -317,9 +317,9 @@ static inline signed char BlendCell(signed char p_previous, signed char p_curren
 // colour from how much of the sun it reflects towards the eye. names guessed
 static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_below, int p_height, int p_z, int p_x, MEVertex* p_vertex)
 {
-    float scaleX = p_control->m_matrix.m_unk0x00[0]; // name guessed
-    float scaleY = p_control->m_matrix.m_unk0x00[5]; // name guessed
-    float scaleZ = p_control->m_matrix.m_unk0x00[10]; // name guessed
+    float scaleX = p_control->m_matrix.m_values[0];
+    float scaleY = p_control->m_matrix.m_values[5];
+    float scaleZ = p_control->m_matrix.m_values[10];
     float worldY = p_height * scaleY; // name guessed
     p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
 
@@ -358,9 +358,9 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
 // the same order. name guessed
 static inline void SetGridVertex(CWaterControl* p_control, int p_right, int p_below, int p_height, int p_z, int p_x, MEVertex* p_vertex)
 {
-    float scaleX = p_control->m_matrix.m_unk0x00[0]; // name guessed
-    float scaleY = p_control->m_matrix.m_unk0x00[5]; // name guessed
-    float scaleZ = p_control->m_matrix.m_unk0x00[10]; // name guessed
+    float scaleX = p_control->m_matrix.m_values[0];
+    float scaleY = p_control->m_matrix.m_values[5];
+    float scaleZ = p_control->m_matrix.m_values[10];
     float worldY = p_height * scaleY; // name guessed
     p_vertex->m_position = MEVector3(p_x * scaleX, worldY, p_z * scaleZ) + p_control->m_matrix.GetPosition();
 
@@ -564,7 +564,7 @@ CString CWaterControl::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x00455520
-float CWaterControl::VTable0x1c()
+float CWaterControl::GetDrawDepth()
 {
     return 10000.0f;
 }
@@ -757,13 +757,13 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
 
     METransform transform; // name guessed
     int intervals = m_unk0xa0 - 1; // name guessed
-    transform.m_unk0x00[3] = p_min.m_x;
-    transform.m_unk0x00[11] = p_min.m_y;
-    transform.m_unk0x00[0] = (p_max.m_x - p_min.m_x) / intervals;
-    transform.m_unk0x00[5] = m_unk0xb0 * (1.0f / 127.0f);
-    transform.m_unk0x00[10] = (p_max.m_y - p_min.m_y) / intervals;
+    transform.m_values[3] = p_min.m_x;
+    transform.m_values[11] = p_min.m_y;
+    transform.m_values[0] = (p_max.m_x - p_min.m_x) / intervals;
+    transform.m_values[5] = m_unk0xb0 * (1.0f / 127.0f);
+    transform.m_values[10] = (p_max.m_y - p_min.m_y) / intervals;
     m_matrix = transform;
-    transform.FUN_0046a9b0();
+    transform.Invert();
     m_unk0xf4 = transform;
 }
 
@@ -1015,7 +1015,7 @@ static inline MEVector2 EdgeBetween(const MEVector2& p_end, const MEVector2& p_s
 }
 
 // FUNCTION: GRACHTEN 0x00456b30
-void CWaterControl::VTable0x0c()
+void CWaterControl::Draw()
 {
     if (g_objectList.m_unk0x00->m_unk0x08) {
         g_objectList.m_unk0x00->m_unk0x08->FUN_0044a750();
@@ -1162,10 +1162,10 @@ void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_
             && p_node->m_unk0x14[3] == 0); // name guessed
     if (leaf) {
         if (g_objectList.m_unk0x00->m_unk0x08) {
-            float x = p_node->m_x * m_matrix.m_unk0x00[0] + m_matrix.m_unk0x00[3];   // name guessed
-            float z = p_node->m_y * m_matrix.m_unk0x00[10] + m_matrix.m_unk0x00[11]; // name guessed
-            float width = m_matrix.m_unk0x00[0] * 8.0f;                              // name guessed
-            float depth = m_matrix.m_unk0x00[10] * 8.0f;                             // name guessed
+            float x = p_node->m_x * m_matrix.m_values[0] + m_matrix.m_values[3];
+            float z = p_node->m_y * m_matrix.m_values[10] + m_matrix.m_values[11];
+            float width = m_matrix.m_values[0] * 8.0f;
+            float depth = m_matrix.m_values[10] * 8.0f;
             if (!g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z))
                 && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z))
                 && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z + depth))
@@ -1306,7 +1306,7 @@ static inline float Larger(float p_a, float p_b)
 void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
 {
     MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
-    float scale = Larger(m_unk0xf4.m_unk0x00[0], m_unk0xf4.m_unk0x00[10]); // name guessed
+    float scale = Larger(m_unk0xf4.m_values[0], m_unk0xf4.m_values[10]);
     float radius = scale * p_radius;    // name guessed
     int radiusSq = radius * radius + 0.5f; // name guessed
     int x = local.m_x; // name guessed

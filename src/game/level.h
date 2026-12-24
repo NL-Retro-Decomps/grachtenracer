@@ -81,15 +81,15 @@ public:
     // FUNCTION: GRACHTEN 0x00449ad0
     // CLevel::~CLevel
 
-    void VTable0x08();                 // vtable+0x08, passes slot 0x08 on to the children in m_unk0xb4
-    void VTable0x0c();                 // vtable+0x0c, the same for slot 0x0c, after FUN_0044a750
-    CString GetName();                 // vtable+0x24
-    bool VTable0x28(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the sectors' pick nearest to p_from
-    bool VTable0x30(MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, starts at the sector the ray is in
-    bool FUN_0044a600(int p_sector, MERay* p_ray, MEHit* p_hit, MEControl* p_skip); // 0x0044a600, name guessed: one sector, then its neighbours
-    void VTable0x34(MEControlCallback p_callback); // vtable+0x34
-    void VTable0x3c(undefined4 p_unk); // vtable+0x3c
-    void FUN_00449ec0(const char* p_path); // 0x00449ec0, name guessed: the item source loader hands it the level's NAMES.IFF
+    void Update();                                      // vtable+0x08, passes slot 0x08 on to the children in m_unk0xb4
+    void Draw();                                        // vtable+0x0c, the same for slot 0x0c, after FUN_0044a750
+    CString GetName();                                  // vtable+0x24
+    bool Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick); // vtable+0x28, the sectors' pick nearest to p_from
+    bool Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip); // vtable+0x30, starts at the sector the ray is in
+    bool FUN_0044a600(int p_sector, MECollisionTree* p_ray, MEHit* p_hit, MEControl* p_skip); // 0x0044a600, name guessed: one sector, then its neighbours
+    void ForEachMaterial(MEControlCallback p_callback); // vtable+0x34
+    void Relight(undefined4 p_unk);                     // vtable+0x3c
+    void FUN_00449ec0(const char* p_path);              // 0x00449ec0, name guessed: the item source loader hands it the level's NAMES.IFF
     int FindSector(const MEVector2& p_point); // name guessed: index of the child sector holding (x, 0, y), or -1
     int FindSectorAt(const MESize2& p_point); // name guessed: the same, inline, for the camera
     bool FUN_0044aed0(const MEVector2& p_point); // 0x0044aed0, name guessed: true when a slot in m_unk0xb4 holds it

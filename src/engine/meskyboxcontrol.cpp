@@ -73,7 +73,7 @@ static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_
 // FUNCTION: GRACHTEN 0x00486370
 MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_withBottom)
 {
-    m_unk0x18 = false;
+    m_loaded = false;
     if (p_texture == NULL || *p_texture == '\0') {
         return;
     }
@@ -155,11 +155,11 @@ MESkyBoxControl::MESkyBoxControl(const char* p_texture, bool p_withBottom)
         builder.AddTriangle(corners[a], corners[c], corners[d]);
         builder.Finish();
     }
-    m_unk0x18 = true;
+    m_loaded = true;
 }
 
 // FUNCTION: GRACHTEN 0x00486a00
-float MESkyBoxControl::VTable0x1c()
+float MESkyBoxControl::GetDrawDepth()
 {
     return 10004.0f;
 }
@@ -171,9 +171,9 @@ CString MESkyBoxControl::GetName()
 }
 
 // FUNCTION: GRACHTEN 0x00486ac0
-void MESkyBoxControl::VTable0x0c()
+void MESkyBoxControl::Draw()
 {
-    if (m_unk0x18) {
+    if (m_loaded) {
         METransform matrix = m_matrix;
         matrix.SetPosition(g_3dAPI->m_cameraTransform.GetPosition());
         g_3dAPI->PushModelTransform();

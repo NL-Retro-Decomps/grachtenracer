@@ -12,8 +12,8 @@ DECOMP_SIZE_ASSERT(MESplineNavigator, 0x3c)
 static inline float GetStartTime(const MESpline& p_spline)
 {
     if (KeyCount(p_spline.m_keys) > 0) {
-        const CEntryBufferEntry* first = p_spline.m_keys.m_unk0x04; // name guessed
-        return first->m_unk0x04;
+        const CEntryBufferEntry* first = p_spline.m_keys.m_first;
+        return first->m_time;
     }
     return 0.0f;
 }
@@ -41,8 +41,8 @@ MESplineNavigator::MESplineNavigator(MEControl* p_control, const char* p_name)
 static inline float GetEndTime(const MESpline& p_spline)
 {
     if (p_spline.m_keys.GetCount() > 0) {
-        const CEntryBufferEntry* first = p_spline.m_keys.m_unk0x04; // name guessed
-        return first[p_spline.m_keys.GetCount() - 1].m_unk0x04;
+        const CEntryBufferEntry* first = p_spline.m_keys.m_first;
+        return first[p_spline.m_keys.GetCount() - 1].m_time;
     }
     return 0.0f;
 }
@@ -66,14 +66,14 @@ static inline void SetComponent(float& p_component, float p_value)
 // 2, the velocity from how far that moved, and the rotation from values 3 to
 // 5. A value the spline does not have keeps what the control had. names guessed
 // FUNCTION: GRACHTEN 0x00480370
-void MESplineNavigator::VTable0x04()
+void MESplineNavigator::Update()
 {
     if (!m_active) {
         return;
     }
     float time = g_game->m_frameTime * m_speed * 0.001 + m_time; // name guessed
     MESpline& spline = m_spline; // name guessed
-    float start = spline.m_keys.GetCount() > 0 ? spline.m_keys.m_unk0x04[0].m_unk0x04 : 0.0f; // name guessed
+    float start = spline.m_keys.GetCount() > 0 ? spline.m_keys.m_first[0].m_time : 0.0f;
     float end = GetEndTime(m_spline); // name guessed
     if (time > end) {
         if (m_loop && end != start) {
@@ -103,7 +103,7 @@ void MESplineNavigator::VTable0x04()
     SetComponent(target.m_z, (int) m_spline.m_values.size() > 2 ? SplineValue(m_spline, 2) : position.m_z);
     m_control->m_matrix.SetPosition(target);
     if (g_game->m_frameTime == 0) {
-        m_control->m_unk0x94 = MEVector3(0.0f, 0.0f, 0.0f);
+        m_control->m_velocity = MEVector3(0.0f, 0.0f, 0.0f);
     }
     else {
         long frameTime = g_game->m_frameTime; // name guessed
@@ -111,7 +111,7 @@ void MESplineNavigator::VTable0x04()
 #pragma inline_depth(0)
         MEVector3 velocity = delta * (1.0f / (frameTime * 0.001f)); // name guessed
 #pragma inline_depth()
-        m_control->m_unk0x94 = velocity;
+        m_control->m_velocity = velocity;
     }
 
     if ((int) m_spline.m_values.size() > 3) {
@@ -121,6 +121,6 @@ void MESplineNavigator::VTable0x04()
         SetComponent(rotation.m_x, (int) m_spline.m_values.size() > 3 ? SplineValue(m_spline, 3) : angles.m_x);
         SetComponent(rotation.m_y, (int) m_spline.m_values.size() > 4 ? m_spline.GetValue(4) : angles.m_y);
         SetComponent(rotation.m_z, (int) m_spline.m_values.size() > 5 ? m_spline.GetValue(5) : angles.m_z);
-        m_control->m_matrix.FUN_0046a4d0(rotation);
+        m_control->m_matrix.SetAngles(rotation);
     }
 }

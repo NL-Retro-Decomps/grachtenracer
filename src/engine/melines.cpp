@@ -1,13 +1,13 @@
 #include "meutil.h"
 #include "engine/me3dapi.h"
-#include "engine/mecontrol.h" // MEControlUnk0x50, the sphere tree node
+#include "engine/mecontrol.h" // MESphereTree, the sphere tree node
 #include "engine/mevertexbuffer.h"
 #include "engine/methreedwords.h"
 
 // A coloured line from p_a to p_b: a two-vertex face with zero normals,
 // drawn once. CPathNode::DrawEdge (0x0045e7a0) calls it. name guessed
 // FUNCTION: GRACHTEN 0x0048dc40
-void FUN_0048dc40(MEVector3* p_a, MEVector3* p_b, MEColor* p_color) // name guessed
+void MEDrawLine(MEVector3* p_a, MEVector3* p_b, MEColor* p_color)
 {
     MEFace face;
     face.m_isLines = true;
@@ -59,7 +59,7 @@ static __forceinline void SetLineAttributes(MEFace& p_face, const MEColor& p_col
 // zero normals, drawn once: the four corners at p_min's height, the four at
 // p_max's, and the four uprights. name guessed
 // FUNCTION: GRACHTEN 0x0048dd80
-void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name guessed
+void MEDrawBox(MEVector3* p_min, MEVector3* p_max, MEColor* p_color)
 {
     MEFace face;
     face.m_isLines = true;
@@ -106,7 +106,7 @@ void FUN_0048dd80(MEVector3* p_min, MEVector3* p_max, MEColor* p_color) // name 
 // Only this file calls it, so meutil.h does not declare it: a new name
 // there costs two menus (docs/COMPILER.md).
 // FUNCTION: GRACHTEN 0x0048e1d0
-void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color) // name guessed
+void MEDrawCircle(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColor* p_color)
 {
     MEVector3 u = p_axis->Perpendicular(); // name guessed
     MEVector3 v = Cross(*p_axis, u); // name guessed
@@ -141,15 +141,15 @@ void FUN_0048e1d0(MEVector3* p_center, float p_radius, MEVector3* p_axis, MEColo
 // when it is a leaf or when p_c is false, then recurses into every child.
 // names guessed
 // FUNCTION: GRACHTEN 0x0048e640
-void FUN_0048e640(MEControlUnk0x50* p_node, MEColor* p_color, bool p_c)
+void MEDrawSphereTree(MESphereTree* p_node, MEColor* p_color, bool p_c)
 {
     if (p_node->m_children.size() == 0 || !p_c) {
         float radius = p_node->m_radius;
-        FUN_0048e1d0(&p_node->m_center, radius, (MEVector3*) &(const MEVector3&) MEVector3(1.0f, 0.0f, 0.0f), p_color);
-        FUN_0048e1d0(&p_node->m_center, radius, (MEVector3*) &(const MEVector3&) MEVector3(0.0f, 1.0f, 0.0f), p_color);
-        FUN_0048e1d0(&p_node->m_center, radius, (MEVector3*) &(const CThreeDwords&) CThreeDwords(0.0f, 0.0f, 1.0f), p_color);
+        MEDrawCircle(&p_node->m_center, radius, (MEVector3*) &(const MEVector3&) MEVector3(1.0f, 0.0f, 0.0f), p_color);
+        MEDrawCircle(&p_node->m_center, radius, (MEVector3*) &(const MEVector3&) MEVector3(0.0f, 1.0f, 0.0f), p_color);
+        MEDrawCircle(&p_node->m_center, radius, (MEVector3*) &(const CThreeDwords&) CThreeDwords(0.0f, 0.0f, 1.0f), p_color);
     }
     for (int i = 0; i < p_node->m_children.size(); i++) {
-        FUN_0048e640(&p_node->m_children[i], p_color, p_c);
+        MEDrawSphereTree(&p_node->m_children[i], p_color, p_c);
     }
 }

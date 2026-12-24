@@ -51,7 +51,7 @@ void CDemoModule::Open()
     m_unk0x1c = false;
     m_unk0x19 = false;
     if (m_unk0x3c.m_ptr) {
-        m_unk0x3c.m_ptr->VTable0x04();
+        m_unk0x3c.m_ptr->Kill();
         if (m_unk0x3c.m_ptr) {
             m_unk0x3c.m_ptr->ReleaseCount();
             m_unk0x3c.m_ptr = NULL;
@@ -70,7 +70,7 @@ void CDemoModule::Open()
     }
     g_world->AddChild(m_unk0x3c.m_ptr);
     if (m_unk0x34.m_ptr) {
-        m_unk0x34.m_ptr->VTable0x04();
+        m_unk0x34.m_ptr->Kill();
         if (m_unk0x34.m_ptr) {
             m_unk0x34.m_ptr->Release();
             m_unk0x34.m_ptr = NULL;
