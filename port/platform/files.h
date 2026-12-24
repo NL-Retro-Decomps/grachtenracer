@@ -19,6 +19,10 @@ bool PortHasSaveFolder();
 // The real path of a file of the game, or an empty string if there is none.
 std::string PortFindFile(const char* p_path);
 
+// The same on a CD that is in the computer, or an image of one that is mounted. The
+// original looks there for what its installer doesn't copy.
+std::string PortFindFileOnCD(const char* p_path);
+
 // The real path for a file of the game to write: the one that is there, or a new
 // one in its folder. An empty string if there is no such folder.
 std::string PortPathToWrite(const char* p_path);

@@ -5,6 +5,13 @@
 #include <filesystem>
 #include <vector>
 
+#if defined(_WIN32)
+#define NOMINMAX
+#include <windows.h>
+#elif defined(__linux__)
+#include <mntent.h>
+#endif
+
 namespace fs = std::filesystem;
 
 static fs::path g_gameFolder;
@@ -114,6 +121,44 @@ std::string PortFindFile(const char* p_path)
 {
     fs::path path;
     return Resolve(p_path, false, path) ? path.string() : "";
+}
+
+static std::vector<fs::path> GetCDs()
+{
+    std::vector<fs::path> folders;
+#if defined(_WIN32)
+    DWORD drives = GetLogicalDrives();
+    for (int i = 0; i < 26; i++) {
+        char root[] = "A:\\";
+        root[0] += i;
+        if ((drives >> i & 1) && GetDriveTypeA(root) == DRIVE_CDROM) {
+            folders.push_back(root);
+        }
+    }
+#elif defined(__linux__)
+    if (FILE* mounts = setmntent("/proc/self/mounts", "r")) {
+        while (mntent* mount = getmntent(mounts)) {
+            std::string type = mount->mnt_type;
+            if (type == "iso9660" || type == "udf" || type == "fuse.fuseiso") {
+                folders.push_back(mount->mnt_dir);
+            }
+        }
+        endmntent(mounts);
+    }
+#endif
+    return folders;
+}
+
+std::string PortFindFileOnCD(const char* p_path)
+{
+    std::vector<std::string> names = SplitPath(p_path);
+    for (const fs::path& folder : GetCDs()) {
+        fs::path path;
+        if (Follow(folder, names, false, path)) {
+            return path.string();
+        }
+    }
+    return "";
 }
 
 std::string PortPathToWrite(const char* p_path)

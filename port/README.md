@@ -6,7 +6,7 @@ in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 **You can play the game.** The menus, the championship, quick races,
 sightseeing, the high scores, the demo and the credits work. All of that is the
 original code; a new renderer draws it with SDL_GPU
-and a new mixer plays the sounds. The videos are skipped,
+and a new mixer plays the sounds. The browser version skips the videos,
 and "Geavanceerde instellingen" in the options does nothing.
 
 In the menus the arrow keys choose, Enter goes on, Escape goes back and F1 explains.
@@ -55,6 +55,12 @@ the audio tracks 2, 3 and 4 of the CD. To hear it, save those tracks of your own
 `.wav` files, in a folder `Music` next to `Media`: `Music/Track02.wav`,
 `Music/Track03.wav` and `Music/Track04.wav`. Without them the races have no music. The
 music of the menus is an ordinary file of the game and always plays.
+
+The intro and the video at the end of the last championship are not installed either. The
+port looks for them in `Media/Movies` of the game's folder and then on the CD, or on a
+mounted image of it: `Intro.mpg` and `Winner.mpg`. Copy that folder from your CD to see them
+without it. Space, Escape, Enter or a click skips a video. Without the files, or when the
+settings of the original say to skip the videos, the game goes on without them.
 
 ## Build on Linux
 
@@ -154,10 +160,11 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
+| `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
-| `tests/` | tests, with a small `GameInfo.iff` of our own |
+| `tests/` | tests, with a small `GameInfo.iff` and video of our own |
 
 Files with a version of their own, and why:
 
@@ -174,10 +181,10 @@ Files with a version of their own, and why:
 | `game/advanceddlg.h` | empty: the MFC dialogs |
 | `game/music.cpp` | the music comes from files, not from the CD |
 | `game/grachtenapp.cpp` | the application object, without MFC |
-| `game/moviemodule.h` | no videos: each one is over at once |
+| `game/moviemodule.*` | the videos without DirectShow: `platform/movie.cpp` decodes them |
 
 Not in the port: the original's renderers, its DirectInput, A3D and Windows
-drivers, the videos, the MFC windows and dialogs, and the level editor.
+drivers, the MFC windows and dialogs, and the level editor.
 
 How loud a boat is from afar is our guess. The original left that to the A3D library,
 and we found no description of its formula. The port uses the usual one: half as loud at

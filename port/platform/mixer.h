@@ -30,6 +30,7 @@ struct Voice {
     bool m_playing = false;
     bool m_loop = false;
     bool m_music = false; // follows the volume of the music, not of the effects
+    bool m_ownVolume = false; // follows neither: that of a video
     double m_position = 0.0; // in samples
     float m_pitch = 1.0f;
     float m_left = 1.0f;

@@ -231,7 +231,6 @@ void MEFrameAPI::ClearDepth()
 // Clears the viewport by drawing two triangles at the far end of the depth buffer.
 void MEFrameAPI::FillViewport(const MEColor& p_color, bool p_colour)
 {
-    static const WORD indices[6] = {0, 1, 2, 0, 2, 3};
     MEVertex corners[4];
     for (int i = 0; i < 4; i++) {
         corners[i].m_position = MEVector3(i == 1 || i == 2 ? 1.0f : -1.0f, i >= 2 ? 1.0f : -1.0f, 1.0f);
@@ -240,12 +239,39 @@ void MEFrameAPI::FillViewport(const MEColor& p_color, bool p_colour)
     State state = {};
     state.m_depthWrite = true;
     state.m_colour = p_colour;
+    DrawFlat(state, corners, NULL);
+}
 
+void MEFrameAPI::DrawPicture(METexture* p_texture)
+{
+    SetViewport(NULL); // a race can leave another one
+    Clear(g_colorBlack);
+    // To the middle of the pixels at the edges: beyond that the other side is mixed in.
+    float x = 0.5f / p_texture->m_width;
+    float y = 0.5f / p_texture->m_height;
+    MEVertex corners[4];
+    for (int i = 0; i < 4; i++) {
+        bool right = i == 1 || i == 2;
+        bool top = i >= 2;
+        corners[i].m_position = MEVector3(right ? 1.0f : -1.0f, top ? 1.0f : -1.0f, 0.0f);
+        corners[i].m_color = g_colorWhite;
+        corners[i].m_texCoord[0] = right ? 1.0f - x : x;
+        corners[i].m_texCoord[1] = top ? y : 1.0f - y;
+    }
+    State state = {};
+    state.m_colour = true;
+    DrawFlat(state, corners, static_cast<MEFrameTexture*>(p_texture)->m_texture);
+}
+
+// Two triangles, with the corners where they are on the screen: -1 to 1, up and to the right.
+void MEFrameAPI::DrawFlat(const State& p_state, const MEVertex* p_corners, MEDeviceTexture* p_texture)
+{
+    static const WORD indices[6] = {0, 1, 2, 0, 2, 3};
     MEDeviceTexture* texture = m_texture;
     float alphaTest = m_alphaTest;
-    m_texture = NULL;
+    m_texture = p_texture;
     m_alphaTest = 0.0f;
-    Draw(state, corners, 4, indices, 6);
+    Draw(p_state, p_corners, 4, indices, 6);
     m_texture = texture;
     m_alphaTest = alphaTest;
     if (!m_commands.empty()) {

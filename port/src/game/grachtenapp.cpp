@@ -104,13 +104,14 @@ BOOL CGrachtenApp::InitInstance()
     LoadProfiles("\\profile.iff", m_entries);
     m_config.SetDefaults();
     m_config.SetTextureDetail(2); // the original starts with 1, for the video cards of 2000
-    // Only what the port's menus can change. The rest is about the computer, and the file
+    // Only what the port's menus can change, and whether to skip the videos. The rest is about the computer, and the file
     // may be the original's, with what was best for one of 2000.
     CGameConfig saved;
     if (saved.Load("\\GrachtenRacer.cfg")) {
         m_config.m_profile = saved.m_profile;
         m_config.m_audio.m_musicVolume = saved.m_audio.m_musicVolume;
         m_config.m_audio.m_effectsVolume = saved.m_audio.m_effectsVolume;
+        m_config.m_skipVideos = saved.m_skipVideos;
     }
     ChooseFirstProfile();
     return TRUE;

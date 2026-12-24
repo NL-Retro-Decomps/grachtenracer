@@ -286,6 +286,7 @@ game_sources(GAME_SOURCES
     game/missilepickup.cpp
     game/missiletrail.cpp
     game/module.cpp
+    game/moviemodule.cpp
     game/modulemusic.cpp
     game/music.cpp
     game/newprofilemenu.cpp
@@ -332,6 +333,9 @@ add_library(files STATIC platform/files.cpp)
 # The same goes for the mixer.
 add_library(mixer STATIC platform/mixer.cpp)
 target_include_directories(mixer PUBLIC platform)
+# And for the videos, with the decoder.
+add_library(movie STATIC platform/movie.cpp third_party/pl_mpeg/pl_mpeg.c)
+target_include_directories(movie PUBLIC platform PRIVATE third_party/pl_mpeg)
 
 add_library(game STATIC ${GAME_SOURCES}
     compat/cfile.cpp
@@ -399,7 +403,8 @@ else()
 endif()
 
 target_link_libraries(mixer PUBLIC SDL3::SDL3)
-target_link_libraries(game PUBLIC files mixer SDL3::SDL3)
+target_link_libraries(movie PUBLIC mixer)
+target_link_libraries(game PUBLIC files mixer movie SDL3::SDL3)
 
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)

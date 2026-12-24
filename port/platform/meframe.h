@@ -49,6 +49,9 @@ public:
     void DrawLines(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);
     void DrawTriangles(MEVertexBuffer* p_buffer, MEIndexList* p_list, int p_firstVertex, int p_vertexCount, int p_firstIndex, int p_indexCount);
 
+    // Fills the 4 by 3 screen with a texture, for the videos.
+    void DrawPicture(METexture* p_texture);
+
     // Writes the last picture to a .bmp file.
     virtual bool SaveScreenshot(const char* p_path) = 0;
 
@@ -120,6 +123,7 @@ private:
     void WidenClipPlanes();
     void Draw(const State& p_state, const MEVertex* p_vertices, int p_vertexCount, const WORD* p_indices, int p_indexCount);
     void FillViewport(const MEColor& p_color, bool p_colour);
+    void DrawFlat(const State& p_state, const MEVertex* p_corners, MEDeviceTexture* p_texture);
 
     bool m_wide;
 
