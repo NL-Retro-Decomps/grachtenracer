@@ -1,6 +1,6 @@
 # Website
 
-The site at grachtenracer.retrodecomps.nl: progress, the function list with claims, and the scoreboard. FastAPI with SQLite, server-rendered pages, and three small scripts: the chart tooltip, the number keys of the menu, and the map of all functions on the functions page (its data comes from `/api/map`). The look is described in [DESIGN.md](DESIGN.md). The fonts are self-hosted; `tools/subset_fonts.py` makes them from the upstream files.
+The site at grachtenracer.retrodecomps.nl: progress, the function list with claims, and the scoreboard. FastAPI with SQLite, server-rendered pages, and small scripts: the chart tooltip, the number keys of the menu, the milestones, the map of all functions on the functions page (its data comes from `/api/map`), and the Play page around the game. The look is described in [DESIGN.md](DESIGN.md). The fonts are self-hosted; `tools/subset_fonts.py` makes them from the upstream files.
 
 ## Run it locally
 
@@ -17,6 +17,8 @@ To work on the milestone celebrations, run the simulator: the real pages on a ma
 ```sh
 .venv/bin/python -m grachtenweb sim --port 8001
 ```
+
+For the Play page, first build the browser version ([port/README.md](../port/README.md#build-for-a-browser)) and start the site or the simulator with `GRACHTENWEB_PLAY=../build/web/site`. The `Dockerfile` does both; the comment at its top has the command.
 
 The site starts empty. To fill it, post a build's `progress.json` (from the `reccmp-report` artifact of a CI run) using the same script CI uses:
 
@@ -39,6 +41,7 @@ Sign-in needs a GitHub OAuth App whose callback URL is `<base url>/auth/github/c
 | `GRACHTENWEB_BASE_URL` | Public address, e.g. `https://grachtenracer.retrodecomps.nl`. Cookies are marked secure when it starts with https. |
 | `GRACHTENWEB_ADMINS` | Comma-separated GitHub logins that may open `/admin`. |
 | `GRACHTENWEB_REPO` | `owner/name` for links (default `NL-Retro-Decomps/grachtenracer`). |
+| `GRACHTENWEB_PLAY` | Folder with the browser version of the game. Without it there is no Play page. The full image sets it. |
 | `GRACHTENWEB_ENV` | `staging` shows a banner. |
 
 ## How progress arrives

@@ -41,12 +41,11 @@
       {% endif %}
       {# Numbered like a CD menu; menu.js makes the number keys follow the links. #}
       <nav class="tabs" aria-label="Main">
-        <a href="/" data-key="1" {% if path == '/' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">1</span>Progress</a>
-        <a href="/functions" data-key="2" {% if path.startswith('/functions') %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">2</span>Functions</a>
-        <a href="/scoreboard" data-key="3" {% if path == '/scoreboard' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">3</span>Scoreboard</a>
-        <a href="/how" data-key="4" {% if path == '/how' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">4</span>How it works</a>
-        <a href="/manual" data-key="5" {% if path == '/manual' %}aria-current="page"{% endif %}><span class="key" aria-hidden="true">5</span>Manual</a>
-        <a href="https://status.retrodecomps.nl/" data-key="6"><span class="key" aria-hidden="true">6</span>Site status</a>
+        {% set tabs = [('/', 'Progress'), ('/functions', 'Functions'), ('/scoreboard', 'Scoreboard'), ('/how', 'How it works'), ('/manual', 'Manual'), ('https://status.retrodecomps.nl/', 'Site status')] %}
+        {% if play_files %}{% set tabs = [('/play', 'Play')] + tabs %}{% endif %}
+        {% for href, name in tabs %}
+        <a href="{{ href }}" data-key="{{ loop.index }}"{% if path == href or (href == '/functions' and path.startswith(href)) %} aria-current="page"{% endif %}><span class="key" aria-hidden="true">{{ loop.index }}</span>{{ name }}</a>
+        {% endfor %}
         {% if is_admin %}<a href="/admin" {% if path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
       </nav>
       <div class="account">

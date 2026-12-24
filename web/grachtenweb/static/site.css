@@ -457,6 +457,23 @@ input, select {
 .inline-form input { max-width: 18rem; }
 form.inline { display: inline; margin-left: .5rem; }
 
+/* --- Play ------------------------------------------------------------------ */
+
+/* The one thing to do on the page, in the colour of the current menu item. */
+.button.play, button.play { background: var(--accent); color: var(--on-accent); }
+.button.play:hover, button.play:hover { background: var(--accent); filter: brightness(1.08); }
+.play-line { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: -1.25rem 0 2.75rem; }
+.player .button-row { margin: 1.25rem 0; }
+.player-error { margin: 0 0 1rem; padding: .75rem 1rem; font-weight: 600; background: var(--error-bg); border: 2px solid var(--line); }
+.player progress { display: block; width: 100%; max-width: 30rem; height: 26px; accent-color: var(--matched); }
+.prose-line { max-width: 46rem; }
+.plain-list { max-width: 46rem; margin: 0 0 1rem; padding-left: 1.2rem; }
+.plain-list li { margin-bottom: .5rem; }
+/* The game sizes its canvas to the window, so nothing here may give it a size. */
+#canvas { display: none; }
+.playing #canvas { display: block; }
+.playing body > :not(#canvas) { display: none; }
+
 .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.25rem; font-family: var(--hudf); font-weight: 600; }
 .pager a { min-height: 44px; display: inline-flex; align-items: center; }
 

@@ -27,7 +27,8 @@ START = 34                       # the made-up history ends here, in matched %
 
 def settings_for(data: Path):
     return config.from_env({'GRACHTENWEB_DATA': str(data), 'GRACHTENWEB_SECRET_KEY': 'sim',
-                            'GRACHTENWEB_INGEST_TOKEN': 'sim', 'GRACHTENWEB_ENV': 'sim'})
+                            'GRACHTENWEB_INGEST_TOKEN': 'sim', 'GRACHTENWEB_ENV': 'sim',
+                            'GRACHTENWEB_PLAY': os.environ.get('GRACHTENWEB_PLAY', '')})
 
 
 def add_functions(conn) -> None:

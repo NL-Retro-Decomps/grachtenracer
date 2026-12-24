@@ -1,5 +1,6 @@
 """The website: progress, function browser, scoreboard, claims, admin, CI ingest."""
 import base64
+import hashlib
 import hmac
 import json
 import logging
@@ -23,6 +24,7 @@ from . import auth, chart, claims, clock, config, db, fx, ingest, queries, scene
 
 # Python's own MIME table has no woff2, and the slim image has no system one to add it.
 mimetypes.add_type('font/woff2', '.woff2')
+mimetypes.add_type('application/wasm', '.wasm')
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -31,6 +33,10 @@ MAX_INGEST_BYTES = 20 * 1024 * 1024
 CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://github.com; "
        "style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; form-action 'self' https://github.com; "
        "frame-ancestors 'none'; base-uri 'none'")
+
+# The browser version of the game is WebAssembly.
+PLAY_CSP = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+PLAY_FILES = ('cd.js', 'game.js', 'grachtenracer.js', 'grachtenracer.wasm')
 
 STATUS_LABELS = {
     'matched': 'Matched',
@@ -171,6 +177,29 @@ def avatar(login, url=None, size=40) -> str:
     return f'https://github.com/{quote(login)}.png?size={size * 2}'
 
 
+class VersionedFiles(StaticFiles):
+    """Files under an address that changes with their content, so a browser may keep them."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return response
+
+
+def play_address(folder: Path | None) -> str | None:
+    """Where the site serves the browser version from, or None when it isn't there."""
+    if not folder:
+        return None
+    missing = [name for name in PLAY_FILES if not (folder / name).is_file()]
+    if missing:
+        log.warning('no Play page: %s has no %s', folder, ', '.join(missing))
+        return None
+    digest = hashlib.sha256()
+    for name in PLAY_FILES:
+        digest.update((folder / name).read_bytes())
+    return f'/play/files/{digest.hexdigest()[:16]}/'
+
+
 # --- app -----------------------------------------------------------------------
 
 class HeadAsGet:
@@ -203,7 +232,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     @app.middleware('http')
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
-        response.headers['Content-Security-Policy'] = CSP
+        response.headers['Content-Security-Policy'] = PLAY_CSP if request.url.path == '/play' else CSP
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'
         response.headers['X-Frame-Options'] = 'DENY'
@@ -213,6 +242,9 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
 
     app.add_middleware(HeadAsGet)
     app.mount('/static', StaticFiles(directory=HERE / 'static'), name='static')
+    play_files = play_address(settings.play_dir)
+    if play_files:
+        app.mount(play_files.rstrip('/'), VersionedFiles(directory=settings.play_dir), name='play')
     templates = Jinja2Templates(directory=HERE / 'templates')
     env = templates.env
     env.filters.update(int=fmt_int, match=fmt_match, points=fmt_points, date=fmt_date, datetime=fmt_datetime,
@@ -220,7 +252,7 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     env.globals.update(pct=fmt_pct, label=function_label, label_title=label_title, avatar=avatar, status_labels=STATUS_LABELS,
                        statuses=scoring.STATUSES, starter_query=queries.STARTER_QUERY, settings=settings, claim_days=claims.CLAIM_DAYS,
                        max_claims=claims.MAX_OPEN, tiny_size=scoring.TINY_SIZE, tiny_points=scoring.TINY_POINTS,
-                       scene=scene.SCENE)
+                       scene=scene.SCENE, play_files=play_files)
 
     def get_conn():
         conn = db.connect(settings.db_path)
@@ -363,6 +395,12 @@ def create_app(settings=None, http_transport=None) -> FastAPI:
     @app.get('/manual', response_class=HTMLResponse)
     def manual(request: Request, conn=Depends(get_conn)):
         return render(request, 'manual.html', conn=conn)
+
+    @app.get('/play', response_class=HTMLResponse)
+    def play(request: Request, conn=Depends(get_conn)):
+        if not play_files:
+            raise HTTPException(404)
+        return render(request, 'play.html', conn=conn)
 
     @app.get('/contributors/{login}', response_class=HTMLResponse)
     def contributor(request: Request, login: str, conn=Depends(get_conn)):
