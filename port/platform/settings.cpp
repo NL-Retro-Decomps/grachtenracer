@@ -7,7 +7,7 @@
 
 static const char* g_settingsFile = "\\port.cfg";
 
-PortSettings g_portSettings = {false, false, PORT_VIEW_4X, PORT_FOG_LIGHT};
+PortSettings g_portSettings = {false, false, PORT_VIEW_4X, PORT_FOG_LIGHT, PORT_EDGES_SMOOTH, PORT_TEXTURES_SHARP};
 
 static int Choice(int p_value, int p_count, int p_default)
 {
@@ -38,6 +38,12 @@ void PortLoadSettings()
         else if (!strcmp(name, "fog")) {
             g_portSettings.m_fog = Choice(value, PORT_FOG_COUNT, PORT_FOG_LIGHT);
         }
+        else if (!strcmp(name, "edges")) {
+            g_portSettings.m_edges = Choice(value, PORT_EDGES_COUNT, PORT_EDGES_SMOOTH);
+        }
+        else if (!strcmp(name, "textures")) {
+            g_portSettings.m_textures = Choice(value, PORT_TEXTURES_COUNT, PORT_TEXTURES_SHARP);
+        }
     }
     fclose(file);
 }
@@ -52,9 +58,20 @@ void PortSaveSettings()
         fprintf(stderr, "The settings will not be remembered.\n");
         return;
     }
-    fprintf(file, "fullscreen %d\nenhanced %d\nview %d\nfog %d\n", g_portSettings.m_fullScreen ? 1 : 0,
-            g_portSettings.m_enhanced ? 1 : 0, g_portSettings.m_view, g_portSettings.m_fog);
+    fprintf(file, "fullscreen %d\nenhanced %d\nview %d\nfog %d\nedges %d\ntextures %d\n",
+            g_portSettings.m_fullScreen ? 1 : 0, g_portSettings.m_enhanced ? 1 : 0, g_portSettings.m_view,
+            g_portSettings.m_fog, g_portSettings.m_edges, g_portSettings.m_textures);
     fclose(file);
+}
+
+PortEdgesChoice PortGetEdges()
+{
+    return g_portSettings.m_enhanced ? (PortEdgesChoice) g_portSettings.m_edges : PORT_EDGES_ORIGINAL;
+}
+
+PortTexturesChoice PortGetTextures()
+{
+    return g_portSettings.m_enhanced ? (PortTexturesChoice) g_portSettings.m_textures : PORT_TEXTURES_ORIGINAL;
 }
 
 float PortViewDistance(float p_original)

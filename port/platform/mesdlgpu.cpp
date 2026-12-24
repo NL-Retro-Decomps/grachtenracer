@@ -11,9 +11,10 @@ static const SDL_GPUTextureFormat g_colourFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A
 
 MESDLGPU::MESDLGPU(SDL_Window* p_window, HWND p_hwnd)
     : MEFrameAPI(p_window, p_hwnd), m_device(NULL), m_vertexShader(NULL), m_fragmentShader(NULL), m_sampler(NULL),
-      m_white(NULL), m_colorTarget(NULL), m_depthTarget(NULL), m_depthFormat(SDL_GPU_TEXTUREFORMAT_D32_FLOAT),
+      m_sharpSampler(NULL), m_white(NULL), m_colorTarget(NULL), m_sampleTarget(NULL), m_depthTarget(NULL), m_depthFormat(SDL_GPU_TEXTUREFORMAT_D32_FLOAT),
       m_vertexBuffer(NULL), m_indexBuffer(NULL), m_transferBuffer(NULL), m_vertexBytes(0), m_indexBytes(0),
-      m_transferBytes(0), m_madeWidth(0), m_madeHeight(0)
+      m_transferBytes(0), m_madeWidth(0), m_madeHeight(0), m_madeEdges(PORT_EDGES_ORIGINAL), m_scale(1),
+      m_samples(SDL_GPU_SAMPLECOUNT_1), m_fresh(true)
 {
     if (!CreateObjects()) {
         Fail("starting");
@@ -35,8 +36,10 @@ MESDLGPU::~MESDLGPU()
         SDL_ReleaseGPUShader(m_device, m_vertexShader);
         SDL_ReleaseGPUShader(m_device, m_fragmentShader);
         SDL_ReleaseGPUSampler(m_device, m_sampler);
+        SDL_ReleaseGPUSampler(m_device, m_sharpSampler);
         DestroyTexture(m_white);
         SDL_ReleaseGPUTexture(m_device, m_colorTarget);
+        SDL_ReleaseGPUTexture(m_device, m_sampleTarget);
         SDL_ReleaseGPUTexture(m_device, m_depthTarget);
         SDL_ReleaseGPUBuffer(m_device, m_vertexBuffer);
         SDL_ReleaseGPUBuffer(m_device, m_indexBuffer);
@@ -86,6 +89,9 @@ bool MESDLGPU::CreateObjects()
     sampler.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
     sampler.max_lod = 1000.0f;
     m_sampler = SDL_CreateGPUSampler(m_device, &sampler);
+    sampler.enable_anisotropy = true;
+    sampler.max_anisotropy = 16.0f;
+    m_sharpSampler = SDL_CreateGPUSampler(m_device, &sampler);
 
     MEColor* white = new MEColor[1]; // the image deletes it
     white[0] = MEColor(0xff, 0xff, 0xff);
@@ -98,32 +104,50 @@ bool MESDLGPU::CreateObjects()
     if (!SDL_GPUTextureSupportsFormat(m_device, m_depthFormat, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)) {
         m_depthFormat = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
     }
-    return m_sampler && m_white && CreateTargets();
+    return m_sampler && m_sharpSampler && m_white && CreateTargets();
 }
 
-// The colour and depth textures of a frame, as large as the window.
+// The colour and depth textures of a frame, as large as the window or larger.
 bool MESDLGPU::CreateTargets()
 {
-    if (m_colorTarget && m_madeWidth == m_targetWidth && m_madeHeight == m_targetHeight) {
+    PortEdgesChoice edges = PortGetEdges();
+    if (m_colorTarget && m_madeWidth == m_targetWidth && m_madeHeight == m_targetHeight && m_madeEdges == edges) {
         return true;
     }
+    ChooseSamples(edges, &m_scale);
+    m_samples = edges != PORT_EDGES_ORIGINAL
+            && SDL_GPUTextureSupportsSampleCount(m_device, g_colourFormat, SDL_GPU_SAMPLECOUNT_4)
+            && SDL_GPUTextureSupportsSampleCount(m_device, m_depthFormat, SDL_GPU_SAMPLECOUNT_4)
+        ? SDL_GPU_SAMPLECOUNT_4 : SDL_GPU_SAMPLECOUNT_1;
     SDL_ReleaseGPUTexture(m_device, m_colorTarget);
+    SDL_ReleaseGPUTexture(m_device, m_sampleTarget);
+    m_sampleTarget = NULL;
     SDL_ReleaseGPUTexture(m_device, m_depthTarget);
 
     SDL_GPUTextureCreateInfo info = {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = g_colourFormat;
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
-    info.width = m_targetWidth;
-    info.height = m_targetHeight;
+    info.width = m_targetWidth * m_scale;
+    info.height = m_targetHeight * m_scale;
     info.layer_count_or_depth = 1;
     info.num_levels = 1;
     m_colorTarget = SDL_CreateGPUTexture(m_device, &info);
+    info.sample_count = m_samples;
+    if (m_samples != SDL_GPU_SAMPLECOUNT_1) {
+        info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+        m_sampleTarget = SDL_CreateGPUTexture(m_device, &info);
+        if (!m_sampleTarget) {
+            return false;
+        }
+    }
     info.format = m_depthFormat;
     info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
     m_depthTarget = SDL_CreateGPUTexture(m_device, &info);
     m_madeWidth = m_targetWidth;
     m_madeHeight = m_targetHeight;
+    m_madeEdges = edges;
+    m_fresh = true;
     return m_colorTarget && m_depthTarget;
 }
 
@@ -193,7 +217,8 @@ MEDeviceTexture* MESDLGPU::UploadTexture(std::vector<MEImage*>& p_images, int p_
 
 SDL_GPUGraphicsPipeline* MESDLGPU::GetPipeline(const State& p_state)
 {
-    std::map<int, SDL_GPUGraphicsPipeline*>::iterator found = m_pipelines.find(p_state.GetKey());
+    int key = p_state.GetKey() | m_samples << 16;
+    std::map<int, SDL_GPUGraphicsPipeline*>::iterator found = m_pipelines.find(key);
     if (found != m_pipelines.end()) {
         return found->second;
     }
@@ -253,6 +278,7 @@ SDL_GPUGraphicsPipeline* MESDLGPU::GetPipeline(const State& p_state)
     info.depth_stencil_state.enable_depth_test = true; // without a test nothing is written either
     info.depth_stencil_state.compare_op = p_state.m_depthTest ? SDL_GPU_COMPAREOP_LESS_OR_EQUAL : SDL_GPU_COMPAREOP_ALWAYS;
     info.depth_stencil_state.enable_depth_write = p_state.m_depthWrite;
+    info.multisample_state.sample_count = m_samples;
     info.target_info.color_target_descriptions = &target;
     info.target_info.num_color_targets = 1;
     info.target_info.depth_stencil_format = m_depthFormat;
@@ -263,7 +289,7 @@ SDL_GPUGraphicsPipeline* MESDLGPU::GetPipeline(const State& p_state)
         Fail("making a pipeline");
         return NULL;
     }
-    m_pipelines[p_state.GetKey()] = pipeline;
+    m_pipelines[key] = pipeline;
     return pipeline;
 }
 
@@ -328,9 +354,14 @@ void MESDLGPU::Replay(SDL_GPUCommandBuffer* p_commands)
     // Clear drops what came before it, so it can only be the first command.
     bool clear = !m_commands.empty() && m_commands[0].m_clear;
     SDL_GPUColorTargetInfo colour = {};
-    colour.texture = m_colorTarget;
-    colour.load_op = clear ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    colour.texture = m_sampleTarget ? m_sampleTarget : m_colorTarget;
+    colour.load_op = clear || m_fresh ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
     colour.store_op = SDL_GPU_STOREOP_STORE;
+    if (m_sampleTarget) {
+        colour.store_op = SDL_GPU_STOREOP_RESOLVE_AND_STORE; // the next frame can add to it
+        colour.resolve_texture = m_colorTarget;
+    }
+    m_fresh = false;
     SDL_GPUDepthStencilTargetInfo depth = {};
     depth.texture = m_depthTarget;
     depth.clear_depth = 1.0f;
@@ -349,16 +380,17 @@ void MESDLGPU::Replay(SDL_GPUCommandBuffer* p_commands)
         SDL_GPUBufferBinding indices = {m_indexBuffer, 0};
         SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_16BIT);
     }
+    SDL_GPUSampler* sampler = PortGetTextures() == PORT_TEXTURES_SHARP ? m_sharpSampler : m_sampler;
     for (const Command* command = m_commands.begin() + (clear ? 1 : 0); command != m_commands.end(); command++) {
         SDL_GPUGraphicsPipeline* pipeline = GetPipeline(command->m_state);
         if (!pipeline) {
             break;
         }
         SDL_BindGPUGraphicsPipeline(pass, pipeline);
-        SDL_GPUViewport viewport = {command->m_viewport.x, command->m_viewport.y, command->m_viewport.w, command->m_viewport.h,
-                                    0.0f, 1.0f};
+        SDL_GPUViewport viewport = {command->m_viewport.x * m_scale, command->m_viewport.y * m_scale,
+                                    command->m_viewport.w * m_scale, command->m_viewport.h * m_scale, 0.0f, 1.0f};
         SDL_SetGPUViewport(pass, &viewport);
-        SDL_GPUTextureSamplerBinding texture = {ToSDL(command->m_texture ? command->m_texture : m_white), m_sampler};
+        SDL_GPUTextureSamplerBinding texture = {ToSDL(command->m_texture ? command->m_texture : m_white), sampler};
         SDL_BindGPUFragmentSamplers(pass, 0, &texture, 1);
         SDL_PushGPUVertexUniformData(p_commands, 0, &command->m_vertexUniforms, sizeof(VertexUniforms));
         SDL_PushGPUFragmentUniformData(p_commands, 0, &command->m_fragmentUniforms, sizeof(FragmentUniforms));
@@ -370,6 +402,10 @@ void MESDLGPU::Replay(SDL_GPUCommandBuffer* p_commands)
 void MESDLGPU::Flip()
 {
     if (!m_ok) {
+        return;
+    }
+    if (!CreateTargets()) { // the player can have changed the settings
+        Fail("changing the picture");
         return;
     }
     SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(m_device);
@@ -394,8 +430,8 @@ void MESDLGPU::Flip()
     else if (screen) {
         SDL_GPUBlitInfo blit = {};
         blit.source.texture = m_colorTarget;
-        blit.source.w = m_targetWidth;
-        blit.source.h = m_targetHeight;
+        blit.source.w = m_targetWidth * m_scale;
+        blit.source.h = m_targetHeight * m_scale;
         blit.destination.texture = screen;
         blit.destination.w = width;
         blit.destination.h = height;
@@ -414,9 +450,11 @@ bool MESDLGPU::SaveScreenshot(const char* p_path)
     if (!m_ok) {
         return false;
     }
+    int width = m_madeWidth * m_scale;
+    int height = m_madeHeight * m_scale;
     SDL_GPUTransferBufferCreateInfo info = {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
-    info.size = m_targetWidth * m_targetHeight * 4;
+    info.size = width * height * 4;
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(m_device, &info);
     SDL_GPUCommandBuffer* commands = transfer ? SDL_AcquireGPUCommandBuffer(m_device) : NULL;
     bool saved = false;
@@ -424,8 +462,8 @@ bool MESDLGPU::SaveScreenshot(const char* p_path)
         SDL_GPUCopyPass* pass = SDL_BeginGPUCopyPass(commands);
         SDL_GPUTextureRegion source = {};
         source.texture = m_colorTarget;
-        source.w = m_targetWidth;
-        source.h = m_targetHeight;
+        source.w = width;
+        source.h = height;
         source.d = 1;
         SDL_GPUTextureTransferInfo dest = {};
         dest.transfer_buffer = transfer;
@@ -437,7 +475,7 @@ bool MESDLGPU::SaveScreenshot(const char* p_path)
             SDL_ReleaseGPUFence(m_device, fence);
             void* pixels = SDL_MapGPUTransferBuffer(m_device, transfer, false);
             SDL_Surface* surface = pixels
-                ? SDL_CreateSurfaceFrom(m_targetWidth, m_targetHeight, SDL_PIXELFORMAT_RGBA32, pixels, m_targetWidth * 4) : NULL;
+                ? SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels, width * 4) : NULL;
             saved = surface && SDL_SaveBMP(surface, p_path);
             SDL_DestroySurface(surface);
             SDL_UnmapGPUTransferBuffer(m_device, transfer);

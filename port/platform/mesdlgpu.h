@@ -26,8 +26,10 @@ private:
     SDL_GPUShader* m_vertexShader;
     SDL_GPUShader* m_fragmentShader;
     SDL_GPUSampler* m_sampler;
+    SDL_GPUSampler* m_sharpSampler; // for the enhanced game
     MEDeviceTexture* m_white;      // for faces without a texture
     SDL_GPUTexture* m_colorTarget; // the picture; Flip copies it to the window
+    SDL_GPUTexture* m_sampleTarget; // with several samples a pixel, which go to the one above; or NULL
     SDL_GPUTexture* m_depthTarget;
     SDL_GPUTextureFormat m_depthFormat;
     SDL_GPUBuffer* m_vertexBuffer;
@@ -36,10 +38,14 @@ private:
     Uint32 m_vertexBytes; // the sizes of the three
     Uint32 m_indexBytes;
     Uint32 m_transferBytes;
-    int m_madeWidth; // the size of the two targets
+    int m_madeWidth; // the size of the targets, and what they were made for
     int m_madeHeight;
+    PortEdgesChoice m_madeEdges;
+    int m_scale;     // how many times as large as the window
+    SDL_GPUSampleCount m_samples;
+    bool m_fresh;    // nothing was drawn on them yet
 
-    std::map<int, SDL_GPUGraphicsPipeline*> m_pipelines; // by State::GetKey
+    std::map<int, SDL_GPUGraphicsPipeline*> m_pipelines; // by State::GetKey and m_samples
 };
 
 #endif // PORT_MESDLGPU_H
