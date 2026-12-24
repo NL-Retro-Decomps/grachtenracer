@@ -535,6 +535,15 @@ static void TestClock()
     CHECK(MERandomFloat(1.0f) < 1.0f);
 }
 
+static void TestWidescreen()
+{
+    // 90 degrees on a screen of 4 by 3 is 106.26 on one of 16 by 9.
+    CHECK(fabs(PortWideAngle(1.0f) - 1.0f) < 0.00001f);
+    PortSetSideSpace((16.0f / 9.0f / (4.0f / 3.0f) - 1.0f) * 0.5f);
+    CHECK(fabs(PortWideAngle(1.5707964f) - 1.8545904f) < 0.0001f);
+    PortSetSideSpace(0.0f);
+}
+
 int main(int argc, char* argv[])
 {
     if (argc != 2) {
@@ -547,6 +556,7 @@ int main(int argc, char* argv[])
     TestContainers();
     TestRounding();
     TestClock();
+    TestWidescreen();
     TestBinaryFile();
     TestFiles();
     TestBridges();

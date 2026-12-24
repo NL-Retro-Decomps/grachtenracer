@@ -21,6 +21,11 @@ In a race:
 | F1 | help |
 | Escape | asks whether to stop |
 
+The window can have any shape. The game was made for screens of 4 by 3. On a wider
+one the menus keep that shape, with black beside them, and a race shows more of the
+canal at both sides, with the instruments and the map at the edges. On a narrower one
+there is black above and below.
+
 With `--fly` there is no game but a camera to fly through the track: the arrow keys
 and the mouse, Shift to go slower, Ctrl for up and down, Page Up and Page Down for
 the other tracks. With `--boat 1` the program shows the boats of the characters,
@@ -116,7 +121,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
 | `compare/` | the comparison of a race with the original |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 

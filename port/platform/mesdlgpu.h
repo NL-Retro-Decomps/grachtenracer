@@ -30,6 +30,10 @@ public:
     virtual ~MESDLGPU();
     CString GetName();
     void SetViewport(const RECT* p_viewport);
+    void SetPerspective(float p_near, float p_far, float p_fovX);
+    void SetOrthographic(float p_near, float p_far, float p_halfWidth);
+    // Whether the picture fills a wide window, or only its 4 by 3 middle. Between two frames.
+    void SetWide(bool p_wide);
     void Clear(const MEColor& p_color);
     void ClearViewport(const MEColor& p_color);
     void ClearDepth();
@@ -97,7 +101,9 @@ private:
     };
 
     bool CreateObjects();
-    bool CreateTargets();
+    bool CreateTargets(int p_width, int p_height);
+    void UpdateSideSpace();
+    void WidenClipPlanes();
     SDL_GPUGraphicsPipeline* GetPipeline(const PipelineState& p_state);
     void Draw(const PipelineState& p_state, const MEVertex* p_vertices, int p_vertexCount, const WORD* p_indices, int p_indexCount);
     void FillViewport(const MEColor& p_color, bool p_colour);
@@ -115,8 +121,9 @@ private:
     SDL_GPUTexture* m_colorTarget; // the picture; Flip copies it to the window
     SDL_GPUTexture* m_depthTarget;
     SDL_GPUTextureFormat m_depthFormat;
-    int m_targetWidth;
+    int m_targetWidth; // the size of the window; m_width and m_height are the 4 by 3 screen in it
     int m_targetHeight;
+    bool m_wide;
     SDL_GPUBuffer* m_vertexBuffer;
     SDL_GPUBuffer* m_indexBuffer;
     SDL_GPUTransferBuffer* m_transferBuffer;

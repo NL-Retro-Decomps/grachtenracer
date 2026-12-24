@@ -10,6 +10,7 @@
 #include "game/racemodule.h"
 #include "game/screens.h"
 #include "mesdlaudio.h"
+#include "mesdlgpu.h"
 #include "mesdlinput.h"
 #include "text.h"
 
@@ -75,6 +76,8 @@ public:
 
     bool Draw(float p_seconds)
     {
+        // Around the menus there is nothing to show.
+        static_cast<MESDLGPU*>(g_3dAPI)->SetWide(dynamic_cast<CGameModule*>(theApp.m_module) != NULL);
         if (m_raceLog) {
             RaceLogBeforeFrame();
             theApp.m_module->Update();
