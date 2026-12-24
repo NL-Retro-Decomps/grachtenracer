@@ -3,22 +3,24 @@
 Grachten Racer as a program for today's Windows and Linux, built from the source
 in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 
-**You can't play it yet.** The program reads `Media/GameInfo.iff` with the game's
-own code, prints the championships, tracks and characters, and lets you fly
-through the 16 tracks. The original code loads and moves the canals, the houses,
-the water and the sky; a new renderer draws them with SDL_GPU. There are no boats
-to race yet, no sound and no menus.
+**You can drive a race.** The program starts the game's quick race: the
+countdown, five other boats, the laps, the map and the results. All of that is the
+original code; a new renderer draws it with SDL_GPU. There is no sound, there are
+no menus, and nothing is saved yet: options choose the track and the character.
 
 | Key | What it does |
 |---|---|
-| arrow keys | fly; with Ctrl, up and down go up and down |
-| mouse | look around |
-| Shift | slower |
-| Page Up, Page Down | the previous or next track |
-| Escape | stop |
+| arrow keys | steer, faster, slower |
+| Ctrl or Space | use the power-up you picked up |
+| Z or Enter | throw it away |
+| P | pause, with the whole map |
+| F1 | help |
+| Escape | asks whether to stop |
 
-With `--boat 1` it shows the boats of the characters instead: the left and right
-arrow keys go to the next one.
+With `--fly` there is no race but a camera to fly through the track: the arrow keys
+and the mouse, Shift to go slower, Ctrl for up and down, Page Up and Page Down for
+the other tracks. With `--boat 1` the program shows the boats of the characters,
+and the left and right arrow keys go to the next one. Escape stops both.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -64,8 +66,11 @@ ctest --preset windows
 |---|---|
 | `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
 | `--list` | print the tracks and characters, without a window |
-| `--track N` | start with this track, 1 for the first that `--list` prints |
-| `--boat N` | show the boats, starting with this one, 1 to 10 |
+| `--track N` | race on this track, 1 for the first that `--list` prints |
+| `--character N` | race as this character, 1 for the first that `--list` prints |
+| `--autopilot` | the computer steers your boat too, for tests |
+| `--fly` | fly through the track instead |
+| `--boat N` | show the boats instead, starting with this one, 1 to 10 |
 | `--frames N` | close the window after N frames, for tests |
 | `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
 

@@ -322,6 +322,17 @@ public:
 };
 typedef vc6_basic_ofstream<char> vc6_ofstream;
 
+// It reads the bounds of the bridges with this.
+template <class E, class Tr = char_traits<E> >
+class vc6_basic_ifstream : public basic_ifstream<E, Tr> {
+public:
+    vc6_basic_ifstream(const char* p_path, int p_mode = ios_base::in)
+        : basic_ifstream<E, Tr>(PortFindFile(p_path), (ios_base::openmode) p_mode)
+    {
+    }
+};
+typedef vc6_basic_ifstream<char> vc6_ifstream;
+
 } // namespace std
 
 #define allocator vc6_allocator
@@ -331,6 +342,8 @@ typedef vc6_basic_ofstream<char> vc6_ofstream;
 #define set vc6_set
 #define basic_ofstream vc6_basic_ofstream
 #define ofstream vc6_ofstream
+#define basic_ifstream vc6_basic_ifstream
+#define ifstream vc6_ifstream
 
 #ifndef _WIN32
 // windows.h has these; they have to come after the standard headers.

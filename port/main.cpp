@@ -1,6 +1,6 @@
 // The port's program. For now it reads the list of championships, tracks and
-// characters with the game's own code, prints it, and shows a track to fly
-// through, or the boats.
+// characters with the game's own code, prints it, and runs a race. It can
+// also show a track to fly through, or the boats.
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -18,6 +18,7 @@
 #include "game/game.h"
 #include "game/gameinfo.h"
 #include "game/objectlist.h"
+#include "game/sound.h"
 #include "mesdlgpu.h"
 #include "mesdlinput.h"
 #include "show.h"
@@ -51,6 +52,8 @@ static bool Fail(const char* p_text)
     return false;
 }
 
+void SetGameStrings(); // src/game/gamestrings.cpp
+
 static HWND GetWindowHandle(SDL_Window* p_window)
 {
 #ifdef _WIN32
@@ -62,8 +65,11 @@ static HWND GetWindowHandle(SDL_Window* p_window)
 
 struct Options {
     int m_frames;             // stop after so many; 0 runs until the window closes
-    int m_track;              // the one to show, when m_boat is -1
-    int m_boat;               // show the boats, starting with this one
+    int m_track;
+    int m_character;          // who the player is in the race
+    bool m_autopilot;         // the computer steers the player's boat
+    bool m_fly;               // no race, a camera to fly through the track
+    int m_boat;               // show the boats, starting with this one; -1 for a track
     std::string m_screenshot; // the last picture goes here
 };
 
@@ -88,12 +94,24 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         new MESDLMouse(window);
         g_activeInput = g_mouse;
 
-        Show* show = p_options.m_boat >= 0 ? MakeBoatShow(p_info, p_options.m_boat) : MakeTrackShow(p_info, p_options.m_track);
+        SetGameStrings();
+        g_stringTable.Load("\\media\\language.iff");
+
+        Show* show;
+        if (p_options.m_boat >= 0) {
+            show = MakeBoatShow(p_info, p_options.m_boat);
+        }
+        else if (p_options.m_fly) {
+            show = MakeTrackShow(p_info, p_options.m_track);
+        }
+        else {
+            show = MakeRaceShow(p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot);
+        }
         bool running = show->Open();
         if (!running) {
             ok = Fail("Can't load it. The messages before this one say why.");
         }
-        if (p_options.m_boat < 0 && p_options.m_frames == 0) {
+        if (show->WantsMouse() && p_options.m_frames == 0) {
             g_mouse->SetActive(true);
         }
         Uint64 last = SDL_GetTicks();
@@ -108,19 +126,16 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
                     api->UpdateSize();
                 }
                 else if (event.type == SDL_EVENT_KEY_DOWN) {
-                    if (event.key.key == SDLK_ESCAPE) {
+                    if (!show->HandleKey(event.key.key)) {
                         running = false;
-                    }
-                    else {
-                        show->HandleKey(event.key.key);
                     }
                 }
             }
-            g_game->Update();
-            MEReadInput();
             Uint64 now = SDL_GetTicks();
             // A test has to give the same picture every time.
-            show->Draw(p_options.m_frames ? 0.0125f : (now - last) * 0.001f);
+            if (!show->Draw(p_options.m_frames ? 0.0125f : (now - last) * 0.001f)) {
+                running = false;
+            }
             last = now;
             if (!api->m_ok) {
                 ok = Fail(SDL_GetError());
@@ -147,13 +162,16 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 
 static int Usage()
 {
-    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N | --boat N]\n"
-                    "                    [--frames N] [--screenshot FILE]\n"
+    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N] [--character N]\n"
+                    "                    [--fly | --boat N | --autopilot] [--frames N] [--screenshot FILE]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
                     "  --list         print the tracks and characters, without a window\n"
-                    "  --track N      fly through this track, 1 for the first of --list: arrow keys and\n"
-                    "                 mouse, Page Up and Page Down go to the other tracks\n"
+                    "  --track N      race on this track, 1 for the first of --list\n"
+                    "  --character N  race as this character, 1 for the first of --list\n"
+                    "  --autopilot    the computer steers your boat too\n"
+                    "  --fly          no race: fly through the track with the arrow keys and the\n"
+                    "                 mouse; Page Up and Page Down go to the other tracks\n"
                     "  --boat N       start with this boat, 1 to 10; the arrow keys show the others\n"
                     "  --frames N     close the window after N frames\n"
                     "  --screenshot FILE  save the last picture as a .bmp file\n");
@@ -165,7 +183,7 @@ int main(int argc, char* argv[])
     const char* base = SDL_GetBasePath();
     std::string folder = base ? base : ".";
     bool list = false;
-    Options options = {0, 0, -1, ""};
+    Options options = {0, 0, 0, false, false, -1, ""};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -179,6 +197,15 @@ int main(int argc, char* argv[])
         }
         else if (argument == "--track" && i + 1 < argc) {
             options.m_track = atoi(argv[++i]) - 1;
+        }
+        else if (argument == "--character" && i + 1 < argc) {
+            options.m_character = atoi(argv[++i]) - 1;
+        }
+        else if (argument == "--autopilot") {
+            options.m_autopilot = true;
+        }
+        else if (argument == "--fly") {
+            options.m_fly = true;
         }
         else if (argument == "--boat" && i + 1 < argc) {
             options.m_boat = atoi(argv[++i]) - 1;

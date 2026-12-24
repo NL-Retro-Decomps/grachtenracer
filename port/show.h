@@ -10,9 +10,14 @@ class Show {
 public:
     virtual ~Show() {}
     virtual bool Open() = 0;                // loads the first one; false when it can't
-    virtual void HandleKey(SDL_Keycode) {}
-    virtual void Draw(float p_seconds) = 0; // one frame, p_seconds after the last one
+    virtual bool HandleKey(SDL_Keycode p_key) { return p_key != SDLK_ESCAPE; } // false to stop
+    virtual bool WantsMouse() { return false; }  // hide the cursor and keep it in the window
+    virtual bool Draw(float p_seconds) = 0; // one frame, p_seconds after the last one; false to stop
 };
+
+// A race against the other boats of the track's championship. With p_autopilot
+// the computer steers the player's boat too, for tests.
+Show* MakeRaceShow(CGameInfo* p_info, int p_track, int p_character, bool p_autopilot);
 
 // The boats of the characters, one at a time.
 Show* MakeBoatShow(CGameInfo* p_info, int p_boat);

@@ -9,6 +9,7 @@
 #include "engine/mevertexbuffer.h"
 #include "files.h"
 #include "game/appfile.h"
+#include "game/bridgebounds.h"
 #include "game/gameinfo.h"
 #include "mesdlinput.h"
 
@@ -153,6 +154,20 @@ static void TestFiles()
     CHECK(PortOpenFile("C:\\MEDIA\\NOTHING.IFF", "rb") == NULL);
 }
 
+static void TestBridges()
+{
+    CBridgeBounds* bridges = new CBridgeBounds;
+    CHECK(!bridges->Load("C:\\MEDIA\\NOTHING.TXT"));
+    CHECK(bridges->Load("C:\\MEDIA\\BRIDGE.TXT"));
+    CHECK(bridges->m_unk0xa0.size() == 2);
+    if (bridges->m_unk0xa0.size() == 2) {
+        // Sorted from left to right, the other way round from the file.
+        CHECK(bridges->m_unk0xa0[0].m_min.m_x == -30.0f && bridges->m_unk0xa0[0].m_height == 4.0f);
+        CHECK(bridges->m_unk0xa0[1].m_max.m_x == 1.0f && bridges->m_unk0xa0[1].m_unk0x04.size() == 4);
+    }
+    delete bridges;
+}
+
 static void TestGameInfo()
 {
     CGameInfo* info = GetGameInfo();
@@ -289,6 +304,7 @@ int main(int argc, char* argv[])
     TestRounding();
     TestBinaryFile();
     TestFiles();
+    TestBridges();
     TestGameInfo();
     TestWriting(false);
     TestWriting(true);

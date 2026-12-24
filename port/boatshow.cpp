@@ -25,7 +25,7 @@ public:
 
     bool Open() { return Load(m_current); }
 
-    void HandleKey(SDL_Keycode p_key)
+    bool HandleKey(SDL_Keycode p_key)
     {
         if (p_key == SDLK_LEFT) {
             Load(m_current - 1);
@@ -33,6 +33,7 @@ public:
         else if (p_key == SDLK_RIGHT) {
             Load(m_current + 1);
         }
+        return Show::HandleKey(p_key);
     }
 
     bool Load(int p_index)
@@ -52,7 +53,7 @@ public:
         return m_control->m_model->FUN_00482630() > 0;
     }
 
-    void Draw(float p_seconds)
+    bool Draw(float p_seconds)
     {
         m_angle += p_seconds * 0.8f;
         // The camera goes around the middle of the boat and looks down a little.
@@ -89,6 +90,7 @@ public:
         g_world->VTable0x0c();
         g_3dAPI->EndScene();
         g_3dAPI->Flip();
+        return true;
     }
 
 private:

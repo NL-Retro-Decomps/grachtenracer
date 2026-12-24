@@ -4,12 +4,15 @@
 #include "engine/meinput.h"
 #include "engine/meutil.h"
 #include "gameinfo.h"
+#include "objectlist.h"
+#include "racemodule.h"
 #include "screens.h"
 #include "shuttercontrol.h"
+#include "sound.h"
 
 // The port's version of src/game/grachtenapp.cpp: the application object with the
-// settings and what the race asks of it. The screens, the menus and the original's
-// start-up are not here yet; the functions that are do the same as there.
+// settings and what the race asks of it. The menus and the original's start-up are not here
+// yet; the functions that are do the same as there.
 
 undefined4 g_nextScreen = SCREEN_INTRO_MOVIE;
 
@@ -94,6 +97,68 @@ bool CGrachtenApp::IsCharacterUnlocked(CCharacterInfo* p_character)
     }
 
     return pGameInfo->IsCharacterUnlocked(p_character);
+}
+
+void CGrachtenApp::ChooseRacers(bool p_opponents)
+{
+    g_objectList.DropEntries();
+    if (m_character != NULL) {
+        g_objectList.AddEntry(1, m_character);
+    }
+
+    if (p_opponents) {
+        CObjectEntry* pFirst = g_objectList.m_block.m_first;
+        for (unsigned long i = 0; i < m_championship->GetCharacters().size(); i++) {
+            if (pFirst != NULL
+                    && (unsigned long) (g_objectList.m_block.m_last - pFirst) >= 6) {
+                break;
+            }
+            if (m_character == NULL
+                    || m_championship->GetCharacters()[i] != pFirst->m_character) {
+                g_objectList.AddEntry(2, m_championship->GetCharacters()[i]);
+                pFirst = g_objectList.m_block.m_first;
+            }
+        }
+    }
+}
+
+// The picture that is there while a track loads, with its name.
+void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
+{
+    CShutterControl* shutter = new CShutterControl();
+    m_loadShutter = shutter;
+    shutter->FUN_0044f330(p_unk1);
+    shutter->FUN_0044f360(p_unk2);
+    shutter->m_unk0xa8 = true;
+    shutter->m_unk0xac = 0.0f;
+    m_loadTotal = 0.0f;
+    m_loadStep = 1.0f;
+    CString text = m_championship ? m_championship->m_info.m_name : CString("");
+    if (m_track) {
+        text += CString(", ") + g_stringTable.GetString(10008) + ": " + m_track->m_name;
+    }
+    shutter->SetText(text);
+}
+
+// Of the screens, only the race is here so far.
+void CGrachtenApp::OpenScreen(int p_screen)
+{
+    if (m_module) {
+        m_module->Close();
+    }
+    delete m_module;
+    m_module = NULL;
+    m_screen = p_screen;
+    if (p_screen == SCREEN_QUICK_RACE) {
+        MakeLoadShutter(true, false);
+        g_objectList.SetSources(m_track);
+        m_loadShutter = NULL;
+        m_module = new CRaceModule;
+    }
+    MEClearInput();
+    if (m_module) {
+        m_module->Open();
+    }
 }
 
 void ShowLoadProgress(float p_progress)
