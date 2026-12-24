@@ -28,6 +28,9 @@ Wine on a screen of 640x480. It takes its options from the environment:
 | `RACE_NUDGE=100` | | the player starts that many millionths of a metre to the side |
 | `RACE_HOLD=8000` | | keep the last frame on the screen for so many ms, for a picture |
 
+The port plays the original game in such a race, whatever the settings say. With `--enhanced` it plays
+the enhanced one: that shows whether a setting that should only change the picture changes the race.
+
 Then:
 
 ```sh

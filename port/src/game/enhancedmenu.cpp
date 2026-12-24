@@ -19,6 +19,7 @@ static const char* g_viewNames[PORT_VIEW_COUNT] = {"Origineel", "400 meter", "80
 static const char* g_fogNames[PORT_FOG_COUNT] = {"Origineel", "Licht", "Uit"};
 static const char* g_edgesNames[PORT_EDGES_COUNT] = {"Origineel", "Glad", "Extra glad"};
 static const char* g_texturesNames[PORT_TEXTURES_COUNT] = {"Origineel", "Scherp"};
+static const char* g_waterNames[PORT_WATER_COUNT] = {"Origineel", "Fijn"};
 
 CEnhancedMenu::CEnhancedMenu()
     : m_row(ROW_MODE), m_heldKey(0), m_repeatDelay(0.0f), m_shutterRaised(false), m_done(false)
@@ -50,6 +51,7 @@ void CEnhancedMenu::Open()
     m_box->SetCell(1, ROW_FOG, std::string("Mist"));
     m_box->SetCell(1, ROW_EDGES, std::string("Randen"));
     m_box->SetCell(1, ROW_TEXTURES, std::string("Texturen"));
+    m_box->SetCell(1, ROW_WATER, std::string("Water"));
     m_box->SetCell(1, ROW_HINT, std::string("F5 wisselt tijdens de race"));
     m_box->SetRowColors(ROW_HINT, g_titleColor, g_titleColor);
     m_box->SetCell(1, ROW_BACK, std::string("Terug"));
@@ -174,6 +176,9 @@ void CEnhancedMenu::Change(int p_step)
     case ROW_TEXTURES:
         g_portSettings.m_textures = (g_portSettings.m_textures + p_step + PORT_TEXTURES_COUNT) % PORT_TEXTURES_COUNT;
         break;
+    case ROW_WATER:
+        g_portSettings.m_water = (g_portSettings.m_water + p_step + PORT_WATER_COUNT) % PORT_WATER_COUNT;
+        break;
     default:
         return;
     }
@@ -189,6 +194,7 @@ void CEnhancedMenu::ShowSettings()
     m_box->SetCell(2, ROW_FOG, std::string(g_fogNames[enhanced ? g_portSettings.m_fog : PORT_FOG_ORIGINAL]));
     m_box->SetCell(2, ROW_EDGES, std::string(g_edgesNames[PortGetEdges()]));
     m_box->SetCell(2, ROW_TEXTURES, std::string(g_texturesNames[PortGetTextures()]));
+    m_box->SetCell(2, ROW_WATER, std::string(g_waterNames[PortGetWater()]));
     const MEColor& color = enhanced ? g_rowColor : g_unusedColor;
     for (int row = ROW_MODE + 1; row < ROW_HINT; row++) {
         m_box->SetRowColors(row, color, color);

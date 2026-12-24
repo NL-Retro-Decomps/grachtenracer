@@ -33,6 +33,12 @@ enum PortTexturesChoice {
     PORT_TEXTURES_COUNT
 };
 
+enum PortWaterChoice {
+    PORT_WATER_ORIGINAL,
+    PORT_WATER_FINE, // waves as far as it can be seen, and with more detail
+    PORT_WATER_COUNT
+};
+
 struct PortSettings {
     bool m_fullScreen;
     bool m_enhanced;
@@ -40,6 +46,7 @@ struct PortSettings {
     int m_fog;
     int m_edges;
     int m_textures;
+    int m_water;
 };
 
 extern PortSettings g_portSettings;
@@ -47,9 +54,10 @@ extern PortSettings g_portSettings;
 void PortLoadSettings();
 void PortSaveSettings(); // does nothing without a folder for the saved games
 
-// What the renderer has to do: the original's choice when the game isn't enhanced.
+// What to draw: the original's choice when the game isn't enhanced.
 PortEdgesChoice PortGetEdges();
 PortTexturesChoice PortGetTextures();
+PortWaterChoice PortGetWater();
 
 // How far a race can be seen, where the original sees p_original metres.
 float PortViewDistance(float p_original);

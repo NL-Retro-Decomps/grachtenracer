@@ -33,8 +33,9 @@ these, with the left and right arrow keys:
 | Mist (the fog) | as in the original, light, off |
 | Randen (edges) | as in the original, smooth ("Glad"), extra smooth ("Extra glad") |
 | Texturen (textures) | as in the original, sharp ("Scherp") where you see them at an angle, such as streets and quays |
+| Water | as in the original, fine ("Fijn"): waves in the distance too, where the original's water is flat |
 
-"Verbeterd" starts with 800 metres, light fog, smooth edges and sharp textures. "Extra glad" also smooths
+"Verbeterd" starts with 800 metres, light fog, smooth edges, sharp textures and fine water. "Extra glad" also smooths
 railings and trees, but asks much more of the graphics card: it draws the picture twice as wide and twice as high. The original's fog begins at a certain part of
 the view, so a longer view pushes it away too. Only the picture changes: the boats and the rules are the
 same, and so are the high scores. F5 switches during a race.

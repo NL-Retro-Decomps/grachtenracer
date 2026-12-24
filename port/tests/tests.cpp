@@ -536,6 +536,7 @@ static void TestSettings(const char* p_gameFolder)
     CHECK(!before.m_enhanced);
     CHECK(PortViewDistance(150.0f) == 150.0f && PortSectorDepth(10) == 10);
     CHECK(PortGetEdges() == PORT_EDGES_ORIGINAL && PortGetTextures() == PORT_TEXTURES_ORIGINAL);
+    CHECK(PortGetWater() == PORT_WATER_ORIGINAL);
     float start = 0.5f, end = 0.75f; // exact, also in x87 registers
     CHECK(PortFogRange(&start, &end) && start == 0.5f && end == 0.75f);
 
@@ -557,17 +558,19 @@ static void TestSettings(const char* p_gameFolder)
     PortLoadSettings();
     CHECK(!g_portSettings.m_fullScreen && g_portSettings.m_enhanced && g_portSettings.m_view == PORT_VIEW_2X);
     CHECK(PortGetEdges() == PORT_EDGES_SMOOTHER && PortGetTextures() == PORT_TEXTURES_SHARP);
+    CHECK(PortGetWater() == PORT_WATER_FINE);
     CHECK(PortViewDistance(150.0f) == 400.0f && PortSectorDepth(10) > 10);
     CHECK(PortFogRange(&start, &end) && start == 0.75f && end == 1.0f);
     g_portSettings.m_fog = PORT_FOG_OFF;
     CHECK(!PortFogRange(&start, &end));
 
     file = PortOpenFile("\\port.cfg", "w");
-    fprintf(file, "view 77\nfog -1\nedges 9\ntextures -2\nunknown 3\nenhanced 0\n");
+    fprintf(file, "view 77\nfog -1\nedges 9\ntextures -2\nwater 2\nunknown 3\nenhanced 0\n");
     fclose(file);
     PortLoadSettings();
     CHECK(g_portSettings.m_view == PORT_VIEW_4X && g_portSettings.m_fog == PORT_FOG_LIGHT && !g_portSettings.m_enhanced);
     CHECK(g_portSettings.m_edges == PORT_EDGES_SMOOTH && g_portSettings.m_textures == PORT_TEXTURES_SHARP);
+    CHECK(g_portSettings.m_water == PORT_WATER_FINE);
     CHECK(remove(PortFindFile("\\port.cfg").c_str()) == 0);
     PortSetSaveFolder("");
     g_portSettings = before;
