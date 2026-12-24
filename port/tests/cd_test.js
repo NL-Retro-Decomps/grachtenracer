@@ -47,31 +47,44 @@ function makeInstaller(game) {
     ]);
 }
 
+// files: {name: content}, or {name: {...}} for a folder.
 function makeDisc(files) {
-    const entry = (name, sector, size) => {
+    const entry = (name, sector, size, folder) => {
         const bytes = Buffer.alloc(33 + name.length + (name.length % 2 ? 0 : 1));
         bytes[0] = bytes.length;
         bytes.writeUInt32LE(sector, 2);
         bytes.writeUInt32LE(size, 10);
+        bytes[25] = folder ? 2 : 0;
         bytes[32] = name.length;
         bytes.write(name, 33, 'latin1');
         return bytes;
     };
     const pad = bytes => Buffer.concat([bytes, Buffer.alloc((SECTOR - bytes.length % SECTOR) % SECTOR)]);
-    // The files are named in the second sector of the folder.
-    const entries = [];
     const contents = [];
     let sector = 20;
-    for (const [name, content] of Object.entries(files)) {
-        entries.push(entry(name, sector, content.length));
+    const store = content => {
+        const at = sector;
         contents.push(pad(content));
         sector += contents[contents.length - 1].length / SECTOR;
-    }
+        return at;
+    };
+    const makeEntries = folder => Buffer.concat(Object.entries(folder).map(([name, content]) => {
+        if (Buffer.isBuffer(content)) {
+            return entry(name, store(content), content.length, false);
+        }
+        // As on a real disc, a folder comes before what is in it.
+        const slot = contents.length;
+        const at = store(Buffer.alloc(SECTOR));
+        contents[slot] = pad(makeEntries(content));
+        return entry(name, at, SECTOR, true);
+    }));
+    // The files are named in the second sector of the main folder.
+    const entries = makeEntries(files);
     const volume = Buffer.alloc(SECTOR);
     volume.write('\x01CD001\x01', 0, 'latin1');
     entry('\0', 18, 2 * SECTOR).copy(volume, 156);
     return Buffer.concat([Buffer.alloc(16 * SECTOR), volume, Buffer.alloc(SECTOR), pad(entry('\0', 18, 2 * SECTOR)),
-        pad(Buffer.concat(entries)), ...contents]);
+        pad(entries), ...contents]);
 }
 
 function makeRaw(disc, skip) {
@@ -98,11 +111,36 @@ const time = sectors => [sectors / 75 / 60, sectors / 75 % 60, sectors % 75]
 
 (async () => {
     const setup = makeInstaller(GAME);
-    const disc = makeDisc({'README.TXT;1': Buffer.from('hello'), 'Setup.EXE;1': setup});
+    const intro = noise.subarray(0, 5000);
+    const winner = noise.subarray(7000, 7000 + 3 * SECTOR);
+    const movies = {'INTRO.MPG;1': intro, 'NOTES.TXT;1': Buffer.from('no video'), 'WINNER.MPG;1': winner};
+    const disc = makeDisc({'README.TXT;1': Buffer.from('hello'), 'Setup.EXE;1': setup, MEDIA: {MOVIES: movies}});
 
-    await checkGame(await GrachtenCD.open([asFile('Setup.EXE', setup)]));
-    await checkGame(await GrachtenCD.open([asFile('game.iso', disc)]));
-    await checkGame(await GrachtenCD.open([asFile('game.bin', makeRaw(disc, 24))]));
+    const videosOf = ({files}) => files.filter(({name}) => /movies/i.test(name));
+    const checkVideos = async game => {
+        const videos = videosOf(game);
+        assert.deepStrictEqual(videos.map(({name}) => name), ['Media/Movies/INTRO.MPG', 'Media/Movies/WINNER.MPG']);
+        for (const [i, content] of [intro, winner].entries()) {
+            assert.strictEqual(videos[i].file.size, content.length);
+            assert.ok(content.equals(Buffer.from(await videos[i].file.arrayBuffer())));
+        }
+    };
+    const installer = await GrachtenCD.open([asFile('Setup.EXE', setup)]);
+    await checkGame(installer);
+    assert.strictEqual(videosOf(installer).length, 0);
+    for (const image of [asFile('game.iso', disc), asFile('game.bin', makeRaw(disc, 24))]) {
+        const game = await GrachtenCD.open([image]);
+        await checkGame(game);
+        await checkVideos(game);
+    }
+    // Without the videos, or with one cut off, there is still a game.
+    const plain = await GrachtenCD.open([asFile('game.iso', makeDisc({'Setup.EXE;1': setup}))]);
+    await checkGame(plain);
+    assert.strictEqual(videosOf(plain).length, 0);
+    const winnerAt = disc.lastIndexOf(winner);
+    const cut = await GrachtenCD.open([asFile('game.iso', disc.subarray(0, winnerAt + SECTOR))]);
+    await checkGame(cut);
+    assert.deepStrictEqual(videosOf(cut).map(({name}) => name), ['Media/Movies/INTRO.MPG']);
 
     // One .bin with a pause before the first music track, and one .bin for each track.
     const data = makeRaw(disc, 16);
@@ -123,6 +161,7 @@ const time = sectors => [sectors / 75 / 60, sectors / 75 % 60, sectors % 75]
     for (const files of [one, many]) {
         const game = await GrachtenCD.open(files);
         await checkGame(game);
+        await checkVideos(game);
         assert.strictEqual(game.tracks, 2);
         const music = game.files.filter(({name}) => name.startsWith('Music/'));
         assert.deepStrictEqual(music.map(({name}) => name), ['Music/Track02.wav', 'Music/Track03.wav']);
@@ -140,7 +179,7 @@ const time = sectors => [sectors / 75 / 60, sectors / 75 % 60, sectors % 75]
     const {'GrachtenRacer.exe': program, ...others} = GAME;
     await refuses([asFile('Setup.EXE', makeInstaller({'Other.exe': program, ...others}))], /not the Setup\.EXE of Grachten/);
     await refuses([asFile('other.iso', makeDisc({'README.TXT;1': Buffer.from('hello')}))], /has no Setup\.EXE/);
-    await refuses([asFile('short.iso', disc.subarray(0, disc.length - 4 * SECTOR))], /not complete/);
+    await refuses([asFile('short.iso', disc.subarray(0, disc.indexOf(setup) + setup.length - 4 * SECTOR))], /not complete/);
 
     // A byte that changed is noticed when the file is unpacked.
     const damaged = Buffer.from(setup);

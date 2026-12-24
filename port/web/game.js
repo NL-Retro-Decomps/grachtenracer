@@ -91,9 +91,9 @@ class GrachtenRacer {
     // files: [{name: 'Media/...', file}], with the size and arrayBuffer() of a Blob
     async copyGame(files, progress) {
         const {FS} = Module;
-        // The profiles and times too, which the port takes over. The videos aren't played.
+        // The profiles and times too, which the port takes over.
         files = files.filter(({name}) => /^(profile\.iff|highscore\.iff|grachtenracer\.cfg)$/i.test(name)
-            || /^music\/[^/]+\.wav$/i.test(name) || (/^media\//i.test(name) && !/^media\/movies\//i.test(name)));
+            || /^music\/[^/]+\.wav$/i.test(name) || /^media\//i.test(name));
         if (!files.some(({name}) => /^media\/texturedb\.dat$/i.test(name))) {
             throw new Error('There is no Media/Texturedb.dat, so it is not the whole game.');
         }

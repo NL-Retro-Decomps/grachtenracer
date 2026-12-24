@@ -160,7 +160,7 @@ CI keeps building with VC6 and keeps `src/` at 100%, also during the later phase
 
 **Checking the port:** a separate VC6 test build, made from `src/` plus a few files outside it, records the input and the boat positions of a race. The port replays them and compares the numbers, with room for small rounding differences. People play it for the rest.
 
-**After M11:** the videos (MPEG-1), all game modes, 64-bit, and the optional extras.
+**After M11:** all game modes, 64-bit, and the optional extras.
 
 **Risks:**
 - Some matching code depends on VC6 (class sizes, casts, its STL). Expect more replaced files at first.
@@ -173,7 +173,7 @@ Decided by the owner on 2026-12-24. The port also runs in a browser, on the proj
 
 | Subject | Decision |
 |---|---|
-| First version | The whole game on a computer with a keyboard: menus, races, championship, sound and saving. No phones or tablets, and no videos |
+| First version | The whole game on a computer with a keyboard: menus, races, championship, sound and saving. No phones or tablets. The videos came right after it, from a CD image |
 | Build | Emscripten, from the same `port/` |
 | Picture | A second renderer on WebGL 2, only for the browser, because SDL_GPU has none there. Windows and Linux keep SDL_GPU |
 | Game files | The player's own: the installed folder, `Setup.EXE`, an ISO, or BIN/CUE with the CD music. The page unpacks them in the browser and keeps them there. Nothing is uploaded and no game files are hosted |
