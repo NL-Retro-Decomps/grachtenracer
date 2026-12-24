@@ -1,18 +1,34 @@
 #include "grachtenapp.h"
 
+#include <SDL3/SDL.h>
+
+#include "awardmodule.h"
+#include "demomodule.h"
+#include "engine/audio/meaudio.h"
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
+#include "engine/memath.h"
+#include "engine/mematerial.h"
 #include "engine/meutil.h"
 #include "gameinfo.h"
+#include "menu.h"
+#include "moviemodule.h"
 #include "objectlist.h"
 #include "racemodule.h"
 #include "screens.h"
 #include "shuttercontrol.h"
 #include "sound.h"
+#include "unknowns.h"
 
-// The port's version of src/game/grachtenapp.cpp: the application object with the
-// settings and what the race asks of it. The menus and the original's start-up are not here
-// yet; the functions that are do the same as there.
+#include <mbstring.h>
+
+// The port's version of src/game/grachtenapp.cpp: the application object, without
+// MFC. main.cpp does what the original does with Windows; which screen follows which
+// is the same as there. There are no files with the settings, the profiles and the
+// high scores yet.
+
+extern undefined4 g_skipTextureLevels; // engine/mematerial.cpp
+void ClearMenuHistory();               // menumodule.cpp
 
 undefined4 g_nextScreen = SCREEN_INTRO_MOVIE;
 
@@ -30,6 +46,66 @@ unsigned long CGrachtenApp::GetUsedMemory()
 }
 
 CGrachtenApp theApp;
+
+// The settings and the player. The original reads them from its files; the port
+// saves nothing yet.
+BOOL CGrachtenApp::InitInstance()
+{
+    m_config.SetDefaults();
+    m_config.SetTextureDetail(2); // the original starts with 1, for the video cards of 2000
+    ChooseFirstProfile();
+    return TRUE;
+}
+
+// The original takes the name that the installer asked for.
+void CGrachtenApp::ChooseFirstProfile()
+{
+    if (!GetProfile()) {
+        SelectProfile(g_stringTable.GetString(10148));
+    }
+}
+
+// The menu music, what is chosen in the menus at first, and the first screen. The
+// renderer and the sound are there already.
+bool CGrachtenApp::Start()
+{
+    g_skipTextureLevels = 2 - m_config.GetTextureDetail();
+    m_menuMusic = g_audioManager->GetStereoSource("Media\\Menu\\MenuMusicLoop.wav", NULL, true);
+    CGameInfo* info = GetGameInfo();
+    m_championship = info->GetFirstChampionship();
+    m_track = info->GetFirstTrack();
+    m_character = info->GetFirstCharacter();
+    OpenScreen(g_nextScreen);
+    g_nextScreen = SCREEN_MAIN_MENU;
+    return true;
+}
+
+int CGrachtenApp::ExitInstance()
+{
+    OpenScreen(SCREEN_NONE);
+    g_objectList.Reset();
+    delete m_menuMusic;
+    m_menuMusic = NULL;
+    ClearMenuHistory();
+    return 0;
+}
+
+void CGrachtenApp::SetActive(bool p_active)
+{
+    if (m_module) {
+        m_module->OnActivate(p_active);
+    }
+    m_active = p_active;
+}
+
+bool CGrachtenApp::TryClose()
+{
+    if (m_module && !m_module->CanClose()) {
+        return false;
+    }
+    OpenScreen(SCREEN_NONE);
+    return true;
+}
 
 CProfile* CGrachtenApp::GetProfile()
 {
@@ -140,7 +216,88 @@ void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
     shutter->SetText(text);
 }
 
-// Of the screens, only the race is here so far.
+// Inline in the original's file too.
+inline COptionsMenu::COptionsMenu() {}
+inline CProfileMenu::CProfileMenu() {}
+inline CDifficultyMenu::CDifficultyMenu() {}
+inline CControlsMenu::CControlsMenu() {}
+inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_unk0x9c(p_cdMusic) {}
+
+// The level editor isn't in the port; no menu of the game opens it.
+static CModule* MakeModule(int p_screen)
+{
+    switch (p_screen) {
+    case SCREEN_MAIN_MENU:
+        return new CMainMenu;
+    case SCREEN_CHAMPIONSHIP_MENU:
+    case SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU:
+        return new CChampionshipMenu;
+    case SCREEN_QUICK_RACE_TRACK_MENU:
+    case SCREEN_SIGHTSEEING_TRACK_MENU:
+    case SCREEN_EASTER_EGG_TRACK_MENU:
+        return new CTrackMenu;
+    case SCREEN_CHAMPIONSHIP_CHARACTER_MENU:
+    case SCREEN_QUICK_RACE_CHARACTER_MENU:
+    case SCREEN_SIGHTSEEING_CHARACTER_MENU:
+    case SCREEN_EASTER_EGG_CHARACTER_MENU:
+        return new CCharacterMenu;
+    case SCREEN_CHAMPIONSHIP_RACE:
+        return new CChampionshipRaceModule;
+    case SCREEN_QUICK_RACE:
+    case SCREEN_EASTER_EGG_RACE:
+        return new CRaceModule;
+    case SCREEN_SIGHTSEEING:
+        return new CGameModule;
+    case SCREEN_AWARD:
+        return new CAwardModule;
+    case SCREEN_STATIC_CREDITS:
+        return new CStaticCreditsModule;
+    case SCREEN_CREDITS:
+        return new CCreditsModule;
+    case SCREEN_HIGH_SCORES:
+        return new CHighScoreModule;
+    case SCREEN_DEMO: {
+        CDemoModule* demo = new CDemoModule;
+        demo->m_unk0x64 = 300000; // five minutes, then the next one
+        return demo;
+    }
+    case SCREEN_INTRO_MOVIE:
+        return new CMovieModule("Media/Movies/Intro.mpg");
+    case SCREEN_WINNER_MOVIE:
+        return new CMovieModule("Media/Movies/Winner.mpg");
+    case SCREEN_OPTIONS_MENU:
+        return new COptionsMenu;
+    case SCREEN_PROFILE_MENU:
+        return new CProfileMenu;
+    case SCREEN_NEW_PROFILE_MENU:
+        return new CNewProfileMenu;
+    case SCREEN_DIFFICULTY_MENU:
+        return new CDifficultyMenu;
+    case SCREEN_CONTROLS_MENU:
+        return new CControlsMenu;
+    case SCREEN_MUSIC_VOLUME_MENU:
+        return new CSoundVolumeMenu(true);
+    case SCREEN_EFFECTS_VOLUME_MENU:
+        return new CSoundVolumeMenu(false);
+    }
+    return NULL;
+}
+
+static void StopMenuMusic()
+{
+    if (theApp.m_menuMusic) {
+        theApp.m_menuMusic->Stop();
+        theApp.m_menuMusic->Rewind();
+    }
+}
+
+static void LoadTrack(bool p_unk1, bool p_unk2)
+{
+    theApp.MakeLoadShutter(p_unk1, p_unk2);
+    g_objectList.SetSources(theApp.m_track);
+    theApp.m_loadShutter = NULL;
+}
+
 void CGrachtenApp::OpenScreen(int p_screen)
 {
     if (m_module) {
@@ -148,17 +305,536 @@ void CGrachtenApp::OpenScreen(int p_screen)
     }
     delete m_module;
     m_module = NULL;
+    FUN_0047d020();
+    MEReleaseUnusedMaterials();
     m_screen = p_screen;
-    if (p_screen == SCREEN_QUICK_RACE) {
-        MakeLoadShutter(true, false);
-        g_objectList.SetSources(m_track);
-        m_loadShutter = NULL;
-        m_module = new CRaceModule;
+
+    // The menus have music; what has a track of its own stops it and loads the track.
+    bool menu = true;
+    switch (p_screen) {
+    case SCREEN_NONE:
+    case SCREEN_WINNER_MOVIE:
+        StopMenuMusic();
+        // fall through
+    case SCREEN_INTRO_MOVIE:
+        menu = false;
+        break;
+    case SCREEN_CHAMPIONSHIP_RACE:
+    case SCREEN_QUICK_RACE:
+    case SCREEN_SIGHTSEEING:
+        StopMenuMusic();
+        LoadTrack(true, false);
+        menu = false;
+        break;
+    case SCREEN_EASTER_EGG_RACE:
+        StopMenuMusic();
+        LoadTrack(false, true);
+        menu = false;
+        break;
+    case SCREEN_CREDITS:
+    case SCREEN_HIGH_SCORES:
+    case SCREEN_DEMO:
+        StopMenuMusic();
+        LoadTrack(false, false);
+        menu = false;
+        break;
+    case SCREEN_SIGHTSEEING_TRACK_MENU:
+        m_championship = &GetGameInfo()->m_sightseeing;
+        break;
+    case SCREEN_EASTER_EGG_TRACK_MENU:
+        m_championship = &GetGameInfo()->m_easterEggs;
+        break;
+    }
+    m_module = MakeModule(p_screen);
+    if (menu && m_module && m_menuMusic) {
+        m_menuMusic->Play(true);
     }
     MEClearInput();
     if (m_module) {
         m_module->Open();
     }
+}
+
+// What a screen returned decides the next one.
+void CGrachtenApp::HandleChoice(int p_choice)
+{
+    if (!p_choice) {
+        return;
+    }
+
+    switch (m_screen) {
+    case SCREEN_MAIN_MENU:
+        HandleMainMenuChoice(p_choice);
+        break;
+    case SCREEN_CHAMPIONSHIP_MENU:
+    case SCREEN_CHAMPIONSHIP_CHARACTER_MENU:
+    case SCREEN_CHAMPIONSHIP_RACE:
+    case SCREEN_AWARD:
+        HandleChampionshipChoice(p_choice);
+        break;
+    case SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU:
+    case SCREEN_QUICK_RACE_TRACK_MENU:
+    case SCREEN_QUICK_RACE_CHARACTER_MENU:
+    case SCREEN_QUICK_RACE:
+        HandleQuickRaceChoice(p_choice);
+        break;
+    case SCREEN_SIGHTSEEING_TRACK_MENU:
+    case SCREEN_SIGHTSEEING_CHARACTER_MENU:
+    case SCREEN_SIGHTSEEING:
+        HandleSightseeingChoice(p_choice);
+        break;
+    case SCREEN_EASTER_EGG_TRACK_MENU:
+    case SCREEN_EASTER_EGG_CHARACTER_MENU:
+    case SCREEN_EASTER_EGG_RACE:
+        HandleEasterEggChoice(p_choice);
+        break;
+    case SCREEN_STATIC_CREDITS:
+        switch (p_choice) {
+        case CHOICE_MOVING_CREDITS:
+            OpenScreen(SCREEN_CREDITS);
+            break;
+        case CHOICE_CREDITS_DONE:
+            OpenScreen(SCREEN_MAIN_MENU);
+            break;
+        }
+        break;
+    case SCREEN_CREDITS:
+        switch (p_choice) {
+        case CHOICE_QUIT:
+            OpenScreen(SCREEN_MAIN_MENU);
+            break;
+        case CHOICE_EASTER_EGGS:
+            OpenScreen(SCREEN_EASTER_EGG_TRACK_MENU);
+            break;
+        }
+        break;
+    case SCREEN_LEVEL_EDITOR:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case SCREEN_HIGH_SCORES:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case SCREEN_DEMO:
+        switch (p_choice) {
+        case CHOICE_QUIT:
+            OpenScreen(SCREEN_MAIN_MENU);
+            break;
+        case CHOICE_NEXT_DEMO: {
+            CChampionshipInfo* championship = GetGameInfo()->GetRandomChampionship();
+            m_championship = championship;
+            m_track = championship->GetRandomTrack();
+            OpenScreen(SCREEN_DEMO);
+            break;
+        }
+        }
+        break;
+    case SCREEN_INTRO_MOVIE:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case SCREEN_WINNER_MOVIE:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case SCREEN_OPTIONS_MENU:
+        HandleOptionsChoice(p_choice);
+        break;
+    case SCREEN_PROFILE_MENU:
+        if (p_choice >= CHOICE_FIRST_PROFILE && p_choice < CHOICE_FIRST_PROFILE + 100) {
+            SelectProfile(m_entries[p_choice - CHOICE_FIRST_PROFILE].m_name);
+            OpenScreen(SCREEN_OPTIONS_MENU);
+        }
+        else {
+            switch (p_choice) {
+            case CHOICE_NEW_PROFILE:
+                OpenScreen(SCREEN_NEW_PROFILE_MENU);
+                break;
+            case CHOICE_PROFILE_BACK:
+                OpenScreen(SCREEN_OPTIONS_MENU);
+                break;
+            }
+        }
+        break;
+    case SCREEN_NEW_PROFILE_MENU:
+        switch (p_choice) {
+        case CHOICE_NEW_PROFILE_BACK:
+            OpenScreen(SCREEN_PROFILE_MENU);
+            break;
+        case CHOICE_NEW_PROFILE_DONE:
+            OpenScreen(SCREEN_OPTIONS_MENU);
+            break;
+        }
+        break;
+    case SCREEN_DIFFICULTY_MENU:
+        switch (p_choice) {
+        case CHOICE_EASY:
+            if (GetProfile()) {
+                GetProfile()->m_difficulty = 0;
+            }
+            OpenScreen(SCREEN_OPTIONS_MENU);
+            break;
+        case CHOICE_MEDIUM:
+            if (GetProfile()) {
+                GetProfile()->m_difficulty = 1;
+            }
+            goto options;
+        case CHOICE_HARD:
+            if (GetProfile()) {
+                GetProfile()->m_difficulty = 2;
+            }
+            goto options;
+        case CHOICE_DIFFICULTY_BACK:
+            goto options;
+        }
+        break;
+    case SCREEN_CONTROLS_MENU:
+        switch (p_choice) {
+        case CHOICE_CONTROLS_BACK:
+            break;
+        case CHOICE_KEYBOARD:
+            if (GetProfile()) {
+                GetProfile()->m_useJoystick = false;
+            }
+            break;
+        case CHOICE_JOYSTICK:
+            if (GetProfile()) {
+                GetProfile()->m_useJoystick = true;
+            }
+            OpenScreen(SCREEN_OPTIONS_MENU);
+            return;
+        default:
+            return;
+        }
+    options: // The difficulty and controls menus share this return to the options.
+        OpenScreen(SCREEN_OPTIONS_MENU);
+        break;
+    case SCREEN_MUSIC_VOLUME_MENU:
+        HandleMusicVolumeChoice(p_choice);
+        break;
+    case SCREEN_EFFECTS_VOLUME_MENU:
+        HandleEffectsVolumeChoice(p_choice);
+        break;
+    }
+}
+
+void CGrachtenApp::HandleMainMenuChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_CHAMPIONSHIP:
+        OpenScreen(SCREEN_CHAMPIONSHIP_MENU);
+        break;
+    case CHOICE_QUICK_RACE:
+        OpenScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU);
+        break;
+    case CHOICE_SIGHTSEEING:
+        OpenScreen(SCREEN_SIGHTSEEING_TRACK_MENU);
+        break;
+    case CHOICE_OPTIONS:
+        OpenScreen(SCREEN_OPTIONS_MENU);
+        break;
+    case CHOICE_HIGH_SCORES:
+        ChooseDemoTrack();
+        m_character = 0;
+        ChooseRacers(true);
+        OpenScreen(SCREEN_HIGH_SCORES);
+        break;
+    case CHOICE_CREDITS:
+        ChooseDemoTrack();
+        m_character = 0;
+        ChooseRacers(true);
+        OpenScreen(SCREEN_STATIC_CREDITS);
+        break;
+    case CHOICE_DEMO:
+        ChooseDemoTrack();
+        m_character = 0;
+        ChooseRacers(true);
+        OpenScreen(SCREEN_DEMO);
+        break;
+    case CHOICE_EXIT:
+        {
+            SDL_Event event = {SDL_EVENT_QUIT};
+            SDL_PushEvent(&event);
+        }
+        break;
+    }
+}
+
+void CGrachtenApp::HandleChampionshipChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_CHAMPIONSHIP_CHOSEN:
+        m_championship = dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
+        m_track = m_championship->GetTracks()[0];
+        OpenScreen(SCREEN_CHAMPIONSHIP_CHARACTER_MENU);
+        break;
+    case CHOICE_CHARACTER_CHOSEN: {
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        ChooseRacers(true);
+        // The original clears the first entry's score every time round.
+        for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
+            g_objectList.GetEntry(0).m_unk0x0c[7] = 0;
+        }
+        OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
+        break;
+    }
+    case CHOICE_CHARACTER_BACK:
+        OpenScreen(SCREEN_CHAMPIONSHIP_MENU);
+        break;
+    case CHOICE_RACE_DONE: {
+        if (m_championship->GetTracks()[m_championship->GetTracks().size() - 1] != m_track) {
+            // On to the track that follows this one in the championship.
+            for (unsigned int j = 0; j < m_championship->GetTracks().size() - 1; j++) {
+                if (m_championship->GetTracks()[j] == m_track) {
+                    m_track = m_championship->GetTracks()[j + 1];
+                    OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
+                    return;
+                }
+            }
+            OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
+        }
+        else {
+            OpenScreen(SCREEN_AWARD);
+        }
+        break;
+    }
+    case CHOICE_AWARD_DONE: {
+        CObjectEntry* pActive = g_objectList.FindPlayer();
+        if (pActive == NULL) {
+            OpenScreen(SCREEN_MAIN_MENU);
+            break;
+        }
+        int score = (int) pActive->m_unk0x0c[7];
+        bool bWon = true;
+        for (unsigned int k = 0; k < g_objectList.GetEntryCount(); k++) {
+            if ((int) g_objectList.GetEntry(k).m_unk0x0c[7] > score) {
+                bWon = false;
+            }
+        }
+        if (!bWon) {
+            OpenScreen(SCREEN_MAIN_MENU);
+            break;
+        }
+        CGameInfo* pInfo = GetGameInfo();
+        int reached = pInfo->FindChampionshipByName(GetProfile()->m_championship);
+        CChampionshipInfo* list = m_championship;
+        int index = pInfo->FindChampionship(list);
+        if (index > reached) {
+            CChampionshipInfo* championship = m_championship;
+            GetProfile()->m_championship = championship->m_info.m_name;
+        }
+        if (index == pInfo->GetChampionships().size() - 1) {
+            OpenScreen(SCREEN_WINNER_MOVIE);
+            break;
+        }
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    }
+    case CHOICE_CHAMPIONSHIP_BACK:
+    case CHOICE_QUIT:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    }
+}
+
+void CGrachtenApp::HandleSightseeingChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_TRACK_CHOSEN:
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        OpenScreen(SCREEN_SIGHTSEEING_CHARACTER_MENU);
+        break;
+    case CHOICE_CHARACTER_CHOSEN:
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        ChooseRacers(false);
+        OpenScreen(SCREEN_SIGHTSEEING);
+        break;
+    case CHOICE_CHARACTER_BACK:
+        OpenScreen(SCREEN_SIGHTSEEING_TRACK_MENU);
+        break;
+    case CHOICE_TRACK_BACK:
+    case CHOICE_QUIT:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    }
+}
+
+void CGrachtenApp::HandleEasterEggChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_TRACK_CHOSEN:
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        OpenScreen(SCREEN_EASTER_EGG_CHARACTER_MENU);
+        break;
+    case CHOICE_TRACK_BACK:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case CHOICE_CHARACTER_CHOSEN:
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        ChooseRacers(true);
+        OpenScreen(SCREEN_EASTER_EGG_RACE);
+        break;
+    case CHOICE_CHARACTER_BACK:
+    case CHOICE_RACE_DONE:
+    case CHOICE_QUIT:
+        OpenScreen(SCREEN_EASTER_EGG_TRACK_MENU);
+        break;
+    }
+}
+
+void CGrachtenApp::HandleQuickRaceChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_CHAMPIONSHIP_CHOSEN:
+        m_championship = dynamic_cast<CChampionshipMenu*>(m_module)->GetSelected();
+        OpenScreen(SCREEN_QUICK_RACE_TRACK_MENU);
+        break;
+    case CHOICE_TRACK_CHOSEN:
+        m_track = dynamic_cast<CTrackMenu*>(m_module)->GetSelected();
+        OpenScreen(SCREEN_QUICK_RACE_CHARACTER_MENU);
+        break;
+    case CHOICE_TRACK_BACK:
+        OpenScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU);
+        break;
+    case CHOICE_CHARACTER_CHOSEN:
+        m_character = dynamic_cast<CCharacterMenu*>(m_module)->GetSelectedEntry();
+        ChooseRacers(true);
+        OpenScreen(SCREEN_QUICK_RACE);
+        break;
+    case CHOICE_CHARACTER_BACK:
+    case CHOICE_RACE_DONE:
+        OpenScreen(SCREEN_QUICK_RACE_TRACK_MENU);
+        break;
+    case CHOICE_CHAMPIONSHIP_BACK:
+    case CHOICE_QUIT:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    }
+}
+
+// The original saves the settings and the profiles here first, and opens the MFC
+// dialogs for CHOICE_ADVANCED. The port does neither yet.
+void CGrachtenApp::HandleOptionsChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_OPTIONS_BACK:
+        OpenScreen(SCREEN_MAIN_MENU);
+        break;
+    case CHOICE_PROFILE:
+        OpenScreen(SCREEN_PROFILE_MENU);
+        break;
+    case CHOICE_DIFFICULTY:
+        OpenScreen(SCREEN_DIFFICULTY_MENU);
+        break;
+    case CHOICE_CONTROLS:
+        OpenScreen(SCREEN_CONTROLS_MENU);
+        break;
+    case CHOICE_ROTATE_MAP:
+        GetProfile()->m_rotateMap = !GetProfile()->m_rotateMap;
+        OpenScreen(SCREEN_OPTIONS_MENU);
+        break;
+    case CHOICE_EXTRA_HELP:
+        GetProfile()->m_extraHelp = !GetProfile()->m_extraHelp;
+        OpenScreen(SCREEN_OPTIONS_MENU);
+        break;
+    case CHOICE_MUSIC_VOLUME:
+        OpenScreen(SCREEN_MUSIC_VOLUME_MENU);
+        break;
+    case CHOICE_EFFECTS_VOLUME:
+        OpenScreen(SCREEN_EFFECTS_VOLUME_MENU);
+        break;
+    }
+}
+
+// The original also sets the volume of the CD player. The port has no music yet.
+void CGrachtenApp::HandleMusicVolumeChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_VOLUME_20:
+        m_config.m_audio.m_musicVolume = 0.2f;
+        break;
+    case CHOICE_VOLUME_40:
+        m_config.m_audio.m_musicVolume = 0.4f;
+        break;
+    case CHOICE_VOLUME_60:
+        m_config.m_audio.m_musicVolume = 0.6f;
+        break;
+    case CHOICE_VOLUME_80:
+        m_config.m_audio.m_musicVolume = 0.8f;
+        break;
+    case CHOICE_VOLUME_100:
+        m_config.m_audio.m_musicVolume = 1.0f;
+        break;
+    case CHOICE_VOLUME_BACK:
+        break;
+    default:
+        return;
+    }
+    OpenScreen(SCREEN_OPTIONS_MENU);
+}
+
+void CGrachtenApp::HandleEffectsVolumeChoice(int p_choice)
+{
+    switch (p_choice) {
+    case CHOICE_VOLUME_20:
+        m_config.m_audio.m_effectsVolume = 0.2f;
+        break;
+    case CHOICE_VOLUME_40:
+        m_config.m_audio.m_effectsVolume = 0.4f;
+        break;
+    case CHOICE_VOLUME_60:
+        m_config.m_audio.m_effectsVolume = 0.6f;
+        break;
+    case CHOICE_VOLUME_80:
+        m_config.m_audio.m_effectsVolume = 0.8f;
+        break;
+    case CHOICE_VOLUME_100:
+        m_config.m_audio.m_effectsVolume = 1.0f;
+        break;
+    case CHOICE_VOLUME_BACK:
+        break;
+    default:
+        goto apply_volume;
+    }
+    OpenScreen(SCREEN_OPTIONS_MENU);
+apply_volume:
+    if (g_audioManager != NULL) {
+        g_audioManager->SetVolume(m_config.m_audio.m_effectsVolume);
+    }
+}
+
+// A random track with the scenery that is loaded, so that a demo starts sooner; else
+// any track.
+void CGrachtenApp::ChooseDemoTrack()
+{
+    if (g_objectList.m_unk0x00 != NULL) {
+        std::vector<CTrackInfo*> tracks;
+        std::vector<CChampionshipInfo*> championships;
+        unsigned long i;
+        unsigned long j;
+
+        for (i = 0; i < GetGameInfo()->GetChampionships().size(); i++) {
+            for (j = 0;
+                    j < GetGameInfo()->GetChampionships()[i]->GetTracks().size();
+                    j++) {
+                CTrackInfo* track =
+                    GetGameInfo()->GetChampionships()[i]->GetTracks()[j];
+                if (track != NULL && _mbscmp((const unsigned char*) (LPCTSTR) track->m_sceneryFile,
+                        (const unsigned char*) (LPCTSTR) g_objectList.m_unk0x00->m_unk0x00) == 0) {
+                    tracks.push_back(track);
+                    championships.push_back(GetGameInfo()->GetChampionships()[i]);
+                }
+            }
+        }
+
+        if (tracks.size() != 0) {
+            unsigned long pick = MERandom((int) tracks.size());
+            m_track = tracks[pick];
+            m_championship = championships[pick];
+            return;
+        }
+    }
+
+    CChampionshipInfo* championship = GetGameInfo()->GetRandomChampionship();
+    m_championship = championship;
+    m_track = championship->GetRandomTrack();
 }
 
 void ShowLoadProgress(float p_progress)

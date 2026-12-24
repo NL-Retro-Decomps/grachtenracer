@@ -1,0 +1,169 @@
+#include "show.h"
+
+#include "game/boatcontrol.h"
+#include "game/editcontrol.h"
+#include "game/gameinfo.h"
+#include "game/grachtenapp.h"
+#include "game/objectlist.h"
+#include "game/racemodule.h"
+#include "game/screens.h"
+#include "mesdlinput.h"
+#include "text.h"
+
+extern undefined4 g_nextScreen; // game/grachtenapp.cpp
+
+// The game itself, all of it the original code: the menus and what they lead to. Or only
+// a quick race, without the menus.
+class GameShow : public Show {
+public:
+    GameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot)
+        : m_window(p_window), m_info(p_info), m_track(p_track), m_character(p_character), m_autopilot(p_autopilot),
+          m_screen(-1), m_state(-1), m_laps(0), m_resultTime(0.0f)
+    {
+    }
+
+    ~GameShow() { theApp.ExitInstance(); }
+
+    bool Open()
+    {
+        theApp.InitInstance();
+        if (m_track < 0) {
+            return theApp.Start();
+        }
+        g_nextScreen = SCREEN_NONE;
+        theApp.Start();
+        return StartRace();
+    }
+
+    bool HandleEvent(const SDL_Event& p_event)
+    {
+        switch (p_event.type) {
+        case SDL_EVENT_QUIT:
+            return !theApp.TryClose();
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            theApp.SetActive(true);
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            theApp.SetActive(false);
+            break;
+        case SDL_EVENT_KEY_DOWN:
+            // The name of a new profile. Escape is the game's too: it asks whether to stop.
+            if (g_unk0x521178) {
+                g_unk0x521178->OnKeyDown(MEGetVirtualKey(p_event.key.key), 1, 0);
+            }
+            break;
+        case SDL_EVENT_TEXT_INPUT:
+            if (g_unk0x521178) {
+                AddText(g_unk0x521178, p_event.text.text);
+            }
+            break;
+        }
+        return true;
+    }
+
+    bool Draw(float p_seconds)
+    {
+        if (!theApp.m_active) {
+            SDL_Delay(10);
+            return true;
+        }
+        int choice = theApp.m_module->Update();
+        FollowRace(p_seconds);
+        if (choice) {
+            if (m_track >= 0) {
+                return false;
+            }
+            theApp.HandleChoice(choice);
+            if (!theApp.m_module) {
+                fprintf(stderr, "Screen %d isn't in the port.\n", theApp.m_screen);
+                return false;
+            }
+        }
+        if (theApp.m_screen != m_screen) {
+            m_screen = theApp.m_screen;
+            m_state = -1;
+            printf("Screen %d\n", m_screen);
+            fflush(stdout);
+        }
+        // Only there does the keyboard have to give text.
+        if (SDL_TextInputActive(m_window) != (g_unk0x521178 != NULL)) {
+            g_unk0x521178 ? SDL_StartTextInput(m_window) : SDL_StopTextInput(m_window);
+        }
+        return m_resultTime < 5.0f;
+    }
+
+private:
+    bool StartRace()
+    {
+        int left = m_track;
+        theApp.m_track = NULL;
+        for (int i = 0; i < (int) m_info->GetChampionships().size() && !theApp.m_track; i++) {
+            CChampionshipInfo* championship = m_info->GetChampionships()[i];
+            int count = (int) championship->GetTracks().size();
+            if (left < count) {
+                theApp.m_championship = championship;
+                theApp.m_track = championship->GetTracks()[left];
+            }
+            left -= count;
+        }
+        if (!theApp.m_track || m_character < 0 || m_character >= (int) m_info->GetCharacters().size()) {
+            fprintf(stderr, "There is no such track or character.\n");
+            return false;
+        }
+        theApp.m_character = m_info->GetCharacters()[m_character];
+        printf("Race: %s, %s\n", ToUtf8(theApp.m_track->m_name).c_str(), ToUtf8(theApp.m_character->m_name).c_str());
+        fflush(stdout);
+        theApp.ChooseRacers(true);
+        theApp.OpenScreen(SCREEN_QUICK_RACE);
+        return true;
+    }
+
+    // Reports how the race goes, and lets the computer steer if that was asked.
+    void FollowRace(float p_seconds)
+    {
+        CRaceModule* race = dynamic_cast<CRaceModule*>(theApp.m_module);
+        CObjectEntry* player = g_objectList.FindPlayer();
+        if (!race || !player) {
+            return;
+        }
+        if (m_autopilot && race->m_state == 2 && m_state != 2) {
+            race->FUN_00422da0(player->m_boat);
+        }
+        if (race->m_state != m_state || player->m_race.m_laps != m_laps) {
+            m_state = race->m_state;
+            m_laps = player->m_race.m_laps;
+            printf("Race state %d, %ld laps, %.2f seconds\n", m_state, (long) m_laps, player->m_race.m_raceTime);
+            fflush(stdout);
+        }
+        // Nobody is there to press a key at the results.
+        if (m_autopilot && m_track >= 0 && m_state == 7) {
+            m_resultTime += p_seconds;
+        }
+    }
+
+    // Of the code page 1252 only what is the same in Unicode.
+    static void AddText(CEditControl* p_edit, const char* p_text)
+    {
+        while (Uint32 character = SDL_StepUTF8(&p_text, NULL)) {
+            bool known = (character >= 0x20 && character < 0x7f) || (character >= 0xa0 && character <= 0xff);
+            if (known && !p_edit->IsClosed() && p_edit->m_unk0x10c.GetLength() < (int) p_edit->m_unk0x110) {
+                p_edit->m_unk0x10c += (char) character;
+            }
+        }
+    }
+
+    SDL_Window* m_window;
+    CGameInfo* m_info;
+    int m_track; // -1 for the menus
+    int m_character;
+    bool m_autopilot;
+    int m_screen;
+    int m_state;
+    long m_laps;
+    float m_resultTime; // seconds since the finish
+};
+
+Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot)
+{
+    return new GameShow(p_window, p_info, p_track, p_character, p_autopilot);
+}

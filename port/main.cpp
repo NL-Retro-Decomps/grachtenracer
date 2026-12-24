@@ -1,6 +1,5 @@
-// The port's program. For now it reads the list of championships, tracks and
-// characters with the game's own code, prints it, and runs a race. It can
-// also show a track to fly through, or the boats.
+// The port's program: it runs the game, or shows a track to fly through or the
+// boats.
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -65,8 +64,8 @@ static HWND GetWindowHandle(SDL_Window* p_window)
 
 struct Options {
     int m_frames;             // stop after so many; 0 runs until the window closes
-    int m_track;
-    int m_character;          // who the player is in the race
+    int m_track;              // race here without the menus; -1 for the menus
+    int m_character;          // who the player is in that race
     bool m_autopilot;         // the computer steers the player's boat
     bool m_fly;               // no race, a camera to fly through the track
     int m_boat;               // show the boats, starting with this one; -1 for a track
@@ -102,10 +101,10 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
             show = MakeBoatShow(p_info, p_options.m_boat);
         }
         else if (p_options.m_fly) {
-            show = MakeTrackShow(p_info, p_options.m_track);
+            show = MakeTrackShow(p_info, SDL_max(p_options.m_track, 0));
         }
         else {
-            show = MakeRaceShow(p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot);
+            show = MakeGameShow(window, p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot);
         }
         bool running = show->Open();
         if (!running) {
@@ -119,17 +118,15 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
                 MEHandleSDLEvent(event);
-                if (event.type == SDL_EVENT_QUIT) {
-                    running = false;
-                }
-                else if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+                if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
                     api->UpdateSize();
                 }
-                else if (event.type == SDL_EVENT_KEY_DOWN) {
-                    if (!show->HandleKey(event.key.key)) {
-                        running = false;
-                    }
+                if (running && !show->HandleEvent(event)) {
+                    running = false;
                 }
+            }
+            if (!running) {
+                break;
             }
             Uint64 now = SDL_GetTicks();
             // A test has to give the same picture every time.
@@ -162,13 +159,13 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 
 static int Usage()
 {
-    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N] [--character N]\n"
+    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N [--character N]]\n"
                     "                    [--fly | --boat N | --autopilot] [--frames N] [--screenshot FILE]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
                     "  --list         print the tracks and characters, without a window\n"
-                    "  --track N      race on this track, 1 for the first of --list\n"
-                    "  --character N  race as this character, 1 for the first of --list\n"
+                    "  --track N      no menus: race on this track, 1 for the first of --list\n"
+                    "  --character N  and as this character, 1 for the first of --list\n"
                     "  --autopilot    the computer steers your boat too\n"
                     "  --fly          no race: fly through the track with the arrow keys and the\n"
                     "                 mouse; Page Up and Page Down go to the other tracks\n"
@@ -183,7 +180,7 @@ int main(int argc, char* argv[])
     const char* base = SDL_GetBasePath();
     std::string folder = base ? base : ".";
     bool list = false;
-    Options options = {0, 0, 0, false, false, -1, ""};
+    Options options = {0, -1, 0, false, false, -1, ""};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {

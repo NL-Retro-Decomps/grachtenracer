@@ -225,7 +225,6 @@ inline void CoUninitialize() {}
 // What the keyboard writes. The port gets its text from SDL, so these give none.
 typedef unsigned short* LPWORD;
 inline BOOL GetKeyboardState(unsigned char* p_keys) { memset(p_keys, 0, 256); return TRUE; }
-inline int ToAscii(UINT, UINT, const unsigned char*, LPWORD, UINT) { return 0; }
 
 // Microsoft's names in the C library.
 char* _strupr(char* p_text);

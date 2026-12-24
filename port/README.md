@@ -3,10 +3,14 @@
 Grachten Racer as a program for today's Windows and Linux, built from the source
 in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 
-**You can drive a race.** The program starts the game's quick race: the
-countdown, five other boats, the laps, the map and the results. All of that is the
-original code; a new renderer draws it with SDL_GPU. There is no sound, there are
-no menus, and nothing is saved yet: options choose the track and the character.
+**You can play the game, without sound.** The menus, the championship, quick races,
+sightseeing, the high scores, the demo and the credits work. All of that is the
+original code; a new renderer draws it with SDL_GPU. Nothing is saved yet: profiles,
+settings and high scores are gone when the program stops. The videos are skipped, and
+"Geavanceerde instellingen" in the options does nothing.
+
+In the menus the arrow keys choose, Enter goes on, Escape goes back and F1 explains.
+In a race:
 
 | Key | What it does |
 |---|---|
@@ -17,7 +21,7 @@ no menus, and nothing is saved yet: options choose the track and the character.
 | F1 | help |
 | Escape | asks whether to stop |
 
-With `--fly` there is no race but a camera to fly through the track: the arrow keys
+With `--fly` there is no game but a camera to fly through the track: the arrow keys
 and the mouse, Shift to go slower, Ctrl for up and down, Page Up and Page Down for
 the other tracks. With `--boat 1` the program shows the boats of the characters,
 and the left and right arrow keys go to the next one. Escape stops both.
@@ -66,8 +70,8 @@ ctest --preset windows
 |---|---|
 | `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
 | `--list` | print the tracks and characters, without a window |
-| `--track N` | race on this track, 1 for the first that `--list` prints |
-| `--character N` | race as this character, 1 for the first that `--list` prints |
+| `--track N` | no menus, only a race on this track, 1 for the first that `--list` prints |
+| `--character N` | with `--track`: race as this character, 1 for the first that `--list` prints |
 | `--autopilot` | the computer steers your boat too, for tests |
 | `--fly` | fly through the track instead |
 | `--boat N` | show the boats instead, starting with this one, 1 to 10 |
@@ -105,7 +109,8 @@ Files with a version of their own, and why:
 | `engine/medisplayconfig.cpp`, `engine/audio/meaudioconfig.cpp` | the settings, without the renderers and the sound driver they start |
 | `engine/memixer.h`, `game/advanceddlg.h` | empty: the volume knobs of Windows and the MFC dialogs |
 | `game/music.cpp` | no music yet |
-| `game/grachtenapp.cpp` | the application object, without MFC |
+| `game/grachtenapp.cpp` | the application object, without MFC and without files |
+| `game/moviemodule.h` | no videos: each one is over at once |
 
 Not in the port: the original's renderers, its DirectInput, A3D and Windows
 drivers, the videos, the MFC windows and dialogs, and the level editor.
