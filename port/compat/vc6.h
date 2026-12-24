@@ -346,8 +346,8 @@ typedef vc6_basic_ifstream<char> vc6_ifstream;
 #define basic_ifstream vc6_basic_ifstream
 #define ifstream vc6_ifstream
 
-#ifndef _WIN32
-// windows.h has these; they have to come after the standard headers.
+#ifndef min
+// The windows.h of Visual C++ has these; they have to come after the standard headers.
 #define min(p_a, p_b) ((p_a) < (p_b) ? (p_a) : (p_b))
 #define max(p_a, p_b) ((p_a) > (p_b) ? (p_a) : (p_b))
 #endif

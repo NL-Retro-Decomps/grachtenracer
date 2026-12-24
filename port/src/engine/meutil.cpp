@@ -1,6 +1,7 @@
 #include "engine/meutil.h"
 
 #include <stdarg.h>
+#include <stdint.h>
 
 #include "engine/me3dapi.h"
 #include "files.h"
