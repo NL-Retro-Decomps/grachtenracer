@@ -241,8 +241,8 @@ void CMainMenu::Animate()
         SetMenuTransform(control, METransform(g_mainMenuItems[6].m_rotation + turn,
             control->m_matrix.GetPosition()));
     }
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    if (m_unk0x30.m_ptr) {
+        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
     }
     CMenuModule::Animate();
 }
@@ -250,7 +250,7 @@ void CMainMenu::Animate()
 // name guessed
 static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 {
-    return p_holder.m_unk0x00;
+    return p_holder.m_ptr;
 }
 
 // name guessed
@@ -283,18 +283,18 @@ void CMainMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
+    if (m_unk0x30.m_ptr) {
+        m_unk0x30.m_ptr->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
         p_control->SetFocus(CThreeDwords(0.0f, 0.0f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get();
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
+        m_unk0x30.m_ptr->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), "Media\\Menu\\Main\\main.mnu");
     if (m_unk0x18) {
         FUN_0041b400();
-        m_unk0x18->SetUnk0x10(MEVector3(0.0f, 0.0f, 0.0f));
+        m_unk0x18->SetWidth(MEVector3(0.0f, 0.0f, 0.0f));
         std::queue<CMenuModuleUnk0x18::Page*> pages; // name guessed: the pages still to visit
         if (m_unk0x18->GetUnk0x1c()) {
             pages.push(m_unk0x18->GetUnk0x1c());

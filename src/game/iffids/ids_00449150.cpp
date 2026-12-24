@@ -491,7 +491,7 @@ void ReadLevel(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CLevel* p_level)
             if (chunk.m_id.m_id == g_idSECT.m_id) {
                 CSector* sector = new CSector(); // name guessed
                 ReadSector(p_reader, chunk, sector);
-                p_level->m_unk0xa4.push_back(MERefPtr<MEControl>(sector));
+                p_level->m_sectors.push_back(MERefPtr<MEControl>(sector));
             }
             chunk.Close();
         }

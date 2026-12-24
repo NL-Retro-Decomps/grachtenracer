@@ -76,12 +76,12 @@ static const float g_waterDamping = 400.0f; // name guessed
 
 // Sample the water at four points on the boat's X and Z axes. Each submerged
 // point gets lift based on depth and damping based on its vertical speed.
-// With any point in the water, m_unk0x20 damps the boat's velocity and
-// m_unk0x2c damps its spin with pairs of opposing forces. names guessed
+// With any point in the water, m_damping damps the boat's velocity and
+// m_spinDamping damps its spin with pairs of opposing forces. names guessed
 // FUNCTION: GRACHTEN 0x00459420
 void CWaterActuator::Apply(MEPhysicsNavigator* p_navigator)
 {
-    if (!g_objectList.m_unk0x00->m_unk0x20) {
+    if (!g_objectList.m_scenery->m_water) {
         return;
     }
 
@@ -102,7 +102,7 @@ void CWaterActuator::Apply(MEPhysicsNavigator* p_navigator)
 
     float average = 0.0f; // name guessed
     for (i = 0; i < 4; i++) {
-        heights[i] = g_objectList.m_unk0x00->m_unk0x20->FUN_00457c60(samples[i]);
+        heights[i] = g_objectList.m_scenery->m_water->GetHeight(samples[i]);
         average += heights[i];
     }
     average *= 0.25f;

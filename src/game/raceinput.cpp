@@ -17,8 +17,8 @@ void CGameModule::FUN_00420920()
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
             if (m_unk0x30.m_ptr->m_unk0x14c == 0) {
-                m_unk0x4c.m_ptr->FUN_0044f2b0();
-                m_unk0x4c.m_ptr->FUN_0044f330(false);
+                m_unk0x4c.m_ptr->Lower();
+                m_unk0x4c.m_ptr->ShowTexts(false);
                 m_state = 4;
             }
             FUN_00421300(false);
@@ -86,8 +86,8 @@ void CGameModule::HandleKeys()
                 FUN_00421300(true);
             }
             else {
-                m_unk0x4c.m_ptr->FUN_0044f2b0();
-                m_unk0x4c.m_ptr->FUN_0044f330(false);
+                m_unk0x4c.m_ptr->Lower();
+                m_unk0x4c.m_ptr->ShowTexts(false);
                 m_state = 4;
             }
         }

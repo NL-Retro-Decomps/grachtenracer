@@ -22,11 +22,11 @@
 // the source works with; the initializer list empties the four plain pointer
 // members the compiler would otherwise leave alone. name guessed
 // FUNCTION: GRACHTEN 0x0040e470
-CItemSource::CItemSource()
+CScenery::CScenery()
 {
-    m_unk0x30 = new MEGravityActuator();
-    m_unk0x34 = new CWaterActuator();
-    m_unk0x04 = new MEContainerControl();
+    m_gravity = new MEGravityActuator();
+    m_waterActuator = new CWaterActuator();
+    m_container = new MEContainerControl();
 }
 
 // The exe keeps one copy of the entry block's vector destructor (0x00403ee0)
@@ -45,7 +45,7 @@ void FUN_itemsource_entryvector_holder()
 extern MEIffID g_itemSourceIdSCEN;
 
 void ShowLoadProgress(float p_progress); // 0x00408200, in game/grachtenapp.cpp: moves the shutter while a level loads
-void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
+void ReadScenery(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CScenery* p_source); // 0x0040f290, in game/iffids/ids_0040db40.cpp
 
 // The first and last assignments in the file constructor keep the call
 // to ReleaseCount (0x00404530). name guessed
@@ -65,11 +65,11 @@ static inline void SetSourceRef(MERefPtr<T>& p_ref, T* p_value)
 // Makes what the default constructor makes, then reads the source from the
 // file p_name: a SCEN chunk, or an error message. names guessed
 // FUNCTION: GRACHTEN 0x0040e620
-CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
+CScenery::CScenery(const char* p_name) : m_name(p_name)
 {
-    SetSourceRef(m_unk0x30, new MEGravityActuator());
-    m_unk0x34 = new CWaterActuator();
-    SetSourceRef(m_unk0x04, new MEContainerControl());
+    SetSourceRef(m_gravity, new MEGravityActuator());
+    m_waterActuator = new CWaterActuator();
+    SetSourceRef(m_container, new MEContainerControl());
 
     MEIFFReader reader(p_name);
     if (reader.m_ok) {
@@ -80,7 +80,7 @@ CItemSource::CItemSource(const char* p_name) : m_unk0x00(p_name)
                          root.m_id.GetText(), g_itemSourceIdSCEN.GetText());
         }
         else {
-            ReadItemSource(reader, root, this);
+            ReadScenery(reader, root, this);
             root.Close();
         }
     }
@@ -121,61 +121,61 @@ static inline MEWorld* GetWorld()
 // two actuators out of the world. names guessed
 // Reading m_ptr directly keeps the water actuator's final Clear as a call.
 // FUNCTION: GRACHTEN 0x0040e880
-CItemSource::~CItemSource()
+CScenery::~CScenery()
 {
-    if (m_unk0x08.m_ptr) {
-        m_unk0x08.m_ptr->Kill();
-        SetControlRef(m_unk0x08);
+    if (m_level.m_ptr) {
+        m_level.m_ptr->Kill();
+        SetControlRef(m_level);
     }
-    if (m_unk0x10.m_ptr) {
-        m_unk0x10.m_ptr->Kill();
-        m_unk0x10 = NULL;
+    if (m_canalBounds.m_ptr) {
+        m_canalBounds.m_ptr->Kill();
+        m_canalBounds = NULL;
     }
-    if (m_unk0x18.m_ptr) {
-        m_unk0x18.m_ptr->Kill();
-        m_unk0x18 = NULL;
+    if (m_bridgeBounds.m_ptr) {
+        m_bridgeBounds.m_ptr->Kill();
+        m_bridgeBounds = NULL;
     }
-    if (m_unk0x20.m_ptr) {
-        m_unk0x20.m_ptr->Kill();
-        m_unk0x20 = NULL;
+    if (m_water.m_ptr) {
+        m_water.m_ptr->Kill();
+        m_water = NULL;
     }
-    if (m_unk0x04.m_ptr) {
-        m_unk0x04.m_ptr->Kill();
-        m_unk0x04 = NULL;
+    if (m_container.m_ptr) {
+        m_container.m_ptr->Kill();
+        m_container = NULL;
     }
     if (GetWorld()) {
-        GetWorld()->RemoveObserver((MEControlObserver*) (MEGravityActuator*) m_unk0x30);
+        GetWorld()->RemoveObserver((MEControlObserver*) (MEGravityActuator*) m_gravity);
     }
-    SetControlRef(m_unk0x30);
+    SetControlRef(m_gravity);
     if (GetWorld()) {
-        GetWorld()->RemoveObserver((MEControlObserver*) (CWaterActuator*) m_unk0x34);
+        GetWorld()->RemoveObserver((MEControlObserver*) (CWaterActuator*) m_waterActuator);
     }
-    SetControlRef(m_unk0x34);
+    SetControlRef(m_waterActuator);
 }
 
 // Adds the source's controls and its two observers to the world, switches the
 // ambient sounds of its entries on, and wakes the level at 0x08. name guessed
 // FUNCTION: GRACHTEN 0x0040eae0
-void CItemSource::FUN_0040eae0() // name guessed
+void CScenery::AddToWorld()
 {
-    g_world->AddChild(m_unk0x04);
-    g_world->AddChild(m_unk0x08);
-    g_world->AddChild(m_unk0x10);
-    g_world->AddChild(m_unk0x18);
-    g_world->AddChild(m_unk0x20);
-    g_world->AddObserver((MEControlObserver*) m_unk0x30.m_ptr);
-    g_world->AddObserver((MEControlObserver*) m_unk0x34.m_ptr);
-    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
-        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
+    g_world->AddChild(m_container);
+    g_world->AddChild(m_level);
+    g_world->AddChild(m_canalBounds);
+    g_world->AddChild(m_bridgeBounds);
+    g_world->AddChild(m_water);
+    g_world->AddObserver((MEControlObserver*) m_gravity.m_ptr);
+    g_world->AddObserver((MEControlObserver*) m_waterActuator.m_ptr);
+    for (CSceneryItem* entry = m_items.begin(); entry != m_items.end(); entry++) {
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_control);
         if (control) {
-            control->m_unk0xb8 = true;
+            control->m_enabled = true;
             if (control->m_sound) {
                 control->m_sound->Play(false);
             }
         }
     }
-    if (m_unk0x08) {
-        m_unk0x08->Relight(1);
+    if (m_level) {
+        m_level->Relight(1);
     }
 }
 
@@ -185,13 +185,13 @@ void CItemSource::FUN_0040eae0() // name guessed
 // is dropped through the out-of-line MERefPtr::Clear (0x0041b700), as in
 // gamemodule.cpp. names guessed
 // FUNCTION: GRACHTEN 0x0040ebb0
-CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name guessed
+CSceneryItem* CScenery::AddEntry(const CSceneryItem& p_entry) // name guessed
 {
-    m_unk0x38.push_back(p_entry);
-    bool sound = MEGetExtension(m_unk0x38.back().m_unk0x00).CompareNoCase("wav") == 0; // name guessed
-    if (!sound && m_unk0x38.back().m_unk0x38) {
-        MEControl* control = new CFakeFloatingControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
+    m_items.push_back(p_entry);
+    bool sound = MEGetExtension(m_items.back().m_file).CompareNoCase("wav") == 0; // name guessed
+    if (!sound && m_items.back().m_floats) {
+        MEControl* control = new CFakeFloatingControl(m_items.back().m_transform, m_items.back().m_file); // name guessed
+        CSceneryItemRef& ref = m_items.back().m_control;
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();
@@ -201,8 +201,8 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
         }
     }
     else if (sound) {
-        MEControl* control = new CAmbientSoundControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        MEControl* control = new CAmbientSoundControl(m_items.back().m_transform, m_items.back().m_file); // name guessed
+        CSceneryItemRef& ref = m_items.back().m_control;
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();
@@ -212,8 +212,8 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
         }
     }
     else {
-        MEControl* control = new MEModelControl(m_unk0x38.back().m_unk0x08, m_unk0x38.back().m_unk0x00); // name guessed
-        CItemSourceRef& ref = m_unk0x38.back().m_unk0x40; // name guessed
+        MEControl* control = new MEModelControl(m_items.back().m_transform, m_items.back().m_file); // name guessed
+        CSceneryItemRef& ref = m_items.back().m_control;
         if (ref.m_ptr != control) {
 #pragma inline_depth(0)
             ((MERefPtr<MEReferencable>&) ref).Clear();
@@ -224,29 +224,29 @@ CItemSourceEntry* CItemSource::AddEntry(const CItemSourceEntry& p_entry) // name
             }
         }
     }
-    if (!m_unk0x38.back().m_unk0x04.IsEmpty()) {
-        MESplineNavigator* navigator = new MESplineNavigator(m_unk0x38.back().m_unk0x40, (const char*) m_unk0x38.back().m_unk0x04); // name guessed
-        m_unk0x38.back().m_unk0x40->SetNavigator(navigator);
+    if (!m_items.back().m_splineFile.IsEmpty()) {
+        MESplineNavigator* navigator = new MESplineNavigator(m_items.back().m_control, (const char*) m_items.back().m_splineFile); // name guessed
+        m_items.back().m_control->SetNavigator(navigator);
         navigator->m_loop = true;
         navigator->m_active = true;
-        m_unk0x04->AddChild(m_unk0x38.back().m_unk0x40);
+        m_container->AddChild(m_items.back().m_control);
     }
     else if (sound) {
-        m_unk0x04->AddChild(m_unk0x38.back().m_unk0x40);
+        m_container->AddChild(m_items.back().m_control);
     }
     else {
-        m_unk0x08->FUN_0044af70(m_unk0x38.back().m_unk0x40);
+        m_level->AddControl(m_items.back().m_control);
     }
-    return &m_unk0x38.back();
+    return &m_items.back();
 }
 
 // The entry of the control made from this source, or NULL when the source has
 // none. name guessed
 // FUNCTION: GRACHTEN 0x0040f030
-CItemSourceEntry* CItemSource::FindControl(MEControl* p_control) // name guessed
+CSceneryItem* CScenery::FindControl(MEControl* p_control) // name guessed
 {
-    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
-        if (entry->m_unk0x40 == p_control) {
+    for (CSceneryItem* entry = m_items.begin(); entry != m_items.end(); entry++) {
+        if (entry->m_control == p_control) {
             return entry;
         }
     }
@@ -255,10 +255,10 @@ CItemSourceEntry* CItemSource::FindControl(MEControl* p_control) // name guessed
 
 // FindControl inlined: the entry whose control is p_control, or NULL.
 // name guessed
-static inline CItemSourceEntry* FindEntry(CItemSourceEntry* p_first, CItemSourceEntry* p_last, MEControl* p_control)
+static inline CSceneryItem* FindEntry(CSceneryItem* p_first, CSceneryItem* p_last, MEControl* p_control)
 {
-    for (CItemSourceEntry* entry = p_first; entry != p_last; entry++) {
-        if (entry->m_unk0x40 == p_control) {
+    for (CSceneryItem* entry = p_first; entry != p_last; entry++) {
+        if (entry->m_control == p_control) {
             return entry;
         }
     }
@@ -267,47 +267,47 @@ static inline CItemSourceEntry* FindEntry(CItemSourceEntry* p_first, CItemSource
 
 // The test reads the list's last entry, not the one found. name guessed
 // FUNCTION: GRACHTEN 0x0040f050
-void CItemSource::UpdateSector(MEControl* p_control) // name guessed
+void CScenery::UpdateSector(MEControl* p_control) // name guessed
 {
-    CItemSourceEntry* first = m_unk0x38.begin(); // name guessed
-    CItemSourceEntry* last = m_unk0x38.end();    // name guessed
-    CItemSourceEntry* entry = FindEntry(first, last, p_control); // name guessed
-    if (entry != NULL && last[-1].m_unk0x04.IsEmpty()) {
+    CSceneryItem* first = m_items.begin(); // name guessed
+    CSceneryItem* last = m_items.end();    // name guessed
+    CSceneryItem* entry = FindEntry(first, last, p_control); // name guessed
+    if (entry != NULL && last[-1].m_splineFile.IsEmpty()) {
         MERefPtr<MEControl> control = p_control; // name guessed
-        m_unk0x08->FUN_0044b070((undefined4) (MEControl*) control);
-        m_unk0x08->FUN_0044af70(control);
+        m_level->RemoveControl((undefined4) (MEControl*) control);
+        m_level->AddControl(control);
     }
 }
 
 // FUNCTION: GRACHTEN 0x0040f100
-void CItemSource::RemoveControl(MEControl* p_control) // name guessed
+void CScenery::RemoveControl(MEControl* p_control)
 {
-    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
-        if (entry->m_unk0x40 == p_control) {
-            m_unk0x08->FUN_0044b070((undefined4) p_control);
-            ((MEContainerControl*)m_unk0x04)->RemoveChild(p_control);
-            m_unk0x38.erase(entry);
+    for (CSceneryItem* entry = m_items.begin(); entry != m_items.end(); entry++) {
+        if (entry->m_control == p_control) {
+            m_level->RemoveControl((undefined4) p_control);
+            ((MEContainerControl*)m_container)->RemoveChild(p_control);
+            m_items.erase(entry);
             return;
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x0040f210
-void CItemSource::FUN_0040f210()
+void CScenery::Relight()
 {
-    if (m_unk0x08) {
-        m_unk0x08->Relight(1);
+    if (m_level) {
+        m_level->Relight(1);
     }
 }
 
 // Switches the ambient sounds of the source on or off. name guessed
 // FUNCTION: GRACHTEN 0x0040f220
-void CItemSource::EnableAmbientSounds(bool p_enable)
+void CScenery::EnableAmbientSounds(bool p_enable)
 {
-    for (CItemSourceEntry* entry = m_unk0x38.begin(); entry != m_unk0x38.end(); entry++) {
-        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_unk0x40);
+    for (CSceneryItem* entry = m_items.begin(); entry != m_items.end(); entry++) {
+        CAmbientSoundControl* control = dynamic_cast<CAmbientSoundControl*>((MEControl*) entry->m_control);
         if (control) {
-            control->m_unk0xb8 = p_enable;
+            control->m_enabled = p_enable;
             if (control->m_sound) {
                 if (p_enable) {
                     control->m_sound->Play(false);

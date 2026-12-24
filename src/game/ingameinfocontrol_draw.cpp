@@ -146,17 +146,17 @@ void CInGameInfoControl::Draw()
         }
     }
 
-    if (!m_unk0x198 && entry && g_objectList.m_unk0x04->m_waypoints.size() >= 2) {
+    if (!m_unk0x198 && entry && g_objectList.m_stage->m_waypoints.size() >= 2) {
         g_3dAPI->PushModelTransform();
         // Aim at the closest point on the line between the two buoys.
         const METransform& matrix = entry->m_boat->m_matrix;
         MEVector2 point = OnWater(matrix);
-        CWaterArea* water = g_objectList.m_unk0x04->m_waypoints[entry->m_race.m_waypoint];
+        CWaterArea* water = g_objectList.m_stage->m_waypoints[entry->m_race.m_waypoint];
         float x = point.m_x - water->m_position.m_x;
         float y = point.m_y - water->m_position.m_y;
         float offset = MEVector2(-water->m_size.m_y, water->m_size.m_x).Dot(MEVector2(x, y));
-        float right = water->m_unk0x10 * 0.5f;
-        float left = water->m_unk0x10 * -0.5f;
+        float right = water->m_width * 0.5f;
+        float left = water->m_width * -0.5f;
         if (offset < left) {
             offset = left;
         }

@@ -15,23 +15,23 @@ public:
     void Draw();          // vtable+0x0c, draws it and the controls on it
     float GetDrawDepth(); // vtable+0x1c
     CString GetName();    // vtable+0x24
-    void FUN_0044f290();  // 0x0044f290, name guessed: stops and closes
-    void FUN_0044f2b0();  // 0x0044f2b0, name guessed: sets mode 2
+    void Raise();         // 0x0044f290, the panel slides up, off the screen
+    void Lower();         // 0x0044f2b0, the panel comes down over the screen
     void SetText(const CString& p_text); // name guessed: passes it on to the text control at 0xc0
-    void FUN_0044f330(bool p_unk); // 0x0044f330, name guessed
-    void FUN_0044f360(bool p_unk); // 0x0044f360, name guessed: sets the two captions; the first one is the secret level text
+    void ShowTexts(bool p_show);       // 0x0044f330
+    void ShowSecretLevel(bool p_show); // 0x0044f360, sets the two captions; the first one is the secret level text
 
-    int m_mode;                     // 0xa0, name guessed: 0 closing, 1 closed, 2 opening, 3 open
-    float m_unk0xa4;                // 0xa4, name guessed: seconds per unit of height
-    bool m_unk0xa8;                 // 0xa8, name guessed: draws the second sprite
-    undefined m_unk0xa9[0x03];      // 0xa9
-    float m_unk0xac;                // 0xac, name guessed: 0 to 1, moves the second sprite across
-    std::vector<MERefPtr<MEControl> > m_unk0xb4; // 0xb0, name guessed: the text controls on the panel
-    MERefPtr<MEControl> m_unk0xc0;      // 0xc0, name guessed: a text control
-    MERefPtr<MEReferencable> m_unk0xc4; // 0xc4
-    MERefPtr<MEReferencable> m_unk0xc8; // 0xc8
-    MEAudioSource* m_unk0xcc;           // 0xcc, name guessed; released by the destructor
-    MEAudioSource* m_unk0xd0;           // 0xd0, name guessed; released by the destructor
+    int m_mode;                                // 0xa0, name guessed: 0 going up, 1 up (off the screen), 2 coming down, 3 down
+    float m_slideTime;                         // 0xa4, seconds per unit of height
+    bool m_showsBoat;                          // 0xa8, draws the boat of the loading bar
+    undefined m_unk0xa9[0x03];                 // 0xa9
+    float m_progress;                          // 0xac, 0 to 1, how far the boat is across
+    std::vector<MERefPtr<MEControl> > m_texts; // 0xb0, the text controls on the panel
+    MERefPtr<MEControl> m_caption;             // 0xc0, a text control
+    MERefPtr<MEReferencable> m_panel;          // 0xc4
+    MERefPtr<MEReferencable> m_boat;           // 0xc8
+    MEAudioSource* m_upSound;                  // 0xcc; released by the destructor
+    MEAudioSource* m_downSound;                // 0xd0; released by the destructor
 };
 
 #endif // SHUTTERCONTROL_H

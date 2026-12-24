@@ -47,7 +47,7 @@ void CDemoModule::Close()
 void CDemoModule::Open()
 {
     CGameModule::Open();
-    m_unk0x4c.m_ptr->FUN_0044f330(false);
+    m_unk0x4c.m_ptr->ShowTexts(false);
     m_unk0x1c = false;
     m_unk0x19 = false;
     if (m_unk0x3c.m_ptr) {
@@ -95,7 +95,7 @@ void CDemoModule::UpdateState()
         if (m_unk0x64 > 0) {
             m_unk0x68 += g_game->m_frameTime;
             if (m_unk0x68 > m_unk0x64) {
-                m_unk0x4c.m_ptr->FUN_0044f2b0();
+                m_unk0x4c.m_ptr->Lower();
                 m_state = 6;
                 return;
             }

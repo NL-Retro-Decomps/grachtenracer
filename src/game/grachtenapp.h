@@ -151,12 +151,12 @@ public:
     void HandleMusicVolumeChoice(int p_choice); // 0x00407bc0
     void HandleEffectsVolumeChoice(int p_choice); // 0x00407c50
     // A track in the level that is loaded, or else any track.
-    void ChooseDemoTrack(); // 0x00407ce0
-    void MakeLoadShutter(bool p_unk1, bool p_unk2); // 0x00407ec0, with the names of what loads
-    bool HasJoystick(); // 0x00408260
-    bool UsesJoystick(); // 0x00408280, there is one and the profile wants it
-    void ChooseFirstProfile(); // 0x00408300, named after the registered owner
-    bool IsCDPresent(); // 0x00408400, looks for the BLAZEMGR files on the CD
+    void ChooseDemoTrack();                                     // 0x00407ce0
+    void MakeLoadShutter(bool p_showTexts, bool p_secretLevel); // 0x00407ec0, with the names of what loads
+    bool HasJoystick();                                         // 0x00408260
+    bool UsesJoystick();                                        // 0x00408280, there is one and the profile wants it
+    void ChooseFirstProfile();                                  // 0x00408300, named after the registered owner
+    bool IsCDPresent();                                         // 0x00408400, looks for the BLAZEMGR files on the CD
 };
 
 // The std::vector<CString> destructor; ~vector<CProfile> and the entry

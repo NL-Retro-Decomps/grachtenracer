@@ -61,7 +61,7 @@ void CMineControl::Explode() // name guessed
 {
     ApplyBlast(m_matrix.GetPosition() + MEVector3(0.0f, g_mineBlast * -0.5f, 0.0f), g_mineBlast, 3000.0f, 500.0f);
     MEVector3 position = m_matrix.GetPosition(); // name guessed
-    g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
+    g_objectList.m_scenery->m_water->MakeWave(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MineExplosion.iff"));
     m_sound->Play(false);
     m_sound->Release(false);

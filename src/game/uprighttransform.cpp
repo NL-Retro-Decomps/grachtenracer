@@ -24,7 +24,7 @@ static inline float CopyValue(float p_value)
 // Taking both components from GetAxisZ lets VC6 load z before x and
 // keep z on the FPU stack while it stores x.
 // FUNCTION: GRACHTEN 0x00464cd0
-METransform FUN_00464cd0(const METransform& p_transform)
+METransform MakeUpright(const METransform& p_transform)
 {
     MEVector3 axis(p_transform.GetAxisZ().m_x, 0.0f, p_transform.GetAxisZ().m_z); // name guessed
     if (MEExponent(axis.LengthSquared()) <= -15) {

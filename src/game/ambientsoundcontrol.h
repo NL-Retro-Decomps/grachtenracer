@@ -11,9 +11,9 @@
 // SIZE 0xcc
 class CAmbientSoundControl : public MEModelControl {
 public:
-    // Inlined into CItemSource::AddEntry (0x0040ebb0). name guessed
+    // Inlined into CScenery::AddEntry (0x0040ebb0). name guessed
     CAmbientSoundControl(METransform p_matrix, const char* p_file) :
-        MEModelControl(p_matrix, NULL), m_unk0xb8(true), m_sound(NULL)
+        MEModelControl(p_matrix, NULL), m_enabled(true), m_sound(NULL)
     {
         EnableWithWaits();
         m_sound = g_audioManager->Get3DSource(p_file, (MEObject*) this);
@@ -30,11 +30,11 @@ public:
     void EnableWithWaits(); // name guessed
 
 
-    bool m_unk0xb8;            // 0xb8, nothing happens while it is clear
-    MEAudioSource* m_sound;    // 0xbc, name guessed
-    int m_minWait;             // 0xc0, name guessed: milliseconds
-    int m_randomWait;          // 0xc4, name guessed: up to this much is added
-    int m_wait;                // 0xc8, name guessed: counts down
+    bool m_enabled;         // 0xb8, nothing happens while it is clear
+    MEAudioSource* m_sound; // 0xbc, name guessed
+    int m_minWait;          // 0xc0, name guessed: milliseconds
+    int m_randomWait;       // 0xc4, name guessed: up to this much is added
+    int m_wait;             // 0xc8, name guessed: counts down
 };
 
 #endif // AMBIENTSOUNDCONTROL_H

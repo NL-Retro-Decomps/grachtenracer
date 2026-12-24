@@ -50,14 +50,14 @@ int CStaticCreditsModule::Update()
     g_3dAPI->Flip();
     MEReadInput();
     if (!m_unk0x1c) {
-        m_unk0x18->FUN_0044f290();
+        m_unk0x18->Raise();
         m_unk0x1c = true;
     }
     if (g_keyboard->m_keysHeld[VK_CONTROL] && g_keyboard->m_keysHeld[VK_MENU] && g_keyboard->m_keysHeld['L'] && g_keyboard->m_keysHeld['B']) {
         return CHOICE_MOVING_CREDITS;
     }
     if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x18->m_mode != 2 && m_unk0x18->m_mode != 3) {
-        m_unk0x18->FUN_0044f2b0();
+        m_unk0x18->Lower();
     }
     return m_unk0x18->m_mode == 3 ? CHOICE_CREDITS_DONE : 0;
 }

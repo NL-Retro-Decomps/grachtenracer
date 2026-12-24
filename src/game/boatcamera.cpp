@@ -17,8 +17,8 @@ void CBoatCamera::SetTarget(MEControl* p_target)
 {
     MECameraControl::SetTarget(p_target);
     if (m_target) {
-        m_unk0xb8 = FUN_0042fcb0();
-        m_unk0xbc = m_target->m_matrix.GetPosition().m_y + m_unk0xb0;
+        m_heading = GetTargetHeading();
+        m_height = m_target->m_matrix.GetPosition().m_y + m_heightAbove;
     }
 }
 
@@ -36,7 +36,7 @@ static inline MEVector3 AxisY(const METransform& p_matrix)
 
 // The target's heading, or zero when there is no target. name guessed
 // FUNCTION: GRACHTEN 0x0042fcb0
-float CBoatCamera::FUN_0042fcb0()
+float CBoatCamera::GetTargetHeading()
 {
     float angle = 0.0f; // name guessed
     if (m_target) {
@@ -110,7 +110,7 @@ static inline void MoveAlongZ(METransform& p_matrix, float p_distance)
 }
 
 // The mouse moves the camera while button 0 or 1 is down; the heading follows
-// FUN_0042fcb0 the shorter way round.
+// GetTargetHeading the shorter way round.
 // FUNCTION: GRACHTEN 0x0042fdf0
 void CBoatCamera::Update()
 {
@@ -120,40 +120,40 @@ void CBoatCamera::Update()
 
     if (g_activeInput && m_takesInput) {
         if (g_activeInput->m_buttons[0]) {
-            m_unk0xac += g_activeInput->m_x;
-            ClampInPlace(m_unk0xac, -2.0f, 50.0f);
-            m_unk0xb0 += g_activeInput->m_y;
-            ClampInPlace(m_unk0xb0, 0.0f, 50.0f);
+            m_distance += g_activeInput->m_x;
+            ClampInPlace(m_distance, -2.0f, 50.0f);
+            m_heightAbove += g_activeInput->m_y;
+            ClampInPlace(m_heightAbove, 0.0f, 50.0f);
         }
         else if (g_activeInput->m_buttons[1]) {
-            m_unk0xb4 += g_activeInput->m_y * 0.2f;
-            ClampInPlace(m_unk0xb4, -1.5707964f, 1.5707964f);
+            m_pitch += g_activeInput->m_y * 0.2f;
+            ClampInPlace(m_pitch, -1.5707964f, 1.5707964f);
         }
     }
 
     // Turn the shorter way round. names guessed
     float time = g_game->m_frameTime * 0.001f;
-    float turn = FUN_0042fcb0() - m_unk0xb8;
+    float turn = GetTargetHeading() - m_heading;
     float other = (turn > 0.0f ? -6.2831855f : 6.2831855f) + turn;
     if (AbsOf(turn) < AbsOf(other)) {
-        m_unk0xb8 += min(1.0f, g_turnRate * time) * turn;
+        m_heading += min(1.0f, g_turnRate * time) * turn;
     }
     else {
-        m_unk0xb8 += min(1.0f, g_turnRate * time) * other;
+        m_heading += min(1.0f, g_turnRate * time) * other;
     }
-    while (m_unk0xb8 < 0.0f) {
-        m_unk0xb8 += 6.2831855f;
+    while (m_heading < 0.0f) {
+        m_heading += 6.2831855f;
     }
-    while (m_unk0xb8 > 6.2831855f) {
-        m_unk0xb8 -= 6.2831855f;
+    while (m_heading > 6.2831855f) {
+        m_heading -= 6.2831855f;
     }
 
     // names guessed
-    MEVector3 forward(cos(m_unk0xb8), 0.0f, sin(m_unk0xb8));
+    MEVector3 forward(cos(m_heading), 0.0f, sin(m_heading));
     CThreeDwords side(forward.m_z, 0.0f, -forward.m_x);
     MEVector3 position = m_target->m_matrix.GetTranslation();
-    position.m_y = (position.m_y + m_unk0xb0 - m_unk0xbc) * min(1.0f, g_climbRate * time) + m_unk0xbc;
-    m_unk0xbc = position.m_y;
+    position.m_y = (position.m_y + m_heightAbove - m_height) * min(1.0f, g_climbRate * time) + m_height;
+    m_height = position.m_y;
 
     METransform view; // name guessed
     view.m_values[0] = side.m_x;
@@ -166,8 +166,8 @@ void CBoatCamera::Update()
     view.m_values[6] = forward.m_y;
     view.m_values[10] = forward.m_z;
     view.SetPosition(position);
-    MoveAlongZ(view, -m_unk0xac);
-    view = view * METransform(MEVector3(0.0f, m_unk0xb4, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
+    MoveAlongZ(view, -m_distance);
+    view = view * METransform(MEVector3(0.0f, m_pitch, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
 
     // The speed, from the move.
     m_velocity = (1.0f / time) * (const MEVector3&) (const CThreeDwords&) MovedFrom(MEVector3(view.m_values[3], view.m_values[7], view.m_values[11]), PositionOf(m_matrix));

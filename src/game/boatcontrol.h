@@ -100,9 +100,9 @@ public:
     void Update();                                               // vtable+0x08
     void OnHit(const MEHit& p_hit, const MEVector3& p_velocity); // vtable+0x10
     // One physics step: asks the controller every few steps, then pushes the
-    // boat along and turns it upright. p_unk is the boat's
+    // boat along and turns it upright. p_navigator is the boat's
     // MEPhysicsNavigator.
-    void ApplyForces(undefined4 p_unk); // vtable+0x40
+    void ApplyForces(undefined4 p_navigator); // vtable+0x40
 
     void SetController(CController* p_controller);
     void SetRacing(bool p_on);                   // notes the time it was switched on

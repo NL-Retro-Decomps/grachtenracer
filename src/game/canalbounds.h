@@ -99,12 +99,12 @@ class CCanalBoundsNode { // SIZE 0x28, name guessed
 public:
     // The link loader (0x0043e110) and LoadText build nodes with `new' (0x28
     // bytes) and this inline constructor.
-    CCanalBoundsNode() : m_unk0x10(NULL), m_unk0x14(NULL) {}
+    CCanalBoundsNode() : m_inside(NULL), m_outside(NULL) {}
     // FUNCTION: GRACHTEN 0x0043b630
     ~CCanalBoundsNode()
     {
-        delete m_unk0x10;
-        delete m_unk0x14;
+        delete m_inside;
+        delete m_outside;
     }
     // Adds a corner to the outline and grows the box around it. name guessed
     void AddPoint(const CCanalBoundsPoint& p_point);
@@ -132,10 +132,10 @@ public:
     }
     void* Delete(int p_flags); // 0x0043ba20, name guessed
 
-    CCanalBoundsBox m_box;                     // 0x00, name guessed: saved in the CPLG chunk
-    CCanalBoundsNode* m_unk0x10;               // 0x10, a child
-    CCanalBoundsNode* m_unk0x14;               // 0x14, a child
-    std::vector<CCanalBoundsPoint> m_points;   // 0x18, name guessed
+    CCanalBoundsBox m_box;                   // 0x00, name guessed: saved in the CPLG chunk
+    CCanalBoundsNode* m_inside;              // 0x10, a child
+    CCanalBoundsNode* m_outside;             // 0x14, a child
+    std::vector<CCanalBoundsPoint> m_points; // 0x18, name guessed
 };
 
 bool ComparePoints(const CCanalBoundsNode* p_a, const CCanalBoundsNode* p_b); // name guessed
@@ -157,10 +157,10 @@ public:
 
     // Whether the sphere tree touches the canal's walls; p_node is where to
     // look first. With p_hit, the deepest touch. name guessed
-    bool FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit);
+    bool CollideTree(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit);
     // The circle against the walls of p_node, and through its open edges the
     // nodes beyond; with p_hit, the deepest touch. name guessed
-    bool FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
+    bool CollideCircle(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit);
     void LinkNodes(CCanalBoundsNode* p_a, CCanalBoundsNode* p_b); // name guessed
     int JoinPass(std::vector<CCanalBoundsNode*>& p_nodes); // name guessed
     CCanalBoundsNode* BuildTree(std::vector<CCanalBoundsNode*>& p_nodes); // name guessed
@@ -178,10 +178,10 @@ public:
     // The same search from the root of the tree. name guessed
     CCanalBoundsNode* FindNode(const MEVector2& p_point);
 
-    std::vector<CCanalBoundsNode*> m_unk0xa0; // 0xa0, the nodes the sphere test has visited
-    CCanalBoundsNode* m_unk0xb0;      // 0xb0, the root of the tree
-    MEVector3 m_unk0xb4;              // 0xb4, name guessed: the lowest corner, y left at 0
-    MEVector3 m_unk0xc0;              // 0xc0, name guessed: the highest corner, y left at 0
+    std::vector<CCanalBoundsNode*> m_visited; // 0xa0, the nodes the sphere test has visited
+    CCanalBoundsNode* m_root;                 // 0xb0, the root of the tree
+    MEVector3 m_min;                          // 0xb4, the lowest corner, y left at 0
+    MEVector3 m_max;                          // 0xc0, the highest corner, y left at 0
 };
 
 // The canal reader registers its locale facets after the chunk IDs.

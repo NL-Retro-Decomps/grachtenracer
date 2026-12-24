@@ -173,11 +173,11 @@ static void TestBridges()
     CBridgeBounds* bridges = new CBridgeBounds;
     CHECK(!bridges->Load("C:\\MEDIA\\NOTHING.TXT"));
     CHECK(bridges->Load("C:\\MEDIA\\BRIDGE.TXT"));
-    CHECK(bridges->m_unk0xa0.size() == 2);
-    if (bridges->m_unk0xa0.size() == 2) {
+    CHECK(bridges->m_spans.size() == 2);
+    if (bridges->m_spans.size() == 2) {
         // Sorted from left to right, the other way round from the file.
-        CHECK(bridges->m_unk0xa0[0].m_min.m_x == -30.0f && bridges->m_unk0xa0[0].m_height == 4.0f);
-        CHECK(bridges->m_unk0xa0[1].m_max.m_x == 1.0f && bridges->m_unk0xa0[1].m_unk0x04.size() == 4);
+        CHECK(bridges->m_spans[0].m_min.m_x == -30.0f && bridges->m_spans[0].m_height == 4.0f);
+        CHECK(bridges->m_spans[1].m_max.m_x == 1.0f && bridges->m_spans[1].m_edges.size() == 4);
     }
     delete bridges;
 }

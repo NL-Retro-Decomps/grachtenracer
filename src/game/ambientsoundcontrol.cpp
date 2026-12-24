@@ -8,7 +8,7 @@ DECOMP_SIZE_ASSERT(CAmbientSoundControl, 0xcc)
 // FUNCTION: GRACHTEN 0x0040ee30
 void CAmbientSoundControl::EnableWithWaits() // name guessed
 {
-    m_unk0xb8 = true;
+    m_enabled = true;
     m_minWait = 1000;
     m_randomWait = 5000;
     m_wait = 0;
@@ -24,7 +24,7 @@ MEBoundingBox CAmbientSoundControl::GetBounds()
 // FUNCTION: GRACHTEN 0x0040eec0
 void CAmbientSoundControl::Update()
 {
-    if (!m_unk0xb8) {
+    if (!m_enabled) {
         return;
     }
     if (m_sound && !m_sound->IsPlaying()) {

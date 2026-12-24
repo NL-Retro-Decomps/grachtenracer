@@ -42,7 +42,7 @@ public:
 // One end of a spring: a point in the space of a control. name guessed
 struct MESpringEnd {
     MESpringEnd(const MEVector3& p_point); // 0x00459400: no control, the point in world space
-    // Inlined into CWaterArea::FUN_004591f0. name guessed
+    // Inlined into CWaterArea::PlaceBuoys. name guessed
     MESpringEnd(MEControl* p_control, const MEVector3& p_point) : m_control(p_control), m_point(p_point) {}
 
     MEControl* m_control; // 0x00, name guessed

@@ -88,7 +88,7 @@ int CCharacterMenu::GetChoice()
         }
         if (entry) {
             SetState(6);
-            m_unk0x2c->FUN_0044f330(true);
+            m_unk0x2c->ShowTexts(true);
             return CHOICE_CHARACTER_CHOSEN;
         }
     }
@@ -107,8 +107,8 @@ extern const double g_unk0x4ecac8 = 0.05;
 void CCharacterMenu::Animate()
 {
     float time = g_game->m_time * 0.001f; // name guessed: in seconds
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    if (m_unk0x30.m_ptr) {
+        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
     }
     m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * g_unk0x4ecac8, 0.0f));
     CMenuModule::Animate();
@@ -124,7 +124,7 @@ static inline const CString& ModelName(const CString& p_name)
 // name guessed
 static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 {
-    return p_holder.m_unk0x00;
+    return p_holder.m_ptr;
 }
 
 // Build the quay, the water in front of it, and one boat with its own
@@ -138,8 +138,8 @@ void CCharacterMenu::Open()
     g_skipTextureLevels = 0;
     m_unk0x3c->AddChild(new MEModelControl(METransform(MEVector3(0.0f, -0.629f, 0.0f)), "Media\\Menu\\Boats\\interface_kade.meo"));
 
-    if (g_objectList.m_unk0x04) {
-        MERefPtr<MELightControl>& current = g_objectList.m_unk0x04->m_directionalLight; // name guessed
+    if (g_objectList.m_stage) {
+        MERefPtr<MELightControl>& current = g_objectList.m_stage->m_directionalLight; // name guessed
         if (m_unk0x94.m_ptr != current.m_ptr) {
             if (m_unk0x94.m_ptr) {
                 m_unk0x94.m_ptr->ReleaseCount();
@@ -148,7 +148,7 @@ void CCharacterMenu::Open()
             m_unk0x94.m_ptr = current.m_ptr;
             ((CRefHolder*) &m_unk0x94)->AddRefHolder();
         }
-        MERefPtr<MELightControl>& light = g_objectList.m_unk0x04->m_directionalLight; // name guessed
+        MERefPtr<MELightControl>& light = g_objectList.m_stage->m_directionalLight; // name guessed
         if (light.m_ptr != (MELightControl*) m_unk0x38.m_ptr) {
             if (light.m_ptr) {
                 light.m_ptr->ReleaseCount();
@@ -159,10 +159,10 @@ void CCharacterMenu::Open()
         }
     }
 
-    m_unk0x90 = g_objectList.m_unk0x00;
-    g_objectList.m_unk0x00 = new CItemSource();
+    m_unk0x90 = g_objectList.m_scenery;
+    g_objectList.m_scenery = new CScenery();
     CWaterControl* water = new CWaterControl(); // name guessed
-    MERefPtr<CWaterControl>& slot = g_objectList.m_unk0x00->m_unk0x20; // name guessed
+    MERefPtr<CWaterControl>& slot = g_objectList.m_scenery->m_water;
     if (slot.m_ptr != water) {
         if (slot.m_ptr) {
             slot.m_ptr->ReleaseCount();
@@ -171,15 +171,15 @@ void CCharacterMenu::Open()
         slot.m_ptr = water;
         ((CRefHolder*) &slot)->AddRefHolder();
     }
-    if (CWaterControl* current = g_objectList.m_unk0x00->m_unk0x20) { // name guessed
+    if (CWaterControl* current = g_objectList.m_scenery->m_water) { // name guessed
         current->SetQuality(0);
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa0 = 128;
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa8 = 40;
-        g_objectList.m_unk0x00->m_unk0x20->m_unk0xa4 = 40;
-        g_objectList.m_unk0x00->m_unk0x20->FUN_00455890();
+        g_objectList.m_scenery->m_water->m_gridSize = 128;
+        g_objectList.m_scenery->m_water->m_detailedCount = 40;
+        g_objectList.m_scenery->m_water->m_cellCount = 40;
+        g_objectList.m_scenery->m_water->FillDampingTable();
         MEVector2 corner(m_unk0x40, m_unk0x40); // name guessed
-        g_objectList.m_unk0x00->m_unk0x20->FUN_004561a0(MEVector2(-m_unk0x40, -m_unk0x40), corner);
-        m_unk0x3c->AddChild(g_objectList.m_unk0x00->m_unk0x20);
+        g_objectList.m_scenery->m_water->Create(MEVector2(-m_unk0x40, -m_unk0x40), corner);
+        m_unk0x3c->AddChild(g_objectList.m_scenery->m_water);
     }
 
     CGameInfo* info = GetGameInfo(); // name guessed
@@ -207,17 +207,17 @@ void CCharacterMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
+    if (m_unk0x30.m_ptr) {
+        m_unk0x30.m_ptr->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
         p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get();
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
+        m_unk0x30.m_ptr->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page);
     if (m_unk0x18) {
-        m_unk0x18->SetUnk0x10(MEVector3(0.0f, 0.0f, 0.0f));
+        m_unk0x18->SetWidth(MEVector3(0.0f, 0.0f, 0.0f));
         FUN_0041b400();
     }
     FUN_00416820();
@@ -225,7 +225,7 @@ void CCharacterMenu::Open()
 
 // Sets the vector at 0x10 and shows the current item again. name guessed
 // FUNCTION: GRACHTEN 0x00416760
-void CMenuModuleUnk0x18::SetUnk0x10(MEVector3 p_value)
+void CMenuModuleUnk0x18::SetWidth(MEVector3 p_value)
 {
     m_unk0x10 = p_value;
     VTable0x00(GetCurrentItem(), false);
@@ -235,11 +235,11 @@ void CMenuModuleUnk0x18::SetUnk0x10(MEVector3 p_value)
 void CCharacterMenu::Close()
 {
     FUN_0041b4c0();
-    delete g_objectList.m_unk0x00;
-    g_objectList.m_unk0x00 = NULL;
-    g_objectList.m_unk0x00 = m_unk0x90;
-    if (g_objectList.m_unk0x04) {
-        g_objectList.m_unk0x04->m_directionalLight = m_unk0x94;
+    delete g_objectList.m_scenery;
+    g_objectList.m_scenery = NULL;
+    g_objectList.m_scenery = m_unk0x90;
+    if (g_objectList.m_stage) {
+        g_objectList.m_stage->m_directionalLight = m_unk0x94;
     }
     CMenuModule::Close();
 }

@@ -77,11 +77,11 @@ patch_source(game/sector.cpp
     "float fov = g_3dAPI->m_fovX;" "float fov = PortWideAngle(g_3dAPI->m_fovX);")
 # The shutter has a picture of 4 by 3, so it gets black sides.
 patch_source(game/shuttercontrol.cpp
-    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);"
-    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_unk0xc4, &g_colorWhite);
+    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_panel, &g_colorWhite);"
+    "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_panel, &g_colorWhite);
         if (PortSideSpace() > 0.0f) {
-            MEDrawRectangle(-PortSideSpace(), position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
-            MEDrawRectangle(1.0f, position.m_y, PortSideSpace(), 1.0f, &m_unk0xc4, &g_colorBlack);
+            MEDrawRectangle(-PortSideSpace(), position.m_y, PortSideSpace(), 1.0f, &m_panel, &g_colorBlack);
+            MEDrawRectangle(1.0f, position.m_y, PortSideSpace(), 1.0f, &m_panel, &g_colorBlack);
         }")
 
 # The drops of spray get random numbers of their own, see compare/racelog.h.

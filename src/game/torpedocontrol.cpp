@@ -26,32 +26,32 @@ static inline MEVector3 LaunchVelocity(MEControl* p_owner) // name guessed
 // name guessed
 // FUNCTION: GRACHTEN 0x00464340
 CTorpedoControl::CTorpedoControl(const METransform& p_matrix, MEControl* p_owner) :
-    CFakeFloatingControl(p_matrix, "Media\\Powerups\\w_torpedo.meo"), m_owner(p_owner), m_unk0xbc(g_game->GetTime()),
-    m_velocity(0.0f, 0.0f, 0.0f), m_unk0xd4(NULL)
+    CFakeFloatingControl(p_matrix, "Media\\Powerups\\w_torpedo.meo"), m_owner(p_owner), m_launchTime(g_game->GetTime()),
+    m_velocity(0.0f, 0.0f, 0.0f), m_trail(NULL)
 {
-    m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
-    m_unk0xcc = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
-    m_unk0xcc->Play(true);
+    m_hitSound = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
+    m_runSound = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
+    m_runSound->Play(true);
     m_velocity = LaunchVelocity(p_owner);
-    m_unk0xd4 = new CMissileTrail();
-    m_unk0xd4->FUN_0044c040(m_matrix.GetPosition());
-    g_world->AddChild(m_unk0xd4);
+    m_trail = new CMissileTrail();
+    m_trail->AddPoint(m_matrix.GetPosition());
+    g_world->AddChild(m_trail);
 }
 
 // FUNCTION: GRACHTEN 0x00464580
 CTorpedoControl::~CTorpedoControl()
 {
-    delete m_unk0xd0;
-    m_unk0xd0 = NULL;
-    delete m_unk0xcc;
-    m_unk0xcc = NULL;
+    delete m_hitSound;
+    m_hitSound = NULL;
+    delete m_runSound;
+    m_runSound = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x004646a0
 void CTorpedoControl::Kill()
 {
     m_alive = false;
-    m_unk0xd4.Clear();
+    m_trail.Clear();
 }
 
 // FUNCTION: GRACHTEN 0x004646d0
@@ -111,7 +111,7 @@ static inline MEControl* OwnerOf(const CTorpedoControl* p_torpedo) // name guess
 void CTorpedoControl::Update()
 {
     CFakeFloatingControl::Update();
-    if (g_game->GetTime() - m_unk0xbc > 20000) {
+    if (g_game->GetTime() - m_launchTime > 20000) {
         Explode();
     }
     else {
@@ -120,17 +120,17 @@ void CTorpedoControl::Update()
         float time = frameTime * 0.001f;     // name guessed
         matrix.SetPosition(matrix.GetPosition() + m_velocity * time);
         m_matrix = matrix;
-        m_unk0xd4->FUN_0044c040(matrix.GetPosition());
+        m_trail->AddPoint(matrix.GetPosition());
         if (matrix.GetPosition().m_y < 0.0f) {
             CThreeDwords position = PositionOf(matrix); // name guessed
-            g_objectList.m_unk0x00->m_unk0x20->FUN_004576c0((const MEVector3&) position);
+            g_objectList.m_scenery->m_water->Splash((const MEVector3&) position);
         }
 
         // The owner is skipped, no hit is filled in and the ray has no
         // children.
         CTorpedoRay ray; // name guessed
         ray.m_center = PositionOf(matrix);
-        float reach = (g_game->GetTime() - m_unk0xbc) * 0.0005f; // name guessed
+        float reach = (g_game->GetTime() - m_launchTime) * 0.0005f; // name guessed
         if (reach >= 1.0f) {
             reach = 1.0f;
         }
@@ -151,12 +151,12 @@ void CTorpedoControl::Explode() // name guessed
 {
     ApplyBlast(m_matrix.GetPosition() + MEVector3(0.0f, g_torpedoBlast * -0.5f, 0.0f), g_torpedoBlast, 3000.0f, 500.0f);
     MEVector3 position = m_matrix.GetPosition(); // name guessed
-    g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
+    g_objectList.m_scenery->m_water->MakeWave(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\TorpedoExplosion.iff"));
-    m_unk0xcc->Stop();
-    m_unk0xd0->Play(false);
-    m_unk0xd0->Release(false);
-    m_unk0xd0 = NULL;
-    m_unk0xd4->Start();
+    m_runSound->Stop();
+    m_hitSound->Play(false);
+    m_hitSound->Release(false);
+    m_hitSound = NULL;
+    m_trail->End();
     Kill();
 }

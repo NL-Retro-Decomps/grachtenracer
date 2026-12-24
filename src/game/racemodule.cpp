@@ -127,7 +127,7 @@ void CRaceModule::UpdateState()
             TogglePause();
         }
         if (m_unk0x4c.m_ptr->m_mode == 1) {
-            m_unk0x4c.m_ptr->FUN_0044f330(false);
+            m_unk0x4c.m_ptr->ShowTexts(false);
             if (theApp.m_track) {
                 SetText(theApp.m_track->m_name, 3.5f);
             }
@@ -177,8 +177,8 @@ void CRaceModule::UpdateState()
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
             if (!m_unk0x64) {
-                m_unk0x4c.m_ptr->FUN_0044f2b0();
-                m_unk0x4c.m_ptr->FUN_0044f330(false);
+                m_unk0x4c.m_ptr->Lower();
+                m_unk0x4c.m_ptr->ShowTexts(false);
                 m_state = 8;
             }
             m_unk0x64 = true;
@@ -268,7 +268,7 @@ static inline void SetLapRecord(CInGameInfoControl* p_info, bool p_record)
 // FUNCTION: GRACHTEN 0x00421d50
 void CRaceModule::UpdateRace()
 {
-    if (g_objectList.m_unk0x04->m_waypoints.size() < 2) {
+    if (g_objectList.m_stage->m_waypoints.size() < 2) {
         return;
     }
     long frameTime = g_game->m_frameTime; // name guessed
@@ -300,9 +300,9 @@ void CRaceModule::UpdateRace()
     }
 
     unsigned long i;
-    std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
+    std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_allocator;
     for (i = 0; i < entries.size(); i++) {
-        if (entries[i].m_race.m_laps >= g_objectList.m_unk0x04->m_unk0x04) {
+        if (entries[i].m_race.m_laps >= g_objectList.m_stage->m_laps) {
             continue;
         }
         entries[i].m_race.m_lapTime += time;
@@ -322,10 +322,10 @@ void CRaceModule::UpdateRace()
         MEVector2 to; // name guessed
         to.m_x = current.m_x;
         to.m_y = current.m_y;
-        if (!g_objectList.m_unk0x04->m_waypoints[waypoint]->Crosses(from, to)) {
+        if (!g_objectList.m_stage->m_waypoints[waypoint]->Crosses(from, to)) {
             continue;
         }
-        if (waypoint == (long) g_objectList.m_unk0x04->m_waypoints.size() - 1) {
+        if (waypoint == (long) g_objectList.m_stage->m_waypoints.size() - 1) {
             entries[i].m_race.m_laps++;
             entries[i].m_race.m_waypoint = 0;
             if (entries[i].m_race.m_lapTime < entries[i].m_race.m_bestLap) {
@@ -336,7 +336,7 @@ void CRaceModule::UpdateRace()
             if (&entries[i] != player) {
                 continue;
             }
-            if (theApp.GetProfile()->m_extraHelp && player->m_race.m_laps != g_objectList.m_unk0x04->m_unk0x04) {
+            if (theApp.GetProfile()->m_extraHelp && player->m_race.m_laps != g_objectList.m_stage->m_laps) {
                 CString text; // name guessed
                 text.Format("%s %d", g_stringTable.GetString(0x2719), (int) player->m_race.m_laps + 1);
                 SetText(text, 2.0f);
@@ -348,7 +348,7 @@ void CRaceModule::UpdateRace()
             }
             m_unk0x7c->Play(false);
             ((CHighScoreTable&) theApp.m_highScores).AddLapTime(RaceTrack(), player->m_race.m_lastLap, theApp.GetProfile()->m_name);
-            if (player->m_race.m_laps == g_objectList.m_unk0x04->m_unk0x04) {
+            if (player->m_race.m_laps == g_objectList.m_stage->m_laps) {
                 FUN_00422da0(player->m_boat.m_ptr);
                 ((CHighScoreTable&) theApp.m_highScores).AddRaceTime(RaceTrack(), player->m_race.m_raceTime, theApp.GetProfile()->m_name);
                 ShowResultsBox();
@@ -366,7 +366,7 @@ void CRaceModule::UpdateRace()
     CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
     CObjectEntry* end = g_objectList.m_block.m_last; // name guessed
     // Sorted into the race order, up and down the list.
-    if (g_objectList.m_unk0x04 && end - first > 1) {
+    if (g_objectList.m_stage && end - first > 1) {
         CObjectEntry* low = first;       // name guessed
         CObjectEntry* last = end - 1;   // name guessed
         CObjectEntry* high = end - 1;   // name guessed
@@ -449,7 +449,7 @@ void CRaceModule::ShowResultsBox()
     TextBoxOf(this)->AddColumn(0.04f, 1, false);
     TextBoxOf(this)->AddColumn(0.035f, 1, false);
     TextBoxOf(this)->AddColumn(0.05f, 0, false);
-    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_allocator).size(); i++) {
         TextBoxOf(this)->AddRow(g_colorGreen, g_colorCyan, true);
     }
     ShowResults();
@@ -464,7 +464,7 @@ void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths);
 // FUNCTION: GRACHTEN 0x00422980
 void CRaceModule::ShowResults()
 {
-    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_unk0x08).size(); i++) {
+    for (unsigned long i = 0; i < ((std::vector<CObjectEntry>&) g_objectList.m_allocator).size(); i++) {
         CString name; // name guessed
         if (g_objectList.m_block.m_first[i].m_kind == 1) {
             if (theApp.GetProfile()) {
@@ -480,7 +480,7 @@ void CRaceModule::ShowResults()
         CString secondsText;    // name guessed
         CString hundredthsText; // name guessed
         int minutes, seconds, hundredths; // name guessed
-        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_unk0x08; // name guessed
+        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) g_objectList.m_allocator;
         SplitTime(entries[i].m_race.m_raceTime, minutes, seconds, hundredths);
         minutesText.Format("%d:", minutes);
         secondsText.Format("%02d:", seconds);
@@ -519,17 +519,17 @@ void CRaceModule::FUN_00422da0(MEControl* p_boat)
     if (pAI == NULL) {
         return;
     }
-    pAI->SetGraph(g_objectList.m_unk0x04->m_unk0x28);
+    pAI->SetGraph(g_objectList.m_stage->m_graph);
 
-    CWaterArea* finish = g_objectList.m_unk0x04->m_waypoints[g_objectList.m_unk0x04->m_waypoints.size() - 1]; // name guessed
+    CWaterArea* finish = g_objectList.m_stage->m_waypoints[g_objectList.m_stage->m_waypoints.size() - 1]; // name guessed
     if (finish) {
-        MEVector2 left = finish->m_position + MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_unk0x10 * 0.5f; // name guessed
-        MEVector2 right = finish->m_position.Difference(MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_unk0x10 * 0.5f); // name guessed
+        MEVector2 left = finish->m_position + MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_width * 0.5f; // name guessed
+        MEVector2 right = finish->m_position.Difference(MEVector2(-finish->m_size.m_y, finish->m_size.m_x) * finish->m_width * 0.5f); // name guessed
 
         CPathHit hitLeft;  // name guessed
         CPathHit hitRight; // name guessed
-        g_objectList.m_unk0x04->m_unk0x28->FindNearest(left, hitLeft);
-        g_objectList.m_unk0x04->m_unk0x28->FindNearest(right, hitRight);
+        g_objectList.m_stage->m_graph->FindNearest(left, hitLeft);
+        g_objectList.m_stage->m_graph->FindNearest(right, hitRight);
 
         MEVector3 forward = -UnitOf(p_boat->m_matrix.GetAxisZ()); // name guessed
         MEVector2 heading(forward.m_x, forward.m_z); // name guessed

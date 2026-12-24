@@ -23,7 +23,7 @@ public:
     // CAwardModule::~CAwardModule
 
     void Open();                // vtable+0x0c, builds the award scene
-    void Close();               // vtable+0x10, releases the world and hands its item source to g_objectList
+    void Close();               // vtable+0x10, releases the world and hands its scenery to g_objectList
     int Update();               // vtable+0x14, draws a frame of the award scene
     CString GetName();          // vtable+0x18
     undefined4 GetHelpTextId(); // vtable+0x1c
@@ -40,7 +40,7 @@ public:
     METransform m_unk0x2c;               // 0x2c
     int m_state;                         // 0x5c
     undefined4 m_unk0x60;                // 0x60
-    CItemSource* m_unk0x64;              // 0x64, becomes g_objectList's item source
+    CScenery* m_unk0x64;                 // 0x64, becomes g_objectList's scenery
     MESplineNavigator* m_unk0x68;        // 0x68, name guessed: moves the camera
     MERefPtr<MEReferencable> m_unk0x6c;  // 0x6c
     bool m_unk0x70;                      // 0x70

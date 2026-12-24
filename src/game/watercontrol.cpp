@@ -26,14 +26,13 @@ DECOMP_SIZE_ASSERT(CWaterNode, 0x1c)
 DECOMP_SIZE_ASSERT(CWaterBuffer, 0x1c)
 DECOMP_SIZE_ASSERT(CWaterControl, 0x164)
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// Where the sunlight comes from and its colour, for the glare. Draw sets them.
 
 // GLOBAL: GRACHTEN 0x00521cc0
-static MEVector3 g_unk0x521cc0 = MEVector3(0.0f, 0.0f, 0.0f);
+static MEVector3 g_sunDirection = MEVector3(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: GRACHTEN 0x00521cb8
-static MEColor g_unk0x521cb8 = MEColor(0x00, 0x00, 0x00);
+static MEColor g_sunColor = MEColor(0x00, 0x00, 0x00);
 
 // FUNCTION: GRACHTEN 0x004537a0
 CWaterBuffer::~CWaterBuffer()
@@ -80,7 +79,7 @@ void CWaterBuffer::Stir(int p_strength)
     for (int y = 0; y < 8; y++) {
         for (int x = 0; x < 8; x++) {
             int height; // name guessed
-            if ((m_unk0x14[y] >> x) & 1) {
+            if ((m_waterBits[y] >> x) & 1) {
                 height = rand() % (p_strength * 2) - p_strength;
             }
             else {
@@ -179,7 +178,7 @@ void CWaterBuffer::Update()
     dl += 7;
     ur += 56;
 
-    if (m_unk0x14[0] & 1) {
+    if (m_waterBits[0] & 1) {
         Ripple(cur, ul[63] + prev[9] + u[0] + prev[8] + u[1] + l[8] + l[0] + prev[1]);
     }
     cur++;
@@ -187,11 +186,11 @@ void CWaterBuffer::Update()
     l += 8;
     u++;
     for (x = 1; x < 7; x++, cur++, prev++, u++) {
-        if ((m_unk0x14[0] >> x) & 1) {
+        if ((m_waterBits[0] >> x) & 1) {
             Ripple(cur, u[-1] + prev[9] + u[0] + prev[8] + u[1] + prev[7] + prev[-1] + prev[1]);
         }
     }
-    if (m_unk0x14[0] & 0x80) {
+    if (m_waterBits[0] & 0x80) {
         Ripple(cur, u[-1] + r[8] + u[0] + prev[8] + ur[0] + prev[7] + prev[-1] + r[0]);
     }
     cur++;
@@ -199,18 +198,18 @@ void CWaterBuffer::Update()
     r += 8;
 
     for (int y = 1; y < 7; y++) {
-        if (m_unk0x14[y] & 1) {
+        if (m_waterBits[y] & 1) {
             Ripple(cur, l[-8] + prev[9] + prev[-8] + prev[8] + prev[-7] + l[8] + l[0] + prev[1]);
         }
         cur++;
         prev++;
         l += 8;
         for (x = 1; x < 7; x++, cur++, prev++) {
-            if ((m_unk0x14[y] >> x) & 1) {
+            if ((m_waterBits[y] >> x) & 1) {
                 Ripple(cur, prev[-9] + prev[9] + prev[-8] + prev[8] + prev[-7] + prev[7] + prev[-1] + prev[1]);
             }
         }
-        if (m_unk0x14[y] & 0x80) {
+        if (m_waterBits[y] & 0x80) {
             Ripple(cur, prev[-9] + r[8] + prev[-8] + prev[8] + r[-8] + prev[7] + prev[-1] + r[0]);
         }
         cur++;
@@ -218,18 +217,18 @@ void CWaterBuffer::Update()
         r += 8;
     }
 
-    if (m_unk0x14[7] & 1) {
+    if (m_waterBits[7] & 1) {
         Ripple(cur, l[-8] + d[1] + prev[-8] + d[0] + prev[-7] + dl[0] + l[0] + prev[1]);
     }
     cur++;
     prev++;
     d++;
     for (x = 1; x < 7; x++, cur++, prev++, d++) {
-        if ((m_unk0x14[7] >> x) & 1) {
+        if ((m_waterBits[7] >> x) & 1) {
             Ripple(cur, prev[-9] + d[1] + prev[-8] + d[0] + prev[-7] + d[-1] + prev[-1] + prev[1]);
         }
     }
-    if (m_unk0x14[7] & 0x80) {
+    if (m_waterBits[7] & 0x80) {
         Ripple(cur, prev[-9] + dr[0] + prev[-8] + d[0] + r[-8] + d[-1] + prev[-1] + r[0]);
     }
 }
@@ -245,8 +244,8 @@ void CWaterNode::FreeTree()
             record->FreeTree();
         }
     }
-    if (m_unk0x14[0] == 0xffff) {
-        CWaterBuffer* buffer = *(CWaterBuffer**) &m_unk0x14[1]; // name guessed
+    if (m_links[0] == 0xffff) {
+        CWaterBuffer* buffer = *(CWaterBuffer**) &m_links[1];
         if (buffer != NULL) {
             delete buffer;
         }
@@ -260,7 +259,7 @@ void CWaterNode::FreeTree()
 // FUNCTION: GRACHTEN 0x00453ed0
 CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
 {
-    if (m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x14[1] != NULL) {
+    if (m_links[0] == 0xffff && *(CWaterBuffer**) &m_links[1] != NULL) {
         if (m_x == p_x && m_y == p_y) {
             return this;
         }
@@ -286,16 +285,16 @@ CWaterNode* CWaterNode::Find(int p_size, int p_x, int p_y)
 // FUNCTION: GRACHTEN 0x00454000
 void CWaterNode::CountVertices(int* p_vertices, int* p_indices)
 {
-    CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
+    CWaterBuffer* buffer = m_links[0] == 0xffff ? *(CWaterBuffer**) &m_links[1] : NULL;
     CWaterBuffer* rightBuffer = buffer->m_neighbours[1]; // name guessed
     CWaterBuffer* lowerBuffer = buffer->m_neighbours[3]; // name guessed
     CWaterCells* cells = buffer->m_data;           // name guessed
     CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL; // name guessed
     CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL; // name guessed
-    int width = cells ? cells->m_unk0x04 : 1;           // name guessed
-    int height = cells ? cells->m_unk0x08 : 1;          // name guessed
-    int rightHeight = right ? right->m_unk0x08 : 1;     // name guessed
-    int lowerWidth = lower ? lower->m_unk0x04 : 1;      // name guessed
+    int width = cells ? cells->m_columns : 1;           // name guessed
+    int height = cells ? cells->m_rows : 1;          // name guessed
+    int rightHeight = right ? right->m_rows : 1;     // name guessed
+    int lowerWidth = lower ? lower->m_columns : 1;      // name guessed
     *p_vertices += width * height;
     *p_indices += (width - 1) * (height - 1) * 6;
     *p_vertices += rightHeight + 1;
@@ -339,15 +338,15 @@ static inline void SetWaterVertex(CWaterControl* p_control, int p_right, int p_b
     p_vertex->m_texCoord[0] = reflected.m_x;
     p_vertex->m_texCoord[1] = reflected.m_z;
 
-    float sun = normal.Dot(g_unk0x521cc0); // name guessed
+    float sun = normal.Dot(g_sunDirection); // name guessed
     float fade = sun < 0.5f ? 1.0f : (1.0f - sun) * 2; // name guessed
-    MEVector3 glare = (sun * 2) * normal - g_unk0x521cc0; // name guessed
+    MEVector3 glare = (sun * 2) * normal - g_sunDirection;
     float shine = glare.Dot(toEye) * fade; // name guessed
     if (shine > 0.0f) {
-        p_vertex->m_color = g_unk0x521cb8.Scaled((shine + 1.0f) * 0.5f);
+        p_vertex->m_color = g_sunColor.Scaled((shine + 1.0f) * 0.5f);
     }
     else {
-        p_vertex->m_color = g_unk0x521cb8.Scaled(0.5f);
+        p_vertex->m_color = g_sunColor.Scaled(0.5f);
     }
 }
 
@@ -380,15 +379,15 @@ static inline void SetGridVertex(CWaterControl* p_control, int p_right, int p_be
     p_vertex->m_texCoord[0] = reflected.m_x;
     p_vertex->m_texCoord[1] = reflected.m_z;
 
-    float sun = normal.Dot(g_unk0x521cc0); // name guessed
+    float sun = normal.Dot(g_sunDirection); // name guessed
     float fade = sun < 0.5f ? 1.0f : (1.0f - sun) * 2; // name guessed
-    MEVector3 glare = (sun * 2) * normal - g_unk0x521cc0; // name guessed
+    MEVector3 glare = (sun * 2) * normal - g_sunDirection;
     float shine = glare.Dot(toEye) * fade; // name guessed
     if (shine > 0.0f) {
-        p_vertex->m_color = g_unk0x521cb8.Scaled((shine + 1.0f) * 0.5f);
+        p_vertex->m_color = g_sunColor.Scaled((shine + 1.0f) * 0.5f);
     }
     else {
-        p_vertex->m_color = g_unk0x521cb8.Scaled(0.5f);
+        p_vertex->m_color = g_sunColor.Scaled(0.5f);
     }
 }
 
@@ -403,7 +402,7 @@ static inline void SetGridVertex(CWaterControl* p_control, int p_right, int p_be
 // FUNCTION: GRACHTEN 0x004540f0
 void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices, int p_firstVertex, int* p_vertex, MEVertexIndexBuffer* p_indices, int* p_index, int p_phase)
 {
-    CWaterBuffer* buffer = m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &m_unk0x14[1] : NULL; // name guessed
+    CWaterBuffer* buffer = m_links[0] == 0xffff ? *(CWaterBuffer**) &m_links[1] : NULL;
     CWaterBuffer* rightBuffer = buffer->m_neighbours[1]; // name guessed
     CWaterBuffer* lowerBuffer = buffer->m_neighbours[3]; // name guessed
     CWaterBuffer* cornerBuffer = RightCorner(lowerBuffer, rightBuffer ? rightBuffer->m_neighbours[3] : NULL); // name guessed
@@ -411,13 +410,13 @@ void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices,
     CWaterCells* right = rightBuffer ? rightBuffer->m_data : NULL;       // name guessed
     CWaterCells* lower = lowerBuffer ? lowerBuffer->m_data : NULL;       // name guessed
     CWaterCells* corner = cornerBuffer ? cornerBuffer->m_data : NULL;    // name guessed
-    int width = cells ? cells->m_unk0x04 : 1;           // name guessed
+    int width = cells ? cells->m_columns : 1;           // name guessed
     int stepX = 8 / width;                              // name guessed
-    int height = cells ? cells->m_unk0x08 : 1;          // name guessed
+    int height = cells ? cells->m_rows : 1;          // name guessed
     int stepY = 8 / height;                             // name guessed
-    int rightHeight = right ? right->m_unk0x08 : 1;     // name guessed
+    int rightHeight = right ? right->m_rows : 1;     // name guessed
     int rightStep = 8 / rightHeight;                    // name guessed
-    int lowerWidth = lower ? lower->m_unk0x04 : 1;      // name guessed
+    int lowerWidth = lower ? lower->m_columns : 1;      // name guessed
     int lowerStep = 8 / lowerWidth;                     // name guessed
 
     // The heights of this block and one row and column of its neighbours.
@@ -551,9 +550,9 @@ void CWaterNode::BuildMesh(CWaterControl* p_control, MEVertexBuffer* p_vertices,
 
 // FUNCTION: GRACHTEN 0x004553e0
 CWaterControl::CWaterControl() :
-    m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0), m_unk0xac(0.0f), m_unk0xb0(0), m_unk0xb4(0),
-    m_unk0xb8(0), m_unk0xbc(0.0f), m_unk0xc0(0), m_unk0x124(NULL), m_unk0x128(0),
-    m_unk0x15c(0.0f), m_unk0x160(0.0f)
+    m_gridSize(0), m_cellCount(0), m_detailedCount(0), m_cellScreenSize(0.0f), m_waveHeight(0), m_rippleSpeed(0),
+    m_stirStrength(0), m_damping(0.0f), m_dampingStart(0), m_nodes(NULL), m_nodeCount(0),
+    m_lastStepTime(0.0f), m_stepTime(0.0f)
 {
 }
 
@@ -577,7 +576,7 @@ float CWaterControl::GetDrawDepth()
 // FUNCTION: GRACHTEN 0x00455550
 CWaterControl::~CWaterControl()
 {
-    CWaterNode* node = m_unk0x124; // name guessed
+    CWaterNode* node = m_nodes;
     if (node != NULL) {
         for (int i = 0; i < 4; i++) {
             if (node->Record(i) != NULL) {
@@ -586,8 +585,8 @@ CWaterControl::~CWaterControl()
 #pragma inline_depth()
             }
         }
-        if (node->m_unk0x14[0] == 0xffff) {
-            CWaterBuffer* buffer = *(CWaterBuffer**) &node->m_unk0x14[1]; // name guessed
+        if (node->m_links[0] == 0xffff) {
+            CWaterBuffer* buffer = *(CWaterBuffer**) &node->m_links[1];
             if (buffer != NULL) {
 #pragma inline_depth(0) // the buffer destructor is out of line in the original
                 buffer->CWaterBuffer::~CWaterBuffer();
@@ -596,7 +595,7 @@ CWaterControl::~CWaterControl()
             }
         }
     }
-    delete m_unk0x124;
+    delete m_nodes;
 }
 
 // The record a link points to: the block's records sit behind the links at
@@ -620,8 +619,8 @@ CWaterNode* CWaterNode::FreeNode(int p_flag)
             record->FreeNode(0);
         }
     }
-    if (m_unk0x14[0] == 0xffff) {
-        CWaterBuffer* buffer = *(CWaterBuffer**) &m_unk0x14[1]; // name guessed
+    if (m_links[0] == 0xffff) {
+        CWaterBuffer* buffer = *(CWaterBuffer**) &m_links[1];
         if (buffer != NULL) {
             delete buffer;
         }
@@ -633,81 +632,81 @@ CWaterNode* CWaterNode::FreeNode(int p_flag)
 }
 
 // Sets the water quality: the grid size and three settings per level, then
-// the same damping table FUN_00455890 fills. name guessed
+// the same damping table FillDampingTable fills. name guessed
 // FUNCTION: GRACHTEN 0x00455750
 void CWaterControl::SetQuality(int p_level)
 {
     switch (p_level) {
     case 0:
-        m_unk0xa0 = 512;
-        m_unk0xa4 = 50;
-        m_unk0xa8 = 20;
-        m_unk0xac = 0.05f;
+        m_gridSize = 512;
+        m_cellCount = 50;
+        m_detailedCount = 20;
+        m_cellScreenSize = 0.05f;
         break;
     case 1:
-        m_unk0xa0 = 1024;
-        m_unk0xa4 = 100;
-        m_unk0xa8 = 30;
-        m_unk0xac = 0.03f;
+        m_gridSize = 1024;
+        m_cellCount = 100;
+        m_detailedCount = 30;
+        m_cellScreenSize = 0.03f;
         break;
     case 2:
-        m_unk0xa0 = 2048;
-        m_unk0xa4 = 200;
-        m_unk0xa8 = 60;
-        m_unk0xac = 0.02f;
+        m_gridSize = 2048;
+        m_cellCount = 200;
+        m_detailedCount = 60;
+        m_cellScreenSize = 0.02f;
         break;
     }
-    m_unk0xb0 = 3.5f;
-    m_unk0xb4 = 9.0f;
-    m_unk0xb8 = 8;
-    m_unk0xbc = 0.95f;
-    m_unk0xc0 = 32;
+    m_waveHeight = 3.5f;
+    m_rippleSpeed = 9.0f;
+    m_stirStrength = 8;
+    m_damping = 0.95f;
+    m_dampingStart = 32;
     int value; // name guessed
     int i;
     for (i = -128; i <= 0; i++) {
-        if (i > -m_unk0xc0) {
+        if (i > -m_dampingStart) {
             value = i;
         }
         else {
-            value = (signed char)(i * m_unk0xbc - 0.5f);
+            value = (signed char)(i * m_damping - 0.5f);
         }
         g_waterDamping[i + 128] = value;
     }
     for (i = 0; i <= 127; i++) {
-        if (i < m_unk0xc0) {
+        if (i < m_dampingStart) {
             value = i;
         }
         else {
-            value = (signed char)(i * m_unk0xbc + 0.5f);
+            value = (signed char)(i * m_damping + 0.5f);
         }
         g_waterDamping[i + 128] = value;
     }
 }
 
-// Fills the damping table from the two quality settings: below -m_unk0xc0 and
-// above it the value is the height times m_unk0xbc rounded, in between the
+// Fills the damping table from the two quality settings: below -m_dampingStart and
+// above it the value is the height times m_damping rounded, in between the
 // height itself. Nothing in the exe calls it; 0x00455750 keeps the same two
 // loops at its end. names guessed
 // FUNCTION: GRACHTEN 0x00455890
-void CWaterControl::FUN_00455890()
+void CWaterControl::FillDampingTable()
 {
     int value; // name guessed
     int i;
     for (i = -128; i <= 0; i++) {
-        if (i > -m_unk0xc0) {
+        if (i > -m_dampingStart) {
             value = i;
         }
         else {
-            value = (signed char)(i * m_unk0xbc - 0.5f);
+            value = (signed char)(i * m_damping - 0.5f);
         }
         g_waterDamping[i + 128] = value;
     }
     for (i = 0; i <= 127; i++) {
-        if (i < m_unk0xc0) {
+        if (i < m_dampingStart) {
             value = i;
         }
         else {
-            value = (signed char)(i * m_unk0xbc + 0.5f);
+            value = (signed char)(i * m_damping + 0.5f);
         }
         g_waterDamping[i + 128] = value;
     }
@@ -715,7 +714,7 @@ void CWaterControl::FUN_00455890()
 
 // Sets the area from the two corners and clears the cells. name guessed
 // FUNCTION: GRACHTEN 0x004561a0
-void CWaterControl::FUN_004561a0(const MEVector2& p_min, const MEVector2& p_max)
+void CWaterControl::Create(const MEVector2& p_min, const MEVector2& p_max)
 {
     SetArea(p_min, p_max);
     SetCells(NULL);
@@ -738,7 +737,7 @@ static inline void SetFaceTexture(MEFace& p_face, const MERefPtr<MEReferencable>
     }
 }
 
-#pragma auto_inline(off) // FUN_004561a0 calls it out of line
+#pragma auto_inline(off) // Create calls it out of line
 // Puts the water over the rectangle p_min to p_max: the cloud texture for
 // the face, the ripple step from the grid size and the shorter side, and a
 // matrix that maps the grid's cells onto the rectangle (its inverse at
@@ -753,31 +752,31 @@ void CWaterControl::SetArea(const MEVector2& p_min, const MEVector2& p_max)
     float width = p_max.m_x - p_min.m_x;  // name guessed
     float height = p_max.m_y - p_min.m_y; // name guessed
     float side = width < height ? width : height; // name guessed
-    m_unk0x160 = 1.0f / (m_unk0xa0 * m_unk0xb4 / side);
+    m_stepTime = 1.0f / (m_gridSize * m_rippleSpeed / side);
 
     METransform transform; // name guessed
-    int intervals = m_unk0xa0 - 1; // name guessed
+    int intervals = m_gridSize - 1; // name guessed
     transform.m_values[3] = p_min.m_x;
     transform.m_values[11] = p_min.m_y;
     transform.m_values[0] = (p_max.m_x - p_min.m_x) / intervals;
-    transform.m_values[5] = m_unk0xb0 * (1.0f / 127.0f);
+    transform.m_values[5] = m_waveHeight * (1.0f / 127.0f);
     transform.m_values[10] = (p_max.m_y - p_min.m_y) / intervals;
     m_matrix = transform;
     transform.Invert();
-    m_unk0xf4 = transform;
+    m_worldToGrid = transform;
 }
 
 // The water buffer behind a block's links. name guessed
 static inline CWaterBuffer* BufferOf(CWaterNode* p_node)
 {
-    return p_node->m_unk0x14[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_unk0x14[1] : NULL;
+    return p_node->m_links[0] == 0xffff ? *(CWaterBuffer**) &p_node->m_links[1] : NULL;
 }
 
 // The buffer of the block at p_x, p_y, if there is one. names guessed
 static inline CWaterBuffer* BufferAt(CWaterControl* p_water, int p_x, int p_y)
 {
-    CWaterNode* tree = p_water->m_unk0x124; // name guessed
-    CWaterNode* found = tree->Find(p_water->m_unk0xa0, p_x, p_y); // name guessed
+    CWaterNode* tree = p_water->m_nodes;
+    CWaterNode* found = tree->Find(p_water->m_gridSize, p_x, p_y); // name guessed
     return found ? BufferOf(found) : NULL;
 }
 
@@ -788,43 +787,43 @@ static inline void GiveCells(CWaterNode* p_node, CWaterCells* p_cells)
 }
 
 // Builds the tree of blocks from the cells' bits, then links each block's
-// buffer to its four neighbours and gives the first m_unk0xa4 blocks their
+// buffer to its four neighbours and gives the first m_cellCount blocks their
 // grids of heights. names guessed
 // BufferAt and GiveCells keep the calls to _Ucopy and _Ufill in the
 // second push_back.
 // FUNCTION: GRACHTEN 0x00456360
 void CWaterControl::SetCells(unsigned char* p_bits)
 {
-    int blocks = m_unk0xa0 / 8; // name guessed
-    m_unk0x124 = (CWaterNode*) operator new((int) (blocks * blocks * 1.4f) * sizeof(CWaterNode));
-    BuildTree(p_bits, 0, 0, m_unk0xa0);
+    int blocks = m_gridSize / 8; // name guessed
+    m_nodes = (CWaterNode*) operator new((int) (blocks * blocks * 1.4f) * sizeof(CWaterNode));
+    BuildTree(p_bits, 0, 0, m_gridSize);
 
     // Down to the blocks the tree has. name guessed
-    CWaterNode* nodes = (CWaterNode*) operator new(m_unk0x128 * sizeof(CWaterNode));
-    memcpy(nodes, m_unk0x124, m_unk0x128 * sizeof(CWaterNode));
-    operator delete(m_unk0x124);
-    m_unk0x124 = nodes;
+    CWaterNode* nodes = (CWaterNode*) operator new(m_nodeCount * sizeof(CWaterNode));
+    memcpy(nodes, m_nodes, m_nodeCount * sizeof(CWaterNode));
+    operator delete(m_nodes);
+    m_nodes = nodes;
 
     int i; // name guessed
-    for (i = 0; i < m_unk0x128; i++) {
-        if (m_unk0x124[i].m_unk0x14[0] == 0xffff && *(CWaterBuffer**) &m_unk0x124[i].m_unk0x14[1] != NULL) {
-            m_unk0x12c.push_back(&m_unk0x124[i]);
+    for (i = 0; i < m_nodeCount; i++) {
+        if (m_nodes[i].m_links[0] == 0xffff && *(CWaterBuffer**) &m_nodes[i].m_links[1] != NULL) {
+            m_waterNodes.push_back(&m_nodes[i]);
         }
     }
 
     // Left, right, up and down, in the order of the buffer's neighbours.
     int steps[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // name guessed
-    for (i = 0; i < m_unk0x12c.size(); i++) {
-        CWaterNode* node = m_unk0x12c[i]; // name guessed
+    for (i = 0; i < m_waterNodes.size(); i++) {
+        CWaterNode* node = m_waterNodes[i];
         for (int k = 0; k < 4; k++) {
             CWaterBuffer* neighbour = BufferAt(this, node->m_x + steps[k][0] * 8, node->m_y + steps[k][1] * 8); // name guessed
             BufferOf(node)->m_neighbours[k] = neighbour;
         }
     }
 
-    for (i = 0; i < m_unk0xa4 && i < m_unk0x12c.size(); i++) {
-        GiveCells(m_unk0x12c[i], new CWaterCells);
-        m_unk0x14c.push_back(m_unk0x12c[i]);
+    for (i = 0; i < m_cellCount && i < m_waterNodes.size(); i++) {
+        GiveCells(m_waterNodes[i], new CWaterCells);
+        m_detailedNodes.push_back(m_waterNodes[i]);
     }
 }
 #pragma auto_inline(on)
@@ -871,8 +870,8 @@ static inline unsigned short LinkTo(int p_child, int p_index)
 // FUNCTION: GRACHTEN 0x00456740
 int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size)
 {
-    CWaterNode* node = new (&m_unk0x124[m_unk0x128]) CWaterNode; // name guessed
-    int index = m_unk0x128++; // name guessed
+    CWaterNode* node = new (&m_nodes[m_nodeCount]) CWaterNode;
+    int index = m_nodeCount++; // name guessed
     node->m_x = p_x;
     node->m_y = p_y;
     MEVector3 low = m_matrix.TransformPoint(MEVector3(p_x, -128.0f, p_y)); // name guessed
@@ -886,17 +885,17 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
         int b = BuildTree(p_bits, p_x, p_y, half);        // name guessed
         int c = BuildTree(p_bits, p_x, p_y + half, half); // name guessed
         int d = BuildTree(p_bits, p_x + half, p_y + half, half); // name guessed
-        unsigned short* links = node->m_unk0x14; // name guessed
+        unsigned short* links = node->m_links;
         links[0] = LinkTo(a, index);
         links[1] = LinkTo(b, index);
         links[2] = LinkTo(c, index);
         links[3] = LinkTo(d, index);
-        bool leaf = node->m_unk0x14[0] == 0xffff
-            || (node->m_unk0x14[0] == 0 && node->m_unk0x14[1] == 0 && node->m_unk0x14[2] == 0
-                && node->m_unk0x14[3] == 0); // name guessed
+        bool leaf = node->m_links[0] == 0xffff
+            || (node->m_links[0] == 0 && node->m_links[1] == 0 && node->m_links[2] == 0
+                && node->m_links[3] == 0);
         if (leaf) {
             FreeTreeOf(node);
-            m_unk0x128--;
+            m_nodeCount--;
             return 0;
         }
         return index;
@@ -905,19 +904,19 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     // A block of 8 by 8 cells: one byte of bits per row. Without bits it is
     // all water.
     CWaterBuffer* buffer = new CWaterBuffer; // name guessed
-    node->m_unk0x14[0] = 0xffff;
-    *(CWaterBuffer**) &node->m_unk0x14[1] = buffer;
+    node->m_links[0] = 0xffff;
+    *(CWaterBuffer**) &node->m_links[1] = buffer;
     bool empty = true; // name guessed
     for (int i = 0; i < 8; i++) {
-        unsigned char row = RowAt(m_unk0xa0, p_bits, p_x, p_y + i); // name guessed
-        buffer->m_unk0x14[i] = row;
+        unsigned char row = RowAt(m_gridSize, p_bits, p_x, p_y + i); // name guessed
+        buffer->m_waterBits[i] = row;
         if (row) {
             empty = false;
         }
     }
     if (empty) {
         node->FreeNode(0);
-        m_unk0x128--;
+        m_nodeCount--;
         return 0;
     }
     return index;
@@ -927,7 +926,7 @@ bool IsOlder(CWaterNode* p_a, CWaterNode* p_b); // name guessed
 bool IsNearer(CWaterNode* p_a, CWaterNode* p_b);
 
 // Nearest first, back and forth (a cocktail sort). It takes the two ends of the
-// range: with the vector itself, VC6 gives the end of VTable0x0c other
+// range: with the vector itself, VC6 gives the end of Draw other
 // registers. name guessed
 static inline void SortNearestFirst(CWaterNode** p_first, CWaterNode** p_end)
 {
@@ -1017,56 +1016,56 @@ static inline MEVector2 EdgeBetween(const MEVector2& p_end, const MEVector2& p_s
 // FUNCTION: GRACHTEN 0x00456b30
 void CWaterControl::Draw()
 {
-    if (g_objectList.m_unk0x00->m_unk0x08) {
-        g_objectList.m_unk0x00->m_unk0x08->FUN_0044a750();
+    if (g_objectList.m_scenery->m_level) {
+        g_objectList.m_scenery->m_level->UpdateView();
     }
 
     // The sun: the stage's directional light, or white from above.
-    if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_directionalLight) {
-        g_unk0x521cc0 = ((MEDirectionalLightControl*) (MELightControl*) g_objectList.m_unk0x04->m_directionalLight)->GetDirection();
-        MELightControl* control = g_objectList.m_unk0x04->m_directionalLight; // name guessed
-        g_unk0x521cb8 = control->m_light ? control->m_light->m_color : g_colorWhite;
+    if (g_objectList.m_stage && g_objectList.m_stage->m_directionalLight) {
+        g_sunDirection = ((MEDirectionalLightControl*) (MELightControl*) g_objectList.m_stage->m_directionalLight)->GetDirection();
+        MELightControl* control = g_objectList.m_stage->m_directionalLight; // name guessed
+        g_sunColor = control->m_light ? control->m_light->m_color : g_colorWhite;
     }
     else {
-        g_unk0x521cc0 = MEVector3(0.57735002f, 0.57735002f, 0.57735002f);
-        g_unk0x521cb8 = g_colorWhite;
+        g_sunDirection = MEVector3(0.57735002f, 0.57735002f, 0.57735002f);
+        g_sunColor = g_colorWhite;
     }
 
-    // The ripples run in steps of m_unk0x160 seconds, at most three a frame.
+    // The ripples run in steps of m_stepTime seconds, at most three a frame.
     float now = g_game->m_time * 0.001f; // name guessed
-    if (m_unk0x15c == 0.0f) {
-        m_unk0x15c = now;
+    if (m_lastStepTime == 0.0f) {
+        m_lastStepTime = now;
     }
-    int steps = (now - m_unk0x15c) / m_unk0x160; // name guessed
-    m_unk0x15c += steps * m_unk0x160;
+    int steps = (now - m_lastStepTime) / m_stepTime;
+    m_lastStepTime += steps * m_stepTime;
     if (steps > 3) {
         steps = 3;
     }
-    int phase = (now - m_unk0x15c) * 256.0f / m_unk0x160; // name guessed
+    int phase = (now - m_lastStepTime) * 256.0f / m_stepTime;
 
     MEVector3 eye = g_3dAPI->m_cameraTransform.GetTranslation(); // name guessed
     const MEPlaneList& planes = g_3dAPI->m_worldClipPlanes;     // name guessed
     METransform view = g_3dAPI->m_viewTransform * m_matrix;    // name guessed
-    float cellSize = (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top) * m_unk0xac; // name guessed
-    CollectVisible(eye, planes, m_unk0x124);
-    if (m_unk0x13c.size() == 0) {
+    float cellSize = (g_3dAPI->m_viewport.bottom - g_3dAPI->m_viewport.top) * m_cellScreenSize;
+    CollectVisible(eye, planes, m_nodes);
+    if (m_visibleNodes.size() == 0) {
         return;
     }
 
     std::vector<CWaterNode*>::iterator it; // name guessed
-    for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
-        BufferOf(*it)->m_data->m_unk0x04 = 1;
-        BufferOf(*it)->m_data->m_unk0x08 = 1;
+    for (it = m_detailedNodes.begin(); it != m_detailedNodes.end(); it++) {
+        BufferOf(*it)->m_data->m_columns = 1;
+        BufferOf(*it)->m_data->m_rows = 1;
     }
 
-    SortNearestFirst(m_unk0x13c.begin(), m_unk0x13c.end());
-    SortOldestFirst(m_unk0x14c.begin(), m_unk0x14c.end());
+    SortNearestFirst(m_visibleNodes.begin(), m_visibleNodes.end());
+    SortOldestFirst(m_detailedNodes.begin(), m_detailedNodes.end());
 
-    // The nearest m_unk0xa8 blocks get a grid: a block without one takes the
+    // The nearest m_detailedCount blocks get a grid: a block without one takes the
     // grid of the oldest block that is not among them.
-    it = m_unk0x14c.begin();
-    for (unsigned int i = 0; i < m_unk0x13c.size() && (int) i < m_unk0xa8; i++) {
-        CWaterNode* node = m_unk0x13c[i];    // name guessed
+    it = m_detailedNodes.begin();
+    for (unsigned int i = 0; i < m_visibleNodes.size() && (int) i < m_detailedCount; i++) {
+        CWaterNode* node = m_visibleNodes[i];
         CWaterBuffer* buffer = BufferOf(node); // name guessed
         MEVector3 corner(node->m_x, 0.0f, node->m_y);     // name guessed
         MEVector3 right(node->m_x + 8, 0.0f, node->m_y);  // name guessed
@@ -1076,15 +1075,15 @@ void CWaterControl::Draw()
         MEVector2 down = EdgeBetween(g_3dAPI->Project(view.TransformPoint(below)), origin);   // name guessed
         CWaterCells* oldGrid = buffer->m_data; // name guessed
         if (!oldGrid) {
-            CWaterNode** end = m_unk0x13c.size() > m_unk0xa8 ? m_unk0x13c.begin() + m_unk0xa8 : m_unk0x13c.end(); // name guessed
-            while (std::find(m_unk0x13c.begin(), end, *it) != end) {
+            CWaterNode** end = m_visibleNodes.size() > m_detailedCount ? m_visibleNodes.begin() + m_detailedCount : m_visibleNodes.end(); // name guessed
+            while (std::find(m_visibleNodes.begin(), end, *it) != end) {
                 it++;
             }
             buffer->m_data = BufferOf(*it)->m_data;
             BufferOf(*it)->m_data = oldGrid;
             *it = node;
             it++;
-            buffer->Stir(m_unk0xb8);
+            buffer->Stir(m_stirStrength);
         }
 
         // As fine as the block is large on the screen, up to 8 by 8.
@@ -1092,27 +1091,27 @@ void CWaterControl::Draw()
         int height = Distance(down.m_x, down.m_y) / cellSize;    // name guessed
         int columns = GridDivisions(width); // name guessed
         int rows = GridDivisions(height);   // name guessed
-        buffer->m_data->m_unk0x04 = columns;
-        buffer->m_data->m_unk0x08 = rows;
-        buffer->m_data->m_unk0x00 = g_game->m_frameCount;
+        buffer->m_data->m_columns = columns;
+        buffer->m_data->m_rows = rows;
+        buffer->m_data->m_lastFrame = g_game->m_frameCount;
     }
 
     for (int step = steps; step > 0; step--) {
-        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+        for (it = m_detailedNodes.begin(); it != m_detailedNodes.end(); it++) {
             CWaterCells* cells = BufferOf(*it)->m_data; // name guessed
             cells->m_current = 1 - cells->m_current;
         }
-        for (it = m_unk0x14c.begin(); it != m_unk0x14c.end(); it++) {
+        for (it = m_detailedNodes.begin(); it != m_detailedNodes.end(); it++) {
             BufferOf(*it)->Update();
         }
     }
 
-    if (m_unk0x13c.size() == 0) {
+    if (m_visibleNodes.size() == 0) {
         return;
     }
     int vertices = 0; // name guessed
     int indices = 0;  // name guessed
-    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+    for (it = m_visibleNodes.begin(); it != m_visibleNodes.end(); it++) {
         (*it)->CountVertices(&vertices, &indices);
     }
     g_3dAPI->PushModelTransform();
@@ -1120,19 +1119,19 @@ void CWaterControl::Draw()
     g_3dAPI->AllocateFace(&m_face, vertices, indices, false);
     int vertex = m_face.m_vertexStart; // name guessed
     int index = m_face.m_start;        // name guessed
-    for (it = m_unk0x13c.begin(); it != m_unk0x13c.end(); it++) {
+    for (it = m_visibleNodes.begin(); it != m_visibleNodes.end(); it++) {
         (*it)->BuildMesh(this, m_face.m_vertices, m_face.m_vertexStart, &vertex, m_face.m_indices, &index, phase);
     }
     g_3dAPI->DrawFaceOnce(&m_face);
     g_3dAPI->PopModelTransform();
-    m_unk0x13c.clear();
+    m_visibleNodes.clear();
 }
 
 // Compare the frame numbers of the last use of the two grids. Names guessed.
 // FUNCTION: GRACHTEN 0x00457370
 bool IsOlder(CWaterNode* p_a, CWaterNode* p_b) // name guessed
 {
-    return BufferOf(p_a)->m_data->m_unk0x00 < BufferOf(p_b)->m_data->m_unk0x00;
+    return BufferOf(p_a)->m_data->m_lastFrame < BufferOf(p_b)->m_data->m_lastFrame;
 }
 
 // True when p_a's centre lies nearer to the camera than p_b's. The sort at
@@ -1157,23 +1156,23 @@ void CWaterControl::CollectVisible(const MEVector3& p_eye, const MEPlaneList& p_
         return;
     }
 
-    bool leaf = p_node->m_unk0x14[0] == 0xffff
-        || (p_node->m_unk0x14[0] == 0 && p_node->m_unk0x14[1] == 0 && p_node->m_unk0x14[2] == 0
-            && p_node->m_unk0x14[3] == 0); // name guessed
+    bool leaf = p_node->m_links[0] == 0xffff
+        || (p_node->m_links[0] == 0 && p_node->m_links[1] == 0 && p_node->m_links[2] == 0
+            && p_node->m_links[3] == 0);
     if (leaf) {
-        if (g_objectList.m_unk0x00->m_unk0x08) {
+        if (g_objectList.m_scenery->m_level) {
             float x = p_node->m_x * m_matrix.m_values[0] + m_matrix.m_values[3];
             float z = p_node->m_y * m_matrix.m_values[10] + m_matrix.m_values[11];
             float width = m_matrix.m_values[0] * 8.0f;
             float depth = m_matrix.m_values[10] * 8.0f;
-            if (!g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z))
-                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z))
-                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x, z + depth))
-                && !g_objectList.m_unk0x00->m_unk0x08->FUN_0044aed0(MEVector2(x + width, z + depth))) {
+            if (!g_objectList.m_scenery->m_level->IsVisible(MEVector2(x, z))
+                && !g_objectList.m_scenery->m_level->IsVisible(MEVector2(x + width, z))
+                && !g_objectList.m_scenery->m_level->IsVisible(MEVector2(x, z + depth))
+                && !g_objectList.m_scenery->m_level->IsVisible(MEVector2(x + width, z + depth))) {
                 return;
             }
         }
-        m_unk0x13c.push_back(p_node);
+        m_visibleNodes.push_back(p_node);
         return;
     }
 
@@ -1219,7 +1218,7 @@ static inline CWaterBuffer* StepTo(CWaterBuffer* p_buffer, int* p_x, int* p_y)
 static inline bool IsWater(CWaterBuffer* p_buffer, int p_x, int p_y)
 {
     if (StepTo(p_buffer, &p_x, &p_y)) {
-        return (p_buffer->m_unk0x14[p_y] >> p_x) & 1;
+        return (p_buffer->m_waterBits[p_y] >> p_x) & 1;
     }
     return false;
 }
@@ -1239,12 +1238,12 @@ static inline signed char* CellOf(CWaterBuffer* p_buffer, int p_x, int p_y, int 
 // is spread over the four water cells around it in both generations, each
 // cell moving towards it by how near the point is. names guessed
 // FUNCTION: GRACHTEN 0x004576c0
-void CWaterControl::FUN_004576c0(const MEVector3& p_position)
+void CWaterControl::Splash(const MEVector3& p_position)
 {
-    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    MEVector3 local = m_worldToGrid.TransformPoint(p_position); // name guessed
     int x = local.m_x; // name guessed
     int y = local.m_z; // name guessed
-    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+    if (x >= 0 && x < m_gridSize && y >= 0 && y < m_gridSize) {
         float fx = local.m_x - x; // name guessed
         float fy = local.m_z - y; // name guessed
         int strength = local.m_y; // name guessed
@@ -1256,14 +1255,14 @@ void CWaterControl::FUN_004576c0(const MEVector3& p_position)
         }
         int left = x / 8 * 8; // name guessed
         int top = y / 8 * 8;  // name guessed
-        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        CWaterNode* node = m_nodes->Find(m_gridSize, left, top); // name guessed
         if (node) {
             x -= left;
             y -= top;
             CWaterBuffer* buffer = BufferOf(node); // name guessed
             for (int generation = 0; generation < 2; generation++) { // name guessed
                 CWaterCells* cells = buffer->m_data; // name guessed
-                if (cells && ((buffer->m_unk0x14[y] >> x) & 1)) {
+                if (cells && ((buffer->m_waterBits[y] >> x) & 1)) {
                     signed char* cell = &cells->m_cells[generation == 0 ? cells->m_current : 1 - cells->m_current][y][x]; // name guessed
                     if (cell) {
                         *cell = ((1.0f - fx) * strength + *cell * fx) * (1.0f - fy);
@@ -1303,15 +1302,15 @@ static inline float Larger(float p_a, float p_b)
 // a mine. The radius is in world units, scaled to cells with the larger of
 // the two grid scales. names guessed
 // FUNCTION: GRACHTEN 0x00457aa0
-void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
+void CWaterControl::MakeWave(const MEVector3& p_position, float p_radius)
 {
-    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
-    float scale = Larger(m_unk0xf4.m_values[0], m_unk0xf4.m_values[10]);
+    MEVector3 local = m_worldToGrid.TransformPoint(p_position); // name guessed
+    float scale = Larger(m_worldToGrid.m_values[0], m_worldToGrid.m_values[10]);
     float radius = scale * p_radius;    // name guessed
     int radiusSq = radius * radius + 0.5f; // name guessed
     int x = local.m_x; // name guessed
     int y = local.m_z; // name guessed
-    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+    if (x >= 0 && x < m_gridSize && y >= 0 && y < m_gridSize) {
         int strength = local.m_y; // name guessed
         if (strength < -128) {
             strength = -128;
@@ -1321,7 +1320,7 @@ void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
         }
         int left = x / 8 * 8; // name guessed
         int top = y / 8 * 8;  // name guessed
-        CWaterNode* node = m_unk0x124->Find(m_unk0xa0, left, top); // name guessed
+        CWaterNode* node = m_nodes->Find(m_gridSize, left, top); // name guessed
         if (node) {
             x -= left;
             y -= top;
@@ -1331,7 +1330,7 @@ void CWaterControl::FUN_00457aa0(const MEVector3& p_position, float p_radius)
                     for (int j = 0; j < 8; j++) {
                         int dx = x - i; // name guessed
                         int dy = y - j; // name guessed
-                        if (dy * dy + dx * dx <= radiusSq && ((buffer->m_unk0x14[j] >> i) & 1)) {
+                        if (dy * dy + dx * dx <= radiusSq && ((buffer->m_waterBits[j] >> i) & 1)) {
                             buffer->m_data->Current()[j][i] = strength;
                             buffer->m_data->Previous()[j][i] = strength;
                         }
@@ -1393,7 +1392,7 @@ static inline int GenerationIndex(int p_current, int p_generation)
 // How far the current step of the ripples has run, out of 256. name guessed
 static inline int RipplePhase(CWaterControl* p_water)
 {
-    int phase = (g_game->m_time * 0.001f - p_water->m_unk0x15c) * 256.0f / p_water->m_unk0x160; // name guessed
+    int phase = (g_game->m_time * 0.001f - p_water->m_lastStepTime) * 256.0f / p_water->m_stepTime;
     if (phase < 0) {
         phase = 0;
     }
@@ -1405,21 +1404,21 @@ static inline int RipplePhase(CWaterControl* p_water)
 
 // The height of the water under p_position: the ripples of the four cells
 // around it, each blended between its two generations by how far the current
-// step has run, interpolated between the cells and scaled by m_unk0xb0 / 127.
+// step has run, interpolated between the cells and scaled by m_waveHeight / 127.
 // 0 outside the grid. names guessed
 // FUNCTION: GRACHTEN 0x00457c60
-float CWaterControl::FUN_00457c60(const MEVector3& p_position)
+float CWaterControl::GetHeight(const MEVector3& p_position)
 {
-    MEVector3 local = m_unk0xf4.TransformPoint(p_position); // name guessed
+    MEVector3 local = m_worldToGrid.TransformPoint(p_position); // name guessed
     int x = local.m_x; // name guessed
     int y = local.m_z; // name guessed
-    if (x >= 0 && x < m_unk0xa0 && y >= 0 && y < m_unk0xa0) {
+    if (x >= 0 && x < m_gridSize && y >= 0 && y < m_gridSize) {
         float fx = local.m_x - x; // name guessed
         float fy = local.m_z - y; // name guessed
         int left = x / 8 * 8;     // name guessed
         int top = y / 8 * 8;      // name guessed
-        CWaterNode* tree = m_unk0x124; // name guessed
-        CWaterNode* node = tree->Find(m_unk0xa0, left, top); // name guessed
+        CWaterNode* tree = m_nodes;
+        CWaterNode* node = tree->Find(m_gridSize, left, top); // name guessed
         if (node) {
             x -= left;
             y -= top;
@@ -1441,7 +1440,7 @@ float CWaterControl::FUN_00457c60(const MEVector3& p_position)
                      + Blend(PreviousHeight(buffer, x + 1, y), CurrentHeight(buffer, x + 1, y), phase) * fx) * (1.0f - fy)
                     + (Blend(PreviousHeight(buffer, x, y + 1), CurrentHeight(buffer, x, y + 1), phase) * (1.0f - fx)
                        + Blend(PreviousHeight(buffer, x + 1, y + 1), CurrentHeight(buffer, x + 1, y + 1), phase) * fx) * fy)
-                * m_unk0xb0 * (1.0f / 127.0f);
+                * m_waveHeight * (1.0f / 127.0f);
         }
     }
     return 0.0f;

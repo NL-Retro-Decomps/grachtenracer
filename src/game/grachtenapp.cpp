@@ -1059,7 +1059,7 @@ void CGrachtenApp::HandleMainMenuChoice(int p_choice)
 // The object list's entries as the vector they are.
 static inline std::vector<CObjectEntry>& ObjectEntries()
 {
-    return (std::vector<CObjectEntry>&) g_objectList.m_unk0x08;
+    return (std::vector<CObjectEntry>&) g_objectList.m_allocator;
 }
 
 // A championship: choose it, choose a character, race its tracks one by one and
@@ -1081,7 +1081,7 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
         ChooseRacers(true);
         // The original clears the first entry's score every time round.
         for (unsigned int i = 0; i < ObjectEntries().size(); i++) {
-            ObjectEntries()[0].m_unk0x0c[7] = 0;
+            ObjectEntries()[0].m_raceWords[7] = 0;
         }
         OpenScreen(SCREEN_CHAMPIONSHIP_RACE);
         break;
@@ -1112,11 +1112,11 @@ void CGrachtenApp::HandleChampionshipChoice(int p_choice)
             OpenScreen(SCREEN_MAIN_MENU);
             break;
         }
-        int score = (int) pActive->m_unk0x0c[7];
+        int score = (int) pActive->m_raceWords[7];
         bool bWon = true;
         std::vector<CObjectEntry>& entries = ObjectEntries();
         for (unsigned int k = 0; k < entries.size(); k++) {
-            if ((int) entries[k].m_unk0x0c[7] > score) {
+            if ((int) entries[k].m_raceWords[7] > score) {
                 bWon = false;
             }
         }
@@ -1371,7 +1371,7 @@ apply_volume:
 // FUNCTION: GRACHTEN 0x00407ce0
 void CGrachtenApp::ChooseDemoTrack()
 {
-    if (g_objectList.m_unk0x00 != NULL) {
+    if (g_objectList.m_scenery != NULL) {
         std::vector<CTrackInfo*> tracks;
         std::vector<CChampionshipInfo*> championships;
         unsigned long i;
@@ -1384,7 +1384,7 @@ void CGrachtenApp::ChooseDemoTrack()
                 CTrackInfo* track =
                     GetGameInfo()->GetChampionships()[i]->GetTracks()[j];
                 if (track != NULL && _mbscmp((const unsigned char*) (LPCTSTR) track->m_sceneryFile,
-                        (const unsigned char*) (LPCTSTR) g_objectList.m_unk0x00->m_unk0x00) == 0) {
+                        (const unsigned char*) (LPCTSTR) g_objectList.m_scenery->m_name) == 0) {
                     tracks.push_back(track);
                     championships.push_back(GetGameInfo()->GetChampionships()[i]);
                 }
@@ -1405,14 +1405,14 @@ void CGrachtenApp::ChooseDemoTrack()
 }
 
 // Setters of the shutter, inlined below.
-inline void SetShutterUnk0xa8(CShutterControl* p_shutter, bool p_value)
+inline void SetShutterShowsBoat(CShutterControl* p_shutter, bool p_value)
 {
-    p_shutter->m_unk0xa8 = p_value;
+    p_shutter->m_showsBoat = p_value;
 }
 
-inline void SetShutterUnk0xac(CShutterControl* p_shutter, float p_value)
+inline void SetShutterProgress(CShutterControl* p_shutter, float p_value)
 {
-    p_shutter->m_unk0xac = p_value;
+    p_shutter->m_progress = p_value;
 }
 
 static inline CShutterControl* ShutterOf(CGrachtenApp* p_app)
@@ -1436,7 +1436,7 @@ static inline CGameInfoRecord* TrackOf(CGrachtenApp* p_app)
 // championship, then ", ", string 10008, ": " and the name of the track
 // when there is one.
 // FUNCTION: GRACHTEN 0x00407ec0
-void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
+void CGrachtenApp::MakeLoadShutter(bool p_showTexts, bool p_secretLevel)
 {
     CShutterControl* shutter = new CShutterControl();
     if (m_loadShutter.m_ptr != shutter) {
@@ -1447,10 +1447,10 @@ void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
         m_loadShutter.m_ptr = shutter;
         ((CRefHolder*) &m_loadShutter)->AddRefHolder();
     }
-    ShutterOf(this)->FUN_0044f330(p_unk1);
-    ShutterOf(this)->FUN_0044f360(p_unk2);
-    SetShutterUnk0xa8(ShutterOf(this), true);
-    SetShutterUnk0xac(ShutterOf(this), 0.0f);
+    ShutterOf(this)->ShowTexts(p_showTexts);
+    ShutterOf(this)->ShowSecretLevel(p_secretLevel);
+    SetShutterShowsBoat(ShutterOf(this), true);
+    SetShutterProgress(ShutterOf(this), 0.0f);
     m_loadTotal = 0.0f;
     m_loadStep = 1.0f;
     CString caption;
@@ -1468,7 +1468,7 @@ void CGrachtenApp::MakeLoadShutter(bool p_unk1, bool p_unk2)
 void ShowLoadProgress(float p_progress)
 {
     if (theApp.m_loadShutter.m_ptr) {
-        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->m_unk0xac = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
+        ((CShutterControl*) theApp.m_loadShutter.m_ptr)->m_progress = theApp.m_loadStep * p_progress + theApp.m_loadTotal;
         ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Update();
         g_3dAPI->BeginScene();
         ((CShutterControl*) theApp.m_loadShutter.m_ptr)->Draw();

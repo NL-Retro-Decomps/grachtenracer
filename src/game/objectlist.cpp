@@ -33,10 +33,10 @@ DECOMP_SIZE_ASSERT(CRaceProgress, 0x20)
 DECOMP_SIZE_ASSERT(CObjectEntry, 0x34)
 DECOMP_SIZE_ASSERT(CObjectList, 0x18)
 DECOMP_SIZE_ASSERT(CEntryBlock, 0x0c)
-DECOMP_SIZE_ASSERT(CItemSource, 0x58)
-DECOMP_SIZE_ASSERT(CItemListSource, 0x84)
-DECOMP_SIZE_ASSERT(CItemSourceRef, 0x04)
-DECOMP_SIZE_ASSERT(CItemSourceEntry, 0x44)
+DECOMP_SIZE_ASSERT(CScenery, 0x58)
+DECOMP_SIZE_ASSERT(CStage, 0x84)
+DECOMP_SIZE_ASSERT(CSceneryItemRef, 0x04)
+DECOMP_SIZE_ASSERT(CSceneryItem, 0x44)
 DECOMP_SIZE_ASSERT(CEntryVector, 0x10)
 
 // The linker folded the empty virtuals into this copy, just before the
@@ -61,8 +61,8 @@ bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b)
         return true;
     }
     if (p_a->m_race.m_laps == p_b->m_race.m_laps) {
-        CItemListSource* source = g_objectList.m_unk0x04; // name guessed
-        if (p_a->m_race.m_laps == source->m_unk0x04) {
+        CStage* source = g_objectList.m_stage;
+        if (p_a->m_race.m_laps == source->m_laps) {
             if (p_a->m_race.m_raceTime < p_b->m_race.m_raceTime) {
                 return true;
             }
@@ -93,7 +93,7 @@ bool SortItemLess(CObjectEntry* p_a, CObjectEntry* p_b)
 // the byte is stack garbage. name guessed
 // FUNCTION: GRACHTEN 0x00403230
 CObjectList::CObjectList() :
-    m_unk0x00(0), m_unk0x04(0), m_unk0x08(KeyDefaults().rgch[3])
+    m_scenery(0), m_stage(0), m_allocator(KeyDefaults().rgch[3])
 {
     // CEntryBlock has no constructor of its own; the original zeroes the three
     // pointers here, right after the stores of the initializer list.
@@ -110,10 +110,10 @@ CObjectList::CObjectList() :
 // FUNCTION: GRACHTEN 0x00403250
 CObjectList::~CObjectList()
 {
-    delete m_unk0x00;
-    m_unk0x00 = NULL;
-    delete m_unk0x04;
-    m_unk0x04 = NULL;
+    delete m_scenery;
+    m_scenery = NULL;
+    delete m_stage;
+    m_stage = NULL;
 }
 
 // The entry block walk: it copies the entries of a range over the block from
@@ -141,14 +141,14 @@ void CObjectList::DropEntries() // name guessed
             destination.m_ptr = pSrc->m_boat.m_ptr;
             destination.AddRefHolder();
         }
-        pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
-        pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
-        pDst->m_unk0x0c[2] = pSrc->m_unk0x0c[2];
-        pDst->m_unk0x0c[3] = pSrc->m_unk0x0c[3];
-        pDst->m_unk0x0c[4] = pSrc->m_unk0x0c[4];
-        pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
-        pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
-        pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
+        pDst->m_raceWords[0] = pSrc->m_raceWords[0];
+        pDst->m_raceWords[1] = pSrc->m_raceWords[1];
+        pDst->m_raceWords[2] = pSrc->m_raceWords[2];
+        pDst->m_raceWords[3] = pSrc->m_raceWords[3];
+        pDst->m_raceWords[4] = pSrc->m_raceWords[4];
+        pDst->m_raceWords[5] = pSrc->m_raceWords[5];
+        pDst->m_raceWords[6] = pSrc->m_raceWords[6];
+        pDst->m_raceWords[7] = pSrc->m_raceWords[7];
         pDst->m_position = pSrc->m_position;
         ++pDst;
     }
@@ -180,7 +180,7 @@ void CObjectList::AddEntry(unsigned long p_kind, CCharacterInfo* p_character) //
         return;
     }
 
-    ((std::vector<CObjectEntry>&) m_unk0x08).push_back(CObjectEntry(p_kind, p_character));
+    ((std::vector<CObjectEntry>&) m_allocator).push_back(CObjectEntry(p_kind, p_character));
 }
 
 // The player's entry, or NULL.
@@ -225,7 +225,7 @@ CObjectEntry* CObjectList::FindEntry(unsigned long p_boat) // name guessed
 long CObjectList::IndexOfEntry(CObjectEntry* p_entry) // name guessed
 {
     for (unsigned long i = 0;
-            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+            i < ((std::vector<CObjectEntry>&) m_allocator).size(); i++) {
         if (m_block.m_first + i == p_entry) {
             return i;
         }
@@ -239,9 +239,9 @@ long CObjectList::IndexOfEntry(CObjectEntry* p_entry) // name guessed
 void CObjectList::MakeBoats() // name guessed
 {
     for (unsigned long i = 0;
-            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+            i < ((std::vector<CObjectEntry>&) m_allocator).size(); i++) {
         CController* pController;
-        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) m_unk0x08; // name guessed
+        std::vector<CObjectEntry>& entries = (std::vector<CObjectEntry>&) m_allocator;
         if (entries[i].m_kind == 1) {
             pController = new CUserController;
         }
@@ -250,7 +250,7 @@ void CObjectList::MakeBoats() // name guessed
             CRacerAIController* pAI =
                     dynamic_cast<CRacerAIController*>(pController);
             if (pAI) {
-                pAI->SetGraph(g_objectList.m_unk0x04->m_unk0x28);
+                pAI->SetGraph(g_objectList.m_stage->m_graph);
             }
         }
         else {
@@ -279,7 +279,7 @@ void CObjectList::MakeBoats() // name guessed
 void CObjectList::ReleaseEntries() // name guessed
 {
     for (unsigned long i = 0;
-            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+            i < ((std::vector<CObjectEntry>&) m_allocator).size(); i++) {
         MEControl** pRef = &m_block.m_first[i].m_boat.m_ptr;
         if (*pRef) {
             (*pRef)->Release();
@@ -335,9 +335,9 @@ static inline void SetBoatMatrix(MEControl* p_control, const METransform& p_matr
 // FUNCTION: GRACHTEN 0x00403760
 void CObjectList::StartRace() // name guessed
 {
-    CItemListPoint* pPoint; // name guessed
-    if (m_unk0x04) {
-        pPoint = m_unk0x04->m_unk0x08.begin();
+    CStartPoint* pPoint; // name guessed
+    if (m_stage) {
+        pPoint = m_stage->m_startPoints.begin();
     }
 
     if (g_objectList.FindPlayer() && g_objectList.FindPlayer()->m_boat.m_ptr) {
@@ -348,7 +348,7 @@ void CObjectList::StartRace() // name guessed
     SortObjectEntries(m_block.m_first, m_block.m_last, EntryLess);
 
     for (unsigned long i = 0;
-            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+            i < ((std::vector<CObjectEntry>&) m_allocator).size(); i++) {
         GetEntry(i).m_race.m_laps = 0;
         GetEntry(i).m_race.m_lapTime = 0.0f;
         GetEntry(i).m_race.m_lastLap = 2400.0f;
@@ -370,13 +370,13 @@ void CObjectList::StartRace() // name guessed
             ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetRacing(false);
             ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetPickUp(NULL);
 
-            if (m_unk0x04 && m_unk0x04->m_unk0x08.size() != 0) {
+            if (m_stage && m_stage->m_startPoints.size() != 0) {
                 SetBoatMatrix(GetEntry(i).m_boat, METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform());
                 MEVector3 position = pPoint->GetTransform().GetPosition(); // name guessed
                 GetEntry(i).m_position = MEVector2(position.m_x, position.m_z);
                 pPoint++;
-                if (pPoint == m_unk0x04->m_unk0x08.end()) {
-                    pPoint = m_unk0x04->m_unk0x08.begin();
+                if (pPoint == m_stage->m_startPoints.end()) {
+                    pPoint = m_stage->m_startPoints.begin();
                 }
             }
         }
@@ -406,7 +406,7 @@ bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b)
 void CObjectList::SwitchOnBoats() // name guessed
 {
     for (unsigned long i = 0;
-            i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
+            i < ((std::vector<CObjectEntry>&) m_allocator).size(); i++) {
         if (m_block.m_first[i].m_boat.m_ptr) {
             ((CBoatControl*) m_block.m_first[i].m_boat.m_ptr)->SetRacing(true);
         }
@@ -431,21 +431,21 @@ void CObjectList::SwitchOnBoats() // name guessed
 // FUNCTION: GRACHTEN 0x00403c10
 void CObjectList::Reset() // name guessed
 {
-    CItemSource* pSource = m_unk0x00;
+    CScenery* pSource = m_scenery;
     if (pSource) {
         // The qualified calls: without the class name VC6 runs the scalar
         // deleting destructor instead, as it does for ~CObjectEntry in
         // DropEntries.
-        pSource->CItemSource::~CItemSource();
+        pSource->CScenery::~CScenery();
         operator delete(pSource);
     }
-    CItemListSource*& listSource = m_unk0x04; // name guessed
-    CItemListSource* pListSource = listSource;
-    m_unk0x00 = NULL;
+    CStage*& listSource = m_stage;
+    CStage* pStage = listSource;
+    m_scenery = NULL;
 
-    if (pListSource) {
-        pListSource->CItemListSource::~CItemListSource();
-        operator delete(pListSource);
+    if (pStage) {
+        pStage->CStage::~CStage();
+        operator delete(pStage);
     }
     listSource = NULL;
 
@@ -460,14 +460,14 @@ void CObjectList::Reset() // name guessed
             destination.m_ptr = pSrc->m_boat.m_ptr;
             destination.AddRefHolder();
         }
-        pDst->m_unk0x0c[0] = pSrc->m_unk0x0c[0];
-        pDst->m_unk0x0c[1] = pSrc->m_unk0x0c[1];
-        pDst->m_unk0x0c[2] = pSrc->m_unk0x0c[2];
-        pDst->m_unk0x0c[3] = pSrc->m_unk0x0c[3];
-        pDst->m_unk0x0c[4] = pSrc->m_unk0x0c[4];
-        pDst->m_unk0x0c[5] = pSrc->m_unk0x0c[5];
-        pDst->m_unk0x0c[6] = pSrc->m_unk0x0c[6];
-        pDst->m_unk0x0c[7] = pSrc->m_unk0x0c[7];
+        pDst->m_raceWords[0] = pSrc->m_raceWords[0];
+        pDst->m_raceWords[1] = pSrc->m_raceWords[1];
+        pDst->m_raceWords[2] = pSrc->m_raceWords[2];
+        pDst->m_raceWords[3] = pSrc->m_raceWords[3];
+        pDst->m_raceWords[4] = pSrc->m_raceWords[4];
+        pDst->m_raceWords[5] = pSrc->m_raceWords[5];
+        pDst->m_raceWords[6] = pSrc->m_raceWords[6];
+        pDst->m_raceWords[7] = pSrc->m_raceWords[7];
         pDst->m_position = pSrc->m_position;
         ++pDst;
     }
@@ -492,12 +492,12 @@ void CObjectList::Reset() // name guessed
 // (MEAudioSource's constructor, 0x00474120): lower case, '/' turned into '\\'.
 // The compare itself is the wide-byte one, _mbscmp.
 // FUNCTION: GRACHTEN 0x00403d00
-bool CObjectList::SetItemSource(const char* p_name) // name guessed
+bool CObjectList::SetScenery(const char* p_name)
 {
     bool bChanged = true;
 
-    if (g_objectList.m_unk0x00) {
-        CString strOld(g_objectList.m_unk0x00->m_unk0x00);
+    if (g_objectList.m_scenery) {
+        CString strOld(g_objectList.m_scenery->m_name);
         CString strNew(p_name);
 
         strOld.MakeUpper();
@@ -509,27 +509,27 @@ bool CObjectList::SetItemSource(const char* p_name) // name guessed
     }
 
     if (bChanged) {
-        delete g_objectList.m_unk0x00;
-        g_objectList.m_unk0x00 = new CItemSource(p_name);
+        delete g_objectList.m_scenery;
+        g_objectList.m_scenery = new CScenery(p_name);
     }
 
     return bChanged;
 }
 
-// The list source of the same record: the old one is dropped without the
+// The stage of the same record: the old one is dropped without the
 // pointer being cleared first, and the new one takes its place. Unlike
-// SetItemSource above this is done whether or not there was a source.
+// SetScenery above this is done whether or not there was a source.
 // name guessed
 // FUNCTION: GRACHTEN 0x00403e10
-void CObjectList::SetListSource(const char* p_name) // name guessed
+void CObjectList::SetStage(const char* p_name)
 {
-    delete g_objectList.m_unk0x04;
-    g_objectList.m_unk0x04 = new CItemListSource(p_name);
+    delete g_objectList.m_stage;
+    g_objectList.m_stage = new CStage(p_name);
 }
 
-// The two sources of one record of the loader: the name of the item source at
-// 0x3c and the list source at 0x40. The step this adds to the loading total is
-// 0.04 when the item source was replaced and 1.0 when the name was the one it
+// The two sources of one record of the loader: the name of the scenery at
+// 0x3c and the stage at 0x40. The step this adds to the loading total is
+// 0.04 when the scenery was replaced and 1.0 when the name was the one it
 // already had.
 // names guessed
 
@@ -543,8 +543,8 @@ static inline void SetLoadStep(float p_step)
 void CObjectList::SetSources(CTrackInfo* p_track) // name guessed
 {
     if (p_track) {
-        SetLoadStep(SetItemSource(p_track->m_sceneryFile) ? 0.04f : 1.0f);
-        SetListSource(p_track->m_stageFile);
+        SetLoadStep(SetScenery(p_track->m_sceneryFile) ? 0.04f : 1.0f);
+        SetStage(p_track->m_stageFile);
         theApp.m_loadTotal += theApp.m_loadStep;
     }
 }

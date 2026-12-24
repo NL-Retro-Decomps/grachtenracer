@@ -7,23 +7,23 @@
 #include "objectlist.h"
 #include "unknowns.h" // CRefHolder (0x00403f20)
 
-// This file's angle constants. What they are for is not known yet.
+// This file's angle constants.
 
 // GLOBAL: GRACHTEN 0x005215bc
-static float g_unk0x5215bc = MEDegToRad(30.0f);
+static float g_maxDownAngle = MEDegToRad(30.0f);
 
 // The 15.0 the camera flies at and multiplies the target's matrix with; the
 // exe keeps two named copies, one for the height and one for the factors.
 // name guessed
 // GLOBAL: GRACHTEN 0x004ed5b8
-static const float g_unk0x4ed5b8 = 15.0f;
+static const float g_flyHeight = 15.0f;
 // GLOBAL: GRACHTEN 0x004ed5bc
-static const float g_unk0x4ed5bc = 15.0f;
+static const float g_flyDistance = 15.0f;
 
 DECOMP_SIZE_ASSERT(CHeliCamera, 0xbc)
 
 // FUNCTION: GRACHTEN 0x00442410
-CHeliCamera::CHeliCamera() : MECameraControl(NULL), m_velocity(0.0f, 0.0f, 0.0f), m_unk0xb8(true)
+CHeliCamera::CHeliCamera() : MECameraControl(NULL), m_velocity(0.0f, 0.0f, 0.0f), m_justPlaced(true)
 {
 }
 
@@ -55,15 +55,15 @@ void CHeliCamera::SetTarget(MEControl* p_target)
         return;
     }
 
-    // Above the target, at g_unk0x4ed5b8 high. names guessed
+    // Above the target, at g_flyHeight high. names guessed
     METransform matrix = m_target->m_matrix; // name guessed
     MEVector3 eye = MEVector3(matrix.m_values[3], 0.0f, matrix.m_values[11])
-        + MEVector3(matrix.m_values[2], 0.0f, matrix.m_values[10]) * g_unk0x4ed5bc;
-    eye.m_y = g_unk0x4ed5b8; // name guessed
+        + MEVector3(matrix.m_values[2], 0.0f, matrix.m_values[10]) * g_flyDistance;
+    eye.m_y = g_flyHeight;
     matrix.SetPosition(eye);
     m_matrix = matrix;
     m_velocity = MEVector3(0.0f, 0.0f, 0.0f);
-    m_unk0xb8 = true;
+    m_justPlaced = true;
     Update();
 }
 
@@ -84,7 +84,7 @@ static const float g_longestFrame = 2.0f; // name guessed
 // The level's canal bounds. name guessed
 static inline CCanalBounds* GetCanalBounds()
 {
-    return (CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10;
+    return (CCanalBounds*) g_objectList.m_scenery->m_canalBounds;
 }
 
 // The update calls the three-float constructor at 0x00413490 for both
@@ -169,7 +169,7 @@ void CHeliCamera::Update()
             force = Times(level, g_pull);
         }
         else {
-            force = Times(level, (distance - g_unk0x4ed5bc) * g_pull / g_unk0x4ed5bc);
+            force = Times(level, (distance - g_flyDistance) * g_pull / g_flyDistance);
         }
 
         eye += Sum(ScaledBy(step, m_velocity), Times(force, step * step * 0.5f));
@@ -192,7 +192,7 @@ void CHeliCamera::Update()
     else {
         NormalizeView(look);
     }
-    if (DotOf(look, MEVector3(0.0f, -1.0f, 0.0f)) > cos(g_unk0x5215bc)) {
+    if (DotOf(look, MEVector3(0.0f, -1.0f, 0.0f)) > cos(g_maxDownAngle)) {
         look.m_y = 0.0f;
         if (IsTinyInline(look)) {
             look = MEVector3(0.0f, 0.0f, 1.0f);
@@ -200,7 +200,7 @@ void CHeliCamera::Update()
         else {
             NormalizeTilt(look);
         }
-        look.m_y = -tan(g_unk0x5215bc);
+        look.m_y = -tan(g_maxDownAngle);
         NormalizeTilt(look);
     }
 
@@ -217,10 +217,10 @@ void CHeliCamera::Update()
     view.m_values[6] = look.m_y;
     view.m_values[10] = look.m_z;
 
-    if (m_unk0xb8) {
+    if (m_justPlaced) {
         view.SetPosition(eye);
         m_matrix = view;
-        m_unk0xb8 = false;
+        m_justPlaced = false;
         return;
     }
 

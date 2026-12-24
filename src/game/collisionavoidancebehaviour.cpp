@@ -112,7 +112,7 @@ float CCollisionAvoidanceBehaviour::ProbeWall(const MEVector3& p_position, MEVec
     float result = 0.0f;
     MEVector3 end = p_position + METransform(MEVector3(p_angle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)).TransformPoint(p_direction) * p_length;
     MEHit hit;
-    if (g_objectList.m_unk0x00->m_unk0x10->IntersectsLine(p_position, end, &hit, NULL)) {
+    if (g_objectList.m_scenery->m_canalBounds->IntersectsLine(p_position, end, &hit, NULL)) {
         float distance = Distance(hit.m_point, p_position);
         float range = Distance(end, p_position);
         if (distance < p_margin) {

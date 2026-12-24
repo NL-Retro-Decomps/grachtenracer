@@ -32,35 +32,35 @@ CWaterArea::~CWaterArea()
 void CWaterArea::SetPosition(const MEVector2& p_position)
 {
     m_position = p_position;
-    FUN_004591f0();
+    PlaceBuoys();
 }
 
 // FUNCTION: GRACHTEN 0x00427ee0
 void CWaterArea::SetSize(const MEVector2& p_size)
 {
     m_size = p_size;
-    FUN_004591f0();
+    PlaceBuoys();
 }
 
 // FUNCTION: GRACHTEN 0x00427f00
 float CWaterArea::GetWidth() const // name guessed
 {
-    return m_unk0x10;
+    return m_width;
 }
 
 // FUNCTION: GRACHTEN 0x00427f10
-void CWaterArea::SetUnk0x10(float p_unk0x10)
+void CWaterArea::SetWidth(float p_width)
 {
-    m_unk0x10 = p_unk0x10;
-    FUN_004591f0();
+    m_width = p_width;
+    PlaceBuoys();
 }
 
 // The level editor's big slot news these with a position, a size and 0x10;
-// the controls and the springs stay NULL until FUN_004591f0. names guessed
+// the controls and the springs stay NULL until PlaceBuoys. names guessed
 // FUNCTION: GRACHTEN 0x00458990
-CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_unk0x10)
-    : m_position(p_position), m_size(p_size), m_unk0x10(p_unk0x10),
-      m_unk0x14(NULL), m_unk0x18(NULL), m_unk0x1c(NULL), m_unk0x20(NULL)
+CWaterArea::CWaterArea(const MEVector2& p_position, const MEVector2& p_size, float p_width)
+    : m_position(p_position), m_size(p_size), m_width(p_width),
+      m_firstSpring(NULL), m_secondSpring(NULL), m_firstBuoy(NULL), m_secondBuoy(NULL)
 {
 }
 
@@ -86,8 +86,8 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
     float alongFrom = (p_from - m_position).Dot(m_size); // name guessed
     float alongTo = (p_to - m_position).Dot(m_size);     // name guessed
     if (SignsDiffer(alongTo, alongFrom)) {
-        float acrossFrom = Perpendicular(m_size).Dot(p_from - m_position) / (m_unk0x10 * 0.5f + g_waypointMargin); // name guessed
-        float acrossTo = Perpendicular(m_size).Dot(p_to - m_position) / (m_unk0x10 * 0.5f + g_waypointMargin);     // name guessed
+        float acrossFrom = Perpendicular(m_size).Dot(p_from - m_position) / (m_width * 0.5f + g_waypointMargin); // name guessed
+        float acrossTo = Perpendicular(m_size).Dot(p_to - m_position) / (m_width * 0.5f + g_waypointMargin);     // name guessed
         float across = (acrossTo - acrossFrom) * alongFrom / (alongTo - alongFrom) + acrossFrom; // name guessed
         return across >= -1.0f && across <= 1.0f;
     }
@@ -101,24 +101,24 @@ bool CWaterArea::Crosses(const MEVector2& p_from, const MEVector2& p_to)
 // FUNCTION: GRACHTEN 0x00459180
 void CWaterArea::Destroy()
 {
-    if (m_unk0x14) {
-        m_unk0x14->ReleaseCount();
-        m_unk0x14.m_ptr = NULL;
+    if (m_firstSpring) {
+        m_firstSpring->ReleaseCount();
+        m_firstSpring.m_ptr = NULL;
     }
-    if (m_unk0x18) {
-        m_unk0x18->ReleaseCount();
-        m_unk0x18.m_ptr = NULL;
+    if (m_secondSpring) {
+        m_secondSpring->ReleaseCount();
+        m_secondSpring.m_ptr = NULL;
     }
-    if (m_unk0x1c) {
-        m_unk0x1c->Kill();
-        if (m_unk0x1c) {
-            m_unk0x1c->ReleaseCount();
-            m_unk0x1c.m_ptr = NULL;
+    if (m_firstBuoy) {
+        m_firstBuoy->Kill();
+        if (m_firstBuoy) {
+            m_firstBuoy->ReleaseCount();
+            m_firstBuoy.m_ptr = NULL;
         }
     }
-    if (m_unk0x20) {
-        m_unk0x20->Kill();
-        MERelease(m_unk0x20.m_ptr);
+    if (m_secondBuoy) {
+        m_secondBuoy->Kill();
+        MERelease(m_secondBuoy.m_ptr);
     }
 }
 
@@ -129,17 +129,17 @@ static inline void SetBuoyMatrix(const METransform& p_matrix, MEControl* p_buoy)
 }
 
 // FUNCTION: GRACHTEN 0x004591f0
-void CWaterArea::FUN_004591f0()
+void CWaterArea::PlaceBuoys()
 {
-    if (m_unk0x1c) {
-        MEVector2 side = m_position + MEVector2(-m_size.m_y, m_size.m_x) * m_unk0x10 * 0.5f; // name guessed
-        SetBuoyMatrix(METransform(MEVector3(side.m_x, 0.0f, side.m_y)), m_unk0x1c);
-        m_unk0x14->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
+    if (m_firstBuoy) {
+        MEVector2 side = m_position + MEVector2(-m_size.m_y, m_size.m_x) * m_width * 0.5f; // name guessed
+        SetBuoyMatrix(METransform(MEVector3(side.m_x, 0.0f, side.m_y)), m_firstBuoy);
+        m_firstSpring->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
     }
-    if (m_unk0x20) {
-        MEVector2 side = m_position.Difference(MEVector2(-m_size.m_y, m_size.m_x) * m_unk0x10 * 0.5f); // name guessed
-        SetBuoyMatrix(METransform(MEVector3(side.m_x, 0.0f, side.m_y)), m_unk0x20);
-        m_unk0x18->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
+    if (m_secondBuoy) {
+        MEVector2 side = m_position.Difference(MEVector2(-m_size.m_y, m_size.m_x) * m_width * 0.5f); // name guessed
+        SetBuoyMatrix(METransform(MEVector3(side.m_x, 0.0f, side.m_y)), m_secondBuoy);
+        m_secondSpring->m_a = MESpringEnd(NULL, MEVector3(side.m_x, -5.0f, side.m_y));
     }
 }
 
@@ -148,10 +148,10 @@ void CWaterArea::FUN_004591f0()
 // FUNCTION: GRACHTEN 0x00459380
 bool CWaterArea::Pick(const MEVector3& p_from, const MEVector3& p_to, MEPick& p_pick)
 {
-    if (m_unk0x1c && m_unk0x1c->Pick(p_from, p_to, p_pick)) {
+    if (m_firstBuoy && m_firstBuoy->Pick(p_from, p_to, p_pick)) {
         return true;
     }
-    if (m_unk0x20 && m_unk0x20->Pick(p_from, p_to, p_pick)) {
+    if (m_secondBuoy && m_secondBuoy->Pick(p_from, p_to, p_pick)) {
         return true;
     }
     return false;

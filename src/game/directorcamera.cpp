@@ -17,13 +17,13 @@ static const float g_maxDistance = 15.0f; // name guessed
 
 // FUNCTION: GRACHTEN 0x0043f2d0
 CDirectorCamera::CDirectorCamera() :
-    MECameraControl(NULL), m_unk0xb8(0), m_unk0xbc(g_game->GetTime()), m_unk0xc0(9000), m_unk0xc4(g_game->GetTime()),
-    m_unk0xc8(15000)
+    MECameraControl(NULL), m_activeCamera(0), m_cameraStart(g_game->GetTime()), m_cameraDuration(9000), m_targetStart(g_game->GetTime()),
+    m_targetDuration(15000)
 {
-    m_unk0xac = new CChaseCamera();
-    m_unk0xac->m_unk0xc8 = false;
-    m_unk0xb0 = new CFixedCamera();
-    m_unk0xb4 = new CHeliCamera();
+    m_chaseCamera = new CChaseCamera();
+    m_chaseCamera->m_takesKeys = false;
+    m_fixedCamera = new CFixedCamera();
+    m_heliCamera = new CHeliCamera();
     ChangeCamera();
     Update();
 }
@@ -48,8 +48,8 @@ CDirectorCamera::~CDirectorCamera()
 void CDirectorCamera::SetTarget(MEControl* p_target)
 {
     if (m_target != p_target) {
-        m_unk0xc4 = g_game->m_time;
-        m_unk0xc8 = MERandom(5000) + 10000;
+        m_targetStart = g_game->m_time;
+        m_targetDuration = MERandom(5000) + 10000;
     }
     if (m_target != p_target) {
         if (m_target) {
@@ -61,9 +61,9 @@ void CDirectorCamera::SetTarget(MEControl* p_target)
     }
     // With inlining off the holders' operator-> would be a call; the
     // original reads the pointers directly.
-    m_unk0xac.m_ptr->SetTarget(m_target);
-    m_unk0xb4.m_ptr->SetTarget(m_target);
-    m_unk0xb0.m_ptr->SetTarget(m_target);
+    m_chaseCamera.m_ptr->SetTarget(m_target);
+    m_heliCamera.m_ptr->SetTarget(m_target);
+    m_fixedCamera.m_ptr->SetTarget(m_target);
 }
 
 #pragma inline_depth()
@@ -71,21 +71,21 @@ void CDirectorCamera::SetTarget(MEControl* p_target)
 // FUNCTION: GRACHTEN 0x0043f640
 void CDirectorCamera::Update()
 {
-    if (g_game->m_time - m_unk0xbc > m_unk0xc0 || (m_unk0xb8 == 1 && !m_unk0xb0->m_unk0xad)) {
+    if (g_game->m_time - m_cameraStart > m_cameraDuration || (m_activeCamera == 1 && !m_fixedCamera->m_targetInSight)) {
         ChangeCamera();
     }
-    switch (m_unk0xb8) {
+    switch (m_activeCamera) {
     case 0:
-        m_unk0xac->Update();
-        m_matrix = m_unk0xac->m_matrix;
+        m_chaseCamera->Update();
+        m_matrix = m_chaseCamera->m_matrix;
         break;
     case 1:
-        m_unk0xb0->Update();
-        m_matrix = m_unk0xb0->m_matrix;
+        m_fixedCamera->Update();
+        m_matrix = m_fixedCamera->m_matrix;
         break;
     case 2:
-        m_unk0xb4->Update();
-        m_matrix = m_unk0xb4->m_matrix;
+        m_heliCamera->Update();
+        m_matrix = m_heliCamera->m_matrix;
         break;
     }
 }
@@ -96,7 +96,7 @@ void CDirectorCamera::Update()
 // FUNCTION: GRACHTEN 0x0043f700
 void CDirectorCamera::ChangeCamera()
 {
-    if (m_target == NULL || g_game->m_time - m_unk0xc4 > m_unk0xc8) {
+    if (m_target == NULL || g_game->m_time - m_targetStart > m_targetDuration) {
         CObjectEntry* pFirst = g_objectList.m_block.m_first; // name guessed
         int count;
         if (pFirst == NULL) {
@@ -112,18 +112,18 @@ void CDirectorCamera::ChangeCamera()
         SetTarget(m_target);
     }
     int chance = MERandom(100);
-    if (chance < 20 && m_unk0xb8 != 0) {
-        m_unk0xb8 = 0;
-        m_unk0xac->FUN_0043e630(MERandomFloat(g_maxDistance - g_minDistance) + g_minDistance);
-        m_unk0xbc = g_game->m_time;
+    if (chance < 20 && m_activeCamera != 0) {
+        m_activeCamera = 0;
+        m_chaseCamera->SetDistance(MERandomFloat(g_maxDistance - g_minDistance) + g_minDistance);
+        m_cameraStart = g_game->m_time;
     }
-    else if (chance < 40 && m_unk0xb8 != 2) {
-        m_unk0xb8 = 2;
-        m_unk0xbc = g_game->m_time;
+    else if (chance < 40 && m_activeCamera != 2) {
+        m_activeCamera = 2;
+        m_cameraStart = g_game->m_time;
     }
     else {
-        m_unk0xb8 = 1;
-        m_unk0xbc = g_game->m_time;
+        m_activeCamera = 1;
+        m_cameraStart = g_game->m_time;
     }
-    m_unk0xc0 = MERandom(6000) + 3000;
+    m_cameraDuration = MERandom(6000) + 3000;
 }

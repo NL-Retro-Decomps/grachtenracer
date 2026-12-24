@@ -300,9 +300,9 @@ bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
 // news one per entry while they fill the 3D menu. name guessed
 // FUNCTION: GRACHTEN 0x004154e0
 CMenuModuleUnk0x18::Item::Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c,
-    float p_unk0x10, bool p_active, Page* p_unk0x14, Page* p_unk0x18) :
+    float p_width, bool p_active, Page* p_unk0x14, Page* p_unk0x18) :
     m_index(p_index), m_active(p_active), m_unk0x08(p_unk0x08), m_unk0x0c(p_unk0x0c),
-    m_unk0x10(p_unk0x10), m_unk0x14(p_unk0x14), m_unk0x18(p_unk0x18)
+    m_unk0x10(p_width), m_unk0x14(p_unk0x14), m_unk0x18(p_unk0x18)
 {
 }
 

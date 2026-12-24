@@ -56,7 +56,7 @@ DECOMP_SIZE_ASSERT(CCanalBounds, 0xcc)
 
 // FUNCTION: GRACHTEN 0x0043b890
 CCanalBounds::CCanalBounds() :
-    m_unk0xb0(NULL), m_unk0xb4(FLT_MAX, 0.0f, FLT_MAX), m_unk0xc0(FLT_MIN, 0.0f, FLT_MIN)
+    m_root(NULL), m_min(FLT_MAX, 0.0f, FLT_MAX), m_max(FLT_MIN, 0.0f, FLT_MIN)
 {
 }
 
@@ -66,13 +66,13 @@ CString CCanalBounds::GetName()
     return "CCanalBounds";
 }
 
-// Deletes the root and its children; m_unk0xa0 is freed by its member
+// Deletes the root and its children; m_visited is freed by its member
 // destructor.
 // names guessed
 // FUNCTION: GRACHTEN 0x0043b950
 CCanalBounds::~CCanalBounds()
 {
-    delete m_unk0xb0;
+    delete m_root;
 }
 
 // Looks like the compiler's `scalar deleting destructor', but the destructor
@@ -206,15 +206,15 @@ CCanalBoundsNode* CCanalBounds::BuildTree(std::vector<CCanalBoundsNode*>& p_node
         }
         p_nodes.erase(p_nodes.begin());
     }
-    root->m_unk0x10 = inside.empty() ? NULL : BuildTree(inside);
-    root->m_unk0x14 = outside.empty() ? NULL : BuildTree(outside);
+    root->m_inside = inside.empty() ? NULL : BuildTree(inside);
+    root->m_outside = outside.empty() ? NULL : BuildTree(outside);
     return root;
 }
 
 // FUNCTION: GRACHTEN 0x0043c7f0
 CCanalBoundsNode* CCanalBounds::FindNode(const MEVector2& p_point)
 {
-    return FindNode(m_unk0xb0, p_point);
+    return FindNode(m_root, p_point);
 }
 
 // FUNCTION: GRACHTEN 0x0043c8a0
@@ -225,12 +225,12 @@ CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVecto
             if (p_point.m_y >= p_node->m_box.m_min.m_y && p_point.m_y <= p_node->m_box.m_max.m_y && p_node->Contains(p_point)) {
                 return p_node;
             }
-            CCanalBoundsNode* found = FindNode(p_node->m_unk0x10, p_point); // name guessed
+            CCanalBoundsNode* found = FindNode(p_node->m_inside, p_point); // name guessed
             if (found) {
                 return found;
             }
         }
-        p_node = p_node->m_unk0x14;
+        p_node = p_node->m_outside;
     }
     return NULL;
 }
@@ -238,7 +238,7 @@ CCanalBoundsNode* CCanalBounds::FindNode(CCanalBoundsNode* p_node, const MEVecto
 // FUNCTION: GRACHTEN 0x0043c950
 bool CCanalBounds::Collide(MECollisionTree* p_ray, MEHit* p_hit, MEControl*)
 {
-    return FUN_0043c970(NULL, p_ray, p_hit);
+    return CollideTree(NULL, p_ray, p_hit);
 }
 
 static inline float Square(float p_value) // name guessed
@@ -256,7 +256,7 @@ static inline void ClearVisited(std::vector<CCanalBoundsNode*>& p_nodes) // name
 }
 
 // FUNCTION: GRACHTEN 0x0043c970
-bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit)
+bool CCanalBounds::CollideTree(CCanalBoundsNode* p_node, MECollisionTree* p_ray, MEHit* p_hit)
 {
     MEVector2 center(p_ray->m_sphere.m_center.m_x, p_ray->m_sphere.m_center.m_z); // name guessed
     CCanalBoundsNode* node = NULL; // name guessed
@@ -285,8 +285,8 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray
             return true;
         }
     }
-    ClearVisited(m_unk0xa0);
-    if (!FUN_0043ccd0(node, center, Square(p_ray->m_sphere.m_radius), p_ray->m_children.size() > 0 ? NULL : p_hit)) {
+    ClearVisited(m_visited);
+    if (!CollideCircle(node, center, Square(p_ray->m_sphere.m_radius), p_ray->m_children.size() > 0 ? NULL : p_hit)) {
         return false;
     }
     if (p_ray->m_children.size() == 0) {
@@ -298,7 +298,7 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray
     unsigned int i; // name guessed
     if (!p_hit) {
         for (i = 0; i < p_ray->m_children.size(); i++) {
-            if (FUN_0043c970(node, &p_ray->m_children[i], NULL)) {
+            if (CollideTree(node, &p_ray->m_children[i], NULL)) {
                 return true;
             }
         }
@@ -307,7 +307,7 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray
     bool found = false; // name guessed
     MEHit hit;          // name guessed
     for (i = 0; i < p_ray->m_children.size(); i++) {
-        if (FUN_0043c970(node, &p_ray->m_children[i], &hit)) {
+        if (CollideTree(node, &p_ray->m_children[i], &hit)) {
             if (!found || hit.m_depth > p_hit->m_depth) {
                 *p_hit = hit;
             }
@@ -318,10 +318,10 @@ bool CCanalBounds::FUN_0043c970(CCanalBoundsNode* p_node, MECollisionTree* p_ray
 }
 
 // FUNCTION: GRACHTEN 0x0043ccd0
-bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit)
+bool CCanalBounds::CollideCircle(CCanalBoundsNode* p_node, const MEVector2& p_center, float p_radiusSquared, MEHit* p_hit)
 {
     bool found = false; // name guessed
-    m_unk0xa0.push_back(p_node);
+    m_visited.push_back(p_node);
     for (std::vector<CCanalBoundsPoint>::iterator it = p_node->m_points.begin(); it != p_node->m_points.end(); it++) {
         MEVector2 offset = p_center - it->m_position;     // name guessed
         float along = offset.m_y * it->m_direction.m_y + offset.m_x * it->m_direction.m_x; // name guessed
@@ -360,15 +360,15 @@ bool CCanalBounds::FUN_0043ccd0(CCanalBoundsNode* p_node, const MEVector2& p_cen
             }
             found = true;
         }
-        else if (std::find(m_unk0xa0.begin(), m_unk0xa0.end(), it->m_neighbour) == m_unk0xa0.end()
-                 && FUN_0043ccd0(it->m_neighbour, p_center, p_radiusSquared, p_hit)) {
+        else if (std::find(m_visited.begin(), m_visited.end(), it->m_neighbour) == m_visited.end()
+                 && CollideCircle(it->m_neighbour, p_center, p_radiusSquared, p_hit)) {
             found = true;
         }
     }
     return found;
 }
 
-// VTable0x2c below runs out of VC6's inline budget: it inlines the vector
+// IntersectsLine below runs out of VC6's inline budget: it inlines the vector
 // difference and Length but calls what is inside them, the constructor
 // 0x00413490 and LengthSquared (0x00423230). Names guessed.
 #pragma inline_depth(0)
@@ -403,7 +403,7 @@ bool CCanalBounds::IntersectsLine(const MEVector3& p_from, const MEVector3& p_to
     // its first level.
     CCanalBoundsNode* node; // name guessed
 #pragma inline_depth(0)
-    node = FindNode(m_unk0xb0, from);
+    node = FindNode(m_root, from);
 #pragma inline_depth()
     if (!node) {
         if (p_hit) {

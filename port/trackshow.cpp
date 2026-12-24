@@ -73,14 +73,14 @@ private:
 
         g_objectList.SetSources(track);
         new MEWorld; // becomes g_world
-        g_objectList.m_unk0x00->FUN_0040eae0();
-        g_objectList.m_unk0x04->FUN_004119e0();
-        g_world->SetFog(g_objectList.m_unk0x04->m_fog);
+        g_objectList.m_scenery->AddToWorld();
+        g_objectList.m_stage->AddToWorld();
+        g_world->SetFog(g_objectList.m_stage->m_fog);
 
         // Behind the first starting place, a little above the water.
         METransform place;
-        if (!g_objectList.m_unk0x04->m_unk0x08.empty()) {
-            place = g_objectList.m_unk0x04->m_unk0x08[0].GetTransform();
+        if (!g_objectList.m_stage->m_startPoints.empty()) {
+            place = g_objectList.m_stage->m_startPoints[0].GetTransform();
         }
         MEVector3 forward = place.GetAxisZ();
         m_camera = new MEStrafingCamera;
@@ -89,14 +89,14 @@ private:
         g_world->AddChild(m_camera);
         g_game->Update();
         g_game->Update();
-        return g_objectList.m_unk0x00->m_unk0x08;
+        return g_objectList.m_scenery->m_level;
     }
 
     // As CGameModule::Close.
     void Close()
     {
-        if (g_objectList.m_unk0x00) {
-            g_objectList.m_unk0x00->EnableAmbientSounds(false);
+        if (g_objectList.m_scenery) {
+            g_objectList.m_scenery->EnableAmbientSounds(false);
         }
         MERelease(g_world);
         m_camera = NULL;

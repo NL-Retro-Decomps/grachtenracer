@@ -57,9 +57,9 @@ void CChampionshipRaceModule::UpdateState()
                 CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
                 unsigned long count = first ? g_objectList.m_block.m_last - first : 0; // name guessed
                 if (count >= 3) {
-                    g_objectList.GetEntry(0).m_unk0x0c[7] += 5;
-                    g_objectList.GetEntry(1).m_unk0x0c[7] += 3;
-                    g_objectList.GetEntry(2).m_unk0x0c[7] += 1;
+                    g_objectList.GetEntry(0).m_raceWords[7] += 5;
+                    g_objectList.GetEntry(1).m_raceWords[7] += 3;
+                    g_objectList.GetEntry(2).m_raceWords[7] += 1;
                 }
                 ShowStandings();
                 m_state = 9;
@@ -82,13 +82,13 @@ void CChampionshipRaceModule::UpdateState()
         else {
             if (!m_unk0x64) {
                 m_unk0x64 = true;
-                m_unk0x4c->FUN_0044f2b0();
+                m_unk0x4c->Lower();
                 CChampionshipInfo* tracks = theApp.m_championship; // name guessed
                 bool last = false; // name guessed: the championship's last track
                 if (tracks) {
                     last = tracks->GetTracks().back() == theApp.m_track;
                 }
-                m_unk0x4c->FUN_0044f330(!last);
+                m_unk0x4c->ShowTexts(!last);
                 m_state = 8;
             }
             m_unk0x64 = true;
@@ -141,7 +141,7 @@ void CChampionshipRaceModule::ShowStandings()
             TextBoxOf(this)->SetRowColors(i, g_unk0x520a00, g_unk0x520a00);
         }
         CString points; // name guessed
-        points.Format("%d", entries[i]->m_unk0x0c[7]);
+        points.Format("%d", entries[i]->m_raceWords[7]);
         TextBoxOf(this)->SetCell(1, i, std::string(name));
         TextBoxOf(this)->SetCell(3, i, std::string(points));
     }

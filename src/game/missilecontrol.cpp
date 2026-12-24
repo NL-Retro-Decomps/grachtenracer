@@ -16,45 +16,45 @@
 
 // FUNCTION: GRACHTEN 0x00462ea0
 CMissileControl::CMissileControl(const METransform& p_matrix, const MEVector3& p_position, CBoat* p_owner, CBoat* p_target, bool p_right) :
-    MEModelControl(p_matrix, "Media\\Powerups\\w_missile.meo"), m_unk0xb8(g_game->GetTime()), m_unk0xbc(p_target),
-    m_velocity(p_position), m_speed(0), m_unk0xd0(NULL), m_unk0xd4(NULL)
+    MEModelControl(p_matrix, "Media\\Powerups\\w_missile.meo"), m_launchTime(g_game->GetTime()), m_target(p_target),
+    m_velocity(p_position), m_speed(0), m_flySound(NULL), m_hitSound(NULL)
 {
     if (p_right) {
-        m_unk0xd4 = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
-        m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", (MEObject*) this);
+        m_hitSound = g_audioManager->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", (MEObject*) this);
+        m_flySound = g_audioManager->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", (MEObject*) this);
     }
     else {
-        m_unk0xd4 = g_audioManager->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", (MEObject*) this);
-        m_unk0xd0 = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
+        m_hitSound = g_audioManager->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", (MEObject*) this);
+        m_flySound = g_audioManager->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", (MEObject*) this);
     }
-    m_unk0xd0->Play(true);
+    m_flySound->Play(true);
     // The trail assignment keeps the release at 0x00404530 out of line.
     MEControl* trail = new CMissileTrail(); // name guessed
-    if (m_unk0xd8.m_ptr != trail) {
-        if (m_unk0xd8.m_ptr) {
-            m_unk0xd8.m_ptr->ReleaseCount();
-            m_unk0xd8.m_ptr = NULL;
+    if (m_trail.m_ptr != trail) {
+        if (m_trail.m_ptr) {
+            m_trail.m_ptr->ReleaseCount();
+            m_trail.m_ptr = NULL;
         }
-        m_unk0xd8.m_ptr = trail;
+        m_trail.m_ptr = trail;
         if (trail) {
             trail->AddRef();
         }
     }
     MEVector3 position(m_matrix.m_values[3], m_matrix.m_values[7], m_matrix.m_values[11]);
-    ((CMissileTrail*) (MEControl*) m_unk0xd8)->FUN_0044c040(position);
-    g_world->AddChild(m_unk0xd8);
+    ((CMissileTrail*) (MEControl*) m_trail)->AddPoint(position);
+    g_world->AddChild(m_trail);
 }
 
 // FUNCTION: GRACHTEN 0x00463070
 CMissileControl::~CMissileControl()
 {
-    delete m_unk0xd4;
-    m_unk0xd4 = NULL;
-    delete m_unk0xd0;
-    m_unk0xd0 = NULL;
-    if (m_unk0xd8) {
-        m_unk0xd8->Kill();
-        m_unk0xd8.Clear();
+    delete m_hitSound;
+    m_hitSound = NULL;
+    delete m_flySound;
+    m_flySound = NULL;
+    if (m_trail) {
+        m_trail->Kill();
+        m_trail.Clear();
     }
 }
 
@@ -64,13 +64,13 @@ MEParticleSystem* CMissileControl::CreateExplosion(const METransform& p_matrix)
     return MECreateEffect(p_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff");
 }
 
-// The original clears m_unk0x60 before it loads m_unk0xbc.
+// The original clears m_alive before it loads m_target.
 // FUNCTION: GRACHTEN 0x00463210
 void CMissileControl::Kill()
 {
     m_alive = false;
-    m_unk0xbc.Clear();
-    m_unk0xd8.Clear();
+    m_target.Clear();
+    m_trail.Clear();
 }
 
 // The boat the missiles go for: of the boats no more than about 45 degrees
@@ -206,8 +206,8 @@ static inline void SetMatrixAxisZ(METransform& p_matrix, const MEVector3& p_axis
 void CMissileControl::Update()
 {
     MEModelControl::Update();
-    if (g_game->m_time - m_unk0xb8 > 20000) {
-        FUN_004639a0();
+    if (g_game->m_time - m_launchTime > 20000) {
+        Explode();
         return;
     }
     METransform matrix = m_matrix; // name guessed
@@ -217,9 +217,9 @@ void CMissileControl::Update()
         time -= step;
         m_speed = min(step * 75.0f + m_speed, 150.0f);
 
-        MEVector3 direction = m_unk0xbc.m_ptr
+        MEVector3 direction = m_target.m_ptr
             ? (const MEVector3&) (const CThreeDwords&) Difference(
-                  (const MEVector3&) (const CThreeDwords&) PositionOf(((MEControl*) m_unk0xbc.m_ptr)->m_matrix),
+                  (const MEVector3&) (const CThreeDwords&) PositionOf(((MEControl*) m_target.m_ptr)->m_matrix),
                   (const MEVector3&) (const CThreeDwords&) PositionOf(matrix)
               )
             : (const MEVector3&) (const CThreeDwords&) ScaledBy((const MEVector3&) (const CThreeDwords&) Negated((const MEVector3&) (const CThreeDwords&) AxisZOf(m_matrix)), 100.0f); // name guessed
@@ -244,12 +244,12 @@ void CMissileControl::Update()
         SetMatrixAxisX(matrix, direction.Perpendicular());
         SetMatrixAxisY(matrix, (const MEVector3&) (const CThreeDwords&) CrossOf((const MEVector3&) (const CThreeDwords&) AxisZOf(matrix), (const MEVector3&) (const CThreeDwords&) AxisXOf(matrix)));
 
-        CMissileTrail* trail = (CMissileTrail*) m_unk0xd8.m_ptr; // name guessed
-        trail->FUN_0044c040(matrix.GetTranslation());
+        CMissileTrail* trail = (CMissileTrail*) m_trail.m_ptr;
+        trail->AddPoint(matrix.GetTranslation());
         if (matrix.GetTranslation().m_y < -2.0f || distance < 5.0f
-            || !((CCanalBounds*) g_objectList.m_unk0x00->m_unk0x10)->FindNode(GetGroundPosition(matrix.GetTranslation()))
-            || ((CBridgeBounds*) g_objectList.m_unk0x00->m_unk0x18)->Contains(matrix.GetTranslation())) {
-            FUN_004639a0();
+            || !((CCanalBounds*) g_objectList.m_scenery->m_canalBounds)->FindNode(GetGroundPosition(matrix.GetTranslation()))
+            || ((CBridgeBounds*) g_objectList.m_scenery->m_bridgeBounds)->Contains(matrix.GetTranslation())) {
+            Explode();
             return;
         }
     }
@@ -264,18 +264,18 @@ static const float g_missileBlast = 15.0f; // name guessed
 // the effect. The trail ends, the sounds stop and the missile goes away.
 // names guessed
 // FUNCTION: GRACHTEN 0x004639a0
-void CMissileControl::FUN_004639a0()
+void CMissileControl::Explode()
 {
     ApplyBlast(m_matrix.GetPosition() + MEVector3(0.0f, g_missileBlast * -0.5f, 0.0f), g_missileBlast, 3000.0f, 500.0f);
     if (m_matrix.GetPosition().m_y < g_missileBlast * 0.5f) {
         MEVector3 position = m_matrix.GetPosition(); // name guessed
-        g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
+        g_objectList.m_scenery->m_water->MakeWave(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
     }
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MissileExplosion.iff"));
-    ((CMissileTrail*) m_unk0xd8.m_ptr)->Start();
-    m_unk0xd0->Stop();
-    m_unk0xd4->Play(false);
-    m_unk0xd4->Release(false);
-    m_unk0xd4 = NULL;
+    ((CMissileTrail*) m_trail.m_ptr)->End();
+    m_flySound->Stop();
+    m_hitSound->Play(false);
+    m_hitSound->Release(false);
+    m_hitSound = NULL;
     Kill();
 }

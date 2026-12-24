@@ -263,10 +263,10 @@ public:
         // are in; in the original the order of the files took care of that.
         g_models.Vec().clear();
         // The stage first: it takes its things out of the scenery.
-        delete g_objectList.m_unk0x04;
-        delete g_objectList.m_unk0x00;
-        g_objectList.m_unk0x00 = NULL;
-        g_objectList.m_unk0x04 = NULL;
+        delete g_objectList.m_stage;
+        delete g_objectList.m_scenery;
+        g_objectList.m_scenery = NULL;
+        g_objectList.m_stage = NULL;
         if (m_window) {
             MEShutdown(); // also deletes m_api
             SDL_DestroyWindow(m_window);

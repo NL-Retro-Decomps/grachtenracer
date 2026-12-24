@@ -15,7 +15,7 @@
 // globals at 0x0052067c down to 0x00520464. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x0040db40-0x0040e3a0.
 // VC6 puts a global's initializer where the global is defined, so this is the
-// copy of the file whose code follows, CItemSource's (0x0040e620 on); its save
+// copy of the file whose code follows, CScenery's (0x0040e620 on); its save
 // function (0x0040fe80) uses it and is written at the end. The names are guesses, and
 // `static` keeps the copies apart.
 
@@ -426,36 +426,36 @@ static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
 // The STSC fields are shared between the standalone and inline readers.
 // The two names surround the transform. The last field defaults to 2. Names guessed.
-static inline void ReadEntryFields(MEIFFReader& p_reader, CItemSourceEntry* p_entry)
+static inline void ReadEntryFields(MEIFFReader& p_reader, CSceneryItem* p_entry)
 {
     long unk = 2; // name guessed
-    ReadIffString(p_reader, p_entry->m_unk0x00);
-    ReadTransform(p_reader, (float*) &p_entry->m_unk0x08);
-    ReadIffString(p_reader, p_entry->m_unk0x04);
-    ReadIffBool(p_reader, &p_entry->m_unk0x38);
+    ReadIffString(p_reader, p_entry->m_file);
+    ReadTransform(p_reader, (float*) &p_entry->m_transform);
+    ReadIffString(p_reader, p_entry->m_splineFile);
+    ReadIffBool(p_reader, &p_entry->m_floats);
     ReadIffInt(p_reader, &unk);
-    p_entry->m_unk0x3c = unk;
+    p_entry->m_detail = unk;
 }
 
 // The standalone reader also clears any previous control reference. Names guessed.
 // FUNCTION: GRACHTEN 0x0040e3b0
-void ReadItemSourceEntry(MEIFFReader& p_reader, CItemSourceEntry* p_entry)
+void ReadSceneryItem(MEIFFReader& p_reader, CSceneryItem* p_entry)
 {
     ReadEntryFields(p_reader, p_entry);
-    p_entry->m_unk0x40.Clear();
+    p_entry->m_control.Clear();
 }
 
 // Writes one STSC chunk of a placed object: its two names, its transform,
-// 0x38 and 0x3c. The item source's save inlines this copy (same file); the
+// 0x38 and 0x3c. The scenery's save inlines this copy (same file); the
 // stage save (0x00412700) calls it. names guessed
 // FUNCTION: GRACHTEN 0x0040e430
-void WriteItemSourceEntry(MEIFFOStream& p_writer, CItemSourceEntry* p_entry)
+void WriteSceneryItem(MEIFFOStream& p_writer, CSceneryItem* p_entry)
 {
-    WriteIffString(p_writer, p_entry->m_unk0x00);
-    WriteTransform(p_writer, p_entry->m_unk0x08);
-    WriteIffString(p_writer, p_entry->m_unk0x04);
-    WriteIffBool(p_writer, p_entry->m_unk0x38);
-    WriteIffInt(p_writer, p_entry->m_unk0x3c);
+    WriteIffString(p_writer, p_entry->m_file);
+    WriteTransform(p_writer, p_entry->m_transform);
+    WriteIffString(p_writer, p_entry->m_splineFile);
+    WriteIffBool(p_writer, p_entry->m_floats);
+    WriteIffInt(p_writer, p_entry->m_detail);
 }
 
 void ReadCanalBounds(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CCanalBounds* p_bounds); // 0x0043d280, in game/iffids/ids_0043adc0.cpp
@@ -465,7 +465,7 @@ void ShowLoadProgress(float p_progress); // 0x00408200, in game/grachtenapp.cpp:
 // ReleaseCount (0x00404530). As in itemlistsource.cpp, the count goes up
 // through CRefHolder::AddRefHolder (0x00403f20) or inline. Names guessed.
 template <class T>
-static __forceinline void DropSourceRef(T& p_ref) // a MERefPtr or a CItemSourceRef
+static __forceinline void DropSourceRef(T& p_ref) // a MERefPtr or a CSceneryItemRef
 {
     if (p_ref.m_ptr) {
         p_ref.m_ptr->ReleaseCount();
@@ -514,7 +514,7 @@ inline bool IsSameId(const MEIffID& p_a, const MEIffID& p_b)
 }
 
 // Reads a canal bounds file; false when it can't be read or holds no CBND
-// group. The item source's reader inlines it. names guessed
+// group. The scenery's reader inlines it. names guessed
 static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 {
     MEIFFReader reader(p_path);
@@ -534,35 +534,35 @@ static bool LoadCanalBounds(CCanalBounds* p_bounds, const char* p_path)
 }
 
 // Loads the water from the file of the detail setting. name guessed
-inline void ReadWater(MEIFFReader& p_reader, CItemSource* p_source, const CString& p_folder)
+inline void ReadWater(MEIFFReader& p_reader, CScenery* p_source, const CString& p_folder)
 {
-    if (p_source->m_unk0x20) {
-        p_source->m_unk0x20->Kill();
-        ClearRef(p_source->m_unk0x20);
+    if (p_source->m_water) {
+        p_source->m_water->Kill();
+        ClearRef(p_source->m_water);
     }
     ReadIffString(p_reader, p_source->m_waterFile0);
     ReadIffString(p_reader, p_source->m_waterFile1);
     ReadIffString(p_reader, p_source->m_waterFile2);
     int quality = theApp.m_config.GetWaterDetail(); // name guessed
     DWORD start = GetTickCount(); // name guessed
-    AssignRefInline(p_source->m_unk0x20, new CWaterControl());
-    p_source->m_unk0x20->SetQuality(quality);
+    AssignRefInline(p_source->m_water, new CWaterControl());
+    p_source->m_water->SetQuality(quality);
     bool loaded; // name guessed
     switch (quality) {
     case 0:
-        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile0);
+        loaded = p_source->m_water->Load(p_folder + p_source->m_waterFile0);
         break;
     case 1:
-        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile1);
+        loaded = p_source->m_water->Load(p_folder + p_source->m_waterFile1);
         break;
     case 2:
-        loaded = p_source->m_unk0x20->Load(p_folder + p_source->m_waterFile2);
+        loaded = p_source->m_water->Load(p_folder + p_source->m_waterFile2);
         break;
     }
     if (!loaded) {
-        if (p_source->m_unk0x20) {
-            p_source->m_unk0x20->Kill();
-            DropSourceRef(p_source->m_unk0x20);
+        if (p_source->m_water) {
+            p_source->m_water->Kill();
+            DropSourceRef(p_source->m_water);
         }
     }
     MEDebugPrint("Loading of water took: %d ms\n", GetTickCount() - start);
@@ -576,25 +576,25 @@ static inline void ReadBookPoint(MEIFFReader& p_reader, MEVector3& p_point)
     ReadIffFloat(p_reader, &p_point.m_z);
 }
 
-// Reads what WriteItemSource writes: loads the level, the canal and bridge
+// Reads what WriteScenery writes: loads the level, the canal and bridge
 // bounds and the water from the files the chunks name, adds the placed
 // objects the detail setting allows, and the BOOK points. It moves the
 // shutter on as it goes and prints how long each part took. names guessed
 // Keeping the canal and bridge references live from the loop entry makes
 // VC6 load the GetTickCount pointer on both the entry and the back edge.
 // FUNCTION: GRACHTEN 0x0040f290
-void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource* p_source) // name guessed
+void ReadScenery(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CScenery* p_source)
 {
     theApp.m_loadStep = 0.3f;
     if (p_chunk.IsGroup() && IsSameId(p_chunk.m_id, g_itemSourceIdSCEN)) {
         CString folder = GetModulePath() + CString("\\"); // name guessed
         if (p_chunk.NextChunk()) {
-            MERefPtr<CCanalBounds>& canal = p_source->m_unk0x10; // name guessed
-            MERefPtr<CBridgeBounds>& bridge = p_source->m_unk0x18; // name guessed
+            MERefPtr<CCanalBounds>& canal = p_source->m_canalBounds;
+            MERefPtr<CBridgeBounds>& bridge = p_source->m_bridgeBounds;
             do {
                 MEIFFReadChunk chunk(p_reader);
                 if (IsSameId(chunk.m_id, g_idLVFN)) {
-                    MERefPtr<CLevel>& level = p_source->m_unk0x08; // name guessed
+                    MERefPtr<CLevel>& level = p_source->m_level;
                     if (level) {
                         level->Kill();
                         ClearRef(level);
@@ -603,7 +603,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                     DWORD start = GetTickCount(); // name guessed
                     theApp.m_loadStep = 0.6f;
                     AssignRef(level, LoadLevel(folder + p_source->m_levelFile, ShowLoadProgress, 0.01f));
-                    level->FUN_00449ec0(MEGetFolder(p_source->m_levelFile) + "\\NAMES.IFF");
+                    level->ReadNames(MEGetFolder(p_source->m_levelFile) + "\\NAMES.IFF");
                     theApp.m_loadTotal += theApp.m_loadStep;
                     theApp.m_loadStep = 0.3f;
                     MEDebugPrint("Loading of level took: %d ms\n", GetTickCount() - start);
@@ -649,10 +649,10 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                 }
                 else if (IsSameId(chunk.m_id, g_idSTSC)) {
                     if (theApp.m_config.GetSceneryDetail() != 3) {
-                        CItemSourceEntry entry; // name guessed
+                        CSceneryItem entry; // name guessed
                         ReadEntryFields(p_reader, &entry);
-                        DropSourceRef(entry.m_unk0x40);
-                        if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail()) {
+                        DropSourceRef(entry.m_control);
+                        if ((int) entry.m_detail <= (int) theApp.m_config.GetSceneryDetail()) {
                             p_source->AddEntry(entry);
                         }
                     }
@@ -660,7 +660,7 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
                 else if (IsSameId(chunk.m_id, g_idBOOK)) {
                     MEVector3 point(0.0f, 0.0f, 0.0f); // name guessed
                     ReadBookPoint(p_reader, point);
-                    p_source->m_unk0x48.push_back(point);
+                    p_source->m_bookPoints.push_back(point);
                 }
                 chunk.Close();
             } while (p_chunk.NextChunk());
@@ -670,12 +670,12 @@ void ReadItemSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemSource*
     p_chunk.Close();
 }
 
-// Saves an item source as a SCEN group: the level, canal bounds and bridge
+// Saves a scenery as a SCEN group: the level, canal bounds and bridge
 // bounds files, the three water files, every placed object whose control the
-// item list source does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK
+// stage does not hold (STSC: names, transform, 0x38 and 0x3c) and the BOOK
 // points. names guessed
 // FUNCTION: GRACHTEN 0x0040fe80
-void WriteItemSource(MEIFFOStream& p_writer, CItemSource* p_source) // name guessed
+void WriteScenery(MEIFFOStream& p_writer, CScenery* p_source)
 {
     MEIFFWriteChunk group(p_writer, g_itemSourceIdSCEN, true);
     MEIFFWriteChunk level(p_writer, g_idLVFN, false);
@@ -692,14 +692,14 @@ void WriteItemSource(MEIFFOStream& p_writer, CItemSource* p_source) // name gues
     WriteIffString(p_writer, p_source->m_waterFile1);
     WriteIffString(p_writer, p_source->m_waterFile2);
     water.End();
-    for (std::vector<CItemSourceEntry>::iterator it = p_source->m_unk0x38.begin(); it != p_source->m_unk0x38.end(); it++) {
-        if (!g_objectList.m_unk0x04 || !g_objectList.m_unk0x04->FUN_00411d00(it->m_unk0x40)) {
+    for (std::vector<CSceneryItem>::iterator it = p_source->m_items.begin(); it != p_source->m_items.end(); it++) {
+        if (!g_objectList.m_stage || !g_objectList.m_stage->HasControl(it->m_control)) {
             MEIFFWriteChunk chunk(p_writer, g_idSTSC, false);
-            WriteItemSourceEntry(p_writer, it);
+            WriteSceneryItem(p_writer, it);
             chunk.End();
         }
     }
-    for (std::vector<MEVector3>::iterator point = p_source->m_unk0x48.begin(); point != p_source->m_unk0x48.end(); point++) {
+    for (std::vector<MEVector3>::iterator point = p_source->m_bookPoints.begin(); point != p_source->m_bookPoints.end(); point++) {
         MEIFFWriteChunk chunk(p_writer, g_idBOOK, false);
         WriteIffFloat(p_writer, point->m_x);
         WriteIffFloat(p_writer, point->m_y);

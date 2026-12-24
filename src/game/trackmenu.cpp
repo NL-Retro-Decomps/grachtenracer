@@ -47,7 +47,7 @@ int CTrackMenu::GetBackChoice()
 // name guessed
 static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder)
 {
-    return p_holder.m_unk0x00;
+    return p_holder.m_ptr;
 }
 
 // As in the championship menu, binding the temporary through a reference
@@ -87,13 +87,13 @@ void CTrackMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x30.m_unk0x00->SetSpeed(0.003f);
+    if (m_unk0x30.m_ptr) {
+        m_unk0x30.m_ptr->SetSpeed(0.003f);
         MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
         p_control->SetFocus(CThreeDwords(0.0f, 10.0f, 0.0f), 1);
         p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_unk0x00->SetDistance(0.0f, true);
+        m_unk0x30.m_ptr->SetDistance(0.0f, true);
     }
     m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page); // name guessed
     FUN_0041b400();
@@ -148,8 +148,8 @@ CTrackInfo* CTrackMenu::GetSelected() // name guessed
 // FUNCTION: GRACHTEN 0x0041e780
 void CTrackMenu::Animate()
 {
-    if (m_unk0x30.m_unk0x00) {
-        m_unk0x4c = m_unk0x30.m_unk0x00->m_matrix;
+    if (m_unk0x30.m_ptr) {
+        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
     }
     CMenuModule::Animate();
 }

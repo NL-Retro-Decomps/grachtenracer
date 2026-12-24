@@ -13,13 +13,13 @@ DECOMP_SIZE_ASSERT(CCameraHit, 0x20)
 DECOMP_SIZE_ASSERT(MEHit, 0x20)
 DECOMP_SIZE_ASSERT(CCameraVector, 0x0c)
 
-// This file's angle constants. What they are for is not known yet.
+// This file's angle constants.
 
 // GLOBAL: GRACHTEN 0x0052139c
-static float g_unk0x52139c = MEDegToRad(60.0f);
+static float g_maxSideAngle = MEDegToRad(60.0f);
 
 // GLOBAL: GRACHTEN 0x00521398
-static float g_unk0x521398 = MEDegToRad(30.0f);
+static float g_maxDownAngle = MEDegToRad(30.0f);
 
 // The exe keeps an out-of-line copy of MEVector3::operator- (claimed in
 // engine/mevector3.h at 0x00440a70) in this file, between the locale
@@ -43,7 +43,7 @@ MEVector3 Cross(const MEVector3& p_a, const MEVector3& p_b) // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00440b00
-CFixedCamera::CFixedCamera() : MECameraControl(NULL), m_unk0xac(true), m_unk0xad(false)
+CFixedCamera::CFixedCamera() : MECameraControl(NULL), m_justPlaced(true), m_targetInSight(false)
 {
 }
 
@@ -84,12 +84,12 @@ static const float g_turnRate = 3.0f; // name guessed
 // The level's two collision controls. names guessed
 static inline MEControl* GetCanalBounds()
 {
-    return g_objectList.m_unk0x00->m_unk0x10;
+    return g_objectList.m_scenery->m_canalBounds;
 }
 
 static inline MEControl* GetBridgeBounds()
 {
-    return g_objectList.m_unk0x00->m_unk0x18;
+    return g_objectList.m_scenery->m_bridgeBounds;
 }
 
 // The camera inlines these operations but calls the three-float constructor
@@ -119,7 +119,7 @@ static inline CCameraVector Negated(const MEVector3& p_vector)
 }
 
 // The original inlines MECameraControl::SetTarget but calls its pointer
-// assignment (0x00441410). m_unk0xa0 is probably a MERefPtr<MEControl>.
+// assignment (0x00441410). m_target is probably a MERefPtr<MEControl>.
 // FUNCTION: GRACHTEN 0x00440b90
 void CFixedCamera::SetTarget(MEControl* p_target)
 {
@@ -141,7 +141,7 @@ void CFixedCamera::SetTarget(MEControl* p_target)
     MEVector3 target = m_target->m_matrix.GetPosition(); // name guessed
     target.m_y = g_minHeight;
     MEVector3 direction = // name guessed
-        METransform(MEVector3(MERandomFloat(g_unk0x52139c * 2) - g_unk0x52139c, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))
+        METransform(MEVector3(MERandomFloat(g_maxSideAngle * 2) - g_maxSideAngle, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f))
             .TransformPoint(back);
     float distance = MERandomFloat(g_maxDistance - g_minDistance) + g_minDistance; // name guessed
     float height = MERandomFloat(g_maxHeight - g_minHeight) + g_minHeight;         // name guessed
@@ -150,10 +150,10 @@ void CFixedCamera::SetTarget(MEControl* p_target)
 
     CCameraHit hit; // name guessed
     if (GetCanalBounds()->IntersectsLine(target, eye, (MEHit*) &hit, NULL)) {
-        eye = hit.m_unk0x00;
+        eye = hit.m_point;
     }
     if (GetBridgeBounds()->IntersectsLine(target, eye, (MEHit*) &hit, NULL)) {
-        eye = hit.m_unk0x00;
+        eye = hit.m_point;
     }
 
     // At least g_nearest from the target, then g_nearest closer. names guessed
@@ -166,7 +166,7 @@ void CFixedCamera::SetTarget(MEControl* p_target)
     METransform matrix = m_matrix; // name guessed
     matrix.SetPosition(eye);
     m_matrix = matrix;
-    m_unk0xac = true;
+    m_justPlaced = true;
     Update();
 }
 
@@ -188,8 +188,8 @@ void CFixedCamera::Update()
         ScaleToOne(forward);
     }
 
-    // No steeper than g_unk0x521398 downwards.
-    if (DotOf(forward, MEVector3(0.0f, -1.0f, 0.0f)) > cos(g_unk0x521398)) {
+    // No steeper than g_maxDownAngle downwards.
+    if (DotOf(forward, MEVector3(0.0f, -1.0f, 0.0f)) > cos(g_maxDownAngle)) {
         forward.m_y = 0.0f;
         if (IsTiny(forward)) {
             forward = MEVector3(0.0f, 0.0f, 1.0f);
@@ -197,7 +197,7 @@ void CFixedCamera::Update()
         else {
             NormalizeView(forward);
         }
-        forward.m_y = -tan(g_unk0x521398);
+        forward.m_y = -tan(g_maxDownAngle);
         NormalizeView(forward);
     }
 
@@ -214,10 +214,10 @@ void CFixedCamera::Update()
     view.m_values[6] = forward.m_y;
     view.m_values[10] = forward.m_z;
 
-    if (m_unk0xac) {
+    if (m_justPlaced) {
         view.SetPosition(eye);
         m_matrix = view;
-        m_unk0xac = false;
+        m_justPlaced = false;
     }
     else {
         float time = g_game->m_frameTime * 0.001f; // name guessed
@@ -234,11 +234,11 @@ void CFixedCamera::Update()
     }
 
     CCameraHit hit; // name guessed: built but not used
-    m_unk0xad = !GetCanalBounds()->IntersectsLine(target, eye, NULL, NULL);
-    if (m_unk0xad) {
-        m_unk0xad = !GetBridgeBounds()->IntersectsLine(target, eye, NULL, NULL);
+    m_targetInSight = !GetCanalBounds()->IntersectsLine(target, eye, NULL, NULL);
+    if (m_targetInSight) {
+        m_targetInSight = !GetBridgeBounds()->IntersectsLine(target, eye, NULL, NULL);
     }
-    if (m_unk0xad) {
-        m_unk0xad = (target - eye).Length() < g_sightDistance;
+    if (m_targetInSight) {
+        m_targetInSight = (target - eye).Length() < g_sightDistance;
     }
 }

@@ -19,7 +19,7 @@ DECOMP_SIZE_ASSERT(CChaseCamera, 0xcc)
 static const float g_minDistance = 0.0f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ed360
-static const float g_unk0x4ed360 = 5.0f; // name guessed
+static const float g_nearDistance = 5.0f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ed364
 static const float g_farDistance = 10.0f; // name guessed
@@ -29,18 +29,18 @@ static const float g_maxDistance = 15.0f; // name guessed
 
 // Copied from the constant above at start-up (0x0043e4b0).
 // GLOBAL: GRACHTEN 0x00521174
-static float g_unk0x521174 = g_unk0x4ed360;
+static float g_startDistance = g_nearDistance;
 
 // GLOBAL: GRACHTEN 0x00521170
-static float g_unk0x521170 = MEDegToRad(90.0f);
+static float g_normalFieldOfView = MEDegToRad(90.0f);
 
 // GLOBAL: GRACHTEN 0x0052116c
-static float g_unk0x52116c = MEDegToRad(120.0f);
+static float g_turboFieldOfView = MEDegToRad(120.0f);
 
 // FUNCTION: GRACHTEN 0x0043e4e0
 CChaseCamera::CChaseCamera() :
-    MECameraControl(NULL), m_unk0xac(g_unk0x521174), m_unk0xb0(0.0f, 0.0f, 0.0f, 1.0f), m_unk0xc0(g_unk0x521174),
-    m_unk0xc4(g_unk0x521170), m_unk0xc8(true)
+    MECameraControl(NULL), m_wantedDistance(g_startDistance), m_rotation(0.0f, 0.0f, 0.0f, 1.0f), m_distance(g_startDistance),
+    m_currentFieldOfView(g_normalFieldOfView), m_takesKeys(true)
 {
 }
 
@@ -59,18 +59,18 @@ CChaseCamera::~CChaseCamera()
 void CChaseCamera::SetTarget(MEControl* p_target)
 {
     MECameraControl::SetTarget(p_target);
-    m_unk0xb0 = FUN_0043e680();
+    m_rotation = GetTargetRotation();
 }
 
 // FUNCTION: GRACHTEN 0x0043e630
-void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
+void CChaseCamera::SetDistance(float p_distance)
 {
-    m_unk0xac = p_unk;
-    if (m_unk0xac < g_minDistance) {
-        m_unk0xac = g_minDistance;
+    m_wantedDistance = p_distance;
+    if (m_wantedDistance < g_minDistance) {
+        m_wantedDistance = g_minDistance;
     }
-    else if (m_unk0xac > g_maxDistance) {
-        m_unk0xac = g_maxDistance;
+    else if (m_wantedDistance > g_maxDistance) {
+        m_wantedDistance = g_maxDistance;
     }
 }
 
@@ -79,7 +79,7 @@ void CChaseCamera::FUN_0043e630(float p_unk) // name guessed
 // straight up as its y axis and the side between them as its x axis. Without a
 // target, no rotation. names guessed
 // FUNCTION: GRACHTEN 0x0043e680
-MEQuaternion CChaseCamera::FUN_0043e680()
+MEQuaternion CChaseCamera::GetTargetRotation()
 {
     if (m_target == NULL) {
         return MEQuaternion(0.0f, 0.0f, 0.0f, 1.0f);
@@ -144,12 +144,12 @@ float MEClamp(float& p_value, float p_min, float p_max); // below
 // original keeps the object in a register across the arguments. names guessed
 static inline MEControl* GetCanalBounds()
 {
-    return g_objectList.m_unk0x00->m_unk0x10;
+    return g_objectList.m_scenery->m_canalBounds;
 }
 
 static inline MEControl* GetBridgeBounds()
 {
-    return g_objectList.m_unk0x00->m_unk0x18;
+    return g_objectList.m_scenery->m_bridgeBounds;
 }
 
 // The two normalizations are inlined, but the original calls the functions
@@ -248,18 +248,18 @@ void CChaseCamera::Update()
     }
 
     bool lookBack = false; // name guessed
-    if (m_unk0xc8) {
+    if (m_takesKeys) {
         if (g_keyboard->IsKeyDown('1')) {
-            m_unk0xac = g_minDistance;
+            m_wantedDistance = g_minDistance;
         }
         if (g_keyboard->IsKeyDown('2')) {
-            m_unk0xac = g_unk0x4ed360;
+            m_wantedDistance = g_nearDistance;
         }
         if (g_keyboard->IsKeyDown('3')) {
-            m_unk0xac = g_farDistance;
+            m_wantedDistance = g_farDistance;
         }
         if (g_keyboard->IsKeyDown('4')) {
-            m_unk0xac = g_maxDistance;
+            m_wantedDistance = g_maxDistance;
         }
         lookBack = g_keyboard->IsKeyDown('5') || g_keyboard->IsKeyDown(VK_SHIFT);
     }
@@ -291,16 +291,16 @@ void CChaseCamera::Update()
         further = 1.0f;
     }
 
-    MEQuaternion heading = FUN_0043e680();                   // name guessed
-    MEQuaternion rotation = m_unk0xb0.Slerp(heading, distance); // name guessed
-    m_unk0xb0 = Normalized(rotation);
+    MEQuaternion heading = GetTargetRotation();
+    MEQuaternion rotation = m_rotation.Slerp(heading, distance); // name guessed
+    m_rotation = Normalized(rotation);
 
     MEVector3 target = m_target->m_matrix.GetTranslation(); // name guessed
     target.m_y = 0.0f;
-    METransform matrix = m_unk0xb0.ToMatrix(); // name guessed
+    METransform matrix = m_rotation.ToMatrix(); // name guessed
     matrix.SetPosition(target);
 
-    distance = m_unk0xac;                                  // name guessed
+    distance = m_wantedDistance;
     float wanted; // name guessed
     {
         float height = // name guessed
@@ -320,8 +320,8 @@ void CChaseCamera::Update()
             (MEHit*) &hit,
             NULL
         )) {
-        float dx = hit.m_unk0x00.m_x - target.m_x;
-        float dz = hit.m_unk0x00.m_z - target.m_z;
+        float dx = hit.m_point.m_x - target.m_x;
+        float dz = hit.m_point.m_z - target.m_z;
         distance = min(wanted, sqrt(dz * dz + dx * dx) - g_wallMargin);
     }
 
@@ -335,27 +335,27 @@ void CChaseCamera::Update()
             (MEHit*) &hit,
             NULL
         )) {
-        float dx = hit.m_unk0x00.m_x - target.m_x;
-        float dz = hit.m_unk0x00.m_z - target.m_z;
+        float dx = hit.m_point.m_x - target.m_x;
+        float dz = hit.m_point.m_z - target.m_z;
         distance = min(distance, sqrt(dz * dz + dx * dx) - g_wallMargin);
     }
 
     float clamped = ClampValue( // name guessed
         GetBridgeBounds()->IntersectsLine(target, MEVector3(target.m_x, target.m_y + 100.0f, target.m_z), (MEHit*) &hit, NULL)
-            ? Min(distance, ClampValue((hit.m_unk0x00.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
+            ? Min(distance, ClampValue((hit.m_point.m_y - g_baseHeight) / g_heightPerDistance, g_minDistance, g_maxDistance) - g_wallMargin)
             : distance,
         g_minDistance,
         g_maxDistance
     );
 
-    if (clamped < m_unk0xc0) {
-        m_unk0xc0 = (1.0f - closer) * m_unk0xc0 + clamped * closer;
+    if (clamped < m_distance) {
+        m_distance = (1.0f - closer) * m_distance + clamped * closer;
     }
     else {
-        m_unk0xc0 = (1.0f - further) * m_unk0xc0 + clamped * further;
+        m_distance = (1.0f - further) * m_distance + clamped * further;
     }
 
-    MEVector3 eye = matrix.TransformPoint(MEVector3(0.0f, g_heightPerDistance * m_unk0xc0 + g_baseHeight, -m_unk0xc0)); // name guessed
+    MEVector3 eye = matrix.TransformPoint(MEVector3(0.0f, g_heightPerDistance * m_distance + g_baseHeight, -m_distance)); // name guessed
     if (!IsRational(eye)) {
         MEDebugPrint("ERROR: Camera position is irrational\n");
         return;
@@ -404,10 +404,10 @@ void CChaseCamera::Update()
     view.SetPosition(eye);
     m_matrix = view;
 
-    m_unk0xc4 += ((turbo ? g_unk0x52116c : g_unk0x521170) - m_unk0xc4) * g_zoomRate * time;
-    ClampInPlace(m_unk0xc4, g_unk0x521170, g_unk0x52116c);
+    m_currentFieldOfView += ((turbo ? g_turboFieldOfView : g_normalFieldOfView) - m_currentFieldOfView) * g_zoomRate * time;
+    ClampInPlace(m_currentFieldOfView, g_normalFieldOfView, g_turboFieldOfView);
 
-    m_fieldOfView = lookBack ? g_unk0x521170 : m_unk0xc4;
+    m_fieldOfView = lookBack ? g_normalFieldOfView : m_currentFieldOfView;
 }
 
 #pragma auto_inline(off)

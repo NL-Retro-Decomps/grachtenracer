@@ -24,7 +24,7 @@
 // globals at 0x0052089c down to 0x00520684. Each game source file that included the
 // ID list got its own copy; the initializers here are at 0x00410810-0x00411070.
 // VC6 puts a global's initializer where the global is defined, so this is the
-// copy of the file whose code follows (CItemListSource, 0x00411340 on); the
+// copy of the file whose code follows (CStage, 0x00411340 on); the
 // stage's save function (0x00412700) uses it too. The names are guesses, and
 // `static` keeps the copies apart.
 
@@ -433,28 +433,28 @@ static MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed
 // GLOBAL: GRACHTEN 0x00520684
 static MEIffID g_idEHLP = mmioFOURCC('E', 'H', 'L', 'P'); // name guessed
 
-DECOMP_SIZE_ASSERT(CItemListPoint, 0x10)
-DECOMP_SIZE_ASSERT(CItemListSourceUnk0x78, 0x10)
+DECOMP_SIZE_ASSERT(CStartPoint, 0x10)
+DECOMP_SIZE_ASSERT(CStageBoat, 0x10)
 
 // Face along the direction of this start, as in CLevelEditor::PickTransform.
 // FUNCTION: GRACHTEN 0x00411080
-METransform CItemListPoint::GetTransform() const
+METransform CStartPoint::GetTransform() const
 {
     METransform result;
     {
-        MEVector3 axis(-m_unk0x08.m_y, 0.0f, m_unk0x08.m_x); // name guessed
+        MEVector3 axis(-m_direction.m_y, 0.0f, m_direction.m_x); // name guessed
         result.m_values[0] = axis.m_x;
         result.m_values[4] = axis.m_y;
         result.m_values[8] = axis.m_z;
         result.m_values[1] = 0.0f;
         result.m_values[5] = 1.0f;
         result.m_values[9] = 0.0f;
-        axis = MEVector3(-m_unk0x08.m_x, 0.0f, -m_unk0x08.m_y);
+        axis = MEVector3(-m_direction.m_x, 0.0f, -m_direction.m_y);
         result.m_values[2] = axis.m_x;
         result.m_values[6] = axis.m_y;
         result.m_values[10] = axis.m_z;
     }
-    result.SetPosition(MEVector3(m_unk0x00.m_x, 0.0f, m_unk0x00.m_y));
+    result.SetPosition(MEVector3(m_position.m_x, 0.0f, m_position.m_y));
     return result;
 }
 
@@ -462,8 +462,8 @@ METransform CItemListPoint::GetTransform() const
 // ambient light and a white light from straight ahead, and the default fog.
 // name guessed
 // FUNCTION: GRACHTEN 0x00411130
-CItemListSource::CItemListSource()
-    : m_unk0x04(1), m_unk0x28(NULL),
+CStage::CStage()
+    : m_laps(1), m_graph(NULL),
       m_lensFlare(new MELensFlareControl(MEVector3(0.0f, 0.0f, 1.0f))),
       m_ambientLight(new MEAmbientLightControl(g_colorWhite, 1.0f, NULL)),
       m_directionalLight(new MEDirectionalLightControl(g_colorWhite, 1.0f, MEVector3(0.0f, 0.0f, 1.0f), NULL)),
@@ -473,7 +473,7 @@ CItemListSource::CItemListSource()
 
 extern MEIffID g_pathIdLINK; // 0x00520680, in iffids/ids_00413480.cpp
 void ShowLoadProgress(float p_progress); // 0x00408200, in grachtenapp.cpp, name guessed
-void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemListSource* p_source); // 0x00411d30, below
+void ReadStage(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CStage* p_source); // 0x00411d30, below
 void ReadPathNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
 
 // Reads the path graph of the AI boats from the LINK file p_name into
@@ -500,10 +500,10 @@ inline void ReadPathFile(const char* p_name, CPathNode** p_out)
 
 // Loads the stage p_name (a STAG file) and the path graph of the AI boats
 // from path.iff in the same folder, and works out the graph's turns.
-// SetListSource (0x00403e10) and 0x00429cd0 make one. names guessed
+// SetStage (0x00403e10) and 0x00429cd0 make one. names guessed
 // FUNCTION: GRACHTEN 0x00411340
-CItemListSource::CItemListSource(const char* p_name)
-    : m_unk0x00(p_name), m_unk0x04(1), m_unk0x28(NULL), m_fog(1)
+CStage::CStage(const char* p_name)
+    : m_name(p_name), m_laps(1), m_graph(NULL), m_fog(1)
 {
     {
         MEIFFReader reader(p_name);
@@ -515,15 +515,15 @@ CItemListSource::CItemListSource(const char* p_name)
                              root.m_id.GetText(), g_idSTAG.GetText());
             }
             else {
-                ReadItemListSource(reader, root, this);
+                ReadStage(reader, root, this);
                 root.Close();
             }
         }
     }
 
-    ReadPathFile(MEGetFolder(p_name) + "\\path.iff", &m_unk0x28);
-    if (m_unk0x28) {
-        m_unk0x28->UpdateTurns();
+    ReadPathFile(MEGetFolder(p_name) + "\\path.iff", &m_graph);
+    if (m_graph) {
+        m_graph->UpdateTurns();
     }
 }
 
@@ -584,16 +584,16 @@ inline void AssignRefInline(MERefPtr<T>& p_ref, T* p_ptr)
     }
 }
 
-// Takes everything the stage put in the world out again: the item source
+// Takes everything the stage put in the world out again: the scenery
 // forgets the stage's controls, the pick-ups, the AI boats and the lights,
 // the sky and the lens flare are taken out (slot 0x04) and dropped, the
 // waypoints deleted and the path graph freed. names guessed
 // FUNCTION: GRACHTEN 0x00411620
-CItemListSource::~CItemListSource()
+CStage::~CStage()
 {
-    for (std::vector<MEControl*>::iterator control = m_unk0x64.begin(); control != m_unk0x64.end(); control++) {
-        if (g_objectList.m_unk0x00) {
-            g_objectList.m_unk0x00->RemoveControl(*control);
+    for (std::vector<MEControl*>::iterator control = m_controls.begin(); control != m_controls.end(); control++) {
+        if (g_objectList.m_scenery) {
+            g_objectList.m_scenery->RemoveControl(*control);
         }
     }
     for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
@@ -612,13 +612,13 @@ CItemListSource::~CItemListSource()
     for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {
         delete *waypoint;
     }
-    for (std::vector<CItemListSourceUnk0x78>::iterator ai = m_unk0x74.begin(); ai != m_unk0x74.end(); ai++) {
-        ai->m_unk0x08->DeleteGraph();
-        ai->m_unk0x08 = NULL;
-        if (ai->m_unk0x0c) {
-            ((CBoatControl*) (MEControl*) ai->m_unk0x0c)->SetController(NULL);
+    for (std::vector<CStageBoat>::iterator ai = m_boats.begin(); ai != m_boats.end(); ai++) {
+        ai->m_graph->DeleteGraph();
+        ai->m_graph = NULL;
+        if (ai->m_control) {
+            ((CBoatControl*) (MEControl*) ai->m_control)->SetController(NULL);
         }
-        RemoveRef(ai->m_unk0x0c);
+        RemoveRef(ai->m_control);
     }
     RemoveRef(m_skyBox);
     RemoveRef(m_lensFlare);
@@ -630,13 +630,13 @@ CItemListSource::~CItemListSource()
         m_directionalLight->Kill();
         ClearRef(m_directionalLight);
     }
-    if (m_unk0x28) {
-        m_unk0x28->DeleteGraph();
-        m_unk0x28 = NULL;
+    if (m_graph) {
+        m_graph->DeleteGraph();
+        m_graph = NULL;
     }
 }
 
-// The point on the water as in FUN_0044a1e0. name guessed
+// The point on the water as in PointOnGround. name guessed
 static inline MEVector3 WorldPosition(const MEVector2& p_point)
 {
     return MEVector3(p_point.m_x, 0.0f, p_point.m_y);
@@ -645,7 +645,7 @@ static inline MEVector3 WorldPosition(const MEVector2& p_point)
 // Adds the stage to the world and puts each AI boat at the start of its
 // path. The last waypoint marks the finish. Names guessed.
 // FUNCTION: GRACHTEN 0x004119e0
-void CItemListSource::FUN_004119e0()
+void CStage::AddToWorld()
 {
     std::vector<MERefPtr<MEControl> >::iterator pickup;
     for (pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
@@ -654,19 +654,19 @@ void CItemListSource::FUN_004119e0()
     for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {
         (*waypoint)->CreateBuoys(waypoint == m_waypoints.end() - 1);
     }
-    for (std::vector<CItemListSourceUnk0x78>::iterator ai = m_unk0x74.begin(); ai != m_unk0x74.end(); ai++) {
+    for (std::vector<CStageBoat>::iterator ai = m_boats.begin(); ai != m_boats.end(); ai++) {
         CRacerAIController* controller = new CRacerAIController; // name guessed
         if (controller) {
-            if (!MEFileExists(ai->m_unk0x04)) {
-                MEDebugPrint("CStage: cannot find path %s\n", ai->m_unk0x04);
+            if (!MEFileExists(ai->m_pathFile)) {
+                MEDebugPrint("CStage: cannot find path %s\n", ai->m_pathFile);
             }
-            ReadPathFile(ai->m_unk0x04, &ai->m_unk0x08);
-            ai->m_unk0x08->UpdateTurns();
-            controller->SetGraph(ai->m_unk0x08);
-            MEControl* boat = new CBoatControl(ai->m_unk0x00, controller); // name guessed
-            MERefPtr<MEControl>& ref = ai->m_unk0x0c; // name guessed
+            ReadPathFile(ai->m_pathFile, &ai->m_graph);
+            ai->m_graph->UpdateTurns();
+            controller->SetGraph(ai->m_graph);
+            MEControl* boat = new CBoatControl(ai->m_boatFile, controller); // name guessed
+            MERefPtr<MEControl>& ref = ai->m_control;
             if (ref.m_ptr != boat) {
-                // Clear stays out of line, as in CItemSource::AddEntry.
+                // Clear stays out of line, as in CScenery::AddEntry.
 #pragma inline_depth(0)
                 ref.Clear();
 #pragma inline_depth()
@@ -675,16 +675,16 @@ void CItemListSource::FUN_004119e0()
                     boat->AddRef();
                 }
             }
-            if (!ai->m_unk0x0c->m_loaded) {
-                MEDebugPrint("CStage: unable to add %s\n", (const char*) ai->m_unk0x00);
+            if (!ai->m_control->m_loaded) {
+                MEDebugPrint("CStage: unable to add %s\n", (const char*) ai->m_boatFile);
             }
         }
-        g_world->AddChild(ai->m_unk0x0c);
-        CBoatControl* control = static_cast<CBoatControl*>(ai->m_unk0x0c.m_ptr); // name guessed
+        g_world->AddChild(ai->m_control);
+        CBoatControl* control = static_cast<CBoatControl*>(ai->m_control.m_ptr); // name guessed
         CRacerAIController* racer = dynamic_cast<CRacerAIController*>(control->m_controller); // name guessed
         if (racer && racer->m_graph) {
             MEVector3 position = WorldPosition(racer->m_graph->m_position); // name guessed
-            ai->m_unk0x0c->m_matrix.SetPosition(position);
+            ai->m_control->m_matrix.SetPosition(position);
         }
     }
     g_world->AddChild(m_skyBox);
@@ -700,9 +700,9 @@ void CItemListSource::FUN_004119e0()
 
 // True when p_control is one of the controls of the vector at 0x64. name guessed
 // FUNCTION: GRACHTEN 0x00411d00
-bool CItemListSource::FUN_00411d00(MEControl* p_control)
+bool CStage::HasControl(MEControl* p_control)
 {
-    for (std::vector<MEControl*>::iterator p = m_unk0x64.begin(); p != m_unk0x64.end(); p++) {
+    for (std::vector<MEControl*>::iterator p = m_controls.begin(); p != m_controls.end(); p++) {
         if (*p == p_control) {
             return true;
         }
@@ -710,16 +710,16 @@ bool CItemListSource::FUN_00411d00(MEControl* p_control)
     return false;
 }
 
-// back() of the vector<CString> at 0x2c of CItemListSource: taking the
+// back() of the vector<CString> at 0x2c of CStage: taking the
 // address instantiates the out-of-line copy the original obj kept
 // (docs/COMPILER.md). name guessed
-static CString& (std::vector<CString>::*const g_listSourceBack)() =
+static CString& (std::vector<CString>::*const g_stringListBack)() =
     &std::vector<CString>::back;
 
 // operator[] of the same vector (0x0042bcc0); the level editor and
 // 0x0044f360 call it out of line. Taking its address keeps the
 // instantiation in the build. name guessed
-static CString& (std::vector<CString>::*const g_listSourceIndex)(size_t) =
+static CString& (std::vector<CString>::*const g_stringListIndex)(size_t) =
     &std::vector<CString>::operator[];
 
 void WriteWaterArea(MEIFFOStream& p_writer, CWaterArea* p_area);              // 0x00458ad0
@@ -809,24 +809,24 @@ inline void SetFlareDirection(MELensFlareControl* p_flare, MERefPtr<MELightContr
     }
 }
 
-// Reads the stage group (STAG) WriteItemListSource writes: the laps, the start
+// Reads the stage group (STAG) WriteStage writes: the laps, the start
 // points, the waypoints, the pickups, fog, lights, sky and lens flare, the
 // placed objects and the AI files. names guessed
 // FUNCTION: GRACHTEN 0x00411d30
-void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemListSource* p_source) // name guessed
+void ReadStage(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CStage* p_source)
 {
     if (p_chunk.IsGroup() && IsSameId(p_chunk.m_id, g_idSTAG)) {
         if (p_chunk.NextChunk()) {
             do {
                 MEIFFReadChunk chunk(p_reader);
                 if (IsSameId(chunk.m_id, g_idSTRT)) {
-                    CItemListPoint point; // name guessed
-                    ReadVector2(p_reader, point.m_unk0x00);
-                    ReadVector2(p_reader, point.m_unk0x08);
-                    p_source->m_unk0x08.push_back(point);
+                    CStartPoint point; // name guessed
+                    ReadVector2(p_reader, point.m_position);
+                    ReadVector2(p_reader, point.m_direction);
+                    p_source->m_startPoints.push_back(point);
                 }
                 else if (IsSameId(chunk.m_id, g_idLAPS)) {
-                    ReadIffInt(p_reader, &p_source->m_unk0x04);
+                    ReadIffInt(p_reader, &p_source->m_laps);
                 }
                 else if (IsSameId(chunk.m_id, g_idWPCL) || IsSameId(chunk.m_id, g_idWAYP)) {
                     CWaterArea* waypoint = new CWaterArea; // name guessed
@@ -882,22 +882,22 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
                     ReadLensFlare(p_reader, chunk, p_source->m_lensFlare);
                 }
                 else if (IsSameId(chunk.m_id, g_idSTSC)) {
-                    CItemSourceEntry entry; // name guessed
-                    ReadItemSourceEntry(p_reader, &entry);
-                    if ((int) entry.m_unk0x3c <= (int) theApp.m_config.GetSceneryDetail() && g_objectList.m_unk0x00) {
-                        p_source->m_unk0x64.push_back(g_objectList.m_unk0x00->AddEntry(entry)->m_unk0x40);
+                    CSceneryItem entry; // name guessed
+                    ReadSceneryItem(p_reader, &entry);
+                    if ((int) entry.m_detail <= (int) theApp.m_config.GetSceneryDetail() && g_objectList.m_scenery) {
+                        p_source->m_controls.push_back(g_objectList.m_scenery->AddEntry(entry)->m_control);
                     }
                 }
                 else if (IsSameId(chunk.m_id, g_idAISC)) {
-                    CItemListSourceUnk0x78 files; // name guessed
-                    ReadPath(p_reader, files.m_unk0x00);
-                    ReadPath(p_reader, files.m_unk0x04);
-                    files.m_unk0x08 = NULL;
-                    if (files.m_unk0x0c) {
-                        files.m_unk0x0c->ReleaseCount();
-                        files.m_unk0x0c.m_ptr = NULL;
+                    CStageBoat files; // name guessed
+                    ReadPath(p_reader, files.m_boatFile);
+                    ReadPath(p_reader, files.m_pathFile);
+                    files.m_graph = NULL;
+                    if (files.m_control) {
+                        files.m_control->ReleaseCount();
+                        files.m_control.m_ptr = NULL;
                     }
-                    p_source->m_unk0x74.push_back(files);
+                    p_source->m_boats.push_back(files);
                 }
                 chunk.Close();
             } while (p_chunk.NextChunk());
@@ -908,28 +908,28 @@ void ReadItemListSource(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CItemLis
 }
 
 // The compiler's destructor of one element: the vector's out-of-line
-// destructor (0x00412ab0) calls it once per element, and the item source's
+// destructor (0x00412ab0) calls it once per element, and the scenery's
 // destructor (0x00411620) calls the element's scalar deleting destructor
 // (0x00413350), which calls this. names guessed
 // FUNCTION: GRACHTEN 0x00412680
-CItemListSourceUnk0x78::~CItemListSourceUnk0x78()
+CStageBoat::~CStageBoat()
 {
 }
 
 // Saves the stage as a STAG group: the laps, the start points, the
 // waypoints, the pickups, fog, lights and sky, the lens flare, the placed
-// objects the item source knows and the AI files. names guessed
+// objects the scenery knows and the AI files. names guessed
 // FUNCTION: GRACHTEN 0x00412700
-void WriteItemListSource(MEIFFOStream& p_writer, CItemListSource* p_source) // name guessed
+void WriteStage(MEIFFOStream& p_writer, CStage* p_source)
 {
     MEIFFWriteChunk group(p_writer, g_idSTAG, true);
     MEIFFWriteChunk laps(p_writer, g_idLAPS, false);
-    WriteIffInt(p_writer, p_source->m_unk0x04);
+    WriteIffInt(p_writer, p_source->m_laps);
     laps.End();
-    for (int i = 0; i < p_source->m_unk0x08.size(); i++) {
+    for (int i = 0; i < p_source->m_startPoints.size(); i++) {
         MEIFFWriteChunk chunk(p_writer, g_idSTRT, false);
-        WriteVector2(p_writer, p_source->m_unk0x08[i].m_unk0x00);
-        WriteVector2(p_writer, p_source->m_unk0x08[i].m_unk0x08);
+        WriteVector2(p_writer, p_source->m_startPoints[i].m_position);
+        WriteVector2(p_writer, p_source->m_startPoints[i].m_direction);
         chunk.End();
     }
     for (std::vector<CWaterArea*>::iterator waypoint = p_source->m_waypoints.begin(); waypoint != p_source->m_waypoints.end(); waypoint++) {
@@ -957,20 +957,20 @@ void WriteItemListSource(MEIFFOStream& p_writer, CItemListSource* p_source) // n
     if (p_source->m_lensFlare) {
         WriteLensFlare(p_writer, p_source->m_lensFlare);
     }
-    for (std::vector<MEControl*>::iterator control = p_source->m_unk0x64.begin(); control != p_source->m_unk0x64.end(); control++) {
-        CItemSourceEntry* entry = g_objectList.m_unk0x00->FindControl(*control); // name guessed
+    for (std::vector<MEControl*>::iterator control = p_source->m_controls.begin(); control != p_source->m_controls.end(); control++) {
+        CSceneryItem* entry = g_objectList.m_scenery->FindControl(*control); // name guessed
         if (entry) {
             MEIFFWriteChunk chunk(p_writer, g_idSTSC, false);
-            WriteItemSourceEntry(p_writer, entry);
+            WriteSceneryItem(p_writer, entry);
             chunk.End();
         }
     }
-    for (std::vector<CItemListSourceUnk0x78>::iterator ai = p_source->m_unk0x74.begin(); ai != p_source->m_unk0x74.end(); ai++) {
+    for (std::vector<CStageBoat>::iterator ai = p_source->m_boats.begin(); ai != p_source->m_boats.end(); ai++) {
         MEIFFWriteChunk chunk(p_writer, g_idAISC, false);
-        CString path = ai->m_unk0x00; // name guessed
+        CString path = ai->m_boatFile;
         MakeRelativePath(path, GetModulePath());
         WriteIffString(p_writer, path);
-        path = ai->m_unk0x04;
+        path = ai->m_pathFile;
         MakeRelativePath(path, GetModulePath());
         WriteIffString(p_writer, path);
         chunk.End();
