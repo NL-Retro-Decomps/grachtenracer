@@ -9,6 +9,7 @@
 #include "engine/meinput.h"
 #include "engine/memath.h"
 #include "engine/mematerial.h"
+#include "engine/memixer.h"
 #include "engine/meutil.h"
 #include "gameinfo.h"
 #include "menu.h"
@@ -70,6 +71,8 @@ void CGrachtenApp::ChooseFirstProfile()
 bool CGrachtenApp::Start()
 {
     g_skipTextureLevels = 2 - m_config.GetTextureDetail();
+    g_audioManager->SetVolume(m_config.m_audio.m_effectsVolume);
+    MESetVolume(2, m_config.m_audio.m_musicVolume);
     m_menuMusic = g_audioManager->GetStereoSource("Media\\Menu\\MenuMusicLoop.wav", NULL, true);
     CGameInfo* info = GetGameInfo();
     m_championship = info->GetFirstChampionship();
@@ -743,7 +746,6 @@ void CGrachtenApp::HandleOptionsChoice(int p_choice)
     }
 }
 
-// The original also sets the volume of the CD player. The port has no music yet.
 void CGrachtenApp::HandleMusicVolumeChoice(int p_choice)
 {
     switch (p_choice) {
@@ -768,6 +770,7 @@ void CGrachtenApp::HandleMusicVolumeChoice(int p_choice)
         return;
     }
     OpenScreen(SCREEN_OPTIONS_MENU);
+    MESetVolume(2, m_config.m_audio.m_musicVolume);
 }
 
 void CGrachtenApp::HandleEffectsVolumeChoice(int p_choice)

@@ -7,6 +7,7 @@
 #include "game/objectlist.h"
 #include "game/racemodule.h"
 #include "game/screens.h"
+#include "mesdlaudio.h"
 #include "mesdlinput.h"
 #include "text.h"
 
@@ -41,10 +42,10 @@ public:
         case SDL_EVENT_QUIT:
             return !theApp.TryClose();
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            theApp.SetActive(true);
+            SetActive(true);
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
-            theApp.SetActive(false);
+            SetActive(false);
             break;
         case SDL_EVENT_KEY_DOWN:
             // The name of a new profile. Escape is the game's too: it asks whether to stop.
@@ -93,6 +94,15 @@ public:
     }
 
 private:
+    // The game stands still while another window is active, and Windows kept it silent.
+    void SetActive(bool p_active)
+    {
+        theApp.SetActive(p_active);
+        if (MESDLAudioManager* sound = dynamic_cast<MESDLAudioManager*>(g_audioManager)) {
+            sound->m_mixer.Pause(!p_active);
+        }
+    }
+
     bool StartRace()
     {
         int left = m_track;

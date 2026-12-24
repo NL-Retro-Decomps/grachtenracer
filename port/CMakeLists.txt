@@ -36,6 +36,11 @@ patch_source(game/missilecontrol.cpp
 patch_source(engine/metextcontrol.cpp
     "m_unk0x104(0.0f), m_unk0x108(0)" "m_unk0x101(true), m_unk0x104(0.0f), m_unk0x108(0)")
 
+# The same: whether the part of a model has had its light. Without it some parts
+# would stay unlit, depending on what was in memory.
+patch_source(engine/memodelpart.cpp
+    "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
+
 # Typed text comes from SDL, already in letters: gameshow.cpp adds it.
 patch_source(game/editcontrol.cpp
     "ToAscii(p_key, 0, keys, (LPWORD) ch, 0) > 0" "false")
@@ -263,10 +268,14 @@ game_sources(GAME_SOURCES
 # Finds the game's files. It has no game code in it, so it is built without
 # compat/vc6.h, which the standard <filesystem> can't be read after.
 add_library(files STATIC platform/files.cpp)
+# The same goes for the mixer.
+add_library(mixer STATIC platform/mixer.cpp)
+target_include_directories(mixer PUBLIC platform)
 
 add_library(game STATIC ${GAME_SOURCES}
     compat/cfile.cpp
     compat/cstring.cpp
+    platform/mesdlaudio.cpp
     platform/mesdlgpu.cpp
     platform/mesdlinput.cpp
 )
@@ -317,7 +326,8 @@ else()
     FetchContent_MakeAvailable(SDL3)
 endif()
 
-target_link_libraries(game PUBLIC files SDL3::SDL3)
+target_link_libraries(mixer PUBLIC SDL3::SDL3)
+target_link_libraries(game PUBLIC files mixer SDL3::SDL3)
 
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)

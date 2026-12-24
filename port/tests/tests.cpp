@@ -11,7 +11,9 @@
 #include "game/appfile.h"
 #include "game/bridgebounds.h"
 #include "game/gameinfo.h"
+#include "mesdlaudio.h"
 #include "mesdlinput.h"
+#include "mixer.h"
 
 static int g_failures;
 
@@ -291,6 +293,127 @@ static void TestKeyboard()
     CHECK(g_keyboard == NULL);
 }
 
+// Without a sound device: the samples it makes.
+static void TestMixer()
+{
+    float samples[100];
+    for (int i = 0; i < 100; i++) {
+        samples[i] = 0.5f;
+    }
+    std::shared_ptr<Sound> sound(new Sound(Mixer::c_rate / 2, 1, samples, 100));
+    Mixer mixer;
+    float out[400 * 2];
+    Voice* voice = mixer.AddVoice();
+    voice->m_sound = sound;
+    voice->m_playing = true;
+    voice->m_right = 0.5f;
+    mixer.Mix(out, 150);
+    CHECK(voice->m_playing && fabs(voice->m_position - 75.0) < 0.001);
+    CHECK(fabs(out[200] - 0.25f) < 0.001f && fabs(out[201] - 0.125f) < 0.001f);
+    mixer.Mix(out, 400); // it ends halfway, and starts at the start the next time
+    CHECK(!voice->m_playing && voice->m_position == 0.0);
+    CHECK(out[49 * 2] > 0.24f && out[51 * 2] == 0.0f);
+
+    voice->m_playing = true;
+    voice->m_loop = true;
+    voice->m_pitch = 2.0f;
+    mixer.Mix(out, 350);
+    CHECK(voice->m_playing && fabs(voice->m_position - 50.0) < 0.01);
+
+    // The volume glides to its new value, and the music has its own.
+    voice->m_pitch = 1.0f;
+    mixer.SetVolume(0.0f);
+    mixer.Mix(out, 400);
+    CHECK(out[0] > 0.2f && out[399 * 2] < 0.8f * out[0]);
+    for (int i = 0; i < 40; i++) {
+        mixer.Mix(out, 400);
+    }
+    CHECK(fabs(out[0]) < 0.001f);
+    voice->m_music = true;
+    for (int i = 0; i < 40; i++) {
+        mixer.Mix(out, 400);
+    }
+    CHECK(fabs(out[0] - 0.25f) < 0.001f);
+
+    // However many there are, it never gets louder than a sound can be.
+    for (int i = 0; i < 20; i++) {
+        Voice* more = mixer.AddVoice();
+        more->m_sound = sound;
+        more->m_playing = true;
+        more->m_music = true;
+    }
+    mixer.Mix(out, 10);
+    CHECK(out[0] > 0.9f && out[0] <= 1.0f);
+    mixer.RemoveVoice(voice);
+}
+
+// A sound of the game around somebody who looks along z.
+static void TestPlaces()
+{
+    float samples[Mixer::c_rate / 10];
+    for (int i = 0; i < SDL_arraysize(samples); i++) {
+        samples[i] = 0.5f;
+    }
+    Uint8 header[44] = "RIFF\0\0\0\0WAVEfmt \x10\0\0\0\3\0\1"; // float, one channel
+    Uint32 sizes[] = {36 + sizeof(samples), Mixer::c_rate, Mixer::c_rate * 4, sizeof(samples)};
+    memcpy(header + 4, &sizes[0], 4);
+    memcpy(header + 24, &sizes[1], 8);
+    header[32] = 4;
+    header[34] = 32;
+    memcpy(header + 36, "data", 4);
+    memcpy(header + 40, &sizes[3], 4);
+    const char* path = "C:\\Media\\test.wav";
+    FILE* file = PortOpenFile(path, "wb");
+    CHECK(file != NULL);
+    fwrite(header, 1, sizeof(header), file);
+    fwrite(samples, 1, sizeof(samples), file);
+    fclose(file);
+
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "none"); // no device: the test asks for the samples
+    MESDLAudioManager* manager = new MESDLAudioManager(NULL);
+    CHECK(!manager->m_ready);
+    manager->GetListener()->SetOrientation(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
+    ME3DAudioSource* source = manager->Get3DSource(path, NULL);
+    ME3DAudioSource* second = manager->Get3DSource(path, NULL); // shares the samples
+    remove(PortFindFile(path).c_str());
+    float out[3000 * 2];
+
+    source->SetPosition(10.0f, 0.0f, 0.0f); // on the right
+    source->Play(true);
+    manager->m_mixer.Mix(out, 100);
+    float loud = out[1];
+    CHECK(loud > 0.0f && out[0] > 0.0f && out[0] < 0.5f * out[1]);
+
+    source->SetPosition(-20.0f, 0.0f, 0.0f); // to the left, and further away
+    manager->Flush();
+    for (int i = 0; i < 4; i++) {
+        manager->m_mixer.Mix(out, 3000);
+    }
+    CHECK(out[1] < 0.5f * out[0] && fabs(out[0] / loud - 0.5f) < 0.01f);
+
+    source->SetDistanceScale(0.0f); // as loud everywhere
+    source->SetPosition(0.0f, 0.0f, 500.0f);
+    manager->Flush();
+    for (int i = 0; i < 4; i++) {
+        manager->m_mixer.Mix(out, 3000);
+    }
+    CHECK(fabs(out[0] - out[1]) < 0.001f && fabs(out[0] - 0.25f) < 0.001f);
+    source->Stop();
+    CHECK(!source->IsPlaying());
+
+    // It comes nearer, so it sounds higher and is over sooner: 100 ms take 71.
+    second->SetPosition(0.0f, 0.0f, 50.0f);
+    second->Play(false);
+    second->SetVelocity(0.0f, 0.0f, -100.0f);
+    manager->Flush();
+    manager->m_mixer.Mix(out, 3000);
+    CHECK(second->IsPlaying());
+    manager->m_mixer.Mix(out, 900);
+    CHECK(!second->IsPlaying());
+    delete manager;
+    CHECK(g_audioManager == NULL);
+}
+
 int main(int argc, char* argv[])
 {
     if (argc != 2) {
@@ -310,6 +433,8 @@ int main(int argc, char* argv[])
     TestWriting(true);
     TestTransform();
     TestKeyboard();
+    TestMixer();
+    TestPlaces();
     printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
     return g_failures ? 1 : 0;
 }
