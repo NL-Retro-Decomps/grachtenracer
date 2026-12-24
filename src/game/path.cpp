@@ -6,7 +6,7 @@
 
 #include <float.h>
 
-// Name guessed. A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
+// A coloured line from p_a to p_b, drawn once; CPathNode::DrawEdge
 // draws two of them. Defined in engine/meutil.cpp. Declared here rather than in
 // engine/meutil.h: adding it there changed the instruction scheduling of
 // CTrackMenu::Open in other files (a regression), so it stays local.
@@ -28,24 +28,24 @@ float CPathHit::GetWidth() const
 
 // The length with the first square in parentheses: VC6 keeps parentheses
 // around a float expression as their own node, and only this form stores y
-// and squares x first, as the original does here. name guessed
+// and squares x first, as the original does here.
 static inline float LegLength(const MEVector2& p_leg)
 {
     return sqrt((p_leg.m_x * p_leg.m_x) + p_leg.m_y * p_leg.m_y);
 }
 
 // The unit vector along p_leg; the scale in its own local, as
-// MEVector2::Normalized has it. name guessed
+// MEVector2::Normalized has it.
 static inline MEVector2 LegDirection(const MEVector2& p_leg)
 {
-    float scale = 1.0f / LegLength(p_leg); // name guessed
+    float scale = 1.0f / LegLength(p_leg);
     return MEVector2(scale * p_leg.m_x, scale * p_leg.m_y);
 }
 
 // FUNCTION: GRACHTEN 0x0045dd60
 MEVector2 CPathHit::GetDirection() const
 {
-    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y); // name guessed
+    MEVector2 leg(m_to->m_position.m_x - m_from->m_position.m_x, m_to->m_position.m_y - m_from->m_position.m_y);
     return LegDirection(leg);
 }
 
@@ -69,16 +69,16 @@ CPathNode::~CPathNode()
 }
 
 // FUNCTION: GRACHTEN 0x0045e060
-void CPathNode::UpdateTurns() // name guessed
+void CPathNode::UpdateTurns()
 {
     s_visitedNodes.clear();
-    FUN_0045e120();
+    UpdateTurnsRecursive();
 }
 
 // The leg scaled by p_scale, inline here where the exe has an out-of-line
 // MEVector2::operator* (0x00423210) for the other callers. The parentheses
 // around y and around the first product keep VC6 from reordering the float
-// operands, as in LegLength above. names guessed
+// operands, as in LegLength above.
 static inline MEVector2 Scaled(float p_scale, const MEVector2& p_vector)
 {
     MEVector2 result;
@@ -87,13 +87,13 @@ static inline MEVector2 Scaled(float p_scale, const MEVector2& p_vector)
     return result;
 }
 
-static inline float DotProduct(const MEVector2& p_a, const MEVector2& p_b) // name guessed
+static inline float DotProduct(const MEVector2& p_a, const MEVector2& p_b)
 {
     return (p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y;
 }
 
 // Take the incoming direction by reference so VC6 passes the result of
-// Normalized straight to Dot. Names guessed.
+// Normalized straight to Dot.
 static inline float TurnAngle(const MEVector2& p_in, const MEVector2& p_out)
 {
 #pragma inline_depth(0)
@@ -103,40 +103,40 @@ static inline float TurnAngle(const MEVector2& p_in, const MEVector2& p_out)
 
 // The turn value the walk gives to each node it reaches: at every target of
 // this node, the sharpest turn from the way in to a way out, scaled down the
-// more the graph turns. Names guessed.
+// more the graph turns.
 // FUNCTION: GRACHTEN 0x0045e120
-void CPathNode::FUN_0045e120() // name guessed
+void CPathNode::UpdateTurnsRecursive()
 {
     if (!s_visitedNodes.insert(this).second) {
         return;
     }
     for (unsigned int i = 0; i < m_edges.size(); i++) {
-        float best = 0.0f; // name guessed
+        float best = 0.0f;
         for (unsigned int j = 0; ; j++) {
-            CPathNode* target = m_edges[i].m_target; // name guessed
+            CPathNode* target = m_edges[i].m_target;
             if (j >= target->m_edges.size()) {
                 break;
             }
-            CPathNode* next = target->m_edges[j].m_target; // name guessed
-            MEVector2 v; // name guessed
-            v.m_x = next->m_position.m_x - target->m_position.m_x; // name guessed
+            CPathNode* next = target->m_edges[j].m_target;
+            MEVector2 v;
+            v.m_x = next->m_position.m_x - target->m_position.m_x;
             v.m_y = next->m_position.m_y - target->m_position.m_y;
-            float length = sqrt(v.LengthSquared()); // name guessed
-            MEVector2 unit = v / length; // name guessed
-            float angle = TurnAngle(target->m_position.Difference(m_position).Normalized(), unit); // name guessed
+            float length = sqrt(v.LengthSquared());
+            MEVector2 unit = v / length;
+            float angle = TurnAngle(target->m_position.Difference(m_position).Normalized(), unit);
             if (best <= angle) {
                 best = angle;
             }
         }
-        if (best < 0.2617994f) { // name guessed
-            m_edges[i].m_target->m_unk0x0c = 500.0f / 9.0f; // name guessed
+        if (best < 0.2617994f) {
+            m_edges[i].m_target->m_maxSpeed = 500.0f / 9.0f;
         }
         else {
             // The parentheses keep VC6 from folding the two constants into one,
             // as the exe has two multiplies here (probed).
-            m_edges[i].m_target->m_unk0x0c = (100.0f - (best * 0.63661975f) * 50.0f) * 0.27777778f; // name guessed
+            m_edges[i].m_target->m_maxSpeed = (100.0f - (best * 0.63661975f) * 50.0f) * 0.27777778f;
         }
-        m_edges[i].m_target->FUN_0045e120();
+        m_edges[i].m_target->UpdateTurnsRecursive();
     }
 }
 
@@ -169,13 +169,13 @@ void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
         return;
     }
     for (unsigned int i = 0; i < m_edges.size(); i++) {
-        float t = MEProjectOnSegment(m_position, m_edges[i].m_target->m_position, p_point); // name guessed
-        MEVector2 step = t * (m_edges[i].m_target->m_position - m_position); // name guessed
-        MEVector2 point;                                                      // name guessed
+        float t = MEProjectOnSegment(m_position, m_edges[i].m_target->m_position, p_point);
+        MEVector2 step = t * (m_edges[i].m_target->m_position - m_position);
+        MEVector2 point;
         point.m_x = step.m_x + m_position.m_x;
         point.m_y = step.m_y + m_position.m_y;
-        MEVector2 offset = p_point - point; // name guessed
-        float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y; // name guessed
+        MEVector2 offset = p_point - point;
+        float distance = offset.m_x * offset.m_x + offset.m_y * offset.m_y;
         if (distance < p_hit.m_distance) {
             p_hit.m_from = this;
             p_hit.m_to = m_edges[i].m_target;
@@ -187,25 +187,24 @@ void CPathNode::FindNearestRecursive(const MEVector2& p_point, CPathHit& p_hit)
     }
 }
 
-void ReadPathNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode** p_out); // 0x00413370, name guessed
+void ReadPathNodeLink(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode** p_out); // 0x00413370
 
 // Reads a waypoint's contents: its four floats (PROP), then one chunk per
 // edge with the edge's float and the link to the waypoint it leads to.
-// names guessed
 // FUNCTION: GRACHTEN 0x0045e520
-void ReadPathNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode* p_node) // name guessed
+void ReadPathNodeContents(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CPathNode* p_node)
 {
     MEIFFReadChunk prop(p_reader);
     ReadIffFloat(p_reader, &p_node->m_position.m_x);
     ReadIffFloat(p_reader, &p_node->m_position.m_y);
     ReadIffFloat(p_reader, &p_node->m_width);
-    ReadIffFloat(p_reader, &p_node->m_unk0x0c);
+    ReadIffFloat(p_reader, &p_node->m_maxSpeed);
     prop.Close();
     if (p_chunk.NextChunk()) {
         do {
             MEIFFReadChunk chunk(p_reader);
             p_node->m_edges.push_back(CPathEdge());
-            CPathEdge& edge = p_node->m_edges.back(); // name guessed
+            CPathEdge& edge = p_node->m_edges.back();
             MEIFFReadChunk value(p_reader);
             ReadIffFloat(p_reader, &edge.m_unk0x00);
             value.Close();
@@ -238,7 +237,7 @@ inline void CPathNode::DrawLegs()
 }
 
 // The two-float constructor also puts the node store in the right place
-// in Append and DropFirst. Names guessed.
+// in Append and DropFirst.
 static inline MEVector2 Difference(const MEVector2& p_point, const MEVector2& p_delta)
 {
     return MEVector2(p_point.m_x - p_delta.m_x, p_point.m_y - p_delta.m_y);
@@ -246,29 +245,29 @@ static inline MEVector2 Difference(const MEVector2& p_point, const MEVector2& p_
 
 // Draws the edge to m_edges[p_edge].m_target as two parallel lines, one on
 // each side of the leg, offset by the two nodes' widths along the leg's
-// perpendicular; the 2D points become 3D with a zero y. names guessed
+// perpendicular; the 2D points become 3D with a zero y.
 // FUNCTION: GRACHTEN 0x0045e7a0
-void CPathNode::DrawEdge(int p_edge) // p_edge name guessed
+void CPathNode::DrawEdge(int p_edge) // p_edge
 {
-    CPathNode* p_target = m_edges[p_edge].m_target; // name guessed
-    MEVector2 dir = Unit(Difference(m_position, p_target->m_position)); // name guessed
-    MEVector2 normal = Unit(MEVector2((-dir.m_y), dir.m_x)); // name guessed
-    MEVector2 pA = Difference(m_position, Shift(normal, m_width)); // name guessed
-    MEVector2 pB = Difference(p_target->m_position, Shift(normal, p_target->m_width)); // name guessed
-    MEVector2 pC = Offset(m_position, m_width * normal); // name guessed
-    MEVector2 pD = Offset(p_target->m_position, p_target->m_width * normal); // name guessed
+    CPathNode* p_target = m_edges[p_edge].m_target;
+    MEVector2 dir = Unit(Difference(m_position, p_target->m_position));
+    MEVector2 normal = Unit(MEVector2((-dir.m_y), dir.m_x));
+    MEVector2 pA = Difference(m_position, Shift(normal, m_width));
+    MEVector2 pB = Difference(p_target->m_position, Shift(normal, p_target->m_width));
+    MEVector2 pC = Offset(m_position, m_width * normal);
+    MEVector2 pD = Offset(p_target->m_position, p_target->m_width * normal);
     g_3dAPI->PushModelTransform();
     g_3dAPI->SetModelTransform(METransform());
     {
-        MEVector3 vB(pB.m_x, 0.0f, pB.m_y); // name guessed
-        MEVector3 vA(pA.m_x, 0.0f, pA.m_y); // name guessed
+        MEVector3 vB(pB.m_x, 0.0f, pB.m_y);
+        MEVector3 vA(pA.m_x, 0.0f, pA.m_y);
         FUN_0048dc40(&vA, &vB, &g_colorWhite);
     }
     {
         // Only the second line calls the three-float constructor out of line.
 #pragma inline_depth(0)
-        MEVector3 vD(pD.m_x, 0.0f, pD.m_y); // name guessed
-        MEVector3 vC(pC.m_x, 0.0f, pC.m_y); // name guessed
+        MEVector3 vD(pD.m_x, 0.0f, pD.m_y);
+        MEVector3 vC(pC.m_x, 0.0f, pC.m_y);
 #pragma inline_depth()
         FUN_0048dc40(&vC, &vD, &g_colorWhite);
     }
@@ -440,8 +439,8 @@ bool CPath::IsOnLeg(int p_leg, Point p_point)
         return false;
     }
     float width = (1.0f - t) * from->m_width + to->m_width * t;
-    MEVector2 along(leg.m_x * t, leg.m_y * t);                                                   // name guessed
-    MEVector2 nearest(along.m_x + from->m_position.m_x, along.m_y + from->m_position.m_y);        // name guessed
-    MEVector2 offset(p_point.m_x - nearest.m_x, p_point.m_y - nearest.m_y);                     // name guessed
+    MEVector2 along(leg.m_x * t, leg.m_y * t);
+    MEVector2 nearest(along.m_x + from->m_position.m_x, along.m_y + from->m_position.m_y);
+    MEVector2 offset(p_point.m_x - nearest.m_x, p_point.m_y - nearest.m_y);
     return width * width >= offset.Dot(offset);
 }

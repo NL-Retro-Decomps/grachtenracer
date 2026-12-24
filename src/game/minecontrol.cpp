@@ -59,7 +59,7 @@ static const float g_mineBlast = 15.0f; // name guessed
 // FUNCTION: GRACHTEN 0x00462c60
 void CMineControl::Explode() // name guessed
 {
-    FUN_00459d60(m_matrix.GetPosition() + MEVector3(0.0f, g_mineBlast * -0.5f, 0.0f), g_mineBlast, 3000.0f, 500.0f);
+    ApplyBlast(m_matrix.GetPosition() + MEVector3(0.0f, g_mineBlast * -0.5f, 0.0f), g_mineBlast, 3000.0f, 500.0f);
     MEVector3 position = m_matrix.GetPosition(); // name guessed
     g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);
     g_world->AddChild(MECreateEffect(m_matrix, CThreeDwords(0.0f, 0.0f, 0.0f), "Media\\Powerups\\MineExplosion.iff"));

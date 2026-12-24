@@ -277,7 +277,7 @@ void CInGameInfoControl::VTable0x08()
         m_unk0x1c4 = 0.0f;
     }
 
-    if (m_unk0xa4 && m_unk0xa4->m_unk0xd0) {
+    if (m_unk0xa4 && m_unk0xa4->m_pickUp) {
         m_unk0x1a0 = min(1.5707964f, m_unk0x1a0 + dt * 5.0f);
     }
     else {
@@ -772,8 +772,8 @@ void CInGameInfoControl::UpdateGauges()
     }
 
     if (m_unk0xa4) {
-        if (m_unk0xa4->m_unk0xd0) {
-            int kind = m_unk0xa4->m_unk0xd0->m_unk0x08;
+        if (m_unk0xa4->m_pickUp) {
+            int kind = m_unk0xa4->m_pickUp->m_type;
             if (kind < 0) {
                 kind = 0;
             }
@@ -869,8 +869,8 @@ void CInGameInfoControl::UpdateCountdown()
     std::vector<MESize2> corners;
     corners.resize(4);
     g_objectList.FindPlayer(); // The original discards the result.
-    if (m_unk0xa4 && m_unk0xa4->m_unk0xd0 && m_unk0xa4->m_unk0xd0->m_count >= 1) {
-        float digit = min(5, m_unk0xa4->m_unk0xd0->m_count - 1);
+    if (m_unk0xa4 && m_unk0xa4->m_pickUp && m_unk0xa4->m_pickUp->m_count >= 1) {
+        float digit = min(5, m_unk0xa4->m_pickUp->m_count - 1);
         for (int i = 0; i < 4; i++) {
             corners[i] = g_countdownUV[i] + g_unk0x521658 * digit;
         }

@@ -237,8 +237,8 @@ static inline CBoatControl* PlayerBoat(CObjectEntry* p_entry)
 // name guessed
 static inline int PlayerPickUp(CObjectEntry* p_entry)
 {
-    const CPickUp* pickup = PlayerBoat(p_entry)->m_unk0xd0; // name guessed
-    return pickup->m_unk0x08;
+    const CPickUp* pickup = PlayerBoat(p_entry)->m_pickUp; // name guessed
+    return pickup->m_type;
 }
 
 // name guessed
@@ -275,7 +275,7 @@ void CRaceModule::UpdateRace()
     float time = frameTime * 0.001f; // name guessed
     CObjectEntry* player = g_objectList.FindPlayer(); // name guessed
     if (player && player->m_boat.m_ptr && m_unk0x88) {
-        if (PlayerBoat(player)->m_unk0xd0 && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
+        if (PlayerBoat(player)->m_pickUp && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
             m_unk0x8c = PlayerPickUp(player);
             NotePickUp();
             switch (m_unk0x8c) {
@@ -296,7 +296,7 @@ void CRaceModule::UpdateRace()
                 break;
             }
         }
-        m_unk0x89 = PlayerBoat(player)->m_unk0xd0 != NULL;
+        m_unk0x89 = PlayerBoat(player)->m_pickUp != NULL;
     }
 
     unsigned long i;
@@ -519,7 +519,7 @@ void CRaceModule::FUN_00422da0(MEControl* p_boat)
     if (pAI == NULL) {
         return;
     }
-    pAI->VTable0x0c(g_objectList.m_unk0x04->m_unk0x28);
+    pAI->SetGraph(g_objectList.m_unk0x04->m_unk0x28);
 
     CWaterArea* finish = g_objectList.m_unk0x04->m_waypoints[g_objectList.m_unk0x04->m_waypoints.size() - 1]; // name guessed
     if (finish) {
@@ -535,10 +535,10 @@ void CRaceModule::FUN_00422da0(MEControl* p_boat)
         MEVector2 heading(forward.m_x, forward.m_z); // name guessed
 
         if (heading.Dot(hitLeft.GetDirection()) > heading.Dot(hitRight.GetDirection())) {
-            pAI->m_unk0x10.Reset(hitLeft.m_from);
+            pAI->m_path.Reset(hitLeft.m_from);
         }
         else {
-            pAI->m_unk0x10.Reset(hitRight.m_from);
+            pAI->m_path.Reset(hitRight.m_from);
         }
     }
 

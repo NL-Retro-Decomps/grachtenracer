@@ -250,7 +250,7 @@ void CObjectList::MakeBoats() // name guessed
             CRacerAIController* pAI =
                     dynamic_cast<CRacerAIController*>(pController);
             if (pAI) {
-                pAI->VTable0x0c(g_objectList.m_unk0x04->m_unk0x28);
+                pAI->SetGraph(g_objectList.m_unk0x04->m_unk0x28);
             }
         }
         else {
@@ -367,8 +367,8 @@ void CObjectList::StartRace() // name guessed
                 pPhysics->m_unk0x90 = MEVector3(0.0f, 0.0f, 0.0f);
                 *(CThreeDwords*) &pPhysics->m_spin = CThreeDwords();
             }
-            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->FUN_00432b30(false);
-            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetUnk0xd0(NULL);
+            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetRacing(false);
+            ((CBoatControl*) GetEntry(i).m_boat.m_ptr)->SetPickUp(NULL);
 
             if (m_unk0x04 && m_unk0x04->m_unk0x08.size() != 0) {
                 SetBoatMatrix(GetEntry(i).m_boat, METransform(MEVector3(0.0f, 0.0f, 0.0f)) * pPoint->GetTransform());
@@ -392,13 +392,13 @@ void CObjectList::StartRace() // name guessed
 // FUNCTION: GRACHTEN 0x00403b80
 bool EntryLess(CObjectEntry* p_a, CObjectEntry* p_b)
 {
-    return (((CBoatControl*) p_a->m_boat.m_ptr)->GetUnk0x124()
-                    > ((CBoatControl*) p_b->m_boat.m_ptr)->GetUnk0x124()
+    return (((CBoatControl*) p_a->m_boat.m_ptr)->GetTopSpeed()
+                    > ((CBoatControl*) p_b->m_boat.m_ptr)->GetTopSpeed()
             || p_b->m_kind == 1)
         && p_a->m_kind != 1;
 }
 
-// Every entry that holds a boat switches that boat on: FUN_00432b30 (1) is
+// Every entry that holds a boat switches that boat on: SetRacing (1) is
 // what notes the game time the first time it sees a 1. The block is walked as
 // the std::vector it is, the same way ReleaseEntries (0x00403700) walks it.
 // names guessed
@@ -408,7 +408,7 @@ void CObjectList::SwitchOnBoats() // name guessed
     for (unsigned long i = 0;
             i < ((std::vector<CObjectEntry>&) m_unk0x08).size(); i++) {
         if (m_block.m_first[i].m_boat.m_ptr) {
-            ((CBoatControl*) m_block.m_first[i].m_boat.m_ptr)->FUN_00432b30(true);
+            ((CBoatControl*) m_block.m_first[i].m_boat.m_ptr)->SetRacing(true);
         }
     }
 }

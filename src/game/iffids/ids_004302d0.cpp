@@ -438,27 +438,27 @@ void ReadBoatControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CBoatContro
     if (p_chunk.m_isGroup && p_chunk.m_id.m_id == g_boatIdBTCL.m_id) {
         CString sound; // name guessed
         if (p_chunk.NextChunk()) {
-            MEVector3& motor = p_boat->m_unk0x104;
-            MEVector3& bow = p_boat->m_unk0x134;
-            MEVector3& stern = p_boat->m_unk0x140;
+            MEVector3& motor = p_boat->m_motorPosition;
+            MEVector3& bow = p_boat->m_bowPosition;
+            MEVector3& stern = p_boat->m_sternPosition;
             do {
                 MEIFFReadChunk chunk(p_reader);
                 if (chunk.m_id.m_id == g_idMPOS.m_id) {
                     ReadVector(p_reader, &motor);
                     // Only the second MPOS vector calls ReadVector out of line.
 #pragma inline_depth(0)
-                    ReadVector(p_reader, &p_boat->m_unk0x110);
+                    ReadVector(p_reader, &p_boat->m_pushPosition);
 #pragma inline_depth()
                 }
                 if (chunk.m_id.m_id == g_idSTAN.m_id) {
-                    ReadIffFloat(p_reader, &p_boat->m_unk0x11c);
+                    ReadIffFloat(p_reader, &p_boat->m_steeringLimit);
                 }
                 if (chunk.m_id.m_id == g_idMPOW.m_id) {
-                    ReadIffFloat(p_reader, &p_boat->m_unk0x120);
+                    ReadIffFloat(p_reader, &p_boat->m_engineForce);
                 }
                 if (chunk.m_id.m_id == g_idMAXV.m_id) {
-                    ReadIffFloat(p_reader, &p_boat->m_unk0x124);
-                    ReadIffFloat(p_reader, &p_boat->m_unk0x128);
+                    ReadIffFloat(p_reader, &p_boat->m_topSpeed);
+                    ReadIffFloat(p_reader, &p_boat->m_turboTopSpeed);
                 }
                 if (chunk.m_id.m_id == g_idBOW.m_id) {
                     ReadVector(p_reader, &bow);
@@ -476,8 +476,8 @@ void ReadBoatControl(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk, CBoatContro
                     CBoatControlAnim anim; // name guessed
                     ReadIffString(p_reader, anim.m_name);
                     ReadVector(p_reader, &anim.m_position);
-                    ReadIffFloat(p_reader, &anim.m_unk0x10);
-                    ReadIffFloat(p_reader, &anim.m_unk0x14);
+                    ReadIffFloat(p_reader, &anim.m_idleSpeed);
+                    ReadIffFloat(p_reader, &anim.m_fullSpeed);
                     AppendAnimation(p_boat->m_anims, anim);
                 }
                 chunk.Close();
@@ -514,34 +514,34 @@ void WriteBoatControl(MEIFFOStream& p_writer, CBoatControl* p_boat) // name gues
     MEIFFWriteChunk group(p_writer, g_boatIdBTCL, true);
     {
         MEIFFWriteChunk chunk(p_writer, g_idMPOS, false);
-        WriteVector(p_writer, &p_boat->m_unk0x104);
-        WriteVector(p_writer, &p_boat->m_unk0x110);
+        WriteVector(p_writer, &p_boat->m_motorPosition);
+        WriteVector(p_writer, &p_boat->m_pushPosition);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idSTAN, false);
-        WriteIffFloat(p_writer, p_boat->m_unk0x11c);
+        WriteIffFloat(p_writer, p_boat->m_steeringLimit);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idMPOW, false);
-        WriteIffFloat(p_writer, p_boat->m_unk0x120);
+        WriteIffFloat(p_writer, p_boat->m_engineForce);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idMAXV, false);
-        WriteIffFloat(p_writer, p_boat->m_unk0x124);
-        WriteIffFloat(p_writer, p_boat->m_unk0x128);
+        WriteIffFloat(p_writer, p_boat->m_topSpeed);
+        WriteIffFloat(p_writer, p_boat->m_turboTopSpeed);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idBOW, false);
-        WriteVector(p_writer, &p_boat->m_unk0x134);
+        WriteVector(p_writer, &p_boat->m_bowPosition);
         chunk.End();
     }
     {
         MEIFFWriteChunk chunk(p_writer, g_idSTRN, false);
-        WriteVector(p_writer, &p_boat->m_unk0x140);
+        WriteVector(p_writer, &p_boat->m_sternPosition);
         chunk.End();
     }
     WriteStringChunk(p_writer, g_idMSND, p_boat->m_sound ? p_boat->m_sound->GetName() : CString(""));
@@ -551,8 +551,8 @@ void WriteBoatControl(MEIFFOStream& p_writer, CBoatControl* p_boat) // name gues
         WriteIffFloat(p_writer, it->m_position.m_x);
         WriteIffFloat(p_writer, it->m_position.m_y);
         WriteIffFloat(p_writer, it->m_position.m_z);
-        WriteIffFloat(p_writer, it->m_unk0x10);
-        WriteIffFloat(p_writer, it->m_unk0x14);
+        WriteIffFloat(p_writer, it->m_idleSpeed);
+        WriteIffFloat(p_writer, it->m_fullSpeed);
         chunk.End();
     }
     WriteFloatingControl(p_writer, p_boat);

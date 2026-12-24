@@ -45,6 +45,6 @@ public:
 };
 
 // The mine and the torpedo call this with their blast. in game/racerai.cpp for now
-void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3); // in game/racerai.cpp for now
+void ApplyBlast(const MEVector3& p_position, float p_radius, float p_edge, float p_centre); // in game/racerai.cpp for now
 
 #endif // TORPEDOCONTROL_H

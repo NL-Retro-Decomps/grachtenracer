@@ -15,23 +15,23 @@ CBehaviourPair::CBehaviourPair()
 // FUNCTION: GRACHTEN 0x0045a9c0
 void CBehaviourResult::Add(const CBehaviourResult& p_other)
 {
-    m_unk0x00.Add(p_other.m_unk0x00);
-    m_unk0x08.Add(p_other.m_unk0x08);
-    m_unk0x10.Add(p_other.m_unk0x10);
-    m_unk0x18.Add(p_other.m_unk0x18);
-    m_unk0x20.Add(p_other.m_unk0x20);
-    m_unk0x28.Add(p_other.m_unk0x28);
+    m_ahead.Add(p_other.m_ahead);
+    m_back.Add(p_other.m_back);
+    m_left.Add(p_other.m_left);
+    m_right.Add(p_other.m_right);
+    m_usePickUp.Add(p_other.m_usePickUp);
+    m_dropPickUp.Add(p_other.m_dropPickUp);
 }
 
 // The stronger of each two opposite pairs wins, clamped to 0..1: 0x10
 // against 0x18 for the steering (0x10 to one side, negative), 0x00 against
 // 0x08 for the throttle (0x08 backwards, negative). The switches are on when
-// both value and weight of their pair are above one half. names guessed
+// both value and weight of their pair are above one half.
 // FUNCTION: GRACHTEN 0x0045aa50
-void CBehaviourResult::FUN_0045aa50(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4)
+void CBehaviourResult::GetInput(float* p_throttle, float* p_steering, bool* p_use, bool* p_drop)
 {
-    float left = m_unk0x10.m_value * m_unk0x10.m_weight;  // name guessed
-    float right = m_unk0x18.m_value * m_unk0x18.m_weight; // name guessed
+    float left = m_left.m_value * m_left.m_weight;
+    float right = m_right.m_value * m_right.m_weight;
     if (left > right) {
         if (left < 0.0f) {
             left = 0.0f;
@@ -51,8 +51,8 @@ void CBehaviourResult::FUN_0045aa50(float* p_throttle, float* p_steering, bool* 
         *p_steering = right;
     }
 
-    float ahead = m_unk0x00.m_value * m_unk0x00.m_weight; // name guessed
-    float back = m_unk0x08.m_value * m_unk0x08.m_weight;  // name guessed
+    float ahead = m_ahead.m_value * m_ahead.m_weight;
+    float back = m_back.m_value * m_back.m_weight;
     if (ahead > back) {
         if (ahead < 0.0f) {
             ahead = 0.0f;
@@ -72,11 +72,11 @@ void CBehaviourResult::FUN_0045aa50(float* p_throttle, float* p_steering, bool* 
         *p_throttle = -back;
     }
 
-    *p_unk3 = m_unk0x20.m_value > 0.5f && m_unk0x20.m_weight > 0.5f;
-    *p_unk4 = m_unk0x28.m_value > 0.5f && m_unk0x28.m_weight > 0.5f;
+    *p_use = m_usePickUp.m_value > 0.5f && m_usePickUp.m_weight > 0.5f;
+    *p_drop = m_dropPickUp.m_value > 0.5f && m_dropPickUp.m_weight > 0.5f;
 }
 
 // FUNCTION: GRACHTEN 0x0045ac00
-CBehaviour::CBehaviour(undefined4 p_unk) : m_unk0x04(p_unk)
+CBehaviour::CBehaviour(CController* p_controller) : m_controller(p_controller)
 {
 }

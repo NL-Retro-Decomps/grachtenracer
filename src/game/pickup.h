@@ -8,14 +8,15 @@
 // SIZE 0x0c
 class CPickUp {
 public:
-    CPickUp(int p_unk0x08);
+    CPickUp(int p_type);
     virtual ~CPickUp() {}                                    // vtable+0x00
-    virtual void VTable0x04() = 0;                           // vtable+0x04
+    // Looks the name up in the string table and does nothing with it.
+    virtual void LoadName() = 0; // vtable+0x04
     virtual bool IsUsedUp() const { return m_count <= 0; }  // vtable+0x08
     virtual void Use(CBoat* p_boat) = 0;                     // vtable+0x0c
 
-    int m_count;         // 0x04
-    int m_unk0x08;       // 0x08, name guessed: kind of power-up (0 to 4)
+    int m_count; // 0x04
+    int m_type;  // 0x08, 0 turbo, 1 torpedo, 2 missile, 3 mine, 4 jump
 };
 
 // VTABLE: GRACHTEN 0x004ecf84
@@ -23,15 +24,15 @@ public:
 class CTurboPickUp : public CPickUp {
 public:
     CTurboPickUp();
-    virtual void VTable0x04();           // vtable+0x04
-    virtual void Use(CBoat* p_boat);     // vtable+0x0c
+    virtual void LoadName();         // vtable+0x04
+    virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
 // VTABLE: GRACHTEN 0x004ecfac
 class CJumpPickUp : public CPickUp {
 public:
     CJumpPickUp();
-    virtual void VTable0x04(); // vtable+0x04
+    virtual void LoadName();         // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
@@ -39,7 +40,7 @@ public:
 class CMinePickUp : public CPickUp {
 public:
     CMinePickUp();
-    virtual void VTable0x04(); // vtable+0x04
+    virtual void LoadName();         // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
@@ -47,7 +48,7 @@ public:
 class CMissilePickUp : public CPickUp {
 public:
     CMissilePickUp();
-    virtual void VTable0x04(); // vtable+0x04
+    virtual void LoadName();         // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 
@@ -55,7 +56,7 @@ public:
 class CTorpedoPickUp : public CPickUp {
 public:
     CTorpedoPickUp();
-    virtual void VTable0x04(); // vtable+0x04
+    virtual void LoadName();         // vtable+0x04
     virtual void Use(CBoat* p_boat); // vtable+0x0c
 };
 

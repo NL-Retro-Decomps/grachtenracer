@@ -11,7 +11,7 @@ CTorpedoPickUp::CTorpedoPickUp() : CPickUp(1)
 }
 
 // FUNCTION: GRACHTEN 0x00464b90
-void CTorpedoPickUp::VTable0x04()
+void CTorpedoPickUp::LoadName()
 {
     g_stringTable.GetString(10002);
 }

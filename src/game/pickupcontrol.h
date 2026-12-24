@@ -15,13 +15,13 @@ public:
     // FUNCTION: GRACHTEN 0x00463e50
     // CPickUpControl::`scalar deleting destructor'
     virtual ~CPickUpControl();
-    void VTable0x08(); // vtable+0x08, spins, bobs and waits for a boat to take it
-    void Collect(CBoatControl* p_boat); // 0x00464170, name guessed
+    void VTable0x08();                  // vtable+0x08, spins, bobs and waits for a boat to take it
+    void Collect(CBoatControl* p_boat); // 0x00464170
 
-    int m_type;                       // 0xb8, name guessed: 0 turbo, 1 torpedo, 2 missile, 3 mines, 4 spring, 5 random
-    unsigned int m_takenTime;         // 0xbc, name guessed: the game time it was taken; it comes back 5 seconds later
-    MEStereoAudioSource* m_unk0xc0;   // 0xc0, the pick-up sound; deleted by the destructor
-    float m_unk0xc4;                  // 0xc4, counts down from 0.5 seconds while it grows back
+    int m_type;                   // 0xb8, 0 turbo, 1 torpedo, 2 missile, 3 mines, 4 spring, 5 random
+    unsigned int m_takenTime;     // 0xbc, the game time it was taken; it comes back 5 seconds later
+    MEStereoAudioSource* m_sound; // 0xc0, the pick-up sound; deleted by the destructor
+    float m_growTime;             // 0xc4, counts down from 0.5 seconds while it grows back
 };
 
 #endif // PICKUPCONTROL_H
