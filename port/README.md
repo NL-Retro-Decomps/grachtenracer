@@ -6,8 +6,7 @@ in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 **You can play the game.** The menus, the championship, quick races,
 sightseeing, the high scores, the demo and the credits work. All of that is the
 original code; a new renderer draws it with SDL_GPU
-and a new mixer plays the sounds. The browser version skips the videos,
-and "Geavanceerde instellingen" in the options does nothing.
+and a new mixer plays the sounds. Only "Geavanceerde instellingen" in the options does nothing.
 
 In the menus the arrow keys choose, Enter goes on, Escape goes back and F1 explains.
 In a race:
@@ -114,7 +113,8 @@ python3 -m http.server --bind 127.0.0.1 --directory ../build/web/site 8000
 Then open <http://127.0.0.1:8000> and choose your game: the folder where it is installed, the
 `Setup.EXE` from the CD, an `.iso`, or a `.cue` together with its `.bin` files. Only the last
 has the race music. The page copies the files into the storage of your browser, about 145 MB
-without music, and sends nothing anywhere.
+without music, and sends nothing anywhere. An `.iso` or `.cue` also has the videos, 9 MB more; the
+`Setup.EXE` doesn't.
 Your profiles, settings and high scores are kept there too. `?options=--track 1 --character 1`
 behind the address gives the program the options below.
 

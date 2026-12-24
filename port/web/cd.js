@@ -6,7 +6,7 @@
 // chosen: File objects: a Setup.EXE, an .iso, a .bin, or a .cue with its .bin files.
 // files: [{name: 'Media/...', file}] for GrachtenRacer.copyGame; tracks: how many of them
 // are music. A file has the size and arrayBuffer() of a Blob; the files of the installer
-// are unpacked when they are asked for. tools/extract/wise_extract.py explains the installer.
+// are unpacked when they are asked for. The videos are only on a CD, not in the Setup.EXE. tools/extract/wise_extract.py explains the installer.
 const GrachtenCD = (() => {
     const SECTOR = 2048;
     const RAW_SECTOR = 2352; // with the sync bytes and error correction, or one of audio
@@ -341,28 +341,68 @@ const GrachtenCD = (() => {
         return data;
     }
 
-    async function readSetup(blob, layout) {
-        const root = viewOf(layout.volume);
-        const folder = await readSectors(blob, layout, root.getUint32(156 + 2, true), root.getUint32(156 + 10, true));
+    // [{name, folder, sector, size}] of what is in a folder.
+    async function readFolder(blob, layout, sector, size) {
+        const folder = await readSectors(blob, layout, sector, size);
         const view = viewOf(folder);
-        for (let at = 0; at < folder.length;) {
+        const entries = [];
+        for (let at = 0; at + 33 < folder.length;) {
             const length = folder[at];
             if (!length) {
                 at = (Math.floor(at / SECTOR) + 1) * SECTOR; // an entry never crosses into the next sector
                 continue;
             }
-            const name = latin1.decode(folder.subarray(at + 33, at + 33 + folder[at + 32]));
-            if (/^setup\.exe(;\d+)?$/i.test(name)) {
-                const size = view.getUint32(at + 10, true);
-                const setup = await readSectors(blob, layout, view.getUint32(at + 2, true), size);
-                if (setup.length === size) {
-                    return setup;
-                }
-                throw new Error('That CD image is not complete.');
-            }
+            entries.push({
+                name: latin1.decode(folder.subarray(at + 33, at + 33 + folder[at + 32])).replace(/;\d+$/, ''),
+                folder: (folder[at + 25] & 2) !== 0,
+                sector: view.getUint32(at + 2, true),
+                size: view.getUint32(at + 10, true),
+            });
             at += length;
         }
-        throw new Error('That CD has no Setup.EXE on it, so it is not the CD of Grachten Racer.');
+        return entries;
+    }
+
+    function readRoot(blob, layout) {
+        const root = viewOf(layout.volume);
+        return readFolder(blob, layout, root.getUint32(156 + 2, true), root.getUint32(156 + 10, true));
+    }
+
+    async function readSetup(blob, layout, root) {
+        const entry = root.find(({name, folder}) => !folder && /^setup\.exe$/i.test(name));
+        if (!entry) {
+            throw new Error('That CD has no Setup.EXE on it, so it is not the CD of Grachten Racer.');
+        }
+        const setup = await readSectors(blob, layout, entry.sector, entry.size);
+        if (setup.length !== entry.size) {
+            throw new Error('That CD image is not complete.');
+        }
+        return setup;
+    }
+
+    // The videos, which the installer leaves on the CD. The game also works without them, so
+    // one that isn't there, or not all of it, is no error.
+    async function findVideos(blob, layout, root) {
+        let entries = root;
+        for (const part of ['media', 'movies']) {
+            const entry = entries.find(({name, folder}) => folder && name.toLowerCase() === part);
+            if (!entry) {
+                return [];
+            }
+            entries = await readFolder(blob, layout, entry.sector, entry.size);
+        }
+        return entries
+            .filter(({name, folder, sector, size}) => !folder && /\.mpg$/i.test(name)
+                && (sector + Math.ceil(size / SECTOR)) * layout.size <= blob.size)
+            .map(({name, sector, size}) => ({
+                name: `Media/Movies/${name}`,
+                file: {
+                    size,
+                    async arrayBuffer() {
+                        return (await readSectors(blob, layout, sector, size)).slice().buffer;
+                    },
+                },
+            }));
     }
 
     // [{number, audio, file, start}], with the start as a sector of the file.
@@ -451,8 +491,13 @@ const GrachtenCD = (() => {
         if (!layout && latin1.decode(await read(image, 0, 2)) !== 'MZ') {
             throw new Error(`${image.name} is not a CD image or a Setup.EXE.`);
         }
-        const setup = layout ? await readSetup(image, layout) : await read(image);
-        return {files: openInstaller(setup).concat(music), tracks: music.length};
+        if (!layout) {
+            return {files: openInstaller(await read(image)), tracks: 0};
+        }
+        const root = await readRoot(image, layout);
+        const files = openInstaller(await readSetup(image, layout, root));
+        const videos = await findVideos(image, layout, root);
+        return {files: files.concat(videos, music), tracks: music.length};
     }
 
     return {open, inflate, crc32};
