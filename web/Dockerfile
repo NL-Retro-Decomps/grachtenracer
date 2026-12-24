@@ -35,5 +35,6 @@ RUN emcmake cmake -S /repo/port -B /build -DCMAKE_BUILD_TYPE=Release \
  && cmake --build /build -j 4 --target grachtenracer
 
 FROM app AS site
-COPY --from=game /build/site/cd.js /build/site/game.js /build/site/grachtenracer.js /build/site/grachtenracer.wasm /app/play/
+COPY --from=game /build/site/cd.js /build/site/game.js /build/site/grachtenracer.js /build/site/grachtenracer.wasm \
+     /build/site/savedgames.js /app/play/
 ENV GRACHTENWEB_PLAY=/app/play

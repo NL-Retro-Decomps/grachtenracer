@@ -113,8 +113,10 @@ Your profiles, settings and high scores are kept there too. `?options=--track 1 
 behind the address gives the program the options below.
 
 - `web/game.js` keeps the files, starts the game and does full screen. A page needs that
-  file, `cd.js`, `grachtenracer.js` and `grachtenracer.wasm`; the comment above the class says how.
+  file, `cd.js`, `savedgames.js`, `grachtenracer.js` and `grachtenracer.wasm`; the comment above the class says how.
 - `web/cd.js` reads the CD images and unpacks the installer.
+- `web/savedgames.js` packs the saved games into a `.zip` file and reads them back. The files
+  in it are the ones of the save folder, so they work in the other versions too.
 - `web/index.html` is a bare page to try it with.
 - The browser draws with WebGL 2.
 - Alt+Enter is full screen here too, but the browser doesn't remember it. In Firefox and
