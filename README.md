@@ -10,7 +10,7 @@ To help, start with [CONTRIBUTING.md](CONTRIBUTING.md); [issue #22](https://gith
 
 ## Getting the game and the compiler
 
-Neither is in this repository, and we don't link to downloads: the game and the compiler are still under copyright, even though they are no longer sold. Copies are preserved on archive.org and abandonware sites; we name them, we don't link them.
+Neither is in this repository: the game and the compiler are still under copyright, even though they are no longer sold. Copies are preserved on archive.org and abandonware sites. We name them but don't link to downloads, with one exception: the page of the coming browser version will link to the CD on archive.org (see [docs/PLAN.md](docs/PLAN.md#the-browser-version)).
 
 - **The game.** Any boxed Grachten Racer CD, for example second hand on Marktplaats or eBay. After installing, check `GrachtenRacer.exe` against the SHA-1 in the setup below: that tells you it's the version we decompile.
 - **The compiler.** Visual C++ 6.0 **Professional or Enterprise**, on its own or as part of Visual Studio 6.0 Professional or Enterprise, also second hand. The Standard edition has no optimizer and can't match. You also need **Service Pack 4**: the release version and SP5 give different code. [docs/COMPILER.md](docs/COMPILER.md) has the exact versions.
