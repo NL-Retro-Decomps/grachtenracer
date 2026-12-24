@@ -229,11 +229,11 @@ public:
     // item source's save function (0x0040fe80) asks it. name guessed
     bool FUN_00411d00(MEControl* p_control); // 0x00411d00
 
-    CString m_unk0x00; // 0x00, a name, name guessed
-    long m_unk0x04; // 0x04, the value 0x00403130 compares against; the stage save writes it as LAPS
+    CString m_unk0x00;                     // 0x00, a name, name guessed
+    long m_unk0x04;                        // 0x04, the value 0x00403130 compares against; the stage save writes it as LAPS
     std::vector<CItemListPoint> m_unk0x08; // 0x08, name guessed: one STRT chunk each
-    std::vector<CWaterArea*> m_waypoints; // 0x18, name guessed: WAYP chunks indexed by m_race.m_waypoint
-    CPathNode* m_unk0x28; // 0x28, handed to CRacerAIController::VTable0x0c by 0x00403520, name guessed
+    std::vector<CWaterArea*> m_waypoints;  // 0x18, name guessed: WAYP chunks indexed by m_race.m_waypoint
+    CPathNode* m_unk0x28;                  // 0x28, handed to CRacerAIController::SetGraph by 0x00403520, name guessed
     // CLevelEditor::VTable0x14 calls back() on it (0x00427815) and reads the
     // pointer through the shared getter 0x0042bc20. name guessed
     std::vector<MERefPtr<MEControl> > m_pickups; // 0x2c, one PKUP chunk each, CPickUpControls
@@ -391,15 +391,15 @@ public:
     MERefPtr<CLevel> m_unk0x08;    // 0x08, the destructor releases it; 0x0040f100 calls CLevel's 0x0044b070 on it
     // The file names come from the save function (0x0040fe80), which writes
     // them as LVFN, CBFN, BBFN and WFN. names guessed
-    CString m_levelFile;           // 0x0c, name guessed
-    MERefPtr<CCanalBounds> m_unk0x10; // 0x10, the reader loads it; CUsePowerupBehaviour::FUN_0045c830 tests a line against it with slot 0x2c
-    CString m_canalBoundsFile;     // 0x14, name guessed
+    CString m_levelFile;               // 0x0c, name guessed
+    MERefPtr<CCanalBounds> m_unk0x10;  // 0x10, the reader loads it; CUsePowerupBehaviour::UseTorpedo tests a line against it with slot 0x2c
+    CString m_canalBoundsFile;         // 0x14, name guessed
     MERefPtr<CBridgeBounds> m_unk0x18; // 0x18, the reader loads it; 0x0040eae0 adds it to the world
-    CString m_bridgeBoundsFile;    // 0x1c, name guessed
+    CString m_bridgeBoundsFile;        // 0x1c, name guessed
     MERefPtr<CWaterControl> m_unk0x20; // 0x20, the type is a guess: CMineControl::Explode calls 0x00457aa0 on it; the character menu (0x004161f0) assigns it with reference counting
-    CString m_waterFile0;          // 0x24, name guessed: the three water files; the constructors (0x0040e470, 0x0040e620) leave them empty one by one, which is why they are not an array
-    CString m_waterFile1;          // 0x28, name guessed
-    CString m_waterFile2;          // 0x2c, name guessed
+    CString m_waterFile0;              // 0x24, name guessed: the three water files; the constructors (0x0040e470, 0x0040e620) leave them empty one by one, which is why they are not an array
+    CString m_waterFile1;              // 0x28, name guessed
+    CString m_waterFile2;              // 0x2c, name guessed
     // The actuators the constructors (0x0040e470 and 0x0040e620) make; the
     // game hands them to AddObserver in 0x0040eae0. names guessed
     MERefPtr<MEGravityActuator> m_unk0x30;      // 0x30
@@ -497,7 +497,7 @@ public:
         return first == NULL ? 0 : m_block.m_last - first;
     }
 
-    // Gives every entry that holds a boat to CBoatControl::FUN_00432b30 with
+    // Gives every entry that holds a boat to CBoatControl::SetRacing with
     // 1, which is what notes the game time the boat went. name guessed
     void SwitchOnBoats(); // 0x00403bc0, name guessed
 

@@ -1483,7 +1483,7 @@ bool CGrachtenApp::HasJoystick()
     return g_joystick && g_joystick->m_available;
 }
 
-// The options menu (COptionsMenu::Open) and CUserController::VTable0x04
+// The options menu (COptionsMenu::Open) and CUserController::GetInput
 // ask this: whether the current profile allows the joystick. The entry's
 // m_unk0x0c byte and the joystick itself must both be set. The second bounds
 // check before the entry read is redundant but the original has it: the

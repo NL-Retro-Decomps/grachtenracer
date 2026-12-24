@@ -662,7 +662,7 @@ void CItemListSource::FUN_004119e0()
             }
             ReadPathFile(ai->m_unk0x04, &ai->m_unk0x08);
             ai->m_unk0x08->UpdateTurns();
-            controller->VTable0x0c(ai->m_unk0x08);
+            controller->SetGraph(ai->m_unk0x08);
             MEControl* boat = new CBoatControl(ai->m_unk0x00, controller); // name guessed
             MERefPtr<MEControl>& ref = ai->m_unk0x0c; // name guessed
             if (ref.m_ptr != boat) {
@@ -682,8 +682,8 @@ void CItemListSource::FUN_004119e0()
         g_world->AddChild(ai->m_unk0x0c);
         CBoatControl* control = static_cast<CBoatControl*>(ai->m_unk0x0c.m_ptr); // name guessed
         CRacerAIController* racer = dynamic_cast<CRacerAIController*>(control->m_controller); // name guessed
-        if (racer && racer->m_unk0x0c) {
-            MEVector3 position = WorldPosition(racer->m_unk0x0c->m_position); // name guessed
+        if (racer && racer->m_graph) {
+            MEVector3 position = WorldPosition(racer->m_graph->m_position); // name guessed
             ai->m_unk0x0c->m_matrix.SetPosition(position);
         }
     }

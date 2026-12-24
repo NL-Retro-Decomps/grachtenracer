@@ -27,7 +27,7 @@ CMissilePickUp::CMissilePickUp() : CPickUp(2)
 
 // FUNCTION: GRACHTEN 0x00463d50
 CPickUpControl::CPickUpControl(const METransform& p_matrix, int p_type) :
-    MEModelControl(METransform(), NULL), m_type(p_type), m_unk0xc4(0)
+    MEModelControl(METransform(), NULL), m_type(p_type), m_growTime(0)
 {
     m_matrix = p_matrix;
     switch (p_type) {
@@ -50,33 +50,33 @@ CPickUpControl::CPickUpControl(const METransform& p_matrix, int p_type) :
         SetModel("Media\\Powerups\\random.meo");
         break;
     }
-    m_unk0xc0 = g_audioManager->GetStereoSource("Media\\Powerups\\PickUpUp.wav", (MEObject*) this, false);
+    m_sound = g_audioManager->GetStereoSource("Media\\Powerups\\PickUpUp.wav", (MEObject*) this, false);
 }
 
 // FUNCTION: GRACHTEN 0x00463e70
 CPickUpControl::~CPickUpControl()
 {
-    delete m_unk0xc0;
-    m_unk0xc0 = NULL;
+    delete m_sound;
+    m_sound = NULL;
 }
 
 // GLOBAL: GRACHTEN 0x004ee2bc
-static const float g_growTime = 0.5f; // name guessed: seconds it takes to grow back
+static const float g_growTime = 0.5f; // seconds it takes to grow back
 
 // While it is there, the first boat within 5 units takes it: a boat without a
 // power-up, or one whose controller wants this kind. Five seconds after it was
 // taken it comes back and grows to full size in half a second. It turns about
-// the vertical axis and bobs with the game time. names guessed
+// the vertical axis and bobs with the game time.
 // FUNCTION: GRACHTEN 0x00463f50
 void CPickUpControl::VTable0x08()
 {
     if (m_unk0x19) {
         for (CObjectEntry* entry = g_objectList.m_block.m_first; entry != g_objectList.m_block.m_last; entry++) {
-            MEVector3 position = m_matrix.GetPosition(); // name guessed
+            MEVector3 position = m_matrix.GetPosition();
             if (position.Difference(entry->m_boat.m_ptr->m_matrix.GetPosition()).LengthSquared() < 25.0f) {
-                CBoatControl* boat = (CBoatControl*) entry->m_boat.m_ptr; // name guessed
-                CController* controller = boat->m_controller;          // name guessed
-                if (boat->m_unk0xd0 == NULL || (controller != NULL && controller->VTable0x08(m_type))) {
+                CBoatControl* boat = (CBoatControl*) entry->m_boat.m_ptr;
+                CController* controller = boat->m_controller;
+                if (boat->m_pickUp == NULL || (controller != NULL && controller->WantsPickUp(m_type))) {
                     Collect((CBoatControl*) entry->m_boat.m_ptr);
                     break;
                 }
@@ -85,31 +85,31 @@ void CPickUpControl::VTable0x08()
     }
     else if (g_game->GetTime() - m_takenTime > 5000) {
         m_unk0x19 = true;
-        m_unk0xc4 = g_growTime;
+        m_growTime = g_growTime;
     }
 
-    float angle = fmod(g_game->m_time * 0.001f, 36000.0); // name guessed
-    MEVector3 pos = m_matrix.GetPosition();                // name guessed
-    int frameTime = g_game->m_frameTime;                   // name guessed
-    float scale = 1.0f - m_unk0xc4 / g_growTime;          // name guessed
+    float angle = fmod(g_game->m_time * 0.001f, 36000.0);
+    MEVector3 pos = m_matrix.GetPosition();
+    int frameTime = g_game->m_frameTime;
+    float scale = 1.0f - m_growTime / g_growTime;
     m_matrix = METransform(MEVector3(angle * 2.3561945f, 0.0f, 0.0f), MEVector3(pos.m_x, sin(angle), pos.m_z))
              * METransform(scale);
-    if (m_unk0xc4 > 0.0f) {
-        m_unk0xc4 -= frameTime * 0.001f;
+    if (m_growTime > 0.0f) {
+        m_growTime -= frameTime * 0.001f;
     }
     else {
-        m_unk0xc4 = 0.0f;
+        m_growTime = 0.0f;
     }
 }
 
 // Gives p_boat a new power-up of this kind (a random one of the five for the
 // random pick-up), takes the pick-up away for five seconds and plays the
-// pick-up sound when the boat is the player's. names guessed
+// pick-up sound when the boat is the player's.
 // FUNCTION: GRACHTEN 0x00464170
 void CPickUpControl::Collect(CBoatControl* p_boat)
 {
-    CPickUp* pickUp = NULL; // name guessed
-    int type = m_type;      // name guessed
+    CPickUp* pickUp = NULL;
+    int type = m_type;
     if (type == 5) {
         type = rand() % 5;
     }
@@ -130,11 +130,11 @@ void CPickUpControl::Collect(CBoatControl* p_boat)
         pickUp = new CJumpPickUp();
         break;
     }
-    p_boat->SetUnk0xd0(pickUp);
+    p_boat->SetPickUp(pickUp);
     m_takenTime = g_game->m_time;
     m_unk0x19 = false;
-    CObjectEntry* player = g_objectList.FindPlayer(); // name guessed
+    CObjectEntry* player = g_objectList.FindPlayer();
     if (player != NULL && player->m_boat.m_ptr == p_boat) {
-        m_unk0xc0->Play(false);
+        m_sound->Play(false);
     }
 }

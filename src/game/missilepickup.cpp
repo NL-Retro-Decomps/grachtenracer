@@ -5,7 +5,7 @@
 #include "engine/audio/meaudio.h"
 
 // FUNCTION: GRACHTEN 0x00463af0
-void CMissilePickUp::VTable0x04()
+void CMissilePickUp::LoadName()
 {
     g_stringTable.GetString(10003);
 }

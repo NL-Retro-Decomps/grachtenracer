@@ -1142,19 +1142,19 @@ int CLevelEditor::Update()
         }
         else if (m_unk0x18 == 0 && m_unk0x68) {
             if (g_keyboard->IsKeyDown('Q')) {
-                ((CBoatControl*) m_unk0x68)->SetUnk0xd0(new CTurboPickUp);
+                ((CBoatControl*) m_unk0x68)->SetPickUp(new CTurboPickUp);
             }
             else if (g_keyboard->IsKeyDown('A')) {
-                ((CBoatControl*) m_unk0x68)->SetUnk0xd0(new CJumpPickUp);
+                ((CBoatControl*) m_unk0x68)->SetPickUp(new CJumpPickUp);
             }
             else if (g_keyboard->IsKeyDown('W')) {
-                ((CBoatControl*) m_unk0x68)->SetUnk0xd0(new CMissilePickUp);
+                ((CBoatControl*) m_unk0x68)->SetPickUp(new CMissilePickUp);
             }
             else if (g_keyboard->IsKeyDown('S')) {
-                ((CBoatControl*) m_unk0x68)->SetUnk0xd0(new CTorpedoPickUp);
+                ((CBoatControl*) m_unk0x68)->SetPickUp(new CTorpedoPickUp);
             }
             else if (g_keyboard->IsKeyDown('X')) {
-                ((CBoatControl*) m_unk0x68)->SetUnk0xd0(new CMinePickUp);
+                ((CBoatControl*) m_unk0x68)->SetPickUp(new CMinePickUp);
             }
         }
     }

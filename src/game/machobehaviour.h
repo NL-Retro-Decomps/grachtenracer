@@ -16,27 +16,27 @@ public:
     // The folded copy calls the destructor at 0x0045ff10.
     // FUNCTION: GRACHTEN 0x0045fe80
     // CMachoBehaviour::`scalar deleting destructor'
-    // Each boat gets its own phase of the wave. name guessed
-    CMachoBehaviour(undefined4 p_unk) : CBehaviour(p_unk) { m_unk0x08 = MERandomFloat(6.28f); }
+    // Each boat gets its own phase of the wave.
+    CMachoBehaviour(CController* p_controller) : CBehaviour(p_controller) { m_phase = MERandomFloat(6.28f); }
 
-    // A slow wave on the throttle. name guessed
+    // A slow wave on the throttle.
     // FUNCTION: GRACHTEN 0x0045fea0
-    void VTable0x04(CBehaviourResult& p_result) // vtable+0x04
+    void Decide(CBehaviourResult& p_result) // vtable+0x04
     {
-        float value = sin(0.0025f * g_game->m_time + m_unk0x08);
-        p_result.m_unk0x00.m_value = value;
+        float value = sin(0.0025f * g_game->m_time + m_phase);
+        p_result.m_ahead.m_value = value;
         if (value < 0.0f) {
-            p_result.m_unk0x00.m_value = 0.0f;
-            p_result.m_unk0x00.m_weight = 1.0f;
+            p_result.m_ahead.m_value = 0.0f;
+            p_result.m_ahead.m_weight = 1.0f;
             return;
         }
         if (value > 1.0f) {
-            p_result.m_unk0x00.m_value = 1.0f;
+            p_result.m_ahead.m_value = 1.0f;
         }
-        p_result.m_unk0x00.m_weight = 1.0f;
+        p_result.m_ahead.m_weight = 1.0f;
     }
 
-    float m_unk0x08; // 0x08, name guessed: added to a slow wave
+    float m_phase; // 0x08, added to a slow wave
 };
 
 #endif // MACHOBEHAVIOUR_H

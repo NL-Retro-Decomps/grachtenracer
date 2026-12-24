@@ -9,7 +9,7 @@
 // - CLevelEditor zeroes the same member inline in 0x0042a450 and calls
 //   0x00404520 for it in 0x0042a5a0; MEPivotFocusCam's constructor (0x0041e7d0)
 //   and CWaterControl's (0x004553e0) zero such members inline too.
-// - CUsePowerupBehaviour::FUN_0045c830 computes `velocity * 3 + position` with
+// - CUsePowerupBehaviour::UseTorpedo computes `velocity * 3 + position` with
 //   both results built through 0x00413490, as a temporary: vector operators
 //   that return through the out-of-line constructor.
 // Tried without success: deeper inline nesting, out-of-class template members,

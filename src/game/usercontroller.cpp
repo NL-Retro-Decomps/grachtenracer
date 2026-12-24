@@ -12,18 +12,17 @@
 
 // Nothing to update for the player, who steers the boat himself. The exe
 // folds this with the same always-false slot of the ME3DAPI classes.
-// name guessed
 // FUNCTION: GRACHTEN 0x004036c0
-bool CUserController::VTable0x08(int p_unk) // name guessed
+bool CUserController::WantsPickUp(int p_type)
 {
     return false;
 }
 
 // The player's input: the joystick when the profile allows it, else the
 // arrow keys. A boat whose bow has been out of the water for more than five
-// seconds and 125 frames is put back on the route. names guessed
+// seconds and 125 frames is put back on the route.
 // FUNCTION: GRACHTEN 0x0045a050
-void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4)
+void CUserController::GetInput(float* p_throttle, float* p_steering, bool* p_use, bool* p_drop)
 {
     if (theApp.UsesJoystick()) {
         g_axisScale = 1.0f;
@@ -34,18 +33,18 @@ void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_u
         if (fabs(*p_steering) > 0.1f && *p_throttle > -0.1f && *p_throttle < 0.5f) {
             *p_throttle = 0.5f;
         }
-        *p_unk3 = false;
+        *p_use = false;
         for (int i = 0; i < 32; i++) {
             // The check of MEInputDevice::GetButtonState, written out here.
             if (i >= 0 && i < 32 && g_joystick->m_buttons[i]) {
-                *p_unk3 = true;
+                *p_use = true;
                 break;
             }
         }
-        if (!*p_unk3) {
-            *p_unk3 = g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_SPACE);
+        if (!*p_use) {
+            *p_use = g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_SPACE);
         }
-        *p_unk4 = g_keyboard->IsKeyDown('Z') || g_keyboard->IsKeyDown(VK_RETURN);
+        *p_drop = g_keyboard->IsKeyDown('Z') || g_keyboard->IsKeyDown(VK_RETURN);
     }
     else if (g_keyboard) {
         *p_throttle = 0.0f;
@@ -64,59 +63,58 @@ void CUserController::VTable0x04(float* p_throttle, float* p_steering, bool* p_u
         if (g_keyboard->IsKeyDown(VK_DOWN)) {
             *p_throttle = -1.0f;
         }
-        *p_unk3 = g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_SPACE);
-        *p_unk4 = g_keyboard->IsKeyDown('Z') || g_keyboard->IsKeyDown(VK_RETURN);
+        *p_use = g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_SPACE);
+        *p_drop = g_keyboard->IsKeyDown('Z') || g_keyboard->IsKeyDown(VK_RETURN);
     }
     else {
         MEDebugPrint("No input device\n");
         *p_throttle = 0.0f;
         *p_steering = 0.0f;
-        *p_unk3 = false;
-        *p_unk4 = false;
+        *p_use = false;
+        *p_drop = false;
     }
 
-    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control); // name guessed
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control);
     if (boat && !boat->m_inWater) {
-        m_unk0x08 += g_game->m_frameTime;
-        m_unk0x0c++;
+        m_airTime += g_game->m_frameTime;
+        m_airFrames++;
     }
     else {
-        m_unk0x08 = 0;
-        m_unk0x0c = 0;
+        m_airTime = 0;
+        m_airFrames = 0;
     }
-    if (m_unk0x08 > 5000 && m_unk0x0c > 125) {
-        FUN_0045a2c0();
-        m_unk0x08 = 0;
-        m_unk0x0c = 0;
+    if (m_airTime > 5000 && m_airFrames > 125) {
+        PutBackOnPath();
+        m_airTime = 0;
+        m_airFrames = 0;
     }
 }
 
 // Puts the boat back on the route graph: at the nearest point of it, two
 // units up, facing along the leg, and tells the physics navigator so.
-// names guessed
 // FUNCTION: GRACHTEN 0x0045a2c0
-void CUserController::FUN_0045a2c0() // name guessed
+void CUserController::PutBackOnPath()
 {
     if (m_control) {
-        MEVector3 origin = m_control->m_matrix.GetPosition(); // name guessed
-        MEVector2 position(origin.m_x, origin.m_z);           // name guessed
+        MEVector3 origin = m_control->m_matrix.GetPosition();
+        MEVector2 position(origin.m_x, origin.m_z);
 
         if (g_objectList.m_unk0x04 && g_objectList.m_unk0x04->m_unk0x28) {
-            CPathHit hit; // name guessed
+            CPathHit hit;
             g_objectList.m_unk0x04->m_unk0x28->FindNearest(position, hit);
-            MEVector2 nearest = hit.m_point;                 // name guessed
-            MEVector2 direction = hit.GetDirection();        // name guessed
-            MEVector3 place = RouteVector(nearest, 2.0f);    // name guessed
-            METransform transform;                           // name guessed
-            MEVector3 up(0.0f, 1.0f, 0.0f);                  // name guessed
-            MEVector3 axis = RouteVector(-direction, 0.0f);  // name guessed
+            MEVector2 nearest = hit.m_point;
+            MEVector2 direction = hit.GetDirection();
+            MEVector3 place = RouteVector(nearest, 2.0f);
+            METransform transform;
+            MEVector3 up(0.0f, 1.0f, 0.0f);
+            MEVector3 axis = RouteVector(-direction, 0.0f);
             transform.FUN_0046ac10(place, axis, up);
             m_control->m_matrix = transform;
 
-            MENavigator* base = m_control->m_navigator; // name guessed
-            MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base); // name guessed
+            MENavigator* base = m_control->m_navigator;
+            MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base);
             if (navigator) {
-                navigator->m_unk0x110 = true; // name guessed
+                navigator->m_unk0x110 = true;
             }
         }
     }

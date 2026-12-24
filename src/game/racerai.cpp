@@ -17,7 +17,6 @@
 // vector built through the out-of-line CThreeDwords constructor (0x00404520),
 // as the blast's inline budget leaves them; the casts rely on both vector
 // types being three floats, as the cameras' CCameraHit (camerautil.h) does.
-// names guessed
 struct CBlastRay { // SIZE 0x20
     CThreeDwords m_center;             // 0x00
     float m_radius;                    // 0x0c
@@ -25,10 +24,10 @@ struct CBlastRay { // SIZE 0x20
 };
 
 struct CBlastHit { // SIZE 0x20
-    CBlastHit() : m_unk0x00(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
+    CBlastHit() : m_point(0.0f, 0.0f, 0.0f), m_unk0x18(0.0f), m_control(NULL) {}
 
-    MEVector3 m_unk0x00;    // 0x00
-    CThreeDwords m_unk0x0c; // 0x0c
+    MEVector3 m_point;    // 0x00
+    CThreeDwords m_normal; // 0x0c
     float m_unk0x18;        // 0x18
     MEControl* m_control;   // 0x1c
 };
@@ -37,123 +36,123 @@ DECOMP_SIZE_ASSERT(CBlastRay, 0x20)
 DECOMP_SIZE_ASSERT(CBlastHit, 0x20)
 
 // The mine's and the torpedo's explosion: every physics object the blast
-// sphere of radius p_unk1 touches is pushed away from p_position, with
-// p_unk3 at the centre up to p_unk2 at the edge, at a point a little off
-// where it was hit. In which source file it is is not known. names guessed
+// sphere of radius p_radius touches is pushed away from p_position, with
+// p_centre at the centre up to p_edge at the edge, at a point a little off
+// where it was hit. In which source file it is is not known.
 // FUNCTION: GRACHTEN 0x00459d60
-void FUN_00459d60(const MEVector3& p_position, float p_unk1, float p_unk2, float p_unk3)
+void ApplyBlast(const MEVector3& p_position, float p_radius, float p_edge, float p_centre)
 {
-    CBlastRay blast; // name guessed
+    CBlastRay blast;
     (MEVector3&) blast.m_center = p_position;
-    blast.m_radius = p_unk1;
-    CBlastHit blastHit;             // name guessed
-    MEHit& hit = (MEHit&) blastHit; // name guessed
+    blast.m_radius = p_radius;
+    CBlastHit blastHit;
+    MEHit& hit = (MEHit&) blastHit;
     for (int i = 0; i < (int) g_world->m_navigators.size(); i++) {
-        MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(g_world->m_navigators[i]); // name guessed
+        MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(g_world->m_navigators[i]);
         if (navigator && navigator->m_control->VTable0x30((MERay*) &blast, &hit, NULL)) {
-            MEVector3 direction = hit.m_unk0x00 - p_position; // name guessed
-            float distance = direction.Length();              // name guessed
+            MEVector3 direction = hit.m_unk0x00 - p_position;
+            float distance = direction.Length();
             direction.Scale(1.0f / distance);
-            if (distance >= 0.0001 && distance <= p_unk1) {
-                float edge = p_unk2; // name guessed
-                MEVector3 impulse = direction * ((edge - p_unk3) * (distance / p_unk1) + p_unk3); // name guessed
-                MEVector3 point = hit.m_unk0x00 + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f); // name guessed
+            if (distance >= 0.0001 && distance <= p_radius) {
+                float edge = p_edge;
+                MEVector3 impulse = direction * ((edge - p_centre) * (distance / p_radius) + p_centre);
+                MEVector3 point = hit.m_unk0x00 + MEVector3(MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f, MERandomFloat(2.0f) - 1.0f);
                 navigator->ApplyImpulseAt(impulse, point);
             }
         }
     }
 }
 
-// Builds the three sets of behaviours VTable0x04 picks from: the first only
+// Builds the three sets of behaviours UpdateState picks from: the first only
 // varies the throttle, the second races along the route, the third gets the
-// boat back onto it. names guessed
+// boat back onto it.
 // FUNCTION: GRACHTEN 0x0045f8f0
 CRacerAIController::CRacerAIController()
-    : m_unk0x08(NULL), m_unk0x0c(NULL), m_unk0x2c(416.66666f), m_unk0x34(0), m_unk0x38(NULL),
-      m_unk0x3c(NULL), m_unk0x40(NULL), m_unk0x44(0), m_unk0x48(0), m_unk0x4c(NULL), m_unk0x50(30000), m_unk0x54(10)
+    : m_behaviour(NULL), m_graph(NULL), m_lookAhead(416.66666f), m_state(0), m_waitBehaviour(NULL),
+      m_raceBehaviour(NULL), m_returnBehaviour(NULL), m_offPathTime(0), m_legTime(0), m_legStart(NULL), m_maxLegTime(30000), m_slowSpeed(10)
 {
-    m_unk0x30 = 100.0f;
-    m_unk0x38 = new CBehaviourSet((undefined4) this);
-    m_unk0x3c = new CBehaviourSet((undefined4) this);
-    m_unk0x40 = new CBehaviourSet((undefined4) this);
+    m_maxTurn = 100.0f;
+    m_waitBehaviour = new CBehaviourSet(this);
+    m_raceBehaviour = new CBehaviourSet(this);
+    m_returnBehaviour = new CBehaviourSet(this);
 
-    m_unk0x38->m_behaviours.push_back(new CMachoBehaviour((undefined4) this));
+    m_waitBehaviour->m_behaviours.push_back(new CMachoBehaviour(this));
 
-    m_unk0x3c->m_behaviours.push_back(new CAntiBackFlipBehaviour((undefined4) this));
-    m_unk0x3c->m_behaviours.push_back(new CAvoidBoatsBehaviour((undefined4) this));
-    m_unk0x3c->m_behaviours.push_back(new CSpeedLimitBehaviour((undefined4) this, (undefined4) &m_unk0x10));
-    m_unk0x3c->m_behaviours.push_back(new CStayOnPathBehaviour((undefined4) this, (undefined4) &m_unk0x10));
-    m_unk0x3c->m_behaviours.push_back(new CPathFollowingBehaviour((undefined4) this, (undefined4) &m_unk0x10));
-    m_unk0x3c->m_behaviours.push_back(new CUsePowerupBehaviour((undefined4) this, &m_unk0x10));
+    m_raceBehaviour->m_behaviours.push_back(new CAntiBackFlipBehaviour(this));
+    m_raceBehaviour->m_behaviours.push_back(new CAvoidBoatsBehaviour(this));
+    m_raceBehaviour->m_behaviours.push_back(new CSpeedLimitBehaviour(this, &m_path));
+    m_raceBehaviour->m_behaviours.push_back(new CStayOnPathBehaviour(this, &m_path));
+    m_raceBehaviour->m_behaviours.push_back(new CPathFollowingBehaviour(this, &m_path));
+    m_raceBehaviour->m_behaviours.push_back(new CUsePowerupBehaviour(this, &m_path));
 
-    m_unk0x40->m_behaviours.push_back(new CCollisionAvoidanceBehaviour((undefined4) this, 0));
-    m_unk0x40->m_behaviours.push_back(new CStayOnPathBehaviour((undefined4) this, (undefined4) &m_unk0x10));
-    m_unk0x40->m_behaviours.push_back(new CPedalToTheMetalBehaviour((undefined4) this));
+    m_returnBehaviour->m_behaviours.push_back(new CCollisionAvoidanceBehaviour(this, NULL));
+    m_returnBehaviour->m_behaviours.push_back(new CStayOnPathBehaviour(this, &m_path));
+    m_returnBehaviour->m_behaviours.push_back(new CPedalToTheMetalBehaviour(this));
 
-    m_unk0x34 = 0;
+    m_state = 0;
 }
 
 // FUNCTION: GRACHTEN 0x0045fe50
-void CRacerAIController::VTable0x0c(CPathGraph* p_graph)
+void CRacerAIController::SetGraph(CPathGraph* p_graph)
 {
-    m_unk0x0c = p_graph;
+    m_graph = p_graph;
 }
 
 // FUNCTION: GRACHTEN 0x0045ff60
 CRacerAIController::~CRacerAIController()
 {
-    delete m_unk0x38;
-    m_unk0x38 = NULL;
-    delete m_unk0x3c;
-    m_unk0x3c = NULL;
-    delete m_unk0x40;
-    m_unk0x40 = NULL;
+    delete m_waitBehaviour;
+    m_waitBehaviour = NULL;
+    delete m_raceBehaviour;
+    m_raceBehaviour = NULL;
+    delete m_returnBehaviour;
+    m_returnBehaviour = NULL;
 }
 
 // Picks the behaviour for the current state, lets it fill in a result and
 // turns that into the outputs. A boat that should reverse while it still
-// moves forward slower than 3 gets a little throttle instead. names guessed
+// moves forward slower than 3 gets a little throttle instead.
 // FUNCTION: GRACHTEN 0x0045fff0
-void CRacerAIController::VTable0x04(float* p_throttle, float* p_steering, bool* p_unk3, bool* p_unk4)
+void CRacerAIController::GetInput(float* p_throttle, float* p_steering, bool* p_use, bool* p_drop)
 {
     CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control);
     if (boat) {
-        m_unk0x54 = boat->GetUnk0x124() * 0.25;
-        m_unk0x2c = boat->GetUnk0x124() * 10.0f;
+        m_slowSpeed = boat->GetTopSpeed() * 0.25;
+        m_lookAhead = boat->GetTopSpeed() * 10.0f;
     }
 
-    if (!m_unk0x0c) {
+    if (!m_graph) {
         return;
     }
 
-    FUN_004604b0();
-    FUN_004601d0();
+    UpdatePath();
+    UpdateState();
 
-    switch (m_unk0x34) {
+    switch (m_state) {
     case 0:
-        m_unk0x08 = m_unk0x38;
+        m_behaviour = m_waitBehaviour;
         break;
     case 1:
-        m_unk0x08 = m_unk0x3c;
+        m_behaviour = m_raceBehaviour;
         break;
     case 2:
-        m_unk0x08 = m_unk0x40;
+        m_behaviour = m_returnBehaviour;
         break;
     }
 
     {
-        CBehaviourResult result; // name guessed
-        m_unk0x08->VTable0x04(result);
-        result.FUN_0045aa50(p_throttle, p_steering, p_unk3, p_unk4);
+        CBehaviourResult result;
+        m_behaviour->Decide(result);
+        result.GetInput(p_throttle, p_steering, p_use, p_drop);
     }
 
-    MEVector3 axis = m_control->m_matrix.GetAxisZ(); // name guessed
-    MEVector2 heading(axis.m_x, axis.m_z);            // name guessed
+    MEVector3 axis = m_control->m_matrix.GetAxisZ();
+    MEVector2 heading(axis.m_x, axis.m_z);
     {
-        MEVector2 direction = heading * (1.0f / (float) sqrt(heading.Dot(heading))); // name guessed
-        MEVector2 forward(-direction.m_x, -direction.m_y); // name guessed
-        const MEVector3& velocity = m_control->m_unk0x94; // name guessed
-        MEVector2 speed(velocity.m_x, velocity.m_z);      // name guessed
+        MEVector2 direction = heading * (1.0f / (float) sqrt(heading.Dot(heading)));
+        MEVector2 forward(-direction.m_x, -direction.m_y);
+        const MEVector3& velocity = m_control->m_unk0x94;
+        MEVector2 speed(velocity.m_x, velocity.m_z);
         if (*p_throttle < 0.0f && speed.Dot(forward) < 3.0f) {
             *p_throttle = 0.2f;
         }
@@ -161,193 +160,193 @@ void CRacerAIController::VTable0x04(float* p_throttle, float* p_steering, bool* 
 }
 
 // FUNCTION: GRACHTEN 0x00460180
-bool CRacerAIController::VTable0x08(int p_unk)
+bool CRacerAIController::WantsPickUp(int p_type)
 {
     CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control);
-    if ((!boat || !boat->m_unk0xd0 || boat->m_unk0xd0->m_unk0x08) && !p_unk) {
+    if ((!boat || !boat->m_pickUp || boat->m_pickUp->m_type) && !p_type) {
         return true;
     }
     return false;
 }
 
-static inline MEVector2 BoatHeading(const MEVector3& p_axis) // name guessed
+static inline MEVector2 BoatHeading(const MEVector3& p_axis)
 {
 #pragma inline_depth(0) // The reversed third axis uses the out-of-line constructor.
-    MEVector3 forward(-p_axis.m_x, -p_axis.m_y, -p_axis.m_z); // name guessed
+    MEVector3 forward(-p_axis.m_x, -p_axis.m_y, -p_axis.m_z);
 #pragma inline_depth()
     return OnWater(forward);
 }
 
 #pragma auto_inline(off) // the original's body is too big to inline
-// Picks the behaviour: 0 until the boat races (m_unk0x154), 1 to race along
+// Picks the behaviour: 0 until the boat races, 1 to race along
 // the route, 2 to get back onto it when the boat has been off it or facing
 // away for 2.5 s or is more than 15 units out. A boat stuck on the first leg
-// for longer than the leg should take is put back on the route. names guessed
+// for longer than the leg should take is put back on the route.
 // FUNCTION: GRACHTEN 0x004601d0
-void CRacerAIController::FUN_004601d0()
+void CRacerAIController::UpdateState()
 {
-    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control); // name guessed
-    CPathPosition pos(-1); // name guessed
-    const METransform& matrix = boat->m_matrix; // name guessed
+    CBoatControl* boat = dynamic_cast<CBoatControl*>(m_control);
+    CPathPosition pos(-1);
+    const METransform& matrix = boat->m_matrix;
     {
-        MEVector3 origin = matrix.GetTranslation(); // name guessed
-        m_unk0x10.FindNearest(OnWater(origin), pos);
+        MEVector3 origin = matrix.GetTranslation();
+        m_path.FindNearest(OnWater(origin), pos);
     }
 
-    MEVector3 axis = matrix.GetAxisZ(); // name guessed
-    MEVector2 heading = Unit(BoatHeading(axis)); // name guessed
+    MEVector3 axis = matrix.GetAxisZ();
+    MEVector2 heading = Unit(BoatHeading(axis));
     if (MEExponent(heading.Dot(heading)) <= -15) {
         heading = MEVector2(1.0f, 0.0f);
     }
-    bool aligned; // name guessed
+    bool aligned;
     {
-        MEVector2 along = Unit(pos.GetDirection()); // name guessed
+        MEVector2 along = Unit(pos.GetDirection());
         aligned = along.Dot(heading) > cos(90.0f * 0.017453292f);
     }
-    float outside = pos.m_distance - pos.GetWidth(); // name guessed
-    bool onRoute = outside <= 0.0f;                  // name guessed
+    float outside = pos.m_distance - pos.GetWidth();
+    bool onRoute = outside <= 0.0f;
 
-    if (m_unk0x34 != 0 && (!onRoute || !aligned)) {
-        m_unk0x44 += g_game->m_frameTime;
+    if (m_state != 0 && (!onRoute || !aligned)) {
+        m_offPathTime += g_game->m_frameTime;
     }
     else {
-        m_unk0x44 = 0;
+        m_offPathTime = 0;
     }
-    if (m_unk0x34 != 0 && m_unk0x10.m_start == m_unk0x4c) {
-        m_unk0x48 += g_game->m_frameTime;
+    if (m_state != 0 && m_path.m_start == m_legStart) {
+        m_legTime += g_game->m_frameTime;
     }
     else {
-        CPathNode* start = m_unk0x10.m_start; // name guessed
-        m_unk0x4c = start;
-        CPathNode* next = m_unk0x10.GetNode(1); // name guessed
-        MEVector2 first; // name guessed
+        CPathNode* start = m_path.m_start;
+        m_legStart = start;
+        CPathNode* next = m_path.GetNode(1);
+        MEVector2 first;
         first.m_x = next->m_position.m_x - start->m_position.m_x;
         first.m_y = next->m_position.m_y - start->m_position.m_y;
-        float distance = (float) sqrt(first.LengthSquared()); // name guessed
-        m_unk0x50 = (distance / (float) m_unk0x54 + 15.0f) * 1000.0f;
-        m_unk0x48 = 0;
+        float distance = (float) sqrt(first.LengthSquared());
+        m_maxLegTime = (distance / (float) m_slowSpeed + 15.0f) * 1000.0f;
+        m_legTime = 0;
     }
 
-    if (m_unk0x34 == 0 && boat->m_unk0x154) {
-        m_unk0x34 = 1;
+    if (m_state == 0 && boat->m_racing) {
+        m_state = 1;
         return;
     }
-    if (m_unk0x34 != 0 && !boat->m_unk0x154) {
-        m_unk0x34 = 0;
-        m_unk0x10.Reset(NULL);
+    if (m_state != 0 && !boat->m_racing) {
+        m_state = 0;
+        m_path.Reset(NULL);
         return;
     }
-    if (m_unk0x34 == 1 && (m_unk0x44 > 2500 || outside > 15.0f)) {
-        m_unk0x34 = 2;
+    if (m_state == 1 && (m_offPathTime > 2500 || outside > 15.0f)) {
+        m_state = 2;
         return;
     }
-    if (m_unk0x34 == 2 && onRoute && aligned) {
-        m_unk0x34 = 1;
+    if (m_state == 2 && onRoute && aligned) {
+        m_state = 1;
         return;
     }
-    if (m_unk0x48 > m_unk0x50) {
-        FUN_00460730();
-        m_unk0x48 = 0;
+    if (m_legTime > m_maxLegTime) {
+        PutBackOnPath();
+        m_legTime = 0;
     }
 }
 #pragma auto_inline(on)
 
 // Keeps the route in step with the boat. Without a route it starts one on
 // the nearest leg of the graph. Only drop earlier legs when the boat is
-// on a leg of the route. names guessed
+// on a leg of the route.
 // FUNCTION: GRACHTEN 0x004604b0
-void CRacerAIController::FUN_004604b0()
+void CRacerAIController::UpdatePath()
 {
-    MENavigator* base = m_control->m_navigator; // name guessed
-    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base); // name guessed
-    MEVector3 origin = m_control->m_matrix.GetPosition(); // name guessed
-    CPath::Point position(origin.m_x, origin.m_z); // name guessed
+    MENavigator* base = m_control->m_navigator;
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base);
+    MEVector3 origin = m_control->m_matrix.GetPosition();
+    CPath::Point position(origin.m_x, origin.m_z);
 
-    if (m_unk0x10.m_start == NULL) {
-        CPathHit hit; // name guessed
-        m_unk0x0c->FindNearest(position, hit);
-        m_unk0x10.Reset(hit.m_from);
+    if (m_path.m_start == NULL) {
+        CPathHit hit;
+        m_graph->FindNearest(position, hit);
+        m_path.Reset(hit.m_from);
         for (unsigned int i = 0; i < hit.m_from->m_edges.size(); i++) {
             if (hit.m_from->m_edges[i].m_target == hit.m_to) {
-                m_unk0x10.Append(i);
+                m_path.Append(i);
             }
         }
     }
     else {
-        for (int leg = 0; leg < (int) m_unk0x10.m_choices.size(); leg++) { // name guessed
-            if (m_unk0x10.IsOnLeg(leg, position)) {
+        for (int leg = 0; leg < (int) m_path.m_choices.size(); leg++) {
+            if (m_path.IsOnLeg(leg, position)) {
                 for (; leg > 0; leg--) {
-                    m_unk0x10.DropFirst();
+                    m_path.DropFirst();
                 }
                 break;
             }
         }
     }
 
-    FUN_004605e0();
+    ExtendPath();
 }
 
 // Extends the route with random edges until it is long enough and has two
-// legs, but stops at an edge that turns more sharply than m_unk0x30
-// degrees from the first leg. names guessed
+// legs, but stops at an edge that turns more sharply than m_maxTurn
+// degrees from the first leg.
 // FUNCTION: GRACHTEN 0x004605e0
-void CRacerAIController::FUN_004605e0()
+void CRacerAIController::ExtendPath()
 {
-    while (m_unk0x10.GetLength() < m_unk0x2c || (int) m_unk0x10.m_choices.size() < 2) {
-        CPathNode* end = m_unk0x10.GetEnd(); // name guessed
-        int choice = 0;                      // name guessed
+    while (m_path.GetLength() < m_lookAhead || (int) m_path.m_choices.size() < 2) {
+        CPathNode* end = m_path.GetEnd();
+        int choice = 0;
         if (end) {
             choice = MERandom(end->m_edges.size());
         }
 
-        if ((int) m_unk0x10.m_choices.size() > 1) {
-            CPathNode* start = m_unk0x10.m_start;   // name guessed
-            CPathNode* second = m_unk0x10.GetNode(1); // name guessed
-            MEVector2 leg(second->m_position.m_x - start->m_position.m_x, second->m_position.m_y - start->m_position.m_y); // name guessed
-            MEVector2 first = leg * (1.0f / (float) sqrt(leg.Dot(leg))); // name guessed
+        if ((int) m_path.m_choices.size() > 1) {
+            CPathNode* start = m_path.m_start;
+            CPathNode* second = m_path.GetNode(1);
+            MEVector2 leg(second->m_position.m_x - start->m_position.m_x, second->m_position.m_y - start->m_position.m_y);
+            MEVector2 first = leg * (1.0f / (float) sqrt(leg.Dot(leg)));
 
-            CPathNode* next = m_unk0x10.GetEnd()->m_edges[choice].m_target; // name guessed
-            const MEVector2& from = m_unk0x10.GetEnd()->m_position; // name guessed
-            MEVector2 delta; // name guessed
+            CPathNode* next = m_path.GetEnd()->m_edges[choice].m_target;
+            const MEVector2& from = m_path.GetEnd()->m_position;
+            MEVector2 delta;
             delta.m_x = next->m_position.m_x - from.m_x;
             delta.m_y = next->m_position.m_y - from.m_y;
-            float scale = 1.0f / (float) sqrt(delta.m_y * delta.m_y + delta.m_x * delta.m_x); // name guessed
-            if (first.Dot(scale * delta) < cos(m_unk0x30 * 0.017453292f)) {
+            float scale = 1.0f / (float) sqrt(delta.m_y * delta.m_y + delta.m_x * delta.m_x);
+            if (first.Dot(scale * delta) < cos(m_maxTurn * 0.017453292f)) {
                 return;
             }
         }
 
-        m_unk0x10.Append(choice);
+        m_path.Append(choice);
     }
 }
 
 // Put the boat two units above the route start. When it is already within
-// five units, move the target two units in the reset direction. names guessed
+// five units, move the target two units in the reset direction.
 // FUNCTION: GRACHTEN 0x00460730
-void CRacerAIController::FUN_00460730()
+void CRacerAIController::PutBackOnPath()
 {
-    MEVector3 origin = m_control->m_matrix.GetPosition(); // name guessed
-    CPath::Point position(origin.m_x, origin.m_z); // name guessed
-    CPathNode* start = m_unk0x10.m_start;                 // name guessed
-    MEVector2 neg = -m_unk0x10.GetNode(1)->m_position; // name guessed
-    MEVector2 direction(neg.m_x - start->m_position.m_x, neg.m_y - start->m_position.m_y); // name guessed
-    MEVector2 target; // name guessed
-    target.m_x = m_unk0x10.m_start->m_position.m_x;
-    target.m_y = m_unk0x10.m_start->m_position.m_y;
+    MEVector3 origin = m_control->m_matrix.GetPosition();
+    CPath::Point position(origin.m_x, origin.m_z);
+    CPathNode* start = m_path.m_start;
+    MEVector2 neg = -m_path.GetNode(1)->m_position;
+    MEVector2 direction(neg.m_x - start->m_position.m_x, neg.m_y - start->m_position.m_y);
+    MEVector2 target;
+    target.m_x = m_path.m_start->m_position.m_x;
+    target.m_y = m_path.m_start->m_position.m_y;
     if ((float) sqrt(MEVector2(position.m_x - target.m_x, position.m_y - target.m_y).LengthSquared()) < 5.0f) {
-        float scale = 1.0f / (float) sqrt(direction.LengthSquared()); // name guessed
-        MEVector2 unit = direction * scale; // name guessed
-        MEVector2 step = 2.0f * unit; // name guessed
-        const MEVector2& from = m_unk0x10.m_start->m_position; // name guessed
+        float scale = 1.0f / (float) sqrt(direction.LengthSquared());
+        MEVector2 unit = direction * scale;
+        MEVector2 step = 2.0f * unit;
+        const MEVector2& from = m_path.m_start->m_position;
         target = MEVector2(step.m_x + from.m_x, step.m_y + from.m_y);
     }
-    MEVector3 place = RouteVector(target, 2.0f); // name guessed
-    METransform transform;                       // name guessed
+    MEVector3 place = RouteVector(target, 2.0f);
+    METransform transform;
     transform.FUN_0046ac10(place, RouteVector(direction, 0.0f), MEVector3(0.0f, 1.0f, 0.0f));
     m_control->m_matrix = transform;
 
-    MENavigator* base = m_control->m_navigator; // name guessed
-    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base); // name guessed
+    MENavigator* base = m_control->m_navigator;
+    MEPhysicsNavigator* navigator = dynamic_cast<MEPhysicsNavigator*>(base);
     if (navigator) {
         navigator->m_unk0x110 = true;
     }

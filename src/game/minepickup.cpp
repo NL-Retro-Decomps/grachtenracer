@@ -11,7 +11,7 @@ CMinePickUp::CMinePickUp() : CPickUp(3)
 }
 
 // FUNCTION: GRACHTEN 0x00462dc0
-void CMinePickUp::VTable0x04()
+void CMinePickUp::LoadName()
 {
     g_stringTable.GetString(10000);
 }

@@ -4,7 +4,7 @@
 #include "objectlist.h"
 #include "game.h"
 #include "missiletrail.h"
-#include "torpedocontrol.h" // FUN_00459d60
+#include "torpedocontrol.h" // ApplyBlast
 #include "watercontrol.h"
 #include "bridgebounds.h"
 #include "canalbounds.h"
@@ -266,7 +266,7 @@ static const float g_missileBlast = 15.0f; // name guessed
 // FUNCTION: GRACHTEN 0x004639a0
 void CMissileControl::FUN_004639a0()
 {
-    FUN_00459d60(m_matrix.GetPosition() + MEVector3(0.0f, g_missileBlast * -0.5f, 0.0f), g_missileBlast, 3000.0f, 500.0f);
+    ApplyBlast(m_matrix.GetPosition() + MEVector3(0.0f, g_missileBlast * -0.5f, 0.0f), g_missileBlast, 3000.0f, 500.0f);
     if (m_matrix.GetPosition().m_y < g_missileBlast * 0.5f) {
         MEVector3 position = m_matrix.GetPosition(); // name guessed
         g_objectList.m_unk0x00->m_unk0x20->FUN_00457aa0(MEVector3(position.m_x, position.m_y - 1000.0f, position.m_z), 10.0f);

@@ -1,7 +1,7 @@
 #include "behaviour.h"
 
 // FUNCTION: GRACHTEN 0x0045ac40
-CBehaviourSet::CBehaviourSet(undefined4 p_unk) : CBehaviour(p_unk)
+CBehaviourSet::CBehaviourSet(CController* p_controller) : CBehaviour(p_controller)
 {
 }
 
@@ -17,18 +17,18 @@ CBehaviourSet::~CBehaviourSet()
 
 // Asks every behaviour, the last one first, and adds up what they say.
 // FUNCTION: GRACHTEN 0x0045ad50
-void CBehaviourSet::VTable0x04(CBehaviourResult& p_result)
+void CBehaviourSet::Decide(CBehaviourResult& p_result)
 {
     if (m_behaviours.size() == 0) {
         return;
     }
 
     CBehaviourResult total;
-    m_behaviours.back()->VTable0x04(total);
+    m_behaviours.back()->Decide(total);
 
     for (std::vector<CBehaviour*>::iterator it = m_behaviours.end() - 1; it != m_behaviours.begin(); it--) {
         CBehaviourResult result;
-        it[-1]->VTable0x04(result);
+        it[-1]->Decide(result);
         total.Add(result);
     }
 
