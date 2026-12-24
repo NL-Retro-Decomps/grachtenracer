@@ -4,7 +4,9 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "clock.h"
 #include "engine/mecontrol.h"
+#include "engine/memath.h"
 #include "engine/meround.h"
 #include "engine/mevertexbuffer.h"
 #include "files.h"
@@ -510,6 +512,29 @@ static void TestPlaces()
     CHECK(g_audioManager == NULL);
 }
 
+static unsigned long TestTick()
+{
+    return 1234;
+}
+
+static void TestClock()
+{
+    PortSetClock(TestTick);
+    CHECK(GetTickCount() == 1234);
+    PortSetClock(NULL);
+    unsigned long time = GetTickCount();
+    SDL_Delay(5);
+    CHECK(GetTickCount() >= time + 5 && GetTickCount() < time + 5000);
+
+    // The first numbers of every program of Visual C++.
+    srand(1);
+    CHECK(rand() == 41);
+    CHECK(rand() == 18467);
+    CHECK(rand() == 6334);
+    CHECK(rand() == 26500);
+    CHECK(MERandomFloat(1.0f) < 1.0f);
+}
+
 int main(int argc, char* argv[])
 {
     if (argc != 2) {
@@ -521,6 +546,7 @@ int main(int argc, char* argv[])
     TestString();
     TestContainers();
     TestRounding();
+    TestClock();
     TestBinaryFile();
     TestFiles();
     TestBridges();

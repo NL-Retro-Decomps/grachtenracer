@@ -41,6 +41,13 @@ patch_source(engine/metextcontrol.cpp
 patch_source(engine/memodelpart.cpp
     "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
 
+# The drops of spray get random numbers of their own, see compare/racelog.h.
+patch_source(engine/meparticlesystem.cpp
+    "#include \"engine/memath.h\""
+    "#include \"engine/memath.h\"
+float RaceLogSpray(float p_max);
+#define MERandomFloat RaceLogSpray")
+
 # A damaged file must not keep the game from starting. The original closes one that is
 # too small twice, and never gets to the end of one that was cut off.
 patch_source(game/gameinfoparamsopen.cpp
@@ -286,6 +293,8 @@ target_include_directories(mixer PUBLIC platform)
 add_library(game STATIC ${GAME_SOURCES}
     compat/cfile.cpp
     compat/cstring.cpp
+    compare/racelog.cpp
+    platform/clock.cpp
     platform/mesdlaudio.cpp
     platform/mesdlgpu.cpp
     platform/mesdlinput.cpp

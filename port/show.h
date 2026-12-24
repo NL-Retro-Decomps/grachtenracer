@@ -5,6 +5,8 @@
 
 class CGameInfo;
 
+struct RaceLogOptions;
+
 // Something for the window to show: the game, or a look at its things.
 class Show {
 public:
@@ -21,8 +23,9 @@ public:
 
 // The game with its menus, or only a race when p_track isn't -1: against the other boats
 // of the track's championship. With p_autopilot the computer steers the player's boat
-// too, for tests.
-Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot);
+// too, for tests. With p_raceLog it writes down a race (compare/racelog.h).
+Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot,
+                   const RaceLogOptions* p_raceLog);
 
 // The boats of the characters, one at a time.
 Show* MakeBoatShow(CGameInfo* p_info, int p_boat);

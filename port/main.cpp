@@ -13,6 +13,7 @@
 #include "engine/mematerial.h"
 #include "engine/memodellist.h"
 #include "engine/metextureinfo.h"
+#include "compare/racelog.h"
 #include "files.h"
 #include "game/game.h"
 #include "game/gameinfo.h"
@@ -70,6 +71,8 @@ struct Options {
     bool m_autopilot;         // the computer steers the player's boat
     bool m_fly;               // no race, a camera to fly through the track
     int m_boat;               // show the boats, starting with this one; -1 for a track
+    std::string m_raceLog;    // write down a race in this file (compare/README.md)
+    bool m_keys;              // in that race a fixed list of keys steers
     std::string m_screenshot; // the last picture goes here
 };
 
@@ -89,7 +92,8 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         g_textureCache.m_rootFolder = GetModulePath() + "\\";
         g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
         MEInitialize();
-        if (!(new MESDLAudioManager("Media\\audioinfo.iff"))->m_ready) { // becomes g_audioManager
+        // Either one becomes g_audioManager. A race that is written down has no sound.
+        if (!p_options.m_raceLog.empty() || !(new MESDLAudioManager("Media\\audioinfo.iff"))->m_ready) {
             new MENullAudioManager(GetWindowHandle(window), "Media\\audioinfo.iff");
         }
         new MESDLKeyboard; // these become g_keyboard and g_mouse
@@ -99,6 +103,8 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         SetGameStrings();
         g_stringTable.Load("\\media\\language.iff");
 
+        RaceLogOptions raceLog = {p_options.m_raceLog.c_str(), SDL_max(p_options.m_track, 0), p_options.m_character,
+                                  20, p_options.m_frames, p_options.m_keys, 0.0f};
         Show* show;
         if (p_options.m_boat >= 0) {
             show = MakeBoatShow(p_info, p_options.m_boat);
@@ -107,7 +113,8 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
             show = MakeTrackShow(p_info, SDL_max(p_options.m_track, 0));
         }
         else {
-            show = MakeGameShow(window, p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot);
+            show = MakeGameShow(window, p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot,
+                                p_options.m_raceLog.empty() ? NULL : &raceLog);
         }
         bool running = show->Open();
         if (!running) {
@@ -165,6 +172,7 @@ static int Usage()
     fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--saves FOLDER] [--list]\n"
                     "                    [--track N [--character N]]\n"
                     "                    [--fly | --boat N | --autopilot] [--frames N] [--screenshot FILE]\n"
+                    "                    [--race-log FILE [--keys]]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
                     "  --saves FOLDER where the profiles, settings and high scores are kept\n"
@@ -177,7 +185,10 @@ static int Usage()
                     "                 mouse; Page Up and Page Down go to the other tracks\n"
                     "  --boat N       start with this boat, 1 to 10; the arrow keys show the others\n"
                     "  --frames N     close the window after N frames\n"
-                    "  --screenshot FILE  save the last picture as a .bmp file\n");
+                    "  --screenshot FILE  save the last picture as a .bmp file\n"
+                    "  --race-log FILE  write down where the boats are in each frame of a race,\n"
+                    "                 with --track, --character and --frames; for compare/README.md\n"
+                    "  --keys         in that race a fixed list of keys steers\n");
     return 2;
 }
 
@@ -187,7 +198,7 @@ int main(int argc, char* argv[])
     std::string folder = base ? base : ".";
     std::string saves;
     bool list = false;
-    Options options = {0, -1, 0, false, false, -1, ""};
+    Options options = {0, -1, 0, false, false, -1, "", false, ""};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -220,6 +231,12 @@ int main(int argc, char* argv[])
                 options.m_boat = 0;
             }
         }
+        else if (argument == "--race-log" && i + 1 < argc) {
+            options.m_raceLog = argv[++i];
+        }
+        else if (argument == "--keys") {
+            options.m_keys = true;
+        }
         else if (argument == "--screenshot" && i + 1 < argc) {
             options.m_screenshot = argv[++i];
         }
@@ -231,7 +248,7 @@ int main(int argc, char* argv[])
     g_showErrors = !list && options.m_frames == 0;
     PortSetGameFolder(folder);
     // The computer's times are no records, so a test saves nothing unless it is asked to.
-    if (saves.empty() && !list && !options.m_autopilot && options.m_frames == 0) {
+    if (saves.empty() && !list && !options.m_autopilot && options.m_raceLog.empty() && options.m_frames == 0) {
         if (char* own = SDL_GetPrefPath(NULL, "Grachten Racer")) { // also makes it
             saves = own;
             SDL_free(own);

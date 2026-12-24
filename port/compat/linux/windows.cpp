@@ -5,11 +5,6 @@
 #include <stdio.h>
 #include <strings.h>
 
-DWORD GetTickCount()
-{
-    return (DWORD) SDL_GetTicks();
-}
-
 LONG CompareFileTime(const FILETIME* p_a, const FILETIME* p_b)
 {
     uint64_t a = (uint64_t) p_a->dwHighDateTime << 32 | p_a->dwLowDateTime;
