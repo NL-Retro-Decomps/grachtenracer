@@ -31,6 +31,11 @@ patch_source(game/unknowns.cpp
 patch_source(game/missilecontrol.cpp
     "MEVector2 GetGroundPosition(const MEVector3& p_position);" "#include \"pathvectors.h\"")
 
+# The original never sets this flag at first, so whether a new text is laid out
+# once more depends on what was in memory. That is nearly always "yes".
+patch_source(engine/metextcontrol.cpp
+    "m_unk0x104(0.0f), m_unk0x108(0)" "m_unk0x101(true), m_unk0x104(0.0f), m_unk0x108(0)")
+
 # Files of src/ that build as they are, or that port/src/ has its own version of.
 game_sources(GAME_SOURCES
     engine/assets/meiffid.cpp
@@ -299,7 +304,7 @@ endif()
 
 target_link_libraries(game PUBLIC files SDL3::SDL3)
 
-add_executable(grachtenracer main.cpp boatshow.cpp trackshow.cpp)
+add_executable(grachtenracer main.cpp boatshow.cpp raceshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
 
 enable_testing()

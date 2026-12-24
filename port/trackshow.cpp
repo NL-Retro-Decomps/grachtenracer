@@ -30,7 +30,9 @@ public:
 
     bool Open() { return Load(m_current); }
 
-    void HandleKey(SDL_Keycode p_key)
+    bool WantsMouse() { return true; }
+
+    bool HandleKey(SDL_Keycode p_key)
     {
         if (p_key == SDLK_PAGEUP) {
             Load(m_current - 1);
@@ -38,10 +40,13 @@ public:
         else if (p_key == SDLK_PAGEDOWN) {
             Load(m_current + 1);
         }
+        return Show::HandleKey(p_key);
     }
 
-    void Draw(float)
+    bool Draw(float)
     {
+        g_game->Update();
+        MEReadInput();
         g_world->VTable0x08();
         g_3dAPI->BeginScene();
         g_3dAPI->Clear(g_world->m_fog.m_color);
@@ -50,6 +55,7 @@ public:
         g_world->VTable0x0c();
         g_3dAPI->EndScene();
         g_3dAPI->Flip();
+        return true;
     }
 
 private:
