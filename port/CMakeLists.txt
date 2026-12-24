@@ -47,6 +47,11 @@ patch_source(engine/metextcontrol.cpp
 patch_source(engine/memodelpart.cpp
     "m_unk0x08(\"?\")\n{" "m_unk0x08(\"?\")\n{\n    m_unk0x9c = false;")
 
+# The same: how fast the camera of the menus turns. The menu reads it before the camera has
+# moved once, and with the wrong thing in memory the camera is nowhere for good.
+patch_source(engine/mepivotfocuscam.cpp
+    "m_unk0xe8(0.001f), m_unk0xec(NULL)" "m_unk0xe4(0.0f), m_unk0xe8(0.001f), m_unk0xec(NULL)")
+
 # Other files use these two as well, so a compiler has to make them.
 patch_source(engine/meface.cpp "inline MEFace::MEFace()" "MEFace::MEFace()")
 patch_source(engine/melightcontrol.cpp "inline MELightControl::~MELightControl()" "MELightControl::~MELightControl()")
@@ -401,13 +406,22 @@ target_link_libraries(grachtenracer PRIVATE game)
 if(EMSCRIPTEN)
     # The page starts it, once the player's files are there.
     target_link_options(grachtenracer PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH
-        -sINITIAL_MEMORY=128MB -sSTACK_SIZE=1MB -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -lidbfs.js
+        -sINITIAL_MEMORY=128MB -sSTACK_SIZE=1MB -sINVOKE_RUN=0 -sEXIT_RUNTIME -sFORCE_FILESYSTEM -lidbfs.js
         "-sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS")
+    foreach(file game.js index.html index.js)
+        configure_file(web/${file} ${CMAKE_CURRENT_BINARY_DIR}/site/${file} COPYONLY)
+    endforeach()
+    set_target_properties(grachtenracer PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/site)
 endif()
 
 enable_testing()
 add_executable(port_tests tests/tests.cpp)
 target_link_libraries(port_tests PRIVATE game)
 add_test(NAME port_tests COMMAND port_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
-# The program itself starts and reads a game folder.
-add_test(NAME list COMMAND grachtenracer --list --game ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
+if(EMSCRIPTEN)
+    # In Node, with the files of the computer.
+    target_link_options(port_tests PRIVATE -sNODERAWFS -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1MB -sEXIT_RUNTIME)
+else()
+    # The program itself starts and reads a game folder.
+    add_test(NAME list COMMAND grachtenracer --list --game ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
+endif()
