@@ -13,9 +13,11 @@ layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec4 a_colour; // blue, green, red, alpha
 layout(location = 2) in vec2 a_texCoord;
 
-layout(location = 0) out vec4 v_colour;
-layout(location = 1) out vec2 v_texCoord;
-layout(location = 2) out float v_clear; // 1 without fog, 0 when the fog hides it
+// centroid: with several samples a pixel, a corner of a shape would else read outside its
+// part of the texture.
+layout(location = 0) centroid out vec4 v_colour;
+layout(location = 1) centroid out vec2 v_texCoord;
+layout(location = 2) centroid out float v_clear; // 1 without fog, 0 when the fog hides it
 
 void main()
 {

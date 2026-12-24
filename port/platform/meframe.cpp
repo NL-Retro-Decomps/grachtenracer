@@ -357,6 +357,14 @@ void MEFrameAPI::Draw(const State& p_state, const MEVertex* p_vertices, int p_ve
     m_commands.push_back(command);
 }
 
+// Twice as large and then made smaller again, all of the picture gets smoother; each edge of
+// a shape is also drawn with four samples a pixel. A very large window has small pixels, and
+// not every device can go beyond it.
+void MEFrameAPI::ChooseSamples(PortEdgesChoice p_edges, int* p_scale)
+{
+    *p_scale = p_edges == PORT_EDGES_SMOOTHER && SDL_max(m_targetWidth, m_targetHeight) <= 4096 ? 2 : 1;
+}
+
 void MEFrameAPI::EndFrame()
 {
     m_commands.clear();

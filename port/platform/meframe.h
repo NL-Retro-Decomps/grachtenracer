@@ -101,10 +101,12 @@ protected:
     };
 
     void Start(); // once the device is there
-    // Called when m_targetWidth and m_targetHeight have changed.
+    // Makes what the picture is drawn on, when the window or PortGetEdges has changed.
     virtual bool CreateTargets() = 0;
     virtual void DestroyTexture(MEDeviceTexture* p_texture) = 0;
     static int CopyPixels(const std::vector<MEImage*>& p_images, int p_levels, MEColor* p_pixels);
+    // How much larger than the window the picture is made, for this way to smooth the edges.
+    void ChooseSamples(PortEdgesChoice p_edges, int* p_scale);
     void EndFrame();
     void Fail(const char* p_where);
 

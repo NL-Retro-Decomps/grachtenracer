@@ -17,6 +17,8 @@ static const MEColor g_unusedColor(0x70, 0x78, 0x88); // what the original game 
 
 static const char* g_viewNames[PORT_VIEW_COUNT] = {"Origineel", "400 meter", "800 meter", "Hele baan"};
 static const char* g_fogNames[PORT_FOG_COUNT] = {"Origineel", "Licht", "Uit"};
+static const char* g_edgesNames[PORT_EDGES_COUNT] = {"Origineel", "Glad", "Extra glad"};
+static const char* g_texturesNames[PORT_TEXTURES_COUNT] = {"Origineel", "Scherp"};
 
 CEnhancedMenu::CEnhancedMenu()
     : m_row(ROW_MODE), m_heldKey(0), m_repeatDelay(0.0f), m_shutterRaised(false), m_done(false)
@@ -46,6 +48,8 @@ void CEnhancedMenu::Open()
     m_box->SetCell(1, ROW_MODE, std::string("Spel"));
     m_box->SetCell(1, ROW_VIEW, std::string("Zicht"));
     m_box->SetCell(1, ROW_FOG, std::string("Mist"));
+    m_box->SetCell(1, ROW_EDGES, std::string("Randen"));
+    m_box->SetCell(1, ROW_TEXTURES, std::string("Texturen"));
     m_box->SetCell(1, ROW_HINT, std::string("F5 wisselt tijdens de race"));
     m_box->SetRowColors(ROW_HINT, g_titleColor, g_titleColor);
     m_box->SetCell(1, ROW_BACK, std::string("Terug"));
@@ -148,7 +152,7 @@ void CEnhancedMenu::Move(int p_step)
 {
     do {
         m_row = (m_row + p_step + ROW_COUNT) % ROW_COUNT;
-    } while (m_row == ROW_HINT || (!g_portSettings.m_enhanced && (m_row == ROW_VIEW || m_row == ROW_FOG)));
+    } while (m_row == ROW_HINT || (!g_portSettings.m_enhanced && m_row > ROW_MODE && m_row < ROW_HINT));
     m_box->SetHighlight(m_row);
 }
 
@@ -164,6 +168,12 @@ void CEnhancedMenu::Change(int p_step)
     case ROW_FOG:
         g_portSettings.m_fog = (g_portSettings.m_fog + p_step + PORT_FOG_COUNT) % PORT_FOG_COUNT;
         break;
+    case ROW_EDGES:
+        g_portSettings.m_edges = (g_portSettings.m_edges + p_step + PORT_EDGES_COUNT) % PORT_EDGES_COUNT;
+        break;
+    case ROW_TEXTURES:
+        g_portSettings.m_textures = (g_portSettings.m_textures + p_step + PORT_TEXTURES_COUNT) % PORT_TEXTURES_COUNT;
+        break;
     default:
         return;
     }
@@ -177,7 +187,10 @@ void CEnhancedMenu::ShowSettings()
     m_box->SetCell(2, ROW_MODE, std::string(enhanced ? "Verbeterd" : "Origineel"));
     m_box->SetCell(2, ROW_VIEW, std::string(g_viewNames[enhanced ? g_portSettings.m_view : PORT_VIEW_ORIGINAL]));
     m_box->SetCell(2, ROW_FOG, std::string(g_fogNames[enhanced ? g_portSettings.m_fog : PORT_FOG_ORIGINAL]));
+    m_box->SetCell(2, ROW_EDGES, std::string(g_edgesNames[PortGetEdges()]));
+    m_box->SetCell(2, ROW_TEXTURES, std::string(g_texturesNames[PortGetTextures()]));
     const MEColor& color = enhanced ? g_rowColor : g_unusedColor;
-    m_box->SetRowColors(ROW_VIEW, color, color);
-    m_box->SetRowColors(ROW_FOG, color, color);
+    for (int row = ROW_MODE + 1; row < ROW_HINT; row++) {
+        m_box->SetRowColors(row, color, color);
+    }
 }

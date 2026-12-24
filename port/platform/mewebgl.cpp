@@ -1,5 +1,7 @@
 #include "mewebgl.h"
 
+#include <GLES2/gl2ext.h>
+
 #include <stddef.h>
 
 #include "engine/meimage.h"
@@ -16,9 +18,9 @@ uniform vec4 u_fog;
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec4 a_colour;
 layout(location = 2) in vec2 a_texCoord;
-out vec4 v_colour;
-out vec2 v_texCoord;
-out float v_clear;
+centroid out vec4 v_colour;
+centroid out vec2 v_texCoord;
+centroid out float v_clear;
 void main()
 {
     vec4 position = vec4(a_position, 1.0);
@@ -48,9 +50,9 @@ precision highp float;
 uniform sampler2D u_texture;
 uniform vec4 u_fogColour;
 uniform float u_alphaTest;
-in vec4 v_colour;
-in vec2 v_texCoord;
-in float v_clear;
+centroid in vec4 v_colour;
+centroid in vec2 v_texCoord;
+centroid in float v_clear;
 out vec4 o_colour;
 void main()
 {
@@ -68,8 +70,9 @@ static GLuint ToGL(MEDeviceTexture* p_texture)
 }
 
 MEWebGL::MEWebGL(SDL_Window* p_window, HWND p_hwnd)
-    : MEFrameAPI(p_window, p_hwnd), m_context(NULL), m_program(0), m_sampler(0), m_white(NULL), m_target(0), m_colour(0),
-      m_depth(0), m_vertexArray(0), m_vertexBuffer(0), m_indexBuffer(0)
+    : MEFrameAPI(p_window, p_hwnd), m_context(NULL), m_program(0), m_sampler(0), m_sharpSampler(0), m_white(NULL),
+      m_target(0), m_colour(0), m_drawTarget(0), m_sampleColour(0), m_depth(0), m_madeWidth(0), m_madeHeight(0),
+      m_madeEdges(PORT_EDGES_ORIGINAL), m_scale(1), m_vertexArray(0), m_vertexBuffer(0), m_indexBuffer(0)
 {
     if (!CreateObjects()) {
         Fail("starting");
@@ -143,11 +146,20 @@ bool MEWebGL::CreateObjects()
     m_alphaTest = glGetUniformLocation(m_program, "u_alphaTest");
 
     // As MED3D::SetDefaultStates: linear in and between the levels, repeated.
-    glGenSamplers(1, &m_sampler);
-    glSamplerParameteri(m_sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glSamplerParameteri(m_sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glSamplerParameteri(m_sampler, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glSamplerParameteri(m_sampler, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    GLuint* samplers[] = {&m_sampler, &m_sharpSampler};
+    for (GLuint* sampler : samplers) {
+        glGenSamplers(1, sampler);
+        glSamplerParameteri(*sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glSamplerParameteri(*sampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glSamplerParameteri(*sampler, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glSamplerParameteri(*sampler, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    }
+    // Without the extension the textures stay as they are.
+    if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic")) {
+        GLfloat most = 1.0f;
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &most);
+        glSamplerParameterf(m_sharpSampler, GL_TEXTURE_MAX_ANISOTROPY_EXT, SDL_min(most, 16.0f));
+    }
 
     MEColor* white = new MEColor[1]; // the image deletes it
     white[0] = MEColor(0xff, 0xff, 0xff);
@@ -173,22 +185,45 @@ bool MEWebGL::CreateObjects()
 
 bool MEWebGL::CreateTargets()
 {
+    PortEdgesChoice edges = PortGetEdges();
+    if (m_target && m_madeWidth == m_targetWidth * m_scale && m_madeHeight == m_targetHeight * m_scale && m_madeEdges == edges) {
+        return true;
+    }
+    if (m_drawTarget != m_target) {
+        glDeleteFramebuffers(1, &m_drawTarget);
+        glDeleteRenderbuffers(1, &m_sampleColour);
+        m_sampleColour = 0;
+    }
     glDeleteFramebuffers(1, &m_target);
     glDeleteTextures(1, &m_colour);
     glDeleteRenderbuffers(1, &m_depth);
 
+    ChooseSamples(edges, &m_scale);
+    m_madeEdges = edges;
+    m_madeWidth = m_targetWidth * m_scale;
+    m_madeHeight = m_targetHeight * m_scale;
+    GLsizei samples = edges != PORT_EDGES_ORIGINAL ? 4 : 0; // WebGL 2 always has four
     glGenTextures(1, &m_colour);
     glBindTexture(GL_TEXTURE_2D, m_colour);
-    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, m_targetWidth, m_targetHeight);
-    glGenRenderbuffers(1, &m_depth);
-    glBindRenderbuffer(GL_RENDERBUFFER, m_depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT32F, m_targetWidth, m_targetHeight);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, m_madeWidth, m_madeHeight);
     glGenFramebuffers(1, &m_target);
     glBindFramebuffer(GL_FRAMEBUFFER, m_target);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_colour, 0);
+    m_drawTarget = m_target;
+    if (samples) {
+        glGenFramebuffers(1, &m_drawTarget);
+        glBindFramebuffer(GL_FRAMEBUFFER, m_drawTarget);
+        glGenRenderbuffers(1, &m_sampleColour);
+        glBindRenderbuffer(GL_RENDERBUFFER, m_sampleColour);
+        glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA8, m_madeWidth, m_madeHeight);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, m_sampleColour);
+    }
+    glGenRenderbuffers(1, &m_depth);
+    glBindRenderbuffer(GL_RENDERBUFFER, m_depth);
+    glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH_COMPONENT32F, m_madeWidth, m_madeHeight);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_depth);
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        return SDL_SetError("no picture of %d by %d", m_targetWidth, m_targetHeight);
+        return SDL_SetError("no picture of %d by %d", m_madeWidth, m_madeHeight);
     }
     return true;
 }
@@ -264,7 +299,11 @@ void MEWebGL::Flip()
     if (!m_ok) {
         return;
     }
-    glBindFramebuffer(GL_FRAMEBUFFER, m_target);
+    if (!CreateTargets()) { // the player can have changed the settings
+        Fail("changing the picture");
+        return;
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, m_drawTarget);
     glEnable(GL_DEPTH_TEST);
     const Command* command = m_commands.begin();
     // Clear drops what came before it, so it can only be the first command.
@@ -291,7 +330,7 @@ void MEWebGL::Flip()
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, m_indices.size() * sizeof(Uint32), m_indices.begin(), GL_STREAM_DRAW);
         glUseProgram(m_program);
         glActiveTexture(GL_TEXTURE0);
-        glBindSampler(0, m_sampler);
+        glBindSampler(0, PortGetTextures() == PORT_TEXTURES_SHARP ? m_sharpSampler : m_sampler);
     }
     // Every call of WebGL is slow, so only what is different from the last draw is set, and
     // draws that differ in nothing go together.
@@ -306,7 +345,8 @@ void MEWebGL::Flip()
         if (!last || memcmp(&command->m_viewport, &last->m_viewport, sizeof(SDL_FRect)) != 0) {
             // From the top in both, as the picture is upside down.
             const SDL_FRect& viewport = command->m_viewport;
-            glViewport((GLint) viewport.x, (GLint) viewport.y, (GLsizei) viewport.w, (GLsizei) viewport.h);
+            glViewport((GLint) (viewport.x * m_scale), (GLint) (viewport.y * m_scale), (GLsizei) (viewport.w * m_scale),
+                       (GLsizei) (viewport.h * m_scale));
         }
         const VertexUniforms& vertex = command->m_vertexUniforms;
         if (!last || memcmp(&vertex, &last->m_vertexUniforms, sizeof(vertex)) != 0) {
@@ -333,12 +373,17 @@ void MEWebGL::Flip()
                        (void*) (last->m_firstIndex * sizeof(Uint32)));
     }
 
+    if (m_drawTarget != m_target) {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, m_drawTarget);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_target);
+        glBlitFramebuffer(0, 0, m_madeWidth, m_madeHeight, 0, 0, m_madeWidth, m_madeHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    }
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(m_window, &width, &height);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, m_target);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, m_targetWidth, m_targetHeight, 0, height, width, 0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    glBlitFramebuffer(0, 0, m_madeWidth, m_madeHeight, 0, height, width, 0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     SDL_GL_SwapWindow(m_window);
     EndFrame();
 }
@@ -348,12 +393,12 @@ bool MEWebGL::SaveScreenshot(const char* p_path)
     if (!m_ok) {
         return false;
     }
-    SDL_Surface* surface = SDL_CreateSurface(m_targetWidth, m_targetHeight, SDL_PIXELFORMAT_RGBA32);
+    SDL_Surface* surface = SDL_CreateSurface(m_madeWidth, m_madeHeight, SDL_PIXELFORMAT_RGBA32);
     if (!surface) {
         return false;
     }
     glBindFramebuffer(GL_FRAMEBUFFER, m_target);
-    glReadPixels(0, 0, m_targetWidth, m_targetHeight, GL_RGBA, GL_UNSIGNED_BYTE, surface->pixels);
+    glReadPixels(0, 0, m_madeWidth, m_madeHeight, GL_RGBA, GL_UNSIGNED_BYTE, surface->pixels);
     bool saved = SDL_SaveBMP(surface, p_path);
     SDL_DestroySurface(surface);
     return saved;

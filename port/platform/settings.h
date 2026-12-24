@@ -20,17 +20,36 @@ enum PortFogChoice {
     PORT_FOG_COUNT
 };
 
+enum PortEdgesChoice {
+    PORT_EDGES_ORIGINAL,
+    PORT_EDGES_SMOOTH,  // of shapes
+    PORT_EDGES_SMOOTHER, // also in textures that are partly see-through, such as railings and trees
+    PORT_EDGES_COUNT
+};
+
+enum PortTexturesChoice {
+    PORT_TEXTURES_ORIGINAL,
+    PORT_TEXTURES_SHARP, // where they are seen at an angle
+    PORT_TEXTURES_COUNT
+};
+
 struct PortSettings {
     bool m_fullScreen;
     bool m_enhanced;
     int m_view; // these count only when it is enhanced
     int m_fog;
+    int m_edges;
+    int m_textures;
 };
 
 extern PortSettings g_portSettings;
 
 void PortLoadSettings();
 void PortSaveSettings(); // does nothing without a folder for the saved games
+
+// What the renderer has to do: the original's choice when the game isn't enhanced.
+PortEdgesChoice PortGetEdges();
+PortTexturesChoice PortGetTextures();
 
 // How far a race can be seen, where the original sees p_original metres.
 float PortViewDistance(float p_original);

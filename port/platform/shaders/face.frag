@@ -7,9 +7,9 @@ layout(set = 3, binding = 0) uniform Material {
     float u_alphaTest; // the least alpha that is drawn
 };
 
-layout(location = 0) in vec4 v_colour;
-layout(location = 1) in vec2 v_texCoord;
-layout(location = 2) in float v_clear;
+layout(location = 0) centroid in vec4 v_colour;
+layout(location = 1) centroid in vec2 v_texCoord;
+layout(location = 2) centroid in float v_clear;
 
 layout(location = 0) out vec4 o_colour;
 

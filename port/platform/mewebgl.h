@@ -30,12 +30,21 @@ private:
     GLint m_fogColour;
     GLint m_alphaTest;
     GLuint m_sampler;
+    GLuint m_sharpSampler; // for the enhanced game
     MEDeviceTexture* m_white; // for faces without a texture
     // The picture. Flip copies it to the page, which can't keep one for a screenshot, or
     // for a frame that adds to the last one.
     GLuint m_target;
     GLuint m_colour;
+    // What the draws go to. With several samples a pixel it is another one, which goes to
+    // m_target when the frame is done; else the same.
+    GLuint m_drawTarget;
+    GLuint m_sampleColour;
     GLuint m_depth;
+    int m_madeWidth; // the size of m_target, and what it was made for
+    int m_madeHeight;
+    PortEdgesChoice m_madeEdges;
+    int m_scale; // how many times as large as the window
     GLuint m_vertexArray;
     GLuint m_vertexBuffer;
     GLuint m_indexBuffer;
