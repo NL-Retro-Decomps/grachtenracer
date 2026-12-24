@@ -100,6 +100,7 @@ Anti-gaming rules: points only for merged PRs; a function's points go only to th
 - Never commit or host the ISO, exe, DLLs or `Media/`. Contributors use their own copy; the build checks the SHA-1.
 - The repo contains only original code that we wrote, plus tools. This follows the standard decomp model (isledecomp, the N64 decomps).
 - Davilex no longer exists, but the copyright likely still belongs to someone (a curator or successor). Find out who before any public announcement. Do not use Davilex or game logos on the website beyond describing the project. One exception, decided by the owner on 2026-11-29: the box cover, small, in the website's title band and at the top of the README, credited to Davilex.
+- Links to the game: we name the sites that keep a copy, without a link. One exception, decided by the owner on 2026-12-24: the page of the browser version links to the CD image on archive.org.
 - License for our code: MIT, held by the contributors (decided 2026-11-29, the same for every NL-Retro-Decomps repository). It does not cover the game, the box cover or the fonts.
 - Rights: decided 2026-11-29 not to ask Visma/Davilex for permission in advance, but to be easy to reach. A rights holder opens a GitHub issue; we take the repository and the site private while we talk and follow a reasonable request. The site and README make no legal claims, only state the facts (no game files, own copy, not affiliated). Background: Davilex Software B.V. still exists (bought by Visma in 2017); the games division was sold off in the early 2000s, and it is not known who holds the game rights now.
 
@@ -164,7 +165,28 @@ CI keeps building with VC6 and keeps `src/` at 100%, also during the later phase
 **Risks:**
 - Some matching code depends on VC6 (class sizes, casts, its STL). Expect more replaced files at first.
 - There is no OpenGL step before SDL_GPU, so the first picture takes longer.
-- Publishing programs is a bigger step for the rights (section 6) than publishing source. Look at this again before the first download.
+- Publishing programs is a bigger step for the rights (section 6) than publishing source. Look at this again before the first download. For the browser version the owner decided on 2026-12-24: it goes public when it works.
+
+### The browser version
+
+Decided by the owner on 2026-12-24. The port also runs in a browser, on the project's own site, as RedCat's Razende Rekenrace does at redcat-rrr.beroports.nl. It is ahead of the 64-bit milestone: WebAssembly has 4-byte pointers too, so the original's class sizes hold.
+
+| Subject | Decision |
+|---|---|
+| First version | The whole game on a computer with a keyboard: menus, races, championship, sound and saving. No phones or tablets, and no videos |
+| Build | Emscripten, from the same `port/` |
+| Picture | A second renderer on WebGL 2, only for the browser, because SDL_GPU has none there. Windows and Linux keep SDL_GPU |
+| Game files | The player's own: the installed folder, `Setup.EXE`, an ISO, or BIN/CUE with the CD music. The page unpacks them in the browser and keeps them there. Nothing is uploaded and no game files are hosted |
+| Race music | From BIN/CUE or the player's own sound files. An ISO has no audio tracks; without them the races have no music |
+| No copy | The page links to the CD image on archive.org |
+| Page | `/play`, the first tab of grachtenracer.retrodecomps.nl, with a button on the front page. The front page keeps the progress |
+| Saved games | In the browser. Buttons to save them as a file and load them again come later |
+| Checks | GitHub builds it for each change and publishes nothing. The site's server builds it from a fixed commit |
+| Public | When it works, through staging first |
+
+Order: the game in a browser with its renderer; sound, saving, full screen and the GitHub check; reading the CD images; the page; the server.
+
+Unknown until measured: the speed, and how far a race drifts from the original. WebAssembly has no x87, so the rounding differs. `port/compare/` measures it.
 
 ## 9. Decisions still open
 
@@ -179,4 +201,4 @@ Decided: the project is "Grachten Racer decomp" at grachtenracer.retrodecomps.nl
 ## 10. Out of scope (for now)
 
 - New content and gameplay, such as new tracks or online play.
-- macOS, phones and the browser. The 64-bit milestone comes first.
+- macOS and phones. The 64-bit milestone comes first.
