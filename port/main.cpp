@@ -57,7 +57,8 @@ static bool Fail(const char* p_text)
 }
 
 #ifdef __EMSCRIPTEN__
-static const SDL_WindowFlags WINDOW_FLAGS = SDL_WINDOW_OPENGL; // for MEWebGL
+// For MEWebGL, and as large as the page, whatever happens to that. web/game.js does full screen.
+static const SDL_WindowFlags WINDOW_FLAGS = SDL_WINDOW_OPENGL | SDL_WINDOW_FILL_DOCUMENT | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #else
 static const SDL_WindowFlags WINDOW_FLAGS = 0;
 #endif

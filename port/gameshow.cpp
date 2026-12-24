@@ -84,7 +84,9 @@ public:
             return RaceLogAfterFrame();
         }
         if (!theApp.m_active) {
+#ifndef __EMSCRIPTEN__ // a browser waits by itself
             SDL_Delay(10);
+#endif
             return true;
         }
         int choice = theApp.m_module->Update();

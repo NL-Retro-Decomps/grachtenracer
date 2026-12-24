@@ -95,17 +95,27 @@ ctest --preset windows
 
 ## Build for a browser
 
-This is being made: there is no page around it yet. You need
-[Emscripten](https://emscripten.org) 7.0.5. In this folder:
+The page for players is still to come. You need [Emscripten](https://emscripten.org) 7.0.5.
+In this folder:
 
 ```sh
 emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
-cmake --build ../build/web --target grachtenracer -j 8
+cmake --build ../build/web -j 8
+ctest --test-dir ../build/web
+python3 -m http.server --bind 127.0.0.1 --directory ../build/web/site 8000
 ```
 
-That makes `grachtenracer.js` and `grachtenracer.wasm`. A page has to put the game's files in
-the program's file system (`Module.FS`) and start it with `Module.callMain`, with the same
-options as below. It draws on the canvas with the id `canvas`. The browser draws with WebGL 2.
+Then open <http://127.0.0.1:8000> and choose the folder of your installed game. The page
+copies the files into the storage of your browser, about 145 MB, and sends nothing anywhere.
+Your profiles, settings and high scores are kept there too. `?options=--track 1 --character 1`
+behind the address gives the program the options below.
+
+- `web/game.js` keeps the files, starts the game and does full screen. A page needs that
+  file, `grachtenracer.js` and `grachtenracer.wasm`; the comment above the class says how.
+- `web/index.html` is a bare page to try it with.
+- The browser draws with WebGL 2.
+- Alt+Enter is full screen here too, but the browser doesn't remember it. In Firefox and
+  Safari Escape leaves full screen before the game gets it.
 
 ## Options
 
@@ -140,6 +150,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
 | `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `web/` | the browser version around the program: storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 

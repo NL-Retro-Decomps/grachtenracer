@@ -1,7 +1,7 @@
 name: Port
 
-# Builds the port (port/) on Linux and Windows and runs its tests, so that a
-# change in src/ or port/ that breaks it is noticed.
+# Builds the port (port/) on Linux and Windows and for browsers, and runs its tests, so
+# that a change in src/ or port/ that breaks it is noticed. It publishes nothing.
 #
 # Runs on GitHub's own machines, not on the project's server: the port needs no
 # game or compiler files. pull_request, not pull_request_target: code from a fork
@@ -59,3 +59,19 @@ jobs:
       - run: cmake --preset windows
       - run: cmake --build --preset windows --parallel 4
       - run: ctest --preset windows
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Emscripten 7.0.5
+    container: emscripten/emsdk@sha256:b65cf3fb6a6737d45401458342164e1e5a1f20b5917bc4dc6c445bae6a0f10c1
+    defaults:
+      run:
+        working-directory: port
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build ../build/web -j 4
+      - run: ctest --test-dir ../build/web --output-on-failure
