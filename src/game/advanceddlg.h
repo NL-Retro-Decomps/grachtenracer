@@ -25,16 +25,16 @@ protected:
 public:
     DECLARE_MESSAGE_MAP()
 
-    afx_msg void OnCmd1013(); // guessed name (command 0x3f5), opens the video dialog
-    afx_msg void OnCmd1014(); // guessed name (command 0x3f6), opens the audio dialog
-    afx_msg void OnCmd1015(); // guessed name (command 0x3f7), opens CDetailDlg
-    afx_msg void OnCmd1016(); // guessed name (command 0x3f8), opens CTroubleDlg
+    afx_msg void OnVideo(); // guessed name (command 0x3f5), opens the video dialog
+    afx_msg void OnAudio(); // guessed name (command 0x3f6), opens the audio dialog
+    afx_msg void OnDetails(); // guessed name (command 0x3f7), opens CDetailDlg
+    afx_msg void OnTrouble(); // guessed name (command 0x3f8), opens CTroubleDlg
 
-    CButton m_unk0x5c;  // 0x5c, IDOK
-    CButton m_unk0x98;  // 0x98, command 0x3f5
-    CButton m_unk0xd4;  // 0xd4, command 0x3f8
-    CButton m_unk0x110; // 0x110, command 0x3f6
-    CButton m_unk0x14c; // 0x14c, command 0x3f7
+    CButton m_closeButton;   // 0x5c, IDOK
+    CButton m_videoButton;   // 0x98, command 0x3f5
+    CButton m_troubleButton; // 0xd4, command 0x3f8
+    CButton m_audioButton;   // 0x110, command 0x3f6
+    CButton m_detailsButton; // 0x14c, command 0x3f7
 };
 // SYNTHETIC: GRACHTEN 0x004608e0
 // CAdvancedDlg::GetMessageMap

@@ -24,7 +24,7 @@
 
 // As in the canal reader, walking the allocator directly changes how
 // much VC6 can inline in the enclosing destructor. These are non-owning
-// pointers during destruction. VTable0x10 already deletes the sounds.
+// pointers during destruction. Close already deletes the sounds.
 namespace std {
 template <>
 inline vector<MEAudioSource*>::~vector()
@@ -58,31 +58,31 @@ static const float g_border = 0.009375f; // name guessed
 static const float g_lineSpace = -0.003f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ece14
-static const float g_unk0x4ece14 = 100.0f; // name guessed
+static const float g_viewDistanceNear = 100.0f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ece10
-static const float g_unk0x4ece10 = 150.0f; // name guessed
+static const float g_viewDistanceMedium = 150.0f; // name guessed
 
 // GLOBAL: GRACHTEN 0x004ece0c
-static const float g_unk0x4ece0c = 200.0f; // name guessed
+static const float g_viewDistanceFar = 200.0f; // name guessed
 
 // The members at 0x20 to 0x4c are MERefPtr members (the exception states 0
 // to 8). names guessed
 // FUNCTION: GRACHTEN 0x0041f860
 CGameModule::CGameModule()
-    : m_unk0x18(false), m_unk0x19(true), m_unk0x1a(false), m_unk0x1b(false), m_unk0x1c(true), m_unk0x20(),
-      m_unk0x24(), m_unk0x28(), m_unk0x2c(), m_unk0x30(), m_unk0x34(), m_choice(0),
-      m_unk0x3c(), m_state(5), m_unk0x4c()
+    : m_paused(false), m_canPause(true), m_showsHelp(false), m_showsQuestion(false), m_asksToQuit(true), m_debugText(),
+      m_help(), m_resultsBox(), m_messageBox(), m_questionBox(), m_info(), m_choice(0),
+      m_camera(), m_state(5), m_shutter()
 {
     switch (theApp.m_config.GetViewDistance()) {
     case 1:
-        m_unk0x40 = g_unk0x4ece10;
+        m_viewDistance = g_viewDistanceMedium;
         break;
     case 2:
-        m_unk0x40 = g_unk0x4ece0c;
+        m_viewDistance = g_viewDistanceFar;
         break;
     default:
-        m_unk0x40 = g_unk0x4ece14;
+        m_viewDistance = g_viewDistanceNear;
         break;
     }
 }
@@ -113,38 +113,38 @@ CGameModule::~CGameModule()
 // FUNCTION: GRACHTEN 0x0041faf0
 void CGameModule::Close()
 {
-    for (unsigned long i = 0; i < m_unk0x50.size(); i++) {
-        delete m_unk0x50[i];
-        m_unk0x50[i] = NULL;
+    for (unsigned long i = 0; i < m_sounds.size(); i++) {
+        delete m_sounds[i];
+        m_sounds[i] = NULL;
     }
     if (g_objectList.m_scenery) {
         g_objectList.m_scenery->EnableAmbientSounds(false);
     }
-    if (m_unk0x20.m_ptr) {
-        m_unk0x20.m_ptr->Kill();
-        if (m_unk0x20.m_ptr) {
-            m_unk0x20.m_ptr->ReleaseCount();
-            m_unk0x20.m_ptr = NULL;
-            ((CRefHolder*) &m_unk0x20)->AddRefHolder();
+    if (m_debugText.m_ptr) {
+        m_debugText.m_ptr->Kill();
+        if (m_debugText.m_ptr) {
+            m_debugText.m_ptr->ReleaseCount();
+            m_debugText.m_ptr = NULL;
+            ((CRefHolder*) &m_debugText)->AddRefHolder();
         }
     }
-    if (m_unk0x34.m_ptr) {
-        m_unk0x34.m_ptr->Kill();
-        if (m_unk0x34.m_ptr) {
-            m_unk0x34.m_ptr->ReleaseCount();
-            m_unk0x34.m_ptr = NULL;
+    if (m_info.m_ptr) {
+        m_info.m_ptr->Kill();
+        if (m_info.m_ptr) {
+            m_info.m_ptr->ReleaseCount();
+            m_info.m_ptr = NULL;
         }
     }
-    if (m_unk0x3c.m_ptr) {
-        m_unk0x3c.m_ptr->Kill();
-        if (m_unk0x3c.m_ptr) {
-            m_unk0x3c.m_ptr->ReleaseCount();
-            m_unk0x3c.m_ptr = NULL;
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->Kill();
+        if (m_camera.m_ptr) {
+            m_camera.m_ptr->ReleaseCount();
+            m_camera.m_ptr = NULL;
         }
     }
-    if (m_unk0x4c.m_ptr) {
-        m_unk0x4c.m_ptr->Kill();
-        MERelease(m_unk0x4c.m_ptr);
+    if (m_shutter.m_ptr) {
+        m_shutter.m_ptr->Kill();
+        MERelease(m_shutter.m_ptr);
     }
     g_objectList.ReleaseEntries();
     MERelease(g_world);
@@ -177,46 +177,46 @@ void CGameModule::Open()
     }
 
     CShutterControl* shutter = new CShutterControl(); // name guessed
-    if (m_unk0x4c.m_ptr != shutter) {
-        if (m_unk0x4c.m_ptr) {
-            m_unk0x4c.m_ptr->ReleaseCount();
-            m_unk0x4c.m_ptr = NULL;
+    if (m_shutter.m_ptr != shutter) {
+        if (m_shutter.m_ptr) {
+            m_shutter.m_ptr->ReleaseCount();
+            m_shutter.m_ptr = NULL;
         }
-        m_unk0x4c.m_ptr = shutter;
-        ((CRefHolder*) &m_unk0x4c)->AddRefHolder();
+        m_shutter.m_ptr = shutter;
+        ((CRefHolder*) &m_shutter)->AddRefHolder();
     }
-    MEControl* p_shutter = m_unk0x4c.m_ptr;
+    MEControl* p_shutter = m_shutter.m_ptr;
     g_world->AddChild(p_shutter);
-    m_unk0x4c.m_ptr->ShowTexts(true);
+    m_shutter.m_ptr->ShowTexts(true);
 
     MECameraControl* camera = new CChaseCamera(); // name guessed
-    if (m_unk0x3c.m_ptr != camera) {
-        if (m_unk0x3c.m_ptr) {
-            m_unk0x3c.m_ptr->ReleaseCount();
-            m_unk0x3c.m_ptr = NULL;
+    if (m_camera.m_ptr != camera) {
+        if (m_camera.m_ptr) {
+            m_camera.m_ptr->ReleaseCount();
+            m_camera.m_ptr = NULL;
         }
-        m_unk0x3c.m_ptr = camera;
-        ((CRefHolder*) &m_unk0x3c)->AddRefHolder();
+        m_camera.m_ptr = camera;
+        ((CRefHolder*) &m_camera)->AddRefHolder();
     }
-    MEControl* p_camera = m_unk0x3c.m_ptr;
+    MEControl* p_camera = m_camera.m_ptr;
     g_world->AddChild(p_camera);
 
     CInGameInfoControl* info = new CInGameInfoControl(); // name guessed
-    if (m_unk0x34.m_ptr != info) {
-        if (m_unk0x34.m_ptr) {
-            m_unk0x34.m_ptr->ReleaseCount();
-            m_unk0x34.m_ptr = NULL;
+    if (m_info.m_ptr != info) {
+        if (m_info.m_ptr) {
+            m_info.m_ptr->ReleaseCount();
+            m_info.m_ptr = NULL;
         }
-        m_unk0x34.m_ptr = info;
+        m_info.m_ptr = info;
         if (info) {
             info->AddRef();
         }
     }
-    MEControl* p_info = m_unk0x34.m_ptr;
+    MEControl* p_info = m_info.m_ptr;
     g_world->AddChild(p_info);
 
-    FUN_00420130();
-    FUN_0041ff40();
+    PreloadSounds();
+    PreloadModels();
 
     MEControl* text = new METextControl(
         0.001f,
@@ -231,17 +231,17 @@ void CGameModule::Open()
         true,
         0
     ); // name guessed
-    if (m_unk0x20.m_ptr != text) {
-        if (m_unk0x20.m_ptr) {
-            m_unk0x20.m_ptr->ReleaseCount();
-            m_unk0x20.m_ptr = NULL;
+    if (m_debugText.m_ptr != text) {
+        if (m_debugText.m_ptr) {
+            m_debugText.m_ptr->ReleaseCount();
+            m_debugText.m_ptr = NULL;
         }
-        m_unk0x20.m_ptr = text;
+        m_debugText.m_ptr = text;
         if (text) {
             text->AddRef();
         }
     }
-    m_unk0x20.m_ptr->m_visible = false;
+    m_debugText.m_ptr->m_visible = false;
 
     g_3dAPI->SetViewport(NULL);
     g_world->SetFog(!g_objectList.m_stage ? MEFog(0) : g_objectList.m_stage->m_fog);
@@ -254,16 +254,16 @@ void CGameModule::Open()
 // A zeroed CThreeDwords with an inline constructor: the original builds the
 // splash's zero offset inline instead of calling 0x00413490. names guessed
 struct CZeroThreeDwords { // SIZE 0x0c, name guessed
-    CZeroThreeDwords() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f) {}
-    float m_unk0x00;
-    float m_unk0x04;
-    float m_unk0x08;
+    CZeroThreeDwords() : m_x(0.0f), m_y(0.0f), m_z(0.0f) {}
+    float m_x;
+    float m_y;
+    float m_z;
 };
 
 // Makes and deletes again the effects and the power-up models of a race, so
 // that their files are loaded before the race starts. names guessed
 // FUNCTION: GRACHTEN 0x0041ff40
-void CGameModule::FUN_0041ff40()
+void CGameModule::PreloadModels()
 {
     LoadMissileTrailTexture();
     delete CMissileControl::CreateExplosion(METransform());
@@ -287,23 +287,23 @@ static inline MEAudioManager* AudioManager()
 // one whole: VC6's inline budget, shared out over the AudioManager sites.
 // names guessed
 // FUNCTION: GRACHTEN 0x00420130
-void CGameModule::FUN_00420130()
+void CGameModule::PreloadSounds()
 {
     if (!g_audioManager) {
         return;
     }
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\Jump.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\MineExplo.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoMineBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
-    m_unk0x50.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\Jump.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\MineExplo.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoMineBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HomingMisLoop.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitHMissileBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoHMissileBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\HitTorpedoBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\TorpedoLoop.wav", NULL));
+    m_sounds.push_back(AudioManager()->Get3DSource("Media\\Powerups\\GoTorpedoBoat.wav", NULL));
+    m_sounds.push_back(AudioManager()->GetStereoSource("Media\\Powerups\\PickUpUp.wav", NULL, false));
 }
 
 // Moves p_matrix over p_distance along p_axis. Names guessed.
@@ -321,13 +321,13 @@ int CGameModule::Update()
 {
     g_game->Update();
     MEReadInput();
-    if (m_unk0x1a) {
+    if (m_showsHelp) {
         if (g_activeInput && g_keyboard && (g_keyboard->m_keysPressed[0x20] || g_keyboard->m_keysPressed[0x0d])) {
             ShowHelp(false);
         }
     }
-    else if (m_unk0x1b) {
-        FUN_00420920();
+    else if (m_showsQuestion) {
+        HandleQuestionKeys();
     }
     else {
         HandleKeys();
@@ -335,19 +335,19 @@ int CGameModule::Update()
 
     m_choice = 0;
     CModule::Update();
-    if (!m_unk0x1a) {
+    if (!m_showsHelp) {
         UpdateState();
     }
 
     g_world->Update();
     g_3dAPI->Flip();
 
-    METransform listenerMatrix = m_unk0x3c->m_matrix; // name guessed
+    METransform listenerMatrix = m_camera->m_matrix; // name guessed
     CThreeDwords zAxis(listenerMatrix.m_values[2], listenerMatrix.m_values[6], listenerMatrix.m_values[10]);
     MoveAlong(listenerMatrix, zAxis, -3.0f);
     g_audioManager->GetListener()->UpdateFromTransform(listenerMatrix);
 
-    MEVector3* velocity = m_unk0x3c->GetTarget() ? m_unk0x3c->GetTarget()->GetVelocityPtr() : m_unk0x3c->GetVelocityPtr();
+    MEVector3* velocity = m_camera->GetTarget() ? m_camera->GetTarget()->GetVelocityPtr() : m_camera->GetVelocityPtr();
     g_audioManager->GetListener()->SetVelocity(velocity->m_x, velocity->m_y, velocity->m_z);
     g_audioManager->Update();
 
@@ -356,26 +356,26 @@ int CGameModule::Update()
     }
 
     g_3dAPI->ClearDepth();
-    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x3c->GetFieldOfView());
-    m_unk0x3c->SetView();
+    g_3dAPI->SetPerspective(0.1f, m_viewDistance, m_camera->GetFieldOfView());
+    m_camera->SetView();
     g_world->Draw();
 
-    if (m_unk0x20->m_visible) {
+    if (m_debugText->m_visible) {
         CString debugText; // name guessed
         GetDebugText(debugText);
         CObjectEntry* active = g_objectList.FindPlayer(); // name guessed
-        MEVector3 pos = m_unk0x3c->m_matrix.GetPosition(); // name guessed
+        MEVector3 pos = m_camera->m_matrix.GetPosition(); // name guessed
         if (active && active->m_boat) {
             pos = ((MEControl*) active->m_boat)->m_matrix.GetPosition();
         }
         CString line; // name guessed
         line.Format("%s, pos (%d, %d)", (const char*) debugText, MERound(pos.m_x), MERound(pos.m_z));
-        ((METextControl*) ((CMenuControlHolder&) m_unk0x20).Get())->SetText(line);
-        m_unk0x20->Draw();
+        ((METextControl*) ((CMenuControlHolder&) m_debugText).Get())->SetText(line);
+        m_debugText->Draw();
     }
 
     g_3dAPI->EndScene();
-    g_game->SetPaused(m_unk0x18);
+    g_game->SetPaused(m_paused);
     return m_choice;
 }
 
@@ -387,50 +387,50 @@ void CGameModule::UpdateState()
 {
     switch (m_state) {
     case 0:
-        if (m_unk0x18) {
+        if (m_paused) {
             TogglePause();
         }
         g_objectList.StartRace();
         if (g_objectList.FindPlayer()) {
             MEControl* target = (MEControl*) g_objectList.FindPlayer()->m_boat; // name guessed
-            m_unk0x3c.m_ptr->SetTarget(target);
-            if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->SetTarget(m_unk0x3c.m_ptr->m_target);
+            m_camera.m_ptr->SetTarget(target);
+            if (m_info.m_ptr) {
+                m_info.m_ptr->SetTarget(m_camera.m_ptr->m_target);
             }
         }
         else {
-            m_unk0x3c.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
-            if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
+            m_camera.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
+            if (m_info.m_ptr) {
+                m_info.m_ptr->SetTarget((MEControl*) g_objectList.m_block.m_first->m_boat);
             }
         }
-        if (m_unk0x28.m_ptr) {
-            m_unk0x28.m_ptr->FUN_00450080();
-            if (m_unk0x28.m_ptr) {
-                m_unk0x28.m_ptr->ReleaseCount();
-                m_unk0x28.m_ptr = NULL;
-                ((CRefHolder*) &m_unk0x28)->AddRefHolder();
+        if (m_resultsBox.m_ptr) {
+            m_resultsBox.m_ptr->Close();
+            if (m_resultsBox.m_ptr) {
+                m_resultsBox.m_ptr->ReleaseCount();
+                m_resultsBox.m_ptr = NULL;
+                ((CRefHolder*) &m_resultsBox)->AddRefHolder();
             }
         }
-        if (m_unk0x34.m_ptr) {
-            m_unk0x34.m_ptr->m_unk0x190 = false;
+        if (m_info.m_ptr) {
+            m_info.m_ptr->m_shown = false;
         }
-        m_unk0x4c.m_ptr->ShowTexts(true);
+        m_shutter.m_ptr->ShowTexts(true);
         g_game->Update();
         g_game->Update();
-        m_unk0x4c.m_ptr->Raise();
+        m_shutter.m_ptr->Raise();
         m_state = 1;
         PlayRandomTrack();
         break;
     case 1:
-        if (m_unk0x18) {
+        if (m_paused) {
             TogglePause();
         }
-        if (m_unk0x4c.m_ptr->m_mode == 1) {
-            m_unk0x4c.m_ptr->ShowTexts(false);
+        if (m_shutter.m_ptr->m_mode == 1) {
+            m_shutter.m_ptr->ShowTexts(false);
             g_objectList.SwitchOnBoats();
-            if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->m_unk0x190 = true;
+            if (m_info.m_ptr) {
+                m_info.m_ptr->m_shown = true;
             }
             m_state = 2;
         }
@@ -439,18 +439,18 @@ void CGameModule::UpdateState()
         UpdateRace();
         break;
     case 3:
-        if (m_unk0x18) {
+        if (m_paused) {
             TogglePause();
         }
-        if (m_unk0x4c.m_ptr->m_mode == 3) {
+        if (m_shutter.m_ptr->m_mode == 3) {
             m_state = 0;
         }
         break;
     case 4:
-        if (m_unk0x18) {
+        if (m_paused) {
             TogglePause();
         }
-        if (m_unk0x4c.m_ptr->m_mode == 3) {
+        if (m_shutter.m_ptr->m_mode == 3) {
             m_choice = CHOICE_QUIT;
             m_state = 5;
         }
@@ -461,7 +461,7 @@ void CGameModule::UpdateState()
 // The pause box. name guessed
 static inline CTextBoxControl* PauseBoxOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x2c;
+    return p_module->m_messageBox;
 }
 
 // Puts string p_id of the string table in a cell. names guessed
@@ -479,19 +479,19 @@ static inline void PlacePauseBox(const MERefPtr<CTextBoxControl>& p_box, float p
     PlaceBox(p_box.m_ptr, position);
 }
 
-// Builds two text boxes: an empty one at 0x28 for the caller to fill, opened
-// at once when p_unk is set, and one with a single line of text at 0x2c.
+// Builds two text boxes: the empty m_resultsBox for the caller to fill, opened
+// at once when p_open is set, and m_messageBox with a single line of text.
 // names guessed
 // FUNCTION: GRACHTEN 0x00420b90
-void CGameModule::FUN_00420b90(bool p_unk)
+void CGameModule::MakeResultsBox(bool p_open)
 {
-    if (m_unk0x28.m_ptr) {
-        m_unk0x28.m_ptr->Kill();
-        ((CRefHolder*) &m_unk0x28)->SetRef(NULL);
+    if (m_resultsBox.m_ptr) {
+        m_resultsBox.m_ptr->Kill();
+        ((CRefHolder*) &m_resultsBox)->SetRef(NULL);
     }
-    if (m_unk0x2c.m_ptr) {
+    if (m_messageBox.m_ptr) {
         PauseBoxOf(this)->Kill();
-        ((CRefHolder*) &m_unk0x2c)->SetRef(NULL);
+        ((CRefHolder*) &m_messageBox)->SetRef(NULL);
     }
     CTextBoxControl* box = new CTextBoxControl( // name guessed
         // STRING: GRACHTEN 0x004ecdbc
@@ -499,33 +499,33 @@ void CGameModule::FUN_00420b90(bool p_unk)
         g_textSizeLarge
     );
 #pragma inline_depth(0)
-    if (m_unk0x28.m_ptr != box) {
-        ((MERefPtr<MEReferencable>*) &m_unk0x28)->Clear();
-        m_unk0x28.m_ptr = box;
-        ((CRefHolder*) &m_unk0x28)->AddRefHolder();
+    if (m_resultsBox.m_ptr != box) {
+        ((MERefPtr<MEReferencable>*) &m_resultsBox)->Clear();
+        m_resultsBox.m_ptr = box;
+        ((CRefHolder*) &m_resultsBox)->AddRefHolder();
     }
 #pragma inline_depth()
-    CTextBoxControl* title = m_unk0x28.m_ptr; // name guessed
-    title->m_unk0x139 = g_textColorLight;
-    title->m_unk0x13d = g_textColorLight;
-    SetLineSpace(m_unk0x28.m_ptr, g_lineSpace);
-    SetBoxBorder(m_unk0x28.m_ptr, g_3dAPI->m_viewport, g_border);
-    if (p_unk) {
-        m_unk0x28.m_ptr->FUN_00450070();
+    CTextBoxControl* title = m_resultsBox.m_ptr; // name guessed
+    title->m_titleTopColor = g_textColorLight;
+    title->m_titleBottomColor = g_textColorLight;
+    SetLineSpace(m_resultsBox.m_ptr, g_lineSpace);
+    SetBoxBorder(m_resultsBox.m_ptr, g_3dAPI->m_viewport, g_border);
+    if (p_open) {
+        m_resultsBox.m_ptr->Open();
     }
-    MEControl* child = m_unk0x28.m_ptr; // name guessed
+    MEControl* child = m_resultsBox.m_ptr; // name guessed
     g_world->AddChild(child);
 
     box = new CTextBoxControl(
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_textSizeSmall,
         g_textSizeSmall
     );
-    if (m_unk0x2c.m_ptr != box) {
+    if (m_messageBox.m_ptr != box) {
 #pragma inline_depth(0)
-        ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
+        ((MERefPtr<MEReferencable>*) &m_messageBox)->Clear();
 #pragma inline_depth()
-        m_unk0x2c.m_ptr = box;
-        if (m_unk0x2c.m_ptr) {
+        m_messageBox.m_ptr = box;
+        if (m_messageBox.m_ptr) {
             PauseBoxOf(this)->AddRef();
         }
     }
@@ -534,10 +534,10 @@ void CGameModule::FUN_00420b90(bool p_unk)
     PauseBoxOf(this)->AddColumn(0.1f, 2, true);
     PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
     PauseBoxOf(this)->AddRow(g_textColor, g_textColor, true);
-    SetCellText(m_unk0x2c, 1, 0, 0x2715);
+    SetCellText(m_messageBox, 1, 0, 0x2715);
     PauseBoxOf(this)->SetHighlight(0);
-    float top = 1.0f - m_unk0x2c.m_ptr->GetSize().m_y - g_textSizeSmall.m_y; // name guessed
-    PlacePauseBox(m_unk0x2c, RoomBeside(PauseBoxOf(this)), top);
+    float top = 1.0f - m_messageBox.m_ptr->GetSize().m_y - g_textSizeSmall.m_y;
+    PlacePauseBox(m_messageBox, RoomBeside(PauseBoxOf(this)), top);
     g_world->AddChild(PauseBoxOf(this));
 }
 
@@ -548,20 +548,20 @@ void CGameModule::FUN_00420b90(bool p_unk)
 // FUNCTION: GRACHTEN 0x00420eb0
 void CGameModule::TogglePause()
 {
-    m_unk0x18 = !m_unk0x18;
-    if (m_unk0x18) {
+    m_paused = !m_paused;
+    if (m_paused) {
         if (g_audioManager) {
             g_audioManager->SetMute(true);
         }
-        if (m_unk0x34.m_ptr) {
-            m_unk0x34.m_ptr->m_unk0x198 = true;
+        if (m_info.m_ptr) {
+            m_info.m_ptr->m_fullMap = true;
         }
 #pragma inline_depth(0)
-        if (m_unk0x2c.m_ptr) {
-            m_unk0x2c.m_ptr->Kill();
-            if (m_unk0x2c.m_ptr) {
-                ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
-                m_unk0x2c.m_ptr = NULL;
+        if (m_messageBox.m_ptr) {
+            m_messageBox.m_ptr->Kill();
+            if (m_messageBox.m_ptr) {
+                ((MERefPtr<MEReferencable>*) &m_messageBox)->Clear();
+                m_messageBox.m_ptr = NULL;
             }
         }
 #pragma inline_depth()
@@ -570,10 +570,10 @@ void CGameModule::TogglePause()
             g_textSizeSmall
         );
 #pragma inline_depth(0)
-        if (m_unk0x2c.m_ptr != box) {
-            ((MERefPtr<MEReferencable>*) &m_unk0x2c)->Clear();
-            m_unk0x2c.m_ptr = box;
-            ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
+        if (m_messageBox.m_ptr != box) {
+            ((MERefPtr<MEReferencable>*) &m_messageBox)->Clear();
+            m_messageBox.m_ptr = box;
+            ((CRefHolder*) &m_messageBox)->AddRefHolder();
         }
 #pragma inline_depth()
         SetBoxBorder(PauseBoxOf(this), g_3dAPI->m_viewport, g_border);
@@ -581,25 +581,25 @@ void CGameModule::TogglePause()
         PauseBoxOf(this)->AddColumn(0.5f, 2, true);
         PauseBoxOf(this)->AddColumn(g_textSizeSmall.m_x, 0, false);
         PauseBoxOf(this)->AddRow(g_textColor, g_textColor, true);
-        SetCellText(m_unk0x2c, 1, 0, 0x2717);
+        SetCellText(m_messageBox, 1, 0, 0x2717);
         PauseBoxOf(this)->SetHighlight(0);
-        float top = 1.0f - m_unk0x2c.m_ptr->GetSize().m_y - g_textSizeSmall.m_y; // name guessed
-        PlacePauseBox(m_unk0x2c, RoomBeside(PauseBoxOf(this)), top);
+        float top = 1.0f - m_messageBox.m_ptr->GetSize().m_y - g_textSizeSmall.m_y;
+        PlacePauseBox(m_messageBox, RoomBeside(PauseBoxOf(this)), top);
         g_world->AddChild(PauseBoxOf(this));
         return;
     }
-    if (m_unk0x2c.m_ptr) {
-        m_unk0x2c.m_ptr->Kill();
-        if (m_unk0x2c.m_ptr) {
-            m_unk0x2c.m_ptr->ReleaseCount();
-            m_unk0x2c.m_ptr = NULL;
+    if (m_messageBox.m_ptr) {
+        m_messageBox.m_ptr->Kill();
+        if (m_messageBox.m_ptr) {
+            m_messageBox.m_ptr->ReleaseCount();
+            m_messageBox.m_ptr = NULL;
         }
     }
     if (g_audioManager) {
         g_audioManager->SetMute(false);
     }
-    if (m_unk0x34.m_ptr) {
-        m_unk0x34.m_ptr->m_unk0x198 = false;
+    if (m_info.m_ptr) {
+        m_info.m_ptr->m_fullMap = false;
     }
 }
 
@@ -615,48 +615,48 @@ void CGameModule::ShowHelp(bool p_show)
                 AddToList(theApp.GetProfile(), GetName());
             }
             CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
-            if (m_unk0x24.m_ptr != help) {
-                if (m_unk0x24.m_ptr) {
-                    m_unk0x24.m_ptr->ReleaseCount();
-                    m_unk0x24.m_ptr = NULL;
+            if (m_help.m_ptr != help) {
+                if (m_help.m_ptr) {
+                    m_help.m_ptr->ReleaseCount();
+                    m_help.m_ptr = NULL;
                 }
-                m_unk0x24.m_ptr = help;
-                ((CRefHolder*) &m_unk0x24)->AddRefHolder();
+                m_help.m_ptr = help;
+                ((CRefHolder*) &m_help)->AddRefHolder();
             }
-            g_world->AddChild(m_unk0x24.m_ptr);
+            g_world->AddChild(m_help.m_ptr);
             if (g_audioManager) {
                 g_audioManager->SetMute(true);
             }
-            m_unk0x18 = true;
-            m_unk0x1a = true;
+            m_paused = true;
+            m_showsHelp = true;
             return;
         }
     }
-    if (m_unk0x24.m_ptr) {
-        m_unk0x24.m_ptr->Kill();
-        if (m_unk0x24.m_ptr) {
-            m_unk0x24.m_ptr->Release();
-            m_unk0x24.m_ptr = NULL;
+    if (m_help.m_ptr) {
+        m_help.m_ptr->Kill();
+        if (m_help.m_ptr) {
+            m_help.m_ptr->Release();
+            m_help.m_ptr = NULL;
         }
     }
     if (g_audioManager) {
         g_audioManager->SetMute(false);
     }
-    m_unk0x18 = false;
-    m_unk0x1a = false;
+    m_paused = false;
+    m_showsHelp = false;
 }
 
 // The text box the keys work on. name guessed
 static inline CTextBoxControl* KeyBoxOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x30;
+    return p_module->m_questionBox;
 }
 
 // Shows a box with a question (string 0x2716) and two answers (strings 2 and
-// 3) that FUN_00420920 moves between; or takes it away again. The sound is
+// 3) that HandleQuestionKeys moves between; or takes it away again. The sound is
 // muted while it is shown. names guessed
 // FUNCTION: GRACHTEN 0x00421300
-void CGameModule::FUN_00421300(bool p_show)
+void CGameModule::ShowQuestion(bool p_show)
 {
     if (p_show) {
         CTextBoxControl* box = new CTextBoxControl( // name guessed
@@ -664,50 +664,50 @@ void CGameModule::FUN_00421300(bool p_show)
             g_textSizeLarge
         );
 #pragma inline_depth(0)
-        if (m_unk0x30.m_ptr != box) {
-            ((MERefPtr<MEReferencable>*) &m_unk0x30)->Clear();
-            m_unk0x30.m_ptr = box;
-            ((CRefHolder*) &m_unk0x30)->AddRefHolder();
+        if (m_questionBox.m_ptr != box) {
+            ((MERefPtr<MEReferencable>*) &m_questionBox)->Clear();
+            m_questionBox.m_ptr = box;
+            ((CRefHolder*) &m_questionBox)->AddRefHolder();
         }
 #pragma inline_depth()
         CTextBoxControl* title = KeyBoxOf(this); // name guessed
-        title->m_unk0x139 = g_textColorLight;
-        title->m_unk0x13d = g_textColorLight;
+        title->m_titleTopColor = g_textColorLight;
+        title->m_titleBottomColor = g_textColorLight;
         CTextBoxControl* highlight = KeyBoxOf(this); // name guessed
-        highlight->m_unk0x160 = true;
-        highlight->m_unk0x161 = g_textColorLight;
+        highlight->m_recolorsHighlight = true;
+        highlight->m_highlightColor = g_textColorLight;
         SetLineSpace(KeyBoxOf(this), g_lineSpace);
         SetBoxBorder(KeyBoxOf(this), g_3dAPI->m_viewport, g_border);
         KeyBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x2716)), true);
         KeyBoxOf(this)->AddColumn(0.3f, 2, true);
         KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);
         KeyBoxOf(this)->AddRow(g_textColor, g_textColor, true);
-        SetCellText(m_unk0x30, 0, 0, 2);
-        SetCellText(m_unk0x30, 0, 1, 3);
+        SetCellText(m_questionBox, 0, 0, 2);
+        SetCellText(m_questionBox, 0, 1, 3);
         KeyBoxOf(this)->SetHighlight(1);
         PlaceBox(
             KeyBoxOf(this),
             MEVector2((1.0f - KeyBoxOf(this)->GetSize().m_x) * 0.5f, (1.0f - KeyBoxOf(this)->GetSize().m_y) * 0.5f)
         );
         KeyBoxOf(this)->SetRealTime(true);
-        g_world->AddChild(m_unk0x30.m_ptr);
+        g_world->AddChild(m_questionBox.m_ptr);
         if (g_audioManager) {
             g_audioManager->SetMute(true);
         }
-        m_unk0x18 = true;
-        m_unk0x1b = true;
+        m_paused = true;
+        m_showsQuestion = true;
         return;
     }
-    if (m_unk0x30.m_ptr) {
+    if (m_questionBox.m_ptr) {
         KeyBoxOf(this)->Kill();
-        if (m_unk0x30.m_ptr) {
+        if (m_questionBox.m_ptr) {
             KeyBoxOf(this)->Release();
-            m_unk0x30.m_ptr = NULL;
+            m_questionBox.m_ptr = NULL;
         }
     }
     if (g_audioManager) {
         g_audioManager->SetMute(false);
     }
-    m_unk0x18 = false;
-    m_unk0x1b = false;
+    m_paused = false;
+    m_showsQuestion = false;
 }

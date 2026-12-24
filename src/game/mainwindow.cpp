@@ -98,8 +98,8 @@ void CMainWindow::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized) // n
 // FUNCTION: GRACHTEN 0x0040cc80
 void CMainWindow::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) // name guessed
 {
-    if (g_unk0x521178 != NULL) {
-        g_unk0x521178->OnKeyDown(nChar, nRepCnt, nFlags);
+    if (g_activeEdit != NULL) {
+        g_activeEdit->OnKeyDown(nChar, nRepCnt, nFlags);
     }
     CFrameWnd::OnKeyDown(nChar, nRepCnt, nFlags);
 }

@@ -17,9 +17,9 @@ public:
     void Close(); // vtable+0x10
     int Update(); // vtable+0x14
 
-    CString m_file;  // 0x18, name guessed
-    MEMovie m_movie; // 0x1c, name guessed
-    bool m_unk0x50;  // 0x50
+    CString m_file;     // 0x18, name guessed
+    MEMovie m_movie;    // 0x1c, name guessed
+    bool m_replacedAPI; // 0x50
 };
 
 #endif // MOVIEMODULE_H

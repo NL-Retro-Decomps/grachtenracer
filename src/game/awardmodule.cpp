@@ -22,20 +22,19 @@
 #include "boxlayout.h"
 #include "screens.h"
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The text sizes and colours of the result boxes.
 
 // GLOBAL: GRACHTEN 0x00520cb8
-static MESize2 g_unk0x520cb8 = MESize2(0.03f, 0.05f);
+static MESize2 g_awardTextSize = MESize2(0.03f, 0.05f);
 
 // GLOBAL: GRACHTEN 0x00520cb0
-static MESize2 g_unk0x520cb0 = MESize2(0.04f, 0.06f);
+static MESize2 g_awardTitleSize = MESize2(0.04f, 0.06f);
 
 // GLOBAL: GRACHTEN 0x00520cac
-static MEColor g_unk0x520cac = MEColor(0x7d, 0xad, 0xff);
+static MEColor g_awardRowColor = MEColor(0x7d, 0xad, 0xff);
 
 // GLOBAL: GRACHTEN 0x00520ca8
-static MEColor g_unk0x520ca8 = MEColor(0xb1, 0xcd, 0xff);
+static MEColor g_awardTitleColor = MEColor(0xb1, 0xcd, 0xff);
 
 // The space between the result box's lines. name guessed
 // GLOBAL: GRACHTEN 0x004ed0d4
@@ -47,7 +46,7 @@ static const float g_border = 0.00625f;
 
 // FUNCTION: GRACHTEN 0x0042dbf0
 CAwardModule::CAwardModule()
-    : m_unk0x20(150.0f), m_unk0x24(1.5707964f), m_choice(0), m_state(0), m_unk0x64(NULL), m_unk0x70(false)
+    : m_farPlane(150.0f), m_fieldOfView(1.5707964f), m_choice(0), m_state(0), m_savedScenery(NULL), m_keyHeld(false)
 {
 }
 
@@ -86,17 +85,17 @@ void CAwardModule::Open()
         g_world = world;
         ((CRefHolder*) &g_world)->AddRefHolder();
     }
-    m_unk0x24 = 1.0471976f;
+    m_fieldOfView = 1.0471976f;
     CShutterControl* shutter = new CShutterControl(); // name guessed
-    if (m_unk0x18.m_ptr != shutter) {
-        if (m_unk0x18.m_ptr) {
-            m_unk0x18.m_ptr->ReleaseCount();
-            m_unk0x18.m_ptr = NULL;
+    if (m_shutter.m_ptr != shutter) {
+        if (m_shutter.m_ptr) {
+            m_shutter.m_ptr->ReleaseCount();
+            m_shutter.m_ptr = NULL;
         }
-        m_unk0x18.m_ptr = shutter;
-        ((CRefHolder*) &m_unk0x18)->AddRefHolder();
+        m_shutter.m_ptr = shutter;
+        ((CRefHolder*) &m_shutter)->AddRefHolder();
     }
-    g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x18);
+    g_world->AddChild((MEControl*) (MEReferencable*) m_shutter);
 
     CString sky("MEDIA\\AWARDSCREEN\\FRONT.BMP"); // name guessed
     sky = MENormalizeName(sky);
@@ -107,23 +106,23 @@ void CAwardModule::Open()
     g_world->AddChild(new MEModelControl(METransform(MEVector3(0.0f, 0.0f, 0.0f)), "Media/AwardScreen/victorystand.meo"));
 
     MECameraControl* camera = new MECameraControl(NULL); // name guessed
-    if (m_unk0x1c.m_ptr != camera) {
-        if (m_unk0x1c.m_ptr) {
-            m_unk0x1c.m_ptr->ReleaseCount();
-            m_unk0x1c.m_ptr = NULL;
+    if (m_camera.m_ptr != camera) {
+        if (m_camera.m_ptr) {
+            m_camera.m_ptr->ReleaseCount();
+            m_camera.m_ptr = NULL;
         }
-        m_unk0x1c.m_ptr = camera;
-        ((CRefHolder*) &m_unk0x1c)->AddRefHolder();
+        m_camera.m_ptr = camera;
+        ((CRefHolder*) &m_camera)->AddRefHolder();
     }
     CString motion("Media/AwardScreen/Camvictorymotion.mes"); // name guessed
     motion = MENormalizeName(motion);
-    m_unk0x68 = new MESplineNavigator((MEControl*) (MEReferencable*) m_unk0x1c, (const char*) motion);
-    m_unk0x68->m_loop = false;
-    MESplineNavigator* navigator = m_unk0x68; // name guessed
+    m_cameraNavigator = new MESplineNavigator((MEControl*) (MEReferencable*) m_camera, (const char*) motion);
+    m_cameraNavigator->m_loop = false;
+    MESplineNavigator* navigator = m_cameraNavigator;
     navigator->m_active = true;
-    g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x1c);
+    g_world->AddChild((MEControl*) (MEReferencable*) m_camera);
 
-    m_unk0x64 = g_objectList.m_scenery;
+    m_savedScenery = g_objectList.m_scenery;
     g_objectList.m_scenery = new CScenery();
     CWaterControl* water = new CWaterControl(); // name guessed
     MERefPtr<CWaterControl>& slot = g_objectList.m_scenery->m_water;
@@ -141,8 +140,8 @@ void CAwardModule::Open()
         g_objectList.m_scenery->m_water->m_detailedCount = 40;
         g_objectList.m_scenery->m_water->m_cellCount = 40;
         g_objectList.m_scenery->m_water->FillDampingTable();
-        MEVector2 corner(m_unk0x20, m_unk0x20); // name guessed
-        g_objectList.m_scenery->m_water->Create(MEVector2(-m_unk0x20, -m_unk0x20), corner);
+        MEVector2 corner(m_farPlane, m_farPlane); // name guessed
+        g_objectList.m_scenery->m_water->Create(MEVector2(-m_farPlane, -m_farPlane), corner);
         g_world->AddChild(g_objectList.m_scenery->m_water);
     }
 
@@ -180,30 +179,30 @@ void CAwardModule::Open()
 // FUNCTION: GRACHTEN 0x0042e840
 void CAwardModule::Close()
 {
-    if (m_unk0x74) {
-        m_unk0x74->Kill();
-        m_unk0x74.Clear();
+    if (m_resultsBox) {
+        m_resultsBox->Kill();
+        m_resultsBox.Clear();
     }
-    if (m_unk0x78) {
-        m_unk0x78->Kill();
-        m_unk0x78.Clear();
+    if (m_messageBox) {
+        m_messageBox->Kill();
+        m_messageBox.Clear();
     }
     delete g_objectList.m_scenery;
     g_objectList.m_scenery = NULL;
-    g_objectList.m_scenery = m_unk0x64;
+    g_objectList.m_scenery = m_savedScenery;
 }
 
 // The shutter at 0x18. name guessed
 static inline CShutterControl* ShutterOf(CAwardModule* p_module)
 {
-    return (CShutterControl*) (MEReferencable*) p_module->m_unk0x18;
+    return (CShutterControl*) (MEReferencable*) p_module->m_shutter;
 }
 
 // Shows or hides the result box and the line under it. names guessed
 static inline void ShowResultBoxes(CAwardModule* p_module, bool p_show)
 {
-    p_module->m_unk0x78->m_visible = p_show;
-    p_module->m_unk0x74->m_visible = p_show;
+    p_module->m_messageBox->m_visible = p_show;
+    p_module->m_resultsBox->m_visible = p_show;
 }
 
 // Goes to another state; state 7 ends the module. names guessed
@@ -247,45 +246,45 @@ void CAwardModule::UpdateState()
         break;
     case 2:
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            m_unk0x70 = true;
-            if (m_unk0x6c) {
-                ((MEControl*) (MEReferencable*) m_unk0x6c)->Kill();
+            m_keyHeld = true;
+            if (m_help) {
+                ((MEControl*) (MEReferencable*) m_help)->Kill();
                 // The exe calls the pointer's helpers here.
 #pragma inline_depth(0)
-                if (m_unk0x6c.m_ptr != NULL) {
-                    m_unk0x6c.Clear();
-                    m_unk0x6c.m_ptr = NULL;
-                    ((CRefHolder*) &m_unk0x6c)->AddRefHolder();
+                if (m_help.m_ptr != NULL) {
+                    m_help.Clear();
+                    m_help.m_ptr = NULL;
+                    ((CRefHolder*) &m_help)->AddRefHolder();
                 }
 #pragma inline_depth()
             }
             ShowResultBoxes(this, true);
             SetState(3);
-            m_unk0x68->m_active = true;
+            m_cameraNavigator->m_active = true;
         }
         break;
     case 3:
         if (g_keyboard->IsKeyDown(VK_ESCAPE) || g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            if (!m_unk0x70) {
+            if (!m_keyHeld) {
                 ShowResultBoxes(this, false);
                 SetState(6);
             }
         }
         else {
-            m_unk0x70 = false;
+            m_keyHeld = false;
         }
         if (g_keyboard->IsKeyDown(VK_F1) && !GetName().IsEmpty()) {
             ShowResultBoxes(this, false);
             CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
-            if (m_unk0x6c.m_ptr != help) {
-                if (m_unk0x6c.m_ptr) {
-                    m_unk0x6c.m_ptr->ReleaseCount();
-                    m_unk0x6c.m_ptr = NULL;
+            if (m_help.m_ptr != help) {
+                if (m_help.m_ptr) {
+                    m_help.m_ptr->ReleaseCount();
+                    m_help.m_ptr = NULL;
                 }
-                m_unk0x6c.m_ptr = help;
-                ((CRefHolder*) &m_unk0x6c)->AddRefHolder();
+                m_help.m_ptr = help;
+                ((CRefHolder*) &m_help)->AddRefHolder();
             }
-            g_world->AddChild((MEControl*) (MEReferencable*) m_unk0x6c);
+            g_world->AddChild((MEControl*) (MEReferencable*) m_help);
             SetState(2);
         }
         break;
@@ -303,7 +302,7 @@ void CAwardModule::UpdateState()
 }
 
 // In game/charactermenu.cpp: the double the boats rock by.
-extern const double g_unk0x4ecac8;
+extern const double g_cameraBob;
 
 // A frame of the award scene: the music, the camera bobbing gently on the
 // boat at 0x1c, the world drawn in the default fog, and the audio listener
@@ -315,17 +314,17 @@ int CAwardModule::Update()
     m_choice = 0;
     UpdateState();
     unsigned int time = g_game->m_time; // name guessed
-    if (m_unk0x1c) {
-        m_unk0x2c = ((MEControl*) m_unk0x1c.m_ptr)->m_matrix;
-        m_unk0x2c.Translate(MEVector3(0.0f, cos((time * 0.001f) * 0.25) * g_unk0x4ecac8, 0.0f));
+    if (m_camera) {
+        m_cameraMatrix = ((MEControl*) m_camera.m_ptr)->m_matrix;
+        m_cameraMatrix.Translate(MEVector3(0.0f, cos((time * 0.001f) * 0.25) * g_cameraBob, 0.0f));
     }
     g_game->Update();
     g_world->Update();
     g_3dAPI->Clear(g_3dAPI->m_fog.m_color);
-    g_3dAPI->SetPerspective(0.1f, m_unk0x20, m_unk0x24);
+    g_3dAPI->SetPerspective(0.1f, m_farPlane, m_fieldOfView);
     g_world->SetFog(MEFog(1));
     g_3dAPI->SetViewport(NULL);
-    const METransform& camera = m_unk0x2c; // name guessed
+    const METransform& camera = m_cameraMatrix;
     METransform view = camera;             // name guessed
     view.Invert();
     g_3dAPI->SetViewTransform(view);
@@ -368,34 +367,34 @@ static inline int ChampionshipText()
 void CAwardModule::ShowResults()
 {
     CTextBoxControl* box = new CTextBoxControl( // name guessed
-        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_unk0x520cb8, g_unk0x520cb0
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_awardTextSize, g_awardTitleSize
     );
 #pragma inline_depth(0)
-    if (m_unk0x74.m_ptr != box) {
-        m_unk0x74.Clear();
-        m_unk0x74.m_ptr = box;
-        m_unk0x74.AddRefHolder();
+    if (m_resultsBox.m_ptr != box) {
+        m_resultsBox.Clear();
+        m_resultsBox.m_ptr = box;
+        m_resultsBox.AddRefHolder();
     }
 #pragma inline_depth()
-    CTextBoxControl* title = m_unk0x74; // name guessed
-    title->m_unk0x139 = g_unk0x520ca8;
-    title->m_unk0x13d = g_unk0x520ca8;
-    SetLineSpace(m_unk0x74, g_lineSpace);
-    SetBoxBorder(m_unk0x74, g_3dAPI->m_viewport, g_border);
-    m_unk0x74->SetTitle(std::string(g_stringTable.GetString(0x2776)), false);
-    m_unk0x74->AddColumn(0.01f, 0, false);
-    m_unk0x74->AddColumn(0.18f, 0, false);
-    m_unk0x74->AddColumn(0.02f, 0, false);
-    m_unk0x74->AddColumn(0.035f, 1, false);
-    m_unk0x74->AddColumn(0.005f, 0, false);
-    m_unk0x74->AddColumn(0.1f, 0, false);
-    m_unk0x74->AddColumn(0.02f, 0, false);
-    m_unk0x74->AddColumn(0.57f, 2, false);
-    m_unk0x74->AddColumn(0.01f, 0, false);
-    m_unk0x74->AddRow(g_unk0x520cac, g_unk0x520cac, true);
-    m_unk0x74->AddRow(g_unk0x520cac, g_unk0x520cac, true);
-    m_unk0x74->AddRow(g_unk0x520cac, g_unk0x520cac, true);
-    m_unk0x74->AddRow(g_unk0x520cac, g_unk0x520cac, true);
+    CTextBoxControl* title = m_resultsBox;
+    title->m_titleTopColor = g_awardTitleColor;
+    title->m_titleBottomColor = g_awardTitleColor;
+    SetLineSpace(m_resultsBox, g_lineSpace);
+    SetBoxBorder(m_resultsBox, g_3dAPI->m_viewport, g_border);
+    m_resultsBox->SetTitle(std::string(g_stringTable.GetString(0x2776)), false);
+    m_resultsBox->AddColumn(0.01f, 0, false);
+    m_resultsBox->AddColumn(0.18f, 0, false);
+    m_resultsBox->AddColumn(0.02f, 0, false);
+    m_resultsBox->AddColumn(0.035f, 1, false);
+    m_resultsBox->AddColumn(0.005f, 0, false);
+    m_resultsBox->AddColumn(0.1f, 0, false);
+    m_resultsBox->AddColumn(0.02f, 0, false);
+    m_resultsBox->AddColumn(0.57f, 2, false);
+    m_resultsBox->AddColumn(0.01f, 0, false);
+    m_resultsBox->AddRow(g_awardRowColor, g_awardRowColor, true);
+    m_resultsBox->AddRow(g_awardRowColor, g_awardRowColor, true);
+    m_resultsBox->AddRow(g_awardRowColor, g_awardRowColor, true);
+    m_resultsBox->AddRow(g_awardRowColor, g_awardRowColor, true);
 
     std::vector<CObjectEntry*> entries; // name guessed
     CollectEntries(entries);
@@ -431,29 +430,29 @@ void CAwardModule::ShowResults()
             }
             CString points; // name guessed
             points.Format("%d", entries[row]->m_raceWords[7]);
-            m_unk0x74->SetCell(1, row, std::string(name));
-            m_unk0x74->SetCell(3, row, std::string(points));
-            m_unk0x74->SetCell(5, row, std::string(g_stringTable.GetString(0x2777)));
+            m_resultsBox->SetCell(1, row, std::string(name));
+            m_resultsBox->SetCell(3, row, std::string(points));
+            m_resultsBox->SetCell(5, row, std::string(g_stringTable.GetString(0x2777)));
         }
-        m_unk0x74->SetCell(7, row, std::string(g_stringTable.GetString(text + row)));
+        m_resultsBox->SetCell(7, row, std::string(g_stringTable.GetString(text + row)));
     }
-    m_unk0x74->FUN_00450070();
-    float top = 1.0f - m_unk0x74->GetSize().m_y - g_unk0x520cb8.m_y * 0.5f; // name guessed
-    PlaceBox(m_unk0x74, MEVector2((1.0f - m_unk0x74->GetSize().m_x) * 0.5f, top));
-    m_unk0x74->m_visible = false;
-    g_world->AddChild(m_unk0x74);
+    m_resultsBox->Open();
+    float top = 1.0f - m_resultsBox->GetSize().m_y - g_awardTextSize.m_y * 0.5f; // name guessed
+    PlaceBox(m_resultsBox, MEVector2((1.0f - m_resultsBox->GetSize().m_x) * 0.5f, top));
+    m_resultsBox->m_visible = false;
+    g_world->AddChild(m_resultsBox);
 
-    m_unk0x78 = new CTextBoxControl(
-        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_unk0x520cb8, g_unk0x520cb8
+    m_messageBox = new CTextBoxControl(
+        "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_awardTextSize, g_awardTextSize
     );
-    SetBoxBorder(m_unk0x78, g_3dAPI->m_viewport, g_border);
-    m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);
-    m_unk0x78->AddColumn(0.5f, 2, true);
-    m_unk0x78->AddColumn(g_unk0x520cb8.m_x, 0, false);
-    m_unk0x78->AddRow(g_unk0x520cac, g_unk0x520cac, true);
-    m_unk0x78->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
-    m_unk0x78->SetHighlight(0);
-    PlaceBox(m_unk0x78, MEVector2((1.0f - m_unk0x78->GetSize().m_x) * 0.5f, 0.05f));
-    m_unk0x78->m_visible = false;
-    g_world->AddChild(m_unk0x78);
+    SetBoxBorder(m_messageBox, g_3dAPI->m_viewport, g_border);
+    m_messageBox->AddColumn(g_awardTextSize.m_x, 0, false);
+    m_messageBox->AddColumn(0.5f, 2, true);
+    m_messageBox->AddColumn(g_awardTextSize.m_x, 0, false);
+    m_messageBox->AddRow(g_awardRowColor, g_awardRowColor, true);
+    m_messageBox->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
+    m_messageBox->SetHighlight(0);
+    PlaceBox(m_messageBox, MEVector2((1.0f - m_messageBox->GetSize().m_x) * 0.5f, 0.05f));
+    m_messageBox->m_visible = false;
+    g_world->AddChild(m_messageBox);
 }

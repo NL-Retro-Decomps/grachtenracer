@@ -16,8 +16,8 @@ public:
     void Draw();          // vtable+0x0c, passed on to both parts
     float GetDrawDepth(); // vtable+0x1c, METextControl's distance
 
-    MERefPtr<CTextBoxControl> m_unk0xa0; // 0xa0, name guessed: the help text
-    MERefPtr<CTextBoxControl> m_unk0xa4; // 0xa4, name guessed: the box under it
+    MERefPtr<CTextBoxControl> m_textBox; // 0xa0, the help text
+    MERefPtr<CTextBoxControl> m_hintBox; // 0xa4, the box under it
 };
 
 #endif // HELPTEXTCONTROL_H

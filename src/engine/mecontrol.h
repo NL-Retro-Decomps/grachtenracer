@@ -737,14 +737,14 @@ public:
     CString GetName();    // vtable+0x24
 
     void Layout(); // lays the text out into the face's buffers
-    // Inlined into CTextBoxControl::FUN_00451880. name guessed
+    // Inlined into CTextBoxControl::PlaceTexts. name guessed
     void SetColors(MEColor p_a, MEColor p_b)
     {
         m_topColor = p_a;
         m_bottomColor = p_b;
         m_changed = true;
     }
-    // Inlined into CTextBoxControl::FUN_00451880. name guessed
+    // Inlined into CTextBoxControl::PlaceTexts. name guessed
     void SetPosition(float p_x, float p_y)
     {
         m_x = p_x;

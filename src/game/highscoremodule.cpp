@@ -9,7 +9,7 @@
 #include "engine/meinput.h"
 
 // FUNCTION: GRACHTEN 0x0042cf50
-CHighScoreModule::CHighScoreModule() : m_unk0x6c(0), m_unk0x70(0), m_unk0x74(0), m_unk0x78(1000)
+CHighScoreModule::CHighScoreModule() : m_championshipIndex(0), m_trackIndex(0), m_page(0), m_timeLeft(1000)
 {
 }
 
@@ -28,10 +28,10 @@ void CHighScoreModule::Open()
 // FUNCTION: GRACHTEN 0x0042cfc0
 void CHighScoreModule::UpdateState()
 {
-    m_unk0x78 -= g_game->m_frameTime;
-    if (m_unk0x78 <= 0) {
-        m_unk0x78 = 5000;
-        FUN_0042cff0();
+    m_timeLeft -= g_game->m_frameTime;
+    if (m_timeLeft <= 0) {
+        m_timeLeft = 5000;
+        ShowNext();
     }
     CDemoModule::UpdateState();
 }
@@ -42,27 +42,27 @@ static inline std::vector<CChampionshipInfo*>& GetEntries(CGameInfo* p_info)
 }
 
 // FUNCTION: GRACHTEN 0x0042cff0
-void CHighScoreModule::FUN_0042cff0()
+void CHighScoreModule::ShowNext()
 {
     if (GetGameInfo()) {
-        int entryIndex = m_unk0x6c;                                  // name guessed
+        int entryIndex = m_championshipIndex;
         CChampionshipInfo* entry = GetEntries(GetGameInfo())[entryIndex]; // name guessed
-        CTrackInfo* track = entry->GetTracks()[m_unk0x70]; // name guessed
-        if (m_unk0x74 == 0) {
-            m_unk0x74 = 1;
+        CTrackInfo* track = entry->GetTracks()[m_trackIndex]; // name guessed
+        if (m_page == 0) {
+            m_page = 1;
         }
         else {
-            m_unk0x74 = 0;
-            m_unk0x70++;
-            if (m_unk0x70 >= entry->GetTracks().size()) {
-                m_unk0x70 = 0;
-                m_unk0x6c++;
-                if (m_unk0x6c >= GetEntries(GetGameInfo()).size()) {
-                    m_unk0x6c = 0;
+            m_page = 0;
+            m_trackIndex++;
+            if (m_trackIndex >= entry->GetTracks().size()) {
+                m_trackIndex = 0;
+                m_championshipIndex++;
+                if (m_championshipIndex >= GetEntries(GetGameInfo()).size()) {
+                    m_championshipIndex = 0;
                 }
             }
         }
-        FUN_0042d090(track, m_unk0x74);
+        ShowPage(track, m_page);
     }
 }
 
@@ -70,7 +70,7 @@ void CHighScoreModule::FUN_0042cff0()
 void SplitTime(float p_time, int& p_minutes, int& p_seconds, int& p_hundredths); // 0x00464e20
 
 // The row colour, defined in demomodule.cpp. name guessed
-extern MEColor g_unk0x520ca0;
+extern MEColor g_highScoreRowColor;
 
 // theApp.m_highScores as the table it is.
 static inline CHighScoreTable& GetHighScoreTable()
@@ -81,7 +81,7 @@ static inline CHighScoreTable& GetHighScoreTable()
 // The module's text box. name guessed
 static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x28;
+    return p_module->m_resultsBox;
 }
 
 // Read the time in SplitTime's argument list. Taking a float parameter
@@ -104,7 +104,7 @@ static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_le
     float top = p_top * 0.5f; // name guessed
     float left = p_left * 0.5f; // name guessed
     MEVector2 position(left, top);
-    p_box->m_unk0xb0 = true;
+    p_box->m_changed = true;
     p_box->m_position = position;
 }
 
@@ -113,11 +113,11 @@ static inline void CenterResults(CTextBoxControl* p_box, float p_top, float p_le
 // an entry show dashes. names guessed
 #pragma auto_inline(off) // the original's body is too big to inline
 // FUNCTION: GRACHTEN 0x0042d090
-void CHighScoreModule::FUN_0042d090(CTrackInfo* p_track, int p_page)
+void CHighScoreModule::ShowPage(CTrackInfo* p_track, int p_page)
 {
-    FUN_00420b90(false);
-    if (m_unk0x2c) {
-        m_unk0x2c->SetVisible(false);
+    MakeResultsBox(false);
+    if (m_messageBox) {
+        m_messageBox->SetVisible(false);
     }
     CTrackHighScores* scores = GetHighScoreTable().GetTrack(p_track); // name guessed
     if (scores) {
@@ -164,16 +164,16 @@ void CHighScoreModule::FUN_0042d090(CTrackInfo* p_track, int p_page)
                 secondsText = "--:";
                 hundredthsText = "--";
             }
-            TextBoxOf(this)->AddRow(g_unk0x520ca0, g_unk0x520ca0, true);
+            TextBoxOf(this)->AddRow(g_highScoreRowColor, g_highScoreRowColor, true);
             TextBoxOf(this)->SetCell(1, i, std::string(place));
             TextBoxOf(this)->SetCell(3, i, std::string(name));
-            m_unk0x28->SetCell(5, i, std::string(minutesText));
-            m_unk0x28->SetCell(6, i, std::string(secondsText));
-            m_unk0x28->SetCell(7, i, std::string(hundredthsText));
+            m_resultsBox->SetCell(5, i, std::string(minutesText));
+            m_resultsBox->SetCell(6, i, std::string(secondsText));
+            m_resultsBox->SetCell(7, i, std::string(hundredthsText));
         }
         // Both axes use the width, as in CRaceModule::ShowResults.
         CTextBoxControl* box = TextBoxOf(this); // name guessed
-        CenterResults(m_unk0x28.m_ptr, 1.0f - box->GetSize().m_x, 1.0f - box->GetSize().m_x);
+        CenterResults(m_resultsBox.m_ptr, 1.0f - box->GetSize().m_x, 1.0f - box->GetSize().m_x);
     }
 }
 #pragma auto_inline(on)

@@ -131,7 +131,7 @@ bool RaceLogAfterFrame()
             g_objectList.FindPlayer()->m_boat->m_matrix.m_values[3] += g_options.m_nudge;
         }
         if (!g_steered && !g_options.m_keys) {
-            race->FUN_00422da0(g_objectList.FindPlayer()->m_boat);
+            race->HandToComputer(g_objectList.FindPlayer()->m_boat);
         }
         g_steered = true;
     }

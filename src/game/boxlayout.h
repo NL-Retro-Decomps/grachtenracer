@@ -15,20 +15,20 @@ static inline void SetBoxBorder(CTextBoxControl* p_box, const RECT& p_viewport, 
     MEVector2 border;
     border.m_y = p_border / ViewportHeightRatio(p_viewport);
     border.m_x = p_border;
-    p_box->m_unk0xcc = border;
+    p_box->m_border = border;
 }
 
 // name guessed
 static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
 {
-    p_box->m_unk0x124 = p_space;
+    p_box->m_lineSpace = p_space;
 }
 
 // Copy the position as a vector. SetPosition copies each component separately.
 // name guessed
 static inline void PlaceBox(CTextBoxControl* p_box, const MEVector2& p_position)
 {
-    p_box->m_unk0xb0 = true;
+    p_box->m_changed = true;
     p_box->m_position = p_position;
 }
 

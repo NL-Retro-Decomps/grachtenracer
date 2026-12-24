@@ -543,7 +543,7 @@ inline COptionsMenu::COptionsMenu() {}
 inline CProfileMenu::CProfileMenu() {}
 inline CDifficultyMenu::CDifficultyMenu() {}
 inline CControlsMenu::CControlsMenu() {}
-inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_unk0x9c(p_cdMusic) {}
+inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_cdMusic(p_cdMusic) {}
 
 // Closes the module that is on screen and opens another: a menu, a race, the
 // award, a movie or the level editor. The menus start the music, the modules
@@ -762,7 +762,7 @@ void CGrachtenApp::OpenScreen(int p_screen)
         {
             CDemoModule* demo = new CDemoModule;
             if (demo) {
-                demo->m_unk0x64 = 300000;
+                demo->m_duration = 300000;
             }
             m_module = demo;
         }
@@ -1485,7 +1485,7 @@ bool CGrachtenApp::HasJoystick()
 
 // The options menu (COptionsMenu::Open) and CUserController::GetInput
 // ask this: whether the current profile allows the joystick. The entry's
-// m_unk0x0c byte and the joystick itself must both be set. The second bounds
+// m_useJoystick and the joystick itself must both be set. The second bounds
 // check before the entry read is redundant but the original has it: the
 // ternary makes VC6 mask the pointer branchlessly (docs/COMPILER.md).
 // FUNCTION: GRACHTEN 0x00408280

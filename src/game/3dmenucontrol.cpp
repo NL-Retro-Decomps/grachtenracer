@@ -4,147 +4,147 @@
 
 #include <tchar.h>
 
-DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18, 0x34)
-DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18::Page, 0x18)
-DECOMP_SIZE_ASSERT(CMenuModuleUnk0x18::Item, 0x1c)
+DECOMP_SIZE_ASSERT(C3DMenuControl, 0x34)
+DECOMP_SIZE_ASSERT(C3DMenuControl::Page, 0x18)
+DECOMP_SIZE_ASSERT(C3DMenuControl::Item, 0x1c)
 
 // GetCurrentItem's body, for the navigation functions that have it inlined.
-inline CMenuModuleUnk0x18::Item* CMenuModuleUnk0x18::CurrentItem()
+inline C3DMenuControl::Item* C3DMenuControl::CurrentItem()
 {
-    if (m_unk0x04) {
-        return m_unk0x20->Get(m_unk0x24);
+    if (m_ready) {
+        return m_page->Get(m_index);
     }
     return NULL;
 }
 
 // FUNCTION: GRACHTEN 0x004146c0
-CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, const char* p_file) :
-    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(NULL),
-    m_unk0x24(0), m_unk0x30(NULL)
+C3DMenuControl::C3DMenuControl(undefined4 p_container, MEPivotFocusCam* p_camera, const char* p_file) :
+    m_ready(false), m_container(p_container), m_camera(p_camera), m_focusOffset(0.0f, 0.0f, 0.0f), m_firstPage(NULL),
+    m_index(0), m_selectedItem(NULL)
 {
-    if (p_unk0x08 && p_camera) {
-        m_unk0x1c = new Page("no name", NULL);
-        m_unk0x20 = m_unk0x1c;
-        if (m_unk0x20 != NULL) {
+    if (p_container && p_camera) {
+        m_firstPage = new Page("no name", NULL);
+        m_page = m_firstPage;
+        if (m_page != NULL) {
             {
                 MEScriptReader reader(p_file, 0, 1); // name guessed
                 if (!reader.m_ok) {
                     return;
                 }
-                if (m_unk0x1c->Read(reader)) {
-                    m_unk0x04 = true;
+                if (m_firstPage->Read(reader)) {
+                    m_ready = true;
                 }
             }
-            VTable0x00(CurrentItem(), true);
+            ShowItem(CurrentItem(), true);
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x00414860
-CMenuModuleUnk0x18::CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page) :
-    m_unk0x04(false), m_unk0x08(p_unk0x08), m_unk0x0c(p_camera), m_unk0x10(0.0f, 0.0f, 0.0f), m_unk0x1c(p_page),
-    m_unk0x20(p_page), m_unk0x24(0), m_unk0x28(1.0f), m_unk0x2c(false), m_unk0x30(NULL)
+C3DMenuControl::C3DMenuControl(undefined4 p_container, MEPivotFocusCam* p_camera, Page* p_page) :
+    m_ready(false), m_container(p_container), m_camera(p_camera), m_focusOffset(0.0f, 0.0f, 0.0f), m_firstPage(p_page),
+    m_page(p_page), m_index(0), m_distance(1.0f), m_now(false), m_selectedItem(NULL)
 {
-    if (p_unk0x08 && p_camera && p_page) {
-        m_unk0x04 = true;
-        VTable0x00(m_unk0x20->Get(m_unk0x24), true);
+    if (p_container && p_camera && p_page) {
+        m_ready = true;
+        ShowItem(m_page->Get(m_index), true);
     }
 }
 
 // FUNCTION: GRACHTEN 0x004148e0
-CMenuModuleUnk0x18::~CMenuModuleUnk0x18()
+C3DMenuControl::~C3DMenuControl()
 {
-    m_unk0x08 = 0;
-    m_unk0x0c = NULL;
-    delete m_unk0x1c;
-    m_unk0x1c = NULL;
+    m_container = 0;
+    m_camera = NULL;
+    delete m_firstPage;
+    m_firstPage = NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00414920
-void CMenuModuleUnk0x18::Previous()
+void C3DMenuControl::Previous()
 {
-    if (m_unk0x04) {
-        VTable0x04(CurrentItem());
-        if (--m_unk0x24 < 0) {
-            m_unk0x24 = m_unk0x20->Count() - 1;
+    if (m_ready) {
+        OnLeave(CurrentItem());
+        if (--m_index < 0) {
+            m_index = m_page->Count() - 1;
         }
-        VTable0x00(CurrentItem(), false);
+        ShowItem(CurrentItem(), false);
     }
 }
 
 // FUNCTION: GRACHTEN 0x004149d0
-void CMenuModuleUnk0x18::Next()
+void C3DMenuControl::Next()
 {
-    if (m_unk0x04) {
-        VTable0x04(CurrentItem());
-        if (++m_unk0x24 >= m_unk0x20->Count()) {
-            m_unk0x24 = 0;
+    if (m_ready) {
+        OnLeave(CurrentItem());
+        if (++m_index >= m_page->Count()) {
+            m_index = 0;
         }
-        VTable0x00(CurrentItem(), false);
+        ShowItem(CurrentItem(), false);
     }
 }
 
 // FUNCTION: GRACHTEN 0x00414a80
-void CMenuModuleUnk0x18::Select()
+void C3DMenuControl::Select()
 {
-    if (m_unk0x04) {
+    if (m_ready) {
         Item* item = CurrentItem();
-        VTable0x08(item);
-        m_unk0x30 = item;
+        OnSelect(item);
+        m_selectedItem = item;
         if (item) {
-            Page* page = item->m_unk0x18;
+            Page* page = item->m_subPage;
             if (page) {
-                VTable0x04(item);
-                m_unk0x20 = page;
-                m_unk0x24 = 0;
-                VTable0x00(CurrentItem(), false);
+                OnLeave(item);
+                m_page = page;
+                m_index = 0;
+                ShowItem(CurrentItem(), false);
             }
         }
     }
 }
 
 // FUNCTION: GRACHTEN 0x00414b20
-void CMenuModuleUnk0x18::GoBack()
+void C3DMenuControl::GoBack()
 {
-    if (!m_unk0x04 || !m_unk0x20) {
+    if (!m_ready || !m_page) {
         return;
     }
-    Item* opener = m_unk0x20->m_unk0x00;
+    Item* opener = m_page->m_opener;
     if (!opener) {
         return;
     }
-    Page* page = opener->m_unk0x14;
+    Page* page = opener->m_page;
     if (!page) {
         return;
     }
-    VTable0x0c(CurrentItem());
-    VTable0x04(CurrentItem());
-    m_unk0x24 = 0;
-    m_unk0x20 = page;
-    for (int i = 0; i < m_unk0x20->Count(); i++) {
-        if (opener == m_unk0x20->Get(i)) {
-            m_unk0x24 = i;
+    OnBack(CurrentItem());
+    OnLeave(CurrentItem());
+    m_index = 0;
+    m_page = page;
+    for (int i = 0; i < m_page->Count(); i++) {
+        if (opener == m_page->Get(i)) {
+            m_index = i;
         }
     }
-    VTable0x00(CurrentItem(), false);
+    ShowItem(CurrentItem(), false);
 }
 
 // FUNCTION: GRACHTEN 0x00414c40
-CMenuModuleUnk0x18::Item* CMenuModuleUnk0x18::GetCurrentItem() // name guessed
+C3DMenuControl::Item* C3DMenuControl::GetCurrentItem() // name guessed
 {
-    if (m_unk0x04) {
-        return m_unk0x20->Get(m_unk0x24);
+    if (m_ready) {
+        return m_page->Get(m_index);
     }
     return NULL;
 }
 
 // FUNCTION: GRACHTEN 0x00414c70
-CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
+C3DMenuControl::Page* C3DMenuControl::GetPage() // name guessed
 {
-    if (!m_unk0x04) {
+    if (!m_ready) {
         return NULL;
     }
-    return m_unk0x20;
+    return m_page;
 }
 
 // View of MEPivotFocusCam with MEVector3 in slot 0x58 so operator+ constructs
@@ -152,9 +152,9 @@ CMenuModuleUnk0x18::Page* CMenuModuleUnk0x18::GetPage() // name guessed
 class CPivotFocusCamView : public MECameraControl {
 public:
     virtual bool VTable0x4c();
-    virtual void SetFocus(CThreeDwords p_focus, undefined4 p_unk);
-    virtual void SetDistance(float p_unk, bool p_both);
-    virtual void SetPivot(MEVector3 p_unk, bool p_now);
+    virtual void SetFocus(CThreeDwords p_focus, undefined4 p_now);
+    virtual void SetDistance(float p_distance, bool p_both);
+    virtual void SetPivot(MEVector3 p_pivot, bool p_now);
 };
 
 #pragma auto_inline(off) // the exe's constructor (0x00414860) calls this out of line at 0x004148ca;
@@ -163,18 +163,18 @@ public:
 // names in the menu's container moves the camera's point of interest.
 // name guessed
 // FUNCTION: GRACHTEN 0x00414c80
-void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
+void C3DMenuControl::ShowItem(Item* p_item, bool p_now)
 {
     if (p_item) {
-        m_unk0x28 = p_item->m_unk0x10;
-        m_unk0x2c = p_unk;
-        MEControl* control = ((MEControl*) m_unk0x08)->FindByName(p_item->m_unk0x0c); // name guessed
+        m_distance = p_item->m_distance;
+        m_now = p_now;
+        MEControl* control = ((MEControl*) m_container)->FindByName(p_item->m_focus); // name guessed
         if (control) {
             MELightControl* light = (MELightControl*) control; // name guessed
 #pragma inline_depth(0) // the exe calls MEVector3's operator+ out of line (0x00415a20)
             // Qualified call: the exe calls MELightControl::GetLightPosition directly, so the
             // directional light's override is not used here (see overnight notes).
-            ((CPivotFocusCamView*) m_unk0x0c)->SetPivot(light->MELightControl::GetLightPosition() + m_unk0x10, p_unk);
+            ((CPivotFocusCamView*) m_camera)->SetPivot(light->MELightControl::GetLightPosition() + m_focusOffset, p_now);
 #pragma inline_depth()
         }
     }
@@ -184,10 +184,10 @@ void CMenuModuleUnk0x18::VTable0x00(Item* p_item, bool p_unk)
 // Both comparisons use the original fraction. Copying it to t before
 // the upper test keeps that fraction on the stack.
 // FUNCTION: GRACHTEN 0x00414ce0
-void CMenuModuleUnk0x18::FUN_00414ce0()
+void C3DMenuControl::UpdateCamera()
 {
     // The camera's angle from 10 to 35 degrees, as 0 to 1.
-    float fraction = (m_unk0x0c->m_turnSpeed - 0.17453292f) * 2.2918312f; // name guessed
+    float fraction = (m_camera->m_turnSpeed - 0.17453292f) * 2.2918312f; // name guessed
     float t; // name guessed
     if (0.0f > fraction) {
         t = 0.0f;
@@ -198,28 +198,28 @@ void CMenuModuleUnk0x18::FUN_00414ce0()
             t = 1.0f;
         }
     }
-    float offset = m_unk0x2c ? 0.0f : t * -4.0f; // name guessed
-    m_unk0x0c->SetDistance(m_unk0x28 + offset, m_unk0x2c);
+    float offset = m_now ? 0.0f : t * -4.0f; // name guessed
+    m_camera->SetDistance(m_distance + offset, m_now);
 }
 
 // A page with its title and the item that opens it. The byte the original
 // stores at 0x08 is the copy of the vector's empty allocator, which the
 // compiler keeps in the dead slot of p_parent.
 // FUNCTION: GRACHTEN 0x00414d70
-CMenuModuleUnk0x18::Page::Page(const CString& p_title, Item* p_parent) : m_unk0x00(p_parent), m_unk0x04(p_title)
+C3DMenuControl::Page::Page(const CString& p_title, Item* p_parent) : m_opener(p_parent), m_title(p_title)
 {
 }
 
-inline CMenuModuleUnk0x18::Item::~Item()
+inline C3DMenuControl::Item::~Item()
 {
-    delete m_unk0x18;
-    m_unk0x18 = NULL;
+    delete m_subPage;
+    m_subPage = NULL;
 }
 
 // Going through Items() keeps both vector::size calls in Item::Read when
 // VC6 inlines this destructor on the submenu error path.
 // FUNCTION: GRACHTEN 0x00414da0
-CMenuModuleUnk0x18::Page::~Page()
+C3DMenuControl::Page::~Page()
 {
     while (Count()) {
         Item* item = Items().back(); // name guessed
@@ -232,16 +232,16 @@ CMenuModuleUnk0x18::Page::~Page()
 // Adds an item to the page and tells the item which page it is on; the menu
 // builders call it for every entry. name guessed
 // FUNCTION: GRACHTEN 0x00414eb0
-void CMenuModuleUnk0x18::Page::AddItem(Item* p_item) // name guessed
+void C3DMenuControl::Page::AddItem(Item* p_item) // name guessed
 {
     m_items.push_back(p_item);
-    p_item->m_unk0x14 = this;
+    p_item->m_page = this;
 }
 
 // Reads a page from a .mnu file: its title, then every ITEM between the
 // braces. names guessed
 // FUNCTION: GRACHTEN 0x00415070
-bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
+bool C3DMenuControl::Page::Read(MEScriptReader& p_reader)
 {
     CString word; // name guessed
     if (!p_reader.NextLine()) {
@@ -255,7 +255,7 @@ bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
     if (word != "{") {
         return false;
     }
-    m_unk0x04 = p_reader.GetWord(2);
+    m_title = p_reader.GetWord(2);
     if (!p_reader.NextLine()) {
         return false;
     }
@@ -273,7 +273,7 @@ bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
     while (p_reader.GetWord(0) == "ITEM") {
         Item* item = new Item(0, "no label", "no focus", 1.0f, true, NULL, NULL); // name guessed
         if (item) {
-            item->m_unk0x14 = this;
+            item->m_page = this;
             if (!item->Read(p_reader)) {
                 return false;
             }
@@ -299,19 +299,19 @@ bool CMenuModuleUnk0x18::Page::Read(MEScriptReader& p_reader)
 // active, and the page it sits on and the page it opens. The menu builders
 // news one per entry while they fill the 3D menu. name guessed
 // FUNCTION: GRACHTEN 0x004154e0
-CMenuModuleUnk0x18::Item::Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c,
-    float p_width, bool p_active, Page* p_unk0x14, Page* p_unk0x18) :
-    m_index(p_index), m_active(p_active), m_unk0x08(p_unk0x08), m_unk0x0c(p_unk0x0c),
-    m_unk0x10(p_width), m_unk0x14(p_unk0x14), m_unk0x18(p_unk0x18)
+C3DMenuControl::Item::Item(int p_index, const CString& p_label, const CString& p_focus,
+    float p_distance, bool p_active, Page* p_page, Page* p_subPage) :
+    m_index(p_index), m_active(p_active), m_label(p_label), m_focus(p_focus),
+    m_distance(p_distance), m_page(p_page), m_subPage(p_subPage)
 {
 }
 
 // Makes p_page the page p_item opens. name guessed
-inline void SetOpener(CMenuModuleUnk0x18::Page* p_page, CMenuModuleUnk0x18::Item* p_item)
+inline void SetOpener(C3DMenuControl::Page* p_page, C3DMenuControl::Item* p_item)
 {
-    p_page->m_unk0x00 = p_item;
+    p_page->m_opener = p_item;
     if (p_item) {
-        p_item->m_unk0x18 = p_page;
+        p_item->m_subPage = p_page;
     }
 }
 
@@ -319,7 +319,7 @@ inline void SetOpener(CMenuModuleUnk0x18::Page* p_page, CMenuModuleUnk0x18::Item
 // seventh word on the line a page follows, the one this item opens.
 // names guessed
 // FUNCTION: GRACHTEN 0x00415660
-bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
+bool C3DMenuControl::Item::Read(MEScriptReader& p_reader)
 {
     CString word; // name guessed
     word = p_reader.GetWord(0);
@@ -331,19 +331,19 @@ bool CMenuModuleUnk0x18::Item::Read(MEScriptReader& p_reader)
         return false;
     }
     m_index = p_reader.GetInt(2);
-    m_unk0x08 = p_reader.GetWord(3);
-    m_unk0x0c = p_reader.GetWord(4);
-    m_unk0x10 = p_reader.GetFloat(5);
+    m_label = p_reader.GetWord(3);
+    m_focus = p_reader.GetWord(4);
+    m_distance = p_reader.GetFloat(5);
     word = p_reader.GetWord(6);
     if (word == "") {
-        m_unk0x18 = new Page("submenu", this);
-        if (!m_unk0x18) {
+        m_subPage = new Page("submenu", this);
+        if (!m_subPage) {
             return false;
         }
-        SetOpener(m_unk0x18, this);
-        if (!m_unk0x18->Read(p_reader)) {
-            delete m_unk0x18;
-            m_unk0x18 = NULL;
+        SetOpener(m_subPage, this);
+        if (!m_subPage->Read(p_reader)) {
+            delete m_subPage;
+            m_subPage = NULL;
             return false;
         }
         if (!p_reader.NextLine()) {

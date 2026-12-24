@@ -51,12 +51,12 @@ public:
 
     void Open(); // vtable+0x0c, builds the menu's world
 
-    MERefPtr<CTextBoxControl> m_unk0x18; // 0x18, name guessed: the box with the title above the name
-    MERefPtr<CEditControl> m_unk0x1c;   // 0x1c, name guessed: where the name is typed
-    MERefPtr<CShutterControl> m_unk0x20; // 0x20
-    bool m_unk0x24;            // 0x24
-    void Close(); // vtable+0x10, releases the world
-    int Update(); // vtable+0x14, also runs and draws the world
+    MERefPtr<CTextBoxControl> m_titleBox; // 0x18, the box with the title above the name
+    MERefPtr<CEditControl> m_edit;        // 0x1c, where the name is typed
+    MERefPtr<CShutterControl> m_shutter;  // 0x20
+    bool m_shutterRaised;                 // 0x24
+    void Close();                         // vtable+0x10, releases the world
+    int Update();                         // vtable+0x14, also runs and draws the world
 };
 
 // VTABLE: GRACHTEN 0x004ed104
@@ -70,11 +70,11 @@ public:
     // FUNCTION: GRACHTEN 0x0042f940
     // CStaticCreditsModule::~CStaticCreditsModule
 
-    MERefPtr<CShutterControl> m_unk0x18; // 0x18
-    bool m_unk0x1c;                     // 0x1c
-    void Open(); // vtable+0x0c, builds the credits world
-    void Close(); // vtable+0x10, releases the world
-    int Update(); // vtable+0x14, also runs and draws the world
+    MERefPtr<CShutterControl> m_shutter; // 0x18
+    bool m_shutterRaised;                // 0x1c
+    void Open();                         // vtable+0x0c, builds the credits world
+    void Close();                        // vtable+0x10, releases the world
+    int Update();                        // vtable+0x14, also runs and draws the world
 };
 
 // SYNTHETIC: GRACHTEN 0x0041a190

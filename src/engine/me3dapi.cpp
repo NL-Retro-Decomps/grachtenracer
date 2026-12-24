@@ -48,7 +48,7 @@ inline void vector<MEDrawEntry>::clear()
 // inline it); the literal is the constant the inline sites load at
 // 0x004ecfe0.
 // FUNCTION: GRACHTEN 0x0042c860
-float FUN_degToRad(float p_degrees)
+float DegToRad(float p_degrees)
 {
     return p_degrees * 0.017453292f;
 }

@@ -9,7 +9,7 @@ extern undefined4 g_skipTextureLevels;
 // This file's copy of the float every Item is made with; the exe reads it
 // back as a load instead of pushing the literal.
 // GLOBAL: GRACHTEN 0x004eccd8
-static const float g_unk0x4eccd8 = 0.0f;
+static const float g_trackItemDistance = 0.0f;
 
 
 // The item value the track menu gives every track. name guessed
@@ -34,7 +34,7 @@ undefined4 CTrackMenu::GetHelpTextId()
 // FUNCTION: GRACHTEN 0x0041e350
 void CTrackMenu::Close()
 {
-    FUN_0041b4c0();
+    RememberItem();
     CMenuModule::Close();
 }
 
@@ -63,10 +63,10 @@ static inline const CString& ModelName(const CString& p_name) // name guessed
 void CTrackMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x44 = 0.7853982f; // pi / 4
+    m_fieldOfView = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
-    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10075 : 10067), NULL); // name guessed
+    C3DMenuControl::Page* page = new C3DMenuControl::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10075 : 10067), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info && page) {
         CChampionshipInfo* trackList = theApp.m_championship; // name guessed
@@ -77,9 +77,9 @@ void CTrackMenu::Open()
                 CTrackInfo* entry = trackList->GetTracks()[i]; // name guessed
                 if (entry) {
                     MEModelControl* model = new MEModelControl(entry->m_transform, entry->m_model); // name guessed
-                    m_unk0x3c->AddChild(model);
-                    CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(
-                        id, entry->m_name, ModelName(model->GetName()), g_unk0x4eccd8, true, NULL, NULL); // name guessed
+                    m_container->AddChild(model);
+                    C3DMenuControl::Item* item = new C3DMenuControl::Item(
+                        id, entry->m_name, ModelName(model->GetName()), g_trackItemDistance, true, NULL, NULL); // name guessed
                     page->AddItem(item);
                 }
             }
@@ -87,24 +87,24 @@ void CTrackMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_ptr) {
-        m_unk0x30.m_ptr->SetSpeed(0.003f);
-        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->SetSpeed(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_camera.Get(); // name guessed
         p_control->SetFocus(CThreeDwords(0.0f, 10.0f, 0.0f), 1);
-        p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control = (MEPivotFocusCam*) m_camera.Get(); // name guessed
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_ptr->SetDistance(0.0f, true);
+        m_camera.m_ptr->SetDistance(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page); // name guessed
-    FUN_0041b400();
+    m_menu = new C3DMenuControl((undefined4) m_container, CameraOf(m_camera), page);
+    RestoreItem();
 }
 
 // FUNCTION: GRACHTEN 0x0041e6a0
 int CTrackMenu::GetChoice()
 {
     CMenuModule::GetChoice();
-    if (m_unk0x18) {
-        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    if (m_menu) {
+        C3DMenuControl::Item* item = m_menu->m_selectedItem;
         if (GetGameInfo() && item && theApp.m_championship) {
             CTrackInfo* entry = NULL; // name guessed
             unsigned int i;
@@ -129,8 +129,8 @@ int CTrackMenu::GetChoice()
 // FUNCTION: GRACHTEN 0x0041e720
 CTrackInfo* CTrackMenu::GetSelected() // name guessed
 {
-    if (m_unk0x18) {
-        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    if (m_menu) {
+        C3DMenuControl::Item* item = m_menu->m_selectedItem;
         if (GetGameInfo() && item && theApp.m_championship) {
             unsigned int i;
             int id; // name guessed: the menu numbers the tracks 1, 21, 41, ...
@@ -148,8 +148,8 @@ CTrackInfo* CTrackMenu::GetSelected() // name guessed
 // FUNCTION: GRACHTEN 0x0041e780
 void CTrackMenu::Animate()
 {
-    if (m_unk0x30.m_ptr) {
-        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
+    if (m_camera.m_ptr) {
+        m_cameraMatrix = m_camera.m_ptr->m_matrix;
     }
     CMenuModule::Animate();
 }

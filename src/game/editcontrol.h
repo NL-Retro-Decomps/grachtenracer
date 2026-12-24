@@ -11,37 +11,37 @@ public:
     // The first eleven go to METextControl; the text is kept here as well.
     // names guessed
     CEditControl(
-        float p_unk0,
-        float p_unk1,
-        float p_unk2,
-        float p_unk3,
-        float p_unk4,
+        float p_x,
+        float p_y,
+        float p_charWidth,
+        float p_charHeight,
+        float p_charSpacing,
         CString p_text,
-        MEColor p_unk6,
+        MEColor p_color,
         const char* p_font, // name guessed: the font's bitmap
-        bool p_unk8,
-        bool p_unk9,
-        undefined4 p_unk10,
-        undefined4 p_unk11
+        bool p_proportional,
+        bool p_kerning,
+        undefined4 p_alignment,
+        undefined4 p_maxLength
     );
     // FUNCTION: GRACHTEN 0x0043f960
     // CEditControl::`scalar deleting destructor'
     virtual ~CEditControl();
-    void Update();                                      // vtable+0x08, blinks a cursor behind the text
-    void Draw();                                        // vtable+0x0c, draws like METextControl does
-    CString GetName();                                  // vtable+0x24
-    void OnKeyDown(UINT p_key, int p_unk1, int p_unk2); // 0x0043fa80, name guessed: CMainWindow::OnKeyDown hands the key to it
+    void Update();                                         // vtable+0x08, blinks a cursor behind the text
+    void Draw();                                           // vtable+0x0c, draws like METextControl does
+    CString GetName();                                     // vtable+0x24
+    void OnKeyDown(UINT p_key, int p_repeat, int p_flags); // 0x0043fa80, name guessed: CMainWindow::OnKeyDown hands the key to it
 
-    bool IsClosed() const { return m_unk0x114 || m_unk0x115; } // name guessed: accepted or cancelled
+    bool IsClosed() const { return m_accepted || m_cancelled; } // accepted or cancelled
 
-    CString m_unk0x10c;         // 0x10c, name guessed: the text being edited
-    undefined4 m_unk0x110;      // 0x110, the constructor's last argument
-    bool m_unk0x114;            // 0x114, name guessed
-    bool m_unk0x115;            // 0x115, name guessed
+    CString m_editText;     // 0x10c, the text being edited
+    undefined4 m_maxLength; // 0x110, the constructor's last argument
+    bool m_accepted;        // 0x114
+    bool m_cancelled;       // 0x115
 };
 
 // The last CEditControl that was made; its destructor clears it. CMainWindow::OnKeyDown
 // hands the key to it. name guessed
-extern CEditControl* g_unk0x521178;
+extern CEditControl* g_activeEdit;
 
 #endif // EDITCONTROL_H

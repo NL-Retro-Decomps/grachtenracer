@@ -16,13 +16,13 @@ public:
     float GetDrawDepth(); // vtable+0x1c, METextControl's distance
     CString GetName();    // vtable+0x24
 
-    void FUN_0044d010(const char* p_text);                    // replaces the lines and restarts the wave
-    void FUN_0044d190(const char* p_image, const char* p_alpha); // sets the logo; without p_alpha it has none
+    void SetText(const char* p_text);                    // replaces the lines and restarts the wave
+    void SetLogo(const char* p_image, const char* p_alpha); // sets the logo; without p_alpha it has none
     bool IsDone();                                            // name guessed: 7 seconds have passed
 
-    unsigned int m_unk0xa0;            // 0xa0, the game time 7 seconds before it was made
-    std::vector<MERefPtr<MEControl> > m_unk0xa4; // 0xa4, slot 0x0c runs their slot 0x0c
-    MERefPtr<MEReferencable> m_unk0xb4;          // 0xb4, a material: slot 0x0c reads its texture
+    unsigned int m_startTime;                  // 0xa0, the game time 7 seconds before it was made
+    std::vector<MERefPtr<MEControl> > m_lines; // 0xa4, slot 0x0c runs their slot 0x0c
+    MERefPtr<MEReferencable> m_logo;           // 0xb4, a material: slot 0x0c reads its texture
 };
 
 #endif // RIPPLINGTEXTCONTROL_H

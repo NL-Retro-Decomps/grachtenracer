@@ -6,22 +6,22 @@
 // Slot 0x14 calls this while the question is open. The arrow keys move the
 // highlight and space or return takes the selection. names guessed
 // FUNCTION: GRACHTEN 0x00420920
-void CGameModule::FUN_00420920()
+void CGameModule::HandleQuestionKeys()
 {
     if (g_activeInput && g_keyboard) {
         if (g_keyboard->IsKeyDown(VK_UP)) {
-            m_unk0x30.m_ptr->SetHighlight(0);
+            m_questionBox.m_ptr->SetHighlight(0);
         }
         if (g_keyboard->IsKeyDown(VK_DOWN)) {
-            m_unk0x30.m_ptr->SetHighlight(1);
+            m_questionBox.m_ptr->SetHighlight(1);
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            if (m_unk0x30.m_ptr->m_unk0x14c == 0) {
-                m_unk0x4c.m_ptr->Lower();
-                m_unk0x4c.m_ptr->ShowTexts(false);
+            if (m_questionBox.m_ptr->m_highlight == 0) {
+                m_shutter.m_ptr->Lower();
+                m_shutter.m_ptr->ShowTexts(false);
                 m_state = 4;
             }
-            FUN_00421300(false);
+            ShowQuestion(false);
         }
     }
 }
@@ -71,7 +71,7 @@ void CGameModule::HandleKeys()
     delay = 0.3f;
 
     if ((g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_TAB) || g_keyboard->IsKeyDown(VK_PAUSE)) && !g_pauseDown) {
-        if (m_state == 2 && m_unk0x19) {
+        if (m_state == 2 && m_canPause) {
             TogglePause();
             g_pauseDown = true;
         }
@@ -81,13 +81,13 @@ void CGameModule::HandleKeys()
     }
 
     if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_state == 2 && !g_escapeDown) {
-        if (!m_unk0x18) {
-            if (m_unk0x1c) {
-                FUN_00421300(true);
+        if (!m_paused) {
+            if (m_asksToQuit) {
+                ShowQuestion(true);
             }
             else {
-                m_unk0x4c.m_ptr->Lower();
-                m_unk0x4c.m_ptr->ShowTexts(false);
+                m_shutter.m_ptr->Lower();
+                m_shutter.m_ptr->ShowTexts(false);
                 m_state = 4;
             }
         }
@@ -105,7 +105,7 @@ void CGameModule::HandleKeys()
         ShowHelp(true);
     }
     else if (g_keyboard->IsKeyDown(VK_F11)) {
-        m_unk0x20->m_visible = !m_unk0x20->m_visible;
+        m_debugText->m_visible = !m_debugText->m_visible;
     }
     else {
         delay = 0.0f;

@@ -23,9 +23,9 @@ public:
     CString GetName();          // vtable+0x18
     undefined4 GetHelpTextId(); // vtable+0x1c
 
-    undefined4 m_unk0x60; // 0x60
-    int m_unk0x64;        // 0x64, milliseconds before UpdateState closes the shutter
-    int m_unk0x68;        // 0x68, milliseconds counted so far
+    undefined4 m_savedDifficulty; // 0x60
+    int m_duration;               // 0x64, milliseconds before UpdateState closes the shutter
+    int m_elapsed;                // 0x68, milliseconds counted so far
 };
 
 // VTABLE: GRACHTEN 0x004ed040
@@ -39,13 +39,13 @@ public:
     void Close();       // vtable+0x10, the same as the base's
     void UpdateState(); // vtable+0x20
 
-    void FUN_0042cff0();                             // 0x0042cff0, shows the next entry of the game info
-    void FUN_0042d090(CTrackInfo* p_track, int p_page); // 0x0042d090
+    void ShowNext();                                // 0x0042cff0, shows the next entry of the game info
+    void ShowPage(CTrackInfo* p_track, int p_page); // 0x0042d090
 
-    int m_unk0x6c; // 0x6c, an index into the game info's list
-    int m_unk0x70; // 0x70, an index into that entry's list
-    int m_unk0x74; // 0x74, 0 or 1
-    int m_unk0x78; // 0x78, milliseconds left; counts down from 5000
+    int m_championshipIndex; // 0x6c, an index into the game info's list
+    int m_trackIndex;        // 0x70, an index into that entry's list
+    int m_page;              // 0x74, 0 or 1
+    int m_timeLeft;          // 0x78, milliseconds left; counts down from 5000
 };
 
 // VTABLE: GRACHTEN 0x004ecfe8
@@ -60,9 +60,9 @@ public:
     void Close();       // vtable+0x10, the same as the base's
     void UpdateState(); // vtable+0x20, shows the next line every 7 seconds
 
-    CRipplingTextControl* m_unk0x6c; // 0x6c, released by the destructor
-    int m_unk0x70;                   // 0x70, 0 or 1: which logo is shown
-    int m_unk0x74;                   // 0x74, the string ID of the current line
+    CRipplingTextControl* m_text; // 0x6c, released by the destructor
+    int m_logo;                   // 0x70, 0 or 1: which logo is shown
+    int m_line;                   // 0x74, the string ID of the current line
 };
 
 #endif // DEMOMODULE_H

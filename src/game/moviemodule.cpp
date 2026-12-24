@@ -11,7 +11,7 @@
 DECOMP_SIZE_ASSERT(CMovieModule, 0x54)
 
 // FUNCTION: GRACHTEN 0x0042d800
-CMovieModule::CMovieModule(CString p_file) : m_file(p_file), m_unk0x50(false)
+CMovieModule::CMovieModule(CString p_file) : m_file(p_file), m_replacedAPI(false)
 {
 }
 
@@ -35,7 +35,7 @@ void CMovieModule::Open()
         delete g_3dAPI;
         g_3dAPI = NULL;
         new MED3D(theApp.GetMainWindow()->m_hWnd, 640, 480, unk, 16, 0, 0);
-        m_unk0x50 = true;
+        m_replacedAPI = true;
     }
     DWORD drives = GetLogicalDrives(); // name guessed
     for (int i = 0; i < 26; i++) {
@@ -62,7 +62,7 @@ void CMovieModule::Close()
 {
     if (!theApp.m_config.GetSkipVideosByte()) {
         m_movie.Close();
-        if (m_unk0x50) {
+        if (m_replacedAPI) {
             delete g_3dAPI;
             g_3dAPI = NULL;
             theApp.m_config.m_display.CreateAPI(theApp.m_pMainWnd->m_hWnd);

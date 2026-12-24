@@ -24,19 +24,19 @@ static const float g_helpLineSpace = -0.01f;
 // name guessed
 static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
 {
-    p_box->m_unk0x124 = p_space;
+    p_box->m_lineSpace = p_space;
 }
 
 // name guessed
 static inline const MERefPtr<CTextBoxControl>& HelpBox(CHelpTextControl* p_help)
 {
-    return p_help->m_unk0xa0;
+    return p_help->m_textBox;
 }
 
 // name guessed
 static inline const MERefPtr<CTextBoxControl>& LowerBox(CHelpTextControl* p_help)
 {
-    return p_help->m_unk0xa4;
+    return p_help->m_hintBox;
 }
 
 // names guessed
@@ -46,7 +46,7 @@ static inline void CenterBox(const MERefPtr<CTextBoxControl>& p_box, float p_roo
     position.m_x = p_room * 0.5f;
     position.m_y = p_top;
     CTextBoxControl* box = p_box.m_ptr;
-    box->m_unk0xb0 = true;
+    box->m_changed = true;
     box->m_position = position;
 }
 
@@ -59,27 +59,27 @@ CHelpTextControl::CHelpTextControl(int p_text)
     CTextBoxControl* box = new CTextBoxControl( // name guessed
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_helpTextSize, g_helpTextSize
     );
-    if (m_unk0xa0 != box) {
+    if (m_textBox != box) {
 #pragma inline_depth(0)
-        m_unk0xa0.Clear();
+        m_textBox.Clear();
 #pragma inline_depth()
-        m_unk0xa0.m_ptr = box;
+        m_textBox.m_ptr = box;
         if (box) {
             box->AddRef();
         }
     }
-    SetLineSpace(m_unk0xa0, g_helpLineSpace);
-    m_unk0xa0->m_unk0xcc = g_helpBorder;
-    m_unk0xa0->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
-    m_unk0xa0->AddColumn(1.0f - g_helpBorder.m_x * 2.0f - g_helpTextSize.m_x, 0, false);
-    m_unk0xa0->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
+    SetLineSpace(m_textBox, g_helpLineSpace);
+    m_textBox->m_border = g_helpBorder;
+    m_textBox->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
+    m_textBox->AddColumn(1.0f - g_helpBorder.m_x * 2.0f - g_helpTextSize.m_x, 0, false);
+    m_textBox->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
     for (int i = 0; i < 15; i++) {
-        m_unk0xa0->AddRow(g_helpRowColor, g_helpRowColor, true);
+        m_textBox->AddRow(g_helpRowColor, g_helpRowColor, true);
     }
-    CTextBoxControl* title = m_unk0xa0; // name guessed
-    title->m_unk0x139 = g_helpTitleColor;
-    title->m_unk0x13d = g_helpTitleColor;
-    m_unk0xa0->SetTitle(std::string(g_stringTable.GetString(p_text)), false);
+    CTextBoxControl* title = m_textBox;
+    title->m_titleTopColor = g_helpTitleColor;
+    title->m_titleBottomColor = g_helpTitleColor;
+    m_textBox->SetTitle(std::string(g_stringTable.GetString(p_text)), false);
 
     CString text = g_stringTable.GetString(p_text + 1); // name guessed
     // The first and last of the fifteen rows are left blank.
@@ -87,11 +87,11 @@ CHelpTextControl::CHelpTextControl(int p_text)
     for (int row = firstRow; row - firstRow < 13 && !text.IsEmpty(); ++row) {
         int split = text.Find('#'); // name guessed
         if (split != -1) {
-            m_unk0xa0->SetCell(1, row, std::string(text.Left(split)));
+            m_textBox->SetCell(1, row, std::string(text.Left(split)));
             text = text.Right(text.GetLength() - split - 1);
         }
         else {
-            m_unk0xa0->SetCell(1, row, std::string(text));
+            m_textBox->SetCell(1, row, std::string(text));
             text.Empty();
         }
     }
@@ -99,21 +99,21 @@ CHelpTextControl::CHelpTextControl(int p_text)
     box = new CTextBoxControl(
         "textbox_ii.bmp", "textbox_ii_alpha.bmp", "Media\\textures\\Font_Shadow.bmp", g_helpTextSize, g_helpTextSize
     );
-    if (m_unk0xa4.m_ptr != box) {
-        if (m_unk0xa4.m_ptr) {
-            m_unk0xa4.m_ptr->ReleaseCount();
-            m_unk0xa4.m_ptr = NULL;
+    if (m_hintBox.m_ptr != box) {
+        if (m_hintBox.m_ptr) {
+            m_hintBox.m_ptr->ReleaseCount();
+            m_hintBox.m_ptr = NULL;
         }
-        m_unk0xa4.m_ptr = box;
+        m_hintBox.m_ptr = box;
 #pragma inline_depth(0)
-        m_unk0xa4.AddRefHolder();
+        m_hintBox.AddRefHolder();
 #pragma inline_depth()
     }
-    m_unk0xa4->m_unk0xcc = g_helpBorder;
-    m_unk0xa4->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
-    m_unk0xa4->AddColumn(1.0f - g_helpBorder.m_x * 2.0f - g_helpTextSize.m_x, 2, false);
-    m_unk0xa4->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
-    m_unk0xa4->AddRow(g_helpRowColor, g_helpRowColor, true);
+    m_hintBox->m_border = g_helpBorder;
+    m_hintBox->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
+    m_hintBox->AddColumn(1.0f - g_helpBorder.m_x * 2.0f - g_helpTextSize.m_x, 2, false);
+    m_hintBox->AddColumn(g_helpTextSize.m_x * 0.25f, 0, false);
+    m_hintBox->AddRow(g_helpRowColor, g_helpRowColor, true);
     LowerBox(this)->SetCell(1, 0, std::string(g_stringTable.GetString(0x2715)));
     LowerBox(this)->SetHighlight(0);
 
@@ -130,15 +130,15 @@ CHelpTextControl::~CHelpTextControl()
 // FUNCTION: GRACHTEN 0x00443450
 void CHelpTextControl::Update()
 {
-    m_unk0xa0->Update();
-    m_unk0xa4->Update();
+    m_textBox->Update();
+    m_hintBox->Update();
 }
 
 // FUNCTION: GRACHTEN 0x00443470
 void CHelpTextControl::Draw()
 {
-    m_unk0xa0->Draw();
-    m_unk0xa4->Draw();
+    m_textBox->Draw();
+    m_hintBox->Draw();
 }
 
 // METextControl's distance, which the exe folds this with.

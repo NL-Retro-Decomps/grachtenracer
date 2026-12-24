@@ -31,7 +31,7 @@ static MESize2 g_mapMin = MESize2(-1500.0f, -1500.0f);
 static MESize2 g_mapMax = MESize2(1500.0f, 1500.0f);
 
 // GLOBAL: GRACHTEN 0x00521788
-static MESize2 g_unk0x521788[4] = {
+static MESize2 g_mapUV[4] = {
     MESize2(0.0078125f, 0.4453125f),
     MESize2(0.99609375f, 0.4453125f),
     MESize2(0.99609375f, 0.9921875f),
@@ -40,17 +40,17 @@ static MESize2 g_unk0x521788[4] = {
 
 // The size of the map on the texture, also used to draw it. name guessed
 // GLOBAL: GRACHTEN 0x00521780
-MESize2 g_unk0x521780 = MESize2(g_unk0x521788[2].m_x - g_unk0x521788[0].m_x, g_unk0x521788[2].m_y - g_unk0x521788[0].m_y);
+MESize2 g_mapTextureSize = MESize2(g_mapUV[2].m_x - g_mapUV[0].m_x, g_mapUV[2].m_y - g_mapUV[0].m_y);
 
 // GLOBAL: GRACHTEN 0x00521768
-static MESize2 g_unk0x521768[3] = {
+static MESize2 g_arrowUV[3] = {
     MESize2(0.6386719f, 0.19726562f),
     MESize2(0.5800781f, 0.41210938f),
     MESize2(0.5214844f, 0.19726562f),
 };
 
 // GLOBAL: GRACHTEN 0x00521748
-static MESize2 g_unk0x521748[4] = {
+static MESize2 g_waypointUV[4] = {
     MESize2(0.6582031f, 0.20117188f),
     MESize2(0.7636719f, 0.20117188f),
     MESize2(0.7636719f, 0.30664062f),
@@ -58,7 +58,7 @@ static MESize2 g_unk0x521748[4] = {
 };
 
 // GLOBAL: GRACHTEN 0x00521728
-static MESize2 g_unk0x521728[4] = {
+static MESize2 g_needleUV[4] = {
     MESize2(0.77734375f, 0.25f),
     MESize2(0.8046875f, 0.25f),
     MESize2(0.8046875f, 0.40625f),
@@ -66,7 +66,7 @@ static MESize2 g_unk0x521728[4] = {
 };
 
 // GLOBAL: GRACHTEN 0x00521708
-static MESize2 g_unk0x521708[4] = {
+static MESize2 g_pickupIconUV[4] = {
     MESize2(0.00390625f, 0.00390625f),
     MESize2(0.171875f, 0.00390625f),
     MESize2(0.171875f, 0.171875f),
@@ -75,7 +75,8 @@ static MESize2 g_unk0x521708[4] = {
 
 // First digit, also used for the pickup count. The two loops in
 // UpdateCountdown index from one element before this array, the last
-// corner of g_mapFrameUV in the original. name guessed
+// corner of g_mapFrameUV. VC6 lays these variables out by a hash of their
+// names, so a new name must not fall between the two. name guessed
 // GLOBAL: GRACHTEN 0x005216e8
 static MESize2 g_countdownUV[4] = {
     MESize2(0.0f, 0.19921875f),
@@ -107,63 +108,63 @@ static MEVector2 g_mapFrameUV[16] = {
 };
 
 // GLOBAL: GRACHTEN 0x00521660
-static MESize2 g_unk0x521660 = MESize2(0.17578125f, 0.0f);
+static MESize2 g_pickupUVStep = MESize2(0.17578125f, 0.0f);
 
 // GLOBAL: GRACHTEN 0x00521658
-static MESize2 g_unk0x521658 = MESize2(0.08203125f, 0.0f);
+static MESize2 g_digitUVStep = MESize2(0.08203125f, 0.0f);
 
 // GLOBAL: GRACHTEN 0x00521650
-static MESize2 g_unk0x521650 = MESize2(0.33984375f, 0.71875f);
+static MESize2 g_needlePosition = MESize2(0.33984375f, 0.71875f);
 
 // GLOBAL: GRACHTEN 0x00521648
-static MESize2 g_unk0x521648 = MESize2(0.03125f, 0.16015625f);
+static MESize2 g_needleSize = MESize2(0.03125f, 0.16015625f);
 
 // GLOBAL: GRACHTEN 0x00521640
-static MESize2 g_unk0x521640 = MESize2(0.0f, 0.056640625f);
+static MESize2 g_needlePivot = MESize2(0.0f, 0.056640625f);
 
 // GLOBAL: GRACHTEN 0x00521638
-static MESize2 g_unk0x521638 = MESize2(0.16015625f, 0.1640625f);
+static MESize2 g_pickupSize = MESize2(0.16015625f, 0.1640625f);
 
 // GLOBAL: GRACHTEN 0x00521630
-static MESize2 g_unk0x521630 = MESize2(0.7753906f, 0.8046875f);
+static MESize2 g_pickupPosition = MESize2(0.7753906f, 0.8046875f);
 
 // GLOBAL: GRACHTEN 0x00521628
-static MESize2 g_unk0x521628 = MESize2(0.0390625f, 0.046875f);
+static MESize2 g_arrowSize = MESize2(0.0390625f, 0.046875f);
 
 // GLOBAL: GRACHTEN 0x00521620
-static MESize2 g_unk0x521620 = MESize2(0.046875f, 0.046875f);
+static MESize2 g_waypointMarkerSize = MESize2(0.046875f, 0.046875f);
 
 // GLOBAL: GRACHTEN 0x00521618
-static MESize2 g_unk0x521618 = g_unk0x521630 + g_unk0x521638 * 0.2f;
+static MESize2 g_pickupCountPosition = g_pickupPosition + g_pickupSize * 0.2f;
 
 // GLOBAL: GRACHTEN 0x00521610
-static MESize2 g_unk0x521610 = MESize2(g_unk0x521638.m_x * 0.2f, g_unk0x521638.m_y * 0.2f);
+static MESize2 g_pickupCountSize = MESize2(g_pickupSize.m_x * 0.2f, g_pickupSize.m_y * 0.2f);
 
 // GLOBAL: GRACHTEN 0x00521608
-static MESize2 g_unk0x521608 = MESize2(0.075f, 0.075f);
+static MESize2 g_countdownSize = MESize2(0.075f, 0.075f);
 
 // GLOBAL: GRACHTEN 0x00521604
-static float g_unk0x521604 = MEDegToRad(-135.0f);
+static float g_minNeedleAngle = MEDegToRad(-135.0f);
 
 // GLOBAL: GRACHTEN 0x00521600
-static float g_unk0x521600 = MEDegToRad(135.0f);
+static float g_maxNeedleAngle = MEDegToRad(135.0f);
 
 // GLOBAL: GRACHTEN 0x005215f8
-static MESize2 g_unk0x5215f8 = MESize2(0.546875f, 0.46289062f);
+static MESize2 g_timeTextPosition = MESize2(0.546875f, 0.46289062f);
 
 // GLOBAL: GRACHTEN 0x005215f0
-static MESize2 g_unk0x5215f0 = MESize2(0.62109375f, 0.55859375f);
+static MESize2 g_lapTextPosition = MESize2(0.62109375f, 0.55859375f);
 
 // GLOBAL: GRACHTEN 0x005215e8
-static MESize2 g_unk0x5215e8 = MESize2(0.22265625f, 0.05859375f);
+static MESize2 g_infoTextSize = MESize2(0.22265625f, 0.05859375f);
 
 // GLOBAL: GRACHTEN 0x005215e0
-static MESize2 g_unk0x5215e0 = MESize2(0.0f, 0.1171875f);
+static MESize2 g_sectorTextSize = MESize2(0.0f, 0.1171875f);
 
 // The top and bottom colours of the countdown number, red and yellow.
 // names guessed
 // GLOBAL: GRACHTEN 0x005215d8
-static MEColor g_unk0x5215d8[2] = { MEColor(0xff, 0x00, 0x00), MEColor(0xff, 0xff, 0x00) };
+static MEColor g_countdownColors[2] = { MEColor(0xff, 0x00, 0x00), MEColor(0xff, 0xff, 0x00) };
 
 // Points p_ref at p_object like MERefPtr's assignment, but drops the old
 // object through the out-of-line MEReferencable::ReleaseCount. The
@@ -189,24 +190,24 @@ extern const float g_initialCountdown; // name guessed, defined in ingameinfocon
 // no light and (names guessed) neither of the flags at 0x39 and 0x3a.
 // FUNCTION: GRACHTEN 0x00443c40
 CInGameInfoControl::CInGameInfoControl()
-    : m_unk0xa0(NULL), m_waypoint(0.0f, 0.0f), m_unk0x190(false), m_unk0x194(0), m_unk0x198(false),
-      m_unk0x199(theApp.GetProfile()->m_rotateMap), m_unk0x19c(0), m_unk0x1a0(0), m_unk0x1a4(false),
-      m_unk0x1a8(0.0f), m_unk0x1ac(0), m_unk0x1b0(0), m_unk0x1b4(-1), m_unk0x1b8(g_initialCountdown), m_unk0x1bc(1),
-      m_unk0x1c0(-1), m_unk0x1c4(1.0f), m_frameSize(0.0f, 0.0f)
+    : m_target(NULL), m_waypoint(0.0f, 0.0f), m_shown(false), m_slide(0), m_fullMap(false),
+      m_rotatesMap(theApp.GetProfile()->m_rotateMap), m_pickUpIcon(0), m_pickUpAngle(0), m_isRecord(false),
+      m_lapNoteTime(0.0f), m_toggleTime(0), m_shownLine(0), m_place(-1), m_countdownTime(g_initialCountdown), m_countdown(1),
+      m_lastWaypoint(-1), m_pointerScale(1.0f), m_frameSize(0.0f, 0.0f)
 {
     SetUpMap();
-    SetUpInfo();
-    SetUpInfo3();
-    SetUpInfo2();
+    SetUpMarkers();
+    SetUpGauges();
+    SetUpCountdown();
     SetUpTexts();
 
-    SetRefCounted(m_unk0x174, (MEReferencable*) new MEModel("Media\\InGameInfo\\way_pointer.meo"));
-    MEModel* model = (MEModel*) m_unk0x174.m_ptr; // name guessed
+    SetRefCounted(m_pointerModel, (MEReferencable*) new MEModel("Media\\InGameInfo\\way_pointer.meo"));
+    MEModel* model = (MEModel*) m_pointerModel.m_ptr; // name guessed
     model->Transform(METransform(0.5f, 0.75f, 0.75f));
-    for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_lighten = false;
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthTest = false;
-        ((MEMaterial*) ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthWrite = false;
+    for (int i = 0; i < ((MEModel*) m_pointerModel.m_ptr)->GetPartCount(); i++) {
+        ((MEMaterial*) ((MEModel*) m_pointerModel.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_lighten = false;
+        ((MEMaterial*) ((MEModel*) m_pointerModel.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthTest = false;
+        ((MEMaterial*) ((MEModel*) m_pointerModel.m_ptr)->GetPart(i)->m_face.m_material.m_ptr)->m_depthWrite = false;
     }
 }
 
@@ -224,9 +225,9 @@ CInGameInfoControl::~CInGameInfoControl()
 // FUNCTION: GRACHTEN 0x00444090
 void CInGameInfoControl::SetTarget(MEControl* p_target) // name guessed
 {
-    m_unk0xa0 = p_target;
-    m_unk0xa4 = dynamic_cast<CBoatControl*>(p_target);
-    m_unk0x1b4 = -1;
+    m_target = p_target;
+    m_boat = dynamic_cast<CBoatControl*>(p_target);
+    m_place = -1;
 }
 
 // Gives both halves of a text the same color. name guessed
@@ -242,17 +243,17 @@ void CInGameInfoControl::Update()
 {
     int frameTime = g_game->m_frameTime; // name guessed
     float dt = frameTime * 0.001f; // name guessed
-    if (m_unk0x1b8 < g_initialCountdown) {
-        m_unk0x1b8 += dt;
+    if (m_countdownTime < g_initialCountdown) {
+        m_countdownTime += dt;
     }
-    if (m_unk0x190) {
-        m_unk0x194 = min(1.0f, m_unk0x194 + dt * 2.0f);
+    if (m_shown) {
+        m_slide = min(1.0f, m_slide + dt * 2.0f);
     }
     else {
-        m_unk0x194 = max(0.0f, m_unk0x194 - dt * 2.0f);
+        m_slide = max(0.0f, m_slide - dt * 2.0f);
     }
 
-    CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL; // name guessed
+    CObjectEntry* entry = m_boat ? g_objectList.FindEntry((unsigned long) m_boat) : NULL; // name guessed
     if (entry && (int) entry->m_raceWords[4] >= 0 && (unsigned int) entry->m_raceWords[4] < g_objectList.m_stage->m_waypoints.size()) {
         float t = min(1.0f, dt * 5.0f); // name guessed
         const MEVector2& target = g_objectList.m_stage->m_waypoints[entry->m_raceWords[4]]->m_position;
@@ -265,83 +266,83 @@ void CInGameInfoControl::Update()
         m_waypoint = MESize2(0.0f, 0.0f);
     }
 
-    if (entry && g_objectList.m_stage->m_waypoints.size() >= 2 && m_unk0x190) {
-        if (m_unk0x1c0 != (int) entry->m_raceWords[4]) {
-            m_unk0x1c4 = 0.25f;
-            m_unk0x1c0 = (int) entry->m_raceWords[4];
+    if (entry && g_objectList.m_stage->m_waypoints.size() >= 2 && m_shown) {
+        if (m_lastWaypoint != (int) entry->m_raceWords[4]) {
+            m_pointerScale = 0.25f;
+            m_lastWaypoint = (int) entry->m_raceWords[4];
         }
-        m_unk0x1c4 = min(1.0f, m_unk0x1c4 + dt * 0.75f);
+        m_pointerScale = min(1.0f, m_pointerScale + dt * 0.75f);
     }
     else {
-        m_unk0x1c0 = -1;
-        m_unk0x1c4 = 0.0f;
+        m_lastWaypoint = -1;
+        m_pointerScale = 0.0f;
     }
 
-    if (m_unk0xa4 && m_unk0xa4->m_pickUp) {
-        m_unk0x1a0 = min(1.5707964f, m_unk0x1a0 + dt * 5.0f);
+    if (m_boat && m_boat->m_pickUp) {
+        m_pickUpAngle = min(1.5707964f, m_pickUpAngle + dt * 5.0f);
     }
     else {
-        m_unk0x1a0 = max(0.0f, m_unk0x1a0 - dt * 5.0f);
+        m_pickUpAngle = max(0.0f, m_pickUpAngle - dt * 5.0f);
     }
 
     if (entry && g_objectList.m_stage->m_waypoints.size() != 0) {
         CString text; // name guessed
-        if (m_unk0x1a8 > 0.0f) {
-            m_unk0x1a8 -= dt;
-            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[2]));
-            if (*(float*) &entry->m_raceWords[2] == *(float*) &entry->m_raceWords[3] && (MERound(m_unk0x1a8 * 4.0f) & 1) == 0) {
-                if (m_unk0x1a4) {
-                    SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorWhite);
+        if (m_lapNoteTime > 0.0f) {
+            m_lapNoteTime -= dt;
+            ((METextControl*) ((CMenuControlHolder&) m_timeText).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[2]));
+            if (*(float*) &entry->m_raceWords[2] == *(float*) &entry->m_raceWords[3] && (MERound(m_lapNoteTime * 4.0f) & 1) == 0) {
+                if (m_isRecord) {
+                    SetTextColor((METextControl*) m_timeText.m_ptr, g_colorWhite);
                 }
                 else {
-                    SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorRed);
+                    SetTextColor((METextControl*) m_timeText.m_ptr, g_colorRed);
                 }
             }
             else {
-                SetTextColor((METextControl*) m_unk0x168.m_ptr, g_colorBlack);
+                SetTextColor((METextControl*) m_timeText.m_ptr, g_colorBlack);
             }
             text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_raceWords[0] + 1, g_objectList.m_stage->m_laps);
-            ((METextControl*) ((CMenuControlHolder&) m_unk0x16c).Get())->SetText(text);
+            ((METextControl*) ((CMenuControlHolder&) m_lapText).Get())->SetText(text);
         }
         else {
-            ((METextControl*) m_unk0x168.m_ptr)->SetColors(g_colorBlack, g_colorBlack);
-            ((METextControl*) ((CMenuControlHolder&) m_unk0x168).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[6]));
+            ((METextControl*) m_timeText.m_ptr)->SetColors(g_colorBlack, g_colorBlack);
+            ((METextControl*) ((CMenuControlHolder&) m_timeText).Get())->SetText(FormatTime(*(float*) &entry->m_raceWords[6]));
             bool changed = false; // name guessed
             int place = g_objectList.IndexOfEntry(entry); // name guessed
-            if (place != m_unk0x1b4) {
-                m_unk0x1b4 = place;
+            if (place != m_place) {
+                m_place = place;
                 changed = true;
             }
-            if (m_unk0x1ac > 0.0f) {
-                m_unk0x1ac -= dt;
+            if (m_toggleTime > 0.0f) {
+                m_toggleTime -= dt;
             }
             else {
-                m_unk0x1b0++;
-                if (m_unk0x1b0 > 1) {
-                    m_unk0x1b0 = 0;
+                m_shownLine++;
+                if (m_shownLine > 1) {
+                    m_shownLine = 0;
                 }
                 changed = true;
             }
             if (changed) {
-                switch (m_unk0x1b0) {
+                switch (m_shownLine) {
                 case 0:
                     text.Format("%s: %d/%d", g_stringTable.GetString(10010), (int) entry->m_raceWords[0] + 1, g_objectList.m_stage->m_laps);
-                    m_unk0x1ac = 1.0f;
+                    m_toggleTime = 1.0f;
                     break;
                 case 1:
                     text.Format("%s: %d/%d", g_stringTable.GetString(10011), place + 1, g_objectList.GetEntryCount());
-                    m_unk0x1ac = 3.0f;
+                    m_toggleTime = 3.0f;
                     break;
                 }
-                ((METextControl*) ((CMenuControlHolder&) m_unk0x16c).Get())->SetText(text);
+                ((METextControl*) ((CMenuControlHolder&) m_lapText).Get())->SetText(text);
             }
         }
     }
 
-    if (m_unk0xa4 && m_unk0x170 && g_objectList.m_scenery && g_objectList.m_scenery->m_level) {
-        ((METextControl*) ((CMenuControlHolder&) m_unk0x170).Get())->SetText(
+    if (m_boat && m_sectorText && g_objectList.m_scenery && g_objectList.m_scenery->m_level) {
+        ((METextControl*) ((CMenuControlHolder&) m_sectorText).Get())->SetText(
             ((CLevel*) ((CMenuControlHolder&) g_objectList.m_scenery->m_level).Get())->GetSectorName(
-                ((MELightControl*) (MEControl*) m_unk0xa4)->MELightControl::GetLightPosition()
+                ((MELightControl*) (MEControl*) m_boat)->MELightControl::GetLightPosition()
             )
         );
     }
@@ -389,7 +390,7 @@ CString CLevel::GetSectorName(const MEVector3& p_position)
 
 // The map in the corner: a square face with the level's in_game_kaart.bmp.
 // Textures then come from the level's folder. names guessed
-// Initialize the two material flags before setting m_unk0x28.
+// Initialize the two material flags before m_textureEffect.
 // VC6 keeps these stores in that order while setting up the
 // MELoadMaterial call.
 // FUNCTION: GRACHTEN 0x004450b0
@@ -414,15 +415,15 @@ void CInGameInfoControl::SetUpMap()
     material.m_textureEffect = 1;
     material.m_skipLevels = 0;
     material.m_disableFog = true;
-    SetRef(m_unk0xa8.m_material, (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material));
-    SetRef(m_unk0xa8.m_vertices, MECreateVertexBuffer(4, true));
-    SetRef(m_unk0xa8.m_indices, MECreateIndexBuffer(6));
-    m_unk0xa8.m_indices->m_indices[0] = 0;
-    m_unk0xa8.m_indices->m_indices[1] = 1;
-    m_unk0xa8.m_indices->m_indices[2] = 2;
-    m_unk0xa8.m_indices->m_indices[3] = 0;
-    m_unk0xa8.m_indices->m_indices[4] = 2;
-    m_unk0xa8.m_indices->m_indices[5] = 3;
+    SetRef(m_mapFace.m_material, (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material));
+    SetRef(m_mapFace.m_vertices, MECreateVertexBuffer(4, true));
+    SetRef(m_mapFace.m_indices, MECreateIndexBuffer(6));
+    m_mapFace.m_indices->m_indices[0] = 0;
+    m_mapFace.m_indices->m_indices[1] = 1;
+    m_mapFace.m_indices->m_indices[2] = 2;
+    m_mapFace.m_indices->m_indices[3] = 0;
+    m_mapFace.m_indices->m_indices[4] = 2;
+    m_mapFace.m_indices->m_indices[5] = 3;
 }
 
 // The three texts the display draws with: two in the normal font, one in the
@@ -430,13 +431,13 @@ void CInGameInfoControl::SetUpMap()
 // FUNCTION: GRACHTEN 0x00445a70
 void CInGameInfoControl::SetUpTexts()
 {
-    m_unk0x168 = new METextControl(
+    m_timeText = new METextControl(
         0.0f, 0.0f, 1.0f, 1.0f, 0.2f, "", g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
     );
-    m_unk0x16c = new METextControl(
+    m_lapText = new METextControl(
         0.0f, 0.0f, 1.0f, 1.0f, 0.2f, "", g_colorBlack, "media\\textures\\Font_Normal.bmp", true, false, 0
     );
-    m_unk0x170 = new METextControl(
+    m_sectorText = new METextControl(
         0.0f, 0.0f, 1.0f, 1.0f, 0.1f, "", g_colorWhite, "media\\textures\\Font_Shadow.bmp", true, false, 4
     );
 }
@@ -506,26 +507,26 @@ void CInGameInfoControl::UpdateMapQuad()
     corners[2] = (row0 + row1) * m_viewRange * 0.5f + center;
     corners[3] = (-row0 + row1) * m_viewRange * 0.5f + center;
 
-    m_unk0xa8.m_vertices->Lock(6);
+    m_mapFace.m_vertices->Lock(6);
     const float& left = m_viewPosition.m_x; // name guessed
     const float& top = m_viewPosition.m_y; // name guessed
     memcpy(
-        &MapVertex(m_unk0xa8.m_vertices, 0),
+        &MapVertex(m_mapFace.m_vertices, 0),
         &(const CMapVertex&) CMapVertex(MEVector3(left, top, 0.0f), g_colorWhite, corners[0]),
         sizeof(CMapVertex)
     );
-    MapVertex(m_unk0xa8.m_vertices, 1) = MEVertex(
+    MapVertex(m_mapFace.m_vertices, 1) = MEVertex(
         MEVector3(left + m_viewSize.m_x, top, 0.0f), g_colorWhite, (const MEVector2&) corners[1]
     );
-    MapVertex(m_unk0xa8.m_vertices, 2) = MEVertex(
+    MapVertex(m_mapFace.m_vertices, 2) = MEVertex(
         MEVector3(left + m_viewSize.m_x, m_viewSize.m_y + top, 0.0f),
         g_colorWhite, (const MEVector2&) corners[2]
     );
-    MapVertex(m_unk0xa8.m_vertices, 3) = MEVertex(
+    MapVertex(m_mapFace.m_vertices, 3) = MEVertex(
         MEVector3(left, m_viewSize.m_y + top, 0.0f),
         g_colorWhite, (const MEVector2&) corners[3]
     );
-    m_unk0xa8.m_vertices->Unlock();
+    m_mapFace.m_vertices->Unlock();
 }
 
 // The pickup icons in texture order and the range of the speedometer.
@@ -606,7 +607,7 @@ static inline MESize2 ArrowHeading(const METransform& p_matrix)
 // names guessed
 static inline void SetArrowCorners(std::vector<MESize2>& p_points)
 {
-    const MESize2& size = g_unk0x521628;
+    const MESize2& size = g_arrowSize;
     int n = 0;
     p_points[n++] = MESize2(size.m_x * 0.5f, size.m_y * -0.5f);
     p_points[n++] = MESize2(0.0f, size.m_y * 0.5f);
@@ -627,22 +628,22 @@ static inline CObjectEntry* EntryAt(unsigned long p_offset)
 // FUNCTION: GRACHTEN 0x004460a0
 void CInGameInfoControl::UpdateMapMarkers()
 {
-    m_unk0xd8.m_vertices->Lock(6);
+    m_markersFace.m_vertices->Lock(6);
     const float& left = m_mapPosition.m_x;
     const float& top = m_mapPosition.m_y;
-    memcpy(&MapVertex(m_unk0xd8.m_vertices, 0),
-        &(const CMapVertex&) CMapVertex(MEVector3(left, top, 0.0f), g_unk0x521788[0], g_colorWhite), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0xd8.m_vertices, 1),
-        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top, 0.0f), g_unk0x521788[1], g_colorWhite), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0xd8.m_vertices, 2),
-        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top + m_mapSize.m_y, 0.0f), g_unk0x521788[2], g_colorWhite), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0xd8.m_vertices, 3),
-        &(const CMapVertex&) CMapVertex(MEVector3(left, top + m_mapSize.m_y, 0.0f), g_unk0x521788[3], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_markersFace.m_vertices, 0),
+        &(const CMapVertex&) CMapVertex(MEVector3(left, top, 0.0f), g_mapUV[0], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_markersFace.m_vertices, 1),
+        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top, 0.0f), g_mapUV[1], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_markersFace.m_vertices, 2),
+        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top + m_mapSize.m_y, 0.0f), g_mapUV[2], g_colorWhite), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_markersFace.m_vertices, 3),
+        &(const CMapVertex&) CMapVertex(MEVector3(left, top + m_mapSize.m_y, 0.0f), g_mapUV[3], g_colorWhite), sizeof(CMapVertex));
 
     std::vector<MESize2> points;
     points.resize(4);
     int vertex = 4;
-    CObjectEntry* player = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL;
+    CObjectEntry* player = m_boat ? g_objectList.FindEntry((unsigned long) m_boat) : NULL;
     unsigned int i = 0;
     unsigned long offset = 0;
     for (; i < g_objectList.GetEntryCount(); i++, offset += sizeof(CObjectEntry)) {
@@ -660,22 +661,22 @@ void CInGameInfoControl::UpdateMapMarkers()
             for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
                 ToView(*it);
             }
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521768[0], MEColor(0x45, 0xd0, 0x32)),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_arrowUV[0], MEColor(0x45, 0xd0, 0x32)),
                 sizeof(CMapVertex));
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521768[1], MEColor(0x38, 0xb8, 0x5f)),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_arrowUV[1], MEColor(0x38, 0xb8, 0x5f)),
                 sizeof(CMapVertex));
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521768[2], MEColor(0x57, 0xf9, 0x41)),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_arrowUV[2], MEColor(0x57, 0xf9, 0x41)),
                 sizeof(CMapVertex));
         }
         else {
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
                 &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
                 &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
-            memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+            memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
                 &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
         }
     }
@@ -693,7 +694,7 @@ void CInGameInfoControl::UpdateMapMarkers()
         show = InMapView(*this, waypoint);
     }
     if (show) {
-        const MESize2& size = g_unk0x521620;
+        const MESize2& size = g_waypointMarkerSize;
         points[0] = MESize2(size.m_x * -0.5f, size.m_y * -0.5f);
         points[1] = MESize2(size.m_x * 0.5f, size.m_y * -0.5f);
         points[2] = MESize2(size.m_x * 0.5f, size.m_y * 0.5f);
@@ -703,26 +704,26 @@ void CInGameInfoControl::UpdateMapMarkers()
             ToView(*it);
         }
         MEColor color = g_colorYellow;
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521748[0], color), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521748[1], color), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521748[2], color), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[3].m_x, points[3].m_y, 0.0f), g_unk0x521748[3], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_waypointUV[0], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_waypointUV[1], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_waypointUV[2], color), sizeof(CMapVertex));
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[3].m_x, points[3].m_y, 0.0f), g_waypointUV[3], color), sizeof(CMapVertex));
     }
     else {
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
             &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
             &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
             &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
+        memcpy(&MapVertex(m_markersFace.m_vertices, vertex++),
             &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
     }
-    m_unk0xd8.m_vertices->Unlock();
+    m_markersFace.m_vertices->Unlock();
 }
 
 // The speedometer needle, the pickup icon and the player's map arrow.
@@ -730,16 +731,16 @@ void CInGameInfoControl::UpdateMapMarkers()
 // FUNCTION: GRACHTEN 0x00447100
 void CInGameInfoControl::UpdateGauges()
 {
-    m_unk0x108.m_vertices->Lock(6);
+    m_gaugesFace.m_vertices->Lock(6);
     std::vector<MESize2> points;
     points.resize(4);
     float angle = 0.0f;
-    if (m_unk0xa4) {
-        g_objectList.FindEntry((unsigned long) m_unk0xa4);
+    if (m_boat) {
+        g_objectList.FindEntry((unsigned long) m_boat);
     }
-    if (m_unk0xa0) {
+    if (m_target) {
         float speed = ((float) sqrt(MEVector2(
-            m_unk0xa0->m_velocity.m_x, m_unk0xa0->m_velocity.m_z
+            m_target->m_velocity.m_x, m_target->m_velocity.m_z
         ).LengthSquared()) - g_minSpeed) / (g_maxSpeed - g_minSpeed);
         float needleSpeed;
         if (0.0f > speed) {
@@ -751,98 +752,98 @@ void CInGameInfoControl::UpdateGauges()
                 needleSpeed = MERandomFloat(0.025f) + 1.0f;
             }
         }
-        angle = (g_unk0x521600 - g_unk0x521604) * needleSpeed + g_unk0x521604;
+        angle = (g_maxNeedleAngle - g_minNeedleAngle) * needleSpeed + g_minNeedleAngle;
     }
 
     // The needle turns about a point below its centre.
-    const MESize2& pivot = g_unk0x521640;
-    const MESize2& needle = g_unk0x521648;
+    const MESize2& pivot = g_needlePivot;
+    const MESize2& needle = g_needleSize;
     points[0] = MESize2(-pivot.m_x - needle.m_x * 0.5f, -pivot.m_y - needle.m_y * 0.5f);
     points[1] = MESize2(needle.m_x * 0.5f - pivot.m_x, -pivot.m_y - needle.m_y * 0.5f);
     points[2] = MESize2(needle.m_x * 0.5f - pivot.m_x, needle.m_y * 0.5f - pivot.m_y);
     points[3] = MESize2(-pivot.m_x - needle.m_x * 0.5f, needle.m_y * 0.5f - pivot.m_y);
     TurnPoints(points, MESize2(-sin(angle), cos(angle)));
-    OffsetPoints(points, g_unk0x521650);
+    OffsetPoints(points, g_needlePosition);
     ToScreen(points);
     int vertex = 0;
     for (int i = 0; i < 4; i++) {
-        memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[i].m_x, points[i].m_y, 0.0f), g_unk0x521728[i]),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, vertex++),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[i].m_x, points[i].m_y, 0.0f), g_needleUV[i]),
             sizeof(CMapVertex));
     }
 
-    if (m_unk0xa4) {
-        if (m_unk0xa4->m_pickUp) {
-            int kind = m_unk0xa4->m_pickUp->m_type;
+    if (m_boat) {
+        if (m_boat->m_pickUp) {
+            int kind = m_boat->m_pickUp->m_type;
             if (kind < 0) {
                 kind = 0;
             }
             else if (kind > 4) {
                 kind = 4;
             }
-            m_unk0x19c = g_pickupIcons[kind];
+            m_pickUpIcon = g_pickupIcons[kind];
         }
     }
     else {
-        m_unk0x19c = 0.0f;
+        m_pickUpIcon = 0.0f;
     }
-    float scale = sin(m_unk0x1a0);
-    const MESize2& icon = g_unk0x521638;
+    float scale = sin(m_pickUpAngle);
+    const MESize2& icon = g_pickupSize;
     points[0] = MESize2(icon.m_x * -0.5f, icon.m_y * scale * -0.5f);
     points[1] = MESize2(icon.m_x * 0.5f, icon.m_y * scale * -0.5f);
     points[2] = MESize2(icon.m_x * 0.5f, icon.m_y * scale * 0.5f);
     points[3] = MESize2(icon.m_x * -0.5f, icon.m_y * scale * 0.5f);
-    OffsetPoints(points, g_unk0x521630);
+    OffsetPoints(points, g_pickupPosition);
     ToScreen(points);
     // Each pickup occupies one step along the icon strip.
     for (int j = 0; j < 4; j++) {
-        memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, vertex++),
             &(const CMapVertex&) CMapVertex(MEVector3(points[j].m_x, points[j].m_y, 0.0f),
-                g_unk0x521708[j] + MESize2(g_unk0x521660) * m_unk0x19c), sizeof(CMapVertex));
+                g_pickupIconUV[j] + MESize2(g_pickupUVStep) * m_pickUpIcon), sizeof(CMapVertex));
     }
 
     MESize2 position;
     bool visible = false;
-    if (m_unk0xa0) {
-        MEVector3 world = m_unk0xa0->m_matrix.GetTranslation();
+    if (m_target) {
+        MEVector3 world = m_target->m_matrix.GetTranslation();
         position = ToMap(world);
         visible = InMapView(*this, position);
     }
     if (visible) {
         SetArrowCorners(points);
-        TurnPoints(points, ArrowHeading(m_unk0xa0->m_matrix));
+        TurnPoints(points, ArrowHeading(m_target->m_matrix));
         OffsetPoints(points, position);
         for (std::vector<MESize2>::iterator it = points.begin(); it != points.end(); ++it) {
             ToView(*it);
         }
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), MEColor(0xc8, 0xd2, 0xdc), g_unk0x521768[0]),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 8),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), MEColor(0xc8, 0xd2, 0xdc), g_arrowUV[0]),
             sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), MEColor(0xff, 0xff, 0xff), g_unk0x521768[1]),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 9),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), MEColor(0xff, 0xff, 0xff), g_arrowUV[1]),
             sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
-            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), MEColor(0xd0, 0xe4, 0xf4), g_unk0x521768[2]),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 10),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), MEColor(0xd0, 0xe4, 0xf4), g_arrowUV[2]),
             sizeof(CMapVertex));
     }
     else {
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 8),
             &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 9),
             &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
-        memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
+        memcpy(&MapVertex(m_gaugesFace.m_vertices, 10),
             &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
     }
-    m_unk0x108.m_vertices->Unlock();
+    m_gaugesFace.m_vertices->Unlock();
 }
 
 // The text sizes' aspect: the heights divided by it give the widths. The exe
 // has the 1.3 twice, as two constants. names guessed
 // GLOBAL: GRACHTEN 0x004ed734
-static const float g_unk0x4ed734 = 1.3f;
+static const float g_textAspect = 1.3f;
 
 // GLOBAL: GRACHTEN 0x004ed738
-static const float g_unk0x4ed738 = 1.3f;
+static const float g_sectorTextAspect = 1.3f;
 
 // Times at which the countdown number reaches the centre and starts to
 // leave the screen. names guessed
@@ -856,7 +857,7 @@ static const float g_countdownOut = 0.6f;
 // copies out of line. name guessed
 static inline const MESize2& PickupOrigin()
 {
-    return g_unk0x521618;
+    return g_pickupCountPosition;
 }
 
 // The number of uses left on the pickup and the moving countdown share the
@@ -864,15 +865,15 @@ static inline const MESize2& PickupOrigin()
 // FUNCTION: GRACHTEN 0x00447cf0
 void CInGameInfoControl::UpdateCountdown()
 {
-    m_unk0x138.m_vertices->Lock(6);
+    m_countdownFace.m_vertices->Lock(6);
 
     std::vector<MESize2> corners;
     corners.resize(4);
     g_objectList.FindPlayer(); // The original discards the result.
-    if (m_unk0xa4 && m_unk0xa4->m_pickUp && m_unk0xa4->m_pickUp->m_count >= 1) {
-        float digit = min(5, m_unk0xa4->m_pickUp->m_count - 1);
+    if (m_boat && m_boat->m_pickUp && m_boat->m_pickUp->m_count >= 1) {
+        float digit = min(5, m_boat->m_pickUp->m_count - 1);
         for (int i = 0; i < 4; i++) {
-            corners[i] = g_countdownUV[i] + g_unk0x521658 * digit;
+            corners[i] = g_countdownUV[i] + g_digitUVStep * digit;
         }
     }
     else {
@@ -881,24 +882,24 @@ void CInGameInfoControl::UpdateCountdown()
         }
     }
 
-    const MESize2& size = g_unk0x521610;
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 0),
+    const MESize2& size = g_pickupCountSize;
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 0),
         &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, 0.0f), true), g_colorRed, corners[0]), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 1),
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 1),
         &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, 0.0f), true), g_colorRed, corners[1]), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 2),
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 2),
         &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, size.m_y), true), g_colorRed, corners[2]), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 3),
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 3),
         &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, size.m_y), true), g_colorRed, corners[3]), sizeof(CMapVertex));
 
-    const float& width = g_unk0x521608.m_x;
-    const float& height = g_unk0x521608.m_y;
+    const float& width = g_countdownSize.m_x;
+    const float& height = g_countdownSize.m_y;
     float x;
-    if (m_unk0x1b8 < g_countdownIn) {
-        x = (g_countdownIn - m_unk0x1b8) / g_countdownIn * (width + 0.5f) + 0.5f;
+    if (m_countdownTime < g_countdownIn) {
+        x = (g_countdownIn - m_countdownTime) / g_countdownIn * (width + 0.5f) + 0.5f;
     }
-    else if (m_unk0x1b8 < g_countdownOut) {
-        float fraction = (g_countdownOut - m_unk0x1b8) / (g_countdownOut - g_countdownIn);
+    else if (m_countdownTime < g_countdownOut) {
+        float fraction = (g_countdownOut - m_countdownTime) / (g_countdownOut - g_countdownIn);
         float amplitude = 0.0f;
         if (fraction > 0.75f) {
             amplitude = width * 0.5f;
@@ -914,35 +915,35 @@ void CInGameInfoControl::UpdateCountdown()
         }
         x = 0.5 + amplitude * sin((1.0f - fraction) * 12.566371f + 3.1415927f);
     }
-    else if (m_unk0x1b8 < g_initialCountdown) {
-        x = (g_initialCountdown - m_unk0x1b8) / (g_initialCountdown - g_countdownOut) * (width + 0.5f) - width;
+    else if (m_countdownTime < g_initialCountdown) {
+        x = (g_initialCountdown - m_countdownTime) / (g_initialCountdown - g_countdownOut) * (width + 0.5f) - width;
     }
     else {
         x = -width;
     }
-    if (m_unk0x1bc < 1) {
-        m_unk0x1bc = 1;
+    if (m_countdown < 1) {
+        m_countdown = 1;
     }
-    else if (m_unk0x1bc > 6) {
-        m_unk0x1bc = 6;
+    else if (m_countdown > 6) {
+        m_countdown = 6;
     }
     for (int k = 0; k < 4; k++) {
-        corners[k] = g_countdownUV[k] + g_unk0x521658 * (m_unk0x1bc - 1);
+        corners[k] = g_countdownUV[k] + g_digitUVStep * (m_countdown - 1);
     }
     // The cast keeps the two half-height products separate at the bottom.
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 4),
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 4),
         &(const CMapVertex&) CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
-            g_unk0x5215d8[0], corners[0]), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 5),
+            g_countdownColors[0], corners[0]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 5),
         &(const CMapVertex&) CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
-            g_unk0x5215d8[0], corners[1]), sizeof(CMapVertex));
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 6),
+            g_countdownColors[0], corners[1]), sizeof(CMapVertex));
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 6),
         &(const CMapVertex&) CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
-            g_unk0x5215d8[1], corners[2]), sizeof(CMapVertex));
+            g_countdownColors[1], corners[2]), sizeof(CMapVertex));
     int n = 8; // first vertex of the map frame, name guessed
-    memcpy(&MapVertex(m_unk0x138.m_vertices, 7),
+    memcpy(&MapVertex(m_countdownFace.m_vertices, 7),
         &(const CMapVertex&) CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
-            g_unk0x5215d8[1], corners[3]), sizeof(CMapVertex));
+            g_countdownColors[1], corners[3]), sizeof(CMapVertex));
 
     float frameX;
     float frameY;
@@ -976,11 +977,11 @@ void CInGameInfoControl::UpdateCountdown()
                 frameX = m_frameSize.m_x * 0.5f + m_viewSize.m_x + m_viewPosition.m_x;
                 break;
             }
-            MapVertex(m_unk0x138.m_vertices, n++) =
+            MapVertex(m_countdownFace.m_vertices, n++) =
                 MEVertex(MEVector3(frameX, frameY, 0.0f), g_colorWhite, g_mapFrameUV[row * 4 + column]);
         }
     }
-    m_unk0x138.m_vertices->Unlock();
+    m_countdownFace.m_vertices->Unlock();
 }
 
 // As in shuttercontrol.cpp, pass the control last so VC6 keeps it in EDI
@@ -1000,24 +1001,24 @@ void CInGameInfoControl::PlaceTexts()
         1.0f, 1.0f / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left)), 1.0f
     );
 
-    MEVector3 scale = ToScreen(MESize2(g_unk0x5215e8.m_y / g_unk0x4ed734, g_unk0x5215e8.m_y), false); // name guessed
+    MEVector3 scale = ToScreen(MESize2(g_infoTextSize.m_y / g_textAspect, g_infoTextSize.m_y), false); // name guessed
     SetTextMatrix(
-        aspect * METransform(ToScreen(g_unk0x5215f8, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
-        (MEControl*) m_unk0x168.m_ptr
+        aspect * METransform(ToScreen(g_timeTextPosition, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
+        (MEControl*) m_timeText.m_ptr
     );
     SetTextMatrix(
-        aspect * METransform(ToScreen(g_unk0x5215f0, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
-        (MEControl*) m_unk0x16c.m_ptr
+        aspect * METransform(ToScreen(g_lapTextPosition, true)) * METransform(scale.m_x, scale.m_y, 0.0f),
+        (MEControl*) m_lapText.m_ptr
     );
 
-    if (m_unk0x170) {
-        MEVector3 scale = ToScreen(MESize2(g_unk0x5215e0.m_y / g_unk0x4ed738, g_unk0x5215e0.m_y), false);
+    if (m_sectorText) {
+        MEVector3 scale = ToScreen(MESize2(g_sectorTextSize.m_y / g_sectorTextAspect, g_sectorTextSize.m_y), false);
         MEVector3 position( // name guessed
             m_frameSize.m_x * 0.5f + m_viewSize.m_x + m_viewPosition.m_x,
             m_frameSize.m_y * 0.5f + m_viewSize.m_y + m_viewPosition.m_y,
             0.0f
         );
-        ((MEControl*) (MEReferencable*) m_unk0x170)->m_matrix =
+        ((MEControl*) (MEReferencable*) m_sectorText)->m_matrix =
             aspect * METransform(position) * METransform(scale.m_x, scale.m_y, 0.0f);
     }
 }
@@ -1025,8 +1026,8 @@ void CInGameInfoControl::PlaceTexts()
 // FUNCTION: GRACHTEN 0x00448880
 void CInGameInfoControl::SetModelColor(const MEColor& p_color)
 {
-    for (int i = 0; i < ((MEModel*) m_unk0x174.m_ptr)->GetPartCount(); i++) {
-        MEFace& face = ((MEModel*) m_unk0x174.m_ptr)->GetPart(i)->m_face; // name guessed
+    for (int i = 0; i < ((MEModel*) m_pointerModel.m_ptr)->GetPartCount(); i++) {
+        MEFace& face = ((MEModel*) m_pointerModel.m_ptr)->GetPart(i)->m_face;
         face.m_vertices->Lock(3);
         for (int j = 0; j < face.m_vertices->m_count; j++) {
             if (face.m_vertices->m_vertices[j].m_position.m_z > 0.0f) {
@@ -1087,8 +1088,8 @@ void CInGameInfoControl::ToView(MESize2& p_point)
 // FUNCTION: GRACHTEN 0x00448b70
 MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
 {
-    MESize2 scale(m_mapSize.m_x / g_unk0x521780.m_x, m_mapSize.m_y / g_unk0x521780.m_y); // name guessed
-    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 scale(m_mapSize.m_x / g_mapTextureSize.m_x, m_mapSize.m_y / g_mapTextureSize.m_y); // name guessed
+    MESize2 corner(g_mapUV[0].m_x * scale.m_x, g_mapUV[0].m_y * scale.m_y);
     MESize2 offset = m_mapPosition - corner; // name guessed
     if (p_place) {
         return MEVector3(scale.m_x * p_point.m_x + offset.m_x, scale.m_y * p_point.m_y + offset.m_y, 0.0f);
@@ -1099,8 +1100,8 @@ MEVector3 CInGameInfoControl::ToScreen(const MESize2& p_point, bool p_place)
 // FUNCTION: GRACHTEN 0x00448c20
 void CInGameInfoControl::ToScreen(std::vector<MESize2>& p_points)
 {
-    MESize2 scale(m_mapSize.m_x / g_unk0x521780.m_x, m_mapSize.m_y / g_unk0x521780.m_y); // name guessed
-    MESize2 corner(g_unk0x521788[0].m_x * scale.m_x, g_unk0x521788[0].m_y * scale.m_y); // name guessed
+    MESize2 scale(m_mapSize.m_x / g_mapTextureSize.m_x, m_mapSize.m_y / g_mapTextureSize.m_y); // name guessed
+    MESize2 corner(g_mapUV[0].m_x * scale.m_x, g_mapUV[0].m_y * scale.m_y);
     MESize2 offset = m_mapPosition - corner; // name guessed
     for (std::vector<MESize2>::iterator it = p_points.begin(); it != p_points.end(); it++) {
         MESize2 point(scale.m_x * it->m_x, scale.m_y * it->m_y); // name guessed
