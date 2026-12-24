@@ -2,6 +2,8 @@
 // a header has used it. Today's compilers want to hear of it before that: the
 // build puts this in front of those files (see CMakeLists.txt).
 
+#include "vc6.h" // the compilers disagree on which of the two comes first
+
 #include "engine/mereferencable.h"
 
 class METextControl;
