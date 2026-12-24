@@ -16,6 +16,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
+# The game throws one when a file isn't there.
+if(EMSCRIPTEN)
+    add_compile_options(-fwasm-exceptions)
+    add_link_options(-fwasm-exceptions)
+endif()
+
 include(cmake/sources.cmake)
 
 # In GCC the vector would be gone before its first use: only VC6 keeps it to the
@@ -328,10 +334,15 @@ add_library(game STATIC ${GAME_SOURCES}
     compare/racelog.cpp
     platform/clock.cpp
     platform/mesdlaudio.cpp
-    platform/mesdlgpu.cpp
+    platform/meframe.cpp
     platform/mesdlinput.cpp
     platform/widescreen.cpp
 )
+if(EMSCRIPTEN)
+    target_sources(game PRIVATE platform/mewebgl.cpp)
+else()
+    target_sources(game PRIVATE platform/mesdlgpu.cpp)
+endif()
 if(MSVC)
     set(SPECIALIZE "/FI${CMAKE_CURRENT_SOURCE_DIR}/compat/specialize.h")
 else()
@@ -354,7 +365,10 @@ if(MSVC)
 else()
     # The original reads one type as another in many places, and now and then
     # asks whether "this" is NULL.
-    target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing -fno-delete-null-pointer-checks
+    if(NOT EMSCRIPTEN)
+        target_compile_options(game PUBLIC -mfpmath=387)
+    endif()
+    target_compile_options(game PUBLIC -fno-strict-aliasing -fno-delete-null-pointer-checks
         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h>"
         -Wno-unknown-pragmas -Wno-unused-result)
 endif()
@@ -384,6 +398,12 @@ target_link_libraries(game PUBLIC files mixer SDL3::SDL3)
 
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
+if(EMSCRIPTEN)
+    # The page starts it, once the player's files are there.
+    target_link_options(grachtenracer PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH
+        -sINITIAL_MEMORY=128MB -sSTACK_SIZE=1MB -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -lidbfs.js
+        "-sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS")
+endif()
 
 enable_testing()
 add_executable(port_tests tests/tests.cpp)

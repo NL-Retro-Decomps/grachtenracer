@@ -81,8 +81,8 @@ T* _Allocate(ptrdiff_t p_count, T*)
     return (T*) ::operator new((p_count < 0 ? 0 : p_count) * sizeof(T));
 }
 
-#ifdef _MSC_VER
-// GCC still has this one.
+#ifndef __GLIBCXX__
+// GCC's library still has this one.
 template <class T, class U>
 void _Construct(T* p_dest, const U& p_value)
 {
