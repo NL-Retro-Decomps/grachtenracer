@@ -21,7 +21,8 @@ In a race:
 | F1 | help |
 | Escape | asks whether to stop |
 
-Alt+Enter switches full screen on and off, in the menus too.
+Alt+Enter switches full screen on and off, in the menus too. The next time the game
+starts the way you left it.
 
 The window can have any shape. The game was made for screens of 4 by 3. On a wider
 one the menus keep that shape, with black beside them, and a race shows more of the
@@ -44,6 +45,7 @@ the game is back in its main menu and when it stops:
 They are the same files as the original's (`profile.iff`, `highscore.iff` and
 `GrachtenRacer.cfg`). The first time, the port reads the ones that the original left in
 the game's folder, so you keep your profiles and times. It never changes those.
+Whether you play in full screen is in a file of the port, `port.cfg`.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -103,7 +105,7 @@ ctest --preset windows
 | `--autopilot` | the computer steers your boat too, for tests; saves nothing without `--saves` |
 | `--fly` | fly through the track instead |
 | `--boat N` | show the boats instead, starting with this one, 1 to 10 |
-| `--window 640x480` | how big the window is; 1024x768 without it |
+| `--window 640x480` | start in a window of this size, also when you left the game in full screen; without it the window is 1024x768 |
 | `--frames N` | close the window after N frames, for tests |
 | `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
 | `--race-log FILE`, `--keys` | write down a race, to compare it with the original: see [compare/README.md](compare/README.md) |
