@@ -26,8 +26,8 @@ void FreeDriverList()
 }
 
 // In the original it is in med3d.cpp. The game plays its videos only with
-// DirectDraw 7, and the port can't play them yet.
+// DirectDraw 7. The port has its own way (game/moviemodule.cpp).
 bool MED3D::IsDirectDraw7Available()
 {
-    return false;
+    return true;
 }

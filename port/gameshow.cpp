@@ -6,6 +6,7 @@
 #include "game/editcontrol.h"
 #include "game/gameinfo.h"
 #include "game/grachtenapp.h"
+#include "game/moviemodule.h"
 #include "game/objectlist.h"
 #include "game/racemodule.h"
 #include "game/screens.h"
@@ -50,6 +51,9 @@ public:
 
     bool HandleEvent(const SDL_Event& p_event)
     {
+        if (CMovieModule* movie = dynamic_cast<CMovieModule*>(theApp.m_module)) {
+            movie->HandleEvent(p_event);
+        }
         switch (p_event.type) {
         case SDL_EVENT_QUIT:
             return !theApp.TryClose();

@@ -185,7 +185,7 @@ void Mixer::Mix(float* p_out, int p_frames)
     memset(p_out, 0, p_frames * 2 * sizeof(float));
     Lock();
     for (Voice& voice : m_lists->m_voices) {
-        MixVoice(voice, voice.m_music ? m_musicVolume : m_volume, p_out, p_frames);
+        MixVoice(voice, voice.m_ownVolume ? 1.0f : voice.m_music ? m_musicVolume : m_volume, p_out, p_frames);
     }
     Unlock();
     for (int i = 0; i < p_frames * 2; i++) {

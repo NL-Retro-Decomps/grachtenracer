@@ -12,11 +12,14 @@
 #include "files.h"
 #include "game/appfile.h"
 #include "game/bridgebounds.h"
+#include "game/game.h"
 #include "game/gameinfo.h"
 #include "game/grachtenapp.h"
+#include "game/moviemodule.h"
 #include "mesdlaudio.h"
 #include "mesdlinput.h"
 #include "mixer.h"
+#include "movie.h"
 
 // game/meiffid.cpp and game/iffids.cpp
 bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_list);
@@ -343,6 +346,14 @@ static void TestMixer()
         mixer.Mix(out, 400);
     }
     CHECK(fabs(out[0] - 0.25f) < 0.001f);
+    // A video follows neither.
+    mixer.SetMusicVolume(0.0f);
+    voice->m_ownVolume = true;
+    for (int i = 0; i < 40; i++) {
+        mixer.Mix(out, 400);
+    }
+    CHECK(fabs(out[0] - 0.25f) < 0.001f);
+    mixer.SetMusicVolume(1.0f);
 
     // However many there are, it never gets louder than a sound can be.
     for (int i = 0; i < 20; i++) {
@@ -354,6 +365,78 @@ static void TestMixer()
     mixer.Mix(out, 10);
     CHECK(out[0] > 0.9f && out[0] <= 1.0f);
     mixer.RemoveVoice(voice);
+}
+
+static bool SendEvent(CMovieModule& p_module, Uint32 p_type, SDL_Keycode p_key, bool p_repeat)
+{
+    SDL_Event event = {};
+    event.type = p_type;
+    if (p_type == SDL_EVENT_KEY_DOWN) {
+        event.key.key = p_key;
+        event.key.repeat = p_repeat;
+    }
+    p_module.HandleEvent(event);
+    return p_module.IsSkipped();
+}
+
+// Movie.mpg is our own: 64 by 48, half a second of blue and then of red, with a tone.
+static void TestMovie()
+{
+    Movie movie;
+    CHECK(!movie.Open("no such file") && movie.IsOver());
+    CHECK(!movie.Open(PortFindFile("Media/GameInfo.iff")) && movie.IsOver());
+    CHECK(movie.Open(PortFindFile("media\\movie.MPG")));
+    CHECK(movie.GetWidth() == 64 && movie.GetHeight() == 48 && !movie.IsOver());
+    std::shared_ptr<Sound> sound = movie.GetSound();
+    CHECK(sound && sound->m_rate == 44100 && sound->m_channels == 2);
+    CHECK(sound && abs(sound->m_length - 44100) < 3000);
+    CHECK(fabs(movie.GetSoundLead()) < 0.1);
+    float loudest = 0.0f;
+    for (int i = 0; sound && i < sound->m_length * 2; i++) {
+        loudest = SDL_max(loudest, fabsf(sound->m_samples[i]));
+    }
+    CHECK(loudest > 0.05f && loudest <= 1.0f);
+
+    static unsigned char pixels[64 * 48 * 4];
+    const unsigned char* middle = pixels + (24 * 64 + 32) * 4;
+    movie.GetPixels(pixels);
+    CHECK(middle[0] > 200 && middle[1] < 50 && middle[2] < 50);
+    CHECK(!movie.Advance(0.01) && movie.Advance(0.1));
+    movie.GetPixels(pixels);
+    CHECK(middle[0] > 200 && middle[2] < 50);
+    CHECK(movie.Advance(0.8) && !movie.IsOver());
+    movie.GetPixels(pixels);
+    CHECK(middle[0] < 50 && middle[2] > 200);
+    movie.Advance(1.5);
+    CHECK(movie.IsOver() && !movie.Advance(2.0));
+
+    // Half of the file: it stops early, and that is all.
+    size_t size = 0;
+    void* data = SDL_LoadFile(PortFindFile("Media/Movie.mpg").c_str(), &size);
+    CHECK(data && SDL_SaveFile("cut.mpg", data, size / 2));
+    SDL_free(data);
+    if (movie.Open("cut.mpg")) {
+        movie.Advance(5.0);
+    }
+    CHECK(movie.IsOver());
+    movie.Close();
+    remove("cut.mpg");
+
+    // Without the file the next screen comes at once.
+    CGame game; // a screen asks it for the time
+    CMovieModule missing("Media/Movies/None.mpg");
+    missing.Open();
+    CHECK(missing.Update() == CHOICE_MOVIE_DONE);
+    missing.Close();
+
+    CMovieModule keys("");
+    CHECK(!SendEvent(keys, SDL_EVENT_KEY_DOWN, SDLK_A, false));
+    CHECK(!SendEvent(keys, SDL_EVENT_KEY_DOWN, SDLK_RETURN, true)); // held since the last screen
+    CHECK(SendEvent(keys, SDL_EVENT_KEY_DOWN, SDLK_RETURN, false));
+    CMovieModule mouse("");
+    CHECK(!SendEvent(mouse, SDL_EVENT_MOUSE_BUTTON_UP, 0, false)); // the click on the last screen
+    CHECK(!SendEvent(mouse, SDL_EVENT_MOUSE_BUTTON_DOWN, 0, false));
+    CHECK(SendEvent(mouse, SDL_EVENT_MOUSE_BUTTON_UP, 0, false));
 }
 
 // The profiles go to a folder of their own, and are looked for there first.
@@ -566,6 +649,7 @@ int main(int argc, char* argv[])
     TestTransform();
     TestKeyboard();
     TestMixer();
+    TestMovie();
     TestPlaces();
     TestSaveFolder(argv[1]);
     printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
