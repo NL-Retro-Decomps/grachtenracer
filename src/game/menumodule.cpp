@@ -90,33 +90,32 @@ static MEColor g_disabledColor = MEColor(0x00, 0x00, 0x00);
 static MEColor g_titleColor = MEColor(0xb1, 0xcd, 0xff);
 
 // The struct the colour callback below writes: two unknown dwords and three
-// colours. The real size is not known, only that it reaches 0x14. names guessed
+// colours, like MEMaterial. The real size is not known, only that it reaches 0x14. names guessed
 struct MEColorCallbackData { // name guessed
     int m_unk0x00;     // name guessed
     int m_unk0x04;     // name guessed
-    MEColor m_unk0x08; // name guessed
-    MEColor m_unk0x0c; // name guessed
-    MEColor m_unk0x10; // name guessed
+    MEColor m_ambientColour;
+    MEColor m_diffuseColour;
+    MEColor m_specularColour;
 };
 
-// The championship and character menus register this through slot 0x34 of the
-// object's vtable (0x00415cfb and 0x004165ac); what the object is and when the
-// callback runs is not known yet. name guessed
+// Makes a material nearly black. The championship and character menus run it on
+// the materials of the models that cannot be chosen yet (ForEachMaterial).
 // FUNCTION: GRACHTEN 0x0041a040
-void FUN_0041a040(MEColorCallbackData* p_data)
+void DarkenMaterial(MEColorCallbackData* p_data)
 {
-    p_data->m_unk0x08 = MEColor(0x1f, 0x1f, 0x1f);
-    p_data->m_unk0x0c = MEColor(0x1f, 0x1f, 0x1f);
-    p_data->m_unk0x10 = MEColor(0x00, 0x00, 0x00);
+    p_data->m_ambientColour = MEColor(0x1f, 0x1f, 0x1f);
+    p_data->m_diffuseColour = MEColor(0x1f, 0x1f, 0x1f);
+    p_data->m_specularColour = MEColor(0x00, 0x00, 0x00);
 }
 
 // Our build emits the vtable and the scalar deleting destructor only for a
 // class with a constructor in the source.
 // FUNCTION: GRACHTEN 0x0041a0a0
 CMenuModule::CMenuModule() :
-    m_unk0x18(NULL), m_unk0x1c(0), m_unk0x20(0), m_unk0x3c(0), m_unk0x40(200.0f), m_unk0x44(1.5707964f),
-    m_choice(0), m_state(0), m_unk0x80(0), m_unk0x84(0.0f), m_unk0x88(false), m_unk0x89(false),
-    m_unk0x8a(false), m_unk0x8b(false)
+    m_menu(NULL), m_unk0x1c(0), m_shownPage(0), m_container(0), m_farPlane(200.0f), m_fieldOfView(1.5707964f),
+    m_choice(0), m_state(0), m_leaveTime(0), m_repeatDelay(0.0f), m_nextHeld(false), m_previousHeld(false),
+    m_selectHeld(false), m_escapeHeld(false)
 {
 }
 
@@ -132,9 +131,9 @@ CMenuModule::~CMenuModule()
 // FUNCTION: GRACHTEN 0x0041a310
 void CMenuModule::Close()
 {
-    delete m_unk0x18;
-    m_unk0x18 = NULL;
-    m_unk0x30.Clear();
+    delete m_menu;
+    m_menu = NULL;
+    m_camera.Clear();
 }
 
 // name guessed
@@ -157,33 +156,33 @@ void CMenuModule::Open()
         ((CRefHolder*) &g_world)->AddRefHolder();
     }
     CShutterControl* shutter = new CShutterControl(); // name guessed
-    if (m_unk0x2c != shutter) {
-        if (m_unk0x2c) {
-            m_unk0x2c->ReleaseCount();
-            m_unk0x2c.m_ptr = NULL;
+    if (m_shutter != shutter) {
+        if (m_shutter) {
+            m_shutter->ReleaseCount();
+            m_shutter.m_ptr = NULL;
         }
-        m_unk0x2c.m_ptr = shutter;
-        ((CRefHolder*) &m_unk0x2c)->AddRefHolder();
+        m_shutter.m_ptr = shutter;
+        ((CRefHolder*) &m_shutter)->AddRefHolder();
     }
-    g_world->AddChild(m_unk0x2c);
-    m_unk0x3c = new MEContainerControl(METransform(), MEVector3(0.0f, 0.0f, 0.0f));
-    g_world->AddChild(m_unk0x3c);
+    g_world->AddChild(m_shutter);
+    m_container = new MEContainerControl(METransform(), MEVector3(0.0f, 0.0f, 0.0f));
+    g_world->AddChild(m_container);
     g_world->AddChild(new MEBackground(g_colorWhite, "Background.bmp"));
     MEPivotFocusCam* camera = new MEPivotFocusCam(CThreeDwords(), CThreeDwords(), 0.0f); // name guessed
-    if (m_unk0x30.m_ptr != camera) {
-        if (m_unk0x30.m_ptr) {
-            m_unk0x30.m_ptr->ReleaseCount();
-            m_unk0x30.m_ptr = NULL;
+    if (m_camera.m_ptr != camera) {
+        if (m_camera.m_ptr) {
+            m_camera.m_ptr->ReleaseCount();
+            m_camera.m_ptr = NULL;
         }
-        m_unk0x30.m_ptr = camera;
-        ((CRefHolder*) &m_unk0x30)->AddRefHolder();
+        m_camera.m_ptr = camera;
+        ((CRefHolder*) &m_camera)->AddRefHolder();
     }
-    if (m_unk0x30.m_ptr) {
-        m_unk0x30.m_ptr->SetSpeed(0.003f);
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->SetSpeed(0.003f);
     }
-    g_world->AddChild(MenuCameraOf(m_unk0x30));
-    m_unk0x34 = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
-    m_unk0x38 = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
+    g_world->AddChild(MenuCameraOf(m_camera));
+    m_ambientLight = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
+    m_directionalLight = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
 }
 
 // name guessed
@@ -192,25 +191,25 @@ static inline void SetPageBorder(CTextBoxControl* p_box, const RECT& p_viewport)
     MEVector2 border;
     border.m_y = g_border / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left));
     border.m_x = g_border;
-    p_box->m_unk0xcc = border;
+    p_box->m_border = border;
 }
 
 // name guessed
 static inline const MERefPtr<CTextBoxControl>& PageBox(CMenuModule* p_module)
 {
-    return p_module->m_unk0x28;
+    return p_module->m_textBox;
 }
 
 // name guessed
 static inline void SetLineSpace(CTextBoxControl* p_box, float p_space)
 {
-    p_box->m_unk0x124 = p_space;
+    p_box->m_lineSpace = p_space;
 }
 
 // name guessed
-static inline const char* PageTitle(CMenuModuleUnk0x18::Page* p_page)
+static inline const char* PageTitle(C3DMenuControl::Page* p_page)
 {
-    return p_page->m_unk0x04;
+    return p_page->m_title;
 }
 
 // Align the page with the top right before applying the inset. name guessed
@@ -224,7 +223,7 @@ static inline void PlacePage(const MERefPtr<CTextBoxControl>& p_box, const MEVec
 {
     MEVector2 position(p_origin.m_x + g_pageOffset.m_x, p_origin.m_y + g_pageOffset.m_y); // name guessed
     CTextBoxControl* box = p_box; // name guessed
-    box->m_unk0xb0 = true;
+    box->m_changed = true;
     box->m_position = position;
 }
 
@@ -234,9 +233,9 @@ static inline void PlacePage(const MERefPtr<CTextBoxControl>& p_box, const MEVec
 // FUNCTION: GRACHTEN 0x0041a6c0
 void CMenuModule::ShowPage()
 {
-    MERefPtr<CTextBoxControl>& box = m_unk0x28; // name guessed
+    MERefPtr<CTextBoxControl>& box = m_textBox;
     if (box) {
-        box->FUN_00450080();
+        box->Close();
 #pragma inline_depth(0)
         if (box.m_ptr != NULL) {
             box.Clear();
@@ -256,28 +255,28 @@ void CMenuModule::ShowPage()
     }
 #pragma inline_depth()
     CTextBoxControl* title = box; // name guessed
-    title->m_unk0x139 = g_titleColor;
-    title->m_unk0x13d = g_titleColor;
+    title->m_titleTopColor = g_titleColor;
+    title->m_titleBottomColor = g_titleColor;
     CTextBoxControl* highlight = box; // name guessed
-    highlight->m_unk0x160 = true;
-    highlight->m_unk0x161 = g_titleColor;
+    highlight->m_recolorsHighlight = true;
+    highlight->m_highlightColor = g_titleColor;
     SetLineSpace(box, g_lineSpace);
     SetPageBorder(box, g_3dAPI->m_viewport);
     box->AddColumn(g_columnWidth, 2, true);
-    box->SetTitle(std::string(PageTitle(m_unk0x18->GetPage())), true);
-    for (int i = 0; i < m_unk0x18->GetPage()->Count(); i++) {
-        if (m_unk0x18->GetPage()->Get(i)->m_active) {
+    box->SetTitle(std::string(PageTitle(m_menu->GetPage())), true);
+    for (int i = 0; i < m_menu->GetPage()->Count(); i++) {
+        if (m_menu->GetPage()->Get(i)->m_active) {
             box->AddRow(g_itemColor, g_itemColor, true);
         }
         else {
             box->AddRow(g_disabledColor, g_disabledColor, false);
         }
-        PageBox(this)->SetCell(0, i, std::string(m_unk0x18->GetPage()->Get(i)->m_unk0x08));
+        PageBox(this)->SetCell(0, i, std::string(m_menu->GetPage()->Get(i)->m_label));
     }
     PlacePage(PageBox(this), PageOrigin(PageBox(this)));
-    PageBox(this)->FUN_00450070();
+    PageBox(this)->Open();
     g_world->AddChild(PageBox(this));
-    m_unk0x20 = m_unk0x18->GetPage();
+    m_shownPage = m_menu->GetPage();
 }
 
 // Leaves one state and enters another: state 2 puts the shutter away and shows
@@ -291,37 +290,37 @@ void CMenuModule::SetState(int p_state) // name guessed
     }
     switch (p_state) {
     case 2:
-        if (m_unk0x28) {
-            m_unk0x28->Kill();
-            if (m_unk0x28) {
-                m_unk0x28->ReleaseCount();
-                m_unk0x28.m_ptr = NULL;
+        if (m_textBox) {
+            m_textBox->Kill();
+            if (m_textBox) {
+                m_textBox->ReleaseCount();
+                m_textBox.m_ptr = NULL;
             }
         }
-        if (!GetName().IsEmpty() && m_unk0x24 == NULL) {
+        if (!GetName().IsEmpty() && m_help == NULL) {
             CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
-            if (m_unk0x24 != help) {
-                if (m_unk0x24) {
-                    m_unk0x24->ReleaseCount();
-                    m_unk0x24.m_ptr = NULL;
+            if (m_help != help) {
+                if (m_help) {
+                    m_help->ReleaseCount();
+                    m_help.m_ptr = NULL;
                 }
-                m_unk0x24.m_ptr = help;
+                m_help.m_ptr = help;
                 if (help) {
                     help->AddRef();
                 }
             }
-            g_world->AddChild(m_unk0x24);
+            g_world->AddChild(m_help);
         }
         break;
     case 3:
-        if (m_unk0x24) {
-            m_unk0x24->Kill();
-            m_unk0x24.Clear();
+        if (m_help) {
+            m_help->Kill();
+            m_help.Clear();
         }
         ShowPage();
         break;
     case 5:
-        m_unk0x80 = g_game->m_time;
+        m_leaveTime = g_game->m_time;
         break;
     }
     m_state = p_state;
@@ -334,18 +333,18 @@ int CMenuModule::Update()
     if (m_state == 3) {
         m_choice = HandleKeys();
     }
-    if (m_state == 2 && g_activeInput && g_keyboard && m_unk0x18) {
+    if (m_state == 2 && g_activeInput && g_keyboard && m_menu) {
         MEReadInput();
         if (g_keyboard->IsKeyDown(0x20) || g_keyboard->IsKeyDown(0x0d)) {
-            m_unk0x8a = true;
+            m_selectHeld = true;
             SetState(3);
         }
         else {
-            m_unk0x8a = false;
+            m_selectHeld = false;
         }
     }
-    FUN_0041ae20();
-    m_unk0x18->FUN_00414ce0();
+    UpdateState();
+    m_menu->UpdateCamera();
     if (m_state == 3) {
         m_choice = GetChoice();
     }
@@ -356,64 +355,64 @@ int CMenuModule::Update()
     return 0;
 }
 
-// The original loads the vtable for VTable0x24 into eax. A plain virtual call
+// The original loads the vtable for GetBackChoice into eax. A plain virtual call
 // here makes VC6 load it into edx, so name the table in a local to get the
 // same instruction.
 // FUNCTION: GRACHTEN 0x0041ac00
 int CMenuModule::HandleKeys()
 {
-    if (g_activeInput && g_keyboard && m_unk0x18) {
+    if (g_activeInput && g_keyboard && m_menu) {
         MEReadInput();
-        if (m_unk0x84 > 0.0f) {
-            m_unk0x84 -= g_game->m_frameTime * 0.001f;
+        if (m_repeatDelay > 0.0f) {
+            m_repeatDelay -= g_game->m_frameTime * 0.001f;
         }
         if (g_keyboard->IsKeyDown(VK_F1) && !GetName().IsEmpty()) {
             SetState(2);
         }
         if (g_keyboard->IsKeyDown(VK_RIGHT) || g_keyboard->IsKeyDown(VK_DOWN)) {
-            if (!m_unk0x88 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x88 ? g_repeatKeyDelay : g_initialKeyDelay;
-                m_unk0x88 = true;
-                m_unk0x18->Next();
+            if (!m_nextHeld || m_repeatDelay <= 0.0f) {
+                m_repeatDelay = m_nextHeld ? g_repeatKeyDelay : g_initialKeyDelay;
+                m_nextHeld = true;
+                m_menu->Next();
             }
         }
         else {
-            m_unk0x88 = false;
+            m_nextHeld = false;
         }
         if (g_keyboard->IsKeyDown(VK_LEFT) || g_keyboard->IsKeyDown(VK_UP)) {
-            if (!m_unk0x89 || m_unk0x84 <= 0.0f) {
-                m_unk0x84 = m_unk0x89 ? g_repeatKeyDelay : g_initialKeyDelay;
-                m_unk0x89 = true;
-                m_unk0x18->Previous();
+            if (!m_previousHeld || m_repeatDelay <= 0.0f) {
+                m_repeatDelay = m_previousHeld ? g_repeatKeyDelay : g_initialKeyDelay;
+                m_previousHeld = true;
+                m_menu->Previous();
             }
         }
         else {
-            m_unk0x89 = false;
+            m_previousHeld = false;
         }
         if (g_keyboard->IsKeyDown(VK_RETURN) || g_keyboard->IsKeyDown(VK_SPACE)) {
-            if (!m_unk0x8a) {
-                m_unk0x8a = true;
-                m_unk0x18->Select();
+            if (!m_selectHeld) {
+                m_selectHeld = true;
+                m_menu->Select();
             }
         }
         else {
-            m_unk0x8a = false;
+            m_selectHeld = false;
         }
         if (g_keyboard->IsKeyDown(VK_ESCAPE)) {
-            if (!m_unk0x8b) {
-                m_unk0x8b = true;
+            if (!m_escapeHeld) {
+                m_escapeHeld = true;
                 // On the first page escape leaves the menu.
-                if (m_unk0x18->GetCurrentItem() && m_unk0x18->GetCurrentItem()->m_unk0x14
-                    && !m_unk0x18->GetCurrentItem()->m_unk0x14->m_unk0x00) {
+                if (m_menu->GetCurrentItem() && m_menu->GetCurrentItem()->m_page
+                    && !m_menu->GetCurrentItem()->m_page->m_opener) {
                     SetState(6);
                     void** vtable = *(void***) this; // name guessed
                     return ((int (__fastcall *)(CMenuModule*)) vtable[9])(this);
                 }
-                m_unk0x18->GoBack();
+                m_menu->GoBack();
             }
         }
         else {
-            m_unk0x8b = false;
+            m_escapeHeld = false;
         }
     }
     return 0;
@@ -423,7 +422,7 @@ int CMenuModule::HandleKeys()
 // to the next state. The help text comes up only in the main menu, and only
 // until the profile has seen it. names guessed
 // FUNCTION: GRACHTEN 0x0041ae20
-void CMenuModule::FUN_0041ae20()
+void CMenuModule::UpdateState()
 {
     switch (m_state) {
     case 1:
@@ -432,20 +431,20 @@ void CMenuModule::FUN_0041ae20()
         if (GetName().CompareNoCase("MainMenu") == 0 && theApp.GetProfile()
             && !theApp.GetProfile()->KnowsHelp(GetName())) {
             CHelpTextControl* help = new CHelpTextControl(GetHelpTextId()); // name guessed
-            if (m_unk0x24 != help) {
-                if (m_unk0x24) {
-                    m_unk0x24->ReleaseCount();
-                    m_unk0x24.m_ptr = NULL;
+            if (m_help != help) {
+                if (m_help) {
+                    m_help->ReleaseCount();
+                    m_help.m_ptr = NULL;
                 }
-                m_unk0x24.m_ptr = help;
-                ((CRefHolder*) &m_unk0x24)->AddRefHolder();
+                m_help.m_ptr = help;
+                ((CRefHolder*) &m_help)->AddRefHolder();
             }
-            g_world->AddChild(m_unk0x24);
+            g_world->AddChild(m_help);
         }
         SetState(4);
         break;
     case 4:
-        if (m_unk0x2c->m_mode == 1) {
+        if (m_shutter->m_mode == 1) {
             if (GetName().CompareNoCase("MainMenu") == 0 && theApp.GetProfile()
             && !theApp.GetProfile()->KnowsHelp(GetName())) {
                 AddToList(theApp.GetProfile(), GetName());
@@ -455,24 +454,24 @@ void CMenuModule::FUN_0041ae20()
                 SetState(3);
             }
         }
-        else if (m_unk0x2c->m_mode == 3) {
-            if (m_unk0x2c) {
-                m_unk0x2c->Raise();
+        else if (m_shutter->m_mode == 3) {
+            if (m_shutter) {
+                m_shutter->Raise();
             }
         }
         break;
     case 5:
-        if (g_game->m_time > m_unk0x80) {
+        if (g_game->m_time > m_leaveTime) {
             SetState(6);
         }
         break;
     case 6:
-        if (m_unk0x2c->m_mode == 3) {
+        if (m_shutter->m_mode == 3) {
             SetState(7);
         }
-        else if (m_unk0x2c->m_mode == 1) {
-            if (m_unk0x2c) {
-                m_unk0x2c->Lower();
+        else if (m_shutter->m_mode == 1) {
+            if (m_shutter) {
+                m_shutter->Lower();
             }
         }
         break;
@@ -483,23 +482,23 @@ void CMenuModule::FUN_0041ae20()
 // FUNCTION: GRACHTEN 0x0041b150
 int CMenuModule::GetChoice()
 {
-    if (m_unk0x18) {
-        CMenuModuleUnk0x18::Item* current = m_unk0x18->GetCurrentItem(); // name guessed
-        if (m_unk0x28) {
-            if (m_unk0x18->GetPage() != m_unk0x20) {
+    if (m_menu) {
+        C3DMenuControl::Item* current = m_menu->GetCurrentItem(); // name guessed
+        if (m_textBox) {
+            if (m_menu->GetPage() != m_shownPage) {
                 ShowPage();
             }
             if (current) {
                 int i;
-                for (i = m_unk0x18->GetPage()->Count() - 1; i >= 0; i--) {
-                    if (m_unk0x18->GetPage()->Get(i) == current) {
+                for (i = m_menu->GetPage()->Count() - 1; i >= 0; i--) {
+                    if (m_menu->GetPage()->Get(i) == current) {
                         break;
                     }
                 }
-                m_unk0x28->SetHighlight(i);
+                m_textBox->SetHighlight(i);
             }
             else {
-                m_unk0x28->SetHighlight(-1);
+                m_textBox->SetHighlight(-1);
             }
         }
     }
@@ -515,20 +514,20 @@ void CMenuModule::Animate()
     g_game->Update();
     g_world->Update();
     g_3dAPI->Clear(g_colorBlack);
-    g_3dAPI->SetPerspective(0.1f, m_unk0x40, m_unk0x44);
+    g_3dAPI->SetPerspective(0.1f, m_farPlane, m_fieldOfView);
     g_world->SetFog(MEFog(1));
     g_3dAPI->SetViewport(NULL);
-    const METransform& camera = m_unk0x4c; // name guessed
+    const METransform& camera = m_cameraMatrix;
     METransform view = camera;
     view.Invert();
     g_3dAPI->SetViewTransform(view);
-    if (m_unk0x38) {
+    if (m_directionalLight) {
         // The exe builds the direction with the out-of-line three-float
         // constructor (0x00413490, CThreeDwords) and normalises it with
         // MEVector3::GetNormalized (0x0041c460); the two classes are the same
         // twelve bytes, so the cast is ours. SetDirection takes the point
         // TransformPoint returns straight from its own stack slot.
-        ((MEDirectionalLightControl*) ((CMenuControlHolder&) m_unk0x38).Get())->SetDirection(
+        ((MEDirectionalLightControl*) ((CMenuControlHolder&) m_directionalLight).Get())->SetDirection(
             camera.TransformPoint(((MEVector3*) &(const CThreeDwords&) CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
     }
     g_3dAPI->BeginScene();
@@ -548,22 +547,22 @@ void CMenuModule::Animate()
 // Puts the menu back on the item it was on last time, under the menu's
 // name. name guessed
 // FUNCTION: GRACHTEN 0x0041b400
-void CMenuModule::FUN_0041b400() // name guessed
+void CMenuModule::RestoreItem()
 {
     CMenuHistory::Items::iterator it = CMenuHistory::s_items.find(GetName()); // name guessed
-    CMenuModuleUnk0x18* menu = m_unk0x18; // name guessed
+    C3DMenuControl* menu = m_menu;
     if (menu && it != CMenuHistory::s_items.end()) {
-        menu->m_unk0x24 = it->second; // name guessed
-        menu->VTable0x00(menu->GetCurrentItem(), false);
+        menu->m_index = it->second; // name guessed
+        menu->ShowItem(menu->GetCurrentItem(), false);
     }
 }
 
 // Remembers the item the menu is on under the menu's name. name guessed
 // FUNCTION: GRACHTEN 0x0041b4c0
-void CMenuModule::FUN_0041b4c0()
+void CMenuModule::RememberItem()
 {
-    if (m_unk0x18) {
-        int item = m_unk0x18->m_unk0x24; // name guessed
+    if (m_menu) {
+        int item = m_menu->m_index;
         CMenuHistory::s_items[GetName()] = item;
     }
 }

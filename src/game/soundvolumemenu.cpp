@@ -67,38 +67,38 @@ void CSoundVolumeMenu::Open()
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10160),
         true,
-        m_unk0x9c ? "Media/Menu/Options/Sound_CD_Softest.meo" : "Media/Menu/Options/Sound_SFX_Softest.meo",
+        m_cdMusic ? "Media/Menu/Options/Sound_CD_Softest.meo" : "Media/Menu/Options/Sound_SFX_Softest.meo",
         CHOICE_VOLUME_20
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10161),
         true,
-        m_unk0x9c ? "Media/Menu/Options/Sound_CD_Soft.meo" : "Media/Menu/Options/Sound_SFX_Soft.meo",
+        m_cdMusic ? "Media/Menu/Options/Sound_CD_Soft.meo" : "Media/Menu/Options/Sound_SFX_Soft.meo",
         CHOICE_VOLUME_40
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10162),
         true,
-        m_unk0x9c ? "Media/Menu/Options/Sound_CD_Medium.meo" : "Media/Menu/Options/Sound_SFX_Medium.meo",
+        m_cdMusic ? "Media/Menu/Options/Sound_CD_Medium.meo" : "Media/Menu/Options/Sound_SFX_Medium.meo",
         CHOICE_VOLUME_60
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10163),
         true,
-        m_unk0x9c ? "Media/Menu/Options/Sound_CD_Loud.meo" : "Media/Menu/Options/Sound_SFX_Loud.meo",
+        m_cdMusic ? "Media/Menu/Options/Sound_CD_Loud.meo" : "Media/Menu/Options/Sound_SFX_Loud.meo",
         CHOICE_VOLUME_80
     ));
     entries.push_back(CSimpleMenuEntry(
         g_stringTable.GetString(10164),
         true,
-        m_unk0x9c ? "Media/Menu/Options/Sound_CD_Loudest.meo" : "Media/Menu/Options/Sound_SFX_Loudest.meo",
+        m_cdMusic ? "Media/Menu/Options/Sound_CD_Loudest.meo" : "Media/Menu/Options/Sound_SFX_Loudest.meo",
         CHOICE_VOLUME_100
     ));
-    SetEntries(m_unk0x9c ? 10158 : 10159, entries);
+    SetEntries(m_cdMusic ? 10158 : 10159, entries);
 
-    float volume = m_unk0x9c ? GetMusicVolume() : GetEffectsVolume(); // name guessed
+    float volume = m_cdMusic ? GetMusicVolume() : GetEffectsVolume(); // name guessed
     int item = GetVolumeItem(volume);        // name guessed
-    CMenuModuleUnk0x18* control = m_unk0x18; // name guessed
-    control->m_unk0x24 = item;
-    control->VTable0x00(control->GetCurrentItem(), false);
+    C3DMenuControl* control = m_menu;
+    control->m_index = item;
+    control->ShowItem(control->GetCurrentItem(), false);
 }

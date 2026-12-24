@@ -12,14 +12,13 @@
 #include "pointsort.h"
 #include "boxlayout.h"
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The title and row colours of the standings. Several files have the same two.
 
 // GLOBAL: GRACHTEN 0x00520a04
-static MEColor g_unk0x520a04 = MEColor(0xb1, 0xcd, 0xff);
+static MEColor g_standingsTitleColor = MEColor(0xb1, 0xcd, 0xff);
 
 // GLOBAL: GRACHTEN 0x00520a00
-static MEColor g_unk0x520a00 = MEColor(0x7d, 0xad, 0xff);
+static MEColor g_standingsRowColor = MEColor(0x7d, 0xad, 0xff);
 
 // FUNCTION: GRACHTEN 0x0041f140
 CChampionshipRaceModule::CChampionshipRaceModule()
@@ -50,10 +49,10 @@ void CChampionshipRaceModule::UpdateState()
 {
     switch (m_state) {
     case 7:
-        m_unk0x34->m_unk0x190 = false;
+        m_info->m_shown = false;
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            if (!m_unk0x64) {
-                m_unk0x64 = true;
+            if (!m_keyWasDown) {
+                m_keyWasDown = true;
                 CObjectEntry* first = g_objectList.m_block.m_first; // name guessed
                 unsigned long count = first ? g_objectList.m_block.m_last - first : 0; // name guessed
                 if (count >= 3) {
@@ -65,33 +64,33 @@ void CChampionshipRaceModule::UpdateState()
                 m_state = 9;
                 break;
             }
-            m_unk0x64 = true;
+            m_keyWasDown = true;
         }
         else {
-            m_unk0x64 = false;
+            m_keyWasDown = false;
         }
         ShowResults();
         UpdateRace();
         break;
     case 9:
-        m_unk0x34->m_unk0x190 = false;
+        m_info->m_shown = false;
         if (!g_keyboard->IsKeyDown(VK_SPACE) && !g_keyboard->IsKeyDown(VK_CONTROL)
             && !g_keyboard->IsKeyDown(VK_RETURN)) {
-            m_unk0x64 = false;
+            m_keyWasDown = false;
         }
         else {
-            if (!m_unk0x64) {
-                m_unk0x64 = true;
-                m_unk0x4c->Lower();
+            if (!m_keyWasDown) {
+                m_keyWasDown = true;
+                m_shutter->Lower();
                 CChampionshipInfo* tracks = theApp.m_championship; // name guessed
                 bool last = false; // name guessed: the championship's last track
                 if (tracks) {
                     last = tracks->GetTracks().back() == theApp.m_track;
                 }
-                m_unk0x4c->ShowTexts(!last);
+                m_shutter->ShowTexts(!last);
                 m_state = 8;
             }
-            m_unk0x64 = true;
+            m_keyWasDown = true;
         }
         UpdateRace();
         break;
@@ -104,7 +103,7 @@ void CChampionshipRaceModule::UpdateState()
 // The standings box. name guessed
 static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x28;
+    return p_module->m_resultsBox;
 }
 
 // The boats sorted by their points (0x28 of the entry), most first, shown in
@@ -112,7 +111,7 @@ static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 // FUNCTION: GRACHTEN 0x0041f360
 void CChampionshipRaceModule::ShowStandings()
 {
-    FUN_00420b90(true);
+    MakeResultsBox(true);
     TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275d)), true);
     TextBoxOf(this)->AddColumn(0.05f, 0, false);
     TextBoxOf(this)->AddColumn(0.3f, 0, false);
@@ -128,7 +127,7 @@ void CChampionshipRaceModule::ShowStandings()
     SortByPoints(entries.begin(), entries.end());
 
     for (i = 0; i < g_objectList.GetEntryCount(); i++) {
-        TextBoxOf(this)->AddRow(g_unk0x520a00, g_unk0x520a00, true);
+        TextBoxOf(this)->AddRow(g_standingsRowColor, g_standingsRowColor, true);
         CString name; // name guessed
         if (entries[i]->m_kind == 1) {
             if (theApp.GetProfile()) {
@@ -138,7 +137,7 @@ void CChampionshipRaceModule::ShowStandings()
         }
         else {
             name.Format("%d. %s", i + 1, (const char*) entries[i]->m_character->m_name);
-            TextBoxOf(this)->SetRowColors(i, g_unk0x520a00, g_unk0x520a00);
+            TextBoxOf(this)->SetRowColors(i, g_standingsRowColor, g_standingsRowColor);
         }
         CString points; // name guessed
         points.Format("%d", entries[i]->m_raceWords[7]);

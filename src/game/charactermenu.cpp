@@ -15,12 +15,12 @@
 extern undefined4 g_skipTextureLevels;
 
 struct MEColorCallbackData;
-void FUN_0041a040(MEColorCallbackData* p_data); // game/menumodule.cpp
+void DarkenMaterial(MEColorCallbackData* p_data); // game/menumodule.cpp
 
 // FUNCTION: GRACHTEN 0x00415f60
-CCharacterMenu::CCharacterMenu() : m_unk0x90(0)
+CCharacterMenu::CCharacterMenu() : m_savedScenery(0)
 {
-    m_unk0x44 = 1.5707964f;
+    m_fieldOfView = 1.5707964f;
 }
 
 // FUNCTION: GRACHTEN 0x00415f90
@@ -47,10 +47,10 @@ static inline std::vector<CCharacterInfo*>& GetEntries(CGameInfo* p_info)
 }
 
 // names guessed
-static inline CCharacterInfo* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk0x18::Item* p_item)
+static inline CCharacterInfo* FindEntry(CCharacterMenu* p_menu, C3DMenuControl::Item* p_item)
 {
     CGameInfo* info; // name guessed
-    if (p_menu->m_unk0x18 && (info = GetGameInfo()) != NULL && p_item) {
+    if (p_menu->m_menu && (info = GetGameInfo()) != NULL && p_item) {
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
             CCharacterInfo* candidate = GetEntries(info)[i]; // name guessed
             if (candidate && p_item->m_index == (int) i) {
@@ -67,17 +67,17 @@ static inline CCharacterInfo* FindEntry(CCharacterMenu* p_menu, CMenuModuleUnk0x
 // FUNCTION: GRACHTEN 0x004160a0
 CCharacterInfo* CCharacterMenu::GetSelectedEntry()
 {
-    return FindEntry(this, m_unk0x18->m_unk0x30);
+    return FindEntry(this, m_menu->m_selectedItem);
 }
 
 // FUNCTION: GRACHTEN 0x004160f0
 int CCharacterMenu::GetChoice()
 {
     CMenuModule::GetChoice();
-    FUN_00416c00();
-    CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    UpdateValues();
+    C3DMenuControl::Item* item = m_menu->m_selectedItem;
     CGameInfo* info; // name guessed
-    if (item && item->m_active && m_unk0x18 && (info = GetGameInfo()) != NULL) {
+    if (item && item->m_active && m_menu && (info = GetGameInfo()) != NULL) {
         CCharacterInfo* entry = NULL; // name guessed
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
             CCharacterInfo* candidate = GetEntries(info)[i]; // name guessed
@@ -88,7 +88,7 @@ int CCharacterMenu::GetChoice()
         }
         if (entry) {
             SetState(6);
-            m_unk0x2c->ShowTexts(true);
+            m_shutter->ShowTexts(true);
             return CHOICE_CHARACTER_CHOSEN;
         }
     }
@@ -101,16 +101,16 @@ static const float g_characterItemValue = 0.0f; // name guessed
 // The double the boat rocks by, kept in this file's constant pool by the
 // exe's linker. CAwardModule::Update bobs its camera by it too.
 // GLOBAL: GRACHTEN 0x004ecac8
-extern const double g_unk0x4ecac8 = 0.05;
+extern const double g_cameraBob = 0.05;
 
 // FUNCTION: GRACHTEN 0x00416170
 void CCharacterMenu::Animate()
 {
     float time = g_game->m_time * 0.001f; // name guessed: in seconds
-    if (m_unk0x30.m_ptr) {
-        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
+    if (m_camera.m_ptr) {
+        m_cameraMatrix = m_camera.m_ptr->m_matrix;
     }
-    m_unk0x4c.Translate(MEVector3(0.0f, cos(time * 0.25) * g_unk0x4ecac8, 0.0f));
+    m_cameraMatrix.Translate(MEVector3(0.0f, cos(time * 0.25) * g_cameraBob, 0.0f));
     CMenuModule::Animate();
 }
 
@@ -133,33 +133,33 @@ static inline MEPivotFocusCam* MenuCameraOf(const CMenuControlHolder& p_holder)
 void CCharacterMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x44 = 0.7853982f; // pi / 4
+    m_fieldOfView = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
-    m_unk0x3c->AddChild(new MEModelControl(METransform(MEVector3(0.0f, -0.629f, 0.0f)), "Media\\Menu\\Boats\\interface_kade.meo"));
+    m_container->AddChild(new MEModelControl(METransform(MEVector3(0.0f, -0.629f, 0.0f)), "Media\\Menu\\Boats\\interface_kade.meo"));
 
     if (g_objectList.m_stage) {
         MERefPtr<MELightControl>& current = g_objectList.m_stage->m_directionalLight; // name guessed
-        if (m_unk0x94.m_ptr != current.m_ptr) {
-            if (m_unk0x94.m_ptr) {
-                m_unk0x94.m_ptr->ReleaseCount();
-                m_unk0x94.m_ptr = NULL;
+        if (m_savedLight.m_ptr != current.m_ptr) {
+            if (m_savedLight.m_ptr) {
+                m_savedLight.m_ptr->ReleaseCount();
+                m_savedLight.m_ptr = NULL;
             }
-            m_unk0x94.m_ptr = current.m_ptr;
-            ((CRefHolder*) &m_unk0x94)->AddRefHolder();
+            m_savedLight.m_ptr = current.m_ptr;
+            ((CRefHolder*) &m_savedLight)->AddRefHolder();
         }
         MERefPtr<MELightControl>& light = g_objectList.m_stage->m_directionalLight; // name guessed
-        if (light.m_ptr != (MELightControl*) m_unk0x38.m_ptr) {
+        if (light.m_ptr != (MELightControl*) m_directionalLight.m_ptr) {
             if (light.m_ptr) {
                 light.m_ptr->ReleaseCount();
                 light.m_ptr = NULL;
             }
-            light.m_ptr = (MELightControl*) m_unk0x38.m_ptr;
+            light.m_ptr = (MELightControl*) m_directionalLight.m_ptr;
             ((CRefHolder*) &light)->AddRefHolder();
         }
     }
 
-    m_unk0x90 = g_objectList.m_scenery;
+    m_savedScenery = g_objectList.m_scenery;
     g_objectList.m_scenery = new CScenery();
     CWaterControl* water = new CWaterControl(); // name guessed
     MERefPtr<CWaterControl>& slot = g_objectList.m_scenery->m_water;
@@ -177,27 +177,27 @@ void CCharacterMenu::Open()
         g_objectList.m_scenery->m_water->m_detailedCount = 40;
         g_objectList.m_scenery->m_water->m_cellCount = 40;
         g_objectList.m_scenery->m_water->FillDampingTable();
-        MEVector2 corner(m_unk0x40, m_unk0x40); // name guessed
-        g_objectList.m_scenery->m_water->Create(MEVector2(-m_unk0x40, -m_unk0x40), corner);
-        m_unk0x3c->AddChild(g_objectList.m_scenery->m_water);
+        MEVector2 corner(m_farPlane, m_farPlane); // name guessed
+        g_objectList.m_scenery->m_water->Create(MEVector2(-m_farPlane, -m_farPlane), corner);
+        m_container->AddChild(g_objectList.m_scenery->m_water);
     }
 
     CGameInfo* info = GetGameInfo(); // name guessed
-    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(10068), NULL); // name guessed
+    C3DMenuControl::Page* page = new C3DMenuControl::Page(g_stringTable.GetString(10068), NULL); // name guessed
     if (info) {
         for (unsigned int i = 0; i < GetEntries(info).size(); i++) {
             CCharacterInfo* entry = GetEntries(info)[i]; // name guessed
             if (entry) {
                 CFakeFloatingControl* boat = new CFakeFloatingControl(entry->m_transform, entry->m_model); // name guessed
-                m_unk0x3c->AddChild(boat);
+                m_container->AddChild(boat);
                 MEModelControl* model = new MEModelControl(entry->m_characterTransform, entry->m_characterModel); // name guessed
-                m_unk0x3c->AddChild(model);
+                m_container->AddChild(model);
                 bool owned = theApp.IsCharacterUnlocked(entry); // name guessed
                 if (!owned) {
-                    boat->ForEachMaterial((MEControlCallback) FUN_0041a040);
-                    model->ForEachMaterial((MEControlCallback) FUN_0041a040);
+                    boat->ForEachMaterial((MEControlCallback) DarkenMaterial);
+                    model->ForEachMaterial((MEControlCallback) DarkenMaterial);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item( // name guessed
+                C3DMenuControl::Item* item = new C3DMenuControl::Item( // name guessed
                     i, entry->m_name, ModelName(boat->GetName()), g_characterItemValue, true, NULL, NULL
                 );
                 item->m_active = owned;
@@ -207,39 +207,39 @@ void CCharacterMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_ptr) {
-        m_unk0x30.m_ptr->SetSpeed(0.003f);
-        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->SetSpeed(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_camera.Get();
         p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
-        p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+        p_control = (MEPivotFocusCam*) m_camera.Get();
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_ptr->SetDistance(0.0f, true);
+        m_camera.m_ptr->SetDistance(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page);
-    if (m_unk0x18) {
-        m_unk0x18->SetWidth(MEVector3(0.0f, 0.0f, 0.0f));
-        FUN_0041b400();
+    m_menu = new C3DMenuControl((undefined4) m_container, MenuCameraOf(m_camera), page);
+    if (m_menu) {
+        m_menu->SetFocusOffset(MEVector3(0.0f, 0.0f, 0.0f));
+        RestoreItem();
     }
-    FUN_00416820();
+    ShowValues();
 }
 
 // Sets the vector at 0x10 and shows the current item again. name guessed
 // FUNCTION: GRACHTEN 0x00416760
-void CMenuModuleUnk0x18::SetWidth(MEVector3 p_value)
+void C3DMenuControl::SetFocusOffset(MEVector3 p_offset)
 {
-    m_unk0x10 = p_value;
-    VTable0x00(GetCurrentItem(), false);
+    m_focusOffset = p_offset;
+    ShowItem(GetCurrentItem(), false);
 }
 
 // FUNCTION: GRACHTEN 0x00416790
 void CCharacterMenu::Close()
 {
-    FUN_0041b4c0();
+    RememberItem();
     delete g_objectList.m_scenery;
     g_objectList.m_scenery = NULL;
-    g_objectList.m_scenery = m_unk0x90;
+    g_objectList.m_scenery = m_savedScenery;
     if (g_objectList.m_stage) {
-        g_objectList.m_stage->m_directionalLight = m_unk0x94;
+        g_objectList.m_stage->m_directionalLight = m_savedLight;
     }
     CMenuModule::Close();
 }
@@ -247,13 +247,13 @@ void CCharacterMenu::Close()
 // name guessed
 static inline const MERefPtr<CTextBoxControl>& StatsBox(CCharacterMenu* p_menu)
 {
-    return p_menu->m_unk0x8c;
+    return p_menu->m_valuesBox;
 }
 
 // name guessed
 static inline void SetStatsBorder(CTextBoxControl* p_box, const RECT& p_viewport)
 {
-    p_box->m_unk0xcc = MEVector2(
+    p_box->m_border = MEVector2(
         0.009375f,
         0.009375f / ((float) (p_viewport.bottom - p_viewport.top) / (p_viewport.right - p_viewport.left))
     );
@@ -271,7 +271,7 @@ static inline void PlaceStats(const MERefPtr<CTextBoxControl>& p_box, const MEVe
     MEVector2 position(p_origin.m_x + 0.025f, p_origin.m_y - 0.025f); // name guessed
     CTextBoxControl* box = p_box.m_ptr; // name guessed
     box->m_position = position;
-    box->m_unk0xb0 = true;
+    box->m_changed = true;
 }
 
 // Puts up the box beside the boats with the three texts 10069 to 10071 in its
@@ -279,11 +279,11 @@ static inline void PlaceStats(const MERefPtr<CTextBoxControl>& p_box, const MEVe
 // box closes first. MERefPtr's Clear and AddRef stay out of line here
 // (0x0041b700, 0x00403f20), as in gamemodule.cpp. names guessed
 // FUNCTION: GRACHTEN 0x00416820
-void CCharacterMenu::FUN_00416820()
+void CCharacterMenu::ShowValues()
 {
-    MERefPtr<CTextBoxControl>& box = m_unk0x8c; // name guessed
+    MERefPtr<CTextBoxControl>& box = m_valuesBox;
     if (box) {
-        box->FUN_00450080();
+        box->Close();
 #pragma inline_depth(0)
         if (box.m_ptr != NULL) {
             box.Clear();
@@ -305,7 +305,7 @@ void CCharacterMenu::FUN_00416820()
         box.AddRefHolder();
     }
 #pragma inline_depth()
-    box->m_unk0x124 = -0.003f;
+    box->m_lineSpace = -0.003f;
     SetStatsBorder(box, g_3dAPI->m_viewport);
     box->AddColumn(0.019f, 0, false);
     box->AddColumn(0.1425f, 0, false);
@@ -321,7 +321,7 @@ void CCharacterMenu::FUN_00416820()
     StatsBox(this)->SetCell(1, 1, std::string(g_stringTable.GetString(10070)));
     StatsBox(this)->SetCell(1, 2, std::string(g_stringTable.GetString(10071)));
     PlaceStats(StatsBox(this), StatsOrigin(StatsBox(this)));
-    StatsBox(this)->FUN_00450070();
+    StatsBox(this)->Open();
     g_world->AddChild(box);
 }
 
@@ -333,9 +333,9 @@ void CCharacterMenu::FUN_00416820()
 // through StatsBox in the first branch also affects how VC6 builds
 // the six temporary strings in the other branch.
 // FUNCTION: GRACHTEN 0x00416c00
-void CCharacterMenu::FUN_00416c00()
+void CCharacterMenu::UpdateValues()
 {
-    CMenuModuleUnk0x18::Item* item = m_unk0x18->GetCurrentItem(); // name guessed
+    C3DMenuControl::Item* item = m_menu->GetCurrentItem(); // name guessed
     CCharacterInfo* entry = FindEntry(this, item); // name guessed
     if (item && item->m_active && entry) {
         StatsBox(this)->SetCell(3, 0, std::string(GetText(entry->m_speed)));
@@ -346,12 +346,12 @@ void CCharacterMenu::FUN_00416c00()
         StatsBox(this)->SetCell(5, 2, std::string(entry->m_description3));
     }
     else {
-        m_unk0x8c->SetCell(3, 0, std::string("---"));
-        m_unk0x8c->SetCell(3, 1, std::string("---"));
-        m_unk0x8c->SetCell(3, 2, std::string("---"));
-        m_unk0x8c->SetCell(5, 0, std::string("---"));
-        m_unk0x8c->SetCell(5, 1, std::string("---"));
-        m_unk0x8c->SetCell(5, 2, std::string("---"));
+        m_valuesBox->SetCell(3, 0, std::string("---"));
+        m_valuesBox->SetCell(3, 1, std::string("---"));
+        m_valuesBox->SetCell(3, 2, std::string("---"));
+        m_valuesBox->SetCell(5, 0, std::string("---"));
+        m_valuesBox->SetCell(5, 1, std::string("---"));
+        m_valuesBox->SetCell(5, 2, std::string("---"));
     }
 }
 

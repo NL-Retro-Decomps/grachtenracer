@@ -8,7 +8,7 @@
 DECOMP_SIZE_ASSERT(CRipplingTextControl, 0xb8)
 
 // FUNCTION: GRACHTEN 0x0044cea0
-CRipplingTextControl::CRipplingTextControl() : m_unk0xa0(g_game->m_time - 7000)
+CRipplingTextControl::CRipplingTextControl() : m_startTime(g_game->m_time - 7000)
 {
 }
 
@@ -40,9 +40,9 @@ static inline void ClearLines(std::vector<MERefPtr<MEControl> >& p_lines)
 
 // Split the text into lines and give each one a text control. name guessed
 // FUNCTION: GRACHTEN 0x0044d010
-void CRipplingTextControl::FUN_0044d010(const char* p_text)
+void CRipplingTextControl::SetText(const char* p_text)
 {
-    ClearLines(m_unk0xa4);
+    ClearLines(m_lines);
     char* text = strdup(p_text); // name guessed
     char* line = text;           // name guessed
     char* next;                  // name guessed
@@ -57,14 +57,14 @@ void CRipplingTextControl::FUN_0044d010(const char* p_text)
             "Media\\textures\\Font_Shadow.bmp", true, false, 3
         ); // name guessed
         MERefPtr<MEControl> ref(control); // name guessed
-        m_unk0xa4.push_back(ref);
+        m_lines.push_back(ref);
     } while (line = next);
     free(text);
-    m_unk0xa0 = g_game->m_time;
+    m_startTime = g_game->m_time;
 }
 
 // FUNCTION: GRACHTEN 0x0044d190
-void CRipplingTextControl::FUN_0044d190(const char* p_image, const char* p_alpha)
+void CRipplingTextControl::SetLogo(const char* p_image, const char* p_alpha)
 {
     MEMaterial material; // name guessed
     material.m_textureFilename = p_image;
@@ -74,13 +74,13 @@ void CRipplingTextControl::FUN_0044d190(const char* p_image, const char* p_alpha
     material.m_skipLevels = 0;
     material.m_disableFog = true;
     material.m_textureEffect = p_alpha ? 7 : 1;
-    m_unk0xb4 = MELoadMaterial(material);
+    m_logo = MELoadMaterial(material);
 }
 
 // FUNCTION: GRACHTEN 0x0044d2a0
 bool CRipplingTextControl::IsDone() // name guessed
 {
-    return g_game->m_time - m_unk0xa0 >= 7000;
+    return g_game->m_time - m_startTime >= 7000;
 }
 
 // The wave's shape: the offsets of the two ends, the spread of the children
@@ -107,9 +107,9 @@ static const float g_rippleMaxStretch = 1.0f;
 void CRipplingTextControl::Update()
 {
     int now = g_game->m_time;                    // name guessed: milliseconds of game time
-    int elapsed = ((now - (int) m_unk0xa0) % 7000); // name guessed: milliseconds into the seven seconds
+    int elapsed = ((now - (int) m_startTime) % 7000); // name guessed: milliseconds into the seven seconds
     int index = 0;                               // name guessed
-    for (std::vector<MERefPtr<MEControl> >::iterator it = m_unk0xa4.begin(); it != m_unk0xa4.end(); it++, index++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator it = m_lines.begin(); it != m_lines.end(); it++, index++) {
         METransform matrix; // name guessed
         float phase = (index * 0.3f + now * 0.001f) * 5.0f; // name guessed
         float fade;                                  // name guessed
@@ -147,14 +147,14 @@ void CRipplingTextControl::Update()
 void CRipplingTextControl::Draw()
 {
     static const float width = 0.2f; // name guessed
-    MEMaterial* material = (MEMaterial*) (MEReferencable*) m_unk0xb4;                // cast guessed
+    MEMaterial* material = (MEMaterial*) (MEReferencable*) m_logo;                // cast guessed
     METexture* texture = (METexture*) (MEReferencable*) material->m_texture;          // cast guessed
     float aspect = texture ? (float) (int) texture->m_width / (int) texture->m_height : 1.0f;
     RECT& viewport = g_3dAPI->m_viewport;
     float height = width / ((float) (viewport.bottom - viewport.top) / (viewport.right - viewport.left) * aspect);
-    MEDrawRectangle(0.0f, 1.0f - height, width, height, &m_unk0xb4, &g_colorWhite);
+    MEDrawRectangle(0.0f, 1.0f - height, width, height, &m_logo, &g_colorWhite);
 
-    for (std::vector<MERefPtr<MEControl> >::iterator it = m_unk0xa4.begin(); it != m_unk0xa4.end(); it++) {
+    for (std::vector<MERefPtr<MEControl> >::iterator it = m_lines.begin(); it != m_lines.end(); it++) {
         (*it)->Draw();
     }
 }

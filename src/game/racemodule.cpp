@@ -19,17 +19,16 @@
 #include "boxlayout.h"
 #include "screens.h"
 
-// This file's copies of constants that several files define the same way.
-// What they are for is not known yet.
+// The title and row colours of the results. Several files have the same two.
 
 // GLOBAL: GRACHTEN 0x00520a34
-static MEColor g_unk0x520a34 = MEColor(0xb1, 0xcd, 0xff);
+static MEColor g_raceTitleColor = MEColor(0xb1, 0xcd, 0xff);
 
 // GLOBAL: GRACHTEN 0x00520a30
-static MEColor g_unk0x520a30 = MEColor(0x7d, 0xad, 0xff);
+static MEColor g_raceRowColor = MEColor(0x7d, 0xad, 0xff);
 
 // FUNCTION: GRACHTEN 0x004216e0
-CRaceModule::CRaceModule() : m_unk0x70(NULL), m_unk0x74(NULL), m_unk0x78(NULL), m_unk0x7c(NULL), m_unk0x80(NULL)
+CRaceModule::CRaceModule() : m_countdownSound(NULL), m_goSound(NULL), m_waypointSound(NULL), m_lapSound(NULL), m_middleText(NULL)
 {
 }
 
@@ -55,17 +54,17 @@ CRaceModule::~CRaceModule()
 // FUNCTION: GRACHTEN 0x004217f0
 void CRaceModule::Close()
 {
-    delete m_unk0x74;
-    m_unk0x74 = NULL;
-    delete m_unk0x70;
-    m_unk0x70 = NULL;
-    delete m_unk0x78;
-    m_unk0x78 = NULL;
-    delete m_unk0x7c;
-    m_unk0x7c = NULL;
-    if (m_unk0x80) {
-        m_unk0x80->Kill();
-        m_unk0x80.Clear();
+    delete m_goSound;
+    m_goSound = NULL;
+    delete m_countdownSound;
+    m_countdownSound = NULL;
+    delete m_waypointSound;
+    m_waypointSound = NULL;
+    delete m_lapSound;
+    m_lapSound = NULL;
+    if (m_middleText) {
+        m_middleText->Kill();
+        m_middleText.Clear();
     }
     CGameModule::Close();
 }
@@ -75,13 +74,13 @@ void CRaceModule::Close()
 // FUNCTION: GRACHTEN 0x00421880
 void CRaceModule::Open()
 {
-    m_unk0x70 = g_audioManager->GetStereoSource("Media\\Countdown.wav", NULL, false);
-    m_unk0x74 = g_audioManager->GetStereoSource("Media\\Go!.wav", NULL, false);
-    m_unk0x78 = g_audioManager->GetStereoSource("Media\\Waypoint.wav", NULL, false);
-    m_unk0x7c = g_audioManager->GetStereoSource("Media\\Lap.wav", NULL, false);
+    m_countdownSound = g_audioManager->GetStereoSource("Media\\Countdown.wav", NULL, false);
+    m_goSound = g_audioManager->GetStereoSource("Media\\Go!.wav", NULL, false);
+    m_waypointSound = g_audioManager->GetStereoSource("Media\\Waypoint.wav", NULL, false);
+    m_lapSound = g_audioManager->GetStereoSource("Media\\Lap.wav", NULL, false);
     CGameModule::Open();
 
-    m_unk0x80 = new METextControl(
+    m_middleText = new METextControl(
         0.5f,
         0.25f,
         0.04f,
@@ -94,17 +93,17 @@ void CRaceModule::Open()
         true,
         1
     );
-    m_unk0x84 = 0;
-    g_world->AddChild(m_unk0x80);
+    m_middleTextTime = 0;
+    g_world->AddChild(m_middleText);
 
     if (theApp.GetProfile() && !theApp.GetProfile()->KnowsHelp("PickUp")) {
-        m_unk0x88 = true;
+        m_explainsPickUps = true;
     }
     else {
-        m_unk0x88 = false;
+        m_explainsPickUps = false;
     }
-    m_unk0x89 = false;
-    m_unk0x8c = 5;
+    m_hadPickUp = false;
+    m_lastPickUp = 5;
 }
 
 // Set while the pause keys are down, so holding them pauses only once.
@@ -123,16 +122,16 @@ void CRaceModule::UpdateState()
     float time = min(0.5f, g_game->m_frameTime * 0.001f); // name guessed
     switch (m_state) {
     case 1:
-        if (m_unk0x18) {
+        if (m_paused) {
             TogglePause();
         }
-        if (m_unk0x4c.m_ptr->m_mode == 1) {
-            m_unk0x4c.m_ptr->ShowTexts(false);
+        if (m_shutter.m_ptr->m_mode == 1) {
+            m_shutter.m_ptr->ShowTexts(false);
             if (theApp.m_track) {
                 SetText(theApp.m_track->m_name, 3.5f);
             }
-            m_unk0x68 = 1.0f;
-            m_unk0x6c = 4;
+            m_countdownTime = 1.0f;
+            m_countdown = 4;
             m_state = 6;
         }
         break;
@@ -146,51 +145,51 @@ void CRaceModule::UpdateState()
             g_pauseKeyHeld =
                 g_keyboard->IsKeyDown('P') || g_keyboard->IsKeyDown(VK_PAUSE) || g_keyboard->IsKeyDown(VK_TAB);
         }
-        m_unk0x68 -= time;
-        if (m_unk0x68 <= 0.0f) {
-            m_unk0x68 += 1.0f;
-            if (--m_unk0x6c == 0) {
-                m_unk0x74->Stop();
-                m_unk0x74->Rewind();
-                m_unk0x74->Play(false);
+        m_countdownTime -= time;
+        if (m_countdownTime <= 0.0f) {
+            m_countdownTime += 1.0f;
+            if (--m_countdown == 0) {
+                m_goSound->Stop();
+                m_goSound->Rewind();
+                m_goSound->Play(false);
             }
             else {
-                m_unk0x70->Stop();
-                m_unk0x70->Rewind();
-                m_unk0x70->Play(false);
+                m_countdownSound->Stop();
+                m_countdownSound->Rewind();
+                m_countdownSound->Play(false);
             }
-            if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->SetCountdown(m_unk0x6c);
+            if (m_info.m_ptr) {
+                m_info.m_ptr->SetCountdown(m_countdown);
             }
         }
-        if (m_unk0x6c == 0) {
-            if (m_unk0x34.m_ptr) {
-                m_unk0x34.m_ptr->m_unk0x190 = true;
+        if (m_countdown == 0) {
+            if (m_info.m_ptr) {
+                m_info.m_ptr->m_shown = true;
             }
             g_objectList.SwitchOnBoats();
             m_state = 2;
         }
         break;
     case 7:
-        if (m_unk0x34.m_ptr) {
-            m_unk0x34.m_ptr->m_unk0x190 = false;
+        if (m_info.m_ptr) {
+            m_info.m_ptr->m_shown = false;
         }
         if (g_keyboard->IsKeyDown(VK_SPACE) || g_keyboard->IsKeyDown(VK_CONTROL) || g_keyboard->IsKeyDown(VK_RETURN)) {
-            if (!m_unk0x64) {
-                m_unk0x4c.m_ptr->Lower();
-                m_unk0x4c.m_ptr->ShowTexts(false);
+            if (!m_keyWasDown) {
+                m_shutter.m_ptr->Lower();
+                m_shutter.m_ptr->ShowTexts(false);
                 m_state = 8;
             }
-            m_unk0x64 = true;
+            m_keyWasDown = true;
         }
         else {
-            m_unk0x64 = false;
+            m_keyWasDown = false;
         }
         ShowResults();
         UpdateRace();
         break;
     case 8:
-        if (m_unk0x4c.m_ptr->m_mode == 3) {
+        if (m_shutter.m_ptr->m_mode == 3) {
             m_choice = CHOICE_RACE_DONE;
             m_state = 5;
         }
@@ -199,12 +198,12 @@ void CRaceModule::UpdateState()
         CGameModule::UpdateState();
         break;
     }
-    if (m_unk0x84 >= 0.0f && !m_unk0x18) {
-        m_unk0x84 -= time;
-        m_unk0x80->m_visible = true;
+    if (m_middleTextTime >= 0.0f && !m_paused) {
+        m_middleTextTime -= time;
+        m_middleText->m_visible = true;
     }
     else {
-        m_unk0x80->m_visible = false;
+        m_middleText->m_visible = false;
     }
 }
 
@@ -212,9 +211,9 @@ void CRaceModule::UpdateState()
 // FUNCTION: GRACHTEN 0x00421ce0
 void CRaceModule::SetText(const CString& p_text, float p_value) // name guessed
 {
-    if (m_unk0x80) {
-        ((METextControl*) ((CMenuControlHolder&) m_unk0x80).Get())->SetText(p_text);
-        m_unk0x84 = p_value;
+    if (m_middleText) {
+        ((METextControl*) ((CMenuControlHolder&) m_middleText).Get())->SetText(p_text);
+        m_middleTextTime = p_value;
     }
 }
 
@@ -257,8 +256,8 @@ static inline void NotePickUp()
 // names guessed
 static inline void SetLapRecord(CInGameInfoControl* p_info, bool p_record)
 {
-    p_info->m_unk0x1a8 = 5.0f;
-    p_info->m_unk0x1a4 = p_record;
+    p_info->m_lapNoteTime = 5.0f;
+    p_info->m_isRecord = p_record;
 }
 
 // Once a frame: shows which power-up the player picked up (once, until the
@@ -274,11 +273,11 @@ void CRaceModule::UpdateRace()
     long frameTime = g_game->m_frameTime; // name guessed
     float time = frameTime * 0.001f; // name guessed
     CObjectEntry* player = g_objectList.FindPlayer(); // name guessed
-    if (player && player->m_boat.m_ptr && m_unk0x88) {
-        if (PlayerBoat(player)->m_pickUp && (!m_unk0x89 || m_unk0x8c != PlayerPickUp(player))) {
-            m_unk0x8c = PlayerPickUp(player);
+    if (player && player->m_boat.m_ptr && m_explainsPickUps) {
+        if (PlayerBoat(player)->m_pickUp && (!m_hadPickUp || m_lastPickUp != PlayerPickUp(player))) {
+            m_lastPickUp = PlayerPickUp(player);
             NotePickUp();
-            switch (m_unk0x8c) {
+            switch (m_lastPickUp) {
             case 0:
                 SetText(g_stringTable.GetString(0x2743), 3.0f);
                 break;
@@ -296,7 +295,7 @@ void CRaceModule::UpdateRace()
                 break;
             }
         }
-        m_unk0x89 = PlayerBoat(player)->m_pickUp != NULL;
+        m_hadPickUp = PlayerBoat(player)->m_pickUp != NULL;
     }
 
     unsigned long i;
@@ -341,15 +340,15 @@ void CRaceModule::UpdateRace()
                 text.Format("%s %d", g_stringTable.GetString(0x2719), (int) player->m_race.m_laps + 1);
                 SetText(text, 2.0f);
             }
-            CInGameInfoControl* info = m_unk0x34.m_ptr; // name guessed
+            CInGameInfoControl* info = m_info.m_ptr; // name guessed
             if (info) {
                 CTrackInfo* track = RaceTrack(); // name guessed
                 SetLapRecord(info, ((CHighScoreTable&) theApp.m_highScores).IsLapRecord(track, player->m_race.m_lastLap));
             }
-            m_unk0x7c->Play(false);
+            m_lapSound->Play(false);
             ((CHighScoreTable&) theApp.m_highScores).AddLapTime(RaceTrack(), player->m_race.m_lastLap, theApp.GetProfile()->m_name);
             if (player->m_race.m_laps == g_objectList.m_stage->m_laps) {
-                FUN_00422da0(player->m_boat.m_ptr);
+                HandToComputer(player->m_boat.m_ptr);
                 ((CHighScoreTable&) theApp.m_highScores).AddRaceTime(RaceTrack(), player->m_race.m_raceTime, theApp.GetProfile()->m_name);
                 ShowResultsBox();
                 m_state = 7;
@@ -358,7 +357,7 @@ void CRaceModule::UpdateRace()
         else {
             entries[i].m_race.m_waypoint++;
             if (&entries[i] == player) {
-                m_unk0x78->Play(false);
+                m_waypointSound->Play(false);
             }
         }
     }
@@ -398,13 +397,13 @@ void CRaceModule::UpdateRace()
 // The results box. name guessed
 static inline CTextBoxControl* TextBoxOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x28;
+    return p_module->m_resultsBox;
 }
 
 // name guessed
 static inline MEControl* CameraOf(CGameModule* p_module)
 {
-    return p_module->m_unk0x3c;
+    return p_module->m_camera;
 }
 
 // Takes p_camera into p_ref through the out-of-line ReleaseCount (0x00404530)
@@ -431,16 +430,16 @@ static inline void SetCamera(MECameraControl*& p_ref, MECameraControl* p_camera)
 // FUNCTION: GRACHTEN 0x00422790
 void CRaceModule::ShowResultsBox()
 {
-    MEControl* target = m_unk0x3c.m_ptr->m_target;
-    if (m_unk0x3c.m_ptr) {
-        m_unk0x3c.m_ptr->Kill();
-        SetCamera(m_unk0x3c.m_ptr, NULL);
+    MEControl* target = m_camera.m_ptr->m_target;
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->Kill();
+        SetCamera(m_camera.m_ptr, NULL);
     }
-    SetCamera(m_unk0x3c.m_ptr, new CDirectorCamera());
+    SetCamera(m_camera.m_ptr, new CDirectorCamera());
     g_world->AddChild(CameraOf(this));
-    m_unk0x3c.m_ptr->SetTarget(target);
+    m_camera.m_ptr->SetTarget(target);
 
-    FUN_00420b90(true);
+    MakeResultsBox(true);
     TextBoxOf(this)->SetTitle(std::string(g_stringTable.GetString(0x275c)), false);
     TextBoxOf(this)->AddColumn(0.05f, 0, false);
     TextBoxOf(this)->AddColumn(0.3f, 0, false);
@@ -474,7 +473,7 @@ void CRaceModule::ShowResults()
         }
         else {
             name.Format("%d. %s", i + 1, (const char*) g_objectList.m_block.m_first[i].m_character->m_name);
-            TextBoxOf(this)->SetRowColors(i, g_unk0x520a30, g_unk0x520a30);
+            TextBoxOf(this)->SetRowColors(i, g_raceRowColor, g_raceRowColor);
         }
         CString minutesText;    // name guessed
         CString secondsText;    // name guessed
@@ -509,7 +508,7 @@ static inline MEVector3 UnitOf(const MEVector3& p_vector)
 // on the leg of the route graph, at one of the two ends of the finish line
 // (the last waypoint), that points most the way the boat is facing.
 // FUNCTION: GRACHTEN 0x00422da0
-void CRaceModule::FUN_00422da0(MEControl* p_boat)
+void CRaceModule::HandToComputer(MEControl* p_boat)
 {
     if (p_boat == NULL) {
         return;

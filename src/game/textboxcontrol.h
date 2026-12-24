@@ -11,28 +11,28 @@ struct MESize2;
 // One cell in the column lists at CTextBoxControl + 0x188. name guessed
 // SIZE 0x20
 struct CTextBoxLine {
-    CTextBoxLine() : m_unk0x14(0.0f, 0.0f, 0.0f) {}
+    CTextBoxLine() : m_position(0.0f, 0.0f, 0.0f) {}
 
     std::string m_text;                // 0x00, name guessed
-    MERefPtr<METextControl> m_unk0x10; // 0x10, type guessed from SetCell
-    MEVector3 m_unk0x14;               // 0x14, name guessed: where, in the box
+    MERefPtr<METextControl> m_control; // 0x10, type guessed from SetCell
+    MEVector3 m_position;              // 0x14, where, in the box
 };
 
 // The element types of the vectors at CTextBoxControl + 0x168 and + 0x178.
 // names guessed
-struct CTextBoxUnk0x168 { // SIZE 0x10
-    int m_unk0x00;             // 0x00, name guessed: 1 puts the text at the right of the column, 2 in its middle
-    bool m_unk0x04;            // 0x04, name guessed: the column is as wide as its widest text
+struct CTextBoxColumn { // SIZE 0x10
+    int m_align;               // 0x00, 1 puts the text at the right of the column, 2 in its middle
+    bool m_autoWidth;          // 0x04, the column is as wide as its widest text
     undefined m_unk0x05[0x03]; // 0x05
-    float m_unk0x08;           // 0x08, 0x004500f0 adds these up
-    float m_unk0x0c;           // 0x0c, name guessed: the least width
+    float m_width;             // 0x08, 0x004500f0 adds these up
+    float m_minWidth;          // 0x0c, the least width
 };
 
 // MEColor is four bytes, so the row needs no padding.
-struct CTextBoxUnk0x178 { // SIZE 0x09, the size from the divide by 9 in its size()
-    MEColor m_unk0x00; // 0x00, name guessed: the row's colours, back when the highlight leaves it
-    MEColor m_unk0x04; // 0x04
-    bool m_unk0x08;    // 0x08, name guessed: the row can be highlighted
+struct CTextBoxRow { // SIZE 0x09, the size from the divide by 9 in its size()
+    MEColor m_topColor;    // 0x00, the row's colours, back when the highlight leaves it
+    MEColor m_bottomColor; // 0x04
+    bool m_canHighlight;   // 0x08, the row can be highlighted
 };
 
 // FUNCTION: GRACHTEN 0x00450620
@@ -67,63 +67,63 @@ public:
     void Draw();          // vtable+0x0c, draws the box and places the text controls
     float GetDrawDepth(); // vtable+0x1c, METextControl's distance
     CString GetName();    // vtable+0x24
-    void FUN_00450070();  // 0x00450070, sets 0xa0 and 0xa4 to 0
-    void FUN_00450080();  // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
+    void Open();          // 0x00450070, sets 0xa0 and 0xa4 to 0
+    void Close();         // 0x00450080, sets 0xa0 to 2 and 0xa4 to 0
     MEVector2 GetSize(); // name guessed: the text with the border on both sides
     MEVector2 GetTextSize(bool p_withTitle); // 0x004500f0, names guessed
     void SetHighlight(int p_index);
     // name guessed: puts the box at p_position and draws it again
     void SetPosition(const MEVector2& p_position)
     {
-        m_unk0xb0 = true;
+        m_changed = true;
         m_position.m_x = p_position.m_x;
         m_position.m_y = p_position.m_y;
     }
-    void AddColumn(float p_width, int p_align, bool p_unk); // 0x00450490, names guessed
-    void AddRow(const MEColor& p_a, const MEColor& p_b, bool p_unk); // 0x004506a0, names guessed
+    void AddColumn(float p_width, int p_align, bool p_autoWidth); // 0x00450490, names guessed
+    void AddRow(const MEColor& p_topColor, const MEColor& p_bottomColor, bool p_canHighlight); // 0x004506a0, names guessed
     void SetTitle(const std::string& p_title, bool p_show); // name guessed: an empty title has no text control
     void SetCell(int p_column, int p_row, const std::string& p_text); // name guessed
     void SetRealTime(bool p_realTime); // name guessed: times the box with GetTickCount from now on
     void SetRowColors(int p_row, const MEColor& p_a, const MEColor& p_b); // name guessed: keeps them and gives them to the row's texts
     void UpdateFrame(); // name guessed: fills the frame's vertices
-    void FUN_00451880(); // name guessed: recolours the highlighted row and places the title and the texts
+    void PlaceTexts(); // recolours the highlighted row and places the title and the texts
     MEVector2 GetCellPosition(int p_column, int p_row); // 0x00450200, name guessed
 
-    int m_unk0xa0;                      // 0xa0, name guessed: 0 opening, 1 open, 2 closing
-    float m_unk0xa4;                    // 0xa4, name guessed: the time in this mode, in seconds
-    MEVector2 m_position;               // 0xa8, name guessed: y grows while the box closes
-    bool m_unk0xb0;                     // 0xb0, name guessed: draw everything once more; slot 0x0c clears it
-    bool m_unk0xb1;                     // 0xb1, name guessed: time it with GetTickCount
-    undefined m_unk0xb2[0x02];          // 0xb2
-    DWORD m_unk0xb4;                    // 0xb4, name guessed: the last GetTickCount
-    MEVector2 m_unk0xb8;                // 0xb8, name guessed: the scale across and down
-    MEVector3 m_unk0xc0;                // 0xc0, the box turns about z while it closes
-    MEVector2 m_unk0xcc;                // 0xcc, name guessed: the border
-    MEFace m_unk0xd4;                   // 0xd4
-    std::string m_unk0x104;             // 0x104
-    float m_unk0x114;                   // 0x114, name guessed: the size of a cell's text?
-    float m_unk0x118;                   // 0x118, name guessed: the height of a line?
-    float m_unk0x11c;                   // 0x11c, name guessed: the title's height?
-    float m_unk0x120;                   // 0x120
-    float m_unk0x124;                   // 0x124, name guessed: the space between lines?
-    std::string m_unk0x128;             // 0x128, name guessed: the title?
-    bool m_unk0x138;                    // 0x138, name guessed: the title is shown
-    MEColor m_unk0x139;                 // 0x139, name guessed: the title's colours
-    MEColor m_unk0x13d;                 // 0x13d
-    undefined m_unk0x141[0x03];         // 0x141
-    MERefPtr<METextControl> m_unk0x144; // 0x144, name guessed: the title
-    bool m_unk0x148;                    // 0x148, name guessed: a line is highlighted
-    int m_unk0x14c;                     // 0x14c, name guessed: the highlighted line
-    int m_unk0x150;                     // 0x150, name guessed: the one before
-    float m_unk0x154;                   // 0x154, name guessed: where the highlight is
-    float m_unk0x158;                   // 0x158, name guessed: where it goes
-    float m_unk0x15c;                   // 0x15c
-    bool m_unk0x160;                    // 0x160, name guessed: the highlighted row changes colour
-    MEColor m_unk0x161;                 // 0x161, name guessed: the highlighted row's colour
-    undefined m_unk0x165[0x03];         // 0x165
-    std::vector<CTextBoxUnk0x168> m_unk0x168; // 0x168, name guessed: the columns?
-    std::vector<CTextBoxUnk0x178> m_unk0x178; // 0x178, name guessed: the rows?
-    std::vector<std::vector<CTextBoxLine> > m_unk0x188; // 0x188, name guessed: the lines?
+    int m_mode;                                      // 0xa0, 0 opening, 1 open, 2 closing
+    float m_modeTime;                                // 0xa4, the time in this mode, in seconds
+    MEVector2 m_position;                            // 0xa8, name guessed: y grows while the box closes
+    bool m_changed;                                  // 0xb0, draw everything once more; slot 0x0c clears it
+    bool m_realTime;                                 // 0xb1, time it with GetTickCount
+    undefined m_unk0xb2[0x02];                       // 0xb2
+    DWORD m_lastTick;                                // 0xb4, the last GetTickCount
+    MEVector2 m_scale;                               // 0xb8, the scale across and down
+    MEVector3 m_rotation;                            // 0xc0, the box turns about z while it closes
+    MEVector2 m_border;                              // 0xcc, the border
+    MEFace m_face;                                   // 0xd4
+    std::string m_font;                              // 0x104
+    float m_charWidth;                               // 0x114, of the cells' texts
+    float m_charHeight;                              // 0x118, also the height of a row
+    float m_titleCharWidth;                          // 0x11c, of the title
+    float m_titleCharHeight;                         // 0x120
+    float m_lineSpace;                               // 0x124, the space between rows
+    std::string m_title;                             // 0x128
+    bool m_showTitle;                                // 0x138, the title is shown
+    MEColor m_titleTopColor;                         // 0x139, the title's colours
+    MEColor m_titleBottomColor;                      // 0x13d
+    undefined m_unk0x141[0x03];                      // 0x141
+    MERefPtr<METextControl> m_titleText;             // 0x144, the title
+    bool m_highlighted;                              // 0x148, a line is highlighted
+    int m_highlight;                                 // 0x14c, the highlighted line
+    int m_lastHighlight;                             // 0x150, the one before
+    float m_highlightY;                              // 0x154, where the highlight is
+    float m_highlightTargetY;                        // 0x158, where it goes
+    float m_highlightHeight;                         // 0x15c
+    bool m_recolorsHighlight;                        // 0x160, the highlighted row changes colour
+    MEColor m_highlightColor;                        // 0x161, the highlighted row's colour
+    undefined m_unk0x165[0x03];                      // 0x165
+    std::vector<CTextBoxColumn> m_columns;           // 0x168
+    std::vector<CTextBoxRow> m_rows;                 // 0x178
+    std::vector<std::vector<CTextBoxLine> > m_cells; // 0x188, by column, then by row
 };
 
 // TEMPLATE: GRACHTEN 0x00409a80
@@ -146,10 +146,10 @@ public:
 // The inserts of the box's lists and the element copies they call; AddColumn
 // and AddRow call them out of line. names guessed
 // TEMPLATE: GRACHTEN 0x00451d50
-// ?insert@?$vector@UCTextBoxUnk0x168@@V?$allocator@UCTextBoxUnk0x168@@@std@@@std@@QAEXPAUCTextBoxUnk0x168@@IABU3@@Z
+// ?insert@?$vector@UCTextBoxColumn@@V?$allocator@UCTextBoxColumn@@@std@@@std@@QAEXPAUCTextBoxColumn@@IABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x00452060
-// ?insert@?$vector@UCTextBoxUnk0x178@@V?$allocator@UCTextBoxUnk0x178@@@std@@@std@@QAEXPAUCTextBoxUnk0x178@@IABU3@@Z
+// ?insert@?$vector@UCTextBoxRow@@V?$allocator@UCTextBoxRow@@@std@@@std@@QAEXPAUCTextBoxRow@@IABU3@@Z
 
 // TEMPLATE: GRACHTEN 0x00452390
 // ?insert@?$vector@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@V?$allocator@V?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@std@@@2@@std@@QAEXPAV?$vector@UCTextBoxLine@@V?$allocator@UCTextBoxLine@@@std@@@2@IABV32@@Z

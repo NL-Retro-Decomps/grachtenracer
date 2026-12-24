@@ -8,17 +8,17 @@ extern undefined4 g_skipTextureLevels;
 // FUNCTION: GRACHTEN 0x0041d6f0
 CSimpleMenu::CSimpleMenu()
 {
-    m_unk0x44 = 0.7853982f; // pi / 4
+    m_fieldOfView = 0.7853982f; // pi / 4
 }
 
 // FUNCTION: GRACHTEN 0x0041d7e0
 int CSimpleMenu::GetChoice()
 {
     CMenuModule::GetChoice();
-    CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30;
+    C3DMenuControl::Item* item = m_menu->m_selectedItem;
     if (item && item->m_active) {
         SetState(6);
-        return m_unk0x8c[item->m_index].m_value;
+        return m_entries[item->m_index].m_value;
     }
     return 0;
 }
@@ -26,7 +26,7 @@ int CSimpleMenu::GetChoice()
 // FUNCTION: GRACHTEN 0x0041d820
 void CSimpleMenu::Animate()
 {
-    m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
+    m_cameraMatrix = m_camera.m_ptr->m_matrix;
     CMenuModule::Animate();
 }
 
@@ -36,18 +36,18 @@ void CSimpleMenu::Animate()
 void CSimpleMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x30.m_ptr->SetSpeed(0.003f);
-    MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+    m_camera.m_ptr->SetSpeed(0.003f);
+    MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_camera.Get();
     p_control->SetFocus(CThreeDwords(0.0f, 5.0f, 0.0f), 1);
-    p_control = (MEPivotFocusCam*) m_unk0x30.Get();
+    p_control = (MEPivotFocusCam*) m_camera.Get();
     p_control->SetPivot(CThreeDwords(), 1);
-    m_unk0x30.m_ptr->SetDistance(0.0f, true);
+    m_camera.m_ptr->SetDistance(0.0f, true);
 }
 
 // The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.
 void CSimpleMenu::Close()
 {
-    FUN_0041b4c0();
+    RememberItem();
     CMenuModule::Close();
 }
 
@@ -62,22 +62,22 @@ static inline MEPivotFocusCam* CameraOf(const CMenuControlHolder& p_holder) // n
 // FUNCTION: GRACHTEN 0x0041d8b0
 void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p_entries) // name guessed
 {
-    m_unk0x8c = p_entries;
+    m_entries = p_entries;
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
-    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(p_title), NULL); // name guessed
-    for (int i = 0; i < m_unk0x8c.size(); i++) {
-        unsigned int count = m_unk0x8c.size(); // name guessed
+    C3DMenuControl::Page* page = new C3DMenuControl::Page(g_stringTable.GetString(p_title), NULL); // name guessed
+    for (int i = 0; i < m_entries.size(); i++) {
+        unsigned int count = m_entries.size(); // name guessed
         METransform matrix = METransform((MEVector3*) &(const MEVector3&) MEVector3(15.0f, 0.0f, 0.0f), MEVector3(i * 6.2831855f / count + 0.1f, 0.0f, 0.0f))
                            * METransform(MEVector3(1.5707964f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)); // name guessed
-        MEModelControl* model = new MEModelControl(matrix, m_unk0x8c[i].m_model); // name guessed
-        m_unk0x3c->AddChild(model);
-        page->AddItem(new CMenuModuleUnk0x18::Item(i, m_unk0x8c[i].m_unk0x00, model->GetName(), -1.0f, m_unk0x8c[i].m_unk0x04, NULL, NULL));
+        MEModelControl* model = new MEModelControl(matrix, m_entries[i].m_model);
+        m_container->AddChild(model);
+        page->AddItem(new C3DMenuControl::Item(i, m_entries[i].m_text, model->GetName(), -1.0f, m_entries[i].m_active, NULL, NULL));
     }
     g_skipTextureLevels = saved;
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, CameraOf(m_unk0x30), page);
-    m_unk0x18->SetWidth(MEVector3(0.0f, 2.0f, 0.0f));
-    FUN_0041b400();
+    m_menu = new C3DMenuControl((undefined4) m_container, CameraOf(m_camera), page);
+    m_menu->SetFocusOffset(MEVector3(0.0f, 2.0f, 0.0f));
+    RestoreItem();
 }
 
 // Copies a range of entries into an existing table, string by string. name guessed
@@ -85,8 +85,8 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
 CSimpleMenuEntry* CopyMenuEntries(CSimpleMenuEntry* p_first, CSimpleMenuEntry* p_last, CSimpleMenuEntry* p_dest) // name guessed
 {
     while (p_first != p_last) {
-        p_dest->m_unk0x00 = p_first->m_unk0x00;
-        p_dest->m_unk0x04 = p_first->m_unk0x04;
+        p_dest->m_text = p_first->m_text;
+        p_dest->m_active = p_first->m_active;
         p_dest->m_model = p_first->m_model;
         p_dest->m_value = p_first->m_value;
         p_first++;

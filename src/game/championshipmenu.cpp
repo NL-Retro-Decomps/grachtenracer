@@ -7,11 +7,11 @@
 extern undefined4 g_skipTextureLevels;
 
 struct MEColorCallbackData;
-void FUN_0041a040(MEColorCallbackData* p_data); // game/menumodule.cpp
+void DarkenMaterial(MEColorCallbackData* p_data); // game/menumodule.cpp
 
 // The item value the championship menu gives every championship. name guessed
 // GLOBAL: GRACHTEN 0x004eca58
-static const float g_unk0x4eca58 = 0.0f;
+static const float g_championshipItemDistance = 0.0f;
 
 // FUNCTION: GRACHTEN 0x00415a70
 CChampionshipMenu::CChampionshipMenu()
@@ -61,10 +61,10 @@ static inline const CString& ModelName(const CString& p_name)
 void CChampionshipMenu::Open()
 {
     CMenuModule::Open();
-    m_unk0x44 = 0.7853982f; // pi / 4
+    m_fieldOfView = 0.7853982f; // pi / 4
     undefined4 saved = g_skipTextureLevels; // name guessed
     g_skipTextureLevels = 0;
-    CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10066 : 10065), NULL); // name guessed
+    C3DMenuControl::Page* page = new C3DMenuControl::Page(g_stringTable.GetString(IsOnScreen(SCREEN_QUICK_RACE_CHAMPIONSHIP_MENU, SCREEN_QUICK_RACE_TRACK_MENU, SCREEN_QUICK_RACE_CHARACTER_MENU, SCREEN_QUICK_RACE) ? 10066 : 10065), NULL); // name guessed
     CGameInfo* info = GetGameInfo(); // name guessed
     if (info) {
         std::vector<CChampionshipInfo*>& entries = info->GetChampionships(); // name guessed
@@ -73,11 +73,11 @@ void CChampionshipMenu::Open()
             if (entry) {
                 bool owned = theApp.IsChampionshipUnlocked(entry); // name guessed
                 MEModelControl* model = new MEModelControl(entry->m_info.m_transform, entry->m_info.m_model); // name guessed
-                m_unk0x3c->AddChild(model);
+                m_container->AddChild(model);
                 if (!owned) {
-                    model->ForEachMaterial((MEControlCallback) FUN_0041a040);
+                    model->ForEachMaterial((MEControlCallback) DarkenMaterial);
                 }
-                CMenuModuleUnk0x18::Item* item = new CMenuModuleUnk0x18::Item(i, entry->m_info.m_name, ModelName(model->GetName()), g_unk0x4eca58, true, NULL, NULL); // name guessed
+                C3DMenuControl::Item* item = new C3DMenuControl::Item(i, entry->m_info.m_name, ModelName(model->GetName()), g_championshipItemDistance, true, NULL, NULL); // name guessed
                 item->m_active = owned;
                 page->AddItem(item);
             }
@@ -85,30 +85,30 @@ void CChampionshipMenu::Open()
     }
     g_skipTextureLevels = saved;
 
-    if (m_unk0x30.m_ptr) {
-        m_unk0x30.m_ptr->SetSpeed(0.003f);
-        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+    if (m_camera.m_ptr) {
+        m_camera.m_ptr->SetSpeed(0.003f);
+        MEPivotFocusCam* p_control = (MEPivotFocusCam*) m_camera.Get(); // name guessed
         p_control->SetFocus(CThreeDwords(0.0f, 1.5f, 0.0f), 1);
-        p_control = (MEPivotFocusCam*) m_unk0x30.Get(); // name guessed
+        p_control = (MEPivotFocusCam*) m_camera.Get(); // name guessed
         p_control->SetPivot(CThreeDwords(), 1);
-        m_unk0x30.m_ptr->SetDistance(0.0f, true);
+        m_camera.m_ptr->SetDistance(0.0f, true);
     }
-    m_unk0x18 = new CMenuModuleUnk0x18((undefined4) m_unk0x3c, MenuCameraOf(m_unk0x30), page); // name guessed
-    FUN_0041b400();
+    m_menu = new C3DMenuControl((undefined4) m_container, MenuCameraOf(m_camera), page);
+    RestoreItem();
 }
 
 // The same code as CTrackMenu::Close (0x0041e350); the linker kept that copy.
 void CChampionshipMenu::Close()
 {
-    FUN_0041b4c0();
+    RememberItem();
     CMenuModule::Close();
 }
 
 // The same code as CTrackMenu::Animate (0x0041e780); the linker kept that copy.
 void CChampionshipMenu::Animate()
 {
-    if (m_unk0x30.m_ptr) {
-        m_unk0x4c = m_unk0x30.m_ptr->m_matrix;
+    if (m_camera.m_ptr) {
+        m_cameraMatrix = m_camera.m_ptr->m_matrix;
     }
     CMenuModule::Animate();
 }
@@ -128,8 +128,8 @@ static inline CChampionshipInfo* FindChampionship(CGameInfo* p_info, int p_index
 // FUNCTION: GRACHTEN 0x00415e70
 CChampionshipInfo* CChampionshipMenu::GetSelected()
 {
-    if (m_unk0x18) {
-        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    if (m_menu) {
+        C3DMenuControl::Item* item = m_menu->m_selectedItem;
         CGameInfo* info = GetGameInfo(); // name guessed
         if (info && item) {
             std::vector<CChampionshipInfo*>& entries = info->GetChampionships();
@@ -148,9 +148,9 @@ CChampionshipInfo* CChampionshipMenu::GetSelected()
 int CChampionshipMenu::GetChoice()
 {
     CMenuModule::GetChoice();
-    CMenuModuleUnk0x18::Item* active = m_unk0x18->m_unk0x30; // name guessed
-    if (active && active->m_active && m_unk0x18) {
-        CMenuModuleUnk0x18::Item* item = m_unk0x18->m_unk0x30; // name guessed
+    C3DMenuControl::Item* active = m_menu->m_selectedItem;
+    if (active && active->m_active && m_menu) {
+        C3DMenuControl::Item* item = m_menu->m_selectedItem;
         CGameInfo* info = GetGameInfo(); // name guessed
         if (info && item && FindChampionship(info, item->m_index)) {
             SetState(6);

@@ -10,14 +10,14 @@
 // The dialog's message map: four ON_COMMAND entries (0x3f5 up to 0x3f8),
 // stored at 0x004edc70.
 BEGIN_MESSAGE_MAP(CAdvancedDlg, CDialog)
-    ON_COMMAND(0x3f5, OnCmd1013)
-    ON_COMMAND(0x3f6, OnCmd1014)
-    ON_COMMAND(0x3f7, OnCmd1015)
-    ON_COMMAND(0x3f8, OnCmd1016)
+    ON_COMMAND(0x3f5, OnVideo)
+    ON_COMMAND(0x3f6, OnAudio)
+    ON_COMMAND(0x3f7, OnDetails)
+    ON_COMMAND(0x3f8, OnTrouble)
 END_MESSAGE_MAP()
 
 // FUNCTION: GRACHTEN 0x00460af0
-void CAdvancedDlg::OnCmd1013() // name guessed
+void CAdvancedDlg::OnVideo()
 {
     EnableWindow(FALSE);
     MEVideoDialog dialog(m_hWnd, 0x17);
@@ -29,7 +29,7 @@ void CAdvancedDlg::OnCmd1013() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00460c60
-void CAdvancedDlg::OnCmd1014() // name guessed
+void CAdvancedDlg::OnAudio()
 {
     EnableWindow(FALSE);
     MEAudioDialog dialog(2, "Media\\AudioTest.wav", m_hWnd, 3);
@@ -41,14 +41,14 @@ void CAdvancedDlg::OnCmd1014() // name guessed
 }
 
 // FUNCTION: GRACHTEN 0x00460d30
-void CAdvancedDlg::OnCmd1015() // name guessed
+void CAdvancedDlg::OnDetails()
 {
     CDetailDlg dialog;
     dialog.DoModal();
 }
 
 // FUNCTION: GRACHTEN 0x00460f90
-void CAdvancedDlg::OnCmd1016() // name guessed
+void CAdvancedDlg::OnTrouble()
 {
     CTroubleDlg dialog;
     dialog.DoModal();

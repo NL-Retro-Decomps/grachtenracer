@@ -32,20 +32,20 @@ public:
     void UpdateState();         // 0x0042e8e0, name guessed: runs the scene's state; Update runs it each frame
     void SetState(int p_state); // name guessed
 
-    MERefPtr<MEReferencable> m_unk0x18;  // 0x18
-    MERefPtr<MEReferencable> m_unk0x1c;  // 0x1c
-    float m_unk0x20;                     // 0x20, 150.0 at the start
-    float m_unk0x24;                     // 0x24, a quarter turn at the start
-    int m_choice;                        // 0x28
-    METransform m_unk0x2c;               // 0x2c
-    int m_state;                         // 0x5c
-    undefined4 m_unk0x60;                // 0x60
-    CScenery* m_unk0x64;                 // 0x64, becomes g_objectList's scenery
-    MESplineNavigator* m_unk0x68;        // 0x68, name guessed: moves the camera
-    MERefPtr<MEReferencable> m_unk0x6c;  // 0x6c
-    bool m_unk0x70;                      // 0x70
-    MERefPtr<CTextBoxControl> m_unk0x74; // 0x74, name guessed: the result box
-    MERefPtr<CTextBoxControl> m_unk0x78; // 0x78, name guessed: the line under it
+    MERefPtr<MEReferencable> m_shutter;     // 0x18
+    MERefPtr<MEReferencable> m_camera;      // 0x1c
+    float m_farPlane;                       // 0x20, 150.0 at the start
+    float m_fieldOfView;                    // 0x24, a quarter turn at the start
+    int m_choice;                           // 0x28
+    METransform m_cameraMatrix;             // 0x2c
+    int m_state;                            // 0x5c
+    undefined4 m_unk0x60;                   // 0x60
+    CScenery* m_savedScenery;               // 0x64, becomes g_objectList's scenery
+    MESplineNavigator* m_cameraNavigator;   // 0x68, moves the camera
+    MERefPtr<MEReferencable> m_help;        // 0x6c
+    bool m_keyHeld;                         // 0x70
+    MERefPtr<CTextBoxControl> m_resultsBox; // 0x74, the result box
+    MERefPtr<CTextBoxControl> m_messageBox; // 0x78, the line under it
 };
 
 #endif // AWARDMODULE_H

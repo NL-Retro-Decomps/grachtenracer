@@ -58,12 +58,12 @@ MEParticleSystem::MEParticleSystem(const METransform& p_matrix, const MEVector3&
 // A large negative distance, like the one METextControl::GetDrawDepth returns.
 // The linker folds CMissileTrail's identical copy into this one.
 // GLOBAL: GRACHTEN 0x004ed83c
-static const float g_unk0x4ed83c = -10996.0f; // name guessed
+static const float g_particleDrawDepth = -10996.0f; // name guessed
 
 // FUNCTION: GRACHTEN 0x00489150
 float MEParticleSystem::GetDrawDepth()
 {
-    return g_unk0x4ed83c;
+    return g_particleDrawDepth;
 }
 // FUNCTION: GRACHTEN 0x00489160
 CString MEParticleSystem::GetName()

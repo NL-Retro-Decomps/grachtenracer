@@ -8,7 +8,7 @@
 
 #include <math.h>
 
-extern MESize2 g_unk0x521780;
+extern MESize2 g_mapTextureSize;
 void __fastcall KeepProjection(ME3DAPI* p_api); // name guessed
 
 // The columns are right, up and forward. names guessed
@@ -98,18 +98,18 @@ static inline MEVector2 GetHeading(const METransform& p_matrix)
 // FUNCTION: GRACHTEN 0x00444770
 void CInGameInfoControl::Draw()
 {
-    CObjectEntry* entry = m_unk0xa4 ? g_objectList.FindEntry((unsigned long) m_unk0xa4) : NULL;
-    if (m_unk0xa0) {
-        bool turn = m_unk0x198 ? false : m_unk0x199;
-        CenterOn(*this, m_unk0xa0->m_matrix, turn);
+    CObjectEntry* entry = m_boat ? g_objectList.FindEntry((unsigned long) m_boat) : NULL;
+    if (m_target) {
+        bool turn = m_fullMap ? false : m_rotatesMap;
+        CenterOn(*this, m_target->m_matrix, turn);
     }
     else {
         CenterOn(*this, METransform(), false);
     }
 
-    m_mapSize = g_unk0x521780 * 0.35f;
+    m_mapSize = g_mapTextureSize * 0.35f;
     m_frameSize = MESize2(0.02f, 0.02f);
-    if (m_unk0x198) {
+    if (m_fullMap) {
         m_mapPosition = m_mapSize * -2.0f;
         m_viewSize.m_x = ScreenAspect() - m_frameSize.m_x - 0.02f;
         m_viewSize.m_y = ScreenAspect() - m_frameSize.m_y - 0.02f;
@@ -118,35 +118,35 @@ void CInGameInfoControl::Draw()
         m_viewCenter = MESize2(0.5f, 0.5f);
     }
     else {
-        m_mapPosition = MESize2(0.0f, m_mapSize.m_y - 0.01f) * (1.0 - sin(m_unk0x194 * 1.5707964f));
+        m_mapPosition = MESize2(0.0f, m_mapSize.m_y - 0.01f) * (1.0 - sin(m_slide * 1.5707964f));
         OffsetPoint(m_mapPosition, MESize2(-0.01f, ScreenAspect() - m_mapSize.m_y + 0.01f));
         m_viewSize = MESize2(0.17f, 0.17f);
-        m_viewPosition = MESize2(0.0f, -m_viewSize.m_y - m_frameSize.m_y - 0.02f) * (1.0 - sin(m_unk0x194 * 1.5707964f));
+        m_viewPosition = MESize2(0.0f, -m_viewSize.m_y - m_frameSize.m_y - 0.02f) * (1.0 - sin(m_slide * 1.5707964f));
         OffsetPoint(m_viewPosition, MESize2(1.0f - m_viewSize.m_x - m_frameSize.m_x * 0.5f - 0.01f, m_frameSize.m_y * 0.5f + 0.01f));
         m_viewRange = 0.35f;
     }
 
     g_3dAPI->SetScreenSpace(true, false);
     UpdateMapQuad();
-    g_3dAPI->DrawFaceNow(&m_unk0xa8);
+    g_3dAPI->DrawFaceNow(&m_mapFace);
     UpdateMapMarkers();
-    g_3dAPI->DrawFaceNow(&m_unk0xd8);
+    g_3dAPI->DrawFaceNow(&m_markersFace);
     UpdateGauges();
-    g_3dAPI->DrawFaceNow(&m_unk0x108);
+    g_3dAPI->DrawFaceNow(&m_gaugesFace);
     UpdateCountdown();
-    g_3dAPI->DrawFaceNow(&m_unk0x138);
+    g_3dAPI->DrawFaceNow(&m_countdownFace);
     g_3dAPI->SetScreenSpace(false, true);
 
-    if (!m_unk0x198) {
+    if (!m_fullMap) {
         PlaceTexts();
-        ((MEControl*) m_unk0x168.m_ptr)->Draw();
-        ((MEControl*) m_unk0x16c.m_ptr)->Draw();
-        if (m_unk0x170.m_ptr && m_unk0x190) {
-            ((MEControl*) m_unk0x170.m_ptr)->Draw();
+        ((MEControl*) m_timeText.m_ptr)->Draw();
+        ((MEControl*) m_lapText.m_ptr)->Draw();
+        if (m_sectorText.m_ptr && m_shown) {
+            ((MEControl*) m_sectorText.m_ptr)->Draw();
         }
     }
 
-    if (!m_unk0x198 && entry && g_objectList.m_stage->m_waypoints.size() >= 2) {
+    if (!m_fullMap && entry && g_objectList.m_stage->m_waypoints.size() >= 2) {
         g_3dAPI->PushModelTransform();
         // Aim at the closest point on the line between the two buoys.
         const METransform& matrix = entry->m_boat->m_matrix;
@@ -182,7 +182,7 @@ void CInGameInfoControl::Draw()
         const METransform& camera = g_3dAPI->m_cameraTransform;
         g_3dAPI->SetModelTransform(
             camera * METransform(MEVector3(0.0f, 2.0f, 4.0f))
-                * boat * toward * METransform(scale * m_unk0x1c4)
+                * boat * toward * METransform(scale * m_pointerScale)
         );
 
         // Green within 45 degrees of the heading, red directly behind.
@@ -194,7 +194,7 @@ void CInGameInfoControl::Draw()
         SetModelColor(color);
         KeepProjection(g_3dAPI);
         g_3dAPI->SetPerspective(1.0f, 100.0f, 1.5707964f);
-        ((MEModel*) m_unk0x174.m_ptr)->Draw();
+        ((MEModel*) m_pointerModel.m_ptr)->Draw();
         g_3dAPI->RestoreProjection();
         g_3dAPI->PopModelTransform();
     }

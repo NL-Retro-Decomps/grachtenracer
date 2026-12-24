@@ -313,7 +313,7 @@ inline COptionsMenu::COptionsMenu() {}
 inline CProfileMenu::CProfileMenu() {}
 inline CDifficultyMenu::CDifficultyMenu() {}
 inline CControlsMenu::CControlsMenu() {}
-inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_unk0x9c(p_cdMusic) {}
+inline CSoundVolumeMenu::CSoundVolumeMenu(bool p_cdMusic) : m_cdMusic(p_cdMusic) {}
 
 // The level editor isn't in the port; no menu of the game opens it.
 static CModule* MakeModule(int p_screen)
@@ -350,7 +350,7 @@ static CModule* MakeModule(int p_screen)
         return new CHighScoreModule;
     case SCREEN_DEMO: {
         CDemoModule* demo = new CDemoModule;
-        demo->m_unk0x64 = 300000; // five minutes, then the next one
+        demo->m_duration = 300000; // five minutes, then the next one
         return demo;
     }
     case SCREEN_INTRO_MOVIE:

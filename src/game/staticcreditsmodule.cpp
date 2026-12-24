@@ -6,7 +6,7 @@
 #include "screens.h"
 
 // FUNCTION: GRACHTEN 0x0042f900
-CStaticCreditsModule::CStaticCreditsModule() : m_unk0x1c(false)
+CStaticCreditsModule::CStaticCreditsModule() : m_shutterRaised(false)
 {
 }
 
@@ -24,8 +24,8 @@ void CStaticCreditsModule::Open()
         }
     }
     g_world->AddChild(new MEBackground(g_colorWhite, "Credits.bmp"));
-    m_unk0x18 = new CShutterControl();
-    g_world->AddChild(m_unk0x18);
+    m_shutter = new CShutterControl();
+    g_world->AddChild(m_shutter);
 }
 
 // FUNCTION: GRACHTEN 0x0042fb00
@@ -49,15 +49,15 @@ int CStaticCreditsModule::Update()
     g_3dAPI->EndScene();
     g_3dAPI->Flip();
     MEReadInput();
-    if (!m_unk0x1c) {
-        m_unk0x18->Raise();
-        m_unk0x1c = true;
+    if (!m_shutterRaised) {
+        m_shutter->Raise();
+        m_shutterRaised = true;
     }
     if (g_keyboard->m_keysHeld[VK_CONTROL] && g_keyboard->m_keysHeld[VK_MENU] && g_keyboard->m_keysHeld['L'] && g_keyboard->m_keysHeld['B']) {
         return CHOICE_MOVING_CREDITS;
     }
-    if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_unk0x18->m_mode != 2 && m_unk0x18->m_mode != 3) {
-        m_unk0x18->Lower();
+    if (g_keyboard->IsKeyDown(VK_ESCAPE) && m_shutter->m_mode != 2 && m_shutter->m_mode != 3) {
+        m_shutter->Lower();
     }
-    return m_unk0x18->m_mode == 3 ? CHOICE_CREDITS_DONE : 0;
+    return m_shutter->m_mode == 3 ? CHOICE_CREDITS_DONE : 0;
 }

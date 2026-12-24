@@ -22,29 +22,29 @@ class CTrackInfo;
 // a destructor. name guessed
 // SIZE 0x34
 // VTABLE: GRACHTEN 0x004eca3c
-class CMenuModuleUnk0x18 {
+class C3DMenuControl {
 public:
     class Page;
 
     // SIZE 0x1c
     struct Item {              // name guessed
-        Item(int p_index, const CString& p_unk0x08, const CString& p_unk0x0c, float p_width, bool p_active, Page* p_unk0x14, Page* p_unk0x18); // 0x004154e0, name guessed
+        Item(int p_index, const CString& p_label, const CString& p_focus, float p_distance, bool p_active, Page* p_page, Page* p_subPage); // 0x004154e0, name guessed
         bool Read(class MEScriptReader& p_reader); // 0x00415660, name guessed
         inline ~Item();        // deletes the page it opens; inlined into ~Page
 
         // The menu file reader's out-of-line copy, with ~Page inlined.
         // FUNCTION: GRACHTEN 0x00415560
-        // CMenuModuleUnk0x18::Item::~Item
+        // C3DMenuControl::Item::~Item
 
 
-        int m_index;           // 0x00, into CSimpleMenu's table at 0x90
-        bool m_active;         // 0x04
+        int m_index;               // 0x00, into CSimpleMenu's table at 0x90
+        bool m_active;             // 0x04
         undefined m_unk0x05[0x03]; // 0x05
-        CString m_unk0x08;     // 0x08
-        CString m_unk0x0c;     // 0x0c, VTable0x00 hands it to m_unk0x08's VTable0x20
-        float m_unk0x10;       // 0x10, VTable0x00 copies it to m_unk0x28
-        Page* m_unk0x14;       // 0x14, name guessed: the page it is on
-        Page* m_unk0x18;       // 0x18, name guessed: the page it opens
+        CString m_label;           // 0x08
+        CString m_focus;           // 0x0c, ShowItem looks up the light with this name
+        float m_distance;          // 0x10, ShowItem copies it to the menu's m_distance
+        Page* m_page;              // 0x14, the page it is on
+        Page* m_subPage;           // 0x18, the page it opens
     };
 
     // One page of the menu: its items. name guessed
@@ -58,7 +58,7 @@ public:
         void AddItem(Item* p_item); // name guessed
         bool Read(class MEScriptReader& p_reader); // 0x00415070, name guessed
         int Count() { return m_items.size(); } // name guessed
-        void SetTitle(const CString& p_title) { m_unk0x04 = p_title; } // name guessed
+        void SetTitle(const CString& p_title) { m_title = p_title; } // name guessed
         Item* Get(int p_index)                 // name guessed
         {
             if (p_index >= 0 && p_index < m_items.size()) {
@@ -67,8 +67,8 @@ public:
             return NULL;
         }
 
-        Item* m_unk0x00;            // 0x00, name guessed: the item that opened this page
-        CString m_unk0x04;          // 0x04
+        Item* m_opener;             // 0x00, the item that opened this page
+        CString m_title;            // 0x04
         std::vector<Item*> m_items; // 0x08, name guessed
 
     private:
@@ -76,56 +76,56 @@ public:
     };
 
     // Shows the menu at once when it has all three. names guessed
-    CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, Page* p_page);
+    C3DMenuControl(undefined4 p_container, MEPivotFocusCam* p_camera, Page* p_page);
     // The main menu's: reads the pages from a .mnu file. name guessed
-    CMenuModuleUnk0x18(undefined4 p_unk0x08, MEPivotFocusCam* p_camera, const char* p_file); // 0x004146c0
-    ~CMenuModuleUnk0x18();
-    void FUN_00414ce0();   // CMenuModule::Update runs it every frame; tilts the camera's zoom with its angle
+    C3DMenuControl(undefined4 p_container, MEPivotFocusCam* p_camera, const char* p_file); // 0x004146c0
+    ~C3DMenuControl();
+    void UpdateCamera();   // CMenuModule::Update runs it every frame; tilts the camera's zoom with its angle
     void GoBack();         // name guessed: back to the page that holds the item that opened this one; CMainMenu runs it for item 702
     void Previous();       // name guessed: the item before, or the last one
     void Next();           // name guessed: the item after, or the first one
     void Select();         // name guessed: picks the item and opens its page, if it has one
     Item* GetCurrentItem(); // 0x00414c40, name guessed
     inline Item* CurrentItem(); // GetCurrentItem inlined, in game/3dmenucontrol.cpp
-    Page* GetPage();        // 0x00414c70, name guessed
-    virtual void VTable0x00(Item* p_item, bool p_unk); // vtable+0x00
+    Page* GetPage();                                 // 0x00414c70, name guessed
+    virtual void ShowItem(Item* p_item, bool p_now); // vtable+0x00
     // Slots 0x04 to 0x0c are the linker's one copy of an empty function
     // (0x004b0ef0, annotated in engine/medialog.h).
-    virtual void VTable0x04(Item*) {} // vtable+0x04
-    virtual void VTable0x08(Item*) {} // vtable+0x08, the argument type is a guess
-    virtual void VTable0x0c(Item*) {} // vtable+0x0c
-    void SetWidth(MEVector3 p_value); // 0x00416760
-    Page* GetUnk0x1c() const { return m_unk0x1c; } // name guessed
+    virtual void OnLeave(Item*) {} // vtable+0x04
+    virtual void OnSelect(Item*) {} // vtable+0x08, the argument type is a guess
+    virtual void OnBack(Item*) {} // vtable+0x0c
+    void SetFocusOffset(MEVector3 p_offset); // 0x00416760
+    Page* GetFirstPage() const { return m_firstPage; }
 
-    bool m_unk0x04;            // 0x04, name guessed: the menu is shown
+    bool m_ready;              // 0x04, there is a page to show
     undefined m_unk0x05[0x03]; // 0x05
-    undefined4 m_unk0x08;      // 0x08
-    MEPivotFocusCam* m_unk0x0c; // 0x0c, name guessed: the camera
-    MEVector3 m_unk0x10;       // 0x10
-    Page* m_unk0x1c;           // 0x1c, name guessed: the first page; the destructor deletes it
-    Page* m_unk0x20;           // 0x20, name guessed: the current page
-    int m_unk0x24;             // 0x24, name guessed: the current item on it
-    float m_unk0x28;           // 0x28, 1.0 at first; passed to the camera's VTable0x54
-    bool m_unk0x2c;            // 0x2c, when set the angle does not change that value
+    undefined4 m_container;    // 0x08
+    MEPivotFocusCam* m_camera; // 0x0c, the camera
+    MEVector3 m_focusOffset;   // 0x10
+    Page* m_firstPage;         // 0x1c, the first page; the destructor deletes it
+    Page* m_page;              // 0x20, the current page
+    int m_index;               // 0x24, the current item on it
+    float m_distance;          // 0x28, 1.0 at first; passed to the camera's SetDistance
+    bool m_now;                // 0x2c, set when the camera goes to the item at once; its angle then does not change m_distance
     undefined m_unk0x2d[0x03]; // 0x2d
-    Item* m_unk0x30;           // 0x30
+    Item* m_selectedItem;      // 0x30
 };
 
 // One 16-byte entry of the table CSimpleMenu keeps at 0x90. The destructor
 // of ~CSimpleMenu runs ~CString on every entry, so the string is at the
 // front. name guessed
 struct CSimpleMenuEntry {
-    CSimpleMenuEntry(const char* p_text, bool p_unk0x04, const char* p_model, int p_value)
-        : m_unk0x00(p_text), m_unk0x04(p_unk0x04), m_model(p_model), m_value(p_value)
+    CSimpleMenuEntry(const char* p_text, bool p_active, const char* p_model, int p_value)
+        : m_text(p_text), m_active(p_active), m_model(p_model), m_value(p_value)
     {
     }
-    CSimpleMenuEntry(const CString& p_text, bool p_unk0x04, const char* p_model, int p_value)
-        : m_unk0x00(p_text), m_unk0x04(p_unk0x04), m_model(p_model), m_value(p_value)
+    CSimpleMenuEntry(const CString& p_text, bool p_active, const char* p_model, int p_value)
+        : m_text(p_text), m_active(p_active), m_model(p_model), m_value(p_value)
     {
     }
 
-    CString m_unk0x00;   // 0x00, the text
-    bool m_unk0x04;      // 0x04
+    CString m_text;      // 0x00, the text
+    bool m_active;       // 0x04
     const char* m_model; // 0x08, name guessed: the .meo file shown for it
     int m_value;         // 0x0c
 };
@@ -173,32 +173,32 @@ public:
     virtual void Animate();          // vtable+0x2c
 
     void SetState(int p_state); // name guessed: what leaving the old state and entering the new one takes
-    void FUN_0041b400();        // 0x0041b400
-    void FUN_0041b4c0();        // 0x0041b4c0
-    void FUN_0041ae20();        // 0x0041ae20
-    void ShowPage();            // 0x0041a6c0, name guessed
+    void RestoreItem();  // 0x0041b400
+    void RememberItem(); // 0x0041b4c0
+    void UpdateState();  // 0x0041ae20
+    void ShowPage();     // 0x0041a6c0, name guessed
 
-    CMenuModuleUnk0x18* m_unk0x18;       // 0x18
-    undefined4 m_unk0x1c;                // 0x1c
-    CMenuModuleUnk0x18::Page* m_unk0x20; // 0x20, the page ShowPage last showed
-    MERefPtr<MEControl> m_unk0x24;       // 0x24, name guessed: the help text (a CHelpTextControl) in state 2
-    MERefPtr<CTextBoxControl> m_unk0x28; // 0x28, the current page's text box
-    MERefPtr<CShutterControl> m_unk0x2c; // 0x2c, name guessed
-    CMenuControlHolder m_unk0x30;        // 0x30, name guessed: the menu's camera
-    MERefPtr<MEReferencable> m_unk0x34;  // 0x34
-    MERefPtr<MEReferencable> m_unk0x38;  // 0x38
-    MEContainerControl* m_unk0x3c;       // 0x3c, name guessed: what the menu pages hang in
-    float m_unk0x40;                     // 0x40, 200 at first
-    float m_unk0x44;                     // 0x44, pi / 2 at first
-    int m_choice;                        // 0x48, Update returns it in state 7
-    METransform m_unk0x4c;               // 0x4c, Animate copies 0x30's matrix here
-    int m_state;                         // 0x7c, 2 help text, 3 choosing, 7 done
-    undefined4 m_unk0x80;                // 0x80
-    float m_unk0x84;                     // 0x84, name guessed: seconds until a held arrow key repeats
-    bool m_unk0x88;                      // 0x88, name guessed: right or down is held
-    bool m_unk0x89;                      // 0x89, name guessed: left or up is held
-    bool m_unk0x8a;                      // 0x8a, name guessed: return or space is held
-    bool m_unk0x8b;                      // 0x8b, name guessed: escape is held
+    C3DMenuControl* m_menu;                      // 0x18
+    undefined4 m_unk0x1c;                        // 0x1c
+    C3DMenuControl::Page* m_shownPage;           // 0x20, the page ShowPage last showed
+    MERefPtr<MEControl> m_help;                  // 0x24, the help text (a CHelpTextControl) in state 2
+    MERefPtr<CTextBoxControl> m_textBox;         // 0x28, the current page's text box
+    MERefPtr<CShutterControl> m_shutter;         // 0x2c
+    CMenuControlHolder m_camera;                 // 0x30, the menu's camera
+    MERefPtr<MEReferencable> m_ambientLight;     // 0x34
+    MERefPtr<MEReferencable> m_directionalLight; // 0x38
+    MEContainerControl* m_container;             // 0x3c, what the menu pages hang in
+    float m_farPlane;                            // 0x40, 200 at first
+    float m_fieldOfView;                         // 0x44, pi / 2 at first
+    int m_choice;                                // 0x48, Update returns it in state 7
+    METransform m_cameraMatrix;                  // 0x4c, Animate copies m_camera's matrix here
+    int m_state;                                 // 0x7c, 2 help text, 3 choosing, 7 done
+    undefined4 m_leaveTime;                      // 0x80
+    float m_repeatDelay;                         // 0x84, seconds until a held arrow key repeats
+    bool m_nextHeld;                             // 0x88, right or down is held
+    bool m_previousHeld;                         // 0x89, left or up is held
+    bool m_selectHeld;                           // 0x8a, return or space is held
+    bool m_escapeHeld;                           // 0x8b, escape is held
 };
 
 // VTABLE: GRACHTEN 0x004ecca0
@@ -221,7 +221,7 @@ public:
     // The menu items. A VC6 vector keeps its first pointer four bytes into
     // the object, so _First/_Last/_End land at 0x90, 0x94 and 0x98.
     // name guessed
-    std::vector<CSimpleMenuEntry> m_unk0x8c; // 0x8c
+    std::vector<CSimpleMenuEntry> m_entries; // 0x8c
 };
 
 // The entry vector's code, kept from the first menu file that fills one.
@@ -345,17 +345,17 @@ public:
     void Animate();       // vtable+0x2c, animates the models before drawing the menu
     int GetItemId(const CString& p_name); // 0x00418ee0, name guessed
 
-    float m_unk0x8c;           // 0x8c, starts at 3.5
-    float m_unk0x90;           // 0x90, starts at 0.5
-    float m_unk0x94;           // 0x94, name guessed: angular velocity of the credits model's first layer
-    float m_unk0x98;           // 0x98, starts at pi / 5
-    MEParticleSystem* m_unk0x9c; // 0x9c, name guessed: the champagne at the high scores; none without a 3D API
-    float m_unk0xa0;           // 0xa0, name guessed: seconds without input; the demo starts after 120
+    float m_creditsTime;           // 0x8c, starts at 3.5
+    float m_creditsDelay;          // 0x90, starts at 0.5
+    float m_creditsSpeed;          // 0x94, angular velocity of the credits model's first layer
+    float m_creditsAngle;          // 0x98, starts at pi / 5
+    MEParticleSystem* m_champagne; // 0x9c, the champagne at the high scores; none without a 3D API
+    float m_idleTime;              // 0xa0, seconds without input; the demo starts after 120
 };
 
 // The page queue's destructor, out of line in the exe as in our build.
 // TEMPLATE: GRACHTEN 0x00418e80
-// ??1?$queue@PAVPage@CMenuModuleUnk0x18@@V?$deque@PAVPage@CMenuModuleUnk0x18@@V?$allocator@PAVPage@CMenuModuleUnk0x18@@@std@@@std@@@std@@QAE@XZ
+// ??1?$queue@PAVPage@C3DMenuControl@@V?$deque@PAVPage@C3DMenuControl@@V?$allocator@PAVPage@C3DMenuControl@@@std@@@std@@@std@@QAE@XZ
 
 // GLOBAL: GRACHTEN 0x0050a388
 // ??_R0?AVCCharacterMenu@@@8
@@ -380,13 +380,13 @@ public:
     void Open();       // vtable+0x0c, builds the quay with the boats to choose from
     void Close();       // vtable+0x10, hands the chosen scenery and character to g_objectList
 
-    void FUN_00416820(); // 0x00416820
-    void FUN_00416c00(); // 0x00416c00
+    void ShowValues();   // 0x00416820
+    void UpdateValues(); // 0x00416c00
     CString GetText(int p_index); // name guessed: texts 10072 to 10074
 
-    MERefPtr<CTextBoxControl> m_unk0x8c; // 0x8c, name guessed: the box with the boat's three values (0x00416820)
-    CScenery* m_unk0x90;                 // 0x90, becomes g_objectList's scenery
-    MERefPtr<MELightControl> m_unk0x94;  // 0x94, becomes the stage's directional light (0x00416790)
+    MERefPtr<CTextBoxControl> m_valuesBox; // 0x8c, the box with the boat's three values (0x00416820)
+    CScenery* m_savedScenery;              // 0x90, becomes g_objectList's scenery
+    MERefPtr<MELightControl> m_savedLight; // 0x94, becomes the stage's directional light (0x00416790)
 };
 
 // VTABLE: GRACHTEN 0x004ec6f0
@@ -466,7 +466,7 @@ public:
     undefined4 GetHelpTextId(); // vtable+0x1c
     int GetBackChoice();        // vtable+0x24
 
-    bool m_unk0x9c; // 0x9c, name guessed: set for the CD music, clear for the sound effects
+    bool m_cdMusic; // 0x9c, set for the CD music, clear for the sound effects
 };
 
 // Whether the application shows one of four screens.

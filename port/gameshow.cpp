@@ -65,13 +65,13 @@ public:
             break;
         case SDL_EVENT_KEY_DOWN:
             // The name of a new profile. Escape is the game's too: it asks whether to stop.
-            if (g_unk0x521178) {
-                g_unk0x521178->OnKeyDown(MEGetVirtualKey(p_event.key.key), 1, 0);
+            if (g_activeEdit) {
+                g_activeEdit->OnKeyDown(MEGetVirtualKey(p_event.key.key), 1, 0);
             }
             break;
         case SDL_EVENT_TEXT_INPUT:
-            if (g_unk0x521178) {
-                AddText(g_unk0x521178, p_event.text.text);
+            if (g_activeEdit) {
+                AddText(g_activeEdit, p_event.text.text);
             }
             break;
         }
@@ -115,8 +115,8 @@ public:
             fflush(stdout);
         }
         // Only there does the keyboard have to give text.
-        if (SDL_TextInputActive(m_window) != (g_unk0x521178 != NULL)) {
-            g_unk0x521178 ? SDL_StartTextInput(m_window) : SDL_StopTextInput(m_window);
+        if (SDL_TextInputActive(m_window) != (g_activeEdit != NULL)) {
+            g_activeEdit ? SDL_StartTextInput(m_window) : SDL_StopTextInput(m_window);
         }
         return m_resultTime < 5.0f;
     }
@@ -165,7 +165,7 @@ private:
             return;
         }
         if (m_autopilot && race->m_state == 2 && m_state != 2) {
-            race->FUN_00422da0(player->m_boat);
+            race->HandToComputer(player->m_boat);
         }
         if (race->m_state != m_state || player->m_race.m_laps != m_laps) {
             m_state = race->m_state;
@@ -184,8 +184,8 @@ private:
     {
         while (Uint32 character = SDL_StepUTF8(&p_text, NULL)) {
             bool known = (character >= 0x20 && character < 0x7f) || (character >= 0xa0 && character <= 0xff);
-            if (known && !p_edit->IsClosed() && p_edit->m_unk0x10c.GetLength() < (int) p_edit->m_unk0x110) {
-                p_edit->m_unk0x10c += (char) character;
+            if (known && !p_edit->IsClosed() && p_edit->m_editText.GetLength() < (int) p_edit->m_maxLength) {
+                p_edit->m_editText += (char) character;
             }
         }
     }

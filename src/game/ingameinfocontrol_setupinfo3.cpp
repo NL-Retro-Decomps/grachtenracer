@@ -75,109 +75,109 @@ static inline void SetTexture(MEFace& p_face, const MERefPtr<MEReferencable>& p_
 // The constructor's second face: in_game_info.bmp on a quad, then one triangle
 // per entry of the level and a quad after them. names guessed
 // FUNCTION: GRACHTEN 0x00445310
-void CInGameInfoControl::SetUpInfo()
+void CInGameInfoControl::SetUpMarkers()
 {
     MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0xd8, MELoadMaterial(material));
-    AssignBufferRef(m_unk0xd8.m_vertices, MECreateVertexBuffer(g_objectList.GetEntryCount() * 3 + 8, true));
-    AssignBufferRef(m_unk0xd8.m_indices, MECreateIndexBuffer(g_objectList.GetEntryCount() * 3 + 0xc));
+    SetTexture(m_markersFace, MELoadMaterial(material));
+    AssignBufferRef(m_markersFace.m_vertices, MECreateVertexBuffer(g_objectList.GetEntryCount() * 3 + 8, true));
+    AssignBufferRef(m_markersFace.m_indices, MECreateIndexBuffer(g_objectList.GetEntryCount() * 3 + 0xc));
 
-    m_unk0xd8.m_indices->m_indices[0] = 0;
-    m_unk0xd8.m_indices->m_indices[1] = 1;
-    m_unk0xd8.m_indices->m_indices[2] = 2;
-    m_unk0xd8.m_indices->m_indices[3] = 0;
-    m_unk0xd8.m_indices->m_indices[4] = 2;
-    m_unk0xd8.m_indices->m_indices[5] = 3;
+    m_markersFace.m_indices->m_indices[0] = 0;
+    m_markersFace.m_indices->m_indices[1] = 1;
+    m_markersFace.m_indices->m_indices[2] = 2;
+    m_markersFace.m_indices->m_indices[3] = 0;
+    m_markersFace.m_indices->m_indices[4] = 2;
+    m_markersFace.m_indices->m_indices[5] = 3;
 
     int vertex = 4; // name guessed: the quad above used 0 to 3
     int index = 6; // name guessed: the quad above used 0 to 5
     for (unsigned int i = 0; i < g_objectList.GetEntryCount(); i++) {
-        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        SetIndex(m_markersFace.m_indices, index++, vertex);
         vertex++;
-        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        SetIndex(m_markersFace.m_indices, index++, vertex);
         vertex++;
-        SetIndex(m_unk0xd8.m_indices, index++, vertex);
+        SetIndex(m_markersFace.m_indices, index++, vertex);
         vertex++;
     }
-    m_unk0xd8.m_indices->m_indices[index] = vertex;
-    m_unk0xd8.m_indices->m_indices[index + 1] = vertex + 1;
-    m_unk0xd8.m_indices->m_indices[index + 2] = vertex + 2;
-    m_unk0xd8.m_indices->m_indices[index + 3] = vertex;
-    m_unk0xd8.m_indices->m_indices[index + 4] = vertex + 2;
-    m_unk0xd8.m_indices->m_indices[index + 5] = vertex + 3;
+    m_markersFace.m_indices->m_indices[index] = vertex;
+    m_markersFace.m_indices->m_indices[index + 1] = vertex + 1;
+    m_markersFace.m_indices->m_indices[index + 2] = vertex + 2;
+    m_markersFace.m_indices->m_indices[index + 3] = vertex;
+    m_markersFace.m_indices->m_indices[index + 4] = vertex + 2;
+    m_markersFace.m_indices->m_indices[index + 5] = vertex + 3;
 }
 
 // The constructor's third face: in_game_info.bmp on two quads and one
 // triangle. names guessed
 // FUNCTION: GRACHTEN 0x004455c0
-void CInGameInfoControl::SetUpInfo3()
+void CInGameInfoControl::SetUpGauges()
 {
     MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0x108, MELoadMaterial(material));
-    AssignBufferRef(m_unk0x108.m_vertices, MECreateVertexBuffer(0xb, true));
-    AssignBufferRef(m_unk0x108.m_indices, MECreateIndexBuffer(0xf));
+    SetTexture(m_gaugesFace, MELoadMaterial(material));
+    AssignBufferRef(m_gaugesFace.m_vertices, MECreateVertexBuffer(0xb, true));
+    AssignBufferRef(m_gaugesFace.m_indices, MECreateIndexBuffer(0xf));
 
-    m_unk0x108.m_indices->m_indices[0] = 0;
-    m_unk0x108.m_indices->m_indices[1] = 1;
-    m_unk0x108.m_indices->m_indices[2] = 2;
-    m_unk0x108.m_indices->m_indices[3] = 0;
-    m_unk0x108.m_indices->m_indices[4] = 2;
-    m_unk0x108.m_indices->m_indices[5] = 3;
-    m_unk0x108.m_indices->m_indices[6] = 4;
-    m_unk0x108.m_indices->m_indices[7] = 5;
-    m_unk0x108.m_indices->m_indices[8] = 6;
-    m_unk0x108.m_indices->m_indices[9] = 4;
-    m_unk0x108.m_indices->m_indices[10] = 6;
-    m_unk0x108.m_indices->m_indices[11] = 7;
-    m_unk0x108.m_indices->m_indices[12] = 8;
-    m_unk0x108.m_indices->m_indices[13] = 9;
-    m_unk0x108.m_indices->m_indices[14] = 10;
+    m_gaugesFace.m_indices->m_indices[0] = 0;
+    m_gaugesFace.m_indices->m_indices[1] = 1;
+    m_gaugesFace.m_indices->m_indices[2] = 2;
+    m_gaugesFace.m_indices->m_indices[3] = 0;
+    m_gaugesFace.m_indices->m_indices[4] = 2;
+    m_gaugesFace.m_indices->m_indices[5] = 3;
+    m_gaugesFace.m_indices->m_indices[6] = 4;
+    m_gaugesFace.m_indices->m_indices[7] = 5;
+    m_gaugesFace.m_indices->m_indices[8] = 6;
+    m_gaugesFace.m_indices->m_indices[9] = 4;
+    m_gaugesFace.m_indices->m_indices[10] = 6;
+    m_gaugesFace.m_indices->m_indices[11] = 7;
+    m_gaugesFace.m_indices->m_indices[12] = 8;
+    m_gaugesFace.m_indices->m_indices[13] = 9;
+    m_gaugesFace.m_indices->m_indices[14] = 10;
 }
 
 // The constructor's fourth face: in_game_info.bmp on two quads and on a 3 x 3
 // grid of quads. names guessed
 // FUNCTION: GRACHTEN 0x004457d0
-void CInGameInfoControl::SetUpInfo2()
+void CInGameInfoControl::SetUpCountdown()
 {
     MEMaterial::s_textureFolder = (const char*) MEGetFolder("media\\ingameinfo\\in_game_info.bmp");
 
     MEMaterial material; // name guessed
     SetInfoMaterial(material);
 
-    SetTexture(m_unk0x138, MELoadMaterial(material));
-    AssignBufferRef(m_unk0x138.m_vertices, MECreateVertexBuffer(0x18, true));
-    AssignBufferRef(m_unk0x138.m_indices, MECreateIndexBuffer(0x42));
+    SetTexture(m_countdownFace, MELoadMaterial(material));
+    AssignBufferRef(m_countdownFace.m_vertices, MECreateVertexBuffer(0x18, true));
+    AssignBufferRef(m_countdownFace.m_indices, MECreateIndexBuffer(0x42));
 
-    m_unk0x138.m_indices->m_indices[0] = 0;
-    m_unk0x138.m_indices->m_indices[1] = 1;
-    m_unk0x138.m_indices->m_indices[2] = 2;
-    m_unk0x138.m_indices->m_indices[3] = 0;
-    m_unk0x138.m_indices->m_indices[4] = 2;
-    m_unk0x138.m_indices->m_indices[5] = 3;
-    m_unk0x138.m_indices->m_indices[6] = 4;
-    m_unk0x138.m_indices->m_indices[7] = 5;
-    m_unk0x138.m_indices->m_indices[8] = 6;
-    m_unk0x138.m_indices->m_indices[9] = 4;
-    m_unk0x138.m_indices->m_indices[10] = 6;
-    m_unk0x138.m_indices->m_indices[11] = 7;
+    m_countdownFace.m_indices->m_indices[0] = 0;
+    m_countdownFace.m_indices->m_indices[1] = 1;
+    m_countdownFace.m_indices->m_indices[2] = 2;
+    m_countdownFace.m_indices->m_indices[3] = 0;
+    m_countdownFace.m_indices->m_indices[4] = 2;
+    m_countdownFace.m_indices->m_indices[5] = 3;
+    m_countdownFace.m_indices->m_indices[6] = 4;
+    m_countdownFace.m_indices->m_indices[7] = 5;
+    m_countdownFace.m_indices->m_indices[8] = 6;
+    m_countdownFace.m_indices->m_indices[9] = 4;
+    m_countdownFace.m_indices->m_indices[10] = 6;
+    m_countdownFace.m_indices->m_indices[11] = 7;
 
     int index = 12; // name guessed: the first two quads used 0 to 11
     for (int row = 0; row < 3; row++) { // name guessed: the grid's rows
         for (int col = 0; col < 3; col++) { // name guessed: the grid's columns
-            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col);
-            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col + 1);
-            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
-            SetIndex(m_unk0x138.m_indices, index++, 8 + row * 4 + col);
-            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
-            SetIndex(m_unk0x138.m_indices, index++, 8 + (row + 1) * 4 + col);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + row * 4 + col);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + row * 4 + col + 1);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + row * 4 + col);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + (row + 1) * 4 + col + 1);
+            SetIndex(m_countdownFace.m_indices, index++, 8 + (row + 1) * 4 + col);
         }
     }
 }

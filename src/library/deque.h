@@ -166,12 +166,12 @@ protected:
 } // namespace std
 
 // The menu's page walk (game/mainmenu.cpp) instantiates these for
-// std::deque<CMenuModuleUnk0x18::Page*>.
+// std::deque<C3DMenuControl::Page*>.
 
 // TEMPLATE: GRACHTEN 0x004192c0
-// ?push_back@?$deque@PAVPage@CMenuModuleUnk0x18@@V?$allocator@PAVPage@CMenuModuleUnk0x18@@@std@@@std@@QAEXABQAVPage@CMenuModuleUnk0x18@@@Z
+// ?push_back@?$deque@PAVPage@C3DMenuControl@@V?$allocator@PAVPage@C3DMenuControl@@@std@@@std@@QAEXABQAVPage@C3DMenuControl@@@Z
 
 // TEMPLATE: GRACHTEN 0x00419870
-// ??Diterator@?$deque@PAVPage@CMenuModuleUnk0x18@@V?$allocator@PAVPage@CMenuModuleUnk0x18@@@std@@@std@@QBEAAPAVPage@CMenuModuleUnk0x18@@XZ
+// ??Diterator@?$deque@PAVPage@C3DMenuControl@@V?$allocator@PAVPage@C3DMenuControl@@@std@@@std@@QBEAAPAVPage@C3DMenuControl@@XZ
 
 #endif // LIBRARY_DEQUE_H

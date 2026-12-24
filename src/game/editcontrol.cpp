@@ -6,28 +6,28 @@
 
 // The last CEditControl that was made; its destructor clears it. name guessed
 // GLOBAL: GRACHTEN 0x00521178
-CEditControl* g_unk0x521178;
+CEditControl* g_activeEdit;
 
 // It makes itself the current edit control. name guessed
 // FUNCTION: GRACHTEN 0x0043f860
 CEditControl::CEditControl(
-    float p_unk0,
-    float p_unk1,
-    float p_unk2,
-    float p_unk3,
-    float p_unk4,
+    float p_x,
+    float p_y,
+    float p_charWidth,
+    float p_charHeight,
+    float p_charSpacing,
     CString p_text,
-    MEColor p_unk6,
+    MEColor p_color,
     const char* p_font, // name guessed: the font's bitmap
-    bool p_unk8,
-    bool p_unk9,
-    undefined4 p_unk10,
-    undefined4 p_unk11
+    bool p_proportional,
+    bool p_kerning,
+    undefined4 p_alignment,
+    undefined4 p_maxLength
 ) :
-    METextControl(p_unk0, p_unk1, p_unk2, p_unk3, p_unk4, p_text, p_unk6, p_font, p_unk8, p_unk9, p_unk10),
-    m_unk0x10c(p_text), m_unk0x110(p_unk11), m_unk0x114(false), m_unk0x115(false)
+    METextControl(p_x, p_y, p_charWidth, p_charHeight, p_charSpacing, p_text, p_color, p_font, p_proportional, p_kerning, p_alignment),
+    m_editText(p_text), m_maxLength(p_maxLength), m_accepted(false), m_cancelled(false)
 {
-    g_unk0x521178 = this;
+    g_activeEdit = this;
 }
 
 // FUNCTION: GRACHTEN 0x0043f930
@@ -39,8 +39,8 @@ CString CEditControl::GetName()
 // FUNCTION: GRACHTEN 0x0043f980
 CEditControl::~CEditControl()
 {
-    if (g_unk0x521178 == this) {
-        g_unk0x521178 = NULL;
+    if (g_activeEdit == this) {
+        g_activeEdit = NULL;
     }
 }
 
@@ -48,11 +48,11 @@ CEditControl::~CEditControl()
 // FUNCTION: GRACHTEN 0x0043f9f0
 void CEditControl::Update()
 {
-    if (!m_unk0x114 && !m_unk0x115 && g_game->m_time % 500 > 250) {
-        SetText(m_unk0x10c + "_");
+    if (!m_accepted && !m_cancelled && g_game->m_time % 500 > 250) {
+        SetText(m_editText + "_");
     }
     else {
-        SetText(m_unk0x10c);
+        SetText(m_editText);
     }
 }
 
@@ -70,28 +70,28 @@ void CEditControl::Draw()
 // while the text is shorter than the maximum. CMainWindow::OnKeyDown hands
 // the key to it. name guessed
 // FUNCTION: GRACHTEN 0x0043fa80
-void CEditControl::OnKeyDown(UINT p_key, int p_unk1, int p_unk2)
+void CEditControl::OnKeyDown(UINT p_key, int p_repeat, int p_flags)
 {
-    if (m_unk0x114 || m_unk0x115) {
+    if (m_accepted || m_cancelled) {
         return;
     }
     if (p_key == VK_BACK) {
-        if (m_unk0x10c.GetLength() != 0) {
-            m_unk0x10c = m_unk0x10c.Left(m_unk0x10c.GetLength() - 1);
+        if (m_editText.GetLength() != 0) {
+            m_editText = m_editText.Left(m_editText.GetLength() - 1);
         }
     }
     else if (p_key == VK_RETURN) {
-        m_unk0x114 = true;
+        m_accepted = true;
     }
     else if (p_key == VK_ESCAPE) {
-        m_unk0x115 = true;
+        m_cancelled = true;
     }
-    else if (m_unk0x10c.GetLength() < (int)m_unk0x110) {
+    else if (m_editText.GetLength() < (int)m_maxLength) {
         BYTE keys[256]; // name guessed: the state of every key
         char ch[16];    // name guessed: converted character storage; size inferred
         GetKeyboardState(keys);
         if (ToAscii(p_key, 0, keys, (LPWORD) ch, 0) > 0) {
-            m_unk0x10c += ch;
+            m_editText += ch;
         }
     }
 }
