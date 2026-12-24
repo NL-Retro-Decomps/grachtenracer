@@ -96,6 +96,7 @@ ctest --preset windows
 | `--autopilot` | the computer steers your boat too, for tests; saves nothing without `--saves` |
 | `--fly` | fly through the track instead |
 | `--boat N` | show the boats instead, starting with this one, 1 to 10 |
+| `--window 640x480` | how big the window is; 1024x768 without it |
 | `--frames N` | close the window after N frames, for tests |
 | `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
 | `--race-log FILE`, `--keys` | write down a race, to compare it with the original: see [compare/README.md](compare/README.md) |

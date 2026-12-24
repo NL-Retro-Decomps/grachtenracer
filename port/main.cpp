@@ -74,11 +74,13 @@ struct Options {
     std::string m_raceLog;    // write down a race in this file (compare/README.md)
     bool m_keys;              // in that race a fixed list of keys steers
     std::string m_screenshot; // the last picture goes here
+    int m_width;              // of the window
+    int m_height;
 };
 
 static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 {
-    SDL_Window* window = SDL_CreateWindow("Grachten Racer", 1024, 768, SDL_WINDOW_RESIZABLE);
+    SDL_Window* window = SDL_CreateWindow("Grachten Racer", p_options.m_width, p_options.m_height, SDL_WINDOW_RESIZABLE);
     if (!window) {
         return Fail(SDL_GetError());
     }
@@ -171,7 +173,7 @@ static int Usage()
 {
     fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--saves FOLDER] [--list]\n"
                     "                    [--track N [--character N]]\n"
-                    "                    [--fly | --boat N | --autopilot] [--frames N] [--screenshot FILE]\n"
+                    "                    [--fly | --boat N | --autopilot] [--window WxH] [--frames N] [--screenshot FILE]\n"
                     "                    [--race-log FILE [--keys]]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
@@ -184,6 +186,7 @@ static int Usage()
                     "  --fly          no race: fly through the track with the arrow keys and the\n"
                     "                 mouse; Page Up and Page Down go to the other tracks\n"
                     "  --boat N       start with this boat, 1 to 10; the arrow keys show the others\n"
+                    "  --window WxH   how big the window is, 1024x768 without it\n"
                     "  --frames N     close the window after N frames\n"
                     "  --screenshot FILE  save the last picture as a .bmp file\n"
                     "  --race-log FILE  write down where the boats are in each frame of a race,\n"
@@ -198,7 +201,7 @@ int main(int argc, char* argv[])
     std::string folder = base ? base : ".";
     std::string saves;
     bool list = false;
-    Options options = {0, -1, 0, false, false, -1, "", false, ""};
+    Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -233,6 +236,12 @@ int main(int argc, char* argv[])
         }
         else if (argument == "--race-log" && i + 1 < argc) {
             options.m_raceLog = argv[++i];
+        }
+        else if (argument == "--window" && i + 1 < argc) {
+            if (sscanf(argv[++i], "%dx%d", &options.m_width, &options.m_height) != 2 || options.m_width < 1 ||
+                options.m_height < 1) {
+                return Usage();
+            }
         }
         else if (argument == "--keys") {
             options.m_keys = true;
