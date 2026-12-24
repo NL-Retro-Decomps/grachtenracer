@@ -282,8 +282,8 @@ void MESDL3DAudioSource::Place(const MESDLListener& p_listener)
         loudness = 0.0f;
     }
     else {
-        float far = SDL_clamp(distance, m_min, m_max);
-        loudness *= m_min / (m_min + m_distanceScale * (far - m_min));
+        float heard = SDL_clamp(distance, m_min, m_max);
+        loudness *= m_min / (m_min + m_distanceScale * (heard - m_min));
     }
 
     float side = 0.0f; // -1 left, 1 right
