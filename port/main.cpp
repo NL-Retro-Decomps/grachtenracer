@@ -76,7 +76,40 @@ struct Options {
     std::string m_screenshot; // the last picture goes here
     int m_width;              // of the window
     int m_height;
+    bool m_window;            // asked for with --window, so don't start in full screen
 };
+
+// Whether the player left the game in full screen. Not in GrachtenRacer.cfg: that has a
+// switch for it, but the original's files all say full screen.
+static const char* g_windowFile = "\\port.cfg";
+
+static bool LoadFullScreen()
+{
+    int fullScreen = 0;
+    if (PortHasSaveFolder()) {
+        if (FILE* file = PortOpenFile(g_windowFile, "r")) {
+            if (fscanf(file, "fullscreen %d", &fullScreen) != 1) {
+                fullScreen = 0;
+            }
+            fclose(file);
+        }
+    }
+    return fullScreen == 1;
+}
+
+static void SaveFullScreen(bool p_fullScreen)
+{
+    if (!PortHasSaveFolder()) {
+        return;
+    }
+    FILE* file = PortOpenFile(g_windowFile, "w");
+    if (!file) {
+        fprintf(stderr, "Full screen will not be remembered.\n");
+        return;
+    }
+    fprintf(file, "fullscreen %d\n", p_fullScreen ? 1 : 0);
+    fclose(file);
+}
 
 // Alt+Enter switches full screen on and off. True for a key the game must not get: that
 // Enter would choose something in a menu, and so would its repeats after Alt is up again.
@@ -99,7 +132,11 @@ static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
     }
     if ((p_event.key.mod & SDL_KMOD_ALT) && !p_event.key.repeat) {
         s_held = true;
-        if (!SDL_SetWindowFullscreen(p_window, !(SDL_GetWindowFlags(p_window) & SDL_WINDOW_FULLSCREEN))) {
+        bool fullScreen = !(SDL_GetWindowFlags(p_window) & SDL_WINDOW_FULLSCREEN);
+        if (SDL_SetWindowFullscreen(p_window, fullScreen)) {
+            SaveFullScreen(fullScreen);
+        }
+        else {
             fprintf(stderr, "No full screen: %s\n", SDL_GetError());
         }
     }
@@ -108,9 +145,14 @@ static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
 
 static bool RunWindow(CGameInfo* p_info, const Options& p_options)
 {
-    SDL_Window* window = SDL_CreateWindow("Grachten Racer", p_options.m_width, p_options.m_height, SDL_WINDOW_RESIZABLE);
+    bool fullScreen = !p_options.m_window && p_options.m_frames == 0 && LoadFullScreen();
+    SDL_Window* window = SDL_CreateWindow("Grachten Racer", p_options.m_width, p_options.m_height,
+                                          SDL_WINDOW_RESIZABLE | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0));
     if (!window) {
         return Fail(SDL_GetError());
+    }
+    if (fullScreen) {
+        SDL_HideCursor();
     }
     MESDLGPU* api = new MESDLGPU(window, GetWindowHandle(window)); // becomes g_3dAPI
     bool ok = api->m_ok;
@@ -217,7 +259,7 @@ static int Usage()
                     "  --fly          no race: fly through the track with the arrow keys and the\n"
                     "                 mouse; Page Up and Page Down go to the other tracks\n"
                     "  --boat N       start with this boat, 1 to 10; the arrow keys show the others\n"
-                    "  --window WxH   how big the window is, 1024x768 without it\n"
+                    "  --window WxH   start in a window of this size\n"
                     "  --frames N     close the window after N frames\n"
                     "  --screenshot FILE  save the last picture as a .bmp file\n"
                     "  --race-log FILE  write down where the boats are in each frame of a race,\n"
@@ -232,7 +274,7 @@ int main(int argc, char* argv[])
     std::string folder = base ? base : ".";
     std::string saves;
     bool list = false;
-    Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768};
+    Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768, false};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -273,6 +315,7 @@ int main(int argc, char* argv[])
                 options.m_height < 1) {
                 return Usage();
             }
+            options.m_window = true;
         }
         else if (argument == "--keys") {
             options.m_keys = true;
