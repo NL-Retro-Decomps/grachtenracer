@@ -93,6 +93,20 @@ cmake --build --preset windows
 ctest --preset windows
 ```
 
+## Build for a browser
+
+This is being made: there is no page around it yet. You need
+[Emscripten](https://emscripten.org) 7.0.5. In this folder:
+
+```sh
+emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
+cmake --build ../build/web --target grachtenracer -j 8
+```
+
+That makes `grachtenracer.js` and `grachtenracer.wasm`. A page has to put the game's files in
+the program's file system (`Module.FS`) and start it with `Module.callMain`, with the same
+options as below. It draws on the canvas with the id `canvas`. The browser draws with WebGL 2.
+
 ## Options
 
 | Option | What it does |
@@ -125,7 +139,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
+| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
 | `compare/` | the comparison of a race with the original |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 

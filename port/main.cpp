@@ -3,6 +3,9 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include <stdio.h>
 #include <string>
@@ -20,7 +23,7 @@
 #include "game/objectlist.h"
 #include "game/sound.h"
 #include "mesdlaudio.h"
-#include "mesdlgpu.h"
+#include "meframe.h"
 #include "mesdlinput.h"
 #include "show.h"
 #include "text.h"
@@ -52,6 +55,12 @@ static bool Fail(const char* p_text)
     }
     return false;
 }
+
+#ifdef __EMSCRIPTEN__
+static const SDL_WindowFlags WINDOW_FLAGS = SDL_WINDOW_OPENGL; // for MEWebGL
+#else
+static const SDL_WindowFlags WINDOW_FLAGS = 0;
+#endif
 
 void SetGameStrings(); // src/game/gamestrings.cpp
 
@@ -143,102 +152,168 @@ static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
     return s_held;
 }
 
-static bool RunWindow(CGameInfo* p_info, const Options& p_options)
-{
-    bool fullScreen = !p_options.m_window && p_options.m_frames == 0 && LoadFullScreen();
-    SDL_Window* window = SDL_CreateWindow("Grachten Racer", p_options.m_width, p_options.m_height,
-                                          SDL_WINDOW_RESIZABLE | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0));
-    if (!window) {
-        return Fail(SDL_GetError());
+// The window with the game in it, from the start to the end.
+class Player {
+public:
+    Player(CGameInfo* p_info, const Options& p_options)
+        : m_info(p_info), m_options(p_options), m_window(NULL), m_api(NULL), m_show(NULL), m_ok(true), m_frame(0), m_last(0)
+    {
     }
-    if (fullScreen) {
-        SDL_HideCursor();
-    }
-    MESDLGPU* api = new MESDLGPU(window, GetWindowHandle(window)); // becomes g_3dAPI
-    bool ok = api->m_ok;
-    if (!ok) {
-        Fail(SDL_GetError());
-    }
-    else {
+
+    // False when there is nothing to play. End has to be called either way.
+    bool Begin()
+    {
+        bool fullScreen = !m_options.m_window && m_options.m_frames == 0 && LoadFullScreen();
+        m_window = SDL_CreateWindow("Grachten Racer", m_options.m_width, m_options.m_height,
+                                    SDL_WINDOW_RESIZABLE | WINDOW_FLAGS | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0));
+        if (!m_window) {
+            return m_ok = Fail(SDL_GetError());
+        }
+        if (fullScreen) {
+            SDL_HideCursor();
+        }
+        m_api = MakeRenderer(m_window, GetWindowHandle(m_window));
+        if (!m_api->m_ok) {
+            return m_ok = Fail(SDL_GetError());
+        }
         // As CGrachtenApp::InitInstance does it.
         g_textureCache.m_rootFolder = GetModulePath() + "\\";
         g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
         MEInitialize();
         // Either one becomes g_audioManager. A race that is written down has no sound.
-        if (!p_options.m_raceLog.empty() || !(new MESDLAudioManager("Media\\audioinfo.iff"))->m_ready) {
-            new MENullAudioManager(GetWindowHandle(window), "Media\\audioinfo.iff");
+        if (!m_options.m_raceLog.empty() || !(new MESDLAudioManager("Media\\audioinfo.iff"))->m_ready) {
+            new MENullAudioManager(GetWindowHandle(m_window), "Media\\audioinfo.iff");
         }
         new MESDLKeyboard; // these become g_keyboard and g_mouse
-        new MESDLMouse(window);
+        new MESDLMouse(m_window);
         g_activeInput = g_mouse;
 
         SetGameStrings();
         g_stringTable.Load("\\media\\language.iff");
 
-        RaceLogOptions raceLog = {p_options.m_raceLog.c_str(), SDL_max(p_options.m_track, 0), p_options.m_character,
-                                  20, p_options.m_frames, p_options.m_keys, 0.0f};
-        Show* show;
-        if (p_options.m_boat >= 0) {
-            show = MakeBoatShow(p_info, p_options.m_boat);
+        RaceLogOptions raceLog = {m_options.m_raceLog.c_str(), SDL_max(m_options.m_track, 0), m_options.m_character,
+                                  20, m_options.m_frames, m_options.m_keys, 0.0f};
+        m_raceLog = raceLog;
+        if (m_options.m_boat >= 0) {
+            m_show = MakeBoatShow(m_info, m_options.m_boat);
         }
-        else if (p_options.m_fly) {
-            show = MakeTrackShow(p_info, SDL_max(p_options.m_track, 0));
+        else if (m_options.m_fly) {
+            m_show = MakeTrackShow(m_info, SDL_max(m_options.m_track, 0));
         }
         else {
-            show = MakeGameShow(window, p_info, p_options.m_track, p_options.m_character, p_options.m_autopilot,
-                                p_options.m_raceLog.empty() ? NULL : &raceLog);
+            m_show = MakeGameShow(m_window, m_info, m_options.m_track, m_options.m_character, m_options.m_autopilot,
+                                  m_options.m_raceLog.empty() ? NULL : &m_raceLog);
         }
-        bool running = show->Open();
-        if (!running) {
-            ok = Fail("Can't load it. The messages before this one say why.");
+        if (!m_show->Open()) {
+            return m_ok = Fail("Can't load it. The messages before this one say why.");
         }
-        if (show->WantsMouse() && p_options.m_frames == 0) {
+        if (m_show->WantsMouse() && m_options.m_frames == 0) {
             g_mouse->SetActive(true);
         }
-        Uint64 last = SDL_GetTicks();
-        for (int frame = 0; running && (p_options.m_frames == 0 || frame < p_options.m_frames); frame++) {
-            SDL_Event event;
-            while (SDL_PollEvent(&event)) {
-                if (HandleFullScreenKey(window, event)) {
-                    continue;
-                }
-                MEHandleSDLEvent(event);
-                if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
-                    api->UpdateSize();
-                }
-                if (running && !show->HandleEvent(event)) {
-                    running = false;
-                }
-            }
-            if (!running) {
-                break;
-            }
-            Uint64 now = SDL_GetTicks();
-            // A test has to give the same picture every time.
-            if (!show->Draw(p_options.m_frames ? 0.0125f : (now - last) * 0.001f)) {
-                running = false;
-            }
-            last = now;
-            if (!api->m_ok) {
-                ok = Fail(SDL_GetError());
-                running = false;
-            }
-        }
-        if (ok && !p_options.m_screenshot.empty() && !api->SaveScreenshot(p_options.m_screenshot.c_str())) {
-            ok = Fail(SDL_GetError());
-        }
-        delete show;
+        m_last = SDL_GetTicks();
+        return true;
     }
-    // The model list has to go before the lists of the engine that its models
-    // are in; in the original the order of the files took care of that.
-    g_models.Vec().clear();
-    // The stage first: it takes its things out of the scenery.
-    delete g_objectList.m_unk0x04;
-    delete g_objectList.m_unk0x00;
-    g_objectList.m_unk0x00 = NULL;
-    g_objectList.m_unk0x04 = NULL;
-    MEShutdown(); // also deletes api
-    SDL_DestroyWindow(window);
+
+    // One frame. False when it was the last one.
+    bool Step()
+    {
+        if (m_options.m_frames != 0 && m_frame >= m_options.m_frames) {
+            return false;
+        }
+        m_frame++;
+        bool running = true;
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (HandleFullScreenKey(m_window, event)) {
+                continue;
+            }
+            MEHandleSDLEvent(event);
+            if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+                m_api->UpdateSize();
+            }
+            if (running && !m_show->HandleEvent(event)) {
+                running = false;
+            }
+        }
+        if (!running) {
+            return false;
+        }
+        Uint64 now = SDL_GetTicks();
+        // A test has to give the same picture every time.
+        if (!m_show->Draw(m_options.m_frames ? 0.0125f : (now - m_last) * 0.001f)) {
+            running = false;
+        }
+        m_last = now;
+        if (!m_api->m_ok) {
+            m_ok = Fail(SDL_GetError());
+            running = false;
+        }
+        return running;
+    }
+
+    // Cleans up; false when something went wrong on the way.
+    bool End()
+    {
+        if (m_ok && !m_options.m_screenshot.empty() && !m_api->SaveScreenshot(m_options.m_screenshot.c_str())) {
+            m_ok = Fail(SDL_GetError());
+        }
+        delete m_show;
+        // The model list has to go before the lists of the engine that its models
+        // are in; in the original the order of the files took care of that.
+        g_models.Vec().clear();
+        // The stage first: it takes its things out of the scenery.
+        delete g_objectList.m_unk0x04;
+        delete g_objectList.m_unk0x00;
+        g_objectList.m_unk0x00 = NULL;
+        g_objectList.m_unk0x04 = NULL;
+        if (m_window) {
+            MEShutdown(); // also deletes m_api
+            SDL_DestroyWindow(m_window);
+        }
+        DeleteGameInfo();
+        SDL_Quit();
+        return m_ok;
+    }
+
+private:
+    CGameInfo* m_info;
+    Options m_options;
+    RaceLogOptions m_raceLog;
+    SDL_Window* m_window;
+    MEFrameAPI* m_api;
+    Show* m_show;
+    bool m_ok;
+    int m_frame;
+    Uint64 m_last;
+};
+
+#ifdef __EMSCRIPTEN__
+// A browser draws the page between two frames, so it calls for each one.
+static void StepInBrowser(void* p_player)
+{
+    Player* player = (Player*) p_player;
+    if (!player->Step()) {
+        emscripten_cancel_main_loop();
+        bool ok = player->End();
+        delete player;
+        emscripten_force_exit(ok ? 0 : 1);
+    }
+}
+#endif
+
+static bool Run(CGameInfo* p_info, const Options& p_options)
+{
+    Player* player = new Player(p_info, p_options);
+    if (player->Begin()) {
+#ifdef __EMSCRIPTEN__
+        emscripten_set_main_loop_arg(StepInBrowser, player, 0, true); // doesn't come back
+#else
+        while (player->Step()) {
+        }
+#endif
+    }
+    bool ok = player->End();
+    delete player;
     return ok;
 }
 
@@ -351,11 +426,14 @@ int main(int argc, char* argv[])
     }
     PrintGameInfo(info);
 
-    bool ok = true;
-    if (!list) {
-        ok = SDL_Init(SDL_INIT_VIDEO) ? RunWindow(info, options) : Fail(SDL_GetError());
-        SDL_Quit();
+    if (list) {
+        DeleteGameInfo();
+        return 0;
     }
-    DeleteGameInfo();
-    return ok ? 0 : 1;
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        Fail(SDL_GetError());
+        DeleteGameInfo();
+        return 1;
+    }
+    return Run(info, options) ? 0 : 1;
 }
