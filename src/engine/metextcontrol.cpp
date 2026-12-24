@@ -277,7 +277,7 @@ METextControl::METextControl(
     material.m_mipmaps = false;
     material.m_skipLevels = 0;
     material.m_disableFog = true;
-    m_face.m_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
+    m_face.m_material = (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material);
     m_unk0x100 = false;
     FUN_0048c510();
 }
@@ -513,16 +513,16 @@ void METextControl::FUN_0048c510()
             GetCharCoords(m_font, m_text[i], uv, uvEnd);
 
             int index = quad * 6; // name guessed
-            m_face.m_vertices->m_vertices[quad * 4 + 0] = (const MEVertex&) METextVertex(
+            m_face.m_vertices->m_vertices[quad * 4 + 0] = (const MEVertex&) (const METextVertex&) METextVertex(
                 MEVector3(x, y, 0.0f), m_unk0xbc, uv
             );
-            m_face.m_vertices->m_vertices[quad * 4 + 1] = (const MEVertex&) METextVertex(
+            m_face.m_vertices->m_vertices[quad * 4 + 1] = (const MEVertex&) (const METextVertex&) METextVertex(
                 MEVector3(x + m_unk0xb4, y, 0.0f), m_unk0xbc, MEVector2(uvEnd.m_x, uv.m_y)
             );
-            m_face.m_vertices->m_vertices[quad * 4 + 2] = (const MEVertex&) METextVertex(
+            m_face.m_vertices->m_vertices[quad * 4 + 2] = (const MEVertex&) (const METextVertex&) METextVertex(
                 MEVector3(x + m_unk0xb4, y + m_unk0xb8, 0.0f), m_unk0xc0, uvEnd
             );
-            m_face.m_vertices->m_vertices[quad * 4 + 3] = (const MEVertex&) METextVertexInlineNormal(
+            m_face.m_vertices->m_vertices[quad * 4 + 3] = (const MEVertex&) (const METextVertexInlineNormal&) METextVertexInlineNormal(
                 MEVector3(x, y + m_unk0xb8, 0.0f), m_unk0xc0, MEVector2(uv.m_x, uvEnd.m_y)
             );
 

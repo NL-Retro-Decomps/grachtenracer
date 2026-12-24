@@ -18,6 +18,11 @@ CString NormalizePath(const CString& p_path)
     return path;
 }
 
+// The names below don't depend on it.
+void MESetWorkingDirectory()
+{
+}
+
 // The folder of the game's files; platform/files.h says how it is a drive.
 CString GetModulePath()
 {
@@ -70,6 +75,23 @@ CString MEGetFileName(CString p_path)
         return p_path.Right(length - start);
     }
     return p_path;
+}
+
+// The text after the last dot of the file name; empty without one.
+CString MEGetExtension(const CString& p_path)
+{
+    CString extension;
+    for (int i = p_path.GetLength() - 1; i >= 0; i--) {
+        char c = p_path[i];
+        if (c == '.') {
+            extension = p_path.Right(p_path.GetLength() - i - 1);
+            break;
+        }
+        if (c == ':' || c == '\\' || c == '/') {
+            break;
+        }
+    }
+    return extension;
 }
 
 // Normalizes the path and strips the base folder at the start.

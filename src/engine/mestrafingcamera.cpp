@@ -54,7 +54,7 @@ void MEStrafingCamera::VTable0x08()
             speed = 55.555557f;
         }
         METransform& current = m_matrix; // name guessed
-        matrix.SetPosition((const MEVector3&) PositionOf(current));
+        matrix.SetPosition((const MEVector3&) (const CThreeDwords&) PositionOf(current));
         if (g_keyboard->m_keysHeld[VK_RIGHT]) {
             matrix.Translate(speed * time * matrix.GetAxisX());
         }
@@ -71,10 +71,10 @@ void MEStrafingCamera::VTable0x08()
         }
         else {
             if (g_keyboard->m_keysHeld[VK_UP]) {
-                matrix.Translate(speed * time * (const MEVector3&) AxisZOf(matrix));
+                matrix.Translate(speed * time * (const MEVector3&) (const CThreeDwords&) AxisZOf(matrix));
             }
             if (g_keyboard->m_keysHeld[VK_DOWN]) {
-                matrix.Translate(-(speed * time) * (const MEVector3&) AxisZOf(matrix));
+                matrix.Translate(-(speed * time) * (const MEVector3&) (const CThreeDwords&) AxisZOf(matrix));
             }
         }
         matrix = matrix * METransform(MEVector3(0.0f, m_pitch, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));

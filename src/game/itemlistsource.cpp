@@ -647,7 +647,8 @@ static inline MEVector3 WorldPosition(const MEVector2& p_point)
 // FUNCTION: GRACHTEN 0x004119e0
 void CItemListSource::FUN_004119e0()
 {
-    for (std::vector<MERefPtr<MEControl> >::iterator pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
+    std::vector<MERefPtr<MEControl> >::iterator pickup;
+    for (pickup = m_pickups.begin(); pickup != m_pickups.end(); pickup++) {
         g_world->AddChild(*pickup);
     }
     for (std::vector<CWaterArea*>::iterator waypoint = m_waypoints.begin(); waypoint != m_waypoints.end(); waypoint++) {

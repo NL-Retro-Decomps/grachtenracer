@@ -418,22 +418,22 @@ void MEParticleSystem::VTable0x0c()
             }
         }
 
-        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex] = (const MEVertex&) MEParticleVertex(
+        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex] = (const MEVertex&) (const MEParticleVertex&) MEParticleVertex(
             MEVector3(p1.m_x + side.m_x, p1.m_y + side.m_y, p1.m_z),
             color,
             MEVector2(uv[0].m_x, uv[0].m_y)
         );
-        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 1] = (const MEVertex&) MEParticleVertex(
+        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 1] = (const MEVertex&) (const MEParticleVertex&) MEParticleVertex(
             MEVector3(p2.m_x + side.m_x, p2.m_y + side.m_y, p2.m_z),
             color,
             MEVector2(uv[1].m_x, uv[0].m_y)
         );
-        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 2] = (const MEVertex&) MEParticleVertexInlineNormal(
+        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 2] = (const MEVertex&) (const MEParticleVertexInlineNormal&) MEParticleVertexInlineNormal(
             MEVector3(p2.m_x - side.m_x, p2.m_y - side.m_y, p2.m_z),
             color,
             MEVector2(uv[1].m_x, uv[1].m_y)
         );
-        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 3] = (const MEVertex&) MEParticleVertexInlineNormal(
+        m_face.m_vertices->m_vertices[m_face.m_vertexStart + vertexIndex + 3] = (const MEVertex&) (const MEParticleVertexInlineNormal&) MEParticleVertexInlineNormal(
             MEVector3(p1.m_x - side.m_x, p1.m_y - side.m_y, p1.m_z),
             color,
             MEVector2(uv[0].m_x, uv[1].m_y)

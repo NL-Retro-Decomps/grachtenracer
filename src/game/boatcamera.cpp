@@ -170,6 +170,6 @@ void CBoatCamera::VTable0x08()
     view = view * METransform(MEVector3(0.0f, m_unk0xb4, 0.0f), MEVector3(0.0f, 0.0f, 0.0f));
 
     // The speed, from the move.
-    m_unk0x94 = (1.0f / time) * (const MEVector3&) MovedFrom(MEVector3(view.m_unk0x00[3], view.m_unk0x00[7], view.m_unk0x00[11]), PositionOf(m_matrix));
+    m_unk0x94 = (1.0f / time) * (const MEVector3&) (const CThreeDwords&) MovedFrom(MEVector3(view.m_unk0x00[3], view.m_unk0x00[7], view.m_unk0x00[11]), PositionOf(m_matrix));
     m_matrix = view;
 }

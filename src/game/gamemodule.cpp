@@ -269,7 +269,7 @@ void CGameModule::FUN_0041ff40()
     delete CMissileControl::CreateExplosion(METransform());
     delete CTorpedoControl::CreateExplosion(METransform());
     delete CMineControl::CreateExplosion(METransform());
-    delete CFloatingControl::CreateSplash(METransform(), (const CThreeDwords&) CZeroThreeDwords());
+    delete CFloatingControl::CreateSplash(METransform(), (const CThreeDwords&) (const CZeroThreeDwords&) CZeroThreeDwords());
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_mine.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_missile.meo");
     delete new MEModelControl(METransform(), "Media\\Powerups\\w_torpedo.meo");

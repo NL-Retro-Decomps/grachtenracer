@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include <windows.h>
+#include <mbstring.h>
 
 class CString;
 
@@ -49,6 +50,7 @@ public:
     CString Right(int p_count) const;
     CString Mid(int p_first, int p_count) const;
     int Find(const char* p_text, int p_start = 0) const; // -1 when it isn't there
+    int Find(char p_char) const;
     int CompareNoCase(const char* p_text) const;
 
     void MakeUpper();
