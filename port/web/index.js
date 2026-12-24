@@ -19,17 +19,21 @@
     const show = hasGame => {
         $('pick').hidden = hasGame;
         $('ready').hidden = !hasGame;
-        status(hasGame ? 'Ready.' : 'Choose the folder of your own copy of the game. It stays in this browser.');
+        status(hasGame ? 'Ready.' : 'Choose your own copy of the game. It stays in this browser.');
     };
-    $('folder').addEventListener('change', async () => {
+    const progress = part => status(`Copying the game: ${Math.round(part * 100)}%`);
+    const pick = (id, copy) => $(id).addEventListener('change', async () => {
         try {
-            await game.importFolder($('folder').files, part => status(`Copying the game: ${Math.round(part * 100)}%`));
+            await copy($(id).files);
             show(true);
         }
         catch (error) {
             status(error.message);
         }
+        $(id).value = ''; // so that the same choice counts again
     });
+    pick('folder', files => game.importFolder(files, progress));
+    pick('cd', files => game.importCD(files, progress));
     // ?options=--track 1 --character 1 goes to the program.
     const options = (new URLSearchParams(location.search).get('options') || '').split(' ').filter(option => option);
     $('play').addEventListener('click', () => game.start(false, options));

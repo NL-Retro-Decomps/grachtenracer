@@ -408,7 +408,7 @@ if(EMSCRIPTEN)
     target_link_options(grachtenracer PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH
         -sINITIAL_MEMORY=128MB -sSTACK_SIZE=1MB -sINVOKE_RUN=0 -sEXIT_RUNTIME -sFORCE_FILESYSTEM -lidbfs.js
         "-sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS")
-    foreach(file game.js index.html index.js)
+    foreach(file cd.js game.js index.html index.js)
         configure_file(web/${file} ${CMAKE_CURRENT_BINARY_DIR}/site/${file} COPYONLY)
     endforeach()
     set_target_properties(grachtenracer PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/site)
@@ -421,6 +421,7 @@ add_test(NAME port_tests COMMAND port_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/ga
 if(EMSCRIPTEN)
     # In Node, with the files of the computer.
     target_link_options(port_tests PRIVATE -sNODERAWFS -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1MB -sEXIT_RUNTIME)
+    add_test(NAME cd_images COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cd_test.js)
 else()
     # The program itself starts and reads a game folder.
     add_test(NAME list COMMAND grachtenracer --list --game ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)

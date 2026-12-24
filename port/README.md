@@ -105,13 +105,16 @@ ctest --test-dir ../build/web
 python3 -m http.server --bind 127.0.0.1 --directory ../build/web/site 8000
 ```
 
-Then open <http://127.0.0.1:8000> and choose the folder of your installed game. The page
-copies the files into the storage of your browser, about 145 MB, and sends nothing anywhere.
+Then open <http://127.0.0.1:8000> and choose your game: the folder where it is installed, the
+`Setup.EXE` from the CD, an `.iso`, or a `.cue` together with its `.bin` files. Only the last
+has the race music. The page copies the files into the storage of your browser, about 145 MB
+without music, and sends nothing anywhere.
 Your profiles, settings and high scores are kept there too. `?options=--track 1 --character 1`
 behind the address gives the program the options below.
 
 - `web/game.js` keeps the files, starts the game and does full screen. A page needs that
-  file, `grachtenracer.js` and `grachtenracer.wasm`; the comment above the class says how.
+  file, `cd.js`, `grachtenracer.js` and `grachtenracer.wasm`; the comment above the class says how.
+- `web/cd.js` reads the CD images and unpacks the installer.
 - `web/index.html` is a bare page to try it with.
 - The browser draws with WebGL 2.
 - Alt+Enter is full screen here too, but the browser doesn't remember it. In Firefox and
@@ -150,7 +153,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
 | `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
-| `web/` | the browser version around the program: storage, starting, full screen, and a bare page |
+| `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 
