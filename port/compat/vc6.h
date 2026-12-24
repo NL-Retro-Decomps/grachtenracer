@@ -15,10 +15,15 @@
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <iterator>
+#include <limits>
 #include <list>
 #include <map>
 #include <new>
+#include <queue>
 #include <set>
+#include <sstream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -325,6 +330,12 @@ typedef vc6_basic_ofstream<char> vc6_ofstream;
 #define set vc6_set
 #define basic_ofstream vc6_basic_ofstream
 #define ofstream vc6_ofstream
+
+#ifndef _WIN32
+// windows.h has these; they have to come after the standard headers.
+#define min(p_a, p_b) ((p_a) < (p_b) ? (p_a) : (p_b))
+#define max(p_a, p_b) ((p_a) > (p_b) ? (p_a) : (p_b))
+#endif
 
 // The game opens its files by the names it knows them under.
 #define fopen PortOpenFile

@@ -218,31 +218,31 @@ void CMissileControl::VTable0x08()
         m_speed = min(step * 75.0f + m_speed, 150.0f);
 
         MEVector3 direction = m_unk0xbc.m_ptr
-            ? (const MEVector3&) Difference(
-                  (const MEVector3&) PositionOf(((MEControl*) m_unk0xbc.m_ptr)->m_matrix),
-                  (const MEVector3&) PositionOf(matrix)
+            ? (const MEVector3&) (const CThreeDwords&) Difference(
+                  (const MEVector3&) (const CThreeDwords&) PositionOf(((MEControl*) m_unk0xbc.m_ptr)->m_matrix),
+                  (const MEVector3&) (const CThreeDwords&) PositionOf(matrix)
               )
-            : (const MEVector3&) ScaledBy((const MEVector3&) Negated((const MEVector3&) AxisZOf(m_matrix)), 100.0f); // name guessed
+            : (const MEVector3&) (const CThreeDwords&) ScaledBy((const MEVector3&) (const CThreeDwords&) Negated((const MEVector3&) (const CThreeDwords&) AxisZOf(m_matrix)), 100.0f); // name guessed
         float distance = LengthOf(direction); // name guessed
         ScaleBy(direction, 1.0f / distance);
         const MEVector3& acceleration = Times(direction, m_speed); // name guessed
 
         const CThreeDwords& move = ScaledBy(acceleration, step * step * 0.5f); // name guessed
         const CThreeDwords& drift = ScaledFirst(step, m_velocity); // name guessed
-        matrix.SetPosition((const MEVector3&) Sum(
+        matrix.SetPosition((const MEVector3&) (const CThreeDwords&) Sum(
             (const MEVector3&) move,
-            (const MEVector3&) Sum((const MEVector3&) drift, (const MEVector3&) PositionOf(matrix))
+            (const MEVector3&) (const CThreeDwords&) Sum((const MEVector3&) drift, (const MEVector3&) (const CThreeDwords&) PositionOf(matrix))
         ));
-        m_velocity += (const MEVector3&) ScaledBy(acceleration, step);
+        m_velocity += (const MEVector3&) (const CThreeDwords&) ScaledBy(acceleration, step);
         float speed = LengthOf(m_velocity); // name guessed
         if (speed > 75.0f) {
             m_velocity.Scale(75.0f / speed);
         }
 
         // Face along the flight: z backwards, x at right angles, y from both.
-        SetMatrixAxisZ(matrix, (const MEVector3&) Negated(direction));
+        SetMatrixAxisZ(matrix, (const MEVector3&) (const CThreeDwords&) Negated(direction));
         SetMatrixAxisX(matrix, direction.Perpendicular());
-        SetMatrixAxisY(matrix, (const MEVector3&) CrossOf((const MEVector3&) AxisZOf(matrix), (const MEVector3&) AxisXOf(matrix)));
+        SetMatrixAxisY(matrix, (const MEVector3&) (const CThreeDwords&) CrossOf((const MEVector3&) (const CThreeDwords&) AxisZOf(matrix), (const MEVector3&) (const CThreeDwords&) AxisXOf(matrix)));
 
         CMissileTrail* trail = (CMissileTrail*) m_unk0xd8.m_ptr; // name guessed
         trail->FUN_0044c040(matrix.GetTranslation());

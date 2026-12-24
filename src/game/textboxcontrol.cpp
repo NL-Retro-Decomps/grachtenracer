@@ -101,7 +101,7 @@ CTextBoxControl::CTextBoxControl(const char* p_texture, const char* p_alpha, con
     material.m_textureEffect = 7;
     material.m_skipLevels = 0;
     material.m_disableFog = true;
-    m_unk0xd4.m_material = (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material);
+    m_unk0xd4.m_material = (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material);
     SetBuffer(m_unk0xd4.m_vertices, MECreateVertexBuffer(24, true));
     SetBuffer(m_unk0xd4.m_indices, MECreateIndexBuffer(60));
 
@@ -176,7 +176,8 @@ MEVector2 CTextBoxControl::GetTextSize(bool p_withTitle)
 {
     float width = 0.0f;  // name guessed
     float height = 0.0f; // name guessed
-    for (unsigned int i = 0; i < m_unk0x168.size(); i++) {
+    unsigned int i;
+    for (i = 0; i < m_unk0x168.size(); i++) {
         width += m_unk0x168[i].m_unk0x08;
     }
     for (i = 0; i < m_unk0x178.size(); i++) {
@@ -200,7 +201,8 @@ MEVector2 CTextBoxControl::GetCellPosition(int p_column, int p_row)
 {
     float x = (m_unk0xcc.m_x + m_position.m_x); // name guessed
     float y = (m_unk0xcc.m_y + m_position.m_y); // name guessed
-    for (int i = 0; i < p_column; i++) {
+    int i;
+    for (i = 0; i < p_column; i++) {
         x += m_unk0x168[i].m_unk0x08;
     }
     for (i = 0; i < p_row; i++) {

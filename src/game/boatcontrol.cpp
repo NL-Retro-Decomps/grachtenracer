@@ -762,7 +762,7 @@ static inline CThreeDwords SternPosition(const METransform& p_matrix, const MEVe
 void CBoatControl::UpdateWake()
 {
     if (theApp.m_config.GetEffects()) {
-        if (DotOf((const MEVector3&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_unk0x124 < 0.2 ||
+        if (DotOf((const MEVector3&) (const CThreeDwords&) Negated(AxisZOf(m_matrix)), m_unk0x94) / m_unk0x124 < 0.2 ||
             m_matrix.m_unk0x00[5] <= 0.0f) {
 #pragma inline_depth(0)
             if (m_wake[0].m_ptr) {

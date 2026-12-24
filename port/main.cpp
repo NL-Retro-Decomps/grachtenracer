@@ -1,5 +1,6 @@
 // The port's program. For now it reads the list of championships, tracks and
-// characters with the game's own code, prints it, and shows the boats.
+// characters with the game's own code, prints it, and shows a track to fly
+// through, or the boats.
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -7,22 +8,20 @@
 #include <stdio.h>
 #include <string>
 
+#include "engine/audio/menullaudio.h"
 #include "engine/mecontrol.h"
+#include "engine/meinput.h"
 #include "engine/mematerial.h"
 #include "engine/memodellist.h"
 #include "engine/metextureinfo.h"
 #include "files.h"
+#include "game/game.h"
 #include "game/gameinfo.h"
+#include "game/objectlist.h"
 #include "mesdlgpu.h"
-
-// The game's texts are in the Windows code page 1252.
-static std::string ToUtf8(const CString& p_text)
-{
-    char* converted = SDL_iconv_string("UTF-8", "CP1252", p_text, p_text.GetLength() + 1);
-    std::string text = converted ? converted : (const char*) p_text;
-    SDL_free(converted);
-    return text;
-}
+#include "mesdlinput.h"
+#include "show.h"
+#include "text.h"
 
 static void PrintGameInfo(CGameInfo* p_info)
 {
@@ -52,91 +51,6 @@ static bool Fail(const char* p_text)
     return false;
 }
 
-// The boats of the characters, one at a time, in the engine's own world with
-// the lights of the game's menus. Until the game itself runs, this shows that
-// the models, the textures and the renderer work.
-class BoatShow {
-public:
-    BoatShow(CGameInfo* p_info) : m_info(p_info), m_current(0), m_control(NULL), m_angle(0.6f)
-    {
-        MEWorld* world = new MEWorld; // becomes g_world
-        world->SetFog(MEFog(0));
-        m_ambient = new MEAmbientLightControl(g_colorWhite, 0.5f, NULL);
-        m_directional = new MEDirectionalLightControl(g_colorWhite, 0.4f, MEVector3(0.0f, 0.0f, 1.0f), NULL);
-        world->AddChild(m_ambient);
-        world->AddChild(m_directional);
-    }
-
-    ~BoatShow() { MERelease(g_world); }
-
-    bool Show(int p_index)
-    {
-        int count = (int) m_info->GetCharacters().size();
-        m_current = (p_index % count + count) % count;
-        CCharacterInfo* character = m_info->GetCharacters()[m_current];
-        if (m_control) {
-            g_world->RemoveChild(m_control);
-        }
-        m_control = new MEModelControl(METransform(), character->m_model);
-        g_world->AddChild(m_control);
-        m_box = m_control->m_model->m_box;
-        printf("%s: %s, %d triangles\n", ToUtf8(character->m_name).c_str(), (const char*) character->m_model,
-               m_control->m_model->FUN_00482630());
-        fflush(stdout);
-        return m_control->m_model->FUN_00482630() > 0;
-    }
-
-    void Next(int p_step) { Show(m_current + p_step); }
-    void Turn(float p_angle) { m_angle += p_angle; }
-
-    void Draw()
-    {
-        // The camera goes around the middle of the boat and looks down a little.
-        const float fov = 1.0f;
-        MEVector3 low(m_box.m_minX, m_box.m_minY, m_box.m_minZ);
-        MEVector3 high(m_box.m_maxX, m_box.m_maxY, m_box.m_maxZ);
-        MEVector3 centre = (low + high) * 0.5f;
-        float radius = (high - low).Length() * 0.5f;
-        float distance = radius * 2.2f;
-        const float down = 0.35f;
-        MEVector3 forward(sin(m_angle) * cos(down), -sin(down), cos(m_angle) * cos(down));
-        MEVector3 right(cos(m_angle), 0.0f, -sin(m_angle));
-        MEVector3 up = forward.Cross(right);
-        MEVector3 eye = centre - forward * distance;
-        METransform view;
-        const MEVector3* rows[3] = {&right, &up, &forward};
-        for (int i = 0; i < 3; i++) {
-            view.m_unk0x00[i * 4 + 0] = rows[i]->m_x;
-            view.m_unk0x00[i * 4 + 1] = rows[i]->m_y;
-            view.m_unk0x00[i * 4 + 2] = rows[i]->m_z;
-            view.m_unk0x00[i * 4 + 3] = -rows[i]->Dot(eye);
-        }
-        // As the menus do it: the light is behind the camera, to the left and
-        // below. The direction is the one towards the light.
-        MEVector3 light = right * -0.5f + up * -0.25f - forward;
-        m_directional->SetDirection(light * (1.0f / light.Length()));
-
-        g_world->VTable0x08();
-        g_3dAPI->BeginScene();
-        g_3dAPI->SetViewport(NULL);
-        g_3dAPI->Clear(MEColor(23, 69, 92));
-        g_3dAPI->SetPerspective(radius * 0.05f, distance + radius * 4.0f, fov);
-        g_3dAPI->SetViewTransform(view);
-        g_world->VTable0x0c();
-        g_3dAPI->EndScene();
-        g_3dAPI->Flip();
-    }
-
-private:
-    CGameInfo* m_info;
-    int m_current;
-    MEAmbientLightControl* m_ambient;
-    MEDirectionalLightControl* m_directional;
-    MEModelControl* m_control; // the world has the reference
-    MEBoundingBox m_box;
-    float m_angle;
-};
-
 static HWND GetWindowHandle(SDL_Window* p_window)
 {
 #ifdef _WIN32
@@ -148,7 +62,8 @@ static HWND GetWindowHandle(SDL_Window* p_window)
 
 struct Options {
     int m_frames;             // stop after so many; 0 runs until the window closes
-    int m_boat;               // the first to show
+    int m_track;              // the one to show, when m_boat is -1
+    int m_boat;               // show the boats, starting with this one
     std::string m_screenshot; // the last picture goes here
 };
 
@@ -167,13 +82,25 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         // As CGrachtenApp::InitInstance does it.
         g_textureCache.m_rootFolder = GetModulePath() + "\\";
         g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
-        BoatShow show(p_info);
-        show.Show(p_options.m_boat);
-        bool running = true;
+        MEInitialize();
+        new MENullAudioManager(GetWindowHandle(window), "Media\\audioinfo.iff"); // there is no sound yet
+        new MESDLKeyboard; // these become g_keyboard and g_mouse
+        new MESDLMouse(window);
+        g_activeInput = g_mouse;
+
+        Show* show = p_options.m_boat >= 0 ? MakeBoatShow(p_info, p_options.m_boat) : MakeTrackShow(p_info, p_options.m_track);
+        bool running = show->Open();
+        if (!running) {
+            ok = Fail("Can't load it. The messages before this one say why.");
+        }
+        if (p_options.m_boat < 0 && p_options.m_frames == 0) {
+            g_mouse->SetActive(true);
+        }
         Uint64 last = SDL_GetTicks();
         for (int frame = 0; running && (p_options.m_frames == 0 || frame < p_options.m_frames); frame++) {
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
+                MEHandleSDLEvent(event);
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
@@ -181,24 +108,20 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
                     api->UpdateSize();
                 }
                 else if (event.type == SDL_EVENT_KEY_DOWN) {
-                    switch (event.key.key) {
-                    case SDLK_ESCAPE:
+                    if (event.key.key == SDLK_ESCAPE) {
                         running = false;
-                        break;
-                    case SDLK_LEFT:
-                        show.Next(-1);
-                        break;
-                    case SDLK_RIGHT:
-                        show.Next(1);
-                        break;
+                    }
+                    else {
+                        show->HandleKey(event.key.key);
                     }
                 }
             }
+            g_game->Update();
+            MEReadInput();
             Uint64 now = SDL_GetTicks();
             // A test has to give the same picture every time.
-            show.Turn(p_options.m_frames ? 0.01f : (now - last) * 0.0008f);
+            show->Draw(p_options.m_frames ? 0.0125f : (now - last) * 0.001f);
             last = now;
-            show.Draw();
             if (!api->m_ok) {
                 ok = Fail(SDL_GetError());
                 running = false;
@@ -207,23 +130,30 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         if (ok && !p_options.m_screenshot.empty() && !api->SaveScreenshot(p_options.m_screenshot.c_str())) {
             ok = Fail(SDL_GetError());
         }
+        delete show;
     }
     // The model list has to go before the lists of the engine that its models
     // are in; in the original the order of the files took care of that.
     g_models.Vec().clear();
-    MEClearMaterials();
-    delete api;
+    // The stage first: it takes its things out of the scenery.
+    delete g_objectList.m_unk0x04;
+    delete g_objectList.m_unk0x00;
+    g_objectList.m_unk0x00 = NULL;
+    g_objectList.m_unk0x04 = NULL;
+    MEShutdown(); // also deletes api
     SDL_DestroyWindow(window);
     return ok;
 }
 
 static int Usage()
 {
-    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--boat N]\n"
+    fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--list] [--track N | --boat N]\n"
                     "                    [--frames N] [--screenshot FILE]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
                     "  --list         print the tracks and characters, without a window\n"
+                    "  --track N      fly through this track, 1 for the first of --list: arrow keys and\n"
+                    "                 mouse, Page Up and Page Down go to the other tracks\n"
                     "  --boat N       start with this boat, 1 to 10; the arrow keys show the others\n"
                     "  --frames N     close the window after N frames\n"
                     "  --screenshot FILE  save the last picture as a .bmp file\n");
@@ -235,7 +165,7 @@ int main(int argc, char* argv[])
     const char* base = SDL_GetBasePath();
     std::string folder = base ? base : ".";
     bool list = false;
-    Options options = {0, 0, ""};
+    Options options = {0, 0, -1, ""};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -247,8 +177,14 @@ int main(int argc, char* argv[])
         else if (argument == "--frames" && i + 1 < argc) {
             options.m_frames = atoi(argv[++i]);
         }
+        else if (argument == "--track" && i + 1 < argc) {
+            options.m_track = atoi(argv[++i]) - 1;
+        }
         else if (argument == "--boat" && i + 1 < argc) {
             options.m_boat = atoi(argv[++i]) - 1;
+            if (options.m_boat < 0) {
+                options.m_boat = 0;
+            }
         }
         else if (argument == "--screenshot" && i + 1 < argc) {
             options.m_screenshot = argv[++i];

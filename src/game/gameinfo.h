@@ -185,14 +185,14 @@ public:
 
 // The chunk IDs the game info file holds; they live with the other IDs in
 // engine/assets/meiffid.cpp. names guessed
-extern MEIffID g_idGTRK; // "GTRK"
-extern MEIffID g_idMNOB; // "MNOB"
-extern MEIffID g_idSCFN; // "SCFN"
-extern MEIffID g_idSTFN; // "STFN"
-extern MEIffID g_idGCHR; // "GCHR"
-extern MEIffID g_idDESC; // "DESC"
-extern MEIffID g_idGMOB; // "GMOB"
-extern MEIffID g_idCHOB; // "CHOB"
+extern MEIffID g_gameInfoIdGTRK; // "GTRK"
+extern MEIffID g_gameInfoIdMNOB; // "MNOB"
+extern MEIffID g_gameInfoIdSCFN; // "SCFN"
+extern MEIffID g_gameInfoIdSTFN; // "STFN"
+extern MEIffID g_gameInfoIdGCHR; // "GCHR"
+extern MEIffID g_gameInfoIdDESC; // "DESC"
+extern MEIffID g_gameInfoIdGMOB; // "GMOB"
+extern MEIffID g_gameInfoIdCHOB; // "CHOB"
 
 // Reads the track chunk (GTRK) of the game info file into p_record: the NAME,
 // SCFN and STFN strings and the transform behind MNOB. p_record's byte at 0x34

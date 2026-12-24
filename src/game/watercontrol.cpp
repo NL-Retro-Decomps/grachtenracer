@@ -663,7 +663,8 @@ void CWaterControl::SetQuality(int p_level)
     m_unk0xbc = 0.95f;
     m_unk0xc0 = 32;
     int value; // name guessed
-    for (int i = -128; i <= 0; i++) {
+    int i;
+    for (i = -128; i <= 0; i++) {
         if (i > -m_unk0xc0) {
             value = i;
         }
@@ -691,7 +692,8 @@ void CWaterControl::SetQuality(int p_level)
 void CWaterControl::FUN_00455890()
 {
     int value; // name guessed
-    for (int i = -128; i <= 0; i++) {
+    int i;
+    for (i = -128; i <= 0; i++) {
         if (i > -m_unk0xc0) {
             value = i;
         }
@@ -875,7 +877,7 @@ int CWaterControl::BuildTree(unsigned char* p_bits, int p_x, int p_y, int p_size
     node->m_y = p_y;
     MEVector3 low = m_matrix.TransformPoint(MEVector3(p_x, -128.0f, p_y)); // name guessed
     MEVector3 high = m_matrix.TransformPoint(MEVector3(p_x + p_size, 127.0f, p_y + p_size)); // name guessed
-    node->m_center = (const MEVector3&) ScaledBy(high + low, 0.5f);
+    node->m_center = (const MEVector3&) (const CThreeDwords&) ScaledBy(high + low, 0.5f);
     node->m_radius = Times(high - low, 0.5f).Length();
 
     if (p_size > 8) {

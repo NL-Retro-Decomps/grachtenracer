@@ -18,11 +18,27 @@ endif()
 
 include(cmake/sources.cmake)
 
+# In GCC the vector would be gone before its first use: only VC6 keeps it to the
+# end of the function, and naming it there changes the machine code.
+patch_source(game/usepowerupbehaviour.cpp
+    "const MESize2& direction = (const MESize2&) (const MEVector2&) theirs.Difference(mine).Normalized()"
+    "MESize2 direction = (const MESize2&) (const MEVector2&) theirs.Difference(mine).Normalized()")
+
+# These are inline in their file and used in others. VC6 keeps a copy for them,
+# today's compilers don't.
+patch_source(game/unknowns.cpp
+    "inline unsigned int CEntryBuffer::GetCount() const" "unsigned int CEntryBuffer::GetCount() const")
+patch_source(game/missilecontrol.cpp
+    "MEVector2 GetGroundPosition(const MEVector3& p_position);" "#include \"pathvectors.h\"")
+
 # Files of src/ that build as they are, or that port/src/ has its own version of.
 game_sources(GAME_SOURCES
     engine/assets/meiffid.cpp
     engine/audio/meaudio.cpp
+    engine/audio/meaudioconfig.cpp
+    engine/audio/menullaudio.cpp
     engine/currentworld.cpp
+    engine/genesis.cpp
     engine/iffids/ids_00464ef0.cpp
     engine/iffids/ids_0046b210.cpp
     engine/iffids/ids_0046e5c0.cpp
@@ -52,13 +68,20 @@ game_sources(GAME_SOURCES
     engine/mecolor.cpp
     engine/mecontainercontrol.cpp
     engine/mecontrol.cpp
+    engine/mecpu.cpp
+    engine/med3denum.cpp
     engine/medefvertexbuffer.cpp
     engine/medirectionallight.cpp
+    engine/medisplayconfig.cpp
     engine/meface.cpp
     engine/mefacebuilder.cpp
     engine/mefile.cpp
     engine/megravityactuator.cpp
     engine/meimage.cpp
+    engine/meinputdevice.cpp
+    engine/meinputsystem.cpp
+    engine/mejoystick.cpp
+    engine/mekeyboard.cpp
     engine/melensflarecontrol.cpp
     engine/melight.cpp
     engine/melightcontrol.cpp
@@ -72,10 +95,13 @@ game_sources(GAME_SOURCES
     engine/memodellist.cpp
     engine/memodelloader.cpp
     engine/memodelpart.cpp
+    engine/memouse.cpp
     engine/memtransform.cpp
     engine/menavigator.cpp
+    engine/meparticlesystem.cpp
     engine/mephysicscollision.cpp
     engine/mephysicsnavigator.cpp
+    engine/mepivotfocuscam.cpp
     engine/meplane.cpp
     engine/meplanelist.cpp
     engine/mepointlightcontrol.cpp
@@ -88,6 +114,8 @@ game_sources(GAME_SOURCES
     engine/mesplinenavigator.cpp
     engine/mespringactuator.cpp
     engine/mesprites.cpp
+    engine/mestrafingcamera.cpp
+    engine/metextcontrol.cpp
     engine/metexture.cpp
     engine/metextureinfo.cpp
     engine/metexturelist.cpp
@@ -98,12 +126,118 @@ game_sources(GAME_SOURCES
     engine/mevertexindexbuffer.cpp
     engine/meworld.cpp
     engine/unknown_004a89e0.cpp
+    game/3dmenucontrol.cpp
+    game/aipathids.cpp
+    game/ambientsoundcontrol.cpp
+    game/antibackflipbehaviour.cpp
+    game/appentry.cpp
+    game/avoidboatsbehaviour.cpp
+    game/awardmodule.cpp
+    game/behaviour.cpp
+    game/behaviourset.cpp
+    game/boatcamera.cpp
+    game/boatcontrol.cpp
+    game/bridgebounds.cpp
+    game/canalbounds.cpp
+    game/championshipmenu.cpp
+    game/championshipracemodule.cpp
+    game/charactermenu.cpp
+    game/chasecamera.cpp
+    game/collisionavoidancebehaviour.cpp
+    game/controller.cpp
+    game/controlsmenu.cpp
+    game/creditsmodule.cpp
+    game/demomodule.cpp
+    game/difficultymenu.cpp
+    game/directorcamera.cpp
+    game/editcontrol.cpp
+    game/fixedcamera.cpp
+    game/floatingcontrol.cpp
+    game/game.cpp
+    game/gameconfig.cpp
     game/gameinfo.cpp
     game/gameinfoparams.cpp
     game/gameinfoparamsopen.cpp
-    game/game.cpp
+    game/gamemodule.cpp
+    game/gamestrings.cpp
+    game/grachtenapp.cpp
+    game/helicamera.cpp
+    game/helptextcontrol.cpp
+    game/highscoremodule.cpp
+    game/highscoretable.cpp
+    game/iffids.cpp
+    game/iffids/ids_0040ccd0.cpp
+    game/iffids/ids_0040db40.cpp
+    game/iffids/ids_00413480.cpp
+    game/iffids/ids_00423250.cpp
+    game/iffids/ids_004302d0.cpp
+    game/iffids/ids_0043adc0.cpp
+    game/iffids/ids_0043fbc0.cpp
+    game/iffids/ids_00441490.cpp
+    game/iffids/ids_00449150.cpp
+    game/iffids/ids_0044d8b0.cpp
+    game/iffids/ids_00452f30.cpp
+    game/iffids/ids_00458120.cpp
+    game/iffids/ids_0045f8d0.cpp
+    game/iffids4.cpp
+    game/ingameinfocontrol.cpp
+    game/ingameinfocontrol_draw.cpp
+    game/ingameinfocontrol_setupinfo3.cpp
+    game/itemlistsource.cpp
+    game/itemsource.cpp
+    game/jumppickup.cpp
     game/keydef.cpp
+    game/level.cpp
+    game/loadbridgebounds.cpp
+    game/machobehaviour.cpp
+    game/mainmenu.cpp
+    game/meiffid.cpp
+    game/menuitems.cpp
+    game/menumodule.cpp
+    game/minecontrol.cpp
+    game/minepickup.cpp
+    game/missilecontrol.cpp
+    game/missilepickup.cpp
+    game/missiletrail.cpp
+    game/module.cpp
+    game/modulemusic.cpp
+    game/music.cpp
+    game/newprofilemenu.cpp
+    game/objectlist.cpp
+    game/optionsmenu.cpp
+    game/path.cpp
+    game/pathfollowingbehaviour.cpp
+    game/pedaltothemetalbehaviour.cpp
+    game/pickup.cpp
+    game/pickupbase.cpp
+    game/pickupcontrol.cpp
+    game/profilemenu.cpp
+    game/raceinput.cpp
+    game/racemodule.cpp
+    game/racerai.cpp
+    game/ripplingtextcontrol.cpp
+    game/sector.cpp
+    game/shuttercontrol.cpp
+    game/simplemenu.cpp
+    game/sound.cpp
+    game/soundvolumemenu.cpp
+    game/speedlimitbehaviour.cpp
+    game/staticcreditsmodule.cpp
+    game/stayonpathbehaviour.cpp
+    game/sweptcollision.cpp
+    game/textboxcontrol.cpp
+    game/torpedocontrol.cpp
+    game/torpedopickup.cpp
+    game/trackmenu.cpp
+    game/unknown_00464eb0.cpp
     game/unknowns.cpp
+    game/uprighttransform.cpp
+    game/usepowerupbehaviour.cpp
+    game/usercontroller.cpp
+    game/waterarea.cpp
+    game/watercontrol.cpp
+    game/waterphysics.cpp
+    stubs/winmain.cpp
 )
 
 # Finds the game's files. It has no game code in it, so it is built without
@@ -113,9 +247,19 @@ add_library(files STATIC platform/files.cpp)
 add_library(game STATIC ${GAME_SOURCES}
     compat/cfile.cpp
     compat/cstring.cpp
-    compat/standins.cpp
     platform/mesdlgpu.cpp
+    platform/mesdlinput.cpp
 )
+if(MSVC)
+    set(SPECIALIZE "/FI${CMAKE_CURRENT_SOURCE_DIR}/compat/specialize.h")
+else()
+    set(SPECIALIZE "-include;${CMAKE_CURRENT_SOURCE_DIR}/compat/specialize.h")
+endif()
+set_source_files_properties(
+    ${GAME_TREE}/game/textboxcontrol.cpp
+    ${GAME_TREE}/game/loadbridgebounds.cpp
+    ${GAME_TREE}/game/iffids/ids_0043adc0.cpp
+    PROPERTIES COMPILE_OPTIONS "${SPECIALIZE}")
 target_include_directories(game PUBLIC ${GAME_TREE} compat platform)
 if(NOT WIN32)
     target_include_directories(game PUBLIC compat/linux)
@@ -126,8 +270,9 @@ if(MSVC)
     target_compile_options(game PUBLIC /arch:IA32 /fp:precise /FI${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h)
     target_compile_definitions(game PUBLIC _CRT_SECURE_NO_WARNINGS)
 else()
-    # The original reads one type as another in many places.
-    target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing
+    # The original reads one type as another in many places, and now and then
+    # asks whether "this" is NULL.
+    target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing -fno-delete-null-pointer-checks
         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h>"
         -Wno-unknown-pragmas -Wno-unused-result)
 endif()
@@ -154,7 +299,7 @@ endif()
 
 target_link_libraries(game PUBLIC files SDL3::SDL3)
 
-add_executable(grachtenracer main.cpp)
+add_executable(grachtenracer main.cpp boatshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
 
 enable_testing()

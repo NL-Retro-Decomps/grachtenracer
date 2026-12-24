@@ -147,6 +147,16 @@ CString CString::Mid(int p_first, int p_count) const
     return CString(m_data + first, Clamp(p_count, GetLength() - first));
 }
 
+int CString::Find(char p_char) const
+{
+    for (int i = 0; i < GetLength(); i++) {
+        if (m_data[i] == p_char) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 int CString::Find(const char* p_text, int p_start) const
 {
     if (p_start < 0 || p_start > GetLength()) {

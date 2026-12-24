@@ -68,7 +68,7 @@ void CSimpleMenu::SetEntries(int p_title, const std::vector<CSimpleMenuEntry>& p
     CMenuModuleUnk0x18::Page* page = new CMenuModuleUnk0x18::Page(g_stringTable.GetString(p_title), NULL); // name guessed
     for (int i = 0; i < m_unk0x8c.size(); i++) {
         unsigned int count = m_unk0x8c.size(); // name guessed
-        METransform matrix = METransform(&MEVector3(15.0f, 0.0f, 0.0f), MEVector3(i * 6.2831855f / count + 0.1f, 0.0f, 0.0f))
+        METransform matrix = METransform((MEVector3*) &(const MEVector3&) MEVector3(15.0f, 0.0f, 0.0f), MEVector3(i * 6.2831855f / count + 0.1f, 0.0f, 0.0f))
                            * METransform(MEVector3(1.5707964f, 0.0f, 0.0f), MEVector3(0.0f, 0.0f, 0.0f)); // name guessed
         MEModelControl* model = new MEModelControl(matrix, m_unk0x8c[i].m_model); // name guessed
         m_unk0x3c->AddChild(model);

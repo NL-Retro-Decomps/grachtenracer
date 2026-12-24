@@ -4,10 +4,21 @@ Grachten Racer as a program for today's Windows and Linux, built from the source
 in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 
 **You can't play it yet.** The program reads `Media/GameInfo.iff` with the game's
-own code, prints the championships, tracks and characters, and shows their
-boats: the left and right arrow keys go to the next one, Escape stops. The
-original code loads the models and textures and lights them; a new renderer
-draws them with SDL_GPU.
+own code, prints the championships, tracks and characters, and lets you fly
+through the 16 tracks. The original code loads and moves the canals, the houses,
+the water and the sky; a new renderer draws them with SDL_GPU. There are no boats
+to race yet, no sound and no menus.
+
+| Key | What it does |
+|---|---|
+| arrow keys | fly; with Ctrl, up and down go up and down |
+| mouse | look around |
+| Shift | slower |
+| Page Up, Page Down | the previous or next track |
+| Escape | stop |
+
+With `--boat 1` it shows the boats of the characters instead: the left and right
+arrow keys go to the next one.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -53,7 +64,8 @@ ctest --preset windows
 |---|---|
 | `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
 | `--list` | print the tracks and characters, without a window |
-| `--boat N` | start with this boat, 1 to 10 |
+| `--track N` | start with this track, 1 for the first that `--list` prints |
+| `--boat N` | show the boats, starting with this one, 1 to 10 |
 | `--frames N` | close the window after N frames, for tests |
 | `--screenshot FILE` | with `--frames`: save the last picture as a `.bmp` file |
 
@@ -64,14 +76,15 @@ doesn't change them to suit itself. The build copies `src/` to a folder of its
 own and puts the files of `port/src/` on top. A file that can be used as it is
 comes from `src/`; a file that can't has a version with the same name in
 `port/src/`. Always edit the files in `src/` or `port/src/`, not the copies in
-`build/`. `CMakeLists.txt` lists the `.cpp` files the port uses so far.
+`build/`. `CMakeLists.txt` lists the `.cpp` files the port uses so far. Where one
+line is all that has to change, `patch_source` in there changes it in the copy.
 
 | Folder | What is in it |
 |---|---|
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, and the renderer (`mesdlgpu.cpp`) with its shaders |
+| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, and the keyboard and mouse (`mesdlinput.cpp`) |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 
 Files with a version of their own, and why:
@@ -83,9 +96,14 @@ Files with a version of their own, and why:
 | `engine/metexture.cpp` | without the textures of the original renderers |
 | `library/*.h` | the original imitates a newer standard library than VC6 had; here they are today's headers |
 | `engine/meutil.cpp` | file names, and the log goes to the terminal |
+| `engine/mecpu.cpp`, `engine/med3denum.cpp` | the game looks at the processor and the Direct3D drivers to choose its settings; here it hears that both are fast |
+| `engine/medisplayconfig.cpp`, `engine/audio/meaudioconfig.cpp` | the settings, without the renderers and the sound driver they start |
+| `engine/memixer.h`, `game/advanceddlg.h` | empty: the volume knobs of Windows and the MFC dialogs |
+| `game/music.cpp` | no music yet |
+| `game/grachtenapp.cpp` | the application object, without MFC |
 
-`compat/standins.cpp` has a few small functions whose own file can't come in yet,
-because the rest of it needs the whole game.
+Not in the port: the original's renderers, its DirectInput, A3D and Windows
+drivers, the videos, the MFC windows and dialogs, and the level editor.
 
 The shaders are in `platform/shaders/`. `compile.sh` there turns them into
 `shaders.h` with `glslangValidator`; only somebody who changes a shader needs it.

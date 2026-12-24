@@ -96,7 +96,7 @@ void CFloatingControl::VTable0x08()
             if (-g_splashSpeed > speed) {
                 g_world->AddChild(CreateSplash(
                     METransform(m_matrix.GetPosition()),
-                    (const CThreeDwords&) MEVector3(m_unk0x94.m_x, 0.0f, m_unk0x94.m_z)
+                    (const CThreeDwords&) (const MEVector3&) MEVector3(m_unk0x94.m_x, 0.0f, m_unk0x94.m_z)
                 ));
             }
             m_splashDelay = g_splashDelay;

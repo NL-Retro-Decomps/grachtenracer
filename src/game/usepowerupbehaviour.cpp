@@ -370,8 +370,8 @@ static inline bool IsTarget(CBoatControl* p_boat, MEControl* p_other)
     MEVector2 mine = GetGroundPosition(own);
     MEVector3 otherPosition = p_other->m_matrix.GetTranslation();
     MEVector2 theirs = GetGroundPosition(otherPosition);
-    MESize2 front = -((const MESize2&) GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized());
-    const MESize2& direction = (const MESize2&) theirs.Difference(mine).Normalized();
+    MESize2 front = -((const MESize2&) (const MEVector2&) GetGroundPosition(p_boat->m_matrix.GetAxisZ()).Normalized());
+    const MESize2& direction = (const MESize2&) (const MEVector2&) theirs.Difference(mine).Normalized();
     if (front.Dot(direction) > cos(DEGREES(g_unk0x4edbb8))) {
         float distanceSquared = theirs.Difference(mine).LengthSquared();
         if (distanceSquared < g_unk0x4edbc0 * g_unk0x4edbc0) {

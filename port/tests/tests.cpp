@@ -10,6 +10,7 @@
 #include "files.h"
 #include "game/appfile.h"
 #include "game/gameinfo.h"
+#include "mesdlinput.h"
 
 static int g_failures;
 
@@ -33,6 +34,7 @@ static void TestString()
     CHECK(copy.Left(8) == text && copy.Right(5) == "Racer" && copy.Mid(9, 99) == "Racer");
     CHECK(copy.Left(-1) == "" && copy.Right(99) == copy);
     CHECK(copy.Find("Racer") == 9 && copy.Find("racer") == -1);
+    CHECK(copy.Find('R') == 9 && copy.Find('x') == -1);
     CHECK(copy.CompareNoCase("GRACHTEN racer") == 0 && copy.CompareNoCase("Grachten") > 0);
     CHECK(copy.Delete(8, 1) == 13 && copy == "GrachtenRacer");
     copy += copy;
@@ -250,6 +252,30 @@ static void TestTransform()
     }
 }
 
+static void TestKeyboard()
+{
+    MESDLKeyboard* keyboard = new MESDLKeyboard; // becomes g_keyboard
+    CHECK(g_keyboard == keyboard);
+    CHECK(MEGetVirtualKey(SDLK_Z) == 'Z' && MEGetVirtualKey(SDLK_F12) == VK_F1 + 11);
+    CHECK(MEGetVirtualKey(SDLK_KP_9) == VK_NUMPAD0 + 9 && MEGetVirtualKey(SDLK_MUTE) == 0);
+
+    keyboard->HandleKey(SDLK_LEFT, true);
+    keyboard->Read();
+    CHECK(keyboard->m_keysHeld[VK_LEFT] && keyboard->IsKeyDown(VK_LEFT) && keyboard->m_x < 0.0f);
+
+    // A key that went down and up between two reads still counts as pressed, once.
+    keyboard->HandleKey(SDLK_LEFT, false);
+    keyboard->HandleKey(SDLK_SPACE, true);
+    keyboard->HandleKey(SDLK_SPACE, false);
+    keyboard->Read();
+    CHECK(!keyboard->m_keysHeld[VK_LEFT] && keyboard->m_x == 0.0f);
+    CHECK(!keyboard->m_keysHeld[VK_SPACE] && keyboard->IsKeyDown(VK_SPACE));
+    keyboard->Read();
+    CHECK(!keyboard->IsKeyDown(VK_SPACE));
+    delete keyboard;
+    CHECK(g_keyboard == NULL);
+}
+
 int main(int argc, char* argv[])
 {
     if (argc != 2) {
@@ -267,6 +293,7 @@ int main(int argc, char* argv[])
     TestWriting(false);
     TestWriting(true);
     TestTransform();
+    TestKeyboard();
     printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
     return g_failures ? 1 : 0;
 }

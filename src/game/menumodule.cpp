@@ -529,7 +529,7 @@ void CMenuModule::Animate()
         // twelve bytes, so the cast is ours. SetDirection takes the point
         // TransformPoint returns straight from its own stack slot.
         ((MEDirectionalLightControl*) ((CMenuControlHolder&) m_unk0x38).Get())->SetDirection(
-            camera.TransformPoint(((MEVector3*) &CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
+            camera.TransformPoint(((MEVector3*) &(const CThreeDwords&) CThreeDwords(-0.5f, -0.25f, -1.0f))->GetNormalized()));
     }
     g_3dAPI->BeginScene();
     g_world->VTable0x0c();

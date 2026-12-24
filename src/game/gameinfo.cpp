@@ -371,14 +371,14 @@ CCharacterInfo::CCharacterInfo()
 void ReadGameInfoCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                            CCharacterInfo* p_record)
 {
-    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGCHR)) {
+    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_gameInfoIdGCHR)) {
         if (p_chunk.NextChunk()) {
             do {
                 MEIFFReadChunk chunk(p_reader);
                 if (IsChunk(chunk, g_idNAME)) {
                     ReadIffString(p_reader, p_record->m_name);
                 }
-                else if (IsChunk(chunk, g_idDESC)) {
+                else if (IsChunk(chunk, g_gameInfoIdDESC)) {
                     ReadIffString(p_reader, p_record->m_description1);
                     ReadIffString(p_reader, p_record->m_description2);
                     ReadIffString(p_reader, p_record->m_description3);
@@ -392,10 +392,10 @@ void ReadGameInfoCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     ReadIffInt(p_reader, &value);
                     p_record->m_steering = value;
                 }
-                else if (IsChunk(chunk, g_idGMOB)) {
+                else if (IsChunk(chunk, g_gameInfoIdGMOB)) {
                     ReadIffString(p_reader, p_record->m_boatFile);
                 }
-                else if (IsChunk(chunk, g_idMNOB)) {
+                else if (IsChunk(chunk, g_gameInfoIdMNOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f);
                     MEVector3 position(0.0f, 0.0f, 0.0f);
                     ReadIffFloat(p_reader, &rotation.m_x);
@@ -407,7 +407,7 @@ void ReadGameInfoCharacter(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     p_record->m_transform = METransform(rotation, position);
                     ReadIffString(p_reader, p_record->m_model);
                 }
-                else if (IsChunk(chunk, g_idCHOB)) {
+                else if (IsChunk(chunk, g_gameInfoIdCHOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f);
                     MEVector3 position(0.0f, 0.0f, 0.0f);
                     ReadIffFloat(p_reader, &rotation.m_x);
@@ -521,7 +521,7 @@ void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     if (chunk.NextChunk()) {
                         do {
                             MEIFFReadChunk item(p_reader);
-                            if (IsChunk(item, g_idGTRK)) {
+                            if (IsChunk(item, g_gameInfoIdGTRK)) {
                                 CTrackInfo* track = new CTrackInfo;
                                 if (track) {
                                     ReadGameInfoTrack(p_reader, item, track);
@@ -532,7 +532,7 @@ void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                         } while (chunk.NextChunk());
                     }
                 }
-                else if (IsChunk(chunk, g_idMNOB)) {
+                else if (IsChunk(chunk, g_gameInfoIdMNOB)) {
                     MEVector3 rotation(0.0f, 0.0f, 0.0f);
                     MEVector3 position(0.0f, 0.0f, 0.0f);
                     ReadIffVector(p_reader, rotation);
@@ -587,7 +587,7 @@ void ReadGameInfoChampionship(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
 void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                        CTrackInfo* p_record)
 {
-    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_idGTRK)) {
+    if (p_chunk.m_isGroup != 0 && IsChunk(p_chunk, g_gameInfoIdGTRK)) {
         p_record->m_ok = 1;
         if (p_chunk.NextChunk()) {
             do {
@@ -595,7 +595,7 @@ void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                 if (IsChunk(chunk, g_idNAME)) {
                     ReadIffString(p_reader, p_record->m_name);
                 }
-                else if (IsChunk(chunk, g_idMNOB)) {
+                else if (IsChunk(chunk, g_gameInfoIdMNOB)) {
                     float rgValues[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
                     ReadIffFloat(p_reader, &rgValues[0]);
                     ReadIffFloat(p_reader, &rgValues[1]);
@@ -607,10 +607,10 @@ void ReadGameInfoTrack(MEIFFReader& p_reader, MEIFFReadChunk& p_chunk,
                     p_record->m_transform.SetPosition(*(MEVector3*) &rgValues[3]);
                     ReadIffString(p_reader, p_record->m_model);
                 }
-                else if (IsChunk(chunk, g_idSCFN)) {
+                else if (IsChunk(chunk, g_gameInfoIdSCFN)) {
                     ReadIffString(p_reader, p_record->m_sceneryFile);
                 }
-                else if (IsChunk(chunk, g_idSTFN)) {
+                else if (IsChunk(chunk, g_gameInfoIdSTFN)) {
                     ReadIffString(p_reader, p_record->m_stageFile);
                 }
                 else {

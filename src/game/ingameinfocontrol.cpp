@@ -414,7 +414,7 @@ void CInGameInfoControl::SetUpMap()
     material.m_textureEffect = 1;
     material.m_skipLevels = 0;
     material.m_disableFog = true;
-    SetRef(m_unk0xa8.m_material, (MERefPtr<MEFaceMaterial>&) MELoadMaterial(material));
+    SetRef(m_unk0xa8.m_material, (MERefPtr<MEFaceMaterial>&) (const MERefPtr<MEReferencable>&) MELoadMaterial(material));
     SetRef(m_unk0xa8.m_vertices, MECreateVertexBuffer(4, true));
     SetRef(m_unk0xa8.m_indices, MECreateIndexBuffer(6));
     m_unk0xa8.m_indices->m_indices[0] = 0;
@@ -511,7 +511,7 @@ void CInGameInfoControl::UpdateMapQuad()
     const float& top = m_viewPosition.m_y; // name guessed
     memcpy(
         &MapVertex(m_unk0xa8.m_vertices, 0),
-        &CMapVertex(MEVector3(left, top, 0.0f), g_colorWhite, corners[0]),
+        &(const CMapVertex&) CMapVertex(MEVector3(left, top, 0.0f), g_colorWhite, corners[0]),
         sizeof(CMapVertex)
     );
     MapVertex(m_unk0xa8.m_vertices, 1) = MEVertex(
@@ -631,13 +631,13 @@ void CInGameInfoControl::UpdateMapMarkers()
     const float& left = m_mapPosition.m_x;
     const float& top = m_mapPosition.m_y;
     memcpy(&MapVertex(m_unk0xd8.m_vertices, 0),
-        &CMapVertex(MEVector3(left, top, 0.0f), g_unk0x521788[0], g_colorWhite), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(MEVector3(left, top, 0.0f), g_unk0x521788[0], g_colorWhite), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0xd8.m_vertices, 1),
-        &CMapVertex(MEVector3(left + m_mapSize.m_x, top, 0.0f), g_unk0x521788[1], g_colorWhite), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top, 0.0f), g_unk0x521788[1], g_colorWhite), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0xd8.m_vertices, 2),
-        &CMapVertex(MEVector3(left + m_mapSize.m_x, top + m_mapSize.m_y, 0.0f), g_unk0x521788[2], g_colorWhite), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(MEVector3(left + m_mapSize.m_x, top + m_mapSize.m_y, 0.0f), g_unk0x521788[2], g_colorWhite), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0xd8.m_vertices, 3),
-        &CMapVertex(MEVector3(left, top + m_mapSize.m_y, 0.0f), g_unk0x521788[3], g_colorWhite), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(MEVector3(left, top + m_mapSize.m_y, 0.0f), g_unk0x521788[3], g_colorWhite), sizeof(CMapVertex));
 
     std::vector<MESize2> points;
     points.resize(4);
@@ -661,22 +661,22 @@ void CInGameInfoControl::UpdateMapMarkers()
                 ToView(*it);
             }
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521768[0], MEColor(0x45, 0xd0, 0x32)),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521768[0], MEColor(0x45, 0xd0, 0x32)),
                 sizeof(CMapVertex));
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521768[1], MEColor(0x38, 0xb8, 0x5f)),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521768[1], MEColor(0x38, 0xb8, 0x5f)),
                 sizeof(CMapVertex));
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521768[2], MEColor(0x57, 0xf9, 0x41)),
+                &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521768[2], MEColor(0x57, 0xf9, 0x41)),
                 sizeof(CMapVertex));
         }
         else {
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+                &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+                &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
             memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-                &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+                &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
         }
     }
 
@@ -704,23 +704,23 @@ void CInGameInfoControl::UpdateMapMarkers()
         }
         MEColor color = g_colorYellow;
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521748[0], color), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), g_unk0x521748[0], color), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521748[1], color), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), g_unk0x521748[1], color), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521748[2], color), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), g_unk0x521748[2], color), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[3].m_x, points[3].m_y, 0.0f), g_unk0x521748[3], color), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(points[3].m_x, points[3].m_y, 0.0f), g_unk0x521748[3], color), sizeof(CMapVertex));
     }
     else {
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(-0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0xd8.m_vertices, vertex++),
-            &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), MESize2(), g_colorWhite), sizeof(CMapVertex));
     }
     m_unk0xd8.m_vertices->Unlock();
 }
@@ -767,7 +767,7 @@ void CInGameInfoControl::UpdateGauges()
     int vertex = 0;
     for (int i = 0; i < 4; i++) {
         memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[i].m_x, points[i].m_y, 0.0f), g_unk0x521728[i]),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[i].m_x, points[i].m_y, 0.0f), g_unk0x521728[i]),
             sizeof(CMapVertex));
     }
 
@@ -797,7 +797,7 @@ void CInGameInfoControl::UpdateGauges()
     // Each pickup occupies one step along the icon strip.
     for (int j = 0; j < 4; j++) {
         memcpy(&MapVertex(m_unk0x108.m_vertices, vertex++),
-            &CMapVertex(MEVector3(points[j].m_x, points[j].m_y, 0.0f),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[j].m_x, points[j].m_y, 0.0f),
                 g_unk0x521708[j] + MESize2(g_unk0x521660) * m_unk0x19c), sizeof(CMapVertex));
     }
 
@@ -816,22 +816,22 @@ void CInGameInfoControl::UpdateGauges()
             ToView(*it);
         }
         memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
-            &CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), MEColor(0xc8, 0xd2, 0xdc), g_unk0x521768[0]),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[0].m_x, points[0].m_y, 0.0f), MEColor(0xc8, 0xd2, 0xdc), g_unk0x521768[0]),
             sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
-            &CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), MEColor(0xff, 0xff, 0xff), g_unk0x521768[1]),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[1].m_x, points[1].m_y, 0.0f), MEColor(0xff, 0xff, 0xff), g_unk0x521768[1]),
             sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
-            &CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), MEColor(0xd0, 0xe4, 0xf4), g_unk0x521768[2]),
+            &(const CMapVertex&) CMapVertex(MEVector3(points[2].m_x, points[2].m_y, 0.0f), MEColor(0xd0, 0xe4, 0xf4), g_unk0x521768[2]),
             sizeof(CMapVertex));
     }
     else {
         memcpy(&MapVertex(m_unk0x108.m_vertices, 8),
-            &CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0x108.m_vertices, 9),
-            &CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(-0.0001f, -0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
         memcpy(&MapVertex(m_unk0x108.m_vertices, 10),
-            &CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
+            &(const CMapVertex&) CMapVertex(MEVector3(0.0001f, 0.0001f, 0.0f), g_colorWhite, MESize2()), sizeof(CMapVertex));
     }
     m_unk0x108.m_vertices->Unlock();
 }
@@ -883,13 +883,13 @@ void CInGameInfoControl::UpdateCountdown()
 
     const MESize2& size = g_unk0x521610;
     memcpy(&MapVertex(m_unk0x138.m_vertices, 0),
-        &CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, 0.0f), true), g_colorRed, corners[0]), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, 0.0f), true), g_colorRed, corners[0]), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0x138.m_vertices, 1),
-        &CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, 0.0f), true), g_colorRed, corners[1]), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, 0.0f), true), g_colorRed, corners[1]), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0x138.m_vertices, 2),
-        &CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, size.m_y), true), g_colorRed, corners[2]), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(size.m_x, size.m_y), true), g_colorRed, corners[2]), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0x138.m_vertices, 3),
-        &CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, size.m_y), true), g_colorRed, corners[3]), sizeof(CMapVertex));
+        &(const CMapVertex&) CMapVertex(ToScreen(PickupOrigin() + MESize2(0.0f, size.m_y), true), g_colorRed, corners[3]), sizeof(CMapVertex));
 
     const float& width = g_unk0x521608.m_x;
     const float& height = g_unk0x521608.m_y;
@@ -931,17 +931,17 @@ void CInGameInfoControl::UpdateCountdown()
     }
     // The cast keeps the two half-height products separate at the bottom.
     memcpy(&MapVertex(m_unk0x138.m_vertices, 4),
-        &CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
+        &(const CMapVertex&) CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
             g_unk0x5215d8[0], corners[0]), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0x138.m_vertices, 5),
-        &CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
+        &(const CMapVertex&) CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) - height * 0.5f, 0.0f),
             g_unk0x5215d8[0], corners[1]), sizeof(CMapVertex));
     memcpy(&MapVertex(m_unk0x138.m_vertices, 6),
-        &CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
+        &(const CMapVertex&) CMapVertex(MEVector3(x + width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
             g_unk0x5215d8[1], corners[2]), sizeof(CMapVertex));
     int n = 8; // first vertex of the map frame, name guessed
     memcpy(&MapVertex(m_unk0x138.m_vertices, 7),
-        &CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
+        &(const CMapVertex&) CMapVertex(MEVector3(x - width * 0.5f, (float) (ScreenAspect() * 0.5f) + height * 0.5f, 0.0f),
             g_unk0x5215d8[1], corners[3]), sizeof(CMapVertex));
 
     float frameX;

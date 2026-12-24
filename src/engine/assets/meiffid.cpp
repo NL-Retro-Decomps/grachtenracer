@@ -229,7 +229,7 @@ MEIffID g_idTEXF = mmioFOURCC('T', 'E', 'X', 'F'); // name guessed
 MEIffID g_idGINF = mmioFOURCC('G', 'I', 'N', 'F'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fb50
-MEIffID g_idGCHR = mmioFOURCC('G', 'C', 'H', 'R'); // name guessed
+MEIffID g_gameInfoIdGCHR = mmioFOURCC('G', 'C', 'H', 'R'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fb4c
 MEIffID g_idGCLI = mmioFOURCC('G', 'C', 'L', 'I'); // name guessed
@@ -250,7 +250,7 @@ MEIffID g_idGCHM = mmioFOURCC('G', 'C', 'H', 'M'); // name guessed
 MEIffID g_idGCHL = mmioFOURCC('G', 'C', 'H', 'L'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fb34
-MEIffID g_idGTRK = mmioFOURCC('G', 'T', 'R', 'K'); // name guessed
+MEIffID g_gameInfoIdGTRK = mmioFOURCC('G', 'T', 'R', 'K'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fb30
 MEIffID g_idGTLI = mmioFOURCC('G', 'T', 'L', 'I'); // name guessed
@@ -337,19 +337,19 @@ MEIffID g_idSTRT = mmioFOURCC('S', 'T', 'R', 'T'); // name guessed
 MEIffID g_idANIM = mmioFOURCC('A', 'N', 'I', 'M'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fac0
-MEIffID g_idSCFN = mmioFOURCC('S', 'C', 'F', 'N'); // name guessed
+MEIffID g_gameInfoIdSCFN = mmioFOURCC('S', 'C', 'F', 'N'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fabc
-MEIffID g_idSTFN = mmioFOURCC('S', 'T', 'F', 'N'); // name guessed
+MEIffID g_gameInfoIdSTFN = mmioFOURCC('S', 'T', 'F', 'N'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fab8
-MEIffID g_idGMOB = mmioFOURCC('G', 'M', 'O', 'B'); // name guessed
+MEIffID g_gameInfoIdGMOB = mmioFOURCC('G', 'M', 'O', 'B'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fab4
-MEIffID g_idMNOB = mmioFOURCC('M', 'N', 'O', 'B'); // name guessed
+MEIffID g_gameInfoIdMNOB = mmioFOURCC('M', 'N', 'O', 'B'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fab0
-MEIffID g_idCHOB = mmioFOURCC('C', 'H', 'O', 'B'); // name guessed
+MEIffID g_gameInfoIdCHOB = mmioFOURCC('C', 'H', 'O', 'B'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051faac
 MEIffID g_idLVFN = mmioFOURCC('L', 'V', 'F', 'N'); // name guessed
@@ -412,7 +412,7 @@ MEIffID g_idUJOY = mmioFOURCC('U', 'J', 'O', 'Y'); // name guessed
 MEIffID g_idAISC = mmioFOURCC('A', 'I', 'S', 'C'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fa5c
-MEIffID g_idDESC = mmioFOURCC('D', 'E', 'S', 'C'); // name guessed
+MEIffID g_gameInfoIdDESC = mmioFOURCC('D', 'E', 'S', 'C'); // name guessed
 
 // GLOBAL: GRACHTEN 0x0051fa58
 MEIffID g_idMAPR = mmioFOURCC('M', 'A', 'P', 'R'); // name guessed

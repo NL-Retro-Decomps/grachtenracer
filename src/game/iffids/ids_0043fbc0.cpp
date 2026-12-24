@@ -506,11 +506,11 @@ void CFakeFloatingControl::VTable0x08()
     }
 
     matrix.m_unk0x00[7] += (water[0].m_unk0x04 - matrix.m_unk0x00[7]) * ease;
-    MEVector3 axisX = Normalized((const MEVector3&) Moved(
-        Scaled((const CThreeDwords&) Normalized((const MEVector3&) Difference(water[1], water[0])), ease), Scaled(AxisXOf(matrix), 1.0f - ease)
+    MEVector3 axisX = Normalized((const MEVector3&) (const CThreeDwords&) Moved(
+        Scaled((const CThreeDwords&) (const MEVector3&) Normalized((const MEVector3&) (const CThreeDwords&) Difference(water[1], water[0])), ease), Scaled(AxisXOf(matrix), 1.0f - ease)
     )); // name guessed
     MEVector3 axisZ = (((const MEVector3&) water[2] - (const MEVector3&) water[0]).GetNormalized() * ease
-                       + (const MEVector3&) AxisZOf(matrix) * (1.0f - ease))
+                       + (const MEVector3&) (const CThreeDwords&) AxisZOf(matrix) * (1.0f - ease))
                           .GetNormalized(); // name guessed
     MEVector3 axisY = Cross(axisZ, axisX); // name guessed
     axisX = Cross(axisY, axisZ);
