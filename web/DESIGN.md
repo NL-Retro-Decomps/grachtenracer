@@ -41,6 +41,7 @@ The game in the browser, agreed with the owner on 2026-12-24 (docs/PLAN.md, "The
 
 - **One panel:** it shows one thing at a time: choose your copy, copying with a progress bar, or ready to play. Errors come above it and say what to do.
 - **Buttons:** Play and Play full screen are orange, and so is "Play in your browser" on the home page: they are what the page is for. The rest are ordinary buttons.
+- **Saved games:** "Save as a file" and "Load from a file", in their own section under the panel. Loading asks first when it would replace something.
 - **While playing:** the game covers the page and gets every key, also the number keys of the menu.
 - **No screenshots:** the page has no pictures from the game, like the rest of the site.
 

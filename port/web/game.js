@@ -8,7 +8,7 @@
 //
 // The page needs a <canvas id="canvas" width="1" height="1"> that no style gives a size:
 // while the game runs it covers the whole page. After that, load the page again. importCD
-// needs cd.js.
+// needs cd.js, and the saved games as a file need savedgames.js as well.
 class GrachtenRacer {
     constructor({base = '', log = () => {}, exit = () => {}} = {}) {
         this.base = base;
@@ -135,6 +135,53 @@ class GrachtenRacer {
         };
         clear('/game');
         await this.sync(false);
+    }
+
+    // Where a saved file is. The game reads the one of an imported folder as long as it has
+    // not saved one itself.
+    findSaved(name, folders = ['/saves', '/game']) {
+        const {FS} = Module;
+        for (const folder of folders) {
+            const found = FS.readdir(folder).find(entry => entry.toLowerCase() === name.toLowerCase());
+            if (found) {
+                return folder + '/' + found;
+            }
+        }
+        return null;
+    }
+
+    hasSavedGames() {
+        return SavedGames.names.some(name => this.findSaved(name));
+    }
+
+    // The profiles, settings and high scores as one .zip file, a Blob.
+    exportSavedGames() {
+        return SavedGames.pack(SavedGames.names.map(name => ({name, path: this.findSaved(name)}))
+            .filter(({path}) => path)
+            .map(({name, path}) => ({name, content: Module.FS.readFile(path)})));
+    }
+
+    // Puts back what exportSavedGames gave, or single files from a save folder. Reads and
+    // checks them first; write() then replaces what this browser has.
+    async readSavedGames(chosen) {
+        const {files, all} = await SavedGames.open(chosen);
+        return {
+            write: async () => {
+                const {FS} = Module;
+                for (const name of all ? SavedGames.names : files.map(file => file.name)) {
+                    for (const folder of ['/saves', '/game']) {
+                        const path = this.findSaved(name, [folder]);
+                        if (path) {
+                            FS.unlink(path);
+                        }
+                    }
+                }
+                for (const {name, content} of files) {
+                    FS.writeFile('/saves/' + name, content);
+                }
+                await this.sync(false);
+            },
+        };
     }
 
     // From a click or a key: a browser gives sound and full screen only then.

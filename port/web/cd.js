@@ -455,7 +455,7 @@ const GrachtenCD = (() => {
         return {files: openInstaller(setup).concat(music), tracks: music.length};
     }
 
-    return {open};
+    return {open, inflate, crc32};
 })();
 
 // For the test, in Node.

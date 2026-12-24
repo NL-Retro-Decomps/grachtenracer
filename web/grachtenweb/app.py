@@ -36,7 +36,7 @@ CSP = ("default-src 'self'; img-src 'self' https://avatars.githubusercontent.com
 
 # The browser version of the game is WebAssembly.
 PLAY_CSP = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
-PLAY_FILES = ('cd.js', 'game.js', 'grachtenracer.js', 'grachtenracer.wasm')
+PLAY_FILES = ('cd.js', 'game.js', 'grachtenracer.js', 'grachtenracer.wasm', 'savedgames.js')
 
 STATUS_LABELS = {
     'matched': 'Matched',

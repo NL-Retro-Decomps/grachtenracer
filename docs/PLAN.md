@@ -180,7 +180,7 @@ Decided by the owner on 2026-12-24. The port also runs in a browser, on the proj
 | Race music | From BIN/CUE or the player's own sound files. An ISO has no audio tracks; without them the races have no music |
 | No copy | The page links to the CD image on archive.org |
 | Page | `/play`, the first tab of grachtenracer.retrodecomps.nl, with a button on the front page. The front page keeps the progress |
-| Saved games | In the browser. Buttons to save them as a file and load them again come later |
+| Saved games | In the browser, with buttons to save them as a file and load them again |
 | Checks | GitHub builds it for each change and publishes nothing. The site's server builds it from a fixed commit |
 | Public | When it works, through staging first |
 

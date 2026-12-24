@@ -50,6 +50,7 @@
     try {
       await importer(input.files, progress);
       ready();
+      showSaves(); // an installed folder brings its own
       $('play').focus();
     } catch (error) {
       choose();
@@ -78,7 +79,47 @@
   $('forget').addEventListener('click', async () => {
     await game.forget();
     choose();
+    showSaves();
     $('choose-cd').focus();
+  });
+
+  // The saved games as a file
+  const saves = (text, error = false) => {
+    $('saves-error').hidden = !error;
+    $('saves-error').textContent = error ? text : '';
+    $('saves-status').textContent = error ? '' : text;
+  };
+  const showSaves = () => {
+    $('saves').hidden = false;
+    $('saves-export').disabled = !game.hasSavedGames();
+    saves($('saves-export').disabled ? 'There are no saved games in this browser yet.' : '');
+  };
+  $('saves-export').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(game.exportSavedGames());
+    const now = new Date();
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    link.download = `grachten-racer-saved-games-${day}.zip`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    saves(`Saved as ${link.download}, in the folder where your browser puts downloads.`);
+  });
+  $('saves-import').addEventListener('click', () => $('file-saves').click());
+  $('file-saves').addEventListener('change', async () => {
+    if (!$('file-saves').files.length) return;
+    try {
+      const chosen = await game.readSavedGames($('file-saves').files);
+      if (!game.hasSavedGames() || confirm('Replace the saved games in this browser with the ones from the file? This can\'t be undone.')) {
+        await chosen.write();
+        showSaves();
+        saves('The saved games are loaded.');
+      } else {
+        saves('Nothing was changed.');
+      }
+    } catch (error) {
+      saves(error.message, true);
+    }
+    $('file-saves').value = '';
   });
 
   const failed = sessionStorage.getItem(FAILED);
@@ -87,6 +128,7 @@
   try {
     if (await game.open()) ready();
     else choose();
+    showSaves();
   } catch (error) {
     status('The game could not be loaded. Load the page again to retry.');
     fail(error.message);

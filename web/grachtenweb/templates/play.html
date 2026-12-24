@@ -32,6 +32,19 @@
   </div>
 </section>
 
+<section id="saves" aria-labelledby="saves-title" hidden>
+  <h2 id="saves-title">Saved games</h2>
+  <p class="prose-line">Your profiles, settings and high scores are kept in this browser only. Save them as a file to keep a copy, or to go on in another browser or on another computer.</p>
+  <p class="button-row">
+    <button type="button" id="saves-export">Save as a file</button>
+    <button type="button" id="saves-import">Load from a file</button>
+  </p>
+  <p class="player-error" id="saves-error" role="alert" hidden></p>
+  <p id="saves-status" role="status"></p>
+  <p class="note">The file is a <code>.zip</code> with the save files of the game. You can also load <code>profile.iff</code> and <code>highscore.iff</code> from an installed game.</p>
+  <input type="file" id="file-saves" accept=".zip,.iff,.cfg" multiple hidden>
+</section>
+
 <section aria-labelledby="copy-title">
   <h2 id="copy-title">No copy at hand?</h2>
   <p class="prose-line">The Internet Archive keeps <a href="https://archive.org/details/grachten-racer">an image of the CD</a>. Download <code>Grachten_Racer.iso</code> there and choose it above. It has no race music. That copy is not ours, and we host no game files.</p>
@@ -59,7 +72,7 @@
   <section aria-labelledby="know-title">
     <h2 id="know-title">Good to know</h2>
     <ul class="plain-list">
-      <li>Profiles, settings and high scores are saved in this browser, on this computer. Clearing the data of this site removes them.</li>
+      <li>Profiles, settings and high scores are saved in this browser, on this computer. Clearing the data of this site removes them, so save them as a file now and then.</li>
       <li>In Firefox and Safari, Escape leaves full screen before the game gets it.</li>
       <li>Ctrl uses a power-up too, but Ctrl+W closes the tab. Space is safer.</li>
       <li>The videos of the original are not played.</li>
@@ -71,6 +84,7 @@
 {% block scripts %}
 <canvas id="canvas" width="1" height="1" tabindex="-1" aria-label="Grachten Racer"></canvas>
 <script src="{{ play_files }}cd.js" defer></script>
+<script src="{{ play_files }}savedgames.js" defer></script>
 <script src="{{ play_files }}game.js" defer></script>
 <script src="/static/play.js" defer></script>
 {% endblock %}
