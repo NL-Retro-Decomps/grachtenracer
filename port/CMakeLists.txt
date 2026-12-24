@@ -36,6 +36,21 @@ patch_source(game/missilecontrol.cpp
 patch_source(engine/metextcontrol.cpp
     "m_unk0x104(0.0f), m_unk0x108(0)" "m_unk0x101(true), m_unk0x104(0.0f), m_unk0x108(0)")
 
+# Typed text comes from SDL, already in letters: gameshow.cpp adds it.
+patch_source(game/editcontrol.cpp
+    "ToAscii(p_key, 0, keys, (LPWORD) ch, 0) > 0" "false")
+
+# The original asks for GetBackChoice by its place in VC6's table of virtual
+# functions. Other compilers have something else there.
+patch_source(game/menumodule.cpp
+    "void** vtable = *(void***) this; // name guessed
+                    return ((int (__fastcall *)(CMenuModule*)) vtable[9])(this);"
+    "return GetBackChoice();")
+
+# The dialogs with the settings of the renderer and the sound driver aren't there.
+patch_source(game/optionsmenu.cpp
+    "GetString(10145), true" "GetString(10145), false")
+
 # Files of src/ that build as they are, or that port/src/ has its own version of.
 game_sources(GAME_SOURCES
     engine/assets/meiffid.cpp
@@ -304,7 +319,7 @@ endif()
 
 target_link_libraries(game PUBLIC files SDL3::SDL3)
 
-add_executable(grachtenracer main.cpp boatshow.cpp raceshow.cpp trackshow.cpp)
+add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
 
 enable_testing()
