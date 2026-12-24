@@ -6,7 +6,7 @@ in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 **You can play the game.** The menus, the championship, quick races,
 sightseeing, the high scores, the demo and the credits work. All of that is the
 original code; a new renderer draws it with SDL_GPU
-and a new mixer plays the sounds. Only "Geavanceerde instellingen" in the options does nothing.
+and a new mixer plays the sounds.
 
 In the menus the arrow keys choose, Enter goes on, Escape goes back and F1 explains.
 In a race:
@@ -18,7 +18,25 @@ In a race:
 | Z or Enter | throw it away |
 | P | pause, with the whole map |
 | F1 | help |
+| F5 | switch between the original and the enhanced game |
 | Escape | asks whether to stop |
+
+## Original or enhanced
+
+The game looks as it did in 2000, unless you choose otherwise: in the options menu, under
+"Geavanceerde instellingen", "Spel" goes from "Origineel" to "Verbeterd". Then you can set
+these, with the left and right arrow keys:
+
+| Setting | Choices |
+|---|---|
+| Zicht (how far you see) | as in the original (150 metres), 400 metres, 800 metres, the whole track |
+| Mist (the fog) | as in the original, light, off |
+
+"Verbeterd" starts with 800 metres and light fog. The original's fog begins at a certain part of
+the view, so a longer view pushes it away too. Only the picture changes: the boats and the rules are the
+same, and so are the high scores. F5 switches during a race.
+
+## The window and your files
 
 Alt+Enter switches full screen on and off, in the menus too. The next time the game
 starts the way you left it.
@@ -44,7 +62,7 @@ the game is back in its main menu and when it stops:
 They are the same files as the original's (`profile.iff`, `highscore.iff` and
 `GrachtenRacer.cfg`). The first time, the port reads the ones that the original left in
 the game's folder, so you keep your profiles and times. It never changes those.
-Whether you play in full screen is in a file of the port, `port.cfg`.
+Full screen and the enhanced game are in a file of the port, `port.cfg`.
 
 You need your own copy of the game, installed. No game files are in this
 repository.
@@ -160,7 +178,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
+| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the settings of the enhanced game (`settings.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
 | `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
@@ -179,6 +197,7 @@ Files with a version of their own, and why:
 | `engine/medisplayconfig.cpp`, `engine/audio/meaudioconfig.cpp` | the settings, without the renderers and the sound driver they start; `main.cpp` starts ours |
 | `engine/memixer.h` | the volume knobs of Windows; only the one of the music is left |
 | `game/advanceddlg.h` | empty: the MFC dialogs |
+| `game/enhancedmenu.*` | new: the settings in their place |
 | `game/music.cpp` | the music comes from files, not from the CD |
 | `game/grachtenapp.cpp` | the application object, without MFC |
 | `game/moviemodule.*` | the videos without DirectShow: `platform/movie.cpp` decodes them |

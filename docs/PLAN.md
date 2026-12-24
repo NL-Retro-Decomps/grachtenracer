@@ -188,6 +188,21 @@ Order: the game in a browser with its renderer; sound, saving, full screen and t
 
 Unknown until measured: the speed, and how far a race drifts from the original. WebAssembly has no x87, so the rounding differs. `port/compare/` measures it.
 
+### The enhanced game
+
+Decided by the owner on 2026-12-24, after a player asked for a longer view with less fog. The tag `v1.1-original` is the last version that only plays like the original.
+
+| Subject | Decision |
+|---|---|
+| Choice | "Origineel" or "Verbeterd" in the options menu, under "Geavanceerde instellingen", and F5 during a race. The original is the default and turns every change off |
+| Settings | Each change of the enhanced game can be set by itself |
+| What changes | Only the picture, so both share the profiles and high scores |
+| Where | In `port/`; `src/` stays at 100%. Desktop first, then `/play` |
+
+Order: view distance and fog; smoother edges and sharper textures; finer water. After that a gamepad, in both games, because the original had a joystick.
+
+Not chosen for now: racing your own best time, two players on one screen, own races, harder opponents.
+
 ## 9. Decisions still open
 
 - Are `SoftDrv.dll` and `softdrv2.dll` in scope? Recommendation: not until the exe is done.

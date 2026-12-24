@@ -20,6 +20,7 @@
 #include "mesdlinput.h"
 #include "mixer.h"
 #include "movie.h"
+#include "settings.h"
 
 // game/meiffid.cpp and game/iffids.cpp
 bool SaveProfiles(const char* p_path, bool p_binary, std::vector<CProfile>* p_list);
@@ -528,6 +529,46 @@ static void TestSaveFolder(const char* p_gameFolder)
     PortSetSaveFolder("");
 }
 
+// port.cfg, also one from before the enhanced game, and what the choices do.
+static void TestSettings(const char* p_gameFolder)
+{
+    PortSettings before = g_portSettings;
+    CHECK(!before.m_enhanced);
+    CHECK(PortViewDistance(150.0f) == 150.0f && PortSectorDepth(10) == 10);
+    float start = 0.5f, end = 0.75f; // exact, also in x87 registers
+    CHECK(PortFogRange(&start, &end) && start == 0.5f && end == 0.75f);
+
+    PortSetSaveFolder(std::string(p_gameFolder) + "/Media");
+    FILE* file = PortOpenFile("\\port.cfg", "w");
+    CHECK(file != NULL);
+    fprintf(file, "fullscreen 1\n");
+    fclose(file);
+    PortLoadSettings();
+    CHECK(g_portSettings.m_fullScreen && !g_portSettings.m_enhanced);
+    CHECK(g_portSettings.m_view == PORT_VIEW_4X && g_portSettings.m_fog == PORT_FOG_LIGHT);
+
+    g_portSettings.m_fullScreen = false;
+    g_portSettings.m_enhanced = true;
+    g_portSettings.m_view = PORT_VIEW_2X;
+    PortSaveSettings();
+    g_portSettings = before;
+    PortLoadSettings();
+    CHECK(!g_portSettings.m_fullScreen && g_portSettings.m_enhanced && g_portSettings.m_view == PORT_VIEW_2X);
+    CHECK(PortViewDistance(150.0f) == 400.0f && PortSectorDepth(10) > 10);
+    CHECK(PortFogRange(&start, &end) && start == 0.75f && end == 1.0f);
+    g_portSettings.m_fog = PORT_FOG_OFF;
+    CHECK(!PortFogRange(&start, &end));
+
+    file = PortOpenFile("\\port.cfg", "w");
+    fprintf(file, "view 77\nfog -1\nunknown 3\nenhanced 0\n");
+    fclose(file);
+    PortLoadSettings();
+    CHECK(g_portSettings.m_view == PORT_VIEW_4X && g_portSettings.m_fog == PORT_FOG_LIGHT && !g_portSettings.m_enhanced);
+    CHECK(remove(PortFindFile("\\port.cfg").c_str()) == 0);
+    PortSetSaveFolder("");
+    g_portSettings = before;
+}
+
 // A sound of the game around somebody who looks along z.
 static void TestPlaces()
 {
@@ -652,6 +693,7 @@ int main(int argc, char* argv[])
     TestMovie();
     TestPlaces();
     TestSaveFolder(argv[1]);
+    TestSettings(argv[1]);
     printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
     return g_failures ? 1 : 0;
 }

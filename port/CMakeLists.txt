@@ -75,6 +75,19 @@ patch_source(engine/melensflarecontrol.cpp
     "screen.m_x >= width ||" "screen.m_x <= -width * PortSideSpace() || screen.m_x >= width * (1.0f + PortSideSpace()) ||")
 patch_source(game/sector.cpp
     "float fov = g_3dAPI->m_fovX;" "float fov = PortWideAngle(g_3dAPI->m_fovX);")
+# In the enhanced game (platform/settings.h) a race can be seen farther, with less fog. Each
+# frame asks, because the player can switch it during the race.
+patch_source(game/gamemodule.cpp
+    "g_3dAPI->SetPerspective(0.1f, m_viewDistance, m_camera->GetFieldOfView());"
+    "MEFog fog = !g_objectList.m_stage ? MEFog(0) : g_objectList.m_stage->m_fog;
+    if (!PortFogRange(&fog.m_start, &fog.m_end)) {
+        fog.m_mode = 0;
+    }
+    g_world->SetFog(fog);
+    g_3dAPI->SetPerspective(0.1f, PortViewDistance(m_viewDistance), m_camera->GetFieldOfView());")
+patch_source(game/level.cpp
+    "MarkVisible(m_cameraSector, p_view, 10);" "MarkVisible(m_cameraSector, p_view, PortSectorDepth(10));")
+
 # The shutter has a picture of 4 by 3, so it gets black sides.
 patch_source(game/shuttercontrol.cpp
     "MEDrawRectangle(0.0f, position.m_y, 1.0f, 1.0f, &m_panel, &g_colorWhite);"
@@ -112,10 +125,6 @@ patch_source(game/menumodule.cpp
     "void** vtable = *(void***) this; // name guessed
                     return ((int (__fastcall *)(CMenuModule*)) vtable[9])(this);"
     "return GetBackChoice();")
-
-# The dialogs with the settings of the renderer and the sound driver aren't there.
-patch_source(game/optionsmenu.cpp
-    "GetString(10145), true" "GetString(10145), false")
 
 # Files of src/ that build as they are, or that port/src/ has its own version of.
 game_sources(GAME_SOURCES
@@ -237,6 +246,7 @@ game_sources(GAME_SOURCES
     game/difficultymenu.cpp
     game/directorcamera.cpp
     game/editcontrol.cpp
+    game/enhancedmenu.cpp
     game/fixedcamera.cpp
     game/floatingcontrol.cpp
     game/game.cpp
@@ -345,6 +355,7 @@ add_library(game STATIC ${GAME_SOURCES}
     platform/mesdlaudio.cpp
     platform/meframe.cpp
     platform/mesdlinput.cpp
+    platform/settings.cpp
     platform/widescreen.cpp
 )
 if(EMSCRIPTEN)

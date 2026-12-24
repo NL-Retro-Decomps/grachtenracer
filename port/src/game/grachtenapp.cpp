@@ -4,6 +4,7 @@
 
 #include "awardmodule.h"
 #include "demomodule.h"
+#include "enhancedmenu.h"
 #include "engine/audio/meaudio.h"
 #include "engine/me3dapi.h"
 #include "engine/meinput.h"
@@ -371,6 +372,8 @@ static CModule* MakeModule(int p_screen)
         return new CSoundVolumeMenu(true);
     case SCREEN_EFFECTS_VOLUME_MENU:
         return new CSoundVolumeMenu(false);
+    case SCREEN_ENHANCED_MENU:
+        return new CEnhancedMenu;
     }
     return NULL;
 }
@@ -604,6 +607,9 @@ void CGrachtenApp::HandleChoice(int p_choice)
     case SCREEN_EFFECTS_VOLUME_MENU:
         HandleEffectsVolumeChoice(p_choice);
         break;
+    case SCREEN_ENHANCED_MENU:
+        OpenScreen(SCREEN_OPTIONS_MENU);
+        break;
     }
 }
 
@@ -801,8 +807,8 @@ void CGrachtenApp::HandleQuickRaceChoice(int p_choice)
     }
 }
 
-// The original saves the settings and the profiles here first, and opens the MFC
-// dialogs for CHOICE_ADVANCED. The port does neither yet.
+// The original saves the settings and the profiles here first, which the port does in the
+// main menu, and opens the MFC dialogs for CHOICE_ADVANCED.
 void CGrachtenApp::HandleOptionsChoice(int p_choice)
 {
     switch (p_choice) {
@@ -831,6 +837,9 @@ void CGrachtenApp::HandleOptionsChoice(int p_choice)
         break;
     case CHOICE_EFFECTS_VOLUME:
         OpenScreen(SCREEN_EFFECTS_VOLUME_MENU);
+        break;
+    case CHOICE_ADVANCED:
+        OpenScreen(SCREEN_ENHANCED_MENU);
         break;
     }
 }
