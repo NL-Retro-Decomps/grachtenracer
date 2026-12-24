@@ -18,6 +18,7 @@
 #include "game/gameinfo.h"
 #include "game/objectlist.h"
 #include "game/sound.h"
+#include "mesdlaudio.h"
 #include "mesdlgpu.h"
 #include "mesdlinput.h"
 #include "show.h"
@@ -88,7 +89,9 @@ static bool RunWindow(CGameInfo* p_info, const Options& p_options)
         g_textureCache.m_rootFolder = GetModulePath() + "\\";
         g_textureCache.LoadIndex("Media\\TextureDB.idx", "Media\\TextureDB.dat");
         MEInitialize();
-        new MENullAudioManager(GetWindowHandle(window), "Media\\audioinfo.iff"); // there is no sound yet
+        if (!(new MESDLAudioManager("Media\\audioinfo.iff"))->m_ready) { // becomes g_audioManager
+            new MENullAudioManager(GetWindowHandle(window), "Media\\audioinfo.iff");
+        }
         new MESDLKeyboard; // these become g_keyboard and g_mouse
         new MESDLMouse(window);
         g_activeInput = g_mouse;

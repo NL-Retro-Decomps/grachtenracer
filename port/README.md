@@ -3,9 +3,10 @@
 Grachten Racer as a program for today's Windows and Linux, built from the source
 in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md).
 
-**You can play the game, without sound.** The menus, the championship, quick races,
+**You can play the game.** The menus, the championship, quick races,
 sightseeing, the high scores, the demo and the credits work. All of that is the
-original code; a new renderer draws it with SDL_GPU. Nothing is saved yet: profiles,
+original code; a new renderer draws it with SDL_GPU
+and a new mixer plays the sounds. Nothing is saved yet: profiles,
 settings and high scores are gone when the program stops. The videos are skipped, and
 "Geavanceerde instellingen" in the options does nothing.
 
@@ -29,6 +30,12 @@ and the left and right arrow keys go to the next one. Escape stops both.
 You need your own copy of the game, installed. No game files are in this
 repository.
 
+The music during a race isn't among the installed files: the original plays it from
+the audio tracks 2, 3 and 4 of the CD. To hear it, save those tracks of your own CD as
+`.wav` files, in a folder `Music` next to `Media`: `Music/Track02.wav`,
+`Music/Track03.wav` and `Music/Track04.wav`. Without them the races have no music. The
+music of the menus is an ordinary file of the game and always plays.
+
 ## Build on Linux
 
 You need CMake 3.24 or newer and a compiler for 32-bit programs. On Ubuntu:
@@ -37,7 +44,8 @@ You need CMake 3.24 or newer and a compiler for 32-bit programs. On Ubuntu:
 sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install cmake g++-multilib pkg-config libx11-dev:i386 libxext-dev:i386 \
-    libxcursor-dev:i386 libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386
+    libxcursor-dev:i386 libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386 \
+    libpulse-dev:i386 libasound2-dev:i386
 ```
 
 Then, in this folder:
@@ -51,7 +59,8 @@ ctest --preset linux
 
 The first `cmake` downloads SDL 3.4.22 and checks its hash. The window needs a
 Vulkan driver for 32-bit programs (on Ubuntu `mesa-vulkan-drivers:i386`, or the
-32-bit package of your NVIDIA driver).
+32-bit package of your NVIDIA driver). Without the last two packages above the
+program can be built too, but it may have no sound.
 
 ## Build on Windows
 
@@ -93,7 +102,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, and the keyboard and mouse (`mesdlinput.cpp`) |
+| `platform/` | what the port does itself: finding the game's files, the renderer (`mesdlgpu.cpp`) with its shaders, the keyboard and mouse (`mesdlinput.cpp`), and the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it) |
 | `tests/` | tests, with a small `GameInfo.iff` of our own |
 
 Files with a version of their own, and why:
@@ -106,14 +115,19 @@ Files with a version of their own, and why:
 | `library/*.h` | the original imitates a newer standard library than VC6 had; here they are today's headers |
 | `engine/meutil.cpp` | file names, and the log goes to the terminal |
 | `engine/mecpu.cpp`, `engine/med3denum.cpp` | the game looks at the processor and the Direct3D drivers to choose its settings; here it hears that both are fast |
-| `engine/medisplayconfig.cpp`, `engine/audio/meaudioconfig.cpp` | the settings, without the renderers and the sound driver they start |
-| `engine/memixer.h`, `game/advanceddlg.h` | empty: the volume knobs of Windows and the MFC dialogs |
-| `game/music.cpp` | no music yet |
+| `engine/medisplayconfig.cpp`, `engine/audio/meaudioconfig.cpp` | the settings, without the renderers and the sound driver they start; `main.cpp` starts ours |
+| `engine/memixer.h` | the volume knobs of Windows; only the one of the music is left |
+| `game/advanceddlg.h` | empty: the MFC dialogs |
+| `game/music.cpp` | the music comes from files, not from the CD |
 | `game/grachtenapp.cpp` | the application object, without MFC and without files |
 | `game/moviemodule.h` | no videos: each one is over at once |
 
 Not in the port: the original's renderers, its DirectInput, A3D and Windows
 drivers, the videos, the MFC windows and dialogs, and the level editor.
+
+How loud a boat is from afar is our guess. The original left that to the A3D library,
+and we found no description of its formula. The port uses the usual one: half as loud at
+twice the distance, made slower by the numbers in the game's `audioinfo.iff`.
 
 The shaders are in `platform/shaders/`. `compile.sh` there turns them into
 `shaders.h` with `glslangValidator`; only somebody who changes a shader needs it.
