@@ -28,8 +28,14 @@
       <button type="button" class="play" id="play-full">Play full screen</button>
       <button type="button" class="secondary" id="forget">Forget the game files</button>
     </p>
-    <p class="note">Forgetting frees about 155 MB in this browser, more with music. Your saved games stay.</p>
   </div>
+  <details class="controller-setup">
+    <summary>Controller setup</summary>
+    <p class="note" id="controller-status" role="status">Press a button on your gamepad to check the connection.</p>
+    <button class="secondary small" id="connect-steam-controller" type="button" hidden>Connect Steam Controller 2</button>
+    <p class="note" id="steam-controller-status" role="status"></p>
+  </details>
+  <p class="note forget-note">Forgetting frees about 155 MB in this browser, more with music. Your saved games stay.</p>
 </section>
 
 <section id="saves" aria-labelledby="saves-title" hidden>
@@ -91,4 +97,5 @@
 <script src="{{ play_files }}savedgames.js" defer></script>
 <script src="{{ play_files }}game.js" defer></script>
 <script src="/static/play.js" defer></script>
+<script src="/static/play-controller.js" defer></script>
 {% endblock %}
