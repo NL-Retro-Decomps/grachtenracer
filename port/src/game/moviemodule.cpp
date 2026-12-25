@@ -142,9 +142,11 @@ void CMovieModule::HandleEvent(const SDL_Event& p_event)
         }
         break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
         m_pressed = true;
         break;
     case SDL_EVENT_MOUSE_BUTTON_UP:
+    case SDL_EVENT_JOYSTICK_BUTTON_UP:
         m_skipped = m_skipped || m_pressed;
         break;
     }

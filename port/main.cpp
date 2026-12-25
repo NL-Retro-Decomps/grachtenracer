@@ -25,6 +25,7 @@
 #include "mesdlaudio.h"
 #include "meframe.h"
 #include "mesdlinput.h"
+#include "mesdljoystick.h"
 #include "show.h"
 #include "text.h"
 
@@ -159,6 +160,9 @@ public:
         }
         new MESDLKeyboard; // these become g_keyboard and g_mouse
         new MESDLMouse(m_window);
+        if (m_options.m_raceLog.empty()) { // a race that is written down has to go the same every time
+            new MESDLJoystick; // g_joystick
+        }
         g_activeInput = g_mouse;
 
         SetGameStrings();

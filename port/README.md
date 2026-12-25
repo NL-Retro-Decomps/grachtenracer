@@ -21,6 +21,32 @@ In a race:
 | F5 | switch between the original and the enhanced game |
 | Escape | asks whether to stop |
 
+### With a gamepad
+
+Plug it in, before the game starts or during it. With an Xbox controller (others have the same
+buttons in the same places):
+
+| Button | In a race | In the menus |
+|---|---|---|
+| left stick or D-pad | steer, faster, slower | choose |
+| right trigger, left trigger | faster, slower | |
+| A | use the power-up | go on |
+| B | throw it away | go back |
+| X, LB or RB | look back | |
+| Y | the next distance of the camera (the keys 1 to 4) | help |
+| Start | pause | go on |
+| Back | asks whether to stop | go back |
+
+In the options menu, set "Besturing" to "Joystick" to steer a little or a lot with the stick and
+the triggers. That is the original's own option, kept per player. With "Toetsenbord" the gamepad
+works too, but as if you press the arrow keys.
+
+For a new player A fills in the name "Speler", and A again accepts it; another name needs a keyboard.
+
+A joystick needs "Joystick" to steer. All its buttons use the power-up, as in the original, and the
+other things in a race stay on the keyboard. With several gamepads the one on which you last pressed
+a button counts.
+
 ## Original or enhanced
 
 The game looks as it did in 2000, unless you choose otherwise: in the options menu, under
@@ -182,7 +208,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
-| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the settings of the enhanced game (`settings.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
+| `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), gamepads and joysticks (`mesdljoystick.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the settings of the enhanced game (`settings.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
 | `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |

@@ -10,9 +10,11 @@
 #include "game/objectlist.h"
 #include "game/racemodule.h"
 #include "game/screens.h"
+#include "game/sound.h"
 #include "mesdlaudio.h"
 #include "meframe.h"
 #include "mesdlinput.h"
+#include "mesdljoystick.h"
 #include "text.h"
 
 extern undefined4 g_nextScreen; // game/grachtenapp.cpp
@@ -26,7 +28,7 @@ public:
              const RaceLogOptions* p_raceLog)
         : m_window(p_window), m_info(p_info), m_track(p_track), m_character(p_character), m_autopilot(p_autopilot),
           m_raceLog(p_raceLog),
-          m_screen(-1), m_state(-1), m_laps(0), m_resultTime(0.0f)
+          m_screen(-1), m_state(-1), m_laps(0), m_resultTime(0.0f), m_accepts(false), m_cancels(false)
     {
     }
 
@@ -99,6 +101,9 @@ public:
 #endif
             return true;
         }
+        if (g_joystick) {
+            UseJoystick();
+        }
         int choice = theApp.m_module->Update();
         FollowRace(p_seconds);
         if (choice) {
@@ -162,6 +167,32 @@ private:
         return true;
     }
 
+    void UseJoystick()
+    {
+        MESDLJoystick* joystick = static_cast<MESDLJoystick*>(g_joystick);
+        CGameModule* game = dynamic_cast<CGameModule*>(theApp.m_module);
+        // 2 is the race, 6 the countdown.
+        bool drives = game && (game->m_state == 2 || game->m_state == 6) && !game->m_showsHelp && !game->m_showsQuestion;
+        joystick->UpdateKeys(drives ? ME_PAD_DRIVE : ME_PAD_MENU);
+        bool accepts = joystick->IsKeyDown(VK_RETURN);
+        bool cancels = joystick->IsKeyDown(VK_ESCAPE);
+        // The name of a new profile comes from events, not from the keys that are down. Without
+        // a keyboard there is no way to type one, so there is a name to accept.
+        if (g_activeEdit && accepts && !m_accepts) {
+            if (g_activeEdit->m_editText.IsEmpty()) {
+                g_activeEdit->m_editText = g_stringTable.GetString(10147); // "Speler"
+            }
+            else {
+                g_activeEdit->OnKeyDown(VK_RETURN, 1, 0);
+            }
+        }
+        if (g_activeEdit && cancels && !m_cancels) {
+            g_activeEdit->OnKeyDown(VK_ESCAPE, 1, 0);
+        }
+        m_accepts = accepts;
+        m_cancels = cancels;
+    }
+
     // Reports how the race goes, and lets the computer steer if that was asked.
     void FollowRace(float p_seconds)
     {
@@ -206,6 +237,8 @@ private:
     int m_state;
     long m_laps;
     float m_resultTime; // seconds since the finish
+    bool m_accepts;     // with a button of the gamepad, in the last frame
+    bool m_cancels;
 };
 
 Show* MakeGameShow(SDL_Window* p_window, CGameInfo* p_info, int p_track, int p_character, bool p_autopilot,

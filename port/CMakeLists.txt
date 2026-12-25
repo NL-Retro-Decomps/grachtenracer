@@ -379,6 +379,7 @@ add_library(game STATIC ${GAME_SOURCES}
     platform/mesdlaudio.cpp
     platform/meframe.cpp
     platform/mesdlinput.cpp
+    platform/mesdljoystick.cpp
     platform/settings.cpp
     platform/widescreen.cpp
 )

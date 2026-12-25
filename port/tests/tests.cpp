@@ -18,6 +18,7 @@
 #include "game/moviemodule.h"
 #include "mesdlaudio.h"
 #include "mesdlinput.h"
+#include "mesdljoystick.h"
 #include "mixer.h"
 #include "movie.h"
 #include "settings.h"
@@ -304,6 +305,134 @@ static void TestKeyboard()
     CHECK(!keyboard->IsKeyDown(VK_SPACE));
     delete keyboard;
     CHECK(g_keyboard == NULL);
+}
+
+static void PassEvents()
+{
+    SDL_Event event;
+    SDL_UpdateJoysticks();
+    while (SDL_PollEvent(&event)) {
+        MEHandleSDLEvent(event);
+    }
+}
+
+static SDL_Joystick* PlugIn(SDL_JoystickType p_type)
+{
+    SDL_VirtualJoystickDesc desc;
+    SDL_INIT_INTERFACE(&desc);
+    desc.type = p_type;
+    desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    desc.name = "Test";
+    SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+    SDL_Joystick* joystick = SDL_OpenJoystick(id);
+    CHECK(joystick != NULL);
+    // A trigger that isn't pressed is at the lowest value.
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    PassEvents();
+    return joystick;
+}
+
+static void PullOut(SDL_Joystick* p_joystick)
+{
+    SDL_JoystickID id = SDL_GetJoystickID(p_joystick);
+    SDL_CloseJoystick(p_joystick);
+    SDL_DetachVirtualJoystick(id);
+    PassEvents();
+}
+
+// With gamepads that SDL makes up; not with the ones of this computer.
+static void TestJoystick()
+{
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1"); // there is no window
+    SDL_Init(SDL_INIT_EVENTS);
+    MESDLKeyboard* keyboard = new MESDLKeyboard;
+    MESDLJoystick* joystick = new MESDLJoystick; // becomes g_joystick
+    PassEvents();
+    bool others = joystick->m_available;
+    float scale = g_axisScale;
+    g_axisScale = 1.0f; // as in a race
+
+    SDL_Joystick* stick = PlugIn(SDL_JOYSTICK_TYPE_FLIGHT_STICK);
+    SDL_Joystick* pad = PlugIn(SDL_JOYSTICK_TYPE_GAMEPAD);
+    CHECK(joystick->m_available);
+
+    // The buttons are keys of the menu, or of a race.
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_SOUTH, true);
+    PassEvents();
+    joystick->UpdateKeys(ME_PAD_MENU);
+    keyboard->Read();
+    CHECK(keyboard->IsKeyDown(VK_RETURN) && keyboard->m_keysHeld[VK_RETURN] && !keyboard->IsKeyDown(VK_SPACE));
+    joystick->UpdateKeys(ME_PAD_DRIVE); // still down from the menu
+    keyboard->Read();
+    CHECK(!keyboard->IsKeyDown(VK_RETURN) && !keyboard->IsKeyDown(VK_SPACE));
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_SOUTH, false);
+    PassEvents();
+    joystick->UpdateKeys(ME_PAD_DRIVE);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_SOUTH, true);
+    PassEvents();
+    joystick->UpdateKeys(ME_PAD_DRIVE);
+    keyboard->Read();
+    CHECK(keyboard->IsKeyDown(VK_SPACE));
+    joystick->Read();
+    CHECK(!joystick->m_buttons[0]);
+
+    // Forward and to the right in a circle is all the way in both.
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, 23170);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, -23170);
+    PassEvents();
+    joystick->Read();
+    CHECK(joystick->m_x > 0.9f && joystick->m_x <= 1.0f && joystick->m_y < -0.9f && joystick->m_y >= -1.0f);
+    joystick->UpdateKeys(ME_PAD_DRIVE);
+    CHECK(joystick->IsKeyDown(VK_RIGHT) && joystick->IsKeyDown(VK_UP) && !joystick->IsKeyDown(VK_LEFT));
+    // Almost in the middle is the middle, and the triggers go before the stick.
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, 3000);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    PassEvents();
+    joystick->Read();
+    CHECK(joystick->m_x == 0.0f && joystick->m_y == 1.0f);
+
+    // Each press of Y is the next camera.
+    for (int i = 2; i < 5; i++) {
+        SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_NORTH, true);
+        PassEvents();
+        joystick->UpdateKeys(ME_PAD_DRIVE);
+        joystick->UpdateKeys(ME_PAD_DRIVE);
+        CHECK(joystick->IsKeyDown('1' + i % 4));
+        SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_NORTH, false);
+        PassEvents();
+        joystick->UpdateKeys(ME_PAD_DRIVE);
+        CHECK(!joystick->IsKeyDown('1' + i % 4));
+    }
+
+    // Any button of a joystick uses a power-up, and it presses no keys in a race. In a browser
+    // SDL takes everything for a gamepad.
+    SDL_SetJoystickVirtualAxis(stick, 0, SDL_JOYSTICK_AXIS_MIN);
+    SDL_SetJoystickVirtualButton(stick, 7, true);
+    PassEvents();
+    joystick->UpdateKeys(ME_PAD_DRIVE);
+    joystick->Read();
+    if (!SDL_IsGamepad(SDL_GetJoystickID(stick))) {
+        CHECK(joystick->m_x == -1.0f && joystick->m_buttons[7] && !joystick->IsKeyDown(VK_LEFT));
+    }
+
+    // Without it the other one counts again, and without any there is none.
+    PullOut(stick);
+    joystick->Read();
+    CHECK(joystick->m_available && !joystick->m_buttons[7]);
+    PullOut(pad);
+    CHECK(joystick->m_available == others);
+    if (!others) {
+        joystick->Read();
+        CHECK(joystick->m_x == 0.0f && joystick->m_y == 0.0f);
+    }
+    g_axisScale = scale;
+    delete joystick;
+    CHECK(g_joystick == NULL);
+    delete keyboard;
+    SDL_Quit();
 }
 
 // Without a sound device: the samples it makes.
@@ -696,6 +825,7 @@ int main(int argc, char* argv[])
     TestWriting(true);
     TestTransform();
     TestKeyboard();
+    TestJoystick();
     TestMixer();
     TestMovie();
     TestPlaces();
