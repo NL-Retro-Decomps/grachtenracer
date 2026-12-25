@@ -38,7 +38,8 @@ private:
     float m_movedY;
 };
 
-// Hands an event to g_keyboard and g_mouse, which have to be the ones above.
+// Hands an event to g_keyboard and g_mouse, which have to be the ones above, and to g_joystick,
+// which is a MESDLJoystick or NULL.
 void MEHandleSDLEvent(const SDL_Event& p_event);
 
 // The number Windows has for a key; 0 when the game knows no such key.

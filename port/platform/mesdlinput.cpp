@@ -1,5 +1,7 @@
 #include "mesdlinput.h"
 
+#include "mesdljoystick.h"
+
 // In the original it is in engine/mewindowsmouse.cpp.
 float g_mouseScale = 0.01f;
 
@@ -65,6 +67,11 @@ bool MESDLKeyboard::Read()
         m_keysHeld[i] = m_down[i];
         m_keysPressed[i] = m_down[i] || m_pressedSinceRead[i];
         m_pressedSinceRead[i] = false;
+        // A gamepad presses keys too.
+        if (g_joystick && static_cast<MESDLJoystick*>(g_joystick)->IsKeyDown(i)) {
+            m_keysHeld[i] = true;
+            m_keysPressed[i] = true;
+        }
     }
     return MEKeyboard::Read();
 }
@@ -150,6 +157,13 @@ void MEHandleSDLEvent(const SDL_Event& p_event)
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         // Nobody tells us when a key goes up from here on.
         g_keyboard->Clear();
+        break;
+    case SDL_EVENT_JOYSTICK_ADDED:
+    case SDL_EVENT_JOYSTICK_REMOVED:
+    case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
+        if (g_joystick) {
+            static_cast<MESDLJoystick*>(g_joystick)->HandleEvent(p_event);
+        }
         break;
     }
 }
