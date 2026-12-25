@@ -87,6 +87,7 @@ struct Options {
     int m_width;              // of the window
     int m_height;
     bool m_window;            // asked for with --window, so don't start in full screen
+    bool m_enhanced;          // the enhanced game, whatever the settings say
 };
 
 // Alt+Enter switches full screen on and off. True for a key the game must not get: that
@@ -294,7 +295,7 @@ static int Usage()
     fprintf(stderr, "Usage: grachtenracer [--game FOLDER] [--saves FOLDER] [--list]\n"
                     "                    [--track N [--character N]]\n"
                     "                    [--fly | --boat N | --autopilot] [--window WxH] [--frames N] [--screenshot FILE]\n"
-                    "                    [--race-log FILE [--keys]]\n"
+                    "                    [--race-log FILE [--keys]] [--enhanced]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
                     "                 (without it: the folder of this program)\n"
                     "  --saves FOLDER where the profiles, settings and high scores are kept\n"
@@ -309,6 +310,7 @@ static int Usage()
                     "  --window WxH   start in a window of this size\n"
                     "  --frames N     close the window after N frames\n"
                     "  --screenshot FILE  save the last picture as a .bmp file\n"
+                    "  --enhanced       play the enhanced game, also with --race-log\n"
                     "  --race-log FILE  write down where the boats are in each frame of a race,\n"
                     "                 with --track, --character and --frames; for compare/README.md\n"
                     "  --keys         in that race a fixed list of keys steers\n");
@@ -321,7 +323,7 @@ int main(int argc, char* argv[])
     std::string folder = base ? base : ".";
     std::string saves;
     bool list = false;
-    Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768, false};
+    Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768, false, false};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
@@ -353,6 +355,9 @@ int main(int argc, char* argv[])
             if (options.m_boat < 0) {
                 options.m_boat = 0;
             }
+        }
+        else if (argument == "--enhanced") {
+            options.m_enhanced = true;
         }
         else if (argument == "--race-log" && i + 1 < argc) {
             options.m_raceLog = argv[++i];
@@ -389,8 +394,11 @@ int main(int argc, char* argv[])
     }
     PortSetSaveFolder(saves);
     PortLoadSettings();
+    if (options.m_enhanced) {
+        g_portSettings.m_enhanced = true;
+    }
     if (!options.m_raceLog.empty()) {
-        g_portSettings.m_enhanced = false; // that is to compare it with the original
+        g_portSettings.m_enhanced = options.m_enhanced; // without, that is to compare it with the original
     }
     CGameInfo* info = GetGameInfo();
     if (!info->m_ok || info->GetChampionships().empty()) {

@@ -19,7 +19,7 @@ public:
     int Update(); // CHOICE_ADVANCED when it is done
 
 private:
-    enum Row { ROW_MODE, ROW_VIEW, ROW_FOG, ROW_EDGES, ROW_TEXTURES, ROW_HINT, ROW_BACK, ROW_COUNT };
+    enum Row { ROW_MODE, ROW_VIEW, ROW_FOG, ROW_EDGES, ROW_TEXTURES, ROW_WATER, ROW_HINT, ROW_BACK, ROW_COUNT };
 
     void HandleKeys();
     bool Hits(int p_key); // true for the press, and now and then while it stays down

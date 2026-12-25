@@ -92,6 +92,24 @@ patch_source(game/level.cpp
 patch_source(game/watercontrol.cpp
     "SortNearestFirst(m_visibleNodes.begin(), m_visibleNodes.end());"
     "std::stable_sort(m_visibleNodes.begin(), m_visibleNodes.end(), IsNearer);")
+# The enhanced game has waves on all of the water.
+patch_source(game/watercontrol.cpp
+    "    int vertices = 0; // name guessed
+    int indices = 0;  // name guessed
+"
+    "    if (PortGetWater() == PORT_WATER_FINE) {
+        PortDrawFineWater(this, view, steps, phase);
+        return;
+    }
+    int vertices = 0; // name guessed
+    int indices = 0;  // name guessed
+")
+patch_source(game/watercontrol.cpp
+    "#include \"watercontrol.h\"
+"
+    "#include \"watercontrol.h\"
+#include \"finewater.h\"
+")
 
 # The shutter has a picture of 4 by 3, so it gets black sides.
 patch_source(game/shuttercontrol.cpp
@@ -252,6 +270,7 @@ game_sources(GAME_SOURCES
     game/directorcamera.cpp
     game/editcontrol.cpp
     game/enhancedmenu.cpp
+    game/finewater.cpp
     game/fixedcamera.cpp
     game/floatingcontrol.cpp
     game/game.cpp
