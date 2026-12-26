@@ -6,7 +6,7 @@ Progress, the function list and the scoreboard are on [grachtenracer.retrodecomp
 
 ## Set up
 
-You need your own copy of the game and Visual C++ 6.0 Professional with Service Pack 4. Neither is in this repository, and neither may be added to it. The [README](README.md#setup-linux) explains the setup on Linux, and the Docker route that CI uses.
+You need your own copy of the game and Visual C++ 6.0 Professional with Service Pack 4. Neither is in this repository, and neither may be added to it. The [README](README.md#setup) explains the setup on Linux, and the Docker route that CI uses.
 
 You work in your own copy of the repository, a fork. Click **Fork** at the top of the [repository page](https://github.com/NL-Retro-Decomps/grachtenracer), then get your fork onto your computer:
 
@@ -58,7 +58,7 @@ git switch -c <branch-name>         # a short name for your change, for example 
 
 1. Disassemble it: `python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0`.
 2. Write C++ in the file for its class, under `src/`. The engine (classes starting with `ME`) goes in `src/engine/`, the game itself in `src/game/`.
-3. Put a [reccmp annotation](README.md#annotations) above it: `// FUNCTION: GRACHTEN 0x004a33f0`. Use `STUB` while the body is only a placeholder.
+3. Put a [reccmp annotation](docs/MATCHING.md#annotations) above it: `// FUNCTION: GRACHTEN 0x004a33f0`. Use `STUB` while the body is only a placeholder.
 4. Compare: `tools/reccmp.sh --verbose 0x004a33f0` shows the difference with the original, instruction by instruction.
 5. Change the code and compare again until it says `OK!`.
 
@@ -79,7 +79,7 @@ Conventions:
 
 ## Working with an AI assistant
 
-AI assistants are welcome, also if you are new to C++. [AGENTS.md](AGENTS.md) tells the assistant how this project works: the rules, the commands, and how to read a comparison. Codex, Cursor and Copilot read it by themselves; Claude Code reads it through `CLAUDE.md`. A good first question is: "Help me match the function I claimed, 0x004a33f0, and explain each step."
+We encourage using AI, also if you are new to C++. The rules for all our projects are in [Using AI](https://github.com/NL-Retro-Decomps/.github/blob/main/CONTRIBUTING.md#using-ai): among other things, what we call slop, and when an agent needs permission. [AGENTS.md](AGENTS.md) tells the assistant how this project works: the rules, the commands, and how to read a comparison. Codex, Cursor and Copilot read it by themselves; Claude Code reads it through `CLAUDE.md`. A good first question is: "Help me match the function I claimed, 0x004a33f0, and explain each step."
 
 You stay responsible for the result:
 
@@ -87,7 +87,7 @@ You stay responsible for the result:
 - Say in the pull request description that an AI assistant helped.
 - Be ready to answer review questions about the change. If you can't explain a line, ask the assistant to explain it before you open the pull request.
 
-If you run more than one assistant session, or work on two things at once, give each its own folder with `tools/worktree.sh <branch>`. Otherwise one session can switch the branch under the other. The [README](README.md#helper-scripts) lists the other helper scripts.
+If you run more than one assistant session, or work on two things at once, give each its own folder with `tools/worktree.sh <branch>`. Otherwise one session can switch the branch under the other. [docs/MATCHING.md](docs/MATCHING.md#helper-scripts) lists the other helper scripts.
 
 ## Open a pull request
 

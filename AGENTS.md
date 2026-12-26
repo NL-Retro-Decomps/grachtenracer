@@ -46,7 +46,7 @@ not enough: the instructions must be the same.
 
 ## Set up and check
 
-The [README](README.md#setup-linux) has the setup: Wine (32-bit), Python 3.10+,
+The [README](README.md#setup) has the setup: Wine (32-bit), Python 3.10+,
 the person's own `GrachtenRacer.exe` in `orig/`, and Visual C++ 6.0 Professional
 with SP4 in `toolchain/vs6sp4/`. You cannot download the game or the compiler for
 them; if either is missing, explain what is needed and stop.
@@ -58,7 +58,7 @@ tools/reccmp.sh decomplint                  # check the annotations
 python3 -I tools/analysis/disasm.py orig/GrachtenRacer.exe 0x004a33f0   # disassembly
 python3 -I tools/analysis/rtti.py orig/GrachtenRacer.exe                # classes, bases, vtables
 python3 -I tools/lint_sources.py src        # the inline assembly check CI runs
-tools/ghidra_import.sh                      # optional: our names and types in a Ghidra project (README)
+tools/ghidra_import.sh                      # optional: our names and types in a Ghidra project (docs/MATCHING.md)
 tools/baseline.sh                           # after check.sh: regressions against main's CI report
 tools/worktree.sh <branch>                  # a separate checkout for one task, ready to build
 tools/probe.sh test.cpp <name>              # compile a test file with the build's flags, print its assembly
@@ -88,7 +88,7 @@ python3 -I tools/analysis/screen.py --partials  # claimed functions close to 100
   `vector::insert` in a function with an exception frame is not (use `push_back`).
   docs/COMPILER.md has the details.
 
-If the person set up Ghidra (README, "Ghidra (optional)"), its pseudo-code shows which members
+If the person set up Ghidra (docs/MATCHING.md, "Ghidra (optional)"), its pseudo-code shows which members
 and functions a function uses. Use it to understand the function, never as code to copy: its
 casts, `undefined4` locals and loop shapes are not what a 2000 developer wrote.
 
