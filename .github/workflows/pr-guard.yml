@@ -48,6 +48,8 @@ jobs:
     steps:
       - name: Check the changed files
         if: github.event_name == 'pull_request_target'
+        # bash (not the default shell) adds pipefail, so a refusal fails the step through tee.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
