@@ -148,7 +148,7 @@ ctest --preset windows
 
 ## Build for a browser
 
-The page for players is `/play` on the site (`web/`). To build it yourself you need
+The page for players is `/play` on the site ([decomp-web](https://github.com/NL-Retro-Decomps/decomp-web)). To build it yourself you need
 [Emscripten](https://emscripten.org) 7.0.5. In this folder:
 
 ```sh

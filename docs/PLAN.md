@@ -71,11 +71,9 @@ grachtenracer/
     decompme_target.py   a function's target assembly for decomp.me
   tests/flags/     the test cases that confirmed the compiler flags
   docker/          the Wine and reccmp build image (no Microsoft files)
-  web/             the website (FastAPI, SQLite)
   docs/            the plan, CI, the compiler notes, the worked example, decomp.me, learning
   .github/workflows/
     build.yml      build + reccmp on every pull request and on main
-    web.yml        the website's tests
 ```
 
 Build mode: **whole-program recompile** (like isledecomp). `src/` is compiled and linked into one exe with a PDB, with `/FORCE:UNRESOLVED` so partial code links. reccmp compares each annotated function. The total to compare against comes from the function inventory (`data/functions.csv`), not from stubs, so no one has to write thousands of placeholder functions. The rebuilt exe will run once enough of the game is decompiled.
@@ -91,7 +89,7 @@ Parts:
 5. **decomp.me link**: one click from a function to a decomp.me scratch with the target asm and current context headers already loaded. Not built: [DECOMPME.md](DECOMPME.md) and `tools/decompme_target.py` cover this for now.
 6. **Docs**: how to set up, how to get the binary from your own CD, coding and naming rules.
 
-Built (2026-11-29) at [grachtenracer.retrodecomps.nl](https://grachtenracer.retrodecomps.nl), in `web/`: FastAPI with SQLite, server-rendered pages, GitHub OAuth, behind nginx with TLS. Parts 1 to 4 and 6 are live; part 5 (the decomp.me link) is not built yet. The hub at retrodecomps.nl links it with the other Dutch decomp projects. Keep the site **read-only with respect to the repo**: GitHub PRs stay the only way code gets in, and the site just reads CI results. This keeps review in one place and makes the scoreboard hard to cheat.
+Built (2026-11-29) at [grachtenracer.retrodecomps.nl](https://grachtenracer.retrodecomps.nl), in [decomp-web](https://github.com/NL-Retro-Decomps/decomp-web): FastAPI with SQLite, server-rendered pages, GitHub OAuth, behind nginx with TLS. Parts 1 to 4 and 6 are live; part 5 (the decomp.me link) is not built yet. The hub at retrodecomps.nl links it with the other Dutch decomp projects. Keep the site **read-only with respect to the repo**: GitHub PRs stay the only way code gets in, and the site just reads CI results. This keeps review in one place and makes the scoreboard hard to cheat.
 
 Anti-gaming rules: points only for merged PRs; a function's points go only to the PR that first takes it to 100%; trivial functions (< 8 bytes, thunks) score 0 or a minimum.
 

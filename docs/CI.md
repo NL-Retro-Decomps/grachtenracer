@@ -25,7 +25,7 @@ The queue build treats every pull request like one from a fork: the scripts come
 ### What CI leaves out
 
 - **Two runners.** Pull requests build on the runner labelled `grachten`; the merge queue and `main` build on the one labelled `grachten-main`. A busy day of pull requests doesn't hold up the queue, and `main` still has a single runner, so its builds reach the website in order.
-- **No build for changes that can't change it.** A pull request that only touches the website, the docs or Markdown files gets the `build` check at once, without a build (`tools/ci_changes.py` decides).
+- **No build for changes that can't change it.** A pull request that only touches the docs or Markdown files gets the `build` check at once, without a build (`tools/ci_changes.py` decides).
 - **No second build of `main`.** The queue entry's commit is the commit `main` moves to, so `main` takes the queue build's report and publishes it. It builds again only when the pull request changed the tools (the queue builds with `main`'s tools) or when there is no such report.
 ## What a pull request may change
 
@@ -41,7 +41,7 @@ For authors in the repository variable `AUTO_APPROVE_USERS`, the guard workflow 
 
 A maintainer may have to start the check for a pull request from a fork, especially your first one. Until then it shows as waiting for approval. That is normal, not a broken build.
 
-Changes outside `src/` (the build, the tools, the workflows, the website and the function list) are always reviewed by a maintainer: they can run code on the server or change how progress is counted. See `.github/CODEOWNERS`.
+Changes outside `src/` (the build, the tools, the workflows and the function list) are always reviewed by a maintainer: they can run code on the server or change how progress is counted. See `.github/CODEOWNERS`.
 
 ## Run the same check locally
 

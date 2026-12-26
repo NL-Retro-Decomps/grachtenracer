@@ -26,7 +26,7 @@ not enough: the instructions must be the same.
    rejected by CI (`tools/lint_sources.py`). Pasting the original bytes would
    match without decompiling anything.
 3. **Only change `src/` and `docs/COMPILER.md`.** The tools, the build, CI
-   (`.github/`, `docker/`), `data/`, `reccmp-project.yml` and the website (`web/`)
+   (`.github/`, `docker/`), `data/` and `reccmp-project.yml`
    decide how progress is counted. If something there looks wrong or missing,
    stop and tell the person; they can open an issue for a maintainer.
 4. **Never claim a match you have not seen.** Run the comparison and report its

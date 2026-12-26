@@ -8,7 +8,7 @@
 
 **The game is not included.** You need your own copy. The only game artwork here is the box cover: Davilex's artwork, shown to identify the game.
 
-<p align="center"><img src="web/grachtenweb/static/cover.jpg" width="300" height="300" alt="Box cover of Grachten Racer"></p>
+<p align="center"><img src="docs/media/cover.jpg" width="300" height="300" alt="Box cover of Grachten Racer"></p>
 
 A community decompilation of *Grachten Racer* (Davilex, 2000): the C++ of `GrachtenRacer.exe`, which compiles to the same machine code as the original, function by function. A port of that source runs the game on today's Windows and Linux and in the browser.
 
@@ -78,12 +78,13 @@ docker/run.sh        # mounts toolchain/vs6sp4 and orig/ read-only, runs tools/c
 |---|---|
 | `src/` | The matching decompilation: `engine/` has the `ME...` classes, `game/` the game itself |
 | `port/` | The port to Windows, Linux and the browser; [port/README.md](port/README.md) is its manual |
-| `web/` | The website with the progress and the scoreboard; see [web/README.md](web/README.md) |
 | `tools/` | Setup, build, comparison, disassembly and the permuter |
 | `data/` | The list of all functions |
 | `docs/` | [The plan](docs/PLAN.md), [matching](docs/MATCHING.md), [the compiler](docs/COMPILER.md), [a worked example](docs/EXAMPLE.md), [guides to learn from](docs/LEARN.md) and [CI](docs/CI.md) |
 | `docker/` | The container that CI builds in |
 | `tests/` | Tests of the compiler's flags |
+
+The website with the progress and the scoreboard is in [decomp-web](https://github.com/NL-Retro-Decomps/decomp-web), shared by our decomp projects.
 
 ## Contributing
 
@@ -107,9 +108,8 @@ This project builds on the work of others:
 
 ## License
 
-The code we wrote (the C++ in `src/`, the tools and the website) is under the [MIT license](LICENSE), held by the contributors. It does not cover:
+The code we wrote (the C++ in `src/`, the port and the tools) is under the [MIT license](LICENSE), held by the contributors. It does not cover:
 
-- the game itself and the box cover, which remain Davilex's;
-- the fonts in `web/grachtenweb/static/fonts/`, which keep their SIL Open Font License (the license texts are next to them).
+- the game itself and the box cover, which remain Davilex's.
 
 This is a fan project to preserve and understand the game. It is not affiliated with Davilex or its successors.
