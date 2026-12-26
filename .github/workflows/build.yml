@@ -24,8 +24,8 @@ name: Build and compare
 # reach the website in order; the points depend on that.
 #
 # Work CI can leave out (tools/ci_changes.py says what a change can affect):
-#  - A pull request or queue entry that changes no build input (the website,
-#    docs) passes at once, without a build.
+#  - A pull request or queue entry that changes no build input (the docs)
+#    passes at once, without a build.
 #  - A build of main doesn't build again what the merge queue just built: the
 #    queue entry's commit is the commit main moves to, so its report is main's.
 #    It builds when the pull request changed the tools (the queue builds with
