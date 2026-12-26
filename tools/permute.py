@@ -15,7 +15,9 @@ a local used once put back into its use, and a sub-expression of a float or inte
 in a named local of its own; `T b = a;` against `T b = <a's value>;`; signed against unsigned
 locals and casts; `!p` against `p == 0`, `if (p)` against `if (p != 0)`, `.empty()` against
 `.size() == 0`; `it++` against `++it` in a for; `0.5f` against `0.5`; and a declaration without
-a value moved to the top of its block or down to its first use.
+a value moved to the top of its block or down to its first use; `v = a & b;` against `v = a; v &= b;`;
+brackets round every argument of a call at once; a use of a local copy against the global or
+member it was copied from; and the limit of a for in a local that later loops share.
 
 Each candidate is compiled with the build's flags as part of its whole .cpp (so /Ob2 inlines
 the same functions as in the build) and scored against the original: the number of instruction
@@ -1551,12 +1553,193 @@ def rw_move_decl(src, rng):
     return src[:s] + src[e:at] + decl + ' ' + src[at:]
 
 
+STARTS = ('', '{', '}', ';')    # what stands before a statement that has a place for one more
+STEP_OPS = ('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>')
+
+
+def unwrap(text):
+    """text without the brackets round the whole of it"""
+    b = Body(text)
+    while b.t(0) == '(' and b.match(0) == len(b.code) - 1 and len(b.code) > 2:
+        text = b.text(1, len(b.code) - 2)
+        b = Body(text)
+    return text
+
+
+def rw_steps(src, rng):
+    """v = a & b; against v = a; v &= b;: a calculation in steps in one built-in local"""
+    body = Body(src)
+    sts = statements(body)
+    types = {}
+    for s0, s1, _ in sts:
+        d = simple_decl(body, s0, s1)
+        if d and body.t(d[0]) != '*' and body.t(s0) != 'const':
+            types[d[1]] = d
+    cands = []
+    for i, (s0, s1, _) in enumerate(sts):
+        if body.t(s0 - 1) not in STARTS:
+            continue
+        d = simple_decl(body, s0, s1)
+        if d and types.get(d[1]) == d and d[2] is not None:
+            name, eq = d[1], d[2]
+        elif body.t(s0) in types and body.t(s0 + 1) == '=':
+            name, eq = body.t(s0), s0 + 1
+        else:
+            continue
+        inner = Body(body.text(eq + 1, s1 - 1))
+        last, top, depth = len(inner.code) - 1, [], 0
+        binary = set(inner.binary_ops())
+        for j in range(last + 1):
+            depth += (inner.t(j) in OPEN) - (inner.t(j) in CLOSE)
+            if depth == 0 and (j in binary or inner.t(j) in ('?', ',')):
+                top.append(j)
+        if top and all(inner.t(j) in STEP_OPS for j in top):
+            low = min(PREC[inner.t(j)] for j in top)
+            j = max(j for j in top if PREC[inner.t(j)] == low)      # the one done last
+            op = inner.t(j)
+            sides = [(inner.text(0, j - 1), inner.text(j + 1, last))]
+            if op in COMMUTATIVE:
+                sides.append(sides[0][::-1])
+            ind = indent_at(src, body.span(s0, s0)[0])
+            for a, b in sides:
+                if unwrap(a) == name or used_at(Body(b), name, 0, len(Body(b).code) - 1):
+                    continue        # rw_compound has the first; in the second b would read the first step
+                cands.append((body.span(eq + 1, s1), f'{unwrap(a)};\n{ind or " "}{name} {op}= {unwrap(b)};'))
+        # the other way
+        if i + 1 < len(sts):
+            n0, n1, _ = sts[i + 1]
+            op = body.t(n0 + 1)
+            if n0 == s1 + 1 and body.t(n0) == name and op in ASSIGN and op[:-1] in STEP_OPS and \
+                    not used_at(body, name, n0 + 2, n1 - 1):
+                a, b = body.text(eq + 1, s1 - 1), body.text(n0 + 2, n1 - 1)
+                cands.append(((body.span(eq + 1, eq + 1)[0], body.span(n1, n1)[1]),
+                              f'{wrap(a)} {op[:-1]} {wrap(b)};'))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+def rw_call_parens(src, rng):
+    """f(a * b, c + d) against f((a * b), (c + d)): brackets round every argument at once, as a
+    macro leaves them; one alone often changes nothing"""
+    body = Body(src)
+    cands = []
+    for j in range(1, len(body.code)):
+        if body.t(j) != '(' or body.k(j - 1) != 'id' or body.t(j - 1) in KEYWORDS | TYPES:
+            continue
+        m = body.match(j)
+        start = body.operand_left(j - 1)
+        if m is None or start is None or body.k(start - 1) == 'id' and body.t(start - 1) not in KEYWORDS \
+                or body.t(start - 1) in ('*', '&') and body.is_declarator(start - 1):
+            continue        # a declaration
+        p = call_parts(body, start, m)
+        if not p:
+            continue
+        opened, closed = [], []
+        for x, y in p[2]:
+            if body.t(x) == '(' and body.match(x) == y:
+                opened.append((x, y))
+            elif y > x:
+                closed.append((x, y))
+        if closed:
+            cands.append([(body.span(x, y), f'({body.text(x, y)})') for x, y in closed])
+        if opened:
+            cands.append([(body.span(x, y), body.text(x + 1, y - 1)) for x, y in opened if y > x + 1])
+    cands = [c for c in cands if c]
+    if not cands:
+        return None
+    for (s, e), new in sorted(rng.choice(cands), reverse=True):
+        src = src[:s] + new + src[e:]
+    return src
+
+
+def rw_reread(src, rng):
+    """n = count; ... n ... against n = count; ... count ...: one use of a local copy reads the
+    global or member itself, and the other way round"""
+    body = Body(src)
+    cands = []
+    for s0, s1, _ in statements(body):
+        d = simple_decl(body, s0, s1)
+        if not d or d[2] is None or body.t(s0 - 1) not in STARTS:
+            continue
+        name, a, b = d[1], d[2] + 1, s1 - 1
+        if body.k(a) != 'id' or body.t(a) in KEYWORDS or body.operand_right(a) != b or \
+                has_effects(body, a, b, calls=True):
+            continue            # only a variable, a member or an element
+        init = body.text(a, b)
+        ids = {body.t(x) for x in range(a, b + 1) if body.k(x) == 'id'}
+        end = block_end(body, s1 + 1)
+        for x in range(s1 + 1, end):
+            if any(modified(body, n, s1 + 1, x) for n in ids | {name}):
+                break
+            if body.t(x - 1) in ('.', '->', '::', '&') and not body.is_operand_end(x - 2) or \
+                    body.t(x - 1) in ('.', '->', '::'):
+                continue
+            if body.t(x) == name:
+                cands.append((body.span(x, x), init))
+            elif body.t(x) == body.t(a) and x + b - a < end and body.text(x, x + b - a) == init and \
+                    body.t(x + b - a + 1) not in ('(', '[', '.', '->', '::'):
+                cands.append((body.span(x, x + b - a), name))
+    if not cands:
+        return None
+    (s, e), new = rng.choice(cands)
+    return src[:s] + new + src[e:]
+
+
+LIMIT_NAMES = ('end', 'limit', 'end2', 'limit2')
+
+
+def rw_loop_limit(src, rng):
+    """for (int i = a; i < a + n; i++) against int end = a + n; for (...; i < end; ...), in every
+    later for of the block with the same limit"""
+    body = Body(src)
+    names = {body.t(x) for x in range(len(body.code)) if body.k(x) == 'id'}
+    fresh = next((n for n in LIMIT_NAMES if n not in names), None)
+    ints = set()
+    for x in range(len(body.code)):
+        if body.t(x) == 'int' and body.t(x - 1) != 'unsigned' and body.k(x + 1) == 'id':
+            ints.add(body.t(x + 1))
+    loops = []
+    for j in range(len(body.code)):
+        if body.t(j) != 'for' or body.t(j + 1) != '(':
+            continue
+        m = body.match(j + 1)
+        semis = top_level(body, j + 2, m - 1, ';') if m else []
+        if len(semis) != 2 or semis[1] - semis[0] < 4:
+            continue
+        c = semis[0] + 1
+        if body.t(c) in ints and body.t(c + 1) in FLIP and semis[1] - 1 > c + 2:
+            a, b = c + 2, semis[1] - 1
+            if not has_effects(body, a, b, calls=True) and not used_at(body, body.t(c), a, b) and \
+                    not any(body.t(x) in ('&&', '||', '?', ',') or body.t(x) in FLIP for x in range(a, b + 1)):
+                loops.append((j, m, a, b))
+    cands = []
+    for i, (j, m, a, b) in enumerate(loops):
+        if not fresh or body.t(j - 1) not in STARTS:
+            continue
+        text, end = body.text(a, b), block_end(body, j)
+        ids = {body.t(x) for x in range(a, b + 1) if body.k(x) == 'id'}
+        if any(modified(body, n, j, end - 1) for n in ids):
+            continue
+        same = [(p, q) for k, _, p, q in loops[i:] if k < end and body.text(p, q) == text]
+        cands.append((j, [body.span(p, q) for p, q in same], text))
+    if not cands:
+        return None
+    j, spans, text = rng.choice(cands)
+    at = body.span(j, j)[0]
+    for s, e in sorted(spans, reverse=True):
+        src = src[:s] + fresh + src[e:]
+    return src[:at] + f'int {fresh} = {text};\n{indent_at(src, at) or " "}' + src[at:]
+
+
 REWRITES = [(rw_swap_statements, 3), (rw_commute, 3), (rw_flip, 1), (rw_add_parens, 3),
             (rw_drop_parens, 2), (rw_compound, 1), (rw_swap_if_else, 1), (rw_incdec, 1), (rw_negate, 2),
             (rw_split_and, 1), (rw_bool_cond, 1), (rw_block, 1), (rw_split_decl, 1),
             (rw_ternary_swap, 1), (rw_ternary_if, 1), (rw_ternary_call, 1), (rw_early_return, 1),
             (rw_temp, 2), (rw_copy_init, 1), (rw_sign, 1), (rw_zero_test, 1), (rw_for_step, 1),
-            (rw_float_suffix, 1), (rw_move_decl, 1)]
+            (rw_float_suffix, 1), (rw_move_decl, 1), (rw_steps, 1), (rw_call_parens, 1),
+            (rw_reread, 1), (rw_loop_limit, 1)]
 
 
 def mutate(src, rng, depth=3):
