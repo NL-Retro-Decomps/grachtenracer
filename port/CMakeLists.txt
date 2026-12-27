@@ -433,7 +433,6 @@ else()
     FetchContent_Declare(SDL3
         URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
         URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
-        SYSTEM
     )
     FetchContent_MakeAvailable(SDL3)
 endif()
@@ -444,6 +443,19 @@ target_link_libraries(game PUBLIC files mixer movie SDL3::SDL3)
 
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
+if(WIN32)
+    # No black console window beside the game.
+    set_target_properties(grachtenracer PROPERTIES WIN32_EXECUTABLE ON)
+    if(MSVC)
+        target_sources(grachtenracer PRIVATE platform/program.manifest)
+        target_link_options(grachtenracer PRIVATE /MANIFESTUAC:NO)
+    else()
+        enable_language(RC)
+        target_sources(grachtenracer PRIVATE platform/program.rc)
+        set_source_files_properties(platform/program.rc PROPERTIES
+            OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/platform/program.manifest)
+    endif()
+endif()
 if(EMSCRIPTEN)
     # The page starts it, once the player's files are there.
     target_link_options(grachtenracer PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH
