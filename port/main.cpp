@@ -321,8 +321,23 @@ static int Usage()
     return 2;
 }
 
+#ifdef _WIN32
+// Windows gives a program without a console window nowhere to print. Started from a
+// console, without its output going to a file, it prints there.
+static void UseConsoleOfCaller()
+{
+    if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) == FILE_TYPE_UNKNOWN && AttachConsole(ATTACH_PARENT_PROCESS)) {
+        freopen("CONOUT$", "w", stdout);
+        freopen("CONOUT$", "w", stderr);
+    }
+}
+#endif
+
 int main(int argc, char* argv[])
 {
+#ifdef _WIN32
+    UseConsoleOfCaller();
+#endif
     const char* base = SDL_GetBasePath();
     std::string folder = base ? base : ".";
     std::string saves;
@@ -407,7 +422,8 @@ int main(int argc, char* argv[])
     CGameInfo* info = GetGameInfo();
     if (!info->m_ok || info->GetChampionships().empty()) {
         std::string text = "Can't read Media/GameInfo.iff in " + folder
-            + "\nStart the program with --game and the folder of the installed game.";
+            + "\nPut this program in the folder of the installed game, next to the folder Media,"
+              "\nor start it with --game and that folder.";
         Fail(text.c_str());
         DeleteGameInfo();
         return 1;

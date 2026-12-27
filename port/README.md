@@ -109,6 +109,18 @@ mounted image of it: `Intro.mpg` and `Winner.mpg`. Copy that folder from your CD
 without it. Space, Escape, Enter or a click skips a video. Without the files, or when the
 settings of the original say to skip the videos, the game goes on without them.
 
+## Make the downloads
+
+```sh
+port/release/build.sh v1.2
+```
+
+This builds the Windows and the Linux program in a container (it needs only Docker) and puts a
+`.zip` and a `.tar.gz` in `build/release/`. They have no game files in them: players put the
+program next to the `Media` folder of their own copy. `release/README.txt` goes along and
+explains that. The program is called `grachtenracer-port`, because on Windows
+`grachtenracer.exe` would replace the original's `GrachtenRacer.exe`.
+
 ## Build on Linux
 
 You need CMake 3.24 or newer and a compiler for 32-bit programs. On Ubuntu:
@@ -212,6 +224,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
+| `release/` | the script and the container that make the downloads |
 | `tests/` | tests, with a small `GameInfo.iff` and video of our own |
 
 Files with a version of their own, and why:
