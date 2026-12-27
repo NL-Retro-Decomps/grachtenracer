@@ -17,7 +17,8 @@ locals and casts; `!p` against `p == 0`, `if (p)` against `if (p != 0)`, `.empty
 `.size() == 0`; `it++` against `++it` in a for; `0.5f` against `0.5`; and a declaration without
 a value moved to the top of its block or down to its first use; `v = a & b;` against `v = a; v &= b;`;
 brackets round every argument of a call at once; a use of a local copy against the global or
-member it was copied from; and the limit of a for in a local that later loops share.
+member it was copied from; the limit of a for in a local that later loops share; and a statement
+moved more than one place in its block.
 
 Each candidate is compiled with the build's flags as part of its whole .cpp (so /Ob2 inlines
 the same functions as in the build) and scored against the original: the number of instruction
@@ -1733,13 +1734,49 @@ def rw_loop_limit(src, rng):
     return src[:at] + f'int {fresh} = {text};\n{indent_at(src, at) or " "}' + src[at:]
 
 
+def rw_move_statement(src, rng):
+    """a statement moved two or more places up or down in its block, past simple statements, loops
+    and ifs: rw_swap_statements only swaps neighbours, and a step between can score worse"""
+    body = Body(src)
+    sts = [x for x in statements(body) if body.t(x[0]) not in ('return', 'break', 'continue', 'goto')
+           and body.t(x[0] - 1) in STARTS]
+    cands = []
+    for s0, s1, _ in sts:
+        here = body.line_span(s0, s1)
+        if not here or not here[0]:
+            continue
+        top, end = block_start(body, s0), block_end(body, s1 + 1)
+        declared = body.declared(s0, s1)
+        ids = {body.t(x) for x in range(s0, s1 + 1) if body.k(x) == 'id'}
+        # the places before the other statements of this very block
+        places = [x for x, y, _ in sts if x != s0 and body.line_span(x, y) and block_start(body, x) == top and block_end(body, x) == end]
+        up = [x for x in places if x < s0]
+        down = [x for x in places if x > s1]
+        for x in up[:-1]:
+            # not above the declaration of something it uses
+            if not any(body.declared(a, b) & ids for a, b, _ in sts if x <= a < s0):
+                cands.append((here, next(body.line_span(a, b) for a, b, _ in sts if a == x), 0))
+        # below the statement before each of those, and below the last one
+        for x, y in [(x, y) for x, y, _ in sts if x in down[1:]]:
+            # a declaration not below a use of its name
+            if not any(used_at(body, n, s1 + 1, y) for n in declared):
+                cands.append((here, body.line_span(x, y), 1))
+    if not cands:
+        return None
+    (s, e), at, below = rng.choice(cands)
+    line = src[s:e]
+    if not below:
+        return src[:at[0]] + line + '\n' + src[at[0]:s - 1] + src[e:]
+    return src[:s] + src[e + 1:at[1]] + '\n' + line + src[at[1]:]
+
+
 REWRITES = [(rw_swap_statements, 3), (rw_commute, 3), (rw_flip, 1), (rw_add_parens, 3),
             (rw_drop_parens, 2), (rw_compound, 1), (rw_swap_if_else, 1), (rw_incdec, 1), (rw_negate, 2),
             (rw_split_and, 1), (rw_bool_cond, 1), (rw_block, 1), (rw_split_decl, 1),
             (rw_ternary_swap, 1), (rw_ternary_if, 1), (rw_ternary_call, 1), (rw_early_return, 1),
             (rw_temp, 2), (rw_copy_init, 1), (rw_sign, 1), (rw_zero_test, 1), (rw_for_step, 1),
             (rw_float_suffix, 1), (rw_move_decl, 1), (rw_steps, 1), (rw_call_parens, 1),
-            (rw_reread, 1), (rw_loop_limit, 1)]
+            (rw_reread, 1), (rw_loop_limit, 1), (rw_move_statement, 2)]
 
 
 def mutate(src, rng, depth=3):
