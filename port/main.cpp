@@ -16,6 +16,7 @@
 #include "engine/mematerial.h"
 #include "engine/memodellist.h"
 #include "engine/metextureinfo.h"
+#include "chooser.h"
 #include "compare/racelog.h"
 #include "files.h"
 #include "game/game.h"
@@ -301,7 +302,8 @@ static int Usage()
                     "                    [--fly | --boat N | --autopilot] [--window WxH] [--frames N] [--screenshot FILE]\n"
                     "                    [--race-log FILE [--keys]] [--enhanced]\n"
                     "  --game FOLDER  the installed game, the folder with Media in it\n"
-                    "                 (without it: the folder of this program)\n"
+                    "                 (without it: the folder of this program, or else the copy\n"
+                    "                 that it makes of the game you choose)\n"
                     "  --saves FOLDER where the profiles, settings and high scores are kept\n"
                     "                 (without it: a folder of your own, see the README)\n"
                     "  --list         print the tracks and characters, without a window\n"
@@ -342,11 +344,13 @@ int main(int argc, char* argv[])
     std::string folder = base ? base : ".";
     std::string saves;
     bool list = false;
+    bool given = false; // --game
     Options options = {0, -1, 0, false, false, -1, "", false, "", 1024, 768, false, false};
     for (int i = 1; i < argc; i++) {
         std::string argument = argv[i];
         if (argument == "--game" && i + 1 < argc) {
             folder = argv[++i];
+            given = true;
         }
         else if (argument == "--saves" && i + 1 < argc) {
             saves = argv[++i];
@@ -400,6 +404,22 @@ int main(int argc, char* argv[])
     }
 
     g_showErrors = !list && options.m_frames == 0;
+#ifndef __EMSCRIPTEN__
+    if (!given && !PortHasGame(folder)) {
+        if (char* own = SDL_GetPrefPath(NULL, "Grachten Racer")) { // also makes it
+            std::string copy = std::string(own) + "Game";
+            SDL_free(own);
+            ChooserResult result = PortHasGame(copy) ? CHOOSER_DONE : g_showErrors ? ChooseGame(copy) : CHOOSER_FAILED;
+            if (result == CHOOSER_STOPPED) {
+                SDL_Quit();
+                return 0;
+            }
+            if (result == CHOOSER_DONE) {
+                folder = copy;
+            }
+        }
+    }
+#endif
     PortSetGameFolder(folder);
     // The computer's times are no records, so a test saves nothing unless it is asked to.
     if (saves.empty() && !list && !options.m_autopilot && options.m_raceLog.empty() && options.m_frames == 0) {

@@ -95,7 +95,10 @@ the game's folder, so you keep your profiles and times. It never changes those.
 Full screen and the enhanced game are in a file of the port, `port.cfg`.
 
 You need your own copy of the game, installed. No game files are in this
-repository.
+repository. Without `--game` the program looks for `Media` next to itself. If that isn't there,
+it asks for the folder where the game is installed and copies the game from it, once, to the
+folder `Game` in the folder of the table above (about 150 MB). It never changes your own folder.
+To choose again, delete that folder `Game`.
 
 The music during a race isn't among the installed files: the original plays it from
 the audio tracks 2, 3 and 4 of the CD. To hear it, save those tracks of your own CD as
@@ -192,7 +195,7 @@ behind the address gives the program the options below.
 
 | Option | What it does |
 |---|---|
-| `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program |
+| `--game FOLDER` | the installed game, the folder with `Media` in it; without it, the folder of the program, or else the copy of the game you choose |
 | `--saves FOLDER` | keep the profiles, settings and high scores in this folder, which has to be there |
 | `--list` | print the tracks and characters, without a window |
 | `--track N` | no menus, only a race on this track, 1 for the first that `--list` prints |
@@ -220,6 +223,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `src/` | our versions of files of the game |
 | `compat/` | what the code expects of its old compiler and MFC: `CString`, `CFile`, and in `vc6.h` the containers of VC6, which every file of the game gets |
 | `compat/linux/` | the Windows types the code uses, for systems without `windows.h` |
+| `chooser.cpp` | the window that asks where the game is |
 | `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), gamepads and joysticks (`mesdljoystick.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the settings of the enhanced game (`settings.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
 | `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |

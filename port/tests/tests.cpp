@@ -658,6 +658,57 @@ static void TestSaveFolder(const char* p_gameFolder)
     PortSetSaveFolder("");
 }
 
+static bool CountProgress(unsigned long long p_done, unsigned long long p_total, void* p_data)
+{
+    CHECK(p_done <= p_total);
+    return ++*(int*) p_data < 1000;
+}
+
+static bool StopCopying(unsigned long long, unsigned long long, void*)
+{
+    return false;
+}
+
+// Copying the game a player chooses. Run by itself: port_tests GAME_FOLDER EMPTY_FOLDER.
+static void TestCopyGame(const std::string& p_game, const std::string& p_empty)
+{
+    std::string error;
+    int calls = 0;
+    CHECK(PortHasGame(p_game) && !PortHasGame(p_game + "/Media") && !PortHasGame(p_empty));
+
+    CHECK(!PortCopyGame(p_empty, p_empty + "/none", CountProgress, &calls, error) && !error.empty() && calls == 0);
+    CHECK(!PortCopyGame(p_game, p_empty + "/stopped", StopCopying, NULL, error) && error.empty());
+    CHECK(!PortHasGame(p_empty + "/stopped") && !PortHasGame(p_empty + "/stopped.part"));
+
+    // The whole game, and only the folder Media of it.
+    CHECK(PortCopyGame(p_game, p_empty + "/game", CountProgress, &calls, error) && error.empty() && calls > 0);
+    CHECK(PortCopyGame(p_game + "/Media", p_empty + "/media", CountProgress, &calls, error) && error.empty());
+    static const char* const copies[] = {"/game", "/media"};
+    for (int i = 0; i < 2; i++) {
+        CHECK(PortHasGame(p_empty + copies[i]) && !PortHasGame(p_empty + copies[i] + ".part"));
+        PortSetGameFolder(p_game);
+        FILE* file = PortOpenFile("\\Media\\Movie.mpg", "rb");
+        PortSetGameFolder(p_empty + copies[i]);
+        FILE* copy = PortOpenFile("\\Media\\Movie.mpg", "rb");
+        CHECK(file && copy);
+        if (file && copy) {
+            int byte;
+            bool same = true;
+            do {
+                byte = fgetc(file);
+                same = byte == fgetc(copy);
+            } while (same && byte != EOF);
+            CHECK(same);
+            fclose(file);
+            fclose(copy);
+        }
+    }
+    // Never over something that is there.
+    CHECK(!PortCopyGame(p_game, p_empty + "/game", CountProgress, &calls, error) && !error.empty());
+    CHECK(PortHasGame(p_empty + "/game"));
+    PortSetGameFolder(p_game);
+}
+
 // port.cfg, also one from before the enhanced game, and what the choices do.
 static void TestSettings(const char* p_gameFolder)
 {
@@ -806,11 +857,16 @@ static void TestWidescreen()
 
 int main(int argc, char* argv[])
 {
-    if (argc != 2) {
-        printf("Usage: port_tests GAME_FOLDER\n");
+    if (argc != 2 && argc != 3) {
+        printf("Usage: port_tests GAME_FOLDER [EMPTY_FOLDER]\n");
         return 2;
     }
     PortSetGameFolder(argv[1]);
+    if (argc == 3) {
+        TestCopyGame(argv[1], argv[2]);
+        printf(g_failures ? "%d checks failed\n" : "all checks passed\n", g_failures);
+        return g_failures ? 1 : 0;
+    }
     TestSizes();
     TestString();
     TestContainers();
