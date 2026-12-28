@@ -12,6 +12,8 @@
 
 A community decompilation of *Grachten Racer* (Davilex, 2000): the C++ of `GrachtenRacer.exe`, which compiles to the same machine code as the original, function by function. A port of that source runs the game on today's Windows and Linux and in the browser.
 
+https://github.com/user-attachments/assets/c5147448-6a5f-4e31-b687-ada2d2a5e3b5
+
 ## Play
 
 Play it at <https://grachtenracer.retrodecomps.nl/play>, with your own copy of the game: the installed folder, the `Setup.EXE` from the CD, or an image of the CD.
