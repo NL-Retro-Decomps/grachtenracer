@@ -37,4 +37,17 @@ unsigned long long PortGetFileTime(const char* p_path);
 // fopen for a file of the game. NULL when there is none.
 FILE* PortOpenFile(const char* p_path, const char* p_mode);
 
+// Whether the installed game is in this folder: it has Media/GameInfo.iff in it.
+bool PortHasGame(const std::string& p_folder);
+
+// Told how much of the game is copied. False stops the copying.
+typedef bool (*PortCopyProgress)(unsigned long long p_done, unsigned long long p_total, void* p_data);
+
+// Copies the installed game from one folder to another, which must not be there yet: Media, Music
+// if there is any, and what the original saved. The first folder may also be Media itself. The
+// second one is only there when all of it worked. When not, p_error says why; it stays empty when
+// p_progress stopped it.
+bool PortCopyGame(const std::string& p_from, const std::string& p_to, PortCopyProgress p_progress, void* p_data,
+                  std::string& p_error);
+
 #endif // PORT_FILES_H

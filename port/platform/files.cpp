@@ -3,6 +3,7 @@
 #include <chrono>
 #include <ctype.h>
 #include <filesystem>
+#include <fstream>
 #include <vector>
 
 #if defined(_WIN32)
@@ -198,4 +199,142 @@ FILE* PortOpenFile(const char* p_path, const char* p_mode)
 {
     std::string path = p_mode[0] == 'r' ? PortFindFile(p_path) : PortPathToWrite(p_path);
     return path.empty() ? NULL : fopen(path.c_str(), p_mode);
+}
+
+bool PortHasGame(const std::string& p_folder)
+{
+    fs::path path = fs::u8path(p_folder);
+    std::error_code error;
+    return FindEntry(path, "Media") && FindEntry(path, "GameInfo.iff") && fs::is_regular_file(path, error);
+}
+
+struct FileToCopy {
+    fs::path m_from;
+    fs::path m_to;
+};
+
+static bool CopyOneFile(const FileToCopy& p_file, unsigned long long& p_done, unsigned long long p_total,
+                        PortCopyProgress p_progress, void* p_data, std::string& p_error)
+{
+    std::ifstream in(p_file.m_from, std::ios::binary);
+    if (!in) {
+        p_error = "Can't read " + p_file.m_from.u8string();
+        return false;
+    }
+    std::ofstream out(p_file.m_to, std::ios::binary);
+    std::vector<char> buffer(256 * 1024);
+    while (out && in) {
+        in.read(buffer.data(), buffer.size());
+        out.write(buffer.data(), in.gcount());
+        p_done += in.gcount();
+        if (!p_progress(p_done, p_total, p_data)) {
+            return false;
+        }
+    }
+    out.close();
+    if (in.bad()) {
+        p_error = "Can't read " + p_file.m_from.u8string();
+        return false;
+    }
+    if (!out) {
+        p_error = "Can't write " + p_file.m_to.u8string();
+        return false;
+    }
+    // The game compares the times of some files.
+    std::error_code error;
+    fs::file_time_type time = fs::last_write_time(p_file.m_from, error);
+    if (!error) {
+        fs::last_write_time(p_file.m_to, time, error);
+    }
+    return true;
+}
+
+static bool CopyGame(const fs::path& p_from, const fs::path& p_to, PortCopyProgress p_progress, void* p_data,
+                     std::string& p_error)
+{
+    static const char* const folders[] = {"Media", "Music"};
+    static const char* const saved[] = {"profile.iff", "highscore.iff", "GrachtenRacer.cfg"};
+    std::vector<FileToCopy> files;
+    unsigned long long total = 0;
+    fs::create_directories(p_to);
+    for (const char* name : folders) {
+        fs::path folder = p_from;
+        if (!FindEntry(folder, name)) {
+            if (files.empty()) {
+                folder = p_from; // it is Media itself
+            }
+            else {
+                continue;
+            }
+        }
+        if (!fs::is_directory(folder)) {
+            continue;
+        }
+        fs::create_directories(p_to / name);
+        // A player may have linked the videos of the CD.
+        for (const fs::directory_entry& entry :
+             fs::recursive_directory_iterator(folder, fs::directory_options::follow_directory_symlink)) {
+            fs::path to = p_to / name / entry.path().lexically_relative(folder);
+            if (entry.is_directory()) {
+                fs::create_directories(to);
+            }
+            else if (entry.is_regular_file()) {
+                files.push_back({entry.path(), to});
+                total += entry.file_size();
+            }
+        }
+    }
+    for (const char* name : saved) {
+        fs::path file = p_from;
+        if (FindEntry(file, name) && fs::is_regular_file(file)) {
+            files.push_back({file, p_to / name});
+            total += fs::file_size(file);
+        }
+    }
+    if (fs::space(p_to).available < total) {
+        p_error = "Not enough free space: the game needs " + std::to_string(total / 1000000 + 1) + " MB.";
+        return false;
+    }
+    unsigned long long done = 0;
+    for (const FileToCopy& file : files) {
+        if (!CopyOneFile(file, done, total, p_progress, p_data, p_error)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool PortCopyGame(const std::string& p_from, const std::string& p_to, PortCopyProgress p_progress, void* p_data,
+                  std::string& p_error)
+{
+    p_error.clear();
+    fs::path from = fs::u8path(p_from);
+    fs::path to = fs::u8path(p_to);
+    fs::path part = fs::u8path(p_to + ".part"); // a copy that was cut off may still be here
+    fs::path info = from;
+    std::error_code error;
+    if (!PortHasGame(p_from) && !FindEntry(info, "GameInfo.iff")) {
+        p_error = "The game is not in that folder.";
+        return false;
+    }
+    if (fs::exists(to, error)) {
+        p_error = p_to + " is already there, without a game in it. Remove it first.";
+        return false;
+    }
+    bool ok = false;
+    fs::remove_all(part, error);
+    try {
+        ok = CopyGame(from, part, p_progress, p_data, p_error);
+        if (ok) {
+            fs::rename(part, to);
+        }
+    }
+    catch (const fs::filesystem_error& failure) {
+        p_error = failure.what();
+        ok = false;
+    }
+    if (!ok) {
+        fs::remove_all(part, error);
+    }
+    return ok;
 }

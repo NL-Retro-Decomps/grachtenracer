@@ -15,6 +15,10 @@ folder "Media" next to the program. It has to look like this:
     grachtenracer-port.exe       Windows
     grachtenracer-port           Linux
 
+Or start the program anywhere else: it asks for the folder where the game is
+installed, and copies the game from there once (about 150 MB). The copy is in the
+folder "Game", next to your profiles (see "Keys" below for where that is).
+
 The program has another name than the original GrachtenRacer.exe, so both can be
 in one folder.
 

@@ -443,6 +443,9 @@ target_link_libraries(game PUBLIC files mixer movie SDL3::SDL3)
 
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
+if(NOT EMSCRIPTEN) # there the page asks for the game
+    target_sources(grachtenracer PRIVATE chooser.cpp)
+endif()
 if(WIN32)
     # No black console window beside the game.
     set_target_properties(grachtenracer PROPERTIES WIN32_EXECUTABLE ON)
@@ -477,6 +480,13 @@ if(EMSCRIPTEN)
     add_test(NAME cd_images COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cd_test.js)
     add_test(NAME saved_games COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tests/savedgames_test.js)
 else()
+    # Copying a game to an empty folder.
+    set(COPIES ${CMAKE_CURRENT_BINARY_DIR}/copies)
+    add_test(NAME empty_folder COMMAND ${CMAKE_COMMAND} -E rm -rf ${COPIES})
+    add_test(NAME empty_folder_made COMMAND ${CMAKE_COMMAND} -E make_directory ${COPIES})
+    add_test(NAME copy_game COMMAND port_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/game ${COPIES})
+    set_tests_properties(empty_folder_made PROPERTIES DEPENDS empty_folder)
+    set_tests_properties(copy_game PROPERTIES DEPENDS empty_folder_made)
     # The program itself starts and reads a game folder.
     add_test(NAME list COMMAND grachtenracer --list --game ${CMAKE_CURRENT_SOURCE_DIR}/tests/game)
 endif()
