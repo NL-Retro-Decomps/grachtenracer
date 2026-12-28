@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 import sys, zlib, struct, os
 data = open(sys.argv[1],'rb').read(); out = sys.argv[2]; mv = memoryview(data)
 def try_at(pos):

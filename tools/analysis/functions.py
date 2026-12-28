@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Discover every function in the .text section of a PE32 image (MSVC 6 code).
 
 Seeds: the entry point, vtable entries, direct call targets, and pointers from data into .text.

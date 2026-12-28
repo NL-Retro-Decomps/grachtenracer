@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 'use strict';
 // The saved games as one .zip file, with the files that the versions for Windows and Linux
 // have in their save folder too. Needs cd.js.

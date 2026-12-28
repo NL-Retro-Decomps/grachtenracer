@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Build and run the container against this checkout.
 # Usage: docker/run.sh [command...]       (default: tools/check.sh)
 # Env:   TOOLCHAIN=path/to/vs6sp4 (default: toolchain/vs6sp4)

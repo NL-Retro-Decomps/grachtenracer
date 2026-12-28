@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 import sys, struct
 d=open(sys.argv[1],'rb').read(); pe=struct.unpack_from('<I',d,0x3c)[0]
 r=d.find(b'Rich',0,pe); key=struct.unpack_from('<I',d,r+4)[0]

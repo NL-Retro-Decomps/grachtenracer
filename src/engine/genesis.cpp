@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Two Genesis3D helpers the game links in; see engine/me3dapi.h. The file
 // name is a guess.
 #include "engine/me3dapi.h"

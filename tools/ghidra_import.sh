@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Optional: load the decomp's names and types into a Ghidra project of the
 # original exe, so Ghidra's pseudo-code shows our classes, members and
 # function names. Usage: tools/ghidra_import.sh [project-dir [project-name]]

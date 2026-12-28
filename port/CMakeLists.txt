@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # The port of Grachten Racer to modern systems. README.md says how to build it.
 cmake_minimum_required(VERSION 3.24)
 project(grachtenracer_port CXX C)
@@ -444,7 +447,7 @@ target_link_libraries(game PUBLIC files mixer movie SDL3::SDL3)
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
 if(NOT EMSCRIPTEN) # there the page asks for the game
-    target_sources(grachtenracer PRIVATE chooser.cpp)
+    target_sources(grachtenracer PRIVATE chooser.cpp licence.cpp)
 endif()
 if(WIN32)
     # No black console window beside the game.
@@ -459,6 +462,11 @@ if(WIN32)
             OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/platform/program.manifest)
     endif()
 endif()
+# Include the license and attribution files in every build directory.
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE ${CMAKE_CURRENT_BINARY_DIR}/LICENSE COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../NOTICE.md ${CMAKE_CURRENT_BINARY_DIR}/NOTICE.md COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../LICENSES/MIT.txt ${CMAKE_CURRENT_BINARY_DIR}/LICENSES/MIT.txt COPYONLY)
+
 if(EMSCRIPTEN)
     # The page starts it, once the player's files are there.
     target_link_options(grachtenracer PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH
@@ -467,6 +475,9 @@ if(EMSCRIPTEN)
     foreach(file cd.js game.js index.html index.js savedgames.js)
         configure_file(web/${file} ${CMAKE_CURRENT_BINARY_DIR}/site/${file} COPYONLY)
     endforeach()
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE ${CMAKE_CURRENT_BINARY_DIR}/site/LICENSE COPYONLY)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../NOTICE.md ${CMAKE_CURRENT_BINARY_DIR}/site/NOTICE.md COPYONLY)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../LICENSES/MIT.txt ${CMAKE_CURRENT_BINARY_DIR}/site/LICENSES/MIT.txt COPYONLY)
     set_target_properties(grachtenracer PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/site)
 endif()
 
@@ -479,7 +490,8 @@ if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
     install(FILES flatpak/${APP}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
     install(FILES flatpak/${APP}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
     set(LICENSES ${CMAKE_INSTALL_DATADIR}/licenses/${APP})
-    install(FILES ../LICENSE DESTINATION ${LICENSES})
+    install(FILES ../LICENSE ../NOTICE.md DESTINATION ${LICENSES})
+    install(FILES ../LICENSES/MIT.txt DESTINATION ${LICENSES}/LICENSES)
     install(FILES third_party/pl_mpeg/LICENSE DESTINATION ${LICENSES} RENAME LICENSE.pl_mpeg)
     if(NOT PORT_SYSTEM_SDL)
         install(FILES ${sdl3_SOURCE_DIR}/LICENSE.txt DESTINATION ${LICENSES} RENAME LICENSE.SDL3)

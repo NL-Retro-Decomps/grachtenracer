@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Small game functions whose original class is not known yet. The shapes
 // below only say what the code does, not what it was called. Every name
 // here is a guess.

@@ -1,4 +1,8 @@
 #version 450
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 
 // A corner of a face, moved to the screen. The fog is worked out per corner,
 // as the Direct3D renderer of the original does.

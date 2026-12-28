@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // The three light classes share this file: one static initializer
 // (0x00483a60) comes before all of them. The file name is a guess.
 #include "engine/melight.h"

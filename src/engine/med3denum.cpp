@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 #include <afx.h>
 #include <ddraw.h> // after afx.h, which MFC wants first
 #include <d3d.h> // D3DENUMRET_*

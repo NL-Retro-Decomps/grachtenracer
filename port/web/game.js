@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 'use strict';
 // The browser version without its looks: where the player's files are kept, starting and
 // stopping, and full screen. index.html next to this file is the plainest page around it.

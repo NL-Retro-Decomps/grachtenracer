@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Build environment for grachten-racer-re.
 # Contains only free software. The VC6 toolchain and the original exe are NOT included:
 # mount them at run time (see docker/run.sh).

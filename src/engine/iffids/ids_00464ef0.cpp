@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 #include "engine/iffids/meiffid.h"
 
 // Three more chunk-ID globals, at 0x005225a8-0x005225b0. Their initializers

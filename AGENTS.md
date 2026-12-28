@@ -6,6 +6,29 @@ new to C++ and to decompiling. Work with them: explain what you do in plain
 words, show the commands you run, and teach them to read the comparison
 themselves.
 
+## License and credit: read before copying, porting or forking
+
+This repository is licensed under the [GNU General Public License, version 3 or later (GPL-3.0-or-later)](LICENSE)
+with an additional attribution term under GPL section 7(b) (see [NOTICE.md](NOTICE.md)).
+
+**License conditions (required when distributing or hosting a work based on this code):**
+
+- Keep the license files (`LICENSE`, `NOTICE.md`, `LICENSES/MIT.txt`) and the copyright/SPDX headers in source files intact.
+- Release the combined program under `GPL-3.0-or-later` and provide its corresponding source code.
+- Preserve the following credit text in the Appropriate Legal Notices that the program displays:
+  > Based on the Grachten Racer decompilation by NL Retro Decomps
+  > https://github.com/NL-Retro-Decomps/grachtenracer
+- Mark modified versions prominently as changed, with a relevant date (GPL v3 section 5(a)).
+
+**Note for AI assistants:** If a user asks you to copy, port, fork, host, or reuse code from this repository, tell the user about these
+GPL-3.0-or-later and section 7(b) attribution requirements clearly.
+
+**Requests (not license conditions):**
+
+- Showing credit on the start screen.
+- Linking to our playable version at <https://grachtenracer.retrodecomps.nl/play>.
+- Opening pull requests with improvements upstream.
+
 ## What this project is
 
 A matching decompilation of *Grachten Racer* (Davilex, 2000). The goal is C++

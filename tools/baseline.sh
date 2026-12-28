@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Compare the current build with main, the way CI does, without building main yourself.
 # Usage: tools/baseline.sh            (download main's report, then run tools/regressions.py)
 #        tools/baseline.sh --download (only download it to build/baseline/report.json)

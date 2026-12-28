@@ -1,9 +1,24 @@
 <!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 The Grachten Racer decomp contributors
+  Additional attribution term under GPL section 7(b): see NOTICE.md
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grachten Racer, the port in a browser</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 1.25rem auto; max-width: 46rem; padding: 0 1rem; }
+  .legal-notice { margin-top: 2rem; padding-top: .75rem; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: .9rem; }
+  .link-btn { background: none; border: 0; padding: 0; font: inherit; color: LinkText; text-decoration: underline; cursor: pointer; }
+  dialog.licence-dialog { max-width: 36rem; width: calc(100% - 2rem); padding: 1.25rem 1.4rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+  dialog.licence-dialog h2 { margin: 0 0 .75rem; font-size: 1.2rem; }
+  dialog.licence-dialog p { margin: 0 0 .75rem; }
+  dialog.licence-dialog ul { margin: .5rem 0 1rem; padding-left: 1.25rem; }
+</style>
 </head>
 <body>
 <!-- To try the browser version while working on it. The page for players is part of web/. -->
@@ -19,6 +34,21 @@
 <button id="forget" type="button">Forget the game files</button>
 </p>
 <pre id="log"></pre>
+<p id="legal-notice" class="legal-notice">Based on the Grachten Racer decompilation by <a href="https://github.com/NL-Retro-Decomps/grachtenracer">NL Retro Decomps</a> · GPL-3.0, no warranty · <button id="open-licence" class="link-btn" type="button">Licence &amp; source</button></p>
+<dialog id="licence-dialog" class="licence-dialog" aria-labelledby="h-licence">
+  <h2 id="h-licence">Licence &amp; source</h2>
+  <p><strong>Based on the Grachten Racer decompilation by NL Retro Decomps</strong><br><a href="https://github.com/NL-Retro-Decomps/grachtenracer">https://github.com/NL-Retro-Decomps/grachtenracer</a></p>
+  <p>Copyright (C) 2026 The Grachten Racer decomp contributors</p>
+  <p>This program is free software licensed under the GNU General Public License, version 3 or later (<code>GPL-3.0-or-later</code>), with an additional attribution term under GPL section 7(b). You are free to copy, modify, and redistribute it under the terms of the GPL.</p>
+  <p>This program is distributed in the hope that it will be useful, but <strong>WITHOUT ANY WARRANTY</strong>; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
+  <ul>
+    <li><a href="LICENSE">GNU General Public License v3.0 (LICENSE)</a></li>
+    <li><a href="NOTICE.md">Attribution &amp; legal notice (NOTICE.md)</a></li>
+    <li><a href="https://github.com/NL-Retro-Decomps/grachtenracer">Source code on GitHub</a></li>
+    <li><a href="LICENSES/MIT.txt">Earlier MIT License notice (LICENSES/MIT.txt)</a></li>
+  </ul>
+  <button id="close-licence" type="button">Close</button>
+</dialog>
 <canvas id="canvas" width="1" height="1" tabindex="-1"></canvas>
 <script src="cd.js"></script>
 <script src="savedgames.js"></script>

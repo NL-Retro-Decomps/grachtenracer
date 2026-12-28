@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Make a ready-to-build git worktree: a second checkout of the repository on its own branch,
 # sharing this checkout's game, compiler and Python environment.
 # Usage: tools/worktree.sh BRANCH [PATH]

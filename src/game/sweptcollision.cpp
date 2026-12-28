@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // File name guessed: free float-geometry helpers found between 0x46be40 and
 // 0x46c0d0; no class or RTTI hint for this area yet.
 #include <math.h>

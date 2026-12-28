@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Reject source code that copies the original machine code instead of decompiling it.
 
 Usage: python3 -I tools/lint_sources.py [src]

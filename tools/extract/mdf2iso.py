@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Convert an Alcohol 120% .mdf (raw 2448-byte Mode 1 sectors with subchannel) to a 2048-byte ISO."""
 import sys
 src, dst = sys.argv[1], sys.argv[2]

@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // OpenGL 1.1 entry points in import order, followed by WGL and GDI.
 // Included twice by megl.cpp to define the pointers and to load them.
 // ME_GL_ENTRY takes the exported name, pointer, return type and argument types.

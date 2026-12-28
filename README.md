@@ -110,7 +110,9 @@ This project builds on the work of others:
 
 ## License
 
-The code we wrote (the C++ in `src/`, the port and the tools) is under the [MIT license](LICENSE), held by the contributors. It does not cover:
+The code we wrote (the C++ in `src/`, the port and the tools) is under the [GNU General Public License, version 3 or later (GPL-3.0-or-later)](LICENSE), held by the contributors, with an additional attribution term under GPL section 7(b) (see [NOTICE.md](NOTICE.md)). Any work containing this material must preserve the credit text ("Based on the Grachten Racer decompilation by NL Retro Decomps / https://github.com/NL-Retro-Decomps/grachtenracer") in its Appropriate Legal Notices. New contributions come in under GPL-3.0-or-later with this term.
+
+Earlier versions published under the MIT License retain their notice in [LICENSES/MIT.txt](LICENSES/MIT.txt). Third-party code (such as `port/third_party/pl_mpeg` under MIT) keeps its own license. The license does not cover:
 
 - the game itself and the box cover, which remain Davilex's.
 

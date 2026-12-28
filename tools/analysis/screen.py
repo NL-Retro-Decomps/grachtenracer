@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """List game functions that nobody has written yet, with how often functions like them match,
 or (--partials) the written ones that are close to 100%.
 

@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Check what this computer has for the matching decompilation and for the port. Changes nothing.
 #
 #   tools/setup.sh [--port]      --port: only what the port needs
