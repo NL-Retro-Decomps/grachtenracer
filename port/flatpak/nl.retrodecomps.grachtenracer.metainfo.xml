@@ -4,7 +4,7 @@
   <name>Grachten Racer Port</name>
   <summary>Race speedboats through the canals, with your own copy of the game</summary>
   <summary xml:lang="nl">Race met speedboten door de grachten, met je eigen exemplaar van het spel</summary>
-  <metadata_license>MIT</metadata_license>
+  <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later AND MIT AND Zlib</project_license>
   <developer id="nl.retrodecomps">
     <name>NL Retro Decomps</name>

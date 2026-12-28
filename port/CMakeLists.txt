@@ -447,7 +447,7 @@ target_link_libraries(game PUBLIC files mixer movie SDL3::SDL3)
 add_executable(grachtenracer main.cpp boatshow.cpp gameshow.cpp trackshow.cpp)
 target_link_libraries(grachtenracer PRIVATE game)
 if(NOT EMSCRIPTEN) # there the page asks for the game
-    target_sources(grachtenracer PRIVATE chooser.cpp)
+    target_sources(grachtenracer PRIVATE chooser.cpp licence.cpp)
 endif()
 if(WIN32)
     # No black console window beside the game.

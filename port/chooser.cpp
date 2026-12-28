@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "files.h"
+#include "licence.h"
 
 // The text is SDL's own small font, 8 by 8 pixels in a picture of this size. That is a third of
 // a Steam Deck's screen, so there every pixel becomes 3 by 3.
@@ -16,6 +17,12 @@ static const int WIDTH = 426;
 static const int HEIGHT = 266;
 static const int MARGIN = 13;
 static const int COLUMNS = (WIDTH - 2 * MARGIN) / SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
+static const float NOTICE_Y = 248.0f;
+static const float LINK_ORG_X = (float) MARGIN;
+static const float LINK_ORG_W = 16.0f * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE; // "NL Retro Decomps"
+static const float LINK_MID_X = LINK_ORG_X + LINK_ORG_W;
+static const float LINK_LIC_X = LINK_MID_X + 26.0f * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE; // " | GPL-3.0, no warranty | "
+static const float LINK_LIC_W = 7.0f * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE; // "Licence"
 
 class Chooser {
 public:
@@ -95,13 +102,27 @@ private:
             if (p_event.key.key == SDLK_ESCAPE) {
                 m_stopped = true;
             }
+            else if (!p_event.key.repeat && p_event.key.key == SDLK_L) {
+                PortShowLicenceDialog(m_window);
+            }
             else if (!p_event.key.repeat && (p_event.key.key == SDLK_RETURN || p_event.key.key == SDLK_KP_ENTER)) {
                 Ask();
             }
             break;
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            Ask();
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            float lx = 0.0f, ly = 0.0f;
+            SDL_RenderCoordinatesFromWindow(m_renderer, p_event.button.x, p_event.button.y, &lx, &ly);
+            if (ly >= NOTICE_Y - 4.0f && lx >= LINK_ORG_X && lx < LINK_ORG_X + LINK_ORG_W) {
+                PortOpenRepoUrl();
+            }
+            else if (ly >= NOTICE_Y - 4.0f && lx >= LINK_LIC_X && lx < LINK_LIC_X + LINK_LIC_W) {
+                PortShowLicenceDialog(m_window);
+            }
+            else {
+                Ask();
+            }
             break;
+        }
         case SDL_EVENT_GAMEPAD_ADDED:
             if (SDL_Gamepad* gamepad = SDL_OpenGamepad(p_event.gdevice.which)) {
                 m_gamepads.push_back(gamepad);
@@ -204,6 +225,15 @@ private:
             SDL_SetRenderDrawColor(m_renderer, 255, 208, 96, 255);
             Write(y, m_message);
         }
+        // Unobtrusive one-line legal notice at the bottom of the start window.
+        SDL_SetRenderDrawColor(m_renderer, 159, 211, 230, 255);
+        SDL_RenderDebugText(m_renderer, LINK_ORG_X, NOTICE_Y, "NL Retro Decomps");
+        SDL_RenderLine(m_renderer, LINK_ORG_X, NOTICE_Y + 9.0f, LINK_ORG_X + LINK_ORG_W, NOTICE_Y + 9.0f);
+        SDL_SetRenderDrawColor(m_renderer, 210, 222, 235, 255);
+        SDL_RenderDebugText(m_renderer, LINK_MID_X, NOTICE_Y, " | GPL-3.0, no warranty | ");
+        SDL_SetRenderDrawColor(m_renderer, 159, 211, 230, 255);
+        SDL_RenderDebugText(m_renderer, LINK_LIC_X, NOTICE_Y, "Licence");
+        SDL_RenderLine(m_renderer, LINK_LIC_X, NOTICE_Y + 9.0f, LINK_LIC_X + LINK_LIC_W, NOTICE_Y + 9.0f);
         SDL_RenderPresent(m_renderer);
     }
 

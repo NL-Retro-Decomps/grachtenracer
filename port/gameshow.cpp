@@ -20,6 +20,11 @@
 #include "mesdlinput.h"
 #include "mesdljoystick.h"
 #include "text.h"
+#ifndef __EMSCRIPTEN__
+#include "engine/mecontrol.h"
+#include "engine/meworld.h"
+#include "licence.h"
+#endif
 
 extern undefined4 g_nextScreen; // game/grachtenapp.cpp
 void SaveGame();                // the same
@@ -77,6 +82,12 @@ public:
                 g_portSettings.m_enhanced = !g_portSettings.m_enhanced;
                 PortSaveSettings();
             }
+#ifndef __EMSCRIPTEN__
+            if (p_event.key.key == SDLK_L && !p_event.key.repeat && !g_activeEdit
+                && m_screen == SCREEN_MAIN_MENU) {
+                PortShowLicenceDialog(m_window);
+            }
+#endif
             if (g_activeEdit) {
                 g_activeEdit->OnKeyDown(MEGetVirtualKey(p_event.key.key), 1, 0);
             }
@@ -125,6 +136,14 @@ public:
             m_state = -1;
             if (m_screen == SCREEN_MAIN_MENU) {
                 SaveGame();
+#ifndef __EMSCRIPTEN__
+                if (g_world) {
+                    g_world->AddChild(new METextControl(
+                        0.02f, 0.945f, 0.0155f, 0.026f, 0.002f,
+                        "NL Retro Decomps | GPL-3.0, geen garantie | L: Licentie & bron",
+                        g_colorWhite, "Media\\Textures\\Font_Shadow.bmp", true, true, 0));
+                }
+#endif
             }
             printf("Screen %d\n", m_screen);
             fflush(stdout);
