@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # The port of Grachten Racer to modern systems. README.md says how to build it.
 cmake_minimum_required(VERSION 3.24)
 project(grachtenracer_port CXX C)

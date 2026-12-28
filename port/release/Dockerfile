@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # The compilers for the downloads. Ubuntu 22.04, so that the Linux program also starts on
 # systems of that age: it needs at least the C library it was built with.
 FROM ubuntu:22.04

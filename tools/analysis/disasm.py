@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Disassemble functions from a PE32 image.
 
 Usage: python3 -I disasm.py IMAGE ADDR [ADDR ...]

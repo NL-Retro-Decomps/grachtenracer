@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Compare a compiled function against the original binary.
 
 Usage: python3 -I cmpfunc.py ORIG.exe OBJ SYMBOL_SUBSTRING ADDR [ADDR...]

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Copy a service-pack tree over an install tree, matching existing names case-insensitively."""
 import os, sys, shutil
 src, dst = sys.argv[1], sys.argv[2]

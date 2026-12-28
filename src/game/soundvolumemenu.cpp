@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 #include "menu.h"
 #include "grachtenapp.h" // theApp.m_config
 #include "gameconfig.h"

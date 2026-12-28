@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // The Visual C++ 6.0 side of the comparison (see README.md here). build_reference.py
 // compiles it into a copy of the program made from src/.
 

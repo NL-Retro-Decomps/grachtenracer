@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Recover MSVC RTTI: classes, base classes and vtables from a PE32 image.
 
 Usage: python3 -I rtti.py GrachtenRacer.exe [--json out.json]

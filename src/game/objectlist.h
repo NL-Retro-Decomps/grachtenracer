@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // The class of the object at 0x0051fc78 and the entries it keeps. The exe has
 // no RTTI for them and never names them: every name here is a guess.
 

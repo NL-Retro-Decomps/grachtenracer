@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 #include "engine/meconfig.h"
 #include "engine/audio/mea3daudio.h"
 #include "engine/audio/menullaudio.h"

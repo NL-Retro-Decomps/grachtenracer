@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Try small rewrites of one function's source and keep those that bring it closer to the original.
 
 Usage: python3 -I tools/permute.py ADDR [--minutes N] [--jobs N] [--seed N] [--symbol TEXT] [--score] [--slow]

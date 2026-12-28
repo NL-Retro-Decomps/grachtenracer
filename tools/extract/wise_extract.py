@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Unpack the game's files, with their names, from the Setup.EXE on your own CD.
 
 Usage: python3 -I tools/extract/wise_extract.py Setup.EXE output-folder

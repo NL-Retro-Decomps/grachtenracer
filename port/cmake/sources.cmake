@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # The original source includes its headers next to each other ("gameinfo.h"), so
 # a changed header must sit in the same folder as the files that use it. The
 # build therefore copies src/ to one tree and puts the files of port/src/ on

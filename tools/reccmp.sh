@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Run a reccmp tool against the current build. Usage: tools/reccmp.sh [reccmp args...]
 # Examples: tools/reccmp.sh                    (score every annotated function)
 #           tools/reccmp.sh --verbose 0x42f820 (diff one function)

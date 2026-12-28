@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // The classes in this file have no virtual functions and so no RTTI. Their
 // names are ours; the chunk IDs and the text of GameInfo.iff show what the
 // fields hold.

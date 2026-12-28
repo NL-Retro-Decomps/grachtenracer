@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Compile a small test file the way the build compiles src/, and print a function's assembly.
 # Use it to test a guess about the compiler ("does a reference local change the registers?")
 # without touching src/ or running the whole check.

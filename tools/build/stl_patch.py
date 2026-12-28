@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Make the game's version of VC6's <xtree> from the toolchain's own header.
 
 The game's std::set and std::map are VC6 SP4's <xtree> with the change that

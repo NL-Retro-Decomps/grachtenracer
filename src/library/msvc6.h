@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Functions from the VC6 SP4 runtime libraries (LIBCMT, NAFXCW). They are not decompiled.
 
 // LIBRARY: GRACHTEN 0x004b747f

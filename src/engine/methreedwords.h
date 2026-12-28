@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Three dwords passed by value to the camera controls' slots. Several menu
 // functions build one as a local temporary through the out-of-line
 // constructors at 0x00404520 and 0x00413490. Class and member names guessed.

@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // The D3DMATRIX constructor of DirectX 5 needs this.
 #define D3D_OVERLOADS
 #include <math.h>

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Recompile the compiler-flag test cases with VC6 SP4 and compare against orig/GrachtenRacer.exe.
 # Usage: tests/flags/run.sh ["/O2 /GX /GR"]
 set -euo pipefail

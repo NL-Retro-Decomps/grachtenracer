@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Keep the out-of-line axis methods separate from memtransform.cpp, which
 // calls SetAxisZ. The setters and MoveForward appear in the editor code.
 // The two axis getters precede the vector methods at 0x0048b700.

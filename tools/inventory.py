@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Generate data/functions.csv: every function in GrachtenRacer.exe with size, type and a class hint.
 
 Usage: python3 -I tools/inventory.py [orig/GrachtenRacer.exe]

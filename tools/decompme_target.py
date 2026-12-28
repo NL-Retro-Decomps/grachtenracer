@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Write the target assembly of one original function for a decomp.me scratch.
 
 Usage: .venv/bin/python -I tools/decompme_target.py 0x004a33f0 [--name DECORATED] [--no-build]

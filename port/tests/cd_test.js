@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The Grachten Racer decomp contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 'use strict';
 // The reading of CD images (web/cd.js), with a small installer and disc of our own.
 const assert = require('node:assert');

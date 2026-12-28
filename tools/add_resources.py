@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Grachten Racer decomp contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Make a copy of our build that can be started: add the original's resources.
 
 Usage: python3 -I tools/add_resources.py [output.exe]    (default: build/play/GrachtenRacer.exe)
