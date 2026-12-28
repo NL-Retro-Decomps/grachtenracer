@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Grachten Racer Port
+Comment=Race speedboats through the canals, with your own copy of the game
+Comment[nl]=Race met speedboten door de grachten, met je eigen exemplaar van het spel
+Exec=grachtenracer-port
+Icon=nl.retrodecomps.grachtenracer
+Categories=Game;SportsGame;
+Keywords=racing;boat;canal;Amsterdam;
+Keywords[nl]=racen;boot;gracht;Amsterdam;
+StartupWMClass=grachtenracer-port

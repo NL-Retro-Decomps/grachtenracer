@@ -69,7 +69,7 @@ same, and so are the high scores. F5 switches during a race.
 ## The window and your files
 
 Alt+Enter switches full screen on and off, in the menus too. The next time the game
-starts the way you left it.
+starts the way you left it. On a Steam Deck it always starts in full screen.
 
 The window can have any shape. The game was made for screens of 4 by 3. On a wider
 one the menus keep that shape, with black beside them, and a race shows more of the
@@ -123,6 +123,18 @@ This builds the Windows and the Linux program in a container (it needs only Dock
 program next to the `Media` folder of their own copy. `release/README.txt` goes along and
 explains that. The program is called `grachtenracer-port`, because on Windows
 `grachtenracer.exe` would replace the original's `GrachtenRacer.exe`.
+
+## Make the Flatpak
+
+```sh
+flatpak install --user flathub org.flatpak.Builder
+port/flatpak/build.sh
+```
+
+This makes `build/flatpak/nl.retrodecomps.grachtenracer.flatpak`, one file to try the port with
+as a Flatpak, for the Steam Deck among others. Install it with `flatpak install --user` and that file. It isn't
+signed. The Flatpak can't see your folders; it asks for the one with your game and keeps a copy, with
+your profiles, in `~/.var/app/nl.retrodecomps.grachtenracer/data/Grachten Racer`.
 
 ## Build on Linux
 
@@ -226,6 +238,7 @@ line is all that has to change, `patch_source` in there changes it in the copy.
 | `chooser.cpp` | the window that asks where the game is |
 | `platform/` | what the port does itself: finding the game's files, the renderers (`meframe.cpp` collects a frame, `mesdlgpu.cpp` draws it on Windows and Linux, `mewebgl.cpp` in a browser) with their shaders, the keyboard and mouse (`mesdlinput.cpp`), gamepads and joysticks (`mesdljoystick.cpp`), the clock and the random numbers (`clock.cpp`), wide screens (`widescreen.h`), the settings of the enhanced game (`settings.h`), the sound (`mixer.cpp` mixes, `mesdlaudio.cpp` is what the game sees of it), and the videos (`movie.cpp`) |
 | `third_party/` | the decoder of the videos, [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT) |
+| `flatpak/` | the package for Flatpak: how it is built, its icon and its text in the app stores |
 | `web/` | the browser version around the program: reading a CD image, storage, starting, full screen, and a bare page |
 | `compare/` | the comparison of a race with the original |
 | `release/` | the script and the container that make the downloads |
