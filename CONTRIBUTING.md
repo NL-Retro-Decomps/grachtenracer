@@ -101,7 +101,7 @@ git push -u origin <branch-name>
 
 On GitHub, your fork then shows a **Compare & pull request** button. Check that the pull request goes to `NL-Retro-Decomps/grachtenracer`, branch `main`, write what you did in the description (see [Working with an AI assistant](#working-with-an-ai-assistant) if one helped), and open it. To change something after a review, commit on the same branch and push again: the pull request updates by itself.
 
-By opening a pull request you agree that your contribution is published under the [MIT license](LICENSE) of this repository. Keep it to one class or a few related functions, so it is easy to review.
+By opening a pull request you agree that your contribution is published under the [GNU General Public License, version 3 or later](LICENSE) with the section 7(b) attribution term in [NOTICE.md](NOTICE.md). Keep it to one class or a few related functions, so it is easy to review.
 
 CI then builds the exe on the project's server and:
 
