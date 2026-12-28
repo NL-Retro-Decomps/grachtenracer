@@ -22,7 +22,6 @@
 #include "text.h"
 #ifndef __EMSCRIPTEN__
 #include "engine/mecontrol.h"
-#include "engine/meworld.h"
 #include "licence.h"
 #endif
 
