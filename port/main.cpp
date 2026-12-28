@@ -8,6 +8,7 @@
 #endif
 
 #include <stdio.h>
+#include <string.h>
 #include <string>
 
 #include "engine/audio/menullaudio.h"
@@ -127,6 +128,15 @@ static bool HandleFullScreenKey(SDL_Window* p_window, const SDL_Event& p_event)
     return s_held;
 }
 
+// Whether this is a Steam Deck, or another system in Steam's Gaming Mode. That shows one program
+// at a time and stretches its window, and there is no keyboard for Alt+Enter.
+static bool IsGamingMode()
+{
+    const char* deck = SDL_getenv("SteamDeck");
+    const char* desktop = SDL_getenv("XDG_CURRENT_DESKTOP");
+    return (deck && !strcmp(deck, "1")) || (desktop && !strcmp(desktop, "gamescope"));
+}
+
 // The window with the game in it, from the start to the end.
 class Player {
 public:
@@ -138,7 +148,7 @@ public:
     // False when there is nothing to play. End has to be called either way.
     bool Begin()
     {
-        bool fullScreen = !m_options.m_window && m_options.m_frames == 0 && g_portSettings.m_fullScreen;
+        bool fullScreen = !m_options.m_window && m_options.m_frames == 0 && (g_portSettings.m_fullScreen || IsGamingMode());
         m_window = SDL_CreateWindow("Grachten Racer", m_options.m_width, m_options.m_height,
                                     SDL_WINDOW_RESIZABLE | WINDOW_FLAGS | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0));
         if (!m_window) {

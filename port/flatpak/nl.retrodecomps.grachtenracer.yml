@@ -1,0 +1,102 @@
+# The Flatpak of the port. build.sh in this folder builds it; README.md of the port tells more.
+id: nl.retrodecomps.grachtenracer
+runtime: org.freedesktop.Platform
+runtime-version: &runtime-version '26.08'
+sdk: org.freedesktop.Sdk
+command: grachtenracer-port
+
+# The port is a 32-bit program and the runtime is a 64-bit one. These are the 32-bit libraries and
+# graphics drivers beside it: https://docs.flatpak.org/en/latest/multiarch.html
+sdk-extensions:
+  - org.freedesktop.Sdk.Compat.i386
+  - org.freedesktop.Sdk.Extension.toolchain-i386
+add-extensions:
+  org.freedesktop.Platform.Compat.i386:
+    directory: lib/i386-linux-gnu
+    version: *runtime-version
+  org.freedesktop.Platform.GL32:
+    directory: lib/i386-linux-gnu/GL
+    version: '1.4'
+    versions: 26.08;26.08-extra;1.4
+    subdirectories: true
+    no-autodownload: true
+    autodelete: false
+    add-ld-path: lib
+    merge-dirs: vulkan/icd.d;glvnd/egl_vendor.d;egl/egl_external_platform.d;OpenCL/vendors;lib/dri;lib/d3d;lib/gbm;vulkan/explicit_layer.d;vulkan/implicit_layer.d
+    download-if: active-gl-driver
+    enable-if: active-gl-driver
+    autoprune-unless: active-gl-driver
+
+# No network and none of the player's folders: the system's own window for choosing a folder gives
+# the port the one that the player chooses there.
+finish-args:
+  - --allow=multiarch
+  - --share=ipc
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=dri
+  # Gamepads. Older versions of Flatpak don't know this one.
+  - --device=input
+  - --require-version=1.16.0
+  # Only the system's window for choosing a folder. Without this SDL also tries the one of the
+  # runtime, and that sees none of the player's folders.
+  - --env=SDL_FILE_DIALOG_DRIVER=portal
+
+modules:
+  - name: folders
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/i386-linux-gnu/GL
+      - install -Dm644 ld.so.conf /app/etc/ld.so.conf
+    sources:
+      - type: inline
+        dest-filename: ld.so.conf
+        contents: |
+          /app/lib/i386-linux-gnu
+
+  - name: grachtenracer
+    buildsystem: cmake-ninja
+    subdir: port
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DFETCHCONTENT_SOURCE_DIR_SDL3=/run/build/grachtenracer/sdl
+      - -DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc
+    run-tests: true
+    test-rule: ''
+    test-commands:
+      - ctest --output-on-failure
+    build-options:
+      test-args:
+        - --allow=multiarch
+      prepend-path: /usr/lib/sdk/toolchain-i386/bin
+      prepend-pkg-config-path: /usr/lib/i386-linux-gnu/pkgconfig
+      # The same as in the other downloads. The SDK's own ones are for 64-bit programs, and
+      # their extra checks stop on habits of the original code.
+      cflags: -g
+      cflags-override: true
+      cxxflags: -g
+      cxxflags-override: true
+      ldflags: ''
+      ldflags-override: true
+      env:
+        CC: i686-unknown-linux-gnu-gcc
+        CXX: i686-unknown-linux-gnu-g++
+    sources:
+      # Not the whole repository: a game and a compiler may be in there.
+      - type: dir
+        path: ..
+        dest: port
+        skip: # a change in these needs no new build
+          - flatpak/nl.retrodecomps.grachtenracer.yml
+          - flatpak/build.sh
+          - README.md
+      - type: dir
+        path: ../../src
+        dest: src
+      - type: file
+        path: ../../LICENSE
+      # The one of CMakeLists.txt.
+      - type: archive
+        url: https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+        sha256: 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+        dest: sdl
