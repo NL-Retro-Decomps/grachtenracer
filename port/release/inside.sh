@@ -39,9 +39,16 @@ pack() { # NAME, program, strip, name of the program for the player
     "$3" -o "$4" "$2"
     chmod 755 "$4"
     cp /source/port/release/README.txt README-port.txt
+    cp /source/LICENSE /source/NOTICE.md .
+    mkdir -p LICENSES
+    cp /source/LICENSES/MIT.txt LICENSES/
     {
         echo "The port of Grachten Racer"; echo
+        cat /source/NOTICE.md
+        printf '\n\n==== GNU General Public License v3.0 ====\n\n'
         cat /source/LICENSE
+        printf '\n\n==== Earlier MIT License ====\n\n'
+        cat /source/LICENSES/MIT.txt
         printf '\n\n==== SDL 3 ====\n\n'
         cat "/out/$1/_deps/sdl3-src/LICENSE.txt"
         printf '\n\n==== pl_mpeg ====\n\n'
