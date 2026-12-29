@@ -205,3 +205,7 @@ Points go to the GitHub accounts of the pull request's author and commit authors
 (see [CONTRIBUTING.md](CONTRIBUTING.md#points)). CI on a pull request from a fork
 uses only `src/`, so changes elsewhere are not tested there. A maintainer may have
 to start the check at first; that is normal.
+
+## Grinding and improving the permuter
+
+This repository uses the shared permuter in `NL-Retro-Decomps/grind-machine` via [grind.toml](grind.toml) — do not add a separate `permute.py` here. When you close a near-miss by hand with a general compiler-steering rewrite that `grind` missed (not a struct fix, wrong callee, or missing inline), note it under `### Permuter idea` in your PR description or open a *Permuter trick* issue on `NL-Retro-Decomps/grind-machine`. See [PERMUTER.md](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/PERMUTER.md).
