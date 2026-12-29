@@ -2,13 +2,9 @@
 
 # Grachten Racer
 
-**A 100% matching decompilation and modern cross-platform port of *Grachten Racer* (Davilex, 2000).**
-
 [![Build and compare](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/build.yml/badge.svg)](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/build.yml)
-[![Port CI](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/port.yml/badge.svg)](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/port.yml)
-[![Play in Browser](https://img.shields.io/badge/Play-In%20Browser-007ec6?logo=webassembly&logoColor=white)](https://grachtenracer.retrodecomps.nl/play)
-[![Progress](https://img.shields.io/badge/Matching-100%25%20(6465%2F6465)-brightgreen)](https://grachtenracer.retrodecomps.nl/functions)
-[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
+[![Port](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/port.yml/badge.svg)](https://github.com/NL-Retro-Decomps/grachtenracer/actions/workflows/port.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 <!-- status -->
 | Matching | Port | Progress |
@@ -21,53 +17,49 @@
 </div>
 
 > [!IMPORTANT]
-> **The game is not included.** You need your own copy of *Grachten Racer*. The only game artwork here is the box cover: Davilex's artwork, shown to identify the game.
+> **The game is not included.** You need your own copy. The only game artwork here is the box cover: Davilex's artwork, shown to identify the game.
 
-A community decompilation of *Grachten Racer* (Davilex, 2000): the C++ of `GrachtenRacer.exe`, which compiles to the exact same machine code as the original, function by function. A port of that source runs the game natively on today's Windows and Linux, and right in the browser via WebAssembly.
+A community decompilation of *Grachten Racer* (Davilex, 2000): the C++ of `GrachtenRacer.exe`, which compiles to the same machine code as the original, function by function. A port of that source runs the game on today's Windows and Linux and in the browser.
 
 https://github.com/user-attachments/assets/c5147448-6a5f-4e31-b687-ada2d2a5e3b5
 
-## Highlights
-
-| Feature | Details |
-|---|---|
-| 🎯 **100% Matching Decomp** | All 6,465 functions compile byte-for-byte with VC6 SP4, verified by `reccmp` |
-| 🌐 **Play in the Browser** | WebAssembly build at [grachtenracer.retrodecomps.nl/play](https://grachtenracer.retrodecomps.nl/play) — drop in your CD, `Setup.EXE`, or install folder |
-| 🖥️ **Native Linux & Windows** | Modern `SDL_GPU` renderer and custom audio mixer built directly from `src/` |
-| ✨ **Original & Enhanced Modes** | Press `F5` in-game to toggle between 2000 visuals and extended draw distance, fog, and smooth edges |
-| 🎮 **Gamepad Support** | Plug-and-play controller support alongside keyboard and original joystick modes |
-
 ## Play
 
-**In the browser:** play at <https://grachtenracer.retrodecomps.nl/play> with your own copy of the game (the installed folder, `Setup.EXE` from the CD, or a CD image).
+Play it at <https://grachtenracer.retrodecomps.nl/play>, with your own copy of the game: the installed folder, the `Setup.EXE` from the CD, or an image of the CD.
 
-**On Linux:** point the launcher at the folder where the game is installed (the one containing `Media`):
+On Linux, point the launcher at the folder where the game is installed (the one with `Media` in it):
 
 ```sh
 port/play.sh <game folder>
-port/play.sh <game folder> --track 1 --character 1     # jump straight into a race
+port/play.sh <game folder> --track 1 --character 1     # only a race
 ```
 
-It builds the port on the first run (requires CMake and a 32-bit compiler). See [port/README.md](port/README.md) for required packages, controls, gamepad options, and Windows/browser build instructions.
+It builds the port the first time; that needs CMake and a 32-bit compiler. [port/README.md](port/README.md) lists the packages, the keys and the other options, and says how to build the port on Windows and for the browser.
+
+| Port feature | Details |
+|---|---|
+| Platforms | Native Linux and Windows (`SDL_GPU`), and browser via Emscripten (WebAssembly) |
+| Visuals | Original 2000 look by default; press `F5` in-game to toggle extended draw distance, fog, and smooth edges |
+| Controls | Keyboard, original joystick mode, and gamepad support |
 
 ## How it works
 
-One shared C++ codebase (`src/`) powers both the byte-exact 2000 build and the modern cross-platform ports:
+The C++ in `src/` builds both the byte-exact 2000 executable and the cross-platform port:
 
 ```mermaid
 flowchart LR
-    SRC["src/ (C++ Source)"]
+    SRC["src/ (C++ source)"]
 
-    subgraph Matching["Matching Decompilation"]
+    subgraph Matching["Matching build"]
         VC6["Visual C++ 6.0 SP4 (Wine)"]
         CMP["reccmp vs orig/GrachtenRacer.exe"]
-        SCORE["100% Byte-Exact Match"]
+        SCORE["6,465 / 6,465 matched"]
         VC6 --> CMP --> SCORE
     end
 
-    subgraph Port["Modern Port (port/ + SDL_GPU)"]
-        LIN["Linux (Native)"]
-        WIN["Windows (Native)"]
+    subgraph Port["Port (port/ + SDL_GPU)"]
+        LIN["Linux"]
+        WIN["Windows"]
         WEB["Browser (Emscripten / Wasm)"]
     end
 
@@ -89,7 +81,7 @@ tools/reccmp.sh --verbose 0x0042f820       # diff one function
 [docs/MATCHING.md](docs/MATCHING.md) describes the workflow, the other scripts and the annotations in the source, and [docs/COMPILER.md](docs/COMPILER.md) the compiler and its flags.
 
 <details>
-<summary><strong>Setup & Docker instructions (for building the matching decompilation)</strong></summary>
+<summary><strong>Setup & Docker (for building the matching decompilation)</strong></summary>
 
 For the port you only need what [port/README.md](port/README.md#build-on-linux) lists. To build and compare the original program you need Wine (32-bit), Python 3.10+ and 7-Zip on Linux, and the game and the compiler, which are both still under copyright. Copies are preserved on archive.org and abandonware sites.
 
@@ -146,7 +138,7 @@ The website with the progress and the scoreboard is in [decomp-web](https://gith
 All functions match, so the work is now the port and clearer names in the source. [docs/PLAN.md](docs/PLAN.md) has the plan, and [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
 <details>
-<summary><strong>Credits & Acknowledgements</strong></summary>
+<summary><strong>Credits</strong></summary>
 
 This project builds on the work of others:
 
