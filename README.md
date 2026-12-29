@@ -80,8 +80,10 @@ tools/reccmp.sh --verbose 0x0042f820       # diff one function
 
 [docs/MATCHING.md](docs/MATCHING.md) describes the workflow, the other scripts and the annotations in the source, and [docs/COMPILER.md](docs/COMPILER.md) the compiler and its flags.
 
+## Setup
+
 <details>
-<summary><strong>Setup & Docker (for building the matching decompilation)</strong></summary>
+<summary>Setup & Docker (for building the matching decompilation)</summary>
 
 For the port you only need what [port/README.md](port/README.md#build-on-linux) lists. To build and compare the original program you need Wine (32-bit), Python 3.10+ and 7-Zip on Linux, and the game and the compiler, which are both still under copyright. Copies are preserved on archive.org and abandonware sites.
 
@@ -137,8 +139,10 @@ The website with the progress and the scoreboard is in [decomp-web](https://gith
 
 All functions match, so the work is now the port and clearer names in the source. [docs/PLAN.md](docs/PLAN.md) has the plan, and [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
+## Credits
+
 <details>
-<summary><strong>Credits</strong></summary>
+<summary>Credits</summary>
 
 This project builds on the work of others:
 
