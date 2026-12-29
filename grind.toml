@@ -1,20 +1,25 @@
-# grind (the grind-machine repository's app): runs tools/permute.py as a queued job, here (`grind run ADDR`)
-# or on the grind machine (`grind submit ADDR`, `status`, `pull`, `cancel`). Each run copies src/, tools/
-# and data/ (the tracked files) and orig/GrachtenRacer.exe into build/grind/NAME/repo/ and runs there.
+# grind (NL-Retro-Decomps/grind-machine): runs the org's shared MSVC permuter here (`grind run ADDR`)
+# or on the grind machine (`grind submit ADDR`, `status`, `pull`, `cancel`).
 [engine]
-kind = "command"
-files = ["src", "tools", "data"]
-extra = ["orig/GrachtenRacer.exe"]
-annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*GRACHTEN\s+0x0*{addr:x}\b'
-command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--minutes", "{minutes}", "--jobs", "{jobs}"]
-results = "build/permute/{addr:08x}"
-base = 'start: (\d+) differing lines'
-score_command = ["{python}", "-I", "tools/permute.py", "{addr:#010x}", "--score"]   # re-scores volunteers' finds
+kind = "msvc"
+files = ["src", "data"]
 
 [compiler]
 id = "msvc-6.0sp4"
 path = "toolchain/vs6sp4"
-env = "MSVC6_ROOT"
+flags = ["/O2", "/Ob2", "/GX", "/GR", "/MT", "/W3", "/Zi", "/DWIN32", "/DNDEBUG", "/D_WINDOWS", "/D_MBCS"]
+stl_long_names = true
+stl_patch_xtree = true
+
+[[compiler.overrides]]
+prefix = "engine/"
+drop = ["/D_MBCS"]
+
+[target]
+exe = "orig/GrachtenRacer.exe"
+csv = "data/functions.csv"
+src = "src"
+annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*GRACHTEN\s+0x0*{addr:x}\b'
 
 [volunteers]
 allow = true
