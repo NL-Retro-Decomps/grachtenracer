@@ -122,7 +122,8 @@ casts, `undefined4` locals and loop shapes are not what a 2000 developer wrote.
 [docs/EXAMPLE.md](docs/EXAMPLE.md) walks through one function from start to
 match; read it before the first attempt. In short:
 
-1. **Pick.** Ask the person which function they claimed on the website. Good
+1. **Pick.** Ask the person which function they want to work on. Claiming it on
+   the website is optional. Good
    first targets are near-match partials from
    `python3 -I tools/analysis/screen.py --partials --max-lines 20` or clean
    unwritten functions from `python3 -I tools/analysis/screen.py --clean`.
